@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "application": "universal_search",
+  "capability": "finder_metadata_search",
+  "budget": {"requests": 100, "seconds": 600},
+  "cases": [{
+    "id": "pdf-extension-pair",
+    "description": "Bekannte PDF-Metadaten einschließen und mit einer anderen Endung ausschließen",
+    "test_type": "metadata_pair",
+    "field": "SYNOMDExtension",
+    "positive": {"operator": "exact", "value": "pdf", "end": ""},
+    "negative": {"operator": "exact", "value": "docx", "end": ""},
+    "expected": {"positive": "includes_known_witness", "negative": "excludes_known_witness"},
+    "reference": "known_returned_metadata",
+    "estimated_requests": 4,
+    "experimental": false
+  }]
+}

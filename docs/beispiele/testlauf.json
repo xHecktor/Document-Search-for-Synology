@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "bei_fehler": "abbrechen",
+  "schritte": [
+    {
+      "aktion": "einstellung",
+      "schluessel": "include_drive_shared",
+      "wert": true
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "Beispiel"
+    },
+    {
+      "aktion": "modus",
+      "wert": "all"
+    },
+    {
+      "aktion": "filter_hinzufuegen",
+      "feld": "SYNOMDExtension",
+      "operator": "exact",
+      "wert": "pdf"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 120
+    },
+    {
+      "aktion": "pruefe",
+      "name_enthaelt": "Beispiel.pdf"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Beispiel.pdf",
+      "quelle": "universal"
+    },
+    {
+      "aktion": "vorschau_laden",
+      "timeout_s": 120
+    },
+    {
+      "aktion": "screenshot",
+      "name": "01-beispiel-vorschau"
+    },
+    {
+      "aktion": "oberflaeche",
+      "bereich": "suchhilfe"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+.coverage
+.pytest_cache/
+config.local.json
+.env
+*.log
+.cache/
+saved-searches.json
+layout.ini
+pdf-audit.sqlite*
+licenses/runtime/
+
+api-diagnostics.sqlite*
+api-diagnostics-private/
+*.dpapi
+
+# Raw browser captures can contain credentials and private document data.
+*.har
+.venv-labor/
+
+# Local UI scenarios can contain private document names and screenshots.
+testlauf-*/
+bericht.json
+bericht.json.tmp
+
+# Reviewed synthetic 0.35.1 migration fixtures, never user data.
+!tests/fixtures/migration/saved-searches.json
+!tests/fixtures/migration/v040/saved-searches.json
+!tests/fixtures/migration/v071/saved-searches.json
+!tests/fixtures/migration/pdf-audit.sqlite
+
+# Local task scratch and verification logs.
+/work/
+/translations/*.qm
+
+# Rohprotokolle von Testläufen bleiben lokal; ins Repo nur Zusammenfassung (ab 14.11.2026)
+docs/test-results/**/*.txt
+docs/test-results/**/*.log

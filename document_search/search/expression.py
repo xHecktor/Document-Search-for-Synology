@@ -1,0 +1,461 @@
+"""Parse function calls and legacy search operators into a source-positioned tree."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from datetime import datetime
+import re
+from typing import Union
+
+from ..errors import ConfigurationError
+
+MAX_TEXT = 1024
+MAX_REQUEST = 8192
+MAX_DEPTH = 24
+
+
+@dataclass(frozen=True)
+class OperatorLanguage:
+    names: dict[str, str]
+    separator: str
+
+
+OPERATOR_LANGUAGES = {
+    'de': OperatorLanguage({'OR': 'ODER', 'AND': 'UND', 'NOT': 'NICHT'}, ';'),
+    'en': OperatorLanguage({'OR': 'OR', 'AND': 'AND', 'NOT': 'NOT'}, ';'),
+}
+DEFAULT_LANGUAGE = 'de'
+SYMBOLS = {'&&': 'AND', '||': 'OR', '!': 'NOT', '-': 'NOT', '+': 'REQUIRED'}
+QUOTES = {'"': '"', '„': '“', '“': '”'}
+ESCAPED = re.compile(r'\\(.)', re.DOTALL)
+# O2 point 6: placeholders from the operator hint (`Wort1`, `[Wort2]`, `…`) are never searched.
+PLACEHOLDER = re.compile(r'\[[^\[\]\s]+\]|…|(?:Wort|Word)\d+')
+
+
+def is_placeholder(raw):
+    return bool(PLACEHOLDER.fullmatch(raw))
+
+
+def operator_names(language=DEFAULT_LANGUAGE):
+    return {name: meaning for code in ('en', language)
+            for meaning, name in OPERATOR_LANGUAGES[code].names.items()}
+
+
+def word_operator(text, language=DEFAULT_LANGUAGE):
+    """The legacy operator words require exact uppercase spelling."""
+    return operator_names(language).get(text)
+
+
+@dataclass(frozen=True)
+class Span:
+    start: int
+    end: int
+
+
+@dataclass(frozen=True)
+class Word:
+    span: Span
+    value: str
+    raw: str
+
+
+@dataclass(frozen=True)
+class Phrase:
+    span: Span
+    value: str
+    opening: Span
+    closing: Span | None
+
+
+@dataclass(frozen=True)
+class Function:
+    span: Span
+    operator: str
+    arguments: tuple[Node, ...]
+    form: str
+    operators: tuple[Span, ...] = ()
+    opening: Span | None = None
+    closing: Span | None = None
+    separators: tuple[Span, ...] = ()
+
+
+@dataclass(frozen=True)
+class Group:
+    span: Span
+    child: Node
+    opening: Span
+    closing: Span | None
+
+
+Node = Union[Word, Phrase, Function, Group]
+
+
+@dataclass(frozen=True)
+class Date:
+    span: Span
+    value: str
+    first: datetime
+    last: datetime
+
+
+@dataclass(frozen=True)
+class Diagnostic:
+    code: str
+    message: str
+    span: Span
+    blocking: bool = True
+
+
+class ExpressionError(ConfigurationError):
+    def __init__(self, diagnostic):
+        super().__init__(diagnostic.message)
+        self.diagnostic = diagnostic
+
+
+@dataclass(frozen=True)
+class Token:
+    kind: str
+    span: Span
+    raw: str
+    value: str = ''
+    closed: bool = True
+
+
+@dataclass(frozen=True)
+class Expression:
+    root: Node | None
+    tokens: tuple[Token, ...]
+    diagnostics: tuple[Diagnostic, ...]
+    dates: tuple[Date, ...] = ()
+
+    @property
+    def conditions(self):
+        """Top-level conditions in source order, including extracted dates."""
+        root = self.root
+        if isinstance(root, Function) and root.operator == 'AND' and root.form == 'implicit':
+            nodes = root.arguments
+        else:
+            nodes = (root,) if root is not None else ()
+        return tuple(sorted((*nodes, *self.dates), key=lambda node: node.span.start))
+
+    @property
+    def requires_translation(self):
+        return bool(self.diagnostics) or any(
+            token.kind == 'CALL'
+            or token.kind in {'AND', 'OR', 'NOT'} and token.raw.isalpha() and token.raw != token.kind
+            or token.kind == 'PHRASE' and token.raw[0] != '"'
+            for token in self.tokens
+        )
+
+    @property
+    def placeholders(self):
+        """Spans of hint placeholders typed as words; the tree leaves them out."""
+        return tuple(token.span for token in self.tokens if token.kind == 'WORD' and is_placeholder(token.raw))
+
+    @property
+    def has_operators(self):
+        return any(token.kind in {'CALL', 'AND', 'OR', 'NOT', 'REQUIRED', 'LP', 'RP'}
+                   or any(char in token.raw for char in '()*?+!|&') for token in self.tokens)
+
+    def require_valid(self):
+        for diagnostic in self.diagnostics:
+            if diagnostic.blocking:
+                raise ExpressionError(diagnostic)
+        return self
+
+    def terms(self):
+        """Yield the word and phrase nodes in source order with their negation state."""
+        def visit(node, excluded):
+            if isinstance(node, (Word, Phrase)):
+                yield node, excluded
+            elif isinstance(node, Group):
+                yield from visit(node.child, excluded)
+            elif isinstance(node, Function):
+                for argument in node.arguments:
+                    yield from visit(argument, excluded ^ (node.operator == 'NOT'))
+
+        yield from visit(self.root, False)
+
+    def groups(self):
+        """Outermost parenthesized regions, whether typed as calls or groups."""
+        depth = 0
+        for index, token in enumerate(self.tokens):
+            if token.kind == 'LP':
+                if depth == 0:
+                    previous = self.tokens[index - 1] if index else None
+                    start = previous.span.start if previous and previous.kind == 'CALL' else token.span.start
+                depth += 1
+            elif token.kind == 'RP' and depth:
+                depth -= 1
+                if depth == 0:
+                    yield Span(start, token.span.end)
+        if depth:
+            yield Span(start, self.tokens[-1].span.end)
+
+    def boolean_spans(self):
+        """Conditions whose dates are operands of an explicit operator."""
+        for node in self.conditions:
+            if isinstance(node, Function) and node.form in {'infix', 'prefix'}:
+                yield node.span
+
+
+def _fail(code, message, span):
+    raise ExpressionError(Diagnostic(code, message, span))
+
+
+def _scan(text, language, tokens, diagnostics, *, native, legacy):
+    names = operator_names(language)
+    functions = not (native or legacy)
+    separator = OPERATOR_LANGUAGES[language].separator if functions else None
+    quotes = {'"': '"'} if legacy else QUOTES
+    groups = []
+    calls = 0
+    index = 0
+    while index < len(text):
+        start = index
+        char = text[index]
+        pair = text[index:index + 2]
+        if char.isspace():
+            index += 1
+            continue
+        index += 1
+        value = ''
+        closed = True
+        if pair in ('&&', '||'):
+            index += 1
+            kind = SYMBOLS[pair]
+        elif char in SYMBOLS:
+            kind = SYMBOLS[char]
+        elif char == '(':
+            kind = 'LP'
+            previous = tokens[-1] if tokens else None
+            name = previous if previous and (previous.kind == 'CALL' or previous.raw in names) else None
+            groups.append(name)
+            calls += bool(name and name.kind == 'CALL')
+        elif char == ')':
+            kind = 'RP'
+            if groups:
+                name = groups.pop()
+                calls -= bool(name and name.kind == 'CALL')
+        elif groups and char == separator:
+            name = groups[-1]
+            if name is None or name.kind != 'CALL':
+                _separator_outside_call(name, separator, Span(start, index))
+            kind = 'SEP'
+        elif calls and char == ',':
+            kind = 'COMMA'
+        elif char in quotes:
+            kind = 'PHRASE'
+            while index < len(text) and text[index] != quotes[char]:
+                index = _advance(text, index)
+            value = ESCAPED.sub(r'\1', text[start + 1:index])
+            closed = index < len(text)
+            if not value.strip():
+                _fail('empty_phrase', 'Eine Suchphrase ist leer', Span(start, index + closed))
+            if closed:
+                index += 1
+            else:
+                diagnostics.append(Diagnostic('quote_completed', 'Anführungszeichen ergänzt',
+                                              Span(start, start + 1), False))
+        else:
+            index = start
+            while index < len(text):
+                char = text[index]
+                if (char.isspace() or char in '()' or char in quotes
+                        or text[index:index + 2] in ('&&', '||')
+                        or (groups and char == separator) or (calls and char == ',')):
+                    break
+                index = _advance(text, index)
+            raw = text[start:index]
+            value = ESCAPED.sub(r'\1', raw)
+            meaning = names.get(raw)
+            if functions and meaning and text[index:index + 1] == '(':
+                kind, value = 'CALL', meaning
+            else:
+                kind = meaning or 'WORD'
+        tokens.append(Token(kind, Span(start, index), text[start:index], value, closed))
+
+
+def _separator_outside_call(name, separator, span):
+    message = f'„{separator}“ ist nur als Argumenttrenner in einer Funktion erlaubt'
+    if name is not None:
+        arguments = '…' if name.kind == 'NOT' else f'…{separator} …'
+        message = f'Für die Funktion die Klammer direkt nach {name.raw} schreiben: {name.raw}({arguments})'
+    _fail('separator_outside_call', message, span)
+
+
+def _advance(text, index):
+    if text[index] != '\\':
+        return index + 1
+    if index + 1 == len(text):
+        _fail('escape', 'Ein Escape-Zeichen benötigt ein folgendes Zeichen', Span(index, index + 1))
+    return index + 2
+
+
+class _Parser:
+    def __init__(self, tokens, end, language, diagnostics):
+        self.tokens = iter((*tokens, Token('END', Span(end, end), '')))
+        self.current = next(self.tokens)
+        self.language = OPERATOR_LANGUAGES[language]
+        self.diagnostics = diagnostics
+
+    def take(self):
+        token = self.current
+        self.current = next(self.tokens)
+        return token
+
+    def parse(self):
+        if self.current.kind == 'END':
+            return None
+        root = self.disjunction(0)
+        if self.current.kind != 'END':
+            self.expected_operand(self.current)
+        return root
+
+    def disjunction(self, depth):
+        arguments = [self.conjunction(depth)]
+        operators = []
+        while self.current.kind == 'OR':
+            token = self.take()
+            operators.append(token.span)
+            arguments.append(self.conjunction(depth, token))
+        return self.combine('OR', arguments, operators)
+
+    def conjunction(self, depth, preceding=None):
+        arguments = [self.operand(depth, preceding)]
+        operators = []
+        while self.current.kind in {'AND', 'WORD', 'PHRASE', 'CALL', 'LP', 'NOT', 'REQUIRED'}:
+            token = self.take() if self.current.kind == 'AND' else None
+            if token:
+                operators.append(token.span)
+            arguments.append(self.operand(depth, token))
+        return self.combine('AND', arguments, operators)
+
+    @staticmethod
+    def combine(operator, arguments, operators):
+        if len(arguments) == 1:
+            return arguments[0]
+        span = Span(arguments[0].span.start, arguments[-1].span.end)
+        return Function(span, operator, tuple(arguments), 'infix' if operators else 'implicit', tuple(operators))
+
+    def operand(self, depth, preceding=None):
+        token = self.current
+        if depth > MAX_DEPTH:
+            _fail('depth', 'Die Suchbedingung ist zu tief verschachtelt', token.span)
+        kind = token.kind
+        if kind == 'WORD':
+            self.take()
+            return Word(token.span, token.value, token.raw)
+        if kind == 'PHRASE':
+            self.take()
+            return Phrase(token.span, token.value, Span(token.span.start, token.span.start + 1),
+                          Span(token.span.end - 1, token.span.end) if token.closed else None)
+        if kind in {'NOT', 'REQUIRED'}:
+            self.take()
+            child = self.operand(depth + 1, token)
+            return Function(Span(token.span.start, child.span.end), kind, (child,), 'prefix', (token.span,))
+        if kind == 'LP':
+            self.take()
+            child = self.disjunction(depth + 1)
+            closing, end = self.close(token)
+            return Group(Span(token.span.start, end), child, token.span, closing)
+        if kind == 'CALL':
+            return self.call(depth)
+        self.expected_operand(token, preceding)
+
+    def call(self, depth):
+        name, opening = self.take(), self.take()
+        if self.current.kind in {'RP', 'END', 'SEP'}:
+            _fail('empty_argument', f'{name.raw} erwartet ein Suchwort als Argument',
+                  opening.span if self.current.kind == 'END' else self.current.span)
+        arguments = [self.disjunction(depth + 1)]
+        separators = []
+        while self.current.kind == 'SEP':
+            separator = self.take()
+            if name.value == 'NOT':
+                names = self.language.names
+                example = f'{names["NOT"]}({names["OR"]}(…{self.language.separator} …))'
+                _fail('not_arity', f'{name.raw} erwartet ein Argument. Für „weder noch“: {example}',
+                      separator.span)
+            if self.current.kind in {'RP', 'END', 'SEP'}:
+                _fail('empty_argument', f'{name.raw} erwartet ein Suchwort als Argument',
+                      self.current.span if self.current.kind == 'SEP' else separator.span)
+            separators.append(separator.span)
+            arguments.append(self.disjunction(depth + 1))
+        closing, end = self.close(opening)
+        return Function(Span(name.span.start, end), name.value, tuple(arguments), 'call', (name.span,),
+                        opening.span, closing, tuple(separators))
+
+    def close(self, opening):
+        if self.current.kind == 'RP':
+            token = self.take()
+            return token.span, token.span.end
+        if self.current.kind == 'END':
+            self.diagnostics.append(Diagnostic('paren_completed', 'Klammer ergänzt', opening.span, False))
+            return None, self.current.span.end
+        self.expected_operand(self.current)
+
+    def expected_operand(self, token, preceding=None):
+        if token.kind == 'COMMA':
+            _fail('separator', f'Argumente mit {self.language.separator} trennen', token.span)
+        if preceding and token.kind in {'END', 'RP', 'SEP'}:
+            token = preceding
+        if token.kind == 'RP':
+            _fail('unexpected_close', 'Schließende Klammer ohne öffnende Suchbedingung', token.span)
+        label = f'„{token.raw}“' if token.raw else 'Suchoperator'
+        _fail('missing_operand', f'{label} ohne passenden Suchbegriff', token.span)
+
+
+def _without_placeholders(node):
+    if node is None or isinstance(node, Phrase):
+        return node
+    if isinstance(node, Word):
+        return None if is_placeholder(node.raw) else node
+    if isinstance(node, Group):
+        child = _without_placeholders(node.child)
+        return None if child is None else replace(node, child=child)
+    arguments = tuple(argument for argument in map(_without_placeholders, node.arguments) if argument is not None)
+    if not arguments:
+        return None
+    if len(arguments) == 1 and node.form in {'infix', 'implicit'}:
+        return arguments[0]
+    return replace(node, arguments=arguments) if arguments != node.arguments else node
+
+
+def parse_expression(text, *, language=DEFAULT_LANGUAGE, dates=False, now=None, native=False, legacy=False,
+                     _masked=False):
+    """Parse user input or an already compiled NAS keyword."""
+    limit = MAX_REQUEST if native else MAX_TEXT
+    if not isinstance(text, str) or len(text) > limit:
+        span = Span(limit, len(text)) if isinstance(text, str) else Span(0, 0)
+        return Expression(None, (), (Diagnostic('text_limit', f'Suchtext darf höchstens {limit} Zeichen enthalten', span),))
+    tokens, diagnostics = [], []
+    try:
+        _scan(text, language, tokens, diagnostics, native=native, legacy=legacy)
+        root = _Parser(tokens, len(text), language, diagnostics).parse()
+        if not native and root is not None:
+            pruned = _without_placeholders(root)
+            if pruned is None and not _masked:
+                first = next(token for token in tokens if token.kind == 'WORD' and is_placeholder(token.raw))
+                _fail('placeholder', 'Platzhalter durch Suchwörter ersetzen', first.span)
+            root = pruned
+    except ExpressionError as error:
+        root = None
+        diagnostics.append(error.diagnostic)
+    expression = Expression(root, tuple(tokens), tuple(diagnostics))
+    if native or not dates or root is None:
+        return expression
+
+    from .native_time import expression_dates
+
+    found = tuple(expression_dates(text, now=now, legacy=legacy))
+    if not found:
+        return expression
+    masked = list(text)
+    for date in found:
+        start, end = date.span.start, date.span.end
+        masked[start:end] = ' ' * (end - start)
+    filtered = parse_expression(''.join(masked), language=language, legacy=legacy, _masked=True)
+    if any(diagnostic.blocking for diagnostic in filtered.diagnostics):
+        return expression
+    return replace(filtered, dates=found)

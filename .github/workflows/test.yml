@@ -1,0 +1,178 @@
+name: Tests, OCR and Windows installer
+# Public repository: standard runners are free, so every pull request runs Linux and Windows.
+# The installer is built for release tags, manual runs and pull requests labelled release-preflight.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: sds-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  privacy:
+    # Private terms come from a repository secret; pull requests from forks get only the general patterns.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check for private data
+        run: python scripts/privacy_check.py
+        env:
+          SDS_PRIVATE_BEGRIFFE: ${{ secrets.SDS_PRIVATE_BEGRIFFE }}
+
+  test:
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 60 || 45 }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.12']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install Qt system libraries on Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libegl1 libhunspell-1.7-0
+      - name: Provide Windows fonts for Qt offscreen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: '"QT_QPA_FONTDIR=$env:WINDIR\Fonts" >> $env:GITHUB_ENV'
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - run: python scripts/check_version.py
+        env:
+          SDS_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - name: All test modules in fresh processes
+        # Timing-sensitive modules from tests/seriell.txt run one by one.
+        run: python scripts/run_test_modules.py --jobs auto --slowest 15
+        env:
+          QT_QPA_PLATFORM: offscreen
+      - name: Program self-test before packaging
+        if: runner.os == 'Windows'
+        run: python main.py --self-test --self-test-report "${{ runner.temp }}/source-self-test.json" --settings "${{ runner.temp }}/source-self-test-settings.json"
+        env:
+          QT_QPA_PLATFORM: offscreen
+          XDG_CACHE_HOME: ${{ runner.temp }}/source-self-test-cache
+      - name: Check the Windows starter with installation
+        if: runner.os == 'Windows'
+        run: .\start.cmd --no-update --prepare-only
+      - run: python scripts/smoke_ui.py
+        env:
+          QT_QPA_PLATFORM: offscreen
+          XDG_CACHE_HOME: ${{ runner.temp }}/synology-document-search-cache
+      - run: python scripts/build_source.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prototype-${{ matrix.os }}-${{ matrix.python }}
+          path: |
+            dist/*.zip
+            dist/prototype-demo.png
+
+  ocr-integration:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - name: Native Linux OCR components
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libegl1 libhunspell-1.7-0 tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng
+          python -m pip install ocrmypdf==17.13.0
+      - name: Native Windows OCR components (separate from the installer)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install tesseract --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Tesseract installation failed.' }
+          # Chocolatey updates the machine PATH, not this already running shell.
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:Path
+          python -m pip install ocrmypdf==17.13.0
+          if ($LASTEXITCODE -ne 0) { throw 'OCRmyPDF installation failed.' }
+          python scripts/install_ocr_language.py
+      - name: Real OCR and protection cases without NAS access
+        run: python scripts/run_tests.py
+        env:
+          SDS_REQUIRE_OCR: '1'
+          SDS_TEST_PATTERN: test_ocr.py
+          QT_QPA_PLATFORM: offscreen
+          XDG_CACHE_HOME: ${{ runner.temp }}/ocr-fixture-cache
+
+  windows-installer:
+    # Only deliberately labelled release-preparation PRs build an installer.
+    # Publication still requires a release tag and all existing safety gates.
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'release-preflight'))
+    needs: [privacy, test, ocr-integration]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install --require-hashes -r requirements.lock -r requirements-build.lock
+      - name: Native Windows x64 packaging
+        run: python scripts/build_windows.py
+      - name: Install, start without Python on PATH, uninstall
+        shell: pwsh
+        run: |
+          $installer=(Get-ChildItem dist/*-Windows-x64.exe).FullName
+          ./scripts/smoke_installer.ps1 -Installer $installer -ReportDirectory "$env:RUNNER_TEMP/sds-installer-smoke"
+      - name: Installer test report
+        if: always()
+        shell: pwsh
+        run: |
+          $report="$env:RUNNER_TEMP/sds-installer-smoke/installer-smoke.json"
+          if (Test-Path $report) { Get-Content $report | Out-File -Append $env:GITHUB_STEP_SUMMARY }
+          $app="$env:RUNNER_TEMP/sds-installer-smoke/app-smoke.json"
+          if (Test-Path $app) { Get-Content $app; Get-Content $app | Out-File -Append $env:GITHUB_STEP_SUMMARY }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-x64-installer
+          path: |
+            dist/*-Windows-x64.exe
+            dist/SHA256SUMS
+            dist/build-manifest.json
+            ${{ runner.temp }}/sds-installer-smoke/*.json
+            ${{ runner.temp }}/sds-installer-smoke/*.log
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [privacy, test, ocr-integration, windows-installer]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-x64-installer
+          path: release-assets
+      - name: Publish the tested installer as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/publish_release.py --tag "$GITHUB_REF_NAME" --assets release-assets

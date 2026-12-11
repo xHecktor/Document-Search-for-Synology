@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "schritte": [
+    {
+      "aktion": "einstellung",
+      "schluessel": "load_step",
+      "wert": 0
+    },
+    {
+      "aktion": "einstellung",
+      "schluessel": "expand_default",
+      "wert": false
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "Rechnung"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "timeout_s": 60,
+      "nur_messen": true,
+      "vergleich": "basis"
+    },
+    {
+      "aktion": "einstellung",
+      "schluessel": "expand_default",
+      "wert": true
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "Rechnung"
+    },
+    {
+      "aktion": "protokoll_pruefen",
+      "ereignisse": [
+        "ui_stall",
+        "vocabulary_foreground"
+      ],
+      "hoechstens": 0,
+      "zuruecksetzen": true
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "treffer_mindestens": 1,
+      "timeout_s": 3
+    },
+    {
+      "aktion": "warten_bis",
+      "timeout_s": 60,
+      "nur_messen": true,
+      "vergleich": "erweitert"
+    },
+    {
+      "aktion": "protokoll_pruefen",
+      "ereignisse": [
+        "ui_stall",
+        "qt_ui_event",
+        "related_rows_update",
+        "result_table_paint"
+      ],
+      "hoechstens": 0,
+      "ab_ms": 200
+    },
+    {
+      "aktion": "protokoll_pruefen",
+      "ereignisse": [
+        "vocabulary_foreground"
+      ],
+      "hoechstens": 0,
+      "ab_ms": 50
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "invoice"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "timeout_s": 60,
+      "nur_messen": true
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "Angebot"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "timeout_s": 60,
+      "nur_messen": true
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "Vertrag"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "timeout_s": 60,
+      "nur_messen": true
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "Rechnung"
+    },
+    {
+      "aktion": "protokoll_pruefen",
+      "ereignisse": [
+        "ui_stall",
+        "vocabulary_foreground"
+      ],
+      "hoechstens": 0,
+      "zuruecksetzen": true
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "treffer_mindestens": 1,
+      "timeout_s": 10
+    },
+    {
+      "aktion": "warten_bis",
+      "timeout_s": 60,
+      "nur_messen": true
+    },
+    {
+      "aktion": "protokoll_pruefen",
+      "ereignisse": [
+        "ui_stall",
+        "result_table_paint"
+      ],
+      "hoechstens": 0,
+      "ab_ms": 200
+    },
+    {
+      "aktion": "protokoll_pruefen",
+      "ereignisse": [
+        "vocabulary_foreground"
+      ],
+      "hoechstens": 0,
+      "ab_ms": 50
+    },
+    {
+      "aktion": "oberflaeche",
+      "bereich": "fenster_pruefen",
+      "name": "aehnliche_begriffe",
+      "hoechstens_ms": 800
+    },
+    {
+      "aktion": "oberflaeche",
+      "bereich": "einstellungen",
+      "seite": "programs",
+      "hoechstens_ms": 800
+    },
+    {
+      "aktion": "oberflaeche",
+      "bereich": "einstellungen",
+      "seite": "search",
+      "hoechstens_ms": 800
+    },
+    {
+      "aktion": "woerterbuch_programme"
+    },
+    {
+      "aktion": "ocr_automatisch"
+    },
+    {
+      "aktion": "einstellungen_hoehe",
+      "seite": "processing"
+    },
+    {
+      "aktion": "wortformen_ohne_woerterbuch"
+    },
+    {
+      "aktion": "ocr_zeichenzuordnung"
+    },
+    {
+      "aktion": "libreoffice_thesauri"
+    },
+    {
+      "aktion": "einstellungen_hoehe",
+      "seite": "search"
+    },
+    {
+      "aktion": "oberflaeche",
+      "bereich": "fenster_pruefen",
+      "name": "lizenzen"
+    },
+    {
+      "aktion": "oberflaeche",
+      "bereich": "pdf_pruefung",
+      "vorschau": true,
+      "unlesbarer_text": true,
+      "hoechstens_ms": 800,
+      "ablageformular": true,
+      "markierungskopf": true
+    },
+    {
+      "aktion": "oberflaeche",
+      "bereich": "pdf_pruefung",
+      "vorschau": false,
+      "markierungskopf": true
+    },
+    {
+      "aktion": "oberflaeche",
+      "bereich": "pdf_pruefung",
+      "vorschau": false,
+      "markierungskopf": true
+    },
+    {
+      "aktion": "oberflaeche",
+      "bereich": "pdf_pruefung",
+      "vorschau": false,
+      "markierungskopf": true
+    },
+    {
+      "aktion": "woerterbuch_vorschlaege"
+    },
+    {
+      "aktion": "openthesaurus_synonyme"
+    },
+    {
+      "aktion": "treffer_nachladen_3000"
+    },
+    {
+      "aktion": "rechtschreibkorrektur"
+    },
+    {
+      "aktion": "suchfeld_tippen"
+    },
+    {
+      "aktion": "bedeutungsgruppen"
+    },
+    {
+      "aktion": "start_eingabe"
+    },
+    {
+      "aktion": "begriffe_unveraendert"
+    }
+  ]
+}

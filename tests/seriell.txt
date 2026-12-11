@@ -1,0 +1,21 @@
+# Teil O (Auftrag 42): Module, die Abstände, Pixel oder Zeiten messen, laufen
+# bei --jobs > 1 nach dem parallelen Block einzeln nacheinander.
+# Ein Modul je Zeile, Grund nach dem #.
+test_nacharbeit_0421.py  # Höhen und Bildlauf der Einstellungsseiten nach dem Layout
+test_sichtung_35b.py  # misst Geometrie nach stabilen Layout-Durchläufen
+test_testlauf_wait.py  # misst den Durchsatz eines Hintergrund-Threads (Runde nach 0461b, 7)
+test_rechtschreibung_daten.py  # misst Zeit je Wort und ui_stall beim Tippen (Teil S-a)
+test_rechtschreibung_s.py  # misst die größte Unterbrechung des Hauptthreads bei der Vorschlagssuche
+test_suchwoerter_sb.py  # misst Lücken im GUI-Thread beim Nachladen und Zeichenzeit (Runde S-b1)
+test_haenger_0500a.py  # unterscheidet künstliche 300-ms-Hänger über die Zeitmessung des Wächters (Q-a)
+test_haenger_0500b.py  # misst die GUI-Zeitgrenzen beim Nachladen und Sortieren (Q-b)
+test_fundstelle_0550.py  # misst die 100-ms-Grenze beim Laden und Wechseln der Vorschau (Z2)
+test_optional_ocr_ui.py  # misst 250 ms für Suche und GUI-Takt bei blockierter Programmprüfung
+test_optional_office_ui.py  # dieselbe Zeitgrenze bei blockierter Office-Prüfung
+test_ocr_engine_ui_278.py  # dieselbe Zeitgrenze beim blockierten PaddleOCR-Setup
+test_transfers_ui.py  # misst GUI-Takt und Suche bei blockierten Übertragungen
+test_paginierung_277.py  # misst die 250-ms-Grenze zwischen GUI-Takten
+test_terms_0391.py  # misst Aufbau und Suche mit 150.000 Wörterbucheinträgen
+test_startbild_plan_0500c.py  # misst Schließen und Startdauer über eigene Prozesse
+test_sortierung_34.py  # misst die Zeit bis zum ersten Bild der Einstellungen (400 ms, Auftrag 44 S)
+test_auftrag44_v4.py  # Dauer des Sprungs zu einem Wort in 100.000 Wörtern, größter Hänger

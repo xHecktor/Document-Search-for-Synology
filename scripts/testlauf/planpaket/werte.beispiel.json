@@ -1,0 +1,21 @@
+{
+  "SEARCH_GENERAL": "SDS Beispiel Suchbegriff",
+  "SEARCH_SECOND": "SDS weiteres Beispiel",
+  "SEARCH_PHRASE": "SDS Beispiel Phrase",
+  "LABEL_A": "SDS Musterlabel Eins",
+  "LABEL_B": "SDS Musterlabel Zwei",
+  "LABEL_C": "SDS Musterlabel Drei",
+  "LABEL_D": "SDS Musterlabel Vier",
+  "TEXT_NAME": "SDS-Beispiel.txt",
+  "PHOTO_STEM": "SDS-Beispiel-Foto",
+  "PHOTO_NAME": "SDS-Beispiel-Foto.jpg",
+  "PHOTO_FOLDER_HINT": "SDS-Testdaten/Beispiele",
+  "DRIVE_PDF_STEM": "SDS-Beispiel-PDF",
+  "DRIVE_PDF_NAME": "SDS-Beispiel-PDF.pdf",
+  "PDF_SEARCH_WORD": "Beispiel",
+  "DRIVE_IMAGE_STEM": "SDS-Beispiel-Drive-Bild",
+  "DRIVE_IMAGE_NAME": "SDS-Beispiel-Drive-Bild.jpg",
+  "SEARCH_OTHER": "SDS-Beispiel-Anderer-Begriff",
+  "SEARCH_BOOK": "SDS-Beispiel-Buchtitel",
+  "SEARCH_MANY_IMAGES": "SDS-Beispiel-Viele-Bilder"
+}

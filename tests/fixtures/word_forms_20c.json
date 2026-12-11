@@ -1,0 +1,574 @@
+{
+  "dictionary_words": [
+    "Müller",
+    "Straße",
+    "Kündigung",
+    "Häuser",
+    "Konten",
+    "Kontos",
+    "Dateien",
+    "Verträge",
+    "Rechnungen",
+    "Kündigungen",
+    "Impfungen",
+    "Versicherungen",
+    "Arbeitsverträge",
+    "Briefe",
+    "Lehrerinnen",
+    "Ergebnisse",
+    "Themen",
+    "Themas",
+    "Gärten",
+    "Kinder",
+    "Banken",
+    "Bänke",
+    "Väter",
+    "Mäntel",
+    "Bilder",
+    "Bücher",
+    "Felder",
+    "Gelder",
+    "Länder",
+    "Steuerbescheinigungen",
+    "Quellen",
+    "Hunde",
+    "Tage",
+    "Städte",
+    "Nächte",
+    "Äpfel",
+    "Bäche",
+    "Bäume",
+    "Füße",
+    "Hände",
+    "Köpfe",
+    "Wände",
+    "Wörter",
+    "Zähne",
+    "Straßen"
+  ],
+  "cases": [
+    {
+      "word": "Haus",
+      "without_dictionary": [
+        "Häuser",
+        "Haeuser"
+      ],
+      "with_dictionary": [
+        "Häuser",
+        "Haeuser"
+      ]
+    },
+    {
+      "word": "Mueller",
+      "without_dictionary": [],
+      "with_dictionary": [
+        "Müller"
+      ]
+    },
+    {
+      "word": "Strasse",
+      "without_dictionary": [
+        "Strassen"
+      ],
+      "with_dictionary": [
+        "Straßen",
+        "Strassen",
+        "Straße"
+      ]
+    },
+    {
+      "word": "Konto",
+      "without_dictionary": [
+        "Konten",
+        "Kontos"
+      ],
+      "with_dictionary": [
+        "Konten",
+        "Kontos"
+      ]
+    },
+    {
+      "word": "Datei",
+      "without_dictionary": [
+        "Dateien"
+      ],
+      "with_dictionary": [
+        "Dateien"
+      ]
+    },
+    {
+      "word": "Vertrag",
+      "without_dictionary": [
+        "Verträge",
+        "Vertraege"
+      ],
+      "with_dictionary": [
+        "Verträge",
+        "Vertraege"
+      ]
+    },
+    {
+      "word": "Rechnung",
+      "without_dictionary": [
+        "Rechnungen"
+      ],
+      "with_dictionary": [
+        "Rechnungen"
+      ]
+    },
+    {
+      "word": "Kündigung",
+      "without_dictionary": [
+        "Kündigungen",
+        "Kuendigungen",
+        "Kuendigung"
+      ],
+      "with_dictionary": [
+        "Kündigungen",
+        "Kuendigungen",
+        "Kuendigung"
+      ]
+    },
+    {
+      "word": "Impfung",
+      "without_dictionary": [
+        "Impfungen"
+      ],
+      "with_dictionary": [
+        "Impfungen"
+      ]
+    },
+    {
+      "word": "Versicherung",
+      "without_dictionary": [
+        "Versicherungen"
+      ],
+      "with_dictionary": [
+        "Versicherungen"
+      ]
+    },
+    {
+      "word": "Arbeitsvertrag",
+      "without_dictionary": [
+        "Arbeitsverträge",
+        "Arbeitsvertraege"
+      ],
+      "with_dictionary": [
+        "Arbeitsverträge",
+        "Arbeitsvertraege"
+      ]
+    },
+    {
+      "word": "Brief",
+      "without_dictionary": [
+        "Briefe"
+      ],
+      "with_dictionary": [
+        "Briefe"
+      ]
+    },
+    {
+      "word": "Lehrerin",
+      "without_dictionary": [
+        "Lehrerinnen"
+      ],
+      "with_dictionary": [
+        "Lehrerinnen"
+      ]
+    },
+    {
+      "word": "Ergebnis",
+      "without_dictionary": [
+        "Ergebnisse"
+      ],
+      "with_dictionary": [
+        "Ergebnisse"
+      ]
+    },
+    {
+      "word": "Thema",
+      "without_dictionary": [
+        "Themen",
+        "Themas"
+      ],
+      "with_dictionary": [
+        "Themen",
+        "Themas"
+      ]
+    },
+    {
+      "word": "Garten",
+      "without_dictionary": [
+        "Gärten",
+        "Gaerten"
+      ],
+      "with_dictionary": [
+        "Gärten",
+        "Gaerten"
+      ]
+    },
+    {
+      "word": "Kind",
+      "without_dictionary": [
+        "Kinder"
+      ],
+      "with_dictionary": [
+        "Kinder"
+      ]
+    },
+    {
+      "word": "Bank",
+      "without_dictionary": [
+        "Banken",
+        "Bänke",
+        "Baenke"
+      ],
+      "with_dictionary": [
+        "Banken",
+        "Bänke",
+        "Baenke"
+      ]
+    },
+    {
+      "word": "Müller",
+      "without_dictionary": [
+        "Mueller"
+      ],
+      "with_dictionary": [
+        "Mueller"
+      ]
+    },
+    {
+      "word": "Vater",
+      "without_dictionary": [
+        "Väter",
+        "Vaeter"
+      ],
+      "with_dictionary": [
+        "Väter",
+        "Vaeter"
+      ]
+    },
+    {
+      "word": "Mantel",
+      "without_dictionary": [
+        "Mäntel",
+        "Maentel"
+      ],
+      "with_dictionary": [
+        "Mäntel",
+        "Maentel"
+      ]
+    },
+    {
+      "word": "Bild",
+      "without_dictionary": [
+        "Bilder"
+      ],
+      "with_dictionary": [
+        "Bilder"
+      ]
+    },
+    {
+      "word": "Buch",
+      "without_dictionary": [
+        "Bücher",
+        "Buecher"
+      ],
+      "with_dictionary": [
+        "Bücher",
+        "Buecher"
+      ]
+    },
+    {
+      "word": "Feld",
+      "without_dictionary": [
+        "Felder"
+      ],
+      "with_dictionary": [
+        "Felder"
+      ]
+    },
+    {
+      "word": "Geld",
+      "without_dictionary": [
+        "Gelder"
+      ],
+      "with_dictionary": [
+        "Gelder"
+      ]
+    },
+    {
+      "word": "Land",
+      "without_dictionary": [
+        "Länder",
+        "Laender"
+      ],
+      "with_dictionary": [
+        "Länder",
+        "Laender"
+      ]
+    },
+    {
+      "word": "Steuerbescheinigung",
+      "without_dictionary": [
+        "Steuerbescheinigungen"
+      ],
+      "with_dictionary": [
+        "Steuerbescheinigungen"
+      ]
+    },
+    {
+      "word": "Feuer",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Bauer",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Mauer",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Quelle",
+      "without_dictionary": [
+        "Quellen"
+      ],
+      "with_dictionary": [
+        "Quellen"
+      ]
+    },
+    {
+      "word": "Aktuell",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Israel",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Michael",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Poet",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Neues",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Abenteuer",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Hund",
+      "without_dictionary": [
+        "Hunde"
+      ],
+      "with_dictionary": [
+        "Hunde"
+      ]
+    },
+    {
+      "word": "Tag",
+      "without_dictionary": [
+        "Tage"
+      ],
+      "with_dictionary": [
+        "Tage"
+      ]
+    },
+    {
+      "word": "Wagen",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Lehrer",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Zimmer",
+      "without_dictionary": [],
+      "with_dictionary": []
+    },
+    {
+      "word": "Stadt",
+      "without_dictionary": [
+        "Städte",
+        "Staedte"
+      ],
+      "with_dictionary": [
+        "Städte",
+        "Staedte"
+      ]
+    },
+    {
+      "word": "Nacht",
+      "without_dictionary": [
+        "Nächte",
+        "Naechte"
+      ],
+      "with_dictionary": [
+        "Nächte",
+        "Naechte"
+      ]
+    },
+    {
+      "word": "Apfel",
+      "without_dictionary": [
+        "Äpfel",
+        "Aepfel"
+      ],
+      "with_dictionary": [
+        "Äpfel",
+        "Aepfel"
+      ]
+    },
+    {
+      "word": "Bach",
+      "without_dictionary": [
+        "Bäche",
+        "Baeche"
+      ],
+      "with_dictionary": [
+        "Bäche",
+        "Baeche"
+      ]
+    },
+    {
+      "word": "Baum",
+      "without_dictionary": [
+        "Bäume",
+        "Baeume"
+      ],
+      "with_dictionary": [
+        "Bäume",
+        "Baeume"
+      ]
+    },
+    {
+      "word": "Fuß",
+      "without_dictionary": [
+        "Füße",
+        "Fuesse",
+        "Fuss"
+      ],
+      "with_dictionary": [
+        "Füße",
+        "Fuesse",
+        "Fuss"
+      ]
+    },
+    {
+      "word": "Hand",
+      "without_dictionary": [
+        "Hände",
+        "Haende"
+      ],
+      "with_dictionary": [
+        "Hände",
+        "Haende"
+      ]
+    },
+    {
+      "word": "Kopf",
+      "without_dictionary": [
+        "Köpfe",
+        "Koepfe"
+      ],
+      "with_dictionary": [
+        "Köpfe",
+        "Koepfe"
+      ]
+    },
+    {
+      "word": "Wand",
+      "without_dictionary": [
+        "Wände",
+        "Waende"
+      ],
+      "with_dictionary": [
+        "Wände",
+        "Waende"
+      ]
+    },
+    {
+      "word": "Wort",
+      "without_dictionary": [
+        "Wörter",
+        "Woerter"
+      ],
+      "with_dictionary": [
+        "Wörter",
+        "Woerter"
+      ]
+    },
+    {
+      "word": "Zahn",
+      "without_dictionary": [
+        "Zähne",
+        "Zaehne"
+      ],
+      "with_dictionary": [
+        "Zähne",
+        "Zaehne"
+      ]
+    },
+    {
+      "word": "Äpfel",
+      "without_dictionary": [
+        "Aepfel"
+      ],
+      "with_dictionary": [
+        "Aepfel"
+      ]
+    },
+    {
+      "word": "Ärger",
+      "without_dictionary": [
+        "Aerger"
+      ],
+      "with_dictionary": [
+        "Aerger"
+      ]
+    },
+    {
+      "word": "Kuendigung",
+      "without_dictionary": [
+        "Kuendigungen"
+      ],
+      "with_dictionary": [
+        "Kündigungen",
+        "Kuendigungen",
+        "Kündigung"
+      ]
+    },
+    {
+      "word": "Straße",
+      "without_dictionary": [
+        "Straßen",
+        "Strassen",
+        "Strasse"
+      ],
+      "with_dictionary": [
+        "Straßen",
+        "Strassen",
+        "Strasse"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "schritte": [
+    {
+      "aktion": "einstellung",
+      "schluessel": "include_drive_shared",
+      "wert": true
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "{{SEARCH_GENERAL}}"
+    },
+    {
+      "aktion": "filter_hinzufuegen",
+      "feld": "SYNOMDOwnerUserID",
+      "operator": "is_not",
+      "wert": "0"
+    },
+    {
+      "aktion": "alle_filter"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "unvollstaendig",
+      "grund_enthaelt": "Besitzer",
+      "timeout_s": 90
+    }
+  ]
+}

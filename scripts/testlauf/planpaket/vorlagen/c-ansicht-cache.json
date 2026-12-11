@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "schritte": [
+    {
+      "aktion": "einstellung",
+      "schluessel": "include_drive_shared",
+      "wert": true
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "{{SEARCH_MANY_IMAGES}}"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "treffer_mindestens": 100,
+      "timeout_s": 120
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "details"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "fundstellen"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "kacheln_mittel"
+    },
+    {
+      "aktion": "scrollen",
+      "richtung": "runter",
+      "seiten": 4,
+      "warten_ms": 350
+    },
+    {
+      "aktion": "warten_bis",
+      "treffer_mindestens": 100,
+      "timeout_s": 120
+    },
+    {
+      "aktion": "scrollen",
+      "richtung": "hoch",
+      "seiten": 4,
+      "warten_ms": 350
+    },
+    {
+      "aktion": "warten_bis",
+      "treffer_mindestens": 100,
+      "timeout_s": 120
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "kacheln_gross"
+    },
+    {
+      "aktion": "scrollen",
+      "richtung": "runter",
+      "seiten": 4,
+      "warten_ms": 350
+    },
+    {
+      "aktion": "warten_bis",
+      "treffer_mindestens": 100,
+      "timeout_s": 120
+    },
+    {
+      "aktion": "scrollen",
+      "richtung": "hoch",
+      "seiten": 4,
+      "warten_ms": 350
+    },
+    {
+      "aktion": "warten_bis",
+      "treffer_mindestens": 100,
+      "timeout_s": 120
+    },
+    {
+      "aktion": "screenshot",
+      "name": "01-kacheln-gross"
+    },
+    {
+      "aktion": "scrollen",
+      "richtung": "runter",
+      "seiten": 4,
+      "warten_ms": 350
+    },
+    {
+      "aktion": "warten_bis",
+      "treffer_mindestens": 100,
+      "timeout_s": 120
+    },
+    {
+      "aktion": "scrollen",
+      "richtung": "hoch",
+      "seiten": 4,
+      "warten_ms": 350
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "details"
+    },
+    {
+      "aktion": "spalten"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "kacheln_gross"
+    },
+    {
+      "aktion": "fenster"
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "{{DRIVE_IMAGE_STEM}}"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "{{DRIVE_IMAGE_NAME}}",
+      "quelle": "drive"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "kacheln_gross"
+    },
+    {
+      "aktion": "scrollen",
+      "richtung": "runter",
+      "seiten": 1,
+      "warten_ms": 700
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "{{DRIVE_PDF_STEM}}"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "{{DRIVE_PDF_NAME}}",
+      "quelle": "drive"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "kacheln_gross"
+    },
+    {
+      "aktion": "scrollen",
+      "richtung": "runter",
+      "seiten": 1,
+      "warten_ms": 700
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "screenshot",
+      "name": "02-pdf-kachel"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "details"
+    }
+  ]
+}

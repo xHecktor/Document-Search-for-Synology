@@ -1,0 +1,53 @@
+# Suchen
+
+Suchwort eingeben und **Suchen** (oder Enter, F5). Die Treffer erscheinen nach
+Quelle gegliedert: „Deine Dateien“ (Universal Search), „Für mich freigegeben“
+(Synology Drive) und, falls eingeblendet, „Papierkorb“.
+
+Neben dem Suchfeld wählst du, worin gesucht wird: **Dateiname + Dokumentinhalt**,
+nur **Dateiname** oder nur **Inhalt**. Unter dem Suchfeld steht in einem Satz, was
+gerade gesucht wird.
+
+Eine laufende Suche bricht derselbe Knopf oder Escape ab.
+
+## Suchsprache
+
+| Eingabe | Bedeutung |
+|---|---|
+| `Rechnung Strom` | beide Wörter |
+| `Rechnung OR Quittung` | eines von beiden (auch `\|\|`) |
+| `NOT Entwurf` | ohne dieses Wort (auch `!Wort`, `-Wort`) |
+| `Urlaub (Beispielland OR Musterland)` | gruppieren |
+| `"Vertrag Miete"` | genau diese Wortfolge |
+| `Rechn*` | Wortanfang |
+| `Mai?` | ein beliebiges Zeichen am Ende |
+
+Platzhalter am Wortanfang (`?echnung`) und unscharfe Suche (`Rechnung~`) sind auf
+der NAS sehr langsam und liefern meist nichts. Die App warnt davor. F1 öffnet die
+Suchhilfe mit allen Beispielen, auch für Datumsangaben.
+
+## Ähnliche Begriffe
+
+Der Knopf **Ähnliche Begriffe** ergänzt die Suche um Wortformen („Rechnungen“) und
+auf Wunsch um Begriffe aus einem Wörterbuch. Jeder Begriff zeigt seine
+Trefferzahl und lässt sich einzeln ab- oder zuschalten. Eigene Begriffe und
+Ausschlüsse verwaltest du unter **Werkzeuge → Ähnliche Begriffe verwalten …**.
+
+## Suchfilter
+
+**+ Suchfilter** schränkt schon die Abfrage an die NAS ein: Dateityp, Endung,
+Ordner, Datum, Größe, Autor und mehr. **Alle bearbeiten …** zeigt alle
+Bedingungen; mehrere lassen sich zu einer ODER-Gruppe zusammenfassen. Suchfilter
+wirken erst beim nächsten **Suchen**.
+
+Suchfilter sind etwas anderes als [Trefferfilter](trefferfilter.md): Diese
+grenzen die schon geladenen Treffer ein, ohne die NAS zu fragen.
+
+## Meine Suchen und Verlauf
+
+- **Strg+S** speichert die aktuelle Suche samt Filtern unter einem Namen.
+- **Meine Suchen ▾** lädt gespeicherte Suchen. Laden startet nicht automatisch;
+  erst **Suchen** fragt die NAS.
+- Der Pfeil ▼ im Suchfeld (oder F4) zeigt die letzten Suchen. Getippter Text hat
+  Vorrang: Enter sucht nach deinem Text, außer du wählst mit Pfeiltaste oder Maus
+  einen Eintrag aus. Nur ein ausdrücklich gewählter Eintrag bringt seine Filter mit.

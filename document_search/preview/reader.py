@@ -1,0 +1,240 @@
+"""Bounded read-only previews of a selected local file; never build an index."""
+
+from dataclasses import dataclass
+import codecs
+import io
+import os
+from pathlib import Path
+import zipfile
+import xml.etree.ElementTree as ET
+
+from ..errors import ConfigurationError, UserCancelled
+from ..drive.metadata import ONLINE_ATTRIBUTES
+from ..transfer_progress import report
+from .access import identity
+from .office import find_office, convert_pdf
+
+MAX_FILE = 500 * 1024 * 1024
+MAX_TEXT = 2_000_000
+TEXT_PROBE_BYTES = 64 * 1024
+TEXT_TYPES = {".txt", ".md", ".csv", ".tsv", ".log", ".json", ".xml", ".html", ".htm", ".py", ".ini", ".yaml", ".yml"}
+OFFICE_TYPES = {".docx", ".odt", ".xlsx", ".ods", ".pptx", ".odp", ".doc", ".xls", ".ppt", ".rtf"}
+IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff"}
+
+VIDEO_TYPES = {".mp4", ".mov", ".mkv", ".avi", ".wmv", ".webm", ".m4v"}
+FULL_TYPES = {".pdf"} | OFFICE_TYPES | IMAGE_TYPES
+
+
+def is_prefix_preview(path):
+    return Path(path).suffix.casefold() not in FULL_TYPES | VIDEO_TYPES
+
+
+def text_encoding(data, *, truncated=False):
+    if b'\0' in data:
+        return None
+    for encoding in ('utf-8-sig', 'cp1252'):
+        try:
+            codecs.getincrementaldecoder(encoding)().decode(data, final=not truncated)
+            return encoding
+        except UnicodeDecodeError:
+            continue
+    return None
+
+
+def text_prefix_preview(data, total, path):
+    extension = Path(path).suffix.casefold()
+    truncated = len(data) < total
+    if extension in TEXT_TYPES and data.startswith((b'\xff\xfe', b'\xfe\xff')):
+        encoding = 'utf-16'
+    else:
+        if extension in TEXT_TYPES and b'\0' in data:
+            raise ConfigurationError("Die Datei enthält Binärdaten und kann nicht als Text angezeigt werden.")
+        sample = data[:TEXT_PROBE_BYTES]
+        encoding = text_encoding(sample, truncated=total > len(sample))
+    if encoding is None:
+        return Preview('message', 'Keine Vorschau für diesen Dateityp')
+    try:
+        text = codecs.getincrementaldecoder(encoding)().decode(data, final=not truncated)
+    except UnicodeDecodeError:
+        if encoding != 'utf-8-sig':
+            return Preview('message', 'Keine Vorschau für diesen Dateityp')
+        try:
+            text = data.decode('cp1252')
+        except UnicodeDecodeError:
+            return Preview('message', 'Keine Vorschau für diesen Dateityp')
+    if '\0' in text:
+        if extension in TEXT_TYPES:
+            raise ConfigurationError("Die Datei enthält Binärdaten und kann nicht als Text angezeigt werden.")
+        return Preview('message', 'Keine Vorschau für diesen Dateityp')
+    from ..formatting import file_size
+    notice = f'Anfang der Datei (2 MB von {file_size(total)})' if truncated else ''
+    if extension in {'.csv', '.tsv'}:
+        from .tabular import parse_table
+        return Preview('table', parse_table(data, delimiter='\t' if extension == '.tsv' else None), notice)
+    return Preview('text', text, notice)
+
+
+@dataclass(frozen=True)
+class Preview:
+    kind: str
+    content: object
+    notice: str = ""
+    online: bool = False
+    mapping_notice: str = ""
+    size: int | None = None
+    transfer_route: str | None = None
+
+
+def preview_limit(path):
+    extension = Path(path).suffix.casefold()
+    if extension in VIDEO_TYPES:
+        raise ConfigurationError("Für diesen Dateityp ist keine Vorschau verfügbar. Die Datei kann extern geöffnet werden.")
+    return MAX_FILE
+
+
+def read_document_bytes(path, cancelled, *, online_permission=None, max_bytes=None, text_ready=None, allow_missing=False, prefix=False):
+    """Only a single-use permission can bypass the automatic placeholder guard."""
+    if cancelled.is_set():
+        raise UserCancelled()
+    preview_limit(path)  # Validate the extension independently of the access limit.
+    limit = max_bytes if max_bytes is not None else preview_limit(path)
+    try:
+        info = online_permission.consume(path) if online_permission else os.stat(path)
+        if not online_permission and getattr(info, "st_file_attributes", 0) & ONLINE_ATTRIBUTES:
+            raise ConfigurationError("Online-Datei: vollständige Vorschau ausdrücklich anfordern.")
+        if not prefix and info.st_size > limit:
+            raise ConfigurationError("Die Datei überschreitet die technische Vorschau-Obergrenze von 500 MB.")
+        if cancelled.is_set():
+            raise UserCancelled()
+        with open(path, "rb") as source:
+            before = os.fstat(source.fileno())
+            if not online_permission and getattr(before, "st_file_attributes", 0) & ONLINE_ATTRIBUTES:
+                raise ConfigurationError("Die Datei ist inzwischen nur online verfügbar. Bitte die Vorschau ausdrücklich anfordern.")
+            if identity(before) != identity(info):
+                raise ConfigurationError("Die Datei wurde verändert. Bitte die Vorschau erneut anfordern.")
+            chunks, size = [], 0
+            wanted = min(MAX_TEXT, before.st_size) if prefix else before.st_size
+            report('reading', 0, wanted)
+            sniff = prefix and Path(path).suffix.casefold() not in TEXT_TYPES
+            while True:
+                if cancelled.is_set():
+                    raise UserCancelled()
+                remaining = wanted - size if prefix else limit + 1 - size
+                if remaining <= 0:
+                    break
+                block = source.read(min(TEXT_PROBE_BYTES, remaining))
+                if not block:
+                    break
+                chunks.append(block)
+                size += len(block)
+                report('reading', size, wanted)
+                if sniff and size == len(block) and not text_encoding(block, truncated=size < before.st_size):
+                    wanted = size
+                    break
+                if not prefix and size > limit:
+                    raise ConfigurationError("Die Datei ist für die Vorschau zu groß.")
+            after = os.fstat(source.fileno())
+        if identity(after) != identity(before) or size != wanted:
+            raise ConfigurationError("Die Datei wurde während der Bereitstellung verändert. Bitte erneut auswählen.")
+        if online_permission:
+            online_permission.request.check(path)
+        if cancelled.is_set():
+            raise UserCancelled()
+        data = b"".join(chunks)
+        return (data, before.st_size) if prefix else data
+    except FileNotFoundError:
+        if allow_missing:
+            raise
+        raise ConfigurationError("Die Datei wurde nicht gefunden. Synology-Drive-Synchronisierung prüfen.") from None
+    except PermissionError:
+        raise ConfigurationError("Keine Berechtigung zum Lesen der Datei. Windows- und Synology-Drive-Zugriff prüfen.") from None
+    except OSError:
+        raise ConfigurationError("Die Datei konnte nicht bereitgestellt werden. Prüfen, ob Synology Drive läuft, die NAS erreichbar ist und die Synchronisierung funktioniert.") from None
+
+
+def office_text(data,extension):
+    """Bounded text extraction before a slow layout conversion; never run macros."""
+    if extension not in {'.docx','.odt','.xlsx','.ods','.pptx','.odp'}:return ''
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            names=[name for name in archive.namelist() if name in ('word/document.xml','content.xml','xl/sharedStrings.xml') or extension=='.pptx' and name.startswith('ppt/slides/slide') and name.endswith('.xml')]
+            total=0;parts=[]
+            for name in names:
+                member=archive.getinfo(name);total+=member.file_size
+                if total>MAX_TEXT or member.flag_bits&1:return ''
+                xml=archive.read(member)
+                if b'<!DOCTYPE' in xml.upper() or b'<!ENTITY' in xml.upper():return ''
+                root=ET.fromstring(xml)
+                parts.extend(''.join(element.itertext()) for element in root.iter() if element.tag.rsplit('}',1)[-1] in {'p','h','si'})
+            return '\n\n'.join(parts)[:MAX_TEXT]
+    except (OSError,ValueError,KeyError,zipfile.BadZipFile,ET.ParseError):return ''
+
+
+def read_preview(path, cancelled, *, office_executable="", online_permission=None, max_bytes=None, text_ready=None, original_size=None):
+    if cancelled.is_set():
+        raise UserCancelled()
+    extension = Path(path).suffix.casefold()
+    try:
+        if is_prefix_preview(path):
+            data, total = read_document_bytes(path, cancelled, online_permission=online_permission, prefix=True)
+            return text_prefix_preview(data, total if original_size is None else original_size, path)
+        data = read_document_bytes(path, cancelled, online_permission=online_permission, max_bytes=max_bytes)
+        if cancelled.is_set():
+            raise UserCancelled()
+        if extension in IMAGE_TYPES:
+            return image_preview(data, cancelled)
+        if extension == ".pdf":
+            if not data.startswith(b"%PDF-"):
+                raise ConfigurationError("Die Datei enthält kein gültiges PDF-Dokument.")
+            return Preview("pdf", data)
+        if extension in OFFICE_TYPES:
+            if text_ready is not None:
+                text=office_text(data,extension)
+                if text:text_ready(Preview('text',text,'Seitenansicht wird erstellt …'))
+            executable = find_office(office_executable)
+            if executable:
+                return Preview("pdf", convert_pdf(data, extension, executable, cancelled))
+            if extension not in {".docx", ".odt"}:
+                raise ConfigurationError("Für die Office-Layoutvorschau LibreOffice unter Einstellungen → Programm und Updates installieren.")
+        if extension in {".docx", ".odt"}:
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                member = archive.getinfo("word/document.xml" if extension == ".docx" else "content.xml")
+                if member.file_size > MAX_TEXT or member.flag_bits & 1:
+                    raise ConfigurationError("Der Dokumenttext ist zu groß oder verschlüsselt.")
+                with archive.open(member) as source:
+                    xml = source.read(MAX_TEXT + 1)
+                xml = xml.decode("utf-8-sig")
+                if len(xml) > MAX_TEXT or "<!DOCTYPE" in xml.upper() or "<!ENTITY" in xml.upper():
+                    raise ConfigurationError("Der Dokumenttext kann nicht sicher dargestellt werden.")
+                document = ET.fromstring(xml)
+                paragraphs = ["".join(element.itertext()) for element in document.iter()
+                              if element.tag.rsplit("}", 1)[-1] in {"p", "h"}]
+                return Preview("text", "\n\n".join(paragraphs)[:MAX_TEXT],
+                               "Textvorschau · Für das vollständige Office-Layout LibreOffice in den Einstellungen installieren.")
+    except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, KeyError, ET.ParseError, RuntimeError):
+        raise ConfigurationError("Die Datei kann nicht gelesen werden, ist verschlüsselt oder enthält kein unterstütztes Dokument.") from None
+
+
+def image_preview(data, cancelled, *, notice=""):
+    from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QSize, Qt
+    from PySide6.QtGui import QImageReader
+    if cancelled.is_set():
+        raise UserCancelled()
+    if len(data) > MAX_FILE:
+        raise ConfigurationError("Die Bilddatei ist für die Vorschau zu groß.")
+    buffer = QBuffer(); buffer.setData(QByteArray(data)); buffer.open(QIODevice.OpenModeFlag.ReadOnly)
+    reader = QImageReader(buffer)
+    reader.setAutoTransform(True)
+    reader.setAllocationLimit(128)
+    size = reader.size()
+    if not size.isValid() or size.width() * size.height() > 200_000_000:
+        raise ConfigurationError("Die Bildabmessungen sind ungültig oder überschreiten die sichere Grenze von 200 Megapixeln.")
+    if size.width() > 2048 or size.height() > 2048:
+        reader.setScaledSize(size.scaled(QSize(2048, 2048), Qt.AspectRatioMode.KeepAspectRatio))
+    image = reader.read()
+    buffer.close()
+    if image.isNull():
+        raise ConfigurationError("Das Bildformat konnte nicht gelesen werden.")
+    if cancelled.is_set():
+        raise UserCancelled()
+    return Preview("image", image, notice)

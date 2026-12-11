@@ -1,0 +1,508 @@
+"""Guided, explicit mapping. NAS and Windows names are never combined."""
+from .deferred_dialog import DeferredContents
+from .kit import Button, CheckBox, Choice, TextField
+from .kit import Form, Section, Banner, StepCard, ScrollPane
+from .dialog_kit import dialog_layout,StandardButtons
+
+from .theme import set_enabled
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QFileDialog, QDialogButtonBox
+from document_search.ui.message_dialog import MessageBox
+
+from ..drive.paths import PathMapping
+from ..drive.inventory import path_available
+from ..errors import SearchError
+
+# Teil R2: Prüfmeldungen aus ``PathMapping`` sind intern; im Fenster steht dieser Text.
+INCOMPLETE_ROOT = 'Der Windows-Pfad ist noch unvollständig. Einen Laufwerks- oder Netzwerkpfad wählen, z. B. „W:\\Ordner“.'
+
+
+def drive_root(text):
+    """Laufwerksziele immer mit Backslash („W:“ → „W:\\“, Teil R2)."""
+    import re
+
+    value = (text or '').strip()
+    return value + '\\' if re.fullmatch(r'[A-Za-z]:', value) else value
+
+
+class MappingDialog(DeferredContents,QDialog):
+    from .latency import measured_open
+
+    @measured_open('speicherort')
+    def __init__(self,settings,prefix="",root="",kind="Lokal"):
+        super().__init__(settings)
+        self.settings = settings
+        window = settings.parent()
+        base = getattr(settings,"storage_controller",None) or getattr(window, "storage", None)
+        # Teil R1: fest das auf der Seite Speicherorte gewählte Konto, nicht das Konto,
+        # das der Speicher-Controller gerade aus dem registrierten Einstellungsfenster liest.
+        from .account_scope import scoped
+        self.controller = scoped(base, settings, window)
+        self.identifier = None
+        self.checked = False
+        self._network_rows=getattr(settings,"windows_connections",());self._start=(prefix,root,kind);self._chosen_kind=None;self._manual_roots={};self.existing_row=None
+        self.setWindowTitle("Speicherort bearbeiten" if root else "Speicherort hinzufügen")
+        self.resize(1000,460)
+        from .kit import Splitter,StatusLine,PathLabel
+        from .nas_folder_tree import NasFolderTree
+        from .window_state import track_window
+        from PySide6.QtWidgets import QWidget,QHBoxLayout
+        from PySide6.QtCore import Qt,QTimer
+        track_window(self)
+        self.connection_identifier=None
+        self.connections_checked=0  # abgeschlossene Abfragen der Windows-Verbindungen (Testlauf 0460d)
+        dialog_layout(self)
+        self.start_contents(self._build_contents(settings,prefix,root,kind))
+        if self.controller is not None:
+            self.controller.bindings_ready.connect(self.refresh_binding)
+
+    _content_fields=frozenset(['account_tag', 'derived_note', 'browse_button', 'buttons', 'check_timer', 'connect_button', 'connection_identifier', 'connection_row', 'connection_state', 'derived_path', 'drive_row', 'kind', 'manual', 'network_row', 'note', 'notice', 'prefix', 'root', 'tree', 'windows_loading', 'windows_progress'])
+
+    def _build_contents(self,settings,prefix="",root="",kind="Lokal"):
+        window=settings.parent()
+        from .kit import Splitter,StatusLine,PathLabel
+        from .nas_folder_tree import NasFolderTree
+        from PySide6.QtWidgets import QWidget,QHBoxLayout
+        from PySide6.QtCore import Qt,QTimer
+        layout = self.layout()
+        # Teil M4 (Entwurf 0451d, Fenster 2): Konto fest und deutlich, keine Auswahl;
+        # ein Wechsel hier würde die Seite darunter verändern.
+        from .kit import AccountTag, Hint
+        from .account_line import current_account
+        from .settings_storage_accounts import nas_name
+        account = current_account(settings)
+        from ..config.settings import Config
+        config = getattr(self.controller, 'config', None) or getattr(settings, 'config', None) or Config()
+        self.account_tag = AccountTag(account.name if account else config.username,
+                                      account.color if account else 'grau',
+                                      nas_name(account.dsm_url if account else config.dsm_url))
+        account_row = QWidget()
+        account_layout = QHBoxLayout(account_row)
+        account_layout.setContentsMargins(0, 0, 0, 0)
+        account_layout.addWidget(Hint('Für Konto'))
+        account_layout.addSpacing(24)
+        account_layout.addWidget(self.account_tag)
+        account_layout.addWidget(Hint('Wechsel auf der Seite Speicherorte'))
+        account_layout.addStretch(1)
+        layout.addWidget(account_row)
+        split = Splitter(Qt.Orientation.Horizontal, key='mapping-dialog')
+        layout.addWidget(split, 1)
+        yield
+        left = QWidget()
+        left_layout = QVBoxLayout(left)
+        left_layout.setContentsMargins(0, 0, 0, 0)
+        yield
+        split.addWidget(left)
+        self.tree = NasFolderTree(settings, self.controller, prefix)
+        self.tree.setMinimumHeight(8 * 32 + 32)
+        yield
+        left_layout.addWidget(self.tree, 1)
+        from .kit import ProgressBar
+        self.windows_loading = StatusLine('checking', 'Windows-Verbindungen werden gelesen …')
+        yield
+        self.windows_progress = ProgressBar()
+        self.windows_progress.setRange(0, 0)
+        left_layout.addWidget(self.windows_loading)
+        yield
+        left_layout.addWidget(self.windows_progress)
+        for widget in (self.windows_loading, self.windows_progress):
+            policy = widget.sizePolicy()
+            policy.setRetainSizeWhenHidden(True)
+            widget.setSizePolicy(policy)
+        self.windows_loading.hide()
+        yield
+        self.windows_progress.hide()
+        right = QWidget()
+        right_layout = QVBoxLayout(right)
+        yield
+        right_layout.setContentsMargins(0, 0, 0, 0)
+        split.addWidget(ScrollPane(right, surface='window', horizontal=True))
+        split.setSizes([400, 650])
+        yield
+        form = Form(label_width=160)
+        right_layout.addWidget(form)
+        self.prefix = TextField(prefix)
+        yield
+        self.prefix.setReadOnly(True)
+        form.add_row('NAS-Ordner', self.prefix)
+        self.kind = Choice([('Synology Drive', 'Lokal'), ('Netzwerkfreigabe', 'SMB')])
+        yield
+        self.kind.setCurrentIndex(1 if kind == 'SMB' else 0)
+        form.add_row('Zugriffsart', self.kind)
+        self.connection_state = StatusLine('neutral', 'Nicht geprüft')
+        yield
+        self.connect_button = Button('Verbinden …')
+        self.connect_button.clicked.connect(lambda: self.connect_direct() if self.kind.currentData() == 'SMB'
+                                            and not self._candidates['SMB'][0] else self.browse_windows())
+        self.connection_row = form.add_row('Windows-Verbindung', self.connection_state, self.connect_button)
+        yield
+        self.root = TextField(root)
+        self.derived_path = PathLabel(root, wrap=True)
+        browse = Button('Ordner auswählen …')
+        yield
+        browse.clicked.connect(self.browse_windows)
+        self.drive_row = form.add_row('Windows-Pfad', self.root, browse)
+        from .kit import Hint as _Hint
+        self.derived_note = _Hint('')
+        self.network_row = form.add_row('Windows-Pfad', self.derived_path, self.derived_note)
+        yield
+        self.notice = Banner('info', '')
+        self.note = self.notice.text
+        self.notice.hide()
+        yield
+        right_layout.addWidget(self.notice)
+        self.manual = CheckBox('Ohne erfolgreiche Prüfung übernehmen')
+        self.manual.toggled.connect(self.update_apply)
+        yield
+        right_layout.addWidget(self.manual)
+        right_layout.addStretch()
+        self.tree.path_changed.connect(self.prefix.setText)
+        yield
+        self.connection_identifier = None
+        self.buttons = StandardButtons(QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Apply)
+        self.buttons.button(QDialogButtonBox.StandardButton.Apply).setText('Übernehmen')
+        yield
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText('Abbrechen')
+        self.buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
+        self.buttons.rejected.connect(self.reject)
+        yield
+        layout.addWidget(self.buttons)
+        from PySide6.QtCore import QTimer
+        self.check_timer = QTimer(self)
+        yield
+        self.check_timer.setSingleShot(True)
+        self.check_timer.setInterval(400)
+        self.check_timer.timeout.connect(self.check)
+        yield
+        self.prefix.textChanged.connect(self.invalidate)
+        self.root.textChanged.connect(self.invalidate)
+        self.kind.currentIndexChanged.connect(self.change_kind)
+        yield
+        self.browse_button = browse
+        self.prefix.textChanged.connect(self.prefix_changed)
+        self.root.textEdited.connect(lambda text: self._manual_roots.update({self.kind.currentData(): text}))
+        yield
+        self.prefill()
+        self.refresh_connection()
+        self.update_apply()
+        yield
+        if root and prefix:
+            self.check_timer.start()
+        self.fit_content()
+        yield
+
+    def account_server(self):
+        """Name der NAS für dieses Konto (Windows-Block der Seite Speicherorte): eigener, sonst ein freier."""
+        from .account_line import current_account, storage_accounts
+        from .settings_storage_accounts import nas_name
+        from ..drive.windows_shares import server_of
+        from ..config.settings import Config
+        config = getattr(self.controller, 'config', None) or getattr(self.settings, 'config', None) or Config()
+        accounts = storage_accounts(self.settings)
+        owners = getattr(self, 'owners', None) or (next((value for key, value in accounts.smb_owners.items()
+                                                          if key.rstrip('/') == config.dsm_url.rstrip('/')), {})
+                                                    if accounts is not None else {})
+        own = sorted(server for server, owner in owners.items() if owner == config.account_id)
+        if own:
+            return own[0]
+        used = {server_of(row.remote) for row in self._network_rows} | set(owners)
+        names = [nas_name(config.dsm_url).casefold(), *map(str.casefold, config.network_servers)]
+        return next((name for name in names if name not in used), names[0])
+
+    def show_derived(self):
+        """Windows-Pfad; ohne Verbindung der Pfad über den Namen dieses Kontos (Teil M4)."""
+        root=self.root.text()
+        self.derived_path.set_path(root or (self.account_remote() if self.kind.currentData()=='SMB' else ''))
+
+    def account_remote(self):
+        prefix = self.prefix.text().strip().strip('/')
+        return '\\\\' + self.account_server() + ('\\' + prefix.replace('/', '\\') if prefix else '')
+
+    def connect_direct(self):
+        """Verbinden (Laufwerk Y:) direkt im Dialog über ``connect_as_account`` (Teil M4)."""
+        if not self.controller or not self.prefix.text().strip():
+            return
+        from ..drive.windows_shares import WindowsShares, connect_as_account, share_root
+        from .account_line import foreign_users
+        backend = getattr(self.settings, 'share_backend', None) or WindowsShares()
+        remote = self.account_remote()
+        letter = getattr(self, '_free_letter', '') or ''
+        config = self.controller.config
+        service = self.controller.service
+        bound = foreign_users(self.settings, config)
+        alternatives = tuple(config.network_servers)
+        owner = int(self.winId())
+
+        def operation(event):
+            try:
+                password = service.vault().password()
+            except (SearchError, OSError, AttributeError):
+                password = None
+            target, note = connect_as_account(backend, share_root(remote), letter, owner=owner, username=config.username,
+                                              password=password, alternatives=alternatives, bound=bound)
+            return target + remote[len(share_root(remote)):], letter, note
+
+        self.connect_button.setEnabled(False)
+        self.connection_state.set_state('checking', 'Wird verbunden …')
+        self.connection_identifier = self.controller.run('mapping_connect', operation, self)
+
+    def foreign(self):
+        from .account_line import foreign_users
+        config = getattr(self.controller, "config", None) or getattr(self.settings, "config", None)
+        if config is None:return {}
+        owners = getattr(self, 'owners', None)
+        if owners:
+            # Teil R9: eigener Home-Abgleich des Fensters (Servername → Konto).
+            names = self.account_names()
+            return {server: names.get(owner, owner) for server, owner in owners.items()
+                    if owner and owner != config.account_id}
+        return foreign_users(self.settings, config)
+
+    def account_names(self):
+        from .account_line import storage_accounts
+        accounts = storage_accounts(self.settings)
+        source = accounts.config.accounts if accounts is not None else ()
+        if not source:
+            window = getattr(self.controller, 'window', None)
+            config = getattr(window, 'config', None)
+            source = config.with_account_settings().accounts if config is not None else ()
+        return {item.id: item.name for item in source}
+
+    def own_rows(self, rows):
+        from ..drive.windows_shares import server_of
+        foreign = self.foreign()
+        return tuple(row for row in rows if server_of(row.remote) not in foreign)
+
+    def fit_content(self):
+        # Contents scroll after showing. Folder selections never resize the window.
+        if self.__dict__.get('_shown'):return
+        self.layout().activate()
+        self.resize(self.width(),min(460,self.screen().availableGeometry().height()-24))
+
+    def showEvent(self,event):
+        self._shown=True
+        super().showEvent(event)
+
+    def set_note(self,text):
+        self.notice.set_text('info',text);self.notice.setVisible(bool(text));self.fit_content()
+
+    def sync_kind(self):
+        network=self.kind.currentData()=='SMB'
+        empty=not any(target for target,display in getattr(self,'_candidates',{}).values())
+        self.root.setReadOnly(network)
+        self.drive_row.set_visible(not network);self.network_row.set_visible(network);self.connection_row.set_visible(network or empty)
+        self.show_derived();self.fit_content()
+
+    def prefix_changed(self,*_):
+        self._chosen_kind=None;self._manual_roots.clear();self.manual.setChecked(False);self.prefill();self.refresh_connection()
+
+    def refresh_binding(self, scope):
+        config = self.controller.config
+        if scope == (config.dsm_url, config.username) and self.isVisible():
+            self.prefill()
+
+    def prefill(self):
+        from ..drive.mapping_candidates import candidates
+        from ..config.settings import Config
+        from PySide6.QtCore import QSignalBlocker
+        config = self.controller.config if self.controller is not None else getattr(self.settings, 'config', Config())
+        local=list(config.local_mappings);table=self.settings.__dict__.get('mappings');exact=None
+        accounts = self.settings.__dict__.get('storage_accounts')
+        binding = accounts.windows_bindings.get(config.dsm_url) if accounts is not None else None
+        drive_user = binding.drive_user if binding else ''
+        drive_blocked = bool(drive_user and drive_user.casefold() != config.username.casefold())
+        if table is not None:
+            for row in range(table.rowCount()):
+                nas=table.item(row,0).text();root=self.settings.mapping_root(row);kind=self.settings.mapping_kind(row)
+                if nas==self.prefix.text() and root:exact=(row,root,kind)
+                if kind=='Lokal' and root:
+                    try:local.append(PathMapping(nas,root))
+                    except SearchError:pass
+        self._candidates=candidates(self.prefix.text(),local,self.settings.__dict__.get('local_locations',()),self.own_rows(self._network_rows))
+        self.existing_row=exact[0] if exact else None
+        editing=exact or (self._start[0]==self.prefix.text() and self._start[1])
+        self.setWindowTitle('Speicherort bearbeiten' if editing else 'Speicherort hinzufügen')
+        selected=self._chosen_kind or (exact[2] if exact else self._start[2] if editing else 'Lokal' if self._candidates['Lokal'][0] else 'SMB' if self._candidates['SMB'][0] else 'Lokal')
+        if drive_blocked:
+            selected = 'SMB'
+        with QSignalBlocker(self.kind):
+            self.kind.clear()
+            for label,key in (('Synology Drive','Lokal'),('Netzwerkfreigabe','SMB')):
+                target,display=self._candidates[key];self.kind.addItem(label+(' · '+display if display else ''),key)
+            if drive_blocked:
+                self.kind.set_option_enabled('Lokal', False, f'Der Drive Client ist an „{drive_user}“ gebunden.')
+            self.kind.setCurrentIndex(max(0,self.kind.findData(selected)))
+        target=self._manual_roots.get(selected,self._candidates[selected][0])
+        if exact and selected==exact[2]:target=exact[1]
+        elif editing and not exact and selected==self._start[2]:target=self._start[1]
+        self.root.setText(drive_root(target));self.sync_kind()
+        connected=bool(self._candidates['SMB'][0])
+        letter=getattr(self,'_free_letter','')
+        self.connect_button.setText('Ordner auswählen …' if self.kind.currentData()=='Lokal' else
+                                    'Netzwerkfreigaben …' if connected else f'Verbinden (Laufwerk {letter}) …' if letter else 'Verbinden …')
+        # Teil R9: bei Synology Drive steht „Ordner auswählen …“ schon beim Windows-Pfad; nur ein Knopf.
+        self.connect_button.setVisible(not connected and self.kind.currentData()=='SMB')
+        self.connection_state.set_state('ready' if connected else 'neutral','Verbunden über '+self._candidates['SMB'][1] if connected else 'Nicht verbunden')
+        from .account_line import current_account
+        account=current_account(self.settings)
+        self.show_derived()
+        self.derived_note.setText(f'über die Anmeldung von {account.name}' if account and self.kind.currentData()=='SMB' else '')
+        self.fit_content()
+
+    def refresh_connection(self):
+        # 0460d: auch ohne gewählten Pfad abfragen, damit „In Windows“ im Baum die Verbindungen zeigt.
+        if not self.controller:return
+        from ..drive.windows_shares import WindowsShares,known_servers,server_of
+        backend=getattr(self.settings,'share_backend',None) or WindowsShares();prefix=self.prefix.text();config=self.controller.config
+        if self.connection_identifier is not None:self.controller.cancel_task(self.connection_identifier)
+        self.windows_loading.show();self.windows_progress.show();self.tree.present_connections(self._network_rows,loading=True);self.fit_content()
+        def operation(event):
+            allowed=known_servers(config.dsm_url, config.network_servers)
+            rows=backend.native_connections('',event)
+            try:letters=backend.free_letters()
+            except (SearchError,OSError):letters=()
+            self._free_letter=next(iter(letters),'')
+            return prefix,tuple(row for row in rows if server_of(row.remote) in allowed)
+        self.connection_identifier=self.controller.run('mapping_connections',operation,self)
+
+    def change_kind(self,*args):
+        self._chosen_kind=self.kind.currentData();self.manual.setChecked(False);self.prefill();self.invalidate()
+
+    def invalidate(self, *args, _schedule=True):
+        if self.identifier is not None and self.controller:
+            self.controller.cancel_task(self.identifier)
+        self.identifier = None
+        self.checked = False
+        self.show_derived()
+        self.update_apply()
+        if _schedule and self.prefix.text().strip() and self.root.text().strip():self.check_timer.start()
+
+    def update_apply(self, *args):
+        set_enabled(self.buttons.button(QDialogButtonBox.StandardButton.Apply), self.checked or self.manual.isChecked(), 'Die Zuordnung zuerst prüfen oder ausdrücklich manuell bestätigen.')
+
+    def browse_nas(self):
+        self.tree.setFocus()
+
+    def browse_windows(self):
+        if self.kind.currentData()=='SMB':
+            # Teil M4: verbunden wird direkt hier; der Sprung „Verbinden und zurück“ entfällt.
+            self.connect_direct()
+            return
+        root = QFileDialog.getExistingDirectory(self, "Passenden Windows-Pfad auswählen", self.root.text())
+        if root:
+            self._manual_roots[self.kind.currentData()]=root
+            self.root.setText(root)
+            duplicates=[self.settings.mappings.item(i,0).text() for i in range(self.settings.mappings.rowCount()) if self.settings.mapping_root(i).casefold()==root.casefold() and self.settings.mappings.item(i,0).text()!=self.prefix.text()]
+            if duplicates:self.set_note('Dieses Ziel wird schon verwendet für: '+', '.join(duplicates))
+            elif not any(root.casefold().startswith(item.path.casefold()) for item in self.settings.local_locations if getattr(item,'kind','')=='local'):
+                self.set_note('Dieses Ziel liegt außerhalb eines erkannten Synology-Drive-Client-Ordners.')
+
+    def not_connected_note(self):
+        """Teil R2: Netzwerkfreigabe ohne bestehende Verbindung – kein Pfad zu prüfen."""
+        import re
+
+        if self.kind.currentData() != 'SMB' or getattr(self, '_candidates', {}).get('SMB', ('', ''))[0]:
+            return ''
+        if not re.fullmatch(r'([A-Za-z]:\\?)?', self.root.text().strip()):
+            return ''  # selbst eingegebener Pfad: wie bisher prüfen
+        letter = getattr(self, '_free_letter', '') or ''
+        return ('Noch nicht verbunden; zuerst „Verbinden (Laufwerk ' + letter + ') …“ wählen.' if letter
+                else 'Noch nicht verbunden; zuerst „Verbinden …“ wählen.')
+
+    def check(self):
+        note = self.not_connected_note()
+        if note and not self.manual.isChecked():
+            self.set_note(note)
+            return
+        try:
+            mapping = PathMapping(self.prefix.text().strip(), drive_root(self.root.text()))
+        except SearchError:
+            self.set_note(INCOMPLETE_ROOT)
+            return
+        if not self.controller:
+            self.set_note("Prüfung nicht verfügbar. Manuelle Zuordnung bleibt möglich.")
+            return
+        self.invalidate(_schedule=False)
+        self.set_note("Windows-Pfad wird im Hintergrund geprüft …")
+        self.identifier = self.controller.run("mapping_wizard", lambda cancelled: path_available(mapping.windows_root, cancelled), self)
+
+    def completed(self, identifier, kind, value):
+        if kind == 'mapping_connect':
+            if identifier != self.connection_identifier:return
+            self.connection_identifier=None
+            remote,letter,note=value
+            self._chosen_kind='SMB';self._manual_roots['SMB']=remote
+            self.set_note(('Verbunden über '+letter+'. ' if letter else 'Verbunden. ')+note)
+            owner=self.settings.parentWidget()
+            if owner is not None and hasattr(owner,'storage'):owner.storage.read_windows()
+            self.refresh_connection();self.prefill();self.check()
+            return
+        if kind in ('mapping_connections','mapping_sessions'):
+            if identifier!=self.connection_identifier:return
+            self.connection_identifier=None
+            prefix,rows,*rest=value
+            if prefix!=self.prefix.text():return
+            if rest and rest[0]:self.owners=dict(rest[0])
+            self._network_rows=tuple(rows);self.tree.present_connections(rows,foreign=self.foreign());self.windows_loading.hide();self.windows_progress.hide()
+            self.connections_checked+=1
+            self.prefill()
+            if self.root.text():self.check()
+            if kind=='mapping_connections' and self.controller:
+                from ..drive.windows_shares import WindowsShares,known_servers,server_of
+                config = self.controller.config
+                backend=getattr(self.settings,'share_backend',None) or WindowsShares()
+                services=self.controller.nas_services(config) if hasattr(self.controller,'nas_services') else {}
+                services=services if isinstance(services,dict) else {}
+                def sessions(event):
+                    allowed=known_servers(config.dsm_url, config.network_servers)
+                    rows=tuple(r for r in backend.connections('',event) if server_of(r.remote) in allowed)
+                    # Teil R9: Besitzer der Anmeldungen selbst abgleichen (wie NetworkSharesDialog), statt sich
+                    # auf den Stand der Einstellungsseite zu verlassen (dort leer, solange sie nicht gelesen hat).
+                    owners={}
+                    if services:
+                        from ..drive.smb_owner import resolve_owners
+                        owners=resolve_owners({server_of(r.remote) for r in rows if r.connected},services,event)
+                    return prefix,rows,owners
+                self.connection_identifier=self.controller.run('mapping_sessions',sessions,self)
+            return
+        if identifier != self.identifier:
+            return
+        self.identifier = None
+        self.checked = bool(value)
+        self.set_note("Windows-Pfad erreichbar. Die NAS-Pfadzuordnung bitte selbst bestätigen." if value else "Windows-Pfad nicht erreichbar. Pfad, Freigabe und Zugriffsrechte prüfen.")
+        self.update_apply()
+
+    def failed(self, identifier, kind, text, expired):
+        if kind=='mapping_connect' and identifier==self.connection_identifier:
+            self.connection_identifier=None;self.connection_state.set_state('error','Nicht verbunden',text);self.connect_button.setEnabled(True);self.set_note(text);return
+        if kind=='mapping_connections' and identifier==self.connection_identifier:
+            self.connection_identifier=None;self.windows_loading.hide();self.windows_progress.hide();self.connection_state.set_state('error','Prüfung fehlgeschlagen',text);self.tree.present_connections(self._network_rows);self.fit_content()
+            self.connections_checked+=1
+        if identifier == self.identifier:
+            self.identifier = None
+            self.set_note("Zielprüfung fehlgeschlagen oder abgebrochen. Pfad und Zugriffsrechte prüfen.")
+
+    def apply(self):
+        if self.root.text().strip() != drive_root(self.root.text()):
+            self.root.setText(drive_root(self.root.text()))
+        try:
+            PathMapping(self.prefix.text().strip(), self.root.text().strip())
+        except SearchError:
+            MessageBox.warning(self, "Zuordnung prüfen", self.not_connected_note() or INCOMPLETE_ROOT)
+            return
+        if self.checked or self.manual.isChecked():
+            self.accepted_checked = self.checked
+            self.accept()
+
+    def done(self, value):
+        tree=self.__dict__.get('tree')
+        if tree:tree.stop()
+        if self.connection_identifier is not None and self.controller:self.controller.cancel_task(self.connection_identifier)
+        self.connection_identifier=None
+        timer=self.__dict__.get('check_timer')
+        if timer:timer.stop()
+        if self._build_complete:self.invalidate(_schedule=False)
+        elif not self._building_contents:
+            self._content_steps.close();self._build_complete=True
+            if self.identifier is not None and self.controller:self.controller.cancel_task(self.identifier)
+            self.identifier=None
+        super().done(value)

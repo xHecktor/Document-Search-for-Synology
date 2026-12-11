@@ -1,0 +1,202 @@
+# Katalog erfundener Werte (Auftrag 45, Teil P Punkt 7).
+# Je Zeile ein erfundener Name, Ort, Firmenname, Datei- oder Ordnername, Hostname, Benutzer oder
+# Suchwort, das kein gewöhnliches Wort ist; gilt für Tests, Fixtures, Testlauf-Module und Demo-Daten.
+# Ein neuer erfundener Wert kommt im selben PR hierher. Gewöhnliche Wörter (Rechnung, Urlaub) nicht.
+# Zeilen mit „#“ sind Kommentare; Vergleich ohne Groß- und Kleinschreibung.
+
+# Personen
+Alice
+Ben
+Ben Beispiel
+Büro Müller
+Erika
+Erika Beispiel
+Erika Musterfrau
+Erika Müller
+Eva Muster
+Ida Probe
+Jerry
+Jonas Probe
+Lena Probe
+Mara
+Mara Muster
+Marek Beispiel
+Meier
+Musterfrau
+Müller
+Müller-Lüdenscheidt
+Nina Beispiel
+Ole Muster
+Paul Beispiel
+Schmidt
+Tom
+Tom Probe
+
+# Orte
+Beispielland
+Beispielort
+Beispielregion
+Beispielstadt
+Beispielstraße
+Musterhausen
+Musterland
+Musterregion
+Musterstadt
+
+# Firmen (Demo-Daten der GitHub-Bilder und Tests)
+Beispielwerk
+Elektro Sonnenschein
+Fahrradwerkstatt Kettenblatt
+Ferienwohnung Seeblick
+Gartenbau Grünzeit
+Grünzeit
+Pfotenglück
+Tierarzt Pfotenglück
+
+# Koordinaten in Tests: nur erfundene Punkte auf ganzen oder halben Graden, nie aus echten Fotos.
+
+# Hostnamen
+browser.example.invalid
+changed.example.invalid
+docs.example
+drive.example.invalid
+elsewhere.example.invalid
+elsewhere.invalid
+evil.example.invalid
+evil.invalid
+example.invalid
+files.example.invalid
+first.example.invalid
+nas-alias
+nas-alias.example.invalid
+nas-test.example
+nas.example
+nas.example.invalid
+nas.invalid
+nas.testlauf.invalid
+new.invalid
+one.invalid
+other.example.invalid
+other.invalid
+packages.example.invalid
+peer.example.invalid
+photos.example.invalid
+private.example.invalid
+route.example.invalid
+sd2.testlauf.invalid
+sds-test.example
+second.example.invalid
+server.example
+sessions.example.invalid
+slots.example.invalid
+source.example.invalid
+synthetic.example.invalid
+synthetic.invalid
+synthetisch.invalid
+test.example
+two.invalid
+
+# Benutzer und Konten
+another-account
+Beispielnutzer
+erika
+erika@example.com
+example
+example-a
+example-b
+konto-a
+konto-b
+other-synthetic
+private-user
+sds-test
+synthetic
+synthetic-a
+synthetic-account
+synthetic-b
+synthetic-c
+synthetic-d
+synthetic-main
+synthetic-other
+synthetic-other-profile
+synthetic-user
+SyntheticUser
+synthetisch
+
+# Suchwörter, Fahrzeug und absichtliche Tippfehler
+beispielblog
+Cish
+Daeteie
+Dsynthetic
+Däteie
+Gebu
+Ggo
+Gnn
+Grünzwirbel
+Gtest
+Haüse
+Kartenprobe
+Koerbe
+Kontoauszgu
+Kontöe
+Körber
+MusterPlan
+Müeller
+Nrnz
+Probealbum
+Prtt
+qy
+Rech
+Rechn
+Rechnungx
+Rmy
+Rtoken
+Schk
+Strässee
+Synotest
+Syntheticö
+Synthetisch
+Synthetischwort
+Urla
+Urlau
+Urlaubb
+Xqzvw
+ZOR
+zor
+Zor 2001
+Zorbel
+Zsynthetic
+Ztest
+Zwirbel
+Zwirbelquast
+Zwirbelqusat
+Zwlrbelquast
+
+# Datei- und Ordnernamen
+/Beispiel/Archiv/Garten
+/Beispiel/Archiv/Garten/Vertrag
+/Beispiel/Kurs/Abschluss/Notizen
+Beispielordner
+Beispielrechnung-2019-03.pdf
+Beispielrechnungen
+Beispielrechnungen Tabelle.xlsx
+dokument_autor_kappa.docx
+Erika_IMG-20241120-WA1234.jpg
+Beispielartikel zur Gartenhausumbauplanung mit MusterPlan und langem Titel ändern _ beispielblog.pdf
+Gartenplan.docx
+Kartenprobe.jpg
+Muster Rechnung.pdf
+Musterliste.xlsx
+Rtoken.pdf
+SD0490 Zwirbelqusat.txt
+SDS-Beispiel-Drive-Bild.jpg
+SDS-Beispiel-Foto.jpg
+SDS-Beispiel-PDF.pdf
+SDS-Beispiel.pdf
+SDS-Beispiel.txt
+SE zwirbelquast getrennt 1.txt
+Synthetisch Zweite.pdf
+Synthetisch á.zip
+SynthetischerLangerOrdner
+urlaub_synthetisch.jpg
+Urlaubb Beispiel 1.txt
+Zwirbelquast.txt

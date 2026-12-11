@@ -1,0 +1,213 @@
+"""Read-only acceptance actions for the language foundation."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+
+from PySide6.QtCore import QPoint, Qt, QTimer
+from PySide6.QtGui import QFontMetrics, QTextDocument
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QAbstractButton, QLabel, QWidget
+
+from . import __version__, console_process, i18n
+from .config.settings import Config, SettingsStore
+from .testlauf_wait import wait_ms
+
+
+WINDOWS = ("testlauf_zustimmung", "ueber")
+LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
+PREFERENCES = ("auto", *i18n.LANGUAGES)
+
+# Visible texts of 0.44.0, sorted with repetitions (e.g. title and heading).
+GERMAN_0440 = {
+    "testlauf_zustimmung": sorted([
+        "Testlauf zulassen?", "Testlauf zulassen?", "Zulassen", "Abbrechen",
+        "Ein Testlauf will die App mit deiner NAS-Sitzung steuern. Zulassen?\n\n"
+        "Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst gestarteten Testlauf zulassen.",
+    ]),
+    "ueber": sorted([
+        "Über Document Search for Synology", "Über Document Search for Synology", "OK",
+        "Document Search for Synology " + __version__,
+    ]),
+}
+
+
+def plain_text(widget):
+    text = widget.text()
+    if isinstance(widget, QLabel) and widget.textFormat() == Qt.TextFormat.RichText:
+        document = QTextDocument()
+        document.setHtml(text)
+        return document.toPlainText()
+    return text
+
+
+def measure_dialog(dialog):
+    texts = {"fenstertitel": dialog.windowTitle()}
+    clipped = []
+    outside = []
+    for index, widget in enumerate(dialog.findChildren(QWidget)):
+        if not widget.isVisibleTo(dialog):
+            continue
+        key = widget.objectName() or f"{type(widget).__name__}[{index}]"
+        area = widget.rect().translated(widget.mapTo(dialog, QPoint()))
+        if not dialog.rect().contains(area):
+            outside.append(key)
+        if not isinstance(widget, (QLabel, QAbstractButton)) or not widget.text():
+            continue
+        text = texts[key] = plain_text(widget)
+        if widget.toolTip():
+            continue
+        rect = widget.contentsRect()
+        metrics = QFontMetrics(widget.font())
+        if isinstance(widget, QLabel) and widget.wordWrap():
+            for_word_wrap = int(Qt.TextFlag.TextWordWrap)
+            needed = metrics.boundingRect(0, 0, rect.width(), 10000, for_word_wrap, text)
+            fits = needed.width() <= rect.width() and needed.height() <= rect.height()
+        else:
+            fits = all(metrics.horizontalAdvance(line) <= rect.width() for line in text.splitlines())
+            fits = fits and metrics.height() <= rect.height()
+        if not fits:
+            clipped.append(key)
+    return {
+        "texte": texts,
+        "texte_ohne_klammern": [key for key, text in texts.items()
+                                 if not (text.startswith("[") and text.endswith("]"))],
+        "abgeschnitten_ohne_tooltip": clipped,
+        "ausserhalb": outside,
+    }
+
+
+def window_step(runner, step):
+    from .ui.navigation import about_dialog
+    from .ui.testlauf_consent import consent_dialog
+
+    name = step["fenster"]
+    pseudo = step["aktion"] == "sprachpruefung"
+    with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
+        build = about_dialog if name == "ueber" else consent_dialog
+        dialog = build(runner.window)
+        runner.surface_dialogs.add(dialog)
+        try:
+            dialog.show()
+            wait_ms(0)
+            result = measure_dialog(dialog)
+        finally:
+            dialog.reject()
+            runner.surface_dialogs.discard(dialog)
+            dialog.deleteLater()
+    runner.extra.update(fenster=name, sprache="pseudo" if pseudo else "de")
+    if pseudo:
+        runner.extra.update(result)
+        if any(result[key] for key in ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")):
+            raise AssertionError("Die Pseudosprache hat Beanstandungen im Fenster.")
+    else:
+        actual = sorted(result["texte"].values())
+        expected = GERMAN_0440[name]
+        runner.extra.update(texte_0440=expected, texte_aktuell=actual, unveraendert=actual == expected)
+        if actual != expected:
+            raise AssertionError("Sichtbare Texte weichen von 0.44.0 ab.")
+
+
+def restart_step(runner, step):
+    """Start a separate demo, use the restart button, and read the relaunched process's report."""
+    preference = step.get("sprache", "en")
+    root = Path(__file__).resolve().parents[1]
+    with TemporaryDirectory(prefix="sds-sprachneustart-", ignore_cleanup_errors=True) as directory:
+        folder = Path(directory)
+        settings = folder / "settings.json"
+        SettingsStore(settings).save(Config(history_enabled=False, spelling_enabled=False))
+        args = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, str(root / "main.py")]
+        args += ["--demo", "--ohne-startbild", "--settings", str(settings), "--sprachneustart-probe", preference]
+        with (folder / "start.log").open("wb") as log:
+            child = console_process.popen(args, cwd=root, stdout=log, stderr=subprocess.STDOUT,
+                                          env=dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1"),
+                                          purpose="testlauf_language_restart")
+            try:
+                result = folder / "sprache-geprueft.json"
+                deadline = monotonic() + 90
+                while not result.is_file() and child.poll() in (0, None) and monotonic() < deadline:
+                    wait_ms(50)
+                if not result.is_file():
+                    raise AssertionError(f"Der Sprachneustart endete vor dem Prüfbericht ({child.returncode}).")
+                runner.extra.update(json.loads(result.read_text(encoding="utf-8")))
+            finally:
+                if child.poll() is None:
+                    child.terminate()
+                    child.wait(timeout=5)
+        if runner.extra.get("fehler") or not runner.extra.get("wiederhergestellt"):
+            raise AssertionError(runner.extra.get("fehler") or "Der Neustart hat den Zustand nicht wiederhergestellt.")
+
+
+def snapshot(window):
+    rect = window.geometry()
+    active = window.search_state.active
+    return dict(geometrie=[rect.x(), rect.y(), rect.width(), rect.height()],
+                entwurf=window.search_input.text(), suche=active.query.text if active else None,
+                treffer=window.model.rowCount())
+
+
+def write_report(folder, name, result):
+    path = folder / name
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    temp.replace(path)
+
+
+def wait_for_results(window):
+    deadline = monotonic() + 15
+    while monotonic() < deadline:
+        if window.model.rowCount() and not window.search_flow_part.search_running():
+            return
+        wait_ms(25)
+    raise AssertionError("Die synthetische Suche lieferte keine fertigen Treffer.")
+
+
+def run_restart_probe(window, preference, resumed):
+    """Instrumentation for --demo with a dedicated test settings file."""
+    from .ui.dialogs import SettingsDialog
+
+    folder = window.settings_store.path.parent
+
+    def run():
+        try:
+            if resumed:
+                wait_for_results(window)
+                before = json.loads((folder / "sprache-vorher.json").read_text(encoding="utf-8"))
+                after = snapshot(window)
+                matches = (before == after and window.config.ui_language == preference
+                           and QApplication.instance()._sds_language == i18n.resolve_language(preference))
+                write_report(folder, "sprache-geprueft.json", dict(
+                    vorher=before, nachher=after, wiederhergestellt=matches,
+                    sprache=window.config.ui_language, geladen=QApplication.instance()._sds_language))
+                window.close()
+                return
+            screen = window.screen().availableGeometry()
+            window.resize(min(1024, screen.width() - 40), min(720, screen.height() - 40))
+            window.move(screen.x() + 32, screen.y() + 32)
+            window.search_input.setText("Rechnung")
+            QTest.mouseClick(window.search_button, Qt.MouseButton.LeftButton)
+            wait_for_results(window)
+            window.search_input.setText("Neuer Entwurf")
+            wait_ms(0)
+            write_report(folder, "sprache-vorher.json", snapshot(window))
+            window.started_language_preference = "de" if preference != "de" else "en"
+            window.language_restart_probe = preference
+            window.settingsFlow.cached_dialog = SettingsDialog(window.config, window, defer_build=True,
+                                                                 language_preview=True)
+            dialog = window.prepare_settings("general")
+            dialog.finished.connect(lambda result: window.finish_settings(dialog, result))
+            dialog.show()
+            wait_ms(0)
+            dialog.ui_language.setCurrentIndex(dialog.ui_language.findData(preference))
+            QTest.mouseClick(dialog.restart_language_button, Qt.MouseButton.LeftButton)
+            if not window.closing:
+                raise AssertionError("Jetzt neu starten hat den Prozess nicht beendet.")
+        except Exception as error:
+            write_report(folder, "sprache-geprueft.json", {"fehler": str(error)})
+            window.close()
+
+    QTimer.singleShot(0, window, run)

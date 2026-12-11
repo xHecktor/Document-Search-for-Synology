@@ -1,0 +1,312 @@
+"""Read-only checks of native OCR executables, supported CLI and language data."""
+from document_search import console_process
+
+
+from dataclasses import dataclass, asdict
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+from ..errors import UserCancelled,ConfigurationError
+
+OCR_URL = "https://ocrmypdf.readthedocs.io/en/latest/installation.html#native-windows"
+TESSERACT_URL = "https://tesseract-ocr.github.io/tessdoc/Installation.html"
+LANGUAGE_URL = "https://github.com/tesseract-ocr/tessdata_fast"
+
+
+@dataclass(frozen=True)
+class OcrToolchain:
+    status: str
+    message: str
+    executable: str = ""
+    tesseract: str = ""
+    version: str = ""
+    tesseract_version: str = ""
+    languages: tuple = ()
+    skip: tuple = ()
+    redo: tuple = ()
+    invalidate_signatures: bool = False
+    engine: str = "tesseract"
+    engine_version: str = ""
+    extra_args: tuple = ()
+    engine_environment: tuple = ()
+
+    orientation_ready: bool = False
+    ghostscript_ready: bool = False
+    ghostscript: str = ''
+    textonly_pdf: bool = False
+
+    @property
+    def ready(self):
+        return self.status == "ready"
+
+
+def find_tool(name, configured=""):
+    if configured:
+        if os.name == "nt" and Path(configured).suffix.lower() not in {".exe", ".com"}:
+            return None
+        return str(Path(configured).resolve()) if Path(configured).is_file() else None
+    located = shutil.which(name)
+    if located:
+        return located
+    if os.name == "nt":
+        candidates = [
+            Path(os.environ.get("USERPROFILE", "")) / ".local/bin" / f"{name}.exe"
+        ]
+        if name == "tesseract":
+            candidates.append(
+                Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+                / "Tesseract-OCR/tesseract.exe"
+            )
+            from ..tool_registry import tool_candidates
+            candidates.extend(tool_candidates(name))
+        elif name in {'gswin64c','gs'}:
+            from ..tool_registry import tool_candidates
+            candidates.extend(tool_candidates(name))
+        return next((str(path) for path in candidates if path.is_file()), None)
+    return None
+
+
+def environment(tesseract, tessdata="", ghostscript=""):
+    env = os.environ.copy()
+    if tesseract:
+        env["PATH"] = str(Path(tesseract).parent) + os.pathsep + env.get("PATH", "")
+    if tessdata:
+        env["TESSDATA_PREFIX"] = tessdata
+    if ghostscript:
+        env['PATH'] = str(Path(ghostscript).parent) + os.pathsep + env.get('PATH','')
+    for key in ("PYTHONHOME", "PYTHONPATH", "_MEIPASS2"):
+        env.pop(key, None)
+    return env
+
+
+def capture(command, env, cancelled=None):
+    # Avoid retaining unbounded tool output in application memory or diagnostic logs.
+    with tempfile.TemporaryFile() as output:
+        options = (
+            {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+        )
+        process = console_process.popen(
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            env=env,
+            **options,
+         purpose='ocr_discovery')
+        import time
+
+        deadline = time.monotonic() + 15
+        try:
+            while process.poll() is None:
+                if cancelled is not None and cancelled.wait(0.05):
+                    raise UserCancelled()
+                if time.monotonic() > deadline:
+                    raise TimeoutError()
+                if cancelled is None:
+                    time.sleep(0.03)
+            output.seek(0)
+            text = output.read(128 * 1024).decode("utf-8", "replace")
+            if process.returncode:
+                raise ValueError("Tool probe failed")
+            return text
+        finally:
+            if process.poll() is None:
+                process.kill()
+            process.wait(timeout=5)
+
+
+def probe(config, cancelled=None, *, isolated=False):
+    if getattr(config,"ocr_engine","auto")=="tesseract":
+        return probe_tesseract(config,cancelled,isolated=isolated)
+    from .engines import resolve
+    return resolve(config,cancelled)
+
+
+def probe_tesseract(config, cancelled=None, *, isolated=False):
+    from ..tool_usage import using
+    try:
+        with using('tesseract','ocrmypdf'):
+            return _probe(config,cancelled,isolated=isolated)
+    except ConfigurationError:
+        return OcrToolchain('busy','OCR-Werkzeuge werden gerade aktualisiert. Danach erneut prüfen.')
+
+
+def supports_text_layer(tesseract, env, cancelled):
+    try:
+        parameters = capture([tesseract, '--print-parameters'], env, cancelled)
+    except (OSError, ValueError, TimeoutError):
+        return False
+    return any(line.startswith('textonly_pdf\t') for line in parameters.splitlines())
+
+
+def _probe(config, cancelled=None, *, isolated=False):
+    ocr = find_tool("ocrmypdf", config.ocr_executable)
+    if not ocr:
+        return OcrToolchain(
+            "ocr_missing",
+            "OCRmyPDF nicht installiert. Optionale native Einrichtung öffnen.",
+        )
+    tess = find_tool("tesseract", config.tesseract_executable)
+    if not tess:
+        return OcrToolchain("tesseract_missing", "Tesseract nicht installiert.", ocr)
+    if os.name == "nt" and getattr(__import__("sys"), "frozen", False) and not isolated:
+        return isolated_probe(config, cancelled)
+    try:
+        env = environment(tess, config.ocr_tessdata)
+        version_text = capture([ocr, "--version"], env, cancelled)
+        help_text = capture([ocr, "--help"], env, cancelled)
+        version = re.search(r"\b(\d+\.\d+\.\d+)", version_text)
+        tess_text = capture([tess, "--version"], env, cancelled)
+        tess_version = re.search(r"\b(\d+\.\d+\.\d+)", tess_text)
+        if (
+            not version
+            or not tess_version
+            or tuple(map(int, version[1].split("."))) < (16, 7, 0)
+            or tuple(map(int, tess_version[1].split("."))) < (4, 1, 1)
+        ):
+            raise ValueError("Unsupported version")
+        if not all(
+            option in help_text
+            for option in ("--output-type", "--optimize", "--jobs", "--quiet")
+        ):
+            raise ValueError("Unsupported options")
+        mode = re.search(r"--mode\s+\{([^}]+)\}", help_text)
+        skip = (
+            ("--mode", "skip")
+            if mode and "skip" in mode[1].split(",")
+            else ("--skip-text",) if "--skip-text" in help_text else ()
+        )
+        redo = (("--mode", "redo") if mode and "redo" in mode[1].split(",")
+                else ("--redo-ocr",) if "--redo-ocr" in help_text else ())
+        if not skip:
+            raise ValueError("Safe skip mode unavailable")
+        languages = tuple(
+            line.strip()
+            for line in capture([tess, "--list-langs"], env, cancelled).splitlines()
+            if re.fullmatch(r"[A-Za-z_]{2,20}", line.strip())
+        )
+        missing = set(config.ocr_languages.split("+")) - set(languages)
+        if missing:
+            return OcrToolchain(
+                "language_missing",
+                "Sprachpaket fehlt: " + ", ".join(sorted(missing)),
+                ocr,
+                tess,
+                version[1],
+                tess_version[1],
+                languages,
+                skip,
+            )
+        gs_path=(find_tool('gswin64c',config.ghostscript_executable) or (None if config.ghostscript_executable else find_tool('gs'))) if config.ocr_pdfa else ''
+        return OcrToolchain(
+            "ready",
+            "Bereit · OCRmyPDF " + version[1] + " · Tesseract " + tess_version[1],
+            ocr,
+            tess,
+            version[1],
+            tess_version[1],
+            languages,
+            skip,
+            redo,
+            "--invalidate-digital-signatures" in help_text,
+            engine_version=tess_version[1],
+            extra_args=("--pdf-renderer","hocr") if config.ocr_tessdata else (),
+            orientation_ready="osd" in languages,
+            ghostscript_ready=__import__(__package__+".tools",fromlist=["ghostscript"]).ghostscript(cancelled or __import__("threading").Event(),configured=config.ghostscript_executable).startswith("Funktionsgeprüft") if config.ocr_pdfa else False,
+            ghostscript=gs_path or '',
+            textonly_pdf=supports_text_layer(tess, env, cancelled),
+        )
+    except UserCancelled:
+        raise
+    except Exception:
+        return OcrToolchain(
+            "broken",
+            "Fehlerhafte oder nicht unterstützte OCR-Installation. Version, Optionen und externe Abhängigkeiten prüfen.",
+            ocr,
+            tess,
+        )
+
+
+def prepare_external_loader():
+    if os.name == "nt" and getattr(__import__("sys"), "frozen", False):
+        import ctypes
+
+        ctypes.windll.kernel32.SetDllDirectoryW(None)
+
+
+def run_probe(job_file, result_file):
+    import json
+    from ..config.settings import Config
+
+    prepare_external_loader()
+    values = json.loads(Path(job_file).read_text(encoding="utf-8"))
+    result = probe_tesseract(Config.from_settings(values), isolated=True)
+    Path(result_file).write_text(json.dumps(asdict(result)), encoding="utf-8")
+    return 0
+
+
+def isolated_probe(config, cancelled=None):
+    import json, sys, time
+
+    with tempfile.TemporaryDirectory(prefix="sds-ocr-probe-") as directory:
+        root = Path(directory)
+        job = root / "probe.json"
+        output = root / "result.json"
+        job.write_text(
+            json.dumps(
+                {
+                    key: getattr(config, key)
+                    for key in (
+                        "ocr_executable",
+                        "tesseract_executable",
+                        "ocr_languages",
+                        "ocr_tessdata",
+                        "ghostscript_executable",
+                        "ocr_pdfa",
+                    )
+                }
+            ),
+            encoding="utf-8",
+        )
+        process = console_process.popen(
+            [sys.executable, "--ocr-probe", str(job), str(output)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+         purpose='ocr_discovery')
+        deadline = time.monotonic() + 75
+        try:
+            while process.poll() is None:
+                if cancelled is not None and cancelled.wait(0.05):
+                    raise UserCancelled()
+                if time.monotonic() > deadline:
+                    raise TimeoutError()
+                if cancelled is None:
+                    time.sleep(0.05)
+            if (
+                process.returncode
+                or not output.is_file()
+                or output.stat().st_size > 32000
+            ):
+                raise ValueError()
+            value = json.loads(output.read_text(encoding='utf-8'))
+            value["languages"] = tuple(value["languages"])
+            value["skip"] = tuple(value["skip"])
+            value["redo"] = tuple(value.get("redo", ()))
+            value["extra_args"] = tuple(value.get("extra_args", ()))
+            value["engine_environment"] = tuple(tuple(item) for item in value.get("engine_environment", ()))
+            return OcrToolchain(**value)
+        except UserCancelled:
+            raise
+        except Exception:
+            return OcrToolchain(
+                "broken", "OCR-Prüfprozess konnte die Installation nicht bestätigen."
+            )
+        finally:
+            if process.poll() is None:
+                process.kill()
+            process.wait(timeout=5)

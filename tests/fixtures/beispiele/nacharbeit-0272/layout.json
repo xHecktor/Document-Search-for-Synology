@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "schritte": [
+    {
+      "aktion": "einstellung",
+      "schluessel": "preview_visible",
+      "wert": false
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "Synthetisch AND Dokument"
+    },
+    {
+      "aktion": "einstellung",
+      "schluessel": "doubleclick_action",
+      "wert": "open"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 600
+    },
+    {
+      "aktion": "screenshot",
+      "name": "01-suche"
+    },
+    {
+      "aktion": "spalten"
+    },
+    {
+      "aktion": "filter_hinzufuegen",
+      "feld": "SYNOMDExtension",
+      "operator": "exact",
+      "wert": "pdf"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "02-suche-aktualisieren"
+    },
+    {
+      "aktion": "alle_filter"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 600
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "details"
+    },
+    {
+      "aktion": "fenster"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "03-layout"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "dsm_url": "https://nas.example.invalid:5001",
+  "username": "",
+  "two_factor": true,
+  "page_size": 20,
+  "timeout_seconds": 8,
+  "session_minutes": 15,
+  "ca_bundle": "",
+  "local_mappings": [
+    {
+      "share_prefix": "/home/Drive",
+      "windows_root": "C:\\Users\\example\\SynologyDrive"
+    }
+  ],
+  "smb_fallback": false,
+  "smb_mappings": [
+    {
+      "share_prefix": "/home",
+      "windows_root": "Z:\\"
+    }
+  ],
+  "default_mode": "all",
+  "directories_first": false,
+  "preload_results": true,
+  "cache_limit": 50000,
+  "diagnostic_logging": true,
+  "office_executable": ""
+}

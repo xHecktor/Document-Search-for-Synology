@@ -1,0 +1,842 @@
+{
+  "source": {
+    "file": "Finder.js",
+    "sha256": "6af9dee08f72191aa508cc01d3df3758fa00ffa41b8b4bbf84b6664998369581",
+    "package": "1.9.0-0900",
+    "note_station_sha256": "3c853eb5ac465ef372d53958cc6ec27c027f9bae5d0504acd1c66f2f9d9f1184"
+  },
+  "fields": [
+    {
+      "field": "SYNOMDFSCreationDate",
+      "selector": "twindate",
+      "operators": [
+        "synology_range"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 259824
+    },
+    {
+      "field": "SYNOMDContentModificationDate",
+      "selector": "twindate",
+      "operators": [
+        "synology_range"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 259824
+    },
+    {
+      "field": "SYNOMDLastUsedDate",
+      "selector": "twindate",
+      "operators": [
+        "synology_range"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 259824
+    },
+    {
+      "field": "SYNOMDExtension",
+      "selector": "combofield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [
+        "dir",
+        "file",
+        "document",
+        "video",
+        "image",
+        "audio",
+        "type:pdf"
+      ],
+      "unit": 1,
+      "offset": 256596
+    },
+    {
+      "field": "SYNOMDFSSize",
+      "selector": "sizefield",
+      "operators": [
+        "synology",
+        "synology_greater",
+        "synology_less"
+      ],
+      "choices": [],
+      "unit": 1048576,
+      "offset": 263184
+    },
+    {
+      "field": "SYNOMDOwnerUserID",
+      "selector": "combobox",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 253821
+    },
+    {
+      "field": "SYNOMDOwnerGroupID",
+      "selector": "combobox",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 253821
+    },
+    {
+      "field": "SYNOMDAuthors",
+      "selector": "textfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 257670
+    },
+    {
+      "field": "SYNOMDTitle",
+      "selector": "textfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 257670
+    },
+    {
+      "field": "SYNOMDAlbum",
+      "selector": "textfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 257670
+    },
+    {
+      "field": "SYNOMDRecordingYear",
+      "selector": "numberfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 258321
+    },
+    {
+      "field": "SYNOMDCreator",
+      "selector": "textfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 257670
+    },
+    {
+      "field": "SYNOMDMusicalGenre",
+      "selector": "textfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 257670
+    },
+    {
+      "field": "SYNOMDComposer",
+      "selector": "textfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 257670
+    },
+    {
+      "field": "SYNOMDDurationSecond",
+      "selector": "timefield",
+      "operators": [
+        "synology",
+        "synology_greater",
+        "synology_less"
+      ],
+      "choices": [],
+      "unit": 60,
+      "offset": 264136
+    },
+    {
+      "field": "SYNOMDAudioBitRate",
+      "selector": "numberfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 258321
+    },
+    {
+      "field": "SYNOMDAudioSampleRate",
+      "selector": "numberfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 258321
+    },
+    {
+      "field": "SYNOMDVideoBitRate",
+      "selector": "numberfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 258321
+    },
+    {
+      "field": "SYNOMDCodecs",
+      "selector": "combofield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [
+        "h265",
+        "h264",
+        "h263",
+        "wmv",
+        "mp3"
+      ],
+      "unit": 1,
+      "offset": 255359
+    },
+    {
+      "field": "SYNOMDDescription",
+      "selector": "textfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 257670
+    },
+    {
+      "field": "SYNOMDStarRating",
+      "selector": "combofield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "unit": 1,
+      "offset": 255359
+    },
+    {
+      "field": "SYNOMDISOSpeed",
+      "selector": "combofield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [
+        "100",
+        "200",
+        "400",
+        "800",
+        "1000",
+        "1600",
+        "2000",
+        "3200",
+        "6400"
+      ],
+      "unit": 1,
+      "offset": 255359
+    },
+    {
+      "field": "SYNOMDAcquisitionMake",
+      "selector": "textfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 257670
+    },
+    {
+      "field": "SYNOMDAcquisitionModel",
+      "selector": "textfield",
+      "operators": [
+        "synology"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 257670
+    },
+    {
+      "field": "SYNOMDExposureTimeString",
+      "selector": "twincombo",
+      "operators": [
+        "synology",
+        "synology_greater",
+        "synology_less"
+      ],
+      "choices": [
+        "\"60 sec.\"",
+        "\"30 sec.\"",
+        "\"15 sec.\"",
+        "\"8 sec.\"",
+        "\"4 sec.\"",
+        "\"2 sec.\"",
+        "\"1 sec.\"",
+        "\"1/2 sec.\"",
+        "\"1/4 sec.\"",
+        "\"1/8 sec.\"",
+        "\"1/15 sec.\"",
+        "\"1/30 sec.\"",
+        "\"1/60 sec.\"",
+        "\"1/125 sec.\"",
+        "\"1/250 sec.\"",
+        "\"1/500 sec.\""
+      ],
+      "unit": 1,
+      "offset": 262186
+    },
+    {
+      "field": "SYNOMDAperture",
+      "selector": "twincombo",
+      "operators": [
+        "synology",
+        "synology_greater",
+        "synology_less"
+      ],
+      "choices": [
+        "f/1.0",
+        "f/1.4",
+        "f/2.0",
+        "f/2.8",
+        "f/4.0",
+        "f/5.6",
+        "f/8.0",
+        "f/11.0",
+        "f/16.0",
+        "f/22.0"
+      ],
+      "unit": 1,
+      "offset": 262186
+    },
+    {
+      "field": "SYNOMDResolutionWidthDPI",
+      "selector": "sizefield",
+      "operators": [
+        "synology",
+        "synology_greater",
+        "synology_less"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 263184
+    },
+    {
+      "field": "SYNOMDResolutionHeightDPI",
+      "selector": "sizefield",
+      "operators": [
+        "synology",
+        "synology_greater",
+        "synology_less"
+      ],
+      "choices": [],
+      "unit": 1,
+      "offset": 263184
+    }
+  ],
+  "vectors": [
+    {
+      "condition": {
+        "field": "SYNOMDFSCreationDate",
+        "operator": "synology_range",
+        "value": "2026-03-29T00:00:00+01:00",
+        "end": "2026-03-30T00:00:00+02:00"
+      },
+      "expected": {
+        "field": "SYNOMDFSCreationDate",
+        "value": "[1774738800 TO 1774821600]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDContentModificationDate",
+        "operator": "synology_range",
+        "value": "2026-03-29T00:00:00+01:00",
+        "end": "2026-03-30T00:00:00+02:00"
+      },
+      "expected": {
+        "field": "SYNOMDContentModificationDate",
+        "value": "[1774738800 TO 1774821600]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDLastUsedDate",
+        "operator": "synology_range",
+        "value": "2026-03-29T00:00:00+01:00",
+        "end": "2026-03-30T00:00:00+02:00"
+      },
+      "expected": {
+        "field": "SYNOMDLastUsedDate",
+        "value": "[1774738800 TO 1774821600]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDExtension",
+        "operator": "synology",
+        "value": "dir",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDIsDir",
+        "value": "Y"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDFSSize",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDFSSize",
+        "value": "[95 TO 105]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDFSSize",
+        "operator": "synology_greater",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDFSSize",
+        "value": "[100 TO *]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDFSSize",
+        "operator": "synology_less",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDFSSize",
+        "value": "[0 TO 100]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDOwnerUserID",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDOwnerUserID",
+        "value": "100"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDOwnerGroupID",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDOwnerGroupID",
+        "value": "100"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDAuthors",
+        "operator": "synology",
+        "value": "Müller & Sohn*?",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDAuthors",
+        "value": "Müller\\ \\&\\ Sohn\\*\\?"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDTitle",
+        "operator": "synology",
+        "value": "Müller & Sohn*?",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDTitle",
+        "value": "Müller\\ \\&\\ Sohn\\*\\?"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDAlbum",
+        "operator": "synology",
+        "value": "Müller & Sohn*?",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDAlbum",
+        "value": "Müller\\ \\&\\ Sohn\\*\\?"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDRecordingYear",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDRecordingYear",
+        "value": "[100 TO 100]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDCreator",
+        "operator": "synology",
+        "value": "Müller & Sohn*?",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDCreator",
+        "value": "Müller\\ \\&\\ Sohn\\*\\?"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDMusicalGenre",
+        "operator": "synology",
+        "value": "Müller & Sohn*?",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDMusicalGenre",
+        "value": "Müller\\ \\&\\ Sohn\\*\\?"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDComposer",
+        "operator": "synology",
+        "value": "Müller & Sohn*?",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDComposer",
+        "value": "Müller\\ \\&\\ Sohn\\*\\?"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDDurationSecond",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDDurationSecond",
+        "value": "[95 TO 105]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDDurationSecond",
+        "operator": "synology_greater",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDDurationSecond",
+        "value": "[100 TO *]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDDurationSecond",
+        "operator": "synology_less",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDDurationSecond",
+        "value": "[0 TO 100]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDAudioBitRate",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDAudioBitRate",
+        "value": "[100 TO 100]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDAudioSampleRate",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDAudioSampleRate",
+        "value": "[100 TO 100]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDVideoBitRate",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDVideoBitRate",
+        "value": "[100 TO 100]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDCodecs",
+        "operator": "synology",
+        "value": "h264",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDCodecs",
+        "value": "(h264)"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDDescription",
+        "operator": "synology",
+        "value": "Müller & Sohn*?",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDDescription",
+        "value": "Müller\\ \\&\\ Sohn\\*\\?"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDStarRating",
+        "operator": "synology",
+        "value": "3",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDStarRating",
+        "value": "(3)"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDISOSpeed",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDISOSpeed",
+        "value": "[100 TO 100]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDAcquisitionMake",
+        "operator": "synology",
+        "value": "Müller & Sohn*?",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDAcquisitionMake",
+        "value": "Müller\\ \\&\\ Sohn\\*\\?"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDAcquisitionModel",
+        "operator": "synology",
+        "value": "Müller & Sohn*?",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDAcquisitionModel",
+        "value": "Müller\\ \\&\\ Sohn\\*\\?"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDExposureTimeString",
+        "operator": "synology",
+        "value": "\"1/125 sec.\"",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDExposureTimeString",
+        "value": "[\"1/125 sec.\" TO \"1/125 sec.\"]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDExposureTimeString",
+        "operator": "synology_greater",
+        "value": "\"1/125 sec.\"",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDExposureTimeString",
+        "value": "[\"1/125 sec.\" TO *]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDExposureTimeString",
+        "operator": "synology_less",
+        "value": "\"1/125 sec.\"",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDExposureTimeString",
+        "value": "[* TO \"1/125 sec.\"]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDAperture",
+        "operator": "synology",
+        "value": "f/2.8",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDAperture",
+        "value": "[f/2.8 TO f/2.8]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDAperture",
+        "operator": "synology_greater",
+        "value": "f/2.8",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDAperture",
+        "value": "[f/2.8 TO *]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDAperture",
+        "operator": "synology_less",
+        "value": "f/2.8",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDAperture",
+        "value": "[* TO f/2.8]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDResolutionWidthDPI",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDResolutionWidthDPI",
+        "value": "[95 TO 105]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDResolutionWidthDPI",
+        "operator": "synology_greater",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDResolutionWidthDPI",
+        "value": "[100 TO *]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDResolutionWidthDPI",
+        "operator": "synology_less",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDResolutionWidthDPI",
+        "value": "[0 TO 100]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDResolutionHeightDPI",
+        "operator": "synology",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDResolutionHeightDPI",
+        "value": "[95 TO 105]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDResolutionHeightDPI",
+        "operator": "synology_greater",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDResolutionHeightDPI",
+        "value": "[100 TO *]"
+      }
+    },
+    {
+      "condition": {
+        "field": "SYNOMDResolutionHeightDPI",
+        "operator": "synology_less",
+        "value": "100",
+        "end": ""
+      },
+      "expected": {
+        "field": "SYNOMDResolutionHeightDPI",
+        "value": "[0 TO 100]"
+      }
+    }
+  ]
+}

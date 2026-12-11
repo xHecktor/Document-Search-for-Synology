@@ -1,0 +1,50 @@
+{
+  "Boolean alt": {
+    "keyword": "\"(Urlaub && ((Beispielland || Musterland)) && !Entwurf)\"",
+    "orig_keyword": "\"Urlaub AND (Beispielland OR Musterland) NOT Entwurf\"",
+    "criteria_list": "[]",
+    "search_weight_list": "[{\"field\": \"SYNOMDWildcard\", \"weight\": 1}, {\"field\": \"SYNOMDTextContent\", \"weight\": 1}, {\"field\": \"SYNOMDSearchFileName\", \"weight\": 8.5, \"trailing_wildcard\": true}]"
+  },
+  "Einfach": {
+    "keyword": "\"Rechnung Strom\"",
+    "orig_keyword": "\"Rechnung Strom\"",
+    "criteria_list": "[]",
+    "search_weight_list": "[{\"field\": \"SYNOMDTextContent\", \"weight\": 1}]"
+  },
+  "Inhalt": {
+    "keyword": "\"Urlaub\"",
+    "orig_keyword": "\"Urlaub\"",
+    "criteria_list": "[{\"field\": \"SYNOMDTextContent\", \"value\": \"(Meer && Strand) && (Beispielland || Musterland) && !Entwurf && \\\"am Meer\\\"\"}]",
+    "search_weight_list": "[{\"field\": \"SYNOMDWildcard\", \"weight\": 1}, {\"field\": \"SYNOMDTextContent\", \"weight\": 1}, {\"field\": \"SYNOMDSearchFileName\", \"weight\": 8.5, \"trailing_wildcard\": true}]"
+  },
+  "Treffertyp und Endung": {
+    "keyword": "\"Vertrag\"",
+    "orig_keyword": "\"Vertrag\"",
+    "criteria_list": "[{\"field\": \"SYNOMDIsDir\", \"value\": \"N\"}, {\"field\": \"SYNOMDExtension\", \"value\": \"pdf OR docx\"}]",
+    "search_weight_list": "[{\"field\": \"SYNOMDWildcard\", \"weight\": 1}, {\"field\": \"SYNOMDTextContent\", \"weight\": 1}, {\"field\": \"SYNOMDSearchFileName\", \"weight\": 8.5, \"trailing_wildcard\": true}]"
+  },
+  "Synology-Operatoren": {
+    "keyword": "\"Konzert\"",
+    "orig_keyword": "\"Konzert\"",
+    "criteria_list": "[{\"field\": \"SYNOMDFSSize\", \"value\": \"[9961472 TO 11010048]\"}, {\"field\": \"SYNOMDFSSize\", \"value\": \"[1024 TO *]\"}, {\"field\": \"SYNOMDAuthors\", \"value\": \"Erika\\\\ Müller\"}, {\"field\": \"SYNOMDOwnerUserID\", \"value\": \"1026\"}, {\"field\": \"SYNOMDContentModificationDate\", \"value\": \"[1704063600 TO 1735685999]\"}, {\"field\": \"SYNOMDTitle\", \"value\": \"\\\"Mein Titel\\\"\"}, {\"field\": \"SYNOMDAuthors\", \"value\": \"* && !Entwurf\"}, {\"field\": \"SYNOMDRecordingYear\", \"value\": \"[1990 TO 1999]\"}, {\"field\": \"SYNOMDFSSize\", \"value\": \"[2048 TO *]\"}]",
+    "search_weight_list": "[{\"field\": \"SYNOMDWildcard\", \"weight\": 1}, {\"field\": \"SYNOMDTextContent\", \"weight\": 1}, {\"field\": \"SYNOMDSearchFileName\", \"weight\": 8.5, \"trailing_wildcard\": true}]"
+  },
+  "Ähnliche Begriffe": {
+    "keyword": "\"Rechnung\"",
+    "orig_keyword": "\"Rechnung\"",
+    "criteria_list": "[]",
+    "search_weight_list": "[{\"field\": \"SYNOMDWildcard\", \"weight\": 1}, {\"field\": \"SYNOMDTextContent\", \"weight\": 1}, {\"field\": \"SYNOMDSearchFileName\", \"weight\": 8.5, \"trailing_wildcard\": true}]"
+  },
+  "Version 0.4": {
+    "keyword": "\"Impfung\"",
+    "orig_keyword": "\"Impfung\"",
+    "criteria_list": "[{\"field\": \"SYNOMDIsDir\", \"value\": \"Y\"}, {\"field\": \"SYNOMDExtension\", \"value\": \"pdf\"}, {\"field\": \"SYNOMDFSSize\", \"value\": \"[10240 TO 2097152]\"}]",
+    "search_weight_list": "[{\"field\": \"SYNOMDSearchFileName\", \"weight\": 8.5, \"trailing_wildcard\": true}]"
+  },
+  "Langsam": {
+    "keyword": "\"?rlaub Urla* Urlau?\"",
+    "orig_keyword": "\"?rlaub Urla* Urlau?\"",
+    "criteria_list": "[]",
+    "search_weight_list": "[{\"field\": \"SYNOMDWildcard\", \"weight\": 1}, {\"field\": \"SYNOMDTextContent\", \"weight\": 1}, {\"field\": \"SYNOMDSearchFileName\", \"weight\": 8.5, \"trailing_wildcard\": true}]"
+  }
+}

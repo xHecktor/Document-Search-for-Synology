@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "schritte": [
+    {
+      "aktion": "ablage",
+      "vorgang": "liste"
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "{{PHOTO_STEM}}"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "{{PHOTO_NAME}}",
+      "quelle": "universal",
+      "ordner_enthaelt": "{{PHOTO_FOLDER_HINT}}"
+    },
+    {
+      "aktion": "vorschau_laden",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "aktion",
+      "name": "oeffnen",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "pruefe",
+      "nas_aufruf_anzahl": {
+        "api": "SYNO.FileStation.Download",
+        "methode": "download",
+        "vergleich": "gleich",
+        "wert": 0
+      }
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "{{DRIVE_PDF_STEM}}"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "{{DRIVE_PDF_NAME}}",
+      "quelle": "drive"
+    },
+    {
+      "aktion": "vorschau_laden",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "aktion",
+      "name": "oeffnen",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "pruefe",
+      "nas_aufruf_anzahl": {
+        "api": "SYNO.SynologyDrive.Files",
+        "methode": "download",
+        "vergleich": "gleich",
+        "wert": 0
+      }
+    },
+    {
+      "aktion": "ablage",
+      "vorgang": "liste"
+    },
+    {
+      "aktion": "fenster"
+    }
+  ]
+}

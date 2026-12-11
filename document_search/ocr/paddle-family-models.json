@@ -1,0 +1,343 @@
+{
+  "schema": 1,
+  "source": "https://huggingface.co/PaddlePaddle",
+  "checked_on": "2026-10-29",
+  "models": {
+    "PP-OCRv5_mobile_det": {
+      "name": "PP-OCRv5_mobile_det",
+      "revision": "0d63e78e2b680928f6b1747d76a08db6e645efb7",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 229777,
+          "digest": "6cd678f39460a27372f8fe570e4e12e7a383418f",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 4692937,
+          "digest": "afa1820cb16c1fd0dad589d0f8b389139061c1ef6d68019685fd07be997dda5b",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 903,
+          "digest": "579d10695d2dd6e85c5ecba02d151ae5c077aa49",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "PP-LCNet_x1_0_doc_ori": {
+      "name": "PP-LCNet_x1_0_doc_ori",
+      "revision": "d3b95a6dff5fe8a94f2748e12b61cb26818a0df8",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 104441,
+          "digest": "afade734133bc7a8df6c0f5a11efb4cc816c8c6b",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 6754166,
+          "digest": "e8d6e7c5d264507e40e58a655779059d616b20d7441ea22047d829eb3931989c",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 766,
+          "digest": "be5ff4a823ed0dc4fb6fa8e228608ba9ab9fc01d",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "PP-OCRv5_server_rec": {
+      "name": "PP-OCRv5_server_rec",
+      "revision": "b26c3587fda8da3c8ec0ce357214b4d661ff1558",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 325204,
+          "digest": "67011337d66c66562b8a719c70e40cfcc242ac9e",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 84390117,
+          "digest": "63853f062a5f4089befc16f565a68277618e0da5cb45468b49d11079de0ada77",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 148345,
+          "digest": "f5156e77296f540e963bdf4f89be90153234a90e",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "latin_PP-OCRv5_mobile_rec": {
+      "name": "latin_PP-OCRv5_mobile_rec",
+      "revision": "ab2cd5cc5fa6309be2e5acdfe66eca2c2c127d57",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217712,
+          "digest": "c3e40e467fb1cba73ac21a844bdcd03137392ff4",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 7965915,
+          "digest": "53cdc8b481a7394bb108f96d0fb3432b0a8f392e22c7d18f06dbb2d42b8b25f9",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 6817,
+          "digest": "89550cda19e4cebea8807bbbc632a8980bbc8880",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "eslav_PP-OCRv5_mobile_rec": {
+      "name": "eslav_PP-OCRv5_mobile_rec",
+      "revision": "7553801264d3379d8d2e854971989e5e26c22e03",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217712,
+          "digest": "68150a76990304b797a9566df776d03ffaaafb4c",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 7811519,
+          "digest": "f11057b05d8517868bca505271278973d706600d9dcc184cbcf5c4512091c32b",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 4538,
+          "digest": "0015bad9206cf19af608e629518a3bbb581772c1",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "cyrillic_PP-OCRv5_mobile_rec": {
+      "name": "cyrillic_PP-OCRv5_mobile_rec",
+      "revision": "712d2d65556ccc1ea7b5d2bb232b018838b6a3ab",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217712,
+          "digest": "ca91c89f5bbe0fc1a6fceacf47e97fe80205d524",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 7972691,
+          "digest": "434dc9fa2a99fa3653e08f8cf793ae56be7dd41c35c4980e6255147cc02bbc80",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 6991,
+          "digest": "6de7a2de61f1f2839229d7ab2fc4743330053839",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "korean_PP-OCRv5_mobile_rec": {
+      "name": "korean_PP-OCRv5_mobile_rec",
+      "revision": "c02ecaf1f22bfd1c618cce154fd19185b47e663a",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217724,
+          "digest": "7507436977357fe69b5e33c12055824ca15f83e1",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 13342671,
+          "digest": "cac3e5f12cf04aaa77f6a5bc704e4e736ef2908476551891d84b41b4e9090462",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 96039,
+          "digest": "ba8f60f36464f8444b71301062ec6bf4f7b2d1e0",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "arabic_PP-OCRv5_mobile_rec": {
+      "name": "arabic_PP-OCRv5_mobile_rec",
+      "revision": "33d91636a65dca87f5562cc48860332ae367ee1b",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217712,
+          "digest": "58571000d0f43d9e059aefd9a4452623859cce05",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 7922839,
+          "digest": "4b4271fd1dd89a40b2056e1a42e58de7c0df2fdcf1a97ca9a8916d7ec45f9143",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 6165,
+          "digest": "bfc972d4c07cf0654e07ed9451a3868d325b95b9",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "devanagari_PP-OCRv5_mobile_rec": {
+      "name": "devanagari_PP-OCRv5_mobile_rec",
+      "revision": "99dcce6d196bd4aaf268c7a5c72c3cc9f3ea4932",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217712,
+          "digest": "c8074e02ecd9018da4e75f1621020e394d38b0b3",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 7836203,
+          "digest": "719be7d20bfe9530e2deae324c999e9911087496bce5e70846767c448d023a01",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 5027,
+          "digest": "777c30094e8c858d2aee6182fd3b9aa975da1b52",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "th_PP-OCRv5_mobile_rec": {
+      "name": "th_PP-OCRv5_mobile_rec",
+      "revision": "9e25080455925d3943f5db885fddc79db6a07ca3",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217712,
+          "digest": "ee6c9bff0d4fa42fcb47b2378ff8e23ac8397245",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 7814907,
+          "digest": "45ec91f2322b58b8d30ba27d18fcfdbb8bf388b918dd978162d2af91e0c66d4b",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 4667,
+          "digest": "642b89540329b70294957a0ea2c3bc8052a1d878",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "el_PP-OCRv5_mobile_rec": {
+      "name": "el_PP-OCRv5_mobile_rec",
+      "revision": "b15bcf2467a03a0c079baa4b0347da51e89aaaba",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217712,
+          "digest": "a3c91c315f1366e08d0f39ce3b62ca194cc5ce7a",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 7732627,
+          "digest": "4d69bbb8ed9f84373631d121ab459f8583cd978df813b5fb9b139b7783b05fbd",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 3317,
+          "digest": "ac3179712a4848e523b038bf0ec3881706747ca5",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "ta_PP-OCRv5_mobile_rec": {
+      "name": "ta_PP-OCRv5_mobile_rec",
+      "revision": "1bb164dad1d8eb23c7f7a382827e5305b37868d4",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217712,
+          "digest": "14cd9e2ef67e0e2e2af5e6956cf2543aeaa8291c",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 7809583,
+          "digest": "7e7bb6c9cbcc401aeaceb0cdace485dbfcc15a410f299294e7c3123bbcbc68f0",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 4579,
+          "digest": "d9d44343f879cc7922b193717b0db2bfd2f55480",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "te_PP-OCRv5_mobile_rec": {
+      "name": "te_PP-OCRv5_mobile_rec",
+      "revision": "151ab3b1c2f2a058f07a944416b92e9eaec6bf36",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217712,
+          "digest": "54664c2a471ca5f71647b9d374d1f1a47b32d16a",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 7822651,
+          "digest": "45967d00d6b4af590221733bf0d93791babc1feb17b98da401dba53d3cf110c9",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 4795,
+          "digest": "48a4f5b9a07044cb8db0668310c0a3f03c4dea0e",
+          "algorithm": "git-sha1"
+        }
+      ]
+    },
+    "en_PP-OCRv5_mobile_rec": {
+      "name": "en_PP-OCRv5_mobile_rec",
+      "revision": "267c36e24c331595590fe7bd72bde2436fd286f2",
+      "files": [
+        {
+          "name": "inference.json",
+          "size": 217712,
+          "digest": "fc20fb935854373220fbeff985cbd310f0450608",
+          "algorithm": "git-sha1"
+        },
+        {
+          "name": "inference.pdiparams",
+          "size": 7772315,
+          "digest": "3ec8a97ed6cefe8568d3e2ee90bb193299b566a7661aa4fd52d224b96b59f66b",
+          "algorithm": "sha256"
+        },
+        {
+          "name": "inference.yml",
+          "size": 3964,
+          "digest": "91a401a7220881921c249b92852a96f9dbf2132a",
+          "algorithm": "git-sha1"
+        }
+      ]
+    }
+  }
+}

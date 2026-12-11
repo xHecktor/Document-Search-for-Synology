@@ -1,0 +1,1248 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "application",
+    "capability",
+    "budget",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "application": {
+      "const": "universal_search"
+    },
+    "capability": {
+      "const": "finder_metadata_search"
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requests",
+        "seconds"
+      ],
+      "properties": {
+        "requests": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "test_type",
+          "field",
+          "positive",
+          "negative",
+          "expected",
+          "reference",
+          "estimated_requests",
+          "experimental"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_:-]{0,119}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "test_type": {
+            "const": "metadata_pair"
+          },
+          "field": {
+            "enum": [
+              "SYNOMDFSSize",
+              "SYNOMDExtension",
+              "SYNOMDFSCreationDate",
+              "SYNOMDContentModificationDate",
+              "SYNOMDLastUsedDate",
+              "SYNOMDOwnerUserID",
+              "SYNOMDOwnerGroupID",
+              "SYNOMDAuthors",
+              "SYNOMDTitle",
+              "SYNOMDAlbum",
+              "SYNOMDRecordingYear",
+              "SYNOMDCreator",
+              "SYNOMDMusicalGenre",
+              "SYNOMDComposer",
+              "SYNOMDDurationSecond",
+              "SYNOMDAudioBitRate",
+              "SYNOMDAudioSampleRate",
+              "SYNOMDVideoBitRate",
+              "SYNOMDCodecs",
+              "SYNOMDDescription",
+              "SYNOMDStarRating",
+              "SYNOMDISOSpeed",
+              "SYNOMDAcquisitionMake",
+              "SYNOMDAcquisitionModel",
+              "SYNOMDExposureTimeString",
+              "SYNOMDAperture",
+              "SYNOMDResolutionWidthDPI",
+              "SYNOMDResolutionHeightDPI"
+            ]
+          },
+          "positive": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "operator",
+              "value",
+              "end"
+            ],
+            "properties": {
+              "operator": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "end": {
+                "type": "string",
+                "maxLength": 512
+              }
+            }
+          },
+          "negative": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "operator",
+              "value",
+              "end"
+            ],
+            "properties": {
+              "operator": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "end": {
+                "type": "string",
+                "maxLength": 512
+              }
+            }
+          },
+          "expected": {
+            "const": {
+              "positive": "includes_known_witness",
+              "negative": "excludes_known_witness"
+            }
+          },
+          "reference": {
+            "const": "known_returned_metadata"
+          },
+          "estimated_requests": {
+            "const": 4
+          },
+          "experimental": {
+            "type": "boolean"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDFSSize"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDExtension"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDFSCreationDate"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology_range"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology_range"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDContentModificationDate"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology_range"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology_range"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDLastUsedDate"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology_range"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology_range"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDOwnerUserID"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDOwnerGroupID"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDAuthors"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDTitle"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDAlbum"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDRecordingYear"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDCreator"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDMusicalGenre"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDComposer"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDDurationSecond"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDAudioBitRate"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDAudioSampleRate"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDVideoBitRate"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDCodecs"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDDescription"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDStarRating"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDISOSpeed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDAcquisitionMake"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDAcquisitionModel"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDExposureTimeString"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "contains",
+                        "not",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDAperture"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDResolutionWidthDPI"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "SYNOMDResolutionHeightDPI"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "positive": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                },
+                "negative": {
+                  "properties": {
+                    "operator": {
+                      "enum": [
+                        "exact",
+                        "range",
+                        "atleast",
+                        "atmost",
+                        "synology",
+                        "synology_greater",
+                        "synology_less"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Dateigröße, doppelte Schlüssel/IDs und feldabhängige Werte werden zusätzlich vom Python-Validator geprüft."
+}

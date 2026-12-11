@@ -1,0 +1,49 @@
+"""One dismissible update banner; version suppression applies only on close."""
+import html
+import json
+from PySide6.QtCore import QObject,Qt
+from .kit import Banner,Button,CheckBox
+from ..external_tools import NAMES,version
+
+
+class StartupUpdates(QObject):
+    def __init__(self,parent,settings,open_programs):
+        super().__init__(parent);self.settings=settings;self.shown={};self.closed_versions={};self.signature=None
+        action=Button('Anzeigen');action.clicked.connect(open_programs)
+        self.banner=Banner('info','',parent,action=action,closable=True)
+        self.banner.text.setTextFormat(Qt.TextFormat.RichText)
+        self.banner.layout().setAlignment(self.banner.symbol,Qt.AlignmentFlag.AlignVCenter)
+        self.never=CheckBox('Nicht wieder anzeigen');self.banner.layout().insertWidget(2,self.never)
+        self.banner.closed.connect(self.closed);self.banner.hide()
+
+    def closed(self):
+        self.closed_versions=dict(self.shown)
+        if self.never.isChecked():
+            try:saved=json.loads(self.settings.value('updates/hidden-versions','{}'))
+            except (ValueError,TypeError):saved={}
+            if not isinstance(saved,dict):saved={}
+            saved.update(self.shown);self.settings.setValue('updates/hidden-versions',json.dumps(saved));self.settings.sync()
+
+    def present(self,states,app_version='',*,enabled=True,complete=True):
+        if not enabled:self.banner.hide();return
+        if not complete:return
+        available={key:info.available for key,info in states.items() if info.status=='Update verfügbar' and info.available}
+        if app_version:available={'synology':app_version,**available}
+        if not available:self.banner.hide();return
+        try:saved=json.loads(self.settings.value('updates/hidden-versions','{}'))
+        except (ValueError,TypeError):saved={}
+        if not isinstance(saved,dict):saved={}
+        def newer_than(values):
+            return any(key not in values or version(value)>version(values[key]) for key,value in available.items())
+        if not newer_than(saved) or self.closed_versions and not newer_than(self.closed_versions):self.banner.hide();return
+        signature=tuple(available.items())
+        if signature==self.signature:return
+        self.signature=signature;self.shown=available;self.never.setChecked(False)
+        tools=['<b>'+html.escape(NAMES[key]+' '+available[key])+'</b>' for key in NAMES if key in available]
+        extra=len(tools)-3;tools=tools[:3]
+        if extra>0:tools.append(f'und {extra} weitere')
+        text='Updates verfügbar: '+', '.join(tools)
+        if app_version:
+            text='<b>Document Search for Synology '+html.escape(app_version)+'</b> ist verfügbar.'
+            if tools:text+=' Außerdem: '+', '.join(tools)
+        self.banner.set_text('info',text);self.banner.show()

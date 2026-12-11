@@ -1,0 +1,365 @@
+"""AuditOcr: fixed inputs for one application task group."""
+"""Independent PDF quality workspace with background jobs and a metadata-only cache."""
+
+
+from .theme import set_enabled
+
+import os
+import sqlite3
+from pathlib import Path
+from PySide6.QtWidgets import QDialog
+from document_search.ui.message_dialog import MessageBox
+from ..pdf_audit.cache import AuditCache
+from ..errors import ConfigurationError
+from ..config.settings import Config
+from ..ocr.queue import OcrQueue
+
+
+from .pdf_audit_workers import OcrThread
+from .ocr_decision import ocr_decision, permissions_for, protected_file, retry_password
+LABELS = {
+    "text": "Durchsuchbar",
+    "partial": "Teilweise durchsuchbar",
+    "none": "Kein extrahierbarer Text",
+    "uncheckable": "Nicht prüfbar",
+}
+
+
+from dataclasses import dataclass
+from typing import Any
+
+@dataclass
+class AuditOcrControls:
+    entry_receive_ocr: Any
+    add: Any
+    cache_path: Any
+    cancel: Any
+    clear: Any
+    csv: Any
+    dialog_parent: Any
+    model: Any
+    ocr_button: Any
+    ocr_controls: Any
+    ocr_deskew: Any
+    ocr_destination: Any
+    ocr_engine: Any
+    ocr_language: Any
+    ocr_mode: Any
+    ocr_pdfa: Any
+    ocr_probe: Any
+    ocr_rotate: Any
+    on_worker_finished: Any
+    current_config: Any
+    setup_ocr_requested: Any
+    tool_updates: Any
+    placement: Any
+    progress: Any
+    proxy: Any
+    remove: Any
+    selected: Any
+    show_details: Any
+    smb: Any
+    start: Any
+    status: Any
+
+
+class AuditOcr:
+    def __init__(self, controls, audit_state):
+        self.controls = controls
+        self.audit_state = audit_state
+        self.queue = OcrQueue(controls.cache_path)
+        self.preparing = False
+
+    def setup_ocr(self):
+        if self.controls.setup_ocr_requested is not None:
+            self.controls.setup_ocr_requested()
+        else:
+            MessageBox.information(self.controls.dialog_parent, 'OCR einrichten', 'Die optionale OCR-Einrichtung im Hauptfenster öffnen.')
+
+    def begin_ocr(self, *args, probe_only=False):
+        if self.audit_state.worker or self.preparing:
+            return
+        if not probe_only and self.controls.placement.error.text():
+            self.controls.status.setText(self.controls.placement.error.text())
+            return
+        marked = () if probe_only else self.controls.model.marked_results()
+        paths = tuple((result.path for result in marked))
+        if not paths and (not probe_only):
+            self.controls.status.setText('PDF-Dateien in den Prüfergebnissen ausdrücklich auswählen.')
+            return
+        if (not probe_only and not any(self.controls.model.pages_for(result) for result in marked)
+                and not any(result.protection in {'password', 'certificate'} for result in marked)):
+            self.controls.show_details()
+            return
+        try:
+            config = Config.from_settings(dict(self.controls.current_config().to_settings(), ocr_engine=self.controls.ocr_engine.currentData() or self.controls.current_config().ocr_engine, ocr_languages=self.controls.ocr_language.text().strip(), ocr_rotate_pages=self.controls.ocr_rotate.isChecked(), ocr_deskew=self.controls.ocr_deskew.isChecked(), ocr_pdfa=self.controls.ocr_pdfa.isChecked(), **self.controls.placement.values()))
+        except ConfigurationError:
+            self.controls.status.setText('Mindestens eine Sprache wählen.')
+            return
+        unreadable = [len(set(self.controls.model.pages_for(result)) & set(result.unreadable))
+                      for result in marked]
+        mismatches = [len(set(self.controls.model.pages_for(result)) & set(result.mismatch)) for result in marked]
+        scope = (sum(bool(count) for count in unreadable), sum(unreadable))
+        mismatch = (sum(bool(count) for count in mismatches), sum(mismatches))
+        if scope[0] or mismatch[0]:
+            from .deferred import submit
+            from ..ocr.discovery import probe
+
+            self.preparing = True
+            set_enabled(self.controls.ocr_button, False, 'OCR-Programme werden geprüft …')
+            self.controls.status.setText('OCR-Programme werden geprüft …')
+            owner = self.controls.dialog_parent
+
+            def prepared(proof):
+                tools, repair_recommended = proof
+                self.preparing = False
+                if owner.isVisible() and not self.audit_state.worker:
+                    self.confirm_start(config, marked, probe_only, scope, mismatch, tools, repair_recommended)
+                self.controls.show_details()
+
+            candidates = [
+                (result.path, sorted(set(self.controls.model.pages_for(result))
+                                     & (set(result.unreadable) | set(result.mismatch))))
+                for result in marked if not protected_file(result)
+            ]
+
+            def unreadable_tools(cancelled):
+                from dataclasses import replace
+                from ..ocr.discovery import probe_tesseract
+                from ..ocr.character_mapping import recommended_for
+                from ..errors import UserCancelled
+
+                tools = probe_tesseract(replace(config, ocr_engine='tesseract'), cancelled)
+                if not tools.ready:
+                    return probe(config, cancelled), False
+                candidate = next(((path, pages) for path, pages in candidates if pages), None)
+                if tools.textonly_pdf and candidate and not config.ocr_pdfa:
+                    try:
+                        path, pages = candidate
+                        return tools, recommended_for(path, pages, config, tools, cancelled)
+                    except UserCancelled:
+                        raise
+                    except Exception as error:
+                        from .. import diagnostics
+                        diagnostics.failure('ocr_font_mapping_probe', error)
+                return tools, False
+
+            submit(owner, 'ocr_decision_probe', unreadable_tools, prepared, lambda _: prepared((None, False)))
+            return
+        self.confirm_start(config, marked, probe_only, scope, mismatch)
+
+    def read_decision(self, protected, **kwargs):
+        dialog = ocr_decision(self.controls.dialog_parent, protected=protected, **kwargs)
+        try:
+            accepted = dialog.exec() == QDialog.DialogCode.Accepted
+            values = dialog.values()
+            return values if accepted else None
+        finally:
+            dialog.deleteLater()
+
+    def confirm_start(self, config, marked, probe_only, scope, mismatch, tools=None, repair_recommended=False):
+        from ..ocr.engines import CHOICES
+
+        paths = tuple(result.path for result in marked)
+        options = {}
+        protected = {}
+        chosen_action = 'auto'
+        if not probe_only:
+            for result in marked:
+                if (self.controls.ocr_mode.currentData() == 'auto' and result.status == 'text'
+                        and not (result.form_pages or result.scant_scan)):
+                    continue
+                if protected_file(result):
+                    protected[result.path] = result
+            from ..ocr.entry import confirmation
+            for result in marked:
+                pages = self.controls.model.marks.get(result.path)
+                if pages is not None and config.ocr_engine != 'abbyy':
+                    options.setdefault(result.path, {})['pages'] = pages
+                if result.mismatch and result.identity:
+                    options.setdefault(result.path, {}).update(mismatch_pages=result.mismatch, compared_identity=result.identity)
+            lossy = False
+            compression_unknown = False
+            used = 0
+            if config.ocr_engine == 'abbyy':
+                state = self.controls.tool_updates.states['abbyy']
+                checks = dict(state.checks)
+                compression = checks.get('Bildkompression', '')
+                import re
+                quality = re.search('JPEG (\\d+)', compression)
+                compression_unknown = re.fullmatch('MRC (?:an|aus), JPEG (?:100|[1-9]?\\d)', compression) is None
+                lossy = 'MRC an' in compression or bool(quality and int(quality[1]) < 75)
+                used_text = checks.get('App-Verbrauch 30 Tage', '')
+                used = int(used_text.split()[0]) if used_text.split() and used_text.split()[0].isdigit() else 0
+            replacing = self.controls.ocr_destination.currentData()
+            form_files = sum(bool(set(self.controls.model.pages_for(result)) & set(result.form_pages)) for result in marked)
+            attachment_files = sum(result.attachments for result in marked)
+            if protected or scope[0] or mismatch[0] or replacing or form_files:
+                engine = tools.engine if tools is not None else config.ocr_engine
+                textonly = bool(tools and tools.textonly_pdf)
+                text = confirmation(marked, config, engine=self.controls.ocr_engine.currentText() if self.controls.ocr_engine.currentData() else dict(((value, label) for label, value in CHOICES)).get(config.ocr_engine, config.ocr_engine), language=self.controls.ocr_language.button.text(), mode=self.controls.ocr_mode.currentData(), mode_label=self.controls.ocr_mode.currentText(), replace_source=replacing, recycle_original=True, skipped=self.audit_state.source_skipped, smb=bool(set(paths) & self.audit_state.source_smb), lossy=lossy, compression_unknown=compression_unknown, used_pages=used) if replacing else ''
+                values = self.read_decision(tuple(protected.values()), unreadable=scope, mismatch=mismatch, engine=engine,
+                                            textonly_pdf=textonly, confirmation=text, form_files=form_files,
+                                            attachment_files=attachment_files, replacing=replacing,
+                                            repair_recommended=repair_recommended)
+                if values is None:
+                    return
+                chosen_action = values.get('unreadable_action', 'force' if (scope[0] or mismatch[0]) and engine == 'tesseract' and not textonly else 'auto')
+                for path, result in protected.items():
+                    options.setdefault(path, {}).update(permissions_for(result, values))
+                for result in marked:
+                    if result.form_pages and values.get('flatten_forms') and not replacing:
+                        options.setdefault(result.path, {})['flatten_forms'] = True
+                    if result.attachments and replacing:
+                        options.setdefault(result.path, {})['allow_attachment_replace'] = bool(values.get('allow_attachment_replace'))
+                values.clear()
+        owner = self.controls.dialog_parent
+        engine_fields = {'tesseract_executable', 'ocr_executable', 'ghostscript_executable', 'paddle_runtime'}
+        job = dict(config={key: value for key, value in config.to_settings().items()
+                           if key.startswith('ocr_') or key in engine_fields},
+                   allow_smb=self.controls.smb.isChecked(), mode=self.controls.ocr_mode.currentData(),
+                   replace_source=self.controls.ocr_destination.currentData(), skipped=self.audit_state.source_skipped,
+                   unreadable_action=chosen_action, account_id=self.controls.current_config().account_id,
+                   roots=[owner.roots.item(i).text() for i in range(owner.roots.count())])
+        for path in paths:
+            options.setdefault(path, {})['origin'] = self.audit_state.source_accounts.get(path)
+        lock = None
+        if not probe_only:
+            lock = self.queue.try_lock()
+            if lock is None:
+                self.controls.status.setText('Ein anderer OCR-Auftrag ist aktiv.')
+                return
+            try:
+                self.queue.save(job, ((path, dict(pages=options.get(path, {}).get('pages'),
+                                                 protected=protected[path].to_dict() if path in protected else None,
+                                                 origin=options[path].get('origin'),
+                                                 skip_reason=options.get(path, {}).get('skip_reason'),
+                                                 mismatch_pages=options.get(path, {}).get('mismatch_pages'),
+                                                 compared_identity=options.get(path, {}).get('compared_identity'),
+                                                 flatten_forms=options.get(path, {}).get('flatten_forms', False),
+                                                 allow_attachment_replace=options.get(path, {}).get('allow_attachment_replace', False))) for path in paths))
+            except (ConfigurationError, OSError, sqlite3.Error) as error:
+                lock.unlock()
+                self.controls.status.setText(f'OCR-Warteschlange konnte nicht gespeichert werden. {error}')
+                return
+        self.start_worker(config, paths, job, options, lock)
+
+    def resume(self):
+        from ..pdf_audit.analyzer import PdfResult
+
+        if self.audit_state.worker or (lock := self.queue.try_lock()) is None:
+            return
+        started = False
+        try:
+            job, files = self.queue.load()
+            if not files:
+                return
+            config = Config.from_settings({**self.controls.current_config().to_settings(), **job['config']})
+            options = {}
+            protected = {}
+            for path, entry in files:
+                values = dict(pages=entry['pages']) if entry['pages'] is not None else {}
+                values.update(origin=entry.get('origin'), flatten_forms=bool(entry.get('flatten_forms')),
+                              allow_attachment_replace=bool(entry.get('allow_attachment_replace')))
+                if entry.get('mismatch_pages') and entry.get('compared_identity'):
+                    values.update(mismatch_pages=entry['mismatch_pages'], compared_identity=entry['compared_identity'])
+                if entry.get('skip_reason'):
+                    values['skip_reason'] = entry['skip_reason']
+                elif entry['protected'] is not None and not self.queue.published_output(path):
+                    protected[path] = PdfResult.from_dict(entry['protected'])
+                options[path] = values
+            if protected:
+                values = self.read_decision(tuple(protected.values()), accept='OCR fortsetzen')
+                if values is None:
+                    return
+                for path, result in protected.items():
+                    options[path].update(permissions_for(result, values))
+                values.clear()
+            self.start_worker(config, tuple(path for path, _ in files), job, options, lock)
+            started = True
+        finally:
+            if not started:
+                lock.unlock()
+
+    def start_worker(self, config, paths, job, options, lock):
+        owner = self.controls.dialog_parent
+        runtime = getattr(owner.parentWidget(), '_runtime', None)
+        dictionary = getattr(runtime, 'dictionary', None)
+        from ..drive.account_writes import write_checker
+
+        default = job.get('account_id', self.controls.current_config().account_id)
+        accounts = tuple(origin['account_id'] for option in options.values()
+                         if (origin := option.get('origin')) and origin.get('account_id'))
+        check_write = write_checker(runtime, default, accounts=accounts) if runtime is not None else None
+        self.audit_state.worker = OcrThread(
+            config, paths, job['allow_smb'], owner, options=options, mode=job['mode'],
+            replace_source=job['replace_source'], skipped_before=job['skipped'],
+            queue=self.queue if lock else None, roots=job['roots'], queue_lock=lock,
+            unreadable_action=job.get('unreadable_action', 'auto'),
+            dictionary_path=dictionary.base_path if dictionary else None, check_write=check_write, account_id=default,
+        )
+        colors = {account.id: account.color for account in self.controls.current_config().accounts}
+        for path in paths:
+            origin = options.get(path, {}).get('origin') or {}
+            color = colors.get(origin.get('account_id') or default)
+            if color:
+                self.controls.model.account_colors[path] = color
+        if paths and self.controls.model.rowCount():
+            from .pdf_audit_marks import FILE_COLUMN
+
+            model = self.controls.model
+            model.dataChanged.emit(model.index(0, FILE_COLUMN), model.index(model.rowCount() - 1, FILE_COLUMN))
+        worker = self.audit_state.worker
+        worker.password_required.connect(owner.request_ocr_password)
+        if self.controls.tool_updates is not None:
+            self.audit_state.worker.component_failed.connect(self.controls.tool_updates.mark_failure)
+        self.audit_state.worker.stage.connect(self.controls.status.setText)
+        self.audit_state.worker.progress.connect(self.controls.entry_receive_ocr)
+        self.audit_state.worker.ended.connect(self.controls.status.setText)
+        self.audit_state.worker.finished.connect(self.controls.on_worker_finished)
+        self.audit_state.worker.finished.connect(owner.refresh_ocr_recovery)
+        for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
+            set_enabled(widget, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
+        self.controls.cancel.show()
+        set_enabled(self.controls.cancel, True, 'Es läuft kein abbrechbarer Auftrag.')
+        self.controls.progress.show()
+        self.controls.progress.setRange(0, 0)
+        self.controls.status.setText('Programme werden geprüft …')
+        set_enabled(self.controls.ocr_controls, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
+        owner.ocr_recovery.hide()
+        if paths:
+            owner.run_results.begin()
+        self.audit_state.worker.start()
+
+    def request_password(self, path):
+        worker = self.audit_state.worker
+        if worker is not None and not worker.cancelled.is_set():
+            worker.answer_password(retry_password(self.controls.dialog_parent, path))
+
+    def receive_ocr(self, count, total, result):
+        if result:
+            if getattr(self.audit_state.worker, 'queue', None) is None:
+                cache = AuditCache(self.controls.cache_path)
+                try:
+                    cache.save_ocr(result)
+                finally:
+                    cache.close()
+            self.controls.model.record_ocr(result)
+            self.controls.dialog_parent.run_results.collect(result)
+            self.controls.proxy.beginFilterChange()
+            self.controls.proxy.endFilterChange(self.controls.proxy.Direction.Rows)
+            self.controls.status.setText(Path(result.source).name + ': ' + result.message)
+        self.controls.show_details()
+        self.controls.progress.setRange(0, max(total, 1))
+        self.controls.progress.setValue(count)
+        self.controls.progress.setFormat(f'{count} von {total} OCR-Dateien verarbeitet')
+
+    def open_ocr(self):
+        result = self.controls.selected()
+        ocr = self.controls.model.ocr_results.get(result.path) if result else None
+        if ocr and ocr.output and (os.name == 'nt'):
+            try:
+                from .. import external
+                external.open_file(ocr.output)
+            except OSError:
+                self.controls.status.setText('OCR-Datei kann nicht geöffnet werden.')

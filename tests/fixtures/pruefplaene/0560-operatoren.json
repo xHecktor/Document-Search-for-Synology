@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "zweck": "Operatoren und neue Rechtschreibung (07.12.): Deutsche und englische Schreibweise von UND/AND, ODER/OR, NICHT/NOT sowie Klammern werden von Rechtschreibung (S-a/S-b) und Schreibweisen (S-d/S-e) gleich behandelt: Operatoren werden weder markiert noch ersetzt und lösen keine Schreibweisen aus. Erzeugtes Wörterbuch wie 0480, gestellter Dienst; keine Anfrage an die NAS, keine Spuren in den Einstellungen des Anwenders. Klein geschriebene und, oder, nicht, and, or, not sind Wörter, keine Operatoren (Roadmap Operatoren 03.12.; `interpretation.py`: nur groß geschrieben, wie Lucene): sie schalten Schreibweisen nicht ab (Schritte 20 bis 24, 07.12.).",
+  "schritte": [
+    {"aktion": "rechtschreibung_aufbau", "warten_s": 900},
+    {"aktion": "suchwoerter_ersetzen", "tippen": "rechung ODER angebot ", "erwartet_feld": "Rechnung ODER angebot ", "unklar": [], "ersetzt": [["rechung", "Rechnung"]]},
+    {"aktion": "suchwoerter_ersetzen", "tippen": "rechung OR angebot ", "erwartet_feld": "Rechnung OR angebot ", "unklar": [], "ersetzt": [["rechung", "Rechnung"]]},
+    {"aktion": "suchwoerter_ersetzen", "tippen": "rechung UND angebot ", "erwartet_feld": "Rechnung UND angebot ", "unklar": [], "ersetzt": [["rechung", "Rechnung"]]},
+    {"aktion": "suchwoerter_ersetzen", "tippen": "rechung AND angebot ", "erwartet_feld": "Rechnung AND angebot ", "unklar": [], "ersetzt": [["rechung", "Rechnung"]]},
+    {"aktion": "suchwoerter_ersetzen", "tippen": "rechung NICHT angebot ", "erwartet_feld": "Rechnung NICHT angebot ", "unklar": [], "ersetzt": [["rechung", "Rechnung"]]},
+    {"aktion": "suchwoerter_ersetzen", "tippen": "rechung NOT angebot ", "erwartet_feld": "Rechnung NOT angebot ", "unklar": [], "ersetzt": [["rechung", "Rechnung"]]},
+    {"aktion": "suchwoerter_ersetzen", "tippen": "(rechung ODER angebot) NICHT entwurf ", "erwartet_feld": "(Rechnung ODER angebot) NICHT entwurf ", "unklar": [], "ersetzt": [["rechung", "Rechnung"]]},
+    {"aktion": "schreibweisen_varianten", "suche": "zwirbelquast OR grünzwirbel", "woerter": []},
+    {"aktion": "schreibweisen_varianten", "suche": "zwirbelquast ODER grünzwirbel", "woerter": []},
+    {"aktion": "schreibweisen_varianten", "suche": "zwirbelquast AND grünzwirbel", "woerter": []},
+    {"aktion": "schreibweisen_varianten", "suche": "zwirbelquast UND grünzwirbel", "woerter": []},
+    {"aktion": "schreibweisen_varianten", "suche": "zwirbelquast NOT grünzwirbel", "woerter": []},
+    {"aktion": "schreibweisen_varianten", "suche": "zwirbelquast NICHT grünzwirbel", "woerter": []},
+    {"aktion": "schreibweisen_varianten", "suche": "(zwirbelquast ODER grünzwirbel) NICHT entwurf", "woerter": []},
+    {"aktion": "schreibweisen_inhalt_varianten", "suche": "zwirbelquast ODER grünzwirbel", "woerter": []},
+    {"aktion": "schreibweisen_inhalt_varianten", "suche": "zwirbelquast NICHT grünzwirbel", "woerter": []},
+    {"aktion": "schreibweisen_inhalt_varianten", "suche": "zwirbelquast UND grünzwirbel", "woerter": []},
+    {"aktion": "schreibweisen_inhalt_varianten", "suche": "zwirbelquast OR grünzwirbel", "woerter": []},
+    {"aktion": "schreibweisen_varianten", "suche": "zwirbelquast oder grünzwirbel", "woerter": ["zwirbelquast", "grünzwirbel"]},
+    {"aktion": "schreibweisen_varianten", "suche": "zwirbelquast und grünzwirbel", "woerter": ["zwirbelquast", "grünzwirbel"]},
+    {"aktion": "schreibweisen_varianten", "suche": "zwirbelquast not grünzwirbel", "woerter": ["zwirbelquast", "grünzwirbel"]},
+    {"aktion": "schreibweisen_varianten", "suche": "zwirbelquast nicht grünzwirbel", "woerter": ["zwirbelquast", "grünzwirbel", "nicht"]},
+    {"aktion": "schreibweisen_inhalt_varianten", "suche": "zwirbelquast oder grünzwirbel", "woerter": ["zwirbelquast", "grünzwirbel"]}
+  ]
+}

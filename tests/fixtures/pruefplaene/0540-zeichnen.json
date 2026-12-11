@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "zweck": "Z Zeichnen der Trefferliste Gestellter Dienst mit 2.000 erfundenen Treffern, keine Anfrage an die NAS.",
+  "schritte": [
+    {"aktion": "zeichnen", "treffer": 2000, "fenster": [1600, 1000], "ansicht": "snippets", "bilder": 40, "median_hoechstens_ms": 20, "hoechstens_ms": 50, "scrollen": true},
+    {"aktion": "zeichnen", "treffer": 2000, "fenster": [1600, 1000], "ansicht": "compact", "bilder": 40, "median_hoechstens_ms": 30, "hoechstens_ms": 50, "scrollen": true},
+    {"aktion": "zeichnen", "treffer": 2000, "fenster": [1600, 1000], "ansicht": "compact", "messhuelle_ausserhalb_testlauf": false}
+  ]
+}

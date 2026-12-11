@@ -1,0 +1,342 @@
+"""Immediate local inclusion filters and explicit one-variant searches."""
+from PySide6.QtCore import Signal,Qt
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QSizePolicy
+from .kit import Section,Button,CheckRow,Link,TextField,Hint,tokens
+from .facet_choices import reserve_count_size
+from collections import Counter
+from time import perf_counter
+from .. import diagnostics
+from ..search.mythes import language_name
+
+
+def translation_caption(meaning, terms):
+    language = language_name(meaning.language)
+    topic = f'{meaning.topic} · {language}' if meaning.topic else language
+    return f'{topic}: {terms}'
+
+
+
+class RelatedTermsPanel(QWidget):
+    term_toggled=Signal(int,bool)
+    group_toggled=Signal(object,bool)
+    add_requested=Signal(str)
+    restore_requested=Signal(str,str)
+    reload_requested=Signal(str,str)
+    reserve_toggled=Signal(str,str,bool)
+    download_requested=Signal()
+    enable_requested=Signal()
+    def __init__(self,parent=None):
+        super().__init__(parent);self.content=QVBoxLayout(self);self.content.setContentsMargins(0,0,0,0);self.content.setSpacing(tokens.SPACE_S)
+        self.checks = {}
+        self.reloads = {}
+        self._cache = {}
+        self._excluded_cache = {}
+        self._query = None
+        self._unknown = set()
+        self._categories = {}
+        self._structure = None
+        self.row_changes = 0
+        self.add_button = Link('+ Begriff')
+        self.content.addWidget(self.add_button, 0, Qt.AlignmentFlag.AlignLeft)
+        self.editor = TextField()
+        self.editor.setPlaceholderText('Eigenen Begriff eingeben und Enter drücken')
+        self.editor.hide()
+        self.content.addWidget(self.editor)
+        self.add_button.clicked.connect(self.open_editor)
+        self.editor.returnPressed.connect(self.submit)
+        self.rows = QWidget()
+        self.rows_layout = QVBoxLayout(self.rows)
+        self.rows_layout.setContentsMargins(0, 0, 0, 0)
+        self.rows_layout.setSpacing(0)
+        self.content.addWidget(self.rows)
+        self.suggestions = Section('Weitere Vorschläge (0)', collapsible=True, expanded=False, flat=True)
+        self.content.addWidget(self.suggestions)
+        self.suggestions.hide()
+        self.meanings = {}
+        self.meaning_rows = QWidget()
+        self.meaning_layout = QVBoxLayout(self.meaning_rows)
+        self.meaning_layout.setContentsMargins(0, 0, 0, 0)
+        self.meaning_layout.setSpacing(0)
+        self.content.addWidget(self.meaning_rows)
+        self.unknown = QWidget()
+        self.unknown_layout = QVBoxLayout(self.unknown)
+        self.unknown_layout.setContentsMargins(0, 0, 0, 0)
+        self.content.addWidget(self.unknown)
+        self.unknown.hide()
+        self.remembered = QWidget()
+        self.remembered_layout = QVBoxLayout(self.remembered)
+        self.remembered_layout.setContentsMargins(0, 0, 0, 0)
+        self.remembered_layout.setSpacing(0)
+        self.content.addWidget(self.remembered)
+        self.remembered_rows = []
+        self.reserve_labels = []
+        self.error=Hint('');self.content.addWidget(self.error);self.error.hide()
+        self.prompt=Section('Wörterbuch für ähnliche Begriffe laden?');self.prompt.title_label.setWordWrap(True);load=Button('Laden');load.clicked.connect(self.download_requested.emit);self.prompt.add(load);self.content.addWidget(self.prompt);self.prompt.hide()
+        self.off=QWidget();off_row=QHBoxLayout(self.off);off_row.setContentsMargins(0,0,0,0);off_row.addWidget(Hint('Aus ·'));enable=Link('einschalten');enable.clicked.connect(self.enable_requested.emit);off_row.addWidget(enable);off_row.addStretch();self.content.addWidget(self.off)
+        self.present_disabled(show=False)
+    def show_unknown_words(self, words):
+        while self.unknown_layout.count():
+            widget = self.unknown_layout.takeAt(0).widget()
+            widget.hide()
+            widget.deleteLater()
+        unknown = {word.casefold() for word, _ in words}
+        if unknown != self._unknown:
+            # Unbekannte Wörter stehen nur in ihrer eigenen Gruppe mit Korrekturmenü.
+            self._unknown = unknown
+            for (word, term), (line, *_) in self._cache.items():
+                if word == term and line.variant_index == 0:
+                    line.setVisible(word.casefold() not in unknown)
+        for word, link in words:
+            group = Section(word, sub=True, collapsible=True, expanded=False, summary='keine')
+            group.add(Hint('Unbekanntes Wort, keine ähnlichen Begriffe.'))
+            group.add(link)
+            self.unknown_layout.addWidget(group)
+        self.unknown.setVisible(bool(words))
+
+    def present_disabled(self,*,show=True):
+        for widget in (self.rows,self.remembered,self.add_button,self.editor,self.error,self.prompt,self.suggestions,self.meaning_rows):widget.hide()
+        self.off.show()
+        if show:self.hide()
+        section=self.parentWidget().parentWidget() if self.parentWidget() is not None else None
+        if isinstance(section,Section):section.hide()
+
+    def showEvent(self,event):
+        section=self.parentWidget().parentWidget() if self.parentWidget() is not None else None
+        if isinstance(section,Section):section.show()
+        super().showEvent(event)
+
+    def submit(self):
+        from ..search.related_terms import valid_word
+        word=self.editor.text().strip()
+        if not valid_word(word):self.error.setText('Bitte ein Wort ohne Suchoperatoren oder Leerzeichen eingeben.');self.error.show();return
+        self.error.clear();self.error.hide();self.add_requested.emit(word);self.editor.clear();self.editor.hide();self.add_button.show()
+    def _line(self,key):
+        if key not in self._cache:
+            line=CheckRow(key[1]);check=line.checkbox;count=line.count;button=line.arrow
+            reserve_count_size(count)
+            check.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
+            # Reuse the kit's reserved action slot, without a parallel row layout.
+            button.clicked.disconnect();button.set_icon('refresh');button.setAccessibleName('Diesen Begriff nachträglich suchen')
+            line.variant_index=None;line.word,line.term=key
+            def toggle(checked):
+                if line.variant_index is not None:self.term_toggled.emit(line.variant_index,checked)
+                elif key in self._categories:
+                    self.reserve_toggled.emit(line.word, line.term, checked)
+                elif checked:self.reload_requested.emit(line.word,line.term)
+            check.toggled.connect(toggle);button.clicked.connect(lambda:self.reload_requested.emit(line.word,line.term))
+            self._cache[key]=(line,check,count,button)
+        return self._cache[key]
+
+    def open_editor(self):
+        self.add_button.hide()
+        self.editor.show()
+        self.editor.setFocus()
+
+    def present(self, variants, counts, excluded=(), remembered=(), running=(), *,
+                preview=False, selected=None, language_labels=None, categories=None):
+        self._categories = categories or {}
+        language_labels = language_labels or {}
+        query = variants[0].query.text if variants else ''
+        if query != self._query:
+            self.suggestions.set_expanded(False)
+            for _, header, _, _ in self.meanings.values():
+                header.set_expanded(False)
+            self._query = query
+            self.editor.hide()
+            self.editor.clear()
+            self.error.hide()
+        forbidden = {(word.casefold(), term.casefold()) for word, entry in remembered
+                     for term in entry.get('excluded', ())}
+        rows = {}
+        for index, variant in enumerate(variants):
+            if index == 0:
+                # Teil L5 (Entwurf rechtschreibung-0446 Fall E): je Suchwort eine Zeile
+                # statt der ganzen Eingabe als ein Wort.
+                from ..search.expansion import expansion_words
+                words = expansion_words(variant.query) or (variant.query.text,)
+                for word in words:
+                    if word.casefold() not in self._unknown:
+                        rows[(word, word)] = (0, True)
+                continue
+            key = (variant.source_word, variant.related_word or variant.query.text)
+            if tuple(part.casefold() for part in key) in forbidden:
+                continue
+            checked = index == 0 or (index in selected if selected is not None else
+                                     index not in excluded and (preview or counts.get(index) is not None))
+            rows[key] = (index, checked)
+        for word, entry in remembered:
+            for term in entry.get('reserve', ()):
+                key = (word, term)
+                if (word.casefold(), term.casefold()) not in forbidden:
+                    rows.setdefault(key, (None, False))
+        metadata = tuple((variant.meaning, variant.fixed) for variant in variants)
+        structure = (tuple(rows.items()), metadata, tuple(language_labels.items()),
+                     tuple(self._categories.items()), tuple(sorted(forbidden)))
+        if structure != self._structure:
+            started = perf_counter()
+            self._structure = structure
+            self.update_rows(rows, language_labels, metadata)
+            self.present_remembered(remembered)
+            diagnostics.event('related_rows_update', count=len(rows),
+                              elapsed_ms=round((perf_counter() - started) * 1000, 2))
+        for index, (check, count) in self.checks.items():
+            text = '…' if index in running else str(counts[index]) if counts.get(index) is not None else ''
+            if count.text() != text:
+                count.setText(text)
+            button = self.reloads[index]
+            visible = index != 0 and not preview
+            if button.isHidden() == visible:
+                button.setVisible(visible)
+            enabled = index not in running
+            if button.isEnabled() != enabled:
+                button.setEnabled(enabled)
+                button.setToolTip('Diesen Begriff nachträglich suchen' if enabled else 'Begriff wird gesucht …')
+        self.off.hide()
+        self.rows.show()
+        self.remembered.setVisible(bool(self.remembered_rows))
+        self.add_button.setVisible(self.editor.isHidden())
+        self.suggestions.setVisible(bool(self.suggestions.content.count()))
+        self.meaning_rows.setVisible(bool(self.meaning_layout.count()))
+        section = self.parentWidget().parentWidget() if self.parentWidget() is not None else None
+        if isinstance(section, Section):
+            section.show()
+        self.show()
+
+    def meaning_group(self, meaning):
+        if meaning not in self.meanings:
+            group = QWidget()
+            layout = QVBoxLayout(group)
+            layout.setContentsMargins(0, 0, 0, 0)
+            layout.setSpacing(0)
+            header = CheckRow('', expandable=True, tristate=True)
+            header.checkbox.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+            layout.addWidget(header)
+            body = QWidget()
+            children = QVBoxLayout(body)
+            children.setContentsMargins(tokens.SPACE_XL, 0, 0, 0)
+            children.setSpacing(0)
+            body.hide()
+            layout.addWidget(body)
+            header.expanded.connect(body.setVisible)
+            header.checkbox.clicked.connect(
+                lambda checked: self.group_toggled.emit(header.property('variant_indices'), checked))
+            self.meanings[meaning] = group, header, body, children
+        return self.meanings[meaning]
+
+    def update_rows(self, rows, languages, metadata):
+        sizes = Counter(metadata[index][0] for index, _ in rows.values()
+                        if index is not None and metadata[index][0] is not None)
+        for key in self._cache.keys() - rows.keys():
+            line, *_ = self._cache.pop(key)
+            line.hide()
+            line.deleteLater()
+            for layout in (self.rows_layout, self.suggestions.content):
+                layout.removeWidget(line)
+        self.checks = {}
+        self.reloads = {}
+        self.reserve_labels = []
+        selected = []
+        suggestions = []
+        grouped = {}
+        for key, (index, checked) in rows.items():
+            line, check, count, button = self._line(key)
+            line.variant_index = index
+            meaning, fixed = metadata[index] if index is not None else (None, False)
+            caption = key[1]
+            if meaning is not None and sizes[meaning] == 1 and meaning.category == 'translation':
+                caption = translation_caption(meaning, caption)
+            elif languages.get(key) and sizes[meaning] < 2:
+                caption += f' · {languages[key]}'
+            if index == 0:
+                caption += ' (Suchwort)'
+            if check.text() != caption:
+                check.setText(caption)
+            if check.isChecked() != checked:
+                blocked = check.blockSignals(True)
+                check.setChecked(checked)
+                check.blockSignals(blocked)
+            if check.isEnabled() != (index != 0):
+                check.setEnabled(index != 0)
+            tooltip = (meaning.description or caption) if meaning is not None and sizes[meaning] == 1 else caption
+            if check.toolTip() != tooltip:
+                check.setToolTip(tooltip)
+            if index is None or index == 0 and 0 in self.checks:
+                # Weitere Suchwörter (Teil L5): keine eigene Zahl; die Trefferzahl
+                # der Ursprungssuche steht am ersten Suchwort.
+                button.hide()
+                count.clear()
+                if index is None:
+                    self.reserve_labels.append(check)
+            else:
+                self.checks[index] = (check, count)
+                self.reloads[index] = button
+            if meaning is not None:
+                grouped.setdefault(meaning, []).append((index, key[1], checked, line))
+            elif checked or fixed:
+                selected.append(line)
+            else:
+                suggestions.append((self._categories.get(key) == 'translation', line))
+        suggestions.sort(key=lambda item: item[0])
+        layouts = [(self.rows_layout, selected),
+                   (self.suggestions.content, [line for _, line in suggestions])]
+        ordered_groups = []
+        for meaning, items in grouped.items():
+            if len(items) == 1:
+                ordered_groups.append(items[0][3])
+                continue
+            group, header, _, children = self.meaning_group(meaning)
+            indices, terms, states, lines = zip(*items)
+            title = ', '.join(terms[:3])
+            if meaning.category == 'translation':
+                title = translation_caption(meaning, title)
+            elif meaning.language and meaning.language.split('-')[0] != 'de':
+                title = f'{title} · {language_name(meaning.language)}'
+            if header.checkbox.text() != title:
+                header.checkbox.setText(title)
+            if header.checkbox.toolTip() != (meaning.description or title):
+                header.checkbox.setToolTip(meaning.description or title)
+            if header.count.text() != str(len(items)):
+                header.set_count(len(items))
+            if header.property('variant_indices') != indices:
+                header.setProperty('variant_indices', indices)
+            state = (Qt.CheckState.Checked if all(states) else
+                     Qt.CheckState.PartiallyChecked if any(states) else Qt.CheckState.Unchecked)
+            if header.checkbox.checkState() != state:
+                blocked = header.checkbox.blockSignals(True)
+                header.checkbox.setCheckState(state)
+                header.checkbox.blockSignals(blocked)
+            ordered_groups.append(group)
+            layouts.append((children, lines))
+        layouts.append((self.meaning_layout, ordered_groups))
+        for layout, lines in layouts:
+            for position, line in enumerate(lines):
+                if layout.itemAt(position) is None or layout.itemAt(position).widget() is not line:
+                    layout.removeWidget(line)
+                    layout.insertWidget(position, line)
+                if line.isHidden():
+                    line.show()
+        for key in self.meanings.keys() - {meaning for meaning, size in sizes.items() if size > 1}:
+            group, *_ = self.meanings.pop(key)
+            self.meaning_layout.removeWidget(group)
+            group.hide()
+            group.deleteLater()
+        self.suggestions.set_title(f'Weitere Vorschläge ({len(suggestions)})')
+        self.row_changes += 1
+
+    def present_remembered(self,entries,variants=()):
+        shown=set();self.remembered_rows=[]
+        for word,entry in entries:
+            for term in entry.get('excluded',()):
+                key=(word,term);shown.add(key)
+                if key not in self._excluded_cache:
+                    line=CheckRow(term+' (ausgeschlossen)');line.checkbox.setEnabled(False)
+                    line.checkbox.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);line.checkbox.setToolTip(term+' (ausgeschlossen)')
+                    restore=line.arrow;restore.clicked.disconnect();restore.set_icon('rotate');restore.setAccessibleName(term+' wieder zulassen');restore.setToolTip('Ausschluss zurücknehmen');restore.show()
+                    restore.clicked.connect(lambda checked=False,word=word,term=term:self.restore_requested.emit(word,term))
+                    self.remembered_layout.addWidget(line);self._excluded_cache[key]=line
+                self.remembered_rows.append((word,term,True,self._excluded_cache[key]))
+        for key in self._excluded_cache.keys() - shown:
+            line = self._excluded_cache.pop(key)
+            self.remembered_layout.removeWidget(line)
+            line.hide()
+            line.deleteLater()

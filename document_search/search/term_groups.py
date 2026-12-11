@@ -1,0 +1,260 @@
+"""Gruppen ähnlicher Begriffe eines Wortes in fester Folge (Auftrag 44 B, Entwurf 0510b).
+
+Fenster „Ähnliche Begriffe verwalten“ und Planer verwenden dieselbe Einteilung (09.12.):
+eigene Begriffe (wie bis 0.44.0 immer zuerst gesucht), Wortformen, die Bedeutungen in
+Menüreihenfolge, die Übersetzungen je Sprache und Sachgebiet, zuletzt je Sprache die Übersetzungen ohne
+Bedeutungsangabe (WikDict ``is_good = 0``, nach Score, nie vorab angehakt, nur angehakt
+gesucht, nicht im Menü am Wort). Verschoben wird nur innerhalb einer Gruppe.
+
+Rang in der Gruppe: zuerst die gespeicherte Reihenfolge des Wortes (``TermsStore`` ``order``), dann
+die Reihenfolge des Menüs am Wort (gemerkte Wahl, Punkte, Häufigkeit). Die bisherige Reihenfolge lag
+über alle Begriffe; auf eine Gruppe beschränkt ergibt sie deren neuen Rang. So wird der alte Rang
+ohne eigenen Umbau der gespeicherten Daten in die Gruppenfolge umgerechnet; beim nächsten Verschieben
+schreibt das Fenster die Reihenfolge Gruppe für Gruppe neu.
+"""
+from dataclasses import dataclass, field
+
+KINDS = ('own', 'form', 'meaning', 'translation', 'unverified')
+# Arten, die das Menü am Wort anbietet; ``unverified`` nur im Fenster (09.12.).
+MENU_KINDS = ('own', 'form', 'meaning', 'translation')
+OWN_TITLE = 'Eigene Begriffe'
+FORMS_TITLE = 'Wortformen'
+
+
+@dataclass
+class TermGroup:
+    kind: str
+    title: str
+    terms: list = field(default_factory=list)
+    number: int = 0  # Bedeutung 1, 2, … (nur ``meaning`` aus dem Wörterbuch; 0 bei mitgelieferten Vorschlägen)
+    language: str = ''
+    topic: str = ''
+
+    @property
+    def rank(self):
+        return KINDS.index(self.kind)
+
+
+def _word(term):
+    from .related_terms import valid_word
+    return valid_word(term)
+
+
+def _phrase(term):
+    from .related_terms import valid_word
+    return isinstance(term, str) and 0 < len(term) <= 80 and all(valid_word(piece) for piece in term.split())
+
+
+def _own(term):
+    return isinstance(term, str) and 0 < len(term.strip()) and len(term) <= 80
+
+
+def _language_name(code):
+    try:
+        from .mythes import language_name
+        return language_name(code)
+    except Exception:  # ohne Qt oder unbekannter Code
+        return code
+
+
+def translation_title(language, topic):
+    title = 'Übersetzung'
+    if language:
+        title += f' ({_language_name(language)})'
+    return title + (f' · {topic}' if topic else '')
+
+
+def unverified_title(language):
+    return f'Übersetzung ({_language_name(language)}), ohne Bedeutungsangabe'
+
+
+def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', extra_own=()):
+    """Gruppen zu ``word`` in fester Folge; jeder Begriff steht nur in der ersten Gruppe, in der er vorkommt.
+
+    ``extra_own``: weitere eigene Begriffe (Vorgaben ohne Begriffsspeicher)."""
+    from .related_terms import word_forms
+
+    if dictionary is not None and data is None:
+        data = dictionary.word_data(word)
+    language = (getattr(data, 'language', '') or 'de') if data is not None else 'de'
+
+    def frequency(term, code):
+        try:
+            return dictionary.frequency(term, code or 'de') if hasattr(dictionary, 'frequency') else 0
+        except Exception:
+            return 0
+
+    score_of = getattr(store, 'score', None)
+
+    def rank(term, code):
+        chosen = store.choice(word, term) if store is not None else None
+        score = score_of(word, term) if score_of is not None else 0
+        return chosen is not True, -score, -frequency(term, code)
+
+    seen = {word.casefold()}
+
+    def fresh(terms, valid=_word):
+        result = []
+        for term in terms:
+            if not valid(term):
+                continue
+            key = term.casefold()
+            if key not in seen:
+                seen.add(key)
+                result.append(term)
+        return result
+
+    own = list(store.entry(word)['added']) if store is not None else []
+    own.extend(term for term in extra_own if term.casefold() not in {value.casefold() for value in own})
+    # Mitgelieferte Vorgaben (``DEFAULT_ADDITIONS``), die niemand selbst hinzugefügt hat, sind Vorschläge wie bis
+    # 0.44.0 (hinter den Bedeutungen, nicht vorab angehakt), keine eigenen Begriffe.
+    from .expansion import DEFAULT_ADDITIONS
+    manual = {term.casefold() for term in (store.entry(word).get('manual_added', ()) if store is not None else ())}
+    automatic = {term.casefold() for term in DEFAULT_ADDITIONS.get(word.casefold(), ())} - manual
+    suggestions = [term for term in own if term.casefold() in automatic]
+    own = [term for term in own if term.casefold() not in automatic]
+    groups = [TermGroup('own', OWN_TITLE, fresh(own, _own))]
+    forms = (dictionary.inflections(word, filename=mode == 'name', data=data) if dictionary is not None
+             else word_forms(word, filename=mode == 'name'))
+    groups.append(TermGroup('form', FORMS_TITLE, fresh(forms, _own)))
+    if dictionary is not None:
+        # Wie das Menü am Wort (``related_groups``): ein Begriff gehört zur ersten Bedeutung, in der er
+        # steht; die Bedeutungen folgen der Häufigkeit ihrer Begriffe, die Begriffe ihrem Rang.
+        senses = [(index, terms) for index, sense in enumerate(dictionary.synonym_senses(word, data=data))
+                  if (terms := fresh(sense))]
+        senses.sort(key=lambda item: -sum(frequency(term, language) for term in item[1]))
+        for number, (_, terms) in enumerate(senses, 1):
+            terms.sort(key=lambda term: rank(term, language))
+            groups.append(TermGroup('meaning', ', '.join(terms[:3]), terms, number=number, language=language))
+        if suggestions := fresh(suggestions, _own):
+            groups.append(TermGroup('meaning', ', '.join(suggestions[:3]), suggestions, language=language))
+        translations = {}
+        for code, meanings in dictionary.translation_senses(word, data=data):
+            for sense in meanings:
+                description = getattr(sense, 'description', '') or ''
+                topic, separator, _ = description.partition(':')
+                topic = topic.strip() if separator else ''
+                group = translations.get((code, topic))
+                if group is None:
+                    group = translations[(code, topic)] = TermGroup(
+                        'translation', translation_title(code, topic), [], language=code, topic=topic)
+                group.terms.extend(sorted(fresh(sense, _phrase), key=lambda term, code=code: rank(term, code)))
+        groups.extend(translations.values())
+        unverified = getattr(dictionary, 'unverified_translations', None)
+        for code, terms in (unverified(word, data=data) if unverified is not None else ()):
+            # Reihenfolge von WikDict (Score); nur der gespeicherte Rang des Fensters geht vor.
+            groups.append(TermGroup('unverified', unverified_title(code), fresh(terms, _phrase), language=code))
+    if dictionary is None and (suggestions := fresh(suggestions, _own)):
+        groups.append(TermGroup('meaning', ', '.join(suggestions[:3]), suggestions))
+    order = {term.casefold(): index for index, term in enumerate(store.entry(word).get('order', ()))} if store else {}
+    for group in groups:
+        if order:
+            group.terms = [term for _, term in sorted(enumerate(group.terms), key=lambda pair: (
+                pair[1].casefold() not in order, order.get(pair[1].casefold(), 0), pair[0]))]
+    return [group for group in groups if group.terms]
+
+
+def checked_unverified(groups, word, store):
+    """Übersetzungen ohne Bedeutungsangabe, die angehakt sind (gemerkte Wahl ``True``), in Gruppenfolge.
+
+    Für den Planer (Strang 1, O3): nur diese nimmt er auf, nie vorab angehakt (09.12.)."""
+    if store is None:
+        return []
+    excluded = {term.casefold() for term in store.entry(word).get('excluded', ())}
+    return [term for group in groups if group.kind == 'unverified' for term in group.terms
+            if term.casefold() not in excluded and store.choice(word, term) is True]
+
+
+def flat_order(groups):
+    """Alle Begriffe in Gruppenfolge."""
+    return [term for group in groups for term in group.terms]
+
+
+def positions(groups):
+    """``{begriff.casefold(): (Art, Stelle)}`` für den Planer."""
+    return {term.casefold(): (group.rank, index)
+            for index, (group, term) in enumerate((group, term) for group in groups for term in group.terms)}
+
+
+def moved(groups, term, delta=None, *, top=False):
+    """Neue Gesamtreihenfolge nach dem Verschieben von ``term`` innerhalb seiner Gruppe, sonst ``None``."""
+    for group in groups:
+        keys = [value.casefold() for value in group.terms]
+        if term.casefold() not in keys:
+            continue
+        index = keys.index(term.casefold())
+        target = 0 if top else index + (delta or 0)
+        if not 0 <= target < len(group.terms) or target == index:
+            return None
+        terms = list(group.terms)
+        terms.insert(target, terms.pop(index))
+        return [value for other in groups for value in (terms if other is group else other.terms)]
+    return None
+
+
+def translation_pairs(dictionary):
+    """Eingeschaltete WikDict-Paare (Fremdsprache), wie ``Thesaurus.read_translation_senses`` sie liest."""
+    wikdict = getattr(dictionary, 'wikdict', None)
+    if wikdict is None:
+        return ()
+    status = getattr(dictionary, 'wikdict_status', {}) or {}
+    offered = tuple(status)
+    if not getattr(dictionary, 'background', False) and hasattr(dictionary, 'translation_languages'):
+        offered = dictionary.translation_languages()
+    off = set(getattr(dictionary, 'disabled_translations', ()) or ())
+    result = []
+    for code in offered:
+        try:
+            if code not in off and (code in status or wikdict.path(code).exists()):
+                result.append(code)
+        except Exception:  # ungültiges Sprachpaar
+            continue
+    return tuple(result)
+
+
+def word_languages(dictionary):
+    """Wörter fremder Sprachen für die linke Liste des Fensters: ``{wort: {Sprache, …}}`` (klein).
+
+    Deutsch liefert OpenThesaurus (``lookup``); dazu die Kopfwörter der LibreOffice-Thesauri gewählter
+    Sprachen und die fremdsprachigen Wörter jedes eingeschalteten WikDict-Paares. Läuft im Hintergrund."""
+    from .spelling_correction import language_selected
+
+    result = {}
+    disabled = getattr(dictionary, 'disabled_thesauri', ())
+    for item in getattr(dictionary, 'mythes', ()) or ():
+        code = item.language.split('-')[0]
+        if not language_selected(item.language, disabled):
+            continue
+        try:
+            words = item.entries[1]
+            for word in words:
+                result.setdefault(str(word).casefold(), set()).add(code)
+        except Exception:  # Thesaurus nicht lesbar: ohne seine Wörter
+            continue
+    wikdict = getattr(dictionary, 'wikdict', None)
+    for code in translation_pairs(dictionary):
+        for word in wikdict.headwords(code):
+            result.setdefault(word, set()).add(code)
+    return result
+
+
+def source_summary(dictionary):
+    """Zeile „Quellen: …“ unter dem Fenster (Entwurf 0510b, Legende 4)."""
+    from .spelling_correction import language_selected
+
+    parts = []
+    try:
+        if dictionary.installed():
+            status = dictionary.status()
+            parts.append('OpenThesaurus' + (f', {status}' if status and status != '–' else ''))
+    except Exception:
+        pass
+    disabled = getattr(dictionary, 'disabled_thesauri', ())
+    office = sorted({item.language.split('-')[0] for item in getattr(dictionary, 'mythes', ()) or ()
+                     if language_selected(item.language, disabled)}, key=_language_name)
+    if office:
+        parts.append('LibreOffice: ' + ', '.join(_language_name(code) for code in office))
+    pairs = sorted(translation_pairs(dictionary), key=_language_name)
+    if pairs:
+        parts.append('WikDict: ' + ', '.join(f'Deutsch–{_language_name(code)}' for code in pairs))
+    return 'Quellen: ' + (' · '.join(parts) if parts else 'keine Wörterbücher eingerichtet')

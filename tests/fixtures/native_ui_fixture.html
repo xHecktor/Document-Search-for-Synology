@@ -1,0 +1,42 @@
+<!doctype html><title>Local native-component test fixture</title><input id="field">
+<script>
+const spec=FIELD_SPEC;
+let current=null, criterion=[], keyword='PRIVATE-QUERY', busy=false, offset=0, ownerLoaded=false, category='file', sortField='relevance', sortDirection='asc';
+const store={getCount:()=>1,each:fn=>fn({get:key=>key==='value'?'equal':17})};
+function chooser(field) {
+ let data={value:''};const kind=spec[field], remoteStore={getCount:()=>ownerLoaded?1:0,each:store.each,load:()=>{throw Error('must query native combo');}}, c={unit:field==='SYNOMDFSSize'?1048576:field==='SYNOMDDurationSecond'?60:1, textfield:{decimalPrecision:2,maxLength:8},
+  combobox:{getStore:()=>kind==='combobox'?remoteStore:store,doQuery:(q,force)=>{if(q!==''||force!==true)throw Error('forceAll required');ownerLoaded=true;},valueField:'uid',setValue:v=>{data.value=v;}},isValid:()=>kind==='sizefield'||kind==='timefield'?String(data.size===undefined?data.duration:data.size).length<=8:true,
+  setContent:payload=>{if(kind==='combobox')throw Error('native owner bookmark setter expects display text');data=payload.value;document.querySelector('#field').value=JSON.stringify(data);},
+  getCriteriaValue:()=>data,
+  getCriteriaClause:()=>{
+    if(kind==='twindate')return '['+(data.from/1000||0)+' TO '+(data.to/1000||2147483647)+']';
+    if(kind==='sizefield'||kind==='timefield'){
+      const n=Number(kind==='sizefield'?data.size:data.duration)*c.unit;
+      return data.operator==='greater'?'['+n+' TO *]':data.operator==='less'?'[0 TO '+n+']':'['+Math.floor(Math.max(0,n-(n>0?n/20:1)))+' TO '+Math.ceil(n+(n>0?n/20:1))+']';
+    }
+    return data.value;
+  }};return c;
+}
+function entry(){return {setValue:f=>({setView:g=>{current={field:g,c:chooser(g)};return current;}}),criteriaChooser:{selectorPanel:{items:{get:()=>current.c}}}};}
+const list={deleteAll:()=>{current=null;criterion=[];},onCriteriaAdd:placeholder=>{if(placeholder){current=null;return;}return entry();},
+ items:{get:()=>({criteriaChooser:{selectorPanel:{items:{get:()=>current.c}}}})},
+ getAllCriteriaJson:()=>current?[{json:{fieldName:current.field,clause:current.c.getCriteriaClause()}}]:[]};
+async function send(direction='asc') {
+ busy=true;
+ const params={api:'SYNO.Finder.FileIndexing.Search',method:'search',version:1,_sid:'PRIVATE-SID',SynoToken:'PRIVATE-TOKEN',
+ keyword:JSON.stringify(keyword),criteria_list:JSON.stringify(criterion),from:JSON.stringify(offset),size:'2',
+ file_type:JSON.stringify(category==='file'?'':category),sorter_field:JSON.stringify(sortField),sorter_direction:JSON.stringify(direction)};
+ try {await fetch('/webapi/entry.cgi',{method:'POST',body:new URLSearchParams(params)}).then(r=>r.json()).then(value=>{if(window.fixtureAutoPage&&nativeView.infiniteMode){offset=10;setTimeout(()=>send(),0);}return value;});} finally{busy=false;}
+}
+const nativeView={infiniteMode:true};window.fixtureAutoPage=false;
+const textField={setValue:v=>{keyword=v;},onFacetSearchBtnClick:()=>{offset=0;send();}};
+const facet={searchCriteriaList:list,showPanel:()=>{},doLayout:()=>{},onSearchBtnClick:()=>{
+ criterion=list.getAllCriteriaJson().map(r=>({field:r.json.fieldName,value:r.json.clause}));send();}};
+const main={facetPanel:facet,searchField:{textField:textField},sorterBtn:{menu:{items:{items:[{group:'field',itemId:'SYNOMDFSName'},{group:'direction',itemId:'asc'},{group:'direction',itemId:'desc'}]}},onClickMenuItem:item=>{if(item.group==='field')sortField=item.itemId;else sortDirection=item.itemId;send(sortDirection);}},previewBtn:{},
+ board:{categorySideBar:{selectCategoryId:id=>{category=id;offset=0;send();}},resultLister:{getLayout:()=>({activeItem:{}})}}};
+const nativeWindow={mainPanel:main};
+const status={getData:key=>key==='appWin'?nativeWindow:key==='currentSearchCategory'?category:null,applyData:v=>{
+ if(v.currentSearchCriteria)criterion=[];return status;},isSearching:()=>busy,isIndicating:()=>false,
+ fireEvent:(name,category)=>{if(name==='loadMore'&&category==='file'){offset+=2;send();}}};
+window.SYNO={Finder:{Mgr:{statusMgr:status,facetMgr:{criteriaList:Object.keys(spec).map(f=>[f,spec[f],f,'y'])},searcherMgr:{},viewModeMgr:{getViewModeMap:()=>({list:{viewComp:nativeView}})}}}};
+</script>

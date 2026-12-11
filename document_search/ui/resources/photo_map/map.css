@@ -1,0 +1,117 @@
+html, body, #map { margin: 0; width: 100%; height: 100%; }
+#map {
+    color: var(--kit-text);
+    background: var(--kit-background);
+    font-size: var(--kit-font-body);
+}
+.leaflet-container .leaflet-bar, .map-tools, .map-info, .map-selection {
+    background: var(--kit-card);
+    border: 1px solid var(--kit-border);
+    border-radius: var(--kit-radius);
+    box-shadow: 0 var(--kit-space-xs) var(--kit-space-m) var(--kit-border);
+}
+.leaflet-container .leaflet-bar a {
+    background: var(--kit-card);
+    border-color: var(--kit-border);
+    color: var(--kit-text);
+    width: var(--kit-height-control);
+    height: var(--kit-height-control);
+    line-height: var(--kit-height-control);
+}
+.leaflet-container .leaflet-bar a:hover, .map-button:hover:not(:disabled) {
+    background: var(--kit-selection);
+    color: var(--kit-selection-text);
+}
+.leaflet-container .leaflet-bar a.leaflet-disabled { color: var(--kit-muted); }
+
+.map-tools, .map-info, .map-selection { padding: var(--kit-space-xs); }
+.map-tools { position: relative; display: flex; gap: var(--kit-space-xs); }
+.map-button {
+    appearance: none;
+    background: var(--kit-card);
+    border: 1px solid transparent;
+    color: var(--kit-text);
+    border-radius: var(--kit-radius);
+    cursor: pointer;
+    font: inherit;
+    min-height: var(--kit-height-control);
+    padding: 0 var(--kit-space-s);
+    white-space: nowrap;
+}
+.map-button[aria-pressed="true"] {
+    background: var(--kit-chip);
+    border-color: var(--kit-chip-border);
+    color: var(--kit-chip-text);
+    font-weight: var(--kit-weight-bold);
+}
+.map-button:focus-visible { outline: 2px solid var(--kit-accent-line); outline-offset: -2px; }
+.map-button:disabled { color: var(--kit-muted); cursor: default; }
+.leaflet-control-zoom { position: relative; }
+.leaflet-control-zoom > .map-button {
+    /* Teil M8: Breite nach Inhalt, nicht nach der Zoomleiste. */
+    width: max-content;
+    position: absolute;
+    top: calc(100% + var(--kit-space-xs));
+    left: 0;
+    border-color: var(--kit-border);
+    box-shadow: 0 var(--kit-space-xs) var(--kit-space-m) var(--kit-border);
+}
+.map-info span { display: block; margin: var(--kit-space-xs) var(--kit-space-s); }
+.map-info progress {
+    accent-color: var(--kit-accent);
+    width: calc(100% - 2 * var(--kit-space-s));
+    margin: 0 var(--kit-space-s);
+}
+.map-info .map-button { color: var(--kit-accent-line); }
+.map-selection {
+    position: absolute;
+    bottom: var(--kit-space-xl);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 650;
+    white-space: nowrap;
+}
+.map-selection span { margin: 0 var(--kit-space-s); }
+.leaflet-container .leaflet-control-scale-line, .leaflet-container .leaflet-control-attribution,
+.leaflet-container .leaflet-tooltip {
+    background: var(--kit-card);
+    color: var(--kit-text);
+    border-color: var(--kit-border);
+}
+.leaflet-container .leaflet-control-attribution a { color: var(--kit-accent-line); }
+#map [hidden] { display: none; }
+.photo-icon { background: transparent; }
+.photo-pin {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background: var(--kit-muted);
+    border: 2px solid var(--kit-card);
+    border-radius: var(--kit-radius);
+    box-shadow: 0 var(--kit-space-xs) var(--kit-space-s) var(--kit-border);
+}
+.photo-frame { width: 100%; height: 100%; overflow: hidden; border-radius: var(--kit-radius); }
+.leaflet-container .leaflet-marker-pane .photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-pin img.missing { visibility: hidden; }
+.photo-pin span {
+    position: absolute;
+    right: calc(-1 * var(--kit-space-xs));
+    top: calc(-1 * var(--kit-space-xs));
+    background: var(--kit-accent);
+    color: var(--kit-on-accent);
+    border-radius: var(--kit-height-chip);
+    padding: 0 var(--kit-space-s);
+    font-weight: var(--kit-weight-bold);
+    line-height: var(--kit-height-chip);
+}
+.photo-pin.inferred { border-color: var(--kit-warning); border-style: dashed; }
+.photo-pin.selected, .photo-pin.map-group { outline: 2px solid var(--kit-accent-line); }
+.photo-pin.map-group { outline-offset: var(--kit-space-xs); }
+.photo-pin.primary { outline: 4px solid var(--kit-selection-line); transform: scale(1.2); animation: point-selection .75s ease-out; }
+@keyframes point-selection { 0% { transform: scale(1); } 55% { transform: scale(1.34); } 100% { transform: scale(1.2); } }
+.selection-box { position: absolute; z-index: 1000; border: 2px dashed var(--kit-accent-line); background: var(--kit-selection); opacity: .65; pointer-events: none; }
+
+/* Teil P8: Hinweis ohne Fotos mit Ort, eigene Zeile über dem Link „Fotos ohne Ort“. */
+.map-empty { display: block; color: var(--kit-text); padding: var(--kit-space-xs); }
+.map-empty[hidden] { display: none; }

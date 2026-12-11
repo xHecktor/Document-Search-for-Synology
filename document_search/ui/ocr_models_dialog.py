@@ -1,0 +1,258 @@
+"""Window-modal model management owned by its actual calling window."""
+from .deferred_dialog import DeferredContents
+from .kit import Button, SegmentedGroup
+from .kit import Choice, ProgressBar, TextField, TextView
+
+from .theme import set_enabled
+from PySide6.QtCore import Qt,QTimer
+from PySide6.QtWidgets import QDialog, QLabel, QAbstractItemView, QHeaderView
+from document_search.ui.message_dialog import MessageBox
+from .kit import Table, Section, Hint, Form, ButtonRow, Banner, EmptyState, PathLabel, ActionDelegate
+from .kit.table import KitDelegate
+from .dialog_kit import dialog_layout,section as content_section
+from shiboken6 import isValid
+from .ocr_model_list import LanguageModel,LanguageProxy
+
+
+class OcrModelsDialog(DeferredContents,QDialog):
+    from .latency import measured_open
+
+    @measured_open('ocr_sprachmodelle')
+    def __init__(self,window,key,parent=None):
+        super().__init__(parent or window);self.window=window
+        self.setWindowModality(Qt.WindowModality.WindowModal)
+        self.setWindowTitle('OCR-Sprachmodelle verwalten')
+        from .window_state import track_window
+        track_window(self)
+        fm=self.fontMetrics();screen=self.screen().availableGeometry()
+        self.resize(min(fm.horizontalAdvance('M')*80,screen.width()-fm.height()*2),min(fm.lineSpacing()*30,screen.height()-fm.height()*3))
+        self._pending=False;self._signature=None;self._generation=0;self._auto_checked=set()
+        self.key=key
+        dialog_layout(self)
+        self.finished.connect(self.restore_focus)
+        self.start_contents(self._build_contents(window,key,parent))
+
+    _content_fields=frozenset(['action_delegate', 'close_button', 'empty', 'filter', 'foundations', 'install', 'loading', 'model', 'package_details', 'package_languages', 'plain_delegate', 'proxy', 'search', 'selection_details', 'status', 'status_banner', 'table', 'tabs'])
+
+    def _build_contents(self,window,key,parent=None):
+        fm=self.fontMetrics()
+        layout = self.layout()
+        hint = Hint('Hier Modelle installieren, prüfen und entfernen. Standardsprachen wählst du unter Einstellungen › Dokumentenverarbeitung, je Auftrag in der PDF-Prüfung.')
+        hint.setWordWrap(True)
+        yield
+        layout.addWidget(hint)
+        self.tabs = SegmentedGroup([('Tesseract', 'tesseract'), ('PaddleOCR', 'paddleocr')])
+        layout.addWidget(self.tabs)
+        yield
+        self.tabs.currentIndexChanged.connect(lambda index: self.set_engine('paddleocr' if index else 'tesseract'))
+        section = content_section(layout, 'Sprachmodelle', expand=True)
+        model_layout = section.content
+        yield
+        filters = Form()
+        model_layout.addWidget(filters)
+        self.search = TextField()
+        yield
+        self.search.setPlaceholderText('Sprachen oder Modelle suchen')
+        self.search.setAccessibleName('Sprachmodelle durchsuchen')
+        self.filter = Choice()
+        yield
+        for caption, value in (('Alle Sprachen', 'all'), ('Installierte Sprachen', 'installed'), ('Nicht installierte Sprachen', 'missing')):
+            self.filter.addItem(caption, value)
+        filters.add_row('Suchen', self.search, self.filter)
+        self.model = LanguageModel(self)
+        yield
+        self.proxy = LanguageProxy(self)
+        self.proxy.setSourceModel(self.model)
+        self.table = Table(fill=0, key='ocr-models')
+        yield
+        self.table.setModel(self.proxy)
+        model_layout.addWidget(self.table, 1)
+        self.empty = EmptyState('Keine Sprachmodelle', 'Die Auswahl enthält keine passenden Modelle.', icon='text-view')
+        yield
+        model_layout.addWidget(self.empty, 1)
+        self.proxy.modelReset.connect(self.update_empty)
+        self.proxy.layoutChanged.connect(self.update_empty)
+        yield
+        self.proxy.rowsInserted.connect(self.update_empty)
+        self.proxy.rowsRemoved.connect(self.update_empty)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        yield
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.action_delegate = ActionDelegate(self.table, lambda index: (index.data() or '', 'danger' if 'entfern' in str(index.data()).casefold() else 'plain' if not str(index.data() or '') or not self.table.property('modelActionsEnabled') else 'action'))
+        yield
+        self.action_delegate.triggered.connect(self.row_action)
+        self.plain_delegate = KitDelegate(self.table)
+        self.table.setItemDelegateForColumn(2, self.action_delegate)
+        yield
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Interactive)
+        details = Section('Ausgewählte Modelle')
+        yield
+        layout.addWidget(details)
+        self.selection_details = PathLabel('', wrap=True)
+        details.add(self.selection_details)
+        yield
+        self.table.selectionModel().selectionChanged.connect(lambda *_: self.show_selection())
+        self.search.textChanged.connect(self.refilter)
+        self.filter.currentIndexChanged.connect(self.refilter)
+        yield
+        self.package_languages = Button()
+        self.package_languages.setText('Enthaltene Sprachen anzeigen')
+        self.package_languages.setCheckable(True)
+        yield
+        self.package_languages.hide()
+        layout.addWidget(self.package_languages)
+        self.package_details = TextView()
+        yield
+        self.package_details.setMaximumHeight(fm.lineSpacing() * 6)
+        self.package_details.hide()
+        layout.addWidget(self.package_details)
+        yield
+        self.package_languages.toggled.connect(self.package_details.setVisible)
+        self.foundations = QLabel('Grundbausteine von PaddleOCR: Detektor und Ausrichtung. Werden nur zusammen mit PaddleOCR entfernt.')
+        self.foundations.setWordWrap(True)
+        yield
+        layout.addWidget(self.foundations)
+        self.status_banner = Banner('info', '')
+        self.status = self.status_banner.text
+        yield
+        layout.addWidget(self.status_banner)
+        self.loading = ProgressBar()
+        self.loading.setRange(0, 0)
+        yield
+        self.loading.hide()
+        layout.addWidget(self.loading)
+        self.install = Button('Ausgewählte installieren', primary=True)
+        yield
+        self.install.clicked.connect(self.install_selected)
+        self.close_button = Button('Schließen')
+        self.close_button.clicked.connect(self.reject)
+        yield
+        layout.addWidget(ButtonRow([self.close_button, self.install]))
+        self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self.language_menu)
+        yield
+        window.tool_updates.changed.connect(self.refresh)
+        self.set_engine(key)
+        yield
+        yield
+
+    def restore_focus(self,*args):
+        parent=self.parentWidget()
+        if parent is not None and isValid(parent) and parent.isVisible():parent.raise_();parent.activateWindow();parent.setFocus()
+
+    def signature(self):return repr(self.window.tool_updates.states[self.key])+repr(self.window.tool_updates.binding(self.key))
+    def display_rows(self,rows):
+        from ..ocr.model_inventory import packages
+        return packages(rows) if self.key=='paddleocr' else rows
+    def set_engine(self,key):
+        if not self._build_complete and not self._building_contents:self.finish_contents()
+        self._generation+=1;self._pending=False
+        self.key='tesseract' if key=='ocrmypdf' else key
+        self.tabs.blockSignals(True);self.tabs.setCurrentIndex(1 if self.key=='paddleocr' else 0);self.tabs.blockSignals(False)
+        self.foundations.setVisible(self.key=='paddleocr')
+        self.package_languages.setChecked(False);self.package_details.hide()
+        self.model.set_engine(self.key)
+        self.table.setItemDelegateForColumn(2,self.action_delegate if self.model.action_column==2 else self.plain_delegate)
+        if self.model.action_column==3:self.table.setItemDelegateForColumn(3,self.action_delegate)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        self.table.horizontalHeader().setSectionResizeMode(self.model.action_column,QHeaderView.ResizeMode.Interactive)
+        self.table.column_layout().fixed[self.model.action_column]=ActionDelegate.width_for(self.table,'Paket entfernen')
+        self._signature=None;self.model.set_rows(self.display_rows(self.window.tool_updates.model_inventories.get(self.key,())))
+        self.show_selection();self.refresh()
+    def update_empty(self,*args):
+        loading=self._pending or self.key in self.window.tool_updates.active if hasattr(self,'key') else True
+        populated=bool(self.proxy.rowCount());self.table.setVisible(populated or loading);self.empty.setVisible(not populated and not loading)
+
+    def refresh(self):
+        self.update_empty()
+        active=self.key in self.window.tool_updates.active
+        self.loading.setVisible(active or self._pending)
+        self.table.setProperty('modelActionsEnabled',not active and not self._pending)
+        self.table.viewport().update()
+        set_enabled(self.install, not active and not self._pending, 'Der Modellbestand wird gerade geladen oder geändert.')
+        if active and not self._pending:self.status.setText(self.window.tool_updates.states[self.key].status+' · Die Aufgabe läuft nach Schließen des Fensters weiter.')
+        if self._pending or active or self._signature==self.signature():return
+        self._pending=True;self.loading.show();self.status.setText('Wird geprüft · Sprachdateien und Herkunft werden gelesen.')
+        set_enabled(self.install,False,'Der Modellbestand wird gerade geladen.')
+        generation=self._generation;key=self.key
+        def ready(rows,error=''):
+            if not isValid(self) or generation!=self._generation:return
+            self.model.set_rows(self.display_rows(rows));self.refilter()
+            self.schedule_proof(rows)
+            self.status.setText(error or f'{len(self.model.rows)} '+('Pakete' if self.key=='paddleocr' else 'Sprachen')+f' · {sum(r.installed for r in self.model.rows)} installiert oder erkannt.')
+        def finished():
+            if not isValid(self) or generation!=self._generation:return
+            self._pending=False;self._signature=self.signature();self.refresh()
+        identifier=self.window.tool_updates.inventory_models(key,ready)
+        if identifier is not None:self.window.tool_updates.jobs[identifier].signals.finished.connect(lambda _:finished())
+        else:self._pending=False;self._signature=self.signature();self.loading.hide();self.refresh()
+    def show_selection(self):
+        rows=self.selected()
+        version=self.window.tool_updates.states[self.key].version or 'Nicht bestätigt'
+        self.selection_details.setText('\n'.join(row.name+': '+row.origin+
+            ' · Version: '+version+(' · Modellcommit: '+row.version[:12] if row.version else '')+
+            (' · '+row.path if row.path else '')+(' · '+row.error if row.error else '') for row in rows[:3]))
+        selected=rows[0] if len(rows)==1 else None
+        expanded=bool(selected and selected.languages)
+        self.package_languages.setVisible(expanded)
+        self.package_details.setVisible(expanded and self.package_languages.isChecked())
+        self.package_details.setPlainText(', '.join(name for code,name in selected.languages) if expanded else '')
+    def refilter(self,*args):
+        self.proxy.set_filter(self.search.text(),self.filter.currentData());self.update_empty()
+    def reload_inventory(self):self._signature=None;self.refresh()
+    def selected(self):return [self.model.rows[self.proxy.mapToSource(index).row()] for index in self.table.selectionModel().selectedRows()]
+    def row_action(self,index):
+        if index.column()!=self.model.action_column or self._pending or self.key in self.window.tool_updates.active:return
+        item=self.model.rows[self.proxy.mapToSource(index).row()]
+        if item.system_missing:self.window.tool_updates.install_languages('',import_system=True)
+        elif item.action=='Reparieren':self.install_rows([item],repair=True)
+        elif (not item.installed and item.installable) or item.action=='Einrichten':self.install_rows([item])
+        elif item.installed and item.managed:self.remove_row(item)
+        else:self.status.setText(item.origin+'. Keine automatische Entfernung oder Überschreibung.')
+    def install_selected(self):self.install_rows([r for r in self.selected() if not r.installed and r.installable])
+    def install_rows(self,rows,*,repair=False):
+        if not rows:return
+        text='Diese Modelle installieren: '+', '.join(r.name for r in rows)+'. OCR-Standardsprachen bleiben unverändert. Vorhandene fremde Dateien werden nicht überschrieben.'
+        if self.key=='paddleocr':text+=' Betroffene Modellfamilien: '+', '.join(dict.fromkeys(r.family for r in rows))+'. Detektor und Ausrichtungsmodell werden geteilt.'
+        if MessageBox.question(self,'Sprachmodelle installieren',text,MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
+        if self.key=='paddleocr':self.window.tool_updates.install_families(tuple(dict.fromkeys(r.family for r in rows)))
+        else:self.window.tool_updates.install_languages('+'.join(r.code for r in rows),repair=repair)
+    def remove_row(self,row):
+        from ..ocr.paddle_families import FAMILIES
+        from ..ocr.languages import tesseract_catalog
+        catalog=tesseract_catalog()
+        affected=row.languages or tuple((code,catalog.get(code,{}).get('name',code)) for code,_ in FAMILIES[row.family].languages) if row.shared else ((row.code,row.name),)
+        names=', '.join(name for code,name in affected)
+        text=('Paket '+names+' entfernen? Die Grundbausteine und PaddleOCR bleiben erhalten.' if row.shared else
+              'Modell für '+row.name+' entfernen?')
+        chosen=set(self.window.config.ocr_languages.split('+'))
+        if any(code in chosen for code,name in affected):text+=' Enthält aktuell gewählte OCR-Sprachen. Diese sind danach möglicherweise nicht verfügbar.'
+        if 'Aus System kopiert' in row.origin:text+=' Die Originaldatei bleibt im Systemordner bestehen.'
+        if MessageBox.question(self,'Paket entfernen' if row.shared else 'Sprachmodell entfernen',text,
+                MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)==MessageBox.StandardButton.Yes:
+            self.window.tool_updates.remove_language(self.key,row.family if row.shared else row.code)
+    def check_selected(self):
+        rows=[r for r in self.selected() if r.installed]
+        if not rows:return
+        self.window.tool_updates.check_languages(self.key,list(dict.fromkeys(code for row in rows for code,name in (row.languages or ((row.code,row.name),)))))
+
+    def schedule_proof(self,rows):
+        if self.key!='tesseract':return
+        chosen=set(self.window.config.ocr_languages.split('+'))
+        codes=tuple(sorted(row.code for row in rows if row.code in chosen and row.installed and not row.ready))
+        token=(repr(self.window.tool_updates.binding('tesseract')),self.window.tool_updates.states['tesseract'].version,tuple((row.code,row.path) for row in rows if row.code in codes),codes)
+        if not codes or token in self._auto_checked:return
+        self._auto_checked.add(token)
+        QTimer.singleShot(0,lambda:self.window.tool_updates.check_languages('tesseract',list(codes)) if isValid(self) else None)
+
+    def language_menu(self,position):
+        index=self.table.indexAt(position)
+        if not index.isValid() or self._pending or self.key in self.window.tool_updates.active:return
+        item=self.model.rows[self.proxy.mapToSource(index).row()]
+        if not item.installed:return
+        from PySide6.QtWidgets import QMenu
+        menu=QMenu(self);action=menu.addAction('Sprache prüfen')
+        action.triggered.connect(lambda:self.window.tool_updates.check_languages(self.key,[code for code,name in (item.languages or ((item.code,item.name),))]))
+        menu.exec(self.table.viewport().mapToGlobal(position))

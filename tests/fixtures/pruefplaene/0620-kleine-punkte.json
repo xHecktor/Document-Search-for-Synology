@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "zweck": "Auftrag 44 Teil K (Strang 2): Abbruch vor der ersten Seite ohne „Keine Treffer“ (K1), dritter Klick auf den Spaltenkopf sortiert wieder nach Relevanz mit Abschnitt Schreibweisen (K2, 09.12.), Hinweis ohne lokale Zuordnung nennt die Freigabe statt Synology Drive (K3), kein Abschnitt ohne Zeilen bei Zustand „vollständig“ (K4). Erzeugte Antworten, keine Anfrage an die NAS, keine Spuren in den Einstellungen des Anwenders. K5 (Treffer nur aus Photos) und K6 (Startprüfung offscreen) prüfen Modultests; K6 zusätzlich von Hand (siehe Plan-README).",
+  "schritte": [
+    {"aktion": "k_abbruch_leer"},
+    {"aktion": "k_dritter_klick"},
+    {"aktion": "k_hinweis_zuordnung"},
+    {"aktion": "k_leerer_abschnitt"}
+  ]
+}

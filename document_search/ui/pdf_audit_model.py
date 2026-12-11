@@ -1,0 +1,168 @@
+"""Independent PDF quality workspace with background jobs and a metadata-only cache."""
+
+
+from pathlib import Path
+from PySide6.QtCore import Qt, Signal, QAbstractTableModel, QModelIndex, QSortFilterProxyModel
+from ..pdf_audit.special import hint_labels
+from .kit import CHIPS_ROLE
+from .pdf_audit_marks import AuditMarks, MARK_COLUMN, FILE_COLUMN, FOLDER_COLUMN, STATUS_COLUMN, OCR_PAGES_COLUMN, PROTECTION_COLUMN, TOTAL_PAGES_COLUMN, NO_TEXT_COLUMN, SPARSE_COLUMN, SCAN_COLUMN, SOURCE_COLUMN, NOTE_COLUMN, OCR_RESULT_COLUMN, OCR_OUTPUT_COLUMN
+
+LABELS = {'text': 'Durchsuchbar', 'partial': 'Teilweise durchsuchbar', 'none': 'Kein extrahierbarer Text',
+          'unreadable': 'Text nicht lesbar', 'mismatch': 'Text weicht vom Seitenbild ab', 'uncheckable': 'Nicht prüfbar'}
+UNSUPPORTED = {'xfa': 'Inhalt nicht prüfbar (dynamisches Formular)', 'collection': 'PDF-Mappe: Inhalt in eingebetteten Dateien'}
+
+class AuditModel(AuditMarks,QAbstractTableModel):
+    marks_changed=Signal()
+    headers=['Markierung','Datei','Ordner','Ergebnis','Seiten für OCR','Schutz',
+             'Seiten','Ohne Text','Wenig Text','Scan-Hinweis','Prüfquelle','Hinweise','OCR-Ergebnis','OCR-Ausgabe']
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.rows = []
+        self.roots=()
+        self.init_marks()
+        self.ocr_results = {}
+        self.account_colors = {}
+        self.saved_snapshot = False
+
+    def rowCount(self, parent=QModelIndex()):
+        return 0 if parent.isValid() else len(self.rows)
+
+    def columnCount(self, parent=QModelIndex()):
+        return len(self.headers)
+
+    def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
+        if role==Qt.ItemDataRole.ToolTipRole and orientation==Qt.Orientation.Horizontal:return self.headers[section]
+        if role == Qt.ItemDataRole.DisplayRole:
+            return (
+                self.headers[section]
+                if orientation == Qt.Orientation.Horizontal
+                else None
+            )
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if not index.isValid():
+            return None
+        result = self.rows[index.row()]
+        if role == Qt.ItemDataRole.UserRole:
+            return result
+        if role == Qt.ItemDataRole.DecorationRole and index.column() == FILE_COLUMN:
+            if color := self.account_colors.get(result.path):
+                from .kit import icons
+                return icons.account_dot(color, self.parent())
+        if role==Qt.ItemDataRole.CheckStateRole and index.column()==MARK_COLUMN:
+            if result.unsupported:
+                return None
+            return Qt.CheckState.Checked if result.path in self.marks else Qt.CheckState.Unchecked
+        if index.column() == NOTE_COLUMN and role == CHIPS_ROLE:
+            return hint_labels(result)
+        if index.column() == NOTE_COLUMN and role == Qt.ItemDataRole.AccessibleTextRole:
+            return ' · '.join(hint_labels(result))
+        if role == Qt.ItemDataRole.ToolTipRole:
+            if index.column() == NOTE_COLUMN:
+                return '\n'.join(hint_labels(result, full=True))
+            parts=[result.path]
+            if result.reason:parts.append(result.reason)
+            if result.no_text:parts.append(f'{len(result.no_text)} '+('Seite' if len(result.no_text)==1 else 'Seiten')+' ohne Text')
+            if result.sparse:parts.append(f'{len(result.sparse)} '+('Seite' if len(result.sparse)==1 else 'Seiten')+' mit wenig Text')
+            if result.unreadable:parts.append(f'Text nicht lesbar ({len(result.unreadable)} Seiten)')
+            return '\n'.join(parts)
+        if role != Qt.ItemDataRole.DisplayRole:
+            return None
+        output=self.ocr_results.get(result.path)
+        label=UNSUPPORTED.get(result.unsupported) or LABELS[result.status]+(': '+result.reason if result.status=='uncheckable' else '')
+        from .pdf_audit_run_results import result_label
+        return {
+            MARK_COLUMN:'',FILE_COLUMN:Path(result.path).name,FOLDER_COLUMN:self.folder_text(result.path),
+            STATUS_COLUMN:label,OCR_PAGES_COLUMN:str(len(self.pages_for(result)))+' von '+str(result.pages)
+                +(' · angepasst' if self.marks.get(result.path) is not None else ''),
+            PROTECTION_COLUMN:protection_label(result),TOTAL_PAGES_COLUMN:result.pages,
+            NO_TEXT_COLUMN:len(result.no_text),SPARSE_COLUMN:len(result.sparse),
+            SCAN_COLUMN:'Vermutlich Scan ohne OCR' if result.suspected_scan else 'Kein belegter Scan-Hinweis',
+            SOURCE_COLUMN:'Gespeicherter Stand' if self.saved_snapshot else 'Cache' if result.cached else 'Geprüft',
+            NOTE_COLUMN:'',OCR_RESULT_COLUMN:result_label(output) if output else '',
+            OCR_OUTPUT_COLUMN:output.output if output else '',
+        }[index.column()]
+
+    def flags(self,index):
+        flags=super().flags(index)&~Qt.ItemFlag.ItemIsEditable
+        return (flags | Qt.ItemFlag.ItemIsUserCheckable if index.isValid() and index.column() == MARK_COLUMN
+                and not self.rows[index.row()].unsupported else flags)
+
+    def setData(self,index,value,role=Qt.ItemDataRole.EditRole):
+        if index.isValid() and role==Qt.ItemDataRole.CheckStateRole and index.column()==MARK_COLUMN:
+            self.change_marks([self.rows[index.row()].path],value in (Qt.CheckState.Checked,Qt.CheckState.Checked.value))
+            return True
+        return False
+
+    def record_ocr(self, result):
+        self.ocr_results[result.source] = result
+        if result.status in {"created","replaced"}:self.change_marks([result.source],False)
+        for row, item in enumerate(self.rows):
+            if item.path == result.source:
+                self.dataChanged.emit(self.index(row, STATUS_COLUMN), self.index(row, OCR_OUTPUT_COLUMN))
+
+    def add(self, result):
+        index = len(self.rows)
+        self.beginInsertRows(QModelIndex(), index, index)
+        self.rows.append(result)
+        self.endInsertRows()
+
+    def folder_text(self,path):
+        folder=Path(path).parent
+        matching=[Path(root) for root in self.roots if folder.is_relative_to(Path(root))]
+        if matching:
+            root=max(matching,key=lambda root:len(root.parts));relative=folder.relative_to(root)
+            return str(relative) if str(relative)!='.' else root.name
+        return folder.name or str(folder)
+
+    def clear(self):
+        self.beginResetModel()
+        self.rows.clear()
+        self.ocr_results.clear()
+        self.account_colors.clear()
+        self.saved_snapshot = False
+        self.endResetModel()
+
+
+class AuditProxy(QSortFilterProxyModel):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.status = "needs_text"
+        self.text="";self.marked="all";self.folder="";self.protection="all";self.hints="all"
+
+    def filterAcceptsRow(self, row, parent):
+        result = self.sourceModel().rows[row]
+        if self.text.casefold() not in result.path.casefold():return False
+        if self.folder and str(Path(result.path).parent)!=self.folder:return False
+        if self.marked!='all' and (result.path in self.sourceModel().marks)!=(self.marked=='marked'):return False
+        protected=result.encrypted or result.signed or result.restricted or not result.writable
+        if self.protection!='all' and protected!=(self.protection=='protected'):return False
+        if self.hints != 'all' and bool(hint_labels(result)) != (self.hints == 'with'):
+            return False
+        return (
+            self.status == "all"
+            or self.status=="needs_text" and (result.status in {"none","partial","unreadable","mismatch"}
+                                             or bool(result.sparse or result.scant_scan or result.form_pages))
+            or self.status == "attention"
+            and (result.status != "text" or bool(result.sparse or result.scant_scan or result.form_pages))
+            or self.status=="error" and getattr(self.sourceModel().ocr_results.get(result.path),"status","")=="error"
+            or result.status == self.status
+        )
+
+    def choose(self, value):
+        self.beginFilterChange()
+        self.status = value
+        self.endFilterChange(QSortFilterProxyModel.Direction.Rows)
+
+
+def protection_label(result):
+    from ..pdf_audit.analyzer import PROTECTION_LABELS
+    labels = [PROTECTION_LABELS[result.protection]]
+    if result.restricted and result.protection != "permissions":
+        labels.append(PROTECTION_LABELS["permissions"])
+    if result.encrypted and result.protection not in {"encrypted", "password", "certificate"}:
+        labels.append("Verschlüsselt")
+    if not result.writable:
+        labels.append("Schreibgeschützt")
+    return " · ".join(labels)

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "schritte": [
+    {
+      "aktion": "einstellung",
+      "schluessel": "include_drive_shared",
+      "wert": true
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "{{DRIVE_PDF_STEM}}"
+    },
+    {
+      "aktion": "modus",
+      "wert": "name"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "{{DRIVE_PDF_NAME}}",
+      "quelle": "drive"
+    },
+    {
+      "aktion": "kontextmenue"
+    },
+    {
+      "aktion": "aktion",
+      "name": "in_drive"
+    },
+    {
+      "aktion": "vorschau_laden",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "pdf_suche",
+      "wort": "{{PDF_SEARCH_WORD}}",
+      "weiter": 3,
+      "zurueck": 1,
+      "timeout_s": 180
+    },
+    {
+      "aktion": "aktion",
+      "name": "oeffnen",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "aktion",
+      "name": "im_browser_anzeigen",
+      "timeout_s": 180
+    },
+    {
+      "aktion": "ablage",
+      "vorgang": "liste"
+    },
+    {
+      "aktion": "fenster"
+    }
+  ]
+}

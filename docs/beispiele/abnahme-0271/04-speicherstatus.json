@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "schritte": [
+    {
+      "aktion": "suchwort",
+      "wert": "Synthetisch"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 600
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch Angeheftet.pdf",
+      "quelle": "drive",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "kontextmenue"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-1"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch Lokal.pdf",
+      "quelle": "drive",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "kontextmenue"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-2"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch Online.pdf",
+      "quelle": "drive",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "kontextmenue"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-3"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch SMB.pdf",
+      "quelle": "universal",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "kontextmenue"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-4"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch Ablage.pdf",
+      "quelle": "drive",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "kontextmenue"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-5"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch Fremde Freigabe.pdf",
+      "quelle": "drive",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "kontextmenue"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-6"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch Unklar.pdf",
+      "quelle": "universal",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "kontextmenue"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-7"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "kacheln_mittel"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-kacheln-mittel"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "kacheln_gross"
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-kacheln-gross"
+    }
+  ]
+}

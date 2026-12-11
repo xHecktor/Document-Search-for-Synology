@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "zweck": "Auftrag 44 Teil B (Strang 2): Fenster „Ähnliche Begriffe verwalten“ nach Entwurf 0510b (09.12.). Feste Gruppenfolge Wortformen, Bedeutungen in Menüreihenfolge, Übersetzungen je Sprache und Sachgebiet, eigene Begriffe; jeder Begriff einmal; Filter „Sprache“; Verschieben nur innerhalb einer Gruppe; Planer in derselben Folge. Schritt 1 mit erzeugtem Wörterbuch, Schritte 2 und 3 mit den eingerichteten Wörterbüchern des Anwenders (OpenThesaurus, LibreOffice, WikDict). Keine Änderung an den gespeicherten Begriffen des Anwenders. Schritt 4: Fenster ohne gewähltes Wort in drei Breiten und zwei Höhen ab der Mindestgröße 1000 × 640, keine abgeschnittenen oder gekürzten Bedienelemente (Befund 09.12.: Umschalter Alle/Bearbeitet/Eigene gekürzt, Quellenzeile gequetscht, leerer Knopf). Nacharbeit (Claude 10.12., PR #279): 5 und 6 Filter mit den Wörterbüchern des Anwenders: genau gleiches Wort zuerst, höchstens 100 ms je Taste, Öffnen ohne Hänger über 800 ms (Grenze für Fenster, 17.11.; gemessen 10.12. 18:21: 252 ms, vorher 1,6 s) („Bad“ mit vielen Treffern im Wort). Runde 4 (Claude 10.12.): Schritte 2 und 3 prüfen zusätzlich den größten Hänger (höchstens 1000 ms, Grenze des Anwenders; 20:57 bis 3.640 ms beim Sprung zu einem Wort).",
+  "schritte": [
+    {
+      "aktion": "b_begriffe_gruppen"
+    },
+    {
+      "aktion": "b_begriffe_echt",
+      "wort": "Rechnung",
+      "haenger_hoechstens_ms": 1000
+    },
+    {
+      "aktion": "b_begriffe_echt",
+      "wort": "Spülmaschine",
+      "haenger_hoechstens_ms": 1000
+    },
+    {
+      "aktion": "fenstergroesse",
+      "fenster": "aehnliche_begriffe",
+      "breiten": [
+        1300,
+        1100,
+        1000
+      ],
+      "hoehen": [
+        720,
+        640
+      ]
+    },
+    {
+      "aktion": "begriffe_filter",
+      "suchwort": "Rechnung",
+      "rang": 1,
+      "oeffnen_hoechstens_ms": 800
+    },
+    {
+      "aktion": "begriffe_filter",
+      "suchwort": "Bad",
+      "rang": 1,
+      "oeffnen_hoechstens_ms": 800
+    }
+  ]
+}

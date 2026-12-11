@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "schritte": [
+    {
+      "aktion": "einstellung",
+      "schluessel": "preview_visible",
+      "wert": false
+    },
+    {
+      "aktion": "suchwort",
+      "wert": "Synthetisch"
+    },
+    {
+      "aktion": "suchen"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 600
+    },
+    {
+      "aktion": "fenster"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch Status.pdf",
+      "quelle": "drive",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "details"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 600
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-details"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "kacheln_mittel"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 600
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-kacheln_mittel"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "kacheln_gross"
+    },
+    {
+      "aktion": "warten_bis",
+      "zustand": "fertig",
+      "timeout_s": 600
+    },
+    {
+      "aktion": "screenshot",
+      "name": "status-kacheln_gross"
+    },
+    {
+      "aktion": "ansicht",
+      "wert": "details"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch NAS-Foto.jpg",
+      "quelle": "universal",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "pruefe",
+      "oeffnen_ueber_enthaelt": "Nur über NAS erreichbar"
+    },
+    {
+      "aktion": "kontextmenue"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch Freigabe.pdf",
+      "quelle": "drive",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "pruefe",
+      "oeffnen_ueber_enthaelt": "Nur über NAS erreichbar"
+    },
+    {
+      "aktion": "kontextmenue"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch Ablage.pdf",
+      "quelle": "drive",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "pruefe",
+      "oeffnen_ueber_enthaelt": "In unserer Ablage"
+    },
+    {
+      "aktion": "ablage",
+      "vorgang": "liste"
+    },
+    {
+      "aktion": "markiere_treffer",
+      "name": "Synthetisch Netzwerk.pdf",
+      "quelle": "universal",
+      "ordner_enthaelt": "/Synthetisch"
+    },
+    {
+      "aktion": "aktion",
+      "name": "im_ordner_zeigen"
+    },
+    {
+      "aktion": "pruefe",
+      "oeffnen_ueber_enthaelt": "Über Netzwerk erreichbar"
+    },
+    {
+      "aktion": "spalten"
+    },
+    {
+      "aktion": "fenster"
+    }
+  ]
+}

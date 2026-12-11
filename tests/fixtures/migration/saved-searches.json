@@ -1,0 +1,50 @@
+{
+  "Synthetisch aktuell": {
+    "schema": 2,
+    "nas_query": {
+      "text": "Auto",
+      "mode": "name",
+      "syntax": "simple",
+      "content_all": "",
+      "content_any": "",
+      "content_none": "",
+      "content_phrase": "",
+      "kind": "all",
+      "extensions": "",
+      "min_kb": 0,
+      "max_kb": 0,
+      "date_from": "",
+      "date_to": "",
+      "extra_criteria": [],
+      "expand": false,
+      "exact_terms": [],
+      "where": "everywhere",
+      "labels": [],
+      "label_match": "any"
+    },
+    "result_filters": {
+      "kind": "all",
+      "extensions": "pdf",
+      "share_prefix": "",
+      "name_all": "",
+      "name_any": "",
+      "name_none": "",
+      "min_kb": 0,
+      "max_kb": 0,
+      "date_from": "",
+      "date_to": "",
+      "local_only": false,
+      "match_source": "all",
+      "categories": [],
+      "availability": "all",
+      "share": "",
+      "created_from": "",
+      "created_to": "",
+      "text": "",
+      "shares": [],
+      "folders": [],
+      "original_only": false,
+      "exclude_recycle": true
+    }
+  }
+}

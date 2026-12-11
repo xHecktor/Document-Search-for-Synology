@@ -1,0 +1,236 @@
+{
+  "Boolean alt": {
+    "schema": 2,
+    "nas_query": {
+      "text": "Urlaub AND (Beispielland OR Musterland) NOT Entwurf",
+      "mode": "all",
+      "syntax": "boolean",
+      "content_all": "",
+      "content_any": "",
+      "content_none": "",
+      "content_phrase": "",
+      "kind": "all",
+      "extensions": "",
+      "min_kb": 0,
+      "max_kb": 0,
+      "date_from": "",
+      "date_to": "",
+      "extra_criteria": [],
+      "expand": false,
+      "exact_terms": []
+    },
+    "result_filters": {}
+  },
+  "Einfach": {
+    "schema": 2,
+    "nas_query": {
+      "text": "Rechnung Strom",
+      "mode": "content",
+      "syntax": "simple",
+      "content_all": "",
+      "content_any": "",
+      "content_none": "",
+      "content_phrase": "",
+      "kind": "all",
+      "extensions": "",
+      "min_kb": 0,
+      "max_kb": 0,
+      "date_from": "",
+      "date_to": "",
+      "extra_criteria": [],
+      "expand": false,
+      "exact_terms": []
+    },
+    "result_filters": {}
+  },
+  "Inhalt": {
+    "schema": 2,
+    "nas_query": {
+      "text": "Urlaub",
+      "mode": "all",
+      "syntax": "simple",
+      "content_all": "Meer Strand",
+      "content_any": "Beispielland Musterland",
+      "content_none": "Entwurf",
+      "content_phrase": "am Meer",
+      "kind": "all",
+      "extensions": "",
+      "min_kb": 0,
+      "max_kb": 0,
+      "date_from": "",
+      "date_to": "",
+      "extra_criteria": [],
+      "expand": false,
+      "exact_terms": []
+    },
+    "result_filters": {}
+  },
+  "Treffertyp und Endung": {
+    "schema": 2,
+    "nas_query": {
+      "text": "Vertrag",
+      "mode": "all",
+      "syntax": "simple",
+      "content_all": "",
+      "content_any": "",
+      "content_none": "",
+      "content_phrase": "",
+      "kind": "files",
+      "extensions": "",
+      "min_kb": 0,
+      "max_kb": 0,
+      "date_from": "",
+      "date_to": "",
+      "extra_criteria": [
+        {
+          "end": "",
+          "field": "SYNOMDExtension",
+          "operator": "exact",
+          "value": "pdf, docx"
+        }
+      ],
+      "expand": false,
+      "exact_terms": []
+    },
+    "result_filters": {
+      "kind": "files",
+      "extensions": "pdf"
+    }
+  },
+  "Synology-Operatoren": {
+    "schema": 2,
+    "nas_query": {
+      "text": "Konzert",
+      "mode": "all",
+      "syntax": "simple",
+      "content_all": "",
+      "content_any": "",
+      "content_none": "",
+      "content_phrase": "",
+      "kind": "all",
+      "extensions": "",
+      "min_kb": 0,
+      "max_kb": 0,
+      "date_from": "",
+      "date_to": "",
+      "extra_criteria": [
+        {
+          "end": "",
+          "field": "SYNOMDFSSize",
+          "operator": "synology",
+          "value": "10485760"
+        },
+        {
+          "end": "",
+          "field": "SYNOMDFSSize",
+          "operator": "synology_greater",
+          "value": "1024"
+        },
+        {
+          "end": "",
+          "field": "SYNOMDAuthors",
+          "operator": "synology",
+          "value": "Erika Müller"
+        },
+        {
+          "end": "",
+          "field": "SYNOMDOwnerUserID",
+          "operator": "synology",
+          "value": "1026"
+        },
+        {
+          "end": "2024-12-31T23:59:59+01:00",
+          "field": "SYNOMDContentModificationDate",
+          "operator": "synology_range",
+          "value": "2024-01-01T00:00:00+01:00"
+        },
+        {
+          "end": "",
+          "field": "SYNOMDTitle",
+          "operator": "exact",
+          "value": "Mein Titel"
+        },
+        {
+          "end": "",
+          "field": "SYNOMDAuthors",
+          "operator": "not",
+          "value": "Entwurf"
+        },
+        {
+          "end": "1999",
+          "field": "SYNOMDRecordingYear",
+          "operator": "range",
+          "value": "1990"
+        },
+        {
+          "display_unit": "1024",
+          "end": "",
+          "field": "SYNOMDFSSize",
+          "operator": "atleast",
+          "value": "2048"
+        }
+      ],
+      "expand": false,
+      "exact_terms": []
+    },
+    "result_filters": {}
+  },
+  "Ähnliche Begriffe": {
+    "schema": 2,
+    "nas_query": {
+      "text": "Rechnung",
+      "mode": "all",
+      "syntax": "simple",
+      "content_all": "",
+      "content_any": "",
+      "content_none": "",
+      "content_phrase": "",
+      "kind": "all",
+      "extensions": "",
+      "min_kb": 0,
+      "max_kb": 0,
+      "date_from": "",
+      "date_to": "",
+      "extra_criteria": [],
+      "expand": true,
+      "exact_terms": [
+        "Erika"
+      ]
+    },
+    "result_filters": {}
+  },
+  "Version 0.4": {
+    "keyword": "Impfung",
+    "mode": "name",
+    "filters": {
+      "kind": "directories",
+      "server_filters": true,
+      "extensions": "pdf",
+      "min_kb": 10,
+      "max_kb": 2048,
+      "syntax": "simple"
+    }
+  },
+  "Langsam": {
+    "schema": 2,
+    "nas_query": {
+      "text": "?rlaub Urla* Urlau?",
+      "mode": "all",
+      "syntax": "simple",
+      "content_all": "",
+      "content_any": "",
+      "content_none": "",
+      "content_phrase": "",
+      "kind": "all",
+      "extensions": "",
+      "min_kb": 0,
+      "max_kb": 0,
+      "date_from": "",
+      "date_to": "",
+      "extra_criteria": [],
+      "expand": false,
+      "exact_terms": []
+    },
+    "result_filters": {}
+  }
+}

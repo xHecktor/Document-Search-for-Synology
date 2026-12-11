@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "zweck": "Q-b Hänger beheben (Abnahme Q, Punkte 9 bis 13; Runden Q-b1, Q-b2) Schritte außer echt_* ohne Anfrage an die NAS und ohne Spuren in den Einstellungen des Anwenders.",
+  "schritte": [
+    {"aktion": "treffer_nachladen_3000", "suchleiste_neu_gemessen_hoechstens": 3, "trefferfilter_neu_aufgebaut_hoechstens": 8, "kein_haenger_python_ueber_ms": 100, "kein_haenger_qt_ueber_ms": 200},
+    {"aktion": "sortieren_last", "zeilen": 3000, "spalten": ["datum", "name", "groesse", "relevanz"], "hoechstens_ms": 100},
+    {"aktion": "tls_kontext", "anfragen": 20, "kontexte_hoechstens": 1},
+    {"aktion": "netzlage", "fall": "unter_last", "messungen_ms": [31, 31, 6], "aufbauten_je_messung": 5, "anfragen_laufen": true, "erwartet": "heimnetz"},
+    {"aktion": "netzlage", "fall": "ohne_last", "messungen_ms": [31, 31], "aufbauten_je_messung": 5, "anfragen_laufen": false, "erwartet": "extern"},
+    {"aktion": "netzlage", "fall": "ohne_last_bestaetigung", "messungen_ms": [31, 6], "aufbauten_je_messung": 5, "anfragen_laufen": false, "erwartet": "heimnetz"},
+    {"aktion": "netzlage", "fall": "schnittstellen_langsam", "schnittstellen_dauer_ms": 1500, "kein_haenger_ueber_ms": 100, "aenderung_erkannt": true},
+    {"aktion": "echt_haenger", "tippen": "rechnung", "alle_seiten": true, "sortieren": ["datum", "relevanz"], "kein_haenger_python_ueber_ms": 100, "kein_haenger_import": true, "bericht_haenger_nach_art": true, "suchleiste_neu_gemessen_hoechstens": 3, "kein_haenger_qt_an": {"update_load_controls": 250}},
+    {"aktion": "schliessen_unterprozess", "fall": "karte_laedt", "ansicht": "map", "schliessen_nach_kartenstart_ms": 100, "prozess_endet_hoechstens_ms": 3000, "close_haenger_datei": false},
+    {"aktion": "schliessen_unterprozess", "fall": "haupt_thread_blockiert", "blockieren_s": 60, "prozess_endet_hoechstens_s": 15, "close_haenger_datei": true, "stapel_enthaelt_funktion": "blockieren"}
+  ]
+}

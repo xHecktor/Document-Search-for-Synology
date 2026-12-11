@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "bei_fehler": "weiter",
+  "schritte": [
+    {"aktion": "einstellung", "schluessel": "include_drive_shared", "wert": true},
+    {"aktion": "suchwort", "wert": ""},
+    {"aktion": "modus", "wert": "all"},
+    {"aktion": "kennzeichnung", "namen": ["{{LABEL_A}}", "{{LABEL_B}}"], "verknuepfung": "oder"},
+    {"aktion": "suchen"},
+    {"aktion": "warten_bis", "zustand": "fertig", "timeout_s": 180},
+    {"aktion": "markiere_mehrere", "treffer": [
+      {"name": "{{TEXT_NAME}}", "quelle": "drive"},
+      {"name": "{{DRIVE_PDF_NAME}}", "quelle": "drive"}
+    ]},
+    {"aktion": "aktion", "name": "herunterladen", "timeout_s": 360},
+    {"aktion": "fenster"}
+  ]
+}

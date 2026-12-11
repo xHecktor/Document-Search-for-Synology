@@ -1,0 +1,10 @@
+{
+  "PDF ab 2025": {
+    "schema": 2,
+    "nas_query": {
+      "text": "Rechnung", "mode": "all", "extensions": "pdf", "date_from": "2025-01-01", "date_to": "", "min_kb": 128, "max_kb": 2048,
+      "extra_criteria": [{"field": "SYNOMDTitle", "operator": "contains", "value": "Beispiel", "end": ""}]
+    },
+    "result_filters": {"extensions": "pdf", "shares": ["home"]}
+  }
+}

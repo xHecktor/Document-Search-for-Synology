@@ -1,0 +1,110 @@
+"""Directly selectable metadata in a responsive kit Form, with full paths."""
+from PySide6.QtCore import Qt,QSettings,QTimer,QEvent
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QMenu,QApplication
+from .kit import Form,Section,PathLabel,Heading
+from .layout_items import clear_layout
+
+TECHNICAL={'Besitzer-ID','Eigentümer-ID','Benutzer-ID','Gruppen-ID','Speichernachweis'}
+
+class MetadataItem:
+    """Small value adapter retained for metadata producers; no table/editor involved."""
+    def __init__(self,text='',tooltip=''):
+        self.value=str(text);self.tooltip=tooltip;self.widget=None;self._row=-1;self._column=0
+    def text(self):return self.value
+    def setText(self,text):
+        self.value=str(text)
+        if self.widget:self.widget.setText(self.value)
+    def toolTip(self):return self.tooltip
+    def setToolTip(self,text):
+        self.tooltip=text
+        if self.widget:self.widget.setToolTip(text)
+    def row(self):return self._row
+    def column(self):return self._column
+
+class MetadataForm(QWidget):
+    def __init__(self,parent=None,*,settings=None):
+        super().__init__(parent=parent);self.settings=settings or QSettings('SynologyDocumentSearch','Layout');self.expanded=self.settings.value('preview/technical',False,type=bool);self.group_row=None;self.cells=[];self.forms=[];self.labels={}
+        self.column = QVBoxLayout(self)
+        self.column.setContentsMargins(0, 0, 0, 0)
+        self.column.setSpacing(12)
+        self.reflow_timer = QTimer(self)
+        self.reflow_timer.setSingleShot(True)
+        self.reflow_timer.timeout.connect(self.reflow)
+    def rowCount(self):return len(self.cells)
+    def item(self,row,column):return self.cells[row][column] if 0<=row<len(self.cells) else None
+    def setRowCount(self,count):
+        clear_layout(self.column);self.cells=[[None,None] for _ in range(count)];self.group_row=None;self.forms=[];self.labels={}
+    def setItem(self,row,column,item):
+        self.cells[row][column]=MetadataItem(item.text(),item.toolTip())
+        if self.cells and all(all(cells) for cells in self.cells):self.finish_rows()
+    def finish_rows(self):
+        basic=[row for row in self.cells if row[0].text() not in TECHNICAL];technical=[row for row in self.cells if row[0].text() in TECHNICAL]
+        self.cells=basic+([[MetadataItem('Technische Details'),MetadataItem()]] if technical else [])+technical;self.group_row=len(basic) if technical else None
+        form=Form(label_width=80);self.column.addWidget(form);self.forms=[form];form.installEventFilter(self)
+        if technical:
+            self.technical=Section('Technische Details',collapsible=True,expanded=self.expanded);self.column.addWidget(self.technical);self.technical.toggled.connect(self.technical_toggled);technical_form=Form(label_width=80);self.technical.add(technical_form);self.forms.append(technical_form);technical_form.installEventFilter(self)
+        for row,cells in enumerate(self.cells):
+            for column,item in enumerate(cells):item._row=row;item._column=column
+            if row==self.group_row:continue
+            label,value=cells;target=technical_form if self.group_row is not None and row>self.group_row else form
+            widget=PathLabel(value.text(),wrap=True) if label.text() in {'NAS-Ordner','Windows-Ordner','NAS-Pfad','Windows-Pfad'} else QLabel(value.text())
+            widget.setTextFormat(Qt.TextFormat.PlainText);widget.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse|Qt.TextInteractionFlag.TextSelectableByKeyboard);widget.setWordWrap(not isinstance(widget,PathLabel));widget.setMinimumWidth(0);widget.setCursor(Qt.CursorShape.IBeamCursor)
+            if isinstance(widget,PathLabel):widget.customContextMenuRequested.disconnect(widget._menu)
+            widget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu);widget.customContextMenuRequested.connect(lambda point,row=row:self.row_menu(row,point));value.widget=widget;widget.installEventFilter(self);widget.setToolTip(value.toolTip())
+            self.labels[label.text()]=widget
+            if label.text()=='Speichernachweis':self.technical.add(Heading(label.text(),level=2));self.technical.add(widget)
+            else:target.add_row(label.text(),widget).label.setCursor(Qt.CursorShape.ArrowCursor)
+        self.column.addStretch();self.fit_labels();self.reflow_timer.start(0)
+    def technical_toggled(self,expanded):self.expanded=expanded;self.settings.setValue('preview/technical',expanded)
+    def apply_group(self):
+        if self.group_row is not None:self.technical.set_expanded(self.expanded)
+    def toggle_group(self,item):
+        if item.row()==self.group_row:self.expanded=not self.expanded;self.apply_group()
+    def isRowHidden(self,row):return self.group_row is not None and row>self.group_row and not self.expanded
+    def copied_rows(self,rows):return '\n'.join(self.cells[row][0].text()+': '+self.cells[row][1].text() for row in sorted(set(rows)) if row!=self.group_row)
+    def copy_selection(self):
+        for label in self.labels.values():
+            if label.hasSelectedText():
+                if isinstance(label,PathLabel):label.copy_selection()
+                else:QApplication.clipboard().setText(label.selectedText())
+                return
+    def row_menu(self,row,point):
+        value=self.cells[row][1];menu=QMenu(self);
+        if self.cells[row][0].text() in {'NAS-Ordner','Windows-Ordner','NAS-Pfad','Windows-Pfad'}:
+            menu.addAction('Ordner kopieren',lambda:QApplication.clipboard().setText(value.text()))
+            menu.addAction('Vollständigen Pfad kopieren',lambda:QApplication.clipboard().setText(getattr(self,'full_paths',{}).get(self.cells[row][0].text(),value.text())))
+        menu.addAction('Wert kopieren',lambda:QApplication.clipboard().setText(value.text()));menu.addAction('Zeile kopieren',lambda:QApplication.clipboard().setText(self.copied_rows([row])));menu.addAction('Alle kopieren',lambda:QApplication.clipboard().setText(self.copied_rows(range(self.rowCount()))));menu.exec(value.widget.mapToGlobal(point))
+    def eventFilter(self,watched,event):
+        if event.type() in (QEvent.Type.Resize,QEvent.Type.LayoutRequest,QEvent.Type.FontChange):self.reflow_timer.start(0)
+        return super().eventFilter(watched,event)
+    def reflow(self):
+        if getattr(self,'_reflowing',False):return
+        self._reflowing=True
+        try:self._reflow()
+        finally:self._reflowing=False
+    def _reflow(self):
+        from .kit import tokens
+        self.fit_labels();changed=False
+        for form in self.forms:
+            for entry in form.rows:
+                field=entry.field;line=form.grid.getItemPosition(form.grid.indexOf(field))[0]
+                natural=max(0,field.heightForWidth(max(1,field.width())) if field.hasHeightForWidth() else field.sizeHint().height())
+                height=max(tokens.HEIGHT_CONTROL+tokens.SPACE_S,entry.label.sizeHint().height(),natural)
+                if field.minimumHeight()!=natural:field.setMinimumHeight(natural);changed=True
+                if form.grid.rowMinimumHeight(line)!=height:form.grid.setRowMinimumHeight(line,height);changed=True
+            if changed:form.grid.invalidate();form.grid.activate();form.updateGeometry()
+        if changed:self.column.invalidate();self.column.activate()
+    def fit_labels(self):
+        longest=max((self.fontMetrics().horizontalAdvance(row[0].text()) for row in self.cells if row[0] and row[0].text() not in {'Speichernachweis','Technische Details'}),default=0);width=min(longest,max(20,int((self.width()-24)*.4)))
+        for form in self.forms:
+            if form.grid.columnMinimumWidth(0) != width:
+                form.grid.setColumnMinimumWidth(0, width)
+            for row in form.rows:
+                if row.label.minimumWidth() != width or row.label.maximumWidth() != width:
+                    row.label.setFixedWidth(width)
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # Teil P10: Pfade beim Ziehen der Trennleiste sofort umbrechen.
+        if event.oldSize().width() != event.size().width():
+            self.reflow()
+            self.reflow_timer.start(0)

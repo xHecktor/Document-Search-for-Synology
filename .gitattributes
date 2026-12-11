@@ -1,0 +1,4 @@
+*.cmd text eol=crlf
+# Preserve the original bytes verified by the storage icon manifest.
+document_search/ui/resources/storage/*.svg -text
+tests/fixtures/storage_icons/svg/*.svg -text
