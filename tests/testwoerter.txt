@@ -1790,6 +1790,7 @@ geheim
 geheime
 geheimexample
 geheimnisse
+geheimwort
 gehen
 geht
 gehören
@@ -1948,6 +1949,7 @@ gift
 gilt
 ging
 gingen
+githooks
 githubusercontent
 gitignore
 glass
@@ -2155,6 +2157,8 @@ hochladen
 hocr
 holding
 holen
+hooks
+hookspath
 horizontaler
 hotfolder
 hours

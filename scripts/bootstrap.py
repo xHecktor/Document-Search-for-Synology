@@ -67,6 +67,18 @@ def update_checkout(root):
         return "offline"
 
 
+def install_push_hook(root):
+    """Activate the privacy check before every push (scripts/hooks/pre-push) unless hooks are set otherwise."""
+    if not (root / ".git").exists() or not (root / "scripts" / "hooks" / "pre-push").is_file() or shutil.which("git") is None:
+        return False
+    try:
+        if _git(root, "config", "--get", "core.hooksPath").stdout.strip():
+            return False
+        return _git(root, "config", "core.hooksPath", "scripts/hooks").returncode == 0
+    except Exception:  # best effort: a missing hook must never block the start
+        return False
+
+
 @contextmanager
 def setup_lock(root):
     directory = root / ".cache"
@@ -216,6 +228,7 @@ def main(argv=None):
     channel = None
     try:
         with setup_lock(ROOT):
+            install_push_hook(ROOT)
             channel = open_start_screen(ROOT, args, application_args)
             updated = False
             if args.update and not args.no_update:

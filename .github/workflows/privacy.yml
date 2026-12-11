@@ -1,0 +1,148 @@
+name: Privacy
+
+# Two kinds of checks:
+# - patterns: on every push to any branch and on every pull request, with the code of that branch,
+#   without any secret (general patterns, vocabulary of test data, commit messages, PR text).
+# - terms: with the private term list. The secret lives in the environment "privacy", which only the
+#   default branch may use. These jobs therefore run only with workflow code from main: on pushes to
+#   main, for issues and comments, and in an hourly sweep over all branches and open pull requests.
+# Commits must not use [skip ci] in this repository: it would skip the pattern check.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  patterns:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Files
+        run: python -I scripts/privacy_check.py
+      - name: Commit messages and pull request text
+        env:
+          COMMITS: ${{ toJSON(github.event.commits.*.message) }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/texts"
+          python -I - <<'EOF'
+          import json, os, pathlib
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "texts"
+          for number, text in enumerate(json.loads(os.environ.get("COMMITS") or "[]") or []):
+              (out / f"commit-{number:04d}.txt").write_text(text or "", encoding="utf-8")
+          (out / "pull-request.txt").write_text((os.environ.get("PR_TITLE") or "") + "\n" + (os.environ.get("PR_BODY") or ""), encoding="utf-8")
+          EOF
+          python -I scripts/privacy_check.py "$RUNNER_TEMP/texts"
+
+  terms-main:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: privacy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Files of main with private terms
+        env:
+          SDS_PRIVATE_BEGRIFFE: ${{ secrets.SDS_PRIVATE_BEGRIFFE }}
+        run: python -I scripts/privacy_check.py
+
+  terms-texts:
+    if: github.event_name == 'issues' || github.event_name == 'issue_comment'
+    runs-on: ubuntu-latest
+    environment: privacy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Issue or comment with private terms
+        env:
+          SDS_PRIVATE_BEGRIFFE: ${{ secrets.SDS_PRIVATE_BEGRIFFE }}
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.comment.body || github.event.issue.body }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/texts"
+          python -I -c 'import os, pathlib; pathlib.Path(os.environ["RUNNER_TEMP"], "texts", "text.txt").write_text(os.environ.get("TITLE", "") + "\n" + os.environ.get("BODY", ""), encoding="utf-8")'
+          python -I scripts/privacy_check.py "$RUNNER_TEMP/texts"
+
+  terms-sweep:
+    # Code of other branches is only read as data, never executed.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: privacy
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: All branches, commit messages, open pull requests and recent comments
+        env:
+          SDS_PRIVATE_BEGRIFFE: ${{ secrets.SDS_PRIVATE_BEGRIFFE }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MAIN: ${{ github.event.repository.default_branch }}
+        run: |
+          set -u
+          cp scripts/privacy_check.py "$RUNNER_TEMP/privacy_check.py"
+          check() { python -I "$RUNNER_TEMP/privacy_check.py" "$1" | sed "s|^|$2: |"; return "${PIPESTATUS[0]}"; }
+          failed=0
+          git fetch --quiet origin '+refs/heads/*:refs/remotes/origin/*'
+          for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin); do
+            branch="${ref#origin/}"
+            [ "$branch" = "HEAD" ] && continue
+            dir="$RUNNER_TEMP/branch"; rm -rf "$dir" "$RUNNER_TEMP/messages"; mkdir -p "$dir" "$RUNNER_TEMP/messages"
+            git archive "$ref" | tar -x -C "$dir"
+            check "$dir" "$branch" || failed=1
+            for sha in $(git rev-list "$ref" --not "origin/$MAIN" --max-count=500); do
+              git log -1 --format=%B "$sha" > "$RUNNER_TEMP/messages/commit-${sha:0:12}.txt"
+            done
+            check "$RUNNER_TEMP/messages" "$branch commits" || failed=1
+          done
+          rm -rf "$RUNNER_TEMP/texts"; mkdir -p "$RUNNER_TEMP/texts"
+          gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq '.[] | "\(.number)\t\(.title)\n\(.body // "")\u0000"' > "$RUNNER_TEMP/pulls.raw"
+          since=$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate "repos/$REPO/issues/comments?since=$since&per_page=100" \
+            --jq '.[] | "\(.id)\n\(.body // "")\u0000"' > "$RUNNER_TEMP/comments.raw"
+          gh api --paginate "repos/$REPO/pulls/comments?since=$since&per_page=100" \
+            --jq '.[] | "\(.id)\n\(.body // "")\u0000"' > "$RUNNER_TEMP/review-comments.raw"
+          python -I - <<'EOF'
+          import os, pathlib
+          temp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          for name in ("pulls", "comments", "review-comments"):
+              for text in (temp / f"{name}.raw").read_text(encoding="utf-8").split("\0"):
+                  text = text.lstrip("\n")
+                  if text.strip():
+                      ident = text.split("\t", 1)[0].split("\n", 1)[0].strip()
+                      (temp / "texts" / f"{name}-{ident}.txt").write_text(text, encoding="utf-8")
+          EOF
+          check "$RUNNER_TEMP/texts" "texts" || failed=1
+          exit $failed
