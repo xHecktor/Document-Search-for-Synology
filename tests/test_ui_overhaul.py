@@ -165,6 +165,8 @@ class WorkspaceTests(unittest.TestCase):
         from document_search.ui.demo import DemoService
         from document_search.config.settings import Config, SettingsStore
         from pathlib import Path
+        from shiboken6 import delete
+
         config = Config()
         demo = MainWindow(config, SettingsStore(Path(self.directory.name)/'demo.json'),service=DemoService(config),demo=True)
         try:
@@ -173,7 +175,9 @@ class WorkspaceTests(unittest.TestCase):
             self.assertIn('keine NAS-Verbindung', demo.account_controls.button.toolTip())
             self.assertTrue(demo.account_controls.button.isVisible())
         finally:
-            demo.close()
+            test_ui.UiTests.close_window(self, demo)
+            self.assertIsNone(demo._close_coordinator.trace_file)
+            delete(demo)
 
 
 class AccessEvidenceTests(unittest.TestCase):

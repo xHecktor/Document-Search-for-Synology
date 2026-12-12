@@ -154,6 +154,11 @@ def run_worker(job, result, cancelled, timeout, *, progress_file=None, page_tota
     if timeout <= 0:
         raise ConfigurationError('OCR-Zeitlimit erreicht.')
     result.unlink(missing_ok=True)
+    if os.name == 'nt':
+        from .worker import job_join_report
+
+        joined_report = job_join_report(result)
+        joined_report.unlink(missing_ok=True)
     executable = (
         [sys.executable, "--ocr-worker", str(job), str(result)]
         if getattr(sys, "frozen", False)
@@ -194,7 +199,12 @@ def run_worker(job, result, cancelled, timeout, *, progress_file=None, page_tota
                 try:
                     windows_job.terminate_and_wait(7)
                 finally:
-                    windows_job.close()
+                    try:
+                        counts = windows_job.accounting()
+                        diagnostics.event('ocr_process_tree', worker_joined=joined_report.is_file(),
+                                          active_processes=counts.ActiveProcesses, total_processes=counts.TotalProcesses)
+                    finally:
+                        windows_job.close()
 
 
 def compose_overlay(input_file, output_file, layers, root, cancelled, deadline, *, keep_output):

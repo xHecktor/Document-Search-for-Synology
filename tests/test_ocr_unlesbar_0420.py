@@ -24,7 +24,10 @@ from tests.waiting import COMPLETION_TIMEOUT, wait_for
 
 def audit_state(dialog):
     worker = dialog.worker
+    modal = QApplication.activeModalWidget()
+    pending = dialog.run_results.pending
     return (f'worker={type(worker).__name__}, running={worker is not None and worker.isRunning()}, '
+            f'modal={type(modal).__name__}, pending results={None if pending is None else len(pending)}, '
             f'results active={dialog.run_results.active()}, rows={len(dialog.run_results.rows)}, '
             f'status={dialog.status.text()}')
 
@@ -135,6 +138,7 @@ class ReadabilityTests(TestCase):
 
     def test_single_release_applies_to_three_protected_pdfs_without_persisting_password(self):
         from unittest.mock import patch
+        from shiboken6 import delete
         from document_search.ui.pdf_audit_dialog import PdfAuditDialog
         from tests.test_ocr import READY
 
@@ -159,12 +163,20 @@ class ReadabilityTests(TestCase):
                 options = dict(allow_restricted=True, allow_signed=True, allow_unprotected_output=True, password=password)
                 def run(*args, **kwargs):
                     return process_pdf(*args, **kwargs, runner=lambda command, *_: pdf(Path(command[-1]), text=True))
-                with (patch('document_search.ocr.discovery.probe', return_value=replace(READY, invalidate_signatures=True)),
-                      patch('document_search.ocr.engine.process_pdf', side_effect=run),
-                      patch.object(dialog.auditOcr, 'read_decision', return_value=options) as decision):
+
+                def unexpected_password(_):
+                    dialog.worker.answer_password(None)
+
+                with (patch('document_search.ocr.discovery.probe', return_value=replace(READY, invalidate_signatures=True)) as probe_tools,
+                      patch('document_search.ocr.engine.process_pdf', side_effect=run) as recognize,
+                      patch.object(dialog.auditOcr, 'read_decision', return_value=options) as decision,
+                      patch.object(dialog, 'request_ocr_password', side_effect=unexpected_password) as retry):
                     dialog.begin_ocr()
                     wait_for(lambda: dialog.worker is None and dialog.run_results.active(),
-                             state=lambda: audit_state(dialog))
+                             state=lambda: (f'{audit_state(dialog)}, confirmations={decision.call_count}, '
+                                            f'probes={probe_tools.call_count}, recognizer calls={recognize.call_count}, '
+                                            f'password retries={retry.call_count}'))
+                    retry.assert_not_called()
                     decision.assert_called_once()
                     self.assertEqual(len(decision.call_args.args[0]), 3)
                 self.assertEqual([result.status for result in dialog.run_results.rows], ['created'] * 3)
@@ -174,6 +186,10 @@ class ReadabilityTests(TestCase):
                 dialog.close()
                 wait_for(lambda: dialog.worker is None and not dialog.isVisible(),
                          state=lambda: audit_state(dialog))
+                lock = dialog.auditOcr.queue.try_lock()
+                self.assertIsNotNone(lock, 'OCR worker did not release its queue lock')
+                lock.unlock()
+                delete(dialog)
 
     def test_scan_without_recognition_never_publishes_an_output(self):
         from tests.test_ocr import READY
@@ -215,7 +231,9 @@ class ReadabilityTests(TestCase):
         self.assertEqual(file_timeout(1000, 100), 1000)
 
     def test_timeout_uses_current_ocrmypdf_page(self):
+        import os
         from sys import executable
+        from document_search import diagnostics
         from document_search.errors import ConfigurationError
         from document_search.ocr.engine import run_process
 
@@ -223,9 +241,26 @@ class ReadabilityTests(TestCase):
             command = [executable, '-c',
                        "import time; handle = open('synthetic.txt', 'w'); "
                        "print('    3 OCR', flush=True); time.sleep(20)", '--sidecar']
-            with self.assertRaisesRegex(ConfigurationError, 'Zeitlimit erreicht bei Seite 3'):
-                run_process(command, Path(folder), '', Event(), 3)
-            (Path(folder) / 'synthetic.txt').unlink()
+            events = []
+            def record(event):
+                if event['event'] == 'ocr_process_tree':
+                    events.append(event)
+
+            diagnostics.add_listener(record)
+            try:
+                with self.assertRaisesRegex(ConfigurationError, 'Zeitlimit erreicht bei Seite 3'):
+                    run_process(command, Path(folder), '', Event(), 3)
+                (Path(folder) / 'synthetic.txt').unlink()
+                if os.name == 'nt':
+                    self.assertEqual(len(events), 1)
+                    self.assertTrue(events[0]['worker_joined'])
+                    self.assertEqual(events[0]['active_processes'], 0)
+                    self.assertGreaterEqual(events[0]['total_processes'], 2)
+            except Exception as error:
+                error.add_note(f'OCR process tree: {events}')
+                raise
+            finally:
+                diagnostics.remove_listener(record)
 
     def test_attachments_protected_by_manifest_and_replacement_permission(self):
         from document_search.pdf_audit.special import attachment_manifest

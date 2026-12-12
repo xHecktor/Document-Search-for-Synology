@@ -15,12 +15,17 @@ WORKER_MEMORY = 3 * 1024**3
 JOB_NAME_ENV = 'SDS_OCR_WORKER_JOB'
 
 
-def isolate_worker():
+def job_join_report(result):
+    return Path(result).with_suffix('.joined')
+
+
+def isolate_worker(result):
     name = os.environ.pop(JOB_NAME_ENV, '')
     if os.name == 'nt' and name:
         from ..windows_job import WindowsJob
 
         WindowsJob.join_current_process(name)
+        job_join_report(result).touch()
         return True
     return limit_memory(memory_bytes=WORKER_MEMORY, kill_children=True)
 
@@ -85,7 +90,7 @@ def run_job(job_file, result_file):
     result = {"code": -1}
     prepare_external_loader()
     try:
-        if not isolate_worker():
+        if not isolate_worker(result_file):
             raise ValueError("Process isolation unavailable")
         raw = Path(job_file).read_bytes()
         if len(raw) > 1024**2:

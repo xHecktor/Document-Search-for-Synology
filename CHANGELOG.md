@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.5 (not released yet)
+
+- Record whether the Windows OCR worker joined its process job and how many processes remain after cleanup.
+
 ## 0.45.4 (not released yet)
 
 - Check settings height after the scroll area and its layout settle.

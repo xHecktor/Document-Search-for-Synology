@@ -115,15 +115,18 @@ class WindowsJob:
         api = kernel()
         checked(api.AssignProcessToJobObject(self.handle, api.GetCurrentProcess()))
 
+    def accounting(self):
+        counts = Accounting()
+        checked(kernel().QueryInformationJobObject(
+            self.handle, 1, ctypes.byref(counts), ctypes.sizeof(counts), None))
+        return counts
+
     def terminate_and_wait(self, timeout):
         api = kernel()
         checked(api.TerminateJobObject(self.handle, 1))
         deadline = monotonic() + timeout
-        accounting = Accounting()
         while True:
-            checked(api.QueryInformationJobObject(
-                self.handle, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None))
-            if not accounting.ActiveProcesses:
+            if not self.accounting().ActiveProcesses:
                 return
             if monotonic() >= deadline:
                 raise TimeoutError("Der Windows-Prozessbaum ist noch aktiv.")
