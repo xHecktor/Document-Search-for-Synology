@@ -49,11 +49,44 @@ class SpellingWayTests(unittest.TestCase):
                     # entscheidend ist die Korrektur im Menü des Wortes.
                     # Teil S-b (0452e): Korrekturen stehen unter „Gemeint“; „Rechung“ ist eindeutig und ersetzt.
                     self.assertTrue(any(menu['gemeint'] for menu in values['menues']), values)
-                    self.assertEqual(values['gesucht'], 'Rechnung', values)
+                    fallback = way == 'enter_vor_anmeldung' and not values['enter_regel']['fertig']
+                    self.assertEqual(values['gesucht'], 'Rechung' if fallback else 'Rechnung', values)
                     self.assertTrue(values['bild'])
                     # Runde S-b2: eine Spur für die Prüfungen; Bericht nennt die Zeit bis zum letzten Vorschlag.
                     self.assertLessEqual(values['pruefungen_gleichzeitig'], 1, values['woerter'])
                     self.assertIn('letzter_vorschlag_ms', values)
+
+    def test_search_button_waits_for_the_finished_word_to_be_checked(self):
+        from threading import Event
+        from unittest.mock import patch
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        from document_search.search import spelling_correction
+        from tests.waiting import wait_for
+
+        runner = window_runner(self, dictionary=True)
+        window = runner.window
+        related = window.search_flow_part.related
+        entered, release = Event(), Event()
+        check_word = spelling_correction.word_check
+
+        def delayed(*args, **kwargs):
+            entered.set()
+            release.wait(5)
+            return check_word(*args, **kwargs)
+
+        with patch.object(spelling_correction, 'word_check', side_effect=delayed):
+            window.search_input.setText('Rechung')
+            window.search_input.finish_all()
+            try:
+                wait_for(entered.is_set)
+                QTest.mouseClick(window.search_button, Qt.MouseButton.LeftButton)
+                self.assertIsNone(related.meant_state()['enter'])
+                self.assertIsNone(window.search_state.active)
+            finally:
+                release.set()
+            wait_for(lambda: window.search_state.active is not None)
+            self.assertEqual(window.search_state.active.query.text, 'Rechnung')
 
     def test_word_checks_run_one_after_another(self):
         from PySide6.QtCore import QThreadPool

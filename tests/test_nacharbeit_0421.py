@@ -1,6 +1,7 @@
 """Synthetic maintenance checks for the settings, OCR, startup and results."""
 
 from dataclasses import replace
+from pathlib import Path
 from time import monotonic
 import unittest
 from unittest.mock import patch
@@ -55,43 +56,79 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(samples[-2], samples[-1])
 
     def test_reopening_storage_reuses_inventory_and_same_target_probe(self):
+        from threading import Event
+        from traceback import extract_stack
+
         window = self.window
+        storage = window.storage
         mappings = tuple(PathMapping('/' + name, r'C:\Synthetisch') for name in ('Alpha', 'Beta'))
         config = replace(window.config, local_mappings=mappings)
         window.service.config = window.config = config
 
-        def drained():
-            wait_for(lambda: not window.jobs, state=lambda: f'jobs={len(window.jobs)}')
+        def loaded(dialog):
+            wait_for(lambda: storage.pending is None and not storage.mapping_jobs
+                     and storage.windows_pending is None and not dialog._page_pending
+                     and dialog.inventory_snapshot is not None
+                     and dialog.inventory_snapshot is storage.inventory.snapshot,
+                     state=lambda: (f'inventory={storage.pending}, probes={len(storage.mapping_jobs)}, '
+                                    f'windows={storage.windows_pending}, pages={dialog._page_pending}'))
 
         def open_storage():
             dialog = window.prepare_settings('storage')
             dialog.show()
-            wait_for(lambda: not dialog._frame_pending)
-            drained()
+            wait_for(lambda: not dialog._frame_pending and not dialog._storage_check_pending)
             return dialog
 
         def close(dialog):
             dialog.reject()
             window.finish_settings(dialog, dialog.result())
 
-        with patch.object(window.service, 'locations', return_value=[{'path': '/Alpha'}]) as locations, \
+        entered, release = Event(), Event()
+
+        def inventory(_):
+            entered.set()
+            release.wait(10)
+            return [{'path': '/Alpha'}]
+
+        with patch.object(window.service, 'locations', side_effect=inventory) as locations, \
                 patch.object(window.service, 'indexed_folders', return_value=[]), \
                 patch('document_search.ui.storage_controller.probe_share', return_value=ShareProbe('ready')) as probe:
-            dialog = open_storage()
+            try:
+                dialog = open_storage()
+                wait_for(entered.is_set)
+                pending = storage.pending
+                self.assertIsNotNone(pending)
+                close(dialog)
+                dialog = open_storage()
+                self.assertEqual(storage.pending, pending)
+            finally:
+                release.set()
+            loaded(dialog)
+            snapshot = dialog.inventory_snapshot
             self.assertEqual(locations.call_count, 1)
             self.assertEqual(probe.call_count, 1)
             close(dialog)
             dialog = open_storage()
+            loaded(dialog)
+            self.assertIs(dialog.inventory_snapshot, snapshot)
             self.assertEqual(locations.call_count, 1)
             self.assertEqual(probe.call_count, 1)
             for row in range(2):
                 self.assertIn('Erreichbar', dialog.mappings.item(row, 3).text())
-            with patch.object(dialog, 'collect_values', wraps=dialog.collect_values) as collect:
+            collect_values = dialog.collect_values
+            calls = []
+
+            def collect():
+                calls.append([f'{Path(frame.filename).name}:{frame.lineno} {frame.name}'
+                              for frame in extract_stack(limit=8)[:-1]])
+                return collect_values()
+
+            with patch.object(dialog, 'collect_values', side_effect=collect):
                 dialog.mapping_suggestions_requested.emit()
-                drained()
+                loaded(dialog)
                 self.assertEqual(locations.call_count, 2)
                 self.assertEqual(probe.call_count, 2)
-                collect.assert_not_called()
+                self.assertEqual(calls, [])
             close(dialog)
 
     def test_storage_step_starts_once_even_with_inventory_from_an_earlier_step(self):

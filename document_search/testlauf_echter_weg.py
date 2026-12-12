@@ -151,6 +151,7 @@ def search_words_step(runner, step):
             typed_at = monotonic()
             # Teil R7: tippen wie ein Anwender (Wort, Leerzeichen, nächstes Wort); geprüft wird je fertigem Wort.
             QTest.keyClicks(window.search_input, word)
+            related.meant_state()['enter'] = None
             if way == 'suchknopf':
                 wait_ms(1500)  # Pause wie beim Anwender (Maus zum Knopf); das letzte Wort gilt nach 600 ms als fertig
                 search_started = perf_counter()
@@ -163,9 +164,15 @@ def search_words_step(runner, step):
                 QTest.keyClick(window.search_input, Qt.Key.Key_Return)
             else:  # enter_vor_anmeldung: Enter sofort nach dem letzten Buchstaben
                 search_started = perf_counter()
-                related.meant_state()['enter'] = None
                 QTest.keyClick(window.search_input, Qt.Key.Key_Return)
 
+            _wait(lambda: related.meant_state().get('enter') is not None, 5,
+                  lambda: f'Suche startet nicht ({way}).')
+            enter = related.meant_state()['enter']
+            enter_rule = dict(gewartet_ms=enter.get('gewartet_ms'), fertig=enter.get('fertig'),
+                              offen=list(enter.get('offen') or ()),
+                              tastendruck_bis_start_ms=round((enter['gestartet'] - search_started) * 1000, 1))
+            search_started = enter['gestartet']
             progress = flow.search_progress
 
             def first_page():
@@ -180,15 +187,6 @@ def search_words_step(runner, step):
                         and (task is None or task.finished_event.is_set()))
 
             _wait(settled, 60, lambda: f'Erste Ergebnisseite oder Rechtschreibprüfung kommt nicht ({way}).')
-            enter_rule = None
-            if way == 'enter_vor_anmeldung':
-                # Runde S-b1: Bezugszeit ist der echte Start der Suche nach der Enter-Regel, nicht der Tastendruck.
-                _wait(lambda: related.meant_state().get('enter') is not None, 5, 'Enter startet keine Suche.')
-                enter = dict(related.meant_state()['enter'])
-                enter_rule = dict(gewartet_ms=enter.get('gewartet_ms'), fertig=enter.get('fertig'),
-                                  offen=list(enter.get('offen') or ()),
-                                  tastendruck_bis_start_ms=round((enter['gestartet'] - search_started) * 1000, 1))
-                search_started = enter['gestartet']
             first_page_ms = (round((progress.first_visible_page_at - typed_at) * 1000)
                              if getattr(progress, 'first_visible_page_at', None) and progress.first_visible_page_at >= typed_at
                              else None)

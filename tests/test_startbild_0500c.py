@@ -229,8 +229,11 @@ def load_bootstrap():
 class FakeChannel:
     def __init__(self):
         self.lines, self.finished = [], 0
+        self.offen = True
 
     def senden(self, text):
+        if not self.offen:
+            return False
         self.lines.append(text)
         return True
 
@@ -239,6 +242,7 @@ class FakeChannel:
 
     def fertig(self):
         self.finished += 1
+        self.offen = False
 
     def weitergeben(self):
         return {startbild.ENV_KANAL: '7', startbild.ENV_PID: '99'}, {'pass_fds': (7,)}
@@ -407,19 +411,46 @@ class HauptprozessSchritteTests(unittest.TestCase):
         self.assertEqual(state['schritte'], steps)
 
     def test_migration_dialog_comes_after_the_start_screen_closed(self):
+        kanal, bild = self.bild()
+        self.assert_migration_dialog_follows(kanal, bild)
+
+    def test_migration_dialog_waits_when_the_start_screen_acknowledges_slowly(self):
+        child = (
+            "import sys, time\n"
+            "for line in sys.stdin:\n"
+            "    if line.strip() == 'fertig':\n"
+            "        time.sleep(1.25)\n"
+            "        break\n"
+        )
+        read, write = os.pipe()
+        try:
+            bild = subprocess.Popen([sys.executable, '-c', child], stdin=read, env=environment())
+        finally:
+            os.close(read)
+        kanal = startbild.Kanal(write, prozess=bild)
+        self.addCleanup(kanal.schliessen)
+        self.addCleanup(self.stop_process, bild)
+        self.assert_migration_dialog_follows(kanal, bild)
+
+    @staticmethod
+    def stop_process(process):
+        if process.poll() is None:
+            process.kill()
+        process.wait(10)
+
+    def assert_migration_dialog_follows(self, kanal, bild):
         (Path(self.folder.name) / 'migration-0360.json').unlink()
         (Path(self.folder.name) / 'pdf-audit.sqlite').write_bytes(b'kein sqlite' * 100)
-        kanal, bild = self.bild()
         main = run_main(self.folder.name, kanal=kanal)
-        self.addCleanup(lambda: main.poll() is None and main.kill())
+        self.addCleanup(main.stdout.close)
+        self.addCleanup(self.stop_process, main)
         self.assertEqual(set(json.loads(main.stdout.readline())), {'pid'})
         line = main.stdout.readline()
+        self.assertTrue(line, 'Migration dialog was not reported.')
         output = json.loads(line)
         self.assertEqual(output['dialog'], 'Altdaten übernehmen')
+        self.assertIs(output['startbild_zu'], True)
         self.assertIsNotNone(bild.poll(), 'Startbild noch offen, als der Dialog kam.')
-        main.kill()
-        main.wait(10)
-        main.stdout.close()
 
 
 class LebenszeichenTests(unittest.TestCase):

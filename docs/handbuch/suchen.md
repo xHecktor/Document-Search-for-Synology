@@ -10,6 +10,11 @@ gerade gesucht wird.
 
 Eine laufende Suche bricht derselbe Knopf oder Escape ab.
 
+Mit aktivierter Rechtschreibprüfung wartet die Suche beim Abschicken bis zu
+400 ms auf laufende Wortprüfungen. Wenn bis dahin eine eindeutige Korrektur
+vorliegt, sucht die App nach dem korrigierten Wort. Spätere Vorschläge stehen
+im Menü des Worts.
+
 ## Suchsprache
 
 | Eingabe | Bedeutung |

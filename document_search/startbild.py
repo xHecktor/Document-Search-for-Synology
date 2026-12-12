@@ -220,7 +220,7 @@ class Kanal:
         else:
             self.schliessen()
 
-    def vor_dialog(self, warten_s=1.0):
+    def vor_dialog(self, warten_s=5.0):
         """Vor einem Dialog: „fertig“ und kurz warten, bis das Startbild verschwunden ist.
 
         Gibt zurück, ob das Startbild beendet ist (``True`` auch ohne bekannten Prozess).
