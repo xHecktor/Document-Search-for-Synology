@@ -59,12 +59,7 @@ class SearchesTests(unittest.TestCase):
   window=composition(self);task=synthetic_task();checks=[];window.tool_updates.check=lambda key,**options:checks.append(key)
   with tempfile.TemporaryDirectory() as folder:
    path=Path(folder)/'synthetic-profile.xml';path.write_text('unchanged', encoding='utf-8');first=replace(task,name='A',file=path);second=replace(task,name='B',file=path);window.tool_updates.abbyy_tasks=(first,second);dialog=window.open_pdf_audit();self.addCleanup(dialog.close);panel=dialog.exchange;checks.clear();panel.stopped=False
-   from PySide6.QtTest import QTest
-   import time
-   def wait_for(predicate):
-    deadline=time.monotonic()+3
-    while not predicate() and time.monotonic()<deadline:QTest.qWait(5)
-    self.assertTrue(predicate())
+   from tests.waiting import wait_for
    wait_for(lambda:panel.task_signature is not None)
    self.assertTrue(panel.task_watch.isActive())
    self.assertEqual(panel.task_watch.interval(),10000);panel.method.setCurrentIndex(panel.method.findData('B'))

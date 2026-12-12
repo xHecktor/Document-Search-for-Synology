@@ -2,9 +2,7 @@
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
-import time
 import unittest
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from document_search.config.settings import Config
 from document_search.drive.paths import PathMapping, ResolvedPath, Availability
@@ -13,6 +11,7 @@ from document_search.search.models import SearchHit
 from document_search.search.result_filters import ResultFilters
 from document_search.ui.result_filter_panel import ResultFilterPanel
 from tests.test_testlauf import UiScenarioTests as Scenario
+from tests.waiting import wait_for
 
 
 class FilterTests(unittest.TestCase):
@@ -87,10 +86,8 @@ class OpeningTests(unittest.TestCase):
         self.window.model.append_rows([(hit,None) for hit in hits])
         self.window.start_panel.hide();self.app.processEvents()
 
-    def wait(self,predicate):
-        deadline=time.monotonic()+5
-        while not predicate() and time.monotonic()<deadline:QTest.qWait(5)
-        self.assertTrue(predicate())
+    def wait(self, predicate):
+        wait_for(predicate)
 
     def hit(self,name='synthetic.txt',size=51_000_000):
         return SearchHit(name,'/Unmapped/'+name,'',False,size=size,modified='100',doc_id=name)

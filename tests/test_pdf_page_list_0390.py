@@ -4,14 +4,13 @@ import tempfile,time,threading,unittest
 from PySide6.QtCore import Qt,QSettings,QPoint
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
+from tests.waiting import wait_for
 
 class PdfPageListTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
- def wait(self,predicate):
-  end=time.monotonic()+10
-  while not predicate() and time.monotonic()<end:self.app.processEvents();QTest.qWait(5)
-  self.assertTrue(predicate())
+ def wait(self, predicate):
+  wait_for(predicate)
  def test_page_checkboxes_space_header_and_navigation_use_shared_marking(self):
   from document_search.ui.pdf_audit_dialog import PdfAuditDialog
   from document_search.ui.pdf_audit_marks import MarkInput,MarkHeader

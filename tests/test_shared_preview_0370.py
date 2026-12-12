@@ -1,7 +1,6 @@
 """Actual PDF, image and text navigation through the one shared component."""
 from pathlib import Path
 import tempfile
-import time
 import unittest
 from PySide6.QtCore import Qt,QSettings,QPointF,QPoint
 from PySide6.QtGui import QImage,QPainter,QPdfWriter,QFont,QWheelEvent
@@ -13,6 +12,7 @@ from document_search.ui.document_preview import DocumentPreview
 from document_search.ui.pdf_text_layer import text_layer
 from document_search.ui.text_preview import display_text
 from document_search.ui.theme import apply_application_style,apply_theme
+from tests.waiting import wait_for
 
 
 def synthetic_table(path):
@@ -39,10 +39,8 @@ class PreviewTests(unittest.TestCase):
         settings=QSettings(str(self.root/'main-layout.ini'),QSettings.Format.IniFormat)
         self.pane=DocumentPreview(settings=settings);self.pane.resize(1000,900);apply_theme(self.pane);self.pane.show()
         self.addCleanup(self.pane.close)
-    def wait(self,predicate):
-        end=time.monotonic()+5
-        while not predicate() and time.monotonic()<end:self.app.processEvents();QTest.qWait(5)
-        self.assertTrue(predicate())
+    def wait(self, predicate):
+        wait_for(predicate)
     def visible(self,widget):
         return any(self.pane.toolbar.widgetForAction(action) is widget and action.isVisible() for action in self.pane.toolbar.actions())
     def test_image_tools_zoom_rotate_wheel_and_pan_without_changing_source(self):

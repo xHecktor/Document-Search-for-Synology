@@ -8,21 +8,19 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from PySide6.QtCore import QThread, QTimer
 from PySide6.QtWidgets import QApplication, QDialog
-from PySide6.QtTest import QTest
 from document_search import diagnostics
 from document_search.ui.latency import StallWatchdog, measured_open, opening_values, run_event_loop
 from document_search.ui.dialogs import SettingsDialog
 from document_search.config.settings import Config
+from tests.waiting import wait_for
 
 
 class LatencyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
 
-    def wait_for(self,predicate):
-        deadline=time.monotonic()+2
-        while not predicate() and time.monotonic()<deadline:QTest.qWait(5)
-        self.assertTrue(predicate())
+    def wait_for(self, predicate):
+        wait_for(predicate)
 
     def test_watchdog_records_one_private_stack_per_recovered_stall(self):
         watch=StallWatchdog(self.app);self.addCleanup(watch.stop)

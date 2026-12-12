@@ -1,5 +1,4 @@
 """Actual PDF rendering, fixed grid reuse and fallback while rendering stalls."""
-import time
 import math
 import unittest
 from unittest.mock import patch
@@ -7,11 +6,11 @@ from unittest.mock import patch
 from PySide6.QtCore import QBuffer, QIODevice, QRectF, QSize
 from PySide6.QtGui import QImage, QColor
 from PySide6.QtPdf import QPdfDocument, QPdfDocumentRenderOptions
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from document_search.ui.pdf_viewer import PdfViewer
 from scripts.messen_pdf_flackern import beispiel_pdf, messen
+from tests.waiting import wait_for
 
 
 class PdfTileTests(unittest.TestCase):
@@ -20,11 +19,7 @@ class PdfTileTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def wait(self, predicate):
-        end = time.monotonic()+8
-        while not predicate() and time.monotonic() < end:
-            self.app.processEvents()
-            QTest.qWait(5)
-        self.assertTrue(predicate())
+        wait_for(predicate)
 
     def setUp(self):
         self.view = PdfViewer()

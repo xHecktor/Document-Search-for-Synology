@@ -8,7 +8,6 @@ from pathlib import Path
 from types import SimpleNamespace
 import tempfile
 import threading
-import time
 import unittest
 from unittest.mock import patch
 
@@ -27,6 +26,7 @@ from document_search.search.service import SearchResults
 from document_search.self_test import portable_pdf
 from document_search.ui.demo import DemoService
 from document_search.ui.main_window import MainWindow
+from tests.waiting import COMPLETION_TIMEOUT, wait_for
 
 
 class OnDemandUiTests(unittest.TestCase):
@@ -66,12 +66,8 @@ class OnDemandUiTests(unittest.TestCase):
         self.window.model.append(SearchResults(SearchPage(self.hits, 2, 0, 2), paths, "synthetic", "all"))
         self.select(0)
 
-    def wait(self, predicate, timeout=5):
-        deadline = time.monotonic() + timeout
-        while not predicate() and time.monotonic() < deadline:
-            self.app.processEvents()
-            QTest.qWait(5)
-        self.assertTrue(predicate(), "Qt operation did not complete")
+    def wait(self, predicate, timeout=COMPLETION_TIMEOUT):
+        wait_for(predicate, timeout)
 
     def select(self, row):
         self.window.table.setCurrentIndex(self.window.proxy.index(row, 0))

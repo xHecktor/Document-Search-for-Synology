@@ -13,6 +13,7 @@ from document_search.downloads import DownloadStore, copy_to_downloads
 from document_search.errors import ConfigurationError, ProtocolError, SessionExpired, TransportError, UserCancelled
 from document_search.transfer_progress import observe, report
 from document_search.transfers import TransferManager
+from tests.waiting import wait_for
 
 
 class TransferTests(unittest.TestCase):
@@ -26,10 +27,7 @@ class TransferTests(unittest.TestCase):
         self.wait(lambda: not self.manager.busy)
 
     def wait(self, predicate):
-        deadline = time.monotonic() + 5
-        while not predicate() and time.monotonic() < deadline:
-            time.sleep(.005)
-        self.assertTrue(predicate())
+        wait_for(predicate)
 
     def entry(self, index, operation):
         return ((index,), f'Datei-{index}.bin', 'drive', operation)
@@ -284,10 +282,7 @@ class StreamProgressTests(unittest.TestCase):
                 return run
             try:
                 manager.add([((i,),f'Datei-{i}.bin','universal',operation(i)) for i in range(5)],group=1)
-                deadline = time.monotonic()+5
-                while manager.busy and time.monotonic()<deadline:
-                    time.sleep(.005)
-                self.assertFalse(manager.busy)
+                wait_for(lambda: not manager.busy)
                 rows = manager.snapshots()
                 self.assertEqual([row.state for row in rows], ['completed']*4+['failed'])
                 self.assertEqual((destination/'Datei-0.bin').read_bytes(), b'Vorhanden')

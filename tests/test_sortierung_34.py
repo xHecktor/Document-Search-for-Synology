@@ -1,10 +1,10 @@
 """Auftrag 34 regressions with generated result pages and a synthetic credential store."""
 import time
+from threading import Event
 import unittest
 from unittest.mock import patch
 
 from PySide6.QtCore import QPersistentModelIndex, Qt
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from document_search.auth.credential_metadata import CredentialMetadata, namespace
@@ -16,6 +16,7 @@ from document_search.ui.credential_panel import CredentialPanel
 from document_search.ui.kit import Table
 from document_search.ui.results_model import ResultsModel, ResultsProxy, SECTION_ROLE, SORT_ROLE
 from tests import test_testlauf as fixture
+from tests.waiting import COMPLETION_TIMEOUT, wait_for
 
 
 class AppendSortedTests(unittest.TestCase):
@@ -163,25 +164,25 @@ class WorkspaceTests(unittest.TestCase):
     def test_pdf_is_built_hidden_reused_and_reloads_last_scan(self):
         w = self.window
         dialog = w.prepare_pdf_audit()
-        deadline = time.monotonic() + 8
-        while not dialog._build_complete and time.monotonic() < deadline:
-            QTest.qWait(25)
-        self.assertTrue(dialog._build_complete)
+        wait_for(lambda: dialog._build_complete)
         self.assertFalse(dialog.isVisible())
         self.assertIsNone(w.pdf_audit_dialog)
         with patch.object(dialog, 'load_last_scan') as reload:
             for count in (1, 2):
                 self.assertIs(w.open_pdf_audit(), dialog)
-                QTest.qWait(25)
+                wait_for(lambda: reload.call_count >= count and dialog.isVisible())
                 self.assertEqual(reload.call_count, count)
                 dialog.reject()
                 self.assertFalse(dialog.isVisible())
                 self.assertIsNone(w.pdf_audit_dialog)
 
     def test_initial_credential_read_finishes_before_settings_first_frame(self):
+        requested, release = Event(), Event()
+
         class SlowMetadata:
             def enumerate(self, *, current):
-                time.sleep(.18)
+                requested.set()
+                release.wait(COMPLETION_TIMEOUT)
                 return ()
 
         w = self.window
@@ -195,10 +196,12 @@ class WorkspaceTests(unittest.TestCase):
             dialog = w.prepare_settings('connection')
         frames = SettingsFirstFrame(dialog)
         dialog.show()
-        QTest.qWait(100)
-        self.assertIsNone(frames.painted_at)
-        QTest.qWait(1300)
-        self.assertTrue(dialog.credentials.loaded)
+        try:
+            wait_for(requested.is_set)
+            self.assertIsNone(frames.painted_at)
+        finally:
+            release.set()
+        wait_for(lambda: dialog.credentials.loaded and frames.measure() is not None)
         measured = frames.measure()
         self.assertEqual(measured['verschiebung'], 0, measured)
         dialog.reject()
@@ -225,9 +228,7 @@ class WorkspaceTests(unittest.TestCase):
             dialog.show()
             # Auftrag 44 S: auf das erste Bild und den Start der Abfrage warten statt fest 400 ms;
             # die Zeitgrenze gilt für das Bild selbst (``painted_at``), nicht für die Wartezeit.
-            deadline = started + 3
-            while (frames.painted_at is None or not response) and time.monotonic() < deadline:
-                QTest.qWait(10)
+            wait_for(lambda: frames.painted_at is not None and response)
         self.assertTrue(response)
         self.assertFalse(dialog.credentials.loaded)
         self.assertTrue(dialog.isVisible())
@@ -246,7 +247,7 @@ class WorkspaceTests(unittest.TestCase):
         current = namespace(w.config.dsm_url, w.config.username)
         response['completed']([*entries, CredentialMetadata(current + '/session', 1, 'Sitzung')])
         response['finished']()
-        QTest.qWait(1100)
+        wait_for(lambda: dialog.credentials.loaded and frames.measure() is not None)
         measured = frames.measure()
         self.assertLessEqual(measured['verschiebung'], 2, measured)
         self.assertLessEqual(abs(page.widget().height() - page_height), 2)
