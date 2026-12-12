@@ -74,7 +74,7 @@ def build_menus(w):
     file_entries()
     file.aboutToShow.connect(file_entries)
     w.table.selectionModel().selectionChanged.connect(file_entries)
-    action(search, 'Suchen', w.search_flow_part.enter_search, 'search')
+    action(search, 'Suchen', lambda: w.search_flow_part.enter_search(finish_words=False), 'search')
     cancel = action(search, 'Suche abbrechen', w.escape, 'escape')
     def cancel_state():
         set_enabled(cancel,w.cancel_button.isEnabled(),'Es läuft keine abbrechbare Suche.')

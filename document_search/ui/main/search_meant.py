@@ -196,11 +196,11 @@ class MeantWords:
         self.meant_state()['reverted'].add(typed.casefold())
         self.show_spelling()
 
-    def enter_waiting_for(self):
+    def enter_waiting_for(self, *, include_unchecked=True):
         """Wörter des Feldes, deren Prüfung noch läuft oder noch nicht begonnen hat (leer: fertig)."""
         checks = self.word_checks()
         waiting = [key[0] for key in checks.tasks]
-        if not self.spelling_ready():
+        if not include_unchecked or not self.spelling_ready():
             return waiting
         text = self.controls.search_input.text().strip()
         known = {key[0] for key in checks.tasks}
@@ -215,27 +215,33 @@ class MeantWords:
             timer.stop()
             timer.deleteLater()
 
-    def enter_search(self, start):
+    def enter_search(self, start, *, finish_words=True):
         """Wait up to ``ENTER_WAIT_MS`` for spelling before dispatching a field search.
+
+        Enter finishes the draft. The search button also waits for checks already in progress.
 
         ``meant_state()['enter']``: ``gewartet_ms``, ``fertig`` (alle Wörter geprüft) und ``gestartet``
         (``perf_counter`` beim echten Start der Suche; Bezugszeit für den Testlauf, Runde S-b1)."""
         field = self.controls.search_input
-        self.cancel_pending_search()
-        if hasattr(field, 'finish_all'):
+        if '_search_wait_timer' in self.__dict__:
+            return
+        if finish_words and hasattr(field, 'finish_all'):
             field.finish_all()
         state = self.meant_state()
         state['enter'] = None
         began = perf_counter()
 
+        def waiting():
+            return self.enter_waiting_for(include_unchecked=finish_words)
+
         def go(waited, done):
             if self.tasks.closing:
                 return
             state['enter'] = dict(gewartet_ms=round(waited, 1), fertig=done, gestartet=perf_counter(),
-                                  offen=self.enter_waiting_for() if not done else [])
+                                  offen=waiting() if not done else [])
             start()
 
-        if not self.runtime.config.spelling_enabled or not self.enter_waiting_for():
+        if not self.runtime.config.spelling_enabled or not waiting():
             go(0.0, True)
             return
         timer = self._search_wait_timer = QTimer(self)
@@ -243,7 +249,7 @@ class MeantWords:
 
         def poll():
             waited = (perf_counter() - began) * 1000
-            done = not self.enter_waiting_for()
+            done = not waiting()
             if not done and waited < ENTER_WAIT_MS:
                 return
             self.cancel_pending_search()
