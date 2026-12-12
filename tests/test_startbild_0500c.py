@@ -481,22 +481,25 @@ class LebenszeichenTests(unittest.TestCase):
         moving, stop = threading.Event(), threading.Event()
 
         def worker():
+            moving.wait()
             while not stop.is_set():
-                if moving.is_set():
-                    sum(range(200))
-                else:
-                    time.sleep(0.6)
+                sum(range(200))
 
         thread = threading.Thread(target=worker, daemon=True)
         thread.start()
+        self.addCleanup(thread.join, 2)
+        self.addCleanup(moving.set)
+        self.addCleanup(stop.set)
         records = []
         diagnostics.add_listener(records.append)
         self.addCleanup(diagnostics.remove_listener, records.append)
         beat = startbild.Lebenszeichen(kanal, thread.ident)
         beat.start()
+        self.addCleanup(beat.join, 2)
+        self.addCleanup(kanal.fertig)
         time.sleep(0.4)
         self.lines(read)
-        time.sleep(0.45)  # steht in time.sleep: gleiche Stelle, kein Lebenszeichen
+        time.sleep(0.45)
         self.assertEqual(self.lines(read), [])
         moving.set()
         time.sleep(0.5)
@@ -504,10 +507,12 @@ class LebenszeichenTests(unittest.TestCase):
         kanal.fertig()
         beat.join(2)
         self.assertFalse(beat.is_alive())
-        self.assertEqual(self.lines(read), ['fertig'])
+        # A heartbeat can arrive after the previous read and before closing.
+        # The close message must be last once the heartbeat thread has stopped.
+        remaining = self.lines(read)
+        self.assertEqual(remaining[-1:], ['fertig'])
+        self.assertTrue(all(message == 'lebt' for message in remaining[:-1]), remaining)
         self.assertEqual(records, [])
-        stop.set()
-        thread.join(2)
 
     def test_thread_ends_silently_when_start_screen_is_gone(self):
         read, write = os.pipe()

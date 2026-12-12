@@ -330,18 +330,16 @@ def main():
         except (SearchError, OSError, ValueError, sqlite3.Error):
             install_translations(app, application_language())
             closed = START.vor_dialog()
-            message = (
-                'Die Altdaten konnten nicht sicher übernommen werden. Alte Dateien bleiben erhalten. '
-                'Arbeitsordner und Schreibrechte prüfen und die App erneut starten. '
-                'Die App startet nicht mit leeren Ersatzwerten.'
-            )
             if not closed:
-                print(message, file=sys.stderr)
+                print('Data migration failed and the start screen is still open.', file=sys.stderr)
                 return 1
             if args.startmessung:
                 startmessung_ausgeben(dialog='Altdaten übernehmen', dialog_um=perf_counter(), startbild_zu=closed)
             from document_search.ui.message_dialog import MessageBox as QMessageBox
-            QMessageBox.critical(None, 'Altdaten übernehmen', message)
+            QMessageBox.critical(None,'Altdaten übernehmen',
+                'Die Altdaten konnten nicht sicher übernommen werden. Alte Dateien bleiben erhalten. '
+                'Arbeitsordner und Schreibrechte prüfen und die App erneut starten. '
+                'Die App startet nicht mit leeren Ersatzwerten.')
             return 1
     try:
         config = store.load() if not args.demo or args.restore_language_session or args.sprachneustart_probe else Config()
