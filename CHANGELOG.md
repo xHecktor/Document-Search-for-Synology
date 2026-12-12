@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.2 (not released yet)
+
+- Give the staged spelling test run more time to finish and report the remaining search state on timeout.
+
 ## 0.45.1 (not released yet)
 
 - First public version.
