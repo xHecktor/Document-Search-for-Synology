@@ -11,6 +11,7 @@ from document_search.drive.paths import PathMapping
 from document_search.drive.share_probe import ShareProbe
 from document_search.ui.settings_pages import PAGES
 from tests import test_baukasten_testlauf as scenario
+from tests.waiting import wait_for
 
 
 class MaintenanceTests(unittest.TestCase):
@@ -60,15 +61,12 @@ class MaintenanceTests(unittest.TestCase):
         window.service.config = window.config = config
 
         def drained():
-            deadline = monotonic() + 6
-            while window.jobs and monotonic() < deadline:
-                QTest.qWait(20)
-            self.assertFalse(window.jobs)
+            wait_for(lambda: not window.jobs, state=lambda: f'jobs={len(window.jobs)}')
 
         def open_storage():
             dialog = window.prepare_settings('storage')
             dialog.show()
-            QTest.qWait(120)
+            wait_for(lambda: not dialog._frame_pending)
             drained()
             return dialog
 

@@ -375,6 +375,8 @@ class ReadabilityTests(TestCase):
                     self.assertTrue(worker.wait(COMPLETION_TIMEOUT * 1000))
             self.assertEqual(len(changed), 2)
             mismatch, image_text = changed
+            self.assertTrue(mismatch.compared, mismatch.comparison_note)
+            self.assertTrue(image_text.compared, image_text.comparison_note)
             self.assertEqual(mismatch.status, 'mismatch')
             self.assertEqual(default_pages(mismatch, 'auto'), (1,))
             self.assertEqual(image_text.image_text, (1,))
