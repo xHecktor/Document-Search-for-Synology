@@ -2,6 +2,7 @@
 import unittest
 
 from tests import test_nacharbeit_0421 as setup
+from tests import test_ui as ui_fixture
 
 
 class RoadmapAcceptanceTests(unittest.TestCase):
@@ -10,9 +11,10 @@ class RoadmapAcceptanceTests(unittest.TestCase):
     tearDown = setup.MaintenanceTests.tearDown
     _fixture_teardown = setup.MaintenanceTests._fixture_teardown
     run_steps = setup.MaintenanceTests.run_steps
+    wait = ui_fixture.UiTests.wait
 
     def test_character_map_repair_uses_production_ocr_flow(self):
-        code, report = self.run_steps([dict(aktion='ocr_zeichenzuordnung')], timeout_s=85)
+        code, report = self.run_steps([dict(aktion='ocr_zeichenzuordnung')])
         step = report['schritte'][0]
         self.assertEqual(code, 0, step.get('fehler'))
         if step.get('uebersprungen'):
@@ -31,7 +33,7 @@ class RoadmapAcceptanceTests(unittest.TestCase):
             dict(aktion='oberflaeche', bereich='pdf_pruefung', vorschau=True, unlesbarer_text=True,
                  ablageformular=True, markierungskopf=True),
             *[dict(aktion='oberflaeche', bereich='pdf_pruefung', vorschau=False, markierungskopf=True)] * 3,
-        ], timeout_s=85)
+        ])
         self.assertEqual(code, 0, [step.get('fehler') for step in report['schritte']])
         values = report['schritte'][1]['messwerte']
         self.assertIn('audit-preview/pdf-display', values['vorgaenger_layout'])
@@ -52,10 +54,8 @@ class RoadmapAcceptanceTests(unittest.TestCase):
         self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
 
     def test_original_page_is_visible_while_vocabulary_is_pending(self):
-        from time import monotonic
         from unittest.mock import patch
 
-        from PySide6.QtTest import QTest
         from document_search.api.client import SEARCH_API
 
         window = self.window
@@ -64,10 +64,9 @@ class RoadmapAcceptanceTests(unittest.TestCase):
             window.expand_check.setChecked(True)
             window.search_input.setText('Rechnung')
             flow.start_search()
-            until = monotonic() + 3
-            while window.proxy.visible_hits == 0 and monotonic() < until:
-                QTest.qWait(10)
-            self.assertGreaterEqual(window.proxy.visible_hits, 1)
+            self.wait(lambda: window.proxy.visible_hits >= 1,
+                      state=lambda: f'visible hits={window.proxy.visible_hits}, jobs={len(window.jobs)}, '
+                                    f'search running={flow.search_running()}')
             # Teil M2: keine zusätzlichen Suchen je ähnlichem Begriff mehr.
             self.assertEqual([variant.query.text for variant in flow.search_progress.search_variants],
                              ['Rechnung'])
@@ -88,7 +87,7 @@ class RoadmapAcceptanceTests(unittest.TestCase):
 
     def test_three_thousand_hits_append_without_reprojection(self):
         code, report = self.run_steps(
-            [dict(aktion='treffer_nachladen_3000', suchleiste_neu_gemessen_hoechstens=3)], timeout_s=35)
+            [dict(aktion='treffer_nachladen_3000', suchleiste_neu_gemessen_hoechstens=3)])
         self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
         measured = report['schritte'][0]['messwerte']
         self.assertEqual(measured['projektionen'], 0)
@@ -134,7 +133,7 @@ class RoadmapAcceptanceTests(unittest.TestCase):
         self.assertEqual(proxy.index(0, 0).data(), 'synthetic.pdf')
 
     def test_dictionary_programs_checks_synthetic_pairs_and_update_states(self):
-        code, report = self.run_steps([dict(aktion='woerterbuch_programme')], timeout_s=35)
+        code, report = self.run_steps([dict(aktion='woerterbuch_programme')])
         self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
 
 
