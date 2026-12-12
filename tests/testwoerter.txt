@@ -1560,6 +1560,7 @@ fensteraufbau
 fensterbreite
 fenstergroesse
 fenstergröße
+fensterlage
 fensterlayout
 fenstern
 fensterregister
@@ -3377,6 +3378,7 @@ prüfmeldung
 prüfmeldungen
 prüfnachweis
 prüfplan
+prüfrechners
 prüfstand
 prüfstatus
 prüfsumme
@@ -4256,6 +4258,7 @@ textanfang
 textansicht
 textauswahl
 textebene
+texten
 texterkennung
 textes
 textflächen
@@ -4391,6 +4394,7 @@ umfangreichen
 umgangen
 umgebung
 umgeschaltet
+umgestellten
 umgewandelt
 umhüllt
 umlaute
