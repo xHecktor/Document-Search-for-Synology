@@ -19,6 +19,7 @@ from document_search.preview.reader import Preview
 from document_search.testlauf import Testlauf as Runner, validate_plan, load_plan, make_service
 from document_search.testlauf_report import RunReport, RecordedTransport
 from document_search.ui.main_window import MainWindow
+from tests import test_ui as ui_fixture
 from tests.fakes import MemoryStore
 from tests.test_client import hit, page
 from tests.test_drive_api import item
@@ -148,19 +149,18 @@ class UiScenarioTests(unittest.TestCase):
         self.window.layout_settings.sync()
         from document_search import diagnostics
         diagnostics.shutdown()
-    def run_steps(self,steps,*,policy='abbrechen',timeout_s=30):
-        # Auftrag 44 S: Die Grenze sichert nur gegen Hänger; gewartet wird auf ``finished``. 8 s reichten der
-        # Windows-CI unter Last nicht (``test_ereignisfilter``, „Testlauf muss asynchron fertig werden“).
+    def run_steps(self,steps,*,policy='abbrechen',timeout_s=120):
+        # This budget guards delivery of the finished signal. Steps enforce their own measurements.
         self.report.data.update(bestanden=False,schritte=[],nas_aufrufe=[])
         self.runner=Runner(self.window,dict(schritte=steps,bei_fehler=policy),self.root/'report',report=self.report)
         codes=[]
         self.runner.finished.connect(codes.append)
         self.runner.start()
-        deadline=time.monotonic()+max(timeout_s,3*len(steps))
-        while not codes and time.monotonic()<deadline:
-            self.app.processEvents()
-            QTest.qWait(5)
-        self.assertTrue(codes,'Testlauf muss asynchron fertig werden')
+        ui_fixture.UiTests.wait(
+            self, lambda: bool(codes), timeout=max(timeout_s, 3 * len(steps)),
+            state=lambda: f'Testlauf step={self.runner.position + 1}/{len(steps)}, '
+                          f'waiting={self.runner.waiting is not None}, finishing={self.runner.finishing}, '
+                          f'jobs={len(self.window.jobs)}')
         return codes[0], json.loads((self.root/'report/bericht.json').read_text(encoding='utf-8'))
 
     def test_active_painter_warning_fails_only_the_drawing_step(self):

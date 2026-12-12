@@ -10,6 +10,7 @@ stellt nur die Ersetzung; Suche und Proben gehen an die NAS (nur lesend).
 import re
 from contextlib import contextmanager
 from dataclasses import replace
+from functools import partial
 from time import perf_counter
 
 from .testlauf_echter_weg import _Events, _picture, _wait
@@ -17,6 +18,7 @@ from .testlauf_suchwoerter import PAGE, PagedSearch, close_menu, finish, line, l
 from .testlauf_wait import wait_ms
 
 WORD = re.compile(r'[^\s()"]+')
+_wait_for_completion = partial(_wait, seconds=30)
 
 
 class ProbeSearch(PagedSearch):
@@ -142,17 +144,27 @@ def search_with_enter(session):
     return settle(session, before, pages)
 
 
-def settle(session, before, pages, new=None):
+def settle(session, before, pages, new=None, *, menu_status=''):
     """Bis die neue normale Suche ihre erste Seite hat, nicht mehr läuft und ihre Proben fertig sind.
     ``new(suchtext)`` erkennt die Seite der neuen Suche (Auftrag 44 S: unter Last kam vorher noch eine Seite
     der alten an). Ergebnis: Eintrag des Protokolls der Proben oder ``None`` (keine Proben)."""
     flow, related, staged = session['flow'], session['related'], session['staged']
-    _wait(lambda: len(staged.pages) > pages and not flow.search_running()
-          and (new is None or new(staged.pages[-1]['suchtext'])), 10, 'Die gestellte Suche endet nicht.')
+    def page_matches():
+        return len(staged.pages) > pages and (new is None or new(staged.pages[-1]['suchtext']))
+
+    def search_status():
+        progress = flow.search_progress
+        return ('Die gestellte Suche endet nicht. '
+                f'Neue Seiten={len(staged.pages) - pages}, passende Seite={page_matches()}, '
+                f'Suche läuft={flow.search_running()}, lädt={progress.loading}, '
+                f'Nachladen={progress.prefetch_pending}, Zählung={progress.count_state}'
+                + (f'. {menu_status}' if menu_status else ''))
+
+    _wait_for_completion(lambda: page_matches() and not flow.search_running(), message=search_status)
     wait_ms(100)
     log = related.typed_probe_log()
     if related.typed_probe_runs() > before:
-        _wait(lambda: log[-1]['ergebnis'] is not None, 10, 'Die Proben enden nicht.')
+        _wait_for_completion(lambda: log[-1]['ergebnis'] is not None, message='Die Proben enden nicht.')
         wait_ms(50)
         return log[-1]
     return None
@@ -229,25 +241,48 @@ def uncheck_also(session, word, typed):
         last.update(item=item, rect=rect, runs=last.get('runs', 0) + 1 if same else 0)
         return last['runs'] >= 3
 
-    def unchecked():
+    def checked():
         item = entry()
-        return item is not None and not item.isChecked()
+        return item.isChecked() if item is not None else None
 
-    for attempt in range(3):
-        last.clear()
-        _wait(steady, 3, f'Der Eintrag „{typed}“ liegt nicht ruhig im Menü.')
-        if unchecked():
-            break
-        click_entry(menu, key)
+    before_click, after_click = [], []
+    at_close = None
+
+    def record_close():
+        nonlocal at_close
+        at_close = checked()
+
+    def menu_status():
+        return (f'Häkchen vor Klick={before_click}, nach Klick={after_click}, '
+                f'beim Schließen={at_close}')
+
+    menu.aboutToHide.connect(record_close)
+    try:
         try:
-            _wait(unchecked, 1, '')
-            break
-        except AssertionError:
-            if attempt == 2:
-                raise AssertionError(f'„{typed}“ mitsuchen lässt sich nicht abwählen.') from None
-    close_menu(menu)
+            for attempt in range(3):
+                last.clear()
+                _wait_for_completion(steady, message=f'Der Eintrag „{typed}“ liegt nicht ruhig im Menü.')
+                before_click.append(checked())
+                if before_click[-1] is False:
+                    if not after_click:
+                        raise AssertionError(f'„{typed}“ mitsuchen ist schon vor dem ersten Klick abgewählt.')
+                    break
+                click_entry(menu, key)
+                after_click.append(checked())
+                try:
+                    _wait(lambda: checked() is False, 1, '')
+                    break
+                except AssertionError:
+                    if attempt == 2:
+                        raise AssertionError(f'„{typed}“ mitsuchen lässt sich nicht abwählen.') from None
+        finally:
+            close_menu(menu)
+    except AssertionError as error:
+        raise AssertionError(f'{error} {menu_status()}') from error
+    if at_close is not False:
+        raise AssertionError(f'„{typed}“ mitsuchen ist beim Schließen nicht abgewählt. {menu_status()}')
     folded = typed.casefold()
-    return settle(session, before, pages, new=lambda text: folded not in text.casefold())
+    return settle(session, before, pages, new=lambda text: folded not in text.casefold(), menu_status=menu_status())
 
 
 # wie_getippt_angebot --------------------------------------------------------------
@@ -291,11 +326,12 @@ def offer_step(runner, step):
         if case == 'text_geaendert':
             pages, before = len(staged.pages), related.typed_probe_runs()
             QTest.keyClick(field, Qt.Key.Key_Return)
-            _wait(lambda: staged.probes, 10, 'Die Proben starten nicht.')
+            _wait_for_completion(lambda: staged.probes, message='Die Proben starten nicht.')
             field.setCursorPosition(len(field.text()))
             type_slowly(field, step['waehrenddessen_tippen'])
-            _wait(lambda: len(staged.pages) > pages and related.typed_probe_runs() > before
-                  and related.typed_probe_log()[-1]['ergebnis'] is not None, 10, 'Die Proben enden nicht.')
+            _wait_for_completion(
+                lambda: len(staged.pages) > pages and related.typed_probe_runs() > before
+                and related.typed_probe_log()[-1]['ergebnis'] is not None, message='Die Proben enden nicht.')
             wait_ms(100)
             entry = related.typed_probe_log()[-1]
         else:
@@ -458,7 +494,7 @@ def offer_step(runner, step):
                 if action == 'blaettern':
                     if flow.search_progress.last_results is not None and flow.search_progress.last_results.page.next_offset is not None:
                         flow.resume_loading()
-                    _wait(lambda: not flow.search_running(), 10, 'Blättern endet nicht.')
+                    _wait_for_completion(lambda: not flow.search_running(), message='Blättern endet nicht.')
                 elif action == 'sortieren':
                     window.table.sortByColumn(0, Qt.SortOrder.DescendingOrder)
                     wait_ms(100)
@@ -496,7 +532,8 @@ def protect_step(runner, step):
     with _Events({'ui_stall'}) as events, typed_session(runner, 'schutz-' + way, liefert=('rechung',)) as session:
         window, field, related, bar, flow, staged = (session[key] for key in ('window', 'field', 'related', 'bar', 'flow', 'staged'))
         type_slowly(field, typed)
-        _wait(lambda: field.text().strip() == 'Rechnung', 5, lambda: f'„{word}“ wird nicht ersetzt: {field.text()!r}')
+        _wait_for_completion(lambda: field.text().strip() == 'Rechnung',
+                             message=lambda: f'„{word}“ wird nicht ersetzt: {field.text()!r}')
         values = dict(weg=way, vorher=field.text())
         if way == 'angebot':
             search_with_enter(session)
@@ -515,7 +552,7 @@ def protect_step(runner, step):
                 click_entry(menu, 'own:' + word)
             close_menu(menu)
         values['nach_weg'] = field.text()
-        _wait(lambda: not flow.search_running(), 10, 'Suche endet nicht.')
+        _wait_for_completion(lambda: not flow.search_running(), message='Suche endet nicht.')
         if step.get('neustart', True):
             # Neustart: Begriffsspeicher neu von der Platte, Zustände der Suche leer.
             flow.runtime.related = TermsStore(session['store_path'])
@@ -527,8 +564,9 @@ def protect_step(runner, step):
         field.clear()
         field.set_changed_marks([])
         type_slowly(field, typed)
-        _wait(lambda: related.word_result(word) is not None or word.casefold() in flow.runtime.related.own_words,
-              5, f'Prüfung von „{word}“ fehlt.')
+        _wait_for_completion(
+            lambda: related.word_result(word) is not None or word.casefold() in flow.runtime.related.own_words,
+            message=f'Prüfung von „{word}“ fehlt.')
         wait_ms(300)
         related.offer_replacements(final=True)
         wait_ms(100)

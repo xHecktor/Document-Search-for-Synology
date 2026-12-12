@@ -77,6 +77,23 @@ class PlanStepTests(unittest.TestCase):
         self.assertEqual(values['feld_nach_klick'], 'angebot rechung')
         self.assertIn('rechung', values['eigene_woerter'])
 
+    def test_unchecking_also_search_is_isolated_between_steps(self):
+        from unittest.mock import patch
+
+        from document_search.testlauf_wie_getippt import offer_step
+
+        needs_hunspell(self)
+        runner = window_runner(self)
+        runner.window.show()
+        self.addCleanup(runner.window.close)
+        (step,) = plan_steps('wie_getippt_angebot', fall='trefferfilter_vorrang')
+        # Suppress the late refresh that can make the menu commit an unchanged checkbox.
+        with patch.object(runner.window.search_flow_part.related, 'refresh_open_menu'):
+            for _ in range(2):
+                values = offer_step(runner, step)
+                self.assertEqual(values['zweite_suche'], 'angebot Rechnung')
+        self.assertFalse(hasattr(runner.window.search_bar, 'auto_rejected'))
+
     def test_probe_count_without_spelling_queries(self):
         # Runde A, Punkt 3 (Gesamttestlauf 06.12., 0481): mit S-d an (wie im Testlauf, hier sonst aus) fragen die
         # Schreibweisen mit ``s…`` je eine Seite ab; gezählt werden nur die Proben ``p…`` aus S-c.

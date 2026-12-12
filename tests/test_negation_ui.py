@@ -280,7 +280,7 @@ class NegationWorkerTests(unittest.TestCase):
 
     def test_search_and_indicate_share_expanded_criteria_and_reach_visible_end(self):
         self.start()
-        self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
+        self.wait_for_search()
         expected = compile_criteria([{"group": [PDF, OWNER], "negated": True}])
         self.assertEqual(json.loads(self.transport.count_requests[0]["criteria_list"]), expected)
         for request in self.transport.requests:
@@ -293,7 +293,7 @@ class NegationWorkerTests(unittest.TestCase):
 
     def test_actual_worker_search_timeout_is_error_not_zero_result(self):
         self.start("search_timeout")
-        self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
+        self.wait_for_search()
         self.assertTrue(self.window.paused)
         self.assertIn("Zeitüberschreitung", self.window.status.text())
         self.assertNotEqual(self.window.end_state, "observed")
@@ -302,7 +302,7 @@ class NegationWorkerTests(unittest.TestCase):
 
     def test_actual_worker_count_timeout_retains_hits_and_marks_unknown(self):
         self.start("count_timeout")
-        self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
+        self.wait_for_search()
         self.assertEqual(self.window.count_state, "unavailable")
         self.assertIn("Zeitüberschreitung", self.window.count_error)
         self.assertIn("unbekannt", self.window.result_status.summary.text())
@@ -319,7 +319,13 @@ class NegationWorkerTests(unittest.TestCase):
         self.assertTrue(self.window.search_button.isEnabled())
         self.window.cancel()
         self.transport.release.set()
-        self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
+        self.wait_for_search()
         self.assertTrue(self.window.paused)
         self.assertIsNone(self.window.native_counts)
         self.assertNotEqual(self.window.end_state, "observed")
+
+    def wait_for_search(self):
+        window = self.window
+        self.wait(lambda: not window.jobs and not window.prefetch_pending,
+                  state=lambda: f'jobs={len(window.jobs)}, prefetch_pending={window.prefetch_pending}, '
+                                f'count_state={window.count_state}')

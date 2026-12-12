@@ -93,7 +93,8 @@ def meant_session(runner, *, hits=0, hold=False, ready=True, count_hold=False):
     state = flow.controls.search_state
     saved = dict(dictionary=runtime.dictionary, config=runtime.config, service=runtime.service,
                  expand=bar.expand_check.isChecked(), text=field.text(), active=state.active,
-                 nas=flow.controls.nas_filters.base, terms=bar.word_terms, info=bar.word_info)
+                 nas=flow.controls.nas_filters.base, terms=bar.word_terms, info=bar.word_info,
+                 auto_rejected=getattr(bar, 'auto_rejected', None))
     _wait(lambda: not flow.search_running(), 60, 'Suche aus dem Schritt davor läuft noch.')
     with testlauf_work():
         dictionary = fixture(runner.directory / ('synthetisches-woertermenue-sb' if ready else 'synthetisch-vorlaeufig'),
@@ -119,6 +120,9 @@ def meant_session(runner, *, hits=0, hold=False, ready=True, count_hold=False):
         related.meant_state()['as_typed'].clear()
         related.meant_state()['reverted'].clear()
         related.meant_state()['replaced'].clear()
+        # Restoring the field blocks textChanged, so clearing an already empty field cannot reset old choices.
+        bar.word_terms, bar.word_info = ('', ()), ('', {})
+        bar.auto_rejected = set()
         if not bar.expand_check.isChecked():
             bar.expand_check.setChecked(True)
         field.clear()
@@ -144,6 +148,10 @@ def meant_session(runner, *, hits=0, hold=False, ready=True, count_hold=False):
         field.set_changed_marks([])
         _restore_text(field, saved['text'])
         bar.word_terms, bar.word_info = saved['terms'], saved['info']
+        if saved['auto_rejected'] is None:
+            bar.__dict__.pop('auto_rejected', None)
+        else:
+            bar.auto_rejected = saved['auto_rejected']
         state.active = saved['active']
         related.clear_spelling()
 
