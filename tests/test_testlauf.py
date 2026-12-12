@@ -20,6 +20,7 @@ from document_search.testlauf import Testlauf as Runner, validate_plan, load_pla
 from document_search.testlauf_report import RunReport, RecordedTransport
 from document_search.ui.main_window import MainWindow
 from tests import test_ui as ui_fixture
+from tests.waiting import COMPLETION_TIMEOUT, wait_for
 from tests.fakes import MemoryStore
 from tests.test_client import hit, page
 from tests.test_drive_api import item
@@ -134,16 +135,16 @@ class UiScenarioTests(unittest.TestCase):
     def tearDown(self):
         if hasattr(self,'runner') and not self.runner.done:self.runner.cancel()
         self.window.cancel();self.window.close()
-        deadline=time.monotonic()+5
-        while time.monotonic()<deadline:
-            self.app.processEvents();QTest.qWait(5)
-            if (getattr(self.window, '_close_ready', False) and not self.window.isVisible() and not self.window.jobs
-                and not self.window.tool_updates.busy and not self.window.transfers.busy and not self.window.tiles.jobs):break
-        self.assertTrue(getattr(self.window, '_close_ready', False) and not self.window.isVisible() and not self.window.jobs
-            and not self.window.tool_updates.busy and not self.window.transfers.busy and not self.window.tiles.jobs,'Scenario window must finish closing before its files are removed')
+        window = self.window
+        wait_for(lambda: getattr(window, '_close_ready', False) and not window.isVisible() and not window.jobs
+                 and not window.tool_updates.busy and not window.transfers.busy and not window.tiles.jobs,
+                 state=lambda: f'close_ready={getattr(window, "_close_ready", False)}, visible={window.isVisible()}, '
+                               f'jobs={len(window.jobs)}, tools.busy={window.tool_updates.busy}, '
+                               f'transfers.busy={window.transfers.busy}, tile jobs={len(window.tiles.jobs)}')
         from PySide6.QtCore import QThreadPool
         for pool in (self.window.pool,self.window.files.pool,self.window.tool_updates.pool,self.window.transfers.pool,self.window.tiles.pool,self.window.tiles.local_pool,QThreadPool.globalInstance()):
-            self.assertTrue(pool.waitForDone(5000),'Scenario worker must return before temporary-file cleanup')
+            self.assertTrue(pool.waitForDone(COMPLETION_TIMEOUT * 1000),
+                            'Scenario worker must return before temporary-file cleanup')
         self.window.transfers.manager.pool.shutdown(wait=True,cancel_futures=True)
         self.app.processEvents();QTest.qWait(1)
         self.window.layout_settings.sync()
