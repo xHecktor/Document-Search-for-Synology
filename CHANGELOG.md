@@ -6,6 +6,8 @@ repository; its history is not published.
 ## 0.45.5 (not released yet)
 
 - Record whether the Windows OCR worker joined its process job and how many processes remain after cleanup.
+- Wait for Windows OCR processes to release their handles when a job is terminated.
+- Cancel deferred section scrolling when the PDF audit dialog is destroyed.
 
 ## 0.45.4 (not released yet)
 

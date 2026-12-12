@@ -410,7 +410,7 @@ class PdfAuditDialog(WorkspaceDialog):
         section = self.sections[index]
         section.set_expanded(True)
         section.toggle.setFocus()
-        QTimer.singleShot(0, lambda: self.workspace_scroll.ensureWidgetVisible(section.toggle))
+        QTimer.singleShot(0, self, lambda: self.workspace_scroll.ensureWidgetVisible(section.toggle))
 
     def present_results(self):
         # Only the transition to a new loaded/finished scan adjusts disclosure.

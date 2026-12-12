@@ -74,7 +74,7 @@ class EngineProcessError(ConfigurationError):
 
 def stop_tree(process):
     if os.name == "nt":
-        # The worker holds a KILL_ON_JOB_CLOSE job containing its OCR descendants.
+        # Also reap the Python launcher, which can run outside the job.
         if process.poll() is None:
             process.kill()
     else:
@@ -191,20 +191,21 @@ def run_worker(job, result, cancelled, timeout, *, progress_file=None, page_tota
             raise ConfigurationError("OCR-Arbeitsprozess ist fehlgeschlagen.")
         return json.loads(result.read_text(encoding='utf-8'))
     finally:
-        try:
+        if windows_job is None:
             stop_tree(process)
-        finally:
-            if windows_job is not None:
-                # Waiting for the worker alone does not release its descendants' handles.
+        else:
+            try:
+                windows_job.terminate_and_wait(7, wait_for_handles=True)
+            finally:
                 try:
-                    windows_job.terminate_and_wait(7)
+                    counts = windows_job.accounting()
+                    diagnostics.event('ocr_process_tree', worker_joined=joined_report.is_file(),
+                                      active_processes=counts.ActiveProcesses, total_processes=counts.TotalProcesses)
+                except OSError as error:
+                    diagnostics.failure('ocr_process_tree', error)
                 finally:
-                    try:
-                        counts = windows_job.accounting()
-                        diagnostics.event('ocr_process_tree', worker_joined=joined_report.is_file(),
-                                          active_processes=counts.ActiveProcesses, total_processes=counts.TotalProcesses)
-                    finally:
-                        windows_job.close()
+                    windows_job.close()
+                    stop_tree(process)
 
 
 def compose_overlay(input_file, output_file, layers, root, cancelled, deadline, *, keep_output):

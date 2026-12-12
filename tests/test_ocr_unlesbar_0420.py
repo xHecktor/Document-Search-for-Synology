@@ -1,3 +1,4 @@
+from contextlib import ExitStack
 from pathlib import Path
 from dataclasses import replace
 from tempfile import TemporaryDirectory
@@ -27,7 +28,8 @@ def audit_state(dialog):
     modal = QApplication.activeModalWidget()
     pending = dialog.run_results.pending
     return (f'worker={type(worker).__name__}, running={worker is not None and worker.isRunning()}, '
-            f'modal={type(modal).__name__}, pending results={None if pending is None else len(pending)}, '
+            f'modal={type(modal).__name__}, preparing={dialog.auditOcr.preparing}, '
+            f'pending results={None if pending is None else len(pending)}, '
             f'results active={dialog.run_results.active()}, rows={len(dialog.run_results.rows)}, '
             f'status={dialog.status.text()}')
 
@@ -138,11 +140,11 @@ class ReadabilityTests(TestCase):
 
     def test_single_release_applies_to_three_protected_pdfs_without_persisting_password(self):
         from unittest.mock import patch
-        from shiboken6 import delete
+        from shiboken6 import delete, isValid
         from document_search.ui.pdf_audit_dialog import PdfAuditDialog
         from tests.test_ocr import READY
 
-        with TemporaryDirectory() as folder:
+        with TemporaryDirectory() as folder, ExitStack() as patches:
             root = Path(folder)
             unrestricted = pdf(root / 'scan.pdf', scan=True)
             restricted = root / 'restricted.pdf'
@@ -167,25 +169,35 @@ class ReadabilityTests(TestCase):
                 def unexpected_password(_):
                     dialog.worker.answer_password(None)
 
-                with (patch('document_search.ocr.discovery.probe', return_value=replace(READY, invalidate_signatures=True)) as probe_tools,
-                      patch('document_search.ocr.engine.process_pdf', side_effect=run) as recognize,
-                      patch.object(dialog.auditOcr, 'read_decision', return_value=options) as decision,
-                      patch.object(dialog, 'request_ocr_password', side_effect=unexpected_password) as retry):
-                    dialog.begin_ocr()
-                    wait_for(lambda: dialog.worker is None and dialog.run_results.active(),
-                             state=lambda: (f'{audit_state(dialog)}, confirmations={decision.call_count}, '
-                                            f'probes={probe_tools.call_count}, recognizer calls={recognize.call_count}, '
-                                            f'password retries={retry.call_count}'))
-                    retry.assert_not_called()
-                    decision.assert_called_once()
-                    self.assertEqual(len(decision.call_args.args[0]), 3)
+                probe_tools = patches.enter_context(patch(
+                    'document_search.ocr.discovery.probe', return_value=replace(READY, invalidate_signatures=True)))
+                recognize = patches.enter_context(patch('document_search.ocr.engine.process_pdf', side_effect=run))
+                decision = patches.enter_context(patch.object(dialog.auditOcr, 'read_decision', return_value=options))
+                retry = patches.enter_context(patch.object(dialog, 'request_ocr_password', side_effect=unexpected_password))
+                def state():
+                    return (f'{audit_state(dialog)}, confirmations={decision.call_count}, probes={probe_tools.call_count}, '
+                            f'recognizer calls={recognize.call_count}, password retries={retry.call_count}')
+
+                dialog.begin_ocr()
+                wait_for(lambda: dialog.run_results.pending is not None or dialog.run_results.active(), state=state)
+                decision.assert_called_once()
+                self.assertEqual(len(decision.call_args.args[0]), 3)
+                wait_for(lambda: dialog.worker is None and dialog.run_results.active(), state=state)
+                retry.assert_not_called()
+                self.assertEqual(recognize.call_count, 3)
                 self.assertEqual([result.status for result in dialog.run_results.rows], ['created'] * 3)
                 for file in root.glob('*.sqlite*'):
                     self.assertNotIn(password.encode(), file.read_bytes())
             finally:
+                worker = dialog.worker
                 dialog.close()
-                wait_for(lambda: dialog.worker is None and not dialog.isVisible(),
-                         state=lambda: audit_state(dialog))
+                preview = dialog.page_preview
+                wait_for(lambda: dialog.worker is None and not dialog.isVisible()
+                         and not preview.tasks and not preview.viewer.position_jobs,
+                         state=lambda: (f'{audit_state(dialog)}, preview tasks={len(preview.tasks)}, '
+                                        f'text position tasks={len(preview.viewer.position_jobs)}'))
+                if worker is not None and isValid(worker):
+                    self.assertTrue(worker.wait(COMPLETION_TIMEOUT * 1000))
                 lock = dialog.auditOcr.queue.try_lock()
                 self.assertIsNotNone(lock, 'OCR worker did not release its queue lock')
                 lock.unlock()
