@@ -54,6 +54,12 @@ This repository is public. Every push is visible at once, including work-in-prog
   Message starts with `WIP <part>:`. **Never use `[skip ci]` or similar markers**: they would also skip
   the privacy check. Tests in CI run only for pull requests that are ready for review; keep the PR a
   draft while working and say in the PR description when the part is done.
+- **Quick CI run for diagnosis** (e.g. Windows-only failures): on a draft PR, list test modules in
+  `tests/ci-modules.txt`; while it lists modules, every push runs only those modules on Linux and
+  Windows (`.github/workflows/test-modules.yml`, a few minutes). The lead and the maintainer can also
+  start it by hand with a module list, runner and repeat count. A green quick run is diagnosis only
+  and never counts for a merge; empty the file again before the PR is ready for review (the full
+  test workflow fails otherwise).
 - **Status lives in the PR description**, updated with every push: done items (file, line), the item
   in progress with its next step, open questions. Another session must be able to continue without
   asking. If your tool cannot edit the description, post the status as a PR comment instead.
@@ -62,7 +68,7 @@ This repository is public. Every push is visible at once, including work-in-prog
 - Builders do not change `document_search/ui/kit/`, `tests/fixtures/pruefplaene/`, `.github/` or
   `scripts/privacy_check.py`; missing building blocks or plan steps are reported in the PR.
 - `main` receives changes only by squash merge. The lead merges after reading the diff, when the
-  privacy check and the tests on Linux and Windows are green; otherwise the maintainer decides.
+  privacy check and the full test workflow on Linux and Windows are green; otherwise the maintainer decides.
   Tags and releases stay with the maintainer.
 
 ## Building
