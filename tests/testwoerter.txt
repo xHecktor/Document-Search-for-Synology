@@ -338,6 +338,7 @@ armed
 artifex
 artifexsoftware
 arzt
+assertions
 assigning
 assignment
 assistance
@@ -867,6 +868,7 @@ concurrency
 conda
 conditional
 configfile
+confirmations
 conn
 connectionstate
 constructing
@@ -3387,6 +3389,7 @@ pubsec
 puffer
 pull
 pult
+pump
 punkt
 punkte
 pur

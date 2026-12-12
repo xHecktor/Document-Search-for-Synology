@@ -20,9 +20,11 @@ class AcceptanceTiles(unittest.TestCase):
     tearDown=fixture.TileTests.tearDown
     wait=fixture.TileTests.wait
     rows=fixture.TileTests.rows
+    tile_state=fixture.TileTests.tile_state
 
     def settle(self):
-        self.wait(lambda:not self.window.tiles.jobs and not self.window.tiles.timer.isActive(),timeout=5)
+        tiles = self.window.tiles
+        self.wait(lambda: not tiles.jobs and not tiles.timer.isActive(), state=self.tile_state)
 
     def traverse(self):
         w=self.window;bar=w.tiles.view.verticalScrollBar();page=max(1,bar.pageStep())
@@ -54,7 +56,7 @@ class AcceptanceTiles(unittest.TestCase):
             with lock:
                 entered[kind]+=1;active[kind]+=1;maximum[kind]=max(maximum[kind],active[kind])
             try:
-                release.wait(4)
+                release.wait()
                 return image
             finally:
                 with lock:active[kind]-=1

@@ -116,13 +116,21 @@ class AutomaticTransferUiTests(unittest.TestCase):
         confirm=patch.object(w.files,'confirm',return_value=True);confirm.start();self.addCleanup(confirm.stop)
     def tearDown(self):
         self.backend.release.set();self.window.transfers.cancel();self.window.cancel()
-        self.wait(lambda:not self.window.jobs and not self.window.transfers.busy)
+        self.wait_for_transfers()
         fixture.UiTests.tearDown(self)
     def hit(self,index=1,*,source='universal',size=True):
         name=f'Datei-{index}.txt';self.backend.payloads[name]=self.payload
         return SearchHit(name,f'/Synthetisch/{name}','',False,'txt',len(self.payload) if size else None,'1',doc_id=('drive:' if source=='drive' else '')+f'synthetic-{index}',source=source)
+    def wait_for_transfers(self):
+        window = self.window
+        transfers = window.transfers
+        self.wait(lambda: not window.jobs and not transfers.busy,
+                  state=lambda: f'jobs={len(window.jobs)}, transfers.busy={transfers.busy}, '
+                                f'preparations={len(transfers.preparations)}, confirmations={len(transfers.confirming)}, '
+                                f'manager.busy={transfers.manager.busy}')
+
     def finish(self):
-        self.wait(lambda:not self.window.jobs and not self.window.transfers.busy)
+        self.wait_for_transfers()
         self.window.transfers.refresh()
     def test_main_doubleclick_context_and_repeated_open_share_one_verified_cache_transfer(self):
         w=self.window;hit=self.hit();self.backend.blocked.add(hit.name)

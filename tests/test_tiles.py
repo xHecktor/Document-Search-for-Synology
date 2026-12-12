@@ -30,9 +30,13 @@ class TileTests(TestCase):
         self.addCleanup(self.loader.stop)
     def tearDown(self):
         self.window.tiles.stop()
-        self.wait(lambda:not self.window.tiles.jobs)
+        self.wait(lambda:not self.window.tiles.jobs, state=self.tile_state)
         fixture.UiTests.tearDown(self)
     wait=fixture.UiTests.wait
+
+    def tile_state(self):
+        tiles = self.window.tiles
+        return f'tile jobs={len(tiles.jobs)}, timer active={tiles.timer.isActive()}'
 
     def rows(self,count=30):
         self.window.model.append_rows([
