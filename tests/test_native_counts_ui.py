@@ -14,6 +14,7 @@ from document_search.search.service import DocumentService
 from document_search.ui.main_window import MainWindow
 from tests.fakes import MemoryStore
 from tests.test_client import hit, page
+from tests.waiting import COMPLETION_TIMEOUT, wait_for
 
 
 class CountingBackend:
@@ -92,12 +93,8 @@ class NativeCountUiTests(unittest.TestCase):
         self.window.search_flow_part.related.name_spellings_enabled = False
         self.addCleanup(self.dispose)
 
-    def wait(self, predicate, seconds=8):
-        until = time.monotonic() + seconds
-        while not predicate() and time.monotonic() < until:
-            self.app.processEvents()
-            QTest.qWait(5)
-        self.assertTrue(predicate())
+    def wait(self, predicate, seconds=COMPLETION_TIMEOUT, *, state=None):
+        wait_for(predicate, seconds, state=state)
 
     def dispose(self):
         self.backend.release.set()

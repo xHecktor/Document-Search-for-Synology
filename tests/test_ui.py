@@ -19,11 +19,11 @@ from document_search.api.client import DsmClient, Session
 from document_search.config.settings import Config, SettingsStore
 from document_search.drive.paths import PathMapping, PathResolver
 from document_search.search.service import DocumentService
-from document_search.testlauf_wait import wait_ms
 from document_search.ui.dialogs import LoginDialog, SettingsDialog
 from document_search.ui.main_window import MainWindow
 from tests.fakes import MemoryStore,FakeToolCatalog
 from tests.test_client import FakeTransport, hit as raw_hit, page
+from tests.waiting import COMPLETION_TIMEOUT, wait_for
 
 
 def hit(name='Büro & Rechnung ①.pdf',share=None,is_dir='n'):
@@ -105,14 +105,8 @@ class UiTests(unittest.TestCase):
         # test_schreibweisen_sd; dessen Schritte schalten sie über spelling_session wieder ein).
         self.window.search_flow_part.related.name_spellings_enabled=False
 
-    def wait(self, predicate, timeout=30, *, state=None):
-        """Pump Qt while waiting for completion. Pass an explicit budget for timing assertions."""
-        deadline = time.monotonic() + timeout
-        while not predicate():
-            if time.monotonic() >= deadline:
-                details = f": {state()}" if state is not None else ""
-                self.fail(f"Qt operation did not complete within {timeout:g} s{details}")
-            wait_ms(5)
+    def wait(self, predicate, timeout=COMPLETION_TIMEOUT, *, state=None):
+        wait_for(predicate, timeout, state=state)
 
     def close_window(self, window):
         for task in window.jobs.values():

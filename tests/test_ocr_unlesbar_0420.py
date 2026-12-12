@@ -8,7 +8,6 @@ from unittest.mock import Mock
 
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QSettings
-from PySide6.QtTest import QTest
 from pypdf import PdfReader, PdfWriter
 
 from document_search.config.settings import Config
@@ -20,6 +19,14 @@ from document_search.testlauf_pdf_fixtures import add_invoice_attachment, graphi
 from document_search.ui.pdf_audit_marks import default_pages
 from document_search.ui.ocr_decision import ocr_decision, permissions_for
 from tests.ocr_fixtures import pdf
+from tests.waiting import COMPLETION_TIMEOUT, wait_for
+
+
+def audit_state(dialog):
+    worker = dialog.worker
+    return (f'worker={type(worker).__name__}, running={worker is not None and worker.isRunning()}, '
+            f'results active={dialog.run_results.active()}, rows={len(dialog.run_results.rows)}, '
+            f'status={dialog.status.text()}')
 
 
 class ReadabilityTests(TestCase):
@@ -131,12 +138,6 @@ class ReadabilityTests(TestCase):
         from document_search.ui.pdf_audit_dialog import PdfAuditDialog
         from tests.test_ocr import READY
 
-        def wait(condition):
-            until = monotonic() + 20
-            while not condition() and monotonic() < until:
-                QTest.qWait(20)
-            self.assertTrue(condition())
-
         with TemporaryDirectory() as folder:
             root = Path(folder)
             unrestricted = pdf(root / 'scan.pdf', scan=True)
@@ -154,7 +155,7 @@ class ReadabilityTests(TestCase):
             dialog.show()
             try:
                 dialog.accept_files(tuple(map(str, (restricted, locked, signed))))
-                wait(lambda: dialog.worker is None)
+                wait_for(lambda: dialog.worker is None, state=lambda: audit_state(dialog))
                 options = dict(allow_restricted=True, allow_signed=True, allow_unprotected_output=True, password=password)
                 def run(*args, **kwargs):
                     return process_pdf(*args, **kwargs, runner=lambda command, *_: pdf(Path(command[-1]), text=True))
@@ -162,7 +163,8 @@ class ReadabilityTests(TestCase):
                       patch('document_search.ocr.engine.process_pdf', side_effect=run),
                       patch.object(dialog.auditOcr, 'read_decision', return_value=options) as decision):
                     dialog.begin_ocr()
-                    wait(dialog.run_results.active)
+                    wait_for(lambda: dialog.worker is None and dialog.run_results.active(),
+                             state=lambda: audit_state(dialog))
                     decision.assert_called_once()
                     self.assertEqual(len(decision.call_args.args[0]), 3)
                 self.assertEqual([result.status for result in dialog.run_results.rows], ['created'] * 3)
@@ -170,6 +172,8 @@ class ReadabilityTests(TestCase):
                     self.assertNotIn(password.encode(), file.read_bytes())
             finally:
                 dialog.close()
+                wait_for(lambda: dialog.worker is None and not dialog.isVisible(),
+                         state=lambda: audit_state(dialog))
 
     def test_scan_without_recognition_never_publishes_an_output(self):
         from tests.test_ocr import READY
@@ -216,9 +220,12 @@ class ReadabilityTests(TestCase):
         from document_search.ocr.engine import run_process
 
         with TemporaryDirectory() as folder:
-            command = [executable, '-c', "import time; print('    3 OCR', flush=True); time.sleep(20)", '--sidecar']
+            command = [executable, '-c',
+                       "import time; handle = open('synthetic.txt', 'w'); "
+                       "print('    3 OCR', flush=True); time.sleep(20)", '--sidecar']
             with self.assertRaisesRegex(ConfigurationError, 'Zeitlimit erreicht bei Seite 3'):
                 run_process(command, Path(folder), '', Event(), 3)
+            (Path(folder) / 'synthetic.txt').unlink()
 
     def test_attachments_protected_by_manifest_and_replacement_permission(self):
         from document_search.pdf_audit.special import attachment_manifest
@@ -359,13 +366,13 @@ class ReadabilityTests(TestCase):
             changed = []
             worker.comparison_updated.connect(lambda _, result: changed.append(result))
             worker.start()
-            deadline = monotonic() + 20
-            while worker.isRunning() and monotonic() < deadline:
-                QTest.qWait(20)
-            if worker.isRunning():
-                worker.cancelled.set()
-                worker.wait(5000)
-            QTest.qWait(20)
+            try:
+                wait_for(lambda: not worker.isRunning() and len(changed) >= 2,
+                         timeout=60, state=lambda: f'worker running={worker.isRunning()}, comparisons={len(changed)}')
+            finally:
+                if worker.isRunning():
+                    worker.cancelled.set()
+                    self.assertTrue(worker.wait(COMPLETION_TIMEOUT * 1000))
             self.assertEqual(len(changed), 2)
             mismatch, image_text = changed
             self.assertEqual(mismatch.status, 'mismatch')
@@ -462,10 +469,8 @@ class ReadabilityTests(TestCase):
                 search = QPdfSearchModel()
                 search.setDocument(recognized)
                 search.setSearchString('SYNTHETIC')
-                for _ in range(60):
-                    if search.rowCount(QModelIndex()) == 4:
-                        break
-                    QTest.qWait(30)
+                wait_for(lambda: search.rowCount(QModelIndex()) >= 4,
+                         state=lambda: f'matches={search.rowCount(QModelIndex())}')
                 matches = {search.resultAtIndex(i).page(): search.resultAtIndex(i).rectangles()[0].normalized()
                            for i in range(search.rowCount(QModelIndex()))}
                 self.assertEqual(set(matches), set(range(4)))
@@ -487,12 +492,6 @@ class ReadabilityTests(TestCase):
         from document_search.ui.pdf_audit_dialog import PdfAuditDialog
         from unittest.mock import patch
 
-        def wait(condition, timeout=40):
-            deadline = monotonic() + timeout
-            while not condition() and monotonic() < deadline:
-                QTest.qWait(20)
-            self.assertTrue(condition())
-
         config = replace(Config(), ocr_engine='tesseract', ocr_languages='eng',
                          ocr_pdfa=False, ocr_rotate_pages=False, ocr_deskew=False)
         tools = probe(config, Event())
@@ -506,7 +505,7 @@ class ReadabilityTests(TestCase):
             try:
                 source = pdf(root / 'text.pdf', text=True)
                 self.assertTrue(dialog.accept_files((str(source),)))
-                wait(lambda: dialog.worker is None)
+                wait_for(lambda: dialog.worker is None, state=lambda: audit_state(dialog))
                 self.assertFalse(dialog.ocr_button.isEnabled())
                 self.assertEqual(dialog.ocr_button.toolTip(), 'Alle markierten PDFs sind bereits durchsuchbar')
                 dialog.ocr_mode.setCurrentIndex(dialog.ocr_mode.findData('redo'))
@@ -516,11 +515,12 @@ class ReadabilityTests(TestCase):
 
                 broken = unreadable_pdf(root / 'broken.pdf')
                 self.assertTrue(dialog.accept_files((str(broken),)))
-                wait(lambda: dialog.worker is None)
+                wait_for(lambda: dialog.worker is None, state=lambda: audit_state(dialog))
                 dialog.sections[1].set_expanded(False)
                 with patch.object(dialog.auditOcr, 'read_decision', return_value={'unreadable_action': 'overlay'}) as decision:
                     dialog.begin_ocr()
-                    wait(lambda: dialog.run_results.active())
+                    wait_for(lambda: dialog.worker is None and dialog.run_results.active(),
+                             timeout=60, state=lambda: audit_state(dialog))
                     decision.assert_called_once()
                 selected = dialog.run_results.selected()
                 self.assertIsNotNone(selected)
@@ -529,7 +529,7 @@ class ReadabilityTests(TestCase):
                 preview = dialog.page_preview
                 self.assertEqual(preview.path, selected.output)
                 self.assertEqual(preview.viewer.display_mode, 1)
-                wait(lambda: 0 in preview.viewer.position_words)
+                wait_for(lambda: 0 in preview.viewer.position_words)
                 self.assertIn(0, preview.viewer.hidden_text_pages)
                 shown = ' '.join(word.text for word in preview.viewer.position_words[0])
                 self.assertIn('SYNTHETIC DOCUMENT TEST', shown)
@@ -541,3 +541,5 @@ class ReadabilityTests(TestCase):
                 self.assertEqual(preview.path, selected.output)
             finally:
                 dialog.close()
+                wait_for(lambda: dialog.worker is None and not dialog.isVisible(),
+                         state=lambda: audit_state(dialog))

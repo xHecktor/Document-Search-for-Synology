@@ -6,6 +6,7 @@ repository; its history is not published.
 ## 0.45.4 (not released yet)
 
 - Check settings height after the scroll area and its layout settle.
+- Wait for Windows OCR subprocesses to exit before releasing temporary files.
 
 ## 0.45.3 (not released yet)
 

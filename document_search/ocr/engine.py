@@ -125,6 +125,29 @@ def run_process(command, root, tesseract, cancelled, timeout, *, tessdata="", en
         )
 
 
+def _start_worker(executable):
+    job = None
+    options = {"start_new_session": True}
+    if os.name == "nt":
+        from ..windows_job import WindowsJob
+        from .worker import JOB_NAME_ENV, WORKER_MEMORY
+
+        name = f"Local\\SDS-OCR-{uuid.uuid4().hex}"
+        job = WindowsJob.create(name, memory_bytes=WORKER_MEMORY, kill_on_close=True)
+        options = {"creationflags": subprocess.CREATE_NO_WINDOW, "env": {**os.environ, JOB_NAME_ENV: name}}
+    try:
+        process = console_process.popen(
+            executable, cwd=Path(__file__).resolve().parents[2],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            purpose='ocr_worker', **options,
+        )
+    except BaseException:
+        if job is not None:
+            job.close()
+        raise
+    return process, job
+
+
 def run_worker(job, result, cancelled, timeout, *, progress_file=None, page_total=None, result_limit=1000):
     if cancelled.is_set():
         raise UserCancelled()
@@ -136,19 +159,7 @@ def run_worker(job, result, cancelled, timeout, *, progress_file=None, page_tota
         if getattr(sys, "frozen", False)
         else [sys.executable, "-m", "document_search.ocr.worker", str(job), str(result)]
     )
-    options = (
-        {"creationflags": subprocess.CREATE_NO_WINDOW}
-        if os.name == "nt"
-        else {"start_new_session": True}
-    )
-    process = console_process.popen(
-        executable,
-        cwd=Path(__file__).resolve().parents[2],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        **options,
-     purpose='ocr_worker')
+    process, windows_job = _start_worker(executable)
     deadline = time.monotonic() + timeout
     seen=None
     try:
@@ -175,7 +186,15 @@ def run_worker(job, result, cancelled, timeout, *, progress_file=None, page_tota
             raise ConfigurationError("OCR-Arbeitsprozess ist fehlgeschlagen.")
         return json.loads(result.read_text(encoding='utf-8'))
     finally:
-        stop_tree(process)
+        try:
+            stop_tree(process)
+        finally:
+            if windows_job is not None:
+                # Waiting for the worker alone does not release its descendants' handles.
+                try:
+                    windows_job.terminate_and_wait(7)
+                finally:
+                    windows_job.close()
 
 
 def compose_overlay(input_file, output_file, layers, root, cancelled, deadline, *, keep_output):
