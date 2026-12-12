@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.4 (not released yet)
+
+- Check settings height after the scroll area and its layout settle.
+
 ## 0.45.3 (not released yet)
 
 - Isolate word-menu choices between spelling test-run steps and report checkbox states when a search does not restart.

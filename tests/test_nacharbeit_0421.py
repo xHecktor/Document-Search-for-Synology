@@ -34,6 +34,25 @@ class MaintenanceTests(unittest.TestCase):
                     self.assertGreaterEqual(max(cell['breite'] for cell in schedule['elemente']), 160)
                     self.assertLess(schedule['hoehe'], 120)
 
+    def test_storage_geometry_waits_for_deferred_layout(self):
+        from document_search import testlauf_0421
+
+        measure = testlauf_0421.settings_height
+        samples = []
+
+        def measure_layout(host):
+            geometry = measure(host)
+            if not samples:
+                geometry['scrollbarer_leerraum_unten'] = 74
+            samples.append(geometry)
+            return geometry
+
+        with patch.object(testlauf_0421, 'settings_height', side_effect=measure_layout):
+            code, report = self.run_steps([dict(aktion='einstellungen_hoehe', seite='storage')])
+        self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
+        self.assertGreaterEqual(len(samples), 3)
+        self.assertEqual(samples[-2], samples[-1])
+
     def test_reopening_storage_reuses_inventory_and_same_target_probe(self):
         window = self.window
         mappings = tuple(PathMapping('/' + name, r'C:\Synthetisch') for name in ('Alpha', 'Beta'))
