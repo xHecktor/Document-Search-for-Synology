@@ -144,7 +144,7 @@ def search_with_enter(session):
     return settle(session, before, pages)
 
 
-def settle(session, before, pages, new=None):
+def settle(session, before, pages, new=None, *, menu_status=''):
     """Bis die neue normale Suche ihre erste Seite hat, nicht mehr läuft und ihre Proben fertig sind.
     ``new(suchtext)`` erkennt die Seite der neuen Suche (Auftrag 44 S: unter Last kam vorher noch eine Seite
     der alten an). Ergebnis: Eintrag des Protokolls der Proben oder ``None`` (keine Proben)."""
@@ -157,7 +157,8 @@ def settle(session, before, pages, new=None):
         return ('Die gestellte Suche endet nicht. '
                 f'Neue Seiten={len(staged.pages) - pages}, passende Seite={page_matches()}, '
                 f'Suche läuft={flow.search_running()}, lädt={progress.loading}, '
-                f'Nachladen={progress.prefetch_pending}, Zählung={progress.count_state}')
+                f'Nachladen={progress.prefetch_pending}, Zählung={progress.count_state}'
+                + (f'. {menu_status}' if menu_status else ''))
 
     _wait_for_completion(lambda: page_matches() and not flow.search_running(), message=search_status)
     wait_ms(100)
@@ -240,25 +241,48 @@ def uncheck_also(session, word, typed):
         last.update(item=item, rect=rect, runs=last.get('runs', 0) + 1 if same else 0)
         return last['runs'] >= 3
 
-    def unchecked():
+    def checked():
         item = entry()
-        return item is not None and not item.isChecked()
+        return item.isChecked() if item is not None else None
 
-    for attempt in range(3):
-        last.clear()
-        _wait_for_completion(steady, message=f'Der Eintrag „{typed}“ liegt nicht ruhig im Menü.')
-        if unchecked():
-            break
-        click_entry(menu, key)
+    before_click, after_click = [], []
+    at_close = None
+
+    def record_close():
+        nonlocal at_close
+        at_close = checked()
+
+    def menu_status():
+        return (f'Häkchen vor Klick={before_click}, nach Klick={after_click}, '
+                f'beim Schließen={at_close}')
+
+    menu.aboutToHide.connect(record_close)
+    try:
         try:
-            _wait(unchecked, 1, '')
-            break
-        except AssertionError:
-            if attempt == 2:
-                raise AssertionError(f'„{typed}“ mitsuchen lässt sich nicht abwählen.') from None
-    close_menu(menu)
+            for attempt in range(3):
+                last.clear()
+                _wait_for_completion(steady, message=f'Der Eintrag „{typed}“ liegt nicht ruhig im Menü.')
+                before_click.append(checked())
+                if before_click[-1] is False:
+                    if not after_click:
+                        raise AssertionError(f'„{typed}“ mitsuchen ist schon vor dem ersten Klick abgewählt.')
+                    break
+                click_entry(menu, key)
+                after_click.append(checked())
+                try:
+                    _wait(lambda: checked() is False, 1, '')
+                    break
+                except AssertionError:
+                    if attempt == 2:
+                        raise AssertionError(f'„{typed}“ mitsuchen lässt sich nicht abwählen.') from None
+        finally:
+            close_menu(menu)
+    except AssertionError as error:
+        raise AssertionError(f'{error} {menu_status()}') from error
+    if at_close is not False:
+        raise AssertionError(f'„{typed}“ mitsuchen ist beim Schließen nicht abgewählt. {menu_status()}')
     folded = typed.casefold()
-    return settle(session, before, pages, new=lambda text: folded not in text.casefold())
+    return settle(session, before, pages, new=lambda text: folded not in text.casefold(), menu_status=menu_status())
 
 
 # wie_getippt_angebot --------------------------------------------------------------

@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.3 (not released yet)
+
+- Isolate word-menu choices between spelling test-run steps and report checkbox states when a search does not restart.
+
 ## 0.45.2 (not released yet)
 
 - Give the staged spelling test run more time to finish and report the remaining search state on timeout.
