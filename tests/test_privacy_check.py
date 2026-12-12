@@ -1,4 +1,5 @@
 """Privacy guard for the public repository (scripts/privacy_check.py)."""
+import base64
 import importlib.util
 import os
 import tempfile
@@ -61,6 +62,11 @@ class PrivacyCheckTests(unittest.TestCase):
     def test_private_terms_from_environment_are_never_printed(self):
         found, _ = self.run_check({"docs/a.md": "Ein Satz mit Geheimort darin.\nGeheimortung zählt nicht.\n"},
                                   env={"SDS_PRIVATE_BEGRIFFE": "geheimort;anderes"})
+        self.assertEqual(found, [("docs/a.md", 1, "private_term")])
+
+    def test_private_terms_as_base64_line(self):
+        encoded = "base64:" + base64.b64encode("# Liste\ngeheimort\nanderes\n".encode("utf-8")).decode("ascii")
+        found, _ = self.run_check({"docs/a.md": "Ein Satz mit Geheimort darin.\n"}, env={"SDS_PRIVATE_BEGRIFFE": encoded})
         self.assertEqual(found, [("docs/a.md", 1, "private_term")])
 
     def test_metadata_in_images_and_documents(self):

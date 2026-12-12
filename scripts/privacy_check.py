@@ -11,7 +11,8 @@ Checks every tracked file under ROOT (``git ls-files``; without git every file):
    example values pass: ``*.example`` / ``*.invalid`` hosts, 192.0.2.0/24, 198.51.100.0/24,
    203.0.113.0/24, ``C:\\Users\\example``, ``@example.com``, UNC paths and passwords containing
    "example".
-2. Private terms from the environment variable ``SDS_PRIVATE_BEGRIFFE`` (lines or ";"), case-insensitive,
+2. Private terms from the environment variable ``SDS_PRIVATE_BEGRIFFE`` (lines or ";", or one line
+   "base64:<data>" with the base64-encoded list), case-insensitive,
    whole words only. Used by CI with a secret; the term itself is never printed.
 3. Metadata in binary files: text chunks and EXIF in PNG, EXIF in JPEG, author in PDF and Office files.
 4. Vocabulary of test data: every word (three letters or more) in strings of tests, test-run modules,
@@ -23,6 +24,7 @@ Checks every tracked file under ROOT (``git ls-files``; without git every file):
 Output: one line per finding, ``path:line: kind`` (for vocabulary also the word, which is in the
 public diff anyway). Exit code 1 when anything was found.
 """
+import base64
 import io
 import os
 import re
@@ -124,8 +126,17 @@ def pattern_findings(text, python=False):
                 yield number, kind
 
 
+def term_source():
+    """Term list from the environment. A value "base64:<data>" holds the list base64-encoded on one line,
+    so GitHub masks only that line in public logs instead of every single term wherever it appears."""
+    value = os.environ.get(ENV_TERMS, "").strip()
+    if value.startswith("base64:"):
+        return base64.b64decode(value[len("base64:"):]).decode("utf-8-sig")
+    return value
+
+
 def private_terms():
-    raw = re.split(r"[;\n]", os.environ.get(ENV_TERMS, ""))
+    raw = re.split(r"[;\n]", term_source())
     terms = sorted({t.strip().lower() for t in raw if t.strip() and not t.strip().startswith("#")})
     letters = "a-z0-9äöüß"
     return [re.compile(rf"(?<![{letters}]){re.escape(t)}(?![{letters}])") for t in terms]
