@@ -1,0 +1,88 @@
+name: Quick run of selected test modules
+# Diagnosis only: a green quick run never replaces the full test workflow, which alone counts for a merge.
+# Two ways to start it:
+# - Draft pull requests: list modules in tests/ci-modules.txt (one per line, # for comments).
+#   The file must be empty again before the pull request is ready for review (checked in test.yml).
+# - Manually (write access): Actions > this workflow > Run workflow, or
+#   gh workflow run test-modules.yml --ref <branch> -f modules="test_a test_b*" -f os=windows
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ['tests/ci-modules.txt']
+  workflow_dispatch:
+    inputs:
+      modules:
+        description: Test modules, separated by spaces (file names or patterns such as test_ocr*)
+        required: true
+        type: string
+      os:
+        description: Runner
+        type: choice
+        options: [both, windows, linux]
+        default: both
+      repeat:
+        description: Consecutive runs (1 to 10)
+        type: number
+        default: 1
+
+concurrency:
+  group: sds-modules-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    outputs:
+      modules: ${{ steps.pick.outputs.modules }}
+      matrix: ${{ steps.pick.outputs.matrix }}
+      repeat: ${{ steps.pick.outputs.repeat }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        env:
+          INPUT_MODULES: ${{ inputs.modules }}
+          INPUT_OS: ${{ inputs.os }}
+          INPUT_REPEAT: ${{ inputs.repeat }}
+        run: python scripts/ci_module_selection.py >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: select
+    if: needs.select.outputs.modules != ''
+    timeout-minutes: 45
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.select.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Qt system libraries on Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libegl1 libhunspell-1.7-0
+      - name: Provide Windows fonts for Qt offscreen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: '"QT_QPA_FONTDIR=$env:WINDIR\Fonts" >> $env:GITHUB_ENV'
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - name: Selected modules in fresh processes
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+          SDS_CI_MODULES: ${{ needs.select.outputs.modules }}
+          SDS_CI_REPEAT: ${{ needs.select.outputs.repeat }}
+        run: |
+          read -r -a modules <<< "$SDS_CI_MODULES"
+          for run in $(seq 1 "$SDS_CI_REPEAT"); do
+            echo "::group::Run $run of $SDS_CI_REPEAT"
+            python scripts/run_test_modules.py --jobs auto "${modules[@]}"
+            echo "::endgroup::"
+          done

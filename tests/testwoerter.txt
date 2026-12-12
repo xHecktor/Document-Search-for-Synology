@@ -2703,6 +2703,7 @@ löst
 lücke
 lücken
 lüdenscheidt
+mac
 machen
 machine
 maentel
@@ -4890,6 +4891,7 @@ wohnung
 wordlist
 wordmenu
 workflow
+workflows
 workingsetsize
 wortanfang
 wortdaten
