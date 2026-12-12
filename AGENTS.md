@@ -1,0 +1,84 @@
+# Instructions for agents and contributors
+
+This file applies to every AI agent and every person who changes this repository, whichever tool
+they use. `CLAUDE.md` and similar files only point here.
+
+## Roles
+
+- **Maintainer** (repository owner): decides, approves merges into `main`, runs acceptance test runs
+  on Windows against a real NAS.
+- **Lead**: an AI agent or person the maintainer appoints. Writes tasks, reviews pull requests,
+  merges part PRs into a collector branch, owns `document_search/ui/kit/`, the test-run plans in
+  `tests/fixtures/pruefplaene/`, `.github/` and `scripts/privacy_check.py`. The lead may change;
+  everything it needs from this repository is in this file.
+- **Builder**: implements a task on its own branch and opens a draft PR. Does not merge, does not
+  tag, does not push to `main`.
+
+A task reaches the builder as text from the lead or the maintainer. If something is unclear, ask in
+the PR description under "Open questions" and continue with the rest; do not guess NAS behaviour or
+API calls.
+
+## Privacy comes first
+
+This repository is public. Every push is visible at once, including work-in-progress branches.
+
+1. **No real data.** No real names, places, companies, file or folder names, host names, IP
+   addresses, user names, e-mail addresses or search words in code, tests, fixtures, docs, images,
+   commit messages or PR texts. Use reserved example values: hosts `*.example` / `*.invalid`, IPv4
+   from 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, user folder `C:\Users\example`, e-mail
+   `@example.com`, coordinates only on whole or half degrees.
+2. **Invented values are catalogued.** A new invented name goes into `tests/erfunden.txt` in the same
+   PR; ordinary words into `tests/testwoerter.txt` (`python scripts/privacy_check.py --add-words`).
+3. **Check before every push.** `start.cmd` activates the Git hook `scripts/hooks/pre-push`, which runs
+   `scripts/pre_push_check.py` on the files and commit messages of every push and stops it on a
+   finding. Where the hook is not active (agent sandboxes), run `python scripts/privacy_check.py`
+   yourself before each push. With `SDS_PRIVATE_BEGRIFFE` set, both also check private terms and never
+   print them. The workflow `privacy.yml` repeats the check on every push, pull request, issue and
+   comment, but only after publication.
+4. **No test-run output in the repository.** Reports, ZIP files, logs and screenshots from test runs
+   against a real NAS contain real file names. They never go into the repository, a commit, a PR, an
+   issue or a comment. Only invented reproductions (a test with catalogued values) and numbers.
+5. **Images** only in `docs/bilder/` (made by `scripts/github_bilder.py` from invented data) and
+   `tests/fixtures/`.
+6. **No credentials** anywhere, not even example tokens that look real.
+7. **Commit identity:** author name and e-mail of every commit are public. Use a GitHub noreply
+   address (`<id>+<user>@users.noreply.github.com`) or the identity your agent platform assigns; never
+   a private address.
+8. **If something private was pushed:** stop, do not try to hide it with further commits, report it to
+   the lead and the maintainer at once with file and line only.
+
+## Workflow
+
+- One branch per task part: `feature/<task>-<part>`. Draft PR against the branch the task names.
+- Push at least every 30 minutes and after each finished step, also unfinished and untested.
+  Message starts with `WIP <part>:`. **Never use `[skip ci]` or similar markers**: they would also skip
+  the privacy check. Tests in CI run only for pull requests that are ready for review; keep the PR a
+  draft while working and say in the PR description when the part is done.
+- **Status lives in the PR description**, updated with every push: done items (file, line), the item
+  in progress with its next step, open questions. Another session must be able to continue without
+  asking. If your tool cannot edit the description, post the status as a PR comment instead.
+- Commits, PR texts and new code comments in English.
+- `git fetch` before every push. Never rewrite pushed history of a shared branch.
+- Builders do not change `document_search/ui/kit/`, `tests/fixtures/pruefplaene/`, `.github/` or
+  `scripts/privacy_check.py`; missing building blocks or plan steps are reported in the PR.
+- `main` receives changes only by squash merge, approved by the maintainer.
+
+## Building
+
+- Before changing a window read `docs/ui-regeln.md` and `document_search/ui/kit/README.md`.
+- Whoever changes a file switches its controls to the kit and lowers the guard list
+  (`docs/ui-regeln.md`, "Umstellen beim Vorbeigehen").
+- Every function with a user interface must be checkable through the test run
+  (`start.cmd --testlauf`) in the same task (`docs/ui-regeln.md`, "Prüfbarkeit über den Testlauf").
+- User-visible changes update the manual in `docs/handbuch/` in the same task.
+- Only open-source dependencies. Do not tie solutions to Windows APIs where a cross-platform way
+  exists.
+
+## Tests
+
+- During work only the affected modules: `python scripts/run_test_modules.py <module or pattern>`.
+- Full run before the final commit of a part (mandatory):
+  `QT_QPA_PLATFORM=offscreen QT_STYLE_OVERRIDE=Fusion PYTHONFAULTHANDLER=1 python scripts/run_test_modules.py --jobs auto`
+- Time-critical modules are listed in `tests/seriell.txt`.
+- No screenshots or self-review of the UI when a test-run step can check the effect; extend the plan
+  instead. Do not load long logs into the context; raw logs stay local.

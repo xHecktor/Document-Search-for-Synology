@@ -1,11 +1,14 @@
 name: Tests, OCR and Windows installer
-# Public repository: standard runners are free, so every pull request runs Linux and Windows.
+# Public repository: standard runners are free, so every pull request runs Linux and Windows once it is
+# ready for review; draft pull requests (work in progress) skip the tests. The privacy check lives in
+# privacy.yml and runs on every push.
 # The installer is built for release tags, manual runs and pull requests labelled release-preflight.
 on:
   push:
     branches: [main]
     tags: ['v*']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 concurrency:
@@ -16,20 +19,8 @@ permissions:
   contents: read
 
 jobs:
-  privacy:
-    # Private terms come from a repository secret; pull requests from forks get only the general patterns.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Check for private data
-        run: python scripts/privacy_check.py
-        env:
-          SDS_PRIVATE_BEGRIFFE: ${{ secrets.SDS_PRIVATE_BEGRIFFE }}
-
   test:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     timeout-minutes: ${{ matrix.os == 'windows-latest' && 60 || 45 }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -84,6 +75,7 @@ jobs:
             dist/prototype-demo.png
 
   ocr-integration:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -124,7 +116,7 @@ jobs:
     # Only deliberately labelled release-preparation PRs build an installer.
     # Publication still requires a release tag and all existing safety gates.
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'release-preflight'))
-    needs: [privacy, test, ocr-integration]
+    needs: [test, ocr-integration]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -161,7 +153,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [privacy, test, ocr-integration, windows-installer]
+    needs: [test, ocr-integration, windows-installer]
     runs-on: ubuntu-latest
     permissions:
       contents: write

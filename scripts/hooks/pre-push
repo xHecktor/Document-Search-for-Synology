@@ -1,0 +1,11 @@
+#!/bin/sh
+# Privacy check before every push (see scripts/pre_push_check.py).
+root=$(git rev-parse --show-toplevel)
+for python in "$root/.venv/Scripts/python.exe" "$root/.venv/bin/python"; do
+    [ -x "$python" ] && exec "$python" "$root/scripts/pre_push_check.py" "$@"
+done
+for python in python3 python py; do
+    command -v "$python" >/dev/null 2>&1 && exec "$python" "$root/scripts/pre_push_check.py" "$@"
+done
+echo "Privacy check: no Python found, push stopped." >&2
+exit 1
