@@ -149,6 +149,7 @@ aggregate
 aggregates
 ago
 agpl
+agree
 agreed
 agreements
 ailleurs
@@ -871,6 +872,7 @@ configfile
 confirmations
 conn
 connectionstate
+consecutive
 constructing
 contain
 contarct
@@ -4442,6 +4444,7 @@ uninterrupted
 universes
 unix
 unklar
+unlesbar
 unlesbare
 unlesbaren
 unlesbarer

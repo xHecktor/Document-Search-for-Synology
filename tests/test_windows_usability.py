@@ -1,7 +1,6 @@
 """Regression cases from the 0.17.1 Windows screenshots; synthetic data only."""
 import os
 import tempfile
-import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -20,6 +19,7 @@ from document_search.search.models import SearchHit
 from document_search.errors import UserCancelled
 from tests import test_ui
 from tests.test_client import hit
+from tests.waiting import wait_for
 
 
 class MainUsabilityTests(unittest.TestCase):
@@ -162,11 +162,8 @@ class PdfUsabilityTests(unittest.TestCase):
         self.temp.cleanup()
 
     def wait(self):
-        deadline = time.monotonic() + 10
-        while self.dialog.worker and time.monotonic() < deadline:
-            self.app.processEvents()
-            QTest.qWait(5)
-        self.assertIsNone(self.dialog.worker)
+        wait_for(lambda: self.dialog.worker is None,
+                         state=lambda: f"worker={self.dialog.worker}, status={self.dialog.status.text()}")
 
     def test_scan_is_saved_and_loads_after_window_restart_without_reopening_pdfs(self):
         from tests.test_pdf_audit import fixture

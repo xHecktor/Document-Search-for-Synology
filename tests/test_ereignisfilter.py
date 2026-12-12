@@ -15,6 +15,7 @@ from document_search.config.settings import Config
 from document_search.ui.document_preview import DocumentPreview
 from document_search.ui.window_input import application_filters
 from tests.main_parts_fixture import composition
+from tests.waiting import wait_for, wait_for_stable
 
 
 class EventFilterTests(unittest.TestCase):
@@ -104,7 +105,7 @@ class EventFilterTests(unittest.TestCase):
         for name in dialog._page_hosts:
             ensure_page(dialog, name)
         dialog.show()
-        QTest.qWait(50)
+        wait_for(lambda: not dialog._frame_pending)
         dialog.reject()
         owner.finish_settings(dialog, dialog.result())
         labels = len(dialog.findChildren(QLabel))
@@ -112,7 +113,7 @@ class EventFilterTests(unittest.TestCase):
             current = owner.prepare_settings('processing')
             self.assertIs(current, dialog)
             current.show()
-            QTest.qWait(10)
+            wait_for(lambda: not current._frame_pending)
             self.assertEqual(len(current.findChildren(QLabel)), labels)
             current.reject()
             owner.finish_settings(current, current.result())
@@ -121,7 +122,7 @@ class EventFilterTests(unittest.TestCase):
         from document_search.ui.settings_pages import PAGES, ensure_page
 
         owner = composition(self)
-        QTest.qWait(150)
+        wait_for(lambda: not owner.jobs)
         self.assertIsNone(owner.settingsFlow.cached_dialog)
         dialog = owner.prepare_settings('programs')
         self.assertEqual(dialog._built_pages, {'programs'})
@@ -264,8 +265,10 @@ class AcceptanceMetricTests(unittest.TestCase):
         dialog=PdfAuditDialog(self.root/'audit.sqlite',self.window.layout_settings,self.window)
         self.addCleanup(dialog.close)
         dialog.resize(900,560);dialog.show()
-        for _ in range(20):self.app.processEvents();QTest.qWait(1)
         pane=dialog.page_preview.preview
+        wait_for_stable(lambda: (dialog.size(), dialog.page_preview.size(),
+                                 pane.pane_header.geometry(), pane.notice.geometry(), pane.message.geometry()),
+                        ready=lambda: dialog._build_complete and dialog.isVisible())
         for widget in (pane.pane_header,pane.notice,pane.message):
             if not widget.isVisible():continue
             point=widget.mapTo(dialog,QPoint())

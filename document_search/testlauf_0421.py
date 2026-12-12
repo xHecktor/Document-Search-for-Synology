@@ -12,14 +12,22 @@ def settings_height_step(runner, page):
     dialog = window.prepare_settings(page)
     runner.surface_dialogs.add(dialog)
     dialog.show()
+    previous = None
 
     def ready():
+        nonlocal previous
         if page in dialog._page_errors:
             raise dialog._page_errors[page]
         if page not in dialog._built_pages or dialog._frame_pending:
+            previous = None
+            return False
+        # Scroll-area and height-for-width updates can still be queued after reveal.
+        geometry = settings_height(dialog._page_hosts[page])
+        if geometry != previous:
+            previous = geometry
             return False
         try:
-            runner.extra.update(settings_height(dialog._page_hosts[page]))
+            runner.extra.update(geometry)
             excess = runner.extra['scrollbarer_leerraum_unten']
             if excess > 40:
                 raise AssertionError(f'Einstellungsseite {page}: {excess} px leerer Bildlauf statt höchstens 40 px.')

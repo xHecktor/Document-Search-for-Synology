@@ -18,6 +18,7 @@ from document_search.search.term_groups import flat_order, moved, positions, sou
 
 
 from document_search.testlauf_44_b import SyntheticDictionary as _Dictionary
+from tests.waiting import wait_for
 
 
 def _setup(folder):
@@ -264,13 +265,7 @@ class FindingsTests(unittest.TestCase):
         return store, dialog
 
     def wait(self, predicate, message):
-        from document_search.testlauf_wait import wait_ms
-
-        for _ in range(250):
-            if predicate():
-                return
-            wait_ms(20)
-        self.fail(message)
+        wait_for(predicate, state=lambda: message)
 
     def test_window_and_planner_share_the_order_right_after_moving(self):
         from document_search.testlauf_44_b import _planner_follows, _shown

@@ -6,7 +6,6 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import threading
-import time
 import unittest
 from unittest.mock import patch
 from PySide6.QtCore import Qt,QSettings
@@ -21,6 +20,7 @@ from document_search.config.settings import Config
 from document_search.ui.pdf_audit_dialog import PdfAuditDialog
 from document_search.ui.pdf_audit_marks import MARK_COLUMN
 from tests.test_pdf_audit import fixture
+from tests.waiting import wait_for
 
 
 class AuditMarksTests(unittest.TestCase):
@@ -30,10 +30,8 @@ class AuditMarksTests(unittest.TestCase):
         folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup);self.root=Path(folder.name)
         self.config=Config();self.cache=self.root/'audit.sqlite'
         self.settings=QSettings(str(self.root/'layout.ini'),QSettings.Format.IniFormat)
-    def wait(self,predicate):
-        limit=time.monotonic()+15
-        while not predicate() and time.monotonic()<limit:self.app.processEvents();QTest.qWait(5)
-        self.assertTrue(predicate())
+    def wait(self, predicate):
+        wait_for(predicate)
     def dialog(self):
         dialog=PdfAuditDialog(self.cache,self.settings,config=self.config);self.addCleanup(dialog.close)
         dialog.show();return dialog

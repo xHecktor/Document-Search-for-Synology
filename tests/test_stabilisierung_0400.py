@@ -3,6 +3,7 @@ import unittest
 from document_search.testlauf import validate_plan
 from document_search.errors import ConfigurationError
 from tests.test_testlauf import UiScenarioTests as Scenario
+from tests.waiting import COMPLETION_TIMEOUT
 
 
 class StabilityTests(unittest.TestCase):
@@ -13,7 +14,7 @@ class StabilityTests(unittest.TestCase):
 
     def test_button_cancellation_and_next_search_work_in_one_plan(self):
         steps=[dict(aktion='suchwort',wert='synthetisch'),dict(aktion='suche_abbrechen'),
-            dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=3),
+            dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=COMPLETION_TIMEOUT),
             dict(aktion='pruefe',name_enthaelt='Beispiel')]
         code,report=self.run_steps(steps)
         self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
@@ -24,7 +25,7 @@ class StabilityTests(unittest.TestCase):
 
     def test_result_details_are_measured_and_closed_through_normal_button(self):
         code,report=self.run_steps([dict(aktion='suchwort',wert='Beispiel'),dict(aktion='suchen'),
-            dict(aktion='warten_bis',timeout_s=3),dict(aktion='oberflaeche',bereich='trefferstatus')])
+            dict(aktion='warten_bis',timeout_s=COMPLETION_TIMEOUT),dict(aktion='oberflaeche',bereich='trefferstatus')])
         self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
         values=report['schritte'][-1]['messwerte']
         self.assertIn('Geladen',values['status'])
@@ -40,7 +41,7 @@ class StabilityTests(unittest.TestCase):
         from unittest.mock import patch
         with patch.object(self.window.search_flow_part.related,'download_dictionary') as download:
             code,report=self.run_steps([dict(aktion='einstellung',schluessel='expand_default',wert=True),
-                dict(aktion='suchwort',wert='Rechnung'),dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=3),
+                dict(aktion='suchwort',wert='Rechnung'),dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=COMPLETION_TIMEOUT),
                 dict(aktion='oberflaeche',bereich='trefferfilter')])
         self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
         self.assertTrue(self.window.expand_check.isChecked());download.assert_not_called()

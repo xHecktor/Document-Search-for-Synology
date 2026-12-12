@@ -1,9 +1,9 @@
 """Runde L2: Rückmeldungen von Hintergrundaufgaben nach dem Schließen der Einstellungen."""
 import sys
 import threading
-import time
 import unittest
 from unittest import mock
+from tests.waiting import wait_for
 
 
 class _GatedStore:
@@ -44,15 +44,8 @@ class SettingsLifetimeTests(unittest.TestCase):
         diagnostics.add_listener(listen)
         self.addCleanup(diagnostics.remove_listener, listen)
 
-    def wait(self, condition, seconds=10):
-        from PySide6.QtWidgets import QApplication
-
-        ends = time.monotonic() + seconds
-        while not condition():
-            if time.monotonic() > ends:
-                self.fail('Zeitüberschreitung')
-            QApplication.processEvents()
-            time.sleep(.01)
+    def wait(self, condition):
+        wait_for(condition)
 
     def open_close_and_answer(self, fail):
         """Einstellungen öffnen, sofort schließen und löschen, dann antwortet die Kontenliste."""

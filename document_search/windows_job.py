@@ -67,6 +67,9 @@ def kernel():
                                                      wintypes.DWORD, ctypes.POINTER(wintypes.DWORD))),
         ("AssignProcessToJobObject", wintypes.BOOL, (wintypes.HANDLE, wintypes.HANDLE)),
         ("TerminateJobObject", wintypes.BOOL, (wintypes.HANDLE, wintypes.UINT)),
+        ("OpenProcess", wintypes.HANDLE, (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)),
+        ("IsProcessInJob", wintypes.BOOL, (wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL))),
+        ("WaitForSingleObject", wintypes.DWORD, (wintypes.HANDLE, wintypes.DWORD)),
         ("GetCurrentProcess", wintypes.HANDLE, ()),
         ("CloseHandle", wintypes.BOOL, (wintypes.HANDLE,)),
     ):
@@ -115,19 +118,63 @@ class WindowsJob:
         api = kernel()
         checked(api.AssignProcessToJobObject(self.handle, api.GetCurrentProcess()))
 
-    def terminate_and_wait(self, timeout):
+    def accounting(self):
+        counts = Accounting()
+        checked(kernel().QueryInformationJobObject(
+            self.handle, 1, ctypes.byref(counts), ctypes.sizeof(counts), None))
+        return counts
+
+    def process_ids(self):
         api = kernel()
-        checked(api.TerminateJobObject(self.handle, 1))
-        deadline = monotonic() + timeout
-        accounting = Accounting()
+        capacity = max(1, self.accounting().ActiveProcesses)
         while True:
-            checked(api.QueryInformationJobObject(
-                self.handle, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None))
-            if not accounting.ActiveProcesses:
-                return
-            if monotonic() >= deadline:
-                raise TimeoutError("Der Windows-Prozessbaum ist noch aktiv.")
-            sleep(.02)
+            class ProcessList(ctypes.Structure):
+                _fields_ = [('assigned', wintypes.DWORD), ('listed', wintypes.DWORD),
+                            ('ids', ctypes.c_size_t * capacity)]
+
+            processes = ProcessList()
+            if api.QueryInformationJobObject(self.handle, 3, ctypes.byref(processes), ctypes.sizeof(processes), None):
+                return processes.ids[:processes.listed]
+            error = ctypes.get_last_error()
+            if error != 234:  # ERROR_MORE_DATA: the job gained processes before the query.
+                raise ctypes.WinError(error)
+            capacity = max(capacity * 2, processes.assigned)
+
+    def terminate_and_wait(self, timeout, *, wait_for_handles=False):
+        api = kernel()
+        deadline = monotonic() + timeout
+        handles = []
+        try:
+            if wait_for_handles:
+                # Job accounting can reach zero while process termination is still
+                # releasing file handles. Open the processes before terminating them.
+                for pid in self.process_ids():
+                    handle = api.OpenProcess(0x00101000, False, pid)  # SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION
+                    if not handle:
+                        error = ctypes.get_last_error()
+                        if error == 87:  # ERROR_INVALID_PARAMETER: the process has already exited.
+                            continue
+                        raise ctypes.WinError(error)
+                    handles.append(handle)
+                    belongs = wintypes.BOOL()
+                    checked(api.IsProcessInJob(handle, self.handle, ctypes.byref(belongs)))
+                    if not belongs.value:
+                        api.CloseHandle(handles.pop())  # The PID was reused.
+            checked(api.TerminateJobObject(self.handle, 1))
+            for handle in handles:
+                milliseconds = max(0, int((deadline - monotonic()) * 1000))
+                outcome = api.WaitForSingleObject(handle, milliseconds)
+                if outcome == 258:  # WAIT_TIMEOUT
+                    raise TimeoutError("Der Windows-Prozessbaum ist noch aktiv.")
+                if outcome != 0:  # WAIT_OBJECT_0
+                    raise ctypes.WinError(ctypes.get_last_error())
+            while self.accounting().ActiveProcesses:
+                if monotonic() >= deadline:
+                    raise TimeoutError("Der Windows-Prozessbaum ist noch aktiv.")
+                sleep(.02)
+        finally:
+            for handle in handles:
+                api.CloseHandle(handle)
 
     def close(self):
         kernel().CloseHandle(self.handle)

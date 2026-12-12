@@ -6,10 +6,10 @@ from PySide6.QtCore import QRect,QRectF,QPointF,QSize,QBuffer,QByteArray,QIODevi
 from PySide6.QtGui import QImage,QPainter
 from PySide6.QtPdf import QPdfDocument,QPdfDocumentRenderOptions
 from PySide6.QtWidgets import QApplication
-from PySide6.QtTest import QTest
 from document_search.ui.pdf_viewer import PdfViewer
 from document_search.ui.render_diagnostics import aligned
 from tests.test_pdf_viewer import pages_pdf
+from tests.waiting import COMPLETION_TIMEOUT, wait_for
 
 class RenderTests(unittest.TestCase):
  @classmethod
@@ -18,10 +18,8 @@ class RenderTests(unittest.TestCase):
   document=QPdfDocument();buffer=QBuffer();buffer.setData(QByteArray(pages_pdf([['Synthetic clipping test']*20])));buffer.open(QIODevice.OpenModeFlag.ReadOnly);document.load(buffer)
   view=PdfViewer();view._test_resources=(document,buffer);view.setDocument(document);view.document_changed();view.resize(2560,1440);view.show();view.setZoomFactor(2)
   self.addCleanup(lambda:(view.prepare_close(),view.close(),document.close()));return view
- def wait(self,predicate,limit=2):
-  deadline=time.monotonic()+limit
-  while not predicate() and time.monotonic()<deadline:self.app.processEvents();QTest.qWait(5)
-  self.assertTrue(predicate())
+ def wait(self, predicate, limit=COMPLETION_TIMEOUT):
+  wait_for(predicate, limit)
  def test_target_survives_missing_overview_and_cache_pressure(self):
   view=self.view();view.CACHE_BYTES=32*1024*1024;image=QImage(512,512,QImage.Format.Format_RGB32);image.fill(Qt.GlobalColor.white)
   for page in range(32):view.store_image((view.generation,900+page,2048,2048,0,0),image.copy())

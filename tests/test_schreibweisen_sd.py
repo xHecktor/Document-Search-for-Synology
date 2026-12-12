@@ -10,6 +10,7 @@ import unittest
 
 from tests.test_nachtrag_42_r import window_runner
 from tests.test_suchwoerter_sb import needs_hunspell
+from tests.waiting import wait_for
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / 'tests/fixtures/pruefplaene/0490-schreibweisen.json'
@@ -209,12 +210,7 @@ class SlotReportTests(unittest.TestCase):
         return events, slots
 
     def wait_for(self, predicate):
-        import time
-
-        until = time.monotonic() + 5
-        while not predicate() and time.monotonic() < until:
-            time.sleep(.01)
-        self.assertTrue(predicate())
+        wait_for(predicate)
 
     def test_slot_patch_is_removed_after_the_step(self):
         from document_search.api.transport import HttpsTransport

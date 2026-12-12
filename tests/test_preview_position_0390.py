@@ -4,9 +4,9 @@ from pathlib import Path
 from PySide6.QtCore import Qt,QSettings,QPointF,QPoint
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtWidgets import QApplication,QTableWidgetItem,QAbstractItemView
-from PySide6.QtTest import QTest
 from pypdf import PdfWriter
 from pypdf.generic import DictionaryObject,NameObject,ArrayObject,FloatObject,TextStringObject,DecodedStreamObject
+from tests.waiting import wait_for
 
 def positioned_pdf(page_count=5):
  writer=PdfWriter()
@@ -21,10 +21,8 @@ def positioned_pdf(page_count=5):
 class PositionPreviewTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
- def wait(self,predicate):
-  end=time.monotonic()+10
-  while not predicate() and time.monotonic()<end:self.app.processEvents();QTest.qWait(5)
-  self.assertTrue(predicate())
+ def wait(self, predicate):
+  wait_for(predicate)
  def pane(self,folder,key):
   from document_search.ui.document_preview import DocumentPreview
   from document_search.preview.reader import Preview

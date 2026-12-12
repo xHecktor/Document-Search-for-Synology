@@ -1,11 +1,9 @@
 """Real Qt folder navigation with synthetic NAS responses and real worker tasks."""
 
 import threading
-import time
 import unittest
 from unittest.mock import patch
 from PySide6.QtCore import QThreadPool, QEvent, Qt
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget, QDialog
 
 from document_search.config.settings import Config
@@ -13,6 +11,7 @@ from document_search.errors import ConfigurationError
 from document_search.ui.dialogs import SettingsDialog
 from document_search.ui.nas_folder_dialog import NasFolderDialog
 from document_search.ui.storage_controller import StorageController
+from tests.waiting import wait_for
 
 
 class FolderService:
@@ -65,11 +64,7 @@ class NasFoldersUiTests(unittest.TestCase):
                                        self.controller.cancel_task, self.host.settings_dialog)
 
     def wait(self, predicate):
-        deadline = time.monotonic() + 5
-        while not predicate() and time.monotonic() < deadline:
-            self.app.processEvents()
-            QTest.qWait(5)
-        self.assertTrue(predicate())
+        wait_for(predicate)
 
     def tearDown(self):
         if self.host.service.release:

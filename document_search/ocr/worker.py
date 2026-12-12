@@ -3,12 +3,31 @@ from document_search import console_process
 
 
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 from time import perf_counter
 from ..pdf_audit.resource_limit import limit_memory
 from .discovery import environment, prepare_external_loader
+
+WORKER_MEMORY = 3 * 1024**3
+JOB_NAME_ENV = 'SDS_OCR_WORKER_JOB'
+
+
+def job_join_report(result):
+    return Path(result).with_suffix('.joined')
+
+
+def isolate_worker(result):
+    name = os.environ.pop(JOB_NAME_ENV, '')
+    if os.name == 'nt' and name:
+        from ..windows_job import WindowsJob
+
+        WindowsJob.join_current_process(name)
+        job_join_report(result).touch()
+        return True
+    return limit_memory(memory_bytes=WORKER_MEMORY, kill_children=True)
 
 
 def run_with_page_progress(command, directory, env):
@@ -71,7 +90,7 @@ def run_job(job_file, result_file):
     result = {"code": -1}
     prepare_external_loader()
     try:
-        if not limit_memory(memory_bytes=3 * 1024**3, kill_children=True):
+        if not isolate_worker(result_file):
             raise ValueError("Process isolation unavailable")
         raw = Path(job_file).read_bytes()
         if len(raw) > 1024**2:

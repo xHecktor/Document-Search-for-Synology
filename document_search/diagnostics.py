@@ -83,7 +83,8 @@ FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "que
           # Teil Q-c: app_ready (Importe, Bootstrap, mit oder ohne Startbild).
           "imports_ms", "bootstrap_ms", "startbild",
           # Abnahme L: Speichergrenze und Abbruch schließt die Verbindung (Punkt 6, 8a).
-          "aborted", "open_reads", "used_bytes", "limit_bytes"} | SEARCH_LOAD_FIELDS
+          "aborted", "open_reads", "used_bytes", "limit_bytes",
+          "worker_joined", "active_processes", "total_processes"} | SEARCH_LOAD_FIELDS
 # Teil P3: diese Felder nur als Ja/Nein, nie als Text (kein Kennwort, kein Benutzername).
 BOOLEAN_FIELDS = frozenset({"user", "password"})
 

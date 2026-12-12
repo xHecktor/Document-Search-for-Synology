@@ -1,13 +1,13 @@
 """Widget-independent lifecycle tests using real cooperative Qt threads."""
 
 import threading
-import time
 import unittest
 from unittest.mock import patch
 from PySide6.QtCore import QThread
 from PySide6.QtTest import QTest, QSignalSpy
 from PySide6.QtWidgets import QApplication
 from document_search.ui.diagnostic_jobs import DiagnosticJobs, JobState
+from tests.waiting import wait_for
 
 
 class DiagnosticJobTests(unittest.TestCase):
@@ -26,10 +26,7 @@ class DiagnosticJobTests(unittest.TestCase):
         self.app.processEvents()
 
     def wait(self, predicate):
-        until = time.monotonic()+5
-        while not predicate() and time.monotonic() < until:
-            QTest.qWait(5)
-        self.assertTrue(predicate())
+        wait_for(predicate)
 
     def test_one_worker_progress_main_thread_and_actual_end_before_new_start(self):
         entered = threading.Event()

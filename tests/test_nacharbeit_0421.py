@@ -11,6 +11,7 @@ from document_search.drive.paths import PathMapping
 from document_search.drive.share_probe import ShareProbe
 from document_search.ui.settings_pages import PAGES
 from tests import test_baukasten_testlauf as scenario
+from tests.waiting import wait_for
 
 
 class MaintenanceTests(unittest.TestCase):
@@ -34,6 +35,25 @@ class MaintenanceTests(unittest.TestCase):
                     self.assertGreaterEqual(max(cell['breite'] for cell in schedule['elemente']), 160)
                     self.assertLess(schedule['hoehe'], 120)
 
+    def test_storage_geometry_waits_for_deferred_layout(self):
+        from document_search import testlauf_0421
+
+        measure = testlauf_0421.settings_height
+        samples = []
+
+        def measure_layout(host):
+            geometry = measure(host)
+            if not samples:
+                geometry['scrollbarer_leerraum_unten'] = 74
+            samples.append(geometry)
+            return geometry
+
+        with patch.object(testlauf_0421, 'settings_height', side_effect=measure_layout):
+            code, report = self.run_steps([dict(aktion='einstellungen_hoehe', seite='storage')])
+        self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
+        self.assertGreaterEqual(len(samples), 3)
+        self.assertEqual(samples[-2], samples[-1])
+
     def test_reopening_storage_reuses_inventory_and_same_target_probe(self):
         window = self.window
         mappings = tuple(PathMapping('/' + name, r'C:\Synthetisch') for name in ('Alpha', 'Beta'))
@@ -41,15 +61,12 @@ class MaintenanceTests(unittest.TestCase):
         window.service.config = window.config = config
 
         def drained():
-            deadline = monotonic() + 6
-            while window.jobs and monotonic() < deadline:
-                QTest.qWait(20)
-            self.assertFalse(window.jobs)
+            wait_for(lambda: not window.jobs, state=lambda: f'jobs={len(window.jobs)}')
 
         def open_storage():
             dialog = window.prepare_settings('storage')
             dialog.show()
-            QTest.qWait(120)
+            wait_for(lambda: not dialog._frame_pending)
             drained()
             return dialog
 

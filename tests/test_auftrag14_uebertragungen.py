@@ -5,12 +5,10 @@ import json
 from pathlib import Path
 import tempfile
 import threading
-import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from PySide6.QtCore import QTimer, Qt
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from document_search.api.client import DsmClient,Session
 from document_search.api.file_station import FileStation
@@ -22,12 +20,11 @@ from document_search.search.service import SearchResults
 from document_search.transfer_progress import report
 from document_search.transfers import TransferManager,TERMINAL
 from tests import test_ui as fixture
+from tests.waiting import wait_for
 
 class SharedAcquisitionTests(unittest.TestCase):
     def wait(self, predicate):
-        until=time.monotonic()+3
-        while not predicate() and time.monotonic()<until:time.sleep(.005)
-        self.assertTrue(predicate())
+        wait_for(predicate)
     def test_identical_consumers_share_job_and_one_waiter_cannot_cancel_another(self):
         manager=TransferManager();release=threading.Event();started=threading.Event();calls=[]
         first,second=threading.Event(),threading.Event()

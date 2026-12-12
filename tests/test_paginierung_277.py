@@ -42,12 +42,24 @@ class PaginationStabilityTests(unittest.TestCase):
             if offset>=102 and blocked[0]:raise ConfigurationError('Synthetische Unterbrechung.')
             return page(rows[offset:offset+json.loads(values['size'])],90000)
         self.backend.post=post
+        window = self.window
+        progress = window.search_flow_part.search_progress
+
+        def idle():
+            return not window.jobs and not progress.loading and not progress.prefetch_pending
+
+        def pagination_state():
+            return (f'end_state={progress.end_state}, paused={progress.paused}, jobs={len(window.jobs)}, '
+                    f'loading={progress.loading}, prefetch_pending={progress.prefetch_pending}, '
+                    f'count_state={progress.count_state}, stalled_offset={progress.stalled_offset}, '
+                    f'step_done={progress.step_done}, memory_full={progress.memory_full}, offsets={offsets}')
+
         self.window.search_input.setText('first');self.window.search_button.click()
-        self.wait(lambda:self.window.paused and not self.window.jobs)
+        self.wait(lambda: progress.paused and idle(), state=pagination_state)
         saved=self.window.stalled_offset;self.assertEqual(saved,102)
         self.assertNotIn('Universal Search, Abrufstatus: vollständig',self.window.result_status.extra)
         blocked[0]=False;self.window.resume_loading()
-        self.wait(lambda:self.window.end_state=='observed' and not self.window.jobs)
+        self.wait(lambda: progress.end_state == 'observed' and idle(), state=pagination_state)
         self.assertEqual(offsets.count(saved),2);self.assertEqual(len(self.window.model.rows),250)
 
     def test_reordered_repeated_page_pauses_without_duplicate_append(self):

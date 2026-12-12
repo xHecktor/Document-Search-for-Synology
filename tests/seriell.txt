@@ -18,4 +18,5 @@ test_paginierung_277.py  # misst die 250-ms-Grenze zwischen GUI-Takten
 test_terms_0391.py  # misst Aufbau und Suche mit 150.000 Wörterbucheinträgen
 test_startbild_plan_0500c.py  # misst Schließen und Startdauer über eigene Prozesse
 test_sortierung_34.py  # misst die Zeit bis zum ersten Bild der Einstellungen (400 ms, Auftrag 44 S)
+test_auftrag_41.py  # measures 50 ms typing latency and 100 ms GUI heartbeat limits
 test_auftrag44_v4.py  # Dauer des Sprungs zu einem Wort in 100.000 Wörtern, größter Hänger

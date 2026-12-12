@@ -3,9 +3,9 @@ from dataclasses import replace
 import json
 import unittest
 from PySide6.QtCore import Qt
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox
 from tests import test_ui
+from tests.waiting import wait_for_stable
 from document_search.search.nas_query import NasQuery
 from document_search.search.result_filters import ResultFilters
 from document_search.search.criteria import encode
@@ -71,11 +71,12 @@ class WorkspaceTests(unittest.TestCase):
                   (w.refine_button,w.all_filters_button,w.saved_button)]
         conditions = tuple(dict(field='SYNOMDTitle',operator='contains',value=f'item {i}',end='') for i in range(30))
         w.nas_filters.set_conditions(conditions)
-        QTest.qWait(50)
+        bar = w.chip_bar
+        wait_for_stable(lambda: tuple(chip.geometry() for chip in bar.chips),
+                        ready=lambda: bool(bar.chips) and bar.expand_button.isVisible())
         after = [b.mapTo(w, b.rect().topLeft()) for b in
                  (w.refine_button,w.all_filters_button,w.saved_button)]
         self.assertEqual(before, after)
-        bar = w.chip_bar
         self.assertTrue(any(not c.isVisible() for c in bar.chips))
         self.assertIn('ausgeblendet', bar.expand_button.text())
         original = w.prepared_query()
@@ -145,14 +146,15 @@ class WorkspaceTests(unittest.TestCase):
         self.transport.responses = [page([hit()])]
         self.window.search_input.setText('invoice')
         self.window.start_search()
-        self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending, 10)
+        self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
         self.window.nas_filters.set_conditions(tuple(dict(field='SYNOMDTitle', operator='contains',value='Condition '+str(i),end='') for i in range(20)))
         self.window.preview_button.setChecked(False)
         self.window.filter_button.setChecked(False)
         self.app.processEvents()
-        self.window.resize(640,360); QTest.qWait(60)
-        self.window.resize(640,360); QTest.qWait(60)
-        self.window.resize(640,360); QTest.qWait(60)
+        self.window.resize(640, 360)
+        wait_for_stable(lambda: (self.window.size(), self.window.minimumSizeHint(),
+                                 self.window.results_heading.geometry(), self.window.chip_bar.geometry()),
+                        ready=self.window.chip_bar.expand_button.isVisible)
         self.assertLessEqual(self.window.height(),360)
         self.assertLessEqual(self.window.width(),640)
         self.assertGreater(self.window.results_heading.width(),0)
@@ -163,6 +165,8 @@ class WorkspaceTests(unittest.TestCase):
         from document_search.ui.demo import DemoService
         from document_search.config.settings import Config, SettingsStore
         from pathlib import Path
+        from shiboken6 import delete
+
         config = Config()
         demo = MainWindow(config, SettingsStore(Path(self.directory.name)/'demo.json'),service=DemoService(config),demo=True)
         try:
@@ -171,7 +175,9 @@ class WorkspaceTests(unittest.TestCase):
             self.assertIn('keine NAS-Verbindung', demo.account_controls.button.toolTip())
             self.assertTrue(demo.account_controls.button.isVisible())
         finally:
-            demo.close()
+            test_ui.UiTests.close_window(self, demo)
+            self.assertIsNone(demo._close_coordinator.trace_file)
+            delete(demo)
 
 
 class AccessEvidenceTests(unittest.TestCase):

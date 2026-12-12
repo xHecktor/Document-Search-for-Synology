@@ -4,7 +4,6 @@ from pathlib import Path
 from types import SimpleNamespace
 import tempfile
 import threading
-import time
 import unittest
 from unittest.mock import patch
 
@@ -21,6 +20,7 @@ from document_search.search.models import SearchHit, SearchPage
 from document_search.search.service import SearchResults
 from document_search.ui.demo import DemoService
 from document_search.ui.main_window import MainWindow
+from tests.waiting import wait_for
 
 
 class BatchActionsUiTests(unittest.TestCase):
@@ -65,11 +65,7 @@ class BatchActionsUiTests(unittest.TestCase):
         self.window.end_state = "observed"
 
     def wait(self, predicate):
-        end = time.monotonic() + 6
-        while not predicate() and time.monotonic() < end:
-            self.app.processEvents()
-            QTest.qWait(5)
-        self.assertTrue(predicate(), "Qt action did not finish")
+        wait_for(predicate)
 
     def tearDown(self):
         self.release.set()

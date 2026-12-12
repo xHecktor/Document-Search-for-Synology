@@ -3,6 +3,17 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.5 (not released yet)
+
+- Record whether the Windows OCR worker joined its process job and how many processes remain after cleanup.
+- Wait for Windows OCR processes to release their handles when a job is terminated.
+- Cancel deferred section scrolling when the PDF audit dialog is destroyed.
+
+## 0.45.4 (not released yet)
+
+- Check settings height after the scroll area and its layout settle.
+- Wait for Windows OCR subprocesses to exit before releasing temporary files.
+
 ## 0.45.3 (not released yet)
 
 - Isolate word-menu choices between spelling test-run steps and report checkbox states when a search does not restart.

@@ -2,7 +2,6 @@
 from pathlib import Path
 import tempfile
 import threading
-import time
 import unittest
 from unittest.mock import patch
 from dataclasses import replace
@@ -10,6 +9,7 @@ from document_search.ocr.exchange import ExchangeStore
 from document_search.pdf_audit.analyzer import analyze
 from document_search.config.settings import Config
 from tests.test_pdf_audit import fixture
+from tests.waiting import wait_for
 
 class ExternalOcrTests(unittest.TestCase):
  def setUp(self):
@@ -78,11 +78,8 @@ class ExternalUiTests(unittest.TestCase):
  def setUpClass(cls):
   from PySide6.QtWidgets import QApplication
   cls.app=QApplication.instance() or QApplication([])
- def wait(self,predicate):
-  from PySide6.QtTest import QTest
-  end=time.monotonic()+15
-  while not predicate() and time.monotonic()<end:self.app.processEvents();QTest.qWait(10)
-  self.assertTrue(predicate())
+ def wait(self, predicate):
+  wait_for(predicate)
  def test_polling_finds_results_from_all_jobs_without_a_check_button(self):
   from PySide6.QtCore import QSettings
   from document_search.ui.pdf_audit_dialog import PdfAuditDialog

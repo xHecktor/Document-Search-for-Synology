@@ -14,10 +14,10 @@ import os
 import sys
 import time
 import unittest
+from tests.waiting import wait_for
 
 
 def run_view(app, qml):
-    from PySide6.QtCore import QTimer
     from PySide6.QtQuick import QQuickView
     from shiboken6 import delete
 
@@ -30,10 +30,7 @@ def run_view(app, qml):
         load_view(view, qml, ready=lambda root: result.update(status='ready', root=root is view.rootObject()),
                   failed=lambda text: result.update(status='failed', error=text))
         result['zurueck_ms'] = round((time.perf_counter() - started) * 1000)
-        deadline = time.monotonic() + 15
-        while 'status' not in result and time.monotonic() < deadline:
-            QTimer.singleShot(20, app.quit)
-            app.exec()
+        wait_for(lambda: 'status' in result, state=lambda: view.status().name)
     finally:
         delete(view)
     result['dauer_ms'] = round((time.perf_counter() - started) * 1000)
@@ -52,8 +49,6 @@ def run_setsource(app, qml):
 def run_map(app, qml):
     from pathlib import Path
     from unittest import mock
-
-    from PySide6.QtTest import QTest
 
     from document_search.testlauf_karte_start import map_start_step
     from document_search.ui import photo_map
@@ -75,10 +70,8 @@ def run_map(app, qml):
             started = time.perf_counter()
             map_start_step(runner, verify_webview=False)
             view = window.tiles.photo_map
-            deadline = time.monotonic() + 15
             states = lambda: [e.get('state') for e in events if e['name'] == 'photo_map_load']
-            while time.monotonic() < deadline and not {'qml_ready', 'qml'} & set(states()):
-                QTest.qWait(20)
+            wait_for(lambda: {'qml_ready', 'qml'} & set(states()), state=states)
             result = dict(zustaende=states(), dauer_ms=round((time.perf_counter() - started) * 1000),
                           wurzel=view.webview is not None and view.webview.rootObject() is not None,
                           hinweis=view.notice.text(),

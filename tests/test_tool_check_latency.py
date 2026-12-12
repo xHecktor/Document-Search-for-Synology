@@ -3,14 +3,13 @@ from dataclasses import replace
 from pathlib import Path
 import tempfile
 import threading
-import time
 import unittest
 from types import SimpleNamespace
 from PySide6.QtWidgets import QApplication,QWidget
-from PySide6.QtTest import QTest
 from document_search.ui.tool_updates import ToolUpdates
 from document_search.config.settings import Config
 from document_search.external_tools import ToolInfo
+from tests.waiting import wait_for
 
 
 class CheckCacheTests(unittest.TestCase):
@@ -25,9 +24,7 @@ class CheckCacheTests(unittest.TestCase):
                 def quick_info(self,key):calls.append(threading.get_ident());return ToolInfo(key,status='Synthetic result')
             manager=ToolUpdates(window,Catalog())
             def wait():
-                deadline=time.monotonic()+3
-                while manager.busy and time.monotonic()<deadline:QTest.qWait(5)
-                self.assertFalse(manager.busy)
+                wait_for(lambda: not manager.busy)
             try:
                 manager.ensure_checked('abbyy');wait()
                 self.assertEqual(len(calls),1);self.assertNotEqual(calls[0],gui)

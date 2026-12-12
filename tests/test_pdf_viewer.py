@@ -1,5 +1,4 @@
 import io
-import time
 import unittest
 from PySide6.QtCore import Qt, QPoint, QPointF
 from PySide6.QtGui import QWheelEvent
@@ -9,6 +8,7 @@ from pypdf import PdfWriter
 from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
 from document_search.ui.preview_pane import PreviewPane
 from document_search.preview.reader import Preview
+from tests.waiting import wait_for
 
 
 def pages_pdf(lines_by_page):
@@ -107,11 +107,7 @@ class PdfViewerTests(unittest.TestCase):
         self.wait(lambda: self.pane.search_model.count() == 17)
 
     def wait(self, predicate):
-        end = time.monotonic() + 8
-        while not predicate() and time.monotonic() < end:
-            self.app.processEvents()
-            QTest.qWait(5)
-        self.assertTrue(predicate())
+        wait_for(predicate)
 
     def tearDown(self):
         self.pane.show_message("Closed")

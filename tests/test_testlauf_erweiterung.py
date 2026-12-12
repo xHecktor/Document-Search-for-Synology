@@ -4,13 +4,11 @@ import hashlib
 import json
 from pathlib import Path
 import threading
-import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QImage, QDesktopServices
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 from document_search import external, observations
 from document_search.drive.paths import Availability, ResolvedPath
@@ -20,6 +18,7 @@ from document_search.testlauf import validate_plan
 from document_search.testlauf_widgets import menu_data
 from document_search.testlauf_validation import EXTRA_KEYS
 from document_search.preview.reader import Preview
+from tests.waiting import COMPLETION_TIMEOUT, wait_for
 from tests import test_testlauf as fixture
 from tests.fakes import FakeToolCatalog
 from tests.test_pdf_viewer import pages_pdf
@@ -302,10 +301,7 @@ class ExtendedUiTests(unittest.TestCase):
                 return bool(visible) and not tiles.jobs and all(
                     tiles.image(hit) is not None or tiles.key(hit) in tiles.failures for hit in hits)
             def scroll_step(runner,current):
-                deadline=time.monotonic()+10
-                while not loaded() and time.monotonic()<deadline:
-                    QTest.qWait(20)
-                self.assertTrue(loaded(),'Kacheln vor dem Bildlauf nicht geladen')
+                wait_for(loaded, state=lambda: f'tile jobs={len(self.window.tiles.jobs)}')
                 QTimer.singleShot(0,evict)
                 return original(runner,current)
             with patch.object(ExtendedSteps,'scroll_step',scroll_step):
@@ -372,7 +368,8 @@ class ExtendedUiTests(unittest.TestCase):
         calls=[]
         def slow(hit,cancelled):
             calls.append(hit.doc_id)
-            if len(calls)==1: time.sleep(.12)
+            if len(calls) == 1 and not cancelled.wait(COMPLETION_TIMEOUT):
+                raise AssertionError('The timed-out lookup was not cancelled')
             return original(hit,cancelled)
         with patch.object(self.service,'browser_lookup',side_effect=slow),patch.object(QDesktopServices,'openUrl',return_value=True) as opened:
             code,report=self.run_steps([step('markiere_treffer',name=rows[0][0].name),
