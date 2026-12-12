@@ -44,6 +44,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: '"QT_QPA_FONTDIR=$env:WINDIR\Fonts" >> $env:GITHUB_ENV'
+      - name: Quick-run module list is empty
+        run: python scripts/ci_module_selection.py --check-empty
       - run: python -m pip install --require-hashes -r requirements.lock
       - run: python scripts/check_version.py
         env:
