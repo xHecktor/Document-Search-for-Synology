@@ -5,10 +5,10 @@ they use. `CLAUDE.md` and similar files only point here.
 
 ## Roles
 
-- **Maintainer** (repository owner): decides, approves merges into `main`, runs acceptance test runs
-  on Windows against a real NAS.
+- **Maintainer** (repository owner): decides, runs acceptance test runs on Windows against a real
+  NAS, creates tags and releases.
 - **Lead**: an AI agent or person the maintainer appoints. Writes tasks, reviews pull requests,
-  merges part PRs into a collector branch, owns `document_search/ui/kit/`, the test-run plans in
+  merges part PRs into a collector branch, squash-merges PRs into `main` (see Workflow), owns `document_search/ui/kit/`, the test-run plans in
   `tests/fixtures/pruefplaene/`, `.github/` and `scripts/privacy_check.py`. The lead may change;
   everything it needs from this repository is in this file.
 - **Builder**: implements a task on its own branch and opens a draft PR. Does not merge, does not
@@ -61,7 +61,9 @@ This repository is public. Every push is visible at once, including work-in-prog
 - `git fetch` before every push. Never rewrite pushed history of a shared branch.
 - Builders do not change `document_search/ui/kit/`, `tests/fixtures/pruefplaene/`, `.github/` or
   `scripts/privacy_check.py`; missing building blocks or plan steps are reported in the PR.
-- `main` receives changes only by squash merge, approved by the maintainer.
+- `main` receives changes only by squash merge. The lead merges after reading the diff, when the
+  privacy check and the tests on Linux and Windows are green; otherwise the maintainer decides.
+  Tags and releases stay with the maintainer.
 
 ## Building
 
