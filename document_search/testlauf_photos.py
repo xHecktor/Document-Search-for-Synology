@@ -365,9 +365,8 @@ def photo_pair_step():
     outside = replace(universal, share_path='/music/Probe.jpg', nas_path='/music/Probe.jpg')
     inside_menu = controller.result_context_menu(universal, None)
     outside_menu = controller.result_context_menu(outside, None)
-    caption = 'In Synology Photos öffnen'
-    action = next((action for action in inside_menu.actions() if action.text() == caption), None)
-    if action is None or any(action.text() == caption for action in outside_menu.actions()) or opened:
+    action = next((action for action in inside_menu.actions() if action.data() == "open_photos"), None)
+    if action is None or any(action.data() == "open_photos" for action in outside_menu.actions()) or opened:
         raise AssertionError('Photos-Menüeintrag muss lokal anhand des Bereichs erscheinen.')
     action.trigger()
     if opened != ['https://photos.example.invalid/bilder/#/shared_space/folder/17/item/42']:

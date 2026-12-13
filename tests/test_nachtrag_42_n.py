@@ -82,8 +82,8 @@ class UniversalFailureTests(unittest.TestCase):
         from document_search.testlauf_nachtrag_n import universal_failure_step
 
         values = universal_failure_step(window_runner(self))
-        self.assertEqual(values['abschnitt_universal'], 'Universal Search meldet Fehler 1600')
-        self.assertEqual(values['knopf'], 'Erneut versuchen')
+        self.assertEqual(values['abschnitt_universal'], 'Universal Search reported error 1600')
+        self.assertEqual(values['knopf'], 'Retry')
         self.assertEqual(values['drive'], 'begrenzt')
 
     def test_expansions_never_hold_the_search_open(self):

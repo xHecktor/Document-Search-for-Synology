@@ -279,6 +279,7 @@ class ResultsController(QObject):
             drive_action.setToolTip(self.services.drive.browser_session_notice(ResultsTexts.tr("Synology Drive"), hit) if drive_available else ResultsTexts.tr("No Drive route is confirmed for this NAS folder."))
             if self.services.drive.can_open_photos(hit):
                 photos_action = menu.addAction(ResultsTexts.tr("Open in Synology Photos"), lambda: self.services.drive.photos_browser(hit))
+                photos_action.setData("open_photos")
                 photos_action.setToolTip(ResultsTexts.tr("Sign in to Synology Photos in the browser first."))
             if hit.photo_coordinates:
                 from ..photo_map import embedded_map_available, show_on_map

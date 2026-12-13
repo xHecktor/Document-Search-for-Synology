@@ -98,6 +98,7 @@ class SearchActions:
                 self.search_progress.count_id = None
                 self.search_progress.count_state = 'not_requested'
                 self.search_progress.count_error = ''
+                self.search_progress.count_canceled = False
                 self.search_progress.count_resume = None
                 self.search_progress.end_state = 'not_observed'
                 self.search_progress.empty_probe = None

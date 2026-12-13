@@ -105,7 +105,6 @@
   "document_search/ui/storage_controller.py": 9,
   "document_search/ui/storage_icons.py": 5,
   "document_search/ui/storage_mappings.py": 35,
-  "document_search/ui/suggestion_popup.py": 7,
   "document_search/ui/terms_dialog.py": 28,
   "document_search/ui/theme.py": 2,
   "document_search/ui/tool_updates.py": 37,

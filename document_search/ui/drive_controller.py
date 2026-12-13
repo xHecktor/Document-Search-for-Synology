@@ -270,7 +270,8 @@ class DriveController(QObject):
             open_sections.add("universal")
         if self.enabled and self.available is not False and section_visible(0, self.outcome):
             open_sections.add("drive")
-        if section_visible(0, photos_status):
+        photos_outcome = getattr(getattr(w, "_search_progress", None), "photos_outcome", "")
+        if photos_outcome not in {"", "complete", "empty"}:
             open_sections.add("photos")
         w.proxy.set_sections(sections, statuses, titles={"drive": drive_title}, open_sections=open_sections)
         w.update_results_heading()

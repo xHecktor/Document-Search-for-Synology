@@ -189,9 +189,9 @@ class SearchFlow(QObject):
         photos = self.tasks.jobs.get(self.search_progress.photos_id)
         if photos:
             photos.cancelled.set()
-        if photos or self.search_progress.photos_status == 'läuft':
+        if photos or self.search_progress.photos_outcome == 'running':
             # Teil N1: auch ohne Auftrag in tasks.jobs nie bei „läuft“ stehen bleiben.
-            self.search_progress.photos_status = 'abgebrochen'
+            self.paging.set_photos_outcome('canceled')
         self.search_progress.photos_id = None
         if cancel_batches and defined(self.services, 'batch'):
             self.services.batch.cancel()
@@ -204,7 +204,8 @@ class SearchFlow(QObject):
             self.search_progress.count_id = None
             self.paging.cancel_native_count()
             if self.search_progress.count_state == 'pending':
-                self.search_progress.count_state = 'canceled'
+                self.search_progress.count_state = 'unavailable'
+                self.search_progress.count_canceled = True
                 self.search_progress.count_error = SearchFlowTexts.tr("Count request canceled.")
         task = self.tasks.jobs.get(self.search_progress.fetch_id)
         if task:
@@ -391,6 +392,7 @@ class SearchFlow(QObject):
         self.search_progress.count_id = None
         self.search_progress.count_state = 'not_requested'
         self.search_progress.count_error = ''
+        self.search_progress.count_canceled = False
         self.search_progress.count_resume = None
         self.search_progress.end_state = 'not_observed'
         self.search_progress.empty_probe = None
@@ -409,7 +411,7 @@ class SearchFlow(QObject):
         self.search_progress.query_context_id = active.context_id
         self.search_progress.query_context_serial = 0
         self.search_progress.paused = False
-        self.search_progress.photos_status = ''
+        self.paging.set_photos_outcome('')
         if hasattr(self.runtime, 'prepare_account_search'):
             self.runtime.prepare_account_search(photos=query.photos)
             self.controls.filters.set_search_accounts(self.runtime.search_account_ids)

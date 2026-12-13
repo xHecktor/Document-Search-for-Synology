@@ -305,7 +305,7 @@ class QueryBarController(QObject):
                 from ...search.suggestions import history_filter_description
                 tooltip += QueryBarTexts.tr("\nResult filters: %1").replace("%1", history_filter_description(entry["result_filters"]))
             if any(needle in caption.casefold() for needle in needles):
-                proposals.append((word, 'Verlauf', {'history': entry}, caption, tooltip))
+                proposals.append((word, 'history', {'history': entry}, caption, tooltip))
         if history_only:
             self.controls.completer.update(proposals[:10])
             if not proposals:
@@ -323,7 +323,7 @@ class QueryBarController(QObject):
                 word = entry.get('nas_query', {}).get('text', entry.get('keyword', ''))
                 key = word.strip().casefold()
                 if key not in seen and any(needle in (name + ' ' + word).casefold() for needle in needles):
-                    saved.append((word, QueryBarTexts.tr("My searches"), {'saved': (name, entry)}, name))
+                    saved.append((word, "saved", {'saved': (name, entry)}, name))
                     seen.add(key)
         except (SearchError, OSError):
             pass
@@ -334,7 +334,7 @@ class QueryBarController(QObject):
                 seen.add(key)
                 history.append(proposal)
         if not history and self.runtime.config.history_enabled:
-            history.append(('', 'Verlauf', {'empty': True}, QueryBarTexts.tr("No matching searches in history")))
+            history.append(('', 'history', {'empty': True}, QueryBarTexts.tr("No matching searches in history")))
         proposals = history + saved
         if spelling_matches:
             leading = len(text) - len(text.lstrip())
@@ -346,7 +346,7 @@ class QueryBarController(QObject):
                     combined = combined[:start + leading] + candidates[0] + combined[end + leading:]
                 edits = tuple((start + leading, end + leading, candidates[0]) for start, end, candidates in corrections)
                 origins = tuple((text[start + leading:end + leading], tuple(candidates)) for start, end, candidates in corrections)
-                replacements.append((combined, 'Rechtschreibung', {'spelling': (text, combined), 'edits': edits,
+                replacements.append((combined, 'spelling', {'spelling': (text, combined), 'edits': edits,
                                                                     'origins': origins}))
             for start, end, candidates in corrections:
                 start, end = start + leading, end + leading

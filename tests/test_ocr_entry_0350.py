@@ -37,8 +37,8 @@ class EntryTests(unittest.TestCase):
             self.assertEqual(eligible(((item,local),(item,online),(item,None),(item,unknown),(item,cache),(item,smb))),(('C:/Synthetisch/a.pdf','//synthetic.invalid/share/a.pdf'),frozenset({smb.path}),4))
         for route in (None,online,unknown,cache):
             menu=self.window.result_context_menu(item,route)
-            action=next(a for a in menu.actions() if a.text()=='Process with OCR …')
-            self.assertFalse(action.isEnabled());self.assertEqual(action.toolTip(),'Nur für verifiziert lokal verfügbare PDFs.');menu.deleteLater()
+            action=next(a for a in menu.actions() if a.objectName() == 'ocr')
+            self.assertFalse(action.isEnabled());self.assertEqual(action.toolTip(),'Only for PDFs verified to be available locally.');menu.deleteLater()
     def test_file_entry_selects_exact_files_opens_step_three_and_never_scans_folders(self):
         w=self.window;root=Path(self.directory.name);paths=[pdf(root/f'synthetic-{i}.pdf',scan=True) for i in range(2)]
         rows=[(hit(path.name),ResolvedPath(str(path),True,Availability.LOCAL,drive_mapping=True)) for path in paths]

@@ -107,6 +107,6 @@ class NativeCountTests(unittest.TestCase):
                 mismatch=False,
                 count_state="unavailable",
             )
-            self.assertIn("unbekannt", widget.summary.text())
+            self.assertIn("unknown", widget.summary.text())
             widget.close()
             label.close()

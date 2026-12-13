@@ -126,11 +126,11 @@ def photos_two_searches_step(runner):
             return (f'Suche nicht fertig: läuft={flow.search_running()}, Fotos={progress.photos_status!r}, '
                     f'Auftrag={progress.photos_id}, Ereignisse={events}')
 
-        _wait(lambda: not flow.search_running() and progress.photos_status != 'läuft', 10, report)
+        _wait(lambda: not flow.search_running() and progress.photos_outcome != 'running', 10, report)
         elapsed = round((monotonic() - started) * 1000, 2)
         applied = [record for record in events if record.get('event') == 'photos_result' and record.get('outcome') == 'applied']
         photos = sum(row_hit.source == 'photos' for row_hit, _ in window.model.rows)
-        if progress.photos_status != 'vollständig' or photos != 1 or not applied:
+        if progress.photos_outcome != 'complete' or photos != 1 or not applied:
             raise AssertionError(f'Das Photos-Ergebnis der zweiten Suche muss übernommen werden: {report()}, Fotos={photos}')
         if applied[-1].get('count') != 1 or applied[-1].get('complete') is not True or applied[-1].get('errors') != 0:
             raise AssertionError(f'photos_result ohne vollständige Felder: {applied[-1]}')

@@ -506,7 +506,7 @@
     </message>
     <message>
         <location filename="../document_search/ui/batch_actions.py" line="60" />
-        <location filename="../document_search/ui/batch_actions.py" line="412" />
+        <location filename="../document_search/ui/batch_actions.py" line="411" />
         <source>Selection information</source>
         <translation>Auswahlinformationen</translation>
     </message>
@@ -567,102 +567,102 @@
         <translation>Alle Treffer der vollständig geladenen Suche; aktive Ergebnisfilter werden berücksichtigt. Dateianzahl und Gesamtgröße werden vor dem Bereitstellen bestätigt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="188" />
+        <location filename="../document_search/ui/batch_actions.py" line="187" />
         <source>Drive results are incomplete.</source>
         <translation>Drive ist unvollständig.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="190" />
+        <location filename="../document_search/ui/batch_actions.py" line="189" />
         <source>Related terms are still loading.</source>
         <translation>Ähnliche Begriffe sind noch nicht vollständig geladen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="192" />
+        <location filename="../document_search/ui/batch_actions.py" line="191" />
         <source>Loading more results is still pending.</source>
         <translation>Das Nachladen der Treffer ist offen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="196" />
+        <location filename="../document_search/ui/batch_actions.py" line="195" />
         <source>Search results still loading</source>
         <translation>Suche noch nicht vollständig geladen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="198" />
+        <location filename="../document_search/ui/batch_actions.py" line="197" />
         <source>Load for the %1 visible results</source>
         <translation>Für die %1 sichtbaren Treffer laden</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="212" />
+        <location filename="../document_search/ui/batch_actions.py" line="211" />
         <source>all currently displayed results (local result filters applied)</source>
         <translation>alle derzeit angezeigten Treffer (lokale Ergebnisfilter berücksichtigt)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="213" />
+        <location filename="../document_search/ui/batch_actions.py" line="212" />
         <source>the selected results</source>
         <translation>die markierten Treffer</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="224" />
+        <location filename="../document_search/ui/batch_actions.py" line="223" />
         <source>%v / %m files checked</source>
         <translation>%v / %m Dateien geprüft</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="227" />
+        <location filename="../document_search/ui/batch_actions.py" line="226" />
         <source>Checking files and sizes; staging has not started yet …</source>
         <translation>Dateien und Größen werden geprüft; noch keine Bereitstellung …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="266" />
+        <location filename="../document_search/ui/batch_actions.py" line="265" />
         <source>%v / %m files processed</source>
         <translation>%v / %m Dateien bearbeitet</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="304" />
+        <location filename="../document_search/ui/batch_actions.py" line="303" />
         <source>Selected files opened in File Station.</source>
         <translation>Gewählte Dateien in File Station geöffnet.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="306" />
+        <location filename="../document_search/ui/batch_actions.py" line="305" />
         <source>File action canceled.</source>
         <translation>Dateiaktion abgebrochen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="315" />
+        <location filename="../document_search/ui/batch_actions.py" line="314" />
         <source>The folder has no mapped drive, so it was opened in File Station.</source>
         <translation>Ordner ist nicht als Laufwerk verbunden, in File Station geöffnet.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="321" />
+        <location filename="../document_search/ui/batch_actions.py" line="320" />
         <source>%1 files saved</source>
         <translation>%1 Dateien gespeichert</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="350" />
+        <location filename="../document_search/ui/batch_actions.py" line="349" />
         <source>%1 of %2 processed · %3 failed. Processing the next file …</source>
         <translation>%1 von %2 bearbeitet · %3 fehlgeschlagen. Nächste Datei wird bearbeitet …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="378" />
+        <location filename="../document_search/ui/batch_actions.py" line="377" />
         <source>Job complete: %1 successful · %2 failed · %3 already local · %4 skipped · %5 duplicates.</source>
         <translation>Auftrag abgeschlossen: %1 erfolgreich · %2 fehlgeschlagen · %3 bereits lokal · %4 übersprungen · %5 doppelt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="399" />
+        <location filename="../document_search/ui/batch_actions.py" line="398" />
         <source>Job canceled: %1 successful, %2 failed. </source>
         <translation>Auftrag abgebrochen: %1 erfolgreich, %2 fehlgeschlagen. </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="400" />
+        <location filename="../document_search/ui/batch_actions.py" line="399" />
         <source>Windows may continue staging the files.</source>
         <translation>Eine Bereitstellung durch Windows kann weiterlaufen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="401" />
+        <location filename="../document_search/ui/batch_actions.py" line="400" />
         <source>Transfers with no other consumers are canceled; shared jobs are listed under Downloads.</source>
         <translation>Eigene Übertragungen werden ohne weitere Verbraucher abgebrochen; gemeinsame Aufträge stehen unter Downloads.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/batch_actions.py" line="413" />
+        <location filename="../document_search/ui/batch_actions.py" line="412" />
         <source>%1 files · %2 folders
 Known file size: %3
 %4 file sizes unknown.</source>
@@ -825,178 +825,178 @@ Bekannte Dateigröße: %3
 <context>
     <name>CountTexts</name>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="64" />
+        <location filename="../document_search/search/count_presentation.py" line="65" />
         <source>At least %1 NAS files found</source>
         <translation>mindestens %1 NAS-Dateien gefunden</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="65" />
+        <location filename="../document_search/search/count_presentation.py" line="66" />
         <source>%1 NAS files found</source>
         <translation>%1 NAS-Dateien gefunden</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="67" />
+        <location filename="../document_search/search/count_presentation.py" line="68" />
         <source>Counting in progress</source>
         <translation>Zählung läuft</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="68" />
+        <location filename="../document_search/search/count_presentation.py" line="69" />
         <source>Count canceled</source>
         <translation>Zählung abgebrochen</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="69" />
+        <location filename="../document_search/search/count_presentation.py" line="70" />
         <source>Count failed</source>
         <translation>Zählung fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="70" />
+        <location filename="../document_search/search/count_presentation.py" line="71" />
         <source>not requested</source>
         <translation>nicht angefragt</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="71" />
+        <location filename="../document_search/search/count_presentation.py" line="72" />
         <source>NAS file count unknown (%1)</source>
         <translation>NAS-Dateizahl unbekannt (%1)</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="74" />
+        <location filename="../document_search/search/count_presentation.py" line="75" />
         <source> (original search)</source>
         <translation> (Ursprungssuche)</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="79" />
+        <location filename="../document_search/search/count_presentation.py" line="80" />
         <source>Total: %1 entries (all pages loaded)</source>
         <translation>Gesamtzahl: %1 Einträge (vollständig paginiert)</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="80" />
+        <location filename="../document_search/search/count_presentation.py" line="81" />
         <source>completion of all pages not confirmed</source>
         <translation>vollständige Paginierung nicht bestätigt</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="81" />
+        <location filename="../document_search/search/count_presentation.py" line="82" />
         <source>Total unknown (%1)</source>
         <translation>Gesamtzahl unbekannt (%1)</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="85" />
+        <location filename="../document_search/search/count_presentation.py" line="86" />
         <source>in progress</source>
         <translation>laufend</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="86" />
+        <location filename="../document_search/search/count_presentation.py" line="87" />
         <source>limited</source>
         <translation>begrenzt</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="87" />
+        <location filename="../document_search/search/count_presentation.py" line="88" />
         <source>complete</source>
         <translation>vollständig</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="88" />
+        <location filename="../document_search/search/count_presentation.py" line="89" />
         <source>not yet confirmed</source>
         <translation>noch nicht bestätigt</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="90" />
-        <location filename="../document_search/search/count_presentation.py" line="126" />
+        <location filename="../document_search/search/count_presentation.py" line="91" />
+        <location filename="../document_search/search/count_presentation.py" line="127" />
         <source>Universal Search: %1</source>
         <translation>Universal Search: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="91" />
+        <location filename="../document_search/search/count_presentation.py" line="92" />
         <source>Universal Search loaded: %1 files, %2 folders</source>
         <translation>Universal Search geladen: %1 Dateien, %2 Ordner</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="93" />
+        <location filename="../document_search/search/count_presentation.py" line="94" />
         <source>Universal Search, loading status: %1</source>
         <translation>Universal Search, Abrufstatus: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="96" />
+        <location filename="../document_search/search/count_presentation.py" line="97" />
         <source>Shared with me</source>
         <translation>Für mich freigegeben</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="97" />
+        <location filename="../document_search/search/count_presentation.py" line="98" />
         <source>%1: %2 files, %3 folders loaded</source>
         <translation>%1: %2 Dateien, %3 Ordner geladen</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="99" />
+        <location filename="../document_search/search/count_presentation.py" line="100" />
         <source>Drive, %1</source>
         <translation>Drive, %1</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="100" />
+        <location filename="../document_search/search/count_presentation.py" line="101" />
         <source>Drive, loading status: %1</source>
         <translation>Drive, Abrufstatus: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="102" />
+        <location filename="../document_search/search/count_presentation.py" line="103" />
         <source>Photos: %1 results, %2</source>
         <translation>Fotos: %1 Treffer, %2</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="104" />
+        <location filename="../document_search/search/count_presentation.py" line="105" />
         <source>Loaded: %1 entries · Displayed: %2 · Hidden: %3</source>
         <translation>Geladen: %1 Einträge · Angezeigt: %2 · Ausgeblendet: %3</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="106" />
+        <location filename="../document_search/search/count_presentation.py" line="107" />
         <source>none</source>
         <translation>keine</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="107" />
+        <location filename="../document_search/search/count_presentation.py" line="108" />
         <source>Local result filters: %1</source>
         <translation>Lokale Ergebnisfilter: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="115" />
+        <location filename="../document_search/search/count_presentation.py" line="116" />
         <source>Displayed: %1 · Loaded: %2</source>
         <translation>Angezeigt: %1 · Geladen: %2</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="119" />
+        <location filename="../document_search/search/count_presentation.py" line="120" />
         <source>%1 files</source>
         <translation>%1 Dateien</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="122" />
+        <location filename="../document_search/search/count_presentation.py" line="123" />
         <source>at least %1 files</source>
         <translation>mindestens %1 Dateien</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="124" />
+        <location filename="../document_search/search/count_presentation.py" line="125" />
         <source>counting …</source>
         <translation>wird gezählt …</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="124" />
+        <location filename="../document_search/search/count_presentation.py" line="125" />
         <source>file count unknown</source>
         <translation>Dateizahl unbekannt</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="125" />
+        <location filename="../document_search/search/count_presentation.py" line="126" />
         <source>US: %1</source>
         <translation>US: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="129" />
+        <location filename="../document_search/search/count_presentation.py" line="130" />
         <source>Drive: %1 loaded</source>
         <translation>Drive: %1 geladen</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="132" />
+        <location filename="../document_search/search/count_presentation.py" line="133" />
         <source>Photos: %1</source>
         <translation>Fotos: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/search/count_presentation.py" line="134" />
+        <location filename="../document_search/search/count_presentation.py" line="135" />
         <source>%1 hidden by Related terms</source>
         <translation>%1 ausgeblendet durch Ähnliche Begriffe</translation>
     </message>
@@ -1386,7 +1386,7 @@ Bekannte Dateigröße: %3
     </message>
     <message>
         <location filename="../document_search/ui/drive_controller.py" line="266" />
-        <location filename="../document_search/ui/drive_controller.py" line="425" />
+        <location filename="../document_search/ui/drive_controller.py" line="426" />
         <source>Synology Drive</source>
         <translation>Synology Drive</translation>
     </message>
@@ -1396,97 +1396,97 @@ Bekannte Dateigröße: %3
         <translation>Für mich freigegeben</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="350" />
+        <location filename="../document_search/ui/drive_controller.py" line="351" />
         <source>%1 opened in the browser. Sign in there as “%2”, or DSM will report “Destination folder not found”.</source>
         <translation>%1 im Browser geöffnet. Dort muss „%2“ angemeldet sein, sonst meldet DSM „Zielordner nicht vorhanden“.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="399" />
+        <location filename="../document_search/ui/drive_controller.py" line="400" />
         <source>Looking up the Synology Photos link …</source>
         <translation>Synology-Photos-Link wird gesucht …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="405" />
+        <location filename="../document_search/ui/drive_controller.py" line="406" />
         <source>Not found in Synology Photos (not indexed yet?)</source>
         <translation>In Synology Photos nicht gefunden (noch nicht indiziert?)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="418" />
+        <location filename="../document_search/ui/drive_controller.py" line="419" />
         <source>Looking up the Drive link …</source>
         <translation>Drive-Link wird gesucht …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="422" />
+        <location filename="../document_search/ui/drive_controller.py" line="423" />
         <source>Found and opened only the folder in Drive. %1</source>
         <translation>Nur den Ordner in Drive gefunden und geöffnet. %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="425" />
+        <location filename="../document_search/ui/drive_controller.py" line="426" />
         <source>No unique match in Drive. Use “Show in File Station”.</source>
         <translation>In Drive nicht eindeutig gefunden. „In File Station zeigen“ verwenden.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="426" />
+        <location filename="../document_search/ui/drive_controller.py" line="427" />
         <source>Show in File Station</source>
         <translation>In File Station zeigen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="440" />
+        <location filename="../document_search/ui/drive_controller.py" line="441" />
         <source>Loading folder contents …</source>
         <translation>Ordnerinhalt wird geladen …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="443" />
+        <location filename="../document_search/ui/drive_controller.py" line="444" />
         <source>Folder contents</source>
         <translation>Ordnerinhalt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="444" />
+        <location filename="../document_search/ui/drive_controller.py" line="445" />
         <source>No entries</source>
         <translation>Keine Einträge</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="444" />
+        <location filename="../document_search/ui/drive_controller.py" line="445" />
         <source>Loading the folder contents …</source>
         <translation>Der Ordnerinhalt wird geladen …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="445" />
+        <location filename="../document_search/ui/drive_controller.py" line="446" />
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="489" />
+        <location filename="../document_search/ui/drive_controller.py" line="490" />
         <source>Loading labels …</source>
         <translation>Kennzeichnungen werden geladen …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="496" />
+        <location filename="../document_search/ui/drive_controller.py" line="497" />
         <source>Labels are only available in Drive. AND checks each label separately.</source>
         <translation>Kennzeichnungen gibt es nur in Drive. UND prüft jede Kennzeichnung einzeln.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="516" />
+        <location filename="../document_search/ui/drive_controller.py" line="517" />
         <source>Search filter: label</source>
         <translation>Suchfilter: Kennzeichnung</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="523" />
+        <location filename="../document_search/ui/drive_controller.py" line="524" />
         <source>Labels</source>
         <translation>Kennzeichnungen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="527" />
+        <location filename="../document_search/ui/drive_controller.py" line="528" />
         <source>Apply</source>
         <translation>Übernehmen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="529" />
+        <location filename="../document_search/ui/drive_controller.py" line="530" />
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="534" />
+        <location filename="../document_search/ui/drive_controller.py" line="535" />
         <source>Select no more than 100 labels.</source>
         <translation>Höchstens 100 Kennzeichnungen auswählen.</translation>
     </message>
@@ -2640,12 +2640,6 @@ Ergebniseingrenzung: %1</translation>
         <translation>Keine passenden Suchanfragen im lokalen Verlauf.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="326" />
-        <location filename="../document_search/ui/main/query_bar.py" line="568" />
-        <source>My searches</source>
-        <translation>Meine Suchen</translation>
-    </message>
-    <message>
         <location filename="../document_search/ui/main/query_bar.py" line="337" />
         <source>No matching searches in history</source>
         <translation>Keine passenden Suchen im Verlauf</translation>
@@ -2700,6 +2694,11 @@ Ergebniseingrenzung: %1</translation>
         <location filename="../document_search/ui/main/query_bar.py" line="469" />
         <source>Start search (F5)</source>
         <translation>Suche starten (F5)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/query_bar.py" line="568" />
+        <source>My searches</source>
+        <translation>Meine Suchen</translation>
     </message>
     <message>
         <location filename="../document_search/ui/main/query_bar.py" line="571" />
@@ -3326,32 +3325,32 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>In Synology Photos öffnen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/results.py" line="282" />
+        <location filename="../document_search/ui/main/results.py" line="283" />
         <source>Sign in to Synology Photos in the browser first.</source>
         <translation>Browseranmeldung bei Synology Photos nötig.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/results.py" line="287" />
+        <location filename="../document_search/ui/main/results.py" line="288" />
         <source>Show on map</source>
         <translation>Auf Karte zeigen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/results.py" line="291" />
+        <location filename="../document_search/ui/main/results.py" line="292" />
         <source>Clear selection</source>
         <translation>Auswahl aufheben</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/results.py" line="293" />
+        <location filename="../document_search/ui/main/results.py" line="294" />
         <source>Check path mapping</source>
         <translation>Pfadzuordnung prüfen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/results.py" line="302" />
+        <location filename="../document_search/ui/main/results.py" line="303" />
         <source>For locally available PDFs only</source>
         <translation>Nur für lokal verfügbare PDFs</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/results.py" line="306" />
+        <location filename="../document_search/ui/main/results.py" line="307" />
         <source>A PDF audit or OCR job is already running. Apply the selection when it finishes.</source>
         <translation>Eine PDF-Prüfung oder ein OCR-Auftrag läuft bereits. Auswahl nach dem Abschluss übernehmen.</translation>
     </message>
@@ -3419,17 +3418,17 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Angemeldet; DSM hat kein Gerätevertrauen zurückgegeben. Automatische Wiederanmeldung bleibt aus.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="153" />
+        <location filename="../document_search/ui/main/search_actions.py" line="154" />
         <source>Universal Search reported error 1600. Loaded results are retained; “Retry” repeats the request from the same position.</source>
         <translation>Universal Search meldet Fehler 1600. Geladene Treffer bleiben erhalten; „Erneut versuchen“ fragt an derselben Stelle noch einmal.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="156" />
+        <location filename="../document_search/ui/main/search_actions.py" line="157" />
         <source>LibreOffice is being checked or set up.</source>
         <translation>Die LibreOffice-Prüfung oder Einrichtung läuft.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="167" />
+        <location filename="../document_search/ui/main/search_actions.py" line="168" />
         <source>Local session removed; DSM sign-out could not be confirmed.</source>
         <translation>Lokale Sitzung entfernt; DSM-Abmeldung konnte nicht bestätigt werden.</translation>
     </message>
@@ -3685,62 +3684,62 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>DSM nicht erreichbar. Verbindung und NAS prüfen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="208" />
+        <location filename="../document_search/ui/main/search_flow.py" line="209" />
         <source>Count request canceled.</source>
         <translation>Zählabfrage abgebrochen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="279" />
+        <location filename="../document_search/ui/main/search_flow.py" line="280" />
         <source>Search canceled. Downloads and OCR will continue. Any active request ends at the network timeout at the latest.</source>
         <translation>Suche abgebrochen. Downloads und OCR laufen weiter. Eine laufende Anfrage endet spätestens mit dem Netzwerk-Timeout.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="292" />
+        <location filename="../document_search/ui/main/search_flow.py" line="293" />
         <source>Activate a NAS account before searching.</source>
         <translation>Zum Suchen zuerst ein NAS-Konto aktivieren.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="298" />
+        <location filename="../document_search/ui/main/search_flow.py" line="299" />
         <source>Enter between 1 and 1024 characters of search text.</source>
         <translation>Bitte 1 bis 1024 Zeichen als Suchtext eingeben.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="304" />
+        <location filename="../document_search/ui/main/search_flow.py" line="305" />
         <source>Enter a search term to narrow the search. Exclusions without a search term can take especially long.</source>
         <translation>Suchbegriff eingeben, um die Suche einzugrenzen. Besonders Ausschlüsse ohne Suchwort können sehr lange dauern.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="315" />
+        <location filename="../document_search/ui/main/search_flow.py" line="316" />
         <source>Check NAS search conditions: </source>
         <translation>NAS-Suchbedingungen prüfen: </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="379" />
+        <location filename="../document_search/ui/main/search_flow.py" line="380" />
         <source>Could not save search history; search is still available.</source>
         <translation>Suchverlauf konnte nicht gespeichert werden; Suche bleibt verfügbar.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="502" />
+        <location filename="../document_search/ui/main/search_flow.py" line="504" />
         <source>No cancellable job is running.</source>
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="505" />
+        <location filename="../document_search/ui/main/search_flow.py" line="507" />
         <source>Action in progress …</source>
         <translation>Aktion läuft …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="523" />
+        <location filename="../document_search/ui/main/search_flow.py" line="525" />
         <source>Check for updates first; wait while checking or installing.</source>
         <translation>Zuerst nach Updates suchen; während der Prüfung oder Installation warten.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="529" />
+        <location filename="../document_search/ui/main/search_flow.py" line="531" />
         <source>LibreOffice is being checked or set up.</source>
         <translation>Die LibreOffice-Prüfung oder Einrichtung läuft.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_flow.py" line="532" />
+        <location filename="../document_search/ui/main/search_flow.py" line="534" />
         <source>Canceled. Loaded results remain cached. Any active HTTPS request ends at the network timeout at the latest.</source>
         <translation>Abgebrochen. Geladene Treffer bleiben im Cache. Eine laufende HTTPS-Anfrage endet spätestens mit dem Netzwerk-Timeout.</translation>
     </message>
@@ -3851,24 +3850,33 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>wird gesucht …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_name_spellings.py" line="63" />
+        <location filename="../document_search/ui/main/search_name_spellings.py" line="62" />
         <source>Nothing found for “%1” itself. </source>
         <translation>Mit „%1“ selbst nichts gefunden. </translation>
     </message>
-    <message>
-        <location filename="../document_search/ui/main/search_name_spellings.py" line="65" />
-        <source>%1 with a different spelling in the filename or content.</source>
-        <translation>%1 mit abweichender Schreibweise im Namen oder Inhalt.</translation>
+    <message numerus="yes">
+        <location filename="../document_search/ui/main/search_name_spellings.py" line="64" />
+        <source>%n file(s) with a different spelling in the filename or content.</source>
+        <translation>
+            <numerusform>%n Datei mit abweichender Schreibweise im Namen oder Inhalt.</numerusform>
+            <numerusform>%n Dateien mit abweichender Schreibweise im Namen oder Inhalt.</numerusform>
+        </translation>
     </message>
-    <message>
+    <message numerus="yes">
+        <location filename="../document_search/ui/main/search_name_spellings.py" line="66" />
+        <source>%n file(s) where the word is split or spelled differently.</source>
+        <translation>
+            <numerusform>%n Datei, in der das Wort getrennt oder anders geschrieben steht.</numerusform>
+            <numerusform>%n Dateien, in denen das Wort getrennt oder anders geschrieben steht.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <location filename="../document_search/ui/main/search_name_spellings.py" line="67" />
-        <source>%1 in which %2 the word is split or spelled differently.</source>
-        <translation>%1, in %2 das Wort getrennt oder anders geschrieben steht.</translation>
-    </message>
-    <message>
-        <location filename="../document_search/ui/main/search_name_spellings.py" line="68" />
-        <source>%1 with a different spelling in the filename.</source>
-        <translation>%1 mit abweichender Schreibweise im Namen.</translation>
+        <source>%n file(s) with a different spelling in the filename.</source>
+        <translation>
+            <numerusform>%n Datei mit abweichender Schreibweise im Namen.</numerusform>
+            <numerusform>%n Dateien mit abweichender Schreibweise im Namen.</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../document_search/ui/main/search_name_spellings.py" line="211" />
@@ -3881,22 +3889,22 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Schreibweisen im Inhalt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_name_spellings.py" line="212" />
+        <location filename="../document_search/ui/main/search_name_spellings.py" line="213" />
         <source>Spellings in filenames</source>
         <translation>Schreibweisen im Dateinamen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_name_spellings.py" line="390" />
+        <location filename="../document_search/ui/main/search_name_spellings.py" line="393" />
         <source>Searching for spellings in filenames and content …</source>
         <translation>Schreibweisen im Dateinamen und im Inhalt werden gesucht …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_name_spellings.py" line="392" />
+        <location filename="../document_search/ui/main/search_name_spellings.py" line="395" />
         <source>Searching for spellings in content …</source>
         <translation>Schreibweisen im Inhalt werden gesucht …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_name_spellings.py" line="393" />
+        <location filename="../document_search/ui/main/search_name_spellings.py" line="396" />
         <source>Searching for spellings in filenames …</source>
         <translation>Schreibweisen im Dateinamen werden gesucht …</translation>
     </message>
@@ -3905,18 +3913,78 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
     <name>SearchPagingTexts</name>
     <message>
         <location filename="../document_search/ui/main/search_paging.py" line="190" />
-        <location filename="../document_search/ui/main/search_paging.py" line="307" />
-        <location filename="../document_search/ui/main/search_paging.py" line="473" />
+        <location filename="../document_search/ui/main/search_paging.py" line="338" />
+        <location filename="../document_search/ui/main/search_paging.py" line="504" />
         <source>No cancellable job is running.</source>
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_paging.py" line="309" />
+        <location filename="../document_search/ui/main/search_paging.py" line="202" />
+        <source>in progress</source>
+        <translation>läuft</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="203" />
+        <source>not available</source>
+        <translation>nicht verfügbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="204" />
+        <source>canceled</source>
+        <translation>abgebrochen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="205" />
+        <source>complete</source>
+        <translation>vollständig</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="206" />
+        <source>No matching photos in accessible areas.</source>
+        <translation>Keine passenden Fotos in den zugänglichen Bereichen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="207" />
+        <source>Loading failed</source>
+        <translation>Abruf fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="219" />
+        <source>Synology Photos is unavailable here. Check the installation and Photos version.</source>
+        <translation>Synology Photos ist hier nicht verfügbar. Installation und Photos-Version prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="220" />
+        <source>This account lacks read permission for the Photos area.</source>
+        <translation>Dieses Konto hat keine Leseberechtigung für den Photos-Bereich.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="221" />
+        <source>Sign in to DSM again for Synology Photos.</source>
+        <translation>Für Synology Photos erneut bei DSM anmelden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="222" />
+        <source>Could not read Synology Photos.</source>
+        <translation>Synology Photos konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="225" />
+        <source>incomplete · %1</source>
+        <translation>unvollständig · %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="226" />
+        <source>Result limit reached.</source>
+        <translation>Treffergrenze erreicht.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_paging.py" line="340" />
         <source>Double-click to open a result. Sorting applies to loaded results within search groups.</source>
         <translation>Doppelklick öffnet einen Treffer. Sortierung betrifft geladene Treffer innerhalb der Suchgruppen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_paging.py" line="441" />
+        <location filename="../document_search/ui/main/search_paging.py" line="472" />
         <source>DSM returned an empty results page before the reported end. Loaded results are retained. Choose “Resume loading” to retry at the same position; open the diagnostic log in Settings.</source>
         <translation>DSM liefert eine leere Treffergruppe vor dem gemeldeten Ende. Geladene Treffer bleiben erhalten. Mit „Laden fortsetzen“ an derselben Position erneut versuchen; Diagnoseprotokoll in den Einstellungen öffnen.</translation>
     </message>
@@ -3944,58 +4012,58 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Suche unvollständig für %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="146" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="147" />
         <source>failed</source>
         <translation>fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="148" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="149" />
         <source>in progress</source>
         <translation>laufend</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="150" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="151" />
         <source>canceled</source>
         <translation>abgebrochen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="153" />
-        <location filename="../document_search/ui/main/search_presentation.py" line="158" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="154" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="159" />
         <source>limited</source>
         <translation>begrenzt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="156" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="157" />
         <source>complete</source>
         <translation>vollständig</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="160" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="161" />
         <source>not yet confirmed</source>
         <translation>noch nicht bestätigt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="166" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="167" />
         <source>Hide recycle bin</source>
         <translation>Papierkorb ausblenden</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="168" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="169" />
         <source>changed search filters on loaded results</source>
         <translation>geänderte Suchfilter auf geladenen Treffern</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="172" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="173" />
         <source>Search results</source>
         <translation>Suchergebnisse</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="175" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="176" />
         <source>not searched</source>
         <translation>nicht gesucht</translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ui/main/search_presentation.py" line="176" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="177" />
         <source>%n result(s)</source>
         <translation>
             <numerusform>%n Treffer</numerusform>
@@ -4003,187 +4071,187 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="190" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="191" />
         <source>Applies to loaded results.</source>
         <translation>Gilt für die geladenen Treffer.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="192" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="193" />
         <source>Availability: %1. %2 loaded entries hidden by active result filters.</source>
         <translation>Verfügbarkeit: %1. %2 geladene Einträge durch aktive Ergebnisfilter ausgeblendet.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="202" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="203" />
         <source>incomplete: memory limit reached, narrow the search</source>
         <translation>unvollständig: Speichergrenze erreicht, Suche eingrenzen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="204" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="205" />
         <source>incomplete: the NAS returns no more results after %1, narrow the search</source>
         <translation>unvollständig: die NAS liefert nach %1 Treffern keine weiteren, Suche eingrenzen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="223" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="224" />
         <source>Loading more results …</source>
         <translation>Weitere Treffer werden geladen …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="223" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="224" />
         <source>loading …</source>
         <translation>wird geladen …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="228" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="229" />
         <source>counting native results …</source>
         <translation>native Trefferzahl wird ermittelt …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="230" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="231" />
         <source>Loading incomplete. Retry from the same position.</source>
         <translation>Abruf unvollständig. An gleicher Position erneut versuchen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="233" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="234" />
         <source>Loading stopped</source>
         <translation>Laden angehalten</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="236" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="237" />
         <source>Loading step complete</source>
         <translation>Ladeschritt fertig</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="238" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="239" />
         <source>Loading paused</source>
         <translation>Abruf pausiert</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="240" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="241" />
         <source>End of results observed</source>
         <translation>Abrufende beobachtet</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="242" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="243" />
         <source>End of results not yet confirmed</source>
         <translation>Abrufende noch nicht bestätigt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="244" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="245" />
         <source>Empty page; checking for end of results</source>
         <translation>Leere Seite; Abrufende wird geprüft</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="261" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="262" />
         <source>Next %1</source>
         <translation>Nächste %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="268" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="269" />
         <source>Retry</source>
         <translation>Erneut versuchen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="268" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="269" />
         <source>Load all</source>
         <translation>Alle laden</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="271" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="272" />
         <source>Retry Universal Search from the same position</source>
         <translation>Universal Search an derselben Stelle erneut abfragen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="272" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="273" />
         <source>Load all remaining results</source>
         <translation>Alle weiteren Treffer laden</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="275" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="276" />
         <source>More results can be loaded once the current request finishes, if another page is available.</source>
         <translation>Weitere Treffer können erst nach dem laufenden Abruf geladen werden, sofern eine weitere Seite verfügbar ist.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="283" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="284" />
         <source>Enter a search term or filter.</source>
         <translation>Suchwort oder Filter eingeben.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="288" />
-        <location filename="../document_search/ui/main/search_presentation.py" line="402" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="289" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="407" />
         <source>No cancellable job is running.</source>
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="326" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="327" />
         <source> &lt;a href="all"&gt;Load all&lt;/a&gt;</source>
         <translation> &lt;a href="all"&gt;Alle laden&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="329" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="332" />
         <source>Result filters apply to %1 of %2 results.</source>
         <translation>Trefferfilter gelten für %1 von %2 Treffern.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="331" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="335" />
         <source>%1 of %2 results are sorted.</source>
         <translation>Sortiert sind %1 von %2 Treffern.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="353" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="358" />
         <source>No results match the current result filters. Reset the result filters.</source>
         <translation>Keine Treffer entsprechen den aktuellen Trefferfiltern. Trefferfilter zurücksetzen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="355" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="360" />
         <source>No documents found. Change the search text or broaden the filters.</source>
         <translation>Keine Dokumente gefunden. Suchtext ändern oder Suchfilter lockern.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="366" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="371" />
         <source>Loading in progress</source>
         <translation>Abruf läuft</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="367" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="372" />
         <source>Loading in progress. See Details for counts by source.</source>
         <translation>Abruf läuft. Quellenspezifische Zahlen stehen unter Details.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="370" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="375" />
         <source>%v / %m files (%p%)</source>
         <translation>%v / %m Dateien (%p%)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="370" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="375" />
         <source>%v files loaded</source>
         <translation>%v Dateien geladen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="371" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="376" />
         <source>Universal Search: cached files from the original search, excluding folders and Drive.</source>
         <translation>Universal Search: zwischengespeicherte Dateien der Ursprungssuche, ohne Ordner und Drive.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="396" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="401" />
         <source>
 Universal Search, error: %1</source>
         <translation>
 Universal Search, Fehler: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="407" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="412" />
         <source>Search complete.</source>
         <translation>Suche abgeschlossen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="409" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="414" />
         <source>
 End of results observed from an empty page; native result count is evaluated independently.</source>
         <translation>
 Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausgewertet.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="412" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="417" />
         <source>%1 results, including %2 hidden by Related terms</source>
         <translation>%1 Treffer, davon %2 ausgeblendet durch Ähnliche Begriffe</translation>
     </message>
@@ -4486,6 +4554,71 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
         <location filename="../document_search/storage_status.py" line="210" />
         <source>Conflicting availability filters. Select availability once.</source>
         <translation>Widersprüchliche Verfügbarkeitsfilter. Verfügbarkeit einmal auswählen.</translation>
+    </message>
+</context>
+<context>
+    <name>SuggestionPopupTexts</name>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="42" />
+        <source>Remove this history entry</source>
+        <translation>Diesen Verlaufseintrag entfernen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="43" />
+        <source>Only entries from local history can be removed.</source>
+        <translation>Nur Einträge aus dem lokalen Verlauf können entfernt werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="45" />
+        <location filename="../document_search/ui/suggestion_popup.py" line="103" />
+        <source>Show all …</source>
+        <translation>Alle anzeigen …</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="103" />
+        <source>Show all searches …</source>
+        <translation>Alle Suchen anzeigen …</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="106" />
+        <source>Arrows select · Enter applies · Esc closes</source>
+        <translation>Pfeiltasten wählen · Enter übernimmt · Esc schließt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="107" />
+        <source>Arrows · Enter · Esc</source>
+        <translation>Pfeiltasten · Enter · Esc</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="128" />
+        <source>Did you mean</source>
+        <translation>Meinten Sie</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="129" />
+        <source>Recently searched</source>
+        <translation>Zuletzt gesucht</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="130" />
+        <source>My searches</source>
+        <translation>Meine Suchen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="139" />
+        <location filename="../document_search/ui/suggestion_popup.py" line="149" />
+        <source>Search with filters only</source>
+        <translation>Suche nur mit Filtern</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="143" />
+        <source>Enter: search for this</source>
+        <translation>Enter: danach suchen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/suggestion_popup.py" line="144" />
+        <source>saved</source>
+        <translation>gespeichert</translation>
     </message>
 </context>
 <context>

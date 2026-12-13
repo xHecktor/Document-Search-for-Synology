@@ -194,6 +194,37 @@ class SearchPaging:
         self.search_progress.load_halted = False
         self.tasks.pool.start(task)
 
+    def set_photos_outcome(self, code, message=""):
+        self.search_progress.photos_outcome = code
+        if not message:
+            message = {
+                "": "",
+                "running": SearchPagingTexts.tr("in progress"),
+                "unavailable": SearchPagingTexts.tr("not available"),
+                "canceled": SearchPagingTexts.tr("canceled"),
+                "complete": SearchPagingTexts.tr("complete"),
+                "empty": SearchPagingTexts.tr("No matching photos in accessible areas."),
+                "failed": SearchPagingTexts.tr("Loading failed"),
+            }[code]
+        self.search_progress.photos_status = message
+
+    def photos_result_outcome(self, result):
+        from ...photos.api import photo_notice_code
+
+        if result.complete:
+            self.set_photos_outcome("complete" if result.rows else "empty")
+            return
+
+        notices = {
+            "unavailable": SearchPagingTexts.tr("Synology Photos is unavailable here. Check the installation and Photos version."),
+            "permission": SearchPagingTexts.tr("This account lacks read permission for the Photos area."),
+            "session": SearchPagingTexts.tr("Sign in to DSM again for Synology Photos."),
+            "failed": SearchPagingTexts.tr("Could not read Synology Photos."),
+        }
+        details = " ".join(dict.fromkeys(notices[photo_notice_code(error)] for error in result.errors))
+        self.set_photos_outcome("incomplete", SearchPagingTexts.tr("incomplete · %1").replace(
+            "%1", details or SearchPagingTexts.tr("Result limit reached.")))
+
     def start_photos(self, query):
         if not applicable_to(query):
             return
@@ -201,11 +232,11 @@ class SearchPaging:
         accounts = scopes() if scopes is not None else ()
         if not accounts:
             if query.photos:
-                self.search_progress.photos_status = 'nicht verfügbar'
+                self.set_photos_outcome('unavailable')
             return
         self.tasks.request_id += 1
         self.search_progress.photos_id = self.tasks.request_id
-        self.search_progress.photos_status = 'läuft'
+        self.set_photos_outcome('running')
         # Teil N1: Generation je Auftrag merken; ein Ergebnis der laufenden Suche
         # wird auch übernommen, wenn die Auftragsnummer unterwegs verloren ging.
         self.photos_generations[self.tasks.request_id] = self.search_progress.query_generation
@@ -229,9 +260,9 @@ class SearchPaging:
         """Teil N1: „läuft“ nur, solange ein Photos-Auftrag der Suche läuft."""
         progress = self.search_progress
         running = self.tasks.jobs.get(progress.photos_id) if progress.photos_id is not None else None
-        if progress.photos_status == 'läuft' and (running is None or running.cancelled.is_set()):
+        if progress.photos_outcome == 'running' and (running is None or running.cancelled.is_set()):
             progress.photos_id = None
-            progress.photos_status = 'abgebrochen'
+            self.set_photos_outcome('canceled')
 
     def refresh_photo_indexes(self, *, existing_only=False):
         from ...errors import SearchError, UserCancelled
@@ -371,12 +402,12 @@ class SearchPaging:
                 return True
             if current:
                 self.search_progress.photos_id = None
-                self.search_progress.photos_status = value.status()
+                self.photos_result_outcome(value)
                 from ...photos.api import PhotosUnavailable
                 query = self.search_progress.query_filters
                 if (not value.rows and value.errors and all(isinstance(error, PhotosUnavailable) for error in value.errors)
                         and query is not None and not query.photos):
-                    self.search_progress.photos_status = ''
+                    self.set_photos_outcome('')
                 if value.complete:
                     self.refresh_photo_indexes()
                 if value.rows:
@@ -486,7 +517,7 @@ class SearchPaging:
                               outcome='applied' if current else 'stale')
             if current:
                 self.search_progress.photos_id = None
-                self.search_progress.photos_status = 'Abruf fehlgeschlagen'
+                self.set_photos_outcome('failed')
             else:
                 self.settle_photos_status()
             self.update_load_controls()

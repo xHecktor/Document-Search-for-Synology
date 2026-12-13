@@ -124,7 +124,7 @@ class HistoryEnterTests(unittest.TestCase):
         self.field.show()
         self.completer.history_mode = True
         entry = dict(schema=2, nas_query={'text': 'Alt'}, result_filters={}, options={}, created_at='')
-        self.completer.update([('Alt', 'Verlauf', {'history': entry}, 'Alt')])
+        self.completer.update([('Alt', 'history', {'history': entry}, 'Alt')])
         self.completer.complete()
         APP.processEvents()
         self.activated, self.returned = [], []

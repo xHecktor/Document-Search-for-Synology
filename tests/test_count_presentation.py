@@ -41,7 +41,8 @@ class CountPresentationTests(unittest.TestCase):
             ('canceled','Count request canceled.','Count canceled'),
             ('not_requested','','not requested')]:
             with self.subTest(state=state,error=error):
-                text=CountPresentation(0,0,count_state=state,count_error=error).heading()
+                text=CountPresentation(0,0,count_state='unavailable' if state == 'canceled' else state,
+                                       count_error=error, count_canceled=state == 'canceled').heading()
                 self.assertIn(expected,text)
                 self.assertIn('unknown',text)
                 self.assertNotIn('0 NAS files found',text)
@@ -147,7 +148,8 @@ class CountSignalUiTests(unittest.TestCase):
         w.native_counts=None
         w.update_load_controls()
         self.assertEqual(w.progress.maximum(),0)
-        w.count_state='canceled'
+        w.count_state='unavailable'
+        w.search_flow_part.search_progress.count_canceled=True
         w.count_error='Zählabfrage abgebrochen.'
         w.loading=False
         w.stalled_offset=1

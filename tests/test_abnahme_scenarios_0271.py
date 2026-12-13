@@ -25,14 +25,15 @@ class AcceptanceScenarios(unittest.TestCase):
 
     def test_negative_wait_requires_the_expected_incomplete_reason(self):
         w=self.window
-        w.drive.enabled=True;w.drive.available=True;w.drive.status='unvollständig: Feld nicht unterstützt'
-        code,report=self.run_steps([step('warten_bis',zustand='unvollstaendig',grund_enthaelt='nicht unterstützt',timeout_s=2)])
+        w.drive.enabled=True;w.drive.available=True;w.drive.incomplete=True;w.drive.status='incomplete: Field not supported'
+        code,report=self.run_steps([step('warten_bis',zustand='unvollstaendig',grund_enthaelt='not supported',timeout_s=2)])
         self.assertEqual(code,0,report)
         self.assertFalse(report['schritte'][0]['messwerte']['suche_vollstaendig'])
         code,report=self.run_steps([step('warten_bis',zustand='fertig',timeout_s=2)])
         self.assertEqual(code,1)
-        w.drive.status='vollständig'
-        code,report=self.run_steps([step('warten_bis',zustand='unvollstaendig',grund_enthaelt='nicht unterstützt',timeout_s=2)])
+        w.drive.incomplete=False
+        w.drive.status='complete'
+        code,report=self.run_steps([step('warten_bis',zustand='unvollstaendig',grund_enthaelt='not supported',timeout_s=2)])
         self.assertEqual(code,1)
 
     def test_same_names_have_explicit_source_refs_in_multi_and_action(self):

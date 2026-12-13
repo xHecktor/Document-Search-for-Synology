@@ -44,6 +44,7 @@ class CountPresentation:
     photos_status: str = ''
     native_lower_bound: int | None = None
     universal_open: bool = True
+    count_canceled: bool = False
 
     @property
     def loaded(self):
@@ -65,7 +66,7 @@ class CountPresentation:
                     if self.native_minimum else CountTexts.tr("%1 NAS files found"))
             return text.replace("%1", number(self.native_file)) + self.original_search_suffix()
         reason = (CountTexts.tr("Counting in progress") if self.count_state == 'pending' else
-                  CountTexts.tr("Count canceled") if self.count_state == 'canceled' else
+                  CountTexts.tr("Count canceled") if self.count_canceled else
                   CountTexts.tr("Count failed") if self.count_state == 'unavailable' else
                   CountTexts.tr("not requested"))
         return CountTexts.tr("NAS file count unknown (%1)").replace("%1", reason)

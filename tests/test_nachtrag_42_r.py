@@ -798,12 +798,12 @@ class RoundClosingTests(unittest.TestCase):
     def test_menu_layout_after_0452e(self):
         from document_search.testlauf_echter_weg import _menu_layout_problems
 
-        good = [dict(getippt='rechung', abschnitte=['Suche für „rechung“', 'Ähnliche Begriffe'])]
+        good = [dict(getippt='rechung', abschnitt_ids=['word_search', 'word_related'])]
         self.assertEqual(_menu_layout_problems(good, True), [])
-        self.assertEqual(_menu_layout_problems([dict(getippt='Team', abschnitte=['Suche für „Team“'])], False), [])
-        self.assertTrue(_menu_layout_problems([dict(getippt='Team', abschnitte=['Suche für „Team“'])], True))
+        self.assertEqual(_menu_layout_problems([dict(getippt='Team', abschnitt_ids=['word_search'])], False), [])
+        self.assertTrue(_menu_layout_problems([dict(getippt='Team', abschnitt_ids=['word_search'])], True))
         self.assertTrue(_menu_layout_problems(
-            [dict(getippt='x', abschnitte=['Korrektur', 'Suche für „x“', 'Ähnliche Begriffe zu „x“'])], True))
+            [dict(getippt='x', abschnitt_ids=['unexpected', 'word_search', 'word_related'])], True))
 
     def test_without_time_rule_a_word_without_suggestion_is_not_red(self):
         from document_search.testlauf_echter_weg import search_words_step

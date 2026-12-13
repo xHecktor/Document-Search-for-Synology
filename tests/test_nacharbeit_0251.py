@@ -236,7 +236,7 @@ class RepairUiTests(unittest.TestCase):
         row=w.search_bar.row
         self.app.processEvents()
         self.assertFalse(hasattr(w.search_bar,'expand_toggle'))
-        self.assertEqual(w.expand_check.text(),'Ähnliche Begriffe')
+        self.assertEqual(w.expand_check.text(),'Related terms')
         self.assertFalse(any(button.isVisible() and button.toolTip()=='Suche abbrechen' for button in w.findChildren(__import__('PySide6.QtWidgets',fromlist=['QPushButton']).QPushButton)))
         w.expand_check.setChecked(True)
         self.assertTrue(w.expand_check.isChecked())

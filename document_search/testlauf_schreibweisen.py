@@ -341,15 +341,21 @@ def state_values(session, step):
     if 'schreibweisen' in heads:
         row = proxy.header_positions[heads.index('schreibweisen')]
         title = proxy.index(row, 0).data().split('    ')[0]
+    bar = window.search_bar
+    active = window.search_state.active
+    query = active.query if active is not None else window.prepared_query()
+    spelling_scope = related.spellings_scope(query.text, query.mode, query.exact_terms)
     return dict(
         tippen=step['tippen'], normal=sum(not hit.spelling for hit, _ in rows),
         schreibweisen=sum(bool(hit.spelling) for hit, _ in rows), abschnitte=heads,
         abschnitt='schreibweisen' in heads, abschnitt_erst=bool(heads) and heads[0] == 'schreibweisen',
         abschnitt_titel=title, abschnitt_zahl=proxy.filtered_counts.get('schreibweisen', 0) if heads else 0,
         # Auftrag 44 Runde 2 (5): Schreibweisen stehen im vollen Umfang (Tooltip), nicht mehr in der Zeile.
-        zeile=window.search_bar.word_scope_full, zeile_mit=SCOPE_NOTE in window.search_bar.word_scope_full,
+        zeile=bar.word_scope_full, zeile_mit=spelling_scope in {"name", "both"},
+        zeile_schreibweisen=spelling_scope,
         trefferfilter=filter_counts(window), zaehlung=presentation.native_file,
-        fusszeile=presentation.summary(), hinweis=hint.text() if hint.isVisible() else '',
+        fusszeile=presentation.summary(), mindestzahl=presentation.native_minimum or presentation.native_lower_bound is not None,
+        hinweis=hint.text() if hint.isVisible() else '',
         meinten_sie=bool(getattr(window.meant_notice, 'key', None)),
         leerzustand=window.connection_notice.body_stack.currentWidget() is window.connection_notice.empty_scroll,
         leer_text=empty.text.text() if empty.text.isVisible() else '',
@@ -359,6 +365,11 @@ def state_values(session, step):
 
 def compare(values, step, keys, problems):
     for key in keys:
+        if key in {"abschnitt_titel", "hinweis", "leer_text_waehrenddessen"} and key in step and isinstance(step[key], str):
+            actual = values.get(key, "")
+            if bool(actual) != bool(step[key]):
+                problems.append(f"{key}: {actual!r} statt {step[key]!r}")
+            continue
         if key == 'trefferfilter_waehrenddessen' and key in step and step[key] == 'wird gesucht …':
             if not values.get('trefferfilter_wartet'):
                 problems.append('Abschnitt Schreibweise zeigt keinen laufenden Abruf.')
@@ -463,7 +474,13 @@ def checks(values, step, case, problems):
     expected_normal = step.get('normal', 0) if case != 'kein_neues_suchen' else None
     if expected_normal is not None and values['normal'] != expected_normal:
         problems.append(f'normal {values["normal"]} statt {expected_normal}')
-    if 'zeile' in step and step['zeile'] not in values['zeile']:
+    spellings = {
+        "Schreibweisen im Dateinamen": "name",
+        "Schreibweisen im Inhalt": "content",
+        "Schreibweisen im Dateinamen und im Inhalt": "both",
+    }
+    wanted = spellings.get(step.get("zeile"))
+    if wanted is not None and wanted != values["zeile_schreibweisen"]:
         problems.append(f'Zeile ohne „{step["zeile"]}“: {values["zeile"]}')
     if step.get('zeile_ohne') and values['zeile_mit']:
         problems.append(f'Zeile nennt die Schreibweisen: {values["zeile"]}')

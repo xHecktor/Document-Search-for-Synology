@@ -134,9 +134,10 @@ class SearchPresentation:
         count_error = self.search_progress.count_error
         if account_failures:
             count_error = SearchPresentationTexts.tr("Search incomplete for %1").replace("%1", ", ".join(account_failures))
-        presentation = CountPresentation(files, folders, drive_files, drive_folders, self.controls.proxy.visible_hits, native_files, count_state, count_error, bool(drive and drive.enabled and (drive.available is not False)), scope, drive.status if drive else '', not non_universal, max(1, len(self.search_progress.search_variants), self.search_progress.variant_index + 1), self.search_progress.loading or self.search_progress.prefetch_pending or count_state == 'pending' or bool(drive and drive.running) or photos_running, self.search_progress.search_aborted or self.search_progress.memory_full or self.search_progress.nas_end is not None or self.search_progress.stalled_offset is not None or self.search_progress.server_warning or bool(account_failures) or (self.search_progress.paused and self.search_progress.end_state != 'observed') or bool(drive and drive.incomplete) or photos_status.startswith(('unvollständig', 'Abruf fehlgeschlagen')))
+        presentation = CountPresentation(files, folders, drive_files, drive_folders, self.controls.proxy.visible_hits, native_files, count_state, count_error, bool(drive and drive.enabled and (drive.available is not False)), scope, drive.status if drive else '', not non_universal, max(1, len(self.search_progress.search_variants), self.search_progress.variant_index + 1), self.search_progress.loading or self.search_progress.prefetch_pending or count_state == 'pending' or bool(drive and drive.running) or photos_running, self.search_progress.search_aborted or self.search_progress.memory_full or self.search_progress.nas_end is not None or self.search_progress.stalled_offset is not None or self.search_progress.server_warning or bool(account_failures) or (self.search_progress.paused and self.search_progress.end_state != 'observed') or bool(drive and drive.incomplete) or self.search_progress.photos_outcome in {'incomplete', 'failed'})
         presentation = replace(presentation, searched=self.controls.search_state.active is not None,
-                               native_minimum=minimum, native_lower_bound=lower_bound)
+                               native_minimum=minimum, native_lower_bound=lower_bound,
+                               count_canceled=self.search_progress.count_canceled)
         if photos_status:
             presentation = replace(presentation, photos_status=photos_status,
                                    photos_files=sum(hit.source == 'photos' for hit, _ in logical_rows),
@@ -325,10 +326,14 @@ class SearchPresentation:
         can_load = not (self.search_progress.memory_full or self.search_progress.nas_end is not None)
         link = SearchPresentationTexts.tr(" <a href=\"all\">Load all</a>") if can_load else ''
         notice = ''
+        scope = None
         if active_filters and overall>presentation.loaded:
+            scope = ('filtered', presentation.loaded, overall)
             notice = SearchPresentationTexts.tr("Result filters apply to %1 of %2 results.").replace("%2", str(locale.toString(overall))).replace("%1", str(locale.toString(presentation.loaded)))
         elif sorted_partial and overall>presentation.loaded:
+            scope = ('sorted', presentation.loaded, overall)
             notice = SearchPresentationTexts.tr("%1 of %2 results are sorted.").replace("%2", str(locale.toString(overall))).replace("%1", str(locale.toString(presentation.loaded)))
+        self.controls.filter_scope_notice.setProperty("scopeState", scope)
         if notice:
             from ..theme import rich_text
             text = notice + link

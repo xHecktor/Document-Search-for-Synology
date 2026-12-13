@@ -538,7 +538,17 @@ def sort_case(runner, step):
         window.table.sortByColumn(column if column != 5 else -1, Qt.SortOrder.DescendingOrder)
         wait_ms(SETTLE_MS)
         settle(window)
-        compare(problems, values, 'hinweis', notice(window), step['hinweis'])
+        values["hinweis"] = notice(window)
+        scope = window.search_flow_part.controls.filter_scope_notice.property("scopeState")
+        expected = step["hinweis"]
+        if expected is None:
+            if scope is not None:
+                problems.append(f"Unerwarteter Hinweis: {values['hinweis']}")
+        else:
+            counts = re.findall(r"\d[\d.]*", expected)
+            planned = ("sorted", *(int(value.replace(".", "")) for value in counts))
+            if tuple(scope or ()) != planned:
+                problems.append(f"Sortierumfang: {values['hinweis']} statt {expected}")
         compare(problems, values, 'neue_anfragen', len(stage.requests) - before, 0)
         if 'geladen' in step:
             compare(problems, values, 'geladen', loaded(window), step['geladen'])
@@ -596,7 +606,7 @@ def memory_limit_case(runner, step):
             values['drive_status'] = window.drive.status
             if values['drive_geladen'] > step['drive_geladen_hoechstens']:
                 problems.append(f'Drive: {values["drive_geladen"]} statt höchstens {step["drive_geladen_hoechstens"]}.')
-            if 'Speichergrenze erreicht' not in window.drive.status:
+            if window.drive.end_reason != 'memory':
                 problems.append(f'Drive-Status ohne Speichergrenze: {window.drive.status!r}')
     return finish(problems, values)
 
@@ -614,7 +624,9 @@ def nas_end_case(runner, step):
         settle(window, 180)
         if 'drive_treffer' in step:
             values['drive_geladen'] = loaded(window, 'drive')
-            compare(problems, values, 'drive_fusszeile', window.drive.status, step['drive_fusszeile'])
+            values["drive_fusszeile"] = window.drive.status
+            if window.drive.end_reason != "nas_end":
+                problems.append(f"Drive-Abrufzustand: {window.drive.status}")
             compare(problems, values, 'drive_wiederholungen', stage.drive_retries, step.get('drive_wiederholungen', 1))
         else:
             values['geladen'] = loaded(window)

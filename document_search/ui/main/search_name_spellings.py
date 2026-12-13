@@ -59,13 +59,12 @@ def request_slot(gate, cancelled):
 
 def hint_sentence(word, count, *, name=True, content=False):
     """Punkt 10 (S-d) und S-e Punkt 10: Satz über der Liste, wenn nur Schreibweisen etwas finden."""
-    files = '1 Datei' if count == 1 else f'{count} Dateien'
-    start = SearchNameSpellingsTexts.tr("Nothing found for “%1” itself. ").replace("%1", str(word))
+    start = SearchNameSpellingsTexts.tr("Nothing found for “%1” itself. ").replace("%1", word)
     if name and content:
-        return start + SearchNameSpellingsTexts.tr("%1 with a different spelling in the filename or content.").replace("%1", str(files))
+        return start + SearchNameSpellingsTexts.tr("%n file(s) with a different spelling in the filename or content.", "", count)
     if content:
-        return start + SearchNameSpellingsTexts.tr("%1 in which %2 the word is split or spelled differently.").replace("%2", str("der" if count == 1 else "denen")).replace("%1", str(files))
-    return start + SearchNameSpellingsTexts.tr("%1 with a different spelling in the filename.").replace("%1", str(files))
+        return start + SearchNameSpellingsTexts.tr("%n file(s) where the word is split or spelled differently.", "", count)
+    return start + SearchNameSpellingsTexts.tr("%n file(s) with a different spelling in the filename.", "", count)
 
 
 def run_one(service, word, variants, query, cancelled, gate):
@@ -202,14 +201,18 @@ class NameSpellings:
         """S-e, Punkt 3 (``ContentSpellings`` überschreibt)."""
         return False
 
-    def spellings_note(self, text, mode, exact_terms=()):
-        """Punkt 8: „· Schreibweisen im Dateinamen und im Inhalt“, bei „nur Inhalt“ oder S-d aus
-        „· Schreibweisen im Inhalt“."""
+    def spellings_scope(self, text, mode, exact_terms=()):
         name = self.name_spellings_apply(text, mode, exact_terms)
         content = self.content_spellings_apply(text, mode, exact_terms)
-        if name and content:
-            return SearchNameSpellingsTexts.tr("Spellings in filenames and content")
-        return SearchNameSpellingsTexts.tr("Spellings in content") if content else SearchNameSpellingsTexts.tr("Spellings in filenames") if name else ''
+        return ("both" if name and content else "content" if content else "name" if name else "")
+
+    def spellings_note(self, text, mode, exact_terms=()):
+        return {
+            "both": SearchNameSpellingsTexts.tr("Spellings in filenames and content"),
+            "content": SearchNameSpellingsTexts.tr("Spellings in content"),
+            "name": SearchNameSpellingsTexts.tr("Spellings in filenames"),
+            "": "",
+        }[self.spellings_scope(text, mode, exact_terms)]
 
     def name_spelling_plan(self, query):
         from ...search.name_spellings import plan_for

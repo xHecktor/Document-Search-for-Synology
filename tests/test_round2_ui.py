@@ -171,7 +171,7 @@ class Round2UiTests(unittest.TestCase):
         QTest.mouseClick(self.window.search_button, Qt.MouseButton.LeftButton)
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending, 30)
         heading = self.window.results_heading.text()
-        self.assertEqual(heading, "Suchergebnisse")
+        self.assertEqual(heading, "Search results")
         self.assertIn("Geladen: 1", self.window.result_status.summary.text())
         self.assertIn("Angezeigt: 1", self.window.result_status.summary.text())
         self.assertFalse(self.window.results_heading.toolTip())

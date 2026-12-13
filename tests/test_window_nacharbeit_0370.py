@@ -95,7 +95,7 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(labels[0],'Gespeichert');self.assertNotIn('Zuletzt gesucht',labels);self.assertIn('Verlauf …',labels)
         self.assertEqual(len([value for value in labels if value.startswith('Anfrage ')]),0)
         self.assertEqual(labels[-1],'Verlauf …')
-        window.completer.update([('Anfrage 6','Verlauf',{'history':entries[0]})])
+        window.completer.update([('Anfrage 6','history',{'history':entries[0]})])
         item=window.completer.items.item(0)
         self.assertEqual(item.text(),'Anfrage 6');self.assertTrue(item.data(int(Qt.ItemDataRole.UserRole)+2))
 

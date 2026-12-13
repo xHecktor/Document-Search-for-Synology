@@ -86,9 +86,10 @@ class SearchProgress:
     excluded_variants: set[int] = field(default_factory=set)
     confirm_id: int | None | Unset = UNSET
     count_error: str = ''
+    count_canceled: bool = False
     count_id: int | None = None
     count_resume: tuple[int, int] | None = None
-    count_state: Literal['not_requested', 'unavailable', 'pending', 'confirmed', 'canceled'] = 'not_requested'
+    count_state: Literal['not_requested', 'unavailable', 'pending', 'confirmed'] = 'not_requested'
     empty_probe: tuple[int, int] | None = None
     end_state: Literal['not_observed', 'observed', 'checking'] = 'not_observed'
     expansion_limited: bool = False
@@ -105,6 +106,7 @@ class SearchProgress:
     paused: bool = False
     photos_id: int | None = None
     photos_status: str = ''
+    photos_outcome: str = ''
     prefetch_pending: bool = False
     query_context_id: str | Unset = UNSET
     query_context_serial: int | Unset = UNSET

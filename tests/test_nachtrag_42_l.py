@@ -49,7 +49,7 @@ class MapStartTests(unittest.TestCase):
         code, report = self.run_steps([step('karten_ansicht')], timeout_s=20)
         self.assertEqual(code, 0, report)
         values = report['schritte'][0]['messwerte']
-        self.assertIn('Rechts von der Karte', values['kartenmenue'])
+        self.assertIn('Right of map', values['kartenmenue'])
 
     def test_view_menu_outline_step(self):
         from document_search.testlauf_sichtung import check_view_menu

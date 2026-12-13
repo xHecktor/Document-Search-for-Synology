@@ -80,6 +80,7 @@ abruf
 abrufende
 abrufs
 abrufstatus
+abrufzustand
 abschalten
 abschicken
 abschließende
@@ -2624,6 +2625,7 @@ layoutänderung
 lcnet
 leaf
 lease
+least
 leere
 leerem
 leeren
@@ -3795,6 +3797,7 @@ schweiz
 schwellen
 schätzung
 schützt
+scopestate
 screenshots
 scrollable
 scrollbarer
@@ -3963,6 +3966,7 @@ sortierdauer
 sortierspalte
 sortiert
 sortierte
+sortierumfang
 soutputfile
 soweit
 sowie

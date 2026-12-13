@@ -160,7 +160,7 @@ class BatchActions(QObject):
     def complete_search(self):
         w = self.window
         return (w.end_state == "observed" and not w.loading and not w.prefetch_pending
-                and (not hasattr(w, "drive") or not w.drive.running and (not w.drive.enabled or w.drive.available is False or "unvollständig" not in w.drive.status and "+, Suche" not in w.drive.status))
+                and (not hasattr(w, "drive") or not w.drive.running and (not w.drive.enabled or w.drive.available is False or not w.drive.incomplete))
                 and not w.expansion_waiting and not w.expansion_limited
                 and not w.server_warning and w.stalled_offset is None
                 and (not w.search_variants or w.variant_index == len(w.search_variants) - 1))
@@ -183,8 +183,7 @@ class BatchActions(QObject):
             if w.proxy.filters == ResultFilters():
                 reasons = []
                 drive = getattr(w, 'drive', None)
-                if drive is not None and drive.enabled and (drive.running or drive.incomplete
-                                                          or '+, Suche' in drive.status):
+                if drive is not None and drive.enabled and (drive.running or drive.incomplete):
                     reasons.append(BatchActionsTexts.tr("Drive results are incomplete."))
                 if w.expansion_waiting or w.expansion_limited:
                     reasons.append(BatchActionsTexts.tr("Related terms are still loading."))

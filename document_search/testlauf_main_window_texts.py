@@ -168,7 +168,9 @@ def main_window_texts(*, inspect=None):
             connection("offline", "error")
             if not window.search_flow_part.offline or not window.model.rows:
                 raise AssertionError("The offline state did not retain the results")
-            capture("offline")
+            wait_ms(0)
+            window.search_flow_part.show_offline()
+            capture("offline", settle=False)
             connection("connected", "connected")
 
             search("absent")

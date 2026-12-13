@@ -111,7 +111,7 @@ class PlanStepTests(unittest.TestCase):
         # Runde S-b3 (4): während der Zählung „counting …“, danach die Zahl.
         self.assertEqual(values['zaehlung']['zustand'], 'pending')
         self.assertIn('Universal Search: counting …', values['zaehlung']['fusszeile'])
-        self.assertIn('Universal Search: 150 Dateien', values['zaehlung']['danach'])
+        self.assertIn('Universal Search: 150 files', values['zaehlung']['danach'])
         # Runde S-b1 (2): 20 Seiten ohne Pause, Zeichenzeit unabhängig von der Zeilenzahl.
         fast = values['schnell']
         self.assertEqual(fast['treffer'], 20 * 50)

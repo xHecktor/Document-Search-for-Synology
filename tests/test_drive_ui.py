@@ -70,7 +70,7 @@ class DriveUiTests(unittest.TestCase):
         changes = []
         proxy.dataChanged.connect(lambda first, last, roles: changes.append(first.data(SECTION_ROLE)))
 
-        proxy.set_sections(True, {'drive': 'Lädt'}, titles={'drive': 'Für mich freigegeben'})
+        proxy.set_sections(True, {'drive': 'Lädt'}, titles={'drive': 'Shared with me'})
         self.assertEqual(changes, [])
         proxy.set_sections(True, {'drive': 'Lädt'}, titles={'drive': 'Synology Drive'})
         proxy.set_sections(True, {'drive': 'Fertig'})
@@ -102,7 +102,7 @@ class DriveUiTests(unittest.TestCase):
         proxy.sort(0)
         table.setItemDelegateForColumn(0, RecordingDelegate(False, table))
         table.show()
-        self.wait(lambda: 'Shared with me    Loading' in painted)
+        self.wait(lambda: 'Shared with me    Lädt' in painted)
 
         initial_entries = list(proxy.entries)
         roles = []
@@ -158,7 +158,7 @@ class DriveUiTests(unittest.TestCase):
         self.assertIn("Synology Drive", w.result_status.extra)
         self.assertNotIn("Für mich freigegeben:", w.result_status.summary.text())
         self.assertEqual(w.prepared_query().labels, ("synthetic-label",))
-        self.assertIn("nur in Synology Drive", w.search_bar.sentence)
+        self.assertIn("only in Synology Drive", w.search_bar.sentence)
 
     def test_selecting_unmapped_drive_above_limit_offers_manual_preview(self):
         w = self.window
