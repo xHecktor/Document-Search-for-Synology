@@ -4,7 +4,7 @@ from .kit import Button, SegmentedGroup
 from .kit import Choice, ProgressBar, TextField, TextView
 
 from .theme import set_enabled
-from PySide6.QtCore import Qt,QTimer
+from PySide6.QtCore import QObject,Qt,QTimer
 from PySide6.QtWidgets import QDialog, QLabel, QAbstractItemView, QHeaderView
 from document_search.ui.message_dialog import MessageBox
 from .kit import Table, Section, Hint, Form, ButtonRow, Banner, EmptyState, PathLabel, ActionDelegate
@@ -12,6 +12,16 @@ from .kit.table import KitDelegate
 from .dialog_kit import dialog_layout,section as content_section
 from shiboken6 import isValid
 from .ocr_model_list import LanguageModel,LanguageProxy
+from ..ocr.model_inventory import action_text
+
+
+class OcrModelsTexts(QObject):
+    pass
+
+
+def danger_action(index):
+    row=index.data(Qt.ItemDataRole.UserRole)
+    return getattr(row,'action_key','') in {'remove','remove_package'}
 
 
 class OcrModelsDialog(DeferredContents,QDialog):
@@ -21,7 +31,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
     def __init__(self,window,key,parent=None):
         super().__init__(parent or window);self.window=window
         self.setWindowModality(Qt.WindowModality.WindowModal)
-        self.setWindowTitle('OCR-Sprachmodelle verwalten')
+        self.setWindowTitle(OcrModelsTexts.tr("Manage OCR language models"))
         from .window_state import track_window
         track_window(self)
         fm=self.fontMetrics();screen=self.screen().availableGeometry()
@@ -37,7 +47,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
     def _build_contents(self,window,key,parent=None):
         fm=self.fontMetrics()
         layout = self.layout()
-        hint = Hint('Hier Modelle installieren, prüfen und entfernen. Standardsprachen wählst du unter Einstellungen › Dokumentenverarbeitung, je Auftrag in der PDF-Prüfung.')
+        hint = Hint(OcrModelsTexts.tr("Install, check and remove models here. Choose default languages under Settings › Document processing, and per job in the PDF check."))
         hint.setWordWrap(True)
         yield
         layout.addWidget(hint)
@@ -45,20 +55,21 @@ class OcrModelsDialog(DeferredContents,QDialog):
         layout.addWidget(self.tabs)
         yield
         self.tabs.currentIndexChanged.connect(lambda index: self.set_engine('paddleocr' if index else 'tesseract'))
-        section = content_section(layout, 'Sprachmodelle', expand=True)
+        section = content_section(layout, OcrModelsTexts.tr("Language models"), expand=True)
         model_layout = section.content
         yield
         filters = Form()
         model_layout.addWidget(filters)
         self.search = TextField()
         yield
-        self.search.setPlaceholderText('Sprachen oder Modelle suchen')
-        self.search.setAccessibleName('Sprachmodelle durchsuchen')
+        self.search.setPlaceholderText(OcrModelsTexts.tr("Search languages or models"))
+        self.search.setAccessibleName(OcrModelsTexts.tr("Search language models"))
         self.filter = Choice()
         yield
-        for caption, value in (('Alle Sprachen', 'all'), ('Installierte Sprachen', 'installed'), ('Nicht installierte Sprachen', 'missing')):
+        for caption, value in ((OcrModelsTexts.tr("All languages"), 'all'), (OcrModelsTexts.tr("Installed languages"), 'installed'),
+                               (OcrModelsTexts.tr("Languages not installed"), 'missing')):
             self.filter.addItem(caption, value)
-        filters.add_row('Suchen', self.search, self.filter)
+        filters.add_row(OcrModelsTexts.tr("Search"), self.search, self.filter)
         self.model = LanguageModel(self)
         yield
         self.proxy = LanguageProxy(self)
@@ -67,7 +78,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         yield
         self.table.setModel(self.proxy)
         model_layout.addWidget(self.table, 1)
-        self.empty = EmptyState('Keine Sprachmodelle', 'Die Auswahl enthält keine passenden Modelle.', icon='text-view')
+        self.empty = EmptyState(OcrModelsTexts.tr("No language models"), OcrModelsTexts.tr("The selection contains no matching models."), icon='text-view')
         yield
         model_layout.addWidget(self.empty, 1)
         self.proxy.modelReset.connect(self.update_empty)
@@ -79,7 +90,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         yield
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.action_delegate = ActionDelegate(self.table, lambda index: (index.data() or '', 'danger' if 'entfern' in str(index.data()).casefold() else 'plain' if not str(index.data() or '') or not self.table.property('modelActionsEnabled') else 'action'))
+        self.action_delegate = ActionDelegate(self.table, lambda index: (index.data() or '', 'danger' if danger_action(index) else 'plain' if not str(index.data() or '') or not self.table.property('modelActionsEnabled') else 'action'))
         yield
         self.action_delegate.triggered.connect(self.row_action)
         self.plain_delegate = KitDelegate(self.table)
@@ -87,7 +98,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         yield
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Interactive)
-        details = Section('Ausgewählte Modelle')
+        details = Section(OcrModelsTexts.tr("Selected models"))
         yield
         layout.addWidget(details)
         self.selection_details = PathLabel('', wrap=True)
@@ -98,7 +109,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         self.filter.currentIndexChanged.connect(self.refilter)
         yield
         self.package_languages = Button()
-        self.package_languages.setText('Enthaltene Sprachen anzeigen')
+        self.package_languages.setText(OcrModelsTexts.tr("Show included languages"))
         self.package_languages.setCheckable(True)
         yield
         self.package_languages.hide()
@@ -110,7 +121,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         layout.addWidget(self.package_details)
         yield
         self.package_languages.toggled.connect(self.package_details.setVisible)
-        self.foundations = QLabel('Grundbausteine von PaddleOCR: Detektor und Ausrichtung. Werden nur zusammen mit PaddleOCR entfernt.')
+        self.foundations = QLabel(OcrModelsTexts.tr("PaddleOCR building blocks: detector and orientation. They are only removed together with PaddleOCR."))
         self.foundations.setWordWrap(True)
         yield
         layout.addWidget(self.foundations)
@@ -123,10 +134,10 @@ class OcrModelsDialog(DeferredContents,QDialog):
         yield
         self.loading.hide()
         layout.addWidget(self.loading)
-        self.install = Button('Ausgewählte installieren', primary=True)
+        self.install = Button(OcrModelsTexts.tr("Install selected"), primary=True)
         yield
         self.install.clicked.connect(self.install_selected)
-        self.close_button = Button('Schließen')
+        self.close_button = Button(OcrModelsTexts.tr("Close"))
         self.close_button.clicked.connect(self.reject)
         yield
         layout.addWidget(ButtonRow([self.close_button, self.install]))
@@ -158,7 +169,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         if self.model.action_column==3:self.table.setItemDelegateForColumn(3,self.action_delegate)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         self.table.horizontalHeader().setSectionResizeMode(self.model.action_column,QHeaderView.ResizeMode.Interactive)
-        self.table.column_layout().fixed[self.model.action_column]=ActionDelegate.width_for(self.table,'Paket entfernen')
+        self.table.column_layout().fixed[self.model.action_column]=ActionDelegate.width_for(self.table,action_text('remove_package'))
         self._signature=None;self.model.set_rows(self.display_rows(self.window.tool_updates.model_inventories.get(self.key,())))
         self.show_selection();self.refresh()
     def update_empty(self,*args):
@@ -171,17 +182,19 @@ class OcrModelsDialog(DeferredContents,QDialog):
         self.loading.setVisible(active or self._pending)
         self.table.setProperty('modelActionsEnabled',not active and not self._pending)
         self.table.viewport().update()
-        set_enabled(self.install, not active and not self._pending, 'Der Modellbestand wird gerade geladen oder geändert.')
-        if active and not self._pending:self.status.setText(self.window.tool_updates.states[self.key].status+' · Die Aufgabe läuft nach Schließen des Fensters weiter.')
+        set_enabled(self.install, not active and not self._pending, OcrModelsTexts.tr("The model inventory is being loaded or changed."))
+        if active and not self._pending:self.status.setText(self.window.tool_updates.states[self.key].status+' · '+OcrModelsTexts.tr("The task continues after the window is closed."))
         if self._pending or active or self._signature==self.signature():return
-        self._pending=True;self.loading.show();self.status.setText('Wird geprüft · Sprachdateien und Herkunft werden gelesen.')
-        set_enabled(self.install,False,'Der Modellbestand wird gerade geladen.')
+        self._pending=True;self.loading.show();self.status.setText(OcrModelsTexts.tr("Checking · Reading language files and their origin."))
+        set_enabled(self.install,False,OcrModelsTexts.tr("The model inventory is being loaded."))
         generation=self._generation;key=self.key
         def ready(rows,error=''):
             if not isValid(self) or generation!=self._generation:return
             self.model.set_rows(self.display_rows(rows));self.refilter()
             self.schedule_proof(rows)
-            self.status.setText(error or f'{len(self.model.rows)} '+('Pakete' if self.key=='paddleocr' else 'Sprachen')+f' · {sum(r.installed for r in self.model.rows)} installiert oder erkannt.')
+            summary=(OcrModelsTexts.tr("%1 packages · %2 installed or recognized.") if self.key=='paddleocr'
+                     else OcrModelsTexts.tr("%1 languages · %2 installed or recognized."))
+            self.status.setText(error or summary.replace('%1',str(len(self.model.rows))).replace('%2',str(sum(r.installed for r in self.model.rows))))
         def finished():
             if not isValid(self) or generation!=self._generation:return
             self._pending=False;self._signature=self.signature();self.refresh()
@@ -190,10 +203,12 @@ class OcrModelsDialog(DeferredContents,QDialog):
         else:self._pending=False;self._signature=self.signature();self.loading.hide();self.refresh()
     def show_selection(self):
         rows=self.selected()
-        version=self.window.tool_updates.states[self.key].version or 'Nicht bestätigt'
-        self.selection_details.setText('\n'.join(row.name+': '+row.origin+
-            ' · Version: '+version+(' · Modellcommit: '+row.version[:12] if row.version else '')+
-            (' · '+row.path if row.path else '')+(' · '+row.error if row.error else '') for row in rows[:3]))
+        version=self.window.tool_updates.states[self.key].version or OcrModelsTexts.tr("Not confirmed")
+        def describe(row):
+            parts=[row.name+': '+row.origin,OcrModelsTexts.tr("Version: %1").replace('%1',version)]
+            if row.version:parts.append(OcrModelsTexts.tr("Model commit: %1").replace('%1',row.version[:12]))
+            return ' · '.join(parts+[value for value in (row.path,row.error) if value])
+        self.selection_details.setText('\n'.join(describe(row) for row in rows[:3]))
         selected=rows[0] if len(rows)==1 else None
         expanded=bool(selected and selected.languages)
         self.package_languages.setVisible(expanded)
@@ -207,30 +222,32 @@ class OcrModelsDialog(DeferredContents,QDialog):
         if index.column()!=self.model.action_column or self._pending or self.key in self.window.tool_updates.active:return
         item=self.model.rows[self.proxy.mapToSource(index).row()]
         if item.system_missing:self.window.tool_updates.install_languages('',import_system=True)
-        elif item.action=='Reparieren':self.install_rows([item],repair=True)
-        elif (not item.installed and item.installable) or item.action=='Einrichten':self.install_rows([item])
+        elif item.action_key=='repair':self.install_rows([item],repair=True)
+        elif (not item.installed and item.installable) or item.action_key=='setup':self.install_rows([item])
         elif item.installed and item.managed:self.remove_row(item)
-        else:self.status.setText(item.origin+'. Keine automatische Entfernung oder Überschreibung.')
+        else:self.status.setText(item.origin+'. '+OcrModelsTexts.tr("No automatic removal or overwriting."))
     def install_selected(self):self.install_rows([r for r in self.selected() if not r.installed and r.installable])
     def install_rows(self,rows,*,repair=False):
         if not rows:return
-        text='Diese Modelle installieren: '+', '.join(r.name for r in rows)+'. OCR-Standardsprachen bleiben unverändert. Vorhandene fremde Dateien werden nicht überschrieben.'
-        if self.key=='paddleocr':text+=' Betroffene Modellfamilien: '+', '.join(dict.fromkeys(r.family for r in rows))+'. Detektor und Ausrichtungsmodell werden geteilt.'
-        if MessageBox.question(self,'Sprachmodelle installieren',text,MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
+        text=OcrModelsTexts.tr("Install these models: %1. Default OCR languages stay unchanged. Existing foreign files are not overwritten.").replace('%1',', '.join(r.name for r in rows))
+        if self.key=='paddleocr':
+            text+=' '+OcrModelsTexts.tr("Affected model families: %1. The detector and orientation model are shared.").replace('%1',', '.join(dict.fromkeys(r.family for r in rows)))
+        if MessageBox.question(self,OcrModelsTexts.tr("Install language models"),text,MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
         if self.key=='paddleocr':self.window.tool_updates.install_families(tuple(dict.fromkeys(r.family for r in rows)))
         else:self.window.tool_updates.install_languages('+'.join(r.code for r in rows),repair=repair)
     def remove_row(self,row):
         from ..ocr.paddle_families import FAMILIES
-        from ..ocr.languages import tesseract_catalog
-        catalog=tesseract_catalog()
-        affected=row.languages or tuple((code,catalog.get(code,{}).get('name',code)) for code,_ in FAMILIES[row.family].languages) if row.shared else ((row.code,row.name),)
+        from ..ocr.language_names import language_name
+        affected=row.languages or tuple((code,language_name(code,code)) for code,_ in FAMILIES[row.family].languages) if row.shared else ((row.code,row.name),)
         names=', '.join(name for code,name in affected)
-        text=('Paket '+names+' entfernen? Die Grundbausteine und PaddleOCR bleiben erhalten.' if row.shared else
-              'Modell für '+row.name+' entfernen?')
+        text=(OcrModelsTexts.tr("Remove package %1? The building blocks and PaddleOCR are kept.").replace('%1',names) if row.shared else
+              OcrModelsTexts.tr("Remove the model for %1?").replace('%1',row.name))
         chosen=set(self.window.config.ocr_languages.split('+'))
-        if any(code in chosen for code,name in affected):text+=' Enthält aktuell gewählte OCR-Sprachen. Diese sind danach möglicherweise nicht verfügbar.'
-        if 'Aus System kopiert' in row.origin:text+=' Die Originaldatei bleibt im Systemordner bestehen.'
-        if MessageBox.question(self,'Paket entfernen' if row.shared else 'Sprachmodell entfernen',text,
+        if any(code in chosen for code,name in affected):
+            text+=' '+OcrModelsTexts.tr("Contains currently selected OCR languages. They may not be available afterwards.")
+        # Inventories of earlier releases mark a copied model only in its German origin text.
+        if row.copied or 'Aus System kopiert' in row.origin:text+=' '+OcrModelsTexts.tr("The original file stays in the system folder.")
+        if MessageBox.question(self,OcrModelsTexts.tr("Remove package") if row.shared else OcrModelsTexts.tr("Remove language model"),text,
                 MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)==MessageBox.StandardButton.Yes:
             self.window.tool_updates.remove_language(self.key,row.family if row.shared else row.code)
     def check_selected(self):
@@ -253,6 +270,6 @@ class OcrModelsDialog(DeferredContents,QDialog):
         item=self.model.rows[self.proxy.mapToSource(index).row()]
         if not item.installed:return
         from PySide6.QtWidgets import QMenu
-        menu=QMenu(self);action=menu.addAction('Sprache prüfen')
+        menu=QMenu(self);action=menu.addAction(OcrModelsTexts.tr("Check language"))
         action.triggered.connect(lambda:self.window.tool_updates.check_languages(self.key,[code for code,name in (item.languages or ((item.code,item.name),))]))
         menu.exec(self.table.viewport().mapToGlobal(position))

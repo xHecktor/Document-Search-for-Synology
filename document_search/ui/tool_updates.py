@@ -529,7 +529,8 @@ class ToolUpdates(QObject):
             from ..ocr.languages import tesseract_catalog
             catalog=tesseract_catalog()
             codes=('deu','eng') if key=='paddleocr' else tuple(catalog)
-            callback(tuple(ModelLanguage(code,catalog[code]['name']) for code in codes),'Demomodus: keine Modellprüfung oder Installation.')
+            from ..ocr.language_names import language_name
+            callback(tuple(ModelLanguage(code,language_name(code)) for code in codes),'Demomodus: keine Modellprüfung oder Installation.')
             return None
         from ..ocr.model_inventory import inventory
         provider=self.catalog.provider(key)

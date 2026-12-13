@@ -1,6 +1,6 @@
 """Shared spacing, typography, action hierarchy and native-palette colors."""
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QObject as _QObject, Qt
 import weakref
 from .layout_items import application_layouts,take_widget
 from PySide6.QtGui import QPalette, QColor
@@ -88,10 +88,18 @@ def component_state(info, *, active=False):
     return 'neutral','Nicht geprüft'
 
 
+class ThemeTexts(_QObject):
+    pass
+
+
 def language_state(model):
-    if getattr(model,'error',''):return ('warning','Prüfung nicht möglich') if model.error.startswith('Prüfung nicht möglich') else ('error','Fehler')
-    if model.ready:return 'ready','Bereit'
-    return ('neutral','Nicht geprüft') if model.installed else ('error','Fehlt')
+    if getattr(model,'error',''):
+        # Older inventories marked an impossible check only by its German text.
+        if getattr(model,'unchecked',False) or model.error.startswith('Prüfung nicht möglich'):
+            return 'warning',ThemeTexts.tr("Check not possible")
+        return 'error',ThemeTexts.tr("Error")
+    if model.ready:return 'ready',ThemeTexts.tr("Ready")
+    return ('neutral',ThemeTexts.tr("Not checked")) if model.installed else ('error',ThemeTexts.tr("Missing"))
 
 
 def relative_font(widget, scale=1.0, *, bold=False):

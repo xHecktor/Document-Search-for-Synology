@@ -49,8 +49,8 @@ class ComponentUiTests(unittest.TestCase):
             picker.set_engine('paddleocr',{'paddleocr':ToolInfo('paddleocr',True,languages=('deu','eng'),functional=True)})
             self.assertEqual(picker.text(),'deu+eng+fra')
             texts=[picker.list.item(i).text() for i in range(picker.list.count())]
-            self.assertIn('Französisch · Fehlt',texts)
-            self.assertIn('Deutsch',texts)
+            self.assertIn('French · Missing',texts)
+            self.assertIn('German',texts)
             item=next(picker.list.item(i) for i in range(picker.list.count()) if picker.list.item(i).data(Qt.ItemDataRole.UserRole)=='fra')
             item.setCheckState(Qt.CheckState.Unchecked)
             self.assertEqual(picker.text(),'deu+eng')

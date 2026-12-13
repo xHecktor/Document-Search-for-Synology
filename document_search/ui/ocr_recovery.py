@@ -3,6 +3,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from PySide6.QtCore import QObject
 
 from .kit import Button, ButtonRow, Hint, Section, TextView
 from .message_dialog import MessageBox
@@ -13,23 +14,27 @@ from ..pdf_audit.cache import AuditCache
 from ..config.settings import Config
 
 
+class OcrRecoveryTexts(QObject):
+    pass
+
+
 class OcrRecovery(Section):
     def __init__(self, dialog, queue):
-        super().__init__('Nicht abgeschlossene OCR', parent=dialog)
+        super().__init__(OcrRecoveryTexts.tr("Unfinished OCR"), parent=dialog)
         self.dialog, self.queue = dialog, queue
         self.files = ()
         self.pending = 0
-        self.resume = Button('OCR fortsetzen')
+        self.resume = Button(OcrRecoveryTexts.tr("Resume OCR"))
         self.resume.clicked.connect(dialog.auditOcr.resume)
-        self.discard = Button('Warteschlange verwerfen …')
+        self.discard = Button(OcrRecoveryTexts.tr("Discard queue …"))
         self.discard.clicked.connect(self.discard_queue)
-        self.clean = Button('Zwischendateien aufräumen …')
+        self.clean = Button(OcrRecoveryTexts.tr("Clean up temporary files …"))
         self.clean.clicked.connect(self.cleanup)
         self.add(ButtonRow([self.resume, self.discard, self.clean]))
         self.files_text = TextView('', rich=False)
         self.files_text.setFixedHeight(100)
         self.add(self.files_text)
-        self.note = Hint('Nur eindeutig entbehrliche Dateien können entfernt werden.')
+        self.note = Hint(OcrRecoveryTexts.tr("Only files that are clearly no longer needed can be removed."))
         self.add(self.note)
         self.hide()
 
@@ -68,7 +73,7 @@ class OcrRecovery(Section):
                 results.append(entry)
             return len(entries), tuple(results)
         except (sqlite3.Error, ValueError, OSError, ConfigurationError):
-            return 'OCR-Warteschlange oder Zwischendateien konnten nicht geprüft werden.'
+            return OcrRecoveryTexts.tr("The OCR queue or temporary files could not be checked.")
         finally:
             lock.unlock()
 
@@ -93,7 +98,7 @@ class OcrRecovery(Section):
             self.dialog.status.setText(snapshot)
             return
         self.pending, self.files = snapshot
-        self.resume.setText(f'OCR fortsetzen ({self.pending} Dateien offen)')
+        self.resume.setText(OcrRecoveryTexts.tr("Resume OCR (%n file(s) open)", "", self.pending))
         self.resume.setVisible(bool(self.pending))
         self.discard.setVisible(bool(self.pending))
         self.clean.setVisible(any(entry.removable for entry in self.files))
@@ -108,7 +113,8 @@ class OcrRecovery(Section):
                                    MessageBox.StandardButton.No) == MessageBox.StandardButton.Yes
 
     def discard_queue(self):
-        if not self.confirm('OCR-Warteschlange verwerfen?', 'Offene Dateien aus der OCR-Warteschlange entfernen?'):
+        if not self.confirm(OcrRecoveryTexts.tr("Discard the OCR queue?"),
+                            OcrRecoveryTexts.tr("Remove open files from the OCR queue?")):
             return
         if (lock := self.queue.try_lock()) is None:
             return
@@ -119,7 +125,8 @@ class OcrRecovery(Section):
         self.refresh()
 
     def cleanup(self):
-        if not self.confirm('OCR-Zwischendateien aufräumen?', 'Die angezeigten entbehrlichen Zwischendateien löschen?'):
+        if not self.confirm(OcrRecoveryTexts.tr("Clean up OCR temporary files?"),
+                            OcrRecoveryTexts.tr("Delete the temporary files shown that are no longer needed?")):
             return
         if (lock := self.queue.try_lock()) is None:
             return
@@ -127,5 +134,5 @@ class OcrRecovery(Section):
             removed = remove_files(self.files, self.backup_paths())
         finally:
             lock.unlock()
-        self.dialog.status.setText(f'{len(removed)} OCR-Zwischendateien entfernt.')
+        self.dialog.status.setText(OcrRecoveryTexts.tr("%n OCR temporary file(s) removed.", "", len(removed)))
         self.refresh()

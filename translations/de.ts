@@ -806,6 +806,214 @@
     </message>
 </context>
 <context>
+    <name>ModelInventoryTexts</name>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="38"/>
+        <source>Own model file differs from the bound source</source>
+        <translation>Eigene Modelldatei weicht von der gebundenen Quelle ab</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="43"/>
+        <source>Custom model (%1)</source>
+        <extracomment>%1 is the code of a model file the catalog does not know.</extracomment>
+        <translation>Eigenes Modell (%1)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="78"/>
+        <source>Error: %1</source>
+        <translation>Fehler: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="79"/>
+        <source>Installed and function-checked</source>
+        <translation>Installiert und funktionsgeprüft</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="80"/>
+        <source>Present
+present</source>
+        <translation>Vorhanden
+Vorhanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="81"/>
+        <source>File present
+recognition pending</source>
+        <translation>Datei vorhanden
+Erkennung offen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="34"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="82"/>
+        <source>Not installed</source>
+        <translation>Nicht installiert</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="19"/>
+        <source>Repair</source>
+        <translation>Reparieren</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="19"/>
+        <source>Adopt</source>
+        <translation>Übernehmen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="19"/>
+        <source>Not manageable</source>
+        <translation>Nicht verwaltbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="20"/>
+        <source>Set up</source>
+        <translation>Einrichten</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="20"/>
+        <source>Remove package</source>
+        <translation>Paket entfernen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="20"/>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="21"/>
+        <source>Managed externally</source>
+        <translation>Extern verwaltet</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="21"/>
+        <source>Install</source>
+        <translation>Installieren</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="21"/>
+        <source>Set up manually</source>
+        <translation>Manuell einrichten</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="26"/>
+        <source>Copied from the system; the original stays in the system folder</source>
+        <translation>Aus System kopiert; Original bleibt im Systemordner</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="27"/>
+        <source>Loaded by the app</source>
+        <translation>Von der App geladen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="28"/>
+        <source>App model folder, origin not confirmed</source>
+        <translation>App-Modellordner, Herkunft nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="29"/>
+        <source>Managed externally; the app does not remove it</source>
+        <translation>Extern verwaltet, keine Entfernung durch die App</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="30"/>
+        <source>Official bound tessdata_fast catalog</source>
+        <translation>Offizieller gebundener tessdata_fast-Katalog</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="31"/>
+        <source>Own model family %1</source>
+        <translation>Eigene Modellfamilie %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="32"/>
+        <source>External or origin not confirmed</source>
+        <translation>Extern oder Herkunft nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="33"/>
+        <source>Official bound model family %1</source>
+        <translation>Offizielle gebundene Modellfamilie %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="132"/>
+        <source>The model folder contains too many entries for a safe overview.</source>
+        <translation>Modellordner enthält zu viele Einträge für eine sichere Übersicht.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="174"/>
+        <source>Model package not confirmed</source>
+        <translation>Modellpaket nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="191"/>
+        <source>Latin script</source>
+        <translation>Lateinische Schrift</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="191"/>
+        <source>East Slavic languages</source>
+        <translation>Ostslawische Sprachen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="192"/>
+        <source>Cyrillic script</source>
+        <translation>Kyrillische Schrift</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="192"/>
+        <source>Korean</source>
+        <translation>Koreanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="193"/>
+        <source>Arabic script</source>
+        <translation>Arabische Schrift</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="193"/>
+        <source>Devanagari</source>
+        <translation>Devanagari</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="194"/>
+        <source>Thai</source>
+        <translation>Thailändisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="194"/>
+        <source>Greek</source>
+        <translation>Griechisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="194"/>
+        <source>Tamil</source>
+        <translation>Tamilisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="195"/>
+        <source>Telugu</source>
+        <translation>Telugu</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="195"/>
+        <source>English</source>
+        <translation>Englisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/model_inventory.py" line="196"/>
+        <source>Chinese and Japanese</source>
+        <translation>Chinesisch und Japanisch</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../document_search/ocr/model_inventory.py" line="218"/>
+        <source>%1 · %n language(s)</source>
+        <extracomment>%1 is the name of a recognition package.</extracomment>
+        <translation>
+            <numerusform>%1 · %n Sprachen</numerusform>
+            <numerusform>%1 · %n Sprachen</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>OcrDecisionTexts</name>
     <message>
         <location filename="../document_search/ui/ocr_decision.py" line="22"/>
@@ -1323,6 +1531,1131 @@
     </message>
 </context>
 <context>
+    <name>OcrLanguageNames</name>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="11"/>
+        <source>Adyghe</source>
+        <translation>Adygeisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="12"/>
+        <source>Afrikaans</source>
+        <translation>Afrikaans</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="13"/>
+        <source>Amharic</source>
+        <translation>Amharisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="14"/>
+        <source>Arabic</source>
+        <translation>Arabisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="15"/>
+        <source>Assamese</source>
+        <translation>Assamesisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="16"/>
+        <source>Azerbaijani</source>
+        <translation>Aserbaidschanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="17"/>
+        <source>Azerbaijani (Cyrillic)</source>
+        <translation>Aserbaidschanisch (kyrillisch)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="18"/>
+        <source>Bashkir</source>
+        <translation>Baschkirisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="19"/>
+        <source>Baluchi</source>
+        <translation>Belutschisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="20"/>
+        <source>Belarusian</source>
+        <translation>Belarussisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="21"/>
+        <source>Bengali</source>
+        <translation>Bengalisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="22"/>
+        <source>Haryanvi</source>
+        <translation>Haryanvi</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="23"/>
+        <source>Bhojpuri</source>
+        <translation>Bhojpuri</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="24"/>
+        <source>Bihari</source>
+        <translation>Bihari</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="25"/>
+        <source>Tibetan</source>
+        <translation>Tibetisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="26"/>
+        <source>Bosnian</source>
+        <translation>Bosnisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="27"/>
+        <source>Breton</source>
+        <translation>Bretonisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="28"/>
+        <source>Buryat</source>
+        <translation>Burjatisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="29"/>
+        <source>Bulgarian</source>
+        <translation>Bulgarisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="30"/>
+        <source>Catalan</source>
+        <translation>Katalanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="31"/>
+        <source>Cebuano</source>
+        <translation>Cebuano</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="32"/>
+        <source>Czech</source>
+        <translation>Tschechisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="33"/>
+        <source>Chinese (Simplified)</source>
+        <translation>Chinesisch (vereinfacht)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="34"/>
+        <source>Chinese (Simplified, vertical)</source>
+        <translation>Chinesisch (vereinfacht, vertikal)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="35"/>
+        <source>Chinese (Traditional)</source>
+        <translation>Chinesisch (traditionell)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="36"/>
+        <source>Chinese (Traditional, vertical)</source>
+        <translation>Chinesisch (traditionell, vertikal)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="37"/>
+        <source>Cherokee</source>
+        <translation>Cherokee</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="38"/>
+        <source>Chuvash</source>
+        <translation>Tschuwaschisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="39"/>
+        <source>Corsican</source>
+        <translation>Korsisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="40"/>
+        <source>Welsh</source>
+        <translation>Walisisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="41"/>
+        <source>Danish</source>
+        <translation>Dänisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="42"/>
+        <source>Dargwa</source>
+        <translation>Darginisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="43"/>
+        <source>German</source>
+        <translation>Deutsch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="44"/>
+        <source>German (Fraktur)</source>
+        <translation>Deutsch (Fraktur)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="45"/>
+        <source>Dhivehi</source>
+        <translation>Divehi</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="46"/>
+        <source>Dzongkha</source>
+        <translation>Dzongkha</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="47"/>
+        <source>Greek</source>
+        <translation>Griechisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="48"/>
+        <source>English</source>
+        <translation>Englisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="49"/>
+        <source>Middle English</source>
+        <translation>Mittelenglisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="50"/>
+        <source>Esperanto</source>
+        <translation>Esperanto</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="51"/>
+        <source>Equation recognition</source>
+        <translation>Formelerkennung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="52"/>
+        <source>Estonian</source>
+        <translation>Estnisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="53"/>
+        <source>Basque</source>
+        <translation>Baskisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="54"/>
+        <source>Faroese</source>
+        <translation>Färöisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="55"/>
+        <source>Persian</source>
+        <translation>Persisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="56"/>
+        <source>Filipino</source>
+        <translation>Filipino</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="57"/>
+        <source>Finnish</source>
+        <translation>Finnisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="58"/>
+        <source>French</source>
+        <translation>Französisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="59"/>
+        <source>Middle French</source>
+        <translation>Mittelfranzösisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="60"/>
+        <source>Western Frisian</source>
+        <translation>Westfriesisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="61"/>
+        <source>Scottish Gaelic</source>
+        <translation>Schottisch-Gälisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="62"/>
+        <source>Irish</source>
+        <translation>Irisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="63"/>
+        <source>Galician</source>
+        <translation>Galicisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="64"/>
+        <source>Konkani</source>
+        <translation>Konkani</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="65"/>
+        <source>Ancient Greek</source>
+        <translation>Altgriechisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="66"/>
+        <source>Gujarati</source>
+        <translation>Gujarati</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="67"/>
+        <source>Haitian Creole</source>
+        <translation>Haitianisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="68"/>
+        <source>Hebrew</source>
+        <translation>Hebräisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="69"/>
+        <source>Hindi</source>
+        <translation>Hindi</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="70"/>
+        <source>Croatian</source>
+        <translation>Kroatisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="71"/>
+        <source>Hungarian</source>
+        <translation>Ungarisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="72"/>
+        <source>Armenian</source>
+        <translation>Armenisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="73"/>
+        <source>Inuktitut</source>
+        <translation>Inuktitut</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="74"/>
+        <source>Indonesian</source>
+        <translation>Indonesisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="75"/>
+        <source>Ingush</source>
+        <translation>Inguschisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="76"/>
+        <source>Icelandic</source>
+        <translation>Isländisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="77"/>
+        <source>Italian</source>
+        <translation>Italienisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="78"/>
+        <source>Old Italian</source>
+        <translation>Altitalienisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="79"/>
+        <source>Javanese</source>
+        <translation>Javanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="80"/>
+        <source>Japanese</source>
+        <translation>Japanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="81"/>
+        <source>Japanese (vertical)</source>
+        <translation>Japanisch (vertikal)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="82"/>
+        <source>Karakalpak</source>
+        <translation>Karakalpakisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="83"/>
+        <source>Kannada</source>
+        <translation>Kannada</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="84"/>
+        <source>Georgian</source>
+        <translation>Georgisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="85"/>
+        <source>Old Georgian</source>
+        <translation>Altgeorgisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="86"/>
+        <source>Kazakh</source>
+        <translation>Kasachisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="87"/>
+        <source>Kabardian</source>
+        <translation>Kabardinisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="88"/>
+        <source>Khmer</source>
+        <translation>Khmer</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="89"/>
+        <source>Kyrgyz</source>
+        <translation>Kirgisisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="90"/>
+        <source>Kurdish (Kurmanji)</source>
+        <translation>Kurdisch (Kurmandschi)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="91"/>
+        <source>Komi</source>
+        <translation>Komi</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="92"/>
+        <source>Korean</source>
+        <translation>Koreanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="93"/>
+        <source>Korean (vertical)</source>
+        <translation>Koreanisch (vertikal)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="94"/>
+        <source>Lao</source>
+        <translation>Laotisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="95"/>
+        <source>Latin</source>
+        <translation>Latein</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="96"/>
+        <source>Latvian</source>
+        <translation>Lettisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="97"/>
+        <source>Lezgian</source>
+        <translation>Lesgisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="98"/>
+        <source>Lithuanian</source>
+        <translation>Litauisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="99"/>
+        <source>Luxembourgish</source>
+        <translation>Luxemburgisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="100"/>
+        <source>Magahi</source>
+        <translation>Magahi</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="101"/>
+        <source>Maithili</source>
+        <translation>Maithili</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="102"/>
+        <source>Malayalam</source>
+        <translation>Malayalam</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="103"/>
+        <source>Marathi</source>
+        <translation>Marathi</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="104"/>
+        <source>Mari</source>
+        <translation>Mari</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="105"/>
+        <source>Macedonian</source>
+        <translation>Mazedonisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="106"/>
+        <source>Maltese</source>
+        <translation>Maltesisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="107"/>
+        <source>Moldavian</source>
+        <translation>Moldauisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="108"/>
+        <source>Mongolian</source>
+        <translation>Mongolisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="109"/>
+        <source>Maori</source>
+        <translation>Maori</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="110"/>
+        <source>Malay</source>
+        <translation>Malaiisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="111"/>
+        <source>Burmese</source>
+        <translation>Birmanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="112"/>
+        <source>Nepali</source>
+        <translation>Nepalesisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="113"/>
+        <source>Newari</source>
+        <translation>Newari</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="114"/>
+        <source>Dutch</source>
+        <translation>Niederländisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="115"/>
+        <source>Norwegian</source>
+        <translation>Norwegisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="116"/>
+        <source>Occitan</source>
+        <translation>Okzitanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="117"/>
+        <source>Odia</source>
+        <translation>Odia</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="118"/>
+        <source>Script and orientation detection</source>
+        <translation>Schrift- und Orientierungserkennung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="119"/>
+        <source>Ossetian</source>
+        <translation>Ossetisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="120"/>
+        <source>Punjabi</source>
+        <translation>Panjabi</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="121"/>
+        <source>Pali</source>
+        <translation>Pali</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="122"/>
+        <source>Polish</source>
+        <translation>Polnisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="123"/>
+        <source>Portuguese</source>
+        <translation>Portugiesisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="124"/>
+        <source>Pashto</source>
+        <translation>Paschtu</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="125"/>
+        <source>Quechua</source>
+        <translation>Quechua</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="126"/>
+        <source>Romansh</source>
+        <translation>Rätoromanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="127"/>
+        <source>Romanian</source>
+        <translation>Rumänisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="128"/>
+        <source>Russian</source>
+        <translation>Russisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="129"/>
+        <source>Yakut</source>
+        <translation>Jakutisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="130"/>
+        <source>Sanskrit</source>
+        <translation>Sanskrit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="131"/>
+        <source>Sadri</source>
+        <translation>Sadri</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="132"/>
+        <source>Sinhala</source>
+        <translation>Singhalesisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="133"/>
+        <source>Slovak</source>
+        <translation>Slowakisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="134"/>
+        <source>Slovenian</source>
+        <translation>Slowenisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="135"/>
+        <source>Sindhi</source>
+        <translation>Sindhi</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="136"/>
+        <source>Spanish</source>
+        <translation>Spanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="137"/>
+        <source>Old Spanish</source>
+        <translation>Altspanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="138"/>
+        <source>Albanian</source>
+        <translation>Albanisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="139"/>
+        <source>Serbian</source>
+        <translation>Serbisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="140"/>
+        <source>Serbian (Latin)</source>
+        <translation>Serbisch (lateinisch)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="141"/>
+        <source>Sundanese</source>
+        <translation>Sundanesisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="142"/>
+        <source>Swahili</source>
+        <translation>Suaheli</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="143"/>
+        <source>Swedish</source>
+        <translation>Schwedisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="144"/>
+        <source>Syriac</source>
+        <translation>Syrisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="145"/>
+        <source>Tabasaran</source>
+        <translation>Tabassaranisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="146"/>
+        <source>Tamil</source>
+        <translation>Tamil</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="147"/>
+        <source>Tatar</source>
+        <translation>Tatarisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="148"/>
+        <source>Telugu</source>
+        <translation>Telugu</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="149"/>
+        <source>Tajik</source>
+        <translation>Tadschikisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="150"/>
+        <source>Thai</source>
+        <translation>Thailändisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="151"/>
+        <source>Tigrinya</source>
+        <translation>Tigrinya</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="152"/>
+        <source>Tongan</source>
+        <translation>Tongaisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="153"/>
+        <source>Turkish</source>
+        <translation>Türkisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="154"/>
+        <source>Tuvan</source>
+        <translation>Tuwinisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="155"/>
+        <source>Udmurt</source>
+        <translation>Udmurtisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="156"/>
+        <source>Uyghur</source>
+        <translation>Uigurisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="157"/>
+        <source>Ukrainian</source>
+        <translation>Ukrainisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="158"/>
+        <source>Urdu</source>
+        <translation>Urdu</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="159"/>
+        <source>Uzbek</source>
+        <translation>Usbekisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="160"/>
+        <source>Uzbek (Cyrillic)</source>
+        <translation>Usbekisch (kyrillisch)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="161"/>
+        <source>Vietnamese</source>
+        <translation>Vietnamesisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="162"/>
+        <source>Kalmyk</source>
+        <translation>Kalmückisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="163"/>
+        <source>Yiddish</source>
+        <translation>Jiddisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="164"/>
+        <source>Yoruba</source>
+        <translation>Yoruba</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/language_names.py" line="176"/>
+        <source>Custom language (%1)</source>
+        <extracomment>%1 is a language code that the catalogs do not know.</extracomment>
+        <translation>Eigene Sprache (%1)</translation>
+    </message>
+</context>
+<context>
+    <name>OcrLanguageTexts</name>
+    <message>
+        <location filename="../document_search/ocr/languages.py" line="29"/>
+        <source>Not supported</source>
+        <translation>Nicht unterstützt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/languages.py" line="30"/>
+        <source>Ready with %1</source>
+        <translation>Bereit mit %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/languages.py" line="33"/>
+        <source>Ready with %1 / with %2</source>
+        <extracomment>%1 and %2 are OCR engines, for example Paddle and Tesseract.</extracomment>
+        <translation>Bereit mit %1 / mit %2</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/languages.py" line="34"/>
+        <source>Installed and ready to use</source>
+        <translation>Installiert und einsatzbereit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/languages.py" line="35"/>
+        <source>Installed, present</source>
+        <translation>Installiert, Vorhanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/languages.py" line="36"/>
+        <source>Model missing</source>
+        <translation>Modell fehlt</translation>
+    </message>
+</context>
+<context>
+    <name>OcrLanguagesTexts</name>
+    <message>
+        <location filename="../document_search/ui/ocr_languages.py" line="18"/>
+        <source>The Hot Folder task sets the languages</source>
+        <translation>Sprachen legt die Hot-Folder-Aufgabe fest</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_languages.py" line="33"/>
+        <source>Choose OCR languages</source>
+        <translation>OCR-Sprachen auswählen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_languages.py" line="37"/>
+        <source>OCR language selection</source>
+        <translation>OCR-Sprachenauswahl</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_languages.py" line="38"/>
+        <source>Installed, present</source>
+        <translation>Installiert, Vorhanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_languages.py" line="43"/>
+        <source>Manage languages …</source>
+        <translation>Sprachen verwalten …</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_languages.py" line="82"/>
+        <source>Only installed languages. Saved languages that are missing or not supported stay available for deselection. The selection installs no models.</source>
+        <translation>Nur installierte Sprachen. Gespeicherte fehlende oder nicht unterstützte Sprachen bleiben abwählbar erhalten. Die Auswahl installiert keine Modelle.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_languages.py" line="105"/>
+        <source>No installed languages detected</source>
+        <translation>Keine installierten Sprachen erkannt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_languages.py" line="118"/>
+        <source>Choose languages</source>
+        <translation>Sprachen auswählen</translation>
+    </message>
+</context>
+<context>
+    <name>OcrModelListTexts</name>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="17"/>
+        <source>File present: %1</source>
+        <translation>Datei vorhanden: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="17"/>
+        <location filename="../document_search/ui/ocr_model_list.py" line="18"/>
+        <source>Yes</source>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="17"/>
+        <source>Not confirmed</source>
+        <translation>Nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="18"/>
+        <source>Recognized by the engine: %1</source>
+        <translation>Von der Engine erkannt: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="18"/>
+        <source>No</source>
+        <translation>Nein</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="19"/>
+        <source>Function check: %1</source>
+        <translation>Funktionsprüfung: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="19"/>
+        <source>Passed</source>
+        <translation>Bestanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="19"/>
+        <source>Open</source>
+        <comment>check state</comment>
+        <translation>Offen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="21"/>
+        <source>Shared model family: %1</source>
+        <translation>Gemeinsame Modellfamilie: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="35"/>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="35"/>
+        <source>Included languages</source>
+        <translation>Enthaltene Sprachen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="35"/>
+        <location filename="../document_search/ui/ocr_model_list.py" line="36"/>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="35"/>
+        <location filename="../document_search/ui/ocr_model_list.py" line="36"/>
+        <source>Action</source>
+        <translation>Aktion</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_model_list.py" line="36"/>
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../document_search/ui/ocr_model_list.py" line="45"/>
+        <source>%1 and %n more</source>
+        <extracomment>%1 lists the first three languages; %n counts the others.</extracomment>
+        <translation>
+            <numerusform>%1 und %n weitere</numerusform>
+            <numerusform>%1 und %n weitere</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>OcrModelsTexts</name>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="34"/>
+        <source>Manage OCR language models</source>
+        <translation>OCR-Sprachmodelle verwalten</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="50"/>
+        <source>Install, check and remove models here. Choose default languages under Settings › Document processing, and per job in the PDF check.</source>
+        <translation>Hier Modelle installieren, prüfen und entfernen. Standardsprachen wählst du unter Einstellungen › Dokumentenverarbeitung, je Auftrag in der PDF-Prüfung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="58"/>
+        <source>Language models</source>
+        <translation>Sprachmodelle</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="65"/>
+        <source>Search languages or models</source>
+        <translation>Sprachen oder Modelle suchen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="66"/>
+        <source>Search language models</source>
+        <translation>Sprachmodelle durchsuchen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="69"/>
+        <source>All languages</source>
+        <translation>Alle Sprachen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="69"/>
+        <source>Installed languages</source>
+        <translation>Installierte Sprachen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="70"/>
+        <source>Languages not installed</source>
+        <translation>Nicht installierte Sprachen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="72"/>
+        <source>Search</source>
+        <translation>Suchen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="81"/>
+        <source>No language models</source>
+        <translation>Keine Sprachmodelle</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="81"/>
+        <source>The selection contains no matching models.</source>
+        <translation>Die Auswahl enthält keine passenden Modelle.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="101"/>
+        <source>Selected models</source>
+        <translation>Ausgewählte Modelle</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="112"/>
+        <source>Show included languages</source>
+        <translation>Enthaltene Sprachen anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="124"/>
+        <source>PaddleOCR building blocks: detector and orientation. They are only removed together with PaddleOCR.</source>
+        <translation>Grundbausteine von PaddleOCR: Detektor und Ausrichtung. Werden nur zusammen mit PaddleOCR entfernt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="137"/>
+        <source>Install selected</source>
+        <translation>Ausgewählte installieren</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="140"/>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="185"/>
+        <source>The model inventory is being loaded or changed.</source>
+        <translation>Der Modellbestand wird gerade geladen oder geändert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="186"/>
+        <source>The task continues after the window is closed.</source>
+        <translation>Die Aufgabe läuft nach Schließen des Fensters weiter.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="188"/>
+        <source>Checking · Reading language files and their origin.</source>
+        <translation>Wird geprüft · Sprachdateien und Herkunft werden gelesen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="189"/>
+        <source>The model inventory is being loaded.</source>
+        <translation>Der Modellbestand wird gerade geladen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="195"/>
+        <source>%1 packages · %2 installed or recognized.</source>
+        <translation>%1 Pakete · %2 installiert oder erkannt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="196"/>
+        <source>%1 languages · %2 installed or recognized.</source>
+        <translation>%1 Sprachen · %2 installiert oder erkannt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="206"/>
+        <source>Not confirmed</source>
+        <translation>Nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="208"/>
+        <source>Version: %1</source>
+        <translation>Version: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="209"/>
+        <source>Model commit: %1</source>
+        <translation>Modellcommit: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="228"/>
+        <source>No automatic removal or overwriting.</source>
+        <translation>Keine automatische Entfernung oder Überschreibung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="232"/>
+        <source>Install these models: %1. Default OCR languages stay unchanged. Existing foreign files are not overwritten.</source>
+        <translation>Diese Modelle installieren: %1. OCR-Standardsprachen bleiben unverändert. Vorhandene fremde Dateien werden nicht überschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="234"/>
+        <source>Affected model families: %1. The detector and orientation model are shared.</source>
+        <translation>Betroffene Modellfamilien: %1. Detektor und Ausrichtungsmodell werden geteilt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="235"/>
+        <source>Install language models</source>
+        <translation>Sprachmodelle installieren</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="243"/>
+        <source>Remove package %1? The building blocks and PaddleOCR are kept.</source>
+        <translation>Paket %1 entfernen? Die Grundbausteine und PaddleOCR bleiben erhalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="244"/>
+        <source>Remove the model for %1?</source>
+        <translation>Modell für %1 entfernen?</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="247"/>
+        <source>Contains currently selected OCR languages. They may not be available afterwards.</source>
+        <translation>Enthält aktuell gewählte OCR-Sprachen. Diese sind danach möglicherweise nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="249"/>
+        <source>The original file stays in the system folder.</source>
+        <translation>Die Originaldatei bleibt im Systemordner bestehen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="250"/>
+        <source>Remove package</source>
+        <translation>Paket entfernen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="250"/>
+        <source>Remove language model</source>
+        <translation>Sprachmodell entfernen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="273"/>
+        <source>Check language</source>
+        <translation>Sprache prüfen</translation>
+    </message>
+</context>
+<context>
     <name>OcrOverlayTexts</name>
     <message>
         <location filename="../document_search/ocr/text_overlay.py" line="21"/>
@@ -1376,6 +2709,166 @@
     </message>
 </context>
 <context>
+    <name>OcrPlacementTexts</name>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="13"/>
+        <source>Replace original</source>
+        <translation>Original ersetzen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="13"/>
+        <source>Next to the original</source>
+        <translation>Neben dem Original</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="14"/>
+        <source>Subfolder next to the original</source>
+        <translation>Unterordner neben dem Original</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="14"/>
+        <source>Separate folder</source>
+        <translation>Eigener Ordner</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="19"/>
+        <source>Unknown destination.</source>
+        <translation>Unbekannte Ablage.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="20"/>
+        <source>Next to the original, a name suffix is required; otherwise the original would be overwritten.</source>
+        <translation>Neben dem Original ist ein Namenszusatz nötig, sonst würde das Original überschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="22"/>
+        <source>The name suffix and folder name must not contain path separators.</source>
+        <translation>Namenszusatz und Ordnername dürfen keine Pfadtrenner enthalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="23"/>
+        <source>Please enter a subfolder.</source>
+        <translation>Bitte einen Unterordner angeben.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="26"/>
+        <source>Please choose an absolute destination folder.</source>
+        <translation>Bitte einen absoluten Ablageordner wählen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="40"/>
+        <source>The same name in the same folder is only possible with “Replace original”.</source>
+        <translation>Gleicher Name im gleichen Ordner ist nur mit Original ersetzen möglich.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/placement.py" line="59"/>
+        <source>The OCR output could not be saved. The destination path has %1 characters.</source>
+        <translation>Die OCR-Ausgabe konnte nicht abgelegt werden. Der Zielpfad hat %1 Zeichen.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrRecoveryTexts</name>
+    <message>
+        <location filename="../document_search/ui/ocr_recovery.py" line="23"/>
+        <source>Unfinished OCR</source>
+        <translation>Nicht abgeschlossene OCR</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_recovery.py" line="27"/>
+        <source>Resume OCR</source>
+        <translation>OCR fortsetzen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_recovery.py" line="29"/>
+        <source>Discard queue …</source>
+        <translation>Warteschlange verwerfen …</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_recovery.py" line="31"/>
+        <source>Clean up temporary files …</source>
+        <translation>Zwischendateien aufräumen …</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_recovery.py" line="37"/>
+        <source>Only files that are clearly no longer needed can be removed.</source>
+        <translation>Nur eindeutig entbehrliche Dateien können entfernt werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_recovery.py" line="76"/>
+        <source>The OCR queue or temporary files could not be checked.</source>
+        <translation>OCR-Warteschlange oder Zwischendateien konnten nicht geprüft werden.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../document_search/ui/ocr_recovery.py" line="101"/>
+        <source>Resume OCR (%n file(s) open)</source>
+        <translation>
+            <numerusform>OCR fortsetzen (%n Dateien offen)</numerusform>
+            <numerusform>OCR fortsetzen (%n Dateien offen)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_recovery.py" line="116"/>
+        <source>Discard the OCR queue?</source>
+        <translation>OCR-Warteschlange verwerfen?</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_recovery.py" line="117"/>
+        <source>Remove open files from the OCR queue?</source>
+        <translation>Offene Dateien aus der OCR-Warteschlange entfernen?</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_recovery.py" line="128"/>
+        <source>Clean up OCR temporary files?</source>
+        <translation>OCR-Zwischendateien aufräumen?</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_recovery.py" line="129"/>
+        <source>Delete the temporary files shown that are no longer needed?</source>
+        <translation>Die angezeigten entbehrlichen Zwischendateien löschen?</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../document_search/ui/ocr_recovery.py" line="137"/>
+        <source>%n OCR temporary file(s) removed.</source>
+        <translation>
+            <numerusform>%n OCR-Zwischendateien entfernt.</numerusform>
+            <numerusform>%n OCR-Zwischendateien entfernt.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>PaddleCheckTexts</name>
+    <message>
+        <location filename="../document_search/ocr/paddle_checks.py" line="17"/>
+        <source>Check not possible: %1</source>
+        <translation>Prüfung nicht möglich: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_checks.py" line="57"/>
+        <source>A suitable font for %1 is missing.</source>
+        <translation>Eine geeignete Schrift für %1 fehlt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_checks.py" line="76"/>
+        <source>Synthetic PDF check: %1</source>
+        <translation>Synthetische PDF-Prüfung: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_checks.py" line="79"/>
+        <source>Function-checked</source>
+        <translation>Funktionsgeprüft</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_checks.py" line="140"/>
+        <source>The test image for orientation is missing.</source>
+        <translation>Prüfbild für Ausrichtung fehlt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_checks.py" line="143"/>
+        <source>The page orientation check at 0°, 90° and 180° failed.</source>
+        <translation>Prüfung der Seitenausrichtung bei 0°, 90° und 180° nicht bestanden.</translation>
+    </message>
+</context>
+<context>
     <name>PdfViewTexts</name>
     <message>
         <location filename="../document_search/ui/preview/pdf_view.py" line="89"/>
@@ -1423,6 +2916,80 @@
         <location filename="../document_search/ui/pdf_viewer.py" line="548"/>
         <source>Copy page text</source>
         <translation>Text der Seite kopieren</translation>
+    </message>
+</context>
+<context>
+    <name>PlacementTexts</name>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="18"/>
+        <source>Invoice</source>
+        <comment>example file name</comment>
+        <translation>Rechnung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="34"/>
+        <source>Backup: recycle bin, otherwise a backup file next to the original</source>
+        <translation>Sicherung: Papierkorb, sonst Sicherungsdatei neben dem Original</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="34"/>
+        <source>Backup</source>
+        <translation>Sicherung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="37"/>
+        <source>Folder name</source>
+        <translation>Ordnername</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="40"/>
+        <source>Choose folder …</source>
+        <translation>Ordner wählen …</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="41"/>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="42"/>
+        <source>Keep folder structure</source>
+        <translation>Ordnerstruktur beibehalten</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="43"/>
+        <source>Name suffix (required)</source>
+        <translation>Namenszusatz (Pflicht)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="43"/>
+        <source>Name suffix (optional)</source>
+        <translation>Namenszusatz (optional)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="48"/>
+        <source>Restore default</source>
+        <translation>Standard wiederherstellen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="66"/>
+        <source>(original replaced)</source>
+        <translation>(Original ersetzt)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="70"/>
+        <source>Changed for this job</source>
+        <translation>Für diesen Auftrag geändert</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="70"/>
+        <source>Default from the settings</source>
+        <translation>Standard aus den Einstellungen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="74"/>
+        <source>Destination folder</source>
+        <translation>Ablageordner</translation>
     </message>
 </context>
 <context>
@@ -1836,6 +3403,34 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <source>Cancel</source>
         <comment>verb</comment>
         <translation>Abbrechen</translation>
+    </message>
+</context>
+<context>
+    <name>ThemeTexts</name>
+    <message>
+        <location filename="../document_search/ui/theme.py" line="99"/>
+        <source>Check not possible</source>
+        <translation>Prüfung nicht möglich</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/theme.py" line="100"/>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/theme.py" line="101"/>
+        <source>Ready</source>
+        <translation>Bereit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/theme.py" line="102"/>
+        <source>Not checked</source>
+        <translation>Nicht geprüft</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/theme.py" line="102"/>
+        <source>Missing</source>
+        <translation>Fehlt</translation>
     </message>
 </context>
 <context>

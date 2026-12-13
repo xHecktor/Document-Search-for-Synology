@@ -42,7 +42,7 @@ class ProcessingTests(unittest.TestCase):
         self.assertEqual(picker.text(),'deu+custom')
         custom=next(picker.list.item(i) for i in range(picker.list.count()) if picker.list.item(i).data(Qt.ItemDataRole.UserRole)=='custom')
         custom.setCheckState(Qt.CheckState.Unchecked);self.assertEqual(picker.text(),'deu')
-        picker.set_engine('abbyy');self.assertIn('Hot-Folder-Aufgabe',picker.hint.text())
+        picker.set_engine('abbyy');self.assertIn('Hot Folder task',picker.hint.text())
         self.assertTrue(picker.manage.isHidden())
 
     def test_mode_help_options_external_preferences_and_model_link(self):

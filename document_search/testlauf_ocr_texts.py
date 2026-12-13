@@ -187,38 +187,39 @@ class _Window(QWidget):
 
 
 def _tesseract_rows():
-    from .ocr.model_inventory import ModelLanguage
-    from .ocr.languages import tesseract_catalog
+    from .ocr.model_inventory import ModelLanguage, custom_model, model_mismatch, origin_text
+    from .ocr.language_names import language_name as name
 
-    catalog = tesseract_catalog()
-    name = lambda code: catalog[code]["name"]
     return (
-        ModelLanguage("deu", name("deu"), True, True, True, True, True, "Von der App geladen", "[path]/deu.traineddata"),
-        ModelLanguage("eng", name("eng"), True, True, False, False, True, "Extern verwaltet, keine Entfernung durch die App",
+        ModelLanguage("deu", name("deu"), True, True, True, True, True, origin_text("app"), "[path]/deu.traineddata"),
+        ModelLanguage("eng", name("eng"), True, True, False, False, True, origin_text("external"),
                       "[path]/eng.traineddata"),
-        ModelLanguage("fra", name("fra"), installable=True, origin="Offizieller gebundener tessdata_fast-Katalog"),
-        ModelLanguage("ita", name("ita"), True, True, False, True, True, "App-Modellordner, Herkunft nicht bestätigt",
-                      "[path]/ita.traineddata", "Eigene Modelldatei weicht von der gebundenen Quelle ab"),
-        ModelLanguage("spa", name("spa"), True, False, False, True, True, "Von der App geladen", "[path]/spa.traineddata"),
+        ModelLanguage("fra", name("fra"), installable=True, origin=origin_text("catalog")),
+        ModelLanguage("ita", name("ita"), True, True, False, True, True, origin_text("unconfirmed"),
+                      "[path]/ita.traineddata", model_mismatch()),
+        ModelLanguage("spa", name("spa"), True, False, False, True, True, origin_text("app"), "[path]/spa.traineddata"),
         ModelLanguage("nld", name("nld"), True, False, False, False, True,
-                      "Aus System kopiert; Original bleibt im Systemordner", "[path]/nld.traineddata", system_missing=True),
-        ModelLanguage("custom", "Eigenes Modell (custom)", True, True, False, False, False,
-                      "Extern verwaltet, keine Entfernung durch die App", "[path]/custom.traineddata"),
-        ModelLanguage("swa", name("swa"), installable=False, origin="Offizieller gebundener tessdata_fast-Katalog"),
+                      origin_text("copied"), "[path]/nld.traineddata", system_missing=True, copied=True),
+        ModelLanguage("custom", custom_model("custom"), True, True, False, False, False,
+                      origin_text("external"), "[path]/custom.traineddata"),
+        ModelLanguage("swa", name("swa"), installable=False, origin=origin_text("catalog")),
     )
 
 
 def _paddle_rows():
     from .ocr.model_inventory import ModelLanguage
     from .ocr.paddle_families import FAMILIES
+    from .ocr.language_names import language_name
     from .ocr.languages import tesseract_catalog
+    from .ocr.model_inventory import origin_text
 
     catalog = tesseract_catalog()
     rows = []
     for key, installed in (("latin", True), ("cyrillic", False), ("korean", False)):
         for code, _ in FAMILIES[key].languages[:5]:
-            name = catalog.get(code, {}).get("name", code)
-            origin = "Eigene Modellfamilie " + key if installed else "Offizielle gebundene Modellfamilie " + key
+            # Synthetic rows: codes outside the Tesseract catalog keep their code.
+            name = language_name(code) if code in catalog else code
+            origin = origin_text("family_own" if installed else "family_official", key)
             rows.append(ModelLanguage(code, name, installed, installed, installed, installed, True, origin,
                                       shared=True, family=key, path="[path]/models/" + key if installed else "",
                                       version="a" * 40 if installed else ""))
@@ -663,7 +664,7 @@ def _engine_messages(directory):
         messages[f"placement.validate[{key}]"] = _message(lambda: placement.validate(config))
     messages["placement.same_name"] = _message(lambda: placement.target_path(
         SYNTHETIC + "/scan.pdf", Config(ocr_placement="folder", ocr_destination_directory=SYNTHETIC, ocr_name_suffix="")))
-    for label, value in placement.MODES:
+    for label, value in placement.modes():
         messages[f"placement.mode[{value}]"] = label
 
     messages["pages.empty"] = _message(lambda: pages.selected_pages((), 3))
@@ -931,17 +932,21 @@ def _tool_messages(directory):
 def _catalog_messages():
     from .external_tools import ToolInfo
     from .ocr.languages import Language, languages, tesseract_catalog
-    from .ocr.model_inventory import ModelLanguage, PACKAGE_NAMES, packages
-    from .ocr.paddle_families import LANGUAGE_NAMES
+    from .ocr.language_names import language_name
+    from .ocr.model_inventory import ModelLanguage, PACKAGE_NAMES, package_name, packages
+    from .ocr.paddle_checks import check_unavailable
+    from .ocr.paddle_families import FAMILIES
     from .ui.theme import language_state
 
     messages = {}
-    for code, spec in sorted(tesseract_catalog().items()):
-        messages[f"language[{code}]"] = spec["name"]
-    for code, name in sorted(LANGUAGE_NAMES.items()):
-        messages[f"language.paddle[{code}]"] = name
-    for key, name in sorted(PACKAGE_NAMES.items()):
-        messages[f"package[{key}]"] = name
+    catalog = tesseract_catalog()
+    for code in sorted(catalog):
+        messages[f"language[{code}]"] = language_name(code)
+    paddle = {code for family in FAMILIES.values() for code, _ in family.languages} - set(catalog)
+    for code in sorted(paddle):
+        messages[f"language.paddle[{code}]"] = language_name(code)
+    for key in sorted(PACKAGE_NAMES):
+        messages[f"package[{key}]"] = package_name(key)
     for name, language in (
         ("unsupported", Language("xyz", "x", False, False, False)),
         ("ready_engines", Language("deu", "x", True, True, True, ("Paddle", "Tesseract"))),
@@ -955,7 +960,7 @@ def _catalog_messages():
     messages["language.custom"] = custom[0].name
     rows = {
         "error": ModelLanguage("ita", "x", True, True, managed=True, installable=True, error="[error]"),
-        "unchecked_error": ModelLanguage("ita", "x", True, True, error="Prüfung nicht möglich: [detail]"),
+        "unchecked_error": ModelLanguage("ita", "x", True, True, error=check_unavailable("[detail]"), unchecked=True),
         "ready": ModelLanguage("deu", "x", True, True, True, True),
         "recognized": ModelLanguage("eng", "x", True, True),
         "present": ModelLanguage("spa", "x", True, managed=True),
