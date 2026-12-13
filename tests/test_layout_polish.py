@@ -305,12 +305,12 @@ class MainPolishTests(unittest.TestCase):
         w = self.window
         w.refresh_connection_information()
         self.assertIn('nas.example.invalid',w.connection_information[1].text())
-        self.assertIn('Noch nicht geprüft',w.connection_information[2].text())
+        self.assertIn('Not yet checked',w.connection_information[2].text())
         w.set_connection_status('connected')
         w.refresh_connection_information()
-        self.assertIn('Noch nicht geprüft',w.connection_information[2].text())
+        self.assertIn('Not yet checked',w.connection_information[2].text())
         w.last_connection_check = 1792533600
         w.refresh_connection_information()
-        self.assertNotIn('Noch nicht geprüft',w.connection_information[2].text())
+        self.assertNotIn('Not yet checked',w.connection_information[2].text())
         self.assertTrue(all(not action.isEnabled() for action in w.connection_information))
         self.assertEqual(self.transport.requests,[])

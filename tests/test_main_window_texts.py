@@ -6,10 +6,13 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLabel, QMenu, QWidget
 
 from document_search import i18n
-from document_search.testlauf_main_window_texts import german_reference, main_window_texts, measured_main_window, _FILTER_CHIP_TEXTS
+from document_search.testlauf_main_window_texts import (
+    _FILTER_CHIP_TEXTS, german_reference, main_window_texts, measured_main_window,
+)
+from tests.text_snapshot import widget_texts
 
 
 class MainWindowTextTests(unittest.TestCase):
@@ -47,6 +50,33 @@ class MainWindowTextTests(unittest.TestCase):
         self.assertIn("Sign-in required", values)
         self.assertIn("Search canceled", values)
         self.assertEqual({text for text in values - _FILTER_CHIP_TEXTS if re.search("[äöüÄÖÜß„]", text)}, set())
+
+
+    def test_snapshot_keys_survive_widget_and_menu_order_changes(self):
+        def labels(captions):
+            root = QWidget()
+            for caption in captions:
+                QLabel(caption, root)
+            named = QLabel("Named caption", root)
+            named.setObjectName("namedCaption")
+            root.show()
+            try:
+                return widget_texts(root)
+            finally:
+                root.close()
+
+        first = labels(("First", "Second", "First"))
+        self.assertEqual(list(first.values()).count("First"), 2)
+        self.assertIn("root/namedCaption.text", first)
+        self.assertEqual(first, labels(("Second", "First", "First")))
+        menu = QMenu()
+        one = menu.addAction("First")
+        menu.addAction("Second")
+        menu.addAction("First")
+        original = widget_texts(menu)
+        menu.removeAction(one)
+        menu.addAction(one)
+        self.assertEqual(original, widget_texts(menu))
 
 
 if __name__ == "__main__":

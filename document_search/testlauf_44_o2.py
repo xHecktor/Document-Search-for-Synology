@@ -190,7 +190,7 @@ def error_step(runner, step):
                       zeilen=window.model.rowCount(), woerter=visible_words(line),
                       zeile_unter_suchleiste=notice.text() if notice.isVisible() else '',
                       geometrie_nachher=geometry(window))
-        if step['meldung'] not in values['meldung'] or step['bereich'] not in marks or header != 'nicht gesucht':
+        if step['meldung'] not in values['meldung'] or step['bereich'] not in marks or not bar.syntax_blocked:
             problems.append('Meldung, Fehlerbereich oder Ergebniszustand nicht wie erwartet')
         if values['zeilen'] or values['woerter'] or values['zeile_unter_suchleiste']:
             problems.append('Treffer, Wörter als Links oder Zeile unter der Suchleiste nach dem Fehler')

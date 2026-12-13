@@ -72,7 +72,7 @@ class ConnectionNoticeTests(unittest.TestCase):
     with self.subTest(dark=dark,state=state):
      w.set_connection_status(state);w.prepare_query();self.app.processEvents()
      self.assertFalse(w.search_button.isEnabled());self.assertTrue(w.connection_notice.isVisible());self.assertTrue(w.tiles.stack.isVisible())
-     self.assertIn('angezeigte Treffer bleiben verfügbar',w.connection_notice.banner.text.text())
+     self.assertIn('displayed results remain available',w.connection_notice.banner.text.text())
      self.assertNotEqual(w.result_status.summary.text(),state)
      image=w.search_button.grab().toImage();center=image.rect().center()
      self.assertNotEqual(image.pixelColor(center).name(),'#126b92')
@@ -120,7 +120,7 @@ class SyntheticSearchCaptureTests(unittest.TestCase):
   from PySide6.QtTest import QTest
   requests=len(transport.requests);QTest.qWait(200)
   self.assertEqual(len(transport.requests),requests)
-  self.assertEqual(w.search_bar.few_text.text(),'Nur 2 Treffer ·')
+  self.assertEqual(w.search_bar.few_text.text(),'Only 2 results ·')
   self.assertEqual(w.few_notice.text_value(),'Ähnliche Begriffe einschalten')
   w.few_notice.clicked.emit()
   self.assertTrue(w.expand_check.isChecked());self.assertTrue(w.few_notice.isHidden())

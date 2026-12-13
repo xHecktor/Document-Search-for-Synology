@@ -203,7 +203,7 @@ class NegationSearchUiTests(unittest.TestCase):
         self.window.nas_filters.add(condition("SYNOMDStarRating", "5"))
         self.window.search_input.clear()
         self.window.start_search()
-        self.assertIn("Suchbegriff", self.window.status.text())
+        self.assertIn("search term", self.window.status.text())
         self.assertIn("Ausschlüsse", self.window.status.text())
         self.assertEqual(self.transport.requests, [])
         self.window.nas_filters.set_conditions([{"group": [PDF]*8, "negated": True}]*9)
@@ -225,7 +225,7 @@ class NegationSearchUiTests(unittest.TestCase):
         self.window.failed(901, "native_counts", "Zählung: Zeitüberschreitung", False)
         self.assertEqual(self.window.count_state, "unavailable")
         self.assertIsNone(self.window.native_counts)
-        self.assertIn("unbekannt", self.window.result_status.summary.text())
+        self.assertIn("unknown", self.window.result_status.summary.text())
         self.window.fetch_id = 902
         self.window.fetch_offset = 1
         self.window.failed(902, "fetch", "Suche: Zeitüberschreitung", False)
@@ -305,7 +305,7 @@ class NegationWorkerTests(unittest.TestCase):
         self.wait_for_search()
         self.assertEqual(self.window.count_state, "unavailable")
         self.assertIn("Zeitüberschreitung", self.window.count_error)
-        self.assertIn("unbekannt", self.window.result_status.summary.text())
+        self.assertIn("unknown", self.window.result_status.summary.text())
         self.assertEqual(self.window.model.rowCount(), 2)
         self.assertIsNone(self.window.native_counts)
 

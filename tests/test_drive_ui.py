@@ -102,7 +102,7 @@ class DriveUiTests(unittest.TestCase):
         proxy.sort(0)
         table.setItemDelegateForColumn(0, RecordingDelegate(False, table))
         table.show()
-        self.wait(lambda: 'Für mich freigegeben    Lädt' in painted)
+        self.wait(lambda: 'Shared with me    Loading' in painted)
 
         initial_entries = list(proxy.entries)
         roles = []
@@ -138,7 +138,7 @@ class DriveUiTests(unittest.TestCase):
             released.set()
             self.wait(lambda: not w.jobs and not w.prefetch_pending)
         self.assertEqual(len(w.model.rows), 2)
-        self.assertIn("unvollständig", w.drive.status)
+        self.assertTrue(w.drive.incomplete)
         self.assertEqual(w.native_counts, None)
         self.assertEqual(w.end_state, "observed")
 
@@ -154,7 +154,7 @@ class DriveUiTests(unittest.TestCase):
         self.assertFalse(self.transport.requests)
         self.assertTrue(w.proxy.sections)
         self.assertIn("Synology Drive", w.proxy.index(0, 0).data())
-        self.assertIn("Drive: 1 geladen", w.result_status.summary.text())
+        self.assertIn("Drive: 1 loaded", w.result_status.summary.text())
         self.assertIn("Synology Drive", w.result_status.extra)
         self.assertNotIn("Für mich freigegeben:", w.result_status.summary.text())
         self.assertEqual(w.prepared_query().labels, ("synthetic-label",))
@@ -195,7 +195,7 @@ class DriveUiTests(unittest.TestCase):
         self.assertEqual(w.universal_count(), 2)
         self.assertEqual(len(w.model.rows), 102)
         self.assertTrue(w._search_progress.step_done)
-        self.assertEqual(w.drive.status, "vollständig")
+        self.assertTrue(w.drive.complete)
 
     def test_failed_download_preview_can_be_requested_again(self):
         w = self.window
@@ -235,7 +235,7 @@ class DriveUiTests(unittest.TestCase):
         self.assertEqual(numbers(), ["", "", 1])
         w.proxy.set_sections(False)
         self.assertEqual(numbers(), [1, 2])
-        self.assertEqual(w.proxy.headerData(0, Qt.Orientation.Horizontal), "Dateiname")
+        self.assertEqual(w.proxy.headerData(0, Qt.Orientation.Horizontal), "Filename")
 
     def test_label_dots_are_after_filename_in_both_result_views(self):
         from PySide6.QtCore import QRect

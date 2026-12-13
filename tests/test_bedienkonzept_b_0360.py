@@ -49,7 +49,7 @@ class NavigationTests(unittest.TestCase):
         dialog = SettingsDialog(self.window.config,self.window)
         self.addCleanup(dialog.close)
         self.assertEqual([dialog.tabs.tabText(i) for i in range(dialog.tabs.count())],
-            ['Verbindung','Konten','Speicherorte','Search','Photos','Dateien und Downloads',
+            ['Verbindung','Konten','Speicherorte','Suche','Photos','Dateien und Downloads',
              'Dokumentenverarbeitung','Programme und Updates','Diagnose und Entwicklung'])
         self.assertEqual(dialog.collect(),self.window.config)
         for key, control in [('connection',dialog.timeout),('connection',dialog.drive_web_url),

@@ -44,7 +44,7 @@ class SectionAndMenuTests(unittest.TestCase):
         self.assertEqual(w.proxy.rowCount(),1);self.assertEqual(w.proxy.visible_hits,1)
         self.assertIs(notice.body_stack.currentWidget(),notice.result_widget)
         self.assertEqual(w.filters.pane_header.detail.text(),before)
-        self.assertIn('Deine Dateien (1)',w.proxy.index(0,0).data())
+        self.assertIn('Your files (1)',w.proxy.index(0,0).data())
         self.assertEqual(w.count_presentation().hidden,0);self.assertFalse(w.empty_notice.text())
         self.click_header('universal')
         self.assertEqual(w.proxy.rowCount(),2);self.assertFalse(w.proxy.collapsed)

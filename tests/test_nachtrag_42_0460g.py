@@ -11,7 +11,7 @@ class WordLineEmptyTests(unittest.TestCase):
         runner = window_runner(self)
         runner.window.show()
         values = word_line_empty_step(runner)
-        self.assertEqual(values['leertext'], 'noch nichts eingegeben')
+        self.assertEqual(values['leertext'], 'nothing entered yet')
         self.assertEqual(values['oberkante'][0], values['oberkante'][1])
         self.assertEqual(values['umbruch'], (False, False))
 
@@ -72,8 +72,8 @@ class WordMenuBeforeSearchTests(unittest.TestCase):
         runner.window.show()
         values = word_menu_before_search_step(runner)
         self.assertEqual(values['vor_suche']['suchauftraege'], 0)
-        self.assertEqual(values['vor_suche']['zeile'], ('Invoice', 'choice'))
-        self.assertEqual(values['vor_suche']['feld'], 'Invoice')
+        self.assertEqual(values['vor_suche']['zeile'], ('Rechnung', 'choice'))
+        self.assertEqual(values['vor_suche']['feld'], 'Rechnung')
         self.assertEqual(len(values['nach_suche_beim_schliessen']), 1)
 
     def test_commit_without_active_search_emits_nothing(self):
@@ -174,7 +174,7 @@ class SearchButtonTests(unittest.TestCase):
         bar.set_dirty(False)
         self.assertEqual(bar.search_button.text(), 'Cancel')
         bar.set_dirty(True)
-        caption = 'Neu suchen' if bar.compact else 'Suche aktualisieren'
+        caption = 'Search again' if bar.compact else 'Update search'
         self.assertEqual(bar.search_button.text(), caption)
         self.assertTrue(bar.search_button.is_attention())
         bar.set_searching(False)

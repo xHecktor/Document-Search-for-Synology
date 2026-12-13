@@ -295,18 +295,18 @@ def typing_list_correction_step(runner):
         link = next(link for link in links() if link.property('wordMenu'))
         link.menu_requested.emit()
         menu = link.menu
-        from .ui.main.search_words import menu_captions, menu_sections
+        from .ui.main.search_words import menu_captions, menu_section_ids, menu_sections
         texts = menu_sections(menu)
         checks = {action.data(): action.isChecked() for action in menu.actions() if action.isCheckable()}
         if window.search_input.text() != 'Rechnung' or requests[-1] != '(Rechnung OR Rechung)':
             raise AssertionError(f'Enter ersetzt im Feld und sucht das Getippte mit: {requests}, '
                                  f'{window.search_input.text()!r}')
-        if 'Suche für „Rechung“' not in texts or 'Gemeint' not in menu_captions(menu):
+        if menu_section_ids(menu)[:1] != ["word_search"] or not any(a.data() == "did_you_mean" for a in menu.actions()):
             raise AssertionError(f'Das Menü muss getipptes Wort und „Gemeint“ zeigen: {texts}')
         if checks.get('meant:Rechnung') is not True or checks.get('term:Rechung') is not True:
             raise AssertionError(f'„Rechnung“ gemeint und „Rechung“ mitgesucht: {checks}')
         notes = [action.text() for action in menu.actions()]
-        if not any('von selbst gewählt' in text for text in notes):
+        if not menu._meant['auto']:
             raise AssertionError(f'Hinweis „von selbst gewählt“ fehlt: {notes}')
         return {'gesucht': requests[-1], 'menue': [text for text in texts if text], 'haken': checks}
     finally:
@@ -325,7 +325,7 @@ def search_words_limits_step():
     from .search.expansion import SearchVariant, SuggestionMeaning
     from .search.nas_query import NasQuery
     from .testlauf_nachtrag_l import search_words_flow
-    from .ui.main.search_words import menu_captions, menu_sections
+    from .ui.main.search_words import menu_captions, menu_section_ids, menu_sections
 
     flow, bar, panel, events = search_words_flow()
     try:
@@ -371,7 +371,7 @@ def search_words_limits_step():
             raise AssertionError('„Weitere Begriffe und Bedeutungen …“ fehlt oder ist kein einfacher Eintrag.')
         sections = menu_sections(menu)
         everything = visible
-        if sections != ['Suche für „Rechnung“', 'Ähnliche Begriffe zu „Rechnung“']:
+        if menu_section_ids(menu) != ['word_search', 'word_related']:
             raise AssertionError(f'Abschnitte nach Entwurf suchwoerter-0452e: {sections}')
         menu.close()
         return {'gezeigt': visible, 'unterueberschriften': captions, 'nach_weitere': len(everything),

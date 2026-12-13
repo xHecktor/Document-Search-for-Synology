@@ -43,14 +43,14 @@ class PlanStepTests(unittest.TestCase):
     def test_replace_in_field(self):
         typed, cursor, enter = self.run_steps('suchwoerter_ersetzen')
         self.assertEqual(typed['feld'], 'qy zor reifn Rechnung ')
-        self.assertEqual(typed['gepunktet'], [('Invoice', 'rechung')])
+        self.assertEqual(typed['gepunktet'], [('Rechnung', 'rechung')])
         self.assertEqual(set(typed['zurueck'].values()), {'qy zor reifn rechung '})
         # Runde S-b3 (2): zurückgeholt bleibt wellig mit Menü, „wie getippt“ vorgewählt, nicht neu ersetzt.
         for way, after in typed['nach_zurueck'].items():
             with self.subTest(way=way):
                 self.assertEqual((after['wellig'], after['art'], after['gewaehlt'], after['nicht_erneut_ersetzt']),
                                  (True, 'typo', 'rechung', True), after)
-        self.assertEqual((cursor['feld_mit_cursor'], cursor['feld_fokus_weg']), ('rechung', 'Invoice'))
+        self.assertEqual((cursor['feld_mit_cursor'], cursor['feld_fokus_weg']), ('rechung', 'Rechnung'))
         self.assertLessEqual(enter['gewartet_ms'], 400)
 
     def test_meant_choice(self):
@@ -108,9 +108,9 @@ class PlanStepTests(unittest.TestCase):
         for state in ('waehrend', 'angehalten', 'fertig'):
             self.assertIn(values[state]['details_abstand_rechts'], (None, tokens.SPACE_S))
         self.assertIn('Search canceled', values['vor_erster_seite'])
-        # Runde S-b3 (4): während der Zählung „wird gezählt …“, danach die Zahl.
+        # Runde S-b3 (4): während der Zählung „counting …“, danach die Zahl.
         self.assertEqual(values['zaehlung']['zustand'], 'pending')
-        self.assertIn('Universal Search: wird gezählt …', values['zaehlung']['fusszeile'])
+        self.assertIn('Universal Search: counting …', values['zaehlung']['fusszeile'])
         self.assertIn('Universal Search: 150 Dateien', values['zaehlung']['danach'])
         # Runde S-b1 (2): 20 Seiten ohne Pause, Zeichenzeit unabhängig von der Zeilenzahl.
         fast = values['schnell']
@@ -125,7 +125,7 @@ class PlanStepTests(unittest.TestCase):
     def test_remembered_text(self):
         (values,) = self.run_steps('gemerkte_suche_text')
         self.assertEqual(values['verlauf_text'], 'qy zor reifn Rechnung')
-        self.assertEqual(values['zusaetze'], [['Invoice', ['Invoice', 'rechung']]])
+        self.assertEqual(values['zusaetze'], [['Rechnung', ['Rechnung', 'rechung']]])
 
     def test_plan_0480_is_valid(self):
         from document_search.testlauf import validate_plan
@@ -207,7 +207,7 @@ class RuleTests(unittest.TestCase):
 
 
 class CountTextTests(unittest.TestCase):
-    """Runde S-b3 (4): „Dateizahl unbekannt“ nur nach Fehler oder Zeitüberschreitung."""
+    """Runde S-b3 (4): „file count unknown“ nur nach Fehler oder Zeitüberschreitung."""
 
     def test_footer_text_follows_the_count_state(self):
         from document_search.search.count_presentation import CountPresentation
@@ -217,12 +217,12 @@ class CountTextTests(unittest.TestCase):
                                         native_file=native).summary()
             return summary.split(' · ')[2]
 
-        self.assertEqual(text('pending'), 'Universal Search: wird gezählt …')
-        self.assertEqual(text('not_requested'), 'Universal Search: wird gezählt …')
-        self.assertEqual(text('unavailable'), 'Universal Search: Dateizahl unbekannt')
-        self.assertEqual(text('unavailable', loading=False), 'Universal Search: Dateizahl unbekannt')
-        self.assertEqual(text('not_requested', loading=False), 'Universal Search: Dateizahl unbekannt')
-        self.assertEqual(text('confirmed', native=1234), 'Universal Search: 1.234 Dateien')
+        self.assertEqual(text('pending'), 'Universal Search: counting …')
+        self.assertEqual(text('not_requested'), 'Universal Search: counting …')
+        self.assertEqual(text('unavailable'), 'Universal Search: file count unknown')
+        self.assertEqual(text('unavailable', loading=False), 'Universal Search: file count unknown')
+        self.assertEqual(text('not_requested', loading=False), 'Universal Search: file count unknown')
+        self.assertEqual(text('confirmed', native=1234), 'Universal Search: 1.234 files')
 
 
 class TermsWindowTests(unittest.TestCase):
@@ -255,11 +255,11 @@ class TermsWindowTests(unittest.TestCase):
         def chosen():
             return dialog.current_word, dialog.list.currentIndex().data(Qt.ItemDataRole.UserRole), dialog.filter.currentIndex()
 
-        self.assertEqual(chosen(), ('Invoice', 'rechnung', 0))
+        self.assertEqual(chosen(), ('Rechnung', 'rechnung', 0))
         dialog.refresh()  # wie dictionary_changed
-        self.assertEqual(chosen(), ('Invoice', 'rechnung', 0))
+        self.assertEqual(chosen(), ('Rechnung', 'rechnung', 0))
         store.changed.emit()
-        self.assertEqual(chosen(), ('Invoice', 'rechnung', 0))
+        self.assertEqual(chosen(), ('Rechnung', 'rechnung', 0))
         self.assertEqual(dialog.word_key('RECHNUNG'), 'rechnung')
         self.assertEqual(dialog.word_key('Unbekannt'), '')
 

@@ -34,7 +34,7 @@ class DownloadUiTests(unittest.TestCase):
                 self.wait(lambda:not w.jobs)
             texts=[a.text() for a in menu.actions() if not a.isSeparator()]
             self.assertEqual(texts[:6],['Open','Show in folder','Download','Process with OCR …','Copy','File information'])
-            self.assertEqual([t for t in texts if t.startswith('In ')],['Show in File Station','Open in Synology Drive'])
+            self.assertEqual([t for t in texts if 'File Station' in t or 'Synology Drive' in t],['Show in File Station','Open in Synology Drive'])
             self.assertEqual(next(a for a in menu.actions() if a.text()=='Open in Synology Drive').isEnabled(),source=='drive' or path.startswith('/home/'))
             self.assertEqual(next(a for a in menu.actions() if a.text()=='Show in File Station').isEnabled(),source!='drive')
             self.assertNotIn('Spalten auswählen',texts)
@@ -110,7 +110,7 @@ class DownloadUiTests(unittest.TestCase):
         confirm.assert_not_called()
         saved=Path(w.config.download_directory)/hit.name
         self.assertEqual(saved.read_bytes(),b'fake')
-        self.assertIn('Gespeichert in Downloads',w.status.text())
+        self.assertIn('Saved in Downloads',w.status.text())
         self.assertTrue(w.files.show_folder.isVisible())
 
     def test_explicit_copy_request_needs_no_confirmation_and_fetches_no_original(self):

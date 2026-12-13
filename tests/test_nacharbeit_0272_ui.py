@@ -48,7 +48,7 @@ class FollowupUiTests(unittest.TestCase):
         # Auftrag 44 Nacharbeit (8): nach der Formel steht immer der volle Umfang.
         formula, _, scope = QToolTip.text().partition('\n')
         self.assertEqual(formula, ' · '.join(['Synthetisch']*30))
-        self.assertIn('in Name oder Inhalt', scope)
+        self.assertIn('in name or content', scope)
         QToolTip.hideText()
 
     def test_preview_metadata_and_title_do_not_expose_long_hover(self):
@@ -97,7 +97,7 @@ class FollowupUiTests(unittest.TestCase):
         w.search_input.setText('Synthetisch Zweite');QTest.keyClick(w.search_input,Qt.Key.Key_F5)
         self.wait(entered.is_set)
         QTest.keyClick(w.search_input,Qt.Key.Key_Escape)
-        self.assertIn('Suche abgebrochen',w.status.text());self.assertTrue(w.search_button.isEnabled())
+        self.assertIn('Search canceled',w.status.text());self.assertTrue(w.search_button.isEnabled())
         release.set();self.wait(lambda:not w.jobs and not w.prefetch_pending)
 
     def test_native_status_refresh_runs_off_ui_and_retains_exact_selection(self):

@@ -231,7 +231,7 @@ class UiScenarioTests(unittest.TestCase):
                dict(aktion='filter_hinzufuegen',feld='SYNOMDExtension',operator='exact',wert='pdf'),
                dict(aktion='speicherort',pfad='/home/Drive'),dict(aktion='suchen'),
                dict(aktion='warten_bis',treffer_mindestens=1,timeout_s=3),dict(aktion='warten_bis',zustand='fertig',timeout_s=3),
-               dict(aktion='pruefe',abschnitte={'universal':1,'drive':0},name_enthaelt='Beispiel',status_enthaelt='geladen'),
+               dict(aktion='pruefe',abschnitte={'universal':1,'drive':0},name_enthaelt='Beispiel',status_enthaelt='Loaded'),
                dict(aktion='markiere_treffer',name='Beispiel.pdf'),dict(aktion='vorschau_laden'),
                dict(aktion='screenshot',name='01-details')]
         code,report=self.run_steps(steps)

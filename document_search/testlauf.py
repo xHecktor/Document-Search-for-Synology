@@ -560,7 +560,7 @@ class Testlauf(ExtendedSteps, QObject):
                 if step.get('zustand')=='unvollstaendig':
                     reasons=[]
                     if w.paused and w.stalled_offset is not None:reasons.append(w.status.text())
-                    if w.drive.enabled and w.drive.status.startswith('unvollständig'):reasons.append(w.drive.status)
+                    if w.drive.enabled and w.drive.incomplete:reasons.append(w.drive.status)
                     reason='; '.join(reasons)
                     self.extra.update(suche_vollstaendig=False,grund=reason)
                     if not reasons:raise AssertionError('Suche ist vollständig, erwartet wurde unvollstaendig.')
@@ -568,7 +568,7 @@ class Testlauf(ExtendedSteps, QObject):
                     return True
                 if w.paused and w.stalled_offset is not None:
                     raise AssertionError('Die Suche wurde durch einen API- oder Sitzungsfehler unterbrochen.')
-                if w.drive.enabled and w.drive.available is not False and w.drive.status.startswith('unvollständig'):
+                if w.drive.enabled and w.drive.available is not False and w.drive.incomplete:
                     raise AssertionError('Die Drive-Suche ist unvollständig; siehe Status und API-Bericht.')
                 return True
             self.wait_for(ready, timeout + (1 if step.get('nur_messen') else 0))

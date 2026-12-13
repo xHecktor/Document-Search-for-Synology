@@ -127,7 +127,7 @@ class ChipTests(unittest.TestCase):
     def test_field_picker_groups_and_search(self):
         picker = self.window.chip_bar.field_menu
         names = [name for name, _ in picker.candidates()]
-        self.assertEqual(names, ['General', 'Dokument', 'Photo', 'Audio/Video', 'Synology Drive', 'Synology Photos'])
+        self.assertEqual(names, ['Allgemein', 'Dokument', 'Foto', 'Audio/Video', 'Synology Drive', 'Synology Photos'])
         picker.search.setText('kamera')
         visible = [button.caption for button in picker.options]
         self.assertEqual(visible, ['Camera', 'Camera model'])
@@ -268,7 +268,7 @@ class ChipTests(unittest.TestCase):
         panel = self.window.filters
         self.assertFalse(hasattr(panel, "legacy_widgets"))
         self.assertFalse(panel.extra.body.isVisible())
-        self.assertEqual(panel.pane_header.title.text(), 'Result filters')
+        self.assertEqual(panel.pane_header.title.text(), 'Trefferfilter')
         self.assertIs(panel.reset_button.parentWidget(), panel.pane_header)
 
     def test_facet_can_become_a_nas_chip(self):

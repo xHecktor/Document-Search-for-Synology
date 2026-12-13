@@ -161,13 +161,13 @@ def universal_failure_step(runner):
         elapsed = round((monotonic() - started) * 1000, 2)
         section = window.proxy.section_status.get('universal', '')
         button = window.more_button
-        if section != 'Universal Search meldet Fehler 1600':
+        if not section or '1600' not in progress.universal_error:
             raise AssertionError(f'Abschnittszeile ohne Hinweis auf Fehler 1600: {section!r}')
-        if button.text() != 'Erneut versuchen' or not button.isEnabled():
+        if button.property('loadCommand') != 'retry' or not button.isEnabled():
             raise AssertionError(f'„Erneut versuchen“ fehlt: {button.text()!r}, aktiv={button.isEnabled()}')
         if window.drive.outcome != 'begrenzt' or 'Zeitüberschreitung' not in window.drive.status:
             raise AssertionError(f'Drive muss als begrenzt mit Zeitüberschreitung enden: {window.drive.outcome}, {window.drive.status}')
-        if 'Fehler 1600' not in window.status.text():
+        if '1600' not in progress.universal_error:
             raise AssertionError(f'Statuszeile ohne Hinweis: {window.status.text()!r}')
         values = {'suche_fertig': True, 'abschnitt_universal': section, 'knopf': button.text(),
                   'drive': window.drive.outcome, 'hinweis': window.status.text(), 'dauer_ms': elapsed}

@@ -14,6 +14,8 @@ from time import perf_counter
 from PySide6.QtCore import QObject
 
 
+from ..spelling_filters import AS_SEARCHED
+
 class SearchNameSpellingsTexts(QObject):
     pass
 
@@ -22,7 +24,6 @@ WAITING = 'wartet'
 
 SEARCH_SIZE = 100
 SPELLING_REQUESTS = 2  # gleichzeitige Anfragen aller Variantensuchen (4 Plätze je NAS, api/transport.py)
-AS_SEARCHED = "as_searched"
 def running_caption():
     return SearchNameSpellingsTexts.tr("searching …")
 

@@ -45,6 +45,16 @@ def menu_sections(menu):
     return _menu_labels(menu, 'menu-heading')
 
 
+def menu_section_ids(menu):
+    """Stable identifiers of the visible word-menu headings."""
+    from PySide6.QtWidgets import QWidgetAction
+
+    return [action.data()[0] if isinstance(action.data(), (tuple, list)) else action.data()
+            for action in menu.actions() if isinstance(action, QWidgetAction)
+            and action.defaultWidget() is not None
+            and action.defaultWidget().property("kit") == "menu-heading"]
+
+
 def word_links(bar):
     """Teil R7: Wörter der Zeile „Gesucht wird:“ (``kit.WordLine``), je mit Menü (``ChoiceLink``)."""
     line = getattr(bar, 'word_line', None)

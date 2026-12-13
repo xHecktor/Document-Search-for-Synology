@@ -191,6 +191,7 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     view.filter_button.hide()
     from ..header_labels import elide_header
     result_header=elide_header(PaneHeader(WorkspaceViewTexts.tr("Search results")));results_layout.addWidget(result_header)
+    result_header.setProperty("resultHeading", True)
     table_head=result_header.actions
     results_layout.addWidget(view.filters.active_bar)
     from ..results_status import CountHeading

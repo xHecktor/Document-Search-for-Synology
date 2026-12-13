@@ -65,7 +65,7 @@ class ResultStatusUiTests(unittest.TestCase):
         self.assertIn('Displayed: 1',w.result_status.summary.text())
         self.assertIn('Loaded: 3',w.result_status.summary.text())
         self.assertIn('Hidden: 2',w.result_status.extra)
-        self.assertIn('Result',w.result_status.extra)
+        self.assertIn('Local result filters',w.result_status.extra)
         self.assertIn('42 NAS files',w.result_status.extra)
     def test_pure_drive_no_spurious_universal_unknown_or_technical_total(self):
         w=self.configure(only_drive=True)

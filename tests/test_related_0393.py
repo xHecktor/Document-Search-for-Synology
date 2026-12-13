@@ -20,7 +20,7 @@ class LiveFilterTests(unittest.TestCase):
   import copy
   before=copy.deepcopy(w._runtime.related.entries);flow.search_progress.fetched_variants.update((0,1));flow.refresh_related_panel();check=w.filters.related_panel.checks[1][0]
   with patch.object(w.service,'search') as search:
-   check.click();self.assertEqual(w.proxy.visible_hits,1);self.assertFalse(check.parentWidget().isHidden());self.assertFalse(check.isChecked());self.assertIn('1 ausgeblendet durch Ähnliche Begriffe',w.result_status.summary.text())
+   check.click();self.assertEqual(w.proxy.visible_hits,1);self.assertFalse(check.parentWidget().isHidden());self.assertFalse(check.isChecked());self.assertIn('1 hidden by Related terms',w.result_status.summary.text())
    check.click();self.assertEqual(w.proxy.visible_hits,2);self.assertTrue(check.isChecked());self.assertNotIn('ausgeblendet durch Ähnliche Begriffe',w.result_status.summary.text());search.assert_not_called()
   self.assertEqual(w._runtime.related.entries,before)
  def test_explicit_reserve_fetch_is_one_job_with_bounded_pages_and_number(self):

@@ -82,7 +82,7 @@ class RelatedUiTests(unittest.TestCase):
  def test_switch_is_independent_and_mode_has_only_search_modes(self):
   from tests.main_parts_fixture import composition
   w=composition(self)
-  self.assertEqual(w.expand_check.text(),'Ähnliche Begriffe')
+  self.assertEqual(w.expand_check.text(),'Related terms')
   self.assertFalse(any('Ähnliche' in a.text() for a in w.mode.menu_.actions()))
   # Teil R7: ausgeblendet und dauerhaft an; gemerkt wird der Zustand weiter, wenn er sich ändert.
   self.assertTrue(w.expand_check.isChecked());self.assertTrue(w.expand_check.isHidden())
@@ -127,7 +127,7 @@ class RelatedAcceptanceTests(unittest.TestCase):
    self.app.processEvents()
    search.assert_not_called();self.assertEqual(kinds,[])
   self.assertFalse(any(getattr(job,'kind','')=='related_probe' for job in w.jobs.values()))
-  self.assertEqual(w.search_bar.few_text.text(),'Nur 1 Treffer ·')
+  self.assertEqual(w.search_bar.few_text.text(),'Only 1 results ·')
   self.assertEqual(w.few_notice.text_value(),'Ähnliche Begriffe einschalten')
   self.assertFalse(w.few_notice.isHidden())
   self.assertFalse(hasattr(flow.search_progress,'related_probe'))

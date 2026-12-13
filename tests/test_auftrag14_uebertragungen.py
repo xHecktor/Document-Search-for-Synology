@@ -236,7 +236,7 @@ class AutomaticTransferUiTests(unittest.TestCase):
             w.transfers.row_action(action)
             self.finish()
             opened.assert_not_called()
-        self.assertIn('nicht mehr im Zwischenspeicher', w.status.text())
+        self.assertIn('no longer in the cache', w.status.text())
 
     def test_logout_and_close_cancel_app_owned_acquisition_without_opening(self):
         w=self.window;hit=self.hit();self.backend.blocked.add(hit.name)

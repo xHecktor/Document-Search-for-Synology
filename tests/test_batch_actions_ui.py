@@ -174,7 +174,7 @@ class BatchActionsUiTests(unittest.TestCase):
             dialog.assert_called_once()
             self.assertIn('Loading more results', dialog.call_args.args[2])
             self.assertEqual(dialog.call_args.kwargs['captions'][StandardButton.Yes],
-                             "Für die 3 sichtbaren Treffer laden")
+                             "Load for the 3 visible results")
         self.assertEqual(self.calls, [])
 
         self.window.apply_filters(ResultFilters(name_all="B"))
@@ -255,4 +255,4 @@ class BatchActionsUiTests(unittest.TestCase):
             self.release.set()
             self.wait(lambda: not self.window.jobs)
         self.assertEqual([name for kind, name, _ in self.calls if kind == "full"], ["A.txt"])
-        self.assertIn("abgebrochen", self.window.batch.message.text())
+        self.assertIn("canceled", self.window.batch.message.text())

@@ -457,7 +457,7 @@ class RepairUiTests(unittest.TestCase):
         w.pending_filters = ResultFilters()
         w.commit_filters()
         self.assertEqual(w.prepared_query().where, 'everywhere')
-        self.assertIn('Für mich freigegeben', w.drive.source_note(w.prepared_query()))
+        self.assertIn('Shared with me', w.drive.source_note(w.prepared_query()))
 
     def test_source_icons_grouped_merged_download_and_legend(self):
         from document_search.drive.paths import Availability

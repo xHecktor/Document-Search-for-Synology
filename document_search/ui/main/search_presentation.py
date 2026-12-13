@@ -134,13 +134,14 @@ class SearchPresentation:
         count_error = self.search_progress.count_error
         if account_failures:
             count_error = SearchPresentationTexts.tr("Search incomplete for %1").replace("%1", ", ".join(account_failures))
-        presentation = CountPresentation(files, folders, drive_files, drive_folders, self.controls.proxy.visible_hits, native_files, count_state, count_error, bool(drive and drive.enabled and (drive.available is not False)), scope, drive.status if drive else '', not non_universal, max(1, len(self.search_progress.search_variants), self.search_progress.variant_index + 1), self.search_progress.loading or self.search_progress.prefetch_pending or count_state == 'pending' or bool(drive and drive.running) or photos_running, self.search_progress.search_aborted or self.search_progress.memory_full or self.search_progress.nas_end is not None or self.search_progress.stalled_offset is not None or self.search_progress.server_warning or bool(account_failures) or (self.search_progress.paused and self.search_progress.end_state != 'observed') or bool(drive and 'unvollständig' in drive.status) or photos_status.startswith(('unvollständig', 'Abruf fehlgeschlagen')))
+        presentation = CountPresentation(files, folders, drive_files, drive_folders, self.controls.proxy.visible_hits, native_files, count_state, count_error, bool(drive and drive.enabled and (drive.available is not False)), scope, drive.status if drive else '', not non_universal, max(1, len(self.search_progress.search_variants), self.search_progress.variant_index + 1), self.search_progress.loading or self.search_progress.prefetch_pending or count_state == 'pending' or bool(drive and drive.running) or photos_running, self.search_progress.search_aborted or self.search_progress.memory_full or self.search_progress.nas_end is not None or self.search_progress.stalled_offset is not None or self.search_progress.server_warning or bool(account_failures) or (self.search_progress.paused and self.search_progress.end_state != 'observed') or bool(drive and drive.incomplete) or photos_status.startswith(('unvollständig', 'Abruf fehlgeschlagen')))
         presentation = replace(presentation, searched=self.controls.search_state.active is not None,
                                native_minimum=minimum, native_lower_bound=lower_bound)
         if photos_status:
             presentation = replace(presentation, photos_status=photos_status,
                                    photos_files=sum(hit.source == 'photos' for hit, _ in logical_rows),
                                    photos_matches=sum(hit.from_photos for hit, _ in logical_rows))
+        universal_open = True
         if self.search_progress.universal_error:
             universal_state = SearchPresentationTexts.tr("failed")
         elif self.search_progress.loading or self.search_progress.prefetch_pending:
@@ -151,6 +152,7 @@ class SearchPresentation:
               or self.search_progress.memory_full or self.search_progress.nas_end is not None or self.search_progress.step_done):
             universal_state = SearchPresentationTexts.tr("limited")
         elif self.search_progress.end_state == 'observed':
+            universal_open = False
             universal_state = SearchPresentationTexts.tr("complete")
         elif self.search_progress.paused:
             universal_state = SearchPresentationTexts.tr("limited")
@@ -164,7 +166,7 @@ class SearchPresentation:
             names.append(SearchPresentationTexts.tr("Hide recycle bin"))
         if self.controls.proxy.nas_predicate is not None:
             names.append(SearchPresentationTexts.tr("changed search filters on loaded results"))
-        return replace(presentation, completed=bool((only_drive or self.search_progress.end_state == 'observed') and (not presentation.loading) and (not presentation.incomplete) and (not self.search_progress.expansion_waiting) and (not self.search_progress.expansion_limited)), drive_enabled=bool(drive and drive.enabled), drive_complete=bool(drive and drive.complete and (not drive.running)), universal_state=universal_state, drive_state=drive.outcome if drive else '', local_filters=tuple(names), related_hidden=(sum(hit.source=='universal' and set(hit.variant_matches or (hit.variant_index,))<=self.controls.proxy.inner.excluded_variants for hit,_ in self.controls.model.rows) if self.controls.proxy.inner.excluded_variants else 0))
+        return replace(presentation, completed=bool((only_drive or self.search_progress.end_state == 'observed') and (not presentation.loading) and (not presentation.incomplete) and (not self.search_progress.expansion_waiting) and (not self.search_progress.expansion_limited)), drive_enabled=bool(drive and drive.enabled), drive_complete=bool(drive and drive.complete and (not drive.running)), universal_state=universal_state, universal_open=universal_open, drive_state=drive.outcome_caption() if drive else '', local_filters=tuple(names), related_hidden=(sum(hit.source=='universal' and set(hit.variant_matches or (hit.variant_index,))<=self.controls.proxy.inner.excluded_variants for hit,_ in self.controls.model.rows) if self.controls.proxy.inner.excluded_variants else 0))
 
     def update_results_heading(self, locale=None):
         self.controls.results_heading.setText(SearchPresentationTexts.tr("Search results"))
@@ -201,10 +203,7 @@ class SearchPresentation:
         if progress.nas_end is not None:
             return SearchPresentationTexts.tr("incomplete: the NAS returns no more results after %1, narrow the search").replace("%1", str(number(progress.nas_end)))
         drive = optional(self.services, 'drive', None)
-        status = getattr(drive, 'status', '') or ''
-        if status.startswith(('unvollständig: Speichergrenze', 'unvollständig: die NAS')):
-            return status.split(' · ')[0]
-        return ''
+        return drive.end_message if drive else ""
 
     def retry_needed(self):
         """Vorübergehender Fehler oder Abbruch der NAS mitten in der Liste: „Erneut versuchen“."""
@@ -217,19 +216,23 @@ class SearchPresentation:
         running = progress.loading or progress.prefetch_pending or progress.photos_id is not None
         ended = self.end_text()
         visible = ''
+        visible_key = ''
         if running:
             # Entwurf 0453b B: ab der ersten Seite lädt der Rest im Hintergrund (nur die Fußzeile sagt es).
             # Runde S-b3 (4): Vorrang vor der Zählung; die zeigt die Zusammenfassung („wird gezählt …“).
             state = SearchPresentationTexts.tr("Loading more results …") if self.controls.model.rows else SearchPresentationTexts.tr("loading …")
         elif ended:
             state = visible = ended
+            visible_key = 'memory' if progress.memory_full else 'nas_end'
         elif counting:
             state = SearchPresentationTexts.tr("counting native results …")
         elif more and self.retry_needed():
             state = SearchPresentationTexts.tr("Loading incomplete. Retry from the same position.")
         elif more and getattr(progress, 'load_halted', False):
+            visible_key = "stopped"
             state = visible = SearchPresentationTexts.tr("Loading stopped")  # Entwurf 0453b C, laden-speicher-0530 B
         elif more and progress.step_done:
+            visible_key = "step_complete"
             state = visible = SearchPresentationTexts.tr("Loading step complete")  # Entwurf laden-speicher-0530 A
         elif more:
             state = SearchPresentationTexts.tr("Loading paused")
@@ -239,9 +242,9 @@ class SearchPresentation:
             state = SearchPresentationTexts.tr("End of results not yet confirmed")
         if progress.end_state == 'checking' and not running:
             state = SearchPresentationTexts.tr("Empty page; checking for end of results")
-        return state, visible
+        return state, visible, visible_key
 
-    def present_load_buttons(self, more, visible_state):
+    def present_load_buttons(self, more, visible_state, visible_key):
         from ...search.result_memory import number
 
         progress = self.search_progress
@@ -250,6 +253,7 @@ class SearchPresentation:
         if label.text() != visible_state:
             label.setText(visible_state)
         label.setVisible(bool(visible_state))
+        label.setProperty("loadState", visible_key)
         offer = bool(more and not running and not self.end_text() and self.tasks.action_id is None)
         retry = offer and self.retry_needed()
         step = self.related.load_step()
@@ -257,6 +261,7 @@ class SearchPresentation:
         caption = SearchPresentationTexts.tr("Next %1").replace("%1", str(number(step)))
         if next_button.text() != caption:
             next_button.setText(caption)
+        next_button.setProperty("loadCommand", "next")
         next_button.setVisible(bool(offer and not retry and step))
         more_button = self.controls.more_button
         # Teil N4: nach einem vorübergehenden Fehler setzt derselbe Knopf an derselben Stelle wieder an.
@@ -265,6 +270,7 @@ class SearchPresentation:
             more_button.setText(caption)
         more_button.setToolTip(SearchPresentationTexts.tr("Retry Universal Search from the same position") if retry
                                else SearchPresentationTexts.tr("Load all remaining results"))
+        more_button.setProperty("loadCommand", "retry" if retry else "all")
         more_button.setVisible(offer)
         set_enabled(more_button, offer, SearchPresentationTexts.tr("More results can be loaded once the current request finishes, if another page is available."))
 
@@ -280,8 +286,8 @@ class SearchPresentation:
         set_enabled(self.controls.cancel_button, bool(self.tasks.action_id is not None or self.search_progress.loading
                     or self.search_progress.prefetch_pending or self.search_progress.photos_id is not None or counting),
                     SearchPresentationTexts.tr("No cancellable job is running."))
-        state, visible_state = self.load_state_text(more, counting)
-        self.present_load_buttons(more, visible_state)
+        state, visible_state, visible_key = self.load_state_text(more, counting)
+        self.present_load_buttons(more, visible_state, visible_key)
         locale = QLocale(QLocale.Language.German, QLocale.Country.Germany)
         count = sum((hit.source == 'universal' for hit, path in self.controls.model.rows))
         total = self.search_progress.last_results.page.total if self.search_progress.last_results else 0
@@ -317,7 +323,7 @@ class SearchPresentation:
         # Umsortieren lädt nichts nach; bei Relevanz kein Hinweis.
         sorted_partial = self.controls.proxy.inner.sortColumn() not in (-1, RELEVANCE_COLUMN)
         can_load = not (self.search_progress.memory_full or self.search_progress.nas_end is not None)
-        link = ' <a href="all">Alle laden</a>' if can_load else ''
+        link = SearchPresentationTexts.tr(" <a href=\"all\">Load all</a>") if can_load else ''
         notice = ''
         if active_filters and overall>presentation.loaded:
             notice = SearchPresentationTexts.tr("Result filters apply to %1 of %2 results.").replace("%2", str(locale.toString(overall))).replace("%1", str(locale.toString(presentation.loaded)))
@@ -361,7 +367,7 @@ class SearchPresentation:
             tip = SearchPresentationTexts.tr("Loading in progress. See Details for counts by source.")
         else:
             maximum = max(1, presentation.native_file if percentage else files)
-            text = '%v / %m Dateien (%p%)' if active else SearchPresentationTexts.tr("%v files loaded")
+            text = SearchPresentationTexts.tr("%v / %m files (%p%)") if active else SearchPresentationTexts.tr("%v files loaded")
             tip = SearchPresentationTexts.tr("Universal Search: cached files from the original search, excluding folders and Drive.")
         if progress.format() != text:
             progress.setFormat(text)

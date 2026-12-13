@@ -268,12 +268,39 @@ def footer(window):
     return window.load_state.text() if window.load_state.isVisible() else ''
 
 
+def _load_command(text):
+    if text.startswith("Nächste "):
+        return "next"
+    return {"Alle laden": "all", "Erneut versuchen": "retry"}[text]
+
+
+def compare_buttons(problems, values, window, expected):
+    shown = [widget.property("loadCommand") for widget in (window.next_button, window.more_button)
+             if widget.isVisible()]
+    values["knoepfe"] = buttons(window)
+    if shown != [_load_command(text) for text in expected]:
+        problems.append(f"Unerwartete Ladeknöpfe: {values['knoepfe']} statt {expected}")
+
+
+def compare_footer(problems, values, window, expected):
+    values["fusszeile"] = footer(window)
+    shown = window.load_state.property("loadState") if window.load_state.isVisible() else ""
+    if expected.startswith("unvollständig: Speichergrenze"):
+        state = "memory"
+    elif expected.startswith("unvollständig: die NAS"):
+        state = "nas_end"
+    else:
+        state = {"Ladeschritt fertig": "step_complete", "Laden angehalten": "stopped", "": ""}[expected]
+    if shown != state:
+        problems.append(f"Unerwarteter Ladezustand: {values['fusszeile']} statt {expected}")
+
+
 def click(window, text):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
     button = next((button for button in (window.next_button, window.more_button)
-                   if button.isVisible() and button.text() == text), None)
+                   if button.isVisible() and button.property("loadCommand") == _load_command(text)), None)
     if button is None:
         raise AssertionError(f'Knopf „{text}“ fehlt in der Fußzeile; sichtbar: {buttons(window)}.')
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
@@ -447,9 +474,9 @@ def step_case(runner, step):
                 if after and after[0]['offset'] != step.get('ladeschritt'):
                     problems.append(f'„Nächste“ setzt bei {after[0]["offset"]} statt {step.get("ladeschritt")} fort.')
         if 'fusszeile' in step:
-            compare(problems, values, 'fusszeile', footer(window), step['fusszeile'])
+            compare_footer(problems, values, window, step['fusszeile'])
         if 'knoepfe' in step:
-            compare(problems, values, 'knoepfe', buttons(window), step['knoepfe'])
+            compare_buttons(problems, values, window, step['knoepfe'])
         values['anfragen'] = sum(len(stage.requests) for stage in stages)
         if step.get('bild'):
             values['bild'] = _picture(runner, window, 'laden-ladeschritt')
@@ -473,8 +500,8 @@ def cancel_case(runner, step):
         settle(window)
         values['geladen'] = loaded(window)
         if 'fusszeile' in step:
-            compare(problems, values, 'fusszeile', footer(window), step['fusszeile'])
-        compare(problems, values, 'knoepfe', buttons(window), step['knoepfe'])
+            compare_footer(problems, values, window, step['fusszeile'])
+        compare_buttons(problems, values, window, step['knoepfe'])
     return finish(problems, values)
 
 
@@ -562,8 +589,8 @@ def memory_limit_case(runner, step):
             values['geladen'] = loaded(window)
             if values['geladen'] > step['geladen_hoechstens']:
                 problems.append(f'{values["geladen"]} Treffer geladen statt höchstens {step["geladen_hoechstens"]}.')
-            compare(problems, values, 'fusszeile', footer(window), step['fusszeile'])
-            compare(problems, values, 'knoepfe', buttons(window), step['knoepfe'])
+            compare_footer(problems, values, window, step['fusszeile'])
+            compare_buttons(problems, values, window, step['knoepfe'])
         if 'drive_geladen_hoechstens' in step:
             values['drive_geladen'] = loaded(window, 'drive')
             values['drive_status'] = window.drive.status
@@ -596,8 +623,8 @@ def nas_end_case(runner, step):
             compare(problems, values, 'anfragen_an_der_stelle', len(stage.failures), 1)
             values['wiederholungen_im_dienst'] = step.get('wiederholungen', 0)
             if 'fusszeile' in step:
-                compare(problems, values, 'fusszeile', footer(window), step['fusszeile'])
-            compare(problems, values, 'knoepfe', buttons(window), step['knoepfe'])
+                compare_footer(problems, values, window, step['fusszeile'])
+            compare_buttons(problems, values, window, step['knoepfe'])
         if step.get('bild'):
             values['bild'] = _picture(runner, window, 'laden-ende-nas')
     return finish(problems, values)

@@ -359,6 +359,10 @@ def state_values(session, step):
 
 def compare(values, step, keys, problems):
     for key in keys:
+        if key == 'trefferfilter_waehrenddessen' and key in step and step[key] == 'wird gesucht …':
+            if not values.get('trefferfilter_wartet'):
+                problems.append('Abschnitt Schreibweise zeigt keinen laufenden Abruf.')
+            continue
         if key in step and values.get(key) != step[key]:
             problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
 
@@ -487,7 +491,8 @@ def running_view(session, step):
         # Der bestehende Plan 0490 bezeichnet auch das Warten auf die Zählung so.
         if step.get('fusszeile_waehrenddessen') == 'wird gezählt …':
             count_text = 'wird gezählt …'
-    during = dict(trefferfilter_waehrenddessen=panel.spelling_section.summary_label.text()
+    during = dict(trefferfilter_wartet=(panel.spelling_section.isVisible() and not panel.spelling_section.body.isVisible()),
+                  trefferfilter_waehrenddessen=panel.spelling_section.summary_label.text()
                   if hasattr(panel.spelling_section, 'summary_label') and not panel.spelling_section.isHidden() else '',
                   fusszeile_waehrenddessen=count_text, fusszeile_waehrenddessen_text=summary)
     table = window.table

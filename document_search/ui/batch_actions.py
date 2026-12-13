@@ -183,7 +183,7 @@ class BatchActions(QObject):
             if w.proxy.filters == ResultFilters():
                 reasons = []
                 drive = getattr(w, 'drive', None)
-                if drive is not None and drive.enabled and (drive.running or 'unvollständig' in drive.status
+                if drive is not None and drive.enabled and (drive.running or drive.incomplete
                                                           or '+, Suche' in drive.status):
                     reasons.append(BatchActionsTexts.tr("Drive results are incomplete."))
                 if w.expansion_waiting or w.expansion_limited:

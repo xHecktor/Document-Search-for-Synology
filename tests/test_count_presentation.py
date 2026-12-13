@@ -39,11 +39,11 @@ class CountPresentationTests(unittest.TestCase):
         for state,error,expected in [('pending','','Counting in progress'),
             ('unavailable','Zeitüberschreitung','Count failed'),
             ('canceled','Count request canceled.','Count canceled'),
-            ('not_requested','','nicht angefragt')]:
+            ('not_requested','','not requested')]:
             with self.subTest(state=state,error=error):
                 text=CountPresentation(0,0,count_state=state,count_error=error).heading()
                 self.assertIn(expected,text)
-                self.assertIn('unbekannt',text)
+                self.assertIn('unknown',text)
                 self.assertNotIn('0 NAS files found',text)
         self.assertIn('0 files',CountPresentation(0,0,native_file=0).summary())
         self.assertIn('original search',CountPresentation(20,0,native_file=10,variants=2).summary())
@@ -116,7 +116,7 @@ class CountSignalUiTests(unittest.TestCase):
         w.model.append_rows([(self.row(1,source='drive'),None),
             (self.row(2,source='drive',directory=True),None)])
         w.update_load_controls()
-        self.assertIn('unbekannt',w.result_status.extra)
+        self.assertIn('unknown',w.result_status.extra)
         self.assertIn('1 files, 1 folders',w.result_status.extra)
         w.count_id=901
         w.completed(901, 'native_counts', NativeCounts(42, 30, 2, 5, 5))

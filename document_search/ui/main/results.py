@@ -241,8 +241,8 @@ class ResultsController(QObject):
         menu.addSeparator()
         if not multiple:
             for raw, _ in photo_companions(self.controls.model, hit):
-                menu.addAction(ResultsTexts.tr("Open DNG"), lambda checked=False, raw=raw: self.services.files.act(raw, 'open'))
-                menu.addAction(ResultsTexts.tr("Download DNG"), lambda checked=False, raw=raw: self.services.files.act(raw, 'download'))
+                menu.addAction(ResultsTexts.tr("Open DNG"), lambda checked=False, raw=raw: self.services.files.act(raw, 'open')).setData("open_dng")
+                menu.addAction(ResultsTexts.tr("Download DNG"), lambda checked=False, raw=raw: self.services.files.act(raw, 'download')).setData("download_dng")
             if not hit.is_dir and (path is None or not path.content_available):
                 size = file_size(hit.size)
                 preview_action = menu.addAction(ResultsTexts.tr("Load preview (%1)").replace("%1", size), self.request_full_preview_from_menu)

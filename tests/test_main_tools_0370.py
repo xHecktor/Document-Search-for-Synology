@@ -46,7 +46,7 @@ class ToolTests(unittest.TestCase):
         self.tasks.action_id=7;busy=[];self.part.busy_requested.connect(busy.append)
         with patch('document_search.installation_scope.launch_update',side_effect=OSError()):
             self.assertTrue(self.part.completed(7,'installer_download',Path(self.temp.name)/'synthetic.exe'))
-        self.assertEqual(busy,[False]);self.assertIn('nicht gestartet',self.status.text())
+        self.assertEqual(busy,[False]);self.assertIn('Could not start',self.status.text())
     def test_program_dialog_is_requested_through_a_signal(self):
         value=object();self.part.programs_requested.connect(lambda reply:reply.resolve(value))
         self.assertIs(self.part.programs_window(),value)

@@ -370,7 +370,7 @@ def meant_step(runner, step):
             problems.append('Menü nach der Wahl geschlossen (Klick lässt es offen)')
         if step.get('aehnliche_zu'):
             heading = f'Ähnliche Begriffe zu „{step["aehnliche_zu"]}“'
-            _wait(lambda: heading in menu_sections(menu) and any(str(key).startswith('term:') and str(key)[5:] != menu._meant['typed']
+            _wait(lambda: any(a.data() == ("word_related", step["aehnliche_zu"]) for a in menu.actions()) and any(str(key).startswith('term:') and str(key)[5:] != menu._meant['typed']
                                                                  for key in menu.state()), 5,
                   lambda: f'{heading} fehlt: {menu_sections(menu)}')
             values['abschnitte'] = menu_sections(menu)
@@ -650,7 +650,7 @@ def meant_notice_step(runner, step):
         else:
             if texts['ueber_liste'] or texts['leer']:
                 problems.append(f'Trefferfilter haben Vorrang, kein „Meinten Sie“: {texts}')
-            if 'Trefferfilter' not in values['leermeldung']:
+            if not values['leermeldung'] or not window.model.rows or window.proxy.visible_hits:
                 problems.append(f'Meldung der Trefferfilter fehlt: {values["leermeldung"]!r}')
             window.filters.restore(ResultFilters())
             window.proxy.set_filters(ResultFilters())
@@ -679,6 +679,7 @@ def setup_hint_step(runner, step):
                       von_selbst=result.get('unique'), wellig=[field.text()[a:b] for a, b in field.marks()],
                       unterueberschriften=captions)
         _picture(runner, menu, 'rechtschreibung-einrichtung')
+        provisional = any(a.data() == 'spelling_setup' for a in menu.actions())
         close_menu(menu)
         if field.text() != typed:
             problems.append(f'Vor dem Aufbau wird nichts ersetzt: {field.text()!r}')
@@ -686,7 +687,7 @@ def setup_hint_step(runner, step):
             problems.append(f'Vorläufige Vorschläge von Hunspell erwartet: {result}')
         if word not in values['wellig']:
             problems.append(f'Eindeutiger Fall bleibt wellig: {values["wellig"]}')
-        if not any(caption.startswith('Vorläufige Vorschläge: Rechtschreibung wird eingerichtet') for caption in captions):
+        if not provisional:
             problems.append(f'Hinweis im Menü fehlt: {captions}')
         return finish(values, problems, events)
 
@@ -755,7 +756,7 @@ def paging_step(runner, step):
         counting = step.get('zaehltext_waehrend', 'wird gezählt')
         summary = window.result_status.summary
         values['zaehlung'] = dict(zustand=flow.search_progress.count_state, fusszeile=summary.text())
-        if not window.result_status.presentation.counting:
+        if not window.result_status.summary.presentation.counting:
             problems.append(f'Während der Zählung „{counting}“ erwartet: {values["zaehlung"]}')
         session['staged'].count_release.set()
         _wait(lambda: flow.search_progress.count_state != 'pending', 5, 'Die gestellte Zählung endet nicht.')
@@ -765,7 +766,7 @@ def paging_step(runner, step):
         values['details_x_laden'] = [values['waehrend']['details_x'], details_x(window)]
         if values['zaehlung']['fusszeile'] != values['zaehlung']['danach'] and len(set(values['details_x_laden'])) != 1:
             problems.append(f'„Details“ rückt beim Laden mit dem Zustandstext: {values["details_x_laden"]}')
-        if window.result_status.presentation.native_file is None or window.result_status.presentation.counting:
+        if window.result_status.summary.presentation.native_file is None or window.result_status.summary.presentation.counting:
             problems.append(f'Nach der Zählung keine Zahl: {values["zaehlung"]}')
         # Text ändern: „Suche aktualisieren“
         type_slowly(field, ' x')

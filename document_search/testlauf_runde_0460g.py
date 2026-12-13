@@ -348,6 +348,7 @@ def search_button_running_step(runner):
         _wait(lambda: window.search_bar.search_button_mode() != 'cancel', 2,
               lambda: f'Text geändert, Knopf heißt nach 2 s noch „{button.text()}“.')
         values['geaendert_knopf'] = button.text()
+        changed_mode = window.search_bar.search_button_mode()
         count = len(staged.requests)
         running = progress.loading
         click()
@@ -356,7 +357,7 @@ def search_button_running_step(runner):
                       f'Aufträge {staged.requests}).')
         values['geaendert'] = dict(lief_beim_klick=running, gesucht=staged.requests[-1],
                                    aktiv=window.search_state.active.query.text if window.search_state.active else None)
-        if (values['geaendert_knopf'] not in ('Suchen', 'Suche aktualisieren', 'Neu suchen')
+        if (changed_mode not in {'search', 'update'}
                 or staged.requests[-1] != 'Synthetische Suche Drei' or not running):
             raise AssertionError(f'Text geändert: Knopf muss neu suchen: {values}')
         values['gesperrte_nas_aufrufe'] = sorted(set(staged.blocked))

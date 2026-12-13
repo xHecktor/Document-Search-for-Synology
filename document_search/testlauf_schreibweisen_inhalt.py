@@ -392,6 +392,10 @@ def content_values(session, step):
 
 def compare(values, step, keys, problems):
     for key in keys:
+        if key == 'trefferfilter_waehrenddessen' and key in step and step[key] == 'wird gesucht …':
+            if not values.get('trefferfilter_wartet'):
+                problems.append('Abschnitt Schreibweise zeigt keinen laufenden Abruf.')
+            continue
         if key in step and values.get(key) != step[key]:
             problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
 
@@ -568,7 +572,8 @@ def running_view(session, step):
     _wait(lambda: related.content_spelling_state()['status'] == 'läuft', 5, 'S-e läuft nicht.')
     panel = window.filters
     section = panel.spelling_section
-    during = dict(trefferfilter_waehrenddessen=section.summary_label.text()
+    during = dict(trefferfilter_wartet=(section.isVisible() and not section.body.isVisible()),
+                  trefferfilter_waehrenddessen=section.summary_label.text()
                   if hasattr(section, 'summary_label') and not section.isHidden() else '')
     table = window.table
     index = window.proxy.index(min(2, window.proxy.rowCount() - 1), 0)

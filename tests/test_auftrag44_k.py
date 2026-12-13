@@ -264,13 +264,13 @@ class EmptySectionTests(unittest.TestCase):
         return inserted, changed, self.heads(proxy)
 
     def test_empty_drive_section_with_complete_state_is_hidden(self):
-        for state in ('complete', 'noch nicht angefragt', ''):
+        for state in ('vollständig', 'noch nicht angefragt', ''):
             with self.subTest(state=state):
-                for heads in self.paths(['universal'], {'universal': 'complete', 'drive': state}):
+                for heads in self.paths(['universal'], {'universal': 'vollständig', 'drive': state}):
                     self.assertEqual(heads, ['universal'])
 
     def test_empty_drive_section_with_failure_keeps_header(self):
-        for heads in self.paths(['universal'], {'universal': 'complete', 'drive': 'fehlgeschlagen'}):
+        for heads in self.paths(['universal'], {'universal': 'vollständig', 'drive': 'fehlgeschlagen'}):
             self.assertEqual(heads, ['universal', 'drive'])
 
     def test_empty_universal_section_with_error_1600_keeps_header(self):
@@ -281,13 +281,13 @@ class EmptySectionTests(unittest.TestCase):
     def test_rule_lists_finished_and_open_states(self):
         from document_search.photos.search import NO_MATCHING_PHOTOS
         from document_search.ui.result_sections import section_visible
-        for state in ('complete', 'noch nicht angefragt', '', None, NO_MATCHING_PHOTOS):
+        for state in ('vollständig', 'noch nicht angefragt', '', None, NO_MATCHING_PHOTOS):
             self.assertFalse(section_visible(0, state), state)
         for state in ('fehlgeschlagen', 'Universal Search meldet Fehler 1600', 'nicht verfügbar', 'abgebrochen',
-                      'begrenzt', 'laufend', 'läuft', 'not yet confirmed', 'unvollständig: Zeitüberschreitung',
+                      'begrenzt', 'laufend', 'läuft', 'noch nicht bestätigt', 'unvollständig: Zeitüberschreitung',
                       'unvollständig · Treffergrenze erreicht.', 'Abruf fehlgeschlagen'):
             self.assertTrue(section_visible(0, state), state)
-        self.assertTrue(section_visible(1, 'complete'))
+        self.assertTrue(section_visible(1, 'vollständig'))
 
     def test_header_leaves_with_last_row_when_complete(self):
         model, proxy = self.proxy_with(['universal'])
@@ -311,8 +311,8 @@ class PhotosOnlyHitTests(unittest.TestCase):
     def test_owner_only_for_personal_space_without_request(self):
         from document_search.photos.api import PERSONAL, SHARED
         personal, shared = self.hit(PERSONAL), self.hit(SHARED)
-        self.assertEqual(dict(personal.metadata).get('Owner'), 'synthetisch')
-        self.assertNotIn('Owner', dict(shared.metadata))
+        self.assertEqual(dict(personal.metadata).get('Besitzer'), 'synthetisch')
+        self.assertNotIn('Besitzer', dict(shared.metadata))
         model = ResultsModel()
         owner = ResultsModel.COLUMNS.index('owner')
         self.assertEqual(model.format_cell(personal, None, owner, False), 'synthetisch')

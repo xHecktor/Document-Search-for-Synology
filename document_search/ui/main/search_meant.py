@@ -327,7 +327,7 @@ class MeantWords:
         states = getattr(dictionary, 'wordlist_states', {}) or {}
         counted = [state for state in states.values() if state.get('zustand') != 'keine_liste']
         done = sum(state.get('zustand') == 'bereit' for state in counted)
-        progress = f' ({done} von {len(counted)} Sprachen)' if counted else ''
+        progress = (SearchMeantTexts.tr(" (%1 of %2 languages)").replace("%2", str(len(counted))).replace("%1", str(done)) if counted else "")
         return (SearchMeantTexts.tr("Preliminary suggestions: spelling is being set up%1. Until then, nothing is replaced automatically.").replace("%1", str(progress)))
 
     def fill_meant_menu(self, menu, context):
@@ -335,13 +335,14 @@ class MeantWords:
         menu._checks.clear()
         typed, word, candidates = context['typed'], context['word'], context['candidates']
         if context['way'] == 'vorlaeufig':
-            menu.add_caption(self.provisional_hint())  # Entwurf 0452e I
-        anchor = menu.addSection(SearchMeantTexts.tr("Search for “%1”").replace("%1", str(typed)))
+            menu.add_caption(self.provisional_hint()).setData("spelling_setup")  # Entwurf 0452e I
+        anchor = menu.addSection(SearchMeantTexts.tr("Search for “%1”").replace("%1", typed))
+        anchor.setData("word_search")
         offer = context.get('offer')
         if offer is not None:
             menu.add_caption(offer['sentence'])  # Teil S-c (0452e H): Begründung zuerst
         if candidates:
-            menu.add_caption(SearchMeantTexts.tr("Did you mean"))
+            menu.add_caption(SearchMeantTexts.tr("Did you mean")).setData("did_you_mean")
             meant = word if context['replaced'] else typed
             for value in candidates:
                 note = auto_note() if context['auto'] and value.casefold() == word.casefold() else ''
@@ -377,8 +378,8 @@ class MeantWords:
         base = self.meant_base(context)
         if expand:
             if base is None:
-                menu.addSection(SearchMeantTexts.tr("Related terms"))
-                menu.add_caption(SearchMeantTexts.tr("First select the intended meaning above."))
+                menu.addSection(SearchMeantTexts.tr("Related terms")).setData("word_related")
+                menu.add_caption(SearchMeantTexts.tr("First select the intended meaning above.")).setData("choose_meaning")
             else:
                 self.fill_related_part(menu, context, base, checked)
         menu.addSeparator()
@@ -413,7 +414,7 @@ class MeantWords:
 
     def fill_related_part(self, menu, context, base, checked):
         spelled = self.planned_spelling(base)
-        menu.addSection(SearchMeantTexts.tr("Related terms for “%1”").replace("%1", str(spelled)))
+        menu.addSection(SearchMeantTexts.tr("Related terms for “%1”").replace("%1", spelled)).setData(("word_related", spelled))
         planned = self.first_meaning(base)
         if planned is None:
             menu.add_caption(SearchMeantTexts.tr("Loading related terms …"))
@@ -430,7 +431,7 @@ class MeantWords:
             for term in terms:
                 menu.add_check(term, 'term:' + term, checked=term.casefold() in checked)
         menu.addAction(more_text(), lambda base=spelled: self.open_terms_window(base)).setData("more_terms")
-        menu.addAction(SearchMeantTexts.tr("+ custom term …"), lambda: self.add_meant_term(menu, base))
+        menu.addAction(SearchMeantTexts.tr("+ custom term …"), lambda: self.add_meant_term(menu, base)).setData("custom_term")
 
     def open_terms_window(self, base):
         """„Weitere Begriffe und Bedeutungen …“ öffnet das vorhandene Fenster (kein Untermenü)."""

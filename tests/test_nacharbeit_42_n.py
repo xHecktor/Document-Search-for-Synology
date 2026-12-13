@@ -155,7 +155,7 @@ class WordMenuTests(unittest.TestCase):
         for link in links:
             self.assertIsNone(link.menu)
             self.assertEqual(link.receivers(signal), 1)  # nur die Weiterleitung der WordLine
-            self.assertTrue(link.accessibleName().endswith(': Suchwort-Menü'))
+            self.assertTrue(link.accessibleName().endswith(': search term menu'))
         flow.show_spelling()  # zweiter Aufbau verbindet die Zeile nicht erneut
         line = window.search_bar.word_line
         self.assertEqual(line.receivers(SIGNAL('menu_requested(QString)')), 2)  # SearchBar und Menüs

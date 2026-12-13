@@ -292,7 +292,7 @@ class SearchFieldTests(unittest.TestCase):
         self.assertFalse(self.window.search_button.isEnabled())
         self.window.start_search()
         self.assertFalse(self.transport.requests)
-        self.assertIn("Suchwort", self.window.status.text())
+        self.assertIn("search term", self.window.status.text())
         self.window.search_input.setText("Urlaub")
         self.assertTrue(self.window.search_button.isEnabled())
 

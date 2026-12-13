@@ -114,6 +114,7 @@ def build_menus(w):
         (AboutTexts.tr("Document preview"), w.preview_button, "preview"),
     ):
         a = view.addAction(text)
+        a.setData(key)
         a.setCheckable(True)
         a.setChecked(button.isChecked())
         a.toggled.connect(button.setChecked)
@@ -122,6 +123,7 @@ def build_menus(w):
             a.setShortcut(shortcut_key(key))
     view.addSeparator()
     display = view.addMenu(AboutTexts.tr("Display"))
+    display.menuAction().setData("display")
     group = QActionGroup(w)
     w.result_view_actions = {}
     for label, value in ((AboutTexts.tr("Details"), "compact"), (AboutTexts.tr("Details with snippets"), "snippets"),
@@ -135,10 +137,11 @@ def build_menus(w):
     from .storage_icons import show_storage_legend
     from .sort_menu import SortMenu
     sort_menu = QMenu(AboutTexts.tr("Sort by"), w)
-    view.addMenu(sort_menu)
+    view.addMenu(sort_menu).setData("sort")
     w.sort_menu = SortMenu(w, sort_menu)
     w.tile_sort_actions = w.sort_menu.columns
     sections = view.addAction(AboutTexts.tr("Group in sections"))
+    sections.setData("sections")
     sections.setCheckable(True)
     def sync_sections():
         from PySide6.QtCore import QSignalBlocker
@@ -147,63 +150,73 @@ def build_menus(w):
     view.aboutToShow.connect(sync_sections)
     sections.toggled.connect(lambda checked: w.drive.set_sections_preference(checked))
     folders=view.addAction(AboutTexts.tr("Folders before files"));folders.setCheckable(True);folders.setChecked(w.config.directories_first)
+    folders.setData("folders_first")
     def folders_changed(checked):
         from dataclasses import replace
         w.layout_settings.setValue('directories_first',checked);w.config=replace(w.config,directories_first=checked);w.service.config=w.config
     folders.toggled.connect(folders_changed)
     view.addSeparator()
     preview_menu = view.addMenu(AboutTexts.tr("Preview"))
-    preview_menu.addSection(AboutTexts.tr("Position"))
+    preview_menu.menuAction().setData("preview_options")
+    preview_menu.addSection(AboutTexts.tr("Position")).setData("position")
     group = QActionGroup(w)
     for label, value in ((AboutTexts.tr("Right"), "right"), (AboutTexts.tr("Below"), "bottom")):
         a = QAction(label, group)
         preview_menu.addAction(a)
+        a.setData(value)
         a.setCheckable(True)
         a.setChecked(value == w.preview_position)
         group.addAction(a)
         a.triggered.connect(lambda checked=False, p=value: w.set_preview_position(p))
         w.preview_position_actions[value] = a
-    preview_menu.addSection(AboutTexts.tr("Default zoom"))
+    preview_menu.addSection(AboutTexts.tr("Default zoom")).setData("default_zoom")
     zoom_group=QActionGroup(w)
     for title,value in [(AboutTexts.tr("Whole page"),'page'),(AboutTexts.tr("Page width"),'width'),('100 %','actual')]:
-        item=preview_menu.addAction(title);item.setCheckable(True);zoom_group.addAction(item)
+        item=preview_menu.addAction(title);item.setData(value);item.setCheckable(True);zoom_group.addAction(item)
         item.setChecked(w.preview.zoom.currentData()==value)
         item.triggered.connect(lambda checked=False,value=value:w.preview.zoom.setCurrentIndex(w.preview.zoom.findData(value)))
     preview_menu.addSeparator()
     details=preview_menu.addAction(AboutTexts.tr("File information in preview"));details.setCheckable(True)
+    details.setData("preview_details")
     details.setChecked(w.preview.details_button.isChecked());details.toggled.connect(w.preview.details_button.setChecked);w.preview.details_button.toggled.connect(details.setChecked)
     preview_menu.addMenu(w.preview.tools.groups_menu)
     map_menu = view.addMenu(AboutTexts.tr("Map"))
+    map_menu.menuAction().setData("map")
 
     def active_map():
         return getattr(getattr(w, 'tiles', None), 'photo_map', None)
 
-    map_menu.addAction(AboutTexts.tr("Show all"), lambda: active_map().fit())
+    map_menu.addAction(AboutTexts.tr("Show all"), lambda: active_map().fit()).setData("fit")
     follow = map_menu.addAction(AboutTexts.tr("Follow selection"))
+    follow.setData("follow")
     follow.setCheckable(True)
     follow.triggered.connect(lambda enabled: active_map().set_follow(enabled))
     crop = map_menu.addAction(AboutTexts.tr("Visible area only"))
+    crop.setData("crop")
     crop.setCheckable(True)
     crop.triggered.connect(lambda enabled: active_map().couple(enabled))
     # Entwurf kartenkopf-0447 Fall C (Teil L10): Überschriften, Häkchen, keine Untermenüs.
-    map_menu.addSection(AboutTexts.tr("List next to map"))
+    map_menu.addSection(AboutTexts.tr("List next to map")).setData("map_list")
     lists = {}
     for label, mode in ((AboutTexts.tr("Details"), 'compact'), (AboutTexts.tr("Tiles"), 'tiles_medium')):
         item = map_menu.addAction(label)
         item.setCheckable(True)
         item.triggered.connect(lambda _, value=mode: active_map().set_list_mode(value))
+        item.setData(mode)
         lists[mode] = item
-    map_menu.addSection(AboutTexts.tr("Position"))
+    map_menu.addSection(AboutTexts.tr("Position")).setData("map_position")
     positions = {}
     for label, position in ((AboutTexts.tr("Right of map"), 'right'), (AboutTexts.tr("Below map"), 'bottom'), (AboutTexts.tr("Map only"), 'map')):
         item = map_menu.addAction(label)
         item.setCheckable(True)
         item.triggered.connect(lambda _, value=position: active_map().set_position(value))
+        item.setData(position)
         positions[position] = item
     map_menu.addSeparator()
     detach_map = map_menu.addAction(AboutTexts.tr("Detach map"))
+    detach_map.setData("detach")
     detach_map.triggered.connect(lambda: active_map().toggle_detached())
-    map_menu.addAction(AboutTexts.tr("Map source …"), lambda: active_map().show_tile_settings())
+    map_menu.addAction(AboutTexts.tr("Map source …"), lambda: active_map().show_tile_settings()).setData("map_source")
 
     def map_menu_state():
         photo_map = active_map()
@@ -223,7 +236,7 @@ def build_menus(w):
     map_menu.aboutToShow.connect(map_menu_state)
     w.map_menu = map_menu
     view.addSeparator()
-    action(view, AboutTexts.tr("Reset window layout"), w.reset_layout)
+    action(view, AboutTexts.tr("Reset window layout"), w.reset_layout).setData("reset_layout")
 
     from .tool_menu import populate as tools_entries
     from .network_shares_dialog import open_network_shares

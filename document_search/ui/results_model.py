@@ -55,8 +55,9 @@ class ResultsProxy(QAbstractProxyModel):
         self.spellings = False
         self.section_minimum = set()  # Abnahme S-e, Punkt 9: Abschnitte mit „mindestens“ vor der Zahl
         self.section_titles = {SPELLING_SECTION: ResultsModelTexts.tr("Spellings in filenames"), CONTENT_SPELLING_SECTION: ResultsModelTexts.tr("Spellings in content"), "universal": ResultsModelTexts.tr("Your files"), "drive": ResultsModelTexts.tr("Shared with me"),
-                               "photos": ResultsModelTexts.tr("Photos"), "papierkorb": "Papierkorb"}
+                               "photos": ResultsModelTexts.tr("Photos"), "papierkorb": ResultsModelTexts.tr("Recycle bin")}
         self.section_status = {}
+        self.open_sections = None
         self.collapsed = set()
         self.labels = {}
         self.entries = []
@@ -183,7 +184,7 @@ class ResultsProxy(QAbstractProxyModel):
         entries = []
         for key in self.section_titles:
             group = groups[key]
-            if section_visible(len(group), self.section_status.get(key)):
+            if self.shows_section(key, len(group)):
                 entries.append(key)
                 if key not in self.collapsed:
                     entries.extend(group)
@@ -368,14 +369,20 @@ class ResultsProxy(QAbstractProxyModel):
         """Hits remaining after filters, independent of collapsed sections."""
         return sum(self.filtered_counts.values())
 
+    def shows_section(self, key, count):
+        if self.open_sections is None:
+            return section_visible(count, self.section_status.get(key))
+        return bool(count) or key in self.open_sections
+
     @measure_load('abschnitte')
-    def set_sections(self, enabled, statuses=None, *, titles=None):
+    def set_sections(self, enabled, statuses=None, *, titles=None, open_sections=None):
         previous_statuses = self.section_status
         changed_titles = {key for key, title in (titles or {}).items() if self.section_titles[key] != title}
         if changed_titles:
             self.section_titles.update(titles)
         if statuses is not None:
             self.section_status = dict(statuses)
+            self.open_sections = None if open_sections is None else frozenset(open_sections)
         if self.sections != enabled:
             self.sections = enabled
             if enabled and self.insert_section_headers():
@@ -392,7 +399,7 @@ class ResultsProxy(QAbstractProxyModel):
             row = headers.get(key)
             if row is not None:
                 row += shift
-            wanted = section_visible(self.filtered_counts.get(key, 0), self.section_status.get(key))
+            wanted = self.shows_section(key, self.filtered_counts.get(key, 0))
             if wanted and row is None:
                 following = sections[index + 1:]
                 end = next((headers[section] + shift for section in following if section in headers), len(self.entries))
@@ -419,7 +426,7 @@ class ResultsProxy(QAbstractProxyModel):
             return False
         offset = 0
         for key, count in zip(ordered_sections, counts):
-            if section_visible(count, self.section_status.get(key)):
+            if self.shows_section(key, count):
                 self.insert_entries(offset, [key])
                 offset += 1
             offset += count

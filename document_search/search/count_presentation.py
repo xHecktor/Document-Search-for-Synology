@@ -43,6 +43,7 @@ class CountPresentation:
     photos_matches: int = 0
     photos_status: str = ''
     native_lower_bound: int | None = None
+    universal_open: bool = True
 
     @property
     def loaded(self):

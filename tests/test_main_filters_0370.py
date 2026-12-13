@@ -19,7 +19,7 @@ class FiltersTests(unittest.TestCase):
         self.part.filter_state.directory_id=8
         self.assertTrue(self.part.failed(8,'directory','Synthetischer Fehler',False))
         self.assertIsNone(self.part.filter_state.directory_id)
-        self.assertIn('Manuelle Suchbedingungen',self.part.controls.status.text())
+        self.assertIn('Manual search conditions',self.part.controls.status.text())
     def test_composition_connects_the_query_preparation_port(self):
         window=composition(self);calls=[]
         from unittest.mock import patch

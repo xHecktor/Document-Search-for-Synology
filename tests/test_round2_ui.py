@@ -249,7 +249,7 @@ class Round2UiTests(unittest.TestCase):
         QTest.mouseClick(self.window.example_buttons["pdf2024"], Qt.MouseButton.LeftButton)
         self.assertEqual(len(self.window.nas_filters.extra_criteria), 2)
         QTest.mouseClick(self.window.example_buttons["word"], Qt.MouseButton.LeftButton)
-        self.assertEqual(self.window.search_input.text(), "Rechnung")
+        self.assertEqual(self.window.search_input.text(), "Invoice")
         self.assertEqual(len(self.transport.requests), before)
         self.transport.responses = [page([hit()])]
         QTest.mouseClick(self.window.search_button, Qt.MouseButton.LeftButton)

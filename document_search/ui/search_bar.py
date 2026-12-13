@@ -189,7 +189,7 @@ class SearchInput(SearchField):
             (SearchBarTexts.tr("Exclude"), lambda w: (f"{names['NOT']}({w})", None)),
             (SearchBarTexts.tr("Add alternative"), lambda w: (f"{names['OR']}({w}{separator} {term})", term)),
             (SearchBarTexts.tr("As a phrase"), lambda w: ('"' + w.strip('"') + '"', None)),
-            ("Wortanfang (*)", lambda w: (w.rstrip("*") + "*", None)),
+            (SearchBarTexts.tr("Word prefix (*)"), lambda w: (w.rstrip("*") + "*", None)),
         ):
             action = QAction(label, self)
             set_enabled(action, found is not None)

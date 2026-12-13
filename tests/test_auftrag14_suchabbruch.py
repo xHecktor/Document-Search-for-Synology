@@ -84,7 +84,7 @@ class SearchCancelTests(unittest.TestCase):
             w.search_input.setText('synthetisch');w.start_search();self.wait(self.started.is_set)
             task=w.drive.task;revision=w.drive.revision
             self.assertEqual(w.search_button.text(),'Cancel');w.search_button.click()
-            self.assertFalse(w.drive.running);self.assertIn('abgebrochen',w.drive.status)
+            self.assertFalse(w.drive.running);self.assertTrue(w.drive.incomplete)
             w.drive.progress(task.identifier,'drive',(revision,[(HIT,None)]))
             self.release.set();self.wait(lambda:not w.jobs)
         self.assertFalse(w.model.rows);self.assertTrue(w.count_presentation().incomplete)

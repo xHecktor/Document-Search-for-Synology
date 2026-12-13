@@ -98,7 +98,7 @@ def search_words_step(runner, step):
     from PySide6.QtWidgets import QApplication
 
     from .ui.kit import ChoiceLink
-    from .ui.main.search_words import menu_captions, menu_sections
+    from .ui.main.search_words import menu_captions, menu_section_ids, menu_sections
 
     window = runner.window
     flow = window.search_flow_part
@@ -222,7 +222,8 @@ def search_words_step(runner, step):
                          if action.isCheckable() and str(action.data()).startswith('meant:')]
                 menus.append(dict(wort=key, getippt=context.get('typed', typed_word), im_feld=typed_word,
                                   angezeigt=link.text_value(), art=link.kind, tippfehler=link.kind == 'typo',
-                                  abschnitte=sections, unterueberschriften=menu_captions(menu), haken=checks,
+                                  abschnitte=sections, abschnitt_ids=menu_section_ids(menu),
+                                  unterueberschriften=menu_captions(menu), haken=checks,
                                   gemeint=[value for value, _ in meant],
                                   gemeint_gewaehlt=next((value for value, on in meant if on), '')))
                 if similar:
@@ -346,10 +347,8 @@ def _menu_layout_problems(menus, similar):
     problems = []
     for menu in menus:
         sections = list(menu.get('abschnitte', ()))
-        rest = sections[1:]
-        expected = 1 if similar else 0
-        if (not sections or not sections[0].startswith('Suche für „') or len(rest) != expected
-                or (similar and not rest[0].startswith('Ähnliche Begriffe'))):
+        expected = ["word_search", "word_related"] if similar else ["word_search"]
+        if menu.get("abschnitt_ids") != expected:
             problems.append(f'„{menu.get("getippt")}“: {sections}')
     return problems
 
@@ -380,10 +379,13 @@ def _similar_terms(related, link):
     # Teil S-b (0452e): nur die erste Bedeutung im Menü; „Weitere Begriffe und Bedeutungen …“ öffnet das
     # Fenster. Verglichen werden die geplanten Gruppen des gewählten Wortes.
     parts = _menu_parts(menu)
-    heading = next((title for title, _ in parts if title.startswith('Ähnliche Begriffe')), None)
-    if heading is None or '„' not in heading:
-        return {}  # noch unklar: „Erst oben wählen, was gemeint ist.“
-    base = heading.split('„', 1)[1].rstrip('“')
+    related_action = next((action for action in menu.actions()
+                           if isinstance(action.data(), (tuple, list))
+                           and action.data()[0] == "word_related"), None)
+    if related_action is None:
+        return {}
+    base = related_action.data()[1]
+    heading = related_action.defaultWidget().text()
     groups = related.related_groups(base) or ()
     _, variants = getattr(related, 'word_variants', ('', ()))
     forms = {variant.related_word.casefold() for variant in variants[1:]

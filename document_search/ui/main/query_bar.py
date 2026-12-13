@@ -293,16 +293,17 @@ class QueryBarController(QObject):
             caption = word or QueryBarTexts.tr("Search with filters only")
             if entry['schema'] == 2:
                 query = NasQuery.from_dict(entry['nas_query'])
-                caption += ' · ' + {'all': 'Name + Inhalt', 'name': 'Dateiname', 'content': 'Inhalt'}[query.mode]
-                summary = query.summary()
-                if summary != 'keine weiteren Einschränkungen':
-                    caption += ' · ' + summary
+                caption += ' · ' + {'all': QueryBarTexts.tr("Name + content"), 'name': QueryBarTexts.tr("Filename"), 'content': QueryBarTexts.tr("Content")}[query.mode]
+                items = query.summary_items()
+                if items:
+                    caption += ' · ' + query.summary()
             tooltip = caption
             if entry['schema'] == 2:
-                tooltip += '\nZeitpunkt: ' + entry['created_at']
-                tooltip += '\nZusätzliche Drive-Quelle: ' + ('Ein' if entry['options']['include_drive_shared'] else 'Aus')
+                tooltip += QueryBarTexts.tr("\nTime: %1").replace("%1", entry["created_at"])
+                tooltip += (QueryBarTexts.tr("\nAdditional Drive source: On") if entry["options"]["include_drive_shared"]
+                            else QueryBarTexts.tr("\nAdditional Drive source: Off"))
                 from ...search.suggestions import history_filter_description
-                tooltip += '\nErgebniseingrenzung: ' + history_filter_description(entry['result_filters'])
+                tooltip += QueryBarTexts.tr("\nResult filters: %1").replace("%1", history_filter_description(entry["result_filters"]))
             if any(needle in caption.casefold() for needle in needles):
                 proposals.append((word, 'Verlauf', {'history': entry}, caption, tooltip))
         if history_only:
@@ -446,13 +447,16 @@ class QueryBarController(QObject):
             level = 'warning'
             hint = suggestions[0]
             self.query_state.corrections.append(hint.extra['corrected'])
-            message = html.escape(hint.detail) + f""" <a href="fix:0">{html.escape(hint.extra['replacement'])} einsetzen</a>"""
+            message = QueryBarTexts.tr("%1 <a href=\"fix:0\">Insert %2</a>").replace("%2", html.escape(hint.extra["replacement"])).replace("%1", html.escape(hint.detail))
         elif slow:
             level, message = ('warning', html.escape(slow))
         elif dates:
             manual = query is not None and any((dict(item).get('field') in ('SYNOMDContentModificationDate', 'SYNOMDFSCreationDate', 'SYNOMDLastUsedDate') for item in query.extra_criteria))
             level = 'warning' if manual else 'info'
-            message = '„' + html.escape('“, „'.join((s.text for s in dates))) + '“ wird als Datumsfilter gesendet.' + (' Zusammen mit dem Datumsfilter oben gelten beide (UND).' if manual else '')
+            quoted_dates = html.escape('“, „'.join(segment.text for segment in dates))
+            message = QueryBarTexts.tr("“%1” is sent as a date filter.").replace("%1", quoted_dates)
+            if manual:
+                message += QueryBarTexts.tr(" The date filter above also applies (AND).")
         self.controls.search_bar.show_notice(message, level or 'info')
         base = self.controls.nas_filters.base
         empty = not self.controls.search_input.text().strip() and not (base.labels or base.has_photo_filters)
