@@ -128,12 +128,21 @@ class MetadataForm(QWidget):
         self.fit_labels();changed=False
         for form in self.forms:
             for entry in form.rows:
-                field=entry.field;line=form.grid.getItemPosition(form.grid.indexOf(field))[0]
-                natural=max(0,field.heightForWidth(max(1,field.width())) if field.hasHeightForWidth() else field.sizeHint().height())
+                field = entry.field
+                index = form.grid.indexOf(field)
+                line = form.grid.getItemPosition(index)[0]
+                natural = max(0, field.heightForWidth(max(1, field.width()))
+                              if field.hasHeightForWidth() else field.sizeHint().height())
                 if isinstance(field, PathLabel):
-                    # Some Windows fonts have a line spacing smaller than their glyph height.
                     metrics = field.fontMetrics()
-                    natural += max(0, metrics.height() - metrics.lineSpacing())
+                    extra_height = max(0, metrics.height() - metrics.lineSpacing())
+                    if extra_height:
+                        natural += extra_height
+                        # Fill the grid cell when the path's preferred height is
+                        # smaller than its glyphs. QLabel still aligns its text at the top.
+                        if form.grid.itemAt(index).alignment():
+                            form.grid.setAlignment(field, Qt.AlignmentFlag(0))
+                            changed = True
                 height=max(tokens.HEIGHT_CONTROL+tokens.SPACE_S,entry.label.sizeHint().height(),natural)
                 if field.minimumHeight()!=natural:field.setMinimumHeight(natural);changed=True
                 if form.grid.rowMinimumHeight(line)!=height:form.grid.setRowMinimumHeight(line,height);changed=True

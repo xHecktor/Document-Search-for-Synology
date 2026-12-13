@@ -249,7 +249,7 @@ class PdfViewerTests(unittest.TestCase):
     def test_no_text_layer_and_late_old_search_results_are_discarded(self):
         self.pane.show_preview(Preview("pdf", pages_pdf([[], []])), "scanned.pdf")
         self.wait(lambda: self.pane.search_model.has_text is False)
-        self.assertIn("kein durchsuchbarer Text", self.pane.notice.text())
+        self.assertIn("no searchable text", self.pane.notice.text())
         self.assertEqual(self.pane.search_model.count(), 0)
         self.assertEqual(self.pane.match_counter.text(), "0 / 0")
         self.pane.terms = ["Other"]
@@ -257,7 +257,7 @@ class PdfViewerTests(unittest.TestCase):
         self.wait(lambda: self.pane.search_model.count() == 1)
         self.app.processEvents()
         self.assertEqual(self.pane.match_counter.text(), "1 / 1")
-        self.assertNotIn("kein durchsuchbarer Text", self.pane.notice.text())
+        self.assertNotIn("no searchable text", self.pane.notice.text())
 
     def test_overlapping_initial_terms_are_not_counted_twice(self):
         self.pane.search_model.set_terms(["Impfung", "impfung"])
@@ -302,7 +302,7 @@ class PdfViewerTests(unittest.TestCase):
         self.pane.pdf.setZoomFactor(1.5)
         view.go_to(1, QPointF(0, 200))
         self.app.processEvents()
-        self.assertEqual(self.pane.page_indicator.text(), "von 2");self.assertEqual(self.pane.page_input.value(),2)
+        self.assertEqual(self.pane.page_indicator.text(), "of 2");self.assertEqual(self.pane.page_input.value(),2)
         self.pane.page_input.setValue(1)
         self.assertEqual(view.pageNavigator().currentPage(), 0)
 
