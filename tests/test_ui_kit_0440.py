@@ -30,7 +30,7 @@ class RatingTests(unittest.TestCase):
         self.addCleanup(rating.deleteLater)
         rating.resize(rating.sizeHint())
         self.assertEqual(rating.value(), 4)
-        self.assertEqual(rating.accessibleName(), 'Bewertung: 4 von 5')
+        self.assertEqual(rating.accessibleName(), 'Rating: 4 of 5')
         self.assertEqual(rating.focusPolicy(), Qt.FocusPolicy.NoFocus)
         QTest.mouseClick(rating, Qt.MouseButton.LeftButton, pos=self.star_center(rating, 0))
         self.assertEqual(rating.value(), 4)

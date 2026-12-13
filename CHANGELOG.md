@@ -3,6 +3,11 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.8 (not released yet)
+
+- Use English source texts with a German catalog for the UI kit (task 43 B1). The German interface is unchanged.
+- Load the German catalog in the start screen process without compiling it.
+
 ## 0.45.7 (not released yet)
 
 - Close an unresponsive start screen before reporting a data migration error.

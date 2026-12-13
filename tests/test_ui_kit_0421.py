@@ -108,7 +108,7 @@ class DecisionDialogTests(unittest.TestCase):
         settle()
         self.assertFalse(self.files.expanded)
         self.assertTrue(dialog.accept_button.primary)
-        self.assertEqual(dialog.reject_button.text(), 'Abbrechen')
+        self.assertEqual(dialog.reject_button.text(), 'Cancel')
         screen = dialog.screen().availableGeometry().height()
         self.assertLessEqual(dialog.height(), int(screen * 0.8) + 1)
         dialog.set_accept_enabled(False, 'Keine Seite zu verarbeiten')
@@ -294,7 +294,7 @@ class AccountKitTests(unittest.TestCase):
                     self.assertGreaterEqual(contrast(QColor(value), QColor(palette.card)), 3.0)
         self.assertEqual(tokens.next_account_color(['blau']), 'gruen')
         self.assertEqual(tokens.next_account_color(list(tokens.ACCOUNT_COLOR_KEYS)), 'blau')
-        self.assertEqual(tokens.account_color_name('tuerkis'), 'Türkis')
+        self.assertEqual(tokens.account_color_name('tuerkis'), 'Turquoise')
 
     def test_account_button(self):
         button = kit.AccountButton('Privat', 'blau')

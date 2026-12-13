@@ -146,7 +146,7 @@ class StartScreenCounterTests(unittest.TestCase):
         screen.show()
         settle()
         before = screen.status.width()
-        screen.counter.setText('Schritt 4 von 4 · 120 s')
+        screen.counter.setText('Step 4 of 4 · 120 s')
         settle()
         counter = screen.counter
         self.assertGreaterEqual(counter.width(), counter.fontMetrics().horizontalAdvance(counter.text()))

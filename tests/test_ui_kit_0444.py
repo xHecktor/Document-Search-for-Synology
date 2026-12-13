@@ -328,7 +328,7 @@ class AccountTagTests(unittest.TestCase):
         tag.show()
         QApplication.processEvents()
         self.assertIn('sds-test · nas.example', tag.text())
-        self.assertEqual(tag.accessibleName(), 'Konto sds-test auf nas.example')
+        self.assertEqual(tag.accessibleName(), 'Account sds-test on nas.example')
         self.assertEqual(tag.height(), tokens.HEIGHT_CONTROL + 2)
         tag.set_account('Erika', 'unbekannt')
         self.assertEqual(tag.account, 'grau')
@@ -434,7 +434,7 @@ class StartScreenTests(unittest.TestCase):
         self.assertGreater(values[-1], 300)
         screen.set_step(2, 'Einstellungen lesen …', expected_s=1)
         self.assertGreaterEqual(screen.bar.value(), values[-1])
-        self.assertIn('Schritt 2 von 3', screen.counter.text())
+        self.assertIn('Step 2 of 3', screen.counter.text())
         screen.finish()
         self.assertEqual(screen.bar.value(), 1000)
 
@@ -456,7 +456,7 @@ class StartScreenTests(unittest.TestCase):
         self.assertNotEqual(screen.windowType(), Qt.WindowType.Tool)
         self.assertNotEqual(screen.windowType(), Qt.WindowType.SplashScreen)
         self.assertEqual(screen.windowType(), Qt.WindowType.Window)
-        self.assertIn('wird gestartet', screen.windowTitle())
+        self.assertTrue(screen.windowTitle().startswith('Starting '))
         screen.finish()
 
 

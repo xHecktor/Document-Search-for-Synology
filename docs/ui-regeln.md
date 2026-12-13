@@ -62,7 +62,7 @@ Auftrag gelöscht oder ein Baustein fehlt; dann „Fehlende Bausteine“).
 
 ## Vorlagen
 
-Abgenommene Entwürfe liegen in der Werkstatt (Ordner der Entwürfe, README dort). Ein Fenster
+Abgenommene Entwürfe stellt der Maintainer bereit, als Baukasten-Demo oder Testlauf-Plan. Ein Fenster
 mit Vorlage wird genau so gebaut; Abnahme über Bildpaare mit der Zeile
 „keine Abweichung“ oder der Liste der Abweichungen.
 
@@ -135,7 +135,7 @@ Claude über den Testlauf auf echtem Windows; Codex sichert die Logik.
    Abweichung, folgt ein kurzer Nachtrag zum Auftrag. Der Anteil des Anwenders bleibt ein
    Testlauf je Version: Plan starten, Frage am Bildschirm bestätigen.
 7. **Schleifenschutz:** Claude führt jeden Befund im Befundbuch
-   (in der Werkstatt). Nach mehr als zwei
+   (bei der Leitung). Nach mehr als zwei
    erfolglosen Nachbesserungen, zweimaliger Wiederkehr oder drei Runden
    ohne sinkende Befundzahl gibt es keinen weiteren Nachtrag; Claude
    analysiert die Ursache selbst und legt einen Vorschlag vor.

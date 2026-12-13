@@ -4371,6 +4371,7 @@ truthful
 tstate
 tsv
 tuerkis
+turquoise
 twincombo
 twindate
 txt

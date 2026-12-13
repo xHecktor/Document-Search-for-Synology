@@ -1,8 +1,8 @@
 # UI-Baukasten `document_search/ui/kit/`
 
 Ziel: Alle Fenster entstehen aus denselben Bausteinen. Abweichungen von den
-Vorlagen (`docs/entwuerfe/*-0391.*`, `*-0393.*`) sollen technisch nicht
-mehr möglich sein, statt nachträglich gesucht zu werden.
+Vorlagen (abgenommene Entwürfe, die der Maintainer bereitstellt) sollen technisch
+nicht mehr möglich sein, statt nachträglich gesucht zu werden.
 
 **Zuständigkeit** (Übergabe 05.11.2026): Das Paket gehört Claude. Codex stellt
 die Fenster darauf um und ändert `ui/kit/` nur mit Auftrag. Fehlt ein Baustein,
@@ -178,7 +178,7 @@ Gruppieren oder Filtern an alter Stelle stehen.
 
 ## Fenster ohne Vorlage (Auftrag 21d)
 
-Für Fenster ohne Entwurf in `docs/entwuerfe/` gilt dasselbe Muster wie für
+Für Fenster ohne abgenommenen Entwurf gilt dasselbe Muster wie für
 die Einstellungsseiten:
 
 1. Fensterrand 16 px, zwischen Abschnitten 12 px.
