@@ -389,7 +389,10 @@ class PreviewToolbar(QObject):
             customizing=getattr(self.toolbar,'customizing',False)
             visible=customizing or enabled and preference;group.setVisible(visible)
             group.setProperty("notApplicable",customizing and not enabled)
-            group.set_lifted(customizing and not enabled)
+            lifted = customizing and not enabled and group.active
+            # Only enter the kit effect code when the visual state changes.
+            if group.lifted != lifted:
+                group.set_lifted(lifted)
             for item in self.group_actions[name]:item.setVisible(visible)
             if name in self.fallback_actions:
                 self.fallback_actions[name].setVisible(enabled and (not visible or name == 'zoom' and not numeric))
