@@ -19,6 +19,11 @@ from .requests import invoke
 from .exports import forward, callback
 from .related_flow import RelatedFlow,RelatedControls
 
+
+class SearchFlowTexts(QObject):
+    pass
+
+
 @dataclass
 class SearchFlowControls:
     filter_scope_notice: Any
@@ -89,7 +94,7 @@ class SearchFlow(QObject):
         self.last_search_scope = None
         self.preview_state = context.preview_state
         self.tool_state = context.tool_state
-        self.offline=True;self.offline_reason="Anmeldung erforderlich";self.needs_login=True;self.force_load_all=False
+        self.offline=True;self.offline_reason="";self.needs_login=True;self.force_load_all=False
         self.controls.reconnect_button.clicked.connect(lambda:self.login_requested.emit() if self.needs_login else self.reconnect_requested.emit())
         self.controls.filter_scope_notice.linkActivated.connect(self.load_all_results)
         # Abnahme L, Punkt 5: Hinweis „Sortiert sind … von …“ beim Umsortieren nachführen.
@@ -125,14 +130,14 @@ class SearchFlow(QObject):
     filter_scope_sentence = forward('search_presentation', 'filter_scope_sentence')
     update_load_controls = forward('search_presentation', 'update_load_controls')
 
-    def connection_changed(self,state,text):
+    def connection_changed(self,state,text,code):
         previous=self.offline
         if state=='checking':return
         if state not in {'connected','error','signed_out','demo'}:return
         self.offline=state in {'error','signed_out'}
         self.related.set_online(not self.offline)
-        self.needs_login=state=='signed_out' or 'abgelaufen' in text.casefold()
-        self.controls.reconnect_button.setText('Anmelden' if self.needs_login else 'Erneut verbinden')
+        self.needs_login=state=='signed_out' or code=='expired'
+        self.controls.reconnect_button.setText(SearchFlowTexts.tr("Sign in") if self.needs_login else SearchFlowTexts.tr("Reconnect"))
         self.offline_reason=text.strip()
         self.controls.reconnect_button.setVisible(self.offline)
         if self.offline:
@@ -153,14 +158,15 @@ class SearchFlow(QObject):
     def show_offline(self):
         self.controls.search_bar.set_searching(False)
         set_enabled(self.controls.search_button,False,self.offline_reason)
-        self.show_connection_notice(self.offline_reason or 'DSM nicht erreichbar. Verbindung und NAS prüfen.')
+        self.show_connection_notice(self.offline_reason or SearchFlowTexts.tr("Cannot reach DSM. Check the connection and the NAS."))
         self.controls.status.setText(self.offline_reason)
 
     def observe_connection_error(self,text):
         manager=self.runtime.service.sessions() if hasattr(self.runtime.service,'sessions') else None
-        if (getattr(manager,'state',None)=='DSM nicht erreichbar'
+        from .connection import session_code
+        if (session_code(manager)=='offline'
                 or any(value in text.casefold() for value in ('nicht erreichbar','verbindungsfehler','netzwerkfehler'))):
-            self.set_connection_status('DSM nicht erreichbar: '+text)
+            self.set_connection_status('offline', detail=text)
             return True
         return False
 
@@ -198,8 +204,8 @@ class SearchFlow(QObject):
             self.search_progress.count_id = None
             self.paging.cancel_native_count()
             if self.search_progress.count_state == 'pending':
-                self.search_progress.count_state = 'unavailable'
-                self.search_progress.count_error = 'Zählabfrage abgebrochen.'
+                self.search_progress.count_state = 'canceled'
+                self.search_progress.count_error = SearchFlowTexts.tr("Count request canceled.")
         task = self.tasks.jobs.get(self.search_progress.fetch_id)
         if task:
             task.cancelled.set()
@@ -270,7 +276,7 @@ class SearchFlow(QObject):
         if self.search_progress.load_halted:
             self.controls.status.hide()
             return
-        self.controls.status.setText('Suche abgebrochen. Downloads und OCR laufen weiter. Eine laufende Anfrage endet spätestens mit dem Netzwerk-Timeout.')
+        self.controls.status.setText(SearchFlowTexts.tr("Search canceled. Downloads and OCR will continue. Any active request ends at the network timeout at the latest."))
         self.controls.status.show()
 
     def start_search(self):
@@ -283,19 +289,19 @@ class SearchFlow(QObject):
         # Teil S-b: beim Suchen auch das letzte Wort ersetzen, wenn seine Prüfung eindeutig ist.
         self.related.offer_replacements(final=True)
         if getattr(self.runtime.config, 'account_disabled', False) is True:
-            self.controls.status.setText('Zum Suchen zuerst ein NAS-Konto aktivieren.')
+            self.controls.status.setText(SearchFlowTexts.tr("Activate a NAS account before searching."))
             self.controls.status.show()
             return
         self.force_load_all=False
         keyword = self.controls.search_input.text().strip()
         if len(keyword) > 1024:
-            self.controls.status.setText('Bitte 1 bis 1024 Zeichen als Suchtext eingeben.')
+            self.controls.status.setText(SearchFlowTexts.tr("Enter between 1 and 1024 characters of search text."))
             self.controls.status.show()
             return
         from ...search.interpretation import blocking_errors
         base = self.controls.nas_filters.base
         if not keyword and not (base.labels or base.has_photo_filters):
-            self.controls.status.setText('Suchbegriff eingeben, um die Suche einzugrenzen. Besonders Ausschlüsse ohne Suchwort können sehr lange dauern.')
+            self.controls.status.setText(SearchFlowTexts.tr("Enter a search term to narrow the search. Exclusions without a search term can take especially long."))
             self.controls.status.show()
             return
         errors = blocking_errors(self.interpretation())
@@ -306,7 +312,7 @@ class SearchFlow(QObject):
             query = self.prepared_query()
             query.criteria()
         except (SearchError, ValueError, OverflowError, OSError) as error:
-            self.controls.status.setText('NAS-Suchbedingungen prüfen: ' + str(error))
+            self.controls.status.setText(SearchFlowTexts.tr("Check NAS search conditions: ") + str(error))
             self.controls.status.show()
             return
         if hasattr(self.controls.search_bar, 'mark_placeholders_searched'):
@@ -370,7 +376,7 @@ class SearchFlow(QObject):
                 self.query_state._history_pending_identity = self.controls.search_history.add_query(
                     query, self.controls.filters.values(), include_drive_shared=shared)
             except OSError:
-                self.controls.status.setText('Suchverlauf konnte nicht gespeichert werden; Suche bleibt verfügbar.')
+                self.controls.status.setText(SearchFlowTexts.tr("Could not save search history; search is still available."))
         self.controls.model.cache = self.controls.search_state.cache
         self.controls.search_bar.set_dirty(False)
         self.update_slow_query_notice()
@@ -490,13 +496,13 @@ class SearchFlow(QObject):
         task.signals.finished.connect(self.tasks.finished.emit)
         self.tasks.jobs[identifier] = task
         if background:
-            if kind=='session_check':self.set_connection_status('Verbindung wird geprüft')
+            if kind=='session_check':self.set_connection_status('checking')
             self.tasks.pool.start(task);return
         self.busy(True)
-        set_enabled(self.controls.cancel_button, kind in {'login', 'connection', 'office_install', 'installer_download'} or self.search_progress.loading or self.search_progress.prefetch_pending, 'Es läuft kein abbrechbarer Auftrag.')
+        set_enabled(self.controls.cancel_button, kind in {'login', 'connection', 'office_install', 'installer_download'} or self.search_progress.loading or self.search_progress.prefetch_pending, SearchFlowTexts.tr("No cancellable job is running."))
         if kind == 'session_check':
-            self.set_connection_status('Verbindung wird geprüft')
-        self.controls.status.setText('Aktion läuft …')
+            self.set_connection_status('checking')
+        self.controls.status.setText(SearchFlowTexts.tr("Action in progress …"))
         self.tasks.pool.start(task)
 
     def cancel(self):
@@ -514,16 +520,16 @@ class SearchFlow(QObject):
         self.filter_state.facet_id = None
         self.tool_state.update_id = None
         if self.dialogs.settings_dialog:
-            set_enabled(self.dialogs.settings_dialog.update_check_button, True, 'Zuerst nach Updates suchen; während der Prüfung oder Installation warten.')
+            set_enabled(self.dialogs.settings_dialog.update_check_button, True, SearchFlowTexts.tr("Check for updates first; wait while checking or installing."))
         if optional(self.dialogs, 'update_dialog', None):
             self.dialogs.update_dialog.refresh()
         self.tasks.action_id = None
         if self.dialogs.settings_dialog:
             button=self.dialogs.settings_dialog.__dict__.get('office_install_button')
-            if button is not None:set_enabled(button, True, 'Die LibreOffice-Prüfung oder Einrichtung läuft.')
+            if button is not None:set_enabled(button, True, SearchFlowTexts.tr("LibreOffice is being checked or set up."))
         self.busy(self.tasks.action_id is not None)
         self.controls.status.show()
-        self.controls.status.setText('Abgebrochen. Geladene Treffer bleiben im Cache. Eine laufende HTTPS-Anfrage endet spätestens mit dem Netzwerk-Timeout.')
+        self.controls.status.setText(SearchFlowTexts.tr("Canceled. Loaded results remain cached. Any active HTTPS request ends at the network timeout at the latest."))
 
     complete_action = forward('search_actions', 'complete_action')
     fail_action = forward('search_actions', 'fail_action')

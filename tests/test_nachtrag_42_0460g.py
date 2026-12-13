@@ -72,8 +72,8 @@ class WordMenuBeforeSearchTests(unittest.TestCase):
         runner.window.show()
         values = word_menu_before_search_step(runner)
         self.assertEqual(values['vor_suche']['suchauftraege'], 0)
-        self.assertEqual(values['vor_suche']['zeile'], ('Rechnung', 'choice'))
-        self.assertEqual(values['vor_suche']['feld'], 'Rechnung')
+        self.assertEqual(values['vor_suche']['zeile'], ('Invoice', 'choice'))
+        self.assertEqual(values['vor_suche']['feld'], 'Invoice')
         self.assertEqual(len(values['nach_suche_beim_schliessen']), 1)
 
     def test_commit_without_active_search_emits_nothing(self):
@@ -128,7 +128,7 @@ class Round0461Tests(unittest.TestCase):
         values = self.run_map(self.hits(), before=previous)
         self.assertEqual((values['suchfeld'], values['gesucht']), ('Urlaub', 'Urlaub'))
         self.assertTrue(values['vorige_suche_lief'] and values['lud_beim_klick'])
-        self.assertIn(values['knopf'], ('Suchen', 'Suche aktualisieren', 'Neu suchen'))
+        self.assertIn(values['knopf'], ('Search', 'Update search', 'Search again'))
         self.assertFalse(values['abgebrochen'])
 
     def test_word_menu_step_sends_nothing_to_the_nas_and_waits_only_for_its_own_search(self):
@@ -172,7 +172,7 @@ class SearchButtonTests(unittest.TestCase):
         self.addCleanup(bar.deleteLater)
         bar.set_searching(True)
         bar.set_dirty(False)
-        self.assertEqual(bar.search_button.text(), 'Abbrechen')
+        self.assertEqual(bar.search_button.text(), 'Cancel')
         bar.set_dirty(True)
         caption = 'Neu suchen' if bar.compact else 'Suche aktualisieren'
         self.assertEqual(bar.search_button.text(), caption)
@@ -186,7 +186,7 @@ class SearchButtonTests(unittest.TestCase):
         runner = window_runner(self)
         runner.window.show()
         values = search_button_running_step(runner)
-        self.assertEqual(values['unveraendert_knopf'], 'Abbrechen')
+        self.assertEqual(values['unveraendert_knopf'], 'Cancel')
         self.assertEqual(values['unveraendert']['neue_auftraege'], 0)
         self.assertTrue(values['unveraendert']['abgebrochen'])
         self.assertEqual(values['geaendert']['gesucht'], 'Synthetische Suche Drei')

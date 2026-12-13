@@ -18,7 +18,7 @@ from .config.settings import Config, SettingsStore
 from .testlauf_wait import wait_ms
 
 
-WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau")
+WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster")
 LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
@@ -104,31 +104,61 @@ def measure_dialog(dialog, *, include_geometry=False):
     return result
 
 
+def measure_snapshot(capture, pseudo_defects):
+    clipped = []
+    geometry = {}
+    outside = []
+    scroll_content = 0
+
+    def inspect(state, root):
+        nonlocal scroll_content
+        # Widget creation, font matching and the metadata reflow use queued layout events.
+        wait_ms(25)
+        result = measure_dialog(root, include_geometry=True)
+        geometry.update((f"{state}/{key}", value) for key, value in result["text_geometrie"].items())
+        clipped.extend(f"{state}/{key}" for key in result["abgeschnitten_ohne_tooltip"])
+        outside.extend(f"{state}/{key}" for key in result["ausserhalb"])
+        scroll_content += result["ausserhalb_in_bildlaufbereichen"]
+
+    states = capture(inspect=inspect)
+    return {
+        "texte": states,
+        "texte_ohne_klammern": pseudo_defects(states),
+        "abgeschnitten_ohne_tooltip": clipped,
+        "text_geometrie": geometry,
+        "ausserhalb": outside,
+        "ausserhalb_in_bildlaufbereichen": scroll_content,
+    }
+
+
 def window_step(runner, step):
     from .ui.navigation import about_dialog
     from .ui.testlauf_consent import consent_dialog
 
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
-    if name == "vorschau":
-        from .testlauf_preview_texts import german_reference, measured_preview, preview_texts
+    if name in {"vorschau", "hauptfenster"}:
+        if name == "vorschau":
+            from .testlauf_preview_texts import german_reference, measured_preview as measure, preview_texts as capture
+        else:
+            from .testlauf_main_window_texts import german_reference, main_window_texts as capture, measured_main_window as measure
 
         with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
             if pseudo:
-                result = measured_preview()
+                result = measure()
             else:
-                actual = preview_texts()
+                actual = capture()
         runner.extra.update(fenster=name, sprache="pseudo" if pseudo else "de")
         if pseudo:
             runner.extra.update(result)
             if any(result[key] for key in ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")):
-                raise AssertionError("Die Pseudosprache hat Beanstandungen in der Vorschau.")
+                raise AssertionError("Die Pseudosprache hat Beanstandungen im Fenster.")
         else:
             expected = german_reference()
             runner.extra.update(texte_referenz=expected, texte_aktuell=actual,
                                 unveraendert=actual == expected)
             if actual != expected:
-                raise AssertionError("Sichtbare Texte der Vorschau weichen vom Referenzabzug ab.")
+                raise AssertionError("Sichtbare Texte weichen vom Referenzabzug ab.")
         return
     with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
         build = about_dialog if name == "ueber" else consent_dialog

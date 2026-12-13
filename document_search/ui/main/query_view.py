@@ -4,11 +4,16 @@ from ..shortcut_catalog import key as shortcut_key
 """Search widget construction with explicit configuration and callback inputs."""
 from dataclasses import dataclass
 from typing import Any,Callable
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QObject
 from PySide6.QtGui import QShortcut,QKeySequence,QAction
 from PySide6.QtWidgets import QMenu
 from ..nas_filters import NasFilterState
 from ..theme import set_enabled,set_spacing,set_margins
+
+
+
+class QueryViewTexts(QObject):
+    pass
 
 
 @dataclass(frozen=True)
@@ -84,14 +89,14 @@ def query_widgets(parent,config,layout_settings,actions):
     view.chip_bar.ungroup_requested.connect(view.nas_filters.ungroup)
     filter_row = view.chip_bar.trailing
     from ..kit import MenuButton
-    view.saved_button = MenuButton('Meine Suchen')
-    view.saved_button.setMaximumWidth(parent.fontMetrics().horizontalAdvance('Meine Suchen mit langem Namen') + parent.fontMetrics().height() * 2)
-    view.saved_button.setToolTip('Gespeicherte Suchen und Suchverlauf verwalten')
-    view.saved_button.setAccessibleName('Meine Suchen')
+    view.saved_button = MenuButton(QueryViewTexts.tr("My searches"))
+    view.saved_button.setMaximumWidth(parent.fontMetrics().horizontalAdvance(QueryViewTexts.tr("My searches with a long name")) + parent.fontMetrics().height() * 2)
+    view.saved_button.setToolTip(QueryViewTexts.tr("Manage saved searches and search history"))
+    view.saved_button.setAccessibleName(QueryViewTexts.tr("My searches"))
     view.saved_menu = QMenu(view.saved_button)
-    view.saved_update_action=QAction('Geladene Suche aktualisieren …',parent)
+    view.saved_update_action=QAction(QueryViewTexts.tr("Update loaded search …"),parent)
     view.saved_update_action.triggered.connect(actions.update_saved_search)
-    set_enabled(view.saved_update_action, False, 'Zuerst eine gespeicherte Suche laden.')
+    set_enabled(view.saved_update_action, False, QueryViewTexts.tr("Load a saved search first."))
     view.saved_load_menu=view.saved_menu
     view.saved_load_menu.aboutToShow.connect(actions.fill_saved_menu)
     view.saved_button.setMenu(view.saved_menu)
@@ -100,8 +105,8 @@ def query_widgets(parent,config,layout_settings,actions):
     search_layout.addWidget(view.search_bar.spelling_notice)
     search_layout.addWidget(view.search_bar.notice)
     view.all_filters_button = Button()
-    view.all_filters_button.setText('Alle bearbeiten …')
-    view.all_filters_button.setToolTip('Alle Suchfilter in einer Liste, mit und / oder')
+    view.all_filters_button.setText(QueryViewTexts.tr("Edit all …"))
+    view.all_filters_button.setToolTip(QueryViewTexts.tr("All search filters in one list, with and / or"))
     view.all_filters_button.clicked.connect(actions.edit_all_filters)
     filter_row.addWidget(view.all_filters_button)
     filter_row.addWidget(view.search_bar.interpretation)

@@ -134,7 +134,7 @@ class AutomaticTransferUiTests(unittest.TestCase):
         w.model.append_rows([(hit,None)]);w.table.setCurrentIndex(w.proxy.index(0,0))
         w.activate_selected()
         menu=w.result_context_menu(hit,None)
-        next(action for action in menu.actions() if action.text()=='Öffnen').trigger()
+        next(action for action in menu.actions() if action.text()=='Open').trigger()
         self.wait(lambda:hit.name in self.backend.entered)
         self.assertEqual(len(w.transfers.manager.snapshots()),1)
         self.assertEqual(w.transfers.manager.snapshots()[0].access,'app_cache')
@@ -225,7 +225,7 @@ class AutomaticTransferUiTests(unittest.TestCase):
         w.transfers.show()
         row = w.transfers.manager.snapshots()[0]
         action = w.transfers.table.model().index(0, 3)
-        self.assertEqual(action.data(), 'Öffnen')
+        self.assertEqual(action.data(), 'Open')
         with patch('document_search.ui.transfers.external.open_file') as opened:
             w.transfers.row_action(action)
             self.finish()

@@ -38,11 +38,11 @@ def show_about(parent):
 
 def build_menus(w):
     w.application_menu_bar = w.menuBar()
-    file = w.application_menu_bar.addMenu("&Datei")
-    search = w.application_menu_bar.addMenu("&Suche")
-    view = w.application_menu_bar.addMenu("&Ansicht")
-    tools = w.application_menu_bar.addMenu("&Werkzeuge")
-    help = w.application_menu_bar.addMenu("&Hilfe")
+    file = w.application_menu_bar.addMenu(AboutTexts.tr("&File"))
+    search = w.application_menu_bar.addMenu(AboutTexts.tr("&Search"))
+    view = w.application_menu_bar.addMenu(AboutTexts.tr("&View"))
+    tools = w.application_menu_bar.addMenu(AboutTexts.tr("&Tools"))
+    help = w.application_menu_bar.addMenu(AboutTexts.tr("&Help"))
     w.application_menus = [file, search, view, tools, help]
     w.application_menu_actions = [menu.menuAction() for menu in w.application_menus]
 
@@ -64,37 +64,37 @@ def build_menus(w):
         w.file_actions = populate(w, file)
         file.addSeparator()
         if hasattr(w, 'account_controls'):
-            accounts = file.addMenu('NAS-Konten')
+            accounts = file.addMenu(AboutTexts.tr("NAS accounts"))
             w.account_controls.populate(accounts)
             accounts.aboutToShow.connect(lambda: w.account_controls.populate(accounts))
-        action(file, "Downloads …", lambda: w.transfers.show())
-        action(file, "Zwischenspeicher …", w.show_download_history)
+        action(file, AboutTexts.tr("Downloads …"), lambda: w.transfers.show()).setData("downloads")
+        action(file, AboutTexts.tr("Cache …"), w.show_download_history).setData("download_cache")
         file.addSeparator()
-        action(file, "Beenden", w.close, "close")
+        action(file, AboutTexts.tr("Exit"), w.close, "close")
     file_entries()
     file.aboutToShow.connect(file_entries)
     w.table.selectionModel().selectionChanged.connect(file_entries)
-    action(search, 'Suchen', lambda: w.search_flow_part.enter_search(finish_words=False), 'search')
-    cancel = action(search, 'Suche abbrechen', w.escape, 'escape')
+    action(search, AboutTexts.tr("Search"), lambda: w.search_flow_part.enter_search(finish_words=False), 'search')
+    cancel = action(search, AboutTexts.tr("Cancel search"), w.escape, 'escape')
     def cancel_state():
-        set_enabled(cancel,w.cancel_button.isEnabled(),'Es läuft keine abbrechbare Suche.')
+        set_enabled(cancel,w.cancel_button.isEnabled(),AboutTexts.tr("No cancellable search is running."))
     w.cancel_button.changed.connect(cancel_state)
     cancel_state()
     search.addSeparator()
-    action(search, 'Aktuelle Suche speichern …', w.save_current_search, 'save')
-    update_saved = action(search, 'Geladene Suche aktualisieren', w.update_saved_search)
+    action(search, AboutTexts.tr("Save current search …"), w.save_current_search, 'save')
+    update_saved = action(search, AboutTexts.tr("Update loaded search"), w.update_saved_search)
     def saved_state():
-        set_enabled(update_saved,w.saved_update_action.isEnabled(),'Zuerst eine gespeicherte Suche laden.')
+        set_enabled(update_saved,w.saved_update_action.isEnabled(),AboutTexts.tr("Load a saved search first."))
     w.saved_update_action.changed.connect(saved_state)
     saved_state()
-    action(search, 'Meine Suchen …', w.manage_saved_searches)
+    action(search, AboutTexts.tr("My searches …"), w.manage_saved_searches)
     # Teil R7 (Entwurf 0452c): Suchart über das Menü statt über die (ausgeblendete) Auswahl.
     search.addSeparator()
-    within = search.addMenu('Suchen in')
+    within = search.addMenu(AboutTexts.tr("Search in"))
     w.search_in_actions = {}
     from PySide6.QtGui import QActionGroup
     group = QActionGroup(within)
-    for mode, label in (('all', 'Name oder Inhalt'), ('name', 'nur Name'), ('content', 'nur Inhalt')):
+    for mode, label in (('all', AboutTexts.tr("Name or content")), ('name', AboutTexts.tr("name only")), ('content', AboutTexts.tr("content only"))):
         item = within.addAction(label)
         item.setCheckable(True)
         group.addAction(item)
@@ -110,8 +110,8 @@ def build_menus(w):
     search_in_state()
 
     for text, button, key in (
-        ("Trefferfilter", w.filter_button, "filters"),
-        ("Dokumentvorschau", w.preview_button, "preview"),
+        (AboutTexts.tr("Result filters"), w.filter_button, "filters"),
+        (AboutTexts.tr("Document preview"), w.preview_button, "preview"),
     ):
         a = view.addAction(text)
         a.setCheckable(True)
@@ -121,11 +121,11 @@ def build_menus(w):
         if key:
             a.setShortcut(shortcut_key(key))
     view.addSeparator()
-    display = view.addMenu("Darstellung")
+    display = view.addMenu(AboutTexts.tr("Display"))
     group = QActionGroup(w)
     w.result_view_actions = {}
-    for label, value in (("Details", "compact"), ("Details mit Fundstellen", "snippets"),
-                         ("Kacheln mittel", "tiles_medium"), ("Kacheln groß", "tiles_large"), ("Karte", "map")):
+    for label, value in ((AboutTexts.tr("Details"), "compact"), (AboutTexts.tr("Details with snippets"), "snippets"),
+                         (AboutTexts.tr("Medium tiles"), "tiles_medium"), (AboutTexts.tr("Large tiles"), "tiles_large"), (AboutTexts.tr("Map"), "map")):
         a = QAction(label, group)
         display.addAction(a)
         a.setCheckable(True)
@@ -134,11 +134,11 @@ def build_menus(w):
         w.result_view_actions[value] = a
     from .storage_icons import show_storage_legend
     from .sort_menu import SortMenu
-    sort_menu = QMenu('Sortieren nach', w)
+    sort_menu = QMenu(AboutTexts.tr("Sort by"), w)
     view.addMenu(sort_menu)
     w.sort_menu = SortMenu(w, sort_menu)
     w.tile_sort_actions = w.sort_menu.columns
-    sections = view.addAction('In Abschnitte gliedern')
+    sections = view.addAction(AboutTexts.tr("Group in sections"))
     sections.setCheckable(True)
     def sync_sections():
         from PySide6.QtCore import QSignalBlocker
@@ -146,16 +146,16 @@ def build_menus(w):
             sections.setChecked(w.drive.sections_enabled)
     view.aboutToShow.connect(sync_sections)
     sections.toggled.connect(lambda checked: w.drive.set_sections_preference(checked))
-    folders=view.addAction('Ordner vor Dateien');folders.setCheckable(True);folders.setChecked(w.config.directories_first)
+    folders=view.addAction(AboutTexts.tr("Folders before files"));folders.setCheckable(True);folders.setChecked(w.config.directories_first)
     def folders_changed(checked):
         from dataclasses import replace
         w.layout_settings.setValue('directories_first',checked);w.config=replace(w.config,directories_first=checked);w.service.config=w.config
     folders.toggled.connect(folders_changed)
     view.addSeparator()
-    preview_menu = view.addMenu("Vorschau")
-    preview_menu.addSection("Position")
+    preview_menu = view.addMenu(AboutTexts.tr("Preview"))
+    preview_menu.addSection(AboutTexts.tr("Position"))
     group = QActionGroup(w)
-    for label, value in (("Rechts", "right"), ("Unten", "bottom")):
+    for label, value in ((AboutTexts.tr("Right"), "right"), (AboutTexts.tr("Below"), "bottom")):
         a = QAction(label, group)
         preview_menu.addAction(a)
         a.setCheckable(True)
@@ -163,47 +163,47 @@ def build_menus(w):
         group.addAction(a)
         a.triggered.connect(lambda checked=False, p=value: w.set_preview_position(p))
         w.preview_position_actions[value] = a
-    preview_menu.addSection('Standard-Zoom')
+    preview_menu.addSection(AboutTexts.tr("Default zoom"))
     zoom_group=QActionGroup(w)
-    for title,value in [('Ganze Seite','page'),('Seitenbreite','width'),('100 %','actual')]:
+    for title,value in [(AboutTexts.tr("Whole page"),'page'),(AboutTexts.tr("Page width"),'width'),('100 %','actual')]:
         item=preview_menu.addAction(title);item.setCheckable(True);zoom_group.addAction(item)
         item.setChecked(w.preview.zoom.currentData()==value)
         item.triggered.connect(lambda checked=False,value=value:w.preview.zoom.setCurrentIndex(w.preview.zoom.findData(value)))
     preview_menu.addSeparator()
-    details=preview_menu.addAction('Dateiinformationen in der Vorschau');details.setCheckable(True)
+    details=preview_menu.addAction(AboutTexts.tr("File information in preview"));details.setCheckable(True)
     details.setChecked(w.preview.details_button.isChecked());details.toggled.connect(w.preview.details_button.setChecked);w.preview.details_button.toggled.connect(details.setChecked)
     preview_menu.addMenu(w.preview.tools.groups_menu)
-    map_menu = view.addMenu('Karte')
+    map_menu = view.addMenu(AboutTexts.tr("Map"))
 
     def active_map():
         return getattr(getattr(w, 'tiles', None), 'photo_map', None)
 
-    map_menu.addAction('Alle zeigen', lambda: active_map().fit())
-    follow = map_menu.addAction('Folgt Auswahl')
+    map_menu.addAction(AboutTexts.tr("Show all"), lambda: active_map().fit())
+    follow = map_menu.addAction(AboutTexts.tr("Follow selection"))
     follow.setCheckable(True)
     follow.triggered.connect(lambda enabled: active_map().set_follow(enabled))
-    crop = map_menu.addAction('Nur Ausschnitt')
+    crop = map_menu.addAction(AboutTexts.tr("Visible area only"))
     crop.setCheckable(True)
     crop.triggered.connect(lambda enabled: active_map().couple(enabled))
     # Entwurf kartenkopf-0447 Fall C (Teil L10): Überschriften, Häkchen, keine Untermenüs.
-    map_menu.addSection('Liste neben der Karte')
+    map_menu.addSection(AboutTexts.tr("List next to map"))
     lists = {}
-    for label, mode in (('Details', 'compact'), ('Kacheln', 'tiles_medium')):
+    for label, mode in ((AboutTexts.tr("Details"), 'compact'), (AboutTexts.tr("Tiles"), 'tiles_medium')):
         item = map_menu.addAction(label)
         item.setCheckable(True)
         item.triggered.connect(lambda _, value=mode: active_map().set_list_mode(value))
         lists[mode] = item
-    map_menu.addSection('Position')
+    map_menu.addSection(AboutTexts.tr("Position"))
     positions = {}
-    for label, position in (('Rechts von der Karte', 'right'), ('Unter der Karte', 'bottom'), ('Nur Karte', 'map')):
+    for label, position in ((AboutTexts.tr("Right of map"), 'right'), (AboutTexts.tr("Below map"), 'bottom'), (AboutTexts.tr("Map only"), 'map')):
         item = map_menu.addAction(label)
         item.setCheckable(True)
         item.triggered.connect(lambda _, value=position: active_map().set_position(value))
         positions[position] = item
     map_menu.addSeparator()
-    detach_map = map_menu.addAction('Karte auskoppeln')
+    detach_map = map_menu.addAction(AboutTexts.tr("Detach map"))
     detach_map.triggered.connect(lambda: active_map().toggle_detached())
-    map_menu.addAction('Kartenquelle …', lambda: active_map().show_tile_settings())
+    map_menu.addAction(AboutTexts.tr("Map source …"), lambda: active_map().show_tile_settings())
 
     def map_menu_state():
         photo_map = active_map()
@@ -217,13 +217,13 @@ def build_menus(w):
             item.setChecked(photo_map is not None and photo_map.list_mode == mode)
         follow.setChecked(photo_map is None or photo_map.follow)
         crop.setChecked(photo_map is not None and photo_map.only_bounds)
-        detach_map.setText('Karte einbetten' if detached else 'Karte auskoppeln')
+        detach_map.setText(AboutTexts.tr("Dock map") if detached else AboutTexts.tr("Detach map"))
 
     view.aboutToShow.connect(map_menu_state)
     map_menu.aboutToShow.connect(map_menu_state)
     w.map_menu = map_menu
     view.addSeparator()
-    action(view, "Fensterlayout zurücksetzen", w.reset_layout)
+    action(view, AboutTexts.tr("Reset window layout"), w.reset_layout)
 
     from .tool_menu import populate as tools_entries
     from .network_shares_dialog import open_network_shares
@@ -231,18 +231,18 @@ def build_menus(w):
                   shares=lambda: open_network_shares(w))
     w.main_tools_menu = tools
 
-    handbook = action(help, 'Handbuch', lambda: external.open_url(HANDBOOK_URL))
+    handbook = action(help, AboutTexts.tr("Manual"), lambda: external.open_url(HANDBOOK_URL))
     handbook.setData(HANDBOOK_URL)
-    action(help, 'Einrichtungshilfe …', w.open_setup_assistant)
-    w.help_action = action(help, "Suchhilfe", w.search_help, "help")
-    action(help, "Tastenkürzel", w.keyboard_help)
-    action(help,"Symbole erklären …",lambda:show_storage_legend(w))
+    action(help, AboutTexts.tr("Setup guide …"), w.open_setup_assistant)
+    w.help_action = action(help, AboutTexts.tr("Search help"), w.search_help, "help")
+    action(help, AboutTexts.tr("Keyboard shortcuts"), w.keyboard_help)
+    action(help,AboutTexts.tr("Explain icons …"),lambda:show_storage_legend(w))
     help.addSeparator()
-    action(help, "Nach Updates suchen …", lambda: w.open_update_dialog())
+    action(help, AboutTexts.tr("Check for updates …"), lambda: w.open_update_dialog())
     def licenses():
         from .license_information import show_license_information
         show_license_information(w,w._runtime.dictionary)
-    action(help, "Lizenzinformationen", licenses)
+    action(help, AboutTexts.tr("License information"), licenses)
     action(help, AboutTexts.tr("About …"), lambda: show_about(w)).setObjectName("aboutAction")
 
     for key, callback in (

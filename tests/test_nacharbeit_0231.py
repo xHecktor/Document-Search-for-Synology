@@ -166,7 +166,7 @@ class RepairUiTests(unittest.TestCase):
         menu = self.window.result_context_menu(hit, None)
         menu.popup(self.window.mapToGlobal(QPoint(40, 40)))
         self.app.processEvents()
-        self.assertEqual({a.menu().title() for a in menu.actions() if a.menu()}, {'Kopieren'})
+        self.assertEqual({a.menu().title() for a in menu.actions() if a.menu()}, {'Copy'})
         self.assertNotIn('Spalten auswählen',[a.text() for a in menu.actions()])
         for action in menu.actions()[:4]:
             self.assertFalse(menu.actionGeometry(action).isEmpty())
@@ -419,7 +419,7 @@ class RepairUiTests(unittest.TestCase):
         header = w.table.horizontalHeader()
         for col in (0,1,3,4):
             if w.table.isColumnHidden(col):continue
-            required = header.fontMetrics().horizontalAdvance(w.model.HEADERS[col]) + w.style().pixelMetric(QStyle.PixelMetric.PM_HeaderMarkSize) + 2*w.style().pixelMetric(QStyle.PixelMetric.PM_HeaderMargin)
+            required = header.fontMetrics().horizontalAdvance(w.model.headers()[col]) + w.style().pixelMetric(QStyle.PixelMetric.PM_HeaderMarkSize) + 2*w.style().pixelMetric(QStyle.PixelMetric.PM_HeaderMargin)
             self.assertGreaterEqual(w.table.columnWidth(col), required)
         w.table.setColumnWidth(0, 70)
         QTest.qWait(20)

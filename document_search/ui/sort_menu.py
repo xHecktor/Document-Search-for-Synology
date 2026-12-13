@@ -2,6 +2,11 @@
 from PySide6.QtCore import QObject, QSignalBlocker, Qt, Slot
 from PySide6.QtGui import QAction, QActionGroup
 
+
+class SortMenuTexts(QObject):
+    pass
+
+
 RELEVANCE = 5
 
 
@@ -13,7 +18,7 @@ class SortMenu(QObject):
         self.proxy = window.proxy
         self.columns = {}
         group = QActionGroup(self)
-        for label, column in [('Name', 0), ('Datum', 4), ('Größe', 3), ('Typ', 1), ('Relevanz', RELEVANCE)]:
+        for label, column in [(SortMenuTexts.tr("Name"), 0), (SortMenuTexts.tr("Date"), 4), (SortMenuTexts.tr("Size"), 3), (SortMenuTexts.tr("Type"), 1), (SortMenuTexts.tr("Relevance"), RELEVANCE)]:
             action = QAction(label, self)
             action.setData(column)
             action.setCheckable(True)
@@ -21,7 +26,7 @@ class SortMenu(QObject):
             menu.addAction(action)
             action.triggered.connect(self.sort_by_column)
             self.columns[column] = action
-        self.descending = QAction('Absteigend', self)
+        self.descending = QAction(SortMenuTexts.tr("Descending"), self)
         self.descending.setCheckable(True)
         menu.addAction(self.descending)
         self.descending.toggled.connect(self.sort_direction)

@@ -70,7 +70,7 @@ class OcrSetupUiTests(unittest.TestCase):
             seen.append(time.monotonic());return SearchResults(SearchPage((),0,0,2),(),args[0],args[1])
         with patch.object(w.service,'search',side_effect=search):
             begin=time.monotonic();QTimer.singleShot(0,lambda:heartbeat.append(time.monotonic()))
-            w.search_flow_part.connection_changed('connected','Verbunden (synthetisch)');w.search_input.setText('synthetisch');w.search_button.click();self.wait(lambda:bool(seen) and bool(heartbeat))
+            w.search_flow_part.connection_changed('connected','Verbunden (synthetisch)','connected');w.search_input.setText('synthetisch');w.search_button.click();self.wait(lambda:bool(seen) and bool(heartbeat))
         self.assertLess(seen[0]-begin,.250);self.assertLess(heartbeat[0]-begin,.250)
         self.assertTrue(w.tool_updates.busy)
         self.release.set();self.wait(lambda:not w.tool_updates.busy)

@@ -31,7 +31,7 @@ class EmptyWorkspaceTests(unittest.TestCase):
         self.assertFalse(w.filters.body_widget.isVisible());self.assertFalse(w.filters.reset_button.isVisible())
     def test_zero_hit_search_uses_whole_result_height_and_filter_hint(self):
         self.search_rows([]);self.assert_empty_geometry()
-        self.assertEqual(self.window.connection_notice.empty.title.text(),'Keine Treffer')
+        self.assertEqual(self.window.connection_notice.empty.title.text(),'No results')
         self.assertEqual(self.window.filters.empty_hint.text(),'Keine Treffer zum Filtern.')
         self.assertFalse(self.window.filters.body_widget.isVisible())
         empty=self.window.connection_notice.empty
@@ -51,10 +51,10 @@ class EmptyWorkspaceTests(unittest.TestCase):
         w.filters.reset_button.click();self.wait(lambda:w.proxy.visible_hits==1)
         self.assertTrue(w.table.isVisible());self.assertFalse(w.connection_notice.empty_scroll.isVisible())
     def test_offline_empty_uses_full_page_but_cached_rows_keep_banner_and_table(self):
-        w=self.window;w.set_connection_status('DSM nicht erreichbar');self.app.processEvents();self.assert_empty_geometry()
-        self.assertTrue(w.reconnect_button.isVisible());self.assertEqual(w.connection_notice.empty.title.text(),'Verbindung unterbrochen')
-        w.set_connection_status('Verbunden');self.search_rows([hit('Synthetic.pdf','/Synthetic/Synthetic.pdf')])
-        w.set_connection_status('DSM nicht erreichbar');self.app.processEvents()
+        w=self.window;w.set_connection_status('offline');self.app.processEvents();self.assert_empty_geometry()
+        self.assertTrue(w.reconnect_button.isVisible());self.assertEqual(w.connection_notice.empty.title.text(),'Connection interrupted')
+        w.set_connection_status('connected');self.search_rows([hit('Synthetic.pdf','/Synthetic/Synthetic.pdf')])
+        w.set_connection_status('offline');self.app.processEvents()
         self.assertTrue(w.connection_notice.banner.isVisible());self.assertTrue(w.table.isVisible());self.assertFalse(w.connection_notice.empty_scroll.isVisible())
         self.assertEqual(len(w.model.rows),1)
         w.filters.text.setText('no-such-cached-name');self.wait(lambda:w.proxy.visible_hits==0)

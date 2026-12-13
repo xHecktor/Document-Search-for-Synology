@@ -88,7 +88,7 @@ class SearchProgress:
     count_error: str = ''
     count_id: int | None = None
     count_resume: tuple[int, int] | None = None
-    count_state: Literal['not_requested', 'unavailable', 'pending', 'confirmed'] = 'not_requested'
+    count_state: Literal['not_requested', 'unavailable', 'pending', 'confirmed', 'canceled'] = 'not_requested'
     empty_probe: tuple[int, int] | None = None
     end_state: Literal['not_observed', 'observed', 'checking'] = 'not_observed'
     expansion_limited: bool = False

@@ -108,17 +108,17 @@ class AcceptanceScenarios(unittest.TestCase):
             w.model.append_rows([(hit,None)]);w.table.setCurrentIndex(w.proxy.index(0,0))
             menu=w.result_context_menu(hit,None)
             data=[a for a in menu_data(menu) if not a['trenner']]
-            expected=['Öffnen','Im Ordner zeigen','Herunterladen','Mit OCR verarbeiten …','Kopieren','Dateiinformationen']
-            expected+=([] if is_dir else ['Vorschau laden (Größe unbekannt)'])
-            expected+=['Im Browser anzeigen','In File Station zeigen','In Synology Drive öffnen','Pfadzuordnung prüfen']
-            self.assertEqual(next(a for a in data if a['text']=='In Synology Drive öffnen')['aktiv'],source=='drive')
-            self.assertEqual(next(a for a in data if a['text']=='In File Station zeigen')['aktiv'],source!='drive')
+            expected=['Open','Show in folder','Download','Process with OCR …','Copy','File information']
+            expected+=([] if is_dir else ['Load preview (Size unknown)'])
+            expected+=['View in browser','Show in File Station','Open in Synology Drive','Check path mapping']
+            self.assertEqual(next(a for a in data if a['text']=='Open in Synology Drive')['aktiv'],source=='drive')
+            self.assertEqual(next(a for a in data if a['text']=='Show in File Station')['aktiv'],source!='drive')
             self.assertEqual([a['text'] for a in data],expected)
-            self.assertFalse(next(a for a in data if a['text']=='Im Ordner zeigen')['aktiv'])
-            self.assertTrue(next(a for a in data if a['text']=='Im Ordner zeigen')['tooltip'])
+            self.assertFalse(next(a for a in data if a['text']=='Show in folder')['aktiv'])
+            self.assertTrue(next(a for a in data if a['text']=='Show in folder')['tooltip'])
             columns=w.result_column_menu()
             self.assertIs(columns.parent(),w)
-            column=[action for action in columns.column_categories['Allgemein'].actions() if action.isCheckable()][1]
+            column=[action for action in columns.column_categories['general'].actions() if action.isCheckable()][1]
             before=column.isChecked();column.trigger()
             self.assertNotEqual(before,column.isChecked())
             columns.deleteLater()
@@ -127,7 +127,7 @@ class AcceptanceScenarios(unittest.TestCase):
         w.table.selectAll();hit,path=w.selected()
         menu=w.result_context_menu(hit,path)
         self.assertEqual([a.text() for a in menu.actions() if not a.isSeparator()],
-            ['Öffnen','Im Ordner zeigen','Herunterladen','Mit OCR verarbeiten …','Kopieren','Dateiinformationen','Vorschauen für Auswahl laden','Auswahl aufheben'])
+            ['Open','Show in folder','Download','Process with OCR …','Copy','File information','Load previews for selection','Clear selection'])
         menu.deleteLater()
 
     def test_shipped_targeted_plans_validate_and_limit_external_effects(self):

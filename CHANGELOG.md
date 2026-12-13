@@ -3,6 +3,12 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.0 (not released yet)
+
+- Use English source texts and the German catalog for the main window, its menus and the controls that supply their text.
+- Compare the main window's German text and check pseudo-language layout in Testlauf. Preview and main-window snapshot keys are independent of widget order.
+- Report scrollable content outside the window separately from layout defects.
+
 ## 0.45.9 (not released yet)
 
 - Use English source texts and a German catalog for the document preview, shared metadata and storage descriptions.

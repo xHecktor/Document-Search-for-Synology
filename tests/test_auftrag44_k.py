@@ -13,7 +13,7 @@ from document_search.ui.results_model import ResultsModel, ResultsProxy, SECTION
 from document_search.ui.sort_menu import SortMenu
 from PySide6.QtCore import QPoint, QSettings
 from PySide6.QtWidgets import QMenu, QWidget
-from document_search.ui.main.workspace_view import ABORTED_TITLE, ABORTED_TEXT
+from document_search.ui.main.workspace_view import aborted_title, aborted_text
 from tests import test_ui as fixture
 from tests.test_auftrag14_suchabbruch import result
 
@@ -71,8 +71,8 @@ class AbortedEmptyAreaTests(unittest.TestCase):
         self.app.processEvents()
         notice = w.connection_notice
         self.assertIs(notice.body_stack.currentWidget(), notice.empty_scroll)
-        self.assertEqual(self.empty_texts(), (ABORTED_TITLE, ABORTED_TEXT))
-        self.assertNotIn('Keine Treffer', ' '.join(self.empty_texts()))
+        self.assertEqual(self.empty_texts(), (aborted_title(), aborted_text()))
+        self.assertNotIn('No results', ' '.join(self.empty_texts()))
         self.assertNotIn('Keine Dokumente', ' '.join(self.empty_texts()))
 
     def test_new_search_after_abort_shows_normal_zero_hit_text(self):
@@ -86,7 +86,7 @@ class AbortedEmptyAreaTests(unittest.TestCase):
             w.start_search()
             self.wait(lambda: not w.search_running() and w.end_state == 'observed')
         self.app.processEvents()
-        self.assertEqual(self.empty_texts()[0], 'Keine Treffer')
+        self.assertEqual(self.empty_texts()[0], 'No results')
 
 
 
@@ -264,13 +264,13 @@ class EmptySectionTests(unittest.TestCase):
         return inserted, changed, self.heads(proxy)
 
     def test_empty_drive_section_with_complete_state_is_hidden(self):
-        for state in ('vollständig', 'noch nicht angefragt', ''):
+        for state in ('complete', 'noch nicht angefragt', ''):
             with self.subTest(state=state):
-                for heads in self.paths(['universal'], {'universal': 'vollständig', 'drive': state}):
+                for heads in self.paths(['universal'], {'universal': 'complete', 'drive': state}):
                     self.assertEqual(heads, ['universal'])
 
     def test_empty_drive_section_with_failure_keeps_header(self):
-        for heads in self.paths(['universal'], {'universal': 'vollständig', 'drive': 'fehlgeschlagen'}):
+        for heads in self.paths(['universal'], {'universal': 'complete', 'drive': 'fehlgeschlagen'}):
             self.assertEqual(heads, ['universal', 'drive'])
 
     def test_empty_universal_section_with_error_1600_keeps_header(self):
@@ -281,13 +281,13 @@ class EmptySectionTests(unittest.TestCase):
     def test_rule_lists_finished_and_open_states(self):
         from document_search.photos.search import NO_MATCHING_PHOTOS
         from document_search.ui.result_sections import section_visible
-        for state in ('vollständig', 'noch nicht angefragt', '', None, NO_MATCHING_PHOTOS):
+        for state in ('complete', 'noch nicht angefragt', '', None, NO_MATCHING_PHOTOS):
             self.assertFalse(section_visible(0, state), state)
         for state in ('fehlgeschlagen', 'Universal Search meldet Fehler 1600', 'nicht verfügbar', 'abgebrochen',
-                      'begrenzt', 'laufend', 'läuft', 'noch nicht bestätigt', 'unvollständig: Zeitüberschreitung',
+                      'begrenzt', 'laufend', 'läuft', 'not yet confirmed', 'unvollständig: Zeitüberschreitung',
                       'unvollständig · Treffergrenze erreicht.', 'Abruf fehlgeschlagen'):
             self.assertTrue(section_visible(0, state), state)
-        self.assertTrue(section_visible(1, 'vollständig'))
+        self.assertTrue(section_visible(1, 'complete'))
 
     def test_header_leaves_with_last_row_when_complete(self):
         model, proxy = self.proxy_with(['universal'])
@@ -311,10 +311,10 @@ class PhotosOnlyHitTests(unittest.TestCase):
     def test_owner_only_for_personal_space_without_request(self):
         from document_search.photos.api import PERSONAL, SHARED
         personal, shared = self.hit(PERSONAL), self.hit(SHARED)
-        self.assertEqual(dict(personal.metadata).get('Besitzer'), 'synthetisch')
-        self.assertNotIn('Besitzer', dict(shared.metadata))
+        self.assertEqual(dict(personal.metadata).get('Owner'), 'synthetisch')
+        self.assertNotIn('Owner', dict(shared.metadata))
         model = ResultsModel()
-        owner = ResultsModel.HEADERS.index('Besitzer')
+        owner = ResultsModel.COLUMNS.index('owner')
         self.assertEqual(model.format_cell(personal, None, owner, False), 'synthetisch')
         self.assertEqual(model.format_cell(shared, None, owner, False), '—')
         self.assertEqual(model.format_cell(shared, None, 6, False), 'Online only')
@@ -387,13 +387,13 @@ class TestlaufStepTests(unittest.TestCase):
 
     def test_aborted_empty_area(self):
         values = self.run_action('k_abbruch_leer')['abbruch_leer']
-        self.assertEqual(values['titel'], ABORTED_TITLE)
+        self.assertEqual(values['titel'], aborted_title())
         self.assertTrue(values['leerer_bereich'])
 
     def test_third_click(self):
         states = self.run_action('k_dritter_klick')['dritter_klick']
         self.assertEqual([s['spalte'] for s in states], [0, 0, -1])
-        self.assertEqual(states[-1]['menue'], 'Relevanz')
+        self.assertEqual(states[-1]['menue'], 'Relevance')
 
     def test_mapping_hint(self):
         self.assertIn('Freigabe „photo“', self.run_action('k_hinweis_zuordnung')['hinweis_zuordnung'])

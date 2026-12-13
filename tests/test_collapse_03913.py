@@ -57,7 +57,7 @@ class SectionAndMenuTests(unittest.TestCase):
         self.assertEqual(w.filters.pane_header.detail.text(),'2 von 2')
         w.proxy.set_filters(ResultFilters(text='not-present-synthetic'));w.update_load_controls()
         self.assertEqual(w.proxy.visible_hits,0);self.assertIs(notice.body_stack.currentWidget(),notice.empty_scroll)
-        self.assertIn('Keine Treffer',notice.empty.title.text())
+        self.assertIn('No results',notice.empty.title.text())
         w.proxy.set_filters(ResultFilters());w.update_load_controls()
         self.assertEqual(w.proxy.rowCount(),2);self.assertIs(notice.body_stack.currentWidget(),notice.result_widget)
         self.click_header('drive');self.assertEqual(w.proxy.rowCount(),3)

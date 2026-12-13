@@ -71,7 +71,7 @@ def aborted_empty_step(runner):
         started = monotonic()
         QTest.mouseClick(window.search_button, Qt.MouseButton.LeftButton)
         _wait(lambda: service.started, 5, lambda: 'Die erste Seite wurde nicht angefragt.')
-        if window.search_button.text() != 'Abbrechen':
+        if window.search_bar.search_button_mode() != 'cancel':
             raise AssertionError(f'Suchknopf während der Suche: {window.search_button.text()!r}')
         QTest.mouseClick(window.search_button, Qt.MouseButton.LeftButton)
         _wait(lambda: not flow.search_running() and not window.jobs, 10,
@@ -82,7 +82,7 @@ def aborted_empty_step(runner):
         page = notice.body_stack.currentWidget() is notice.empty_scroll
         values = {'titel': title, 'text': text, 'leerer_bereich': page, 'treffer': len(window.model.rows),
                   'knopf': window.search_button.text(), 'dauer_ms': elapsed}
-        if not page or title != 'Suche abgebrochen' or 'erneut suchen' not in text or 'Keine' in title + text:
+        if not page or not notice.aborted or not text or window.model.rows:
             raise AssertionError(f'Leerer Bereich nach Abbruch: {values}')
         return {'abbruch_leer': values}
 
@@ -115,9 +115,10 @@ def third_click_step(runner):
                 'spalte': column, 'absteigend': header.sortIndicatorOrder() == Qt.SortOrder.DescendingOrder and column >= 0,
                 'abschnitt_schreibweisen': SPELLING_SECTION in _heads(window),
                 'menue': next((action.text() for action in menu.columns.values() if action.isChecked()), ''),
+                'menue_spalte': next((key for key, action in menu.columns.items() if action.isChecked()), None),
             })
-        expected = [(0, False, False, 'Name'), (0, True, False, 'Name'), (-1, False, True, 'Relevanz')]
-        seen = [(s['spalte'], s['absteigend'], s['abschnitt_schreibweisen'], s['menue']) for s in states]
+        expected = [(0, False, False, 0), (0, True, False, 0), (-1, False, True, 5)]
+        seen = [(s['spalte'], s['absteigend'], s['abschnitt_schreibweisen'], s['menue_spalte']) for s in states]
         if seen != expected:
             raise AssertionError(f'Sortierung nach drei Klicks: {states}')
         return {'dritter_klick': states}

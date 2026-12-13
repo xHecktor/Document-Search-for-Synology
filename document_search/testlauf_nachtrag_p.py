@@ -366,7 +366,7 @@ def search_words_limits_step():
             raise AssertionError(f'Nur die erste Bedeutung, höchstens 4 Wörterbuchbegriffe und 2 Übersetzungen: {visible}')
         if any(caption in captions for caption in ('Faktura, Liquidation', 'Formel, Gleichung', 'Kalkulation, Berechnung')):
             raise AssertionError(f'Weitere Bedeutungen gehören ins Fenster: {captions}')
-        more = next((action for action in menu.actions() if action.text() == 'Weitere Begriffe und Bedeutungen …'), None)
+        more = next((action for action in menu.actions() if action.data() == 'more_terms'), None)
         if more is None or more.isCheckable() or more.menu() is not None:
             raise AssertionError('„Weitere Begriffe und Bedeutungen …“ fehlt oder ist kein einfacher Eintrag.')
         sections = menu_sections(menu)

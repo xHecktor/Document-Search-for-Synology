@@ -18,13 +18,13 @@ class CountPresentationTests(unittest.TestCase):
     def test_sources_files_folders_and_local_subset_are_distinct(self):
         view = CountPresentation(200,10,3,2,visible=190,native_file=1000,drive_enabled=True)
         text = view.heading()
-        for fragment in ('1.000 NAS-Dateien gefunden','200 Dateien, 10 Ordner',
-                         '3 Dateien, 2 Ordner geladen','Gesamtzahl unbekannt',
-                         'Geladen: 215 Einträge','Angezeigt: 190'):
+        for fragment in ('1.000 NAS files found','200 files, 10 folders',
+                         '3 files, 2 folders loaded','Total unknown',
+                         'Loaded: 215 entries','Displayed: 190'):
             self.assertIn(fragment,text)
         self.assertFalse(view.percentage_allowed(200))
         self.assertEqual(replace(view,visible=215).native_file,1000)
-        self.assertIn('Angezeigt: 215',replace(view,visible=215).summary())
+        self.assertIn('Displayed: 215',replace(view,visible=215).summary())
 
     def test_only_matching_file_denominator_allows_percentage(self):
         ordinary = CountPresentation(10,5,native_file=100,loading=True)
@@ -36,27 +36,27 @@ class CountPresentationTests(unittest.TestCase):
         self.assertFalse(ordinary.percentage_allowed(101))
 
     def test_count_states_zero_and_variants_do_not_invent_totals(self):
-        for state,error,expected in [('pending','','Zählung läuft'),
-            ('unavailable','Zeitüberschreitung','Zählung fehlgeschlagen'),
-            ('unavailable','Zählabfrage abgebrochen.','Zählung abgebrochen'),
+        for state,error,expected in [('pending','','Counting in progress'),
+            ('unavailable','Zeitüberschreitung','Count failed'),
+            ('canceled','Count request canceled.','Count canceled'),
             ('not_requested','','nicht angefragt')]:
             with self.subTest(state=state,error=error):
                 text=CountPresentation(0,0,count_state=state,count_error=error).heading()
                 self.assertIn(expected,text)
                 self.assertIn('unbekannt',text)
-                self.assertNotIn('0 NAS-Dateien gefunden',text)
-        self.assertIn('0 Dateien',CountPresentation(0,0,native_file=0).summary())
-        self.assertIn('Ursprungssuche',CountPresentation(20,0,native_file=10,variants=2).summary())
-        self.assertIn('Abrufstatus: begrenzt',CountPresentation(1,0,incomplete=True).heading())
+                self.assertNotIn('0 NAS files found',text)
+        self.assertIn('0 files',CountPresentation(0,0,native_file=0).summary())
+        self.assertIn('original search',CountPresentation(20,0,native_file=10,variants=2).summary())
+        self.assertIn('loading status: limited',CountPresentation(1,0,incomplete=True).heading())
 
     def test_drive_only_has_loaded_counts_and_explicit_unknown_total(self):
         text=CountPresentation(0,0,2,1,visible=3,drive_enabled=True,
             universal_applicable=False,drive_scope='Synology Drive (Meine Dateien)').heading()
         self.assertNotIn('Universal Search',text)
-        self.assertNotIn('NAS-Dateien gefunden',text)
+        self.assertNotIn('NAS files found',text)
         self.assertIn('Meine Dateien',text)
-        self.assertIn('2 Dateien, 1 Ordner',text)
-        self.assertIn('Gesamtzahl unbekannt',text)
+        self.assertIn('2 files, 1 folders',text)
+        self.assertIn('Total unknown',text)
 
 
 class CountSignalUiTests(unittest.TestCase):
@@ -84,9 +84,9 @@ class CountSignalUiTests(unittest.TestCase):
         return w
 
     def assert_native_visible(self,w):
-        self.assertEqual(w.results_heading.text(),'Suchergebnisse')
-        self.assertIn('42 Dateien',w.result_status.summary.text())
-        self.assertIn('42 NAS-Dateien gefunden',w.result_status.extra)
+        self.assertEqual(w.results_heading.text(),'Search results')
+        self.assertIn('42 files',w.result_status.summary.text())
+        self.assertIn('42 NAS files found',w.result_status.extra)
         self.assertFalse(w.results_heading.toolTip())
         self.assertFalse(w.result_status.summary.toolTip())
 
@@ -107,7 +107,7 @@ class CountSignalUiTests(unittest.TestCase):
         w.table.sortByColumn(0,Qt.SortOrder.AscendingOrder)
         w.drive.update_sections()
         self.assert_native_visible(w)
-        self.assertIn('1 Dateien, 1 Ordner',w.result_status.extra)
+        self.assertIn('1 files, 1 folders',w.result_status.extra)
         self.assertEqual(w.progress.maximum(),0)
         self.assertNotIn('%',w.progress.format())
 
@@ -117,7 +117,7 @@ class CountSignalUiTests(unittest.TestCase):
             (self.row(2,source='drive',directory=True),None)])
         w.update_load_controls()
         self.assertIn('unbekannt',w.result_status.extra)
-        self.assertIn('1 Dateien, 1 Ordner',w.result_status.extra)
+        self.assertIn('1 files, 1 folders',w.result_status.extra)
         w.count_id=901
         w.completed(901, 'native_counts', NativeCounts(42, 30, 2, 5, 5))
         w.model.append_rows([(self.row(3),None)])
@@ -127,11 +127,11 @@ class CountSignalUiTests(unittest.TestCase):
         w.proxy.set_filters(ResultFilters(text='Datei-3'))
         w.update_load_controls()
         self.assert_native_visible(w)
-        self.assertIn('Geladen: 3 Einträge',w.result_status.extra)
-        self.assertIn('Angezeigt: 1',w.result_status.extra)
+        self.assertIn('Loaded: 3 entries',w.result_status.extra)
+        self.assertIn('Displayed: 1',w.result_status.extra)
         w.proxy.set_filters(ResultFilters())
         w.update_load_controls()
-        self.assertIn('Angezeigt: 3',w.result_status.extra)
+        self.assertIn('Displayed: 3',w.result_status.extra)
 
     def test_pure_universal_percentage_counts_files_excluding_folders(self):
         w=self.configure()
@@ -142,18 +142,18 @@ class CountSignalUiTests(unittest.TestCase):
         w.update_load_controls()
         self.assertEqual(w.progress.maximum(),10)
         self.assertEqual(w.progress.value(),1)
-        self.assertIn('Dateien',w.progress.format())
+        self.assertIn('files',w.progress.format())
         w.count_state='pending'
         w.native_counts=None
         w.update_load_controls()
         self.assertEqual(w.progress.maximum(),0)
-        w.count_state='unavailable'
+        w.count_state='canceled'
         w.count_error='Zählabfrage abgebrochen.'
         w.loading=False
         w.stalled_offset=1
         w.update_load_controls()
-        self.assertIn('Zählung abgebrochen',w.result_status.extra)
-        self.assertIn('Abrufstatus: begrenzt',w.result_status.extra)
+        self.assertIn('Count canceled',w.result_status.extra)
+        self.assertIn('loading status: limited',w.result_status.extra)
         self.assertTrue(w.progress.isHidden())
 
     def test_small_window_large_font_keeps_native_number_visible(self):
@@ -176,9 +176,9 @@ class CountSignalUiTests(unittest.TestCase):
         w.loading=False
         w.update_load_controls()
         for text in (w.result_status.extra,):
-            self.assertIn('Synology Drive (alle Bereiche)',text)
-            self.assertIn('Gesamtzahl unbekannt',text)
-            self.assertNotIn('42 NAS-Dateien',text)
+            self.assertIn('Synology Drive (all areas)',text)
+            self.assertIn('Total unknown',text)
+            self.assertNotIn('42 NAS files',text)
             self.assertNotIn('Universal Search',text)
         self.assertEqual(w.progress.maximum(),0)
 
@@ -191,13 +191,13 @@ class CountSignalUiTests(unittest.TestCase):
         w.search_variants=(__import__('document_search.search.expansion',fromlist=['SearchVariant']).SearchVariant(NasQuery(text='Rechnung'),(),0),__import__('document_search.search.expansion',fromlist=['SearchVariant']).SearchVariant(NasQuery(text='Beleg'),(),1))
         w.variant_index=1
         w.update_load_controls()
-        self.assertIn('Ursprungssuche',w.result_status.extra)
+        self.assertIn('original search',w.result_status.extra)
         self.assertEqual(w.progress.maximum(),0)
         w.loading=False
         w.paused=True
         w.end_state='not_observed'
         w.update_load_controls()
-        self.assertIn('Abrufstatus: begrenzt',w.result_status.extra)
+        self.assertIn('loading status: limited',w.result_status.extra)
         self.assertTrue(w.progress.isHidden())
         w.loading=True
         w.paused=False

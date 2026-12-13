@@ -130,7 +130,7 @@ class UiScenarioTests(unittest.TestCase):
             self.window=MainWindow(self.config,SettingsStore(self.root/'settings.json'),service=self.service)
             self.window.show()
             self.app.processEvents()
-        self.window.search_flow_part.connection_changed('connected','Verbunden (synthetisch)')
+        self.window.search_flow_part.connection_changed('connected','Verbunden (synthetisch)','connected')
         self.window.search_flow_part.maybe_probe_related=lambda:None
     def tearDown(self):
         if hasattr(self,'runner') and not self.runner.done:self.runner.cancel()

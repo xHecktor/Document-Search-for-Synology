@@ -1,11 +1,17 @@
 """Search generations, paging, counts and task lifecycle orchestration."""
 from ..theme import set_enabled
 from ... import diagnostics
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QObject
+import os
 from dataclasses import dataclass
 from typing import Any, Callable
 from .search_context import SearchContext
 from .state import optional
+
+
+
+class SearchActionsTexts(QObject):
+    pass
 
 
 @dataclass
@@ -57,7 +63,7 @@ class SearchActions:
 
     def complete_action(self, identifier, kind, value):
         if kind in {'session_check','session_evidence'}:
-            if kind=='session_check':self.set_connection_status('Verbunden');self.connection_checked.emit()
+            if kind=='session_check':self.set_connection_status('connected');self.connection_checked.emit()
             return
         if kind == 'open':
             self.services.open_preview.opened(identifier)
@@ -65,8 +71,9 @@ class SearchActions:
             return
         self.tasks.action_id = None
         if kind != 'fetch':
-            labels = {'session_check': 'Aktuelle API-Sitzung bestätigt.', 'session_evidence': 'DSM-Version für die automatische Sitzungsbeobachtung gelesen.', 'forget_device': 'Lokales Gerätevertrauen und gespeichertes Passwort entfernt. DSM-Gerätevertrauen gegebenenfalls zusätzlich in DSM widerrufen.', 'login': 'Angemeldet. Die Suche kann gestartet werden.', 'logout': 'Abgemeldet; lokale Sitzung entfernt.', 'open': 'Windows-Öffnen ausgelöst.', 'connection': 'HTTPS-Verbindung und benötigte API-Versionen bestätigt.', 'shortcut': 'Desktop-Verknüpfung erstellt. Das Programm lässt sich jetzt per Doppelklick starten.', 'logs': 'Protokollordner geöffnet.'}
-            self.controls.status.setText(labels.get(kind, 'Aktion abgeschlossen.'))
+            labels = {'session_check': SearchActionsTexts.tr("Current API session confirmed."), 'session_evidence': SearchActionsTexts.tr("DSM version retrieved for automatic session monitoring."), 'forget_device': SearchActionsTexts.tr("Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed."), 'login': SearchActionsTexts.tr("Signed in. You can start searching."), 'logout': SearchActionsTexts.tr("Signed out; local session removed."), 'open': SearchActionsTexts.tr("Windows open request sent."), 'connection': SearchActionsTexts.tr("HTTPS connection and required API versions confirmed."), 'shortcut': SearchActionsTexts.tr("Desktop shortcut created. Double-click it to start the app."), 'logs': (SearchActionsTexts.tr("Open the log folder using the path shown.")
+                                                                                         if os.name != "nt" else SearchActionsTexts.tr("Log folder opened."))}
+            self.controls.status.setText(labels.get(kind, SearchActionsTexts.tr("Action completed.")))
             if kind == 'connection' and self.dialogs.settings_dialog:
                 self.dialogs.settings_dialog.connection_status.setText(labels[kind])
             if kind in {'shortcut', 'logs'} and self.dialogs.settings_dialog:
@@ -74,8 +81,8 @@ class SearchActions:
             if kind in {'login', 'session_check', 'connection'} and (not self.runtime.demo):
                 self.connection_checked.emit()
             if kind in {'login', 'logout'}:
-                self.set_connection_status('Verbunden' if kind == 'login' else 'Abgemeldet')
-            if kind == 'session_check':self.set_connection_status('Verbunden')
+                self.set_connection_status('connected' if kind == 'login' else 'logged_out')
+            if kind == 'session_check':self.set_connection_status('connected')
             if kind in {'login','connection'}:
                 self.start('session_evidence', lambda event: self.runtime.service.restore_keepalive_evidence(self.runtime.settings_store.path, event))
             if kind == 'login':
@@ -83,7 +90,7 @@ class SearchActions:
                     self.services.storage.refresh()
                 result = self.runtime.service.sessions().last_auth_result or {}
                 if result.get('device_requested') and (not (result.get('device_registered') or result.get('device_used'))):
-                    self.controls.status.setText('Angemeldet; DSM hat kein Gerätevertrauen zurückgegeben. Automatische Wiederanmeldung bleibt aus.')
+                    self.controls.status.setText(SearchActionsTexts.tr("Signed in; DSM did not return device trust. Automatic sign-in remains off."))
             if kind == 'login' and self.search_progress.stalled_offset is not None:
                 self.resume_loading()
             if kind == 'logout':
@@ -105,7 +112,9 @@ class SearchActions:
         if kind in {'session_check','session_evidence'}:
             if expired:self.session_expired(kind)
             elif kind == 'session_check':
-                self.set_connection_status(text if text == 'Kennwort abgelehnt' else 'DSM nicht erreichbar: ' + text)
+                from .connection import session_code
+                code = session_code(self.runtime.service.sessions())
+                self.set_connection_status('password_rejected' if code == 'password_rejected' else 'offline', detail=text)
             return
         if kind == 'open':
             self.controls.status.setText(text);self.controls.status.show()
@@ -141,11 +150,10 @@ class SearchActions:
         self.controls.status.setText(text)
         if kind == 'fetch' and '(Code 1600)' in text:
             # Teil N4: vorübergehender Fehler der Universal Search (Wissenssammlung).
-            self.controls.status.setText('Universal Search meldet Fehler 1600. Geladene Treffer bleiben erhalten; '
-                                         '„Erneut versuchen“ fragt an derselben Stelle noch einmal.')
+            self.controls.status.setText(SearchActionsTexts.tr("Universal Search reported error 1600. Loaded results are retained; “Retry” repeats the request from the same position."))
         if kind in {'office_probe', 'office_install'} and self.dialogs.settings_dialog:
             self.dialogs.settings_dialog.office_status.setText(text)
-            set_enabled(self.dialogs.settings_dialog.office_install_button, True, 'Die LibreOffice-Prüfung oder Einrichtung läuft.')
+            set_enabled(self.dialogs.settings_dialog.office_install_button, True, SearchActionsTexts.tr("LibreOffice is being checked or set up."))
         if kind == 'connection' and self.dialogs.settings_dialog:
             self.dialogs.settings_dialog.connection_status.setText(text)
         if kind in {'shortcut', 'logs'} and self.dialogs.settings_dialog:
@@ -156,7 +164,7 @@ class SearchActions:
             self.search_progress.server_warning = False
             self.controls.model.clear()
             self.clear_preview()
-            self.controls.status.setText('Lokale Sitzung entfernt; DSM-Abmeldung konnte nicht bestätigt werden.')
+            self.controls.status.setText(SearchActionsTexts.tr("Local session removed; DSM sign-out could not be confirmed."))
         if expired:
             self.session_expired(kind)
         self.busy(self.tasks.action_id is not None)

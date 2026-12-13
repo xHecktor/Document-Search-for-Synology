@@ -146,7 +146,7 @@ def meaning_step(runner):
         translations = [term for term in terms if term in ('invoice', 'bill', 'check', 'arithmetic')]
         if (not synonym or len(synonym[0].split(', ')) < 2 or not any(header.startswith('Übersetzung') for header in headers)
                 or not 1 <= len(translations) <= 2
-                or not any(action.text() == 'Weitere Begriffe und Bedeutungen …' for action in actions)):
+                or not any(action.data() == 'more_terms' for action in actions)):
             raise AssertionError(f'Bedeutungsgruppen im Menü weichen ab: {headers}, {terms}')
         if [action.data() for action in checks if action.isChecked()]:
             raise AssertionError('Nichts darf vorab angehakt sein.')

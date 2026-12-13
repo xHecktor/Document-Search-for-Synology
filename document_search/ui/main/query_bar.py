@@ -1,6 +1,6 @@
 """Query preparation, history and saved searches with explicit signal ports."""
 from ..theme import set_enabled
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QObject
 from PySide6.QtWidgets import QWidget
 from document_search.ui.message_dialog import MessageBox
 from ...errors import SearchError
@@ -16,6 +16,11 @@ from .tasks import TaskBus
 from .dialogs import Dialogs
 from .state import FilterState, QueryState, LegacyServices, optional, defined
 from .requests import invoke
+
+
+
+class QueryBarTexts(QObject):
+    pass
 
 
 @dataclass
@@ -70,9 +75,9 @@ class QueryBarController(QObject):
             self.controls.search_history.clear()
             self.controls.completer.update([])
             self.controls.completer.popup().hide()
-            self.controls.status.setText('Suchverlauf gelöscht.')
+            self.controls.status.setText(QueryBarTexts.tr("Search history cleared."))
         except OSError:
-            self.controls.status.setText('Suchverlauf konnte nicht gelöscht werden.')
+            self.controls.status.setText(QueryBarTexts.tr("Could not clear search history."))
 
     def search_help(self):
         """Non-modal popup under the search field; the same from F1, (?) and menu."""
@@ -98,36 +103,36 @@ class QueryBarController(QObject):
         except (SearchError,OSError):entries={}
         for name in sorted(entries,key=str.casefold):
             menu.addAction(name,lambda checked=False,entry=entries[name],name=name:self.load_saved_search(entry,name=name))
-        if not entries:set_enabled(menu.addAction('Keine gespeicherten Suchen'),False)
+        if not entries:set_enabled(menu.addAction(QueryBarTexts.tr("No saved searches")),False)
         menu.addSeparator()
-        menu.addAction('Aktuelle Suche speichern …',self.save_current_search)
+        menu.addAction(QueryBarTexts.tr("Save current search …"),self.save_current_search)
         menu.addAction(self.controls.saved_update_action)
-        menu.addAction('Gespeichert …',self.manage_saved_searches)
-        menu.addAction('Verlauf …',lambda:self.manage_saved_searches('history'))
+        menu.addAction(QueryBarTexts.tr("Saved …"),self.manage_saved_searches)
+        menu.addAction(QueryBarTexts.tr("History …"),lambda:self.manage_saved_searches('history'))
 
     def save_current_search(self):
         from ..field_dialog import FieldDialog
         try:
             query = self.prepared_query()
         except SearchError:
-            self.controls.status.setText('NAS-Suchbedingungen prüfen.')
+            self.controls.status.setText(QueryBarTexts.tr("Check NAS search conditions."))
             self.controls.status.show()
             return
-        name, ok = FieldDialog.getText(self.controls.dialog_parent, 'Suche speichern', 'Name:',validator=lambda value:'Bitte einen Namen eingeben.' if not value else 'Name bereits vergeben.' if value in self.controls.saved_store.documents() else '')
+        name, ok = FieldDialog.getText(self.controls.dialog_parent, QueryBarTexts.tr("Save search"), QueryBarTexts.tr("Name:"),validator=lambda value:QueryBarTexts.tr("Enter a name.") if not value else QueryBarTexts.tr("This name is already in use.") if value in self.controls.saved_store.documents() else '')
         if not ok:
             return
         try:
             exists = name.strip() in self.controls.saved_store.documents()
             if exists:
-                MessageBox.information(self.controls.dialog_parent, 'Suche speichern', 'Name bereits vergeben. Zum Aktualisieren die gespeicherte Suche laden und „Geladene Suche aktualisieren“ wählen.')
+                MessageBox.information(self.controls.dialog_parent, QueryBarTexts.tr("Save search"), QueryBarTexts.tr("This name is already in use. To update it, load the saved search and choose “Update loaded search”."))
                 return
             self.controls.saved_store.save_query(name, query, self.controls.filters.values(), replace=exists, include_drive_shared=self.runtime.config.include_drive_shared if self.query_state.history_drive_shared is None else self.query_state.history_drive_shared)
             self.query_state.active_saved_name = name.strip()
             self.query_state.active_saved_snapshot = (query, self.controls.filters.values())
             self.refresh_saved_state()
-            self.controls.status.setText('Suche gespeichert.')
+            self.controls.status.setText(QueryBarTexts.tr("Search saved."))
         except (SearchError, OSError):
-            MessageBox.warning(self.controls.dialog_parent, 'Suche speichern', 'Suchname, Suchtext und Schreibrechte prüfen.')
+            MessageBox.warning(self.controls.dialog_parent, QueryBarTexts.tr("Save search"), QueryBarTexts.tr("Check the search name, search text and write permissions."))
 
     def accept_suggestion(self, index):
         entry = index.data(int(Qt.ItemDataRole.UserRole) + 1)
@@ -229,13 +234,13 @@ class QueryBarController(QObject):
         self.query_state.active_saved_name = ''
         self.query_state.active_saved_snapshot = None
         self.prepare_query()
-        self.controls.status.setText('Suchanfrage aus dem Verlauf geladen. Zum Ausführen Suchen wählen.')
+        self.controls.status.setText(QueryBarTexts.tr("Search loaded from history. Choose Search to run it."))
         self.controls.status.show()
 
     def open_search_history(self):
         if not self.runtime.config.history_enabled:
             self.controls.completer.popup().hide()
-            self.controls.status.setText('Lokaler Suchverlauf ist in den Einstellungen deaktiviert.')
+            self.controls.status.setText(QueryBarTexts.tr("Local search history is disabled in Settings."))
             return
         self.controls.completer.history_mode = True
         self.controls.search_input.setFocus()
@@ -245,7 +250,7 @@ class QueryBarController(QObject):
         try:
             self.controls.search_history.remove(entry)
         except OSError:
-            self.controls.status.setText('Verlaufseintrag konnte nicht entfernt werden.')
+            self.controls.status.setText(QueryBarTexts.tr("Could not remove the history entry."))
             return
         self.refresh_suggestions(history_only=True)
 
@@ -285,7 +290,7 @@ class QueryBarController(QObject):
         from ..history_presentation import unique_entries
         for entry in unique_entries(self.controls.search_history.entries()):
             word = entry.get('legacy_text', entry.get('nas_query', {}).get('text', ''))
-            caption = word or 'Suche nur mit Filtern'
+            caption = word or QueryBarTexts.tr("Search with filters only")
             if entry['schema'] == 2:
                 query = NasQuery.from_dict(entry['nas_query'])
                 caption += ' · ' + {'all': 'Name + Inhalt', 'name': 'Dateiname', 'content': 'Inhalt'}[query.mode]
@@ -304,7 +309,7 @@ class QueryBarController(QObject):
             self.controls.completer.update(proposals[:10])
             if not proposals:
                 from PySide6.QtGui import QStandardItem
-                item = QStandardItem('Keine passenden Suchanfragen im lokalen Verlauf.')
+                item = QStandardItem(QueryBarTexts.tr("No matching searches in local history."))
                 set_enabled(item, False)
                 self.controls.completer.items.appendRow(item)
             self.controls.completer.add_history_footer()
@@ -317,7 +322,7 @@ class QueryBarController(QObject):
                 word = entry.get('nas_query', {}).get('text', entry.get('keyword', ''))
                 key = word.strip().casefold()
                 if key not in seen and any(needle in (name + ' ' + word).casefold() for needle in needles):
-                    saved.append((word, 'Meine Suchen', {'saved': (name, entry)}, name))
+                    saved.append((word, QueryBarTexts.tr("My searches"), {'saved': (name, entry)}, name))
                     seen.add(key)
         except (SearchError, OSError):
             pass
@@ -328,7 +333,7 @@ class QueryBarController(QObject):
                 seen.add(key)
                 history.append(proposal)
         if not history and self.runtime.config.history_enabled:
-            history.append(('', 'Verlauf', {'empty': True}, 'Keine passenden Suchen im Verlauf'))
+            history.append(('', 'Verlauf', {'empty': True}, QueryBarTexts.tr("No matching searches in history")))
         proposals = history + saved
         if spelling_matches:
             leading = len(text) - len(text.lstrip())
@@ -400,7 +405,11 @@ class QueryBarController(QObject):
             self.controls.search_bar.show_interpretation([], None, self.controls.nas_filters.directory)
             return
         self.controls.search_bar.draft_query=bool(self.controls.search_state.active and query.text != self.controls.search_state.active.query.text)
-        self.controls.search_bar.show_interpretation(self.interpretation(), query, self.controls.nas_filters.directory, source_note=self.services.drive.source_note(query) if defined(self.services, 'drive') else '')
+        drive = self.services.drive if defined(self.services, 'drive') else None
+        self.controls.search_bar.show_interpretation(
+            self.interpretation(), query, self.controls.nas_filters.directory,
+            source_note=drive.source_note(query) if drive else '',
+            shared_omitted=drive.shared_omitted(query) if drive else False)
 
     def update_slow_query_notice(self):
         """One notice: syntax error > slow syntax > date rewrite > draft (3.8)."""
@@ -432,7 +441,7 @@ class QueryBarController(QObject):
         if errors:
             pass
         elif query_error:
-            level, message = ('error', 'Suchfilter prüfen: ' + html.escape(query_error))
+            level, message = ('error', QueryBarTexts.tr("Check search filters: ") + html.escape(query_error))
         elif suggestions:
             level = 'warning'
             hint = suggestions[0]
@@ -448,12 +457,12 @@ class QueryBarController(QObject):
         base = self.controls.nas_filters.base
         empty = not self.controls.search_input.text().strip() and not (base.labels or base.has_photo_filters)
         available=invoke(self.search_available_requested)
-        reason = 'Zuerst anmelden oder die Verbindung wiederherstellen.' if not available else 'Eine Aktion läuft.' if self.tasks.action_id is not None else 'Suchwort oder Filter eingeben.' if empty else 'Suchtext korrigieren.'
+        reason = QueryBarTexts.tr("Sign in or reconnect first.") if not available else QueryBarTexts.tr("An action is in progress.") if self.tasks.action_id is not None else QueryBarTexts.tr("Enter a search term or filter.") if empty else QueryBarTexts.tr("Correct the search text.")
         # Nacharbeit (3): mit Syntaxfehler bleibt „Suchen“ bedienbar; erst das Abschicken nennt den Fehler.
         set_enabled(self.controls.search_button, self.search_running() or (available and not empty and (self.tasks.action_id is None)), reason)
         if self.controls.search_button.isEnabled():
-            tooltip = ('Laufende Suche abbrechen. Downloads und OCR laufen weiter.'
-                       if self.search_running() else 'Suche starten (F5)')
+            tooltip = (QueryBarTexts.tr("Cancel the current search. Downloads and OCR will continue.")
+                       if self.search_running() else QueryBarTexts.tr("Start search (F5)"))
             self.controls.search_button.setToolTip(tooltip)
 
     def mark_search_edit(self, text):
@@ -476,7 +485,7 @@ class QueryBarController(QObject):
         base = self.controls.nas_filters.base
         enabled = bool(text.strip() or base.labels or base.has_photo_filters)
         if self.controls.search_button.isEnabled() != enabled:
-            set_enabled(self.controls.search_button, enabled, 'Suchwort oder Filter eingeben.')
+            set_enabled(self.controls.search_button, enabled, QueryBarTexts.tr("Enter a search term or filter."))
 
     def prepare_query(self, *args):
         self.refresh_saved_state()
@@ -504,7 +513,7 @@ class QueryBarController(QObject):
         try:
             query = self.prepared_query()
         except SearchError:
-            self.controls.status.setText('NAS-Suchbedingungen prüfen.')
+            self.controls.status.setText(QueryBarTexts.tr("Check NAS search conditions."))
             return
         owner=parent or self.controls.dialog_parent
         current=getattr(owner,'_searches_dialog',None)
@@ -552,11 +561,11 @@ class QueryBarController(QObject):
             dirty = bool(name and optional(self.query_state, 'active_saved_snapshot', None) != (self.prepared_query(), self.controls.filters.values()))
         except (SearchError, AttributeError, ValueError):
             dirty = bool(name)
-        label = name + (' *' if dirty else '') if name else 'Meine Suchen'
+        label = name + (' *' if dirty else '') if name else QueryBarTexts.tr("My searches")
         label = self.controls.saved_button.fontMetrics().elidedText(label, Qt.TextElideMode.ElideRight, 175)
         self.controls.saved_button.setText(label)
-        self.controls.saved_button.setToolTip('Geladene Suche: ' + name + (' · geändert' if dirty else '') if name else 'Gespeicherte Suchen und Suchverlauf verwalten')
-        set_enabled(self.controls.saved_update_action, bool(name), 'Zuerst eine gespeicherte Suche laden.')
+        self.controls.saved_button.setToolTip(QueryBarTexts.tr("Loaded search: ") + name + (QueryBarTexts.tr(" · changed") if dirty else '') if name else QueryBarTexts.tr("Manage saved searches and search history"))
+        set_enabled(self.controls.saved_update_action, bool(name), QueryBarTexts.tr("Load a saved search first."))
 
     def update_saved_search(self):
         name = optional(self.query_state, 'active_saved_name', '')
@@ -567,23 +576,23 @@ class QueryBarController(QObject):
             self.controls.saved_store.save_query(name, query, filters, replace=True, include_drive_shared=self.runtime.config.include_drive_shared if self.query_state.history_drive_shared is None else self.query_state.history_drive_shared)
             self.query_state.active_saved_snapshot = (query, filters)
             self.refresh_saved_state()
-            self.controls.status.setText('Gespeicherte Suche aktualisiert.');self.controls.status.show()
+            self.controls.status.setText(QueryBarTexts.tr("Saved search updated."));self.controls.status.show()
         except (SearchError, OSError):
-            MessageBox.warning(self.controls.dialog_parent, 'Suche aktualisieren', 'Suchbedingungen und Schreibrechte prüfen.')
+            MessageBox.warning(self.controls.dialog_parent, QueryBarTexts.tr("Update search"), QueryBarTexts.tr("Check the search conditions and write permissions."))
 
     def fill_example(self, key):
         """Fill the search like an example; never sends a request."""
         self.controls.nas_filters.reset()
         self.controls.search_input.clear()
         if key == 'word':
-            self.controls.search_input.setText('Rechnung')
+            self.controls.search_input.setText(QueryBarTexts.tr("Invoice"))
             self.controls.search_input.selectAll()
         elif key == 'pdf2024':
             self.controls.nas_filters.set_conditions([dict(field='SYNOMDExtension', operator='exact', value='pdf', end=''), dict(field='SYNOMDContentModificationDate', operator='range', value='2024-01-01', end='2024-12-31')])
-            self.controls.search_bar.show_notice('Suchwort eingeben, dann „Suchen“.', 'info')
+            self.controls.search_bar.show_notice(QueryBarTexts.tr("Enter a search term, then choose “Search”."), 'info')
         elif key == 'camera':
             self.controls.nas_filters.set_conditions([dict(field='SYNOMDExtension', operator='synology', value='image', end='')])
-            self.controls.search_bar.show_notice('Kamera eintragen, dann ein Suchwort eingeben und „Suchen“.', 'info')
+            self.controls.search_bar.show_notice(QueryBarTexts.tr("Enter a camera, then enter a search term and choose “Search”."), 'info')
             QTimer.singleShot(0, lambda: self.add_filter('SYNOMDAcquisitionMake'))
         self.controls.search_input.setFocus()
 

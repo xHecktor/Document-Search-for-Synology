@@ -19,15 +19,15 @@ class NavigationTests(unittest.TestCase):
     def test_menus_and_shortcuts_have_one_visible_home(self):
         menu_actions = self.window.menuBar().actions()
         menus = {action.text().replace('&',''):action.menu() for action in menu_actions}
-        self.assertEqual(list(menus), ['Datei','Suche','Ansicht','Werkzeuge','Hilfe'])
+        self.assertEqual(list(menus), ['File','Search','View','Tools','Help'])
         text = lambda menu:[action.text() for action in menu.actions() if not action.isSeparator()]
-        self.assertEqual(text(menus['Suche']), ['Suchen','Suche abbrechen','Aktuelle Suche speichern …',
-            'Geladene Suche aktualisieren','Meine Suchen …','Suchen in'])  # Teil R7: Suchart über das Menü
-        filters = next(action for action in menus['Ansicht'].actions() if action.text() == 'Trefferfilter')
+        self.assertEqual(text(menus['Search']), ['Search','Cancel search','Save current search …',
+            'Update loaded search','My searches …','Search in'])  # Teil R7: Suchart über das Menü
+        filters = next(action for action in menus['View'].actions() if action.text() == 'Result filters')
         self.assertEqual(filters.shortcut().toString(), 'Ctrl+Shift+F')
         self.assertTrue(filters.isCheckable())
-        self.assertNotIn('Sitzungsdauer messen …',text(menus['Werkzeuge']))
-        self.assertIn('Symbole erklären …',text(menus['Hilfe']))
+        self.assertNotIn('Sitzungsdauer messen …',text(menus['Tools']))
+        self.assertIn('Explain icons …',text(menus['Help']))
         for key in ('F5','Esc','Ctrl+S','Ctrl+Shift+F','Ctrl+,'):
             actions = self.window.findChildren(__import__('PySide6.QtGui',fromlist=['QAction']).QAction)
             self.assertEqual(sum(a.shortcut().toString() == key for a in actions),1,key)
@@ -39,7 +39,7 @@ class NavigationTests(unittest.TestCase):
         # Use the repository's API parser for a synthetic, unmapped result.
         item = SearchHit.from_payload(hit('Synthetisch.pdf'))
         menu = QMenu(self.window)
-        expected = ['Öffnen','Im Ordner zeigen','Herunterladen','Mit OCR verarbeiten …','Kopieren','Dateiinformationen']
+        expected = ['Open','Show in folder','Download','Process with OCR …','Copy','File information']
         self.assertEqual([a.text() for a in populate(self.window,menu,((item,None),))],expected)
         context = self.window.result_context_menu(item,None)
         actual = [a.text() for a in context.actions() if not a.isSeparator()][:6]
@@ -49,7 +49,7 @@ class NavigationTests(unittest.TestCase):
         dialog = SettingsDialog(self.window.config,self.window)
         self.addCleanup(dialog.close)
         self.assertEqual([dialog.tabs.tabText(i) for i in range(dialog.tabs.count())],
-            ['Verbindung','Konten','Speicherorte','Suche','Photos','Dateien und Downloads',
+            ['Verbindung','Konten','Speicherorte','Search','Photos','Dateien und Downloads',
              'Dokumentenverarbeitung','Programme und Updates','Diagnose und Entwicklung'])
         self.assertEqual(dialog.collect(),self.window.config)
         for key, control in [('connection',dialog.timeout),('connection',dialog.drive_web_url),

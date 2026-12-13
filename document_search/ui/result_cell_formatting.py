@@ -4,10 +4,11 @@ from fractions import Fraction
 import math
 import posixpath
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QObject, Qt
 
 from ..formatting import exact_size, file_size
 from ..search.filters import modified_datetime
+from ..search.models import META_FIELDS
 from .results_filter_proxy import SORT_ROLE
 
 DISPLAY_ROLE = Qt.ItemDataRole.DisplayRole
@@ -15,7 +16,73 @@ DECORATION_ROLE = Qt.ItemDataRole.DecorationRole
 TOOLTIP_ROLE = Qt.ItemDataRole.ToolTipRole
 
 
+class ResultCellTexts(QObject):
+    pass
+
+
 class ResultCellFormatting:
+    @classmethod
+    def headers(cls):
+        base = (
+            ResultCellTexts.tr("Filename"),
+            ResultCellTexts.tr("Type"),
+            ResultCellTexts.tr("Location"),
+            ResultCellTexts.tr("Size"),
+            ResultCellTexts.tr("Modified"),
+            ResultCellTexts.tr("Relevance"),
+            ResultCellTexts.tr("Open via"),
+            ResultCellTexts.tr("Result source"),
+            ResultCellTexts.tr("Creation date"),
+            ResultCellTexts.tr("Owner"),
+            ResultCellTexts.tr("Author"),
+        )
+        metadata = {
+            'Aufgenommen': ResultCellTexts.tr("Date taken"),
+            'Zuletzt verwendet': ResultCellTexts.tr("Last used"),
+            'Programm': ResultCellTexts.tr("Application"),
+            'Titel': ResultCellTexts.tr("Title"),
+            'Album': ResultCellTexts.tr("Album"),
+            'Jahr': ResultCellTexts.tr("Year"),
+            'Genre': ResultCellTexts.tr("Genre"),
+            'Dauer (Sekunden)': ResultCellTexts.tr("Duration (seconds)"),
+            'Kamera': ResultCellTexts.tr("Camera"),
+            'Kameramodell': ResultCellTexts.tr("Camera model"),
+            'ISO': ResultCellTexts.tr("ISO"),
+            'Belichtungszeit': ResultCellTexts.tr("Exposure time"),
+            'Blende': ResultCellTexts.tr("Aperture"),
+            'Breite': ResultCellTexts.tr("Width"),
+            'Höhe': ResultCellTexts.tr("Height"),
+            'Besitzer-ID': ResultCellTexts.tr("Owner ID"),
+            'Gruppen-ID': ResultCellTexts.tr("Group ID"),
+            'Komponist': ResultCellTexts.tr("Composer"),
+            'Audio-Abtastrate': ResultCellTexts.tr("Audio sample rate"),
+            'Beschreibung': ResultCellTexts.tr("Description"),
+            'Bewertung': ResultCellTexts.tr("Rating"),
+            'Audiobitrate': ResultCellTexts.tr("Audio bitrate"),
+            'Videobitrate': ResultCellTexts.tr("Video bitrate"),
+            'Codec': ResultCellTexts.tr("Codec"),
+        }
+        extras = tuple(metadata[META_FIELDS[field]] for field in cls.EXTRA_FIELDS)
+        return base + extras + (ResultCellTexts.tr("Found via"), ResultCellTexts.tr("Account"))
+
+    @classmethod
+    def column_category(cls, column):
+        key = META_FIELDS.get(cls.COLUMNS[column])
+        if key in cls.PHOTO:
+            return "photo"
+        if key in cls.MEDIA:
+            return "media"
+        return "metadata" if column >= len(cls.BASE_COLUMNS) else "general"
+
+    @staticmethod
+    def category_caption(category):
+        return {
+            "photo": ResultCellTexts.tr("Photo"),
+            "media": ResultCellTexts.tr("Audio and video"),
+            "metadata": ResultCellTexts.tr("Documents and administration"),
+            "general": ResultCellTexts.tr("General"),
+        }[category]
+
     def folder_text(self, hit):
         parent = posixpath.dirname(hit.share_path).rstrip('/') + '/'
         folder = hit.share_path.rstrip('/') + '/' if hit.is_dir else parent
@@ -43,7 +110,7 @@ class ResultCellFormatting:
         if column == 0:
             return hit.name.casefold() if sorting else ("→ " if hit.variant_index else "") + hit.name
         if column == 1:
-            return "Ordner" if hit.is_dir else hit.extension.upper() or "Datei"
+            return ResultCellTexts.tr("Folder") if hit.is_dir else hit.extension.upper() or ResultCellTexts.tr("File")
         if column == 2:
             return hit.share_path.casefold() if sorting else self.folder_text(hit)
         if column == 3:
@@ -55,13 +122,13 @@ class ResultCellFormatting:
             return (hit.relevance if hit.relevance is not None else -1) if sorting else (str(hit.relevance) if hit.relevance is not None else "—")
         if column == 6:
             from ..storage_status import status_text
-            return "Nicht lesbar" if not hit.readable else "Papierkorb der NAS" if "#recycle" in hit.share_path.split("/") else status_text(path,hit=hit)
+            return ResultCellTexts.tr("Not readable") if not hit.readable else ResultCellTexts.tr("NAS recycle bin") if "#recycle" in hit.share_path.split("/") else status_text(path,hit=hit)
         if column == 7:
             return {
-                "name": "Dateiname passend", "content": "Volltext",
-                "both": "Name und Volltext", "unknown": "Nicht zugeordnet",
-                "drive": "Synology Drive",
-            }.get(hit.match_source, "Nicht zugeordnet")
+                "name": ResultCellTexts.tr("Matching filename"), "content": ResultCellTexts.tr("Full text"),
+                "both": ResultCellTexts.tr("Name and full text"), "unknown": ResultCellTexts.tr("Unassigned"),
+                "drive": ResultCellTexts.tr("Synology Drive"),
+            }.get(hit.match_source, ResultCellTexts.tr("Unassigned"))
         metadata = dict(hit.metadata)
         if column == 8:
             created = modified_datetime(metadata.get("Erstellt", ""))
@@ -70,7 +137,7 @@ class ResultCellFormatting:
             return metadata.get("Besitzer", metadata.get("Besitzer-ID", "—"))
         if column == 10:
             return metadata.get("Autor", "—")
-        name = self.HEADERS[column]
+        name = META_FIELDS[self.COLUMNS[column]]
         value = metadata.get(name, "")
         if sorting:
             return self.metadata_sort(name, value)
@@ -94,9 +161,9 @@ class ResultCellFormatting:
             if role == DISPLAY_ROLE:
                 return posixpath.splitext(hit.name)[0] + ' · JPG + DNG' if column == 0 else 'JPG + DNG'
             if role == TOOLTIP_ROLE:
-                return 'JPG und DNG derselben Aufnahme'
+                return ResultCellTexts.tr("JPG and DNG of the same shot")
         if column == 7 and hit.from_photos and role in (DISPLAY_ROLE, SORT_ROLE):
-            return 'Fotos' if hit.source == 'photos' else 'Universal Search und Fotos'
+            return ResultCellTexts.tr("Photos") if hit.source == 'photos' else ResultCellTexts.tr("Universal Search and Photos")
         if role == TOOLTIP_ROLE:
             return exact_size(hit.size) if column == 3 else None
         return self.format_cell(hit, path, column, role == SORT_ROLE)

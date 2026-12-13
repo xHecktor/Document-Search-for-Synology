@@ -339,7 +339,7 @@ class ScopeTests(unittest.TestCase):
         state = self.window.search_bar.word_line.scope_state()
         self.assertFalse(state['sichtbar'])
         self.assertEqual(state['text'], '')
-        self.assertIn('in Name oder Inhalt', self.window.search_bar.word_line.tooltip())
+        self.assertIn('in name or content', self.window.search_bar.word_line.tooltip())
         self.assertIn('in Name oder Inhalt', self.tooltip())
 
     def test_other_mode_is_shown_short(self):

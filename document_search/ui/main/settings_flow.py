@@ -15,6 +15,11 @@ from dataclasses import dataclass
 from typing import Any
 
 
+
+class SettingsFlowTexts(QObject):
+    pass
+
+
 class LanguageRestartTexts(QObject):
     pass
 
@@ -92,13 +97,13 @@ class SettingsFlow:
         if self.services.storage.matches_dialog():
             self.controls.start('forget_device', lambda event: self.runtime.service.forget_device())
         elif self.dialogs.settings_dialog:
-            self.dialogs.settings_dialog.connection_status.setText('Verbindungsänderungen zuerst speichern.')
+            self.dialogs.settings_dialog.connection_status.setText(SettingsFlowTexts.tr("Save connection changes first."))
 
     def settings_login(self):
         if self.services.storage.matches_dialog():
             self.controls.login()
         elif self.dialogs.settings_dialog:
-            self.dialogs.settings_dialog.connection_status.setText('Verbindungsänderungen zuerst speichern.')
+            self.dialogs.settings_dialog.connection_status.setText(SettingsFlowTexts.tr("Save connection changes first."))
 
     def edit_storage_settings(self, account_id=None):
         # Teil M2: Die Seite öffnet mit dem Konto des Treffers bzw. Aufrufs.
@@ -157,7 +162,7 @@ class SettingsFlow:
                 if key not in dialog._built_pages:ensure_page(dialog,key)
         reload_values(dialog, self.runtime.config)
         if getattr(self.runtime.service, 'drive_available', None) is False and 'search' in dialog._built_pages:
-            dialog.drive_status.setText('Auf dieser NAS nicht verfügbar')
+            dialog.drive_status.setText(SettingsFlowTexts.tr("Unavailable on this NAS"))
         if page:
             dialog.tabs.set_page({'components': 'programs', 'abbyy': 'programs', 'credentials': 'connection'}.get(page, page))
             if page == 'storage':
@@ -196,7 +201,7 @@ class SettingsFlow:
         if self.tool_state.update_state:
             self.controls.show_update_state(self.tool_state.update_state)
         if self.tool_state.update_id is not None and 'programs' in dialog._built_pages:
-            set_enabled(dialog.update_check_button, False, 'Zuerst nach Updates suchen; während der Prüfung oder Installation warten.')
+            set_enabled(dialog.update_check_button, False, SettingsFlowTexts.tr("Check for updates first; wait while checking or installing."))
             dialog.refresh()
 
         def check(config):
@@ -342,20 +347,20 @@ class SettingsFlow:
                     self.progress.server_warning = False
                     self.controls.model.clear()
                     self.controls.clear_preview()
-                    self.controls.total.setText('0 Treffer')
+                    self.controls.total.setText(SettingsFlowTexts.tr("0 results"))
                     self.controls.busy(False)
-                    self.controls.set_connection_status('Anmeldung erforderlich')
-                    self.controls.status.setText('Einstellungen gespeichert. Bei DSM anmelden.')
+                    self.controls.set_connection_status('signed_out')
+                    self.controls.status.setText(SettingsFlowTexts.tr("Settings saved. Sign in to DSM."))
                 elif connection_changed:
-                    self.controls.status.setText('Verbindung neu aufgebaut; angezeigte Treffer stammen aus der vorigen Sitzung.')
+                    self.controls.status.setText(SettingsFlowTexts.tr("Connection re-established; displayed results come from the previous session."))
                 else:
-                    self.controls.status.setText('Einstellungen gespeichert.')
+                    self.controls.status.setText(SettingsFlowTexts.tr("Settings saved."))
                 account_controls = getattr(self.controls.dialog_parent, 'account_controls', None)
                 if account_controls is not None:
                     account_controls.refresh()
                 program_action_allowed = True
             except (SearchError, OSError):
-                self.controls.status.setText('Einstellungen konnten nicht gespeichert werden.')
+                self.controls.status.setText(SettingsFlowTexts.tr("Could not save settings."))
         self.dialogs.settings_dialog = None
         dialog.hide()
         if program_action_allowed and result == QDialog.DialogCode.Accepted and getattr(dialog, 'restart_language', False):

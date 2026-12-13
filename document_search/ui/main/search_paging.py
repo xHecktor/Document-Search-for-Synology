@@ -3,7 +3,7 @@ from dataclasses import dataclass, fields, replace
 from math import ceil
 from time import perf_counter
 from typing import Any, Callable
-from PySide6.QtCore import QTimer, Qt, SignalInstance, Slot
+from PySide6.QtCore import QTimer, Qt, SignalInstance, Slot, QObject
 from ..theme import set_enabled
 from ..workers import Task
 from ... import diagnostics
@@ -11,6 +11,11 @@ from ...search import search_load
 from ...photos.query import applicable_to
 from .state import optional
 from .search_context import SearchContext
+
+
+class SearchPagingTexts(QObject):
+    pass
+
 
 PRESENT_MS = 100  # Runde S-b1: höchstens eine Darstellung der Liste je 100 ms beim Nachladen
 COUNT_WAIT_MS = 10_000
@@ -182,7 +187,7 @@ class SearchPaging:
         task.signals.finished.connect(self.tasks.finished.emit)
         self.tasks.jobs[identifier] = task
         self.search_progress.loading = True
-        set_enabled(self.controls.cancel_button, True, 'Es läuft kein abbrechbarer Auftrag.')
+        set_enabled(self.controls.cancel_button, True, SearchPagingTexts.tr("No cancellable job is running."))
         self.update_load_controls()
         # Entwurf 0453b (S-b, 7): keine eigene Zeile unter der Suchleiste mehr; der Stand des
         # Nachladens steht nur in der Fußzeile („Weitere Treffer werden geladen …“).
@@ -299,9 +304,9 @@ class SearchPaging:
         self.controls.model.append(results)
         self.present_page(update_controls=update_controls)
         if update_controls:
-            set_enabled(self.controls.cancel_button, self.search_progress.loading or self.tasks.action_id is not None, 'Es läuft kein abbrechbarer Auftrag.')
+            set_enabled(self.controls.cancel_button, self.search_progress.loading or self.tasks.action_id is not None, SearchPagingTexts.tr("No cancellable job is running."))
         if self.tasks.action_id is None:
-            self.controls.status.setText('Doppelklick öffnet einen Treffer. Sortierung betrifft geladene Treffer innerhalb der Suchgruppen.')
+            self.controls.status.setText(SearchPagingTexts.tr("Double-click to open a result. Sorting applies to loaded results within search groups."))
 
     # Runde S-b1 (2): Seiten, die schnell nacheinander kommen, gebündelt zeigen ------------------
     def present_page(self, *, update_controls=True):
@@ -433,7 +438,7 @@ class SearchPaging:
                 self.search_progress.paused = True
                 diagnostics.event('cache_stalled', offset=value.page.offset, total=value.page.total, cache_count=self.controls.model.rowCount(), has_error=value.page.server_has_error, unavailable=value.page.unavailable_count)
                 self.busy(self.tasks.action_id is not None)
-                self.controls.status.setText('DSM liefert eine leere Treffergruppe vor dem gemeldeten Ende. Geladene Treffer bleiben erhalten. Mit „Laden fortsetzen“ an derselben Position erneut versuchen; Diagnoseprotokoll in den Einstellungen öffnen.')
+                self.controls.status.setText(SearchPagingTexts.tr("DSM returned an empty results page before the reported end. Loaded results are retained. Choose “Resume loading” to retry at the same position; open the diagnostic log in Settings."))
                 return True
             self.search_progress.empty_probe = None
             self.search_progress.end_state = 'not_observed'
@@ -465,7 +470,7 @@ class SearchPaging:
             elif value.page.next_offset is not None and self.related.can_continue(self.load_all()):
                 self.search_progress.prefetch_pending = True
                 self.entry_schedule_fetch(generation, value.page.next_offset)
-                set_enabled(self.controls.cancel_button, True, 'Es läuft kein abbrechbarer Auftrag.')
+                set_enabled(self.controls.cancel_button, True, SearchPagingTexts.tr("No cancellable job is running."))
             elif value.page.next_offset is not None:
                 self.search_progress.step_done = True  # Abnahme L, Punkt 2: „Ladeschritt fertig“
 

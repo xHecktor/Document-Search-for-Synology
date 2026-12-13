@@ -19,9 +19,9 @@ class SessionWorkspaceTests(unittest.TestCase):
  def test_session_check_and_recovery_preserve_cached_rows_selection_and_preview(self):
   f=self.fixture();w=self.populate(f);w.preview_timer.stop();before=(list(w.model.rows),w.table.currentIndex(),w.preview.title.text())
   flow=w.search_flow_part
-  flow.connection_changed('checking','Verbindung wird geprüft');self.assertFalse(flow.offline);self.assertTrue(w.tiles.stack.isVisible());self.assertEqual(w.table.currentIndex(),before[1])
-  flow.connection_changed('error','DSM nicht erreichbar');self.assertTrue(w.connection_notice.isVisible());self.assertTrue(w.tiles.stack.isVisible());self.assertEqual(w.model.rows,before[0]);self.assertEqual(w.preview.title.text(),before[2])
-  flow.connection_changed('connected','Verbunden');self.assertTrue(w.tiles.stack.isVisible());self.assertTrue(w.connection_notice.isHidden());self.assertEqual(w.table.currentIndex(),before[1])
+  flow.connection_changed('checking','Verbindung wird geprüft','checking');self.assertFalse(flow.offline);self.assertTrue(w.tiles.stack.isVisible());self.assertEqual(w.table.currentIndex(),before[1])
+  flow.connection_changed('error','DSM nicht erreichbar','offline');self.assertTrue(w.connection_notice.isVisible());self.assertTrue(w.tiles.stack.isVisible());self.assertEqual(w.model.rows,before[0]);self.assertEqual(w.preview.title.text(),before[2])
+  flow.connection_changed('connected','Verbunden','connected');self.assertTrue(w.tiles.stack.isVisible());self.assertTrue(w.connection_notice.isHidden());self.assertEqual(w.table.currentIndex(),before[1])
  def test_keepalive_does_not_stop_loading_or_claim_foreground_action(self):
   f=self.fixture();w=self.populate(f);flow=w.search_flow_part;started=threading.Event();release=threading.Event()
   try:

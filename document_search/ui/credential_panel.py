@@ -257,7 +257,7 @@ class CredentialPanel(QWidget):
             finally:service.close()
         def signed_out(result):
             # Hauptfenster: auch wenn die Einstellungen inzwischen geschlossen sind.
-            if any(item.kind=='Sitzung' and (item.nas,item.user)==(current.dsm_url,current.username) for item in selected):owner.set_connection_status('Abgemeldet')
+            if any(item.kind=='Sitzung' and (item.nas,item.user)==(current.dsm_url,current.username) for item in selected):owner.set_connection_status('logged_out')
         def done(result):
             self.entries=();self.loaded=False;self.status.setText('Anmeldung entfernt.' if not result['unconfirmed'] else 'Abmeldung oder Entfernung nicht vollständig bestätigt. NAS prüfen.')
         self.active=submit(owner,lambda event:remove_entries(selected,self.factory(),logout,event),done,self.failed,self.finished,receiver=self,owner_completed=signed_out);self.refresh_actions()

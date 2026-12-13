@@ -13,6 +13,11 @@ from ..api.transport import nas_request_slots
 from .kit import Hint, StatusButton, StatusLine, menu_row
 from .workers import Task
 
+
+class NetworkLocationTexts(QObject):
+    pass
+
+
 FIRST_HOME_MS = 25
 TO_EXTERNAL_MS = 30
 TO_HOME_MS = 20
@@ -101,15 +106,15 @@ class NetworkLocation(QObject):
         self.addresses = None
         self.started = False
         self.measurements = {}
-        self.button = StatusButton('neutral', 'Netzlage unbekannt', window)
+        self.button = StatusButton('neutral', NetworkLocationTexts.tr("Network location unknown"), window)
         self.menu = QMenu(self.button)
         self.button.setMenu(self.menu)
         self.menu.aboutToShow.connect(self.populate_menu)
 
     @staticmethod
     def description(home):
-        return ('ready', 'Heimnetz') if home is True else (
-            ('warning', 'Extern') if home is False else ('neutral', 'Netzlage unbekannt'))
+        return ('ready', NetworkLocationTexts.tr("Home network")) if home is True else (
+            ('warning', NetworkLocationTexts.tr("Remote")) if home is False else ('neutral', NetworkLocationTexts.tr("Network location unknown")))
 
     def nas_accounts(self):
         accounts = {}
@@ -141,7 +146,7 @@ class NetworkLocation(QObject):
             self.menu.addSeparator()
         self.menu.addAction('Netzlage neu messen', self.network_changed)
         self.menu.addAction('Größengrenzen …', lambda: self.window.edit_settings('files'))
-        self.menu.addAction('Verbindung konfigurieren …', lambda: self.window.edit_settings('connection'))
+        self.menu.addAction(NetworkLocationTexts.tr("Configure connection …"), lambda: self.window.edit_settings('connection'))
 
 
     def start(self):

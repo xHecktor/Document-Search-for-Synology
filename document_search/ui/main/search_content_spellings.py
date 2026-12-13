@@ -198,6 +198,8 @@ def run_content(service, plans, dictionary_items, cancelled):
     return dict(woerter=results, woerterbuch=known is not None)
 
 
+WAITING = 'wartet'
+
 class ContentSpellings:
     """Mixin für ``RelatedFlow`` (vor ``NameSpellings``): Schreibweisen im Inhalt."""
 
@@ -250,7 +252,7 @@ class ContentSpellings:
         if query.text != text:
             words = ()
         state.update(words=words, pending=dict(query=query, text=text, words=words) if words else None,
-                     status='wartet' if words else '', found={}, normal=None, minimum=False, text=text)
+                     status=WAITING if words else '', found={}, normal=None, minimum=False, text=text)
         self.show_name_spellings()
 
     def name_spellings_first_page(self):

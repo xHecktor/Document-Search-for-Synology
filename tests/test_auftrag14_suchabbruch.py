@@ -39,25 +39,25 @@ class SearchCancelTests(unittest.TestCase):
         self.wait(self.started.is_set)
     def test_same_button_cancels_and_discards_already_queued_late_response(self):
         w=self.window;self.begin_blocked()
-        self.assertEqual(w.search_button.text(),'Abbrechen');self.assertTrue(w.search_button.isEnabled())
+        self.assertEqual(w.search_button.text(),'Cancel');self.assertTrue(w.search_button.isEnabled())
         old=w.fetch_id;generation=w.query_generation
         QTest.mouseClick(w.search_button,Qt.MouseButton.LeftButton)
         self.assertGreater(w.query_generation,generation);self.assertTrue(w.paused)
-        self.assertEqual(w.search_button.text(),'Suchen');self.assertTrue(w.search_aborted)
+        self.assertEqual(w.search_button.text(),'Search');self.assertTrue(w.search_aborted)
         self.assertTrue(w.count_presentation().incomplete);self.assertFalse(w.loaded_completely())
         w.completed(old,'fetch',result('synthetisch','all',0,(HIT,)))
         self.release.set();self.wait(lambda:not w.jobs)
-        self.assertEqual(w.model.rows,[]);self.assertIn('Suche abgebrochen',w.status.text())
+        self.assertEqual(w.model.rows,[]);self.assertIn('Search canceled',w.status.text())
         w.cancel_search();self.assertEqual(w.model.rows,[])
     def test_empty_or_invalid_edited_text_does_not_disable_the_running_cancel_button(self):
         w=self.window;self.begin_blocked()
         for text in ('','""'):
             w.search_input.setText(text);w.update_slow_query_notice()
-            self.assertTrue(w.search_button.isEnabled());self.assertEqual(w.search_button.text(),'Abbrechen')
+            self.assertTrue(w.search_button.isEnabled());self.assertEqual(w.search_button.text(),'Cancel')
         QTest.mouseClick(w.search_button,Qt.MouseButton.LeftButton)
         self.assertTrue(w.search_aborted);self.release.set();self.wait(lambda:not w.jobs)
         w.search_input.setText('');w.update_slow_query_notice();self.assertFalse(w.search_button.isEnabled())
-        self.assertEqual(w.search_button.text(),'Neu suchen' if w.search_bar.compact else 'Suche aktualisieren')
+        self.assertEqual(w.search_button.text(),'Search again' if w.search_bar.compact else 'Update search')
     def test_new_search_can_finish_while_the_cancelled_transport_is_still_returning(self):
         w=self.window;self.begin_blocked();old=w.fetch_id
         QTest.mouseClick(w.search_button,Qt.MouseButton.LeftButton)
@@ -66,7 +66,7 @@ class SearchCancelTests(unittest.TestCase):
             self.wait(lambda:not w.search_running() and w.end_state=='observed')
         self.assertFalse(w.search_aborted);self.assertNotEqual(old,w.fetch_id)
         self.release.set();self.wait(lambda:not w.jobs)
-        self.assertEqual(w.model.rows,[]);self.assertEqual(w.search_button.text(),'Suchen')
+        self.assertEqual(w.model.rows,[]);self.assertEqual(w.search_button.text(),'Search')
     def test_pagination_timer_and_native_count_wait_are_bound_to_cancelled_generation(self):
         w=self.window;self.begin_blocked();generation=w.query_generation
         w.prefetch_pending=True;w.count_state='pending';w.count_resume=(generation,2)
@@ -83,7 +83,7 @@ class SearchCancelTests(unittest.TestCase):
         with patch.object(w.service,'drive_search',side_effect=drive):
             w.search_input.setText('synthetisch');w.start_search();self.wait(self.started.is_set)
             task=w.drive.task;revision=w.drive.revision
-            self.assertEqual(w.search_button.text(),'Abbrechen');w.search_button.click()
+            self.assertEqual(w.search_button.text(),'Cancel');w.search_button.click()
             self.assertFalse(w.drive.running);self.assertIn('abgebrochen',w.drive.status)
             w.drive.progress(task.identifier,'drive',(revision,[(HIT,None)]))
             self.release.set();self.wait(lambda:not w.jobs)
@@ -111,12 +111,12 @@ class SearchCancelTests(unittest.TestCase):
         w=self.window
         with patch.object(w.service,'search',side_effect=ConfigurationError('Synthetischer Fehler')):
             w.search_input.setText('synthetisch');w.start_search();self.wait(lambda:not w.jobs)
-        self.assertFalse(w.search_running());self.assertEqual(w.search_button.text(),'Suchen')
-        w.search_input.setText('geändert');w.prepare_query();self.assertEqual(w.search_button.text(),'Neu suchen' if w.search_bar.compact else 'Suche aktualisieren')
-        self.begin_blocked();self.assertEqual(w.search_button.text(),'Abbrechen')
+        self.assertFalse(w.search_running());self.assertEqual(w.search_button.text(),'Search')
+        w.search_input.setText('geändert');w.prepare_query();self.assertEqual(w.search_button.text(),'Search again' if w.search_bar.compact else 'Update search')
+        self.begin_blocked();self.assertEqual(w.search_button.text(),'Cancel')
         # Runde nach 0461b (1): geänderter Text während der Suche → der Knopf sucht neu statt abzubrechen.
         w.search_input.setText('weiter geändert');w.prepare_query()
-        self.assertEqual(w.search_button.text(),'Neu suchen' if w.search_bar.compact else 'Suche aktualisieren')
+        self.assertEqual(w.search_button.text(),'Search again' if w.search_bar.compact else 'Update search')
         w.search_input.setText('synthetisch');w.prepare_query()
-        self.assertEqual(w.search_button.text(),'Abbrechen');w.cancel_search()
-        self.assertEqual(w.search_button.text(),'Suchen')
+        self.assertEqual(w.search_button.text(),'Cancel');w.cancel_search()
+        self.assertEqual(w.search_button.text(),'Search')

@@ -72,12 +72,12 @@ class WindowTests(unittest.TestCase):
     def test_known_offline_blocks_search_and_running_request_is_cancelled(self):
         window=composition(self)
         with patch.object(window.service,'search') as search:
-            window.set_connection_status('DSM nicht erreichbar: synthetischer Netzfehler')
+            window.set_connection_status('offline', detail='synthetischer Netzfehler')
             window.start_search();search.assert_not_called()
             self.assertTrue(window.reconnect_button.isVisible());self.assertIn('Netzfehler',window.empty_notice.text())
         window.search_flow_part.search_progress.loading=True
         with patch.object(window.search_flow_part,'cancel_search') as cancel:
-            window.set_connection_status('DSM nicht erreichbar: synthetische Unterbrechung')
+            window.set_connection_status('offline', detail='synthetische Unterbrechung')
             cancel.assert_called_once()
         self.assertNotEqual(window.search_button.text(),'Abbrechen')
 

@@ -834,6 +834,7 @@ calender
 california
 camping
 can
+canceled
 cancellation
 cannot
 captures
@@ -905,6 +906,7 @@ controlsdelegates
 conversion
 cookie
 cooperative
+copying
 corporate
 correct
 correctly
@@ -2066,6 +2068,7 @@ gswin
 guards
 guess
 guidance
+guide
 gärten
 gäste
 gültig
@@ -3607,6 +3610,7 @@ releases
 relevanz
 relieve
 remain
+remotely
 removal
 remus
 renamed
@@ -3894,6 +3898,7 @@ sie
 siehe
 sieht
 sig
+sign
 signalverbindungen
 signalweg
 signatur

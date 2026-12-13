@@ -175,7 +175,7 @@ class DriveUiTests(unittest.TestCase):
             download.assert_not_called()
             self.assertIn("Load preview", w.preview.message.text())
         menu = w.result_context_menu(drive_hit, None)
-        action = next(a for root in menu.actions() if root.menu() for a in root.menu().actions() if a.text() == "Windows-Pfad")
+        action = next(a for root in menu.actions() if root.menu() for a in root.menu().actions() if a.text() == 'Windows path')
         self.assertFalse(action.isEnabled())
         self.assertTrue(action.toolTip())
 

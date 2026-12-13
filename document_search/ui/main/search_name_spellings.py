@@ -11,11 +11,20 @@ gesucht wurde. Fehler: kein Abschnitt, keine Meldung, Grund im Protokoll.
 from contextlib import contextmanager
 from time import perf_counter
 
+from PySide6.QtCore import QObject
+
+
+class SearchNameSpellingsTexts(QObject):
+    pass
+
+
+WAITING = 'wartet'
+
 SEARCH_SIZE = 100
 SPELLING_REQUESTS = 2  # gleichzeitige Anfragen aller Variantensuchen (4 Plätze je NAS, api/transport.py)
-AS_SEARCHED = 'wie gesucht'
-RUNNING = 'wird gesucht …'
-SCOPE_NOTE = 'Schreibweisen im Dateinamen'
+AS_SEARCHED = "as_searched"
+def running_caption():
+    return SearchNameSpellingsTexts.tr("searching …")
 
 
 GATE_POLL_S = .05  # Abnahme S-e, Punkt 3: so oft prüft eine wartende Anfrage das Abbruchsignal
@@ -50,12 +59,12 @@ def request_slot(gate, cancelled):
 def hint_sentence(word, count, *, name=True, content=False):
     """Punkt 10 (S-d) und S-e Punkt 10: Satz über der Liste, wenn nur Schreibweisen etwas finden."""
     files = '1 Datei' if count == 1 else f'{count} Dateien'
-    start = f'Mit „{word}“ selbst nichts gefunden. '
+    start = SearchNameSpellingsTexts.tr("Nothing found for “%1” itself. ").replace("%1", str(word))
     if name and content:
-        return start + f'{files} mit abweichender Schreibweise im Namen oder Inhalt.'
+        return start + SearchNameSpellingsTexts.tr("%1 with a different spelling in the filename or content.").replace("%1", str(files))
     if content:
-        return start + f'{files}, in {"der" if count == 1 else "denen"} das Wort getrennt oder anders geschrieben steht.'
-    return start + f'{files} mit abweichender Schreibweise im Namen.'
+        return start + SearchNameSpellingsTexts.tr("%1 in which %2 the word is split or spelled differently.").replace("%2", str("der" if count == 1 else "denen")).replace("%1", str(files))
+    return start + SearchNameSpellingsTexts.tr("%1 with a different spelling in the filename.").replace("%1", str(files))
 
 
 def run_one(service, word, variants, query, cancelled, gate):
@@ -198,8 +207,8 @@ class NameSpellings:
         name = self.name_spellings_apply(text, mode, exact_terms)
         content = self.content_spellings_apply(text, mode, exact_terms)
         if name and content:
-            return 'Schreibweisen im Dateinamen und im Inhalt'
-        return 'Schreibweisen im Inhalt' if content else 'Schreibweisen im Dateinamen' if name else ''
+            return SearchNameSpellingsTexts.tr("Spellings in filenames and content")
+        return SearchNameSpellingsTexts.tr("Spellings in content") if content else SearchNameSpellingsTexts.tr("Spellings in filenames") if name else ''
 
     def name_spelling_plan(self, query):
         from ...search.name_spellings import plan_for
@@ -229,7 +238,7 @@ class NameSpellings:
         if query.text != text:
             plan = None
         state.update(plan=plan, pending=dict(query=query, text=text, plan=plan) if plan else None,
-                     status='wartet' if plan else '', found={}, normal=None, minimum=False, text=text)
+                     status=WAITING if plan else '', found={}, normal=None, minimum=False, text=text)
         proxy = self.controls.proxy
         if hasattr(proxy, 'set_spellings'):
             proxy.set_spelling_choice(())
@@ -377,10 +386,10 @@ class NameSpellings:
         name = bool(self.name_spelling_state()['plan'])
         content = self.content_spelling_view()['planned']
         if name and content:
-            return 'Schreibweisen im Dateinamen und im Inhalt werden gesucht …'
+            return SearchNameSpellingsTexts.tr("Searching for spellings in filenames and content …")
         if content:
-            return 'Schreibweisen im Inhalt werden gesucht …'
-        return 'Schreibweisen im Dateinamen werden gesucht …'
+            return SearchNameSpellingsTexts.tr("Searching for spellings in content …")
+        return SearchNameSpellingsTexts.tr("Searching for spellings in filenames …")
 
     def spelling_counts(self):
         """Trefferfilter „Schreibweise“: „wie gesucht“, je Schreibweise im Dateinamen und je Art im Inhalt
@@ -431,7 +440,7 @@ class NameSpellings:
             found = ((state['status'] == 'fertig' and state['found'])
                      or (content['status'] == 'fertig' and content['found']))
             if running:
-                panel.show_spellings(RUNNING, {})
+                panel.show_spellings(running_caption(), {})
             elif found:
                 panel.show_spellings('', self.spelling_counts())
             else:

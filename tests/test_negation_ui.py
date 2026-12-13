@@ -233,7 +233,7 @@ class NegationSearchUiTests(unittest.TestCase):
         self.assertEqual(self.window.stalled_offset, 1)
         self.assertIn("Zeitüberschreitung", self.window.status.text())
         self.assertEqual(self.window.model.rowCount(), 1)
-        self.assertNotIn("0 Treffer", self.window.result_status.summary.text())
+        self.assertNotIn('0 results', self.window.result_status.summary.text())
 
 
 class NegationBackend:
@@ -298,7 +298,7 @@ class NegationWorkerTests(unittest.TestCase):
         self.assertIn("Zeitüberschreitung", self.window.status.text())
         self.assertNotEqual(self.window.end_state, "observed")
         self.assertIsNone(self.window.native_counts)
-        self.assertNotIn("0 Treffer", self.window.result_status.summary.text())
+        self.assertNotIn('0 results', self.window.result_status.summary.text())
 
     def test_actual_worker_count_timeout_retains_hits_and_marks_unknown(self):
         self.start("count_timeout")

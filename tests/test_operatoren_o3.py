@@ -199,7 +199,7 @@ class WindowMenuTests(unittest.TestCase):
         groups = flow.related_groups('Rechnung')
         terms = [term for _, values, _ in groups for term in values]
         self.assertTrue(terms)
-        link = next(link for link in window.search_bar.word_line.links() if link.text_value() == 'Rechnung')
+        link = next(link for link in window.search_bar.word_line.links() if link.text_value() == 'Invoice')
         self.assertTrue(link.property('wordMenu'))
         flow.word_menu_requested(link.key)
         offered = [action.data()[5:] for action in link.menu.actions()
@@ -207,7 +207,7 @@ class WindowMenuTests(unittest.TestCase):
         self.assertTrue(offered)
         window.search_bar.word_terms = (text, (('Rechnung', ('Rechnung', offered[0])),))
         flow.show_spelling()
-        link = next(link for link in window.search_bar.word_line.links() if link.text_value() == 'Rechnung')
+        link = next(link for link in window.search_bar.word_line.links() if link.text_value() == 'Invoice')
         self.assertEqual(link._extra, '+1')
 
 

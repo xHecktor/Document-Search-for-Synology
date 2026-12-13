@@ -3,10 +3,17 @@ from __future__ import annotations
 from dataclasses import dataclass,replace
 from typing import Any, TYPE_CHECKING
 
+
+from PySide6.QtCore import QObject, Signal, QTimer, Qt
+
+
+class RelatedFlowTexts(QObject):
+    pass
+
+
 if TYPE_CHECKING:
     from ...search.expansion import SearchVariant
     from ...search.service import SearchResults
-from PySide6.QtCore import QObject, Signal, QTimer, Qt
 from ..workers import Task
 from .runtime import Runtime
 from .spelling_flow import SpellingFlow
@@ -344,7 +351,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
     def status_details(self,locale,universal_applicable):
         if not self.search_progress.variant_index or not universal_applicable:return ''
         total=locale.toString(self.search_progress.last_results.page.total) if self.search_progress.last_results else 'unbekannt'
-        return f"\nTechnischer Search.total dieser Abfrage: {total}\nFür diese Abfrage geliefert: {locale.toString(self.search_progress.variant_count)}"
+        return RelatedFlowTexts.tr("\nTechnical Search.total for this query: %1\nReturned for this query: %2").replace("%2", str(locale.toString(self.search_progress.variant_count))).replace("%1", str(total))
 
     def request_page(self,offset,load_all=False):
         from ...search.result_memory import page_size
@@ -371,7 +378,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
     def prepare_page(self,value):
         signature = (self.search_progress.variant_index, frozenset((hit.account_id, hit.share_path, hit.doc_id, hit.name) for hit in value.page.hits))
         if value.page.hits and signature in self.search_progress.seen_batches:
-            return PreparedPage(None,None,'DSM wiederholt dieselbe Trefferseite. Abruf pausiert; geladene Treffer bleiben erhalten.')
+            return PreparedPage(None,None,RelatedFlowTexts.tr("DSM is repeating the same results page. Loading paused; loaded results are retained."))
         if value.page.hits:
             self.search_progress.seen_batches.add(signature)
         unique = []
@@ -383,7 +390,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
                 unique.append(hit)
                 paths.append(path)
         if value.page.hits and (not unique):
-            return PreparedPage(None,None,'DSM liefert ausschließlich bereits geladene Treffer. Abruf pausiert; geladene Treffer bleiben erhalten.')
+            return PreparedPage(None,None,RelatedFlowTexts.tr("DSM is returning only previously loaded results. Loading paused; loaded results are retained."))
         self.search_progress.variant_count += len(value.page.hits)
         if self.search_progress.variant_index == 0:
             self.search_progress.original_total = value.page.total
@@ -597,7 +604,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         self.runtime.dictionary.downloading=True;self.runtime.dictionary.last_error=''
         self.dictionary_changed.emit()
         self.related_task('dictionary_download',lambda event:self.runtime.dictionary.download(event))
-        self.controls.panel.error.setText('Wörterbuch wird geladen …');self.controls.panel.error.show()
+        self.controls.panel.error.setText(RelatedFlowTexts.tr("Loading dictionary …"));self.controls.panel.error.show()
 
     def related_task(self,kind,operation):
         self.tasks.request_id+=1;identifier=self.tasks.request_id
@@ -622,7 +629,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             offset=0;context=secrets.token_hex(8);serial=0;seen=set()
             while offset<1000 and not event.is_set():
                 serial+=1
-                with search_load.request('Begriff', cancelled=event):  # Abnahme S-e, Punkt 15
+                with search_load.request(RelatedFlowTexts.tr("Term"), cancelled=event):  # Abnahme S-e, Punkt 15
                     page=service.search(variant.query.text,variant.query.mode,offset,event,size=min(100,1000-offset),filters=variant.query,query_id=context,query_serial=serial)
                 if page.page.server_has_error:break
                 if not page.page.hits:break
@@ -645,8 +652,8 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         bar=self.controls.search_bar
         few_text=getattr(bar,'few_text',None)
         count=self.universal_count()
-        if few_text is not None:few_text.setText(f'Nur {count} Treffer ·')
-        self.controls.few_notice.setText('Ähnliche Begriffe einschalten')
+        if few_text is not None:few_text.setText(RelatedFlowTexts.tr("Only %1 results ·").replace("%1", str(count)))
+        self.controls.few_notice.setText(RelatedFlowTexts.tr("Enable related terms"))
         self.controls.few_notice.show()
         self.show_spelling()
 
@@ -654,7 +661,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         if kind=='dictionary_download':
             self.runtime.dictionary.invalidate_vocabulary()
             self.runtime.dictionary.downloading=False;self.runtime.dictionary.last_error=''
-            self.controls.panel.prompt.hide();self.controls.panel.error.setText('Wörterbuch geladen.');self.controls.panel.error.show();self.dictionary_changed.emit();return
+            self.controls.panel.prompt.hide();self.controls.panel.error.setText(RelatedFlowTexts.tr("Dictionary loaded."));self.controls.panel.error.show();self.dictionary_changed.emit();return
         generation,variants,results=value
         if generation!=self.search_progress.query_generation:return
         # Teil M2, Punkt 4: die Probesuche (Art ``related_probe``) entfällt.

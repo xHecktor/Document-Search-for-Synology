@@ -4,6 +4,7 @@ from .kit import Button, ProgressBar
 from .theme import set_enabled
 from dataclasses import replace
 from pathlib import Path
+from enum import Enum
 import shutil
 import time
 import threading
@@ -23,8 +24,34 @@ from .kit import ActionDelegate, TableWidget, Hint, ButtonRow, EmptyState, Banne
 from .dialog_kit import section as content_section
 from .workspace_window import WorkspaceDialog
 
-LABELS = dict(waiting='Wartet', checking='Prüft', downloading='Lädt', copying='Kopiert',
-              completed='Abgeschlossen', failed='Fehlgeschlagen', cancelled='Abgebrochen')
+
+class TransfersTexts(QObject):
+    pass
+
+
+class DownloadRejection(Enum):
+    UNREADABLE = "unreadable"
+    LIMIT = "limit"
+
+
+def transfer_label(state):
+    return {
+        'waiting': TransfersTexts.tr("Waiting"),
+        'checking': TransfersTexts.tr("Checking"),
+        'downloading': TransfersTexts.tr("Downloading"),
+        'copying': TransfersTexts.tr("Copying"),
+        'completed': TransfersTexts.tr("Completed"),
+        'failed': TransfersTexts.tr("Failed"),
+        'cancelled': TransfersTexts.tr("Canceled"),
+    }.get(state, state)
+
+
+def preparation_error(error):
+    if error is DownloadRejection.UNREADABLE:
+        return TransfersTexts.tr("No readable file.")
+    if error is DownloadRejection.LIMIT:
+        return TransfersTexts.tr("The file exceeds the download limit.")
+    return error
 
 
 class Downloads(QObject):
@@ -46,16 +73,16 @@ class Downloads(QObject):
         self.source_hits = {}
         self.source_lock = threading.RLock()
         self.bind_service(window.service)
-        self.button = Button('Downloads: 0', window)
+        self.button = Button(TransfersTexts.tr("Downloads: 0"), window)
         self.button.clicked.connect(self.show)
         window.statusBar().addPermanentWidget(self.button)
-        self.dialog = WorkspaceDialog(window, key='Downloads')
-        self.dialog.setWindowTitle('Downloads')
+        self.dialog = WorkspaceDialog(window, key="Downloads")
+        self.dialog.setWindowTitle(TransfersTexts.tr("Downloads"))
         self.dialog.finished.connect(self.retire_finished)
         metrics = self.dialog.fontMetrics()
         self.dialog.resize(metrics.horizontalAdvance('M') * 85, metrics.lineSpacing() * 24)
         layout = self.dialog.create_layout()
-        self.summary_banner = Banner('error', '')
+        self.summary_banner = Banner(kind="error", text="")
         self.summary = self.summary_banner.text
         self.summary_banner.hide()
         layout.addWidget(self.summary_banner)
@@ -67,8 +94,8 @@ class Downloads(QObject):
         progress_row.addWidget(self.progress_status)
         layout.addLayout(progress_row)
         self.table = TableWidget(0, 4, fill=0, key='transfers-0410', fill_min=150,
-                                 widths={3: ActionDelegate.width_for(self.dialog, 'Im Ordner zeigen')})
-        self.table.setHorizontalHeaderLabels(['Datei', 'Ziel', 'Fortschritt', 'Aktion'])
+                                 widths={3: ActionDelegate.width_for(self.dialog, TransfersTexts.tr("Show in folder"))})
+        self.table.setHorizontalHeaderLabels([TransfersTexts.tr("File"), TransfersTexts.tr("Destination"), TransfersTexts.tr("Progress"), TransfersTexts.tr("Action")])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
@@ -76,11 +103,11 @@ class Downloads(QObject):
         self.table.hide()
         self.action_delegate.triggered.connect(self.row_action)
         self.table.setItemDelegateForColumn(3, self.action_delegate)
-        section = content_section(layout, 'Übertragungen', expand=True)
+        section = content_section(layout, TransfersTexts.tr("Transfers"), expand=True)
         section.add(self.table, 1)
-        self.empty = EmptyState('Keine Downloads', icon='download')
+        self.empty = EmptyState(TransfersTexts.tr("No downloads"), icon='download')
         section.add(self.empty, 1)
-        self.cancel_all = Button('Alle abbrechen')
+        self.cancel_all = Button(TransfersTexts.tr("Cancel all"))
         self.cancel_all.clicked.connect(lambda: self.cancel())
         self.cancel_all.hide()
         layout.addWidget(ButtonRow([self.cancel_all]))
@@ -110,8 +137,8 @@ class Downloads(QObject):
         if not hits or self.window.closing:
             return
         if len(hits) > self.manager.maximum or self.preparations:
-            MessageBox.information(self.window, 'Downloads',
-                f'Höchstens {self.manager.maximum} Dateien je Auswahl. Eine laufende Vorprüfung zuerst abschließen oder abbrechen.')
+            MessageBox.information(self.window, TransfersTexts.tr("Downloads"),
+                TransfersTexts.tr("At most %1 files per selection. Complete or cancel the current precheck first.").replace("%1", str(self.manager.maximum)))
             return
         self.preparation_error = ''
         files = self.window.files
@@ -119,7 +146,7 @@ class Downloads(QObject):
         destination_override = None
         if any(service.config.download_destination == 'ask' for service in services.values()):
             from PySide6.QtWidgets import QFileDialog
-            folder = QFileDialog.getExistingDirectory(self.window, 'Downloads speichern in')
+            folder = QFileDialog.getExistingDirectory(self.window, TransfersTexts.tr("Save downloads in"))
             if not folder:
                 return
             destination_override = Path(folder)
@@ -135,11 +162,11 @@ class Downloads(QObject):
                     from ..errors import UserCancelled
                     raise UserCancelled()
                 if hit.is_dir or not hit.readable:
-                    rows.append((hit, None, hit.size, False, 'Keine lesbare Datei.'))
+                    rows.append((hit, None, hit.size, False, DownloadRejection.UNREADABLE))
                     continue
                 try:
                     route, size, remote = files.prepare(hit, event, service=services[hit.account_id])
-                    error = ('Die Datei überschreitet das Download-Limit.'
+                    error = (DownloadRejection.LIMIT
                         if remote and size is not None and size > MAX_DOWNLOAD_BYTES else '')
                     rows.append((replace(hit, size=size), route, size, remote, error))
                 except ConfigurationError as error:
@@ -163,13 +190,16 @@ class Downloads(QObject):
                 while not probe.exists() and probe != probe.parent:
                     probe = probe.parent
                 if shutil.disk_usage(probe).free < required:
-                    raise ConfigurationError('Nicht genügend freier Speicherplatz für die bekannte Gesamtgröße.')
+                    return None
             return rows, spaces
 
         def ready_contents(identifier, kind, prepared):
-            rows, spaces = prepared
             if self.window.closing or task.cancelled.is_set():
                 return
+            if prepared is None:
+                self.failed(identifier, kind, TransfersTexts.tr("Not enough free space for the known total size."), False)
+                return
+            rows, spaces = prepared
             approved = set()
             for account, space in spaces.items():
                 if space is None or not space.needs_confirmation:
@@ -187,6 +217,7 @@ class Downloads(QObject):
             entries = []
             source_hits = {}
             for hit, route, size, remote, error in rows:
+                error = preparation_error(error)
                 service = services[hit.account_id]
                 key = (id(service), hit.source, hit.doc_id, hit.share_path, hit.modified, size)
                 def operation(event, hit=hit, error=error, service=service):
@@ -272,11 +303,16 @@ class Downloads(QObject):
                             from ..drive.paths import Availability, ResolvedPath
                             path = service.cached_file(hit, cancelled)
                             if path is None or path != Path(row.result):
-                                raise ConfigurationError('Die Datei ist nicht mehr im Zwischenspeicher.')
+                                return False
                             external.open_file(path, service.startfile)
                             service.touch_cached(hit, ResolvedPath(str(path), True, Availability.CACHED))
+                            return True
 
-                        self.window.drive.action('ablage_oeffnen', open_cached, lambda _: None)
+                        def opened(found):
+                            if not found:
+                                self.window.drive.show_error(TransfersTexts.tr("The file is no longer in the cache."))
+
+                        self.window.drive.action('ablage_oeffnen', open_cached, opened)
                 else:
                     external.reveal((str(row.result),), (source[1] if source else self.window.service).reveal_files)
             except (OSError, ConfigurationError) as error:
@@ -288,14 +324,14 @@ class Downloads(QObject):
         if row.state == 'completed':
             return file_size(row.total if row.total is not None else row.transferred)
         if row.state == 'failed':
-            return f'Fehlgeschlagen: {row.error}'
+            return TransfersTexts.tr("Failed: %1").replace("%1", row.error)
         if row.state in {'downloading', 'copying'}:
             amount = file_size(row.transferred)
             if row.total is not None:
                 amount = f'{amount.removesuffix(" MB")} von {file_size(row.total)}'
             seconds = row.remaining_seconds
             return amount + (f' · {duration_label(seconds)}' if seconds is not None else '')
-        return LABELS[row.state]
+        return transfer_label(row.state)
 
     def show(self):
         from .latency import OpenMeasurement
@@ -324,14 +360,14 @@ class Downloads(QObject):
         for row in rows:
             if row.state == 'failed' and row.identifier not in self.notified_errors:
                 self.notified_errors.add(row.identifier)
-                self.window.drive.show_error(row.error or 'Herunterladen fehlgeschlagen.')
+                self.window.drive.show_error(row.error or TransfersTexts.tr("Download failed."))
             if row.state != 'completed' or row.identifier in self.delivered:
                 continue
             self.delivered.add(row.identifier)
             self.window.files.last_download = Path(row.result)
             if row.access != 'app_cache':
                 self.window.files.show_folder.show()
-            target = 'In Zwischenspeicher geladen: ' if row.access == 'app_cache' else 'Gespeichert in Downloads: '
+            target = TransfersTexts.tr("Loaded into cache: ") if row.access == 'app_cache' else TransfersTexts.tr("Saved in Downloads: ")
             self.window.status.setText(target + Path(row.result).name)
             self.window.status.show()
             with self.source_lock:
@@ -349,12 +385,12 @@ class Downloads(QObject):
         errors = [row for row in rows if row.state == 'failed']
         waiting = sum(row.state == 'waiting' for row in active)
         running = len(active) - waiting
-        self.button.setText(f'Downloads: {len(active)}')
-        self.button.setToolTip(f'{len(active)} aktiv · {len(errors)} fehlgeschlagen')
+        self.button.setText(TransfersTexts.tr("Downloads: %1").replace("%1", str(len(active))))
+        self.button.setToolTip(TransfersTexts.tr("%1 active · %2 failed").replace("%2", str(len(errors))).replace("%1", str(len(active))))
         self.cancel_all.setVisible(bool(active))
-        self.progress_status.setText(f'{running} läuft, {waiting} wartet')
+        self.progress_status.setText(TransfersTexts.tr("%1 running, %2 waiting").replace("%2", str(waiting)).replace("%1", str(running)))
         if errors or self.preparation_error:
-            self.summary.setText(self.preparation_error or f'{len(errors)} Übertragungen fehlgeschlagen.')
+            self.summary.setText(self.preparation_error or TransfersTexts.tr("%1 transfers failed.").replace("%1", str(len(errors))))
         self.summary_banner.setVisible(bool(errors or self.preparation_error))
         homogeneous = bool(active) and len({row.state for row in active}) == 1
         known = active if homogeneous and all(row.state in {'downloading', 'copying'} and row.total is not None
@@ -373,8 +409,8 @@ class Downloads(QObject):
             self.empty.setVisible(not rows)
             accounts = {item.id: item for item in self.window.config.accounts}
             for index, row in enumerate(rows):
-                action = ('Abbrechen' if row.state not in TERMINAL else 'Erneut' if row.state == 'failed'
-                          else ('Öffnen' if row.access == 'app_cache' else 'Im Ordner zeigen')
+                action = (TransfersTexts.tr("Cancel") if row.state not in TERMINAL else 'Erneut' if row.state == 'failed'
+                          else (TransfersTexts.tr("Open") if row.access == 'app_cache' else TransfersTexts.tr("Show in folder"))
                           if row.state == 'completed' else '')
                 values = (row.name, 'Zwischenspeicher' if row.access == 'app_cache' else 'Download-Ordner',
                           self.progress_text(row), action)
@@ -392,7 +428,7 @@ class Downloads(QObject):
                 name = self.table.item(index, 0)
                 if account:
                     name.setIcon(icons.account_dot(account.color, self.table))
-                    name.setToolTip(f'{row.name} · {account.name}')
+                    name.setToolTip(" · ".join((row.name, account.name)))
                 else:
                     name.setIcon(QIcon())
                     name.setToolTip(row.name)

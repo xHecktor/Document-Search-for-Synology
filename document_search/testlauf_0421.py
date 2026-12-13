@@ -88,7 +88,7 @@ def handbook_step(runner):
     actions = help_menu.actions()
     first = actions[0] if actions else None
     runner.extra.update(eintrag=first.text() if first else '', ziel_url=first.data() if first else '')
-    if first is None or first.text() != 'Handbuch' or first.data() != HANDBOOK_URL:
+    if first is None or first.data() != HANDBOOK_URL:
         raise AssertionError('Das Handbuch fehlt am Anfang des Hilfemenüs oder hat eine andere Zieladresse.')
 
 

@@ -40,6 +40,7 @@ def preview_texts(*, inspect=None):
     with TemporaryDirectory() as directory:
         settings = QSettings(str(Path(directory) / "layout.ini"), QSettings.Format.IniFormat)
         settings.setValue("preview/technical", True)
+        settings.setValue("splitters/main-preview/details", [720, 450])
         pane = DocumentPreview(settings=settings, deferred=True)
         pane.setFont(QFont("Sans Serif", 10))
         for _ in pane.build_steps():
@@ -158,29 +159,6 @@ def pseudo_defects(states):
 
 
 def measured_preview():
-    from .testlauf_44_43_a import measure_dialog
+    from .testlauf_44_43_a import measure_snapshot
 
-    clipped = []
-    geometry = {}
-    outside = []
-    scroll_content = 0
-
-    def inspect(state, root):
-        nonlocal scroll_content
-        # Widget creation, font matching and the metadata reflow use queued layout events.
-        wait_ms(25)
-        result = measure_dialog(root, include_geometry=True)
-        geometry.update((f"{state}/{key}", value) for key, value in result["text_geometrie"].items())
-        clipped.extend(f"{state}/{key}" for key in result["abgeschnitten_ohne_tooltip"])
-        outside.extend(f"{state}/{key}" for key in result["ausserhalb"])
-        scroll_content += result["ausserhalb_in_bildlaufbereichen"]
-
-    states = preview_texts(inspect=inspect)
-    return {
-        "texte": states,
-        "texte_ohne_klammern": pseudo_defects(states),
-        "abgeschnitten_ohne_tooltip": clipped,
-        "text_geometrie": geometry,
-        "ausserhalb": outside,
-        "ausserhalb_in_bildlaufbereichen": scroll_content,
-    }
+    return measure_snapshot(preview_texts, pseudo_defects)

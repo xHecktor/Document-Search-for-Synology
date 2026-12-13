@@ -432,7 +432,7 @@ def menu_step(runner, step):
                 problems.append(f'„+n“ zählt alles Zusätzliche („mitsuchen“ und Begriff): {values["plus"]!r} statt „+2“')
             menu, _ = open_menu(bar, word)
         if step.get('weitere_oeffnet_fenster'):
-            more = next((action for action in menu.actions() if action.text() == 'Weitere Begriffe und Bedeutungen …'), None)
+            more = next((action for action in menu.actions() if action.data() == 'more_terms'), None)
             if more is None or more.menu() is not None:
                 problems.append('„Weitere Begriffe und Bedeutungen …“ fehlt oder ist ein Untermenü')
             else:
@@ -482,7 +482,7 @@ def terms_window_step(runner, step):
             _wait(lambda: link_of(bar, word) is not None, 5, lambda: f'„{word}“ fehlt in der Zeile: {line(bar)}')
             wait_ms(700)  # Planung der ähnlichen Begriffe abwarten
             menu, _ = open_menu(bar, word)
-            more = next((action for action in menu.actions() if action.text() == 'Weitere Begriffe und Bedeutungen …'), None)
+            more = next((action for action in menu.actions() if action.data() == 'more_terms'), None)
             if more is None:
                 raise AssertionError(f'„Weitere Begriffe und Bedeutungen …“ fehlt: {[a.text() for a in menu.actions()]}')
             more.trigger()
@@ -745,17 +745,17 @@ def paging_step(runner, step):
         values = dict(waehrend=dict(knopf=button.text(), zeile_unter_suchleiste=status.text() if status.isVisible() else '',
                                     fusszeile=footer.text(), fortschritt=window.progress.isVisible(),
                                     details_x=details_x(window), details_abstand_rechts=details_gap_right(window)))
-        if button.text() != 'Abbrechen':
+        if window.search_bar.search_button_mode() != 'cancel':
             problems.append(f'Während des Nachladens heißt der Knopf {button.text()!r}')
         if values['waehrend']['zeile_unter_suchleiste']:
             problems.append(f'Zeile unter der Suchleiste: {values["waehrend"]["zeile_unter_suchleiste"]!r}')
-        if 'Weitere Treffer werden geladen' not in footer.text():
+        if not flow.search_progress.loading or not window.model.rows:
             problems.append(f'Fußzeile ohne „Weitere Treffer werden geladen …“: {footer.text()!r}')
         # Runde S-b3 (4): solange gezählt wird „wird gezählt …“, nicht „Dateizahl unbekannt“.
         counting = step.get('zaehltext_waehrend', 'wird gezählt')
         summary = window.result_status.summary
         values['zaehlung'] = dict(zustand=flow.search_progress.count_state, fusszeile=summary.text())
-        if counting not in summary.text() or 'Dateizahl unbekannt' in summary.text():
+        if not window.result_status.presentation.counting:
             problems.append(f'Während der Zählung „{counting}“ erwartet: {values["zaehlung"]}')
         session['staged'].count_release.set()
         _wait(lambda: flow.search_progress.count_state != 'pending', 5, 'Die gestellte Zählung endet nicht.')
@@ -765,13 +765,13 @@ def paging_step(runner, step):
         values['details_x_laden'] = [values['waehrend']['details_x'], details_x(window)]
         if values['zaehlung']['fusszeile'] != values['zaehlung']['danach'] and len(set(values['details_x_laden'])) != 1:
             problems.append(f'„Details“ rückt beim Laden mit dem Zustandstext: {values["details_x_laden"]}')
-        if 'Dateizahl unbekannt' in summary.text() or counting in summary.text():
+        if window.result_status.presentation.native_file is None or window.result_status.presentation.counting:
             problems.append(f'Nach der Zählung keine Zahl: {values["zaehlung"]}')
         # Text ändern: „Suche aktualisieren“
         type_slowly(field, ' x')
         wait_ms(400)
         values['geaendert'] = button.text()
-        if button.text() not in ('Suche aktualisieren', 'Neu suchen'):
+        if window.search_bar.search_button_mode() != 'update':
             problems.append(f'Geänderter Text: Knopf {button.text()!r}')
         for _ in range(2):
             QTest.keyClick(field, Qt.Key.Key_Backspace)
@@ -782,9 +782,9 @@ def paging_step(runner, step):
         values['angehalten'] = dict(knopf=button.text(), fusszeile=footer.text(), fortsetzen=window.more_button.isVisible(),
                                     meldung=status.text() if status.isVisible() else '', details_x=details_x(window),
                                     details_abstand_rechts=details_gap_right(window))
-        if 'Laden angehalten' not in footer.text() or not window.more_button.isVisible():
+        if not flow.search_progress.load_halted or not window.more_button.isVisible():
             problems.append(f'Nach „Abbrechen“: „Laden angehalten“ und „Alle laden“ erwartet: {values["angehalten"]}')
-        if 'Suche abgebrochen' in values['angehalten']['meldung']:
+        if window.connection_notice.aborted:
             problems.append('„Suche abgebrochen …“ trotz geladener Treffer')
         # „Alle laden“ bis fertig (Abnahme L, Entwurf laden-speicher-0530 B)
         staged.release.set()

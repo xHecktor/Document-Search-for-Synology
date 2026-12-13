@@ -18,15 +18,28 @@ das Wort zu ``typo`` mit dem Satz als Tooltip; im Menü am Wort stehen Satz, Not
 """
 from time import perf_counter
 
+from PySide6.QtCore import QObject
+
+
+class SearchTypedTexts(QObject):
+    pass
+
+
 MAX_WORDS = 3
 PROBE_REQUESTS = 2  # gleichzeitige Anfragen aller Proben (von 4 Plätzen je NAS, api/transport.py)
-OFFER_ACTION = 'Wie getippt nehmen'
-FINDS = 'findet Dateien'
-FINDS_NOTHING = 'findet nichts'
+def offer_action():
+    return SearchTypedTexts.tr("Use as typed")
+
+def finds():
+    return SearchTypedTexts.tr("finds files")
+
+def finds_nothing():
+    return SearchTypedTexts.tr("finds nothing")
+
 
 
 def offer_sentence(typed, fix):
-    return f'„{typed}“ findet Dateien, „{fix}“ keine.'
+    return SearchTypedTexts.tr("“%1” finds files, “%2” finds none.").replace("%2", str(fix)).replace("%1", str(typed))
 
 
 def probe_queries(query, start, end, typed, word):

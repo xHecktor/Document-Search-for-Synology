@@ -311,7 +311,13 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             def trigger():
                 if state['triggered']: return
                 caption=ACTIONS[name]
-                candidates=[a for a in menu.actions() if a.text()==caption or name=='vorschau_laden' and a.text().startswith('Vorschau laden (')]
+                keys = {
+                    "oeffnen": "open", "herunterladen": "download", "im_ordner_zeigen": "folder",
+                    "in_file_station": "file_station", "in_drive": "drive",
+                    "im_browser_anzeigen": "local_browser", "vorschau_laden": "preview",
+                }
+                key = keys.get(name)
+                candidates = [a for a in menu.actions() if key and (a.objectName() == key or a.data() == key)]
                 if len(candidates)!=1 or not candidates[0].isEnabled():
                     raise ConfigurationError('Aktion nicht verfügbar: '+caption)
                 candidates[0].trigger()

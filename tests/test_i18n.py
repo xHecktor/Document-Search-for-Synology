@@ -172,4 +172,4 @@ class TranslationTests(unittest.TestCase):
         steps = [{"aktion": "sprachpruefung", "fenster": "ueber"}, {"aktion": "sprachneustart", "sprache": "en"}]
         self.assertEqual(validate_plan({"sprache": "pseudo", "schritte": steps})["sprache"], "pseudo")
         with self.assertRaises(ConfigurationError):
-            validate_plan([{"aktion": "textvergleich", "fenster": "hauptfenster"}])
+            validate_plan([{"aktion": "textvergleich", "fenster": "unknown"}])

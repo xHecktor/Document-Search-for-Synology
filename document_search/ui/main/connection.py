@@ -12,19 +12,69 @@ from ..kit import StatusButton
 from .runtime import Runtime
 
 
+
+class ConnectionTexts(QObject):
+    pass
+
+
 @dataclass(frozen=True)
 class ConnectionPresentation:
     text: str
     state: str
     connected: bool
+    code: str
 
 
-def connection_presentation(text,*,demo=False):
-    if demo:text='Demo · keine NAS-Verbindung'
-    state=('connected' if text.startswith('Verbunden') else 'demo' if demo
-           else 'checking' if any(word in text for word in ('geprüft','prüft','läuft'))
-           else 'error' if any(word in text for word in ('abgelaufen','erreichbar')) else 'signed_out')
-    return ConnectionPresentation(text,state,text.startswith('Verbunden'))
+# The session layer still exposes its original wire-independent status values.
+# Interpret them once at the UI boundary.
+SESSION_CODES = {
+    'Verbunden': 'connected',
+    'Anmeldung erforderlich': 'signed_out',
+    'Abgemeldet': 'logged_out',
+    'Verbindung wird geprüft': 'checking',
+    'Sitzung wird geprüft': 'checking_session',
+    'Wiederanmeldung läuft': 'reauthenticating',
+    'Sitzung abgelaufen': 'expired',
+    'DSM nicht erreichbar': 'offline',
+    'Kennwort abgelehnt': 'password_rejected',
+}
+
+
+def session_code(session):
+    return SESSION_CODES.get(getattr(session, "state", ""), "signed_out")
+
+
+def connection_presentation(code, *, demo=False, detail=""):
+    if demo:
+        code = "demo"
+    captions = {
+        'connected': ConnectionTexts.tr("Connected"),
+        'signed_out': ConnectionTexts.tr("Sign-in required"),
+        'logged_out': ConnectionTexts.tr("Signed out"),
+        'checking': ConnectionTexts.tr("Checking connection"),
+        'checking_session': ConnectionTexts.tr("Checking session"),
+        'reauthenticating': ConnectionTexts.tr("Signing in again"),
+        'expired': ConnectionTexts.tr("Session expired"),
+        'offline': ConnectionTexts.tr("Cannot reach DSM"),
+        'password_rejected': ConnectionTexts.tr("Password rejected"),
+        'demo': ConnectionTexts.tr("Demo · no NAS connection"),
+        'disabled': ConnectionTexts.tr("Disabled"),
+        'on_demand': ConnectionTexts.tr("Connect when needed"),
+    }
+    states = {
+        "connected": "connected",
+        "checking": "checking",
+        "checking_session": "checking",
+        "reauthenticating": "checking",
+        "expired": "error",
+        "offline": "error",
+        "demo": "demo",
+    }
+    text = captions[code]
+    if detail and code == "offline":
+        text = ConnectionTexts.tr("Cannot reach DSM: %1").replace("%1", detail)
+    return ConnectionPresentation(text, states.get(code, "signed_out"),
+                                  code == "connected", code)
 
 
 @dataclass(frozen=True)
@@ -62,7 +112,7 @@ class ConnectionController(QObject):
             manager.configure_keepalive(runtime.settings_store.path.with_name('keepalive-'+scope+'.json'))
         self.otp_requested.connect(self.prompt_otp)
         self.network_home = None
-        self.presentation=connection_presentation('Anmeldung erforderlich',demo=runtime.demo)
+        self.presentation=connection_presentation('signed_out',demo=runtime.demo)
 
     def eventFilter(self,watched,event):
         if event.type() in (QEvent.Type.MouseButtonPress,QEvent.Type.KeyPress,QEvent.Type.Wheel,QEvent.Type.TouchBegin):
@@ -70,8 +120,8 @@ class ConnectionController(QObject):
             manager=self.runtime.service.sessions();manager.last_user_activity=getattr(manager,'clock',time.time)()
         return False
 
-    def set_connection_status(self,text):
-        view=connection_presentation(text,demo=self.runtime.demo)
+    def set_connection_status(self, code, *, detail=""):
+        view=connection_presentation(code,demo=self.runtime.demo,detail=detail)
         changed = self.presentation != view
         self.presentation = view
         self.render()
@@ -85,11 +135,11 @@ class ConnectionController(QObject):
     def render(self):
         view = self.presentation
         measured = view.connected and self.network_home is not None
-        text = ('Heimnetz verbunden' if self.network_home else 'Extern verbunden') if measured else view.text
+        text = (ConnectionTexts.tr("Connected on home network") if self.network_home else ConnectionTexts.tr("Connected remotely")) if measured else view.text
         if measured:
-            tooltip = text if self.network_home else 'Grenzen für unterwegs aktiv'
+            tooltip = text if self.network_home else ConnectionTexts.tr("Remote connection limits active")
         elif view.connected and not self.runtime.demo:
-            tooltip = 'Netzlage unbekannt, Grenzen für unterwegs aktiv'
+            tooltip = ConnectionTexts.tr("Network location unknown, remote connection limits active")
         else:
             tooltip = text
         button = self.controls.button
@@ -116,7 +166,8 @@ class ConnectionController(QObject):
         if manager is not self._recovery_manager:
             self._recovery_manager = manager
             self._recovery_started = None
-        if manager.state == 'DSM nicht erreichbar':
+        code = session_code(manager)
+        if code == 'offline':
             if self._recovery_started is None:
                 self._recovery_started = now
                 self._recovery_delays = (3, 10, 30)
@@ -126,7 +177,7 @@ class ConnectionController(QObject):
                 service = self.runtime.service
                 self.request_started.emit('session_check', service.check_session)
                 return
-        elif manager.state != 'Sitzung wird geprüft':
+        elif code != 'checking_session':
             self._recovery_started = None
         if self.runtime.config.keep_connection and not self._keep_enabled:manager.retry_keepalive()
         self._keep_enabled=self.runtime.config.keep_connection
@@ -146,17 +197,17 @@ class ConnectionController(QObject):
                         session.last_keepalive_at is None or now - session.last_keepalive_at >= interval):
                     session.last_keepalive_at = now
                     self.request_started.emit('account_keepalive', peer.check_session)
-        if manager.state in {'Verbunden','Sitzung wird geprüft','Sitzung abgelaufen','Wiederanmeldung läuft','DSM nicht erreichbar'}:
-            self.set_connection_status(manager.state)
+        if code in {'connected', 'checking_session', 'expired', 'reauthenticating', 'offline'}:
+            self.set_connection_status(code)
 
     def refresh_connection_information(self):
         parts=urlsplit(self.runtime.config.dsm_url)
-        server=parts.hostname or 'Noch nicht konfiguriert'
+        server=parts.hostname or ConnectionTexts.tr("Not configured yet")
         if parts.port:server+=f':{parts.port}'
         information=self.controls.information
-        information[0].setText(self.controls.button.text());information[1].setText('NAS: '+server)
-        checked=datetime.fromtimestamp(self.last_connection_check).strftime('%d.%m.%Y %H:%M:%S') if self.last_connection_check is not None else 'Noch nicht geprüft'
-        information[2].setText('Letzte erfolgreiche Prüfung: '+checked)
+        information[0].setText(self.controls.button.text());information[1].setText(ConnectionTexts.tr("NAS: ")+server)
+        checked=datetime.fromtimestamp(self.last_connection_check).strftime('%d.%m.%Y %H:%M:%S') if self.last_connection_check is not None else ConnectionTexts.tr("Not yet checked")
+        information[2].setText(ConnectionTexts.tr("Last successful check: ")+checked)
 
     def login(self):
         try:self.runtime.config.require_connection()
@@ -169,21 +220,21 @@ class ConnectionController(QObject):
         password,otp=dialog.take_credentials();service=self.runtime.service
         self.reauth_pending=False;self.reauthentication_changed.emit(False)
         trust,remember=dialog.trust.isChecked(),dialog.remember.isChecked()
-        self.set_connection_status('Wiederanmeldung läuft')
+        self.set_connection_status('reauthenticating')
         self.request_started.emit('login',lambda event,p=password:self.login_automatically(service,p,event,trust,remember))
         password,otp=None,None
 
     def confirm_success(self):
         if not self.runtime.demo:
             self.last_connection_check = time.time()
-        self.set_connection_status('Verbunden')
+        self.set_connection_status('connected')
 
     def record_check(self):
         self.last_connection_check = time.time()
 
     def session_expired(self,kind,*,blocked=False):
         self.runtime.service.sessions().expired_despite_keepalive()
-        self.set_connection_status('Sitzung abgelaufen')
+        self.set_connection_status('expired')
         login_failed = getattr(self.runtime.service.sessions(), 'login_failed', False)
         if kind in {'fetch','login'} and not self.reauth_pending and not blocked and not login_failed:
             self.reauth_pending=True
@@ -193,7 +244,7 @@ class ConnectionController(QObject):
         (controls.button if controls is not None else self.controls.button).setFocus()
 
     def reconnect(self):
-        self.set_connection_status('Verbindung wird geprüft')
+        self.set_connection_status('checking')
         service=self.runtime.service
         self.request_started.emit('session_check',lambda event:service.check_session(event))
 
@@ -221,8 +272,8 @@ class ConnectionController(QObject):
         from ..kit import TextField
         editor=TextField();editor.setMaxLength(6);editor.setEchoMode(TextField.EchoMode.Password)
         dialog=FieldDialog(self.controls.dialog_parent,'Zwei-Faktor-Anmeldung',challenge.error,editor,
-            lambda value:'' if len(value)==6 and value.isascii() and value.isdigit() else 'Bitte den sechsstelligen Code eingeben.')
-        dialog.save_button.setText('Anmelden')
+            lambda value:'' if len(value)==6 and value.isascii() and value.isdigit() else ConnectionTexts.tr("Enter the six-digit code."))
+        dialog.save_button.setText(ConnectionTexts.tr("Sign in"))
         try:
             if dialog.exec()==QDialog.DialogCode.Accepted:challenge.code=dialog.value()
         finally:

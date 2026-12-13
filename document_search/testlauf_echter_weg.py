@@ -963,10 +963,10 @@ def map_step(runner, step):
     button = window.search_button
     if flow.search_running():
         # Beschriftung folgt dem Zustand ``dirty`` (250 ms nach dem Tippen).
-        _wait(lambda: button.text() != 'Abbrechen', 2,
+        _wait(lambda: window.search_bar.search_button_mode() != 'cancel', 2,
               lambda: f'Suche läuft, Text geändert, Knopf heißt nach 2 s noch „{button.text()}“.')
     caption, loading_at_click = button.text(), flow.search_running()
-    if caption not in ('Suchen', 'Suche aktualisieren', 'Neu suchen'):
+    if window.search_bar.search_button_mode() not in {'search', 'update'}:
         raise AssertionError(f'Knopf vor dem Klick „{caption}“ statt „Suchen“ (Suche lief: {loading_at_click}).')
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
     _wait(lambda: not flow.search_running(), 300, 'Die Suche endet nicht.')

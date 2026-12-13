@@ -465,7 +465,7 @@ class TileController(QObject):
             if task.identifier == identifier and task.route_signature==self.routes.get(key):
                 self.failures.add(key)
                 if expired and not self.stopped and task.account_id in ('', self.window.config.account_id):
-                    self.window.set_connection_status('Sitzung abgelaufen')
+                    self.window.set_connection_status('expired')
                 break
 
     def finished(self,identifier):

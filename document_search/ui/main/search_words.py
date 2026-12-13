@@ -11,12 +11,17 @@ korrigierter Wörter, damit ihr Menü zurückdrehen kann.
 """
 import re
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QObject
 from PySide6.QtWidgets import QWidget
 
 from ...search.interpretation import WORDS, has_operators, word_operator
 
 # Teil R7: Wörter wie kit.SearchField (Phrasen in Anführungszeichen als ein Wort, Klammern trennen).
+
+class SearchWordsTexts(QObject):
+    pass
+
+
 TOKEN = re.compile(r'"[^"]*"|[^\s()]+')
 # Auftrag 44 O2: Wörter der Formel kommen aus dem Ausdrucksbaum (``ODER(a;b)``: ``a`` und ``b``).
 SPAN = re.compile(r'.+', re.DOTALL)
@@ -183,7 +188,7 @@ class SearchWords:
         date = dates.get((match.start(), match.end()))
         if date is not None:
             # Datum: Klick zeigt die Erklärung (wie früher der Verweis „→ Datumsfilter“).
-            return dict(text=match[0], key=date[0], kind='plain', tooltip=f'{match[0]} → Datumsfilter: {date[1]}')
+            return dict(text=match[0], key=date[0], kind='plain', tooltip=SearchWordsTexts.tr("%1 → date filter: %2").replace("%2", str(date[1])).replace("%1", str(match[0])))
         if not eligible(match[0]):
             return dict(text=match[0], key=key, kind='plain', tooltip=match[0])
         shown, kind, extra, checked, _, typed, _ = self.word_state(text, match, corrections, terms, info, auto)
@@ -275,7 +280,7 @@ class SearchWords:
         Menü neu aufbaut."""
         if link:
             extra = getattr(owner, '_extra', '')
-            owner.setAccessibleName(f'{owner.text_value()}{" " + extra if extra else ""}: Suchwort-Menü')
+            owner.setAccessibleName(SearchWordsTexts.tr("%1%2: search term menu").replace("%2", str(" " + extra if extra else "")).replace("%1", str(owner.text_value())))
             owner.setProperty('wordMenu', True)
             owner._word_menu = text, match
             return None
@@ -341,7 +346,7 @@ class SearchWords:
         from ..kit import TextField
         from PySide6.QtWidgets import QDialog
 
-        dialog = FieldDialog(self.controls.panel.window(), 'Eigener Begriff', f'Begriff für „{base}“', TextField())
+        dialog = FieldDialog(self.controls.panel.window(), SearchWordsTexts.tr("Custom term"), SearchWordsTexts.tr("Term for “%1”").replace("%1", str(base)), TextField())
         if dialog.exec() != QDialog.DialogCode.Accepted or not dialog.value().strip():
             return
         value = dialog.value().strip()

@@ -40,7 +40,7 @@ def build(output_directory=None):
         files.extend((ROOT / folder).rglob(pattern))
     files.append(ROOT / "document_search/ocr/paddle-windows.lock")
     files.append(ROOT / "tests/fixtures/ocr_scan.png")
-    files.append(ROOT / "tests/fixtures/texte_de/vorschau.json")
+    files.extend(ROOT / "tests/fixtures/texte_de" / name for name in ("vorschau.json", "hauptfenster.json"))
     files.append(ROOT / "translations/de.ts")
     files.append(ROOT / "tests/fixtures/synology-190-filters.json")
     files.extend((ROOT / "tests/fixtures").glob("legacy-searches-v*.json"))

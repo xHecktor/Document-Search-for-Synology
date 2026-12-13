@@ -46,7 +46,7 @@ class EventFilterTests(unittest.TestCase):
 
     def test_native_window_input_records_activity_and_routes_wheel_once(self):
         owner=composition(self);owner.show();owner.filter_button.setChecked(True)
-        owner.search_flow_part.connection_changed('connected','Verbunden (synthetisch)')
+        owner.search_flow_part.connection_changed('connected','Verbunden (synthetisch)','connected')
         from document_search.search.models import SearchHit
         owner.model.append_rows([(SearchHit('Synthetic.pdf','/Synthetic/Synthetic.pdf','',False,extension='pdf'),None)])
         owner.update_load_controls()

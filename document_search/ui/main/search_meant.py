@@ -13,19 +13,34 @@ the current text and any later correction is offered in the word menu.
 """
 from time import perf_counter
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QObject
 
-from .search_typed import FINDS, FINDS_NOTHING, OFFER_ACTION  # Teil S-c
+from .search_typed import finds, finds_nothing, offer_action  # Teil S-c
+
+
+class SearchMeantTexts(QObject):
+    pass
+
 
 ENTER_WAIT_MS = 400
 MEANT = 'meant'
-TYPED_NOTE = 'wie getippt'
-AUTO_NOTE = 'von selbst gewählt'
-MEANT_FOOTER = 'Pfeiltasten wählen unter „Gemeint“ · Leertaste: Haken an/aus · Enter: übernehmen und schließen'
-FOOTER = 'Leertaste: Haken an/aus · Enter: übernehmen und schließen'
+def typed_note():
+    return SearchMeantTexts.tr("as typed")
+
+def auto_note():
+    return SearchMeantTexts.tr("chosen automatically")
+
+def meant_footer():
+    return SearchMeantTexts.tr("Arrows: choose meaning · Space: toggle · Enter: apply and close")
+
+def footer():
+    return SearchMeantTexts.tr("Space: toggle selection · Enter: apply and close")
+
 SYNONYM_LIMIT = 4
 TRANSLATION_LIMIT = 2
-MORE_TEXT = 'Weitere Begriffe und Bedeutungen …'
+def more_text():
+    return SearchMeantTexts.tr("More terms and meanings …")
+
 
 
 class MeantWords:
@@ -313,8 +328,7 @@ class MeantWords:
         counted = [state for state in states.values() if state.get('zustand') != 'keine_liste']
         done = sum(state.get('zustand') == 'bereit' for state in counted)
         progress = f' ({done} von {len(counted)} Sprachen)' if counted else ''
-        return (f'Vorläufige Vorschläge: Rechtschreibung wird eingerichtet{progress}. '
-                'Bis dahin wird nichts von selbst ersetzt.')
+        return (SearchMeantTexts.tr("Preliminary suggestions: spelling is being set up%1. Until then, nothing is replaced automatically.").replace("%1", str(progress)))
 
     def fill_meant_menu(self, menu, context):
         menu.clear()
@@ -322,23 +336,24 @@ class MeantWords:
         typed, word, candidates = context['typed'], context['word'], context['candidates']
         if context['way'] == 'vorlaeufig':
             menu.add_caption(self.provisional_hint())  # Entwurf 0452e I
-        anchor = menu.addSection(f'Suche für „{typed}“')
+        anchor = menu.addSection(SearchMeantTexts.tr("Search for “%1”").replace("%1", str(typed)))
         offer = context.get('offer')
         if offer is not None:
             menu.add_caption(offer['sentence'])  # Teil S-c (0452e H): Begründung zuerst
         if candidates:
-            menu.add_caption('Gemeint')
+            menu.add_caption(SearchMeantTexts.tr("Did you mean"))
             meant = word if context['replaced'] else typed
             for value in candidates:
-                note = AUTO_NOTE if context['auto'] and value.casefold() == word.casefold() else ''
+                note = auto_note() if context['auto'] and value.casefold() == word.casefold() else ''
                 if offer is not None and value.casefold() == offer['fix'].casefold():
-                    note = FINDS_NOTHING
+                    note = finds_nothing()
                 menu.add_choice(value, 'meant:' + value, MEANT, checked=value.casefold() == meant.casefold(), note=note)
             anchor = menu.add_choice(typed, 'meant:' + typed, MEANT, checked=meant.casefold() == typed.casefold(),
-                                     note=FINDS if offer is not None else TYPED_NOTE)
+                                     note=finds() if offer is not None else typed_note())
             if offer is not None:
                 # Direkt unter „Gemeint“: merkt das Getippte als richtig und sucht neu (Punkt 6).
-                anchor = menu.addAction(OFFER_ACTION, lambda typed=typed: self.take_as_typed(typed))
+                anchor = menu.addAction(offer_action(), lambda typed=typed: self.take_as_typed(typed))
+                anchor.setData("use_as_typed")
         menu._meant_anchor = anchor
         self.fill_meant_tail(menu, context)
 
@@ -357,24 +372,24 @@ class MeantWords:
             # Legende 3: „auch ‚…‘ mitsuchen“, an (bis abgewählt).
             rejected = word.casefold() in getattr(self.controls.search_bar, 'auto_rejected', set())
             on = typed.casefold() in checked if context.get('checked') else not rejected
-            menu.add_check(f'auch „{typed}“ mitsuchen', 'term:' + typed, checked=on)
+            menu.add_check(SearchMeantTexts.tr("also search for “%1”").replace("%1", typed), 'term:' + typed, checked=on)
         expand = self.controls.search_bar.expand_check.isChecked()
         base = self.meant_base(context)
         if expand:
             if base is None:
-                menu.addSection('Ähnliche Begriffe')
-                menu.add_caption('Erst oben wählen, was gemeint ist.')
+                menu.addSection(SearchMeantTexts.tr("Related terms"))
+                menu.add_caption(SearchMeantTexts.tr("First select the intended meaning above."))
             else:
                 self.fill_related_part(menu, context, base, checked)
         menu.addSeparator()
         own = {value.casefold() for value in (self.runtime.related.own_words if self.runtime.related is not None else ())}
         if context['candidates'] and not replaced or typed.casefold() in own:
-            menu.add_check(f'„{typed}“ nicht mehr als Fehler markieren', 'own:' + typed,
+            menu.add_check(SearchMeantTexts.tr("Stop marking “%1” as an error").replace("%1", str(typed)), 'own:' + typed,
                            checked=typed.casefold() in own)
         if expand and base is not None:
-            menu.add_check(f'Auswahl für „{typed}“ merken', 'remember:' + typed)
-        footer = menu.addAction(MEANT_FOOTER if context['candidates'] else FOOTER)
-        footer.setEnabled(False)
+            menu.add_check(SearchMeantTexts.tr("Remember selection for “%1”").replace("%1", str(typed)), 'remember:' + typed)
+        footer_action = menu.addAction(meant_footer() if context["candidates"] else footer())
+        footer_action.setEnabled(False)
 
     def first_meaning(self, base):
         """Nur die erste Bedeutung (Legende 3): höchstens vier Wörterbuchbegriffe der ersten Gruppe und zwei
@@ -391,31 +406,31 @@ class MeantWords:
             terms = terms[:SYNONYM_LIMIT]
             shown.append((', '.join(terms[:3]), terms))
         if translations:
-            shown.append(('Übersetzung', translations[0][1][:TRANSLATION_LIMIT]))
+            shown.append((SearchMeantTexts.tr("Translation"), translations[0][1][:TRANSLATION_LIMIT]))
         hidden = sum(len(terms) for _, terms in synonyms) + sum(len(terms) for _, terms in translations) - sum(
             len(terms) for title, terms in shown if title not in {item[0] for item in own})
         return shown, hidden
 
     def fill_related_part(self, menu, context, base, checked):
         spelled = self.planned_spelling(base)
-        menu.addSection(f'Ähnliche Begriffe zu „{spelled}“')
+        menu.addSection(SearchMeantTexts.tr("Related terms for “%1”").replace("%1", str(spelled)))
         planned = self.first_meaning(base)
         if planned is None:
-            menu.add_caption('Ähnliche Begriffe werden geladen …')
+            menu.add_caption(SearchMeantTexts.tr("Loading related terms …"))
             self.preview_words = None
             self.preview_related()
             return
         shown, _hidden = planned
         if not any(terms for _, terms in shown):
-            menu.add_caption('Keine ähnlichen Begriffe.')
+            menu.add_caption(SearchMeantTexts.tr("No related terms."))
         for title, terms in shown:
             if not terms:
                 continue
             menu.add_caption(title)
             for term in terms:
                 menu.add_check(term, 'term:' + term, checked=term.casefold() in checked)
-        menu.addAction(MORE_TEXT, lambda base=spelled: self.open_terms_window(base))
-        menu.addAction('+ eigenen Begriff …', lambda: self.add_meant_term(menu, base))
+        menu.addAction(more_text(), lambda base=spelled: self.open_terms_window(base)).setData("more_terms")
+        menu.addAction(SearchMeantTexts.tr("+ custom term …"), lambda: self.add_meant_term(menu, base))
 
     def open_terms_window(self, base):
         """„Weitere Begriffe und Bedeutungen …“ öffnet das vorhandene Fenster (kein Untermenü)."""

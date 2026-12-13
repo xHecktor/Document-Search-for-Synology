@@ -91,7 +91,7 @@ class PreviewController(QObject):
         self.controls.right_splitter.save()
         from ..workspace_window import WorkspaceDialog
         dialog = WorkspaceDialog(self.controls.dialog_parent)
-        dialog.setWindowTitle('Dokumentvorschau')
+        dialog.setWindowTitle(PreviewControlTexts.tr("Document preview"))
         dialog.setWindowFlags(dialog.windowFlags() | Qt.WindowType.WindowMaximizeButtonHint)
         dialog.resize(1050, 900)
         layout = QVBoxLayout(dialog)
@@ -234,8 +234,8 @@ class PreviewController(QObject):
             except SearchError as error:
                 return hit_identity(hit), hit.account_id, (), None, photo_notice(error)
             rows = details.rows() if details is not None else ()
-            notice = ('' if rows else 'Synology Photos liefert zu diesem Bild keine zusätzlichen Angaben.'
-                      if details is not None else 'Dieses Bild ist im Photos-Bereich nicht verfügbar.')
+            notice = ('' if rows else PreviewControlTexts.tr("Synology Photos has no additional information about this image.")
+                      if details is not None else PreviewControlTexts.tr("This image is unavailable in Photos."))
             return hit_identity(hit), hit.account_id, rows, details.coordinates if details else None, notice
 
         task = Task(self.photos_id, 'photos_details', read)
@@ -272,7 +272,7 @@ class PreviewController(QObject):
         try:
             limit = preview_acquisition_limit(hit.name)
             if hit.size is not None and hit.size > limit:
-                reason = 'Die Datei überschreitet die technische Vorschau-Obergrenze.'
+                reason = PreviewControlTexts.tr("The file exceeds the technical preview limit.")
         except SearchError as error:
             reason = str(error)
         self.controls.preview.set_online(True, eligible=not reason, reason=reason, busy=busy, preparing=preparing)

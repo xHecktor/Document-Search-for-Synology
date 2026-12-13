@@ -306,7 +306,7 @@ class MainPolishTests(unittest.TestCase):
         w.refresh_connection_information()
         self.assertIn('nas.example.invalid',w.connection_information[1].text())
         self.assertIn('Noch nicht geprüft',w.connection_information[2].text())
-        w.set_connection_status('Verbunden ●')
+        w.set_connection_status('connected')
         w.refresh_connection_information()
         self.assertIn('Noch nicht geprüft',w.connection_information[2].text())
         w.last_connection_check = 1792533600

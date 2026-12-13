@@ -11,7 +11,7 @@ class StatusbarTests(unittest.TestCase):
   from document_search.ui.kit import set_theme
   f=UiTests();f.app=self.app;f.setUp();self.addCleanup(f.tearDown);w=f.window;w.resize(1680,1000)
   for theme in ('light','dark'):
-   set_theme(w,theme);apply_theme(w);w.set_connection_status('Verbunden')
+   set_theme(w,theme);apply_theme(w);w.set_connection_status('connected')
    for _ in range(5):self.app.processEvents()
    bar=w.statusBar();self.assertEqual(bar.height(),32)
    account=w.account_controls.button

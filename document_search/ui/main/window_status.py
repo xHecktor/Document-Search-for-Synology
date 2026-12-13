@@ -7,6 +7,13 @@ from ..theme import set_enabled
 from dataclasses import dataclass
 from typing import Any
 
+from PySide6.QtCore import QObject
+
+
+class WindowStatusTexts(QObject):
+    pass
+
+
 @dataclass
 class WindowStatusControls:
     cancel_button: Any
@@ -67,7 +74,7 @@ class WindowStatus:
             set_enabled(widget, not value)
         if not value:
             self.controls.update_slow_query_notice()
-        set_enabled(self.controls.cancel_button, value or self.progress.loading or self.progress.prefetch_pending, 'Es läuft kein abbrechbarer Auftrag.')
+        set_enabled(self.controls.cancel_button, value or self.progress.loading or self.progress.prefetch_pending, WindowStatusTexts.tr("No cancellable job is running."))
         self.controls.update_load_controls()
 
     def fit_filter_pane(self):

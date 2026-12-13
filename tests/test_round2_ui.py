@@ -162,7 +162,7 @@ class Round2UiTests(unittest.TestCase):
         QTest.mouseClick(self.chips()[1].label, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.ControlModifier)
         QTest.mouseClick(self.window.chip_bar.group_button, Qt.MouseButton.LeftButton)
         self.assertIsNone(self.window.proxy.nas_predicate)
-        self.assertEqual(self.window.search_button.text(), "Neu suchen" if self.window.search_bar.compact else "Suche aktualisieren")
+        self.assertEqual(self.window.search_button.text(), 'Search again' if self.window.search_bar.compact else 'Update search')
 
     def test_results_heading_and_status_do_not_repeat_sentence_as_tooltip(self):
         self.window.nas_filters.add(PDF)

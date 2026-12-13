@@ -97,7 +97,7 @@ class UiTests(unittest.TestCase):
         )
         self.window.show()
         self.service.sessions().activity(session=self.service.vault().session())
-        self.window.set_connection_status('Verbunden')
+        self.window.set_connection_status('connected')
         # Other UI contracts isolate the optional background suggestion probe.
         self.window.search_flow_part.maybe_probe_related=lambda:None
         # Abnahme S-d: die Variantensuche (Schreibweisen im Dateinamen) ist eine eigene Anfrage nach der

@@ -27,21 +27,21 @@ class DownloadUiTests(unittest.TestCase):
     def test_context_targets_order_and_no_column_menu(self):
         w=self.window
         local=ResolvedPath('C:\\Beispiel.pdf',True)
-        for source,path,expected in [('universal','/Freigabe/Beispiel.pdf',['In File Station zeigen']),('universal','/home/Drive/Beispiel.pdf',['In File Station zeigen','In Synology Drive öffnen']),('drive','/shared-with-me/Beispiel.pdf',['In Synology Drive öffnen'])]:
+        for source,path,expected in [('universal','/Freigabe/Beispiel.pdf',['Show in File Station']),('universal','/home/Drive/Beispiel.pdf',['Show in File Station','Open in Synology Drive']),('drive','/shared-with-me/Beispiel.pdf',['Open in Synology Drive'])]:
             hit=self.hit(source,path)
             with patch.object(w.service,'browser_url',return_value='https://nas.example.invalid/?launchApp=SYNO.SDS.Drive.Application&launchParam=file_id%3Dsynthetic'):
                 menu=w.result_context_menu(hit,local)
                 self.wait(lambda:not w.jobs)
             texts=[a.text() for a in menu.actions() if not a.isSeparator()]
-            self.assertEqual(texts[:6],['Öffnen','Im Ordner zeigen','Herunterladen','Mit OCR verarbeiten …','Kopieren','Dateiinformationen'])
-            self.assertEqual([t for t in texts if t.startswith('In ')],['In File Station zeigen','In Synology Drive öffnen'])
-            self.assertEqual(next(a for a in menu.actions() if a.text()=='In Synology Drive öffnen').isEnabled(),source=='drive' or path.startswith('/home/'))
-            self.assertEqual(next(a for a in menu.actions() if a.text()=='In File Station zeigen').isEnabled(),source!='drive')
+            self.assertEqual(texts[:6],['Open','Show in folder','Download','Process with OCR …','Copy','File information'])
+            self.assertEqual([t for t in texts if t.startswith('In ')],['Show in File Station','Open in Synology Drive'])
+            self.assertEqual(next(a for a in menu.actions() if a.text()=='Open in Synology Drive').isEnabled(),source=='drive' or path.startswith('/home/'))
+            self.assertEqual(next(a for a in menu.actions() if a.text()=='Show in File Station').isEnabled(),source!='drive')
             self.assertNotIn('Spalten auswählen',texts)
             self.assertFalse(menu.actions()[0].font().bold())
         hit=replace(hit,name='Beispiel.docx',extension='docx')
         menu=w.result_context_menu(hit,None)
-        action=next(a for a in menu.actions() if a.text()=='Im Browser anzeigen')
+        action=next(a for a in menu.actions() if a.text()=='View in browser')
         self.assertFalse(action.isEnabled())
         self.assertIn('Dateityp',action.toolTip())
         self.assertFalse(browser_supported(hit))
@@ -56,7 +56,7 @@ class DownloadUiTests(unittest.TestCase):
         self.assertEqual(len(chosen),1)
         with patch.object(w.transfers,'request') as request:
             menu=w.result_context_menu(chosen[0],None)
-            next(action for action in menu.actions() if action.text()=='Herunterladen').trigger()
+            next(action for action in menu.actions() if action.text()=='Download').trigger()
             request.assert_called_once_with(chosen)
 
         w.table.selectionModel().select(
@@ -67,7 +67,7 @@ class DownloadUiTests(unittest.TestCase):
         self.assertEqual(len(chosen),2)
         with patch.object(w.transfers,'request') as request:
             menu=w.result_context_menu(chosen[0],None)
-            next(action for action in menu.actions() if action.text()=='Herunterladen').trigger()
+            next(action for action in menu.actions() if action.text()=='Download').trigger()
             request.assert_called_once_with(chosen)
 
     def test_context_menu_mouse_click_dispatches_download(self):
@@ -80,7 +80,7 @@ class DownloadUiTests(unittest.TestCase):
         self.assertEqual(len(selected),1)
         with patch.object(w.transfers,'request') as request:
             menu=w.result_context_menu(hit,None)
-            action=next(a for a in menu.actions() if a.text()=='Herunterladen')
+            action=next(a for a in menu.actions() if a.text()=='Download')
             self.assertTrue(action.isEnabled())
             try:
                 menu.popup(w.table.mapToGlobal(QPoint(10,10)))

@@ -20,7 +20,7 @@ class FooterRegressionTests(unittest.TestCase):
      font=w.font();font.setPointSize(14);w.setFont(font)
      for widget in (w.result_status.summary,w.result_status.details_button,w.connection_button,w.transfers.button,w.results_heading):widget.setFont(font)
      for width in range(880,1030,2):
-      w.resize(width,700);self.app.processEvents();w.set_connection_status('Verbunden ●');self.app.processEvents()
+      w.resize(width,700);self.app.processEvents();w.set_connection_status('connected');self.app.processEvents()
       summary=w.result_status.summary
       self.assertGreaterEqual(summary.height(),summary.heightForWidth(summary.width()),(family,width,summary.width()))
     finally:fixture.tearDown()
@@ -68,7 +68,7 @@ class ConnectionNoticeTests(unittest.TestCase):
   w.model.append_rows([(SearchHit('Alt.pdf','/Synthetisch/Alt.pdf','',False),None)])
   for dark in (False,True):
    palette=QPalette(w.palette());palette.setColor(QPalette.ColorRole.Window,QColor('#17212e' if dark else '#f3f5f8'));w.setPalette(palette);apply_theme(w)
-   for state in ('Nicht angemeldet','Sitzung abgelaufen','DSM nicht erreichbar'):
+   for state in ('signed_out','expired','offline'):
     with self.subTest(dark=dark,state=state):
      w.set_connection_status(state);w.prepare_query();self.app.processEvents()
      self.assertFalse(w.search_button.isEnabled());self.assertTrue(w.connection_notice.isVisible());self.assertTrue(w.tiles.stack.isVisible())
@@ -78,7 +78,7 @@ class ConnectionNoticeTests(unittest.TestCase):
      self.assertNotEqual(image.pixelColor(center).name(),'#126b92')
      pixels=Counter(image.pixelColor(x,y).name() for x in range(image.width()//3,image.width()*2//3) for y in range(image.height()//4,image.height()*3//4))
      self.assertEqual(pixels.most_common(1)[0][0],'#17212e' if dark else '#f3f5f8')
-  w.set_connection_status('Verbunden');self.app.processEvents()
+  w.set_connection_status('connected');self.app.processEvents()
   self.assertFalse(w.connection_notice.isVisible());self.assertTrue(w.tiles.stack.isVisible());self.assertEqual(w.model.rowCount(),1)
   from unittest.mock import patch
   from tests.test_client import page,hit

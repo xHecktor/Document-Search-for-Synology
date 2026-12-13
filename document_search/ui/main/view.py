@@ -1,8 +1,13 @@
 """Construction of result widgets with fixed data and Qt callback inputs."""
 from ..kit import Button, ProgressBar
 from ..kit import Table, EmptyState, ButtonRow
-from PySide6.QtCore import Qt,QSize
+from PySide6.QtCore import Qt,QSize, QObject
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QStyle, QLabel, QHBoxLayout, QWidget, QSizePolicy
+
+
+
+class ViewTexts(QObject):
+    pass
 
 
 def clearable_sort(header):
@@ -76,7 +81,7 @@ def result_table(parent,model,proxy,layout_settings,column_menu, *, measure_load
         metrics = header.fontMetrics()
         arrow = parent.style().pixelMetric(QStyle.PixelMetric.PM_HeaderMarkSize)
         margin = parent.style().pixelMetric(QStyle.PixelMetric.PM_HeaderMargin)
-        for column, caption in enumerate(model.HEADERS):
+        for column, caption in enumerate(model.headers()):
             table.setColumnWidth(column, max(table.columnWidth(column), metrics.horizontalAdvance(caption) + arrow + 2 * margin + metrics.horizontalAdvance(" ")))
     table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
     table._kit_columns.busy=False;table._kit_columns.user_sized=saved_widths
@@ -88,9 +93,9 @@ def result_table(parent,model,proxy,layout_settings,column_menu, *, measure_load
 
 def start_panel(table,fill_example):
     buttons={};row=ButtonRow()
-    for key,label in (('word','Nach Wort suchen'),('pdf2024','Nur PDFs von 2024'),('camera','Fotos einer Kamera')):
+    for key,label in (('word',ViewTexts.tr("Search for a word")),('pdf2024',ViewTexts.tr("Only PDFs from 2024")),('camera',ViewTexts.tr("Photos from a camera"))):
         button=Button(label);button.clicked.connect(lambda checked=False,key=key:fill_example(key));row.add(button);buttons[key]=button
-    panel=EmptyState('Noch keine Suche','Suchwort eingeben und „Suchen“ drücken. Beispiele füllen nur die Felder aus.',table.viewport(),action=row)
+    panel=EmptyState(ViewTexts.tr("No search yet"),ViewTexts.tr("Enter a search term and press “Search”. Examples only fill in the fields."),table.viewport(),action=row)
     return panel,buttons
 
 
@@ -99,7 +104,7 @@ def status_footer(parent,compact):
     bottom = QHBoxLayout()
     set_margins(bottom, 'flat')
     set_spacing(bottom, compact=False)
-    total = QLabel("0 Treffer", parent)
+    total = QLabel(ViewTexts.tr("0 results"), parent)
     total.setTextFormat(Qt.TextFormat.PlainText)
     from ..results_status import SearchResultsStatus
 
@@ -117,17 +122,17 @@ def status_footer(parent,compact):
     from ..kit import ElidedLabel
     load_state = ElidedLabel('', tone='muted')
     load_state.setObjectName('loadState')
-    load_state.setAccessibleName('Stand des Ladens')
+    load_state.setAccessibleName(ViewTexts.tr("Loading status"))
     load_state.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
     load_state.hide()
-    next_button = Button("Nächste 1.000")
-    next_button.setToolTip("Den nächsten Ladeschritt laden")
+    next_button = Button(ViewTexts.tr("Next 1,000"))
+    next_button.setToolTip(ViewTexts.tr("Load the next batch"))
     next_button.hide()
-    more_button = Button("Alle laden")
-    more_button.setToolTip("Alle weiteren Treffer laden")
+    more_button = Button(ViewTexts.tr("Load all"))
+    more_button.setToolTip(ViewTexts.tr("Load all remaining results"))
     # Runde N2: kein reservierter Platz mehr (aus Q-b2); seit L erscheint der Knopf nur am Ende eines
     # Ladeschritts, ausgeblendet ließ er eine Lücke vor „Downloads“.
-    set_enabled(more_button, False, 'Weitere Treffer können erst nach dem laufenden Abruf geladen werden, sofern eine weitere Seite verfügbar ist.')
+    set_enabled(more_button, False, ViewTexts.tr("More results can be loaded once the current request finishes, if another page is available."))
     more_button.hide()
     # Auftrag 44 Runde 2 (1): Zählung, Zustandstext, Ladebalken, „Details“, „Nächste …“, „Alle laden“;
     # verborgen hält nichts Platz, „Details“ rückt nur mit den Ladeknöpfen.

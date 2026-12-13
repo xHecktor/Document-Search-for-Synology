@@ -29,6 +29,10 @@ def drive_end_status(status, result):
         return f'unvollständig: die NAS liefert nach {number(len(result.hits))} Treffern keine weiteren, Suche eingrenzen'
     return status
 
+class DriveControllerTexts(QObject):
+    pass
+
+
 class DriveController(QObject):
     def __init__(self, window):
         super().__init__(window)
@@ -58,18 +62,28 @@ class DriveController(QObject):
             # still be renderable without raising in a Qt signal callback.
             translation = translate(replace(query, text=""), self.window.nas_filters.directory)
         if query.labels:
-            note = "nur in Synology Drive, weil es Kennzeichnungen nur dort gibt"
+            note = DriveControllerTexts.tr("only in Synology Drive, because labels are available only there")
             if translation.unsupported:
-                note += "; Filter „" + ", ".join(translation.unsupported) + "“ gibt es in Drive nicht, Treffer ausgeblendet"
+                note += DriveControllerTexts.tr("; the “%1” filters are unavailable in Drive, results hidden").replace("%1", ", ".join(translation.unsupported))
             return note
-        note = "in deinen Dateien (Universal Search)"
+        note = DriveControllerTexts.tr("in your files (Universal Search)")
         if query.where == "shared":
-            return "nur in ‚Für mich freigegeben‘ (Synology Drive), gespeicherter Suchbereich"
-        if query.where not in {"everywhere"} or not self.include_shared or self.available is False:
+            return DriveControllerTexts.tr("only in “Shared with me” (Synology Drive), saved search scope")
+        if query.where != "everywhere" or not self.include_shared or self.available is False:
             return note
         if translation.unsupported:
-            return note + "; ‚Für mich freigegeben‘ ausgelassen: " + ", ".join(translation.unsupported) + " gibt es in Drive nicht"
-        return note + " und in ‚Für mich freigegeben‘ (Synology Drive)"
+            return DriveControllerTexts.tr("%1; “Shared with me” omitted: %2 is unavailable in Drive").replace("%2", ", ".join(translation.unsupported)).replace("%1", note)
+        return DriveControllerTexts.tr("in your files (Universal Search) and in “Shared with me” (Synology Drive)")
+
+    def shared_omitted(self, query):
+        if query is None or query.labels or query.where != "everywhere" or not self.include_shared or self.available is False:
+            return False
+        from ..drive.query import translate
+        from ..errors import ConfigurationError
+        try:
+            return bool(translate(query, self.window.nas_filters.directory).unsupported)
+        except ConfigurationError:
+            return False
 
     def cancel(self):
         self.revision += 1
@@ -290,7 +304,7 @@ class DriveController(QObject):
             w.preview.show_message(text,state="fehler")
             w.preview.set_online(True, reason=text)
         if expired:
-            w.set_connection_status("Sitzung abgelaufen")
+            w.set_connection_status('expired')
         self.show_error(text)
 
     def show_error(self, text):
@@ -299,7 +313,8 @@ class DriveController(QObject):
 
     def browser_session_notice(self, application, hit=None):
         config = self.service_for_hit(hit).config if hit is not None and hit.account_id else self.window.config
-        return f'{application} im Browser geöffnet. Dort muss „{config.username}“ angemeldet sein, sonst meldet DSM „Zielordner nicht vorhanden“.'
+        return (DriveControllerTexts.tr("%1 opened in the browser. Sign in there as “%2”, or DSM will report “Destination folder not found”.")
+                .replace("%2", config.username).replace("%1", application))
 
     def service_for_hit(self, hit):
         runtime = getattr(self.window, '_runtime', None)

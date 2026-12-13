@@ -43,14 +43,14 @@ class PlanStepTests(unittest.TestCase):
     def test_replace_in_field(self):
         typed, cursor, enter = self.run_steps('suchwoerter_ersetzen')
         self.assertEqual(typed['feld'], 'qy zor reifn Rechnung ')
-        self.assertEqual(typed['gepunktet'], [('Rechnung', 'rechung')])
+        self.assertEqual(typed['gepunktet'], [('Invoice', 'rechung')])
         self.assertEqual(set(typed['zurueck'].values()), {'qy zor reifn rechung '})
         # Runde S-b3 (2): zurückgeholt bleibt wellig mit Menü, „wie getippt“ vorgewählt, nicht neu ersetzt.
         for way, after in typed['nach_zurueck'].items():
             with self.subTest(way=way):
                 self.assertEqual((after['wellig'], after['art'], after['gewaehlt'], after['nicht_erneut_ersetzt']),
                                  (True, 'typo', 'rechung', True), after)
-        self.assertEqual((cursor['feld_mit_cursor'], cursor['feld_fokus_weg']), ('rechung', 'Rechnung'))
+        self.assertEqual((cursor['feld_mit_cursor'], cursor['feld_fokus_weg']), ('rechung', 'Invoice'))
         self.assertLessEqual(enter['gewartet_ms'], 400)
 
     def test_meant_choice(self):
@@ -96,9 +96,9 @@ class PlanStepTests(unittest.TestCase):
 
     def test_paging(self):
         (values,) = self.run_steps('suchknopf_nachladen')
-        self.assertEqual(values['waehrend']['knopf'], 'Abbrechen')
+        self.assertEqual(values['waehrend']['knopf'], 'Cancel')
         self.assertEqual(values['waehrend']['zeile_unter_suchleiste'], '')
-        self.assertIn('Laden angehalten', values['angehalten']['fusszeile'])
+        self.assertIn('Loading stopped', values['angehalten']['fusszeile'])
         self.assertTrue(values['angehalten']['fortsetzen'])
         self.assertFalse(values['fertig']['fortschritt'])
         # Auftrag 44 Runde 2 (1): „Details“ bleibt beim Laden trotz anderem Zustandstext; rechts Leistenabstand.
@@ -107,7 +107,7 @@ class PlanStepTests(unittest.TestCase):
         from document_search.ui.kit import tokens
         for state in ('waehrend', 'angehalten', 'fertig'):
             self.assertIn(values[state]['details_abstand_rechts'], (None, tokens.SPACE_S))
-        self.assertIn('Suche abgebrochen', values['vor_erster_seite'])
+        self.assertIn('Search canceled', values['vor_erster_seite'])
         # Runde S-b3 (4): während der Zählung „wird gezählt …“, danach die Zahl.
         self.assertEqual(values['zaehlung']['zustand'], 'pending')
         self.assertIn('Universal Search: wird gezählt …', values['zaehlung']['fusszeile'])
@@ -125,7 +125,7 @@ class PlanStepTests(unittest.TestCase):
     def test_remembered_text(self):
         (values,) = self.run_steps('gemerkte_suche_text')
         self.assertEqual(values['verlauf_text'], 'qy zor reifn Rechnung')
-        self.assertEqual(values['zusaetze'], [['Rechnung', ['Rechnung', 'rechung']]])
+        self.assertEqual(values['zusaetze'], [['Invoice', ['Invoice', 'rechung']]])
 
     def test_plan_0480_is_valid(self):
         from document_search.testlauf import validate_plan
@@ -255,11 +255,11 @@ class TermsWindowTests(unittest.TestCase):
         def chosen():
             return dialog.current_word, dialog.list.currentIndex().data(Qt.ItemDataRole.UserRole), dialog.filter.currentIndex()
 
-        self.assertEqual(chosen(), ('Rechnung', 'rechnung', 0))
+        self.assertEqual(chosen(), ('Invoice', 'rechnung', 0))
         dialog.refresh()  # wie dictionary_changed
-        self.assertEqual(chosen(), ('Rechnung', 'rechnung', 0))
+        self.assertEqual(chosen(), ('Invoice', 'rechnung', 0))
         store.changed.emit()
-        self.assertEqual(chosen(), ('Rechnung', 'rechnung', 0))
+        self.assertEqual(chosen(), ('Invoice', 'rechnung', 0))
         self.assertEqual(dialog.word_key('RECHNUNG'), 'rechnung')
         self.assertEqual(dialog.word_key('Unbekannt'), '')
 
