@@ -130,6 +130,10 @@ class MetadataForm(QWidget):
             for entry in form.rows:
                 field=entry.field;line=form.grid.getItemPosition(form.grid.indexOf(field))[0]
                 natural=max(0,field.heightForWidth(max(1,field.width())) if field.hasHeightForWidth() else field.sizeHint().height())
+                if isinstance(field, PathLabel):
+                    # Some Windows fonts have a line spacing smaller than their glyph height.
+                    metrics = field.fontMetrics()
+                    natural += max(0, metrics.height() - metrics.lineSpacing())
                 height=max(tokens.HEIGHT_CONTROL+tokens.SPACE_S,entry.label.sizeHint().height(),natural)
                 if field.minimumHeight()!=natural:field.setMinimumHeight(natural);changed=True
                 if form.grid.rowMinimumHeight(line)!=height:form.grid.setRowMinimumHeight(line,height);changed=True

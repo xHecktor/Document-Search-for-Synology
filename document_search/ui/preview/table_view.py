@@ -17,8 +17,14 @@ class CsvModel(QAbstractTableModel):
     def rowCount(self,parent=QModelIndex()):return 0 if parent.isValid() else len(self.value.rows)
     def columnCount(self,parent=QModelIndex()):return 0 if parent.isValid() else len(self.value.headers)
     def headerData(self,section,orientation,role=Qt.ItemDataRole.DisplayRole):
-        if role==Qt.ItemDataRole.DisplayRole:
-            return self.value.headers[section] if orientation==Qt.Orientation.Horizontal else section+1
+        if role != Qt.ItemDataRole.DisplayRole:
+            return None
+        if orientation == Qt.Orientation.Vertical:
+            return section + 1
+        if section in self.value.generated_columns:
+            return TableViewTexts.tr("Column %1").replace("%1", str(section + 1))
+        return self.value.headers[section]
+
     def data(self,index,role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid():return None
         if role==Qt.ItemDataRole.DisplayRole:

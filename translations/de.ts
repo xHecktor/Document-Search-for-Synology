@@ -461,6 +461,10 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>Seitenansicht wird erstellt …</translation>
     </message>
     <message>
+        <source>First %1 of %2 rows</source>
+        <translation>Erste %1 von %2 Zeilen</translation>
+    </message>
+    <message>
         <source>The file contains no text that can be displayed.</source>
         <translation>Die Datei enthält keinen darstellbaren Text.</translation>
     </message>
@@ -1079,6 +1083,10 @@ Einen Treffer anklicken, um die Vorschau zu laden.</translation>
 
 <context>
     <name>TableViewTexts</name>
+    <message>
+        <source>Column %1</source>
+        <translation>Spalte %1</translation>
+    </message>
     <message>
         <source>No table rows</source>
         <translation>Keine Tabellenzeilen</translation>

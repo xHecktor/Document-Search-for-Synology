@@ -317,7 +317,7 @@ class RepairUiTests(unittest.TestCase):
         w.proxy.sort(3)
         self.assertEqual(w.proxy.index(0,0).data(Qt.ItemDataRole.UserRole).size,830)
         w.preview.show_details(a,None,'')
-        row=next(i for i in range(w.preview.metadata.rowCount()) if w.preview.metadata.item(i,0).text()=='Größe')
+        row=next(i for i in range(w.preview.metadata.rowCount()) if w.preview.metadata.item(i,0).text()=='Size')
         self.assertEqual(w.preview.metadata.item(row,1).text(),'1,2 MB')
         self.assertEqual(w.preview.metadata.item(row,1).toolTip(),'1.200.000 Bytes')
 

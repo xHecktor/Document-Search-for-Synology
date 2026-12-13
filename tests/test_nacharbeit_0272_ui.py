@@ -58,7 +58,7 @@ class FollowupUiTests(unittest.TestCase):
         pane.show_details(hit,None,'Synthetisch')
         for row in range(pane.metadata.rowCount()):
             item=pane.metadata.item(row,1)
-            if pane.metadata.item(row,0).text()=='Größe':self.assertIn('1.024',item.toolTip())
+            if pane.metadata.item(row,0).text()=='Size':self.assertIn('1.024',item.toolTip())
             elif item.widget is not None:
                 self.assertFalse(item.toolTip())
                 pane.metadata_scroll.ensureWidgetVisible(item.widget);self.app.processEvents()

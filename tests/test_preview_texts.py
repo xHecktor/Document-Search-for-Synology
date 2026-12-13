@@ -12,6 +12,8 @@ from document_search.testlauf_preview_texts import german_reference, measured_pr
 
 
 class PreviewTextTests(unittest.TestCase):
+    maxDiff = None
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
