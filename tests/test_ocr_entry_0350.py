@@ -79,7 +79,7 @@ class EntryTests(unittest.TestCase):
             path=pdf(root/(name+'.pdf'),**args);before=path.read_bytes()
             result=process_pdf(path,root,Config(),tools,event,mode='auto',runner=runner,analyzer=lambda path,event:analyze(path))
             self.assertEqual(path.read_bytes(),before)
-            if effective:self.assertEqual(result.status,'created');self.assertEqual(result.mode,effective);self.assertIn('Textebene: '+effective,result.message)
+            if effective:self.assertEqual(result.status,'created');self.assertEqual(result.mode,effective);self.assertIn('Text layer: '+effective,result.message)
             else:self.assertEqual(result.status,'skipped')
         self.assertEqual(len(seen),2)
     def test_auto_skips_current_text_file_without_engine_or_ocr_dispatch(self):

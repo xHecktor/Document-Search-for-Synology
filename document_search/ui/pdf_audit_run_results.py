@@ -36,7 +36,7 @@ def result_label(result):
         if result.skipped_unreadable:
             parts.append('Übersprungen: Text nicht lesbar, Tesseract mit Textebene nicht verfügbar')
         return ' · '.join(parts)
-    if result.message.startswith('Übersprungen: bereits durchsuchbar'):
+    if result.reason == 'searchable' or result.message.startswith('Übersprungen: bereits durchsuchbar'):
         return 'Übersprungen: bereits durchsuchbar'
     return result.message
 
@@ -117,7 +117,7 @@ class RunResults:
                 name.setToolTip(f'{filename} · {account.name}')
             if result.status in {'created', 'replaced', 'error'}:
                 self.table.item(index, 1).setData(STATE_ROLE, 'error' if result.status == 'error' else 'ready')
-            if 'Zertifikatsverschlüsselung' in result.message:
+            if result.reason == 'certificate' or 'Zertifikatsverschlüsselung' in result.message:
                 self.table.item(index, 1).setToolTip(
                     'Zertifikatsverschlüsselung wird nicht unterstützt. Ein PDF-Drucker erzeugt die Seiten neu.')
         self.tabs.setTabText(1, f'OCR-Ergebnisse · letzter Lauf ({len(self.rows)})')

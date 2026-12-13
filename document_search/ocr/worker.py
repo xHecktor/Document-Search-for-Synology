@@ -86,6 +86,16 @@ def write_overlay(directory, options):
     return {'code': 0, 'scores': scores, 'recognized': recognized, 'timings': timings}
 
 
+def overlay_report(directory, options):
+    """Overlay failures go back as key and page; the GUI process shows the text."""
+    from .text_overlay import OverlayError
+
+    try:
+        return write_overlay(directory, options)
+    except OverlayError as error:
+        return {'code': -1, 'message_key': error.key, 'message_page': error.page}
+
+
 def run_job(job_file, result_file):
     result = {"code": -1}
     prepare_external_loader()
@@ -97,12 +107,7 @@ def run_job(job_file, result_file):
             raise ValueError("Job too large")
         job = json.loads(raw)
         if 'overlay' in job:
-            from ..errors import ConfigurationError
-
-            try:
-                result = write_overlay(job['directory'], job['overlay'])
-            except ConfigurationError as error:
-                result['message'] = str(error)
+            result = overlay_report(job['directory'], job['overlay'])
             Path(result_file).write_text(json.dumps(result), encoding="utf-8")
             return 0
         if len(raw) > 32000:

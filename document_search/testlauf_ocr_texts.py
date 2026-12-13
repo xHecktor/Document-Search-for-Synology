@@ -254,6 +254,7 @@ def _download_progress(directory):
 
 
 def _decision_states(capture, recorder, directory):
+    from .ocr.engine import skip_message
     from .ocr.entry import confirmation
     from .ocr.engines import CHOICES
     from .config.settings import Config
@@ -326,7 +327,7 @@ def _decision_states(capture, recorder, directory):
     for result in protected:
         options = ocr_decision.permissions_for(result, {})
         if "skip_reason" in options:
-            skipped[Path(result.path).stem] = options["skip_reason"]
+            skipped[Path(result.path).stem] = skip_message(options["skip_reason"])
     return skipped
 
 
@@ -772,16 +773,10 @@ def _overlay_failure(root):
 
 
 def _worker_overlay(root, source):
-    from .errors import ConfigurationError
     from .ocr import worker
 
-    result = {"code": -1}
-    try:
-        result = worker.write_overlay(root, {"input": str(source), "output": str(root / "overlay.pdf"),
-                                             "pages": [1], "keep_output": False})
-    except ConfigurationError as error:
-        result["message"] = str(error)
-    return result
+    return worker.overlay_report(root, {"input": str(source), "output": str(root / "overlay.pdf"),
+                                        "pages": [1], "keep_output": False})
 
 
 def _discovery_messages():

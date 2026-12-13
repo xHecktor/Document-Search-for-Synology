@@ -260,7 +260,7 @@ class ReadabilityTests(TestCase):
 
             diagnostics.add_listener(record)
             try:
-                with self.assertRaisesRegex(ConfigurationError, 'Zeitlimit erreicht bei Seite 3'):
+                with self.assertRaisesRegex(ConfigurationError, 'time limit reached at page 3'):
                     run_process(command, Path(folder), '', Event(), 3)
                 (Path(folder) / 'synthetic.txt').unlink()
                 if os.name == 'nt':
@@ -300,7 +300,7 @@ class ReadabilityTests(TestCase):
                     pdf(Path(command[-1]), text=True)
                 result = process_pdf(source, root, Config(), READY, Event(), runner=drop)
                 self.assertEqual(result.status, 'error')
-                self.assertIn('Anhänge fehlen', result.message)
+                self.assertIn('attachments are missing', result.message)
                 self.assertFalse(result.output)
 
     def test_filled_form_can_be_flattened_and_xfa_and_portfolios_are_uncheckable(self):
@@ -353,8 +353,8 @@ class ReadabilityTests(TestCase):
 
             result = process_pdf(source, root, Config(), READY, Event(), runner=little_text)
             self.assertEqual(result.status, 'skipped')
-            self.assertIn('Kaum Text erkannt', result.message)
-            self.assertIn('Deutsch (Fraktur)', result.message)
+            self.assertIn('Hardly any text recognized', result.message)
+            self.assertIn('German (Fraktur)', result.message)
             self.assertFalse(result.output)
 
     def test_a1_is_recognized_at_reduced_resolution(self):

@@ -17,7 +17,7 @@ from ..pdf_audit.cache import signature
 from ..pdf_audit.engine import isolated_analysis,network_path,PLACEHOLDER
 from .private_temp import private_directory,protect_directory
 from .replacement import digest,replace_original,ReplacementUnconfirmed
-from .engine import copy_bounded,publish,OcrResult
+from .engine import copy_bounded,publish,OcrResult,skip_message
 
 MAXIMUM=128*1024*1024
 MANIFEST='sds-export.json'
@@ -254,7 +254,8 @@ class ExchangeStore:
             try:
                 permission=(permissions or {}).get(row.source,{})
                 if permission.get('skip_reason'):
-                    result = OcrResult(str(source), status='skipped', message=permission['skip_reason'], mode='external')
+                    result = OcrResult(str(source), status='skipped', message=skip_message(permission['skip_reason']),
+                                       mode='external', reason=permission['skip_reason'])
                     outputs.append(result)
                     on_result(result)
                     continue
