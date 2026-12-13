@@ -10,10 +10,10 @@ gerade gesucht wird.
 
 Eine laufende Suche bricht derselbe Knopf oder Escape ab.
 
-Mit aktivierter Rechtschreibprüfung wartet die Suche beim Abschicken bis zu
-400 ms auf laufende Wortprüfungen. Wenn bis dahin eine eindeutige Korrektur
-vorliegt, sucht die App nach dem korrigierten Wort. Spätere Vorschläge stehen
-im Menü des Worts.
+Beim Klick auf **Suchen** und mit F5 bekommen die beim Tippen gestarteten
+Wortprüfungen bis zu 400 ms Zeit. Enter schließt die Eingabe ab und wartet
+ebenfalls bis zu 400 ms. Eindeutige Korrekturen können so vor dem Suchstart
+übernommen werden. Spätere Vorschläge stehen im Menü des Worts.
 
 ## Suchsprache
 
