@@ -245,7 +245,7 @@ class AcceptanceMetricTests(unittest.TestCase):
                 for mode in ('beside','tabs','auto')])
         self.assertEqual(code,0,[(row.get('fehler')) for row in report['schritte']])
         save.assert_not_called()
-        for row,expected in zip(report['schritte'][1:],[[],['Dokument','Informationen'],['Dokument','Informationen']]):
+        for row,expected in zip(report['schritte'][1:],[[],['Document','Information'],['Document','Information']]):
             self.assertEqual(row['messwerte']['reiter'],expected)
             self.assertLessEqual(row['messwerte']['abstand_oben'],8)
             self.assertEqual(row['messwerte']['vorschaubreite'],600)

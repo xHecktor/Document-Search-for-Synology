@@ -19,21 +19,23 @@ def compare_preview_heads(main, audit):
         raise AssertionError('Die Vorschauköpfe weichen voneinander ab.')
 
 
-def view_entries(menu, level=1):
+def view_entries(menu, level=1, *, structural=False):
     result = []
     for action in menu.actions():
         child = action.menu()
         kind = 'menue' if child else ('abschnitt' if action.text() else 'trenner') if action.isSeparator() else 'aktion'
-        result.append(dict(ebene=level, text=action.text(), art=kind, checkbar=action.isCheckable(),
+        toolbar = child is not None and child.objectName() == 'previewToolbarMenu'
+        text = child.objectName() if toolbar and structural else action.text()
+        result.append(dict(ebene=level, text=text, art=kind, checkbar=action.isCheckable(),
                            angehakt=action.isChecked()))
-        if child and child.title() != 'Werkzeugleiste':
-            result.extend(view_entries(child, level + 1))
+        if child and not toolbar:
+            result.extend(view_entries(child, level + 1, structural=structural))
     return result
 
 
 def check_view_menu(menu, *, audit=False):
-    entries = view_entries(menu)
-    expected = [('Vorschau', 'aktion'), ('', 'trenner'), ('Werkzeugleiste', 'menue')] if audit else [
+    entries = view_entries(menu, structural=True)
+    expected = [('Vorschau', 'aktion'), ('', 'trenner'), ('previewToolbarMenu', 'menue')] if audit else [
         ('Trefferfilter', 'aktion'), ('Dokumentvorschau', 'aktion'), ('', 'trenner'),
         ('Darstellung', 'menue'), ('Sortieren nach', 'menue'), ('In Abschnitte gliedern', 'aktion'),
         ('Ordner vor Dateien', 'aktion'), ('', 'trenner'), ('Vorschau', 'menue'), ('Karte', 'menue'), ('', 'trenner'),
@@ -47,8 +49,8 @@ def check_view_menu(menu, *, audit=False):
         expected_preview = [('Position', 'abschnitt'), ('Rechts', 'aktion'), ('Unten', 'aktion'),
                             ('Standard-Zoom', 'abschnitt'), ('Ganze Seite', 'aktion'),
                             ('Seitenbreite', 'aktion'), ('100 %', 'aktion'), ('', 'trenner'),
-                            ('Dateiinformationen in der Vorschau', 'aktion'), ('Werkzeugleiste', 'menue')]
-        if [(entry['text'], entry['art']) for entry in view_entries(preview)] != expected_preview:
+                            ('Dateiinformationen in der Vorschau', 'aktion'), ('previewToolbarMenu', 'menue')]
+        if [(entry['text'], entry['art']) for entry in view_entries(preview, structural=True)] != expected_preview:
             raise AssertionError('Das Untermenü Vorschau hat eine andere Gliederung.')
         map_menu = next(action.menu() for action in actions if action.text() == 'Karte')
         map_entries = [(entry['text'], entry['art']) for entry in view_entries(map_menu)]
@@ -65,7 +67,7 @@ def check_view_menu(menu, *, audit=False):
                                            'Ordner vor Dateien', 'Dateiinformationen in der Vorschau', 'Folgt Auswahl', 'Nur Ausschnitt'}
     if any(not entry['checkbar'] for entry in entries if entry['text'] in checkable):
         raise AssertionError('Im Menü Ansicht fehlt ein Häkchen.')
-    return entries
+    return view_entries(menu)
 def placement_form_data(placement):
     from PySide6.QtWidgets import QFrame
     from .ui.kit import Button, Form

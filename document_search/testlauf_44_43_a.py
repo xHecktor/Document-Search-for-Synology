@@ -45,9 +45,10 @@ def plain_text(widget):
     return text
 
 
-def measure_dialog(dialog):
+def measure_dialog(dialog, *, include_geometry=False):
     texts = {"fenstertitel": dialog.windowTitle()}
     clipped = []
+    geometry = {}
     outside = []
     for index, widget in enumerate(dialog.findChildren(QWidget)):
         if not widget.isVisibleTo(dialog):
@@ -72,13 +73,20 @@ def measure_dialog(dialog):
             fits = fits and metrics.height() <= rect.height()
         if not fits:
             clipped.append(key)
-    return {
+            if include_geometry:
+                geometry[key] = dict(text=text, width=rect.width(), height=rect.height(),
+                                     advance=metrics.horizontalAdvance(text), font_height=metrics.height(),
+                                     font_spacing=metrics.lineSpacing())
+    result = {
         "texte": texts,
         "texte_ohne_klammern": [key for key, text in texts.items()
                                  if not (text.startswith("[") and text.endswith("]"))],
         "abgeschnitten_ohne_tooltip": clipped,
         "ausserhalb": outside,
     }
+    if include_geometry:
+        result["text_geometrie"] = geometry
+    return result
 
 
 def window_step(runner, step):

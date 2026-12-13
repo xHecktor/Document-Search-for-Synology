@@ -161,10 +161,14 @@ def measured_preview():
     from .testlauf_44_43_a import measure_dialog
 
     clipped = []
+    geometry = {}
     outside = []
 
     def inspect(state, root):
-        result = measure_dialog(root)
+        # Widget creation, font matching and the metadata reflow use queued layout events.
+        QTest.qWait(25)
+        result = measure_dialog(root, include_geometry=True)
+        geometry.update((f"{state}/{key}", value) for key, value in result["text_geometrie"].items())
         clipped.extend(f"{state}/{key}" for key in result["abgeschnitten_ohne_tooltip"])
         outside.extend(f"{state}/{key}" for key in result["ausserhalb"])
 
@@ -173,5 +177,6 @@ def measured_preview():
         "texte": states,
         "texte_ohne_klammern": pseudo_defects(states),
         "abgeschnitten_ohne_tooltip": clipped,
+        "text_geometrie": geometry,
         "ausserhalb": outside,
     }

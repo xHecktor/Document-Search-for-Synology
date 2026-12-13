@@ -206,7 +206,9 @@ class PreviewToolbar(QObject):
             yield
             self.fallback_actions[name]=sub.menuAction()
         yield
-        self.groups_menu=QMenu(ToolbarTexts.tr("Toolbar"),host);self.visibility_actions={}
+        self.groups_menu = QMenu(ToolbarTexts.tr("Toolbar"), host)
+        self.groups_menu.setObjectName("previewToolbarMenu")
+        self.visibility_actions = {}
         yield
         self.group_labels=dict(open=ToolbarTexts.tr("Open"),view=ToolbarTexts.tr("View"),zoom=ToolbarTexts.tr("Zoom"),layout=ToolbarTexts.tr("Page layout"),tool=ToolbarTexts.tr("Tool"),page=ToolbarTexts.tr("Page"),search=ToolbarTexts.tr("Search"),more=ToolbarTexts.tr("More"))
         yield
