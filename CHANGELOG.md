@@ -3,6 +3,11 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.7 (not released yet)
+
+- Close an unresponsive start screen before reporting a data migration error.
+- Submit the latest search text when typing continues during the spelling wait.
+
 ## 0.45.6 (not released yet)
 
 - Use the same spelling wait for the Search button, Enter and the Search shortcut.

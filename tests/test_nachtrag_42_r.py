@@ -118,6 +118,42 @@ class SpellingWayTests(unittest.TestCase):
             finally:
                 release.set()
 
+    def test_enter_submits_the_latest_text_once_after_typing_during_the_wait(self):
+        from threading import Event
+        from unittest.mock import patch
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        from document_search.search import spelling_correction
+        from tests.waiting import wait_for
+
+        runner = window_runner(self, dictionary=True)
+        window = runner.window
+        flow = window.search_flow_part
+        field = window.search_input
+        release = Event()
+        check_word = spelling_correction.word_check
+
+        def delayed(*args, **kwargs):
+            release.wait(5)
+            return check_word(*args, **kwargs)
+
+        with (patch.object(spelling_correction, 'word_check', side_effect=delayed),
+              patch.object(flow, 'execute_query', wraps=flow.execute_query) as dispatch):
+            try:
+                field.setFocus()
+                QTest.keyClicks(field, 'Rechnun')
+                QTest.keyClick(field, Qt.Key.Key_Return)
+                dispatch.assert_not_called()
+                QTest.keyClicks(field, 'g')
+                self.assertEqual(field.text(), 'Rechnung')
+                wait_for(lambda: window.search_state.active is not None,
+                         state=lambda: f'field={field.text()}, spelling={flow.related.enter_waiting_for()}')
+            finally:
+                release.set()
+            wait_for(lambda: flow.related.word_checks().finished_event.is_set() and not window.jobs)
+            dispatch.assert_called_once()
+            self.assertEqual(dispatch.call_args.args[0].text, 'Rechnung')
+
     def test_word_checks_run_one_after_another(self):
         from PySide6.QtCore import QThreadPool
         from document_search.ui.deferred import lane

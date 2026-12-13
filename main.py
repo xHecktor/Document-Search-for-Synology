@@ -330,9 +330,6 @@ def main():
         except (SearchError, OSError, ValueError, sqlite3.Error):
             install_translations(app, application_language())
             closed = START.vor_dialog()
-            if not closed:
-                print('Data migration failed and the start screen is still open.', file=sys.stderr)
-                return 1
             if args.startmessung:
                 startmessung_ausgeben(dialog='Altdaten übernehmen', dialog_um=perf_counter(), startbild_zu=closed)
             from document_search.ui.message_dialog import MessageBox as QMessageBox

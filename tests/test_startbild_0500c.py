@@ -415,22 +415,37 @@ class HauptprozessSchritteTests(unittest.TestCase):
         self.assert_migration_dialog_follows(kanal, bild)
 
     def test_migration_dialog_waits_when_the_start_screen_acknowledges_slowly(self):
+        kanal, bild = self.delayed_splash(1.25)
+        self.assert_migration_dialog_follows(kanal, bild)
+
+    def test_migration_dialog_follows_forced_start_screen_shutdown(self):
+        kanal, bild = self.delayed_splash(60)
+        self.assert_migration_dialog_follows(kanal, bild)
+        self.assertNotEqual(bild.returncode, 0)
+
+    def test_own_unresponsive_start_screen_is_stopped(self):
+        kanal, bild = self.delayed_splash(60)
+        self.assertTrue(kanal.vor_dialog(warten_s=0))
+        self.assertIsNotNone(bild.poll())
+        self.assertNotEqual(bild.returncode, 0)
+
+    def delayed_splash(self, seconds):
         child = (
             "import sys, time\n"
             "for line in sys.stdin:\n"
             "    if line.strip() == 'fertig':\n"
-            "        time.sleep(1.25)\n"
+            "        time.sleep(float(sys.argv[1]))\n"
             "        break\n"
         )
         read, write = os.pipe()
         try:
-            bild = subprocess.Popen([sys.executable, '-c', child], stdin=read, env=environment())
+            bild = subprocess.Popen([sys.executable, '-c', child, str(seconds)], stdin=read, env=environment())
         finally:
             os.close(read)
         kanal = startbild.Kanal(write, prozess=bild)
         self.addCleanup(kanal.schliessen)
         self.addCleanup(self.stop_process, bild)
-        self.assert_migration_dialog_follows(kanal, bild)
+        return kanal, bild
 
     @staticmethod
     def stop_process(process):

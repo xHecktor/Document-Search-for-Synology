@@ -113,7 +113,9 @@ class MeantWords:
         state = self.meant_state()
         if state['replacing']:
             return
-        self.cancel_pending_search()
+        timer = self.__dict__.get('_search_wait_timer')
+        if timer is not None:
+            timer.setProperty('searchEdited', True)
         if not raw.strip():
             state['as_typed'].clear()
             state['replaced'].clear()
@@ -223,8 +225,7 @@ class MeantWords:
         ``meant_state()['enter']``: ``gewartet_ms``, ``fertig`` (alle Wörter geprüft) und ``gestartet``
         (``perf_counter`` beim echten Start der Suche; Bezugszeit für den Testlauf, Runde S-b1)."""
         field = self.controls.search_input
-        if '_search_wait_timer' in self.__dict__:
-            return
+        self.cancel_pending_search()
         if finish_words and hasattr(field, 'finish_all'):
             field.finish_all()
         state = self.meant_state()
@@ -250,7 +251,8 @@ class MeantWords:
         def poll():
             waited = (perf_counter() - began) * 1000
             done = not waiting()
-            if not done and waited < ENTER_WAIT_MS:
+            # Typing keeps the submission and uses the current text at its deadline.
+            if waited < ENTER_WAIT_MS and (not done or timer.property('searchEdited')):
                 return
             self.cancel_pending_search()
             go(waited, done)
