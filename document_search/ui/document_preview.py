@@ -65,6 +65,8 @@ class DocumentPreview(QWidget):
         yield
         from .header_labels import elide_header
         self.pane_header=elide_header(PaneHeader(PreviewTexts.tr("Preview")));self.title=self.pane_header.title;self.title.setTextFormat(Qt.TextFormat.PlainText)
+        self.pane_header.setObjectName("previewHeader")
+        self.title.setObjectName("previewTitle")
         yield
         self.title.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred);self.pane_header.layout().setStretchFactor(self.title,1);self.pane_header.detail.hide();layout.addWidget(self.pane_header)
         yield

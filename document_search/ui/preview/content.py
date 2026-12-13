@@ -118,6 +118,7 @@ class PreviewContent(QObject):
         self.text.set_page_mode(preview.kind == 'text' and preview.awaiting_pages)
         if transition is not None:self.parent().pdf_part.restore_from_text=transition
         self.set_state("laden")
+        self.title.setObjectName("previewFilename")
         self.title.setText(name)
         self.title.setToolTip("")
         notice = ContentTexts.tr("Preparing page view …") if preview.awaiting_pages else preview.notice

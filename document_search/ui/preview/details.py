@@ -148,6 +148,7 @@ class PreviewDetails(QObject):
         self.photo_files = None
         if hasattr(self, 'file_icon_label'):
             self.file_icon_label.hide()
+        self.title.setObjectName("previewTitle")
         self.title.setText(DetailsTexts.tr("Preview"))
         self.metadata.setRowCount(0)
         self.terms = []
@@ -201,6 +202,7 @@ class PreviewDetails(QObject):
         else:
             self._render_fundstelle()
         self.refresh_visibility()
+        self.title.setObjectName("previewFilename")
         self.title.setText(hit.name)
         from ..kit.file_icons import file_kind, file_pixmap
         self.title.setProperty('fileKind',file_kind(hit.extension,is_dir=hit.is_dir))
