@@ -12,6 +12,7 @@ aaqubascy
 abaf
 abbau
 abbauen
+abbrechbare
 abbrechen
 abbruchknopfs
 abbruchknöpfe
@@ -121,6 +122,7 @@ acroform
 across
 activation
 adapters
+addfilterbutton
 addieren
 addimages
 additions
@@ -657,12 +659,14 @@ bereinigten
 bereit
 bereitgestellt
 bereits
+bereitstellen
 berge
 berichtdateien
 berichtordner
 berichtsauswertung
 berichtsordner
 berweisung
+berücksichtigt
 bescheid
 bescheinigng
 bescheinigung
@@ -947,6 +951,7 @@ datavisualizationqmlplugin
 dateiaktion
 dateiaktionen
 dateianfang
+dateianzahl
 dateiendung
 dateigröße
 dateiinformationen
@@ -981,6 +986,7 @@ datentraeger
 datum
 datumsfilter
 dauerhaft
+dauern
 dauert
 dauerte
 davon
@@ -1046,6 +1052,7 @@ desselben
 dessen
 detailbereich
 detaillierte
+deterministic
 deu
 deutlich
 deutsche
@@ -1309,6 +1316,7 @@ einzelnes
 einzelprüfung
 einzeltests
 einziger
+einzugrenzen
 einzutragende
 electron
 elektrizität
@@ -1890,6 +1898,7 @@ gerätetoken
 gerätevertrauen
 gesamtabnahme
 gesamtdauer
+gesamtgröße
 gesamtlauf
 gesamtlänge
 gesamttestlauf
@@ -2054,6 +2063,7 @@ grüße
 gswin
 guards
 guess
+guidance
 gärten
 gäste
 gültig
@@ -2681,6 +2691,7 @@ lived
 lives
 lizenzdatei
 lizenzen
+lizenzinformationen
 lizenztext
 lnk
 loadinglabel
@@ -3096,6 +3107,7 @@ nung
 nur
 nurlaub
 nurlauber
+nutzbare
 nutzen
 nutzer
 nutzerbreiten
@@ -3473,6 +3485,7 @@ quasts
 quell
 quellart
 quellcode
+quellenspezifische
 quellenzeile
 quellreferenzen
 quellstaende
@@ -3623,6 +3636,7 @@ restaurant
 reste
 restzeit
 restzeitangabe
+resultdetailsbutton
 retain
 retaining
 retention
@@ -3775,6 +3789,8 @@ scrollt
 sdaten
 sdevice
 sds
+searchareacompact
+searchbutton
 searchword
 sec
 sechs
@@ -3989,6 +4005,7 @@ spuren
 später
 spätere
 späterer
+spätestens
 spülbecken
 spüle
 spülicht
@@ -4224,6 +4241,7 @@ tastendruck
 tastendrücke
 tasteneingabe
 tastenereignis
+tastenkürzel
 tatsächlich
 tatsächliche
 tatsächlichen
@@ -4400,6 +4418,7 @@ tstate
 tsv
 tuerkis
 turquoise
+twie
 twincombo
 twindate
 txt
@@ -4942,6 +4961,7 @@ woerterbuecher
 woertermenue
 wohin
 wohnung
+wordlink
 wordlist
 wordmenu
 workflow
