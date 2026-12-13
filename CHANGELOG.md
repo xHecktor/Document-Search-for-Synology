@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.11 (not released yet)
+
+- Keep the synthetic error cases of the OCR text snapshot out of the diagnostics, so Testlauf no longer reports them as surface errors.
+
 ## 0.45.10 (not released yet)
 
 - Use English source texts and a German catalog for the OCR windows and the OCR messages (task 43 B5). The German interface is unchanged.
