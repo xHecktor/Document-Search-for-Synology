@@ -1049,6 +1049,7 @@ detaillierte
 deu
 deutlich
 deutsche
+deutschem
 dev
 deviceid
 devicergb
