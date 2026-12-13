@@ -32,6 +32,8 @@ class PreviewTextTests(unittest.TestCase):
             result = measured_preview()
         self.assertEqual(result["texte_ohne_klammern"], {})
         self.assertEqual(result["text_geometrie"], {})
+        self.assertEqual(result["ausserhalb"], [])
+        self.assertGreater(result["ausserhalb_in_bildlaufbereichen"], 0)
 
     def test_preview_source_texts_are_english(self):
         with i18n.using_language(self.app, None):

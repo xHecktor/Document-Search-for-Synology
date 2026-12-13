@@ -11,7 +11,7 @@ from time import monotonic
 from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QFontMetrics, QTextDocument
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QAbstractButton, QLabel, QWidget
+from PySide6.QtWidgets import QApplication, QAbstractButton, QAbstractScrollArea, QLabel, QWidget
 
 from . import __version__, console_process, i18n
 from .config.settings import Config, SettingsStore
@@ -45,18 +45,32 @@ def plain_text(widget):
     return text
 
 
+def _inside_scroll_viewport(widget, root):
+    ancestor = widget.parentWidget()
+    while ancestor is not None and ancestor is not root:
+        area = ancestor.parentWidget()
+        if isinstance(area, QAbstractScrollArea) and area.viewport() is ancestor:
+            return True
+        ancestor = area
+    return False
+
+
 def measure_dialog(dialog, *, include_geometry=False):
     texts = {"fenstertitel": dialog.windowTitle()}
     clipped = []
     geometry = {}
     outside = []
+    scroll_content = 0
     for index, widget in enumerate(dialog.findChildren(QWidget)):
         if not widget.isVisibleTo(dialog):
             continue
         key = widget.objectName() or f"{type(widget).__name__}[{index}]"
         area = widget.rect().translated(widget.mapTo(dialog, QPoint()))
         if not dialog.rect().contains(area):
-            outside.append(key)
+            if _inside_scroll_viewport(widget, dialog):
+                scroll_content += 1
+            else:
+                outside.append(key)
         if not isinstance(widget, (QLabel, QAbstractButton)) or not widget.text():
             continue
         text = texts[key] = plain_text(widget)
@@ -83,6 +97,7 @@ def measure_dialog(dialog, *, include_geometry=False):
                                  if not (text.startswith("[") and text.endswith("]"))],
         "abgeschnitten_ohne_tooltip": clipped,
         "ausserhalb": outside,
+        "ausserhalb_in_bildlaufbereichen": scroll_content,
     }
     if include_geometry:
         result["text_geometrie"] = geometry
@@ -106,7 +121,7 @@ def window_step(runner, step):
         runner.extra.update(fenster=name, sprache="pseudo" if pseudo else "de")
         if pseudo:
             runner.extra.update(result)
-            if result["texte_ohne_klammern"] or result["abgeschnitten_ohne_tooltip"]:
+            if any(result[key] for key in ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")):
                 raise AssertionError("Die Pseudosprache hat Beanstandungen in der Vorschau.")
         else:
             expected = german_reference()
