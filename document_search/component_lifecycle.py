@@ -15,6 +15,7 @@ import threading
 
 from .errors import ConfigurationError,UserCancelled
 from .external_tools import OFFICE_ID,ToolInfo,stamp
+from .tool_states import has_source
 from .ocr.tools import TESS_ID
 from .ocr.tool_models import safe_path
 from .tool_usage import updating
@@ -92,13 +93,13 @@ def prepare_removal(provider,event):
     info=provider.probe(event,updates=False)
     if not info.installed:raise ConfigurationError('Keine installierte Komponente bestätigt.')
     key=info.identifier
-    if key in {'libreoffice','tesseract'} and info.source=='WinGet-Zuordnung' and info.validated:
+    if key in {'libreoffice','tesseract'} and has_source(info,'winget_bound') and info.validated:
         package=OFFICE_ID if key=='libreoffice' else TESS_ID
         command=('winget','uninstall','--id',package,'--exact','--source','winget','--interactive','--disable-interactivity')
         from .installation_scope import scope_arguments
         command+=scope_arguments(info.scope)
         return RemovalPlan(info,'winget',command,explanation='Systemweit verwendbares Programm über die eindeutig zugeordnete Windows-Paketverwaltung entfernen. Andere Anwendungen können es ebenfalls benötigen. Einstellungen und separate Sprachmodelle bleiben erhalten. Administratorrechte können erforderlich sein; Abbruch im Windows-Setup beendet die Deinstallation.')
-    if key=='ocrmypdf' and owned_uv(info) and info.source.startswith('Isoliertes uv-Tool'):
+    if key=='ocrmypdf' and owned_uv(info) and has_source(info,'uv','uv_pinned'):
         uv=provider.uv_path(event)
         if uv:return RemovalPlan(info,'uv',(str(uv),'--no-config','tool','uninstall','ocrmypdf'),explanation='Nur die durch diese App neu eingerichtete isolierte OCRmyPDF-Toolumgebung entfernen. App-Python, fremde Umgebungen, Tesseract und separate Sprachmodelle bleiben erhalten. Keine pauschale Entfernung gemeinsam genutzter Pakete.')
     if key=='paddleocr':

@@ -74,6 +74,10 @@ def file_timeout(cap, pages):
     return min(cap, OCR_BASE_SECONDS + OCR_SECONDS_PER_PAGE * pages)
 
 
+# Result status for files left unchanged; a key, not display text.
+SKIPPED = 'skipped'
+
+
 @dataclass(frozen=True)
 class OcrResult:
     source: str
@@ -326,7 +330,7 @@ def process_pdf(*args, **kwargs):
             return _process_pdf(*args, **kwargs)
     except ConfigurationError as error:
         source=args[0] if args else kwargs.get('source','')
-        return OcrResult(str(source),status='skipped',message=str(error))
+        return OcrResult(str(source),status=SKIPPED,message=str(error))
 
 
 def pdf_flow(
@@ -370,24 +374,24 @@ def pdf_flow(
         if cancelled.is_set():
             raise UserCancelled()
         if not tools.ready:
-            return OcrResult(str(source), status="skipped", message=tools.message)
+            return OcrResult(str(source), status=SKIPPED, message=tools.message)
         if network_path(source) and not allow_smb:
             return OcrResult(
                 str(source),
-                status="skipped",
+                status=SKIPPED,
                 message=OcrEngineTexts.tr("SMB processing is not explicitly enabled."),
             )
         info = source.stat(follow_symlinks=False)
         if getattr(info, "st_file_attributes", 0) & PLACEHOLDER:
             return OcrResult(
                 str(source),
-                status="skipped",
+                status=SKIPPED,
                 message=OcrEngineTexts.tr("Online placeholder; it is not downloaded."),
             )
         if source.is_symlink() or source.resolve().parent != source.parent.resolve():
             return OcrResult(
                 str(source),
-                status="skipped",
+                status=SKIPPED,
                 message=OcrEngineTexts.tr("File links are not followed automatically."),
             )
         if (
@@ -395,7 +399,7 @@ def pdf_flow(
         ) and not allow_smb:
             return OcrResult(
                 str(source),
-                status="skipped",
+                status=SKIPPED,
                 message=OcrEngineTexts.tr("SMB processing is not explicitly enabled."),
             )
         destination_info = destination.stat(follow_symlinks=False)
@@ -438,25 +442,25 @@ def pdf_flow(
             while checked.protection == 'password' and allow_unprotected_output and request_password is not None:
                 password = request_password(str(source))
                 if password is None:
-                    return OcrResult(str(source), status='skipped', message=skip_message('protected'), reason='protected')
+                    return OcrResult(str(source), status=SKIPPED, message=skip_message('protected'), reason='protected')
                 checked = analyzer(input_file, cancelled, password=password)
             from .pages import selected_pages,page_argument
             chosen_pages=selected_pages(pages,checked.pages)
             mismatch = set(selected_pages(mismatch_pages, checked.pages) or ()) if checked.pages else set()
             if mismatch and signature(info, source) != compared_identity:
-                return OcrResult(str(source), status='skipped',
+                return OcrResult(str(source), status=SKIPPED,
                                  message=OcrEngineTexts.tr("The file was changed since the text comparison. Check it again."))
             if mode=="auto":mode="mixed" if checked.status=="partial" else "missing"
             if checked.status == "uncheckable":
                 if checked.protection == 'certificate':
-                    return OcrResult(str(source), status="skipped", message=skip_message('certificate'), reason='certificate')
-                return OcrResult(str(source), status="skipped", message=checked.reason)
+                    return OcrResult(str(source), status=SKIPPED, message=skip_message('certificate'), reason='certificate')
+                return OcrResult(str(source), status=SKIPPED, message=checked.reason)
             if checked.restricted and not allow_restricted:
                 if request_password is not None:
-                    return OcrResult(str(source), status='skipped', message=skip_message('protected'), reason='protected')
+                    return OcrResult(str(source), status=SKIPPED, message=skip_message('protected'), reason='protected')
                 raise ConfigurationError(OcrEngineTexts.tr("Editing/copying restrictions: file-specific approval missing."))
             if checked.signed and not allow_signed:
-                return OcrResult(str(source), status="skipped", message=skip_message('protected'), reason='protected')
+                return OcrResult(str(source), status=SKIPPED, message=skip_message('protected'), reason='protected')
             if checked.signed and not tools.invalidate_signatures:
                 raise ConfigurationError(OcrEngineTexts.tr("This OCRmyPDF version does not support the confirmed removal of signatures."))
             if checked.encrypted and not allow_unprotected_output:
@@ -464,10 +468,10 @@ def pdf_flow(
             chosen = set(chosen_pages or range(1, checked.pages + 1))
             flattened = chosen & set(checked.form_pages) if flatten_forms and not replace_source else set()
             if checked.status == "text" and mode != "redo" and not (flattened or mismatch or checked.scant_scan):
-                return OcrResult(str(source), status="skipped", message=skip_message('searchable'), pages=checked.pages,
+                return OcrResult(str(source), status=SKIPPED, message=skip_message('searchable'), pages=checked.pages,
                                  reason='searchable')
             if checked.attachments and replace_source and not allow_attachment_replace:
-                return OcrResult(str(source), status='skipped',
+                return OcrResult(str(source), status=SKIPPED,
                                  message=OcrEngineTexts.tr("Skipped: original with attachments not approved"))
             unreadable = chosen & (set(checked.unreadable) | mismatch)
             scant_scan = chosen & set(checked.scant_scan)
@@ -492,13 +496,13 @@ def pdf_flow(
             regular -= large_overlay
             skipped_unreadable = False
             if skipped_unreadable and not (regular or large_overlay or flattened):
-                return OcrResult(str(source), status='skipped', message=unreadable_skipped())
+                return OcrResult(str(source), status=SKIPPED, message=unreadable_skipped())
             scant_overlay = scant_scan if text_layer else set()
             if scant_scan and not (scant_overlay or regular or unreadable or large_overlay or flattened):
-                return OcrResult(str(source), status='skipped',
+                return OcrResult(str(source), status=SKIPPED,
                                  message=OcrEngineTexts.tr("Skipped: a scan with little text needs Tesseract with textonly_pdf."))
             if not (regular or unreadable or scant_overlay or large_overlay or flattened):
-                return OcrResult(str(source), status="skipped",
+                return OcrResult(str(source), status=SKIPPED,
                                  message=OcrEngineTexts.tr("No confirmed image-based pages without text."), pages=checked.pages)
             if mode == "missing" and checked.status == "partial":
                 raise ConfigurationError(OcrEngineTexts.tr("Mixed document: choose “Add missing text”."))
@@ -705,7 +709,7 @@ def pdf_flow(
                 message = OcrEngineTexts.tr("Hardly any text recognized (handwriting, very faint or coarse original?)")
                 if fraktur:
                     message += ' · ' + OcrEngineTexts.tr("Check the language pack “German (Fraktur)” (deu_latf).")
-                return OcrResult(str(source), status='skipped', message=message, weak_pages=weak)
+                return OcrResult(str(source), status=SKIPPED, message=message, weak_pages=weak)
             if flattened and not output_file.exists():
                 output_file = input_file
             if cancelled.is_set():
@@ -800,8 +804,7 @@ def pdf_flow(
         diagnostics.failure("ocr", error)
         return OcrResult(
             str(source),
-            message=OcrEngineTexts.tr("OCR failed. Check the file, destination permissions and installation. "
-                                      "Existing backups are kept."),
+            message=OcrEngineTexts.tr("OCR failed. Check the file, destination permissions and installation. Existing backups are kept."),
         )
     finally:
         password = None

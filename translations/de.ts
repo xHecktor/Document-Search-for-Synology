@@ -2,6 +2,629 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de" sourcelanguage="en">
 <context>
+    <name>AbbyyBatchTexts</name>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="68"/>
+        <source>ABBYY task not ready: %1</source>
+        <translation>ABBYY-Aufgabe nicht einsatzbereit: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="68"/>
+        <source>No valid task selected</source>
+        <translation>Keine gültige Aufgabe gewählt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="69"/>
+        <source>The ABBYY task changed since the confirmation. Check and confirm it again before a new job.</source>
+        <translation>ABBYY-Aufgabe seit der Bestätigung geändert. Vor einem neuen Auftrag erneut prüfen und bestätigen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="88"/>
+        <source>The ABBYY task changed since the preparation. No handoff.</source>
+        <translation>ABBYY-Aufgabe seit der Vorbereitung geändert. Keine Übergabe.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="92"/>
+        <source>Unexpected name collision. No foreign file was overwritten.</source>
+        <translation>Unerwartete Namenskollision. Keine fremde Datei überschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="95"/>
+        <source>Handed over to ABBYY, waiting for the next cycle (up to 1 min)</source>
+        <translation>An ABBYY übergeben, wartet auf den nächsten Takt (bis zu 1 min)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="101"/>
+        <source>Cancellation requested. A job ABBYY has already read finishes outside the app; late results are discarded.</source>
+        <translation>Abbruch angefordert. Ein bereits von ABBYY gelesener Auftrag wird extern beendet; späte Ergebnisse werden verworfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="131"/>
+        <source>The ABBYY output has the unexpected suffix (2). Not taken over.</source>
+        <translation>ABBYY-Ausgabe hat den unerwarteten Zusatz (2). Keine Übernahme.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="136"/>
+        <source>The ABBYY output exceeds the size limit.</source>
+        <translation>ABBYY-Ausgabe überschreitet das Größenlimit.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="156"/>
+        <source>The ABBYY output is not completely readable, has a different page count or no text layer.</source>
+        <translation>ABBYY-Ausgabe ist nicht vollständig lesbar, hat eine andere Seitenzahl oder keine Textebene.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="158"/>
+        <source>The file handed over to ABBYY was changed. Not taken over.</source>
+        <translation>Die übergebene ABBYY-Datei wurde verändert. Keine Übernahme.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="161"/>
+        <source>Hot Folder did not pick up the file. Is the task %1 started?</source>
+        <translation>Hot Folder hat die Datei nicht abgeholt. Ist die Aufgabe %1 gestartet?</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="167"/>
+        <source>ABBYY time limit reached.</source>
+        <translation>ABBYY-Zeitlimit erreicht.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="169"/>
+        <source>In progress</source>
+        <translation>In Bearbeitung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_batch.py" line="186"/>
+        <source>ABBYY usage is not clearly confirmed by the log. Reserved pages stay counted as a precaution.</source>
+        <translation>ABBYY-Verbrauch aus dem Log nicht eindeutig bestätigt. Reservierte Seiten bleiben vorsorglich angerechnet.</translation>
+    </message>
+</context>
+<context>
+    <name>AbbyyTaskTexts</name>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="67"/>
+        <source>Does not fit (%1)</source>
+        <translation>Passt nicht (%1)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="68"/>
+        <source>Unknown</source>
+        <translation>Unbekannt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="68"/>
+        <source>Ready</source>
+        <translation>Bereit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="73"/>
+        <source>unknown</source>
+        <translation>unbekannt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="75"/>
+        <source>MRC on, JPEG %1</source>
+        <extracomment>%1 is the JPEG quality from 0 to 100.</extracomment>
+        <translation>MRC an, JPEG %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="75"/>
+        <source>MRC off, JPEG %1</source>
+        <translation>MRC aus, JPEG %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="115"/>
+        <source>There is not exactly one save step</source>
+        <translation>Es ist nicht genau ein Speicherschritt vorhanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="124"/>
+        <source>The input folder is missing or ambiguous</source>
+        <translation>Eingabeordner fehlt oder ist mehrdeutig</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="125"/>
+        <source>The output folder is missing or ambiguous</source>
+        <translation>Ausgabeordner fehlt oder ist mehrdeutig</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="133"/>
+        <source>The task file is damaged or has an unknown structure</source>
+        <translation>Aufgabendatei ist beschädigt oder hat einen unbekannten Aufbau</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="146"/>
+        <source>Too many Hot Folder tasks. No handoff.</source>
+        <translation>Zu viele Hot-Folder-Aufgaben. Keine Übergabe.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="149"/>
+        <source>The task name is ambiguous</source>
+        <translation>Aufgabenname ist mehrdeutig</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="160"/>
+        <source>Folder is missing</source>
+        <translation>Ordner fehlt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="161"/>
+        <source>The folder is not completely available locally</source>
+        <translation>Ordner ist nicht vollständig lokal verfügbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="168"/>
+        <source>Read check failed</source>
+        <translation>Leseprüfung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="180"/>
+        <source>The output is inside the input or identical to it</source>
+        <translation>Ausgabe liegt im Eingang oder ist mit ihm identisch</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="181"/>
+        <source>Input is not completely readable and writable locally</source>
+        <translation>Eingang ist nicht vollständig lokal les- und schreibbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="181"/>
+        <source>Output is not completely readable and writable locally</source>
+        <translation>Ausgabe ist nicht vollständig lokal les- und schreibbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="184"/>
+        <source>The folders are not unambiguously local and absolute</source>
+        <translation>Ordner sind nicht eindeutig lokal und absolut</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="185"/>
+        <source>HotFolder.exe is not running</source>
+        <translation>HotFolder.exe läuft nicht</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="193"/>
+        <source>Task file %1 is damaged. Hot Folder may not start with it. Back it up and remove it while Hot Folder is closed.</source>
+        <extracomment>%1 is a task file name.</extracomment>
+        <translation>Aufgabendatei %1 ist beschädigt. Hot Folder startet damit eventuell nicht. Bei beendetem Hot Folder sichern und entfernen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="208"/>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="217"/>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="227"/>
+        <source>Not stated</source>
+        <translation>Nicht ausgewiesen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="210"/>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="218"/>
+        <source>No task selected</source>
+        <translation>Keine Aufgabe gewählt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="216"/>
+        <source>are not processed</source>
+        <extracomment>Kept as one sentence after the setting name “Subfolders”.</extracomment>
+        <translation>werden nicht mitverarbeitet</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="217"/>
+        <source>are processed; the app export is flat</source>
+        <translation>werden mitverarbeitet; App-Export ist flach</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="218"/>
+        <source>Task</source>
+        <translation>Aufgabe</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="219"/>
+        <source>Input</source>
+        <translation>Eingang</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="219"/>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="220"/>
+        <source>Missing</source>
+        <translation>Fehlt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="220"/>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="224"/>
+        <source>Output</source>
+        <translation>Ausgabe</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="221"/>
+        <source>Schedule</source>
+        <translation>Zeitplan</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="221"/>
+        <source>Every minute</source>
+        <translation>Jede Minute</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="222"/>
+        <source>Subfolders</source>
+        <translation>Unterordner</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="223"/>
+        <source>Splitting</source>
+        <translation>Aufteilung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="223"/>
+        <source>One document per file</source>
+        <translation>Ein Dokument je Datei</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="224"/>
+        <source>Searchable PDF, image over text</source>
+        <translation>Durchsuchbares PDF, Bild über Text</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="225"/>
+        <source>Output name</source>
+        <translation>Ausgabename</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="225"/>
+        <source>same as source file</source>
+        <translation>wie Quelldatei</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="226"/>
+        <source>Post-processing</source>
+        <translation>Nachbearbeitung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="226"/>
+        <source>none</source>
+        <translation>keine</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="227"/>
+        <source>OCR languages</source>
+        <translation>OCR-Sprachen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="228"/>
+        <source>Image compression</source>
+        <translation>Bildkompression</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="228"/>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="230"/>
+        <source>Not confirmed</source>
+        <translation>Nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="230"/>
+        <source>Quota</source>
+        <extracomment>%1 counts pages used by the app in the last 30 days.</extracomment>
+        <translation>Kontingent</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_tasks.py" line="230"/>
+        <source>%1 of 5000 pages in 30 days</source>
+        <translation>%1 von 5000 Seiten in 30 Tagen</translation>
+    </message>
+</context>
+<context>
+    <name>AbbyyTexts</name>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="72"/>
+        <source>No Hot Folder task selected</source>
+        <translation>Keine Hot-Folder-Aufgabe gewählt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="77"/>
+        <source>Not confirmed</source>
+        <translation>Nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="78"/>
+        <source>Hot Folder task</source>
+        <translation>Hot-Folder-Aufgabe</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="78"/>
+        <source>None selected</source>
+        <translation>Keine gewählt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="79"/>
+        <source>Input</source>
+        <translation>Eingang</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="79"/>
+        <source>Output</source>
+        <translation>Ausgabe</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="82"/>
+        <source>%1 of 5000 pages</source>
+        <extracomment>%1 counts pages used by the app in the last 30 days.</extracomment>
+        <translation>%1 von 5000 Seiten</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="86"/>
+        <source>Hot Folder tasks and usage cannot be checked completely.</source>
+        <translation>Hot-Folder-Aufgaben und Verbrauch sind nicht vollständig prüfbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="87"/>
+        <location filename="../document_search/ocr/abbyy.py" line="88"/>
+        <source>Not detected</source>
+        <translation>Nicht erkannt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="97"/>
+        <source>Waiting</source>
+        <translation>Wartend</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="97"/>
+        <source>Handed over for processing</source>
+        <translation>Zur Verarbeitung übergeben</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="97"/>
+        <source>In progress</source>
+        <translation>In Bearbeitung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="98"/>
+        <source>Completed</source>
+        <translation>Abgeschlossen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="98"/>
+        <source>Failed</source>
+        <translation>Fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy.py" line="98"/>
+        <source>Cancellation requested</source>
+        <translation>Abbruch angefordert</translation>
+    </message>
+</context>
+<context>
+    <name>AbbyyUsageTexts</name>
+    <message>
+        <location filename="../document_search/ocr/abbyy_usage.py" line="21"/>
+        <source>The local application folder for ABBYY usage is missing.</source>
+        <translation>Lokaler Anwendungsordner für ABBYY-Verbrauch fehlt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_usage.py" line="43"/>
+        <source>ABBYY usage cannot be read reliably. No handoff.</source>
+        <translation>ABBYY-Verbrauch ist nicht verlässlich lesbar. Keine Übergabe.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_usage.py" line="52"/>
+        <source>ABBYY page reserve exceeded: %1 counted, %2 requested, limit %3. No handoff.</source>
+        <translation>ABBYY-Seitenreserve überschritten: %1 angerechnet, %2 angefordert, Grenze %3. Keine Übergabe.</translation>
+    </message>
+</context>
+<context>
+    <name>AbbyyValueTexts</name>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="10"/>
+        <source>The app does not know this value yet; the handoff may still work.</source>
+        <translation>Diesen Wert kennt die App noch nicht; die Übergabe kann trotzdem funktionieren.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="15"/>
+        <source>Schedule</source>
+        <translation>Zeitplan</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="15"/>
+        <source>Every minute</source>
+        <translation>Jede Minute</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="15"/>
+        <source>Once</source>
+        <translation>Einmal</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="15"/>
+        <source>In the task: schedule “Every minute”.</source>
+        <translation>In der Aufgabe: Zeitplan „Jede Minute“.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="16"/>
+        <source>Input</source>
+        <translation>Eingang</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="16"/>
+        <source>Local folder</source>
+        <translation>Lokaler Ordner</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="16"/>
+        <source>In the task: choose a local input folder.</source>
+        <translation>In der Aufgabe: lokalen Eingangsordner auswählen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="17"/>
+        <source>Subfolders</source>
+        <translation>Unterordner</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="17"/>
+        <source>Do not process</source>
+        <translation>Nicht mitverarbeiten</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="17"/>
+        <source>Process</source>
+        <translation>Mitverarbeiten</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="17"/>
+        <source>In the task: do not process subfolders.</source>
+        <translation>In der Aufgabe: Unterordner nicht mitverarbeiten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="18"/>
+        <source>Splitting</source>
+        <translation>Aufteilung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="18"/>
+        <source>One document per file</source>
+        <translation>Ein Dokument je Datei</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="18"/>
+        <source>One document for all files</source>
+        <translation>Ein Dokument für alle Dateien</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="18"/>
+        <source>In the task: one document per file.</source>
+        <translation>In der Aufgabe: Ein Dokument je Datei.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="19"/>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="19"/>
+        <source>Word (DOCX)</source>
+        <translation>Word (DOCX)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="19"/>
+        <source>Excel (XLSX)</source>
+        <translation>Excel (XLSX)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="19"/>
+        <source>Rich Text (RTF)</source>
+        <translation>Rich Text (RTF)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="19"/>
+        <source>Text (TXT)</source>
+        <translation>Text (TXT)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="19"/>
+        <source>In the task: format “Searchable PDF”, text under the page image.</source>
+        <translation>In der Aufgabe: Format „Durchsuchbares PDF“, Text unter dem Seitenbild.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="20"/>
+        <source>PDF format</source>
+        <translation>PDF-Format</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="20"/>
+        <source>Searchable PDF</source>
+        <translation>Durchsuchbares PDF</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="20"/>
+        <source>In the task: searchable PDF.</source>
+        <translation>In der Aufgabe: Durchsuchbares PDF.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="21"/>
+        <source>PDF text layer</source>
+        <translation>PDF-Textebene</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="21"/>
+        <source>Image over text</source>
+        <translation>Bild über Text</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="21"/>
+        <source>Text over image</source>
+        <translation>Text über Bild</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="21"/>
+        <source>Text only</source>
+        <translation>Nur Text</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="21"/>
+        <source>Image only</source>
+        <translation>Nur Bild</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="21"/>
+        <source>In the task: text under the page image.</source>
+        <translation>In der Aufgabe: Text unter dem Seitenbild.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="22"/>
+        <source>Output name</source>
+        <translation>Ausgabename</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="22"/>
+        <source>Same as source file</source>
+        <translation>Wie Quelldatei</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="22"/>
+        <source>Date and name</source>
+        <translation>Datum und Name</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="22"/>
+        <source>In the task: output name same as source file.</source>
+        <translation>In der Aufgabe: Ausgabename wie Quelldatei.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="28"/>
+        <source>%1: Unknown (%2). %3</source>
+        <extracomment>%1 names a task setting, %2 is the value read from the task file, %3 the notice about unknown values.</extracomment>
+        <translation>%1: Unbekannt (%2). %3</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="41"/>
+        <source>%1 is missing. %2</source>
+        <translation>%1 fehlt. %2</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="46"/>
+        <source>%1: %2. %3</source>
+        <translation>%1: %2. %3</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="50"/>
+        <source>PDF options</source>
+        <translation>PDF-Optionen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="50"/>
+        <source>JPEG quality</source>
+        <translation>JPEG-Qualität</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="58"/>
+        <source>Confirmed in a test (%1)</source>
+        <translation>Im Test bestätigt (%1)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/abbyy_values.py" line="59"/>
+        <source>Unknown (%1)</source>
+        <translation>Unbekannt (%1)</translation>
+    </message>
+</context>
+<context>
     <name>AboutTexts</name>
     <message>
         <location filename="../document_search/ui/navigation.py" line="24"/>
@@ -23,6 +646,99 @@
         <location filename="../document_search/ui/navigation.py" line="246"/>
         <source>About …</source>
         <translation>Über …</translation>
+    </message>
+</context>
+<context>
+    <name>AuditOcrTexts</name>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="29"/>
+        <source>Searchable</source>
+        <translation>Durchsuchbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="30"/>
+        <source>Partly searchable</source>
+        <translation>Teilweise durchsuchbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="31"/>
+        <source>No extractable text</source>
+        <translation>Kein extrahierbarer Text</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="32"/>
+        <source>Not checkable</source>
+        <translation>Nicht prüfbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="37"/>
+        <source>Resume OCR</source>
+        <translation>OCR fortsetzen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="41"/>
+        <source>Cannot be changed during the check or OCR processing.</source>
+        <translation>Während der Prüfung oder OCR-Verarbeitung nicht änderbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="93"/>
+        <source>Set up OCR</source>
+        <translation>OCR einrichten</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="94"/>
+        <source>Open the optional OCR setup in the main window.</source>
+        <translation>Die optionale OCR-Einrichtung im Hauptfenster öffnen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="105"/>
+        <source>Explicitly select PDF files in the check results.</source>
+        <translation>PDF-Dateien in den Prüfergebnissen ausdrücklich auswählen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="114"/>
+        <source>Choose at least one language.</source>
+        <translation>Mindestens eine Sprache wählen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="126"/>
+        <source>Checking OCR programs …</source>
+        <translation>OCR-Programme werden geprüft …</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="245"/>
+        <source>Another OCR job is active.</source>
+        <translation>Ein anderer OCR-Auftrag ist aktiv.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="258"/>
+        <source>The OCR queue could not be saved. %1</source>
+        <translation>OCR-Warteschlange konnte nicht gespeichert werden. %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="339"/>
+        <source>No job that can be cancelled is running.</source>
+        <translation>Es läuft kein abbrechbarer Auftrag.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="342"/>
+        <source>Checking programs …</source>
+        <translation>Programme werden geprüft …</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="366"/>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="370"/>
+        <source>%1 of %2 OCR files processed</source>
+        <translation>%1 von %2 OCR-Dateien verarbeitet</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/pdf_audit_ocr.py" line="380"/>
+        <source>The OCR file cannot be opened.</source>
+        <translation>OCR-Datei kann nicht geöffnet werden.</translation>
     </message>
 </context>
 <context>
@@ -328,17 +1044,17 @@
 <context>
     <name>DiagnosisShareTexts</name>
     <message>
-        <location filename="../document_search/ui/settings_diagnosis.py" line="55"/>
+        <location filename="../document_search/ui/settings_diagnosis.py" line="56"/>
         <source>Share diagnosis</source>
         <translation>Diagnose teilen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/settings_diagnosis.py" line="67"/>
+        <location filename="../document_search/ui/settings_diagnosis.py" line="68"/>
         <source>Share in full (with file names, paths and search words)</source>
         <translation>Vollständig teilen (mit Dateinamen, Pfaden und Suchwörtern)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/settings_diagnosis.py" line="72"/>
+        <location filename="../document_search/ui/settings_diagnosis.py" line="73"/>
         <source>From the log of the last 7 days. Share diagnosis copies state, errors and app version without credentials. File names, paths, search words, host names and user names are replaced unless you choose to share in full.</source>
         <translation>Aus dem Protokoll der letzten 7 Tage. „Diagnose teilen“ kopiert Zustand, Fehler und App-Version ohne Zugangsdaten. Dateinamen, Pfade, Suchwörter, Hostnamen und Benutzer werden ersetzt, außer bei „Vollständig teilen“.</translation>
     </message>
@@ -1027,7 +1743,7 @@ Erkennung offen</translation>
     </message>
     <message>
         <location filename="../document_search/ui/ocr_decision.py" line="24"/>
-        <location filename="../document_search/ui/ocr_decision.py" line="42"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="41"/>
         <source>Search finds the words.</source>
         <translation>Suche findet die Wörter.</translation>
     </message>
@@ -1037,52 +1753,52 @@ Erkennung offen</translation>
         <translation>Der unlesbare Text bleibt unsichtbar erhalten. Kopieren oder Vorlesen in anderen Programmen liefert den erkannten Text zusammen mit Steuerzeichen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="32"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="31"/>
         <source>Repair the character mapping</source>
         <translation>Zuordnung reparieren</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="33"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="32"/>
         <source>Text stays copyable; images and original fonts are kept.</source>
         <translation>Texte bleiben kopierbar, Bilder und ursprüngliche Schriften bleiben erhalten.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="34"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="33"/>
         <source>Pages with an uncertain mapping get an additional text layer.</source>
         <translation>Seiten mit unsicherer Zuordnung bekommen eine zusätzliche Textebene.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="40"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="39"/>
         <source>Rebuild pages as images</source>
         <translation>Seiten als Bild neu aufbauen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="41"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="40"/>
         <source>Unreadable text is removed; copying returns only the recognized text.</source>
         <translation>Unlesbarer Text wird entfernt, Kopieren liefert nur den erkannten Text.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="43"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="42"/>
         <source>Pages become images: the file grows considerably (sample manual with 16 pages: 8.9 instead of 0.3 MB), text looks softer when zoomed in, links and form fields are lost.</source>
         <translation>Seiten werden zu Bildern: Datei deutlich größer (Beispielhandbuch mit 16 Seiten: 8,9 statt 0,3 MB), Schrift beim Hineinzoomen weicher, Links und Formularfelder gehen verloren.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="59"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="57"/>
         <source>Text not readable</source>
         <translation>Text nicht lesbar</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="60"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="58"/>
         <source>Text differs from the page image</source>
         <translation>Text weicht vom Seitenbild ab</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="61"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="59"/>
         <source>Confirm OCR job</source>
         <translation>OCR-Auftrag bestätigen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ui/ocr_decision.py" line="65"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="63"/>
         <source>1 PDF (%n page(s)) looks correct, but its text cannot be read.</source>
         <translation>
             <numerusform>1 PDF (%n Seite) sieht richtig aus, sein Text lässt sich aber nicht lesen.</numerusform>
@@ -1090,17 +1806,17 @@ Erkennung offen</translation>
         </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="67"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="65"/>
         <source>%1 PDFs (%2 pages) look correct, but their text cannot be read.</source>
         <translation>%1 PDFs (%2 Seiten) sehen richtig aus, ihr Text lässt sich aber nicht lesen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="70"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="68"/>
         <source>The embedded fonts have no mapping to letters: extracting them yields only control characters. Search (Universal Search and this app) finds nothing in them, and copying returns garbled characters. The visible letters are themselves the broken text, so it cannot simply be replaced.</source>
         <translation>Die eingebetteten Schriften haben keine Zuordnung zu Buchstaben: Beim Auslesen entstehen nur Steuerzeichen. Die Suche (Universal Search und diese App) findet darin nichts, Kopieren liefert Zeichensalat. Die sichtbaren Buchstaben sind selbst der kaputte Text, deshalb lässt er sich nicht einfach austauschen.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ui/ocr_decision.py" line="75"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="71"/>
         <source>1 PDF (%n page(s)) looks correct, but its text does not match the page image (wrongly mapped font or faulty earlier text recognition).</source>
         <translation>
             <numerusform>1 PDF (%n Seite) sieht richtig aus, sein Text passt aber nicht zum Seitenbild (falsch zugeordnete Schrift oder fehlerhafte frühere Texterkennung).</numerusform>
@@ -1108,47 +1824,47 @@ Erkennung offen</translation>
         </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="78"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="73"/>
         <source>%1 PDFs (%2 pages) look correct, but their text does not match the page image (wrongly mapped font or faulty earlier text recognition).</source>
         <translation>%1 PDFs (%2 Seiten) sehen richtig aus, ihr Text passt aber nicht zum Seitenbild (falsch zugeordnete Schrift oder fehlerhafte frühere Texterkennung).</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="81"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="75"/>
         <source>Search does not find the visible words.</source>
         <translation>Die Suche findet die sichtbaren Wörter nicht.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="85"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="79"/>
         <source>Start OCR</source>
         <translation>OCR starten</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="99"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="93"/>
         <source>“Overlay a text layer” needs Tesseract with a text-only layer, which is not ready here. The selected OCR engine recognizes the pages.</source>
         <translation>„Textebene darüberlegen“ braucht Tesseract mit reiner Textebene; das ist hier nicht bereit. Die Seiten erkennt die gewählte OCR-Engine.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="102"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="95"/>
         <source>Only pages with unreadable or differing text are affected.</source>
         <translation>Nur Seiten mit unlesbarem oder abweichendem Text sind betroffen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="103"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="96"/>
         <source>Only pages with unreadable text are affected.</source>
         <translation>Nur Seiten mit unlesbarem Text sind betroffen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="105"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="98"/>
         <source>Readable pages stay unchanged. With “Replace original”, a backup is created as always.</source>
         <translation>Lesbare Seiten bleiben unverändert. Bei „Original ersetzen“ wird wie immer eine Sicherung angelegt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="107"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="100"/>
         <source>Job and destination</source>
         <translation>Auftrag und Ablage</translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ui/ocr_decision.py" line="109"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="102"/>
         <source>Form values (%n PDF(s))</source>
         <translation>
             <numerusform>Formularwerte (%n PDF)</numerusform>
@@ -1156,22 +1872,22 @@ Erkennung offen</translation>
         </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="110"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="103"/>
         <source>Form values are not in the page text; search does not find entries.</source>
         <translation>Formularwerte nicht im Seitentext, Suche findet Eingaben nicht.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="112"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="105"/>
         <source>Choose an OCR copy to merge form values into the page.</source>
         <translation>Wähle eine OCR-Kopie, um Formularwerte in die Seite zu übernehmen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="114"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="107"/>
         <source>Merge form values into the page</source>
         <translation>Formularwerte in die Seite übernehmen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ui/ocr_decision.py" line="116"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="109"/>
         <source>Attachments (%n PDF(s))</source>
         <translation>
             <numerusform>Anhänge (%n PDF)</numerusform>
@@ -1179,17 +1895,17 @@ Erkennung offen</translation>
         </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="117"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="110"/>
         <source>The app checks the names and contents of all attachments before saving.</source>
         <translation>Die App prüft Namen und Inhalt aller Anhänge vor dem Ablegen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="118"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="111"/>
         <source>Replace originals with embedded attachments</source>
         <translation>Originale mit eingebetteten Anhängen ersetzen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ui/ocr_decision.py" line="120"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="113"/>
         <source>Protected (%n PDF(s))</source>
         <translation>
             <numerusform>Geschützt (%n PDF)</numerusform>
@@ -1197,53 +1913,55 @@ Erkennung offen</translation>
         </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="121"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="114"/>
         <source>Affected files</source>
         <translation>Betroffene Dateien</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="126"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="119"/>
         <source>Certificate encryption is skipped. A PDF printer can recreate the pages.</source>
         <translation>Zertifikatsverschlüsselung wird übersprungen. Ein PDF-Drucker kann die Seiten neu erzeugen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="130"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="123"/>
         <source>I am authorized to lift the editing/copying restrictions of these files for OCR.</source>
         <translation>Ich bin berechtigt, die Bearbeitungs-/Kopierbeschränkungen dieser Dateien für OCR aufzuheben.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="133"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="126"/>
         <source>Process these files despite a signature or signature field; signatures lose their validity. When replacing, an unchanged backup is kept.</source>
         <translation>Diese Dateien trotz Signatur/Signaturfeld verarbeiten; Signaturen verlieren ihre Gültigkeit. Beim Ersetzen bleibt eine unveränderte Sicherung.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="137"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="129"/>
         <source>Explicitly allow unencrypted OCR output for these files. The source protection is not restored.</source>
         <translation>Für diese Dateien ausdrücklich eine unverschlüsselte OCR-Ausgabe zulassen. Der Quellschutz wird nicht wiederhergestellt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="139"/>
-        <location filename="../document_search/ui/ocr_decision.py" line="163"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="131"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="155"/>
         <source>Open password (for this job only)</source>
         <translation>Öffnungspasswort (nur für diesen Auftrag)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="160"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="152"/>
         <source>Open password</source>
         <translation>Öffnungspasswort</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="161"/>
-        <source>The open password does not match this file.</source>
-        <translation>Das Öffnungspasswort passt für diese Datei nicht.</translation>
+        <location filename="../document_search/ui/ocr_decision.py" line="153"/>
+        <source>%1
+The open password does not match this file.</source>
+        <translation>%1
+Das Öffnungspasswort passt für diese Datei nicht.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="162"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="154"/>
         <source>Try password</source>
         <translation>Passwort versuchen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_decision.py" line="162"/>
+        <location filename="../document_search/ui/ocr_decision.py" line="154"/>
         <source>Skip file</source>
         <translation>Datei überspringen</translation>
     </message>
@@ -1286,188 +2004,188 @@ Erkennung offen</translation>
         <translation>Wenig freier Arbeitsspeicher: %1 statt %2 Seiten gleichzeitig</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="160"/>
+        <location filename="../document_search/ocr/engine.py" line="164"/>
         <source>OCR did not finish successfully (code %1). Check the installation or the file.</source>
         <translation>OCR wurde nicht erfolgreich beendet (Code %1). Installation oder Datei prüfen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="228"/>
+        <location filename="../document_search/ocr/engine.py" line="232"/>
         <source>The OCR worker process failed.</source>
         <translation>OCR-Arbeitsprozess ist fehlgeschlagen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="279"/>
+        <location filename="../document_search/ocr/engine.py" line="283"/>
         <source>OCR file size limit exceeded.</source>
         <translation>OCR-Dateigrößenlimit überschritten.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="315"/>
+        <location filename="../document_search/ocr/engine.py" line="319"/>
         <source>No free OCR output name available.</source>
         <translation>Kein freier OCR-Ausgabename verfügbar.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="367"/>
+        <location filename="../document_search/ocr/engine.py" line="371"/>
         <source>Unknown OCR mode.</source>
         <translation>Unbekannter OCR-Modus.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="369"/>
+        <location filename="../document_search/ocr/engine.py" line="373"/>
         <source>This OCRmyPDF version does not support safely redoing OCR.</source>
         <translation>Diese OCRmyPDF-Version unterstützt das sichere Erneuern der OCR nicht.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="378"/>
-        <location filename="../document_search/ocr/engine.py" line="399"/>
+        <location filename="../document_search/ocr/engine.py" line="382"/>
+        <location filename="../document_search/ocr/engine.py" line="403"/>
         <source>SMB processing is not explicitly enabled.</source>
         <translation>SMB-Verarbeitung ist nicht ausdrücklich aktiviert.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="385"/>
+        <location filename="../document_search/ocr/engine.py" line="389"/>
         <source>Online placeholder; it is not downloaded.</source>
         <translation>Online-Platzhalter; wird nicht heruntergeladen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="391"/>
+        <location filename="../document_search/ocr/engine.py" line="395"/>
         <source>File links are not followed automatically.</source>
         <translation>Dateiverknüpfung wird nicht automatisch verfolgt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="409"/>
+        <location filename="../document_search/ocr/engine.py" line="413"/>
         <source>The destination folder is not available locally or is a link.</source>
         <translation>Zielordner ist nicht lokal verfügbar oder eine Verknüpfung.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="419"/>
+        <location filename="../document_search/ocr/engine.py" line="423"/>
         <source>The OCR destination path has %1 characters and exceeds the Windows path limit.</source>
         <translation>Der OCR-Zielpfad hat %1 Zeichen und überschreitet die Windows-Pfadgrenze.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="424"/>
+        <location filename="../document_search/ocr/engine.py" line="428"/>
         <source>The PDF exceeds the OCR size limit (at most 128 MiB).</source>
         <translation>PDF überschreitet das OCR-Größenlimit (maximal 128 MiB).</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="435"/>
+        <location filename="../document_search/ocr/engine.py" line="439"/>
         <source>The source file was changed during preparation.</source>
         <translation>Quelldatei wurde während der Vorbereitung geändert.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="448"/>
+        <location filename="../document_search/ocr/engine.py" line="452"/>
         <source>The file was changed since the text comparison. Check it again.</source>
         <translation>Die Datei wurde seit dem Textabgleich geändert. Erneut prüfen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="457"/>
+        <location filename="../document_search/ocr/engine.py" line="461"/>
         <source>Editing/copying restrictions: file-specific approval missing.</source>
         <translation>Bearbeitungs-/Kopierbeschränkungen: dateibezogene Freigabe fehlt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="461"/>
+        <location filename="../document_search/ocr/engine.py" line="465"/>
         <source>This OCRmyPDF version does not support the confirmed removal of signatures.</source>
         <translation>Diese OCRmyPDF-Version unterstützt die bestätigte Signaturentfernung nicht.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="463"/>
+        <location filename="../document_search/ocr/engine.py" line="467"/>
         <source>Output protection unresolved. Without explicit approval, no unencrypted output is created.</source>
         <translation>Ausgabeschutz ungeklärt. Ohne ausdrückliche Freigabe wird keine unverschlüsselte Ausgabe erzeugt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="471"/>
+        <location filename="../document_search/ocr/engine.py" line="475"/>
         <source>Skipped: original with attachments not approved</source>
         <translation>Übersprungen: Original mit Anhängen nicht freigegeben</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="499"/>
+        <location filename="../document_search/ocr/engine.py" line="503"/>
         <source>Skipped: a scan with little text needs Tesseract with textonly_pdf.</source>
         <translation>Übersprungen: Scan mit wenig Text benötigt Tesseract mit textonly_pdf.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="502"/>
+        <location filename="../document_search/ocr/engine.py" line="506"/>
         <source>No confirmed image-based pages without text.</source>
         <translation>Keine belegten bildbasierten Seiten ohne Text.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="504"/>
+        <location filename="../document_search/ocr/engine.py" line="508"/>
         <source>Mixed document: choose “Add missing text”.</source>
         <translation>Gemischtes Dokument: „Fehlende Textstellen ergänzen“ wählen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="506"/>
+        <location filename="../document_search/ocr/engine.py" line="510"/>
         <source>The source file is read-only; create an OCR copy.</source>
         <translation>Quelldatei ist schreibgeschützt; eine OCR-Kopie erstellen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="514"/>
+        <location filename="../document_search/ocr/engine.py" line="518"/>
         <source>The PDF could not be prepared with authorization.</source>
         <translation>PDF konnte nicht autorisiert vorbereitet werden.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="519"/>
+        <location filename="../document_search/ocr/engine.py" line="523"/>
         <source>Embedded attachments could not be checked.</source>
         <translation>Eingebettete Anhänge konnten nicht geprüft werden.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="577"/>
+        <location filename="../document_search/ocr/engine.py" line="581"/>
         <source>Tesseract does not support the confirmed text layer. Start OCR again.</source>
         <translation>Tesseract unterstützt die bestätigte Textebene nicht. OCR erneut starten.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="630"/>
+        <location filename="../document_search/ocr/engine.py" line="634"/>
         <source>Text layer: page %1 of %2 in progress</source>
         <translation>Textebene: Seite %1 von %2 in Arbeit</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="705"/>
+        <location filename="../document_search/ocr/engine.py" line="709"/>
         <source>Hardly any text recognized (handwriting, very faint or coarse original?)</source>
         <translation>Kaum Text erkannt (Handschrift, sehr blasse oder grobe Vorlage?)</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="707"/>
+        <location filename="../document_search/ocr/engine.py" line="711"/>
         <source>Check the language pack “German (Fraktur)” (deu_latf).</source>
         <translation>Sprachpaket „Deutsch (Fraktur)“ (deu_latf) prüfen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="718"/>
+        <location filename="../document_search/ocr/engine.py" line="722"/>
         <source>OCR output is missing or exceeds the size limit.</source>
         <translation>OCR-Ausgabe fehlt oder überschreitet das Größenlimit.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="723"/>
+        <location filename="../document_search/ocr/engine.py" line="727"/>
         <source>OCR output is not completely readable or has a different page count.</source>
         <translation>OCR-Ausgabe ist nicht vollständig lesbar oder hat eine andere Seitenzahl.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="726"/>
+        <location filename="../document_search/ocr/engine.py" line="730"/>
         <source>Embedded attachments are missing or were changed. No result file saved.</source>
         <translation>Eingebettete Anhänge fehlen oder wurden verändert. Keine Ergebnisdatei abgelegt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="728"/>
+        <location filename="../document_search/ocr/engine.py" line="732"/>
         <source>Form values could not be merged completely into the page.</source>
         <translation>Formularwerte konnten nicht vollständig in die Seite übernommen werden.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="734"/>
+        <location filename="../document_search/ocr/engine.py" line="738"/>
         <source>OCR output still contains no extractable text on the affected image pages. No copy published.</source>
         <translation>OCR-Ausgabe enthält auf betroffenen Bildseiten weiterhin keinen extrahierbaren Text. Keine Kopie veröffentlicht.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="737"/>
+        <location filename="../document_search/ocr/engine.py" line="741"/>
         <source>Rebuilt pages still contain unreadable text.</source>
         <translation>Neu aufgebaute Seiten enthalten weiterhin unlesbaren Text.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="740"/>
+        <location filename="../document_search/ocr/engine.py" line="744"/>
         <source>The original was changed during OCR; the result is not published.</source>
         <translation>Original wurde während OCR verändert; Ergebnis wird nicht veröffentlicht.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="743"/>
+        <location filename="../document_search/ocr/engine.py" line="747"/>
         <source>Original content changed during OCR; nothing published.</source>
         <translation>Originalinhalt während OCR verändert; keine Veröffentlichung.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ocr/engine.py" line="757"/>
+        <location filename="../document_search/ocr/engine.py" line="761"/>
         <source>Character mapping repaired (%n page(s))</source>
         <translation>
             <numerusform>Zeichenzuordnung repariert (%n Seite)</numerusform>
@@ -1475,7 +2193,7 @@ Erkennung offen</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ocr/engine.py" line="759"/>
+        <location filename="../document_search/ocr/engine.py" line="763"/>
         <source>Text layer added (%n page(s))</source>
         <translation>
             <numerusform>Textebene ergänzt (%n Seite)</numerusform>
@@ -1483,7 +2201,7 @@ Erkennung offen</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ocr/engine.py" line="761"/>
+        <location filename="../document_search/ocr/engine.py" line="765"/>
         <source>Pages rebuilt (%n page(s))</source>
         <translation>
             <numerusform>Seiten neu aufgebaut (%n Seite)</numerusform>
@@ -1491,7 +2209,7 @@ Erkennung offen</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ocr/engine.py" line="763"/>
+        <location filename="../document_search/ocr/engine.py" line="767"/>
         <source>Unreadable text overlaid (%n page(s))</source>
         <translation>
             <numerusform>Unlesbaren Text überlagert (%n Seite)</numerusform>
@@ -1499,33 +2217,33 @@ Erkennung offen</translation>
         </translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="765"/>
+        <location filename="../document_search/ocr/engine.py" line="769"/>
         <source>OCR created. Please check the quality.</source>
         <translation>OCR erstellt. Qualität bitte prüfen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="780"/>
+        <location filename="../document_search/ocr/engine.py" line="784"/>
         <source>Text layer: %1.</source>
         <extracomment>%1 is the OCR mode identifier (auto, missing, mixed or redo).</extracomment>
         <translation>Textebene: %1.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="781"/>
+        <location filename="../document_search/ocr/engine.py" line="785"/>
         <source>Original replaced.</source>
         <translation>Original ersetzt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="782"/>
+        <location filename="../document_search/ocr/engine.py" line="786"/>
         <source>Full-text search on the NAS may find the new text only after the next indexing.</source>
         <translation>Die Volltextsuche auf der NAS findet den neuen Text möglicherweise erst nach der nächsten Indizierung.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="803"/>
+        <location filename="../document_search/ocr/engine.py" line="807"/>
         <source>OCR failed. Check the file, destination permissions and installation. Existing backups are kept.</source>
         <translation>OCR fehlgeschlagen. Datei, Zielrechte und Installation prüfen. Vorhandene Sicherungen bleiben erhalten.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/engine.py" line="814"/>
+        <location filename="../document_search/ocr/engine.py" line="817"/>
         <source>Skipped: text not readable, Tesseract with text layer not available</source>
         <translation>Übersprungen: Text nicht lesbar, Tesseract mit Textebene nicht verfügbar</translation>
     </message>
@@ -2381,6 +3099,16 @@ Erkennung offen</translation>
         <translation>Keine installierten Sprachen erkannt</translation>
     </message>
     <message>
+        <location filename="../document_search/ui/ocr_languages.py" line="110"/>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_languages.py" line="113"/>
+        <source>%1 (%2): %3</source>
+        <translation>%1 (%2): %3</translation>
+    </message>
+    <message>
         <location filename="../document_search/ui/ocr_languages.py" line="118"/>
         <source>Choose languages</source>
         <translation>Sprachen auswählen</translation>
@@ -2475,182 +3203,182 @@ Erkennung offen</translation>
 <context>
     <name>OcrModelsTexts</name>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="34"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="38"/>
         <source>Manage OCR language models</source>
         <translation>OCR-Sprachmodelle verwalten</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="50"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="54"/>
         <source>Install, check and remove models here. Choose default languages under Settings › Document processing, and per job in the PDF check.</source>
         <translation>Hier Modelle installieren, prüfen und entfernen. Standardsprachen wählst du unter Einstellungen › Dokumentenverarbeitung, je Auftrag in der PDF-Prüfung.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="58"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="62"/>
         <source>Language models</source>
         <translation>Sprachmodelle</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="65"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="69"/>
         <source>Search languages or models</source>
         <translation>Sprachen oder Modelle suchen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="66"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="70"/>
         <source>Search language models</source>
         <translation>Sprachmodelle durchsuchen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="69"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="73"/>
         <source>All languages</source>
         <translation>Alle Sprachen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="69"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="73"/>
         <source>Installed languages</source>
         <translation>Installierte Sprachen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="70"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="74"/>
         <source>Languages not installed</source>
         <translation>Nicht installierte Sprachen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="72"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="76"/>
         <source>Search</source>
         <translation>Suchen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="81"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="85"/>
         <source>No language models</source>
         <translation>Keine Sprachmodelle</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="81"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="85"/>
         <source>The selection contains no matching models.</source>
         <translation>Die Auswahl enthält keine passenden Modelle.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="101"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="105"/>
         <source>Selected models</source>
         <translation>Ausgewählte Modelle</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="112"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="116"/>
         <source>Show included languages</source>
         <translation>Enthaltene Sprachen anzeigen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="124"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="128"/>
         <source>PaddleOCR building blocks: detector and orientation. They are only removed together with PaddleOCR.</source>
         <translation>Grundbausteine von PaddleOCR: Detektor und Ausrichtung. Werden nur zusammen mit PaddleOCR entfernt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="137"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="141"/>
         <source>Install selected</source>
         <translation>Ausgewählte installieren</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="140"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="144"/>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="185"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="189"/>
         <source>The model inventory is being loaded or changed.</source>
         <translation>Der Modellbestand wird gerade geladen oder geändert.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="186"/>
-        <source>The task continues after the window is closed.</source>
-        <translation>Die Aufgabe läuft nach Schließen des Fensters weiter.</translation>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="190"/>
+        <source>%1 · The task continues after the window is closed.</source>
+        <translation>%1 · Die Aufgabe läuft nach Schließen des Fensters weiter.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="188"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="232"/>
+        <source>%1. No automatic removal or overwriting.</source>
+        <translation>%1. Keine automatische Entfernung oder Überschreibung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="192"/>
         <source>Checking · Reading language files and their origin.</source>
         <translation>Wird geprüft · Sprachdateien und Herkunft werden gelesen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="189"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="193"/>
         <source>The model inventory is being loaded.</source>
         <translation>Der Modellbestand wird gerade geladen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="195"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="199"/>
         <source>%1 packages · %2 installed or recognized.</source>
         <translation>%1 Pakete · %2 installiert oder erkannt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="196"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="200"/>
         <source>%1 languages · %2 installed or recognized.</source>
         <translation>%1 Sprachen · %2 installiert oder erkannt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="206"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="210"/>
         <source>Not confirmed</source>
         <translation>Nicht bestätigt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="208"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="212"/>
         <source>Version: %1</source>
         <translation>Version: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="209"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="213"/>
         <source>Model commit: %1</source>
         <translation>Modellcommit: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="228"/>
-        <source>No automatic removal or overwriting.</source>
-        <translation>Keine automatische Entfernung oder Überschreibung.</translation>
-    </message>
-    <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="232"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="236"/>
         <source>Install these models: %1. Default OCR languages stay unchanged. Existing foreign files are not overwritten.</source>
         <translation>Diese Modelle installieren: %1. OCR-Standardsprachen bleiben unverändert. Vorhandene fremde Dateien werden nicht überschrieben.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="234"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="238"/>
         <source>Affected model families: %1. The detector and orientation model are shared.</source>
         <translation>Betroffene Modellfamilien: %1. Detektor und Ausrichtungsmodell werden geteilt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="235"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="239"/>
         <source>Install language models</source>
         <translation>Sprachmodelle installieren</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="243"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="247"/>
         <source>Remove package %1? The building blocks and PaddleOCR are kept.</source>
         <translation>Paket %1 entfernen? Die Grundbausteine und PaddleOCR bleiben erhalten.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="244"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="248"/>
         <source>Remove the model for %1?</source>
         <translation>Modell für %1 entfernen?</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="247"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="251"/>
         <source>Contains currently selected OCR languages. They may not be available afterwards.</source>
         <translation>Enthält aktuell gewählte OCR-Sprachen. Diese sind danach möglicherweise nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="249"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="253"/>
         <source>The original file stays in the system folder.</source>
         <translation>Die Originaldatei bleibt im Systemordner bestehen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="250"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="254"/>
         <source>Remove package</source>
         <translation>Paket entfernen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="250"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="254"/>
         <source>Remove language model</source>
         <translation>Sprachmodell entfernen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/ocr_models_dialog.py" line="273"/>
+        <location filename="../document_search/ui/ocr_models_dialog.py" line="277"/>
         <source>Check language</source>
         <translation>Sprache prüfen</translation>
     </message>
@@ -2836,6 +3564,396 @@ Erkennung offen</translation>
     </message>
 </context>
 <context>
+    <name>OcrToolTexts</name>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="33"/>
+        <source>Program path</source>
+        <translation>Programmpfad</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="33"/>
+        <source>Executability</source>
+        <translation>Ausführbarkeit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="34"/>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="34"/>
+        <source>Language packs</source>
+        <translation>Sprachpakete</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="35"/>
+        <source>Installation origin</source>
+        <translation>Installationsherkunft</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="35"/>
+        <source>Update source</source>
+        <translation>Updatequelle</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="44"/>
+        <source>Not confirmed</source>
+        <translation>Nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="93"/>
+        <source>The official OCRmyPDF version source cannot be checked.</source>
+        <translation>Die offizielle OCRmyPDF-Versionsquelle ist nicht prüfbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="181"/>
+        <source>The version of the program in use cannot be read.</source>
+        <translation>Die Version des verwendeten Programms ist nicht lesbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="185"/>
+        <source>Automatic setup is offered on Windows.</source>
+        <translation>Automatische Einrichtung wird unter Windows angeboten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="194"/>
+        <source>The Tesseract language models cannot be read.</source>
+        <translation>Die Tesseract-Sprachmodelle sind nicht lesbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="232"/>
+        <source>Assign the registered or configured Tesseract first. No further copy is installed.</source>
+        <translation>Registriertes oder konfiguriertes Tesseract zuerst zuordnen. Keine weitere Kopie wird installiert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="234"/>
+        <source>WinGet is missing. Use the official Tesseract setup.</source>
+        <translation>WinGet fehlt. Offizielle Tesseract-Einrichtung verwenden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="237"/>
+        <source>Found</source>
+        <translation>Gefunden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="240"/>
+        <source>The version query did not finish successfully.</source>
+        <translation>Die Versionsabfrage wurde nicht erfolgreich beendet.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="241"/>
+        <source>Confirmed</source>
+        <translation>Bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="244"/>
+        <source>Version format not recognized.</source>
+        <translation>Versionsformat nicht erkannt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="245"/>
+        <source>Present</source>
+        <translation>Vorhanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="250"/>
+        <source>Languages: %1</source>
+        <translation>Sprachen: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="250"/>
+        <source>none</source>
+        <translation>keine</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="251"/>
+        <source>Incomplete</source>
+        <translation>Unvollständig</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="251"/>
+        <source>German and English present</source>
+        <translation>Deutsch und Englisch vorhanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="253"/>
+        <source>%1. At least Tesseract 4.1.1 is required.</source>
+        <translation>%1. Mindestens Tesseract 4.1.1 erforderlich.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="258"/>
+        <source>%1. Missing: %2. Use official tessdata_fast models; your own models are kept.</source>
+        <translation>%1. Fehlend: %2. Offizielle tessdata_fast-Modelle verwenden; eigene Modelle bleiben erhalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="262"/>
+        <source>%1. Add output profiles to the app&apos;s own model folder after confirmation.</source>
+        <translation>%1. Ausgabeprofile im eigenen App-Modellordner nach Bestätigung ergänzen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="265"/>
+        <source>Cannot be assigned reliably</source>
+        <translation>Nicht sicher zuordenbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="279"/>
+        <source>%1 could not be checked completely. An unknown origin alone does not mean the program is defective.</source>
+        <extracomment>%1 names the step of the check, for example Language packs.</extracomment>
+        <translation>%1 konnte nicht vollständig geprüft werden. Unbekannte Herkunft allein bedeutet keinen Programmdefekt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="286"/>
+        <source>WinGet is missing.</source>
+        <translation>WinGet fehlt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="290"/>
+        <source>No confirmed Tesseract action available.</source>
+        <translation>Keine bestätigte Tesseract-Aktion verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="295"/>
+        <source>Set up or update Tesseract through the confirmed WinGet mapping. System models stay untouched.</source>
+        <translation>Tesseract über die bestätigte WinGet-Zuordnung einrichten beziehungsweise aktualisieren. Systemmodelle bleiben unberührt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="300"/>
+        <source>Complete app model folder: copy %1 languages reachable so far, space required %2 bytes, then add confirmed new models. Switch only after a complete recognition check.</source>
+        <extracomment>%1 counts the languages; %2 is a size in bytes.</extracomment>
+        <translation>Vollständiger App-Modellordner: %1 bisher erreichbare Sprachen kopieren, Platzbedarf %2 Bytes, anschließend bestätigte neue Modelle ergänzen. Umstellen erst nach vollständiger Erkennungsprüfung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="303"/>
+        <source>A necessary transfer of the system languages available afterwards is offered separately with its actual space requirement.</source>
+        <translation>Eine nötige Übernahme der danach verfügbaren Systemsprachen wird mit ihrem tatsächlichen Platzbedarf gesondert angeboten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="310"/>
+        <source>The Tesseract installation has changed. Check again.</source>
+        <translation>Die Tesseract-Installation hat sich geändert. Erneut prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="312"/>
+        <source>The WinGet mapping is no longer confirmed.</source>
+        <translation>Die WinGet-Zuordnung ist nicht mehr bestätigt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="313"/>
+        <source>Installing or updating Tesseract</source>
+        <translation>Installiere oder aktualisiere Tesseract</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="320"/>
+        <source>WinGet result %1; check the actual version and whether Windows needs a restart.</source>
+        <translation>WinGet-Ergebnis %1; tatsächliche Version und Windows-Neustart prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="329"/>
+        <source>Tesseract is set up. Now confirm the complete model folder with its actual space requirement.</source>
+        <translation>Tesseract eingerichtet. Vollständigen Modellordner jetzt mit tatsächlichem Platzbedarf bestätigen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="334"/>
+        <source>A confirmed source for custom language codes is missing.</source>
+        <translation>Für eigene Sprachcodes fehlt eine bestätigte Quelle.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="339"/>
+        <source>Checking the result and synthetic text recognition</source>
+        <translation>Prüfe Ergebnis und synthetische Texterkennung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="341"/>
+        <source>German and English are not available after the setup.</source>
+        <translation>Deutsch und Englisch sind nach der Einrichtung nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="347"/>
+        <source>Actual version recognized; synthetic OCR check not confirmed.</source>
+        <translation>Tatsächliche Version erkannt; synthetische OCR-Prüfung nicht bestätigt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="348"/>
+        <source>Version, German and English as well as synthetic text recognition checked.</source>
+        <translation>Version, Deutsch und Englisch sowie synthetische Texterkennung geprüft.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="356"/>
+        <source>The combined OCRmyPDF check failed. Check OCRmyPDF and further prerequisites.</source>
+        <translation>Die kombinierte OCRmyPDF-Prüfung ist fehlgeschlagen. OCRmyPDF und weitere Voraussetzungen prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="364"/>
+        <source>The actual version was recognized. Language models or the synthetic check could not be completed; none of your own models were overwritten.</source>
+        <translation>Die tatsächliche Version wurde erkannt. Sprachmodelle oder synthetische Prüfung konnten nicht abgeschlossen werden; keine eigenen Modelle wurden überschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="378"/>
+        <source>The isolated uv installation could not be checked.</source>
+        <translation>Die isolierte uv-Installation konnte nicht geprüft werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="383"/>
+        <source>The existing uv installation has its own requirements. No second copy is created.</source>
+        <translation>Die vorhandene uv-Installation hat eigene Vorgaben. Keine zweite Kopie wird angelegt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="386"/>
+        <source>The uv installation has custom or unreadable sources and requirements. Check the update manually.</source>
+        <translation>Die uv-Installation hat eigene oder nicht lesbare Quellen und Vorgaben. Aktualisierung manuell prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="391"/>
+        <source>The existing uv programs cannot be assigned unambiguously.</source>
+        <translation>Die vorhandenen uv-Programme sind nicht eindeutig zuordenbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="413"/>
+        <source>Repair the existing or configured installation first. No further copy is installed.</source>
+        <translation>Vorhandene oder konfigurierte Installation zuerst reparieren. Keine weitere Kopie wird installiert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="415"/>
+        <source>uv is present or registered but cannot be run. Repair the existing installation first; no second copy is created.</source>
+        <translation>uv ist vorhanden oder registriert, aber nicht ausführbar. Die bestehende Installation zuerst reparieren; keine zweite Kopie wird angelegt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="418"/>
+        <source>OCRmyPDF needs Tesseract with German and English. uv is present.</source>
+        <translation>OCRmyPDF benötigt Tesseract mit Deutsch und Englisch. uv vorhanden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="418"/>
+        <source>OCRmyPDF needs Tesseract with German and English. uv is missing and is offered as a separate prerequisite.</source>
+        <translation>OCRmyPDF benötigt Tesseract mit Deutsch und Englisch. uv fehlt und wird als eigene Voraussetzung angeboten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="430"/>
+        <source>No reliable uv mapping to the program in use. Custom, pip and pipx installations are kept.</source>
+        <translation>Keine sichere uv-Zuordnung zum verwendeten Programm. Benutzerdefinierte, pip- und pipx-Installationen bleiben erhalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="435"/>
+        <source>Custom uv requirements are not replaced automatically.</source>
+        <translation>Benutzerdefinierte uv-Anforderungen nicht automatisch ersetzen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="447"/>
+        <source>The program, uv mapping or official version source could not be checked completely.</source>
+        <translation>Programm, uv-Zuordnung oder offizielle Versionsquelle konnten nicht vollständig geprüft werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="454"/>
+        <source>First only the prerequisite uv is installed through the official WinGet package astral-sh.uv. OCRmyPDF is offered separately afterwards. uv can provide its own Python for isolated tools.</source>
+        <translation>Zuerst wird ausschließlich die Voraussetzung uv über das offizielle WinGet-Paket astral-sh.uv installiert. OCRmyPDF wird anschließend gesondert angeboten. uv kann für isolierte Werkzeuge ein eigenes Python bereitstellen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="457"/>
+        <source>No confirmed OCRmyPDF action available.</source>
+        <translation>Keine bestätigte OCRmyPDF-Aktion verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="459"/>
+        <source>First install Tesseract with its own action and check German and English.</source>
+        <translation>Zuerst Tesseract über die eigene Aktion installieren und Deutsch sowie Englisch prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="462"/>
+        <source>First add the languages German and English to Tesseract.</source>
+        <translation>Zuerst bei Tesseract die Sprachen Deutsch und Englisch ergänzen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="464"/>
+        <source>uv is missing or its version could not be read.</source>
+        <translation>uv fehlt oder seine Version konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="469"/>
+        <source>OCRmyPDF is set up as an isolated uv tool from PyPI. The app environment and Conda stay unchanged.</source>
+        <translation>OCRmyPDF wird als isoliertes uv-Tool aus PyPI eingerichtet. Die App-Umgebung und Conda bleiben unverändert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="470"/>
+        <source>The confirmed previous version pin is explicitly released; afterwards the actually active version is checked.</source>
+        <translation>Der bestätigte bisherige Versionspin wird dabei ausdrücklich gelöst; anschließend wird die tatsächlich aktive Version geprüft.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="478"/>
+        <source>Installing the prerequisite uv</source>
+        <translation>Installiere Voraussetzung uv</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="487"/>
+        <source>OCRmyPDF has not been installed yet. Its own OCRmyPDF action starts the next step.</source>
+        <translation>OCRmyPDF wurde noch nicht installiert. Die eigene OCRmyPDF-Aktion startet den nächsten Schritt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="488"/>
+        <source>WinGet result %1; check permissions, the Windows setup and the new uv detection.</source>
+        <translation>WinGet-Ergebnis %1; Rechte, Windows-Setup und neue uv-Erkennung prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="490"/>
+        <source>The OCRmyPDF installation has changed. Check again.</source>
+        <translation>Die OCRmyPDF-Installation hat sich geändert. Erneut prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="492"/>
+        <source>The active uv installation has changed.</source>
+        <translation>Die aktive uv-Installation hat sich geändert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="493"/>
+        <source>Installing or updating isolated OCRmyPDF</source>
+        <translation>Installiere oder aktualisiere isoliertes OCRmyPDF</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="499"/>
+        <source>uv result %1; check the active version and version pin.</source>
+        <translation>uv-Ergebnis %1; aktive Version und Versionspin prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="501"/>
+        <source>The new version was recognized, but the confirmed version pin was not released.</source>
+        <translation>Die neue Version wurde erkannt, der bestätigte Versionspin wurde jedoch nicht gelöst.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="503"/>
+        <source>Checking the result and the synthetic OCR PDF</source>
+        <translation>Prüfe Ergebnis und synthetische OCR-PDF</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="511"/>
+        <source>The active version was recognized; the complete program and synthetic OCR check is not confirmed.</source>
+        <translation>Die aktive Version wurde erkannt; vollständige Programme- und synthetische OCR-Prüfung nicht bestätigt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="514"/>
+        <source>Active version, capabilities, languages and synthetic OCR PDF checked.</source>
+        <translation>Aktive Version, Fähigkeiten, Sprachen und synthetische OCR-PDF geprüft.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="524"/>
+        <source>Ghostscript not detected. Optional for normal PDFs; PDF/A not available.</source>
+        <translation>Ghostscript nicht erkannt. Für normale PDFs optional; PDF/A nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="527"/>
+        <source>Ghostscript is present, but its version cannot be checked.</source>
+        <translation>Ghostscript ist vorhanden, aber seine Version ist nicht prüfbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="537"/>
+        <source>Function-checked · Ghostscript %1</source>
+        <translation>Funktionsgeprüft · Ghostscript %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tools.py" line="538"/>
+        <source>Ghostscript %1 detected, function check failed. Optional for normal PDFs.</source>
+        <translation>Ghostscript %1 erkannt, Funktionsprüfung fehlgeschlagen. Für normale PDFs optional.</translation>
+    </message>
+</context>
+<context>
     <name>PaddleCheckTexts</name>
     <message>
         <location filename="../document_search/ocr/paddle_checks.py" line="17"/>
@@ -2866,6 +3984,293 @@ Erkennung offen</translation>
         <location filename="../document_search/ocr/paddle_checks.py" line="143"/>
         <source>The page orientation check at 0°, 90° and 180° failed.</source>
         <translation>Prüfung der Seitenausrichtung bei 0°, 90° und 180° nicht bestanden.</translation>
+    </message>
+</context>
+<context>
+    <name>PaddleRuntimeTexts</name>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="37"/>
+        <source>The local application folder is missing.</source>
+        <translation>Der lokale Anwendungsordner fehlt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="56"/>
+        <source>The runtime receipt cannot be read.</source>
+        <translation>Laufzeitbeleg ist nicht lesbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="58"/>
+        <source>Invalid runtime receipt.</source>
+        <translation>Ungültiger Laufzeitbeleg.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="79"/>
+        <source>The package name cannot be read unambiguously.</source>
+        <translation>Paketname nicht eindeutig lesbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="89"/>
+        <source>Ambiguous package names in the approved lock file.</source>
+        <translation>Mehrdeutige Paketnamen im freigegebenen Lock.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="98"/>
+        <source>Package metadata cannot be read.</source>
+        <translation>Paketmetadaten nicht lesbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="103"/>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="105"/>
+        <source>[unknown]</source>
+        <translation>[unbekannt]</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="111"/>
+        <source>%1 (expected %2, actual %3)</source>
+        <extracomment>%1 is a package name, %2 the expected and %3 the installed version.</extracomment>
+        <translation>%1 (Soll %2, Ist %3)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="115"/>
+        <source>Missing: %1%2; Additional packages: %3%4; Version differences: %5%6.</source>
+        <extracomment>Counts with short samples in brackets: %1 and %2 missing packages, %3 and %4 extra packages, %5 and %6 version differences.</extracomment>
+        <translation>Fehlend: %1%2; Zusätzliche Pakete: %3%4; Versionsabweichungen: %5%6.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="133"/>
+        <source>PaddleOCR ready</source>
+        <translation>PaddleOCR bereit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="162"/>
+        <source>The active Paddle runtime is ambiguous.</source>
+        <translation>Aktive Paddle-Laufzeit nicht eindeutig.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="167"/>
+        <source>The isolated Python runtime is missing.</source>
+        <translation>Die isolierte Python-Laufzeit fehlt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="169"/>
+        <source>The isolated package inventory query failed.</source>
+        <translation>Die isolierte Paketbestandsabfrage ist fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="174"/>
+        <source>The package names of the isolated runtime are not unique.</source>
+        <translation>Paketnamen der isolierten Laufzeit sind nicht eindeutig.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="179"/>
+        <source>The isolated package versions do not match the approved state. %1</source>
+        <extracomment>%1 lists the differences.</extracomment>
+        <translation>Die isolierten Paketversionen entsprechen nicht dem freigegebenen Stand. %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="182"/>
+        <source>A Windows x64 CPU runtime with Python 3.11 is required.</source>
+        <translation>Eine Windows-x64-CPU-Laufzeit mit Python 3.11 ist erforderlich.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="186"/>
+        <source>The runtime must not be a link.</source>
+        <translation>Die Laufzeit darf keine Verknüpfung sein.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="188"/>
+        <source>The runtime receipt is outdated.</source>
+        <translation>Der Laufzeitbeleg ist veraltet.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="204"/>
+        <source>Setup only after confirmation. An existing foreign Python installation stays unchanged; a separate app runtime is set up.</source>
+        <translation>Einrichtung nur nach Bestätigung. Eine vorhandene fremde Python-Installation bleibt unverändert; eingerichtet wird eine getrennte App-Laufzeit.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="214"/>
+        <source>OCRmyPDF %1 processes PDFs inside this isolated runtime. No document content leaves the computer.</source>
+        <extracomment>%1 is the OCRmyPDF version.</extracomment>
+        <translation>OCRmyPDF %1 verarbeitet PDFs innerhalb dieser isolierten Laufzeit. Keine Dokumentinhalte verlassen den Rechner.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="215"/>
+        <source>No recognition package installed. Choose a package under Manage language packs. OCRmyPDF %1 processes PDFs inside this isolated runtime. No document content leaves the computer.</source>
+        <translation>Kein Erkennungspaket installiert. Unter Sprachpakete verwalten ein Paket wählen. OCRmyPDF %1 verarbeitet PDFs innerhalb dieser isolierten Laufzeit. Keine Dokumentinhalte verlassen den Rechner.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="216"/>
+        <source>Runtime</source>
+        <translation>Laufzeit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="216"/>
+        <source>Checked CPU package versions</source>
+        <translation>Geprüfte CPU-Paketversionen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="218"/>
+        <source>Models</source>
+        <extracomment>%1 lists model names.</extracomment>
+        <translation>Modelle</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="218"/>
+        <source>%1; commit binding and checksums confirmed</source>
+        <translation>%1; Commitbindung und Prüfsummen bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="219"/>
+        <source>Synthetic PDF check</source>
+        <translation>Synthetische PDF-Prüfung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="219"/>
+        <source>Passed</source>
+        <translation>Bestanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="219"/>
+        <source>Open</source>
+        <translation>Offen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="226"/>
+        <source>%1 The model source cannot be checked at the moment; the passed local self-test stays valid.</source>
+        <translation>%1 Die Modellquelle ist derzeit nicht prüfbar; der bestandene lokale Selbsttest bleibt gültig.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="231"/>
+        <source>The runtime, models or function proof are missing or do not match. No automatic repair takes place.</source>
+        <translation>Laufzeit, Modelle oder Funktionsbeleg fehlen beziehungsweise stimmen nicht überein. Es erfolgt keine automatische Reparatur.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="238"/>
+        <source>First only uv is set up through astral-sh.uv. PaddleOCR is offered separately afterwards.</source>
+        <translation>Zuerst wird ausschließlich uv über astral-sh.uv eingerichtet. PaddleOCR wird anschließend gesondert angeboten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="240"/>
+        <source>The existing isolated runtime is checked with a newly created German image PDF. No documents or models are downloaded.</source>
+        <translation>Die vorhandene isolierte Laufzeit wird mit einer neu erzeugten deutschen Bild-PDF geprüft. Keine Dokumente oder Modelle werden heruntergeladen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="241"/>
+        <source>The automatic runtime setup is intended for Windows.</source>
+        <translation>Die automatische Laufzeiteinrichtung ist für Windows vorgesehen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="243"/>
+        <source>First set up uv as a separate prerequisite.</source>
+        <translation>Zuerst uv als eigene Voraussetzung einrichten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="250"/>
+        <source>PaddleOCR is set up as its own Windows x64 CPU runtime with Python 3.11. App Python, Conda and foreign installations stay unchanged. Confirmed models: %1, %2 bytes. All files are bound to the model commits and checksums checked now. Checked Python packages and OCRmyPDF are loaded separately from PyPI; their size can be several hundred MB. Before activation, only a synthetic German PDF with an umlaut and a number is recognized and read back.</source>
+        <extracomment>%1 lists model names; %2 is their size in bytes.</extracomment>
+        <translation>PaddleOCR wird als eigene Windows-x64-CPU-Laufzeit mit Python 3.11 eingerichtet. App-Python, Conda und fremde Installationen bleiben unverändert. Bestätigte Modelle: %1, %2 Bytes. Alle Dateien sind an die jetzt geprüften Modellcommits und Prüfsummen gebunden. Geprüfte Python-Pakete und OCRmyPDF werden separat aus PyPI geladen, ihre Größe kann mehrere Hundert MB betragen. Vor Aktivierung wird ausschließlich eine synthetische deutsche PDF mit Umlaut und Zahl erkannt und zurückgelesen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="256"/>
+        <source>Unknown model family.</source>
+        <translation>Unbekannte Modellfamilie.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="268"/>
+        <source>This older or not completely own runtime needs a separate new setup. First set up uv under Programs.</source>
+        <translation>Für diese ältere oder nicht vollständig eigene Laufzeit ist eine getrennte Neueinrichtung nötig. Zuerst uv unter Programme einrichten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="271"/>
+        <source>This runtime has no complete receipt of its own files. Instead of taking over unknown files, a separate Windows x64 runtime with Python 3.11, the bound packages and the model families %1 is set up anew. The previous runtime and all foreign content stay unchanged. At least 3 GiB of free space and a package download of several hundred MB may be needed. The default OCR languages stay unchanged.</source>
+        <extracomment>%1 lists model family keys.</extracomment>
+        <translation>Diese Laufzeit hat keinen vollständigen eigenen Dateibeleg. Statt unbekannte Dateien zu übernehmen, wird eine getrennte Windows-x64-Laufzeit mit Python 3.11, den gebundenen Paketen und den Modellfamilien %1 neu eingerichtet. Die bisherige Laufzeit und alle fremden Inhalte bleiben unverändert. Mindestens 3 GiB freier Speicher und ein Paketdownload von mehreren Hundert MB können nötig sein. OCR-Standardsprachen bleiben unverändert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="274"/>
+        <source>Set up the model families %1 with %2 model bytes in total. The detector and the orientation model are shared. The existing Python runtime stays where it is. New models are loaded separately and checked before approval. The default OCR languages stay unchanged.</source>
+        <extracomment>%1 lists model family keys; %2 is a size in bytes.</extracomment>
+        <translation>Modellfamilien %1 mit insgesamt %2 Modellbytes einrichten. Der Detektor und das Ausrichtungsmodell werden gemeinsam verwendet. Die vorhandene Python-Laufzeit bleibt an ihrem Ort. Neue Modelle werden separat geladen und vor Freigabe geprüft. OCR-Standardsprachen bleiben unverändert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="279"/>
+        <source>uv is a separate prerequisite. PaddleOCR is set up only in the next confirmed step.</source>
+        <translation>uv ist eine eigene Voraussetzung. PaddleOCR wird erst im nächsten bestätigten Schritt eingerichtet.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="294"/>
+        <source>At least 3 GiB of free local storage is required for the isolated setup.</source>
+        <translation>Mindestens 3 GiB freier lokaler Speicherplatz sind für die isolierte Einrichtung erforderlich.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="297"/>
+        <source>Installing the isolated CPU runtime</source>
+        <translation>Installiere isolierte CPU-Laufzeit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="299"/>
+        <source>The active uv installation has changed. Check again.</source>
+        <translation>Die aktive uv-Installation hat sich geändert. Erneut prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="302"/>
+        <source>The isolated Python runtime could not be set up.</source>
+        <translation>Die isolierte Python-Laufzeit konnte nicht eingerichtet werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="305"/>
+        <source>The hashed CPU packages could not be set up completely.</source>
+        <translation>Die gehashten CPU-Pakete konnten nicht vollständig eingerichtet werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="307"/>
+        <source>Loading explicitly confirmed models</source>
+        <translation>Lade ausdrücklich bestätigte Modelle</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="310"/>
+        <source>Checking the synthetic OCR PDF for each model family</source>
+        <translation>Prüfe synthetische OCR-PDF je Modellfamilie</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="314"/>
+        <source>No model family passed the synthetic function check.</source>
+        <translation>Keine Modellfamilie hat die synthetische Funktionsprüfung bestanden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="338"/>
+        <source>The function check could not be bound to the installed runtime.</source>
+        <translation>Die Funktionsprüfung konnte nicht an die installierte Laufzeit gebunden werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="345"/>
+        <source>Versions, models and a real synthetic OCR PDF with read-back check text confirmed.</source>
+        <translation>Versionen, Modelle und echte synthetische OCR-PDF mit zurückgelesenem Prüftext bestätigt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="356"/>
+        <source>Base components are only removed together with PaddleOCR.</source>
+        <translation>Grundbausteine werden nur zusammen mit PaddleOCR entfernt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="360"/>
+        <source>Unknown Paddle model family is kept.</source>
+        <translation>Unbekannte Paddle-Modellfamilie bleibt erhalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="363"/>
+        <source>Foreign files in the model folder. Nothing is removed.</source>
+        <translation>Fremde Dateien im Modellordner. Keine Entfernung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="367"/>
+        <source>The model origin is no longer confirmed. Nothing is removed.</source>
+        <translation>Die Modellherkunft ist nicht mehr bestätigt. Keine Entfernung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_runtime.py" line="382"/>
+        <source>This model family is not installed.</source>
+        <translation>Diese Modellfamilie ist nicht installiert.</translation>
     </message>
 </context>
 <context>
@@ -3431,6 +4836,294 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <location filename="../document_search/ui/theme.py" line="102"/>
         <source>Missing</source>
         <translation>Fehlt</translation>
+    </message>
+</context>
+<context>
+    <name>ToolStateTexts</name>
+    <message>
+        <location filename="../document_search/tool_states.py" line="15"/>
+        <source>Not checked</source>
+        <translation>Nicht geprüft</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="16"/>
+        <source>Update not checkable</source>
+        <translation>Update nicht prüfbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="17"/>
+        <source>Program path not found</source>
+        <translation>Programmpfad nicht gefunden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="18"/>
+        <source>Optional, not installed</source>
+        <translation>Optional, nicht installiert</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="19"/>
+        <source>Faulty installation</source>
+        <translation>Fehlerhafte Installation</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="20"/>
+        <source>Unsupported version</source>
+        <translation>Nicht unterstützte Version</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="21"/>
+        <source>Language models missing</source>
+        <translation>Sprachmodelle fehlen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="22"/>
+        <source>Model configuration missing</source>
+        <translation>Modellkonfiguration fehlt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="23"/>
+        <source>Update available</source>
+        <translation>Update verfügbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="24"/>
+        <source>Up to date</source>
+        <translation>Aktuell</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="25"/>
+        <source>Language check failed</source>
+        <translation>Sprachprüfung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="26"/>
+        <source>Version format not recognized</source>
+        <translation>Versionsformat nicht erkannt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="27"/>
+        <source>Program path not checkable</source>
+        <translation>Programmpfad nicht prüfbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="28"/>
+        <source>Setup not confirmed</source>
+        <translation>Einrichtung nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="29"/>
+        <source>Further steps stopped</source>
+        <translation>Weitere Schritte gestoppt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="30"/>
+        <source>Confirm language transfer</source>
+        <translation>Sprachübernahme bestätigen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="31"/>
+        <source>Installed, function check failed</source>
+        <translation>Installiert, Funktionsprüfung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="32"/>
+        <source>Present</source>
+        <translation>Vorhanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="33"/>
+        <source>Ready</source>
+        <translation>Bereit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="34"/>
+        <source>Installed, language check pending</source>
+        <translation>Installiert, Sprachprüfung offen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="35"/>
+        <source>Check the uv installation</source>
+        <translation>uv-Installation prüfen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="36"/>
+        <source>Check prerequisites</source>
+        <translation>Voraussetzungen prüfen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="37"/>
+        <source>uv already present</source>
+        <translation>uv bereits vorhanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="38"/>
+        <source>Prerequisite uv present</source>
+        <translation>Voraussetzung uv vorhanden</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="39"/>
+        <source>uv setup not confirmed</source>
+        <translation>uv-Einrichtung nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="40"/>
+        <source>Version pin still active</source>
+        <translation>Versionspin noch aktiv</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="41"/>
+        <source>Foreign runtime not checked</source>
+        <translation>Fremde Laufzeit nicht geprüft</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="42"/>
+        <source>Runtime not confirmed</source>
+        <translation>Laufzeit nicht bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="43"/>
+        <source>Language pack missing</source>
+        <translation>Sprachpaket fehlt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="44"/>
+        <source>Model update available</source>
+        <translation>Modellupdate verfügbar</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="45"/>
+        <source>Check model files</source>
+        <translation>Modelldateien prüfen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="46"/>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="47"/>
+        <source>Unknown</source>
+        <translation>Unbekannt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="51"/>
+        <source>Install</source>
+        <translation>Installieren</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="52"/>
+        <source>Add languages</source>
+        <translation>Sprachen ergänzen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="53"/>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="54"/>
+        <source>Install uv</source>
+        <translation>uv installieren</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="55"/>
+        <source>Release pin and update</source>
+        <translation>Pin lösen und aktualisieren</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="56"/>
+        <source>Function check</source>
+        <translation>Funktionsprüfung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="57"/>
+        <source>Set up isolated</source>
+        <translation>Isoliert einrichten</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="58"/>
+        <source>Open in ABBYY</source>
+        <translation>In ABBYY öffnen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="62"/>
+        <source>WinGet</source>
+        <translation>WinGet</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="63"/>
+        <source>Manual or custom</source>
+        <translation>Manuell oder benutzerdefiniert</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="64"/>
+        <source>WinGet mapping</source>
+        <translation>WinGet-Zuordnung</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="65"/>
+        <source>Manual, pip or pipx</source>
+        <translation>Manuell, pip oder pipx</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="66"/>
+        <source>Isolated uv tool</source>
+        <translation>Isoliertes uv-Tool</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="67"/>
+        <source>Isolated uv tool with version pin</source>
+        <translation>Isoliertes uv-Tool mit Versionspin</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="68"/>
+        <source>uv with custom requirements</source>
+        <translation>uv mit eigenen Vorgaben</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="69"/>
+        <source>Isolated Windows CPU runtime</source>
+        <translation>Isolierte Windows-CPU-Laufzeit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="70"/>
+        <source>Existing ABBYY installation</source>
+        <translation>Vorhandene ABBYY-Installation</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="71"/>
+        <source>Custom</source>
+        <translation>Benutzerdefiniert</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="153"/>
+        <source>Model folder</source>
+        <translation>Modellordner</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="154"/>
+        <source>Runtime folder</source>
+        <translation>Laufzeitordner</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="155"/>
+        <source>Image compression</source>
+        <translation>Bildkompression</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="156"/>
+        <source>App usage 30 days</source>
+        <translation>App-Verbrauch 30 Tage</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="157"/>
+        <source>FineReader program path</source>
+        <translation>FineReader-Programmpfad</translation>
+    </message>
+    <message>
+        <location filename="../document_search/tool_states.py" line="158"/>
+        <source>Hot Folder program path</source>
+        <translation>Hot-Folder-Programmpfad</translation>
     </message>
 </context>
 <context>

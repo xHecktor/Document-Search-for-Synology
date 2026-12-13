@@ -12,6 +12,13 @@ from .tool_models import safe_path
 from .abbyy_tasks import selected
 from .abbyy_usage import Usage
 
+from PySide6.QtCore import QObject
+
+
+class AbbyyBatchTexts(QObject):
+    pass
+
+
 
 def decode_log(data):
     if data.startswith((b'\xff\xfe',b'\xfe\xff')):return data.decode('utf-16')
@@ -58,8 +65,8 @@ class Batch:
     def run(self,jobs):
         if not jobs:return {}
         task,all_tasks,warnings=self.selector(self.config,self.event)
-        if task is None or not task.ready:raise ConfigurationError('ABBYY-Aufgabe nicht einsatzbereit: '+('; '.join(task.problems) if task else 'Keine gültige Aufgabe gewählt'))
-        if self.expected_digest and task.digest!=self.expected_digest:raise ConfigurationError('ABBYY-Aufgabe seit der Bestätigung geändert. Vor einem neuen Auftrag erneut prüfen und bestätigen.')
+        if task is None or not task.ready:raise ConfigurationError(AbbyyBatchTexts.tr("ABBYY task not ready: %1").replace('%1','; '.join(task.problems) if task else AbbyyBatchTexts.tr("No valid task selected")))
+        if self.expected_digest and task.digest!=self.expected_digest:raise ConfigurationError(AbbyyBatchTexts.tr("The ABBYY task changed since the confirmation. Check and confirm it again before a new job."))
         pages=sum(job['pages'] for job in jobs)
         reservation=self.usage.reserve(pages,self.config.abbyy_page_reserve,self.event)
         pending=[];errors={};handed=False;log_counts={};used_logs=set();started=self.clock();before={}
@@ -78,20 +85,20 @@ class Batch:
             # Re-read configuration immediately before the shared handoff.
             checked,unused,unused_warnings=self.selector(self.config,self.event)
             if checked is None or not checked.ready or (checked.digest,checked.incoming,checked.outgoing)!=(task.digest,task.incoming,task.outgoing):
-                raise ConfigurationError('ABBYY-Aufgabe seit der Vorbereitung geändert. Keine Übergabe.')
+                raise ConfigurationError(AbbyyBatchTexts.tr("The ABBYY task changed since the preparation. No handoff."))
             if self.event.is_set():raise UserCancelled()
             started=self.clock()
             for item in pending:
-                if item.incoming.exists() or item.output.exists():raise ConfigurationError('Unerwartete Namenskollision. Keine fremde Datei überschrieben.')
+                if item.incoming.exists() or item.output.exists():raise ConfigurationError(AbbyyBatchTexts.tr("Unexpected name collision. No foreign file was overwritten."))
                 os.replace(item.staged,item.incoming);handed=True
                 item.signature=signature(item.incoming.stat())
-            self.progress('An ABBYY übergeben, wartet auf den nächsten Takt (bis zu 1 min)')
+            self.progress(AbbyyBatchTexts.tr("Handed over to ABBYY, waiting for the next cycle (up to 1 min)"))
             deadline=started+min(1800,120+30*pages)
             cancelling=False;new_log=False
             while not all(item.done for item in pending):
                 now=self.clock()
                 if self.event.is_set() and not cancelling:
-                    cancelling=True;self.progress('Abbruch angefordert. Ein bereits von ABBYY gelesener Auftrag wird extern beendet; späte Ergebnisse werden verworfen.')
+                    cancelling=True;self.progress(AbbyyBatchTexts.tr("Cancellation requested. A job ABBYY has already read finishes outside the app; late results are discarded."))
                     for item in pending:
                         try:safe_path(item.incoming).unlink(missing_ok=True)
                         except OSError:pass
@@ -121,12 +128,12 @@ class Batch:
                     safe_path(item.output)
                     duplicate=item.output.with_name(item.output.stem+' (2).pdf')
                     if duplicate.exists():
-                        errors[item.name]=ConfigurationError('ABBYY-Ausgabe hat den unerwarteten Zusatz (2). Keine Übernahme.');item.done=True;continue
+                        errors[item.name]=ConfigurationError(AbbyyBatchTexts.tr("The ABBYY output has the unexpected suffix (2). Not taken over."));item.done=True;continue
                     if item.output.is_file():
                         size=item.output.stat().st_size
                         if size==0:continue
                         if size>min(self.config.ocr_max_mb,128)*1024**2:
-                            errors[item.name]=ConfigurationError('ABBYY-Ausgabe überschreitet das Größenlimit.');item.done=True;continue
+                            errors[item.name]=ConfigurationError(AbbyyBatchTexts.tr("The ABBYY output exceeds the size limit."));item.done=True;continue
                         if not item.stable or item.stable[0]!=size:item.stable=(size,now)
                         elif now-item.stable[1]>=2:
                             try:
@@ -146,20 +153,20 @@ class Batch:
                                 item.done=True
                             except UserCancelled:errors[item.name]=UserCancelled();item.done=True
                             except Exception:
-                                errors[item.name]=ConfigurationError('ABBYY-Ausgabe ist nicht vollständig lesbar, hat eine andere Seitenzahl oder keine Textebene.');item.done=True
+                                errors[item.name]=ConfigurationError(AbbyyBatchTexts.tr("The ABBYY output is not completely readable, has a different page count or no text layer."));item.done=True
                     if item.incoming.exists() and signature(item.incoming.stat())!=item.signature:
-                        errors[item.name]=ConfigurationError('Die übergebene ABBYY-Datei wurde verändert. Keine Übernahme.');item.done=True
+                        errors[item.name]=ConfigurationError(AbbyyBatchTexts.tr("The file handed over to ABBYY was changed. Not taken over."));item.done=True
                 if all(item.done for item in pending):break
                 if now-started>=150 and not new_log and all(not item.incoming.exists() or signature(item.incoming.stat())==item.signature for item in pending if not item.done):
-                    error=UserCancelled() if cancelling else ConfigurationError('Hot Folder hat die Datei nicht abgeholt. Ist die Aufgabe '+task.name+' gestartet?')
+                    error=UserCancelled() if cancelling else ConfigurationError(AbbyyBatchTexts.tr("Hot Folder did not pick up the file. Is the task %1 started?").replace('%1',task.name))
                     for item in pending:
                         if not item.done:errors[item.name]=error;item.done=True
                     break
                 if now>=deadline:
                     for item in pending:
-                        if not item.done:errors[item.name]=UserCancelled() if cancelling else ConfigurationError('ABBYY-Zeitlimit erreicht.');item.done=True
+                        if not item.done:errors[item.name]=UserCancelled() if cancelling else ConfigurationError(AbbyyBatchTexts.tr("ABBYY time limit reached."));item.done=True
                     break
-                if any(item.stable for item in pending) or new_log:self.progress('In Bearbeitung')
+                if any(item.stable for item in pending) or new_log:self.progress(AbbyyBatchTexts.tr("In progress"))
                 self.wait(.25)
             return {item.job['key']:errors.get(item.name) for item in pending}
         finally:
@@ -176,4 +183,4 @@ class Batch:
                 # ABBYY may split pages. Reject the resulting PDF, but account
                 # for all pages already charged by its own attributable log.
                 self.usage.settle(reservation,min(5000,sum(log_counts.values())))
-            else:self.progress('ABBYY-Verbrauch aus dem Log nicht eindeutig bestätigt. Reservierte Seiten bleiben vorsorglich angerechnet.')
+            else:self.progress(AbbyyBatchTexts.tr("ABBYY usage is not clearly confirmed by the log. Reserved pages stay counted as a precaution."))

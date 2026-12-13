@@ -2,6 +2,7 @@
 from PySide6.QtCore import QObject,QTimer,Signal
 from .message_dialog import MessageBox
 from ..external_tools import NAMES
+from ..tool_states import has_status
 from ..setup_extras import ORDER,tesseract_ready
 SETUP_ORDER=(*ORDER,'ghostscript')
 
@@ -39,7 +40,7 @@ class SetupPrograms(QObject):
             key=self.current
             if any(context[0]==key for context in controller.contexts.values()):return
             info=controller.states[key]
-            if key in {'ocrmypdf','paddleocr'} and info.status in {'Voraussetzung uv vorhanden','uv bereits vorhanden'} and key not in self.uv_repeated:
+            if key in {'ocrmypdf','paddleocr'} and has_status(info,'uv_ready','uv_present') and key not in self.uv_repeated:
                 self.uv_repeated.add(key);controller.request(key);return
             self.outcomes[key]=('Eingerichtet: ' if info.functional else 'Offen: ')+info.status+(' · '+info.version if info.version else '')+('. '+info.message if info.message else '')
             self.current=None

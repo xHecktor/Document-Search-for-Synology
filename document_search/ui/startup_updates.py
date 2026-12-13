@@ -4,6 +4,7 @@ import json
 from PySide6.QtCore import QObject,Qt
 from .kit import Banner,Button,CheckBox
 from ..external_tools import NAMES,version
+from ..tool_states import has_status
 
 
 class StartupUpdates(QObject):
@@ -27,7 +28,7 @@ class StartupUpdates(QObject):
     def present(self,states,app_version='',*,enabled=True,complete=True):
         if not enabled:self.banner.hide();return
         if not complete:return
-        available={key:info.available for key,info in states.items() if info.status=='Update verfügbar' and info.available}
+        available={key:info.available for key,info in states.items() if has_status(info,'update_available') and info.available}
         if app_version:available={'synology':app_version,**available}
         if not available:self.banner.hide();return
         try:saved=json.loads(self.settings.value('updates/hidden-versions','{}'))

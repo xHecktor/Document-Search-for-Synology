@@ -19,6 +19,10 @@ class OcrModelsTexts(QObject):
     pass
 
 
+# Product names stay untranslated.
+ENGINES = [('Tesseract', 'tesseract'), ('PaddleOCR', 'paddleocr')]
+
+
 def danger_action(index):
     row=index.data(Qt.ItemDataRole.UserRole)
     return getattr(row,'action_key','') in {'remove','remove_package'}
@@ -51,7 +55,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         hint.setWordWrap(True)
         yield
         layout.addWidget(hint)
-        self.tabs = SegmentedGroup([('Tesseract', 'tesseract'), ('PaddleOCR', 'paddleocr')])
+        self.tabs = SegmentedGroup(ENGINES)
         layout.addWidget(self.tabs)
         yield
         self.tabs.currentIndexChanged.connect(lambda index: self.set_engine('paddleocr' if index else 'tesseract'))
@@ -125,7 +129,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         self.foundations.setWordWrap(True)
         yield
         layout.addWidget(self.foundations)
-        self.status_banner = Banner('info', '')
+        self.status_banner = Banner(kind='info', text='')
         self.status = self.status_banner.text
         yield
         layout.addWidget(self.status_banner)
@@ -183,7 +187,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         self.table.setProperty('modelActionsEnabled',not active and not self._pending)
         self.table.viewport().update()
         set_enabled(self.install, not active and not self._pending, OcrModelsTexts.tr("The model inventory is being loaded or changed."))
-        if active and not self._pending:self.status.setText(self.window.tool_updates.states[self.key].status+' · '+OcrModelsTexts.tr("The task continues after the window is closed."))
+        if active and not self._pending:self.status.setText(OcrModelsTexts.tr("%1 · The task continues after the window is closed.").replace('%1',self.window.tool_updates.states[self.key].status))
         if self._pending or active or self._signature==self.signature():return
         self._pending=True;self.loading.show();self.status.setText(OcrModelsTexts.tr("Checking · Reading language files and their origin."))
         set_enabled(self.install,False,OcrModelsTexts.tr("The model inventory is being loaded."))
@@ -225,7 +229,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         elif item.action_key=='repair':self.install_rows([item],repair=True)
         elif (not item.installed and item.installable) or item.action_key=='setup':self.install_rows([item])
         elif item.installed and item.managed:self.remove_row(item)
-        else:self.status.setText(item.origin+'. '+OcrModelsTexts.tr("No automatic removal or overwriting."))
+        else:self.status.setText(OcrModelsTexts.tr("%1. No automatic removal or overwriting.").replace('%1',item.origin))
     def install_selected(self):self.install_rows([r for r in self.selected() if not r.installed and r.installable])
     def install_rows(self,rows,*,repair=False):
         if not rows:return

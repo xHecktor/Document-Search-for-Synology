@@ -1,6 +1,6 @@
 """Shared spacing, typography, action hierarchy and native-palette colors."""
 
-from PySide6.QtCore import QObject as _QObject, Qt
+from PySide6.QtCore import QObject, Qt
 import weakref
 from .layout_items import application_layouts,take_widget
 from PySide6.QtGui import QPalette, QColor
@@ -67,28 +67,28 @@ def state_label(label, state, text):
 
 def component_state(info, *, active=False):
     """Presentation only; readiness still requires the backend's proof."""
-    if any(word in info.status.casefold() for word in ('fehler','fehlgeschlagen','nicht abgeschlossen')):return 'error','Fehler'
+    from ..tool_states import failed,has_status
+    if failed(info):return 'error','Fehler'
     if active:
+        # Progress texts carry no key; match German and English words.
         status=info.status.casefold()
         caption=('Lädt' if any(word in status for word in ('herunterladen','laden:','download')) else
-                 'Signatur' if 'signatur' in status else 'Installiert' if any(word in status for word in ('install','einrichten','deinstall','entferne')) else
-                 'Prüft' if any(word in status for word in ('funktionsprüfung','release prüfen')) else 'Wird geprüft')
+                 'Signatur' if any(word in status for word in ('signatur','signature')) else
+                 'Installiert' if any(word in status for word in ('install','einrichten','deinstall','entferne','setting up','removing')) else
+                 'Prüft' if any(word in status for word in ('funktionsprüfung','release prüfen','function check','checking the release')) else 'Wird geprüft')
         return 'checking',caption
-    if info.identifier=='abbyy' and info.status.startswith('Passt nicht'):return 'error',info.status
-    if info.identifier=='abbyy' and info.status=='Unbekannt':return 'warning','Unbekannt'
-    if info.identifier=='abbyy' and info.status in {'Bereit','Fehler'}:return ('ready' if info.status=='Bereit' else 'error'),info.status
+    if info.identifier=='abbyy' and has_status(info,'mismatch'):return 'error',info.status
+    if info.identifier=='abbyy' and has_status(info,'unknown'):return 'warning','Unbekannt'
+    if info.identifier=='abbyy' and has_status(info,'ready','error'):return ('ready' if has_status(info,'ready') else 'error'),info.status
     if info.installed is False:return 'error','Fehlt'
     from ..external_tools import version
     if info.available and info.version and version(info.available)>version(info.version):return 'warning','Update verfügbar'
-    if info.functional or info.identifier=='abbyy' and info.status=='Bereit':
-        return ('warning','Update verfügbar') if info.status=='Update verfügbar' else ('ready','Bereit')
-    if any(word in info.status.casefold() for word in ('fehler','fehlgeschlagen','nicht abgeschlossen')):return 'error','Fehler'
-    if info.installed or info.validated:return 'neutral','Nicht geprüft'
-    if info.status in {'Prüfe','Nicht geprüft'}:return 'neutral','Nicht geprüft'
+    if info.functional or info.identifier=='abbyy' and has_status(info,'ready'):
+        return ('warning','Update verfügbar') if has_status(info,'update_available') else ('ready','Bereit')
     return 'neutral','Nicht geprüft'
 
 
-class ThemeTexts(_QObject):
+class ThemeTexts(QObject):
     pass
 
 

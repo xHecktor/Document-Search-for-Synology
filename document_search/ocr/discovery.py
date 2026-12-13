@@ -215,7 +215,7 @@ def _probe(config, cancelled=None, *, isolated=False):
             engine_version=tess_version[1],
             extra_args=("--pdf-renderer","hocr") if config.ocr_tessdata else (),
             orientation_ready="osd" in languages,
-            ghostscript_ready=__import__(__package__+".tools",fromlist=["ghostscript"]).ghostscript(cancelled or __import__("threading").Event(),configured=config.ghostscript_executable).startswith("Funktionsgeprüft") if config.ocr_pdfa else False,
+            ghostscript_ready=__import__(__package__+".tools",fromlist=["ghostscript_check"]).ghostscript_check(cancelled or __import__("threading").Event(),configured=config.ghostscript_executable)[0] if config.ocr_pdfa else False,
             ghostscript=gs_path or '',
             textonly_pdf=supports_text_layer(tess, env, cancelled),
         )

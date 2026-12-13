@@ -107,10 +107,10 @@ class OcrLanguages(QWidget):
             for language in visible:
                 from .theme import language_state,color
                 state,caption=language_state(language)
-                item=QListWidgetItem(language.name if language.ready else language.name+' · '+caption)
+                item=QListWidgetItem(language.name if language.ready else OcrLanguagesTexts.tr("%1 · %2").replace('%2',caption).replace('%1',language.name))
                 if not language.ready:item.setForeground(QBrush(color(self,state)))
                 item.setData(Qt.ItemDataRole.UserRole,language.code)
-                item.setToolTip(language.name+' ('+language.code+'): '+language.status)
+                item.setToolTip(OcrLanguagesTexts.tr("%1 (%2): %3").replace('%3',language.status).replace('%2',language.code).replace('%1',language.name))
                 item.setFlags(item.flags()|Qt.ItemFlag.ItemIsUserCheckable)
                 item.setCheckState(Qt.CheckState.Checked if language.code in self._codes else Qt.CheckState.Unchecked)
                 self.list.addItem(item)

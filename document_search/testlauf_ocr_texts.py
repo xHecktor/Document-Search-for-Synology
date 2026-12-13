@@ -257,6 +257,7 @@ def _download_progress(directory):
 def _decision_states(capture, recorder, directory):
     from .ocr.engine import skip_message
     from .ocr.entry import confirmation
+    from .ui.pdf_audit_ocr import resume_label
     from .ocr.engines import CHOICES
     from .config.settings import Config
     from .pdf_audit.analyzer import PdfResult
@@ -298,7 +299,7 @@ def _decision_states(capture, recorder, directory):
                                            confirmation=text, attachment_files=2, replacing=True)),
         ("decision_mismatch", dict(mismatch=(1, 1), repair_recommended=True)),
         ("decision_mismatch_pages", dict(mismatch=(3, 7), engine="tesseract", textonly_pdf=False)),
-        ("decision_resume", dict(protected=protected[:2], accept="OCR fortsetzen")),
+        ("decision_resume", dict(protected=protected[:2], accept=resume_label())),
     )
     for name, options in cases:
         dialog = ocr_decision.ocr_decision(None, **options)
@@ -562,7 +563,7 @@ def _audit_messages(recorder, directory):
     messages["audit.result"] = status.text()
     messages["audit.progress"] = progress.format()
     audit.audit_state.worker = None
-    messages["audit.labels"] = " | ".join(f"{key}={value}" for key, value in pdf_audit_ocr.LABELS.items())
+    messages["audit.labels"] = " | ".join(f"{key}={value}" for key, value in pdf_audit_ocr.labels().items())
     progress.deleteLater()
     return messages
 

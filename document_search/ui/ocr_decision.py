@@ -22,8 +22,7 @@ def overlay_option():
         'overlay', OcrDecisionTexts.tr("Overlay a text layer"),
         (OcrDecisionTexts.tr("Pages stay as they are: same sharpness, same file size."),
          OcrDecisionTexts.tr("Search finds the words.")),
-        (OcrDecisionTexts.tr("The unreadable text is kept invisibly. Copying or reading aloud in other programs "
-                             "returns the recognized text together with control characters."),), True,
+        (OcrDecisionTexts.tr("The unreadable text is kept invisibly. Copying or reading aloud in other programs returns the recognized text together with control characters."),), True,
     )
 
 
@@ -40,8 +39,7 @@ def force_option():
         'force', OcrDecisionTexts.tr("Rebuild pages as images"),
         (OcrDecisionTexts.tr("Unreadable text is removed; copying returns only the recognized text."),
          OcrDecisionTexts.tr("Search finds the words.")),
-        (OcrDecisionTexts.tr("Pages become images: the file grows considerably (sample manual with 16 pages: "
-                             "8.9 instead of 0.3 MB), text looks softer when zoomed in, links and form fields are lost."),),
+        (OcrDecisionTexts.tr("Pages become images: the file grows considerably (sample manual with 16 pages: 8.9 instead of 0.3 MB), text looks softer when zoomed in, links and form fields are lost."),),
     )
 
 
@@ -67,16 +65,12 @@ def ocr_decision(parent, *, protected=(), unreadable=(0, 0), engine='tesseract',
             subject = (OcrDecisionTexts.tr("%1 PDFs (%2 pages) look correct, but their text cannot be read.")
                        .replace('%1', str(files)).replace('%2', str(pages)))
         intro = subject + ' ' + OcrDecisionTexts.tr(
-            "The embedded fonts have no mapping to letters: extracting them yields only control characters. "
-            "Search (Universal Search and this app) finds nothing in them, and copying returns garbled characters. "
-            "The visible letters are themselves the broken text, so it cannot simply be replaced.")
+            "The embedded fonts have no mapping to letters: extracting them yields only control characters. Search (Universal Search and this app) finds nothing in them, and copying returns garbled characters. The visible letters are themselves the broken text, so it cannot simply be replaced.")
     if mismatch_files:
         if mismatch_files == 1:
-            subject = OcrDecisionTexts.tr("1 PDF (%n page(s)) looks correct, but its text does not match the page image "
-                                          "(wrongly mapped font or faulty earlier text recognition).", "", mismatch_pages)
+            subject = OcrDecisionTexts.tr("1 PDF (%n page(s)) looks correct, but its text does not match the page image (wrongly mapped font or faulty earlier text recognition).", "", mismatch_pages)
         else:
-            subject = (OcrDecisionTexts.tr("%1 PDFs (%2 pages) look correct, but their text does not match the page "
-                                           "image (wrongly mapped font or faulty earlier text recognition).")
+            subject = (OcrDecisionTexts.tr("%1 PDFs (%2 pages) look correct, but their text does not match the page image (wrongly mapped font or faulty earlier text recognition).")
                        .replace('%1', str(mismatch_files)).replace('%2', str(mismatch_pages)))
         paragraph = subject + ' ' + OcrDecisionTexts.tr("Search does not find the visible words.")
         intro = f'{intro}\n\n{paragraph}' if intro else paragraph
@@ -96,8 +90,7 @@ def ocr_decision(parent, *, protected=(), unreadable=(0, 0), engine='tesseract',
         else:
             section.note(force[1])
             section.note('\n'.join([*(f'+ {line}' for line in force[2]), *(f'− {line}' for line in force[3])]))
-            section.note(OcrDecisionTexts.tr("“Overlay a text layer” needs Tesseract with a text-only layer, which is not "
-                                             "ready here. The selected OCR engine recognizes the pages."), tone='warning')
+            section.note(OcrDecisionTexts.tr("“Overlay a text layer” needs Tesseract with a text-only layer, which is not ready here. The selected OCR engine recognizes the pages."), tone='warning')
         if files or mismatch_files:
             affected = (OcrDecisionTexts.tr("Only pages with unreadable or differing text are affected.") if mismatch_files
                         else OcrDecisionTexts.tr("Only pages with unreadable text are affected."))
@@ -130,8 +123,7 @@ def ocr_decision(parent, *, protected=(), unreadable=(0, 0), engine='tesseract',
                 "I am authorized to lift the editing/copying restrictions of these files for OCR."))
         if any(result.signed for result in supported):
             section.check('allow_signed', OcrDecisionTexts.tr(
-                "Process these files despite a signature or signature field; signatures lose their validity. "
-                "When replacing, an unchanged backup is kept."))
+                "Process these files despite a signature or signature field; signatures lose their validity. When replacing, an unchanged backup is kept."))
         if any(result.encrypted for result in supported):
             section.check('allow_unprotected_output', OcrDecisionTexts.tr(
                 "Explicitly allow unencrypted OCR output for these files. The source protection is not restored."))
@@ -158,7 +150,7 @@ def permissions_for(result, values):
 
 def retry_password(parent, path):
     dialog = DecisionDialog(OcrDecisionTexts.tr("Open password"),
-                            f'{path}\n' + OcrDecisionTexts.tr("The open password does not match this file."),
+                            OcrDecisionTexts.tr("%1\nThe open password does not match this file.").replace('%1', str(path)),
                             parent, accept=OcrDecisionTexts.tr("Try password"), reject=OcrDecisionTexts.tr("Skip file"))
     dialog.section('').password('password', OcrDecisionTexts.tr("Open password (for this job only)"))
     accepted = dialog.exec() == dialog.DialogCode.Accepted

@@ -71,10 +71,10 @@ class Paddle(LocalEngine):
                         self.session_proofs.add(identity)
                 result=chain(root,'Bereit · PaddleOCR '+info.version+' · Modellfamilie '+family+' · Selbsttest bestätigt',family=family,languages=tuple(config.ocr_languages.split('+')),ready_languages=info.ready_languages)
                 if config.ocr_pdfa:
-                    from .tools import ghostscript
+                    from .tools import ghostscript_check
                     from .discovery import find_tool
                     gs_path=find_tool('gswin64c',config.ghostscript_executable) or (None if config.ghostscript_executable else find_tool('gs'))
-                    result=replace(result,ghostscript_ready=ghostscript(cancelled,configured=config.ghostscript_executable).startswith('Funktionsgeprüft'),ghostscript=gs_path or '')
+                    result=replace(result,ghostscript_ready=ghostscript_check(cancelled,configured=config.ghostscript_executable)[0],ghostscript=gs_path or '')
                 return result
         except ConfigurationError as error:return OcrToolchain('busy',str(error),engine=self.identifier)
 

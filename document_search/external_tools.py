@@ -1,5 +1,5 @@
 """Shared optional-tool catalog. Install only explicit, reviewed argument plans."""
-from dataclasses import dataclass,replace
+from dataclasses import dataclass,field,replace
 from datetime import datetime,timezone
 from pathlib import Path
 import csv
@@ -10,6 +10,7 @@ import shutil
 import zipfile
 
 from .errors import ConfigurationError,UserCancelled,SearchError
+from .tool_states import STATUS
 from .tool_processes import run
 from .tool_registry import installed_programs
 from .tool_usage import using,updating
@@ -29,7 +30,7 @@ class ToolInfo:
     path:str=''
     available:str=''
     source:str=''
-    status:str='Nicht geprüft'
+    status:str=field(default_factory=lambda:STATUS['unchecked']())
     action:str=''
     checked_at:str=''
     message:str=''
@@ -43,6 +44,11 @@ class ToolInfo:
     function_checked_at:str=''
     task_digest:str=''
     scope:str=''
+    # Stable keys for program logic (document_search.tool_states); the
+    # fields above hold the display texts.
+    state:str=''
+    step:str=''
+    source_key:str=''
 
 
 @dataclass(frozen=True)

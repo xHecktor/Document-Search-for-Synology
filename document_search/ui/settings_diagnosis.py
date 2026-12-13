@@ -4,6 +4,7 @@ from PySide6.QtCore import QObject,QTimer,QUrl
 from PySide6.QtWidgets import QLabel,QTableWidgetItem,QApplication,QWidget,QHBoxLayout
 from ..data_paths import laboratory,acceptance
 from .. import external,diagnostics
+from ..tool_states import has_status
 from .layout_items import clear_layout
 from .kit import Section,Form,StatusLine,Button,CheckBox,NumberField,PathLabel,Hint,TableWidget
 
@@ -160,7 +161,7 @@ def attach_steps(dialog, page):
         tools = getattr(getattr(owner, 'tool_updates', None), 'states', {})
         from ..external_tools import NAMES
         from .theme import component_state
-        failed = [NAMES.get(key, key.title()) for key, info in tools.items() if info.installed is False or info.status == 'Fehler']
+        failed = [NAMES.get(key, key.title()) for key, info in tools.items() if info.installed is False or has_status(info, 'error')]
         updates = [key for key, info in tools.items() if component_state(info)[1] == 'Update verfügbar']
         values['Programme'].set_state('error' if failed else 'ready', str(len(failed)) + ' Fehler' if failed else 'Bereit', ', '.join(failed))
         values['Updates'].set_state('warning' if updates else 'neutral', str(len(updates)) + ' verfügbar' if updates else 'Kein bestätigtes Update')
