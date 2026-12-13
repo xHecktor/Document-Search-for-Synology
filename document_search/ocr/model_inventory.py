@@ -6,6 +6,7 @@ import re
 from PySide6.QtCore import QObject
 
 from ..errors import ConfigurationError,UserCancelled
+from ..tool_states import status
 from .language_names import language_name
 from .languages import tesseract_catalog
 from . import tool_models
@@ -98,7 +99,7 @@ def inventory(provider,event,previous=None):
         info=replace(info,functional=True,ready_languages=previous.ready_languages,function_checked_at=previous.function_checked_at or previous.checked_at)
     if info.identifier=='paddleocr':return info,paddle_inventory(provider,info,event)
     rows=tesseract_inventory(provider,info,event)
-    if any(row.error for row in rows):info=replace(info,functional=False,status='Modelldateien prüfen')
+    if any(row.error for row in rows):info=replace(info,functional=False,**status('check_model_files'))
     return info,rows
 
 

@@ -43,7 +43,7 @@ class PlacementForm(QWidget):
     edit=TextField(config.ocr_name_suffix);edit.setMaximumWidth(240);self.suffixes.append(edit);field_row(PlacementTexts.tr("Name suffix (required)") if value=='adjacent' else PlacementTexts.tr("Name suffix (optional)"),edit);edit.textEdited.connect(lambda text,editor=edit:self.suffix_changed(editor,text))
    button.toggled.connect(lambda checked:self.edited() if checked else None)
    yield
-  self.example=ExamplePath();layout.addWidget(self.example)
+  self.example=ExamplePath(prefix=PlacementTexts.tr("Example:"));layout.addWidget(self.example)
   self.error=Hint(tone='error');layout.addWidget(self.error)
   self.standard=QLabel();self.reset=Button(PlacementTexts.tr("Restore default"));self.reset.clicked.connect(self.restore)
   if job:

@@ -63,4 +63,4 @@ class ModelWindowTests(unittest.TestCase):
         self.assertEqual(installed_keys(specs_from(json_read(root/'installed.json')['models'])),())
         info=case.provider.probe(case.event,updates=False)
         self.assertTrue(info.installed);self.assertFalse(info.functional)
-        self.assertEqual(info.languages,());self.assertIn('Sprachpaket',info.status)
+        self.assertEqual(info.languages,());self.assertEqual(info.state,'language_pack_missing')

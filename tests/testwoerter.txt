@@ -937,6 +937,7 @@ classified
 cldapi
 cleanups
 cleared
+clearly
 cli
 clipping
 clixml
@@ -1612,6 +1613,7 @@ exakt
 excerpts
 excludes
 excluding
+executability
 execution
 executionpolicy
 exercise
@@ -3820,6 +3822,7 @@ quicktimeline
 quitt
 quittung
 quitung
+quota
 quotanonpagedpoolusage
 quotapagedpoolusage
 quotapeaknonpagedpoolusage
@@ -3926,6 +3929,7 @@ rejects
 relaunched
 releases
 relevanz
+reliable
 relieve
 remain
 removal

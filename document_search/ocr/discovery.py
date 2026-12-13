@@ -2,7 +2,7 @@
 from document_search import console_process
 
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, replace
 import os
 from pathlib import Path
 import re
@@ -11,9 +11,35 @@ import subprocess
 import tempfile
 from ..errors import UserCancelled,ConfigurationError
 
+from PySide6.QtCore import QObject
+
+
+class OcrDiscoveryTexts(QObject):
+    pass
+
+
 OCR_URL = "https://ocrmypdf.readthedocs.io/en/latest/installation.html#native-windows"
 TESSERACT_URL = "https://tesseract-ocr.github.io/tessdoc/Installation.html"
 LANGUAGE_URL = "https://github.com/tesseract-ocr/tessdata_fast"
+
+
+def toolchain_message(status, *values):
+    """Display text of a probe result; the isolated probe process returns only the status key."""
+    texts = {
+        'busy': lambda: OcrDiscoveryTexts.tr("OCR tools are being updated. Check again afterwards."),
+        'ocr_missing': lambda: OcrDiscoveryTexts.tr("OCRmyPDF is not installed. Open the optional native setup."),
+        'tesseract_missing': lambda: OcrDiscoveryTexts.tr("Tesseract is not installed."),
+        #: %1 lists language codes.
+        'language_missing': lambda: OcrDiscoveryTexts.tr("Language pack missing: %1"),
+        #: %1 and %2 are version numbers.
+        'ready': lambda: OcrDiscoveryTexts.tr("Ready · OCRmyPDF %1 · Tesseract %2"),
+        'broken': lambda: OcrDiscoveryTexts.tr("Faulty or unsupported OCR installation. Check the version, options and external dependencies."),
+        'unconfirmed': lambda: OcrDiscoveryTexts.tr("The OCR check process could not confirm the installation."),
+    }
+    text = texts[status]()
+    for number, value in reversed(list(enumerate(values, 1))):
+        text = text.replace(f'%{number}', str(value))
+    return text
 
 
 @dataclass(frozen=True)
@@ -131,7 +157,7 @@ def probe_tesseract(config, cancelled=None, *, isolated=False):
         with using('tesseract','ocrmypdf'):
             return _probe(config,cancelled,isolated=isolated)
     except ConfigurationError:
-        return OcrToolchain('busy','OCR-Werkzeuge werden gerade aktualisiert. Danach erneut prüfen.')
+        return OcrToolchain('busy',toolchain_message('busy'))
 
 
 def supports_text_layer(tesseract, env, cancelled):
@@ -147,11 +173,11 @@ def _probe(config, cancelled=None, *, isolated=False):
     if not ocr:
         return OcrToolchain(
             "ocr_missing",
-            "OCRmyPDF nicht installiert. Optionale native Einrichtung öffnen.",
+            toolchain_message("ocr_missing"),
         )
     tess = find_tool("tesseract", config.tesseract_executable)
     if not tess:
-        return OcrToolchain("tesseract_missing", "Tesseract nicht installiert.", ocr)
+        return OcrToolchain("tesseract_missing", toolchain_message("tesseract_missing"), ocr)
     if os.name == "nt" and getattr(__import__("sys"), "frozen", False) and not isolated:
         return isolated_probe(config, cancelled)
     try:
@@ -192,7 +218,7 @@ def _probe(config, cancelled=None, *, isolated=False):
         if missing:
             return OcrToolchain(
                 "language_missing",
-                "Sprachpaket fehlt: " + ", ".join(sorted(missing)),
+                toolchain_message("language_missing", ", ".join(sorted(missing))),
                 ocr,
                 tess,
                 version[1],
@@ -203,7 +229,7 @@ def _probe(config, cancelled=None, *, isolated=False):
         gs_path=(find_tool('gswin64c',config.ghostscript_executable) or (None if config.ghostscript_executable else find_tool('gs'))) if config.ocr_pdfa else ''
         return OcrToolchain(
             "ready",
-            "Bereit · OCRmyPDF " + version[1] + " · Tesseract " + tess_version[1],
+            toolchain_message("ready", version[1], tess_version[1]),
             ocr,
             tess,
             version[1],
@@ -224,7 +250,7 @@ def _probe(config, cancelled=None, *, isolated=False):
     except Exception:
         return OcrToolchain(
             "broken",
-            "Fehlerhafte oder nicht unterstützte OCR-Installation. Version, Optionen und externe Abhängigkeiten prüfen.",
+            toolchain_message("broken"),
             ocr,
             tess,
         )
@@ -299,13 +325,20 @@ def isolated_probe(config, cancelled=None):
             value["redo"] = tuple(value.get("redo", ()))
             value["extra_args"] = tuple(value.get("extra_args", ()))
             value["engine_environment"] = tuple(tuple(item) for item in value.get("engine_environment", ()))
-            return OcrToolchain(**value)
+            result = OcrToolchain(**value)
+            # The probe process has no translation installed; render the text here.
+            if result.status == "language_missing":
+                missing = set(config.ocr_languages.split("+")) - set(result.languages)
+                return replace(result, message=toolchain_message("language_missing", ", ".join(sorted(missing))))
+            if result.status == "ready":
+                return replace(result, message=toolchain_message("ready", result.version, result.tesseract_version))
+            if result.status in {"busy", "ocr_missing", "tesseract_missing", "broken"}:
+                return replace(result, message=toolchain_message(result.status))
+            return result
         except UserCancelled:
             raise
         except Exception:
-            return OcrToolchain(
-                "broken", "OCR-Prüfprozess konnte die Installation nicht bestätigen."
-            )
+            return OcrToolchain("broken", toolchain_message("unconfirmed"))
         finally:
             if process.poll() is None:
                 process.kill()

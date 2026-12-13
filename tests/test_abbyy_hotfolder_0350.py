@@ -126,10 +126,10 @@ class AbbyyTests(unittest.TestCase):
                 self.assertFalse(task.problems)
     def test_missing_process_write_rights_and_nested_output_prevent_readiness(self):
         task=tasks.read_task(self.path)
-        self.assertIn('HotFolder.exe läuft nicht',tasks.check_task(task,self.event,is_running=lambda event:False).problems)
+        self.assertIn('HotFolder.exe is not running',tasks.check_task(task,self.event,is_running=lambda event:False).problems)
         with patch.object(tasks,'writable',side_effect=PermissionError()):
             checked=tasks.check_task(task,self.event,is_running=lambda event:True)
-            self.assertEqual(sum('les- und schreibbar' in p for p in checked.problems),2)
+            self.assertEqual(sum('readable and writable' in p for p in checked.problems),2)
         nested=self.incoming/'output';nested.mkdir()
         self.path.write_text(task_xml(self.incoming,nested),encoding='utf-8')
         self.assertFalse(self.selector(self.config,self.event)[0].ready)
@@ -160,12 +160,12 @@ class AbbyyTests(unittest.TestCase):
             self.assertIsInstance(next(iter(result.values())),ConfigurationError);self.assertFalse(Path(jobs[0]['output']).exists())
             self.assertFalse(list(self.outgoing.glob('sds-*')))
     def test_not_picked_and_timeout_cleanup_and_never_claim_success(self):
-        result=self.batch().run(self.jobs());self.assertIn('nicht abgeholt',str(next(iter(result.values()))));self.assertGreaterEqual(self.clock,150)
+        result=self.batch().run(self.jobs());self.assertIn('did not pick up',str(next(iter(result.values()))));self.assertGreaterEqual(self.clock,150)
         self.assertFalse(list(self.incoming.glob('sds-*')))
         self.clock=0
         def log():
             if self.clock==1:(self.outgoing/'Hot Folder Log_foreign.txt').write_text('foreign',encoding='utf-8')
-        result=self.batch(hook=log).run(self.jobs());self.assertIn('Zeitlimit',str(next(iter(result.values()))))
+        result=self.batch(hook=log).run(self.jobs());self.assertIn('time limit',str(next(iter(result.values()))))
         self.assertTrue((self.outgoing/'Hot Folder Log_foreign.txt').exists())
     def test_cancel_before_and_after_tick_keeps_no_own_results(self):
         self.event.set()
@@ -178,7 +178,7 @@ class AbbyyTests(unittest.TestCase):
         self.assertIsInstance(next(iter(result.values())),UserCancelled);self.assertFalse(Path(jobs[0]['output']).exists());self.assertFalse(list(self.outgoing.glob('sds-*')))
     def test_quota_refuses_sum_before_any_handoff_and_retains_rolling_numbers_only(self):
         self.config=replace(self.config,abbyy_page_reserve=2)
-        with self.assertRaisesRegex(ConfigurationError,'Seitenreserve'):self.batch().run(self.jobs(3))
+        with self.assertRaisesRegex(ConfigurationError,'page reserve'):self.batch().run(self.jobs(3))
         self.assertFalse(list(self.incoming.glob('sds-*')))
         stamp=self.usage.reserve(2,2,self.event);self.assertEqual(self.usage.total(),2)
         self.usage.settle(stamp,1);self.assertEqual(self.usage.total(),1)
@@ -191,13 +191,13 @@ class AbbyyTests(unittest.TestCase):
             if calls==2:self.path.write_text(task_xml(self.incoming,self.outgoing,processSubfolders='true'),encoding='utf-8')
             return original(config,event)
         batch=self.batch();batch.selector=changed
-        with self.assertRaisesRegex(ConfigurationError,'geändert'):batch.run(self.jobs())
+        with self.assertRaisesRegex(ConfigurationError,'changed'):batch.run(self.jobs())
         self.assertFalse(list(self.incoming.glob('sds-*')));self.assertEqual(self.usage.total(),0)
     def test_changed_compression_after_confirmation_prevents_any_handoff(self):
         confirmed=self.selector(self.config,self.event)[0].digest
         self.path.write_text(task_xml(self.incoming,self.outgoing,jpegQuality='90',options=''),encoding='utf-8')
         batch=self.batch();batch.expected_digest=confirmed
-        with self.assertRaisesRegex(ConfigurationError,'Bestätigung geändert'):batch.run(self.jobs())
+        with self.assertRaisesRegex(ConfigurationError,'changed since the confirmation'):batch.run(self.jobs())
         self.assertFalse(list(self.incoming.glob('sds-*')));self.assertEqual(self.usage.total(),0)
 
     def test_status_and_last_run_changes_do_not_invalidate_configuration_binding(self):

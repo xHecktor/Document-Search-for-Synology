@@ -1029,8 +1029,12 @@ def ocr_texts(*, inspect=None):
 # Paths, codes and values of the synthetic fixtures. Everything else must come
 # from the catalogue: in the pseudo-language it is enclosed in brackets.
 _FIXTURE_TEXT = re.compile(
-    r"(?:\[[a-z ]+\]|/synthetic/[\w./-]*|\[path\][\w./-]*|[\w.-]+\.(?:pdf|tmp|bak|traineddata)|"
-    r"Tesseract|PaddleOCR|OCRmyPDF|ABBYY|[a-z]{3}(?:_[a-z]+)?|custom|xyz|synthetic-absent|relative|"
+    r"(?:\[[a-z ]+\]|/synthetic/[\w./-]*|(?:/[\w.-]+)+/?|\[path\][\w./-]*|[\w.-]+\.(?:pdf|tmp|bak|traineddata)|"
+    r"Tesseract|PaddleOCR|OCRmyPDF|ABBYY|_?OCR\b|"
+    # Family, state and verdict keys the recorder writes in front of a translated text.
+    r"(?:latin|cyrillic|eslav|arabic|devanagari|korean|standard|error|warning|ready|neutral|info|success)\b|"
+    r"(?:text|partial|none|uncheckable)=|"
+    r"custom|xyz|synthetic-absent|relative|[a-z]{3}(?:_[a-z]+)?|→|"
     r"[\d\s/%,.:·—×()\[\]+-]+|\d+ (?:s|min|h|Bytes)|a{12,40})"
 )
 _BRACKETED = re.compile(r"\[[^\[\]]*\]")

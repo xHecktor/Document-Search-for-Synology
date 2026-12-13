@@ -1524,203 +1524,203 @@
 <context>
     <name>ModelInventoryTexts</name>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="38"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="39"/>
         <source>Own model file differs from the bound source</source>
         <translation>Eigene Modelldatei weicht von der gebundenen Quelle ab</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="43"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="44"/>
         <source>Custom model (%1)</source>
         <extracomment>%1 is the code of a model file the catalog does not know.</extracomment>
         <translation>Eigenes Modell (%1)</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="78"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="79"/>
         <source>Error: %1</source>
         <translation>Fehler: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="79"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="80"/>
         <source>Installed and function-checked</source>
         <translation>Installiert und funktionsgeprüft</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="80"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="81"/>
         <source>Present
 present</source>
         <translation>Vorhanden
 Vorhanden</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="81"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="82"/>
         <source>File present
 recognition pending</source>
         <translation>Datei vorhanden
 Erkennung offen</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="34"/>
-        <location filename="../document_search/ocr/model_inventory.py" line="82"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="35"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="83"/>
         <source>Not installed</source>
         <translation>Nicht installiert</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="19"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="20"/>
         <source>Repair</source>
         <translation>Reparieren</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="19"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="20"/>
         <source>Adopt</source>
         <translation>Übernehmen</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="19"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="20"/>
         <source>Not manageable</source>
         <translation>Nicht verwaltbar</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="20"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="21"/>
         <source>Set up</source>
         <translation>Einrichten</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="20"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="21"/>
         <source>Remove package</source>
         <translation>Paket entfernen</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="20"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="21"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="21"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="22"/>
         <source>Managed externally</source>
         <translation>Extern verwaltet</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="21"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="22"/>
         <source>Install</source>
         <translation>Installieren</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="21"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="22"/>
         <source>Set up manually</source>
         <translation>Manuell einrichten</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="26"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="27"/>
         <source>Copied from the system; the original stays in the system folder</source>
         <translation>Aus System kopiert; Original bleibt im Systemordner</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="27"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="28"/>
         <source>Loaded by the app</source>
         <translation>Von der App geladen</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="28"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="29"/>
         <source>App model folder, origin not confirmed</source>
         <translation>App-Modellordner, Herkunft nicht bestätigt</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="29"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="30"/>
         <source>Managed externally; the app does not remove it</source>
         <translation>Extern verwaltet, keine Entfernung durch die App</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="30"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="31"/>
         <source>Official bound tessdata_fast catalog</source>
         <translation>Offizieller gebundener tessdata_fast-Katalog</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="31"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="32"/>
         <source>Own model family %1</source>
         <translation>Eigene Modellfamilie %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="32"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="33"/>
         <source>External or origin not confirmed</source>
         <translation>Extern oder Herkunft nicht bestätigt</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="33"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="34"/>
         <source>Official bound model family %1</source>
         <translation>Offizielle gebundene Modellfamilie %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="132"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="133"/>
         <source>The model folder contains too many entries for a safe overview.</source>
         <translation>Modellordner enthält zu viele Einträge für eine sichere Übersicht.</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="174"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="175"/>
         <source>Model package not confirmed</source>
         <translation>Modellpaket nicht bestätigt</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="191"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="192"/>
         <source>Latin script</source>
         <translation>Lateinische Schrift</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="191"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="192"/>
         <source>East Slavic languages</source>
         <translation>Ostslawische Sprachen</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="192"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="193"/>
         <source>Cyrillic script</source>
         <translation>Kyrillische Schrift</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="192"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="193"/>
         <source>Korean</source>
         <translation>Koreanisch</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="193"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="194"/>
         <source>Arabic script</source>
         <translation>Arabische Schrift</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="193"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="194"/>
         <source>Devanagari</source>
         <translation>Devanagari</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="194"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="195"/>
         <source>Thai</source>
         <translation>Thailändisch</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="194"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="195"/>
         <source>Greek</source>
         <translation>Griechisch</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="194"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="195"/>
         <source>Tamil</source>
         <translation>Tamilisch</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="195"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="196"/>
         <source>Telugu</source>
         <translation>Telugu</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="195"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="196"/>
         <source>English</source>
         <translation>Englisch</translation>
     </message>
     <message>
-        <location filename="../document_search/ocr/model_inventory.py" line="196"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="197"/>
         <source>Chinese and Japanese</source>
         <translation>Chinesisch und Japanisch</translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ocr/model_inventory.py" line="218"/>
+        <location filename="../document_search/ocr/model_inventory.py" line="219"/>
         <source>%1 · %n language(s)</source>
         <extracomment>%1 is the name of a recognition package.</extracomment>
         <translation>
@@ -1964,6 +1964,97 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <location filename="../document_search/ui/ocr_decision.py" line="154"/>
         <source>Skip file</source>
         <translation>Datei überspringen</translation>
+    </message>
+</context>
+<context>
+    <name>OcrDiscoveryTexts</name>
+    <message>
+        <location filename="../document_search/ocr/discovery.py" line="29"/>
+        <source>OCR tools are being updated. Check again afterwards.</source>
+        <translation>OCR-Werkzeuge werden gerade aktualisiert. Danach erneut prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/discovery.py" line="30"/>
+        <source>OCRmyPDF is not installed. Open the optional native setup.</source>
+        <translation>OCRmyPDF nicht installiert. Optionale native Einrichtung öffnen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/discovery.py" line="31"/>
+        <source>Tesseract is not installed.</source>
+        <translation>Tesseract nicht installiert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/discovery.py" line="33"/>
+        <source>Language pack missing: %1</source>
+        <extracomment>%1 lists language codes.</extracomment>
+        <translation>Sprachpaket fehlt: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/discovery.py" line="35"/>
+        <source>Ready · OCRmyPDF %1 · Tesseract %2</source>
+        <extracomment>%1 and %2 are version numbers.</extracomment>
+        <translation>Bereit · OCRmyPDF %1 · Tesseract %2</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/discovery.py" line="36"/>
+        <source>Faulty or unsupported OCR installation. Check the version, options and external dependencies.</source>
+        <translation>Fehlerhafte oder nicht unterstützte OCR-Installation. Version, Optionen und externe Abhängigkeiten prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/discovery.py" line="37"/>
+        <source>The OCR check process could not confirm the installation.</source>
+        <translation>OCR-Prüfprozess konnte die Installation nicht bestätigen.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrEngineChoiceTexts</name>
+    <message>
+        <location filename="../document_search/ocr/engines.py" line="37"/>
+        <source>This engine is not approved for automatic processing.</source>
+        <translation>Diese Engine ist nicht für automatische Verarbeitung freigegeben.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/engines.py" line="61"/>
+        <source>PaddleOCR: %1. %2</source>
+        <extracomment>%1 is the program state, %2 a longer explanation.</extracomment>
+        <translation>PaddleOCR: %1. %2</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/engines.py" line="63"/>
+        <source>PaddleOCR: ready language models are missing: %1</source>
+        <translation>PaddleOCR: einsatzbereite Sprachmodelle fehlen: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/engines.py" line="69"/>
+        <source>PaddleOCR: The selected languages belong to different model families.</source>
+        <translation>PaddleOCR: Die gewählten Sprachen gehören zu verschiedenen Modellfamilien.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/engines.py" line="77"/>
+        <source>PaddleOCR: session self-test failed. %1</source>
+        <translation>PaddleOCR: Sitzungsselbsttest fehlgeschlagen. %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/engines.py" line="80"/>
+        <source>Ready · PaddleOCR %1 · model family %2 · self-test confirmed</source>
+        <extracomment>%1 is a version number, %2 a model family key.</extracomment>
+        <translation>Bereit · PaddleOCR %1 · Modellfamilie %2 · Selbsttest bestätigt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/engines.py" line="100"/>
+        <source>Automatic selection: Tesseract. %1 %2</source>
+        <extracomment>%1 explains why PaddleOCR is not used, %2 is the Tesseract state.</extracomment>
+        <translation>Automatische Auswahl: Tesseract. %1 %2</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/engines.py" line="104"/>
+        <source>Configured fallback to Tesseract. PaddleOCR is not available. %1</source>
+        <translation>Eingestellter Rückfall auf Tesseract. PaddleOCR ist nicht verfügbar. %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/engines.py" line="108"/>
+        <source>Automatic (prefer checked PaddleOCR)</source>
+        <translation>Automatisch (geprüftes PaddleOCR bevorzugen)</translation>
     </message>
 </context>
 <context>
@@ -2246,6 +2337,263 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <location filename="../document_search/ocr/engine.py" line="817"/>
         <source>Skipped: text not readable, Tesseract with text layer not available</source>
         <translation>Übersprungen: Text nicht lesbar, Tesseract mit Textebene nicht verfügbar</translation>
+    </message>
+</context>
+<context>
+    <name>OcrEntryTexts</name>
+    <message numerus="yes">
+        <location filename="../document_search/ocr/entry.py" line="32"/>
+        <source>%n PDF(s): %1</source>
+        <extracomment>%1 lists file names.</extracomment>
+        <translation>
+            <numerusform>%n PDFs: %1</numerusform>
+            <numerusform>%n PDFs: %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="33"/>
+        <source>Engine: %1</source>
+        <translation>Engine: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="34"/>
+        <source>Languages: %1</source>
+        <translation>Sprachen: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="34"/>
+        <source>Set by the Hot Folder task</source>
+        <translation>Legt die Hot-Folder-Aufgabe fest</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="35"/>
+        <source>Text layer: %1</source>
+        <translation>Textebene: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="36"/>
+        <source>Output: %1</source>
+        <translation>Ausgabe: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="36"/>
+        <source>Replace original</source>
+        <translation>Original ersetzen</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="36"/>
+        <source>New OCR copy</source>
+        <translation>Neue OCR-Kopie</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="38"/>
+        <source>After a confirmed replacement, the original is kept in the recycle bin or as a .bak backup next to the file.</source>
+        <translation>Das Original bleibt nach bestätigtem Austausch im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="40"/>
+        <source>The image compression of this ABBYY task was not recognized; the page images may be recompressed lossily.</source>
+        <translation>Bildkompression dieser ABBYY-Aufgabe nicht erkannt; die Seitenbilder können verlustbehaftet neu komprimiert werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="41"/>
+        <source>ABBYY recompresses the page images of this task lossily.</source>
+        <translation>ABBYY komprimiert die Seitenbilder dieser Aufgabe verlustbehaftet neu.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="42"/>
+        <source>Deskewing changes the page image.</source>
+        <translation>Schräglage korrigieren verändert das Seitenbild.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="43"/>
+        <source>Signed files: the signature becomes invalid.</source>
+        <translation>Signierte Dateien: Die Signatur wird ungültig.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="44"/>
+        <source>On network shares, the recycle bin needs a #recycle folder in the share.</source>
+        <translation>Bei Netzwerkfreigaben benötigt der Papierkorb einen Ordner #recycle in der Freigabe.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../document_search/ocr/entry.py" line="48"/>
+        <source>%n ABBYY page(s), remaining reserve: %1 pages. Runs outside the app are not counted.</source>
+        <extracomment>%1 is the number of pages left in the reserve.</extracomment>
+        <translation>
+            <numerusform>%n ABBYY-Seiten, verbleibende Reserve: %1 Seiten. Läufe außerhalb der App zählen nicht mit.</numerusform>
+            <numerusform>%n ABBYY-Seiten, verbleibende Reserve: %1 Seiten. Läufe außerhalb der App zählen nicht mit.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../document_search/ocr/entry.py" line="49"/>
+        <source>%n file(s) are skipped.</source>
+        <translation>
+            <numerusform>%n Dateien werden übersprungen.</numerusform>
+            <numerusform>%n Dateien werden übersprungen.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/entry.py" line="50"/>
+        <source>The NAS index updates later.</source>
+        <translation>Der NAS-Index aktualisiert sich später.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrExchangeTexts</name>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="38"/>
+        <source>An absolute exchange path is required.</source>
+        <translation>Ein absoluter Austauschpfad ist erforderlich.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="39"/>
+        <source>SMB access was not confirmed.</source>
+        <translation>SMB-Zugriff wurde nicht bestätigt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="43"/>
+        <source>Links and redirections are not allowed for the exchange.</source>
+        <translation>Verknüpfungen und Umleitungen sind für den Austausch nicht zulässig.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="50"/>
+        <source>Online placeholders are not exported or returned.</source>
+        <translation>Online-Platzhalter werden nicht exportiert oder zurückgeführt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="52"/>
+        <source>Only locally available PDF files up to 128 MiB are allowed.</source>
+        <translation>Nur lokal verfügbare PDF-Dateien bis 128 MiB sind zulässig.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="86"/>
+        <source>Invalid export mapping.</source>
+        <translation>Ungültige Exportzuordnung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="89"/>
+        <source>Invalid relative path in the exchange job.</source>
+        <translation>Ungültiger relativer Pfad im Austauschauftrag.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="122"/>
+        <source>This external job is no longer open.</source>
+        <translation>Dieser externe Auftrag ist nicht mehr offen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="126"/>
+        <source>The exchange folder was replaced. No automatic import or deletion.</source>
+        <translation>Der Austauschordner wurde ersetzt. Keine automatische Übernahme oder Löschung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="130"/>
+        <source>The export record was changed. No automatic mapping.</source>
+        <translation>Der Exportnachweis wurde verändert. Keine automatische Zuordnung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="135"/>
+        <source>Choose PDFs and a valid folder structure.</source>
+        <translation>PDFs und eine gültige Ordnerstruktur wählen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="170"/>
+        <source>A source file was changed during the export. Export cancelled.</source>
+        <translation>Eine Quelldatei wurde während des Exports geändert. Export abgebrochen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="173"/>
+        <source>A PDF file cannot be checked completely. Export cancelled.</source>
+        <translation>Eine PDF-Datei ist nicht vollständig prüfbar. Export abgebrochen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="199"/>
+        <source>Original changed since the export.</source>
+        <translation>Original seit Export geändert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="212"/>
+        <source>Too many returned files for reliable detection.</source>
+        <translation>Zu viele Rückgabedateien für die sichere Erkennung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="225"/>
+        <source>The result is still being written.</source>
+        <translation>Ergebnis wird noch geschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="227"/>
+        <source>No complete readable text layer, or a different page count.</source>
+        <translation>Keine vollständige lesbare Textebene oder andere Seitenzahl.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="240"/>
+        <source>Waiting for a changed PDF with a text layer.</source>
+        <translation>Wartet auf ein verändertes PDF mit Textebene.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="243"/>
+        <source>Done, checked. Original unchanged.</source>
+        <translation>Fertig, geprüft. Original unverändert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="246"/>
+        <source>File not reliably readable or mapping invalid.</source>
+        <translation>Datei nicht sicher lesbar oder Zuordnung ungültig.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="272"/>
+        <source>File-specific approval to remove the signature is missing.</source>
+        <translation>Dateibezogene Freigabe zur Signaturentfernung fehlt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="274"/>
+        <source>File-specific approval for the editing restriction is missing.</source>
+        <translation>Dateibezogene Freigabe für die Bearbeitungsbeschränkung fehlt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="276"/>
+        <source>File-specific approval for unencrypted output is missing.</source>
+        <translation>Dateibezogene Freigabe für unverschlüsselte Ausgabe fehlt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="279"/>
+        <source>Skipped: original with attachments not approved</source>
+        <translation>Übersprungen: Original mit Anhängen nicht freigegeben</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="288"/>
+        <source>Original changed in the meantime. No import.</source>
+        <translation>Original inzwischen geändert. Keine Übernahme.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="289"/>
+        <source>OCR output changed since the check. Check again.</source>
+        <translation>OCR-Ausgabe seit der Prüfung geändert. Erneut prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="292"/>
+        <source>OCR output no longer completely readable.</source>
+        <translation>OCR-Ausgabe nicht mehr vollständig lesbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="296"/>
+        <source>Embedded attachments are missing or were changed. No result file saved.</source>
+        <translation>Eingebettete Anhänge fehlen oder wurden verändert. Keine Ergebnisdatei abgelegt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="298"/>
+        <source>Original changed during preparation. No import.</source>
+        <translation>Original während der Vorbereitung geändert. Keine Übernahme.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="322"/>
+        <source>External OCR imported. Check image quality and NAS indexing.</source>
+        <translation>Externe OCR übernommen. Bildqualität und NAS-Indizierung prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/exchange.py" line="336"/>
+        <source>Import not possible. Check the original and backups.</source>
+        <translation>Übernahme nicht möglich. Original und Sicherungen prüfen.</translation>
     </message>
 </context>
 <context>
@@ -3201,6 +3549,104 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     </message>
 </context>
 <context>
+    <name>OcrModelTexts</name>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="27"/>
+        <source>The local Windows application folder is not available.</source>
+        <translation>Der lokale Windows-Anwendungsordner ist nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="48"/>
+        <source>The model folder must be local and absolute.</source>
+        <translation>Der Modellordner muss lokal und absolut sein.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="51"/>
+        <source>The model folder must not be a link.</source>
+        <translation>Der Modellordner darf keine Verknüpfung sein.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="59"/>
+        <source>No confirmed Tesseract language selection.</source>
+        <translation>Keine bestätigte Tesseract-Sprachauswahl.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="63"/>
+        <source>This language model exceeds the absolute download limit.</source>
+        <translation>Dieses Sprachmodell überschreitet das absolute Downloadlimit.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="69"/>
+        <source>An existing language model is not overwritten without a confirmed repair.</source>
+        <translation>Vorhandenes Sprachmodell wird ohne bestätigte Reparatur nicht überschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="73"/>
+        <source>The app&apos;s own origin record is missing. This file is not overwritten by a repair.</source>
+        <translation>Eigener Herkunftsbeleg fehlt. Diese Datei wird nicht durch eine Reparatur überschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="83"/>
+        <source>The model transfer reached its time limit.</source>
+        <translation>Die Modellübertragung hat ihr Zeitlimit erreicht.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="87"/>
+        <source>The language model exceeds the bound size.</source>
+        <translation>Sprachmodell überschreitet die gebundene Größe.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="89"/>
+        <source>Language model %1: %2 bytes</source>
+        <translation>Sprachmodell %1: %2 Bytes</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="92"/>
+        <source>The checksum of the language model does not match.</source>
+        <translation>Die Prüfsumme des Sprachmodells stimmt nicht.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="105"/>
+        <source>The model configuration folder must not be a link.</source>
+        <translation>Der Modellkonfigurationsordner darf keine Verknüpfung sein.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="111"/>
+        <source>The existing model configuration stays unchanged. Check your own model folder.</source>
+        <translation>Vorhandene Modellkonfiguration bleibt unverändert. Eigenen Modellordner prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="127"/>
+        <source>A local model or test folder is required.</source>
+        <translation>Ein lokaler Modell- oder Testordner ist erforderlich.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="128"/>
+        <source>The model path must be absolute.</source>
+        <translation>Der Modellpfad muss absolut sein.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="131"/>
+        <source>Model paths must not contain links.</source>
+        <translation>Modellpfade dürfen keine Verknüpfungen enthalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="157"/>
+        <source>An unknown model is not removed.</source>
+        <translation>Unbekanntes Modell wird nicht entfernt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="159"/>
+        <source>Origin or ownership of the model not confirmed. No file removed.</source>
+        <translation>Herkunft oder Zuständigkeit des Modells nicht bestätigt. Keine Datei entfernt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_models.py" line="162"/>
+        <source>The language model was not removed.</source>
+        <translation>Das Sprachmodell wurde nicht entfernt.</translation>
+    </message>
+</context>
+<context>
     <name>OcrModelsTexts</name>
     <message>
         <location filename="../document_search/ui/ocr_models_dialog.py" line="38"/>
@@ -3384,6 +3830,84 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     </message>
 </context>
 <context>
+    <name>OcrOptionTexts</name>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="13"/>
+        <source>Image processing is set by the Hot Folder task.</source>
+        <translation>Bildverarbeitung legt die Hot-Folder-Aufgabe fest.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="16"/>
+        <source>The orientation model is missing; processing without automatic rotation.</source>
+        <translation>Modell für Ausrichtung fehlt; Verarbeitung ohne automatische Drehung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="18"/>
+        <source>Deskewing is not applied in the mode “Renew OCR text layer”.</source>
+        <translation>Schräglage korrigieren wird im Modus OCR-Textebene erneuern nicht angewendet.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="21"/>
+        <source>PDF/A needs a function-checked Ghostscript. Check it under Programs or deselect PDF/A.</source>
+        <translation>PDF/A benötigt funktionsgeprüftes Ghostscript. Unter Programme prüfen oder PDF/A abwählen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="26"/>
+        <source>Image processing is set by the Hot Folder task</source>
+        <translation>Bildverarbeitung legt die Hot-Folder-Aufgabe fest</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="28"/>
+        <source>Orientation on</source>
+        <translation>Ausrichtung an</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="28"/>
+        <source>Orientation off</source>
+        <translation>Ausrichtung aus</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="29"/>
+        <source>Deskew on</source>
+        <translation>Schräglage an</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="29"/>
+        <source>Deskew off</source>
+        <translation>Schräglage aus</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="30"/>
+        <source>PDF/A on</source>
+        <translation>PDF/A an</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="30"/>
+        <source>PDF/A off</source>
+        <translation>PDF/A aus</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="35"/>
+        <source>Add to marked pages: recognize only marked image pages without usable text. Existing digital text is kept. Fully searchable files are skipped.</source>
+        <translation>Markierte Seiten ergänzen: Nur markierte Bildseiten ohne verwertbaren Text erkennen. Vorhandene digitale Texte bleiben erhalten. Vollständig durchsuchbare Dateien werden übersprungen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="36"/>
+        <source>Add a missing text layer. For partly searchable files choose “Suitable per file” or “Add missing text”.</source>
+        <translation>Fehlende Textebene ergänzen. Für teilweise durchsuchbare Dateien „Passend je Datei“ oder „Fehlende Textstellen ergänzen“ wählen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="37"/>
+        <source>Add only missing text on image pages. Existing digital text is kept.</source>
+        <translation>Nur fehlende Texte auf Bildseiten ergänzen. Bestehende digitale Texte bleiben erhalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/options.py" line="38"/>
+        <source>The gentle redo mode renews existing OCR. Digital text and vectors are not rasterized on purpose. Check the result; when replacing the original, an unchanged backup is created.</source>
+        <translation>Der schonende Redo-Modus erneuert vorhandene OCR. Digitale Texte und Vektoren werden nicht absichtlich gerastert. Ergebnis prüfen; bei Originalersatz wird eine unveränderte Sicherung angelegt.</translation>
+    </message>
+</context>
+<context>
     <name>OcrOverlayTexts</name>
     <message>
         <location filename="../document_search/ocr/text_overlay.py" line="21"/>
@@ -3434,6 +3958,19 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <location filename="../document_search/ocr/text_overlay.py" line="38"/>
         <source>PDF text layers could not be inserted.</source>
         <translation>PDF-Textebenen konnten nicht eingefügt werden.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrPageTexts</name>
+    <message>
+        <location filename="../document_search/ocr/pages.py" line="14"/>
+        <source>Choose at least one valid page for OCR.</source>
+        <translation>Mindestens eine gültige Seite für OCR wählen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/pages.py" line="16"/>
+        <source>The page selection no longer matches the PDF file. Refresh the check results.</source>
+        <translation>Die Seitenwahl passt nicht mehr zur PDF-Datei. Prüfstand aktualisieren.</translation>
     </message>
 </context>
 <context>
@@ -3492,6 +4029,60 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <location filename="../document_search/ocr/placement.py" line="59"/>
         <source>The OCR output could not be saved. The destination path has %1 characters.</source>
         <translation>Die OCR-Ausgabe konnte nicht abgelegt werden. Der Zielpfad hat %1 Zeichen.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrProgressTexts</name>
+    <message>
+        <location filename="../document_search/ocr/progress.py" line="26"/>
+        <source>File %1 of %2</source>
+        <translation>Datei %1 von %2</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/progress.py" line="27"/>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/progress.py" line="34"/>
+        <source>Text recognition: page %1 of %2 recognized</source>
+        <translation>Texterkennung: Seite %1 von %2 erkannt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/progress.py" line="35"/>
+        <source>Text recognition: page %1 of %2 in progress</source>
+        <translation>Texterkennung: Seite %1 von %2 in Arbeit</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/progress.py" line="37"/>
+        <source>Text recognition: page %1 recognized</source>
+        <translation>Texterkennung: Seite %1 erkannt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/progress.py" line="38"/>
+        <source>Text recognition: page %1 in progress</source>
+        <translation>Texterkennung: Seite %1 in Arbeit</translation>
+    </message>
+</context>
+<context>
+    <name>OcrQueueTexts</name>
+    <message>
+        <location filename="../document_search/ocr/queue.py" line="43"/>
+        <source>First resume or discard the open OCR.</source>
+        <translation>Zuerst die offene OCR fortsetzen oder verwerfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/queue.py" line="52"/>
+        <source>The OCR queue has changed.</source>
+        <translation>OCR-Warteschlange hat sich geändert.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrRecoveryCheckTexts</name>
+    <message>
+        <location filename="../document_search/ocr/recovery.py" line="34"/>
+        <source>The file is not completely available locally.</source>
+        <translation>Datei ist nicht vollständig lokal verfügbar.</translation>
     </message>
 </context>
 <context>
@@ -3561,6 +4152,286 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
             <numerusform>%n OCR-Zwischendateien entfernt.</numerusform>
             <numerusform>%n OCR-Zwischendateien entfernt.</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>OcrRecycleTexts</name>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="26"/>
+        <source>The recycle bin cannot be checked.</source>
+        <translation>Papierkorb lässt sich nicht prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="67"/>
+        <source>Not a fixed local drive.</source>
+        <translation>Kein fester lokaler Datenträger.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="71"/>
+        <source>The drive could not be checked.</source>
+        <translation>Laufwerk konnte nicht geprüft werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="79"/>
+        <source>Recycle bin disabled or the file exceeds the recycle bin limit.</source>
+        <translation>Papierkorb deaktiviert oder Datei überschreitet die Papierkorbgrenze.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="82"/>
+        <source>Recycle bin setting cannot be verified; the backup file is kept.</source>
+        <translation>Papierkorbeinstellung nicht nachweisbar; Sicherungsdatei bleibt erhalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="91"/>
+        <source>The file exceeds the recycle bin limit.</source>
+        <translation>Datei überschreitet die Papierkorbgrenze.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="93"/>
+        <source>The file size could not be checked.</source>
+        <translation>Dateigröße konnte nicht geprüft werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="113"/>
+        <source>Recycle bin of the share</source>
+        <translation>Papierkorb der Freigabe</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="113"/>
+        <source>This share has no #recycle folder. The backup stays as .bak next to the original.</source>
+        <translation>Diese Freigabe hat keinen Ordner #recycle. Die Sicherung bleibt als .bak neben dem Original.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="114"/>
+        <source>The Windows recycle bin is not available on this system.</source>
+        <translation>Der Windows-Papierkorb ist auf diesem System nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="145"/>
+        <source>The recycle bin of the share is missing. The original stays temporarily backed up.</source>
+        <translation>Der Papierkorb der Freigabe fehlt. Das Original bleibt vorläufig gesichert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="151"/>
+        <source>Entry in the recycle bin of the share not confirmed.</source>
+        <translation>Eintrag im Papierkorb der Freigabe nicht bestätigt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="153"/>
+        <source>Windows recycle bin not available. The original stays temporarily backed up.</source>
+        <translation>Windows-Papierkorb nicht verfügbar. Das Original bleibt vorläufig gesichert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="165"/>
+        <source>The original could not be moved to the recycle bin. The temporary backup is kept.</source>
+        <translation>Das Original konnte nicht in den Papierkorb verschoben werden. Die vorläufige Sicherung bleibt erhalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="168"/>
+        <source>No new entry in the Windows recycle bin verified; the backup file is kept.</source>
+        <translation>Kein neuer Eintrag im Windows-Papierkorb nachgewiesen; Sicherungsdatei bleibt erhalten.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/recycle.py" line="170"/>
+        <source>The original bytes in the Windows recycle bin are not verified; the backup file is kept.</source>
+        <translation>Die Originalbytes im Windows-Papierkorb sind nicht nachgewiesen; Sicherungsdatei bleibt erhalten.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrReplacementTexts</name>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="61"/>
+        <source>Windows file permissions could not be saved.</source>
+        <translation>Windows-Dateiberechtigungen konnten nicht gesichert werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="65"/>
+        <source>Windows file permissions could not be applied.</source>
+        <translation>Windows-Dateiberechtigungen konnten nicht übernommen werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="81"/>
+        <source>Original locked or not readable; no replacement.</source>
+        <translation>Original gesperrt oder nicht lesbar; kein Austausch.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="92"/>
+        <source>Original locked; no replacement.</source>
+        <translation>Original gesperrt; kein Austausch.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="110"/>
+        <source>The replacement could not be confirmed. The backup and recovery record are kept; check the file.</source>
+        <translation>Der Austausch konnte nicht bestätigt werden. Sicherung und Wiederherstellungsnachweis bleiben erhalten; Datei prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="138"/>
+        <source>Links must not be replaced.</source>
+        <translation>Verknüpfungen dürfen nicht ersetzt werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="141"/>
+        <source>Windows write protection or missing write permission; no replacement.</source>
+        <translation>Windows-Schreibschutz oder fehlende Schreibrechte; kein Austausch.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="145"/>
+        <source>No write permission in the target folder; no replacement.</source>
+        <translation>Zielordner besitzt keine Schreibrechte; kein Austausch.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="169"/>
+        <source>Original changed since the job started; no replacement.</source>
+        <translation>Original seit Auftragsbeginn verändert; kein Austausch.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="173"/>
+        <source>The provided OCR output is not unchanged.</source>
+        <translation>Bereitgestellte OCR-Ausgabe ist nicht unverändert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="184"/>
+        <source>The backup could not be confirmed; no replacement.</source>
+        <translation>Sicherung konnte nicht bestätigt werden; kein Austausch.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="219"/>
+        <source>Recycle bin copy not confirmed.</source>
+        <translation>Papierkorbkopie nicht bestätigt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="227"/>
+        <source>Recycle bin entry not verified.</source>
+        <translation>Eintrag im Papierkorb nicht nachgewiesen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="254"/>
+        <source>Invalid recovery record.</source>
+        <translation>Ungültiger Wiederherstellungsnachweis.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="258"/>
+        <source>Restore only from the same folder.</source>
+        <translation>Wiederherstellung nur aus demselben Ordner.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/replacement.py" line="260"/>
+        <source>Files changed; restore blocked.</source>
+        <translation>Dateien verändert; Wiederherstellung gesperrt.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrSelfTestTexts</name>
+    <message>
+        <location filename="../document_search/ocr/tool_selftest.py" line="31"/>
+        <source>The synthetic test image could not be created.</source>
+        <translation>Synthetisches Prüfbild konnte nicht erstellt werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_selftest.py" line="34"/>
+        <source>The synthetic Tesseract check failed.</source>
+        <translation>Die synthetische Tesseract-Prüfung ist fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_selftest.py" line="58"/>
+        <source>The synthetic OCR check failed. %1</source>
+        <translation>Die synthetische OCR-Prüfung ist fehlgeschlagen. %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tool_selftest.py" line="62"/>
+        <source>The synthetic OCR output contains no confirmed check text.</source>
+        <translation>Die synthetische OCR-Ausgabe enthält keinen bestätigten Prüftext.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrTempTexts</name>
+    <message>
+        <location filename="../document_search/ocr/private_temp.py" line="67"/>
+        <location filename="../document_search/ocr/private_temp.py" line="70"/>
+        <source>Temporary PDF protection could not be set up.</source>
+        <translation>Temporärer PDF-Schutz konnte nicht eingerichtet werden.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrTessdataTexts</name>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="30"/>
+        <source>Tesseract is not available.</source>
+        <translation>Tesseract ist nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="34"/>
+        <source>The actual Tesseract model folder could not be read.</source>
+        <translation>Der tatsächliche Tesseract-Modellordner konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="37"/>
+        <source>Tesseract reports no absolute model folder.</source>
+        <translation>Tesseract meldet keinen absoluten Modellordner.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="46"/>
+        <source>The model origin record is too large.</source>
+        <translation>Der Modellherkunftsbeleg ist zu groß.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="49"/>
+        <source>The model origin is ambiguous.</source>
+        <translation>Modellherkunft ist nicht eindeutig.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="90"/>
+        <source>A previously available language file cannot be copied safely: %1</source>
+        <translation>Eine bisher verfügbare Sprachdatei ist nicht sicher kopierbar: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="101"/>
+        <source>Not enough space for the complete language models.</source>
+        <translation>Nicht genügend Platz für die vollständigen Sprachmodelle.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="108"/>
+        <source>Model inventory changed since the confirmation. Check again.</source>
+        <translation>Modellbestand seit der Bestätigung geändert. Erneut prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="123"/>
+        <source>System language changed while copying.</source>
+        <translation>Systemsprache während des Kopierens geändert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="129"/>
+        <source>System language copied incompletely.</source>
+        <translation>Systemsprache unvollständig kopiert.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="135"/>
+        <source>System language imported: %1</source>
+        <translation>Systemsprache übernommen: %1</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/tessdata.py" line="144"/>
+        <source>The new model folder does not contain all previously available languages. The previous setting is kept.</source>
+        <translation>Der neue Modellordner enthält nicht alle bisher erreichbaren Sprachen. Bisherige Einstellung bleibt erhalten.</translation>
+    </message>
+</context>
+<context>
+    <name>OcrTimingTexts</name>
+    <message>
+        <location filename="../document_search/ocr/timing.py" line="96"/>
+        <source>about %1 s</source>
+        <translation>etwa %1 s</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/timing.py" line="99"/>
+        <source>about %1 min</source>
+        <translation>etwa %1 min</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/timing.py" line="102"/>
+        <source>about %1.%2 h</source>
+        <extracomment>%1.%2 is a number with one decimal place, e.g. 2.5 hours.</extracomment>
+        <translation>etwa %1,%2 h</translation>
     </message>
 </context>
 <context>
@@ -3987,6 +4858,132 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     </message>
 </context>
 <context>
+    <name>PaddleFamilyTexts</name>
+    <message>
+        <location filename="../document_search/ocr/paddle_family_install.py" line="28"/>
+        <source>No app-owned runtime detected.</source>
+        <translation>Keine eigene Laufzeit erkannt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_family_install.py" line="36"/>
+        <source>Active runtime changed. Confirm again.</source>
+        <translation>Aktive Laufzeit geändert. Erneut bestätigen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_family_install.py" line="42"/>
+        <source>Model inventory changed since the confirmation. Check again.</source>
+        <translation>Modellbestand seit der Bestätigung geändert. Erneut prüfen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_family_install.py" line="45"/>
+        <source>Not enough free space for the confirmed model families.</source>
+        <translation>Nicht genügend freier Platz für die bestätigten Modellfamilien.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_family_install.py" line="49"/>
+        <source>The app&apos;s own file record is too large.</source>
+        <translation>Eigener Dateibeleg ist zu groß.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_family_install.py" line="58"/>
+        <source>Unknown existing model folder. Not overwritten.</source>
+        <translation>Unbekannter vorhandener Modellordner. Keine Überschreibung.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_family_install.py" line="67"/>
+        <source>No model family passed the function check.</source>
+        <translation>Keine Modellfamilie hat die Funktionsprüfung bestanden.</translation>
+    </message>
+</context>
+<context>
+    <name>PaddleModelTexts</name>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="69"/>
+        <source>The official Paddle model manifest could not be checked completely. No setup started.</source>
+        <translation>Das offizielle Paddle-Modellmanifest konnte nicht vollständig geprüft werden. Keine Einrichtung gestartet.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="75"/>
+        <source>Unknown Paddle models.</source>
+        <translation>Unbekannte Paddle-Modelle.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="78"/>
+        <source>Invalid model manifest.</source>
+        <translation>Ungültiges Modellmanifest.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="80"/>
+        <source>Invalid model size.</source>
+        <translation>Ungültige Modellgröße.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="81"/>
+        <source>Invalid model checksum.</source>
+        <translation>Ungültige Modellprüfsumme.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="82"/>
+        <source>SHA-256 for model weights is missing.</source>
+        <translation>SHA-256 für Modellgewichte fehlt.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="84"/>
+        <source>Paddle models exceed their bound total limit.</source>
+        <translation>Paddle-Modelle überschreiten ihr gebundenes Gesamtlimit.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="94"/>
+        <source>The model source is not approved.</source>
+        <translation>Die Modellquelle ist nicht freigegeben.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="97"/>
+        <source>The official model source is not available.</source>
+        <translation>Die offizielle Modellquelle ist nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="99"/>
+        <source>Too many model redirects.</source>
+        <translation>Zu viele Modellweiterleitungen.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="115"/>
+        <source>The model folder must not be a link.</source>
+        <translation>Modellordner darf keine Verknüpfung sein.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="121"/>
+        <source>A Paddle model is missing or its checksum does not match.</source>
+        <translation>Paddle-Modell fehlt oder seine Prüfsumme stimmt nicht.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="139"/>
+        <source>The model transfer reached its time limit.</source>
+        <translation>Modellübertragung hat ihr Zeitlimit erreicht.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="143"/>
+        <source>The model size does not match.</source>
+        <translation>Modellgröße stimmt nicht.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="146"/>
+        <source>Models: %1 / %2 bytes</source>
+        <translation>Modelle: %1 / %2 Bytes</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="148"/>
+        <source>The model checksum does not match.</source>
+        <translation>Die Modellprüfsumme stimmt nicht.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ocr/paddle_models.py" line="155"/>
+        <source>The models could not be transferred or saved safely.</source>
+        <translation>Die Modelle konnten nicht sicher übertragen oder gespeichert werden.</translation>
+    </message>
+</context>
+<context>
     <name>PaddleRuntimeTexts</name>
     <message>
         <location filename="../document_search/ocr/paddle_runtime.py" line="37"/>
@@ -4370,6 +5367,11 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <location filename="../document_search/ui/ocr_placement.py" line="43"/>
         <source>Name suffix (optional)</source>
         <translation>Namenszusatz (optional)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/ocr_placement.py" line="46"/>
+        <source>Example:</source>
+        <translation>Beispiel:</translation>
     </message>
     <message>
         <location filename="../document_search/ui/ocr_placement.py" line="48"/>

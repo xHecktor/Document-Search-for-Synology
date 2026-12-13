@@ -72,7 +72,7 @@ class FamilyTests(unittest.TestCase):
     def test_legacy_generation_without_full_inventory_can_add_families_via_fresh_runtime(self):
         (self.old/'owned-files.json').unlink();before=(self.old/'installed.json').read_bytes()
         plan=self.provider.prepare_families(('eslav',),self.event)
-        self.assertEqual(plan.command[0],'install');self.assertIn('getrennte',plan.explanation)
+        self.assertEqual(plan.command[0],'install');self.assertIn('separate',plan.explanation)
         self.provider.execute(plan,self.event)
         self.assertNotEqual(self.provider.active_root(),self.old)
         self.assertEqual((self.old/'installed.json').read_bytes(),before)

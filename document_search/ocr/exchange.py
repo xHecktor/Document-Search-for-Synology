@@ -11,6 +11,9 @@ from pathlib import Path,PurePosixPath
 import shutil
 import sqlite3
 import uuid
+
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError,UserCancelled
 from ..pdf_audit.analyzer import PdfResult
 from ..pdf_audit.cache import signature
@@ -19,6 +22,12 @@ from .private_temp import private_directory,protect_directory
 from .replacement import digest,replace_original,ReplacementUnconfirmed
 from .engine import copy_bounded,publish,OcrResult,skip_message,SKIPPED
 
+
+
+class OcrExchangeTexts(QObject):
+    pass
+
+
 MAXIMUM=128*1024*1024
 MANIFEST='sds-export.json'
 
@@ -26,21 +35,21 @@ MANIFEST='sds-export.json'
 def safe_path(value,*,allow_smb=False):
     from .long_paths import native_path
     path=Path(value)
-    if not path.is_absolute():raise ConfigurationError('Ein absoluter Austauschpfad ist erforderlich.')
-    if network_path(path) and not allow_smb:raise ConfigurationError('SMB-Zugriff wurde nicht bestätigt.')
+    if not path.is_absolute():raise ConfigurationError(OcrExchangeTexts.tr("An absolute exchange path is required."))
+    if network_path(path) and not allow_smb:raise ConfigurationError(OcrExchangeTexts.tr("SMB access was not confirmed."))
     for item in (path,*path.parents):
         physical = Path(native_path(item))
         if physical.is_symlink() or physical.exists() and getattr(physical.lstat(),'st_file_attributes',0)&0x400:
-            raise ConfigurationError('Verknüpfungen und Umleitungen sind für den Austausch nicht zulässig.')
+            raise ConfigurationError(OcrExchangeTexts.tr("Links and redirections are not allowed for the exchange."))
     return path
 
 
 def source_info(path,*,allow_smb=False):
     path=safe_path(path,allow_smb=allow_smb);info=path.stat(follow_symlinks=False)
     if getattr(info,'st_file_attributes',0)&PLACEHOLDER:
-        raise ConfigurationError('Online-Platzhalter werden nicht exportiert oder zurückgeführt.')
+        raise ConfigurationError(OcrExchangeTexts.tr("Online placeholders are not exported or returned."))
     if not path.is_file() or path.suffix.casefold()!='.pdf' or not 0<info.st_size<=MAXIMUM:
-        raise ConfigurationError('Nur lokal verfügbare PDF-Dateien bis 128 MiB sind zulässig.')
+        raise ConfigurationError(OcrExchangeTexts.tr("Only locally available PDF files up to 128 MiB are allowed."))
     return info
 
 
@@ -74,10 +83,10 @@ def abbyy_errors(directory, created):
 
 
 def relative_name(path):
-    if not isinstance(path,str):raise ConfigurationError('Ungültige Exportzuordnung.')
+    if not isinstance(path,str):raise ConfigurationError(OcrExchangeTexts.tr("Invalid export mapping."))
     value=PurePosixPath(path)
     if value.is_absolute() or any(part in {'..','.'} for part in value.parts) or '\\' in path or ':' in path or not value.parts:
-        raise ConfigurationError('Ungültiger relativer Pfad im Austauschauftrag.')
+        raise ConfigurationError(OcrExchangeTexts.tr("Invalid relative path in the exchange job."))
     return Path(*value.parts)
 
 
@@ -110,20 +119,20 @@ class ExchangeStore:
             self.db.execute('SELECT e.id,e.created,e.root,i.ready,i.checked FROM exports e LEFT JOIN inspections i ON i.job=e.id WHERE completed=0 ORDER BY e.created DESC LIMIT 1000'))
     def job(self,identifier):
         row=self.db.execute('SELECT root,payload FROM exports WHERE id=? AND completed=0',(identifier,)).fetchone()
-        if row is None:raise ConfigurationError('Dieser externe Auftrag ist nicht mehr offen.')
+        if row is None:raise ConfigurationError(OcrExchangeTexts.tr("This external job is no longer open."))
         payload=json.loads(row[1]);root=safe_path(row[0])
         info=root.stat(follow_symlinks=False)
         if [info.st_dev,info.st_ino]!=payload['directory_identity']:
-            raise ConfigurationError('Der Austauschordner wurde ersetzt. Keine automatische Übernahme oder Löschung.')
+            raise ConfigurationError(OcrExchangeTexts.tr("The exchange folder was replaced. No automatic import or deletion."))
         if payload.get('schema')==2:return root,payload
         manifest=safe_path(root/MANIFEST)
         if manifest.stat().st_size>32*1024*1024 or digest(manifest)!=payload['manifest_sha256']:
-            raise ConfigurationError('Der Exportnachweis wurde verändert. Keine automatische Zuordnung.')
+            raise ConfigurationError(OcrExchangeTexts.tr("The export record was changed. No automatic mapping."))
         return root,payload
     def export(self,results,directory,event,*,structure='preserve',roots=(),allow_smb=False,analyzer=isolated_analysis,result_directory=None,patterns=None,recursive=False,abbyy=False,origins=None,account_id="",check_write=None):
         if abbyy:structure='flat'
         if structure not in {'preserve','flat'} or not results or len(results)>25000:
-            raise ConfigurationError('PDFs und eine gültige Ordnerstruktur wählen.')
+            raise ConfigurationError(OcrExchangeTexts.tr("Choose PDFs and a valid folder structure."))
         base=safe_path(directory)
         identifier=uuid.uuid4().hex;created=datetime.now().astimezone().isoformat(timespec='seconds')
         root=base
@@ -158,10 +167,10 @@ class ExchangeStore:
                 copy_pdf(path,target,event);owned.append(target)
                 exported_hash=digest(target)
                 if signature(path.stat(follow_symlinks=False))!=signature(info) or digest(path)!=exported_hash:
-                    raise ConfigurationError('Eine Quelldatei wurde während des Exports geändert. Export abgebrochen.')
+                    raise ConfigurationError(OcrExchangeTexts.tr("A source file was changed during the export. Export cancelled."))
                 checked=analyzer(target,event)
                 if checked.status=='uncheckable' or not checked.pages:
-                    raise ConfigurationError('Eine PDF-Datei ist nicht vollständig prüfbar. Export abgebrochen.')
+                    raise ConfigurationError(OcrExchangeTexts.tr("A PDF file cannot be checked completely. Export cancelled."))
                 entries.append(dict(name=candidate.as_posix(),source=str(path),size=info.st_size,
                     mtime_ns=info.st_mtime_ns,sha256=exported_hash,pages=checked.pages,text_status=checked.status,
                     original=replace_path(checked,str(path)).to_dict(), origin=origins.get(str(path))))
@@ -187,7 +196,7 @@ class ExchangeStore:
                 if imported is not None and digest(source)==imported[0]:
                     rows.append(ReturnRow(name,'imported',imported[1],str(source),imported[1],original=original));continue
                 if info.st_size!=entry['size'] or info.st_mtime_ns!=entry['mtime_ns'] or digest(source)!=entry['sha256']:
-                    rows.append(ReturnRow(name,'conflict','Original seit Export geändert.',str(source),str(target),original=original));continue
+                    rows.append(ReturnRow(name,'conflict',OcrExchangeTexts.tr("Original changed since the export."),str(source),str(target),original=original));continue
                 relative=relative_name(name);parent=results/relative.parent
                 names=[relative.name]
                 for pattern in payload.get('patterns','{name}_OCR;{name}-OCR;{name} OCR;{name} (2)').split(';'):
@@ -200,7 +209,7 @@ class ExchangeStore:
                         folders[:]=[name for name in folders if not (Path(directory)/name).is_symlink() and name not in {'#recycle','@eaDir'}]
                         for filename in files:
                             scanned+=1
-                            if scanned>10000:raise ConfigurationError('Zu viele Rückgabedateien für die sichere Erkennung.')
+                            if scanned>10000:raise ConfigurationError(OcrExchangeTexts.tr("Too many returned files for reliable detection."))
                             candidate=Path(directory)/filename;key=filename.casefold()
                             if key not in available:available[key]=candidate
                 found=False;problem=''
@@ -213,9 +222,9 @@ class ExchangeStore:
                     found=True;checked=analyzer(target,event)
                     required=set(original.no_text)&set(original.image_pages)
                     if (signature(target.stat())!=signature(before) or digest(target)!=returned_hash):
-                        problem='Ergebnis wird noch geschrieben.';continue
+                        problem=OcrExchangeTexts.tr("The result is still being written.");continue
                     if (checked.status not in {'text','partial'} or checked.pages!=entry['pages'] or checked.encrypted or checked.signed or checked.restricted or required&set(checked.no_text)):
-                        problem='Keine vollständige lesbare Textebene oder andere Seitenzahl.';continue
+                        problem=OcrExchangeTexts.tr("No complete readable text layer, or a different page count.");continue
                     problem='';break
                 else:
                     status = 'error' if found else 'unchanged'
@@ -228,13 +237,13 @@ class ExchangeStore:
                             status, problem = 'error', logged
                         elif not found:
                             status = 'waiting' if (root / relative).is_file() else 'processing'
-                    rows.append(ReturnRow(name,status,problem or 'Wartet auf ein verändertes PDF mit Textebene.',
+                    rows.append(ReturnRow(name,status,problem or OcrExchangeTexts.tr("Waiting for a changed PDF with a text layer."),
                                           str(source),str(target),original=original))
                     continue
-                rows.append(ReturnRow(name,'ready','Fertig, geprüft. Original unverändert.',str(source),str(target),returned_hash,original))
+                rows.append(ReturnRow(name,'ready',OcrExchangeTexts.tr("Done, checked. Original unchanged."),str(source),str(target),returned_hash,original))
             except UserCancelled:raise
             except (OSError,ValueError,KeyError,ConfigurationError):
-                rows.append(ReturnRow(name,'error','Datei nicht sicher lesbar oder Zuordnung ungültig.',str(source),str(target)))
+                rows.append(ReturnRow(name,'error',OcrExchangeTexts.tr("File not reliably readable or mapping invalid."),str(source),str(target)))
         with self.db:self.db.execute('INSERT OR REPLACE INTO inspections VALUES (?,?,?)',(identifier,datetime.now().astimezone().isoformat(timespec='seconds'),sum(row.status=='ready' for row in rows)))
         from dataclasses import replace
         return tuple(replace(row,job=identifier,exported_at=payload['created'],abbyy=abbyy) for row in rows)
@@ -260,14 +269,14 @@ class ExchangeStore:
                     on_result(result)
                     continue
                 if row.original.signed and not permission.get('allow_signed'):
-                    raise ConfigurationError('Dateibezogene Freigabe zur Signaturentfernung fehlt.')
+                    raise ConfigurationError(OcrExchangeTexts.tr("File-specific approval to remove the signature is missing."))
                 if row.original.restricted and not permission.get('allow_restricted'):
-                    raise ConfigurationError('Dateibezogene Freigabe für die Bearbeitungsbeschränkung fehlt.')
+                    raise ConfigurationError(OcrExchangeTexts.tr("File-specific approval for the editing restriction is missing."))
                 if row.original.encrypted and not permission.get('allow_unprotected_output'):
-                    raise ConfigurationError('Dateibezogene Freigabe für unverschlüsselte Ausgabe fehlt.')
+                    raise ConfigurationError(OcrExchangeTexts.tr("File-specific approval for unencrypted output is missing."))
                 if row.original.attachments and replace_source and not permission.get('allow_attachment_replace'):
                     result = OcrResult(str(source), status=SKIPPED,
-                                       message='Übersprungen: Original mit Anhängen nicht freigegeben', mode='external')
+                                       message=OcrExchangeTexts.tr("Skipped: original with attachments not approved"), mode='external')
                     outputs.append(result)
                     on_result(result)
                     continue
@@ -276,17 +285,17 @@ class ExchangeStore:
                     info=source_info(source,allow_smb=True)
                     copy_pdf(source,snapshot,event);copy_pdf(safe_path(row.result),output,event)
                     if info.st_size!=entry['size'] or info.st_mtime_ns!=entry['mtime_ns'] or digest(snapshot)!=entry['sha256']:
-                        raise ConfigurationError('Original inzwischen geändert. Keine Übernahme.')
-                    if digest(output)!=row.result_hash:raise ConfigurationError('OCR-Ausgabe seit der Prüfung geändert. Erneut prüfen.')
+                        raise ConfigurationError(OcrExchangeTexts.tr("Original changed in the meantime. No import."))
+                    if digest(output)!=row.result_hash:raise ConfigurationError(OcrExchangeTexts.tr("OCR output changed since the check. Check again."))
                     checked=analyzer(output,event)
                     if checked.status=='uncheckable' or checked.pages!=entry['pages']:
-                        raise ConfigurationError('OCR-Ausgabe nicht mehr vollständig lesbar.')
+                        raise ConfigurationError(OcrExchangeTexts.tr("OCR output no longer completely readable."))
                     if row.original.attachments:
                         from ..pdf_audit.special import attachment_manifest
                         if attachment_manifest(output) != attachment_manifest(snapshot):
-                            raise ConfigurationError('Eingebettete Anhänge fehlen oder wurden verändert. Keine Ergebnisdatei abgelegt.')
+                            raise ConfigurationError(OcrExchangeTexts.tr("Embedded attachments are missing or were changed. No result file saved."))
                     if signature(source.stat(follow_symlinks=False))!=signature(info) or digest(source)!=entry['sha256']:
-                        raise ConfigurationError('Original während der Vorbereitung geändert. Keine Übernahme.')
+                        raise ConfigurationError(OcrExchangeTexts.tr("Original changed during preparation. No import."))
                     backup = journal = ''
                     origin = entry.get('origin') or {'account_id': payload.get('account_id', '')}
                     authorize = None
@@ -310,7 +319,7 @@ class ExchangeStore:
                         target = publish_result(output, source, placement, MAXIMUM, event,
                                                 roots=roots, authorize_write=authorize)
                     result=OcrResult(str(source),str(target),'replaced' if replace_source else 'created',
-                        'Externe OCR übernommen. Bildqualität und NAS-Indizierung prüfen.',entry['pages'],str(backup),str(journal),'external',
+                        OcrExchangeTexts.tr("External OCR imported. Check image quality and NAS indexing."),entry['pages'],str(backup),str(journal),'external',
                         account_id=origin.get('account_id', ''))
                     with self.db:self.db.execute('INSERT OR REPLACE INTO imported VALUES (?,?,?,?)',(identifier,row.name,digest(source),str(target)))
                     # Delete only files owned by this export and still matching
@@ -324,7 +333,7 @@ class ExchangeStore:
                 result=OcrResult(str(source),message=str(error),backup=str(error.backup),journal=str(error.journal),mode='external')
             except UserCancelled:raise
             except (OSError,ValueError,ConfigurationError) as error:
-                result=OcrResult(str(source),message=str(error) if isinstance(error,ConfigurationError) else 'Übernahme nicht möglich. Original und Sicherungen prüfen.',mode='external')
+                result=OcrResult(str(source),message=str(error) if isinstance(error,ConfigurationError) else OcrExchangeTexts.tr("Import not possible. Check the original and backups."),mode='external')
             outputs.append(result);on_result(result)
         imported_count=self.db.execute('SELECT count(*) FROM imported WHERE job=?',(identifier,)).fetchone()[0]
         if imported_count==len(payload['entries']):

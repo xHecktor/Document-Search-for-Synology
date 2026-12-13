@@ -82,6 +82,9 @@ def measure_dialog(dialog, *, include_geometry=False):
             for_word_wrap = int(Qt.TextFlag.TextWordWrap)
             needed = metrics.boundingRect(0, 0, rect.width(), 10000, for_word_wrap, text)
             fits = needed.width() <= rect.width() and needed.height() <= rect.height()
+        elif isinstance(widget, QAbstractButton) and widget.hasHeightForWidth():
+            # Kit check boxes wrap long text; their height follows the width.
+            fits = widget.heightForWidth(widget.width()) <= widget.height()
         else:
             fits = all(metrics.horizontalAdvance(line) <= rect.width() for line in text.splitlines())
             fits = fits and metrics.height() <= rect.height()

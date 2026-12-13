@@ -15,7 +15,7 @@ _ORIENTATION=None
 
 
 def no_network(*args,**kwargs):
-    raise OSError('Netzwerkzugriff ist während lokaler OCR gesperrt.')
+    raise OSError('Network access is blocked during local OCR.')
 
 
 def offline():
@@ -80,15 +80,15 @@ class PaddleEngine(OcrEngine):
         for result in _ORIENTATION.predict(str(input_file)):
             data=result.json['res'] if hasattr(result,'json') else result
             angle=int(data['label_names'][0]);score=float(data['scores'][0])
-            if angle not in (0,90,180,270) or not math.isfinite(score):raise ValueError('Ungültige Ausrichtung.')
+            if angle not in (0,90,180,270) or not math.isfinite(score):raise ValueError('Invalid orientation.')
             # OCRmyPDF consumes the clockwise correction, classifier labels describe
             # the counterclockwise rotation required by Paddle's preprocessor.
             return OrientationConfidence((-angle)%360,100*max(0,min(score,1)) if score>=.9 else 0)
         return OrientationConfidence(0,0)
     @staticmethod
-    def generate_hocr(*args,**kwargs):raise RuntimeError('Der moderne OCR-Element-Pfad ist erforderlich.')
+    def generate_hocr(*args,**kwargs):raise RuntimeError('The modern OCR element path is required.')
     @staticmethod
-    def generate_pdf(*args,**kwargs):raise RuntimeError('Der moderne OCR-Element-Pfad ist erforderlich.')
+    def generate_pdf(*args,**kwargs):raise RuntimeError('The modern OCR element path is required.')
     @staticmethod
     def supports_generate_ocr():return True
     @staticmethod
@@ -98,7 +98,7 @@ class PaddleEngine(OcrEngine):
         from PIL import Image
         with Image.open(input_file) as image:
             width,height=image.size;dpi=image.info.get('dpi',(300,300))[0]
-        if width*height>40_000_000:raise ValueError('Prüfgrenze für Rasterbild überschritten.')
+        if width*height>40_000_000:raise ValueError('Raster image check limit exceeded.')
         root=Path(os.environ['SDS_PADDLE_MODELS'])
         if _PIPELINE is None:
             from paddleocr import PaddleOCR
@@ -114,13 +114,13 @@ class PaddleEngine(OcrEngine):
         for result in _PIPELINE.predict(str(input_file)):
             data=result.json['res'] if hasattr(result,'json') else result
             words=data['rec_texts'];scores=data['rec_scores'];polygons=data['rec_polys']
-            if not len(words)==len(scores)==len(polygons):raise ValueError('Unvollständige OCR-Ergebnisse.')
+            if not len(words)==len(scores)==len(polygons):raise ValueError('Incomplete OCR results.')
             for word,score,polygon in zip(words,scores,polygons):
                 count+=1
-                if count>10000 or not isinstance(word,str) or len(word)>4096:raise ValueError('OCR-Ergebnis überschreitet die Grenze.')
+                if count>10000 or not isinstance(word,str) or len(word)>4096:raise ValueError('OCR result exceeds the limit.')
                 if not word.strip():continue
                 points=[(float(x),float(y)) for x,y in polygon]
-                if len(points)!=4 or any(not math.isfinite(n) for p in points for n in p):raise ValueError('Ungültige OCR-Geometrie.')
+                if len(points)!=4 or any(not math.isfinite(n) for p in points for n in p):raise ValueError('Invalid OCR geometry.')
                 left=max(0,min(x for x,y in points));right=min(width,max(x for x,y in points))
                 top=max(0,min(y for x,y in points));bottom=min(height,max(y for x,y in points))
                 if right<=left or bottom<=top:continue

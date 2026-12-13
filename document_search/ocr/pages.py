@@ -1,13 +1,19 @@
 """Validated one-based OCR page selections for OCRmyPDF 17."""
 from ..errors import ConfigurationError
 
+from PySide6.QtCore import QObject
+
+
+class OcrPageTexts(QObject):
+    pass
+
 
 def selected_pages(pages,total):
     if pages is None:return None
     if not isinstance(pages,(tuple,list)) or not pages or len(pages)>10000:
-        raise ConfigurationError('Mindestens eine gültige Seite für OCR wählen.')
+        raise ConfigurationError(OcrPageTexts.tr("Choose at least one valid page for OCR."))
     if any(type(page) is not int or not 1<=page<=total for page in pages):
-        raise ConfigurationError('Die Seitenwahl passt nicht mehr zur PDF-Datei. Prüfstand aktualisieren.')
+        raise ConfigurationError(OcrPageTexts.tr("The page selection no longer matches the PDF file. Refresh the check results."))
     return tuple(sorted(set(pages)))
 
 

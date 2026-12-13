@@ -8,6 +8,13 @@ from .engine import OcrResult
 from .discovery import OcrToolchain,probe_tesseract
 from ..errors import ConfigurationError,UserCancelled
 
+from PySide6.QtCore import QObject
+
+
+class OcrEngineChoiceTexts(QObject):
+    pass
+
+
 @dataclass(frozen=True)
 class Capabilities:
     automatic:bool=True
@@ -27,7 +34,7 @@ class LocalEngine:
         from .engine import process_pdf
         from .progress import observe
         if tools.engine!=self.identifier or not self.capabilities.automatic:
-            raise ConfigurationError("Diese Engine ist nicht für automatische Verarbeitung freigegeben.")
+            raise ConfigurationError(OcrEngineChoiceTexts.tr("This engine is not approved for automatic processing."))
         with observe(progress):return process_pdf(source,destination,config,tools,cancelled,**options)
 
 class Tesseract(LocalEngine):
@@ -50,15 +57,16 @@ class Paddle(LocalEngine):
             with using(self.identifier):
                 provider=PaddleProvider(config)
                 info=provider.probe(cancelled,updates=False)
-                if not info.functional:return OcrToolchain('paddle_unavailable','PaddleOCR: '+info.status+'. '+info.message,engine=self.identifier)
+                #: %1 is the program state, %2 a longer explanation.
+                if not info.functional:return OcrToolchain('paddle_unavailable',OcrEngineChoiceTexts.tr("PaddleOCR: %1. %2").replace('%2',info.message).replace('%1',info.status),engine=self.identifier)
                 missing=set(config.ocr_languages.split('+'))-set(info.ready_languages)
-                if missing:return OcrToolchain('language_missing','PaddleOCR: einsatzbereite Sprachmodelle fehlen: '+', '.join(sorted(missing)),engine=self.identifier)
+                if missing:return OcrToolchain('language_missing',OcrEngineChoiceTexts.tr("PaddleOCR: ready language models are missing: %1").replace('%1',', '.join(sorted(missing))),engine=self.identifier)
                 from .paddle_checks import ready_keys
                 from .paddle_runtime import json_read,specs_from
                 from .paddle_families import select
                 root=provider.active_root();receipt=json_read(root/'installed.json')
                 family=select(config.ocr_languages.split('+'),ready_keys(receipt,specs_from(receipt['models'])))
-                if not family:return OcrToolchain('language_missing','PaddleOCR: Die gewählten Sprachen gehören zu verschiedenen Modellfamilien.',engine=self.identifier)
+                if not family:return OcrToolchain('language_missing',OcrEngineChoiceTexts.tr("PaddleOCR: The selected languages belong to different model families."),engine=self.identifier)
                 if config.ocr_engine == 'auto':
                     from .paddle_checks import check_family, family_binding
                     identity = root, family, family_binding(specs_from(receipt['models']), family)
@@ -66,10 +74,10 @@ class Paddle(LocalEngine):
                         try:
                             check_family(root, family, cancelled)
                         except ConfigurationError as error:
-                            return OcrToolchain('selftest_failed', 'PaddleOCR: Sitzungsselbsttest fehlgeschlagen. '
-                                                + str(error), engine=self.identifier)
+                            return OcrToolchain('selftest_failed', OcrEngineChoiceTexts.tr("PaddleOCR: session self-test failed. %1").replace('%1', str(error)), engine=self.identifier)
                         self.session_proofs.add(identity)
-                result=chain(root,'Bereit · PaddleOCR '+info.version+' · Modellfamilie '+family+' · Selbsttest bestätigt',family=family,languages=tuple(config.ocr_languages.split('+')),ready_languages=info.ready_languages)
+                #: %1 is a version number, %2 a model family key.
+                result=chain(root,OcrEngineChoiceTexts.tr("Ready · PaddleOCR %1 · model family %2 · self-test confirmed").replace('%2',family).replace('%1',info.version),family=family,languages=tuple(config.ocr_languages.split('+')),ready_languages=info.ready_languages)
                 if config.ocr_pdfa:
                     from .tools import ghostscript_check
                     from .discovery import find_tool
@@ -88,11 +96,21 @@ def resolve(config,cancelled=None,*,engines=None):
         paddle=engines['paddleocr'].probe(config,event)
         if paddle.ready:return paddle
         tess=engines['tesseract'].probe(config,event)
-        return replace(tess,message='Automatische Auswahl: Tesseract. '+paddle.message+' '+tess.message)
+        #: %1 explains why PaddleOCR is not used, %2 is the Tesseract state.
+        return replace(tess,message=OcrEngineChoiceTexts.tr("Automatic selection: Tesseract. %1 %2").replace('%2',tess.message).replace('%1',paddle.message))
     result=engines[choice].probe(config,event)
     if not result.ready and config.ocr_fallback and choice=='paddleocr':
         alternative=engines['tesseract'].probe(config,event)
-        return replace(alternative,message='Eingestellter Rückfall auf Tesseract. PaddleOCR ist nicht verfügbar. '+alternative.message)
+        return replace(alternative,message=OcrEngineChoiceTexts.tr("Configured fallback to Tesseract. PaddleOCR is not available. %1").replace('%1',alternative.message))
     return result
 
-CHOICES=(("Automatisch (geprüftes PaddleOCR bevorzugen)","auto"),("PaddleOCR","paddleocr"),("Tesseract","tesseract"))
+def choices():
+    return ((OcrEngineChoiceTexts.tr("Automatic (prefer checked PaddleOCR)"),"auto"),("PaddleOCR","paddleocr"),("Tesseract","tesseract"))
+
+
+class _Choices:
+    """(label, key) pairs, translated each time they are read."""
+    def __iter__(self):return iter(choices())
+
+
+CHOICES=_Choices()

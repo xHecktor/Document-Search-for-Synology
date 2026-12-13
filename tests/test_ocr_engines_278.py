@@ -103,7 +103,7 @@ class AbbyyTests(unittest.TestCase):
             for edition in ('Standard','Corporate','Extended'):
                 registry=lambda:[dict(DisplayName='ABBYY FineReader '+edition,Publisher='ABBYY',DisplayVersion='16.0.0',InstallLocation=str(root))]
                 provider=AbbyyProvider(Config(),registry=registry);info=provider.probe(event)
-                self.assertEqual(info.action,'In ABBYY öffnen');self.assertFalse(info.functional)
+                self.assertEqual(info.step,'open_abbyy');self.assertFalse(info.functional)
                 self.assertFalse(info.validated);self.assertFalse(provider.capabilities(event).direct_automation);self.assertFalse(hasattr(provider,'execute'))
     def test_empty_install_location_is_not_resolved_from_working_directory(self):
         info=AbbyyProvider(Config(),registry=lambda:[dict(DisplayName='ABBYY FineReader',Publisher='ABBYY')]).probe(threading.Event())

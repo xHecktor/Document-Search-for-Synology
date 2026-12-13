@@ -99,7 +99,7 @@ class LifecycleTests(unittest.TestCase):
         provider=self.runtime();root=provider.active_root();(root/'owned-files.json').unlink()
         self.assertEqual(prepare_removal(provider,self.event).method,'windows')
         from document_search.ocr.paddle_models import MODELS
-        with self.assertRaisesRegex(ConfigurationError,'Grundbausteine'):
+        with self.assertRaisesRegex(ConfigurationError,'Base components'):
             remove_managed_model(provider,MODELS[0],self.event)
         remove_managed_model(provider,MODELS[1],self.event)
         self.assertTrue((root/'models'/MODELS[0]).exists());self.assertFalse((root/'models'/MODELS[1]).exists())
