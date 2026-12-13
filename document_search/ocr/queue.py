@@ -6,6 +6,12 @@ from pathlib import Path
 
 from ..errors import ConfigurationError
 
+from PySide6.QtCore import QObject
+
+
+class OcrQueueTexts(QObject):
+    pass
+
 
 class OcrQueue:
     def __init__(self, cache_path):
@@ -34,7 +40,7 @@ class OcrQueue:
     def save(self, job, files):
         with self.database() as database:
             if not database.execute('INSERT OR IGNORE INTO job VALUES (1, ?)', (json.dumps(job),)).rowcount:
-                raise ConfigurationError('Zuerst die offene OCR fortsetzen oder verwerfen.')
+                raise ConfigurationError(OcrQueueTexts.tr("First resume or discard the open OCR."))
             database.executemany('INSERT INTO files(position,source,options) VALUES (?,?,?)', (
                 (position, source, json.dumps(options)) for position, (source, options) in enumerate(files)
             ))
@@ -43,7 +49,7 @@ class OcrQueue:
         with self.database() as database:
             if not database.execute('UPDATE files SET output=?, digest=? WHERE source=?',
                                     (str(output), digest, source)).rowcount:
-                raise ConfigurationError('OCR-Warteschlange hat sich geändert.')
+                raise ConfigurationError(OcrQueueTexts.tr("The OCR queue has changed."))
 
     def published_output(self, source):
         from .recovery import identity

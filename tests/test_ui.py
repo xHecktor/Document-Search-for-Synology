@@ -235,7 +235,7 @@ class UiTests(unittest.TestCase):
         self.assertIn("Loading step complete", self.window.total.text())
         self.assertEqual(self.window.load_state.text(), "Loading step complete")
         self.assertFalse(self.window.next_button.isHidden())
-        self.assertEqual(self.window.next_button.text(), "Nächste 100")
+        self.assertEqual(self.window.next_button.text(), "Next 100")
         self.assertEqual(self.window.more_button.text(), "Load all")
         self.assertTrue(self.window.more_button.isEnabled())
 
@@ -351,7 +351,7 @@ class UiTests(unittest.TestCase):
         self.assertEqual(json.loads(self.transport.requests[-1]["from"]), 0)
         self.assertNotIn("5.267", self.window.total.text())
         self.assertIn("unknown", self.window.total.text())
-        self.assertIn("1 Dateien", self.window.total.text())
+        self.assertEqual(self.window.count_presentation().files, 1)
 
     def test_local_source_filter_does_not_change_nas_mode(self):
         from document_search.search.filters import Filters
@@ -996,7 +996,7 @@ class UiTests(unittest.TestCase):
         self.wait(lambda: not self.window.jobs)
         self.assertEqual(self.window.filters.values().extensions, "pdf")
         self.assertEqual(self.window.search_state.active.query.kind, "files")
-        self.assertEqual(self.window.search_button.text(), "Suchen")
+        self.assertEqual(self.window.search_bar.search_button_mode(), "search")
         self.assertFalse(self.window.slow_query_notice.isVisible())
         self.assertEqual(self.window.model.rowCount(), 1)
 

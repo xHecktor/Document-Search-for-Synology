@@ -2,6 +2,13 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 
+from PySide6.QtCore import QObject
+
+
+class OcrProgressTexts(QObject):
+    pass
+
+
 _observer=ContextVar('ocr_progress',default=None)
 
 @contextmanager
@@ -16,13 +23,17 @@ def notify(text):
 
 
 def file_progress(position, total, detail=''):
-    message = f'Datei {position} von {total}'
-    return f'{message} · {detail}' if detail else message
+    message = OcrProgressTexts.tr("File %1 of %2").replace('%2', str(total)).replace('%1', str(position))
+    return OcrProgressTexts.tr("%1 · %2").replace('%2', detail).replace('%1', message) if detail else message
 
 
 def page_progress(page, total, done):
     """``page`` zählt begonnene Seiten (bei mehreren Kernen steigend, nicht die
     Seitennummer, die durcheinander fertig wird; Windows-Prüfung 0.42.0)."""
-    position = f'{page} von {total}' if total else str(page)
-    state = 'erkannt' if done else 'in Arbeit'
-    return f'Texterkennung: Seite {position} {state}'
+    if total:
+        text = (OcrProgressTexts.tr("Text recognition: page %1 of %2 recognized") if done
+                else OcrProgressTexts.tr("Text recognition: page %1 of %2 in progress")).replace('%2', str(total))
+    else:
+        text = (OcrProgressTexts.tr("Text recognition: page %1 recognized") if done
+                else OcrProgressTexts.tr("Text recognition: page %1 in progress"))
+    return text.replace('%1', str(page))

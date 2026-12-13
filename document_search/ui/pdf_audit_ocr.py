@@ -7,6 +7,7 @@ from .theme import set_enabled
 import os
 import sqlite3
 from pathlib import Path
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QDialog
 from document_search.ui.message_dialog import MessageBox
 from ..pdf_audit.cache import AuditCache
@@ -17,12 +18,27 @@ from ..ocr.queue import OcrQueue
 
 from .pdf_audit_workers import OcrThread
 from .ocr_decision import ocr_decision, permissions_for, protected_file, retry_password
-LABELS = {
-    "text": "Durchsuchbar",
-    "partial": "Teilweise durchsuchbar",
-    "none": "Kein extrahierbarer Text",
-    "uncheckable": "Nicht prüfbar",
-}
+
+
+class AuditOcrTexts(QObject):
+    pass
+
+
+def labels():
+    return {
+        "text": AuditOcrTexts.tr("Searchable"),
+        "partial": AuditOcrTexts.tr("Partly searchable"),
+        "none": AuditOcrTexts.tr("No extractable text"),
+        "uncheckable": AuditOcrTexts.tr("Not checkable"),
+    }
+
+
+def resume_label():
+    return AuditOcrTexts.tr("Resume OCR")
+
+
+def locked_reason():
+    return AuditOcrTexts.tr("Cannot be changed during the check or OCR processing.")
 
 
 from dataclasses import dataclass
@@ -74,7 +90,8 @@ class AuditOcr:
         if self.controls.setup_ocr_requested is not None:
             self.controls.setup_ocr_requested()
         else:
-            MessageBox.information(self.controls.dialog_parent, 'OCR einrichten', 'Die optionale OCR-Einrichtung im Hauptfenster öffnen.')
+            MessageBox.information(self.controls.dialog_parent, AuditOcrTexts.tr("Set up OCR"),
+                                   AuditOcrTexts.tr("Open the optional OCR setup in the main window."))
 
     def begin_ocr(self, *args, probe_only=False):
         if self.audit_state.worker or self.preparing:
@@ -85,7 +102,7 @@ class AuditOcr:
         marked = () if probe_only else self.controls.model.marked_results()
         paths = tuple((result.path for result in marked))
         if not paths and (not probe_only):
-            self.controls.status.setText('PDF-Dateien in den Prüfergebnissen ausdrücklich auswählen.')
+            self.controls.status.setText(AuditOcrTexts.tr("Explicitly select PDF files in the check results."))
             return
         if (not probe_only and not any(self.controls.model.pages_for(result) for result in marked)
                 and not any(result.protection in {'password', 'certificate'} for result in marked)):
@@ -94,7 +111,7 @@ class AuditOcr:
         try:
             config = Config.from_settings(dict(self.controls.current_config().to_settings(), ocr_engine=self.controls.ocr_engine.currentData() or self.controls.current_config().ocr_engine, ocr_languages=self.controls.ocr_language.text().strip(), ocr_rotate_pages=self.controls.ocr_rotate.isChecked(), ocr_deskew=self.controls.ocr_deskew.isChecked(), ocr_pdfa=self.controls.ocr_pdfa.isChecked(), **self.controls.placement.values()))
         except ConfigurationError:
-            self.controls.status.setText('Mindestens eine Sprache wählen.')
+            self.controls.status.setText(AuditOcrTexts.tr("Choose at least one language."))
             return
         unreadable = [len(set(self.controls.model.pages_for(result)) & set(result.unreadable))
                       for result in marked]
@@ -106,8 +123,9 @@ class AuditOcr:
             from ..ocr.discovery import probe
 
             self.preparing = True
-            set_enabled(self.controls.ocr_button, False, 'OCR-Programme werden geprüft …')
-            self.controls.status.setText('OCR-Programme werden geprüft …')
+            checking = AuditOcrTexts.tr("Checking OCR programs …")
+            set_enabled(self.controls.ocr_button, False, checking)
+            self.controls.status.setText(checking)
             owner = self.controls.dialog_parent
 
             def prepared(proof):
@@ -182,15 +200,12 @@ class AuditOcr:
             compression_unknown = False
             used = 0
             if config.ocr_engine == 'abbyy':
+                from ..ocr.abbyy import compression_facts, used_pages
                 state = self.controls.tool_updates.states['abbyy']
-                checks = dict(state.checks)
-                compression = checks.get('Bildkompression', '')
-                import re
-                quality = re.search('JPEG (\\d+)', compression)
-                compression_unknown = re.fullmatch('MRC (?:an|aus), JPEG (?:100|[1-9]?\\d)', compression) is None
-                lossy = 'MRC an' in compression or bool(quality and int(quality[1]) < 75)
-                used_text = checks.get('App-Verbrauch 30 Tage', '')
-                used = int(used_text.split()[0]) if used_text.split() and used_text.split()[0].isdigit() else 0
+                mrc, quality = compression_facts(state.checks)
+                compression_unknown = mrc is None or quality is None
+                lossy = mrc is True or quality is not None and quality < 75
+                used = used_pages(state.checks)
             replacing = self.controls.ocr_destination.currentData()
             form_files = sum(bool(set(self.controls.model.pages_for(result)) & set(result.form_pages)) for result in marked)
             attachment_files = sum(result.attachments for result in marked)
@@ -227,7 +242,7 @@ class AuditOcr:
         if not probe_only:
             lock = self.queue.try_lock()
             if lock is None:
-                self.controls.status.setText('Ein anderer OCR-Auftrag ist aktiv.')
+                self.controls.status.setText(AuditOcrTexts.tr("Another OCR job is active."))
                 return
             try:
                 self.queue.save(job, ((path, dict(pages=options.get(path, {}).get('pages'),
@@ -240,7 +255,7 @@ class AuditOcr:
                                                  allow_attachment_replace=options.get(path, {}).get('allow_attachment_replace', False))) for path in paths))
             except (ConfigurationError, OSError, sqlite3.Error) as error:
                 lock.unlock()
-                self.controls.status.setText(f'OCR-Warteschlange konnte nicht gespeichert werden. {error}')
+                self.controls.status.setText(AuditOcrTexts.tr("The OCR queue could not be saved. %1").replace('%1', str(error)))
                 return
         self.start_worker(config, paths, job, options, lock)
 
@@ -269,7 +284,7 @@ class AuditOcr:
                     protected[path] = PdfResult.from_dict(entry['protected'])
                 options[path] = values
             if protected:
-                values = self.read_decision(tuple(protected.values()), accept='OCR fortsetzen')
+                values = self.read_decision(tuple(protected.values()), accept=resume_label())
                 if values is None:
                     return
                 for path, result in protected.items():
@@ -319,13 +334,13 @@ class AuditOcr:
         self.audit_state.worker.finished.connect(self.controls.on_worker_finished)
         self.audit_state.worker.finished.connect(owner.refresh_ocr_recovery)
         for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
-            set_enabled(widget, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
+            set_enabled(widget, False, locked_reason())
         self.controls.cancel.show()
-        set_enabled(self.controls.cancel, True, 'Es läuft kein abbrechbarer Auftrag.')
+        set_enabled(self.controls.cancel, True, AuditOcrTexts.tr("No job that can be cancelled is running."))
         self.controls.progress.show()
         self.controls.progress.setRange(0, 0)
-        self.controls.status.setText('Programme werden geprüft …')
-        set_enabled(self.controls.ocr_controls, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
+        self.controls.status.setText(AuditOcrTexts.tr("Checking programs …"))
+        set_enabled(self.controls.ocr_controls, False, locked_reason())
         owner.ocr_recovery.hide()
         if paths:
             owner.run_results.begin()
@@ -348,11 +363,11 @@ class AuditOcr:
             self.controls.dialog_parent.run_results.collect(result)
             self.controls.proxy.beginFilterChange()
             self.controls.proxy.endFilterChange(self.controls.proxy.Direction.Rows)
-            self.controls.status.setText(Path(result.source).name + ': ' + result.message)
+            self.controls.status.setText(AuditOcrTexts.tr("%1: %2").replace('%2', result.message).replace('%1', Path(result.source).name))
         self.controls.show_details()
         self.controls.progress.setRange(0, max(total, 1))
         self.controls.progress.setValue(count)
-        self.controls.progress.setFormat(f'{count} von {total} OCR-Dateien verarbeitet')
+        self.controls.progress.setFormat(AuditOcrTexts.tr("%1 of %2 OCR files processed").replace('%1', str(count)).replace('%2', str(total)))
 
     def open_ocr(self):
         result = self.controls.selected()
@@ -362,4 +377,4 @@ class AuditOcr:
                 from .. import external
                 external.open_file(ocr.output)
             except OSError:
-                self.controls.status.setText('OCR-Datei kann nicht geöffnet werden.')
+                self.controls.status.setText(AuditOcrTexts.tr("The OCR file cannot be opened."))

@@ -53,10 +53,13 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
             target=focus() if callable(focus) else focus or dialog
             if area == 'pdf_freigabe':
                 from .ui.kit import Section
+                from .ui.ocr_decision import OcrDecisionTexts
                 sections = [section.title_label.text() for section in dialog.findChildren(Section)]
                 choice = dialog.values().get('unreadable_action')
                 self.extra['ocr_rueckfrage'] = dict(abschnitte=sections, vorauswahl=choice)
-                if ('Geschützt (3 PDFs)' not in sections or 'Anhänge (1 PDF)' not in sections
+                protected = OcrDecisionTexts.tr("Protected (%n PDF(s))", "", 3)
+                attachments = OcrDecisionTexts.tr("Attachments (%n PDF(s))", "", 1)
+                if (protected not in sections or attachments not in sections
                         or choice != 'overlay'):
                     raise AssertionError('Gemeinsame OCR-Rückfrage oder empfohlene Vorauswahl fehlt.')
             if step.get('ablageformular'):

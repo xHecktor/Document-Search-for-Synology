@@ -59,7 +59,7 @@ root=Path({str(ROOT)!r})
 a=Analysis([str(root/'main.py')],pathex=[str(root)],binaries={hunspell!r},datas=[(str(root/'Images'),'Images'),(str(root/'document_search/ocr/paddle_plugin.py'),'document_search/ocr'),(str(root/'document_search/ocr/paddle-windows.lock'),'document_search/ocr'),(str(root/'document_search/ocr/paddle-family-models.json'),'document_search/ocr'),(str(root/'licenses'),'licenses'),(str(root/'document_search/ui/resources'),'document_search/ui/resources')],hiddenimports=['document_search.pdf_audit.worker','document_search.ocr.worker','document_search.ocr.discovery','document_search.self_test','document_search.ui.document_preview','document_search.search.wordlists','symspellpy','editdistpy','PySide6.QtSvg','PySide6.QtQuick','PySide6.QtWebView'],excludes=['tkinter','unittest','PySide6.QtWebEngineCore','PySide6.QtWebEngineWidgets','PySide6.QtWebEngineQuick','PySide6.QtCharts','PySide6.QtDataVisualization','PySide6.QtVirtualKeyboard'],noarchive=False)
 from scripts.build_windows import keep_qt_translation
 a.datas += {translation_datas!r}
-for relative in ('tests/fixtures/ocr_scan.png', 'tests/fixtures/texte_de/vorschau.json', 'tests/fixtures/texte_de/hauptfenster.json'):
+for relative in ('tests/fixtures/ocr_scan.png', 'tests/fixtures/texte_de/vorschau.json', 'tests/fixtures/texte_de/hauptfenster.json', 'tests/fixtures/texte_de/ocr.json'):
     a.datas.append((relative, str(root/relative), 'DATA'))
 # No GPL-only Qt module is part of this application (licenses/README.md); QtQuick pulls their QML in.
 gpl_only={GPL_ONLY_MARKERS!r}

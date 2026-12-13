@@ -22,8 +22,8 @@ class AbbyyTaskFormTests(unittest.TestCase):
  def test_every_required_row_and_fixture_languages_are_shown(self):
   from document_search.ui.abbyy_task_form import AbbyyTaskForm
   task=read_task(FIXTURE);rows=task_details(task,used=4700,reserve=4500,replacing=True)
-  self.assertEqual([row.label for row in rows],['Aufgabe','Eingang','Ausgabe','Zeitplan','Unterordner','Aufteilung','Ausgabe','Ausgabename','Nachbearbeitung','OCR-Sprachen','Bildkompression','Kontingent'])
-  self.assertIn('Deutsch',rows[9].value);self.assertIn('Englisch',rows[9].value);self.assertEqual(rows[-1].state,'warning');self.assertEqual(rows[-2].state,'warning')
+  self.assertEqual([row.key for row in rows],['task','input','output','startType','processSubfolders','fileSplitMode','format','exportName','postProcessAction','languages','compression','quota'])
+  self.assertIn('German',rows[9].value);self.assertIn('English',rows[9].value);self.assertEqual(rows[-1].state,'warning');self.assertEqual(rows[-2].state,'warning')
   form=AbbyyTaskForm();self.addCleanup(form.close);form.present(task,used=4700,reserve=4500,replacing=True);self.assertEqual(form.rows,rows)
  def test_setting_errors_and_advisories_have_distinct_per_row_states(self):
   for tag,key,value,row,state in [('addImages','folderPath','',1,'error'),('step','savePath','',2,'error'),('hfTask','startType','daily',3,'warning'),('addImages','processSubfolders','true',4,'warning'),('engineTask','fileSplitMode','allInOne',5,'warning'),('pdfOptions','exportMode','BPEM_TextOnly',6,'error'),('step','exportName','changed',7,'warning'),('postProcessing','postProcessAction','move',8,'neutral')]:
@@ -35,7 +35,7 @@ class AbbyyTaskFormTests(unittest.TestCase):
   from document_search.config.settings import Config
   task=read_task(FIXTURE);provider=AbbyyProvider(Config())
   with patch.object(provider,'capabilities',return_value=AbbyyCapabilities('14','synthetic.exe','hotfolder.exe',True)),patch('document_search.ocr.abbyy_tasks.selected',return_value=(task,(task,),())),patch('document_search.ocr.abbyy_usage.Usage',return_value=SimpleNamespace(total=lambda:0)):
-   self.assertEqual(provider.probe(threading.Event()).status,'Bereit')
-  bad=replace(task,problems=('Eingang fehlt',))
+   self.assertEqual(provider.probe(threading.Event()).state,'ready')
+  bad=replace(task,problems=('Synthetic input problem',))
   with patch.object(provider,'capabilities',return_value=AbbyyCapabilities('14','synthetic.exe','hotfolder.exe',True)),patch('document_search.ocr.abbyy_tasks.selected',return_value=(bad,(bad,),())),patch('document_search.ocr.abbyy_usage.Usage',return_value=SimpleNamespace(total=lambda:0)):
-   info=provider.probe(threading.Event());self.assertEqual(info.status,'Passt nicht (1)');self.assertTrue(info.message.startswith('Eingang fehlt'))
+   info=provider.probe(threading.Event());self.assertEqual((info.state,info.status),('mismatch','Does not fit (1)'));self.assertTrue(info.message.startswith('Synthetic input problem'))

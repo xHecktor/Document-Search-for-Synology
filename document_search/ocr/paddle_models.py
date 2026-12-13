@@ -12,6 +12,13 @@ import urllib.request
 from ..errors import ConfigurationError,UserCancelled,SearchError
 from ..installer_updates import NoRedirect,_read_limited
 
+from PySide6.QtCore import QObject
+
+
+class PaddleModelTexts(QObject):
+    pass
+
+
 MODELS=('PP-OCRv5_mobile_det','latin_PP-OCRv5_mobile_rec')
 FILES=frozenset({'inference.json','inference.pdiparams','inference.yml'})
 MAX_FILE=64*1024**2
@@ -59,22 +66,22 @@ def manifest(event,*,opener=None):
         return tuple(result)
     except UserCancelled:raise
     except (OSError,SearchError,ValueError,TypeError,KeyError):
-        raise ConfigurationError('Das offizielle Paddle-Modellmanifest konnte nicht vollständig geprüft werden. Keine Einrichtung gestartet.') from None
+        raise ConfigurationError(PaddleModelTexts.tr("The official Paddle model manifest could not be checked completely. No setup started.")) from None
 
 
 def validate(specs):
     limits=bound_models()
     names=tuple(spec.name for spec in specs)
-    if not names or len(set(names))!=len(names) or any(name not in limits for name in names):raise ConfigurationError('Unbekannte Paddle-Modelle.')
+    if not names or len(set(names))!=len(names) or any(name not in limits for name in names):raise ConfigurationError(PaddleModelTexts.tr("Unknown Paddle models."))
     total=0
     for spec in specs:
-        if not re.fullmatch('[a-f0-9]{40}',spec.revision) or {f.name for f in spec.files}!=FILES or len(spec.files)!=len(FILES):raise ConfigurationError('Ungültiges Modellmanifest.')
+        if not re.fullmatch('[a-f0-9]{40}',spec.revision) or {f.name for f in spec.files}!=FILES or len(spec.files)!=len(FILES):raise ConfigurationError(PaddleModelTexts.tr("Invalid model manifest."))
         for file in spec.files:
-            if type(file.size) is not int or not 0<file.size<=next(f['size'] for f in limits[spec.name]['files'] if f['name']==file.name):raise ConfigurationError('Ungültige Modellgröße.')
-            if file.algorithm not in {'sha256','git-sha1'} or not re.fullmatch('[a-f0-9]{'+('64' if file.algorithm=='sha256' else '40')+'}',file.digest):raise ConfigurationError('Ungültige Modellprüfsumme.')
-            if file.name=='inference.pdiparams' and file.algorithm!='sha256':raise ConfigurationError('SHA-256 für Modellgewichte fehlt.')
+            if type(file.size) is not int or not 0<file.size<=next(f['size'] for f in limits[spec.name]['files'] if f['name']==file.name):raise ConfigurationError(PaddleModelTexts.tr("Invalid model size."))
+            if file.algorithm not in {'sha256','git-sha1'} or not re.fullmatch('[a-f0-9]{'+('64' if file.algorithm=='sha256' else '40')+'}',file.digest):raise ConfigurationError(PaddleModelTexts.tr("Invalid model checksum."))
+            if file.name=='inference.pdiparams' and file.algorithm!='sha256':raise ConfigurationError(PaddleModelTexts.tr("SHA-256 for model weights is missing."))
             total+=file.size
-    if total>sum(f['size'] for name in names for f in limits[name]['files']):raise ConfigurationError('Paddle-Modelle überschreiten ihr gebundenes Gesamtlimit.')
+    if total>sum(f['size'] for name in names for f in limits[name]['files']):raise ConfigurationError(PaddleModelTexts.tr("Paddle models exceed their bound total limit."))
     return total
 
 
@@ -84,12 +91,12 @@ def fetch(url,event,opener):
         parsed=urllib.parse.urlsplit(url);host=parsed.hostname or ''
         if (parsed.scheme!='https' or parsed.username or parsed.password or parsed.port not in (None,443)
                 or not (host=='huggingface.co' or host=='cas-bridge.xethub.hf.co' or host.endswith('.hf.co') or host=='cdn-lfs.huggingface.co')):
-            raise ConfigurationError('Die Modellquelle ist nicht freigegeben.')
+            raise ConfigurationError(PaddleModelTexts.tr("The model source is not approved."))
         try:return opener.open(urllib.request.Request(url,headers={'User-Agent':'SynologyDocumentSearch'}),timeout=15)
         except urllib.error.HTTPError as error:
-            if error.code not in (301,302,303,307,308):raise ConfigurationError('Die offizielle Modellquelle ist nicht verfügbar.') from None
+            if error.code not in (301,302,303,307,308):raise ConfigurationError(PaddleModelTexts.tr("The official model source is not available.")) from None
             location=error.headers.get('Location','');error.close();url=urllib.parse.urljoin(url,location)
-    raise ConfigurationError('Zu viele Modellweiterleitungen.')
+    raise ConfigurationError(PaddleModelTexts.tr("Too many model redirects."))
 
 
 def digest(path,file):
@@ -105,13 +112,13 @@ def verify(root,specs,event):
     root=Path(root)
     for folder in (root,*(root/spec.name for spec in specs)):
         if folder.is_symlink() or getattr(folder.stat(),"st_file_attributes",0)&0x400:
-            raise ConfigurationError("Modellordner darf keine Verknüpfung sein.")
+            raise ConfigurationError(PaddleModelTexts.tr("The model folder must not be a link."))
     for spec in specs:
         for file in spec.files:
             if event.is_set():raise UserCancelled()
             path=Path(root)/spec.name/file.name
             if path.is_symlink() or not path.is_file() or path.stat().st_size!=file.size or digest(path,file)!=file.digest:
-                raise ConfigurationError('Paddle-Modell fehlt oder seine Prüfsumme stimmt nicht.')
+                raise ConfigurationError(PaddleModelTexts.tr("A Paddle model is missing or its checksum does not match."))
 
 
 def install(root,specs,event,progress=lambda text:None,*,opener=None):
@@ -129,23 +136,23 @@ def install(root,specs,event,progress=lambda text:None,*,opener=None):
                         read=getattr(incoming,'read1',incoming.read)
                         while True:
                             if event.is_set():raise UserCancelled()
-                            if time.monotonic()>deadline:raise ConfigurationError('Modellübertragung hat ihr Zeitlimit erreicht.')
+                            if time.monotonic()>deadline:raise ConfigurationError(PaddleModelTexts.tr("The model transfer reached its time limit."))
                             block=read(65536)
                             if not block:break
                             count+=len(block);written+=len(block)
-                            if count>file.size:raise ConfigurationError('Modellgröße stimmt nicht.')
+                            if count>file.size:raise ConfigurationError(PaddleModelTexts.tr("The model size does not match."))
                             outgoing.write(block)
                             if time.monotonic()-last>=.25:
-                                progress(f'Modelle: {written} / {total} Bytes');last=time.monotonic()
+                                progress(PaddleModelTexts.tr("Models: %1 / %2 bytes").replace('%2',str(total)).replace('%1',str(written)));last=time.monotonic()
                         outgoing.flush();os.fsync(outgoing.fileno())
-                    if count!=file.size or digest(part,file)!=file.digest:raise ConfigurationError('Die Modellprüfsumme stimmt nicht.')
+                    if count!=file.size or digest(part,file)!=file.digest:raise ConfigurationError(PaddleModelTexts.tr("The model checksum does not match."))
                     if event.is_set():raise UserCancelled()
                     if os.name=='nt':os.rename(part,target)
                     else:os.link(part,target)
                 finally:part.unlink(missing_ok=True)
         verify(root,specs,event)
     except (UserCancelled,ConfigurationError):raise
-    except OSError:raise ConfigurationError('Die Modelle konnten nicht sicher übertragen oder gespeichert werden.') from None
+    except OSError:raise ConfigurationError(PaddleModelTexts.tr("The models could not be transferred or saved safely.")) from None
 
 
 def bound_models():

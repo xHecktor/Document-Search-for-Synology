@@ -32,7 +32,7 @@ class WrapperLifetimeTests(unittest.TestCase):
         picker.set_engine('abbyy');self.assertTrue(picker.button.isHidden())
         picker.set_engine('auto')
         self.assertFalse(picker.button.isHidden());self.assertFalse(picker.manage.isHidden())
-        self.assertFalse(picker.list.isHidden());self.assertIn('Nur installierte Sprachen',picker.hint.text())
+        self.assertFalse(picker.list.isHidden());self.assertIn('Only installed languages',picker.hint.text())
         self.assertFalse(resets)
 
     def test_thread_cleanup_never_hashes_the_destroying_wrapper(self):

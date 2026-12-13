@@ -8,10 +8,16 @@ import json
 import threading
 from pathlib import Path
 
+from PySide6.QtCore import QObject
+
 DEFAULT_SECONDS = 5.0          # Tesseract, 300 dpi, je Seite und Kern (Windows-Prüfung 0.42.0)
 WEIGHT = 0.3
 ROUTES = ('ocr', 'overlay', 'rebuild')
 _LOCK = threading.Lock()
+
+
+class OcrTimingTexts(QObject):
+    pass
 
 
 def path():
@@ -87,8 +93,10 @@ def estimate(pages, workers, engine='', route='ocr', target=None):
 
 def duration_text(seconds):
     if seconds < 60:
-        return f'etwa {max(1, round(seconds))} s'
+        return OcrTimingTexts.tr("about %1 s").replace('%1', str(max(1, round(seconds))))
     minutes = seconds / 60
     if minutes < 90:
-        return f'etwa {round(minutes)} min'
-    return f'etwa {minutes / 60:.1f} h'.replace('.', ',')
+        return OcrTimingTexts.tr("about %1 min").replace('%1', str(round(minutes)))
+    whole, fraction = f'{minutes / 60:.1f}'.split('.')
+    #: %1.%2 is a number with one decimal place, e.g. 2.5 hours.
+    return OcrTimingTexts.tr("about %1.%2 h").replace('%2', fraction).replace('%1', whole)

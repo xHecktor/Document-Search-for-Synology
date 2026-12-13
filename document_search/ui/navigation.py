@@ -122,8 +122,8 @@ def build_menus(w):
         if key:
             a.setShortcut(shortcut_key(key))
     view.addSeparator()
-    display = view.addMenu(AboutTexts.tr("Display"))
-    display.menuAction().setData("display")
+    display = QMenu(AboutTexts.tr("Display"), view)
+    view.addMenu(display).setData("display")
     group = QActionGroup(w)
     w.result_view_actions = {}
     for label, value in ((AboutTexts.tr("Details"), "compact"), (AboutTexts.tr("Details with snippets"), "snippets"),
@@ -156,8 +156,8 @@ def build_menus(w):
         w.layout_settings.setValue('directories_first',checked);w.config=replace(w.config,directories_first=checked);w.service.config=w.config
     folders.toggled.connect(folders_changed)
     view.addSeparator()
-    preview_menu = view.addMenu(AboutTexts.tr("Preview"))
-    preview_menu.menuAction().setData("preview_options")
+    preview_menu = QMenu(AboutTexts.tr("Preview"), view)
+    view.addMenu(preview_menu).setData("preview_options")
     preview_menu.addSection(AboutTexts.tr("Position")).setData("position")
     group = QActionGroup(w)
     for label, value in ((AboutTexts.tr("Right"), "right"), (AboutTexts.tr("Below"), "bottom")):

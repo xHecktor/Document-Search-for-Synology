@@ -2,11 +2,49 @@
 from contextlib import contextmanager
 import math
 
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError
 from ..pdf_audit.readability import unusable_character
 from ..pdf_audit.special import A2
 
 DPI = 300
+
+
+class OcrOverlayTexts(QObject):
+    pass
+
+
+def overlay_message(key, page=0):
+    """Text for an overlay failure; the worker process reports only key and page."""
+    if key == 'render_document':
+        return OcrOverlayTexts.tr("The PDF could not be rendered for text recognition.")
+    if key == 'page_format':
+        return OcrOverlayTexts.tr("Page %1 has no valid page format.").replace('%1', str(page))
+    if key == 'page_size':
+        return OcrOverlayTexts.tr("Page %1: page size not supported for text recognition.").replace('%1', str(page))
+    if key == 'render_page':
+        return OcrOverlayTexts.tr("Page %1 could not be rendered for text recognition.").replace('%1', str(page))
+    if key == 'save_page':
+        return OcrOverlayTexts.tr("Page %1 could not be saved for text recognition.").replace('%1', str(page))
+    if key == 'layer_size':
+        return OcrOverlayTexts.tr("Invalid page size while overlaying the text layer.")
+    if key == 'no_layer':
+        return OcrOverlayTexts.tr("Page %1: Tesseract did not deliver a PDF text layer.").replace('%1', str(page))
+    if key == 'not_text_only':
+        return OcrOverlayTexts.tr("Tesseract did not create a text-only layer.")
+    if key == 'shrink_page':
+        return OcrOverlayTexts.tr("Page %1 could not be reduced.").replace('%1', str(page))
+    return OcrOverlayTexts.tr("PDF text layers could not be inserted.")
+
+
+class OverlayError(ConfigurationError):
+    """Overlay failure with a stable key, so isolated workers need no translation."""
+
+    def __init__(self, key, page=0):
+        super().__init__(overlay_message(key, page))
+        self.key = key
+        self.page = page
 
 
 @contextmanager
@@ -16,7 +54,7 @@ def render_document(path):
     document = QPdfDocument()
     try:
         if document.load(str(path)) != QPdfDocument.Error.None_:
-            raise ConfigurationError('PDF konnte für die Texterkennung nicht gerendert werden.')
+            raise OverlayError('render_document')
         yield document
     finally:
         document.close()
@@ -28,18 +66,18 @@ def render_image(document, number):
     size = document.pagePointSize(number - 1)
     short, long = sorted((size.width(), size.height()))
     if short <= 0:
-        raise ConfigurationError(f'Seite {number} hat kein gültiges Seitenformat.')
+        raise OverlayError('page_format', number)
     scale = min(1.0, A2[0] / short, A2[1] / long)
     dpi = max(1, math.floor(DPI * scale))
     width, height = round(size.width() * dpi / 72), round(size.height() * dpi / 72)
     if not 0 < width * height <= 75_000_000:
-        raise ConfigurationError(f'Seite {number}: Seitengröße für Texterkennung nicht unterstützt.')
+        raise OverlayError('page_size', number)
     pixels = QSize(width, height)
     if pixels.isEmpty() or pixels.width() * pixels.height() > 75_000_000:
-        raise ConfigurationError(f'Seite {number}: Seitengröße für Texterkennung nicht unterstützt.')
+        raise OverlayError('page_size', number)
     image = document.render(number - 1, pixels)
     if image.isNull():
-        raise ConfigurationError(f'Seite {number} konnte nicht für die Texterkennung gerendert werden.')
+        raise OverlayError('render_page', number)
     image.setDotsPerMeterX(round(dpi / .0254))
     image.setDotsPerMeterY(round(dpi / .0254))
     return image, dpi
@@ -48,7 +86,7 @@ def render_image(document, number):
 def render_page(document, number, target):
     image, dpi = render_image(document, number)
     if not image.save(str(target)):
-        raise ConfigurationError(f'Seite {number} konnte nicht für die Texterkennung gespeichert werden.')
+        raise OverlayError('save_page', number)
     return dpi
 
 
@@ -57,7 +95,7 @@ def layer_transform(page, lw, lh):
     left, bottom = max(crop.left, media.left), max(crop.bottom, media.bottom)
     width, height = min(crop.right, media.right) - left, min(crop.top, media.top) - bottom
     if min(width, height, lw, lh) <= 0:
-        raise ConfigurationError('Ungültige Seitengröße beim Darüberlegen der Textebene.')
+        raise OverlayError('layer_size')
     return {
         0: (width / lw, 0, 0, height / lh, left, bottom),
         90: (0, height / lw, -width / lh, 0, left + width, bottom),
@@ -71,10 +109,10 @@ def add_text_layer(writer, number, path):
     from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject
 
     if not path.is_file():
-        raise ConfigurationError(f'Seite {number}: Tesseract hat keine PDF-Textebene geliefert.')
+        raise OverlayError('no_layer', number)
     reader = PdfReader(path)
     if len(reader.pages) != 1 or reader.pages[0].images:
-        raise ConfigurationError('Tesseract hat keine reine Textebene erzeugt.')
+        raise OverlayError('not_text_only')
     layer = reader.pages[0]
     text = layer.extract_text() or ''
     if not any(character.isalnum() and not unusable_character(character) for character in text):
@@ -132,7 +170,7 @@ def rasterize_large_pages(path, target, numbers, cancelled):
             buffer = QBuffer()
             buffer.open(QIODevice.OpenModeFlag.WriteOnly)
             if not image.save(buffer, 'JPEG', 92):
-                raise ConfigurationError(f'Seite {number} konnte nicht verkleinert werden.')
+                raise OverlayError('shrink_page', number)
             encoded = DecodedStreamObject()
             encoded.set_data(bytes(buffer.data()))
             encoded.update({

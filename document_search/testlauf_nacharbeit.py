@@ -532,7 +532,9 @@ def recovery_case(runner, root):
         runner.extra.update(dateifortschritt=dialog.status.text(),
                             gesamtfortschritt=dialog.progress.format(),
                             verarbeitete_dateien=dialog.progress.value(), dateien_gesamt=dialog.progress.maximum())
-        if ('Datei 2 von 2' not in dialog.status.text() or 'Seite 3 von 4' not in dialog.status.text()
+        # The parts come from the progress functions, so the check holds in every UI language.
+        if (file_progress(2, 2, '') not in dialog.status.text()
+                or page_progress(3, 4, False) not in dialog.status.text()
                 or dialog.progress.value() != 1 or dialog.progress.maximum() != 2):
             raise AssertionError('Die interne OCR muss den Datei-, Seiten- und Gesamtfortschritt anzeigen.')
         runner.extra.update(ocr_fortsetzen=recovery.resume.text(), offene_dateien=recovery.pending,

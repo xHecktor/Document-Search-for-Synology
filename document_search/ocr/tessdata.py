@@ -11,6 +11,13 @@ from ..errors import ConfigurationError, UserCancelled
 from .discovery import environment
 from .tool_models import model_directory, safe_path, MAX_MODEL
 
+from PySide6.QtCore import QObject
+
+
+class OcrTessdataTexts(QObject):
+    pass
+
+
 CODE = re.compile(r'[A-Za-z_]{2,30}(?:/[A-Za-z_]{2,30})?')
 
 
@@ -20,14 +27,14 @@ def listing(provider, event, folder='', *, system=False):
         env.pop('TESSDATA_PREFIX', None)
     path = provider.locate('tesseract', provider.config.tesseract_executable)
     if not path:
-        raise ConfigurationError('Tesseract ist nicht verfügbar.')
+        raise ConfigurationError(OcrTessdataTexts.tr("Tesseract is not available."))
     code, text = provider.call([path, '--list-langs'], event, timeout=15, env=env)
     match = re.search(r'available languages in "([^"\r\n]+)"', text)
     if code or not match:
-        raise ConfigurationError('Der tatsächliche Tesseract-Modellordner konnte nicht gelesen werden.')
+        raise ConfigurationError(OcrTessdataTexts.tr("The actual Tesseract model folder could not be read."))
     root = Path(match[1])
     if not root.is_absolute():
-        raise ConfigurationError('Tesseract meldet keinen absoluten Modellordner.')
+        raise ConfigurationError(OcrTessdataTexts.tr("Tesseract reports no absolute model folder."))
     return root, tuple(dict.fromkeys(line.strip() for line in text.splitlines() if CODE.fullmatch(line.strip())))
 
 
@@ -36,10 +43,10 @@ def provenance(root):
     if not path.exists():
         return {}
     if path.stat().st_size > 1024**2:
-        raise ConfigurationError('Der Modellherkunftsbeleg ist zu groß.')
+        raise ConfigurationError(OcrTessdataTexts.tr("The model origin record is too large."))
     data = json.loads(path.read_text(encoding='utf-8'))
     if data.get('schema') != 1 or not isinstance(data.get('models'), dict):
-        raise ConfigurationError('Modellherkunft ist nicht eindeutig.')
+        raise ConfigurationError(OcrTessdataTexts.tr("The model origin is ambiguous."))
     return data['models']
 
 
@@ -80,7 +87,7 @@ def prepare(provider, event, *, system=False):
         if source.resolve() == root.resolve() or target.exists():
             continue
         if not path.is_file() or not 0 < path.stat().st_size <= MAX_MODEL:
-            raise ConfigurationError('Eine bisher verfügbare Sprachdatei ist nicht sicher kopierbar: ' + code)
+            raise ConfigurationError(OcrTessdataTexts.tr("A previously available language file cannot be copied safely: %1").replace('%1', code))
         files.append((code, path, path.stat().st_size))
     return ImportPlan(tuple(files), previous, sum(item[2] for item in files), root)
 
@@ -91,14 +98,14 @@ def copy_models(plan, event, progress=lambda text: None):
     root.mkdir(parents=True, exist_ok=True)
     protect_directory(root)
     if shutil.disk_usage(root).free < plan.size + 16 * 1024**2:
-        raise ConfigurationError('Nicht genügend Platz für die vollständigen Sprachmodelle.')
+        raise ConfigurationError(OcrTessdataTexts.tr("Not enough space for the complete language models."))
     for code, source, expected_size in plan.files:
         if event.is_set():
             raise UserCancelled()
         source = safe_path(source)
         target = safe_path(root / (code + '.traineddata'))
         if target.exists():
-            raise ConfigurationError('Modellbestand seit der Bestätigung geändert. Erneut prüfen.')
+            raise ConfigurationError(OcrTessdataTexts.tr("Model inventory changed since the confirmation. Check again."))
         target.parent.mkdir(parents=True, exist_ok=True)
         part = target.with_name('.' + uuid.uuid4().hex + '.part')
         try:
@@ -113,19 +120,19 @@ def copy_models(plan, event, progress=lambda text: None):
                         break
                     size += len(block)
                     if size > expected_size:
-                        raise ConfigurationError('Systemsprache während des Kopierens geändert.')
+                        raise ConfigurationError(OcrTessdataTexts.tr("System language changed while copying."))
                     outgoing.write(block)
                     digest.update(block)
                 outgoing.flush()
                 os.fsync(outgoing.fileno())
             if size != expected_size:
-                raise ConfigurationError('Systemsprache unvollständig kopiert.')
+                raise ConfigurationError(OcrTessdataTexts.tr("System language copied incompletely."))
             if os.name == 'nt':
                 os.rename(part, target)
             else:
                 os.link(part, target)
             record(root, code, 'system', digest.hexdigest())
-            progress('Systemsprache übernommen: ' + code)
+            progress(OcrTessdataTexts.tr("System language imported: %1").replace('%1', code))
         finally:
             part.unlink(missing_ok=True)
     return str(root)
@@ -134,5 +141,5 @@ def copy_models(plan, event, progress=lambda text: None):
 def verify_complete(provider, plan, event):
     _, codes = listing(provider, event, str(plan.root))
     if not set(plan.previous) <= set(codes):
-        raise ConfigurationError('Der neue Modellordner enthält nicht alle bisher erreichbaren Sprachen. Bisherige Einstellung bleibt erhalten.')
+        raise ConfigurationError(OcrTessdataTexts.tr("The new model folder does not contain all previously available languages. The previous setting is kept."))
     return codes

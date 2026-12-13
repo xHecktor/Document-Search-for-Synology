@@ -9,6 +9,7 @@ import tempfile
 import threading
 
 from . import __version__
+from .tool_states import check_value
 
 
 def file_stamp(path):
@@ -25,7 +26,7 @@ def fingerprint(info, config):
         files=[Path(info.path)]
         roots=[]
         if info.identifier in {'tesseract','ocrmypdf'}:
-            model=config.ocr_tessdata or dict(info.checks).get('Modellordner','')
+            model=config.ocr_tessdata or check_value(info,'model_folder')
             if not model or not Path(model).is_dir():return None
             if model and Path(model).is_dir():
                 root=Path(model)
@@ -33,7 +34,7 @@ def fingerprint(info, config):
                 files.extend((root/'script').glob('*.traineddata'))
             tess=config.tesseract_executable or dict(info.checks).get('Tesseract','')
             if info.identifier=='ocrmypdf' and tess:files.append(Path(tess))
-        runtime=config.paddle_runtime or dict(info.checks).get('Laufzeitordner','')
+        runtime=config.paddle_runtime or check_value(info,'runtime_folder')
         if info.identifier=='paddleocr' and runtime:
             root=Path(runtime)
             files.extend(root/name for name in ('installed.json','owned-files.json') if (root/name).is_file())
@@ -53,7 +54,7 @@ def fingerprint(info, config):
 
 def language_fingerprints(info,config,codes):
     if info.identifier not in {'tesseract','ocrmypdf'}:return {}
-    root=config.ocr_tessdata or dict(info.checks).get('Modellordner','')
+    root=config.ocr_tessdata or check_value(info,'model_folder')
     if not root:return {}
     result={}
     for code in codes:

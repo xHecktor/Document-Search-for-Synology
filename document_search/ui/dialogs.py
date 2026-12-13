@@ -1,6 +1,7 @@
 from .kit import Button, CheckBox, Choice, NumberField, TextField
 from .kit import Form
 from .theme import Section, ButtonRow, LinkButton
+from ..tool_states import check_value
 
 from .theme import set_margins
 
@@ -393,7 +394,7 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         from .settings_pages import program_fields
         program_fields(self)
         if key=='tesseract' and hasattr(self,'tessdata_status'):
-            path=dict(state.checks).get('Modellordner') or self.ocr_tessdata.text() or 'Noch nicht geprüft'
+            path=check_value(state,'model_folder') or self.ocr_tessdata.text() or 'Noch nicht geprüft'
             self.tessdata_status.setText(('Benutzerdefiniert: ' if self.ocr_tessdata.text() else 'Automatisch erkannt: ')+path)
         if key not in self.path_status:
             self.path_status[key] = QLabel(self)

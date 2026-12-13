@@ -71,7 +71,7 @@ class PlanStepTests(unittest.TestCase):
         # Entwurf 0452g: mit Treffern kein Hinweis; ohne Treffer Frage, Knopf, Anmerkung (EmptyState).
         self.assertEqual(with_hits['hinweis'], dict(ueber_liste='', leer=''))
         self.assertIn('reifn', with_hits['wellig'])
-        self.assertEqual(without['hinweis']['leer'], 'Meinten Sie Reifen Oder einzeln über die Wörter in der Zeile.')
+        self.assertEqual(without['hinweis']['leer'], 'Did you mean Reifen Or choose the words individually in the line.')
         self.assertEqual((without['knopf'], without['knopf_baustein']), ('Reifen', 'Button'))
         self.assertIn('Reifen', without['neu_gesucht'])
         self.assertEqual(filtered['hinweis'], dict(ueber_liste='', leer=''))

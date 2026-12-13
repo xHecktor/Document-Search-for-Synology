@@ -26,12 +26,12 @@ class AbbyyTaskForm(QWidget):
             for _ in self.build_steps():pass
 
     def _present(self,task,rows):
-        displayed=[row for row in rows if row.label not in {'Aufgabe','Nachbearbeitung'}]
+        displayed=[row for row in rows if row.key not in {'task','postProcessAction'}]
         displayed[5]=TaskDetail('Format',displayed[5].value,displayed[5].state)
         displayed.append(TaskDetail('Gelesen',datetime.now().astimezone().strftime('%d.%m.%Y %H:%M'),'neutral'))
         self.visible_rows=tuple(displayed)
         caption=task.state if task else 'Keine Aufgabe gewählt'
-        self.overall.set_state('warning' if caption=='Unbekannt' else 'ready' if task and task.ready else 'error',caption,'; '.join(task.problems if task else ('Keine Hot-Folder-Aufgabe gewählt',)))
+        self.overall.set_state('warning' if task and task.state_key=='unknown' else 'ready' if task and task.ready else 'error',caption,'; '.join(task.problems if task else ('Keine Hot-Folder-Aufgabe gewählt',)))
         yield
         shape=tuple((row.label,'path' if '/' in row.value or '\\' in row.value else 'status') for row in displayed)
         if shape!=getattr(self,'_shape',None):
@@ -48,7 +48,7 @@ class AbbyyTaskForm(QWidget):
                     # can leave one column with only room for the status dot.
                     text.setMinimumWidth(160)
                 forms[index%2].add_row(row.label,text);self._values.append(text)
-                if row.label=='Kontingent' and self.reserve_control is not None:forms[index%2].add_row('Reserve',self.reserve_control)
+                if row.key=='quota' and self.reserve_control is not None:forms[index%2].add_row('Reserve',self.reserve_control)
                 yield
             self.grid.setColumnStretch(0,1);self.grid.setColumnStretch(1,1);self._shape=shape
         else:
@@ -68,6 +68,7 @@ class AbbyyTaskForm(QWidget):
 
 def checked_usage(info):
     import re
-    value=dict(getattr(info,'checks',())).get('App-Verbrauch 30 Tage','')
+    from ..tool_states import check_value
+    value=check_value(info,'abbyy_usage')
     match=re.match(r'(\d+)\b',value)
     return int(match[1]) if match else None

@@ -8,6 +8,12 @@ import time
 from .. import diagnostics
 from ..errors import ConfigurationError
 
+from PySide6.QtCore import QObject
+
+
+class OcrTempTexts(QObject):
+    pass
+
 
 @contextmanager
 def private_directory(*, prefix):
@@ -58,10 +64,10 @@ def protect_directory(name):
         # Owner Rights and SYSTEM; no inherited grants to other accounts.
         if not security.ConvertStringSecurityDescriptorToSecurityDescriptorW(
                 "D:P(A;OICI;FA;;;OW)(A;OICI;FA;;;SY)", 1, ctypes.byref(descriptor), None):
-            raise ConfigurationError("Temporärer PDF-Schutz konnte nicht eingerichtet werden.")
+            raise ConfigurationError(OcrTempTexts.tr("Temporary PDF protection could not be set up."))
         try:
             if not security.SetFileSecurityW(str(name), 0x80000004, descriptor):
-                raise ConfigurationError("Temporärer PDF-Schutz konnte nicht eingerichtet werden.")
+                raise ConfigurationError(OcrTempTexts.tr("Temporary PDF protection could not be set up."))
         finally:
             kernel.LocalFree(descriptor)
     else:

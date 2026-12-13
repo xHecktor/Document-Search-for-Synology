@@ -18,7 +18,7 @@ from .config.settings import Config, SettingsStore
 from .testlauf_wait import wait_ms
 
 
-WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster")
+WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "ocr")
 LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
@@ -82,6 +82,9 @@ def measure_dialog(dialog, *, include_geometry=False):
             for_word_wrap = int(Qt.TextFlag.TextWordWrap)
             needed = metrics.boundingRect(0, 0, rect.width(), 10000, for_word_wrap, text)
             fits = needed.width() <= rect.width() and needed.height() <= rect.height()
+        elif isinstance(widget, QAbstractButton) and widget.hasHeightForWidth():
+            # Kit check boxes wrap long text; their height follows the width.
+            fits = widget.heightForWidth(widget.width()) <= widget.height()
         else:
             fits = all(metrics.horizontalAdvance(line) <= rect.width() for line in text.splitlines())
             fits = fits and metrics.height() <= rect.height()
@@ -137,11 +140,13 @@ def window_step(runner, step):
 
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
-    if name in {"vorschau", "hauptfenster"}:
+    if name in {"vorschau", "hauptfenster", "ocr"}:
         if name == "vorschau":
             from .testlauf_preview_texts import german_reference, measured_preview as measure, preview_texts as capture
-        else:
+        elif name == "hauptfenster":
             from .testlauf_main_window_texts import german_reference, main_window_texts as capture, measured_main_window as measure
+        else:
+            from .testlauf_ocr_texts import german_reference, measured_ocr as measure, ocr_texts as capture
 
         with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
             if pseudo:

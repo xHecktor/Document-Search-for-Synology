@@ -25,8 +25,8 @@ class InventoryTests(unittest.TestCase):
         self.assertTrue(rows['deu'].ready);self.assertFalse(rows['eng'].ready)
         self.assertTrue(rows['fra'].present);self.assertFalse(rows['fra'].recognized)
         for code in ('deu','eng','fra'):
-            self.assertFalse(rows[code].managed);self.assertEqual(rows[code].action,'Extern verwaltet')
-        self.assertFalse(rows['ita'].installed);self.assertEqual(rows['ita'].action,'Installieren')
+            self.assertFalse(rows[code].managed);self.assertEqual(rows[code].action,'Managed externally')
+        self.assertFalse(rows['ita'].installed);self.assertEqual(rows['ita'].action,'Install')
     def test_default_directory_is_read_from_actual_tesseract_output(self):
         (self.root/'fra.traineddata').write_bytes(b'synthetic')
         provider=SimpleNamespace(config=Config(),call=Mock(return_value=(0,'List of available languages in "'+str(self.root)+'" (1):\nfra')))
@@ -39,7 +39,7 @@ class InventoryTests(unittest.TestCase):
         info=ToolInfo('tesseract',True,languages=('deu',))
         with patch.object(tool_models,'model_directory',return_value=own),patch.object(tool_models,'verified_model',return_value=True):
             rows={r.code:r for r in tesseract_inventory(SimpleNamespace(config=Config(ocr_tessdata=str(own))),info,self.event)}
-            self.assertTrue(rows['deu'].managed);self.assertEqual(rows['deu'].action,'Entfernen')
+            self.assertTrue(rows['deu'].managed);self.assertEqual(rows['deu'].action,'Remove')
             rows={r.code:r for r in tesseract_inventory(SimpleNamespace(config=Config(ocr_tessdata=str(external))),info,self.event)}
             self.assertFalse(rows['deu'].managed);self.assertEqual(rows['deu'].path,str(external/'deu.traineddata'))
     def test_hundreds_of_external_models_and_cancellation_are_supported(self):
@@ -56,7 +56,7 @@ class InventoryTests(unittest.TestCase):
         info=case.provider.execute(case.plan(),self.event)
         rows=paddle_inventory(case.provider,info,self.event)
         installed=[r for r in rows if r.installed]
-        self.assertIn('Deutsch',[r.name for r in installed]);self.assertIn('Englisch',[r.name for r in installed])
+        self.assertIn('German',[r.name for r in installed]);self.assertIn('English',[r.name for r in installed])
         self.assertTrue(all(r.shared and r.managed and r.ready for r in installed))
         self.assertTrue(all(r.family=='latin' for r in installed))
         self.assertTrue(any(r.family=='eslav' and not r.installed for r in rows))

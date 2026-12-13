@@ -84,7 +84,7 @@ class OcrSetupUiTests(unittest.TestCase):
 
     def test_ghostscript_check_is_shared_readonly_and_keeps_ocr_state(self):
         w=self.window;state=w.tool_updates.states['ocrmypdf']
-        with patch('document_search.ocr.tools.ghostscript',return_value='Ghostscript 10.0.0 erkannt, optional.'):
+        with patch('document_search.ocr.tools.ghostscript_check',return_value=(False,'Ghostscript 10.0.0 detected, optional.')):
             view=w.ocr_setup_dialog.components
             view.table.setCurrentCell(view.keys.index('ghostscript'),0)
             w.tool_updates.check_ghostscript(lambda text:None);self.wait(lambda:not w.tool_updates.busy)

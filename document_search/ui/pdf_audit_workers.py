@@ -253,7 +253,8 @@ class OcrThread(QThread):
                         continue
                 skip_reason = self.options.get(path, {}).get('skip_reason')
                 if skip_reason:
-                    collected(OcrResult(path, status='skipped', message=skip_reason))
+                    from ..ocr.engine import skip_message
+                    collected(OcrResult(path, status='skipped', message=skip_message(skip_reason), reason=skip_reason))
                     continue
                 if self.mode=='auto':
                     from ..pdf_audit.engine import isolated_analysis,PLACEHOLDER,network_path
@@ -265,7 +266,7 @@ class OcrThread(QThread):
                         options = self.options.get(path, {})
                         if (info is not None and info.status=='text'
                                 and not (info.scant_scan or options.get('flatten_forms') or options.get('mismatch_pages'))):
-                            collected(OcrResult(path,status='skipped',message='Übersprungen: bereits durchsuchbar (vollständig durchsuchbar)',pages=info.pages,mode='auto'));continue
+                            collected(OcrResult(path,status='skipped',message='Übersprungen: bereits durchsuchbar (vollständig durchsuchbar)',pages=info.pages,mode='auto',reason='searchable'));continue
                     except OSError:pass
                 paths.append(path)
             if self.paths and not paths:

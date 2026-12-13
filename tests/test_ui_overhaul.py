@@ -23,9 +23,15 @@ class WorkspaceTests(unittest.TestCase):
     wait = test_ui.UiTests.wait
 
     def test_five_menus_and_one_settings_entry_without_header(self):
+        import gc
+
         w = self.window
+        gc.collect()
         self.assertEqual([a.text().replace('&','') for a in w.menuBar().actions()],
                          ['File', 'Search', 'View', 'Tools', 'Help'])
+        self.assertTrue({'display', 'preview_options'} <= {
+            action.data() for action in w.application_menus[2].actions() if action.menu()
+        })
         self.assertFalse(w.settings_button.isVisible())
         self.assertFalse(w.tools_button.isVisible())
         self.assertTrue(w.statusBar().isAncestorOf(w.account_controls.button))

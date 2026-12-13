@@ -51,10 +51,10 @@ class GhostscriptProvider:
             return replace(info, status='Fehler', message='Ghostscript kann am gewählten Pfad nicht erfolgreich ausgeführt werden.')
 
     def self_test(self, executable, event):
-        from .ocr.tools import ghostscript
+        from .ocr.tools import ghostscript_check
         with using(self.identifier):
-            result = ghostscript(event, runner=self.runner, finder=lambda name: executable)
-        if not result.startswith('Funktionsgeprüft'):
+            ready, result = ghostscript_check(event, runner=self.runner, finder=lambda name: executable)
+        if not ready:
             raise ConfigurationError(result)
 
     def stage(self,name,operation):

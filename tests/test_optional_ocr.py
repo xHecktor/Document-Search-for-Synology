@@ -84,7 +84,7 @@ class OcrToolTests(unittest.TestCase):
             provider.latest=Mock(side_effect=AssertionError('Unexpected network'));provider.ocr_latest=provider.latest
             info=provider.probe(self.event)
             self.assertIs(info.installed,False)
-            self.assertEqual(info.action,'Installieren' if kind=='tess' else 'uv installieren')
+            self.assertEqual(info.step,'install' if kind=='tess' else 'install_uv')
             provider.latest.assert_not_called()
         self.assertFalse(any(options.get('foreign_setup') for _,options in self.calls))
 
@@ -93,7 +93,7 @@ class OcrToolTests(unittest.TestCase):
         for kind in ('tess','ocr'):
             info=self.provider(kind).probe(self.event)
             self.assertTrue(info.installed)
-            self.assertEqual(info.status,'Versionsformat nicht erkannt' if kind=='tess' else 'Fehlerhafte Installation')
+            self.assertEqual(info.state,'version_unreadable' if kind=='tess' else 'broken')
             self.assertEqual(info.action,'')
 
     def test_all_language_combinations_and_custom_path(self):
@@ -102,11 +102,11 @@ class OcrToolTests(unittest.TestCase):
             with self.subTest(languages=langs):
                 self.langs=langs;info=self.provider().probe(self.event)
                 self.assertEqual(info.languages,langs);self.assertEqual(info.path,str(self.tess))
-                self.assertEqual(info.action,'Sprachen ergänzen' if len(langs)<2 else '')
-                self.assertIn(info.status,{'Sprachmodelle fehlen','Update nicht prüfbar'})
+                self.assertEqual(info.step,'add_languages' if len(langs)<2 else '')
+                self.assertIn(info.state,{'models_missing','update_unknown'})
         self.langs=('deu',)
         info=self.provider(config=replace(self.config,ocr_languages='deu+eng+fra')).probe(self.event)
-        self.assertEqual(info.action,'Sprachen ergänzen');self.assertIn('fra',info.message)
+        self.assertEqual(info.step,'add_languages');self.assertIn('fra',info.message)
 
     def test_tesseract_version_banners_ignore_leptonica(self):
         from document_search.ocr.tools import tesseract_version
@@ -132,19 +132,19 @@ class OcrToolTests(unittest.TestCase):
         info = provider.probe(self.event, updates=False)
         self.assertEqual(info.version, '5.4.1')
         self.assertTrue(info.validated)
-        self.assertNotEqual(info.status, 'Fehlerhafte Installation')
-        self.assertIn(('Version', 'Vorhanden'), info.checks)
-        self.assertIn(('Sprachpakete', 'Deutsch und Englisch vorhanden'), info.checks)
+        self.assertNotEqual(info.state, 'broken')
+        self.assertIn(('Version', 'Present'), info.checks)
+        self.assertIn(('Language packs', 'German and English present'), info.checks)
 
     def test_tesseract_unknown_version_is_not_reported_as_defective_exe(self):
         self.corrupt.add('tess')
         info = self.provider().probe(self.event, updates=False)
         self.assertTrue(info.installed)
         self.assertFalse(info.validated)
-        self.assertEqual(info.status, 'Versionsformat nicht erkannt')
+        self.assertEqual(info.state, 'version_unreadable')
         self.assertEqual(info.action, '')
-        self.assertIn(('Ausführbarkeit', 'Bestätigt'), info.checks)
-        self.assertIn(('Version', 'Nicht bestätigt'), info.checks)
+        self.assertIn(('Executability', 'Confirmed'), info.checks)
+        self.assertIn(('Version', 'Not confirmed'), info.checks)
         self.assertFalse(any('--list-langs' in args for args, _ in self.calls))
 
     def test_tesseract_failed_version_command_is_still_a_real_exe_error(self):
@@ -156,21 +156,21 @@ class OcrToolTests(unittest.TestCase):
         provider = self.provider()
         provider.runner = failing
         info = provider.probe(self.event, updates=False)
-        self.assertEqual(info.status, 'Fehlerhafte Installation')
-        self.assertIn(('Ausführbarkeit', 'Nicht bestätigt'), info.checks)
+        self.assertEqual(info.state, 'broken')
+        self.assertIn(('Executability', 'Not confirmed'), info.checks)
 
     def test_tesseract_package_build_number_matches_actual_upstream_without_false_reinstall(self):
         info=self.provider().probe(self.event)
         self.assertEqual(info.version,'5.5.0');self.assertEqual(info.package_version,'5.5.0.20241111')
-        self.assertEqual(info.source,'WinGet-Zuordnung');self.assertEqual(info.action,'Aktualisieren')
+        self.assertEqual(info.source_key,'winget_bound');self.assertEqual(info.step,'upgrade')
         self.available_tess=self.tess_package
-        self.assertEqual(self.provider().probe(self.event).status,'Aktuell')
+        self.assertEqual(self.provider().probe(self.event).state,'current')
 
     def test_official_arp_build_number_can_map_to_three_part_winget_package(self):
         self.tess_version='5.5.3';self.tess_package='5.5.3.20260724';self.tess_listed='5.5.3'
         info=self.provider().probe(self.event)
         self.assertEqual(info.version,'5.5.3');self.assertEqual(info.package_version,'5.5.3')
-        self.assertEqual(info.source,'WinGet-Zuordnung');self.assertEqual(info.status,'Aktuell')
+        self.assertEqual(info.source_key,'winget_bound');self.assertEqual(info.state,'current')
 
     def test_missing_location_can_verify_official_nsis_uninstaller(self):
         self.tess_version='5.5.3';self.tess_package='5.5.3.20260724';self.tess_listed='5.5.3'
@@ -182,9 +182,9 @@ class OcrToolTests(unittest.TestCase):
                 row['DisplayIcon']=icon;row['UninstallString']=command
                 provider=self.provider();provider.registry=lambda:[row]
                 info=provider.probe(self.event)
-                self.assertEqual(info.source,'WinGet-Zuordnung')
+                self.assertEqual(info.source_key,'winget_bound')
                 self.assertEqual(info.package_version,'5.5.3')
-                self.assertEqual(info.status,'Aktuell')
+                self.assertEqual(info.state,'current')
 
     def test_missing_location_rejects_ambiguous_nsis_uninstall_identity(self):
         from document_search.ocr.tools import registry_tesseract_path_matches
@@ -206,7 +206,7 @@ class OcrToolTests(unittest.TestCase):
             provider=self.provider();provider.registry=lambda row=altered:[row]
             provider.latest=Mock(side_effect=AssertionError('Unexpected network'))
             info=provider.probe(self.event)
-            self.assertEqual(info.status,'Update nicht prüfbar')
+            self.assertEqual(info.state,'update_unknown')
             self.assertFalse(info.action)
             provider.latest.assert_not_called()
         legacy=self.tess.parent/'unins000.exe';legacy.write_bytes(b'synthetic')
@@ -218,24 +218,24 @@ class OcrToolTests(unittest.TestCase):
     def test_custom_registry_identity_is_not_adopted_by_matching_version_alone(self):
         provider=self.provider();rows=self.registry();rows[0]['RegistryKey']='Synthetic-Custom-OCR';provider.registry=lambda:rows
         info=provider.probe(self.event)
-        self.assertEqual(info.status,'Update nicht prüfbar');self.assertEqual(info.action,'')
+        self.assertEqual(info.state,'update_unknown');self.assertEqual(info.action,'')
         self.assertEqual(info.path,str(self.tess))
 
     def test_unknown_management_and_offline_never_claim_current(self):
         self.managed=False
         for kind in ('tess','ocr'):
             info=self.provider(kind).probe(self.event)
-            self.assertEqual(info.status,'Update nicht prüfbar');self.assertTrue(info.version);self.assertFalse(info.action)
+            self.assertEqual(info.state,'update_unknown');self.assertTrue(info.version);self.assertFalse(info.action)
         self.managed=True
         for kind in ('tess','ocr'):
             provider=self.provider(kind);provider.latest=Mock(side_effect=ConfigurationError('Offline'));provider.ocr_latest=provider.latest
             info=provider.probe(self.event)
-            self.assertEqual(info.status,'Update nicht prüfbar');self.assertTrue(info.version)
+            self.assertEqual(info.state,'update_unknown');self.assertTrue(info.version)
 
     def test_missing_winget_does_not_break_readonly_known_version(self):
         provider=self.provider();provider.which=lambda name:None
         info=provider.probe(self.event)
-        self.assertEqual(info.version,self.tess_version);self.assertEqual(info.status,'Update nicht prüfbar');self.assertFalse(info.action)
+        self.assertEqual(info.version,self.tess_version);self.assertEqual(info.state,'update_unknown');self.assertFalse(info.action)
 
     def test_tesseract_upgrade_rechecks_binary_languages_and_real_ocr_hook(self):
         provider=self.provider();plan=provider.prepare(self.event)
@@ -262,22 +262,22 @@ class OcrToolTests(unittest.TestCase):
             self.assertEqual(len(self.calls),before)
             self.code=1603
             info=provider.execute(plan,self.event)
-            self.assertFalse(info.functional);self.assertIn('nicht bestätigt',info.status)
+            self.assertFalse(info.functional);self.assertIn(info.state,{'setup_unconfirmed','uv_unconfirmed','runtime_unconfirmed'})
             self.code=0
 
     def test_uv_is_separate_explicit_step_not_a_hidden_ocr_install(self):
         self.uv_exists=False;self.ocr_exists=False
         provider=self.provider('ocr',Config(tesseract_executable=str(self.tess)))
         plan=provider.prepare(self.event)
-        self.assertEqual(plan.info.action,'uv installieren');self.assertIn(UV_ID,plan.command)
+        self.assertEqual(plan.info.step,'install_uv');self.assertIn(UV_ID,plan.command)
         result=provider.execute(plan,self.event)
-        self.assertFalse(result.installed);self.assertFalse(result.functional);self.assertEqual(result.action,'Installieren')
+        self.assertFalse(result.installed);self.assertFalse(result.functional);self.assertEqual(result.step,'install')
         self.assertFalse(any(command[0]==str(self.uv) and 'install' in command for command,_ in self.calls))
 
     def test_broken_uv_is_not_reported_as_absent_and_reinstalled(self):
         self.ocr_exists=False;self.corrupt={'uv'}
         result=self.provider('ocr',Config()).probe(self.event)
-        self.assertEqual(result.action,'');self.assertIn('uv-Installation prüfen',result.status)
+        self.assertEqual(result.action,'');self.assertEqual(result.state,'check_uv')
 
     def test_uv_owned_upgrade_and_old_pin_use_different_confirmed_plans(self):
         for pin in ('','==17.12.0'):
@@ -287,7 +287,7 @@ class OcrToolTests(unittest.TestCase):
                 self.assertIn('install' if pin else 'upgrade',plan.command)
                 self.assertNotIn('pip',plan.command);self.assertIn('ocrmypdf',plan.command)
                 self.assertIn('https://pypi.org/simple',plan.command);self.assertIn('--no-config',plan.command)
-                if pin:self.assertIn('Versionspin',plan.explanation)
+                if pin:self.assertIn('version pin',plan.explanation)
                 with patch('document_search.ocr.tools.ocr_test',return_value=self.chain) as checked:
                     result=provider.execute(plan,self.event)
                 self.assertTrue(result.functional);checked.assert_called_once()
@@ -302,14 +302,14 @@ class OcrToolTests(unittest.TestCase):
         self.managed=True
         provider.uv_state=lambda uv,event:(self.ocr_version,'',str(self.root/'other'/'ocrmypdf.exe'))
         info=provider.probe(self.event)
-        self.assertEqual(info.action,'');self.assertIn('Keine sichere uv-Zuordnung',info.message)
+        self.assertEqual(info.action,'');self.assertIn('No reliable uv mapping',info.message)
 
     def test_missing_tesseract_or_language_blocks_ocr_setup_without_implicit_install(self):
         provider=self.provider('ocr')
         self.tess_exists=False
-        with self.assertRaisesRegex(ConfigurationError,'Zuerst Tesseract'):provider.prepare(self.event)
+        with self.assertRaisesRegex(ConfigurationError,'First install Tesseract'):provider.prepare(self.event)
         self.tess_exists=True;self.langs=('eng',)
-        with self.assertRaisesRegex(ConfigurationError,'Deutsch und Englisch'):provider.prepare(self.event)
+        with self.assertRaisesRegex(ConfigurationError,'German and English'):provider.prepare(self.event)
         self.assertFalse(any(options.get('foreign_setup') for _,options in self.calls))
 
     def test_cancel_after_foreign_setup_stops_followup_and_selftest_failure_keeps_version(self):
@@ -325,22 +325,22 @@ class OcrToolTests(unittest.TestCase):
         self.event.clear();self.ocr_version='17.12.0';provider=self.provider('ocr');plan=provider.prepare(self.event)
         with patch('document_search.ocr.tools.ocr_test',side_effect=ConfigurationError('Synthetic failure')):
             result=provider.execute(plan,self.event)
-        self.assertEqual(result.version,self.available_ocr);self.assertFalse(result.functional);self.assertIn('Funktionsprüfung',result.status)
+        self.assertEqual(result.version,self.available_ocr);self.assertFalse(result.functional);self.assertEqual(result.state,'function_check_failed')
 
     def test_ghostscript_is_readonly_optional_and_separately_checkable(self):
         result=ghostscript(self.event,finder=lambda name:None,runner=Mock(side_effect=AssertionError()))
-        self.assertIn('optional',result)
+        self.assertIn('Optional',result)
         runner=Mock(return_value=(0,'10.0.0\n'))
         result=ghostscript(self.event,finder=lambda name:'synthetic-gs',runner=runner)
-        self.assertIn('10.0.0',result);self.assertIn('optional',result)
-        self.assertEqual(runner.call_args_list[0].args[0],['synthetic-gs','--version']);self.assertIn('-sDEVICE=pdfwrite',runner.call_args.args[0]);self.assertIn('Funktionsprüfung fehlgeschlagen',result)
+        self.assertIn('10.0.0',result);self.assertIn('Optional',result)
+        self.assertEqual(runner.call_args_list[0].args[0],['synthetic-gs','--version']);self.assertIn('-sDEVICE=pdfwrite',runner.call_args.args[0]);self.assertIn('function check failed',result)
 
     def test_language_download_failure_retains_newly_installed_binary_version(self):
         self.langs=('eng',);provider=self.provider();plan=provider.prepare(self.event)
         with patch('document_search.ocr.tools.install_models',side_effect=ConfigurationError('Synthetic offline')):
             result=provider.execute(plan,self.event)
         self.assertEqual(result.version,self.available_tess);self.assertTrue(result.installed)
-        self.assertFalse(result.functional);self.assertIn('Sprachprüfung offen',result.status)
+        self.assertFalse(result.functional);self.assertEqual(result.state,'language_check_pending')
 
     def test_pin_removal_must_be_confirmed_even_when_version_has_increased(self):
         self.pin='==17.12.0';provider=self.provider('ocr');plan=provider.prepare(self.event)
@@ -352,7 +352,7 @@ class OcrToolTests(unittest.TestCase):
         provider.runner=keep_pin
         result=provider.execute(plan,self.event)
         self.assertEqual(result.version,self.available_ocr);self.assertFalse(result.functional)
-        self.assertIn('Versionspin noch aktiv',result.status)
+        self.assertEqual(result.state,'pin_active')
 
     def test_official_pypi_metadata_is_public_bounded_and_has_no_private_token(self):
         from document_search.ocr.tools import latest_ocr
@@ -365,7 +365,7 @@ class OcrToolTests(unittest.TestCase):
     def test_custom_uv_receipt_never_gets_an_automatic_upgrade(self):
         provider=self.provider('ocr');provider.receipt_validator=lambda folder:False
         info=provider.probe(self.event)
-        self.assertEqual(info.version,self.ocr_version);self.assertEqual(info.status,'Update nicht prüfbar');self.assertEqual(info.action,'')
+        self.assertEqual(info.version,self.ocr_version);self.assertEqual(info.state,'update_unknown');self.assertEqual(info.action,'')
         with self.assertRaises(ConfigurationError):provider.prepare(self.event)
 
     def test_earlier_app_model_folder_offers_explicit_output_profile_repair(self):
@@ -375,8 +375,8 @@ class OcrToolTests(unittest.TestCase):
         provider=self.provider(config=config)
         with patch('document_search.ocr.tool_models.model_directory',return_value=root):
             info=provider.probe(self.event)
-            self.assertEqual(info.action,'Sprachen ergänzen')
-            self.assertIn('Modellkonfiguration',info.status)
+            self.assertEqual(info.step,'add_languages')
+            self.assertEqual(info.state,'model_config_missing')
             plan=provider.prepare(self.event)
             def install(event,**kwargs):
                 (root/'configs').mkdir()
@@ -391,7 +391,7 @@ class OcrToolTests(unittest.TestCase):
         provider=self.provider();plan=provider.prepare(self.event)
         with patch('document_search.ocr.tools.tesseract_test'),patch('document_search.ocr.tools.ocr_test',side_effect=ConfigurationError('Synthetic broken OCR')):
             result=provider.execute(plan,self.event)
-        self.assertTrue(result.functional);self.assertEqual(result.status,'Bereit');self.assertIn('fehlgeschlagen',result.message)
+        self.assertTrue(result.functional);self.assertEqual(result.state,'ready');self.assertIn('failed',result.message)
         self.assertIn(('tesseract_executable',str(self.tess)),result.settings)
 
 
@@ -415,7 +415,7 @@ class LanguageModelTests(unittest.TestCase):
             self.assertIn('/tesseract-ocr/tessdata_fast/'+tool_models.REVISION+'/',call.args[0].full_url)
             self.assertIsNone(call.args[0].get_header('Authorization'))
         (self.root/'deu.traineddata').write_bytes(b'custom')
-        with self.assertRaisesRegex(ConfigurationError,'nicht überschrieben'):
+        with self.assertRaisesRegex(ConfigurationError,'not overwritten'):
             tool_models.install_models(self.event,directory=self.root,opener=self.opener)
         self.assertEqual((self.root/'deu.traineddata').read_bytes(),b'custom')
 
@@ -429,4 +429,4 @@ class LanguageModelTests(unittest.TestCase):
         self.assertFalse(list(self.root.glob('*.part')))
         if __import__('os').name!='nt':
             link=self.root.parent/'linked';link.symlink_to(self.root,target_is_directory=True)
-            with self.assertRaisesRegex(ConfigurationError,'Verknüpfung'):tool_models.install_models(threading.Event(),directory=link,opener=self.opener)
+            with self.assertRaisesRegex(ConfigurationError,'links'):tool_models.install_models(threading.Event(),directory=link,opener=self.opener)

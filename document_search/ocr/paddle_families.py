@@ -62,12 +62,3 @@ def model_names(keys, *, orientation=True):
     return tuple(dict.fromkeys((DETECTOR, *((ORIENTATION,) if orientation else ()),
                                *(FAMILIES[key].model for key in keys))))
 
-
-LANGUAGE_NAMES = {
-    'ady':'Adygeisch','bak':'Baschkirisch','bal':'Belutschisch','bgc':'Haryanvi',
-    'bho':'Bhojpuri','bih':'Bihari','bua':'Burjatisch','chv':'Tschuwaschisch',
-    'dar':'Darginisch','gom':'Konkani','inh':'Inguschisch','kaa':'Karakalpakisch',
-    'kbd':'Kabardinisch','kom':'Komi','lez':'Lesgisch','mag':'Magahi','mai':'Maithili',
-    'mhr':'Mari','mol':'Moldauisch','new':'Newari','oss':'Ossetisch','pli':'Pali',
-    'roh':'Rätoromanisch','sah':'Jakutisch','sck':'Sadri','tab':'Tabassaranisch',
-    'tyv':'Tuwinisch','udm':'Udmurtisch','xal':'Kalmückisch'}
