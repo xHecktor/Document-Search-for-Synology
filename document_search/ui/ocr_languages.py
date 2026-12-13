@@ -4,7 +4,7 @@ from .kit import ListWidget
 
 from .theme import set_margins,relative_font
 
-from PySide6.QtCore import QObject,Qt,Signal
+from PySide6.QtCore import QObject,Qt,QTimer,Signal
 from PySide6.QtGui import QBrush
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QListWidgetItem, QLabel, QSizePolicy
 from ..ocr.languages import languages
@@ -82,6 +82,10 @@ class OcrLanguages(QWidget):
         self.hint.setText(OcrLanguagesTexts.tr("Only installed languages. Saved languages that are missing or not supported stay available for deselection. The selection installs no models."))
         self.hint.setVisible(self.button.isChecked())
         if signature==getattr(self,'_entries_signature',None):self.apply_plain();return
+        if getattr(self,'_item_changing',False):
+            # Qt is still inside the clicked item's setData(); rebuilding now would
+            # destroy that item. Rebuild once the signal has returned.
+            QTimer.singleShot(0,self,self.refresh);return
         self._entries_signature=signature
         self.list.blockSignals(True)
         # QListWidget.clear() destroys native items. Keep their Python wrappers
@@ -125,5 +129,7 @@ class OcrLanguages(QWidget):
         if item.checkState()==Qt.CheckState.Checked:
             if code not in self._codes:self._codes.append(code)
         elif code in self._codes:self._codes.remove(code)
-        self.refresh();self.textChanged.emit(self.text())
+        self._item_changing=True
+        try:self.refresh();self.textChanged.emit(self.text())
+        finally:self._item_changing=False
         if chosen:self.proof_requested.emit(code)

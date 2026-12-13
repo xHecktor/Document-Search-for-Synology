@@ -32,7 +32,7 @@ class MaintenanceTests(unittest.TestCase):
                 self.assertLessEqual(values['scrollbarer_leerraum_unten'], 40)
                 if page == 'processing':
                     rows = [row for form in values['formulare'] for row in form['zeilen']]
-                    schedule = next(row for row in rows if row['name'] == 'Zeitplan')
+                    schedule = next(row for row in rows if row['name'] == 'Schedule')
                     self.assertGreaterEqual(max(cell['breite'] for cell in schedule['elemente']), 160)
                     self.assertLess(schedule['hoehe'], 120)
 

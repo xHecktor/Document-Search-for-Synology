@@ -116,7 +116,7 @@ class WorkerTests(unittest.TestCase):
             self.assertAlmostEqual(timing.estimate(14, 1, 'paddleocr', 'overlay', target)[0], 27.0 * 7)
             timing.record('tesseract', 'overlay', 14, 54.0, 7, target)
             self.assertAlmostEqual(timing.per_page('tesseract', 'overlay', target)[0], 13.5 * 0.7 + 27.0 * 0.3)
-        self.assertEqual(timing.duration_text(30), 'etwa 30 s')
+        self.assertEqual(timing.duration_text(30), 'about 30 s')
 
     def test_second_record_with_the_same_file_time_is_read(self):
         """Teil W5: Windows vergibt zwei schnellen Speicherungen oft dieselbe Änderungszeit."""
@@ -129,8 +129,8 @@ class WorkerTests(unittest.TestCase):
             timing.record('tesseract', 'overlay', 14, 54.0, 7, target)
             os.utime(target, ns=(first, first))
             self.assertAlmostEqual(timing.per_page('tesseract', 'overlay', target)[0], 13.5 * 0.7 + 27.0 * 0.3)
-        self.assertEqual(timing.duration_text(600), 'etwa 10 min')
-        self.assertEqual(timing.duration_text(3 * 3600), 'etwa 3,0 h')
+        self.assertEqual(timing.duration_text(600), 'about 10 min')
+        self.assertEqual(timing.duration_text(3 * 3600), 'about 3.0 h')
 
     def test_batch_runs_in_parallel_and_reports_first_error(self):
         import threading

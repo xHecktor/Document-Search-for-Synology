@@ -9,6 +9,7 @@ repository; its history is not published.
 - Return messages from OCR worker processes as keys with values; they are translated in the app.
 - Give external tools stable state, action and source keys, so program logic no longer compares displayed texts.
 - Add OCR text comparisons and pseudo-language checks to Testlauf.
+- Rebuild the OCR language list only after a check box change has finished, so the clicked item is not destroyed while Qt still uses it.
 
 ## 0.45.9 (not released yet)
 
