@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.12 (not released yet)
+
+- Register the windows of the OCR text snapshot with the current Testlauf step, so the Testlauf dialog watcher no longer rejects them as unexpected dialogs.
+
 ## 0.45.11 (not released yet)
 
 - Keep the synthetic error cases of the OCR text snapshot out of the diagnostics, so Testlauf no longer reports them as surface errors.

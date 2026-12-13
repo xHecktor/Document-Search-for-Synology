@@ -5,6 +5,9 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from types import SimpleNamespace
+
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
@@ -47,6 +50,61 @@ class OcrTextTests(unittest.TestCase):
         self.assertIs(diagnostics.failure, real_failure)
         self.assertEqual(actual["messages_engine"]["flow[unexpected]"],
                          german_reference()["messages_engine"]["flow[unexpected]"])
+
+    def test_every_modal_window_is_registered_with_the_testlauf_step(self):
+        """The Testlauf dialog watcher rejects modal windows that are not registered."""
+        registered = set()
+        seen = []
+        unregistered = []
+
+        def own(window):
+            registered.add(window)
+            return lambda: registered.discard(window)
+
+        def poll():
+            modal = QApplication.activeModalWidget()
+            if modal is not None:
+                seen.append(type(modal).__name__)
+                if modal not in registered:
+                    unregistered.append(modal.windowTitle())
+
+        timer = QTimer()
+        timer.setInterval(5)
+        timer.timeout.connect(poll)
+        timer.start()
+        try:
+            with i18n.using_language(self.app, "de"):
+                actual = ocr_texts(own=own)
+            with i18n.using_language(self.app, "pseudo"):
+                measured = measured_ocr(own=own)
+        finally:
+            timer.stop()
+        self.assertEqual(unregistered, [])
+        self.assertTrue({"DecisionDialog", "OcrModelsDialog"} <= set(seen), set(seen))
+        self.assertEqual(registered, set())
+        self.assertIsNone(QApplication.activeModalWidget())
+        self.assertEqual(actual, german_reference())
+        self.assertEqual(measured["texte_ohne_klammern"], {})
+
+    def test_window_step_for_ocr_raises_no_dialog_error(self):
+        from document_search.testlauf_44_43_a import window_step
+        from document_search.testlauf_steps import ExtendedSteps
+
+        runner = SimpleNamespace(surface_dialogs=set(), extra={}, active=None, dialog_inspector=False,
+                                 dialog_error=None)
+        watcher = QTimer()
+        watcher.setInterval(5)
+        watcher.timeout.connect(lambda: ExtendedSteps.handle_dialog(runner))
+        watcher.start()
+        try:
+            for action in ("sprachpruefung", "textvergleich"):
+                with self.subTest(action=action):
+                    window_step(runner, {"aktion": action, "fenster": "ocr"})
+                    self.assertIsNone(runner.dialog_error)
+                    self.assertEqual(runner.surface_dialogs, set())
+        finally:
+            watcher.stop()
+        self.assertTrue(runner.extra["unveraendert"])
 
     def test_pseudo_ocr_texts_come_from_catalog_and_fit(self):
         with i18n.using_language(self.app, "pseudo"):

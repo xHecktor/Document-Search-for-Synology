@@ -107,6 +107,12 @@ def measure_dialog(dialog, *, include_geometry=False):
     return result
 
 
+def own_window(runner, window):
+    """Register a snapshot window with the Testlauf dialog watcher until it is released."""
+    runner.surface_dialogs.add(window)
+    return lambda: runner.surface_dialogs.discard(window)
+
+
 def window_step(runner, step):
     from .ui.navigation import about_dialog
     from .ui.testlauf_consent import consent_dialog
@@ -119,11 +125,13 @@ def window_step(runner, step):
         else:
             from .testlauf_ocr_texts import german_reference, measured_ocr as measured, ocr_texts as texts
 
+        # The OCR snapshot shows modal windows; they belong to this step.
+        owned = dict(own=lambda window: own_window(runner, window)) if name == "ocr" else {}
         with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
             if pseudo:
-                result = measured()
+                result = measured(**owned)
             else:
-                actual = texts()
+                actual = texts(**owned)
         runner.extra.update(fenster=name, sprache="pseudo" if pseudo else "de")
         label = "der Vorschau" if name == "vorschau" else "der OCR-Fenster und -Meldungen"
         if pseudo:
