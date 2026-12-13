@@ -445,6 +445,7 @@ ausgewertet
 ausgewählt
 ausgewählte
 ausgewählten
+ausklappen
 auskoppeln
 auslösen
 auslöser
@@ -646,6 +647,7 @@ berechtigungen
 bereiche
 bereichen
 bereichs
+bereichsgröße
 bereichsklasse
 bereifung
 bereinigen
@@ -767,9 +769,11 @@ bpc
 bpem
 bqwait
 brach
+brackets
 brauchen
 braucht
 brauchte
+braun
 brechen
 brechung
 breit
@@ -790,6 +794,7 @@ buchtitel
 buecher
 buendig
 building
+builds
 builtins
 bulk
 bump
@@ -852,9 +857,11 @@ codepoint
 codepoints
 codex
 coherent
+collects
 colorspace
 combobox
 combofield
+come
 comm
 commits
 community
@@ -881,6 +888,7 @@ contracts
 contradicted
 controlled
 controlsdelegates
+conversion
 cookie
 cooperative
 corporate
@@ -1235,6 +1243,7 @@ eingetragenen
 eingrenzen
 eingrenzung
 eingrenzungen
+einheit
 einklappen
 einklappvorgaben
 einklappzustand
@@ -2894,6 +2903,7 @@ mäntel
 möbel
 möbelwerkstatt
 möglich
+möglicherweise
 möglichkeit
 müssen
 nabrechnung
@@ -3363,6 +3373,7 @@ prueflaeufe
 pruefplaene
 pruefstatus
 pruefung
+präsentation
 präsentationen
 prüfbar
 prüfbare
@@ -3557,6 +3568,7 @@ relieve
 remain
 removal
 remus
+renamed
 renderdiagnose
 rendering
 renewal
@@ -3811,6 +3823,7 @@ shipped
 ships
 shorter
 should
+showing
 sich
 sicher
 sichere
@@ -3897,6 +3910,7 @@ soutputfile
 soweit
 sowie
 spaet
+spaltenbreiten
 spaltenkopf
 spaltensteuerung
 spanisch
@@ -4257,6 +4271,7 @@ textabgleich
 textanfang
 textansicht
 textauswahl
+textdokument
 textebene
 texten
 texterkennung
@@ -4283,6 +4298,7 @@ therein
 thermin
 thermit
 these
+they
 this
 three
 through
@@ -4803,6 +4819,7 @@ webapi
 webengine
 webenginecore
 webp
+webseite
 webviewquick
 wechsel
 wechseln
