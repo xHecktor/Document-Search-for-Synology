@@ -18,8 +18,8 @@ from tests import test_abbyy_hotfolder_0350 as fixture
 FIXTURES = Path(__file__).resolve().parent / 'fixtures' / 'abbyy'
 SAVE = 'engineTask/saveStepsCollection/step'
 PDF = SAVE + '/exportOptions/pdfOptions'
-UNKNOWN_NOTICE = ('Bildkompression dieser ABBYY-Aufgabe nicht erkannt; die Seitenbilder '
-                  'können verlustbehaftet neu komprimiert werden.')
+UNKNOWN_NOTICE = ('The image compression of this ABBYY task was not recognized; the page images '
+                  'may be recompressed lossily.')
 
 
 def at(root, path):

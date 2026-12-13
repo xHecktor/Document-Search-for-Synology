@@ -92,7 +92,7 @@ class FamilyTests(unittest.TestCase):
             check.side_effect = ConfigurationError('Synthetischer Prüfungsfehler')
             failed = Paddle().probe(Config(ocr_languages='deu+eng'), self.event)
             self.assertFalse(failed.ready)
-            self.assertIn('Sitzungsselbsttest fehlgeschlagen', failed.message)
+            self.assertIn('session self-test failed', failed.message)
             chain=Paddle().probe(Config(ocr_languages='deu+rus'),self.event);self.assertFalse(chain.ready)
             tess=Mock();tess.probe.return_value=OcrToolchain('ready','Synthetic Tesseract')
             abbyy=Mock();result=resolve(Config(ocr_languages='deu+rus'),self.event,engines={'paddleocr':Paddle(),'tesseract':tess,'abbyy':abbyy})

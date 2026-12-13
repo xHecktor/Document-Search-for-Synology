@@ -27,7 +27,7 @@ class BackupTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as folder:
    root=Path(folder);source=root/'a.pdf';source.write_bytes(b'original');output=root/'ocr';output.write_bytes(b'ocr')
    with patch.object(replacement,'copy_file',side_effect=broken):
-    with self.assertRaisesRegex(ConfigurationError,'Sicherung'):replace_original(source,output,source,signature(source.stat()),threading.Event())
+    with self.assertRaisesRegex(ConfigurationError,'backup could not be confirmed'):replace_original(source,output,source,signature(source.stat()),threading.Event())
    self.assertEqual(source.read_bytes(),b'original')
  def test_empty_and_mixed_descriptions(self):
   self.assertEqual(backup_description([]),'Sicherung: Papierkorb, sonst Sicherungsdatei neben dem Original')

@@ -415,7 +415,7 @@ class LanguageModelTests(unittest.TestCase):
             self.assertIn('/tesseract-ocr/tessdata_fast/'+tool_models.REVISION+'/',call.args[0].full_url)
             self.assertIsNone(call.args[0].get_header('Authorization'))
         (self.root/'deu.traineddata').write_bytes(b'custom')
-        with self.assertRaisesRegex(ConfigurationError,'nicht überschrieben'):
+        with self.assertRaisesRegex(ConfigurationError,'not overwritten'):
             tool_models.install_models(self.event,directory=self.root,opener=self.opener)
         self.assertEqual((self.root/'deu.traineddata').read_bytes(),b'custom')
 
@@ -429,4 +429,4 @@ class LanguageModelTests(unittest.TestCase):
         self.assertFalse(list(self.root.glob('*.part')))
         if __import__('os').name!='nt':
             link=self.root.parent/'linked';link.symlink_to(self.root,target_is_directory=True)
-            with self.assertRaisesRegex(ConfigurationError,'Verknüpfung'):tool_models.install_models(threading.Event(),directory=link,opener=self.opener)
+            with self.assertRaisesRegex(ConfigurationError,'links'):tool_models.install_models(threading.Event(),directory=link,opener=self.opener)

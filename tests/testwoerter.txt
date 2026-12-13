@@ -984,6 +984,7 @@ cooperative
 corporate
 correct
 correctly
+could
 countingsearch
 crash
 createfolder
@@ -1134,6 +1135,7 @@ descendants
 deselected
 deshalb
 deskew
+deskewing
 desktopicon
 despite
 desselben
@@ -1629,6 +1631,7 @@ expliziter
 exportieren
 exportoptions
 expose
+externally
 externe
 externeaktionen
 externen
@@ -2940,6 +2943,7 @@ lokalen
 lokaler
 longer
 loslassen
+lossily
 lost
 lowercase
 ltd
@@ -3522,6 +3526,7 @@ outlook
 outputencoding
 outsideband
 overhaul
+overwritten
 owning
 owns
 paare
@@ -3884,6 +3889,7 @@ rechung
 rechungen
 recieve
 recognizer
+recompressed
 reconciliation
 recreate
 recyclers

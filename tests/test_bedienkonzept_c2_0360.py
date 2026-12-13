@@ -51,7 +51,7 @@ class ProcessingTests(unittest.TestCase):
         dialog.tabs.set_page('processing');dialog.show();self.app.processEvents()
         self.assertTrue(dialog.ocr_mode_help.isVisible())
         dialog.ocr_default_mode.setCurrentIndex(dialog.ocr_default_mode.findData('redo'))
-        self.assertIn('Redo',dialog.ocr_mode_help.text());self.assertFalse(dialog.ocr_deskew.isEnabled())
+        self.assertIn('redo mode',dialog.ocr_mode_help.text());self.assertFalse(dialog.ocr_deskew.isEnabled())
         self.assertFalse(dialog.ocr_pdfa.isEnabled())
         dialog.external_ocr_directory.setText('C:/Synthetisch/Austausch')
         dialog.external_ocr_structure.setCurrentIndex(dialog.external_ocr_structure.findData('flat'))

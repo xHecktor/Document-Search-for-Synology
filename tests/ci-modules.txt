@@ -1,4 +1,6 @@
 # Quick CI run on draft pull requests (.github/workflows/test-modules.yml).
 # List test modules here, one or more per line (file names or patterns such as test_ocr*).
 # Diagnosis only; empty this file again before the pull request is ready for review.
-test_ocr_texts
+test_ocr_texts test_i18n test_translation_guard
+test_*ocr* test_*abbyy* test_*paddle*
+test_exchange_0392 test_recycle_0380 test_backup_0391 test_model_inventory_0341 test_placement_0391

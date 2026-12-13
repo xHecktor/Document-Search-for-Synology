@@ -31,6 +31,22 @@ class OcrTextTests(unittest.TestCase):
                                if reference.get(key) != observed.get(key)}
                 self.assertEqual(differences, {})
 
+    def test_pseudo_ocr_texts_come_from_catalog_and_fit(self):
+        with i18n.using_language(self.app, "pseudo"):
+            result = measured_ocr()
+        self.assertEqual(result["texte_ohne_klammern"], {})
+        self.assertEqual(result["abgeschnitten_ohne_tooltip"], [])
+        self.assertEqual(result["text_geometrie"], {})
+        self.assertEqual(result["ausserhalb"], [])
+
+    def test_ocr_source_texts_are_english(self):
+        with i18n.using_language(self.app, None):
+            states = ocr_texts()
+        texts = {text for state in states.values() for text in state.values()}
+        self.assertIn("OCR language models", " ".join(texts))
+        self.assertIn("The NAS index updates later.", " ".join(texts))
+        self.assertEqual({text for text in texts if any(c in "äöüÄÖÜß„" for c in text)}, set())
+
 
 if __name__ == "__main__":
     unittest.main()
