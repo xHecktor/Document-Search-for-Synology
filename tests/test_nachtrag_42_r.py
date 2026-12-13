@@ -88,6 +88,36 @@ class SpellingWayTests(unittest.TestCase):
             wait_for(lambda: window.search_state.active is not None)
             self.assertEqual(window.search_state.active.query.text, 'Rechnung')
 
+    def test_search_button_can_apply_a_filter_while_previous_search_spelling_runs(self):
+        from threading import Event
+        from unittest.mock import patch
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        from document_search.search import spelling_correction
+        from tests.waiting import wait_for
+
+        runner = window_runner(self, dictionary=True)
+        window = runner.window
+        entered, release = Event(), Event()
+        check_word = spelling_correction.word_check
+
+        def delayed(*args, **kwargs):
+            entered.set()
+            release.wait(5)
+            return check_word(*args, **kwargs)
+
+        with patch.object(spelling_correction, 'word_check', side_effect=delayed):
+            window.search_input.setText('Rechung')
+            window.start_search()
+            try:
+                wait_for(entered.is_set)
+                previous = window.search_state.active
+                window.nas_filters.add(dict(field='SYNOMDExtension', operator='exact', value='pdf', end=''))
+                QTest.mouseClick(window.search_button, Qt.MouseButton.LeftButton)
+                self.assertIsNot(window.search_state.active, previous)
+            finally:
+                release.set()
+
     def test_word_checks_run_one_after_another(self):
         from PySide6.QtCore import QThreadPool
         from document_search.ui.deferred import lane

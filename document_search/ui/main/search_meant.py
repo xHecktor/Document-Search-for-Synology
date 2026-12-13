@@ -199,7 +199,7 @@ class MeantWords:
     def enter_waiting_for(self, *, include_unchecked=True):
         """Wörter des Feldes, deren Prüfung noch läuft oder noch nicht begonnen hat (leer: fertig)."""
         checks = self.word_checks()
-        waiting = [key[0] for key in checks.tasks]
+        waiting = [key[0] for key in checks.tasks if include_unchecked or key in checks.from_typing]
         if not include_unchecked or not self.spelling_ready():
             return waiting
         text = self.controls.search_input.text().strip()
@@ -218,7 +218,7 @@ class MeantWords:
     def enter_search(self, start, *, finish_words=True):
         """Wait up to ``ENTER_WAIT_MS`` for spelling before dispatching a field search.
 
-        Enter finishes the draft. The search button also waits for checks already in progress.
+        Enter finishes the draft. The search button waits for checks started by typing.
 
         ``meant_state()['enter']``: ``gewartet_ms``, ``fertig`` (alle Wörter geprüft) und ``gestartet``
         (``perf_counter`` beim echten Start der Suche; Bezugszeit für den Testlauf, Runde S-b1)."""

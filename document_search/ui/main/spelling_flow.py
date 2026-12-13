@@ -22,6 +22,7 @@ class WordChecks:
 
     def __init__(self):
         self.tasks = {}
+        self.from_typing = set()
         self.finished_event = threading.Event()
         self.finished_event.set()
         self.cancelled = _CancelAll(self)
@@ -32,6 +33,7 @@ class WordChecks:
 
     def done(self, key):
         self.tasks.pop(key, None)
+        self.from_typing.discard(key)
         if not self.tasks:
             self.finished_event.set()
 
@@ -138,7 +140,11 @@ class SpellingFlow:
             if word.casefold() not in candidates:
                 continue
             key = self.word_key(word)
-            if key in results or key in checks.tasks:
+            if key in results:
+                continue
+            if trigger == 'wort_fertig':
+                checks.from_typing.add(key)
+            if key in checks.tasks:
                 continue
             entry = dict(wort=word, ausloeser=trigger, beginn=perf_counter(), dauer_ms=None, grund=None,
                          vorschlaege=0)
