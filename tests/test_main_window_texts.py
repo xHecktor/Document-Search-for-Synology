@@ -110,6 +110,7 @@ def main_window_texts():
             window.setFixedSize(1400, 850)
             window.show()
             window.filter_button.setChecked(False)
+            window.transfers.refresh()
             capture("demo")
 
             connection("Anmeldung erforderlich", "signed_out")
