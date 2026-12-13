@@ -8,6 +8,7 @@ from PySide6.QtCore import QObject,QThreadPool,QTimer,Signal,Qt
 from document_search.ui.message_dialog import MessageBox
 
 from ..external_tools import ToolCatalog,ToolInfo,NAMES,stamp
+from ..tool_states import action,has_action,has_status
 from ..errors import UserCancelled,SearchError
 from .workers import Task
 
@@ -263,7 +264,7 @@ class ToolUpdates(QObject):
             self.states[key]=plan.info
             self.changed.emit()
             selected_languages=None
-            if key in {'tesseract','ocrmypdf','paddleocr'} and plan.info.installed is False and plan.info.action!='uv installieren' and not getattr(task,'preserve_languages',False):
+            if key in {'tesseract','ocrmypdf','paddleocr'} and plan.info.installed is False and not has_action(plan.info,'install_uv') and not getattr(task,'preserve_languages',False):
                 selected_languages=self.select_install_languages(key)
                 if not selected_languages:return
                 provider.config=replace(provider.config,ocr_languages=selected_languages)
@@ -287,14 +288,14 @@ class ToolUpdates(QObject):
                 self.jobs[job].initial_info=plan.info
                 self.jobs[job].selected_languages=selected_languages
             return
-        if operation=='install' and key=='tesseract' and value.status=='Sprachübernahme bestätigen':
+        if operation=='install' and key=='tesseract' and has_status(value,'confirm_languages'):
             self.states[key]=value;self.active.pop(key,None);self.changed.emit()
             selected=getattr(task,'selected_languages',None)
             self.install_languages(selected or self.window.config.ocr_languages,default_after=selected)
             return
         if operation=='check':
             baseline=getattr(task,'baseline_info',None)
-            if baseline and baseline.functional and self.function_bindings.get(key)==binding and value.validated and (value.path,value.version,value.languages)==(baseline.path,baseline.version,baseline.languages) and value.status in {'Vorhanden','Aktuell','Update verfügbar','Update nicht prüfbar','Vorhanden'}:
+            if baseline and baseline.functional and self.function_bindings.get(key)==binding and value.validated and (value.path,value.version,value.languages)==(baseline.path,baseline.version,baseline.languages) and has_status(value,'present','current','update_available','update_unknown'):
                 value=replace(value,functional=True,ready_languages=baseline.ready_languages,function_checked_at=baseline.function_checked_at or baseline.checked_at)
         if operation in {'function','install','model_install'} and value.functional:value=replace(value,function_checked_at=stamp())
         self.states[key]=value
@@ -433,13 +434,13 @@ class ToolUpdates(QObject):
         if not self.jobs:self.close_timer.stop()
 
     def check_ghostscript(self,callback):
-        from ..ocr.tools import ghostscript
+        from ..ocr.tools import ghostscript_check
         baseline=self.states['ghostscript']
         configured=self.window.config.ghostscript_executable
-        identifier=self.submit('ghostscript','custom',lambda event,progress:ghostscript(event,configured=configured))
+        identifier=self.submit('ghostscript','custom',lambda event,progress:ghostscript_check(event,configured=configured))
         if identifier is not None:
-            def ready(text):
-                self.ghostscript_ready=text.startswith('Funktionsgeprüft');self.ghostscript_message=text
+            def ready(result):
+                self.ghostscript_ready,text=result;self.ghostscript_message=text
                 self.changed.emit();callback(text)
             self.custom_callbacks[identifier]=(ready,baseline)
 
@@ -454,7 +455,7 @@ class ToolUpdates(QObject):
         provider=self.catalog.provider(key,config)
         def operation(event,progress):
             info=provider.probe(event,updates=False)
-            if not info.validated or not info.path or info.status=='Nicht unterstützte Version':return info
+            if not info.validated or not info.path or has_status(info,'unsupported_version'):return info
             return self.function_result(provider,info,event,progress)
         if config is not None and config!=self.window.config:
             baseline=self.states[key]
@@ -487,7 +488,7 @@ class ToolUpdates(QObject):
             from ..external_tools import ToolPlan
             root=provider.active_root()
             if root is None:return info
-            return provider.execute(ToolPlan(replace(info,action='Funktionsprüfung'),('selftest',),provider.config,payload=root),event,progress)
+            return provider.execute(ToolPlan(replace(info,**action('self_test')),('selftest',),provider.config,payload=root),event,progress)
         else:return info
         return replace(info,functional=True,ready_languages=tuple(provider.config.ocr_languages.split('+')) if key in {'tesseract','ocrmypdf'} else (),
                        status='Funktionsprüfung bestanden',checked_at=stamp(),function_checked_at=stamp())
@@ -529,7 +530,8 @@ class ToolUpdates(QObject):
             from ..ocr.languages import tesseract_catalog
             catalog=tesseract_catalog()
             codes=('deu','eng') if key=='paddleocr' else tuple(catalog)
-            callback(tuple(ModelLanguage(code,catalog[code]['name']) for code in codes),'Demomodus: keine Modellprüfung oder Installation.')
+            from ..ocr.language_names import language_name
+            callback(tuple(ModelLanguage(code,language_name(code)) for code in codes),'Demomodus: keine Modellprüfung oder Installation.')
             return None
         from ..ocr.model_inventory import inventory
         provider=self.catalog.provider(key)

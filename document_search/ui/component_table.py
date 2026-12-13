@@ -3,6 +3,7 @@ from .kit import ScrollPane
 from .kit import Button, ProgressBar, TextArea, TextView
 from .kit import Form
 from .theme import Splitter, ButtonRow, Section, StatusDot
+from ..tool_states import has_source
 from .kit import TableWidget, PathLabel, Form as KitForm, ActionDelegate, STATE_ROLE, Hint
 
 from .theme import set_margins
@@ -511,7 +512,7 @@ class ComponentTable(QWidget):
         self.function.setVisible(True);set_enabled(self.function, not active, 'Die Komponente wird gerade geprüft oder geändert.')
         self.models.setVisible(key in {'tesseract','ocrmypdf','paddleocr'});set_enabled(self.models, not active, 'Die Komponente wird gerade geprüft oder geändert.')
         self.remove.setVisible(state.installed is True);set_enabled(self.remove, not active, 'Die Komponente wird gerade geprüft oder geändert.')
-        self.remove.setText('Windows-Programmverwaltung öffnen' if key=='abbyy' or state.source not in {'WinGet-Zuordnung','Isolierte Windows-CPU-Laufzeit'} and not state.source.startswith('Isoliertes uv-Tool') else 'Deinstallieren')
+        self.remove.setText('Windows-Programmverwaltung öffnen' if key=='abbyy' or not has_source(state,'winget_bound','isolated_runtime','uv','uv_pinned') else 'Deinstallieren')
         if key=='abbyy':
             self.details.setHtml('<p>'+html.escape(state.message).replace('\n','<br>')+'</p><h3>ABBYY FineReader</h3><p>Vorhandene Aufgabe ausdrücklich verwenden oder FineReader manuell öffnen.</p><p>Version: '+html.escape(state.version or 'Unbekannt')+'<br>Programmpfad: '+html.escape(state.path or 'Nicht erkannt')+'</p>')
             QTimer.singleShot(0,self.ensure_minimums);return

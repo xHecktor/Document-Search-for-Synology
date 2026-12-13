@@ -10,6 +10,13 @@ from .exchange import safe_path
 from ..pdf_audit.engine import PLACEHOLDER
 from .replacement import digest
 
+from PySide6.QtCore import QObject
+
+
+class OcrRecoveryCheckTexts(QObject):
+    pass
+
+
 STAGING = re.compile(r'\.sds-ocr-([0-9a-f]{32})\.tmp')
 BACKUP = re.compile(r'(.+\.pdf)\.pre-ocr-([0-9a-f]{32})\.bak', re.IGNORECASE)
 
@@ -24,7 +31,7 @@ class RecoveryFile:
 def identity(path):
     info = safe_path(path, allow_smb=True).stat(follow_symlinks=False)
     if not stat.S_ISREG(info.st_mode) or getattr(info, 'st_file_attributes', 0) & PLACEHOLDER:
-        raise ConfigurationError('Datei ist nicht vollständig lokal verfügbar.')
+        raise ConfigurationError(OcrRecoveryCheckTexts.tr("The file is not completely available locally."))
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
 
 

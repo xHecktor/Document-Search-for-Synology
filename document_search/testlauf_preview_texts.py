@@ -163,14 +163,17 @@ def measured_preview():
     clipped = []
     geometry = {}
     outside = []
+    scroll_content = 0
 
     def inspect(state, root):
+        nonlocal scroll_content
         # Widget creation, font matching and the metadata reflow use queued layout events.
         wait_ms(25)
         result = measure_dialog(root, include_geometry=True)
         geometry.update((f"{state}/{key}", value) for key, value in result["text_geometrie"].items())
         clipped.extend(f"{state}/{key}" for key in result["abgeschnitten_ohne_tooltip"])
         outside.extend(f"{state}/{key}" for key in result["ausserhalb"])
+        scroll_content += result["ausserhalb_in_bildlaufbereichen"]
 
     states = preview_texts(inspect=inspect)
     return {
@@ -179,4 +182,5 @@ def measured_preview():
         "abgeschnitten_ohne_tooltip": clipped,
         "text_geometrie": geometry,
         "ausserhalb": outside,
+        "ausserhalb_in_bildlaufbereichen": scroll_content,
     }

@@ -51,7 +51,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertTrue(self.provider.probe(self.event,updates=False).functional)
         installs=[cmd for cmd,opts in self.commands if 'sync' in cmd]
         self.assertEqual(len(installs),1);self.assertIn('--require-hashes',installs[0]);self.assertIn(':all:',installs[0]);self.assertNotIn('tool',installs[0])
-        self.assertFalse((root/'building.json').exists());self.assertIn('Prüfe synthetische OCR-PDF je Modellfamilie',stages)
+        self.assertFalse((root/'building.json').exists());self.assertIn('Checking the synthetic OCR PDF for each model family',stages)
     def test_failed_selftest_keeps_old_pointer_and_removes_failed_generation(self):
         old=self.old();self.selftest.side_effect=ConfigurationError('Synthetic failure')
         with self.assertRaises(ConfigurationError):self.provider.execute(self.plan(),self.event)
@@ -74,13 +74,13 @@ class RuntimeTests(unittest.TestCase):
         message=package_difference_summary(
             {'required-a':'1.0','required-b':'2.0'},
             {'required-a':'9.0','private/path':'x','unexpected-c':'3.0'})
-        self.assertIn('Fehlend: 1 [required-b]',message)
-        self.assertIn('Zusätzliche Pakete: 2',message)
-        self.assertIn('Versionsabweichungen: 1 [required-a (Soll 1.0, Ist 9.0)]',message)
+        self.assertIn('Missing: 1 [required-b]',message)
+        self.assertIn('Additional packages: 2',message)
+        self.assertIn('Version differences: 1 [required-a (expected 1.0, actual 9.0)]',message)
         self.assertNotIn('private/path',message)
         self.assertLess(len(message),500)
         many=package_difference_summary({}, {f'extra-{i}':'0.1' for i in range(50)})
-        self.assertIn('Zusätzliche Pakete: 50',many)
+        self.assertIn('Additional packages: 50',many)
         self.assertLess(len(many),250)
 
     def test_windows_package_mismatch_fails_closed_and_reports_categories(self):
@@ -89,9 +89,9 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ConfigurationError) as raised:
             self.provider.execute(self.plan(),self.event)
         message=str(raised.exception)
-        self.assertIn('Fehlend: 1 [numpy]',message)
-        self.assertIn('Zusätzliche Pakete: 1 [unexpected-package]',message)
-        self.assertIn('Versionsabweichungen: 0',message)
+        self.assertIn('Missing: 1 [numpy]',message)
+        self.assertIn('Additional packages: 1 [unexpected-package]',message)
+        self.assertIn('Version differences: 0',message)
         self.assertFalse((self.provider.base/'active.json').exists())
         self.assertEqual(list(self.provider.base.glob('runtime-*')),[])
         self.selftest.assert_not_called()
@@ -114,7 +114,7 @@ class RuntimeTests(unittest.TestCase):
 
     def test_ambiguous_distribution_names_fail_closed(self):
         self.metadata['package_names_unique']=False
-        with self.assertRaisesRegex(ConfigurationError,'nicht eindeutig'):
+        with self.assertRaisesRegex(ConfigurationError,'not unique'):
             self.provider.execute(self.plan(),self.event)
         self.assertFalse((self.provider.base/'active.json').exists())
         self.assertEqual(list(self.provider.base.glob('runtime-*')),[])
@@ -129,14 +129,14 @@ class RuntimeTests(unittest.TestCase):
         duplicate=self.base/'duplicate.lock'
         duplicate.write_text(chr(10).join(('pdfminer.six==1.0','pdfminer-six==1.0')),encoding='utf-8')
         with patch('document_search.ocr.paddle_runtime.lock_file',return_value=duplicate):
-            with self.assertRaisesRegex(ConfigurationError,'Mehrdeutige Paketnamen'):
+            with self.assertRaisesRegex(ConfigurationError,'Ambiguous package names'):
                 locked_packages()
 
     def test_corrupted_models_changed_dependencies_or_missing_proof_deactivate(self):
         info=self.provider.execute(self.plan(),self.event);root=Path(dict(info.settings)['paddle_runtime'])
         data=json.loads((root/'installed.json').read_text(encoding='utf-8'));data['selftest']=False;write_json(root/'installed.json',data)
         info=self.provider.probe(self.event,updates=False)
-        self.assertFalse(info.functional);self.assertEqual(info.action,'Funktionsprüfung')
+        self.assertFalse(info.functional);self.assertEqual(info.step,'self_test')
         self.assertTrue(self.provider.execute(self.provider.prepare(self.event),self.event).functional)
         self.metadata['packages']['numpy']='0.0.0'
         self.assertFalse(self.provider.probe(self.event,updates=False).functional)
@@ -146,13 +146,13 @@ class RuntimeTests(unittest.TestCase):
     def test_offline_update_keeps_proved_runtime_and_model_revision_update_is_explicit(self):
         self.provider.execute(self.plan(),self.event)
         self.manifest.side_effect=ConfigurationError('Offline')
-        info=self.provider.probe(self.event);self.assertTrue(info.functional);self.assertEqual(info.status,'Update nicht prüfbar');self.assertFalse(info.action)
+        info=self.provider.probe(self.event);self.assertTrue(info.functional);self.assertEqual(info.state,'update_unknown');self.assertFalse(info.action)
         self.manifest.side_effect=None;self.manifest.return_value=tuple(replace(spec,revision='b'*40) for spec in specs())
-        info=self.provider.probe(self.event);self.assertEqual(info.action,'Aktualisieren');self.assertTrue(info.functional)
+        info=self.provider.probe(self.event);self.assertEqual(info.step,'upgrade');self.assertTrue(info.functional)
     def test_foreign_environment_never_receives_pip_or_automatic_updates(self):
         self.provider.which=lambda name:'synthetic-foreign' if name=='paddleocr' else None
         info=self.provider.probe(self.event)
-        self.assertTrue(info.installed);self.assertFalse(info.functional);self.assertIn('Fremde',info.status)
+        self.assertTrue(info.installed);self.assertFalse(info.functional);self.assertEqual(info.state,'foreign_runtime')
         self.assertFalse(any('sync' in cmd for cmd,opts in self.commands))
     def test_pointer_and_runtime_links_cannot_activate(self):
         self.provider.base.mkdir();write_json(self.provider.base/'active.json',{'generation':'../../synthetic-escape'})

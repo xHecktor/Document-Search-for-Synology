@@ -68,7 +68,7 @@ class WindowTests(unittest.TestCase):
             self.assertEqual(dialog.model.columnCount(),3)
             dialog.set_engine('paddleocr')
             labels=[dialog.model.headerData(i,Qt.Orientation.Horizontal,Qt.ItemDataRole.DisplayRole) for i in range(4)]
-            self.assertEqual(labels,['Name','Enthaltene Sprachen','Zustand','Aktion'])
+            self.assertEqual(labels,['Name','Included languages','State','Action'])
     def test_known_offline_blocks_search_and_running_request_is_cancelled(self):
         window=composition(self)
         with patch.object(window.service,'search') as search:

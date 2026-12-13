@@ -18,8 +18,8 @@ from tests import test_abbyy_hotfolder_0350 as fixture
 FIXTURES = Path(__file__).resolve().parent / 'fixtures' / 'abbyy'
 SAVE = 'engineTask/saveStepsCollection/step'
 PDF = SAVE + '/exportOptions/pdfOptions'
-UNKNOWN_NOTICE = ('Bildkompression dieser ABBYY-Aufgabe nicht erkannt; die Seitenbilder '
-                  'können verlustbehaftet neu komprimiert werden.')
+UNKNOWN_NOTICE = ('The image compression of this ABBYY task was not recognized; the page images '
+                  'may be recompressed lossily.')
 
 
 def at(root, path):
@@ -51,7 +51,7 @@ class MeasuredFixtureTests(unittest.TestCase):
                 task = tasks.read_task(path)
                 self.assertTrue(task.valid)
                 self.assertEqual(task.problems, problems)
-                self.assertEqual(task.compression, 'MRC an, JPEG 45')
+                self.assertEqual(task.compression, 'MRC on, JPEG 45')
                 if name=='Universal_Search.hft':self.assertTrue(task.warnings)
                 # Windows fixture paths are inspected as metadata only here.
                 with patch.object(tasks, 'safe_path', side_effect=Path), patch.object(tasks, 'writable') as writable:
@@ -62,7 +62,7 @@ class MeasuredFixtureTests(unittest.TestCase):
                                   for p in before})
 
     def test_only_save_step_export_mode_controls_readiness(self):
-        for path, problems in ((PDF, ('PDF-Textebene: Nur Text. In der Aufgabe: Text unter dem Seitenbild.',)),
+        for path, problems in ((PDF, ('PDF text layer: Text only. In the task: text under the page image.',)),
                                ('engineTask/openBatch/batchOptions/export/pdfOptions', ())):
             with self.subTest(path=path):
                 root = self.root_xml()
@@ -70,7 +70,7 @@ class MeasuredFixtureTests(unittest.TestCase):
                 task = self.read_copy(root)
                 self.assertTrue(task.valid)
                 self.assertEqual(task.problems, problems)
-                self.assertEqual(task.compression, 'MRC an, JPEG 45')
+                self.assertEqual(task.compression, 'MRC on, JPEG 45')
 
     def test_other_format_and_batch_compression_cannot_override_pdf_save_options(self):
         root = self.root_xml()
@@ -79,7 +79,7 @@ class MeasuredFixtureTests(unittest.TestCase):
             at(root, path + '/pictureOptions').set('jpegQuality', '99')
         task = self.read_copy(root)
         self.assertTrue(task.ready)
-        self.assertEqual(task.compression, 'MRC an, JPEG 45')
+        self.assertEqual(task.compression, 'MRC on, JPEG 45')
 
     def test_confirmation_digest_binds_every_checked_setting(self):
         baseline = self.read_copy(self.root_xml()).digest
@@ -113,13 +113,13 @@ class MeasuredFixtureTests(unittest.TestCase):
                 node = at(root, path)
                 if value is None:node.attrib.pop(key)
                 else:node.set(key, value)
-                self.assertEqual(self.read_copy(root).compression, 'unbekannt')
+                self.assertEqual(self.read_copy(root).compression, 'unknown')
         root = self.root_xml()
         parent = at(root, SAVE + '/exportOptions')
         parent.append(ET.fromstring(ET.tostring(at(root, PDF))))
         task = self.read_copy(root)
-        self.assertEqual(task.compression, 'unbekannt')
-        self.assertTrue(any('PDF-Textebene fehlt' in problem for problem in task.problems))
+        self.assertEqual(task.compression, 'unknown')
+        self.assertTrue(any('PDF text layer is missing' in problem for problem in task.problems))
 
     def test_comma_flags_determine_mrc_only_in_the_pdf_save_step(self):
         for flags, expected in (('', False), ('PDFEOA_KeepPictures', False),
@@ -188,7 +188,7 @@ class MeasuredFixtureTests(unittest.TestCase):
         self.assertIsNone(self.batch(hook=publish).run(jobs)[jobs[0]['key']])
         self.assertEqual(self.usage.total(), 1)  # Keep reservation, do not adopt foreign count 2.
         self.assertTrue(log.exists())
-        self.assertTrue(any('nicht eindeutig bestätigt' in stage for stage in self.stages))
+        self.assertTrue(any('not clearly confirmed' in stage for stage in self.stages))
 
     def test_unknown_compression_warns_only_for_abbyy_original_replacement(self):
         rows = (PdfResult('/synthetic/scan.pdf', 'none', pages=1),)

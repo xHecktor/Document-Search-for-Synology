@@ -6,6 +6,8 @@ import time
 import urllib.request
 import uuid
 
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError,UserCancelled
 from ..installer_updates import NoRedirect
 from .private_temp import protect_directory
@@ -16,9 +18,13 @@ HASHES={'deu':'19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d'
 MAX_MODEL=64*1024*1024
 
 
+class OcrModelTexts(QObject):
+    pass
+
+
 def model_directory():
     base=os.environ.get('LOCALAPPDATA')
-    if not base:raise ConfigurationError('Der lokale Windows-Anwendungsordner ist nicht verfügbar.')
+    if not base:raise ConfigurationError(OcrModelTexts.tr("The local Windows application folder is not available."))
     return Path(base)/'SynologyDocumentSearch/ocr-models'/REVISION
 
 
@@ -39,10 +45,10 @@ def install_models(event,*,directory=None,opener=None,languages=None,progress=la
     root=safe_path(Path(directory) if directory is not None else model_directory())
     try:own=root.resolve()==model_directory().resolve()
     except ConfigurationError:own=False
-    if not root.is_absolute():raise ConfigurationError('Der Modellordner muss lokal und absolut sein.')
+    if not root.is_absolute():raise ConfigurationError(OcrModelTexts.tr("The model folder must be local and absolute."))
     for item in (root,*root.parents):
         if item.exists() and (item.is_symlink() or getattr(item.lstat(),'st_file_attributes',0)&0x400):
-            raise ConfigurationError('Der Modellordner darf keine Verknüpfung sein.')
+            raise ConfigurationError(OcrModelTexts.tr("The model folder must not be a link."))
     root.mkdir(parents=True,exist_ok=True)
     protect_directory(root)
     opener=opener or urllib.request.build_opener(NoRedirect())
@@ -50,21 +56,21 @@ def install_models(event,*,directory=None,opener=None,languages=None,progress=la
     catalog=tesseract_catalog()
     selected=tuple(HASHES) if languages is None else tuple(dict.fromkeys(languages))
     if any(code not in catalog for code in selected):
-        raise ConfigurationError('Keine bestätigte Tesseract-Sprachauswahl.')
+        raise ConfigurationError(OcrModelTexts.tr("No confirmed Tesseract language selection."))
     for language in selected:
         expected=HASHES.get(language)
         spec=catalog[language]
-        if not 0<spec['size']<=MAX_MODEL:raise ConfigurationError('Dieses Sprachmodell überschreitet das absolute Downloadlimit.')
+        if not 0<spec['size']<=MAX_MODEL:raise ConfigurationError(OcrModelTexts.tr("This language model exceeds the absolute download limit."))
         if event.is_set():raise UserCancelled()
         target=root/(language+'.traineddata')
         if target.exists():
             if verified_model(target,language):continue
             if not repair or not own:
-                raise ConfigurationError('Vorhandenes Sprachmodell wird ohne bestätigte Reparatur nicht überschrieben.')
+                raise ConfigurationError(OcrModelTexts.tr("An existing language model is not overwritten without a confirmed repair."))
             from .tessdata import provenance
             origin=provenance(root).get(language,{})
             if not isinstance(origin,dict) or origin.get('origin') not in {'download','system'}:
-                raise ConfigurationError('Eigener Herkunftsbeleg fehlt. Diese Datei wird nicht durch eine Reparatur überschrieben.')
+                raise ConfigurationError(OcrModelTexts.tr("The app's own origin record is missing. This file is not overwritten by a repair."))
         staging=root/('.'+uuid.uuid4().hex+'.part')
         try:
             url=f'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/{REVISION}/{language}.traineddata'
@@ -74,16 +80,16 @@ def install_models(event,*,directory=None,opener=None,languages=None,progress=la
                 read=getattr(incoming,'read1',incoming.read)
                 while True:
                     if event.is_set():raise UserCancelled()
-                    if time.monotonic()>deadline:raise ConfigurationError('Die Modellübertragung hat ihr Zeitlimit erreicht.')
+                    if time.monotonic()>deadline:raise ConfigurationError(OcrModelTexts.tr("The model transfer reached its time limit."))
                     block=read(65536)
                     if not block:break
                     count+=len(block)
-                    if count>spec['size']:raise ConfigurationError('Sprachmodell überschreitet die gebundene Größe.')
+                    if count>spec['size']:raise ConfigurationError(OcrModelTexts.tr("The language model exceeds the bound size."))
                     digest.update(block);blob.update(block);outgoing.write(block)
-                    progress(f'Sprachmodell {language}: {count} Bytes')
+                    progress(OcrModelTexts.tr("Language model %1: %2 bytes").replace('%2',str(count)).replace('%1',language))
                 outgoing.flush();os.fsync(outgoing.fileno())
             if count!=spec['size'] or (digest.hexdigest()!=expected if expected else blob.hexdigest()!=spec['git_sha1']):
-                raise ConfigurationError('Die Prüfsumme des Sprachmodells stimmt nicht.')
+                raise ConfigurationError(OcrModelTexts.tr("The checksum of the language model does not match."))
             if event.is_set():raise UserCancelled()
             if repair and target.exists():os.replace(staging,target)
             elif os.name=='nt':os.rename(staging,target)
@@ -96,13 +102,13 @@ def install_models(event,*,directory=None,opener=None,languages=None,progress=la
     # These are fixed Tesseract parameters, not downloaded programs or user data.
     configs=root/'configs'
     if configs.is_symlink() or configs.exists() and getattr(configs.lstat(),'st_file_attributes',0)&0x400:
-        raise ConfigurationError('Der Modellkonfigurationsordner darf keine Verknüpfung sein.')
+        raise ConfigurationError(OcrModelTexts.tr("The model configuration folder must not be a link."))
     configs.mkdir(exist_ok=True)
     for kind in ('hocr','txt','tsv'):
         target=configs/kind;content=('tessedit_create_'+kind+' 1\n').encode('ascii')
         if target.exists():
             if target.is_symlink() or target.stat().st_size>1024 or target.read_bytes()!=content:
-                raise ConfigurationError('Vorhandene Modellkonfiguration bleibt unverändert. Eigenen Modellordner prüfen.')
+                raise ConfigurationError(OcrModelTexts.tr("The existing model configuration stays unchanged. Check your own model folder."))
             continue
         staging=configs/('.'+uuid.uuid4().hex+'.part')
         try:
@@ -118,11 +124,11 @@ def safe_path(path):
     """Reject all reparse points, including parent junctions, before local writes."""
     path=Path(path)
     from ..pdf_audit.engine import network_path
-    if network_path(path):raise ConfigurationError('Ein lokaler Modell- oder Testordner ist erforderlich.')
-    if not path.is_absolute():raise ConfigurationError('Der Modellpfad muss absolut sein.')
+    if network_path(path):raise ConfigurationError(OcrModelTexts.tr("A local model or test folder is required."))
+    if not path.is_absolute():raise ConfigurationError(OcrModelTexts.tr("The model path must be absolute."))
     for item in (path,*path.parents):
         if item.is_symlink() or item.exists() and getattr(item.lstat(),'st_file_attributes',0)&0x400:
-            raise ConfigurationError('Modellpfade dürfen keine Verknüpfungen enthalten.')
+            raise ConfigurationError(OcrModelTexts.tr("Model paths must not contain links."))
     return path
 
 
@@ -148,9 +154,9 @@ def managed_models():
 def remove_model(code,event):
     from .languages import tesseract_catalog
     from .tessdata import CODE,copied_model
-    if not CODE.fullmatch(code):raise ConfigurationError('Unbekanntes Modell wird nicht entfernt.')
+    if not CODE.fullmatch(code):raise ConfigurationError(OcrModelTexts.tr("An unknown model is not removed."))
     target=safe_path(model_directory()/(code+'.traineddata'))
-    if not (verified_model(target,code) or copied_model(target,code)):raise ConfigurationError('Herkunft oder Zuständigkeit des Modells nicht bestätigt. Keine Datei entfernt.')
+    if not (verified_model(target,code) or copied_model(target,code)):raise ConfigurationError(OcrModelTexts.tr("Origin or ownership of the model not confirmed. No file removed."))
     if event.is_set():raise UserCancelled()
     target.unlink()
-    if target.exists():raise ConfigurationError('Das Sprachmodell wurde nicht entfernt.')
+    if target.exists():raise ConfigurationError(OcrModelTexts.tr("The language model was not removed."))

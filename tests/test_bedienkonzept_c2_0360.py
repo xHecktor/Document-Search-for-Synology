@@ -42,7 +42,7 @@ class ProcessingTests(unittest.TestCase):
         self.assertEqual(picker.text(),'deu+custom')
         custom=next(picker.list.item(i) for i in range(picker.list.count()) if picker.list.item(i).data(Qt.ItemDataRole.UserRole)=='custom')
         custom.setCheckState(Qt.CheckState.Unchecked);self.assertEqual(picker.text(),'deu')
-        picker.set_engine('abbyy');self.assertIn('Hot-Folder-Aufgabe',picker.hint.text())
+        picker.set_engine('abbyy');self.assertIn('Hot Folder task',picker.hint.text())
         self.assertTrue(picker.manage.isHidden())
 
     def test_mode_help_options_external_preferences_and_model_link(self):
@@ -51,7 +51,7 @@ class ProcessingTests(unittest.TestCase):
         dialog.tabs.set_page('processing');dialog.show();self.app.processEvents()
         self.assertTrue(dialog.ocr_mode_help.isVisible())
         dialog.ocr_default_mode.setCurrentIndex(dialog.ocr_default_mode.findData('redo'))
-        self.assertIn('Redo',dialog.ocr_mode_help.text());self.assertFalse(dialog.ocr_deskew.isEnabled())
+        self.assertIn('redo mode',dialog.ocr_mode_help.text());self.assertFalse(dialog.ocr_deskew.isEnabled())
         self.assertFalse(dialog.ocr_pdfa.isEnabled())
         dialog.external_ocr_directory.setText('C:/Synthetisch/Austausch')
         dialog.external_ocr_structure.setCurrentIndex(dialog.external_ocr_structure.findData('flat'))

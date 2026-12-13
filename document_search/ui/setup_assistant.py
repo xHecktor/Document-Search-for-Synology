@@ -6,6 +6,7 @@ from .kit import (StepList,Heading,Hint,Section,Form,TextField,Button,ButtonRow,
                   Banner,StatusLine,CheckRow,Link,ScrollPane,ProgressBar,STATE_ROLE,tokens)
 from .kit.views import STEP_STATE_ROLE
 from .theme import set_enabled
+from ..tool_states import has_status
 from .login_fields import LoginFields
 from .storage_mappings import StoragePage
 from .setup_programs import SETUP_ORDER
@@ -259,7 +260,7 @@ class SetupAssistant(WorkspaceDialog):
                 with QSignalBlocker(box):
                     box.setChecked(False)
             self.program_names[key].setVisible(bool(info.installed))
-            update = bool(info.installed) and (info.status == 'Update verfügbar' or bool(
+            update = bool(info.installed) and (has_status(info, 'update_available') or bool(
                 info.available and info.version and info.available != info.version))
             self.program_updates[key].setVisible(update)
             error = self.program_error(info)

@@ -77,7 +77,7 @@ class LanguageTests(unittest.TestCase):
     def test_untracked_file_inside_app_folder_is_not_repaired_or_overwritten(self):
         self.own.mkdir();target=self.own/'fra.traineddata';target.write_bytes(b'synthetic foreign model')
         opener=Mock()
-        with self.assertRaisesRegex(ConfigurationError,'Herkunftsbeleg'):
+        with self.assertRaisesRegex(ConfigurationError,'origin record'):
             tool_models.install_models(self.event,directory=self.own,opener=opener,languages=('fra',),repair=True)
         opener.open.assert_not_called();self.assertEqual(target.read_bytes(),b'synthetic foreign model')
 
@@ -123,8 +123,8 @@ class LanguageTests(unittest.TestCase):
         tools=OcrToolchain('ready','synthetic',orientation_ready=True,ghostscript_ready=True)
         args,notes=command_options(cfg,tools,'mixed')
         self.assertIn('--rotate-pages',args);self.assertIn('--deskew',args);self.assertIn('pdfa',args)
-        args,notes=command_options(cfg,tools,'redo');self.assertNotIn('--deskew',args);self.assertIn('nicht angewendet',notes[0])
+        args,notes=command_options(cfg,tools,'redo');self.assertNotIn('--deskew',args);self.assertIn('not applied',notes[0])
         with self.assertRaises(ConfigurationError):command_options(cfg,replace(tools,ghostscript_ready=False),'missing')
         args,notes=command_options(replace(cfg,ocr_pdfa=False),replace(tools,orientation_ready=False),'missing')
-        self.assertNotIn('--rotate-pages',args);self.assertIn('Modell für Ausrichtung fehlt',notes[0])
+        self.assertNotIn('--rotate-pages',args);self.assertIn('orientation model is missing',notes[0])
         self.assertEqual(command_options(cfg,replace(tools,engine='abbyy'),'redo')[0],())

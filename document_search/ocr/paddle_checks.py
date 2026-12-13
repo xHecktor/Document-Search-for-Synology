@@ -2,8 +2,26 @@
 from dataclasses import replace
 from pathlib import Path
 import hashlib
+
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError, UserCancelled
 from .paddle_families import FAMILIES, DETECTOR, ORIENTATION, SCHEMA
+
+
+class PaddleCheckTexts(QObject):
+    pass
+
+
+def check_unavailable(detail):
+    return PaddleCheckTexts.tr("Check not possible: %1").replace('%1', detail)
+
+
+class CheckUnavailable(ConfigurationError):
+    """The check could not run here; this is no defect of the model."""
+
+    def __init__(self, detail):
+        super().__init__(check_unavailable(detail))
 
 
 def installed_keys(specs):
@@ -36,7 +54,7 @@ def font_for(family):
         if name not in available:continue
         font=QFont(name,48);raw=QRawFont.fromFont(font)
         if raw.isValid() and all(ch.isspace() or raw.supportsCharacter(ord(ch)) for ch in family.text):return font
-    raise ConfigurationError('Prüfung nicht möglich: Eine geeignete Schrift für '+family.key+' fehlt.')
+    raise CheckUnavailable(PaddleCheckTexts.tr("A suitable font for %1 is missing.").replace('%1',family.key))
 
 
 def check_family(root,key,event):
@@ -55,11 +73,12 @@ def check_families(root,specs,event,progress=lambda text:None):
     result={}
     for key in installed_keys(specs):
         if event.is_set():raise UserCancelled()
-        progress('Synthetische PDF-Prüfung: '+key)
+        progress(PaddleCheckTexts.tr("Synthetic PDF check: %1").replace('%1',key))
         try:
             check_family(root,key,event)
-            result[key]={'ready':True,'proof':family_binding(specs,key),'message':'Funktionsgeprüft'}
+            result[key]={'ready':True,'proof':family_binding(specs,key),'message':PaddleCheckTexts.tr("Function-checked")}
         except UserCancelled:raise
+        except CheckUnavailable as error:result[key]={'ready':False,'message':str(error),'unavailable':True}
         except ConfigurationError as error:result[key]={'ready':False,'message':str(error)}
     return result
 
@@ -118,7 +137,7 @@ print('SDS_ORIENTATION_PROOF='+json.dumps(result))
     with private_directory(prefix='sds-orientation-') as folder:
         image=orientation_image()
         for angle in (0,90,180):
-            if not image.transformed(QTransform().rotate(angle)).save(str(Path(folder)/f'synthetic-{angle}.png')):raise ConfigurationError('Prüfbild für Ausrichtung fehlt.')
+            if not image.transformed(QTransform().rotate(angle)).save(str(Path(folder)/f'synthetic-{angle}.png')):raise ConfigurationError(PaddleCheckTexts.tr("The test image for orientation is missing."))
         status,text=runner([str(python_file(root)),'-I','-c',code,str(plugin_file()),str(models_root),folder],event,timeout=120)
         if status or 'SDS_ORIENTATION_PROOF=[true, true, true]' not in text:
-            raise ConfigurationError('Prüfung der Seitenausrichtung bei 0°, 90° und 180° nicht bestanden.')
+            raise ConfigurationError(PaddleCheckTexts.tr("The page orientation check at 0°, 90° and 180° failed."))

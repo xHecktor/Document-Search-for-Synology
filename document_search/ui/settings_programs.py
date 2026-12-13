@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QStackedWidget, QFil
 from .theme import set_margins,set_enabled,role
 from .settings_structure import move_field
 from ..errors import SearchError
+from ..tool_states import check_value
 
 
 FIELDS=(
@@ -138,17 +139,16 @@ class ProgramSettings(QWidget):
             config=None
         proven=bool(draft and config is not None and manager.config_binding(key,draft[0])==manager.config_binding(key,config))
         if proven:state=draft[1]
-        checks=dict(state.checks)
         changed=False
         for tool,field,title,folder in FIELDS:
             if tool!=key:continue
             raw=getattr(self.dialog,field).text()
             preference='office_executable' if field=='office' else field
             changed|=raw!=getattr(self.dialog.config,preference)
-            detected=(checks.get('Modellordner','') if field=='ocr_tessdata' else
-                checks.get('Laufzeitordner','') if field=='paddle_runtime' else
-                checks.get('Hot-Folder-Programmpfad','') if field=='abbyy_hotfolder_executable' else
-                checks.get('FineReader-Programmpfad',state.path) if field=='abbyy_executable' else state.path)
+            detected=(check_value(state,'model_folder') if field=='ocr_tessdata' else
+                check_value(state,'runtime_folder') if field=='paddle_runtime' else
+                check_value(state,'hot_folder_path') if field=='abbyy_hotfolder_executable' else
+                check_value(state,'fine_reader_path',state.path) if field=='abbyy_executable' else state.path)
             self.views[field].setText(raw or detected or 'Noch nicht erkannt')
             if field in self.mode_labels:self.mode_labels[field].setText('Benutzerdefiniert' if raw else 'Automatisch')
             for button in self.controls[field]:

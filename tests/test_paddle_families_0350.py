@@ -72,7 +72,7 @@ class FamilyTests(unittest.TestCase):
     def test_legacy_generation_without_full_inventory_can_add_families_via_fresh_runtime(self):
         (self.old/'owned-files.json').unlink();before=(self.old/'installed.json').read_bytes()
         plan=self.provider.prepare_families(('eslav',),self.event)
-        self.assertEqual(plan.command[0],'install');self.assertIn('getrennte',plan.explanation)
+        self.assertEqual(plan.command[0],'install');self.assertIn('separate',plan.explanation)
         self.provider.execute(plan,self.event)
         self.assertNotEqual(self.provider.active_root(),self.old)
         self.assertEqual((self.old/'installed.json').read_bytes(),before)
@@ -92,7 +92,7 @@ class FamilyTests(unittest.TestCase):
             check.side_effect = ConfigurationError('Synthetischer Prüfungsfehler')
             failed = Paddle().probe(Config(ocr_languages='deu+eng'), self.event)
             self.assertFalse(failed.ready)
-            self.assertIn('Sitzungsselbsttest fehlgeschlagen', failed.message)
+            self.assertIn('session self-test failed', failed.message)
             chain=Paddle().probe(Config(ocr_languages='deu+rus'),self.event);self.assertFalse(chain.ready)
             tess=Mock();tess.probe.return_value=OcrToolchain('ready','Synthetic Tesseract')
             abbyy=Mock();result=resolve(Config(ocr_languages='deu+rus'),self.event,engines={'paddleocr':Paddle(),'tesseract':tess,'abbyy':abbyy})

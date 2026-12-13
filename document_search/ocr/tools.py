@@ -8,8 +8,11 @@ import shutil
 import threading
 import urllib.request
 
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError,SearchError,UserCancelled
 from ..external_tools import ToolInfo,ToolPlan,stamp,version,latest_winget
+from ..tool_states import action,check_label,has_action,source,status
 from ..tool_processes import run
 from ..tool_registry import installed_programs,refreshed_environment
 from ..tool_usage import using,updating
@@ -20,6 +23,25 @@ from .tool_selftest import tesseract_test,ocr_test
 TESS_ID='tesseract-ocr.tesseract'
 UV_ID='astral-sh.uv'
 PYPI='https://pypi.org/simple'
+
+
+class OcrToolTexts(QObject):
+    pass
+
+
+def stage_label(key):
+    labels={'path':lambda:OcrToolTexts.tr("Program path"),'executable':lambda:OcrToolTexts.tr("Executability"),
+            'version':lambda:OcrToolTexts.tr("Version"),'languages':lambda:OcrToolTexts.tr("Language packs"),
+            'origin':lambda:OcrToolTexts.tr("Installation origin"),'updates':lambda:OcrToolTexts.tr("Update source")}
+    return labels[key]()
+
+
+def model_folder():
+    return check_label('model_folder')
+
+
+def not_confirmed():
+    return OcrToolTexts.tr("Not confirmed")
 
 
 def standard_receipt(directory):
@@ -68,7 +90,7 @@ def latest_ocr(event):
         return result
     except UserCancelled:raise
     except (SearchError,OSError,ValueError,KeyError,TypeError):
-        raise ConfigurationError('Die offizielle OCRmyPDF-Versionsquelle ist nicht prüfbar.') from None
+        raise ConfigurationError(OcrToolTexts.tr("The official OCRmyPDF version source cannot be checked.")) from None
 
 
 def winget_command(operation,package,available,*,scope='user'):
@@ -156,11 +178,11 @@ class NativeProvider:
         else:
             match=re.search(r'^\s*(\d+\.\d+\.\d+)\s*$',text,re.M)
             actual=match[1] if match else ''
-        if code or not actual:raise ConfigurationError('Die Version des verwendeten Programms ist nicht lesbar.')
+        if code or not actual:raise ConfigurationError(OcrToolTexts.tr("The version of the program in use cannot be read."))
         return actual
 
     def unsupported(self):
-        return ToolInfo(self.identifier,status='Update nicht prüfbar',message='Automatische Einrichtung wird unter Windows angeboten.',checked_at=stamp())
+        return ToolInfo(self.identifier,**status('update_unknown'),message=OcrToolTexts.tr("Automatic setup is offered on Windows."),checked_at=stamp())
 
 
 class TesseractProvider(NativeProvider):
@@ -169,7 +191,7 @@ class TesseractProvider(NativeProvider):
     def languages(self,path,event,config=None):
         config=config or self.config
         code,text=self.call([path,'--list-langs'],event,timeout=15,env=discovery.environment(path,config.ocr_tessdata))
-        if code:raise ConfigurationError('Die Tesseract-Sprachmodelle sind nicht lesbar.')
+        if code:raise ConfigurationError(OcrToolTexts.tr("The Tesseract language models cannot be read."))
         match=re.search(r'available languages in "([^"\r\n]+)"',text)
         self.model_path=match[1] if match else ''
         self.discovered_language_models=tuple(line.strip() for line in text.splitlines() if re.fullmatch(r'[A-Za-z_]{2,30}(?:/[A-Za-z_]{2,30})?',line.strip()))
@@ -199,140 +221,147 @@ class TesseractProvider(NativeProvider):
 
     def probe(self,event,*,updates=True):
         if self.platform!='nt':return self.unsupported()
-        info=ToolInfo(self.identifier,checked_at=stamp(),status='Update nicht prüfbar')
-        stage='Programmpfad'
+        info=ToolInfo(self.identifier,checked_at=stamp(),**status('update_unknown'))
+        stage='path'
         try:
             path=self.locate('tesseract',self.config.tesseract_executable)
             if not path:
                 registered=any('tesseract' in row.get('DisplayName','').casefold() for row in self.registry())
                 if registered or self.config.tesseract_executable:
-                    return replace(info,installed=True,path=self.config.tesseract_executable,status='Programmpfad nicht gefunden',
-                        message='Registriertes oder konfiguriertes Tesseract zuerst zuordnen. Keine weitere Kopie wird installiert.')
-                return replace(info,installed=False,source='WinGet',status='Optional, nicht installiert',
-                    action='Installieren' if self.which('winget') else '',message='' if self.which('winget') else 'WinGet fehlt. Offizielle Tesseract-Einrichtung verwenden.')
+                    return replace(info,installed=True,path=self.config.tesseract_executable,**status('path_not_found'),
+                        message=OcrToolTexts.tr("Assign the registered or configured Tesseract first. No further copy is installed."))
+                return replace(info,installed=False,**source('winget'),**status('not_installed'),
+                    **action('install' if self.which('winget') else ''),message='' if self.which('winget') else OcrToolTexts.tr("WinGet is missing. Use the official Tesseract setup."))
             from ..installation_scope import tool_scope
-            info=replace(info,installed=True,path=str(path),scope=tool_scope(str(path),self.registry()),status='Fehlerhafte Installation')
-            info=replace(info,checks=(('Programmpfad','Gefunden'),))
-            stage='Ausführbarkeit'
+            info=replace(info,installed=True,path=str(path),scope=tool_scope(str(path),self.registry()),**status('broken'))
+            info=replace(info,checks=((stage_label('path'),OcrToolTexts.tr("Found")),))
+            stage='executable'
             with using(self.identifier):code,text=self.call([str(path),'--version'],event,timeout=15)
-            if code:raise ConfigurationError('Die Versionsabfrage wurde nicht erfolgreich beendet.')
-            info=replace(info,checks=info.checks+(('Ausführbarkeit','Bestätigt'),))
-            stage='Version'
+            if code:raise ConfigurationError(OcrToolTexts.tr("The version query did not finish successfully."))
+            info=replace(info,checks=info.checks+((stage_label('executable'),OcrToolTexts.tr("Confirmed")),))
+            stage='version'
             actual=tesseract_version(text)
-            if not actual:raise ConfigurationError('Versionsformat nicht erkannt.')
-            info=replace(info,version=actual,validated=True,status='Update nicht prüfbar',source='Manuell oder benutzerdefiniert',checks=info.checks+(('Version','Vorhanden'),))
-            stage='Sprachpakete'
+            if not actual:raise ConfigurationError(OcrToolTexts.tr("Version format not recognized."))
+            info=replace(info,version=actual,validated=True,**status('update_unknown'),**source('manual'),checks=info.checks+((stage_label('version'),OcrToolTexts.tr("Present")),))
+            stage='languages'
             languages=self.languages(str(path),event)
             missing=({'deu','eng'}|set(self.config.ocr_languages.split('+')))-set(languages)
-            info=replace(info,checks=info.checks+(('Modellordner',getattr(self,'model_path','') or self.config.ocr_tessdata or 'Nicht bestätigt'),),languages=languages,message='Sprachen: '+(', '.join(languages) or 'keine'))
-            info=replace(info,checks=info.checks+(('Sprachpakete','Unvollständig' if missing else 'Deutsch und Englisch vorhanden'),))
+            info=replace(info,checks=info.checks+((model_folder(),getattr(self,'model_path','') or self.config.ocr_tessdata or not_confirmed()),),languages=languages,
+                message=OcrToolTexts.tr("Languages: %1").replace('%1',', '.join(languages) or OcrToolTexts.tr("none")))
+            info=replace(info,checks=info.checks+((stage_label('languages'),OcrToolTexts.tr("Incomplete") if missing else OcrToolTexts.tr("German and English present")),))
             if version(actual)<version('4.1.1'):
-                info=replace(info,status='Nicht unterstützte Version',message=info.message+'. Mindestens Tesseract 4.1.1 erforderlich.')
+                info=replace(info,**status('unsupported_version'),message=OcrToolTexts.tr("%1. At least Tesseract 4.1.1 is required.").replace('%1',info.message))
             if missing:
                 from .languages import tesseract_catalog
                 supported=missing<=set(tesseract_catalog()) and version(actual)>=version('4.1.1')
-                info=replace(info,status='Sprachmodelle fehlen',action='Sprachen ergänzen' if supported else '',
-                    message=info.message+'. Fehlend: '+', '.join(sorted(missing))+'. Offizielle tessdata_fast-Modelle verwenden; eigene Modelle bleiben erhalten.')
+                info=replace(info,**status('models_missing'),**action('add_languages' if supported else ''),
+                    message=OcrToolTexts.tr("%1. Missing: %2. Use official tessdata_fast models; your own models are kept.").replace('%2',', '.join(sorted(missing))).replace('%1',info.message))
             repair_formats=needs_formats(self.config)
             if repair_formats and not missing:
-                info=replace(info,status='Modellkonfiguration fehlt',action='Sprachen ergänzen',
-                    message=info.message+'. Ausgabeprofile im eigenen App-Modellordner nach Bestätigung ergänzen.')
-            stage='Installationsherkunft'
+                info=replace(info,**status('model_config_missing'),**action('add_languages'),
+                    message=OcrToolTexts.tr("%1. Add output profiles to the app's own model folder after confirmation.").replace('%1',info.message))
+            stage='origin'
             package=self.managed_version(str(path),actual,event)
-            if not package:return replace(info,checks=info.checks+(('Installationsherkunft','Nicht sicher zuordenbar'),))
-            info=replace(info,package_version=package,source='WinGet-Zuordnung')
-            info=replace(info,checks=info.checks+(('Installationsherkunft','WinGet-Zuordnung'),))
-            stage='Updatequelle'
+            if not package:return replace(info,checks=info.checks+((stage_label('origin'),OcrToolTexts.tr("Cannot be assigned reliably")),))
+            info=replace(info,package_version=package,**source('winget_bound'))
+            info=replace(info,checks=info.checks+((stage_label('origin'),info.source),))
+            stage='updates'
             if not updates:return info
             available=self.latest(TESS_ID,event)
-            if version(available)>version(package):return replace(info,available=available,status='Update verfügbar',action='Aktualisieren')
-            return replace(info,available=available,status=info.status if missing or repair_formats or version(actual)<version('4.1.1') else 'Aktuell')
+            if version(available)>version(package):return replace(info,available=available,**status('update_available'),**action('upgrade'))
+            return replace(info,available=available,**({} if missing or repair_formats or version(actual)<version('4.1.1') else status('current')))
         except UserCancelled:raise
         except (SearchError,OSError,ValueError):
-            status=('Sprachprüfung fehlgeschlagen' if stage=='Sprachpakete' else 'Update nicht prüfbar' if info.validated
-                    else 'Versionsformat nicht erkannt' if stage=='Version'
-                    else 'Fehlerhafte Installation' if stage=='Ausführbarkeit' else 'Programmpfad nicht prüfbar')
-            return replace(info,status=status,checks=info.checks+((stage,'Nicht bestätigt'),),
-                message=(info.message+'. ' if info.message else '')+stage+' konnte nicht vollständig geprüft werden. Unbekannte Herkunft allein bedeutet keinen Programmdefekt.')
+            key=('language_check_failed' if stage=='languages' else 'update_unknown' if info.validated
+                 else 'version_unreadable' if stage=='version'
+                 else 'broken' if stage=='executable' else 'path_uncheckable')
+            #: %1 names the step of the check, for example Language packs.
+            unchecked=OcrToolTexts.tr("%1 could not be checked completely. An unknown origin alone does not mean the program is defective.").replace('%1',stage_label(stage))
+            return replace(info,**status(key),checks=info.checks+((stage_label(stage),not_confirmed()),),
+                message=(info.message+'. ' if info.message else '')+unchecked)
 
     def prepare(self,event):
         info=self.probe(event)
         if info.installed is False:
-            if not self.which('winget'):raise ConfigurationError('WinGet fehlt.')
+            if not self.which('winget'):raise ConfigurationError(OcrToolTexts.tr("WinGet is missing."))
             info=replace(info,available=self.latest(TESS_ID,event));operation='install'
-        elif info.action=='Aktualisieren':operation='upgrade'
-        elif info.action=='Sprachen ergänzen':operation=''
-        else:raise ConfigurationError(info.message or 'Keine bestätigte Tesseract-Aktion verfügbar.')
+        elif has_action(info,'upgrade'):operation='upgrade'
+        elif has_action(info,'add_languages'):operation=''
+        else:raise ConfigurationError(info.message or OcrToolTexts.tr("No confirmed Tesseract action available."))
         from ..installation_scope import application_scope
         scope=info.scope if info.installed else application_scope()
         info=replace(info,scope=scope)
         command=winget_command(operation,TESS_ID,info.available,scope=scope) if operation else ()
-        payload=None;explanation='Tesseract über die bestätigte WinGet-Zuordnung einrichten beziehungsweise aktualisieren. Systemmodelle bleiben unberührt. '
+        payload=None;explanation=OcrToolTexts.tr("Set up or update Tesseract through the confirmed WinGet mapping. System models stay untouched.")+' '
         if info.installed and info.validated and (not ({'deu','eng'}|set(self.config.ocr_languages.split('+')))<=set(info.languages) or needs_formats(self.config)):
             from .tessdata import prepare
             payload=prepare(self,event)
-            explanation+=f'Vollständiger App-Modellordner: {len(payload.files)} bisher erreichbare Sprachen kopieren, Platzbedarf {payload.size:,} Bytes, anschließend bestätigte neue Modelle ergänzen. Umstellen erst nach vollständiger Erkennungsprüfung.'
+            #: %1 counts the languages; %2 is a size in bytes.
+            explanation+=(OcrToolTexts.tr("Complete app model folder: copy %1 languages reachable so far, space required %2 bytes, then add confirmed new models. Switch only after a complete recognition check.")
+                          .replace('%1',str(len(payload.files))).replace('%2',f'{payload.size:,}'))
         else:
-            explanation+='Eine nötige Übernahme der danach verfügbaren Systemsprachen wird mit ihrem tatsächlichen Platzbedarf gesondert angeboten.'
+            explanation+=OcrToolTexts.tr("A necessary transfer of the system languages available afterwards is offered separately with its actual space requirement.")
         return ToolPlan(info,command,self.config,explanation,payload=payload)
 
     def execute(self,plan,event,progress=lambda text:None):
         with updating('tesseract','ocrmypdf'):
             current=self.probe(event,updates=False)
             if (current.path,current.version,current.package_version,current.installed)!=(plan.info.path,plan.info.version,plan.info.package_version,plan.info.installed):
-                raise ConfigurationError('Die Tesseract-Installation hat sich geändert. Erneut prüfen.')
+                raise ConfigurationError(OcrToolTexts.tr("The Tesseract installation has changed. Check again."))
             if plan.command:
-                if current.installed and current.source!='WinGet-Zuordnung':raise ConfigurationError('Die WinGet-Zuordnung ist nicht mehr bestätigt.')
-                progress('Installiere oder aktualisiere Tesseract')
+                if current.installed and current.source_key!='winget_bound':raise ConfigurationError(OcrToolTexts.tr("The WinGet mapping is no longer confirmed."))
+                progress(OcrToolTexts.tr("Installing or updating Tesseract"))
                 code,_=self.call(plan.command,event,timeout=None,foreign_setup=True)
                 fresh=replace(self.config,tesseract_executable='' if not current.installed else current.path)
                 info=self.__class__(fresh,runner=self.runner,finder=self.finder,registry=self.registry,which=self.which,platform=self.platform,
                     latest=self.latest,ocr_latest=self.ocr_latest).probe(threading.Event(),updates=False)
-                if code not in (0,3010) or not info.validated or info.source!='WinGet-Zuordnung' or not info.package_version or version(info.package_version)<version(plan.info.available):
-                    return replace(info,status='Einrichtung nicht bestätigt',functional=False,message=f'WinGet-Ergebnis {code}; tatsächliche Version und Windows-Neustart prüfen.')
+                if code not in (0,3010) or not info.validated or info.source_key!='winget_bound' or not info.package_version or version(info.package_version)<version(plan.info.available):
+                    return replace(info,**status('setup_unconfirmed'),functional=False,
+                        message=OcrToolTexts.tr("WinGet result %1; check the actual version and whether Windows needs a restart.").replace('%1',str(code)))
             else:info=current
-            if event.is_set():return replace(info,status='Weitere Schritte gestoppt',functional=False)
+            if event.is_set():return replace(info,**status('stopped'),functional=False)
             try:
                 config=replace(self.config,tesseract_executable=info.path)
                 missing=({'deu','eng'}|set(config.ocr_languages.split('+')))-set(info.languages)
                 if missing or needs_formats(config):
                     if plan.payload is None:
-                        return replace(info,functional=False,action='Sprachen ergänzen',status='Sprachübernahme bestätigen',message='Tesseract eingerichtet. Vollständigen Modellordner jetzt mit tatsächlichem Platzbedarf bestätigen.')
+                        return replace(info,functional=False,**action('add_languages'),**status('confirm_languages'),
+                            message=OcrToolTexts.tr("Tesseract is set up. Now confirm the complete model folder with its actual space requirement."))
                     from .tessdata import copy_models,verify_complete
                     from .languages import tesseract_catalog
                     copied=copy_models(plan.payload,event,progress)
                     selected=({'deu','eng','osd'}|set(config.ocr_languages.split('+')))-set(plan.payload.previous)
-                    if not selected<=set(tesseract_catalog()):raise ConfigurationError('Für eigene Sprachcodes fehlt eine bestätigte Quelle.')
+                    if not selected<=set(tesseract_catalog()):raise ConfigurationError(OcrToolTexts.tr("A confirmed source for custom language codes is missing."))
                     install_models(event,directory=copied,languages=tuple(sorted(selected)),progress=progress)
                     candidate=replace(config,ocr_tessdata=copied)
                     verify_complete(self,plan.payload,event)
                     config=candidate
-                progress('Prüfe Ergebnis und synthetische Texterkennung')
+                progress(OcrToolTexts.tr("Checking the result and synthetic text recognition"))
                 languages=self.languages(info.path,event,config)
-                if not {'deu','eng'}<=set(languages):raise ConfigurationError('Deutsch und Englisch sind nach der Einrichtung nicht verfügbar.')
+                if not {'deu','eng'}<=set(languages):raise ConfigurationError(OcrToolTexts.tr("German and English are not available after the setup."))
                 try:
                     tesseract_test(info.path,config,event,self.call)
                 except UserCancelled:
-                    return replace(info,status='Weitere Schritte gestoppt',functional=False)
+                    return replace(info,**status('stopped'),functional=False)
                 except (SearchError,OSError,ValueError):
-                    return replace(info,status='Installiert, Funktionsprüfung fehlgeschlagen',message='Tatsächliche Version erkannt; synthetische OCR-Prüfung nicht bestätigt.',functional=False)
-                message='Version, Deutsch und Englisch sowie synthetische Texterkennung geprüft.'
-                status='Vorhanden'
+                    return replace(info,**status('function_check_failed'),message=OcrToolTexts.tr("Actual version recognized; synthetic OCR check not confirmed."),functional=False)
+                message=OcrToolTexts.tr("Version, German and English as well as synthetic text recognition checked.")
+                key='present'
                 if self.locate('ocrmypdf',config.ocr_executable):
                     try:ocr_test(config,event)
                     except UserCancelled:
-                        return replace(info,status='Weitere Schritte gestoppt',functional=False)
+                        return replace(info,**status('stopped'),functional=False)
                     except (SearchError,OSError,ValueError):
-                        status='Bereit'
-                        message+=' Die kombinierte OCRmyPDF-Prüfung ist fehlgeschlagen. OCRmyPDF und weitere Voraussetzungen prüfen.'
-                return replace(info,languages=languages,status=status,action='',functional=True,ready_languages=tuple(config.ocr_languages.split('+')),
+                        key='ready'
+                        message+=' '+OcrToolTexts.tr("The combined OCRmyPDF check failed. Check OCRmyPDF and further prerequisites.")
+                return replace(info,languages=languages,**status(key),**action(),functional=True,ready_languages=tuple(config.ocr_languages.split('+')),
                     settings=(('tesseract_executable',info.path),('ocr_tessdata',config.ocr_tessdata)),
                     message=message)
             except UserCancelled:
-                return replace(info,status='Weitere Schritte gestoppt',functional=False)
+                return replace(info,**status('stopped'),functional=False)
             except (SearchError,OSError,ValueError):
-                return replace(info,status='Installiert, Sprachprüfung offen',functional=False,
-                    message='Die tatsächliche Version wurde erkannt. Sprachmodelle oder synthetische Prüfung konnten nicht abgeschlossen werden; keine eigenen Modelle wurden überschrieben.')
+                return replace(info,**status('language_check_pending'),functional=False,
+                    message=OcrToolTexts.tr("The actual version was recognized. Language models or the synthetic check could not be completed; none of your own models were overwritten."))
 
 
 class OcrProvider(NativeProvider):
@@ -346,20 +375,20 @@ class OcrProvider(NativeProvider):
 
     def uv_state(self,uv,event):
         code,text=self.call([uv,'--no-config','tool','list','--show-paths','--show-version-specifiers','--show-with','--show-extras'],event,timeout=15)
-        if code:raise ConfigurationError('Die isolierte uv-Installation konnte nicht geprüft werden.')
+        if code:raise ConfigurationError(OcrToolTexts.tr("The isolated uv installation could not be checked."))
         lines=text.splitlines();entries=[];seen=False
         for index,line in enumerate(lines):
             match=re.fullmatch(r'ocrmypdf v(\d+\.\d+\.\d+)(?: \[required: ([^\]]+)\])? \((.+)\)',line.strip())
             if not match:
-                if line.strip().startswith('ocrmypdf '):raise ConfigurationError('Die vorhandene uv-Installation hat eigene Vorgaben. Keine zweite Kopie wird angelegt.')
+                if line.strip().startswith('ocrmypdf '):raise ConfigurationError(OcrToolTexts.tr("The existing uv installation has its own requirements. No second copy is created."))
                 continue
             seen=True
-            if not self.receipt_validator(match[3]):raise ConfigurationError('Die uv-Installation hat eigene oder nicht lesbare Quellen und Vorgaben. Aktualisierung manuell prüfen.')
+            if not self.receipt_validator(match[3]):raise ConfigurationError(OcrToolTexts.tr("The uv installation has custom or unreadable sources and requirements. Check the update manually."))
             for entry in lines[index+1:]:
                 if not entry.startswith('- '):break
                 executable=re.fullmatch(r'- ocrmypdf(?:\.exe)? \((.+)\)',entry)
                 if executable:entries.append((match[1],match[2] or '',executable[1]))
-        if len(entries)>1 or seen and not entries:raise ConfigurationError('Die vorhandenen uv-Programme sind nicht eindeutig zuordenbar.')
+        if len(entries)>1 or seen and not entries:raise ConfigurationError(OcrToolTexts.tr("The existing uv programs cannot be assigned unambiguously."))
         return entries[0] if entries else None
 
     def installed(self,event):
@@ -371,24 +400,24 @@ class OcrProvider(NativeProvider):
 
     def probe(self,event,*,updates=True):
         if self.platform!='nt':return self.unsupported()
-        info=ToolInfo(self.identifier,checked_at=stamp(),status='Update nicht prüfbar')
+        info=ToolInfo(self.identifier,checked_at=stamp(),**status('update_unknown'))
         try:
             # Read the active binary before manager probes, preserving its version offline.
             path=self.locate('ocrmypdf',self.config.ocr_executable)
             if path:
-                info=replace(info,installed=True,path=str(path),status='Fehlerhafte Installation')
-                info=replace(info,version=self.actual_version(str(path),event),validated=True,status='Update nicht prüfbar',source='Manuell, pip oder pipx')
+                info=replace(info,installed=True,path=str(path),**status('broken'))
+                info=replace(info,version=self.actual_version(str(path),event),validated=True,**status('update_unknown'),**source('manual_pip'))
             path,uv,managed=self.installed(event)
             if not path:
                 if self.config.ocr_executable or managed:
-                    return replace(info,installed=True,status='Programmpfad nicht gefunden',message='Vorhandene oder konfigurierte Installation zuerst reparieren. Keine weitere Kopie wird installiert.')
+                    return replace(info,installed=True,**status('path_not_found'),message=OcrToolTexts.tr("Repair the existing or configured installation first. No further copy is installed."))
                 if not uv and (self.locate('uv') or any(row.get('DisplayName','').casefold() in {'uv','astral uv'} for row in self.registry())):
-                    return replace(info,installed=False,status='uv-Installation prüfen',message='uv ist vorhanden oder registriert, aber nicht ausführbar. Die bestehende Installation zuerst reparieren; keine zweite Kopie wird angelegt.')
-                return replace(info,installed=False,source='Isoliertes uv-Tool',status='Optional, nicht installiert',
-                    action='Installieren' if uv else 'uv installieren' if self.which('winget') else '',
-                    message='OCRmyPDF benötigt Tesseract mit Deutsch und Englisch. '+('uv vorhanden.' if uv else 'uv fehlt und wird als eigene Voraussetzung angeboten.'))
+                    return replace(info,installed=False,**status('check_uv'),message=OcrToolTexts.tr("uv is present or registered but cannot be run. Repair the existing installation first; no second copy is created."))
+                return replace(info,installed=False,**source('uv'),**status('not_installed'),
+                    **action('install' if uv else 'install_uv' if self.which('winget') else ''),
+                    message=OcrToolTexts.tr("OCRmyPDF needs Tesseract with German and English. uv is present.") if uv else OcrToolTexts.tr("OCRmyPDF needs Tesseract with German and English. uv is missing and is offered as a separate prerequisite."))
             if not info.validated:
-                info=replace(info,installed=True,path=str(path),version=self.actual_version(str(path),event),validated=True,status='Update nicht prüfbar')
+                info=replace(info,installed=True,path=str(path),version=self.actual_version(str(path),event),validated=True,**status('update_unknown'))
             tess=self.locate('tesseract',self.config.tesseract_executable)
             if tess:
                 model=self.config.ocr_tessdata
@@ -396,100 +425,106 @@ class OcrProvider(NativeProvider):
                     code,text=self.call([tess,'--list-langs'],event,timeout=15,env=discovery.environment(tess,''))
                     match=re.search(r'available languages in "([^"\r\n]+)"',text) if not code else None
                     model=match[1] if match else ''
-                info=replace(info,checks=info.checks+(('Tesseract',tess),('Modellordner',model)))
+                info=replace(info,checks=info.checks+(('Tesseract',tess),(model_folder(),model)))
             if not managed or Path(managed[2]).resolve()!=Path(path).resolve() or version(managed[0])!=version(info.version):
-                return replace(info,message='Keine sichere uv-Zuordnung zum verwendeten Programm. Benutzerdefinierte, pip- und pipx-Installationen bleiben erhalten.')
+                return replace(info,message=OcrToolTexts.tr("No reliable uv mapping to the program in use. Custom, pip and pipx installations are kept."))
             pin=managed[1]
             # Only a simple equality pin may be explicitly migrated. Arbitrary custom
             # requirements, URL sources, extras and constraints stay manual.
             if pin and not re.fullmatch(r'==\d+\.\d+\.\d+',pin):
-                return replace(info,source='uv mit eigenen Vorgaben',message='Benutzerdefinierte uv-Anforderungen nicht automatisch ersetzen.')
-            info=replace(info,source='Isoliertes uv-Tool'+(' mit Versionspin' if pin else ''))
+                return replace(info,**source('uv_custom'),message=OcrToolTexts.tr("Custom uv requirements are not replaced automatically."))
+            info=replace(info,**source('uv_pinned' if pin else 'uv'))
             chain=discovery.probe(replace(self.config,ocr_executable=str(path),ocr_engine="tesseract"),event)
             info=replace(info,languages=chain.languages,message=chain.message)
             if not updates:return info
             available=self.ocr_latest(event)
             newer=version(available)>version(info.version)
-            return replace(info,available=available,status='Update verfügbar' if newer else 'Aktuell' if chain.ready else 'Voraussetzungen prüfen',
-                action=('Pin lösen und aktualisieren' if pin else 'Aktualisieren') if newer else '')
+            return replace(info,available=available,**status('update_available' if newer else 'current' if chain.ready else 'check_prerequisites'),
+                **action(('unpin_upgrade' if pin else 'upgrade') if newer else ''))
         except UserCancelled:raise
         except (SearchError,OSError,ValueError):
-            return replace(info,status='Update nicht prüfbar' if info.validated else 'Fehlerhafte Installation',
-                message='Programm, uv-Zuordnung oder offizielle Versionsquelle konnten nicht vollständig geprüft werden.')
+            return replace(info,**status('update_unknown' if info.validated else 'broken'),
+                message=OcrToolTexts.tr("The program, uv mapping or official version source could not be checked completely."))
 
     def prepare(self,event):
         info=self.probe(event)
-        if info.action=='uv installieren':
+        if has_action(info,'install_uv'):
             available=self.latest(UV_ID,event)
             return ToolPlan(replace(info,available=available),winget_command('install',UV_ID,available),self.config,
-                'Zuerst wird ausschließlich die Voraussetzung uv über das offizielle WinGet-Paket astral-sh.uv installiert. '
-                'OCRmyPDF wird anschließend gesondert angeboten. uv kann für isolierte Werkzeuge ein eigenes Python bereitstellen.')
+                OcrToolTexts.tr("First only the prerequisite uv is installed through the official WinGet package astral-sh.uv. OCRmyPDF is offered separately afterwards. uv can provide its own Python for isolated tools."))
         if info.installed is False:operation='install'
-        elif info.action in {'Aktualisieren','Pin lösen und aktualisieren'}:operation='upgrade'
-        else:raise ConfigurationError(info.message or 'Keine bestätigte OCRmyPDF-Aktion verfügbar.')
+        elif has_action(info,'upgrade','unpin_upgrade'):operation='upgrade'
+        else:raise ConfigurationError(info.message or OcrToolTexts.tr("No confirmed OCRmyPDF action available."))
         tess=self.locate('tesseract',self.config.tesseract_executable)
-        if not tess:raise ConfigurationError('Zuerst Tesseract über die eigene Aktion installieren und Deutsch sowie Englisch prüfen.')
+        if not tess:raise ConfigurationError(OcrToolTexts.tr("First install Tesseract with its own action and check German and English."))
         code,text=self.call([tess,'--list-langs'],event,timeout=15,env=discovery.environment(tess,self.config.ocr_tessdata))
         languages=set(line.strip() for line in text.splitlines())
-        if code or not {'deu','eng'}<=languages:raise ConfigurationError('Zuerst bei Tesseract die Sprachen Deutsch und Englisch ergänzen.')
+        if code or not {'deu','eng'}<=languages:raise ConfigurationError(OcrToolTexts.tr("First add the languages German and English to Tesseract."))
         uv=self.uv_path(event)
-        if not uv:raise ConfigurationError('uv fehlt oder seine Version konnte nicht gelesen werden.')
+        if not uv:raise ConfigurationError(OcrToolTexts.tr("uv is missing or its version could not be read."))
         available=info.available or self.ocr_latest(event)
-        pin=info.action=='Pin lösen und aktualisieren'
+        pin=has_action(info,'unpin_upgrade')
         command=(uv,'--no-config','tool',('install' if pin else operation),'ocrmypdf',
                  *(('--upgrade',) if pin else ()), '--default-index',PYPI,'--python-preference','only-managed')
-        explanation='OCRmyPDF wird als isoliertes uv-Tool aus PyPI eingerichtet. Die App-Umgebung und Conda bleiben unverändert.'
-        if pin:explanation+=' Der bestätigte bisherige Versionspin wird dabei ausdrücklich gelöst; anschließend wird die tatsächlich aktive Version geprüft.'
+        explanation=OcrToolTexts.tr("OCRmyPDF is set up as an isolated uv tool from PyPI. The app environment and Conda stay unchanged.")
+        if pin:explanation+=' '+OcrToolTexts.tr("The confirmed previous version pin is explicitly released; afterwards the actually active version is checked.")
         return ToolPlan(replace(info,available=available),command,self.config,explanation)
 
     def execute(self,plan,event,progress=lambda text:None):
         with updating('tesseract','ocrmypdf'):
             current=self.probe(event,updates=False)
-            if plan.info.action=='uv installieren':
-                if self.uv_path(event):return replace(current,status='uv bereits vorhanden',action='Installieren')
-                progress('Installiere Voraussetzung uv')
+            if has_action(plan.info,'install_uv'):
+                if self.uv_path(event):return replace(current,**status('uv_present'),**action('install'))
+                progress(OcrToolTexts.tr("Installing the prerequisite uv"))
                 code,_=self.call(plan.command,event,timeout=None,foreign_setup=True)
                 confirmed=self.uv_path(threading.Event())
                 if confirmed:
                     probe_code,text=self.call([confirmed,'--version'],threading.Event(),timeout=10)
                     match=re.search(r'^uv (\d+\.\d+\.\d+)',text)
                     confirmed=confirmed if not probe_code and match and version(match[1])>=version(plan.info.available) else None
-                return replace(current,status='Voraussetzung uv vorhanden' if code in (0,3010) and confirmed else 'uv-Einrichtung nicht bestätigt',
-                    action='Installieren' if confirmed else 'uv installieren',functional=False,
-                    message='OCRmyPDF wurde noch nicht installiert. Die eigene OCRmyPDF-Aktion startet den nächsten Schritt.' if confirmed else f'WinGet-Ergebnis {code}; Rechte, Windows-Setup und neue uv-Erkennung prüfen.')
-            if (current.installed,current.path,current.version,current.source)!=(plan.info.installed,plan.info.path,plan.info.version,plan.info.source):
-                raise ConfigurationError('Die OCRmyPDF-Installation hat sich geändert. Erneut prüfen.')
+                return replace(current,**status('uv_ready' if code in (0,3010) and confirmed else 'uv_unconfirmed'),
+                    **action('install' if confirmed else 'install_uv'),functional=False,
+                    message=OcrToolTexts.tr("OCRmyPDF has not been installed yet. Its own OCRmyPDF action starts the next step.") if confirmed
+                    else OcrToolTexts.tr("WinGet result %1; check permissions, the Windows setup and the new uv detection.").replace('%1',str(code)))
+            if (current.installed,current.path,current.version,current.source_key)!=(plan.info.installed,plan.info.path,plan.info.version,plan.info.source_key):
+                raise ConfigurationError(OcrToolTexts.tr("The OCRmyPDF installation has changed. Check again."))
             uv=self.uv_path(event)
-            if not uv or str(uv)!=str(plan.command[0]):raise ConfigurationError('Die aktive uv-Installation hat sich geändert.')
-            progress('Installiere oder aktualisiere isoliertes OCRmyPDF')
+            if not uv or str(uv)!=str(plan.command[0]):raise ConfigurationError(OcrToolTexts.tr("The active uv installation has changed."))
+            progress(OcrToolTexts.tr("Installing or updating isolated OCRmyPDF"))
             code,_=self.call(plan.command,event,timeout=None,foreign_setup=True)
             fresh_event=threading.Event()
             info=self.probe(fresh_event,updates=False)
-            if code or not info.validated or not info.source.startswith('Isoliertes uv-Tool') or version(info.version)<version(plan.info.available):
-                return replace(info,status='Einrichtung nicht bestätigt',functional=False,message=f'uv-Ergebnis {code}; aktive Version und Versionspin prüfen.')
-            if plan.info.action=='Pin lösen und aktualisieren' and info.source.endswith('mit Versionspin'):
-                return replace(info,status='Versionspin noch aktiv',functional=False,message='Die neue Version wurde erkannt, der bestätigte Versionspin wurde jedoch nicht gelöst.')
-            if event.is_set():return replace(info,status='Weitere Schritte gestoppt',functional=False)
-            progress('Prüfe Ergebnis und synthetische OCR-PDF')
+            if code or not info.validated or info.source_key not in {'uv','uv_pinned'} or version(info.version)<version(plan.info.available):
+                return replace(info,**status('setup_unconfirmed'),functional=False,
+                    message=OcrToolTexts.tr("uv result %1; check the active version and version pin.").replace('%1',str(code)))
+            if has_action(plan.info,'unpin_upgrade') and info.source_key=='uv_pinned':
+                return replace(info,**status('pin_active'),functional=False,message=OcrToolTexts.tr("The new version was recognized, but the confirmed version pin was not released."))
+            if event.is_set():return replace(info,**status('stopped'),functional=False)
+            progress(OcrToolTexts.tr("Checking the result and the synthetic OCR PDF"))
             config=replace(self.config,ocr_executable=info.path)
             tess=self.locate('tesseract',config.tesseract_executable)
             if tess:config=replace(config,tesseract_executable=str(tess))
             try:chain=ocr_test(config,event)
-            except UserCancelled:return replace(info,status='Weitere Schritte gestoppt',functional=False)
+            except UserCancelled:return replace(info,**status('stopped'),functional=False)
             except (SearchError,OSError,ValueError):
-                return replace(info,status='Installiert, Funktionsprüfung fehlgeschlagen',functional=False,
-                    message='Die aktive Version wurde erkannt; vollständige Programme- und synthetische OCR-Prüfung nicht bestätigt.')
-            return replace(info,status='Vorhanden',action='',functional=True,languages=chain.languages,ready_languages=tuple(config.ocr_languages.split('+')),
+                return replace(info,**status('function_check_failed'),functional=False,
+                    message=OcrToolTexts.tr("The active version was recognized; the complete program and synthetic OCR check is not confirmed."))
+            return replace(info,**status('present'),**action(),functional=True,languages=chain.languages,ready_languages=tuple(config.ocr_languages.split('+')),
                 settings=(('ocr_executable',info.path),('tesseract_executable',config.tesseract_executable)),
-                message='Aktive Version, Fähigkeiten, Sprachen und synthetische OCR-PDF geprüft.')
+                message=OcrToolTexts.tr("Active version, capabilities, languages and synthetic OCR PDF checked."))
 
 
-def ghostscript(event,*,runner=run,finder=discovery.find_tool,configured=''):
+def ghostscript(event,**options):
+    return ghostscript_check(event,**options)[1]
+
+
+def ghostscript_check(event,*,runner=run,finder=discovery.find_tool,configured=''):
+    """Whether Ghostscript passed its function check, and the message to show."""
     path=finder('gswin64c',configured) if configured else finder('gswin64c') or finder('gs')
-    if not path:return 'Ghostscript nicht erkannt. Für normale PDFs optional; PDF/A nicht verfügbar.'
+    if not path:return False,OcrToolTexts.tr("Ghostscript not detected. Optional for normal PDFs; PDF/A not available.")
     code,text=runner([path,'--version'],event,timeout=10)
     match=re.fullmatch(r'\s*(\d+\.\d+(?:\.\d+)?)\s*',text)
-    if code or not match:return 'Ghostscript ist vorhanden, aber seine Version ist nicht prüfbar.'
+    if code or not match:return False,OcrToolTexts.tr("Ghostscript is present, but its version cannot be checked.")
     from .private_temp import private_directory
     from pypdf import PdfReader
     with private_directory(prefix='sds-gs-test-') as folder:
@@ -499,4 +534,5 @@ def ghostscript(event,*,runner=run,finder=discovery.find_tool,configured=''):
         try:
             checked=not code and output.is_file() and 0<output.stat().st_size<1024**2 and '4826' in (PdfReader(output,strict=True).pages[0].extract_text() or '')
         except (OSError,ValueError,IndexError):checked=False
-    return 'Funktionsgeprüft · Ghostscript '+match[1] if checked else 'Ghostscript '+match[1]+' erkannt, Funktionsprüfung fehlgeschlagen. Für normale PDFs optional.'
+    if checked:return True,OcrToolTexts.tr("Function-checked · Ghostscript %1").replace('%1',match[1])
+    return False,OcrToolTexts.tr("Ghostscript %1 detected, function check failed. Optional for normal PDFs.").replace('%1',match[1])

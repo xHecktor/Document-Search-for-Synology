@@ -3,7 +3,14 @@ import os
 from pathlib import Path,PureWindowsPath
 from threading import Lock
 import uuid
+
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError
+
+
+class OcrRecycleTexts(QObject):
+    pass
 
 
 def windows_bin_state(source):
@@ -16,7 +23,7 @@ def windows_bin_state(source):
     shell=ctypes.WinDLL('shell32',use_last_error=True)
     shell.SHQueryRecycleBinW.argtypes=[wintypes.LPCWSTR,ctypes.POINTER(Information)]
     if shell.SHQueryRecycleBinW(root,ctypes.byref(info))!=0:
-        raise ConfigurationError('Papierkorb lässt sich nicht prüfen.')
+        raise ConfigurationError(OcrRecycleTexts.tr("The recycle bin cannot be checked."))
     return info.items,info.size
 
 
@@ -57,11 +64,11 @@ def windows_volume_policy(source):
     root=PureWindowsPath(str(source)).anchor
     kernel=ctypes.WinDLL('kernel32',use_last_error=True)
     kernel.GetDriveTypeW.argtypes=[wintypes.LPCWSTR]
-    if kernel.GetDriveTypeW(root)!=3:return 0,'Kein fester lokaler Datenträger.'
+    if kernel.GetDriveTypeW(root)!=3:return 0,OcrRecycleTexts.tr("Not a fixed local drive.")
     volume=ctypes.create_unicode_buffer(1024)
     kernel.GetVolumeNameForVolumeMountPointW.argtypes=[wintypes.LPCWSTR,wintypes.LPWSTR,wintypes.DWORD]
     if not kernel.GetVolumeNameForVolumeMountPointW(root,volume,len(volume)):
-        return 0,'Laufwerk konnte nicht geprüft werden.'
+        return 0,OcrRecycleTexts.tr("The drive could not be checked.")
     identifier=volume.value.rstrip('\\').split('Volume',1)[-1]
     key_path=r'Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume'+'\\'+identifier
     try:
@@ -69,10 +76,10 @@ def windows_volume_policy(source):
             disabled=winreg.QueryValueEx(key,'NukeOnDelete')[0]
             capacity=int(winreg.QueryValueEx(key,'MaxCapacity')[0])*1024*1024
         if disabled or capacity<=0:
-            return 0,'Papierkorb deaktiviert oder Datei überschreitet die Papierkorbgrenze.'
+            return 0,OcrRecycleTexts.tr("Recycle bin disabled or the file exceeds the recycle bin limit.")
         windows_bin_state(source)
     except (OSError,ValueError,ConfigurationError):
-        return 0,'Papierkorbeinstellung nicht nachweisbar; Sicherungsdatei bleibt erhalten.'
+        return 0,OcrRecycleTexts.tr("Recycle bin setting cannot be verified; the backup file is kept.")
     return capacity,'Windows-Papierkorb'
 
 
@@ -81,9 +88,9 @@ def windows_file_availability(source, capacity, reason):
         return False, reason
     try:
         if Path(source).stat().st_size >= capacity:
-            return False, 'Datei überschreitet die Papierkorbgrenze.'
+            return False, OcrRecycleTexts.tr("The file exceeds the recycle bin limit.")
     except OSError:
-        return False, 'Dateigröße konnte nicht geprüft werden.'
+        return False, OcrRecycleTexts.tr("The file size could not be checked.")
     return True, reason
 
 
@@ -103,8 +110,8 @@ def recycle_root(source):
 def availability(source):
     from ..pdf_audit.engine import network_path
     if network_path(Path(source)):
-        return (True,'Papierkorb der Freigabe') if recycle_root(source) else (False,'Diese Freigabe hat keinen Ordner #recycle. Die Sicherung bleibt als .bak neben dem Original.')
-    return windows_availability(source) if os.name=='nt' else (False,'Der Windows-Papierkorb ist auf diesem System nicht verfügbar.')
+        return (True,OcrRecycleTexts.tr("Recycle bin of the share")) if recycle_root(source) else (False,OcrRecycleTexts.tr("This share has no #recycle folder. The backup stays as .bak next to the original."))
+    return windows_availability(source) if os.name=='nt' else (False,OcrRecycleTexts.tr("The Windows recycle bin is not available on this system."))
 
 
 class AvailabilityCache:
@@ -135,15 +142,15 @@ def recycle_original(temporary,source):
     temporary,source=Path(temporary),Path(source)
     if network_path(source):
         root=recycle_root(source)
-        if root is None:raise ConfigurationError('Der Papierkorb der Freigabe fehlt. Das Original bleibt vorläufig gesichert.')
+        if root is None:raise ConfigurationError(OcrRecycleTexts.tr("The recycle bin of the share is missing. The original stays temporarily backed up."))
         destination=root/('SDS-'+uuid.uuid4().hex)/source.name
         from .replacement import digest
         expected=digest(temporary)
         destination.parent.mkdir();os.replace(temporary,destination)
         if not destination.is_file() or digest(destination)!=expected:
-            raise ConfigurationError('Eintrag im Papierkorb der Freigabe nicht bestätigt.')
+            raise ConfigurationError(OcrRecycleTexts.tr("Entry in the recycle bin of the share not confirmed."))
         return str(destination)
-    if os.name!='nt':raise ConfigurationError('Windows-Papierkorb nicht verfügbar. Das Original bleibt vorläufig gesichert.')
+    if os.name!='nt':raise ConfigurationError(OcrRecycleTexts.tr("Windows recycle bin not available. The original stays temporarily backed up."))
     import ctypes
     from ctypes import wintypes
     class SHFILEOPSTRUCTW(ctypes.Structure):
@@ -155,10 +162,10 @@ def recycle_original(temporary,source):
     operation.fFlags=0x40|0x10|0x4|0x400
     shell=ctypes.WinDLL('shell32',use_last_error=True);shell.SHFileOperationW.argtypes=[ctypes.POINTER(SHFILEOPSTRUCTW)]
     if shell.SHFileOperationW(ctypes.byref(operation)) or operation.fAnyOperationsAborted or temporary.exists():
-        raise ConfigurationError('Das Original konnte nicht in den Papierkorb verschoben werden. Die vorläufige Sicherung bleibt erhalten.')
+        raise ConfigurationError(OcrRecycleTexts.tr("The original could not be moved to the recycle bin. The temporary backup is kept."))
     after=windows_bin_state(source)
     if after[0]<=before[0] or after[1]<before[1]+size:
-        raise ConfigurationError('Kein neuer Eintrag im Windows-Papierkorb nachgewiesen; Sicherungsdatei bleibt erhalten.')
+        raise ConfigurationError(OcrRecycleTexts.tr("No new entry in the Windows recycle bin verified; the backup file is kept."))
     payload=windows_recycled_copy(temporary,size,expected)
-    if payload is None:raise ConfigurationError('Die Originalbytes im Windows-Papierkorb sind nicht nachgewiesen; Sicherungsdatei bleibt erhalten.')
+    if payload is None:raise ConfigurationError(OcrRecycleTexts.tr("The original bytes in the Windows recycle bin are not verified; the backup file is kept."))
     return str(payload)

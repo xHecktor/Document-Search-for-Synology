@@ -71,6 +71,7 @@ def check_view_menu(menu, *, audit=False):
 def placement_form_data(placement):
     from PySide6.QtWidgets import QFrame
     from .ui.kit import Button, Form
+    from .ui.ocr_placement import PlacementTexts
 
     options = {
         mode: dict(formular_vorhanden=detail.findChild(Form) is not None,
@@ -83,7 +84,7 @@ def placement_form_data(placement):
     preserve = form.row_of(placement.preserve)
     return dict(optionen=options, aktiv=placement.choices.value(),
                 ordneraktion_gleiche_zeile=folder is not None and isinstance(folder.action, Button)
-                and folder.action.text() == 'Ordner wählen …',
+                and folder.action.text() == PlacementTexts.tr("Choose folder …"),
                 ordnerstruktur_eigene_zeile=preserve is not None and preserve is not folder
                 and preserve.field is placement.preserve)
 

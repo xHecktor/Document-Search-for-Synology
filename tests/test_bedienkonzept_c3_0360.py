@@ -32,11 +32,11 @@ class ModelWindowTests(unittest.TestCase):
             dialog.table.selectRow(0);dialog.package_languages.click();self.app.processEvents()
             self.assertTrue(dialog.package_details.isVisible());self.assertIn('Französisch',dialog.package_details.toPlainText())
             self.assertIn('C:/Synthetisch/Modelle/Latin',dialog.selection_details.path())
-            self.assertIn('Modellcommit: '+12*'a',dialog.selection_details.path())
+            self.assertIn('Model commit: '+12*'a',dialog.selection_details.path())
             self.assertTrue(dialog.foundations.isVisible())
             with patch.object(w.tool_updates,'remove_language') as remove,patch.object(w.tool_updates,'uninstall') as uninstall,patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes) as question:
                 dialog.row_action(dialog.proxy.index(0,dialog.model.action_column));remove.assert_called_once_with('paddleocr','latin');uninstall.assert_not_called()
-                self.assertIn('aktuell gewählte',question.call_args.args[2]);self.assertNotIn('deu',question.call_args.args[2])
+                self.assertIn('currently selected',question.call_args.args[2]);self.assertNotIn('deu',question.call_args.args[2])
 
     def test_late_inventory_from_previous_tab_does_not_replace_current_tab(self):
         from document_search.ui.ocr_models_dialog import OcrModelsDialog
@@ -63,4 +63,4 @@ class ModelWindowTests(unittest.TestCase):
         self.assertEqual(installed_keys(specs_from(json_read(root/'installed.json')['models'])),())
         info=case.provider.probe(case.event,updates=False)
         self.assertTrue(info.installed);self.assertFalse(info.functional)
-        self.assertEqual(info.languages,());self.assertIn('Sprachpaket',info.status)
+        self.assertEqual(info.languages,());self.assertEqual(info.state,'language_pack_missing')

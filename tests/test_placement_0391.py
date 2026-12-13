@@ -25,7 +25,7 @@ class PlacementTests(unittest.TestCase):
    first=publish_result(output,source,config,100,threading.Event());second=publish_result(output,source,config,100,threading.Event())
    self.assertEqual(first.name,'a_OCR.pdf');self.assertEqual(second.name,'a_OCR (2).pdf');self.assertEqual(source.read_bytes(),b'original');self.assertEqual(first.read_bytes(),b'ocr')
  def test_job_override_and_restore_do_not_change_default(self):
-  form=PlacementForm(Config(),job=True);self.addCleanup(form.close);form.buttons['subfolder'].setChecked(True);self.assertEqual(form.defaults.ocr_placement,'adjacent');self.assertEqual(form.values()['ocr_placement'],'subfolder');self.assertEqual(form.standard.text(),'Für diesen Auftrag geändert');form.restore();self.assertEqual(form.values()['ocr_placement'],'adjacent')
+  form=PlacementForm(Config(),job=True);self.addCleanup(form.close);form.buttons['subfolder'].setChecked(True);self.assertEqual(form.defaults.ocr_placement,'adjacent');self.assertEqual(form.values()['ocr_placement'],'subfolder');self.assertEqual(form.standard.text(),'Changed for this job');form.restore();self.assertEqual(form.values()['ocr_placement'],'adjacent')
 
  def test_one_job_keeps_placement_when_switching_routes(self):
   from PySide6.QtCore import QSettings

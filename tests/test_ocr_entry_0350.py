@@ -59,8 +59,8 @@ class EntryTests(unittest.TestCase):
         self.assertFalse(dialog.ocr_destination.currentData());self.assertTrue(dialog.ocr_destination.model().item(1).isEnabled());dialog.close()
     def test_options_summary_is_live_and_abbyy_has_its_own_text(self):
         w=self.window;w.config=replace(w.config,ocr_rotate_pages=True,ocr_deskew=True,ocr_pdfa=False)
-        dialog=w.open_pdf_audit();self.assertIn('Ausrichtung an · Schräglage an · PDF/A aus',dialog.ocr_options.text())
-        dialog.ocr_mode.setCurrentIndex(dialog.ocr_mode.findData('redo'));self.assertIn('Redo',dialog.ocr_mode.toolTip());self.assertIn('Vektoren',dialog.ocr_mode.toolTip())
+        dialog=w.open_pdf_audit();self.assertIn('Orientation on · Deskew on · PDF/A off',dialog.ocr_options.text())
+        dialog.ocr_mode.setCurrentIndex(dialog.ocr_mode.findData('redo'));self.assertIn('redo',dialog.ocr_mode.toolTip());self.assertIn('vectors',dialog.ocr_mode.toolTip())
         dialog.ocr_engine.setCurrentIndex(dialog.ocr_engine.findData('abbyy'))
         self.assertNotIn('abbyy',[dialog.ocr_engine.itemData(i) for i in range(dialog.ocr_engine.count())])
         with patch.object(w,'edit_settings') as edit:dialog.open_processing_settings();edit.assert_called_once_with('processing')
@@ -79,7 +79,7 @@ class EntryTests(unittest.TestCase):
             path=pdf(root/(name+'.pdf'),**args);before=path.read_bytes()
             result=process_pdf(path,root,Config(),tools,event,mode='auto',runner=runner,analyzer=lambda path,event:analyze(path))
             self.assertEqual(path.read_bytes(),before)
-            if effective:self.assertEqual(result.status,'created');self.assertEqual(result.mode,effective);self.assertIn('Textebene: '+effective,result.message)
+            if effective:self.assertEqual(result.status,'created');self.assertEqual(result.mode,effective);self.assertIn('Text layer: '+effective,result.message)
             else:self.assertEqual(result.status,'skipped')
         self.assertEqual(len(seen),2)
     def test_auto_skips_current_text_file_without_engine_or_ocr_dispatch(self):
@@ -94,16 +94,16 @@ class EntryTests(unittest.TestCase):
         base=dict(engine='Automatisch',language='Deutsch, Englisch',mode='auto',mode_label='Passend je Datei',replace_source=False)
         text=confirmation(rows,cfg,**base)
         self.assertEqual(len(text.split('\n\n')[0].splitlines()),5)
-        for word in ('Sicherung','Signatur','ABBYY-Seiten','Schräglage korrigieren','SMB-Dateien','übersprungen','Vektoren','Redo'):
+        for word in ('backup','signature','ABBYY page','Deskewing','network shares','skipped','vectors','redo'):
             self.assertNotIn(word,text)
-        self.assertTrue(text.endswith('Der NAS-Index aktualisiert sich später.'))
+        self.assertTrue(text.endswith('The NAS index updates later.'))
         signed=(replace(rows[0],signed=True),)
         text=confirmation(signed,replace(cfg,ocr_engine='abbyy'),**dict(base,engine='ABBYY',replace_source=True),smb=True,lossy=True,used_pages=20,skipped=1)
-        for phrase in ('Papierkorb','Signatur','verlustbehaftet','Netzwerkfreigaben','2 ABBYY-Seiten','4478','1 Dateien werden übersprungen'):self.assertIn(phrase,text)
+        for phrase in ('recycle bin','signature','lossily','network shares','2 ABBYY page(s)','4478','1 file(s) are skipped'):self.assertIn(phrase,text)
         text=confirmation(rows,replace(cfg,ocr_deskew=True),**dict(base,replace_source=True))
-        self.assertIn('Schräglage korrigieren verändert',text)
+        self.assertIn('Deskewing changes',text)
         text=confirmation(rows,replace(cfg,ocr_deskew=True),**dict(base,replace_source=True,mode='redo'))
-        self.assertNotIn('Schräglage korrigieren verändert',text)
+        self.assertNotIn('Deskewing changes',text)
     def test_error_filter_uses_ocr_result_status(self):
         from document_search.ocr.engine import OcrResult
         dialog=self.window.open_pdf_audit();path='/synthetic/error.pdf'

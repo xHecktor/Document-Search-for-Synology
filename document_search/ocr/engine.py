@@ -12,6 +12,9 @@ import sys
 import tempfile
 import time
 import uuid
+
+from PySide6.QtCore import QObject
+
 from ..pdf_audit.engine import PLACEHOLDER, network_path, isolated_analysis
 from ..pdf_audit.cache import signature
 from ..errors import UserCancelled, ConfigurationError
@@ -23,6 +26,37 @@ OCR_BASE_SECONDS = 900
 OCR_SECONDS_PER_PAGE = 20
 
 
+class OcrEngineTexts(QObject):
+    pass
+
+
+def skip_message(reason):
+    """Text for a stored skip reason; older queues stored the German text itself."""
+    if reason == 'protected':
+        return OcrEngineTexts.tr("Skipped: protected, not approved")
+    if reason == 'certificate':
+        return OcrEngineTexts.tr("Skipped: certificate encryption not supported")
+    if reason == 'searchable':
+        return OcrEngineTexts.tr("Skipped: already searchable")
+    return reason
+
+
+def timeout_message(page=None, before_first=False):
+    if page:
+        return OcrEngineTexts.tr("OCR time limit reached at page %1.").replace('%1', str(page))
+    if before_first:
+        return OcrEngineTexts.tr("OCR time limit reached before the first recognized page.")
+    return OcrEngineTexts.tr("OCR time limit reached.")
+
+
+class OcrTimeout(ConfigurationError):
+    """The OCR deadline passed; the page is filled in where it is known."""
+
+    def __init__(self, page=None, before_first=False):
+        super().__init__(timeout_message(page, before_first))
+        self.page = page
+
+
 def ocr_workers(config):
     """Gleichzeitige Seiten laut Einstellung, gebremst bei wenig freiem Speicher."""
     from .capacity import for_run
@@ -31,12 +65,17 @@ def ocr_workers(config):
     diagnostics.event('ocr_workers', workers=workers, cores=wanted)
     if workers < wanted:
         from .progress import notify
-        notify(f'Wenig freier Arbeitsspeicher: {workers} statt {wanted} Seiten gleichzeitig')
+        notify(OcrEngineTexts.tr("Low free memory: %1 instead of %2 pages at a time")
+               .replace('%1', str(workers)).replace('%2', str(wanted)))
     return workers
 
 
 def file_timeout(cap, pages):
     return min(cap, OCR_BASE_SECONDS + OCR_SECONDS_PER_PAGE * pages)
+
+
+# Result status for files left unchanged; a key, not display text.
+SKIPPED = 'skipped'
 
 
 @dataclass(frozen=True)
@@ -62,6 +101,8 @@ class OcrResult:
     repaired_pages: tuple = ()
     repair_similarity: dict | None = None
     account_id: str = ""
+    # Stable skip reason for program logic; message is the displayed text.
+    reason: str = ""
 
 
 class EngineProcessError(ConfigurationError):
@@ -120,7 +161,8 @@ def run_process(command, root, tesseract, cancelled, timeout, *, tessdata="", en
                         page_total=page_total)
     if report['code']:
         raise EngineProcessError(
-            f"OCR wurde nicht erfolgreich beendet (Code {report['code']}). Installation oder Datei prüfen.",
+            OcrEngineTexts.tr("OCR did not finish successfully (code %1). Check the installation or the file.")
+            .replace('%1', str(report['code'])),
             'paddleocr' if 'SDS_PADDLE_MODELS' in dict(engine_environment) else 'tesseract'
         )
 
@@ -152,7 +194,7 @@ def run_worker(job, result, cancelled, timeout, *, progress_file=None, page_tota
     if cancelled.is_set():
         raise UserCancelled()
     if timeout <= 0:
-        raise ConfigurationError('OCR-Zeitlimit erreicht.')
+        raise OcrTimeout()
     result.unlink(missing_ok=True)
     if os.name == 'nt':
         from .worker import job_join_report
@@ -183,12 +225,11 @@ def run_worker(job, result, cancelled, timeout, *, progress_file=None, page_tota
             if cancelled.wait(0.1):
                 raise UserCancelled()
             if time.monotonic() > deadline:
-                detail = f' bei Seite {seen[0]}' if seen else ' vor der ersten erkannten Seite'
-                raise ConfigurationError(f'OCR-Zeitlimit erreicht{detail}.')
+                raise OcrTimeout(seen[0] if seen else None, before_first=not seen)
         if cancelled.is_set():
             raise UserCancelled()
         if process.returncode or not result.is_file() or result.stat().st_size > result_limit:
-            raise ConfigurationError("OCR-Arbeitsprozess ist fehlgeschlagen.")
+            raise ConfigurationError(OcrEngineTexts.tr("The OCR worker process failed."))
         return json.loads(result.read_text(encoding='utf-8'))
     finally:
         if windows_job is None:
@@ -220,7 +261,10 @@ def compose_overlay(input_file, output_file, layers, root, cancelled, deadline, 
     }), encoding='utf-8')
     report = run_worker(job, result, cancelled, deadline - time.monotonic(), result_limit=8 * 1024**2)
     if report['code']:
-        raise ConfigurationError(report.get('message', 'PDF-Textebenen konnten nicht eingefügt werden.'))
+        from .text_overlay import OverlayError
+
+        page = report.get('message_page', 0)
+        raise OverlayError(str(report.get('message_key') or 'insert'), page if type(page) is int else 0)
     for phase, page, elapsed in report['timings']:
         diagnostics.event('ocr_flow_step', phase=phase, offset=page, elapsed_ms=elapsed)
     return {int(page): score for page, score in report['scores'].items()}, set(report['recognized'])
@@ -236,7 +280,7 @@ def copy_bounded(source, target, maximum, cancelled):
             break
         count += len(data)
         if count > maximum:
-            raise ConfigurationError("OCR-Dateigrößenlimit überschritten.")
+            raise ConfigurationError(OcrEngineTexts.tr("OCR file size limit exceeded."))
         target.write(data)
     target.flush()
     os.fsync(target.fileno())
@@ -272,7 +316,7 @@ def publish(source, directory, stem, maximum, cancelled, *, source_acl=None,suff
                 return target
             except FileExistsError:
                 continue
-        raise ConfigurationError("Kein freier OCR-Ausgabename verfügbar.")
+        raise ConfigurationError(OcrEngineTexts.tr("No free OCR output name available."))
     finally:
         staging.unlink(missing_ok=True)
 
@@ -286,7 +330,7 @@ def process_pdf(*args, **kwargs):
             return _process_pdf(*args, **kwargs)
     except ConfigurationError as error:
         source=args[0] if args else kwargs.get('source','')
-        return OcrResult(str(source),status='skipped',message=str(error))
+        return OcrResult(str(source),status=SKIPPED,message=str(error))
 
 
 def pdf_flow(
@@ -324,39 +368,39 @@ def pdf_flow(
     started = time.monotonic()
     try:
         if mode not in {"auto", "missing", "mixed", "redo"}:
-            raise ConfigurationError("Unbekannter OCR-Modus.")
+            raise ConfigurationError(OcrEngineTexts.tr("Unknown OCR mode."))
         if mode == "redo" and not tools.redo:
-            raise ConfigurationError("Diese OCRmyPDF-Version unterstützt das sichere Erneuern der OCR nicht.")
+            raise ConfigurationError(OcrEngineTexts.tr("This OCRmyPDF version does not support safely redoing OCR."))
         if cancelled.is_set():
             raise UserCancelled()
         if not tools.ready:
-            return OcrResult(str(source), status="skipped", message=tools.message)
+            return OcrResult(str(source), status=SKIPPED, message=tools.message)
         if network_path(source) and not allow_smb:
             return OcrResult(
                 str(source),
-                status="skipped",
-                message="SMB-Verarbeitung ist nicht ausdrücklich aktiviert.",
+                status=SKIPPED,
+                message=OcrEngineTexts.tr("SMB processing is not explicitly enabled."),
             )
         info = source.stat(follow_symlinks=False)
         if getattr(info, "st_file_attributes", 0) & PLACEHOLDER:
             return OcrResult(
                 str(source),
-                status="skipped",
-                message="Online-Platzhalter; wird nicht heruntergeladen.",
+                status=SKIPPED,
+                message=OcrEngineTexts.tr("Online placeholder; it is not downloaded."),
             )
         if source.is_symlink() or source.resolve().parent != source.parent.resolve():
             return OcrResult(
                 str(source),
-                status="skipped",
-                message="Dateiverknüpfung wird nicht automatisch verfolgt.",
+                status=SKIPPED,
+                message=OcrEngineTexts.tr("File links are not followed automatically."),
             )
         if (
             network_path(source.resolve()) or network_path(destination)
         ) and not allow_smb:
             return OcrResult(
                 str(source),
-                status="skipped",
-                message="SMB-Verarbeitung ist nicht ausdrücklich aktiviert.",
+                status=SKIPPED,
+                message=OcrEngineTexts.tr("SMB processing is not explicitly enabled."),
             )
         destination_info = destination.stat(follow_symlinks=False)
         if (
@@ -366,7 +410,7 @@ def pdf_flow(
             & (PLACEHOLDER | 0x400)
         ):
             raise ConfigurationError(
-                "Zielordner ist nicht lokal verfügbar oder eine Verknüpfung."
+                OcrEngineTexts.tr("The destination folder is not available locally or is a link.")
             )
         if os.name == 'nt':
             from .long_paths import path_length
@@ -375,11 +419,13 @@ def pdf_flow(
             intended = source if replace_source else target_path(source, config, roots=roots, collision=False)
             length = path_length(intended)
             if length >= 32767 or path_length(intended.name) > 255:
-                raise ConfigurationError(f'Der OCR-Zielpfad hat {length} Zeichen und überschreitet die Windows-Pfadgrenze.')
+                raise ConfigurationError(
+                    OcrEngineTexts.tr("The OCR destination path has %1 characters and exceeds the Windows path limit.")
+                    .replace('%1', str(length)))
         maximum = min(config.ocr_max_mb, 128) * 1024 * 1024
         if info.st_size > maximum:
             raise ConfigurationError(
-                "PDF überschreitet das OCR-Größenlimit (maximal 128 MiB)."
+                OcrEngineTexts.tr("The PDF exceeds the OCR size limit (at most 128 MiB).")
             )
         before = signature(info)
         with private_directory(prefix="sds-ocr-") as directory:
@@ -390,40 +436,43 @@ def pdf_flow(
                 copy_bounded(incoming, outgoing, maximum, cancelled)
             if signature(source.stat()) != before:
                 raise ConfigurationError(
-                    "Quelldatei wurde während der Vorbereitung geändert."
+                    OcrEngineTexts.tr("The source file was changed during preparation.")
                 )
             checked = analyzer(input_file, cancelled, password=password) if password is not None else analyzer(input_file, cancelled)
             while checked.protection == 'password' and allow_unprotected_output and request_password is not None:
                 password = request_password(str(source))
                 if password is None:
-                    return OcrResult(str(source), status='skipped', message='Übersprungen: geschützt, nicht freigegeben')
+                    return OcrResult(str(source), status=SKIPPED, message=skip_message('protected'), reason='protected')
                 checked = analyzer(input_file, cancelled, password=password)
             from .pages import selected_pages,page_argument
             chosen_pages=selected_pages(pages,checked.pages)
             mismatch = set(selected_pages(mismatch_pages, checked.pages) or ()) if checked.pages else set()
             if mismatch and signature(info, source) != compared_identity:
-                return OcrResult(str(source), status='skipped',
-                                 message='Die Datei wurde seit dem Textabgleich geändert. Erneut prüfen.')
+                return OcrResult(str(source), status=SKIPPED,
+                                 message=OcrEngineTexts.tr("The file was changed since the text comparison. Check it again."))
             if mode=="auto":mode="mixed" if checked.status=="partial" else "missing"
             if checked.status == "uncheckable":
-                message = 'Übersprungen: Zertifikatsverschlüsselung nicht unterstützt' if checked.protection == 'certificate' else checked.reason
-                return OcrResult(str(source), status="skipped", message=message)
+                if checked.protection == 'certificate':
+                    return OcrResult(str(source), status=SKIPPED, message=skip_message('certificate'), reason='certificate')
+                return OcrResult(str(source), status=SKIPPED, message=checked.reason)
             if checked.restricted and not allow_restricted:
                 if request_password is not None:
-                    return OcrResult(str(source), status='skipped', message='Übersprungen: geschützt, nicht freigegeben')
-                raise ConfigurationError("Bearbeitungs-/Kopierbeschränkungen: dateibezogene Freigabe fehlt.")
+                    return OcrResult(str(source), status=SKIPPED, message=skip_message('protected'), reason='protected')
+                raise ConfigurationError(OcrEngineTexts.tr("Editing/copying restrictions: file-specific approval missing."))
             if checked.signed and not allow_signed:
-                return OcrResult(str(source), status="skipped", message="Übersprungen: geschützt, nicht freigegeben")
+                return OcrResult(str(source), status=SKIPPED, message=skip_message('protected'), reason='protected')
             if checked.signed and not tools.invalidate_signatures:
-                raise ConfigurationError("Diese OCRmyPDF-Version unterstützt die bestätigte Signaturentfernung nicht.")
+                raise ConfigurationError(OcrEngineTexts.tr("This OCRmyPDF version does not support the confirmed removal of signatures."))
             if checked.encrypted and not allow_unprotected_output:
-                raise ConfigurationError("Ausgabeschutz ungeklärt. Ohne ausdrückliche Freigabe wird keine unverschlüsselte Ausgabe erzeugt.")
+                raise ConfigurationError(OcrEngineTexts.tr("Output protection unresolved. Without explicit approval, no unencrypted output is created."))
             chosen = set(chosen_pages or range(1, checked.pages + 1))
             flattened = chosen & set(checked.form_pages) if flatten_forms and not replace_source else set()
             if checked.status == "text" and mode != "redo" and not (flattened or mismatch or checked.scant_scan):
-                return OcrResult(str(source), status="skipped", message="Übersprungen: bereits durchsuchbar", pages=checked.pages)
+                return OcrResult(str(source), status=SKIPPED, message=skip_message('searchable'), pages=checked.pages,
+                                 reason='searchable')
             if checked.attachments and replace_source and not allow_attachment_replace:
-                return OcrResult(str(source), status='skipped', message='Übersprungen: Original mit Anhängen nicht freigegeben')
+                return OcrResult(str(source), status=SKIPPED,
+                                 message=OcrEngineTexts.tr("Skipped: original with attachments not approved"))
             unreadable = chosen & (set(checked.unreadable) | mismatch)
             scant_scan = chosen & set(checked.scant_scan)
             missing = chosen & set(checked.no_text) & set(checked.image_pages)
@@ -447,17 +496,18 @@ def pdf_flow(
             regular -= large_overlay
             skipped_unreadable = False
             if skipped_unreadable and not (regular or large_overlay or flattened):
-                return OcrResult(str(source), status='skipped', message='Übersprungen: Text nicht lesbar, Tesseract mit Textebene nicht verfügbar')
+                return OcrResult(str(source), status=SKIPPED, message=unreadable_skipped())
             scant_overlay = scant_scan if text_layer else set()
             if scant_scan and not (scant_overlay or regular or unreadable or large_overlay or flattened):
-                return OcrResult(str(source), status='skipped',
-                                 message='Übersprungen: Scan mit wenig Text benötigt Tesseract mit textonly_pdf.')
+                return OcrResult(str(source), status=SKIPPED,
+                                 message=OcrEngineTexts.tr("Skipped: a scan with little text needs Tesseract with textonly_pdf."))
             if not (regular or unreadable or scant_overlay or large_overlay or flattened):
-                return OcrResult(str(source), status="skipped", message="Keine belegten bildbasierten Seiten ohne Text.", pages=checked.pages)
+                return OcrResult(str(source), status=SKIPPED,
+                                 message=OcrEngineTexts.tr("No confirmed image-based pages without text."), pages=checked.pages)
             if mode == "missing" and checked.status == "partial":
-                raise ConfigurationError("Gemischtes Dokument: „Fehlende Textstellen ergänzen“ wählen.")
+                raise ConfigurationError(OcrEngineTexts.tr("Mixed document: choose “Add missing text”."))
             if replace_source and not checked.writable:
-                raise ConfigurationError("Quelldatei ist schreibgeschützt; eine OCR-Kopie erstellen.")
+                raise ConfigurationError(OcrEngineTexts.tr("The source file is read-only; create an OCR copy."))
             original_copy = input_file
             if checked.encrypted or flattened:
                 input_file = root / "authorized-input.pdf"
@@ -465,12 +515,12 @@ def pdf_flow(
                                     allow_restricted=allow_restricted, allow_signed=allow_signed,
                                     **({'flatten_pages': sorted(flattened)} if flattened else {}))
                 if prepared.status == "uncheckable" or not input_file.is_file():
-                    raise ConfigurationError("PDF konnte nicht autorisiert vorbereitet werden.")
+                    raise ConfigurationError(OcrEngineTexts.tr("The PDF could not be prepared with authorization."))
             password = None
             from ..pdf_audit.special import attachment_manifest
             attachments = attachment_manifest(input_file) if checked.attachments else ()
             if checked.attachments and not attachments:
-                raise ConfigurationError('Eingebettete Anhänge konnten nicht geprüft werden.')
+                raise ConfigurationError(OcrEngineTexts.tr("Embedded attachments could not be checked."))
             from .options import command_options
             flags,option_notes=command_options(config,tools,mode)
             from .progress import notify
@@ -490,7 +540,7 @@ def pdf_flow(
             def job(command, settings, number=None, directory=None, chain=None):
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    raise ConfigurationError(f'OCR-Zeitlimit erreicht bei Seite {number}.' if number else 'OCR-Zeitlimit erreicht.')
+                    raise OcrTimeout(number)
                 return dict(command=command, root=directory or root, tesseract=(chain or tools).tesseract,
                             cancelled=cancelled, timeout=remaining, options=settings, page=number)
 
@@ -528,7 +578,7 @@ def pdf_flow(
                     scores[page] = report.get(page, (0, 0, 0))
                 return {page for page in planned if scores[page][0]}
             if unreadable and not skipped_unreadable and unreadable_action in {'overlay', 'repair'} and not text_layer:
-                raise ConfigurationError('Tesseract unterstützt die bestätigte Textebene nicht. OCR erneut starten.')
+                raise ConfigurationError(OcrEngineTexts.tr("Tesseract does not support the confirmed text layer. Start OCR again."))
             rebuild = bool(unreadable and not skipped_unreadable and
                            (unreadable_action == 'force' or not text_layer))
             reduced = large & (regular | (unreadable if rebuild else set()))
@@ -581,7 +631,8 @@ def pdf_flow(
                         if cancelled.is_set():
                             raise UserCancelled()
                         pages_started += len(batch)
-                        notify(f'Textebene: Seite {pages_started} von {len(overlay)} in Arbeit')
+                        notify(OcrEngineTexts.tr("Text layer: page %1 of %2 in progress")
+                               .replace('%1', str(pages_started)).replace('%2', str(len(overlay))))
                         jobs = []
                         for number in batch:
                             directory = root / f'overlay-{number}'
@@ -655,10 +706,10 @@ def pdf_flow(
             fraktur = (words >= MIN_FRAKTUR_WORDS and without_vowels > words * FRAKTUR_VOWELLESS_FRACTION
                        and 'deu_latf' not in config.ocr_languages.split('+'))
             if not flattened and (low_yield or not (rebuilt or overlaid or regular_recognized or repaired)):
-                message = 'Kaum Text erkannt (Handschrift, sehr blasse oder grobe Vorlage?)'
+                message = OcrEngineTexts.tr("Hardly any text recognized (handwriting, very faint or coarse original?)")
                 if fraktur:
-                    message += ' · Sprachpaket „Deutsch (Fraktur)“ (deu_latf) prüfen.'
-                return OcrResult(str(source), status='skipped', message=message, weak_pages=weak)
+                    message += ' · ' + OcrEngineTexts.tr("Check the language pack “German (Fraktur)” (deu_latf).")
+                return OcrResult(str(source), status=SKIPPED, message=message, weak_pages=weak)
             if flattened and not output_file.exists():
                 output_file = input_file
             if cancelled.is_set():
@@ -668,32 +719,32 @@ def pdf_flow(
                 or not 0 < output_file.stat().st_size <= maximum
             ):
                 raise ConfigurationError(
-                    "OCR-Ausgabe fehlt oder überschreitet das Größenlimit."
+                    OcrEngineTexts.tr("OCR output is missing or exceeds the size limit.")
                 )
             result = analyzer(output_file, cancelled)
             if result.status == "uncheckable" or result.pages != checked.pages or result.encrypted or result.signed:
                 raise ConfigurationError(
-                    "OCR-Ausgabe ist nicht vollständig lesbar oder hat eine andere Seitenzahl."
+                    OcrEngineTexts.tr("OCR output is not completely readable or has a different page count.")
                 )
             if attachments and attachment_manifest(output_file) != attachments:
-                raise ConfigurationError('Eingebettete Anhänge fehlen oder wurden verändert. Keine Ergebnisdatei abgelegt.')
+                raise ConfigurationError(OcrEngineTexts.tr("Embedded attachments are missing or were changed. No result file saved."))
             if flattened & set(result.form_pages):
-                raise ConfigurationError('Formularwerte konnten nicht vollständig in die Seite übernommen werden.')
+                raise ConfigurationError(OcrEngineTexts.tr("Form values could not be merged completely into the page."))
             required = (set(checked.image_pages) if mode == "redo" else set(checked.no_text) & set(checked.image_pages))
             if chosen_pages is not None:required&=set(chosen_pages)
             required = (required & regular_recognized) | rebuilt
             if required & set(result.no_text):
-                raise ConfigurationError(
-                    "OCR-Ausgabe enthält auf betroffenen Bildseiten weiterhin keinen extrahierbaren Text. Keine Kopie veröffentlicht."
-                )
+                raise ConfigurationError(OcrEngineTexts.tr(
+                    "OCR output still contains no extractable text on the affected image pages. No copy published."
+                ))
             if rebuilt & set(result.unreadable):
-                raise ConfigurationError('Neu aufgebaute Seiten enthalten weiterhin unlesbaren Text.')
+                raise ConfigurationError(OcrEngineTexts.tr("Rebuilt pages still contain unreadable text."))
             if signature(source.stat()) != before:
                 raise ConfigurationError(
-                    "Original wurde während OCR verändert; Ergebnis wird nicht veröffentlicht."
+                    OcrEngineTexts.tr("The original was changed during OCR; the result is not published.")
                 )
             if digest(source) != digest(original_copy):
-                raise ConfigurationError("Originalinhalt während OCR verändert; keine Veröffentlichung.")
+                raise ConfigurationError(OcrEngineTexts.tr("Original content changed during OCR; nothing published."))
             backup = journal = ""
             if replace_source:
                 if before_publish is not None:
@@ -707,17 +758,17 @@ def pdf_flow(
                 from .placement import publish_result
                 target=publish_result(output_file,source,config,maximum,cancelled,roots=roots,before_publish=before_publish, authorize_write=authorize_write)
             if repaired:
-                summary = f'Zeichenzuordnung repariert ({len(repaired)} Seiten)'
+                summary = OcrEngineTexts.tr("Character mapping repaired (%n page(s))", "", len(repaired))
                 if overlaid:
-                    summary += f' · Textebene ergänzt ({len(overlaid)} Seiten)'
+                    summary += ' · ' + OcrEngineTexts.tr("Text layer added (%n page(s))", "", len(overlaid))
             elif rebuilt:
-                summary = f'Seiten neu aufgebaut ({len(rebuilt)} Seiten)'
+                summary = OcrEngineTexts.tr("Pages rebuilt (%n page(s))", "", len(rebuilt))
             elif overlaid:
-                summary = f'Unlesbaren Text überlagert ({len(overlaid)} Seiten)'
+                summary = OcrEngineTexts.tr("Unreadable text overlaid (%n page(s))", "", len(overlaid))
             else:
-                summary = "OCR erstellt. Qualität bitte prüfen."
+                summary = OcrEngineTexts.tr("OCR created. Please check the quality.")
             if skipped_unreadable:
-                summary += ' · Übersprungen: Text nicht lesbar, Tesseract mit Textebene nicht verfügbar'
+                summary += ' · ' + unreadable_skipped()
             engines_used = []
             if regular_recognized or rebuilt:
                 engines_used.append(tools.engine)
@@ -728,7 +779,11 @@ def pdf_flow(
                 str(source),
                 str(target),
                 "replaced" if replace_source else "created",
-                tools.message+". "+" ".join(option_notes)+f" Textebene: {mode}. "+("Original ersetzt. " if replace_source else "") + summary + " Die Volltextsuche auf der NAS findet den neuen Text möglicherweise erst nach der nächsten Indizierung.",
+                (tools.message + ". " + " ".join(option_notes) + " "
+                 #: %1 is the OCR mode identifier (auto, missing, mixed or redo).
+                 + OcrEngineTexts.tr("Text layer: %1.").replace('%1', mode) + " "
+                 + (OcrEngineTexts.tr("Original replaced.") + " " if replace_source else "") + summary + " "
+                 + OcrEngineTexts.tr("Full-text search on the NAS may find the new text only after the next indexing.")),
                 result.pages,
                 str(backup), str(journal), mode, tuple(sorted(regular_recognized | rebuilt | overlaid | flattened | repaired)),
                 tuple(sorted(overlaid & unreadable)), tuple(sorted(rebuilt)), skipped_unreadable,
@@ -749,13 +804,17 @@ def pdf_flow(
         diagnostics.failure("ocr", error)
         return OcrResult(
             str(source),
-            message="OCR fehlgeschlagen. Datei, Zielrechte und Installation prüfen. Vorhandene Sicherungen bleiben erhalten.",
+            message=OcrEngineTexts.tr("OCR failed. Check the file, destination permissions and installation. Existing backups are kept."),
         )
     finally:
         password = None
         diagnostics.event(
             "ocr_finished", engine=tools.engine, elapsed_ms=round((time.monotonic() - started) * 1000)
         )
+
+
+def unreadable_skipped():
+    return OcrEngineTexts.tr("Skipped: text not readable, Tesseract with text layer not available")
 
 
 def run_batch(runner, jobs):
@@ -782,8 +841,8 @@ def _process_pdf(*args,**kwargs):
                 else:
                     runner(job['command'],job['root'],job['tesseract'],job['cancelled'],job['timeout'],**job['options'])
             except Exception as error:
-                if job['page'] and isinstance(error, ConfigurationError) and 'OCR-Zeitlimit' in str(error):
-                    error = ConfigurationError(f'OCR-Zeitlimit erreicht bei Seite {job["page"]}.')
+                if job['page'] and isinstance(error, OcrTimeout):
+                    error = OcrTimeout(job['page'])
                 job = flow.throw(error)
             else:
                 job = next(flow)

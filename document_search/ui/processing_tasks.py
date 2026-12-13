@@ -80,7 +80,7 @@ class ProcessingTasks(QWidget):
      for row,task in enumerate(self.rows):
       for column,value in enumerate((task.name,task.state,'')):
        item=QTableWidgetItem(value);item.setFlags(Qt.ItemFlag.ItemIsSelectable|Qt.ItemFlag.ItemIsEnabled);self.table.setItem(row,column,item)
-       if column==1:item.setData(STATE_ROLE,'warning' if task.state=='Unbekannt' else 'ready' if task.ready else 'error')
+       if column==1:item.setData(STATE_ROLE,'warning' if task.state_key=='unknown' else 'ready' if task.ready else 'error')
        if column==2:item.setTextAlignment(Qt.AlignmentFlag.AlignCenter);item.setToolTip('Standardaufgabe' if task.name==default or len(self.rows)==1 else 'Als Standard verwenden')
       self.table.item(row,2).setData(Qt.ItemDataRole.CheckStateRole,Qt.CheckState.Checked if task.name==default or len(self.rows)==1 else Qt.CheckState.Unchecked)
      if self.rows and self.table.currentRow()<0:self.table.setCurrentCell(next((i for i,task in enumerate(self.rows) if task.name==default),0),0)

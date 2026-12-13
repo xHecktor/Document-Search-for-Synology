@@ -123,9 +123,9 @@ class ComponentModelUiTests(unittest.TestCase):
         with patch.object(w.tool_updates,'inventory_models',side_effect=lambda key,cb:(cb(shared),None)[1]),patch.object(w.tool_updates,'remove_language') as remove,patch.object(w.tool_updates,'uninstall') as uninstall,patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes) as question:
             w.tool_updates.manage_languages('paddleocr',parent=dialog);models=w.tool_updates.models_dialog
             self.assertEqual(models.model.rowCount(),1)
-            self.assertIn('Lateinische Schrift · 2 Sprachen',models.model.index(0,0).data())
+            self.assertIn('Latin script · 2 language(s)',models.model.index(0,0).data())
             models.row_action(models.proxy.index(0,models.model.action_column));remove.assert_called_once_with('paddleocr','latin');uninstall.assert_not_called()
-            self.assertIn('Deutsch',question.call_args.args[2]);self.assertIn('Englisch',question.call_args.args[2]);self.assertIn('aktuell gewählte',question.call_args.args[2]);models.reject()
+            self.assertIn('Deutsch',question.call_args.args[2]);self.assertIn('Englisch',question.call_args.args[2]);self.assertIn('currently selected',question.call_args.args[2]);models.reject()
         dialog.close()
     def test_many_models_use_a_table_model_and_remain_searchable(self):
         w=self.window;dialog=self.settings();rows=tuple(ModelLanguage('synthetic'+str(i),'Synthetische Sprache '+str(i),installable=True) for i in range(500))

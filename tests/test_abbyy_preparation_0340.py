@@ -34,7 +34,7 @@ class AbbyyPreparationTests(unittest.TestCase):
         self.assertEqual(caps.fine_reader,str(fine));self.assertEqual(caps.hot_folder,'')
         hot=self.root/'Hot Folder'/'HotFolder.exe';hot.parent.mkdir();hot.write_bytes(b'synthetic')
         caps=provider.capabilities(self.event)
-        self.assertEqual(caps.hot_folder,str(hot));self.assertEqual(caps.hot_folder_start,'Nicht geprüft')
+        self.assertEqual(caps.hot_folder,str(hot));self.assertEqual(caps.hot_folder_start,'unchecked')
         self.assertFalse(provider.probe(self.event).functional)
     def test_display_icon_candidate_is_not_executed_and_registry_is_not_function_proof(self):
         fine=self.root/'FineReaderPDF.exe';fine.write_bytes(b'synthetic')

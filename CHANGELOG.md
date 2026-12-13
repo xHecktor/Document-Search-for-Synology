@@ -3,6 +3,14 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.10 (not released yet)
+
+- Use English source texts and a German catalog for the OCR windows and the OCR messages (task 43 B5). The German interface is unchanged.
+- Return messages from OCR worker processes as keys with values; they are translated in the app.
+- Give external tools stable state, action and source keys, so program logic no longer compares displayed texts.
+- Add OCR text comparisons and pseudo-language checks to Testlauf.
+- Rebuild the OCR language list only after a check box change has finished, so the clicked item is not destroyed while Qt still uses it.
+
 ## 0.45.9 (not released yet)
 
 - Use English source texts and a German catalog for the document preview, shared metadata and storage descriptions.

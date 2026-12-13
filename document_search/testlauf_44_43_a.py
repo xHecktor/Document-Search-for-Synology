@@ -11,14 +11,14 @@ from time import monotonic
 from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QFontMetrics, QTextDocument
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QAbstractButton, QLabel, QWidget
+from PySide6.QtWidgets import QApplication, QAbstractButton, QAbstractScrollArea, QLabel, QWidget
 
 from . import __version__, console_process, i18n
 from .config.settings import Config, SettingsStore
 from .testlauf_wait import wait_ms
 
 
-WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau")
+WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "ocr")
 LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
@@ -45,18 +45,32 @@ def plain_text(widget):
     return text
 
 
+def _inside_scroll_viewport(widget, root):
+    ancestor = widget.parentWidget()
+    while ancestor is not None and ancestor is not root:
+        area = ancestor.parentWidget()
+        if isinstance(area, QAbstractScrollArea) and area.viewport() is ancestor:
+            return True
+        ancestor = area
+    return False
+
+
 def measure_dialog(dialog, *, include_geometry=False):
     texts = {"fenstertitel": dialog.windowTitle()}
     clipped = []
     geometry = {}
     outside = []
+    scroll_content = 0
     for index, widget in enumerate(dialog.findChildren(QWidget)):
         if not widget.isVisibleTo(dialog):
             continue
         key = widget.objectName() or f"{type(widget).__name__}[{index}]"
         area = widget.rect().translated(widget.mapTo(dialog, QPoint()))
         if not dialog.rect().contains(area):
-            outside.append(key)
+            if _inside_scroll_viewport(widget, dialog):
+                scroll_content += 1
+            else:
+                outside.append(key)
         if not isinstance(widget, (QLabel, QAbstractButton)) or not widget.text():
             continue
         text = texts[key] = plain_text(widget)
@@ -68,6 +82,9 @@ def measure_dialog(dialog, *, include_geometry=False):
             for_word_wrap = int(Qt.TextFlag.TextWordWrap)
             needed = metrics.boundingRect(0, 0, rect.width(), 10000, for_word_wrap, text)
             fits = needed.width() <= rect.width() and needed.height() <= rect.height()
+        elif isinstance(widget, QAbstractButton) and widget.hasHeightForWidth():
+            # Kit check boxes wrap long text; their height follows the width.
+            fits = widget.heightForWidth(widget.width()) <= widget.height()
         else:
             fits = all(metrics.horizontalAdvance(line) <= rect.width() for line in text.splitlines())
             fits = fits and metrics.height() <= rect.height()
@@ -83,6 +100,7 @@ def measure_dialog(dialog, *, include_geometry=False):
                                  if not (text.startswith("[") and text.endswith("]"))],
         "abgeschnitten_ohne_tooltip": clipped,
         "ausserhalb": outside,
+        "ausserhalb_in_bildlaufbereichen": scroll_content,
     }
     if include_geometry:
         result["text_geometrie"] = geometry
@@ -95,25 +113,29 @@ def window_step(runner, step):
 
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
-    if name == "vorschau":
-        from .testlauf_preview_texts import german_reference, measured_preview, preview_texts
+    if name in ("vorschau", "ocr"):
+        if name == "vorschau":
+            from .testlauf_preview_texts import german_reference, measured_preview as measured, preview_texts as texts
+        else:
+            from .testlauf_ocr_texts import german_reference, measured_ocr as measured, ocr_texts as texts
 
         with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
             if pseudo:
-                result = measured_preview()
+                result = measured()
             else:
-                actual = preview_texts()
+                actual = texts()
         runner.extra.update(fenster=name, sprache="pseudo" if pseudo else "de")
+        label = "der Vorschau" if name == "vorschau" else "der OCR-Fenster und -Meldungen"
         if pseudo:
             runner.extra.update(result)
-            if result["texte_ohne_klammern"] or result["abgeschnitten_ohne_tooltip"]:
-                raise AssertionError("Die Pseudosprache hat Beanstandungen in der Vorschau.")
+            if any(result[key] for key in ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")):
+                raise AssertionError(f"Die Pseudosprache hat Beanstandungen {label}.")
         else:
             expected = german_reference()
             runner.extra.update(texte_referenz=expected, texte_aktuell=actual,
                                 unveraendert=actual == expected)
             if actual != expected:
-                raise AssertionError("Sichtbare Texte der Vorschau weichen vom Referenzabzug ab.")
+                raise AssertionError(f"Sichtbare Texte {label} weichen vom Referenzabzug ab.")
         return
     with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
         build = about_dialog if name == "ueber" else consent_dialog
