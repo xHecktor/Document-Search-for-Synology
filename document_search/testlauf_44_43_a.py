@@ -18,7 +18,7 @@ from .config.settings import Config, SettingsStore
 from .testlauf_wait import wait_ms
 
 
-WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau")
+WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "ocr")
 LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
@@ -110,25 +110,29 @@ def window_step(runner, step):
 
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
-    if name == "vorschau":
-        from .testlauf_preview_texts import german_reference, measured_preview, preview_texts
+    if name in ("vorschau", "ocr"):
+        if name == "vorschau":
+            from .testlauf_preview_texts import german_reference, measured_preview as measured, preview_texts as texts
+        else:
+            from .testlauf_ocr_texts import german_reference, measured_ocr as measured, ocr_texts as texts
 
         with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
             if pseudo:
-                result = measured_preview()
+                result = measured()
             else:
-                actual = preview_texts()
+                actual = texts()
         runner.extra.update(fenster=name, sprache="pseudo" if pseudo else "de")
+        label = "der Vorschau" if name == "vorschau" else "der OCR-Fenster und -Meldungen"
         if pseudo:
             runner.extra.update(result)
             if any(result[key] for key in ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")):
-                raise AssertionError("Die Pseudosprache hat Beanstandungen in der Vorschau.")
+                raise AssertionError(f"Die Pseudosprache hat Beanstandungen {label}.")
         else:
             expected = german_reference()
             runner.extra.update(texte_referenz=expected, texte_aktuell=actual,
                                 unveraendert=actual == expected)
             if actual != expected:
-                raise AssertionError("Sichtbare Texte der Vorschau weichen vom Referenzabzug ab.")
+                raise AssertionError(f"Sichtbare Texte {label} weichen vom Referenzabzug ab.")
         return
     with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
         build = about_dialog if name == "ueber" else consent_dialog

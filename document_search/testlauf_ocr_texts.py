@@ -14,7 +14,6 @@ import re
 from tempfile import TemporaryDirectory
 import threading
 from types import SimpleNamespace
-from unittest.mock import patch
 
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QFont
@@ -28,6 +27,23 @@ from .ui.theme import apply_application_style
 FIXTURES = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
 BASELINE = FIXTURES / "texte_de" / "ocr.json"
 SIZE = (900, 680)
+
+
+@contextmanager
+def _swap(target, name, value):
+    """Replace one attribute for the duration of a capture (no unittest in the Windows build)."""
+    previous = getattr(target, name)
+    setattr(target, name, value)
+    try:
+        yield
+    finally:
+        setattr(target, name, previous)
+
+
+def _raise(error):
+    def call(*args, **kwargs):
+        raise error
+    return call
 
 
 def german_reference():
@@ -299,7 +315,7 @@ def _decision_states(capture, recorder, directory):
         shown.append(dialog)
         return QDialog.DialogCode.Rejected
 
-    with patch.object(DecisionDialog, "exec", exec_dialog):
+    with _swap(DecisionDialog, "exec", exec_dialog):
         ocr_decision.retry_password(None, "/synthetic/password.pdf")
     if not shown:
         raise AssertionError("The password dialog was not shown")
@@ -322,7 +338,7 @@ def _model_states(capture, recorder, directory):
     inventories = {"tesseract": (_tesseract_rows(), ""), "paddleocr": (_paddle_rows(), "")}
     window = _Window(inventories, Config(ocr_languages="deu+eng+fra"))
     messages = {}
-    with patch.object(OcrModelsDialog, "schedule_proof", lambda self, rows: None):
+    with _swap(OcrModelsDialog, "schedule_proof", lambda self, rows: None):
         dialog = OcrModelsDialog(window, "tesseract")
         try:
             dialog.finish_contents()
@@ -484,13 +500,13 @@ def _recovery_states(capture, recorder, directory):
         failing.present(failing.inspect(Config(), {Path("/synthetic")}))
         messages["recovery.inspect_failed"] = dialog.status.text()
         failing.deleteLater()
-        with patch.object(section, "backup_paths", lambda: ()), \
-                patch.object(ocr_recovery, "remove_files", lambda files, backups: files), \
-                patch.object(section, "refresh", lambda: None):
+        with _swap(section, "backup_paths", lambda: ()), \
+                _swap(ocr_recovery, "remove_files", lambda files, backups: files), \
+                _swap(section, "refresh", lambda: None):
             section.discard_queue()
             section.cleanup()
             _record_messages(messages, "recovery.confirm", recorder.take())
-            with patch.object(section, "confirm", lambda title, text: True):
+            with _swap(section, "confirm", lambda title, text: True):
                 section.cleanup()
             messages["recovery.cleaned"] = dialog.status.text()
     finally:
@@ -566,7 +582,7 @@ def _fake_worker(code=None, progress=None):
             Path(executable[-1]).with_name("progress.json").write_text(json.dumps(progress), encoding="utf-8")
         return Process(), None
 
-    with patch.object(engine, "_start_worker", start), patch.object(engine, "stop_tree", lambda process: None):
+    with _swap(engine, "_start_worker", start), _swap(engine, "stop_tree", lambda process: None):
         yield
 
 
@@ -594,7 +610,7 @@ def _engine_messages(directory):
     messages["progress.file_page"] = progress.file_progress(2, 5, progress.page_progress(3, 10, False))
     messages["progress.page_done"] = progress.page_progress(4, None, True)
     notes = []
-    with patch.object(capacity, "for_run", lambda config: (2, 4)), progress.observe(notes.append):
+    with _swap(capacity, "for_run", lambda config: (2, 4)), progress.observe(notes.append):
         engine.ocr_workers(Config())
     messages["progress.low_memory"] = notes[0]
 
@@ -602,28 +618,27 @@ def _engine_messages(directory):
     job = root / "job.json"
     result = root / "status.json"
     messages["timeout.none_left"] = _message(lambda: engine.run_worker(job, result, event, 0))
-    with patch.object(engine.time, "monotonic", side_effect=[0.0, 0.0, 10.0, 10.0, 10.0]), _fake_worker():
-        messages["timeout.before_first_page"] = _message(lambda: engine.run_worker(job, result, event, 5))
+    with _fake_worker():
+        messages["timeout.before_first_page"] = _message(lambda: engine.run_worker(job, result, event, 0.15))
     pages_seen = []
-    with patch.object(engine.time, "monotonic", side_effect=[0.0] + [0.0] * 2 + [10.0] * 4), \
-            _fake_worker(progress={"page": 3, "count": 2, "done": False}), progress.observe(pages_seen.append):
-        messages["timeout.page"] = _message(lambda: engine.run_worker(job, result, event, 5, progress_file=root / "progress.json",
+    with _fake_worker(progress={"page": 3, "count": 2, "done": False}), progress.observe(pages_seen.append):
+        messages["timeout.page"] = _message(lambda: engine.run_worker(job, result, event, 0.25, progress_file=root / "progress.json",
                                                                      page_total=9))
     messages["progress.worker_page"] = pages_seen[0] if pages_seen else ""
     with _fake_worker(code=1):
         messages["worker.failed"] = _message(lambda: engine.run_worker(job, result, event, 5))
-    with patch.object(engine, "run_worker", lambda *args, **kwargs: {"code": 2}):
+    with _swap(engine, "run_worker", lambda *args, **kwargs: {"code": 2}):
         messages["worker.engine_failed"] = _message(lambda: engine.run_process(["ocrmypdf"], root, "tesseract", event, 5))
         messages["worker.overlay_failed"] = _message(lambda: engine.compose_overlay(
             root / "in.pdf", root / "out.pdf", {1: None}, root, event, 10 ** 9, keep_output=False))
     overlay = _overlay_failure(root)
-    with patch.object(engine, "run_worker", lambda *args, **kwargs: overlay):
+    with _swap(engine, "run_worker", lambda *args, **kwargs: overlay):
         messages["worker.overlay_page"] = _message(lambda: engine.compose_overlay(
             root / "in.pdf", root / "out.pdf", {1: None}, root, event, 10 ** 9, keep_output=False))
     import io
 
     messages["publish.size_limit"] = _message(lambda: engine.copy_bounded(io.BytesIO(b"xx"), io.BytesIO(), 1, event))
-    with patch.object(engine, "_process_pdf", side_effect=ConfigurationError("[detail]")):
+    with _swap(engine, "_process_pdf", _raise(ConfigurationError("[detail]"))):
         messages["process.skipped"] = engine.process_pdf("/synthetic/scan.pdf", root, Config(), None, event).message
 
     tools = OcrToolchain("ready", "", engine="tesseract")
@@ -656,12 +671,14 @@ def _engine_messages(directory):
     messages["queue.changed"] = _message(lambda: store.expect_output("/synthetic/absent.pdf", "/synthetic/out.pdf", ""))
     for seconds in (12, 600, 9000):
         messages[f"timing.duration[{seconds}]"] = timing.duration_text(seconds)
-    with patch.object(recycle, "os", SimpleNamespace(name="posix")):
+    with _swap(recycle, "os", SimpleNamespace(name="posix")):
         messages["recycle.unavailable"] = recycle.availability(Path("/synthetic/scan.pdf"))[1]
-    with patch("document_search.pdf_audit.engine.network_path", lambda path: True):
-        with patch.object(recycle, "recycle_root", lambda source: None):
+    from .pdf_audit import engine as audit_engine
+
+    with _swap(audit_engine, "network_path", lambda path: True):
+        with _swap(recycle, "recycle_root", lambda source: None):
             messages["recycle.share_missing"] = recycle.availability(Path("/synthetic/scan.pdf"))[1]
-        with patch.object(recycle, "recycle_root", lambda source: Path("/synthetic/#recycle")):
+        with _swap(recycle, "recycle_root", lambda source: Path("/synthetic/#recycle")):
             messages["recycle.share"] = recycle.availability(Path("/synthetic/scan.pdf"))[1]
     messages["entry.confirmation_plain"] = entry.confirmation(
         (), Config(), engine="[engine]", language="[languages]", mode="auto", mode_label="[mode]", replace_source=False)
@@ -726,8 +743,8 @@ def _flow_messages(root):
                                     **settings)
         messages[f"flow[{case}]"] = result.message.replace(str(root), "[path]")
 
-    with patch.object(capacity, "for_run", lambda config: (1, 1)), \
-            patch.object(timing, "record", lambda *args, **kwargs: None):
+    with _swap(capacity, "for_run", lambda config: (1, 1)), \
+            _swap(timing, "record", lambda *args, **kwargs: None):
         for case, (options, checked) in cases.items():
             run(case, options, checked)
         run("weak", {}, scan, sidecar="")
@@ -773,9 +790,9 @@ def _discovery_messages():
 
     messages = {}
     config = Config(ocr_languages="deu+eng+fra")
-    with patch.object(discovery, "find_tool", lambda name, configured="": None):
+    with _swap(discovery, "find_tool", lambda name, configured="": None):
         messages["discovery.ocr_missing"] = discovery._probe(config).message
-    with patch.object(discovery, "find_tool", lambda name, configured="": "/synthetic/ocrmypdf" if name == "ocrmypdf" else None):
+    with _swap(discovery, "find_tool", lambda name, configured="": "/synthetic/ocrmypdf" if name == "ocrmypdf" else None):
         messages["discovery.tesseract_missing"] = discovery._probe(config).message
     outputs = {
         ("ocrmypdf", "--version"): "17.13.0\n",
@@ -788,19 +805,21 @@ def _discovery_messages():
     def capture(command, env, cancelled):
         return outputs[(Path(command[0]).name, command[1])]
 
-    with patch.object(discovery, "find_tool", lambda name, configured="": "/synthetic/" + name), \
-            patch.object(discovery, "capture", capture), patch.object(discovery.os, "name", "posix"):
-        messages["discovery.language_missing"] = discovery._probe(config).message
-        messages["discovery.ready"] = discovery._probe(Config()).message
+    with _swap(discovery, "find_tool", lambda name, configured="": "/synthetic/" + name), \
+            _swap(discovery, "capture", capture):
+        messages["discovery.language_missing"] = discovery._probe(config, isolated=True).message
+        messages["discovery.ready"] = discovery._probe(Config(), isolated=True).message
         outputs[("ocrmypdf", "--help")] = ""
-        messages["discovery.broken"] = discovery._probe(Config()).message
+        messages["discovery.broken"] = discovery._probe(Config(), isolated=True).message
 
     @contextmanager
     def busy(*names):
         raise ConfigurationError("busy")
         yield
 
-    with patch("document_search.tool_usage.using", busy):
+    from . import tool_usage
+
+    with _swap(tool_usage, "using", busy):
         messages["discovery.busy"] = discovery.probe_tesseract(Config()).message
 
     class Probe:
@@ -825,7 +844,7 @@ def _discovery_messages():
 
     def paddle_probe(info):
         provider = SimpleNamespace(probe=lambda event, updates=False: info)
-        with patch.object(paddle_runtime, "PaddleProvider", lambda config: provider):
+        with _swap(paddle_runtime, "PaddleProvider", lambda config: provider):
             return engines.Paddle().probe(Config(ocr_engine="paddleocr", ocr_languages="deu+fra"), threading.Event()).message
 
     messages["engines.paddle_unavailable"] = paddle_probe(ToolInfo("paddleocr", status="[status]", message="[message]"))
@@ -969,9 +988,8 @@ def ocr_texts(*, inspect=None):
     from .ui.message_dialog import MessageBox
 
     with TemporaryDirectory() as directory, ExitStack() as stack:
-        stack.enter_context(patch.object(MessageBox, "question", recorder.question))
-        stack.enter_context(patch.object(MessageBox, "information", recorder.information))
-        stack.enter_context(patch.dict(os.environ, {"LOCALAPPDATA": directory}))
+        stack.enter_context(_swap(MessageBox, "question", recorder.question))
+        stack.enter_context(_swap(MessageBox, "information", recorder.information))
 
         def capture(name, root):
             root.setFont(QFont("Sans Serif", 10))
