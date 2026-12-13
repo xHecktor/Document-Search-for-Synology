@@ -14,6 +14,10 @@ from scripts.uebersetzung_zaehlung import ELEMENTE, Zaehler, aufrufname, kit_nam
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tests/translation_guard_baseline.json"
 QT_APPLICATIONS = {"QCoreApplication", "QGuiApplication", "QApplication"}
+# Not part of the app: no translation, not counted.
+EXCLUDED = {
+    "document_search/ui/kit/gallery.py": "developer gallery of kit elements (python -m), not shipped or reachable in the app",
+}
 
 
 def identifier(node):
@@ -73,6 +77,8 @@ def scan():
         if path.name.startswith("testlauf") and path.parent == ROOT / "document_search":
             continue
         relative = path.relative_to(ROOT).as_posix()
+        if relative in EXCLUDED:
+            continue
         source = path.read_text(encoding="utf-8-sig")
         tree = ast.parse(source)
         counter = Zaehler(widgets)

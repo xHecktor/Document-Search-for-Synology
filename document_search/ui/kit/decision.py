@@ -7,13 +7,17 @@ liefert alle Antworten als ``dict``; Passwörter werden dabei aus den Feldern
 gelöscht und nirgends gespeichert.
 """
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtWidgets import QDialog, QSizePolicy, QVBoxLayout, QWidget
 
 from . import tokens
 from .layout import ButtonRow, ScrollPane, Section
 from .views import ListWidget, RadioGroup
 from .widgets import Button, CheckBox, Hint, TextField
+
+
+class KitTexts(QObject):
+    pass
 
 
 def _follow_text(widget):
@@ -96,7 +100,9 @@ class DecisionSection(Section):
 
     def details(self, title, lines, rows=6):
         """Aufklappbare Liste (eingeklappt), z. B. betroffene Dateien."""
-        box = Section(f'{title} ({len(lines)})' if title and not title.rstrip().endswith(')') else title,
+        heading = (KitTexts.tr('%1 (%2)').replace('%1', title).replace('%2', str(len(lines)))
+                   if title and not title.rstrip().endswith(')') else title)
+        box = Section(heading,
                       collapsible=True, expanded=False, flat=True)
         box.layout().setContentsMargins(0, tokens.SPACE_S, 0, 0)
         box.toggled.connect(lambda _expanded: self._dialog.fit())
@@ -117,8 +123,10 @@ class DecisionDialog(QDialog):
     darüber Bildlauf im Inhalt; Knöpfe bleiben sichtbar.
     """
 
-    def __init__(self, title, text='', parent=None, *, accept='OK', reject='Abbrechen', width=640):
+    def __init__(self, title, text='', parent=None, *, accept=None, reject=None, width=640):
         super().__init__(parent)
+        accept = KitTexts.tr('OK') if accept is None else accept
+        reject = KitTexts.tr('Cancel') if reject is None else reject
         self.setWindowTitle(title)
         self.setModal(True)
         self._fields = {}

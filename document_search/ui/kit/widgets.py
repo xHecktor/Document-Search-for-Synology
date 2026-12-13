@@ -2,7 +2,7 @@
 
 import functools
 
-from PySide6.QtCore import QEvent, QRect, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QAction, QFont, QGuiApplication, QIcon, QKeySequence, QPainter
 from PySide6.QtWidgets import (QAbstractSpinBox, QButtonGroup, QCheckBox, QComboBox, QDateEdit,
                                QDateTimeEdit, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit,
@@ -10,6 +10,10 @@ from PySide6.QtWidgets import (QAbstractSpinBox, QButtonGroup, QCheckBox, QCombo
 
 from . import icons, tokens
 from .style import control_sheet, font, refresh, styled
+
+
+class KitTexts(QObject):
+    pass
 
 # Zeichen ohne Glyphe in Segoe UI: Windows sucht beim ersten Gebrauch eine Ersatzschrift,
 # rund 400 ms im GUI-Thread (Labor ``wortzeile_probe.py``, 01.12.2026; Hänger 875 ms in
@@ -168,7 +172,8 @@ class Link(QLabel):
         from html import escape
         p = tokens.palette(self)
         color = p.accent_line if self.isEnabled() else p.muted
-        QLabel.setText(self, f'<a href="#" style="color:{color};text-decoration:underline;">{escape(self._text)}</a>')
+        markup = f'<a href="#" style="color:{color};text-decoration:underline;">{escape(self._text)}</a>'
+        QLabel.setText(self, markup)
 
     def keyPressEvent(self, event):
         if event.key() in (Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.isEnabled():
@@ -230,10 +235,11 @@ class ChoiceLink(Link):
         extra = getattr(self, '_extra', '')
         badge = (f'<span style="font-style:normal;font-weight:{tokens.WEIGHT_BOLD};font-size:{tokens.FONT_SMALL - 1}px;'
                  f'color:{p.text};background:{p.selection};">&nbsp;{escape(extra)}&nbsp;</span>') if extra else ''
-        QLabel.setText(self, f'<a href="#" style="color:{color};font-weight:{weight};font-style:{style};'
-                             f'text-decoration:none;border-bottom:1px dotted {color};">{escape(self._text)}</a>{badge}'
-                             f'<a href="#" style="color:{color};text-decoration:none;"><span style="font-style:normal;'
-                             f'font-weight:normal;">&nbsp;{menu_mark(color)}</span></a>')
+        markup = (f'<a href="#" style="color:{color};font-weight:{weight};font-style:{style};'
+                  f'text-decoration:none;border-bottom:1px dotted {color};">{escape(self._text)}</a>{badge}'
+                  f'<a href="#" style="color:{color};text-decoration:none;"><span style="font-style:normal;'
+                  f'font-weight:normal;">&nbsp;{menu_mark(color)}</span></a>')
+        QLabel.setText(self, markup)
 
 class IconButton(QToolButton):
     """Symbolknopf 28 × 28 mit Liniensymbol 16 px. Beschriftung ist Pflicht."""
@@ -578,7 +584,8 @@ class StatusLine(QWidget):
         self.detail.setText(detail)
         self.detail.setToolTip(detail)
         self.detail.setVisible(bool(detail))
-        self.setAccessibleName(f'{word}, {detail}' if detail else word)
+        name = f'{word}, {detail}' if detail else word
+        self.setAccessibleName(name)
         self.kit_refresh()
 
     def set_detail_tone(self, tone=None):
@@ -952,7 +959,8 @@ class Chip(QWidget):
         row.addWidget(self.label)
         self.remove_button = None
         if removable:
-            self.remove_button = IconButton('close', f'{text} entfernen', self, size=tokens.HEIGHT_CHIP - 4)
+            self.remove_button = IconButton('close', KitTexts.tr('Remove %1').replace('%1', text), self,
+                                            size=tokens.HEIGHT_CHIP - 4)
             self.remove_button.setIconSize(QSize(12, 12))
             self.remove_button.clicked.connect(self.removed)
             row.addWidget(self.remove_button)
@@ -1136,9 +1144,9 @@ class PathLabel(QLabel):
 
     def _menu(self, position):
         menu = QMenu(self)
-        menu.addAction('Pfad kopieren', lambda: QGuiApplication.clipboard().setText(self.full_path))
+        menu.addAction(KitTexts.tr('Copy path'), lambda: QGuiApplication.clipboard().setText(self.full_path))
         if self.hasSelectedText():
-            menu.addAction('Auswahl kopieren', self.copy_selection)
+            menu.addAction(KitTexts.tr('Copy selection'), self.copy_selection)
         menu.exec(self.mapToGlobal(position))
 
 
@@ -1161,7 +1169,8 @@ class ExampleBox(QWidget):
 
     def set_text(self, text):
         self.value.set_path(text)
-        self.setAccessibleName(f'{self.prefix.text()} {text}')
+        name = f'{self.prefix.text()} {text}'
+        self.setAccessibleName(name)
 
     def text(self):
         return self.value.path()
@@ -1363,7 +1372,7 @@ class SizeField(QWidget):
         self.amount = DecimalField(0, maximum_bytes / 1000, 0, decimals=2, width=tokens.NUMBER_FIELD)
         self.unit = Choice([(name, factor) for name, factor in self.UNITS])
         self.unit.setCurrentIndex(next(i for i, (name, _) in enumerate(self.UNITS) if name == unit))
-        self.unit.setAccessibleName('Einheit')
+        self.unit.setAccessibleName(KitTexts.tr('Unit'))
         row.addWidget(self.amount)
         row.addWidget(self.unit)
         row.addStretch(1)
@@ -1441,7 +1450,8 @@ class Choice(QComboBox):
         base = item.data(Qt.ItemDataRole.UserRole + 1) or item.text()
         item.setData(base, Qt.ItemDataRole.UserRole + 1)
         item.setEnabled(bool(enabled))
-        item.setText(base if enabled or not note else f'{base} {note}')
+        label = base if enabled or not note else f'{base} {note}'
+        item.setText(label)
         item.setToolTip('' if enabled else note)
         if not enabled and self.currentIndex() == index:
             free = next((i for i in range(self.count()) if self.model().item(i).isEnabled()), -1)
@@ -1658,7 +1668,7 @@ class CheckRow(QWidget):
         self.checkbox.toggled.connect(self.toggled)
         self.count = Hint('', self)
         self.count.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        self.arrow = IconButton('chevron-right', f'{text} aufklappen', self)
+        self.arrow = IconButton('chevron-right', KitTexts.tr('Expand %1').replace('%1', text), self)
         self.arrow.clicked.connect(lambda: self.set_expanded(not self._expanded))
         row.addWidget(self.checkbox, 1)
         row.addWidget(self.count)
@@ -2002,8 +2012,9 @@ class SplitButton(QFrame):
         self._text = text
         self.main.setText('' if self._compact else text)
         self.main.setAccessibleName(text)
-        self.arrow.setAccessibleName(f'Weitere Wege: {text}')
-        self.arrow.setToolTip(f'Weitere Wege: {text}')
+        more = KitTexts.tr('More options: %1').replace('%1', text)
+        self.arrow.setAccessibleName(more)
+        self.arrow.setToolTip(more)
         self._tooltip()
         self.updateGeometry()
 
@@ -2172,7 +2183,8 @@ class AccountTag(QFrame):
         self.account = color if color in tokens.ACCOUNT_COLOR_KEYS else 'grau'
         self.name, self.nas = name, nas
         self.label.setText(name + (f' · {nas}' if nas else ''))
-        self.setAccessibleName(f'Konto {name}' + (f' auf {nas}' if nas else ''))
+        self.setAccessibleName(KitTexts.tr('Account %1 on %2').replace('%1', name).replace('%2', nas) if nas
+                               else KitTexts.tr('Account %1').replace('%1', name))
         self.kit_refresh()
 
     def kit_style(self, p):
@@ -2199,7 +2211,7 @@ class AccountButton(StatusButton):
     def set_account(self, name, color):
         self.account = color if color in tokens.ACCOUNT_COLOR_KEYS else 'grau'
         self.setText(name)
-        self.setAccessibleName(f'Konto {name}')
+        self.setAccessibleName(KitTexts.tr('Account %1').replace('%1', name))
         self.update()
         self.updateGeometry()
 
@@ -2267,7 +2279,7 @@ class ColorChoice(QWidget):
         self._focus = self.keys.index(self._value)
         self.taken = set(taken)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setAccessibleName('Kontofarbe')
+        self.setAccessibleName(KitTexts.tr('Account color'))
         self.setFixedHeight(tokens.HEIGHT_CONTROL)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.setMouseTracking(True)
@@ -2393,8 +2405,10 @@ class Rating(QWidget):
         self.changed.emit(value)
 
     def _describe(self):
-        self.setAccessibleName(f'Bewertung: {self._value} von {self.maximum}')
-        self.setToolTip(f'{self._value} von {self.maximum} Sternen' if self._value else 'Keine Bewertung')
+        value, maximum = str(self._value), str(self.maximum)
+        self.setAccessibleName(KitTexts.tr('Rating: %1 of %2').replace('%1', value).replace('%2', maximum))
+        self.setToolTip(KitTexts.tr('%1 of %2 stars').replace('%1', value).replace('%2', maximum) if self._value
+                        else KitTexts.tr('No rating'))
 
     def sizeHint(self):
         return QSize(self.maximum * (self.STAR + self.GAP) - self.GAP + 4, self.height() or tokens.HEIGHT_CHIP)
@@ -2577,7 +2591,11 @@ class SearchField(TextField):
     word_replaced = Signal(int, int, str, str)
     replacement_reverted = Signal(int, int, str)
     PAUSE_MS = 600
-    CHANGED_TIP = 'getippt: „{typed}“ · Strg+Z oder Klick: zurück'
+
+    @staticmethod
+    def changed_tip(typed):
+        #: %1 is the word as the user typed it before the automatic correction.
+        return KitTexts.tr('typed: “%1” · Ctrl+Z or click: undo').replace('%1', typed)
 
     def __init__(self, text='', parent=None, *, placeholder='', width=None):
         from PySide6.QtCore import QTimer
@@ -2892,7 +2910,7 @@ class SearchField(TextField):
 
     def set_changed_marks(self, ranges):
         """Ersetzte Wörter fein gepunktet unterstreichen: ``[(start, end, getippt), …]``;
-        gilt nur, solange der Text dort gleich bleibt. Tooltip ``CHANGED_TIP``."""
+        gilt nur, solange der Text dort gleich bleibt. Tooltip ``changed_tip``."""
         self._gui_thread('set_changed_marks')
         text = self.text()
         self._changed = tuple((int(a), int(b), text[int(a):int(b)], typed) for a, b, typed in ranges)
@@ -2932,7 +2950,7 @@ class SearchField(TextField):
             hit = self.changed_at(event.pos())
             if hit is not None:
                 from PySide6.QtWidgets import QToolTip
-                QToolTip.showText(event.globalPos(), self.CHANGED_TIP.format(typed=hit[2]), self)
+                QToolTip.showText(event.globalPos(), self.changed_tip(hit[2]), self)
                 return True
         return super().event(event)
 
@@ -3248,8 +3266,9 @@ class _WordLink(ChoiceLink):
                  f'color:{p.text};background:{p.selection};">&nbsp;{escape(extra)}&nbsp;</span>') if extra else ''
         arrow = '' if kind == 'plain' else (f'<a href="#" style="color:{color};text-decoration:none;">'
                                             f'&nbsp;{menu_mark(color)}</a>')
-        QLabel.setText(self, f'<a href="#" style="color:{color};font-weight:{weight};text-decoration:none;{line}">'
-                             f'{escape(self._text)}</a>{badge}{arrow}')
+        markup = (f'<a href="#" style="color:{color};font-weight:{weight};text-decoration:none;{line}">'
+                  f'{escape(self._text)}</a>{badge}{arrow}')
+        QLabel.setText(self, markup)
 
     def paintEvent(self, event):
         super().paintEvent(event)
@@ -3496,8 +3515,9 @@ class WordLine(QWidget):
     MESSAGE_KINDS = ('notice', 'error')
     NON_WORD_KINDS = ('syntax', 'function') + MESSAGE_KINDS
 
-    def __init__(self, label='Gesucht wird:', parent=None, *, separator='·', max_lines=None):
+    def __init__(self, label=None, parent=None, *, separator='·', max_lines=None):
         super().__init__(parent)
+        label = KitTexts.tr('Searching for:') if label is None else label
         self.label = Hint(label, self, wrap=False)
         self.scope = ElidedLabel('', self)
         self.scope.setProperty('muted', True)

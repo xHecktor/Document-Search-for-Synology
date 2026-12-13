@@ -260,7 +260,7 @@ class LayoutTests(unittest.TestCase):
     def test_step_card(self):
         card = kit.StepCard(3, 'Ablage wählen', 'Wohin die PDFs gehen')
         footer = card.set_footer([kit.Button('Zurück'), kit.Button('Übergeben', primary=True)])
-        self.assertEqual(card.badge.accessibleName(), 'Schritt 3')
+        self.assertEqual(card.badge.accessibleName(), 'Step 3')
         self.assertEqual(card.badge.width(), tokens.STEP_BADGE)
         self.assertIs(card.content.itemAt(0).widget(), card.subtitle)
         self.assertIs(card.content.itemAt(card.content.count() - 1).widget(), footer)
@@ -1227,7 +1227,7 @@ class Sichtung0399Tests(unittest.TestCase):
         self.assertIs(button.menu(), menu)
         self.assertEqual(button.height(), kit.tokens.HEIGHT_CONTROL)
         self.assertEqual(button.main.text(), 'Öffnen')
-        self.assertEqual(button.arrow.accessibleName(), 'Weitere Wege: Öffnen')
+        self.assertEqual(button.arrow.accessibleName(), 'More options: Öffnen')
         with self.assertRaises(ValueError):
             kit.SplitButton('folder', '')
 

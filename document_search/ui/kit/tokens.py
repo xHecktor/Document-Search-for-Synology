@@ -7,6 +7,12 @@ dass beide Stellen übereinstimmen, solange ``theme.py`` noch existiert.
 
 from dataclasses import dataclass, fields
 
+from PySide6.QtCore import QObject
+
+
+class KitTexts(QObject):
+    pass
+
 from PySide6.QtGui import QColor, QPalette
 
 # Abstände (logische Pixel). Andere Werte sind im Baukasten nicht vorgesehen.
@@ -137,14 +143,14 @@ ATTENTION_PRESSED = '#6b4b00'    # Fläche gedrückt
 # damit die Farbe in hell und dunkel lesbar bleibt. Reihenfolge = Vorgabe für
 # neue Konten. Kontrast zur Kartenfläche jeweils mindestens 3:1.
 ACCOUNT_COLORS = (
-    ('blau', 'Blau', '#1f6fb2', '#7fb8ee'),
-    ('gruen', 'Grün', '#2b7a3d', '#86d69a'),
+    ('blau', 'Blue', '#1f6fb2', '#7fb8ee'),
+    ('gruen', 'Green', '#2b7a3d', '#86d69a'),
     ('orange', 'Orange', '#b85c00', '#ffb366'),
-    ('violett', 'Violett', '#7445a8', '#c4a2f0'),
-    ('rot', 'Rot', '#b3261e', '#ff9e94'),
-    ('tuerkis', 'Türkis', '#00747a', '#6fd6d6'),
-    ('braun', 'Braun', '#7a5230', '#d6b08a'),
-    ('grau', 'Grau', '#5c6670', '#b8c2cc'),
+    ('violett', 'Violet', '#7445a8', '#c4a2f0'),
+    ('rot', 'Red', '#b3261e', '#ff9e94'),
+    ('tuerkis', 'Turquoise', '#00747a', '#6fd6d6'),
+    ('braun', 'Brown', '#7a5230', '#d6b08a'),
+    ('grau', 'Gray', '#5c6670', '#b8c2cc'),
 )
 ACCOUNT_COLOR_KEYS = tuple(key for key, *_ in ACCOUNT_COLORS)
 
@@ -156,7 +162,12 @@ def account_color(widget, key):
 
 
 def account_color_name(key):
-    return next((name for item_key, name, *_ in ACCOUNT_COLORS if item_key == key), 'Grau')
+    names = {
+        'blau': KitTexts.tr('Blue'), 'gruen': KitTexts.tr('Green'), 'orange': KitTexts.tr('Orange'),
+        'violett': KitTexts.tr('Violet'), 'rot': KitTexts.tr('Red'), 'tuerkis': KitTexts.tr('Turquoise'),
+        'braun': KitTexts.tr('Brown'), 'grau': KitTexts.tr('Gray'),
+    }
+    return names.get(key, names['grau'])
 
 
 def next_account_color(used):

@@ -6,7 +6,7 @@ Bestehender Code und Testlauf-Abfragen (``findChildren(QProgressBar)``)
 funktionieren deshalb unverändert, wenn ein Fenster umgestellt wird.
 """
 
-from PySide6.QtCore import QEvent, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QFont, QFontMetrics, QPainter, QPalette, QPen
 from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QListView, QListWidget, QListWidgetItem, QPlainTextEdit,
                                QHBoxLayout, QProgressBar, QRadioButton, QSizePolicy, QStackedWidget, QStyle,
@@ -15,6 +15,10 @@ from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QListView, QList
 from . import tokens
 from .style import font, styled
 from .table import KitDelegate
+
+
+class KitTexts(QObject):
+    pass
 
 
 # ---------------------------------------------------------------- Fortschritt
@@ -414,7 +418,7 @@ class StepList(ListWidget):
     def __init__(self, steps, parent=None):
         super().__init__(parent, row_height=tokens.HEIGHT_ROW)
         self.setFixedWidth(tokens.STEP_LIST_WIDTH)
-        self.setAccessibleName('Schritte')
+        self.setAccessibleName(KitTexts.tr('Steps'))
         self.setItemDelegate(_StepListDelegate(self))
         for name in steps:
             item = QListWidgetItem(name)
@@ -724,7 +728,7 @@ class StartScreen(QWidget):
     def __init__(self, name, version, *, icon=None, steps=3, stall_after=15.0, hint='', parent=None):
         from PySide6.QtWidgets import QLabel
         super().__init__(parent, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window)
-        self.setWindowTitle(f'{name} wird gestartet')
+        self.setWindowTitle(KitTexts.tr('Starting %1').replace('%1', name))
         if icon is not None:
             self.setWindowIcon(icon)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
@@ -766,7 +770,7 @@ class StartScreen(QWidget):
         # Q-c: Platz für den längsten Zähler reservieren; der Text wächst jede
         # Sekunde und darf weder abgeschnitten werden noch das Layout verschieben.
         self.counter.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        self.counter.setMinimumWidth(self.counter.fontMetrics().horizontalAdvance('Schritt 9 von 9 · 999 s') + 2)
+        self.counter.setMinimumWidth(self.counter.fontMetrics().horizontalAdvance(self._counter_text(9, 9, 999)) + 2)
         line.addWidget(self.status, 1)
         line.addWidget(self.counter)
         column.addLayout(line)
@@ -844,10 +848,18 @@ class StartScreen(QWidget):
         self._paint_progress()
         silent = now - self._last_beat
         if silent >= self.stall_after:
-            self.stall.setText(f'Keine Rückmeldung seit {int(silent)} s; das Programm hängt möglicherweise.')
+            self.stall.setText(KitTexts.tr('No response for %1 s; the program may have stopped responding.')
+                               .replace('%1', str(int(silent))))
             self.stall.setVisible(True)
 
     def _paint_progress(self):
         self.bar.setValue(int(round(self._shown * 1000)))
         elapsed = int(self._now() - self._started) if self._started is not None else 0
-        self.counter.setText(f'Schritt {self._index} von {self.steps} · {elapsed} s' if self._index else f'{elapsed} s')
+        self.counter.setText(self._counter_text(self._index, self.steps, elapsed))
+
+    @staticmethod
+    def _counter_text(index, steps, elapsed):
+        if not index:
+            return KitTexts.tr('%1 s').replace('%1', str(elapsed))
+        return (KitTexts.tr('Step %1 of %2 · %3 s').replace('%1', str(index)).replace('%2', str(steps))
+                .replace('%3', str(elapsed)))

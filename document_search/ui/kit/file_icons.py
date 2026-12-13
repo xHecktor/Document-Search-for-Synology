@@ -6,30 +6,34 @@ Merkmale auch bei 16 px erkennbar bleiben. Farben je Art für hell und dunkel;
 Papier und Linie aus den Tokens.
 """
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QObject, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 
 from . import tokens
 
+
+class KitTexts(QObject):
+    pass
+
 KINDS = {
     'pdf': ('PDF', ('pdf',)),
-    'word': ('Textdokument', ('doc', 'docx', 'docm', 'dot', 'dotx', 'odt', 'rtf', 'pages', 'wpd')),
-    'sheet': ('Tabelle', ('xls', 'xlsx', 'xlsm', 'xlsb', 'ods', 'csv', 'tsv', 'numbers')),
-    'slides': ('Präsentation', ('ppt', 'pptx', 'pptm', 'pps', 'ppsx', 'odp', 'key')),
+    'word': ('Document', ('doc', 'docx', 'docm', 'dot', 'dotx', 'odt', 'rtf', 'pages', 'wpd')),
+    'sheet': ('Spreadsheet', ('xls', 'xlsx', 'xlsm', 'xlsb', 'ods', 'csv', 'tsv', 'numbers')),
+    'slides': ('Presentation', ('ppt', 'pptx', 'pptm', 'pps', 'ppsx', 'odp', 'key')),
     'text': ('Text', ('txt', 'md', 'log', 'ini', 'cfg', 'conf', 'nfo')),
-    'image': ('Bild', ('jpg', 'jpeg', 'png', 'gif', 'bmp', 'tif', 'tiff', 'webp', 'heic', 'heif',
+    'image': ('Image', ('jpg', 'jpeg', 'png', 'gif', 'bmp', 'tif', 'tiff', 'webp', 'heic', 'heif',
                        'svg', 'raw', 'cr2', 'cr3', 'nef', 'arw', 'dng', 'orf', 'rw2', 'psd', 'ico')),
     'video': ('Video', ('mp4', 'm4v', 'mkv', 'avi', 'mov', 'wmv', 'mpg', 'mpeg', 'ts', 'm2ts', 'webm', '3gp', 'flv')),
     'audio': ('Audio', ('mp3', 'flac', 'wav', 'ogg', 'oga', 'opus', 'm4a', 'aac', 'wma', 'aiff', 'mid', 'midi')),
-    'archive': ('Archiv', ('zip', '7z', 'rar', 'tar', 'gz', 'tgz', 'bz2', 'xz', 'iso', 'cab')),
-    'code': ('Quelltext', ('py', 'js', 'ts', 'java', 'c', 'h', 'cpp', 'cs', 'go', 'rs', 'php', 'rb', 'sh',
+    'archive': ('Archive', ('zip', '7z', 'rar', 'tar', 'gz', 'tgz', 'bz2', 'xz', 'iso', 'cab')),
+    'code': ('Source code', ('py', 'js', 'ts', 'java', 'c', 'h', 'cpp', 'cs', 'go', 'rs', 'php', 'rb', 'sh',
                            'ps1', 'bat', 'cmd', 'json', 'xml', 'yaml', 'yml', 'sql', 'css', 'toml')),
-    'web': ('Webseite', ('htm', 'html', 'xhtml', 'mht', 'mhtml', 'url', 'webloc')),
-    'mail': ('E-Mail', ('eml', 'msg', 'mbox', 'vcf', 'ics')),
-    'book': ('E-Book', ('epub', 'mobi', 'azw', 'azw3', 'djvu', 'cbz', 'cbr')),
-    'program': ('Programm', ('exe', 'msi', 'dll', 'apk', 'dmg', 'pkg', 'deb', 'appx', 'msix')),
-    'file': ('Datei', ()),
-    'folder': ('Ordner', ()),
+    'web': ('Web page', ('htm', 'html', 'xhtml', 'mht', 'mhtml', 'url', 'webloc')),
+    'mail': ('Email', ('eml', 'msg', 'mbox', 'vcf', 'ics')),
+    'book': ('E-book', ('epub', 'mobi', 'azw', 'azw3', 'djvu', 'cbz', 'cbr')),
+    'program': ('Program', ('exe', 'msi', 'dll', 'apk', 'dmg', 'pkg', 'deb', 'appx', 'msix')),
+    'file': ('File', ()),
+    'folder': ('Folder', ()),
 }
 _BY_EXTENSION = {ext: kind for kind, (_, extensions) in KINDS.items() for ext in extensions}
 
@@ -51,7 +55,15 @@ def file_kind(extension, *, is_dir=False):
 
 
 def kind_label(kind):
-    return KINDS[kind][0]
+    labels = {
+        'pdf': KitTexts.tr('PDF'), 'word': KitTexts.tr('Document'), 'sheet': KitTexts.tr('Spreadsheet'),
+        'slides': KitTexts.tr('Presentation'), 'text': KitTexts.tr('Text'), 'image': KitTexts.tr('Image'),
+        'video': KitTexts.tr('Video'), 'audio': KitTexts.tr('Audio'), 'archive': KitTexts.tr('Archive'),
+        'code': KitTexts.tr('Source code'), 'web': KitTexts.tr('Web page'), 'mail': KitTexts.tr('Email'),
+        'book': KitTexts.tr('E-book'), 'program': KitTexts.tr('Program'), 'file': KitTexts.tr('File'),
+        'folder': KitTexts.tr('Folder'),
+    }
+    return labels[kind]
 
 
 def _hue(kind, dark):

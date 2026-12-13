@@ -134,7 +134,8 @@ class StartbildProzessTests(unittest.TestCase):
                                  text=True, timeout=30, check=True).stdout.split()
         own = [name for name in modules if name.startswith('document_search')]
         self.assertTrue(all(name in ('document_search', 'document_search.ui', 'document_search.startbild',
-                                     'document_search.ui.startbild_fenster') or name.startswith('document_search.ui.kit')
+                                     'document_search.ui.startbild_fenster', 'document_search.i18n_language')
+                            or name.startswith('document_search.ui.kit')
                             for name in own), own)
         qt = {name for name in modules if name.startswith('PySide6.Qt')}
         self.assertEqual(qt, {'PySide6.QtCore', 'PySide6.QtGui', 'PySide6.QtWidgets'})
