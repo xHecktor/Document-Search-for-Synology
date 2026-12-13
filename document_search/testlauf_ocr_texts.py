@@ -59,6 +59,7 @@ def _portable(text):
     """Write synthetic Windows paths the way the reference shows them."""
     if os.name != "nt" or not isinstance(text, str):
         return text
+    text = text.replace(SYNTHETIC, "/synthetic")
     return _WINDOWS_PATH.sub(lambda match: re.sub(r"^(?:[A-Za-z]:)?\\synthetic", "/synthetic", match[0]).replace("\\", "/"), text)
 
 
@@ -66,6 +67,7 @@ def _path_replacements(root, directory):
     """Pairs for the widget collector, found in the texts the root currently shows."""
     pairs = {directory: "[path]"}
     if os.name == "nt":
+        pairs[SYNTHETIC] = "/synthetic"
         from PySide6.QtWidgets import QAbstractButton, QPlainTextEdit, QTextEdit
 
         values = []
