@@ -15,6 +15,9 @@ Wortprüfungen bis zu 400 ms Zeit. Enter schließt die Eingabe ab und wartet
 ebenfalls bis zu 400 ms. Eindeutige Korrekturen können so vor dem Suchstart
 übernommen werden. Spätere Vorschläge stehen im Menü des Worts.
 
+Tippst du während dieser Wartezeit weiter, startet die Suche am Ende der
+Wartezeit mit dem aktuellen Text. Mit Escape kannst du den Start abbrechen.
+
 ## Suchsprache
 
 | Eingabe | Bedeutung |
