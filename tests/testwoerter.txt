@@ -3936,6 +3936,7 @@ relaunched
 releases
 relevanz
 reliable
+reliably
 relieve
 remain
 removal
@@ -4352,6 +4353,7 @@ spielraum
 spies
 splithandle
 splitters
+splitting
 sprachenauswahl
 sprachkürzel
 sprachmodell

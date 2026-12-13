@@ -97,9 +97,9 @@ class ResourcesAndStatus(unittest.TestCase):
         case=ocr_fixture.OcrToolTests();case.setUp()
         try:
             case.managed=False;info=case.provider().probe(case.event)
-            self.assertEqual(info.status,'Update nicht prüfbar');self.assertNotIn('defekt',info.status.casefold())
-            checks=dict(info.checks);self.assertEqual(checks['Ausführbarkeit'],'Bestätigt');self.assertEqual(checks['Version'],'Vorhanden')
-            self.assertIn('vorhanden',checks['Sprachpakete']);self.assertEqual(checks['Installationsherkunft'],'Nicht sicher zuordenbar')
+            self.assertEqual(info.status,'Update not checkable');self.assertNotIn('broken',info.status.casefold())
+            checks=dict(info.checks);self.assertEqual(checks['Executability'],'Confirmed');self.assertEqual(checks['Version'],'Present')
+            self.assertIn('present',checks['Language packs']);self.assertEqual(checks['Installation origin'],'Cannot be assigned reliably')
             case.corrupt={'tess'};info=case.provider().probe(case.event)
-            self.assertEqual(dict(info.checks)['Version'],'Nicht bestätigt');self.assertEqual(dict(info.checks)['Ausführbarkeit'],'Bestätigt')
+            self.assertEqual(dict(info.checks)['Version'],'Not confirmed');self.assertEqual(dict(info.checks)['Executability'],'Confirmed')
         finally:case.doCleanups()
