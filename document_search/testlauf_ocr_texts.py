@@ -693,6 +693,7 @@ def _engine_messages(directory):
 
 def _flow_messages(root):
     """OCR results for one synthetic PDF, with a scripted analysis and recognizer."""
+    from . import diagnostics
     from .config.settings import Config
     from .ocr import capacity, engine, timing
     from .ocr.discovery import OcrToolchain
@@ -748,8 +749,11 @@ def _flow_messages(root):
                                     **settings)
         messages[f"flow[{case}]"] = result.message.replace(str(root), "[path]")
 
+    # flow[unexpected] raises on purpose. Its failure must not reach the real
+    # diagnostics (log, RECENT_ERRORS), where Testlauf counts it as a surface error.
     with _swap(capacity, "for_run", lambda config: (1, 1)), \
-            _swap(timing, "record", lambda *args, **kwargs: None):
+            _swap(timing, "record", lambda *args, **kwargs: None), \
+            _swap(diagnostics, "failure", lambda kind, exc, **values: None):
         for case, (options, checked) in cases.items():
             run(case, options, checked)
         run("weak", {}, scan, sidecar="")

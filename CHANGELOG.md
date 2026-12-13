@@ -10,6 +10,7 @@ repository; its history is not published.
 - Give external tools stable state, action and source keys, so program logic no longer compares displayed texts.
 - Add OCR text comparisons and pseudo-language checks to Testlauf.
 - Rebuild the OCR language list only after a check box change has finished, so the clicked item is not destroyed while Qt still uses it.
+- Keep the synthetic error cases of the OCR text snapshot out of the diagnostics, so Testlauf no longer reports them as surface errors.
 
 ## 0.45.9 (not released yet)
 
