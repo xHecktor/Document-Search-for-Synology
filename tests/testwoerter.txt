@@ -168,6 +168,7 @@ aktualisiert
 aktualisierung
 aktuelle
 aktuellen
+aktueller
 aktuelles
 alben
 albuminhalt
@@ -653,6 +654,7 @@ bereifung
 bereinigen
 bereinigten
 bereit
+bereitgestellt
 bereits
 berge
 berichtdateien
@@ -667,6 +669,7 @@ beschreibung
 beschriftungen
 beschränkung
 beschränkungen
+beschädigt
 beschädigte
 beside
 besonderheiten
@@ -685,6 +688,7 @@ bestätigen
 bestätigt
 bestätigte
 bestätigten
+bestätigter
 bestätigtes
 bestätigung
 bestätigungsfenster
@@ -730,6 +734,7 @@ bildschirmpixel
 bildseiten
 bildtext
 bildtransfer
+bildvorschau
 bin
 binaries
 bindestrich
@@ -774,6 +779,7 @@ brauchen
 braucht
 brauchte
 braun
+breaks
 brechen
 brechung
 breit
@@ -908,6 +914,7 @@ ctrl
 currentversion
 cursorstelle
 curstepchanged
+customization
 cycle
 cyii
 dabei
@@ -922,6 +929,7 @@ dann
 daraus
 darf
 darin
+darstellbaren
 darstellung
 darunter
 darwin
@@ -957,6 +965,7 @@ dateisystem
 dateityp
 dateitypen
 dateitypsymbol
+dateiverfügbarkeit
 dateizahl
 dateiübernahme
 dateiübertragung
@@ -1125,6 +1134,7 @@ downloadziele
 downloadübersicht
 dprofiler
 draw
+drehen
 drei
 dreimal
 dress
@@ -1466,6 +1476,7 @@ euro
 eva
 even
 eventual
+eventuell
 ever
 every
 everyminute
@@ -1717,6 +1728,7 @@ fuesse
 fund
 funde
 fundstellen
+fundstellenanzahl
 fundstellenprüfung
 fundstellenzeilen
 funktionen
@@ -2412,6 +2424,8 @@ kinder
 kitgallery
 kitgrouped
 kitmono
+kitscrollbody
+kitscrollviewport
 kittable
 klammer
 klammern
@@ -2757,6 +2771,7 @@ mauer
 maus
 mausereignisse
 mausklick
+mausrad
 maximierbaren
 maximieren
 maximierung
@@ -2962,6 +2977,7 @@ needs
 negations
 nehmen
 nein
+neinen
 neither
 nendobj
 nendstream
@@ -3253,6 +3269,7 @@ pfadprüfung
 pfadzuordnung
 pfeil
 pfeile
+pfeilmenü
 pfeiltasten
 photosmap
 photovoltaikanlage
@@ -3723,6 +3740,7 @@ schreibtisch
 schreibweise
 schrieb
 schrift
+schriftgröße
 schriftliche
 schriftstück
 schrittarten
@@ -3773,6 +3791,7 @@ seitenbild
 seitenbilder
 seitenbreite
 seitengroesse
+seitenlayout
 seitenleiste
 seitenleisten
 seitenliste
@@ -3940,6 +3959,7 @@ sperren
 sperrt
 spielraum
 spies
+splithandle
 splitters
 sprachkürzel
 sprachmodell
@@ -3975,6 +3995,7 @@ src
 stabil
 stabilen
 stabilisierung
+stackedwidget
 stadt
 stadtwerke
 staedte
@@ -4181,6 +4202,7 @@ säfte
 sübersicht
 tabellen
 tabellenaufbau
+tabwidget
 tage
 tagen
 takt
@@ -4627,6 +4649,7 @@ verschieben
 verschiebt
 verschieden
 verschiedene
+verschlüsselt
 verschoben
 verschwinden
 verschwunden
@@ -4753,6 +4776,7 @@ vorliegt
 vorläufige
 vorn
 vorrang
+vorschauaktionen
 vorschauaufrufe
 vorschauaufteilung
 vorschauauswahl
@@ -5025,6 +5049,7 @@ zeilenart
 zeilenende
 zeilenhoehe
 zeilenhöhe
+zeilenumbruch
 zeilenupdates
 zeilenzahl
 zeitgeber
@@ -5069,6 +5094,9 @@ zimmer
 zips
 zitierter
 zombies
+zoomfaktor
+zoommodus
+zoomt
 zuerst
 zufällig
 zug
