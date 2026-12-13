@@ -902,7 +902,7 @@ class UiTests(unittest.TestCase):
         self.transport.responses = [page([hit("A.pdf", "/home/Drive/A.pdf")])]
         self.search("?rlaub")
         self.assertTrue(self.window.slow_query_notice.isVisible())
-        self.assertIn("Wortanfang", self.window.slow_query_notice.text())
+        self.assertIn("start of a word", self.window.slow_query_notice.text())
         self.assertTrue(self.transport.requests)
         self.window.search_input.setText("Urla*")
         self.app.processEvents()

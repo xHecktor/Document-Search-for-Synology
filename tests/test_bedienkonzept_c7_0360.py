@@ -74,7 +74,7 @@ class MySearchesTests(unittest.TestCase):
         for index in range(14):w.search_history.add_query(NasQuery(text='Synthetisch '+str(index)),ResultFilters())
         w.search_input.clear();w.open_search_history()
         self.assertEqual(w.completer.items.rowCount(),11)
-        footer=w.completer.completionModel().index(10,0);self.assertEqual(footer.data(),'Alle anzeigen …')
+        footer=w.completer.completionModel().index(10,0);self.assertEqual(footer.data(),'Show all …')
         w.search_input.setText('Behalten')
         self.assertEqual(w.completer.pathFromIndex(footer),'Behalten')
         with patch.object(w.query_bar_part,'manage_saved_searches') as manage:

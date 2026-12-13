@@ -629,7 +629,8 @@ def meant_notice_step(runner, step):
                           knopf_hervorgehoben=bool(getattr(button, 'primary', False)),
                           frage=empty.question.text() if not empty.question.isHidden() else '',
                           anmerkung=empty.note.text() if not empty.note.isHidden() else '')
-            if values['frage'] != 'Meinten Sie' or values['anmerkung'] != 'Oder einzeln über die Wörter in der Zeile.':
+            if (not notice.key or notice.key[0] != 'leer'
+                    or not values['frage'] or not values['anmerkung']):
                 problems.append(f'Folgeangebot im leeren Bereich nach 0452g erwartet: {values}')
             wanted = step.get('knopf', 'Reifen')
             if values['knopf'] != wanted or values['knopf_baustein'] != 'Button':

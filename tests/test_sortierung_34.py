@@ -132,9 +132,9 @@ class WorkspaceTests(unittest.TestCase):
         w.model.append_rows([(SearchHit(name, f'/Synthetisch/{name}', '', False), None)
                              for name in ('Z.pdf', 'A.pdf')])
         view = w.application_menus[2]
-        sort_menu_action = next(a for a in view.actions() if a.text() == 'Sortieren nach')
-        sort_menu = sort_menu_action.menu()
-        next(a for a in sort_menu.actions() if a.text() == 'Absteigend').trigger()
+        sort_menu_action = next(a for a in view.actions() if a.data() == 'sort')
+        self.assertIn(w.sort_menu.descending, sort_menu_action.menu().actions())
+        w.sort_menu.descending.trigger()
         self.assertEqual(w.proxy.inner.sortColumn(), -1)
         self.assertEqual(w.proxy.entries, ['universal', 0, 1])
         w.tile_sort_actions[0].trigger()

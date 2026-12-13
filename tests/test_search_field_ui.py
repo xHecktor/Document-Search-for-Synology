@@ -342,7 +342,7 @@ class SearchFieldTests(unittest.TestCase):
                 notice = self.window.slow_query_notice
                 replacement = word.upper()
                 self.assertIn(
-                    f"„{word}“ wird als Wort gesucht. Als Verknüpfung {replacement} schreiben.",
+                    f"“{word}” is searched as a word. Write {replacement} to use it as an operator.",
                     notice.text(),
                 )
                 self.assertIn(f'href="fix:0">Insert {replacement}</a>', notice.text())
@@ -410,7 +410,7 @@ class SearchFieldTests(unittest.TestCase):
         self.window.search_input.setText("(?rlaub 2024))")
         self.assertFalse(self.window.slow_query_notice.isVisible())
         self.window.search_input.setText("?rlaub 2024")
-        self.assertIn("Wortanfang", self.window.slow_query_notice.text())
+        self.assertIn("start of a word", self.window.slow_query_notice.text())
         self.window.search_input.setText("Urlaub 2024")
         self.assertIn("date filter", self.window.slow_query_notice.text())
         self.window.nas_filters.set_conditions(

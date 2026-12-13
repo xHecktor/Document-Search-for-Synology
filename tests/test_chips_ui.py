@@ -131,7 +131,7 @@ class ChipTests(unittest.TestCase):
         picker.search.setText('kamera')
         visible = [button.caption for button in picker.options]
         self.assertEqual(visible, ['Kamera', 'Kameramodell'])
-        self.assertEqual(picker.all_button.text(),'Edit all …')
+        self.assertEqual(picker.all_button.text(),'Alle bearbeiten …')
 
     def test_operator_menu_offers_meanings_and_marks_status(self):
         dialog = CriteriaDialog(

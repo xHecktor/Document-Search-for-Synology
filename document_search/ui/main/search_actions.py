@@ -2,11 +2,11 @@
 from ..theme import set_enabled
 from ... import diagnostics
 from PySide6.QtCore import QTimer, QObject
-import os
 from dataclasses import dataclass
 from typing import Any, Callable
 from .search_context import SearchContext
 from .state import optional
+from .tools import LOG_FOLDER_PATH_ONLY
 
 
 
@@ -71,8 +71,7 @@ class SearchActions:
             return
         self.tasks.action_id = None
         if kind != 'fetch':
-            labels = {'session_check': SearchActionsTexts.tr("Current API session confirmed."), 'session_evidence': SearchActionsTexts.tr("DSM version retrieved for automatic session monitoring."), 'forget_device': SearchActionsTexts.tr("Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed."), 'login': SearchActionsTexts.tr("Signed in. You can start searching."), 'logout': SearchActionsTexts.tr("Signed out; local session removed."), 'open': SearchActionsTexts.tr("Windows open request sent."), 'connection': SearchActionsTexts.tr("HTTPS connection and required API versions confirmed."), 'shortcut': SearchActionsTexts.tr("Desktop shortcut created. Double-click it to start the app."), 'logs': (SearchActionsTexts.tr("Open the log folder using the path shown.")
-                                                                                         if os.name != "nt" else SearchActionsTexts.tr("Log folder opened."))}
+            labels = {'session_check': SearchActionsTexts.tr("Current API session confirmed."), 'session_evidence': SearchActionsTexts.tr("DSM version retrieved for automatic session monitoring."), 'forget_device': SearchActionsTexts.tr("Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed."), 'login': SearchActionsTexts.tr("Signed in. You can start searching."), 'logout': SearchActionsTexts.tr("Signed out; local session removed."), 'open': SearchActionsTexts.tr("Windows open request sent."), 'connection': SearchActionsTexts.tr("HTTPS connection and required API versions confirmed."), 'shortcut': SearchActionsTexts.tr("Desktop shortcut created. Double-click it to start the app."), 'logs': SearchActionsTexts.tr("Log folder opened.")}
             self.controls.status.setText(labels.get(kind, SearchActionsTexts.tr("Action completed.")))
             if kind == 'connection' and self.dialogs.settings_dialog:
                 self.dialogs.settings_dialog.connection_status.setText(labels[kind])
@@ -147,6 +146,8 @@ class SearchActions:
             return
         else:
             self.tasks.action_id = None
+        if kind == 'logs' and text == LOG_FOLDER_PATH_ONLY:
+            text = SearchActionsTexts.tr("Open the log folder using the path shown.")
         if kind=='fetch':self.observe_connection_error(text)
         self.controls.status.setText(text)
         if kind == 'fetch' and '(Code 1600)' in text:

@@ -37,3 +37,9 @@ test_sichtung_35b
 test_sortierung_34
 test_testlauf_erweiterung
 test_wie_getippt_sc
+test_bedienkonzept_c7_0360
+test_drive_nacharbeit
+test_history_ui_0341
+test_native_counts
+test_query_warnings
+test_search_field_ui

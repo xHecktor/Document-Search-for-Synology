@@ -461,7 +461,11 @@ class DriveController(QObject):
                     item=QListWidgetItem(child.name,listing);item.setIcon(icons.icon("folder" if child.is_dir else "file",listing))
                     item.setData(Qt.ItemDataRole.UserRole, child)
                 listing.setVisible(bool(result.hits));empty.setVisible(not result.hits)
-                status.setText(f"{len(result.hits)} geladen · " + ("vollständig" if result.complete else "unvollständig: " + result.reason))
+                loaded = len(result.hits)
+                caption = (DriveControllerTexts.tr("%n loaded · complete", "", loaded) if result.complete
+                           else DriveControllerTexts.tr("%n loaded · incomplete: %1", "", loaded)
+                           .replace("%1", result.reason))
+                status.setText(caption)
             from ..search.result_memory import ResultMemory, effective_memory_mb
             stop = ResultMemory(effective_memory_mb(service.config)).drive_stop()
             active["task"] = self.action("drive_folder", lambda event: service.drive_api(event).list_children(folder.doc_id[6:], stop=stop), ready)

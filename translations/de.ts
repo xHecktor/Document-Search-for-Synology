@@ -1455,38 +1455,54 @@ Bekannte Dateigröße: %3
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../document_search/ui/drive_controller.py" line="465" />
+        <source>%n loaded · complete</source>
+        <translation>
+            <numerusform>%n geladen · vollständig</numerusform>
+            <numerusform>%n geladen · vollständig</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../document_search/ui/drive_controller.py" line="466" />
+        <source>%n loaded · incomplete: %1</source>
+        <translation>
+            <numerusform>%n geladen · unvollständig: %1</numerusform>
+            <numerusform>%n geladen · unvollständig: %1</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="490" />
+        <location filename="../document_search/ui/drive_controller.py" line="494" />
         <source>Loading labels …</source>
         <translation>Kennzeichnungen werden geladen …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="497" />
+        <location filename="../document_search/ui/drive_controller.py" line="501" />
         <source>Labels are only available in Drive. AND checks each label separately.</source>
         <translation>Kennzeichnungen gibt es nur in Drive. UND prüft jede Kennzeichnung einzeln.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="517" />
+        <location filename="../document_search/ui/drive_controller.py" line="521" />
         <source>Search filter: label</source>
         <translation>Suchfilter: Kennzeichnung</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="524" />
+        <location filename="../document_search/ui/drive_controller.py" line="528" />
         <source>Labels</source>
         <translation>Kennzeichnungen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="528" />
+        <location filename="../document_search/ui/drive_controller.py" line="532" />
         <source>Apply</source>
         <translation>Übernehmen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="530" />
+        <location filename="../document_search/ui/drive_controller.py" line="534" />
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/drive_controller.py" line="535" />
+        <location filename="../document_search/ui/drive_controller.py" line="539" />
         <source>Select no more than 100 labels.</source>
         <translation>Höchstens 100 Kennzeichnungen auswählen.</translation>
     </message>
@@ -2543,7 +2559,7 @@ Einen Treffer anklicken, um die Vorschau zu laden.</translation>
     </message>
     <message>
         <location filename="../document_search/ui/main/query_bar.py" line="118" />
-        <location filename="../document_search/ui/main/query_bar.py" line="520" />
+        <location filename="../document_search/ui/main/query_bar.py" line="521" />
         <source>Check NAS search conditions.</source>
         <translation>NAS-Suchbedingungen prüfen.</translation>
     </message>
@@ -2664,102 +2680,102 @@ Ergebniseingrenzung: %1</translation>
     </message>
     <message>
         <location filename="../document_search/ui/main/query_bar.py" line="450" />
-        <source>%1 &lt;a href="fix:0"&gt;Insert %2&lt;/a&gt;</source>
-        <translation>%1 &lt;a href="fix:0"&gt;%2 einsetzen&lt;/a&gt;</translation>
+        <source>“%1” is searched as a word. Write %2 to use it as an operator. &lt;a href="fix:0"&gt;Insert %2&lt;/a&gt;</source>
+        <translation>„%1“ wird als Wort gesucht. Als Verknüpfung %2 schreiben. &lt;a href="fix:0"&gt;%2 einsetzen&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="457" />
+        <location filename="../document_search/ui/main/query_bar.py" line="458" />
         <source>“%1” is sent as a date filter.</source>
         <translation>„%1“ wird als Datumsfilter gesendet.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="459" />
+        <location filename="../document_search/ui/main/query_bar.py" line="460" />
         <source> The date filter above also applies (AND).</source>
         <translation> Zusammen mit dem Datumsfilter oben gelten beide (UND).</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="464" />
+        <location filename="../document_search/ui/main/query_bar.py" line="465" />
         <source>Sign in or reconnect first.</source>
         <translation>Zuerst anmelden oder die Verbindung wiederherstellen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="464" />
+        <location filename="../document_search/ui/main/query_bar.py" line="465" />
         <source>An action is in progress.</source>
         <translation>Eine Aktion läuft.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="464" />
-        <location filename="../document_search/ui/main/query_bar.py" line="492" />
+        <location filename="../document_search/ui/main/query_bar.py" line="465" />
+        <location filename="../document_search/ui/main/query_bar.py" line="493" />
         <source>Enter a search term or filter.</source>
         <translation>Suchwort oder Filter eingeben.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="464" />
+        <location filename="../document_search/ui/main/query_bar.py" line="465" />
         <source>Correct the search text.</source>
         <translation>Suchtext korrigieren.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="468" />
+        <location filename="../document_search/ui/main/query_bar.py" line="469" />
         <source>Cancel the current search. Downloads and OCR will continue.</source>
         <translation>Laufende Suche abbrechen. Downloads und OCR laufen weiter.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="469" />
+        <location filename="../document_search/ui/main/query_bar.py" line="470" />
         <source>Start search (F5)</source>
         <translation>Suche starten (F5)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="568" />
+        <location filename="../document_search/ui/main/query_bar.py" line="569" />
         <source>My searches</source>
         <translation>Meine Suchen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="571" />
+        <location filename="../document_search/ui/main/query_bar.py" line="572" />
         <source>Loaded search: </source>
         <translation>Geladene Suche: </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="571" />
+        <location filename="../document_search/ui/main/query_bar.py" line="572" />
         <source> · changed</source>
         <translation> · geändert</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="571" />
+        <location filename="../document_search/ui/main/query_bar.py" line="572" />
         <source>Manage saved searches and search history</source>
         <translation>Gespeicherte Suchen und Suchverlauf verwalten</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="572" />
+        <location filename="../document_search/ui/main/query_bar.py" line="573" />
         <source>Load a saved search first.</source>
         <translation>Zuerst eine gespeicherte Suche laden.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="583" />
+        <location filename="../document_search/ui/main/query_bar.py" line="584" />
         <source>Saved search updated.</source>
         <translation>Gespeicherte Suche aktualisiert.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="585" />
+        <location filename="../document_search/ui/main/query_bar.py" line="586" />
         <source>Update search</source>
         <translation>Suche aktualisieren</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="585" />
+        <location filename="../document_search/ui/main/query_bar.py" line="586" />
         <source>Check the search conditions and write permissions.</source>
         <translation>Suchbedingungen und Schreibrechte prüfen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="592" />
+        <location filename="../document_search/ui/main/query_bar.py" line="593" />
         <source>Invoice</source>
         <translation>Rechnung</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="596" />
+        <location filename="../document_search/ui/main/query_bar.py" line="597" />
         <source>Enter a search term, then choose “Search”.</source>
         <translation>Suchwort eingeben, dann „Suchen“.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/query_bar.py" line="599" />
+        <location filename="../document_search/ui/main/query_bar.py" line="600" />
         <source>Enter a camera, then enter a search term and choose “Search”.</source>
         <translation>Kamera eintragen, dann ein Suchwort eingeben und „Suchen“.</translation>
     </message>
@@ -2801,6 +2817,29 @@ Ergebniseingrenzung: %1</translation>
         <location filename="../document_search/ui/main/query_view.py" line="109" />
         <source>All search filters in one list, with and / or</source>
         <translation>Alle Suchfilter in einer Liste, mit und / oder</translation>
+    </message>
+</context>
+<context>
+    <name>QueryWarningTexts</name>
+    <message>
+        <location filename="../document_search/search/query_warnings.py" line="44" />
+        <source>“?” at the start of a word</source>
+        <translation>„?“ am Wortanfang</translation>
+    </message>
+    <message>
+        <location filename="../document_search/search/query_warnings.py" line="46" />
+        <source>“~” (fuzzy search)</source>
+        <translation>„~“ (unscharfe Suche)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/search/query_warnings.py" line="47" />
+        <source> and </source>
+        <translation> und </translation>
+    </message>
+    <message>
+        <location filename="../document_search/search/query_warnings.py" line="48" />
+        <source>Slow search: %1 forces the NAS to search the entire index; test requests received no answer after 90 seconds. Wildcards at the end of a word, such as “Urla*” or “Urlau?”, are fast.</source>
+        <translation>Langsame Suche: %1 zwingt das NAS, den ganzen Index zu durchsuchen; in Messungen kam nach 90 Sekunden keine Antwort. Platzhalter am Wortende wie „Urla*“ oder „Urlau?“ sind schnell.</translation>
     </message>
 </context>
 <context>
@@ -3412,36 +3451,36 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
     </message>
     <message>
         <location filename="../document_search/ui/main/search_actions.py" line="74" />
-        <source>Open the log folder using the path shown.</source>
-        <translation>Der Protokollordner kann über den angezeigten Pfad geöffnet werden.</translation>
-    </message>
-    <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="75" />
         <source>Log folder opened.</source>
         <translation>Protokollordner geöffnet.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="76" />
+        <location filename="../document_search/ui/main/search_actions.py" line="75" />
         <source>Action completed.</source>
         <translation>Aktion abgeschlossen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="93" />
+        <location filename="../document_search/ui/main/search_actions.py" line="92" />
         <source>Signed in; DSM did not return device trust. Automatic sign-in remains off.</source>
         <translation>Angemeldet; DSM hat kein Gerätevertrauen zurückgegeben. Automatische Wiederanmeldung bleibt aus.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="154" />
+        <location filename="../document_search/ui/main/search_actions.py" line="150" />
+        <source>Open the log folder using the path shown.</source>
+        <translation>Der Protokollordner kann über den angezeigten Pfad geöffnet werden.</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/main/search_actions.py" line="155" />
         <source>Universal Search reported error 1600. Loaded results are retained; “Retry” repeats the request from the same position.</source>
         <translation>Universal Search meldet Fehler 1600. Geladene Treffer bleiben erhalten; „Erneut versuchen“ fragt an derselben Stelle noch einmal.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="157" />
+        <location filename="../document_search/ui/main/search_actions.py" line="158" />
         <source>LibreOffice is being checked or set up.</source>
         <translation>Die LibreOffice-Prüfung oder Einrichtung läuft.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="168" />
+        <location filename="../document_search/ui/main/search_actions.py" line="169" />
         <source>Local session removed; DSM sign-out could not be confirmed.</source>
         <translation>Lokale Sitzung entfernt; DSM-Abmeldung konnte nicht bestätigt werden.</translation>
     </message>
@@ -5226,128 +5265,128 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
 <context>
     <name>ToolsTexts</name>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="76" />
+        <location filename="../document_search/ui/main/tools.py" line="79" />
         <source>Checking OCR programs and language models …</source>
         <translation>OCR-Programme und Sprachmodelle werden geprüft …</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="130" />
+        <location filename="../document_search/ui/main/tools.py" line="133" />
         <source>Finish the PDF or OCR job first.</source>
         <translation>PDF-/OCR-Auftrag zuerst beenden.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="180" />
+        <location filename="../document_search/ui/main/tools.py" line="183" />
         <source>Update to version %1 available (installed: %2).</source>
         <translation>Update auf Version %1 verfügbar (installiert: %2).</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="196" />
+        <location filename="../document_search/ui/main/tools.py" line="199" />
         <source>Install update</source>
         <translation>Update installieren</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="196" />
+        <location filename="../document_search/ui/main/tools.py" line="199" />
         <source>After the download and verification finish, setup starts and this program closes. Starting setup does not confirm a successful installation. </source>
         <translation>Nach dem vollständigen Laden und Prüfen wird das Setup gestartet und dieses Programm geschlossen. Ein gestartetes Setup bestätigt noch keine erfolgreiche Installation. </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="196" />
+        <location filename="../document_search/ui/main/tools.py" line="199" />
         <source>The program will close for the Git update and then restart. </source>
         <translation>Das Programm wird für das Git-Update geschlossen und anschließend neu gestartet. </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="196" />
+        <location filename="../document_search/ui/main/tools.py" line="199" />
         <source>Unsaved settings will be lost. Close other app windows first. Install now?</source>
         <translation>Ungespeicherte Einstellungen gehen verloren. Weitere Programmfenster vorher schließen. Jetzt installieren?</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="208" />
+        <location filename="../document_search/ui/main/tools.py" line="211" />
         <source>Update</source>
         <translation>Update</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="244" />
+        <location filename="../document_search/ui/main/tools.py" line="247" />
         <source>ABBYY not detected</source>
         <translation>ABBYY nicht erkannt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="244" />
+        <location filename="../document_search/ui/main/tools.py" line="247" />
         <source>Select an existing ABBYY FineReader installation in Settings → Programs and updates.</source>
         <translation>Ein vorhandenes ABBYY FineReader unter Einstellungen → Programme und Updates zuordnen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="248" />
+        <location filename="../document_search/ui/main/tools.py" line="251" />
         <source>ABBYY opened. Select the file there.</source>
         <translation>ABBYY geöffnet. Die Datei dort auswählen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="250" />
+        <location filename="../document_search/ui/main/tools.py" line="253" />
         <source>ABBYY</source>
         <translation>ABBYY</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="250" />
+        <location filename="../document_search/ui/main/tools.py" line="253" />
         <source>Could not start the configured program.</source>
         <translation>Das zugeordnete Programm konnte nicht gestartet werden.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="270" />
+        <location filename="../document_search/ui/main/tools.py" line="274" />
         <source>LibreOffice %1</source>
         <translation>LibreOffice %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="270" />
+        <location filename="../document_search/ui/main/tools.py" line="274" />
         <source>Manage LibreOffice</source>
         <translation>LibreOffice verwalten</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="271" />
-        <location filename="../document_search/ui/main/tools.py" line="340" />
+        <location filename="../document_search/ui/main/tools.py" line="275" />
+        <location filename="../document_search/ui/main/tools.py" line="344" />
         <source>LibreOffice is being checked or set up.</source>
         <translation>Die LibreOffice-Prüfung oder Einrichtung läuft.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="273" />
+        <location filename="../document_search/ui/main/tools.py" line="277" />
         <source>Version %1 · %2 · %3</source>
         <translation>Version %1 · %2 · %3</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="296" />
+        <location filename="../document_search/ui/main/tools.py" line="300" />
         <source>Unsaved settings</source>
         <translation>Ungespeicherte Einstellungen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="296" />
+        <location filename="../document_search/ui/main/tools.py" line="300" />
         <source>Save or discard changes first. Then set up LibreOffice in the updates section.</source>
         <translation>Änderungen zuerst speichern oder verwerfen. Danach LibreOffice im Updatebereich einrichten.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="299" />
+        <location filename="../document_search/ui/main/tools.py" line="303" />
         <source>Check settings</source>
         <translation>Einstellungen prüfen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="299" />
+        <location filename="../document_search/ui/main/tools.py" line="303" />
         <source>Save or discard changes first.</source>
         <translation>Änderungen zuerst speichern oder verwerfen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="327" />
+        <location filename="../document_search/ui/main/tools.py" line="331" />
         <source>Could not start the installer.</source>
         <translation>Installer konnte nicht gestartet werden.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="332" />
+        <location filename="../document_search/ui/main/tools.py" line="336" />
         <source>GitHub access updated in Windows Credential Manager.</source>
         <translation>GitHub-Zugriff im Windows Credential Manager aktualisiert.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="335" />
+        <location filename="../document_search/ui/main/tools.py" line="339" />
         <source>LibreOffice is available. Office layout preview is ready.</source>
         <translation>LibreOffice ist verfügbar. Die Office-Layoutvorschau ist bereit.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/tools.py" line="336" />
+        <location filename="../document_search/ui/main/tools.py" line="340" />
         <source>LibreOffice was not found. To use layout preview, install it or select the program path.</source>
         <translation>LibreOffice wurde nicht gefunden. Für die Layoutvorschau installieren oder den Programmpfad auswählen.</translation>
     </message>

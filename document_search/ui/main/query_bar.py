@@ -447,7 +447,8 @@ class QueryBarController(QObject):
             level = 'warning'
             hint = suggestions[0]
             self.query_state.corrections.append(hint.extra['corrected'])
-            message = QueryBarTexts.tr("%1 <a href=\"fix:0\">Insert %2</a>").replace("%2", html.escape(hint.extra["replacement"])).replace("%1", html.escape(hint.detail))
+            message = QueryBarTexts.tr("“%1” is searched as a word. Write %2 to use it as an operator. <a href=\"fix:0\">Insert %2</a>")
+            message = message.replace("%2", html.escape(hint.extra["replacement"])).replace("%1", html.escape(hint.text))
         elif slow:
             level, message = ('warning', html.escape(slow))
         elif dates:

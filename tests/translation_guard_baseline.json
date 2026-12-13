@@ -40,7 +40,6 @@
   "document_search/ui/deferred_dialog.py": 2,
   "document_search/ui/dialogs.py": 42,
   "document_search/ui/download_history.py": 11,
-  "document_search/ui/drive_controller.py": 1,
   "document_search/ui/facet_choices.py": 3,
   "document_search/ui/field_dialog.py": 3,
   "document_search/ui/file_actions.py": 10,

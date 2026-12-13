@@ -21,6 +21,9 @@ class ToolsTexts(QObject):
     pass
 
 
+LOG_FOLDER_PATH_ONLY = "log_folder_path_only"
+
+
 @dataclass
 class ToolState:
     update_checker: Any = updates.check_update_details
@@ -254,8 +257,9 @@ class ToolsController(QObject):
 
         def operation(event):
             directory.mkdir(parents=True, exist_ok=True)
-            if os.name == 'nt':
-                external.open_file(str(directory))
+            if os.name != 'nt':
+                raise SearchError(LOG_FOLDER_PATH_ONLY)
+            external.open_file(str(directory))
             return True
         self.request_started.emit('logs', operation)
 

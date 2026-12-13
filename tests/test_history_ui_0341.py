@@ -74,7 +74,7 @@ class HistoryUiTests(unittest.TestCase):
         query=NasQuery(labels=('synthetic-label',),where='shared')
         w.search_history.add_query(query,ResultFilters());w.search_input.clear();w.open_search_history()
         index=w.completer.completionModel().index(0,0)
-        self.assertIn('nur mit Filtern',index.data())
+        self.assertIn('filters only',index.data())
         w.accept_suggestion(index);self.assertEqual(w.prepared_query().labels,query.labels);self.assertEqual(w.search_input.text(),'')
         w.search_history.add('Älterer Begriff');w.open_search_history()
         w.accept_suggestion(w.completer.completionModel().index(0,0));self.assertEqual(w.search_input.text(),'Älterer Begriff')
