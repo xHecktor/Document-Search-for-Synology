@@ -1010,7 +1010,7 @@ class UiTests(unittest.TestCase):
                     self.window.preview.splitter.orientation(), Qt.Orientation.Horizontal
                 )
             else:
-                self.assertEqual(self.window.preview.tabs.tabText(1), "Informationen")
+                self.assertIs(self.window.preview.tabs.widget(1), self.window.preview.details)
         for width, height in (
             (1280, 720),
             (1366, 768),

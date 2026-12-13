@@ -88,7 +88,7 @@ class CellTests(unittest.TestCase):
         window=composition(self);hit=SearchHit('example.pdf','/music/example.pdf','',False,extension='pdf')
         window.model.append_rows([(hit,None)]);window.table.setCurrentIndex(window.proxy.index(0,0));window.preview.show_details(hit,None,'')
         tools=window.preview.tools;tools.populate_open_menu(tools.open_menu,False)
-        drive=next(action for action in tools.open_menu.actions() if action.text()=='In Synology Drive öffnen')
+        drive=next(action for action in tools.open_menu.actions() if action.objectName()=='drive_browser')
         self.assertFalse(drive.isEnabled());self.assertTrue(drive.toolTip())
         self.assertIn(drive,tools.open_menu.canonical.actions())
         with patch.object(window,'activate_selected') as standard:
@@ -105,4 +105,4 @@ class CellTests(unittest.TestCase):
         window.preview.show_details(shared,None,'')
         self.assertFalse(tools.folder_button.main.isEnabled());self.assertTrue(tools.folder_button.arrow.isEnabled())
         tools.populate_open_menu(tools.folder_menu,True)
-        self.assertTrue(next(action for action in tools.folder_menu.actions() if action.text()=='In Synology Drive öffnen').isEnabled())
+        self.assertTrue(next(action for action in tools.folder_menu.actions() if action.objectName()=='drive_browser').isEnabled())
