@@ -53,8 +53,9 @@ class SearchFieldTests(unittest.TestCase):
         self.assertEqual(line.full_text(), 'Urlaub · ODER(Musterstadt; Musterhausen) · NICHT(Entwurf)')
         plain = self.window.search_bar.sentence
         self.assertIn(
-            "Gesucht wird: Dateien und Ordner mit „Urlaub“ und („Musterstadt“ oder "
-            "„Musterhausen“) ohne „Entwurf“ in Name oder Inhalt in deinen Dateien (Universal Search) und in ‚Für mich freigegeben‘ (Synology Drive).",
+            "Searching for: files and folders with “Urlaub” and (“Musterstadt” or "
+            "“Musterhausen”) without “Entwurf” in name or content in your files (Universal Search) "
+            "and in “Shared with me” (Synology Drive).",
             plain,
         )
 
@@ -65,8 +66,8 @@ class SearchFieldTests(unittest.TestCase):
         # Teil R7: das Datum ist ein Wort der Zeile; Klick zeigt die Erklärung, der Rest nennt den Filter.
         date = line.link('date:0')
         self.assertIsNotNone(date)
-        self.assertIn("2024 → Datumsfilter", date.toolTip())
-        self.assertIn("2024 → Datumsfilter", self.window.search_bar.word_scope)
+        self.assertIn("2024 → date filter", date.toolTip())
+        self.assertIn("2024 → date filter", self.window.search_bar.word_scope)
         date.menu_requested.emit()
         notice = self.window.slow_query_notice
         self.assertTrue(notice.isVisible())
@@ -344,7 +345,7 @@ class SearchFieldTests(unittest.TestCase):
                     f"„{word}“ wird als Wort gesucht. Als Verknüpfung {replacement} schreiben.",
                     notice.text(),
                 )
-                self.assertIn(f'href="fix:0">{replacement} einsetzen</a>', notice.text())
+                self.assertIn(f'href="fix:0">Insert {replacement}</a>', notice.text())
                 notice.linkActivated.emit("fix:0")
                 self.assertEqual(self.window.search_input.text(), f"rechnung {replacement} {after}")
         self.assertFalse(self.transport.requests)
@@ -388,7 +389,7 @@ class SearchFieldTests(unittest.TestCase):
         self.assertEqual(field.selectedText(), term)
         field.setText("Urlaub")
         field.setCursorPosition(3)
-        {a.text(): a for a in field.operator_actions()}["Wortanfang (*)"].trigger()
+        {a.text(): a for a in field.operator_actions()}["Word prefix (*)"].trigger()
         self.assertEqual(field.text(), "Urlaub*")
         field.setText("")
         self.assertTrue(all(not a.isEnabled() for a in field.operator_actions()))
@@ -399,7 +400,7 @@ class SearchFieldTests(unittest.TestCase):
         self.assertNotIn(self.window.expand_check, mode.menu().actions());self.assertTrue(self.window.expand_check.isCheckable())
         self.window.expand_check.setChecked(True)
         self.assertTrue(self.window.expand_check.isChecked())
-        self.assertEqual(self.window.expand_check.text(),"Ähnliche Begriffe")
+        self.assertEqual(self.window.expand_check.text(),"Related terms")
         self.assertTrue(self.window.prepared_query().expand)
         mode.setCurrentIndex(mode.findData("content"))
         self.assertEqual(self.window.prepared_query().mode, "content")
@@ -411,13 +412,13 @@ class SearchFieldTests(unittest.TestCase):
         self.window.search_input.setText("?rlaub 2024")
         self.assertIn("Wortanfang", self.window.slow_query_notice.text())
         self.window.search_input.setText("Urlaub 2024")
-        self.assertIn("Datumsfilter", self.window.slow_query_notice.text())
+        self.assertIn("date filter", self.window.slow_query_notice.text())
         self.window.nas_filters.set_conditions(
             (dict(field="SYNOMDContentModificationDate", operator="atleast", value="2024-01-01", end=""),)
         )
         self.window.prepare_query()
         self.assertEqual(self.window.slow_query_notice.property("level"), "warning")
-        self.assertIn("UND", self.window.slow_query_notice.text())
+        self.assertIn("AND", self.window.slow_query_notice.text())
         visible = [
             w for w in (self.window.slow_query_notice, self.window.few_notice) if w.isVisible()
         ]

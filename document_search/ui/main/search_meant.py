@@ -401,15 +401,15 @@ class MeantWords:
         synonyms = [(title, terms) for title, terms, category in groups if category == 'synonym']
         translations = [(title, terms) for title, terms, category in groups if category == 'translation']
         own = [(title, terms) for title, terms, category in groups if category not in ('synonym', 'translation')]
-        shown = list(own)  # Auftrag 44 B/O3 (4): eigene Begriffe zuerst
+        shown = [(title, terms, "own") for title, terms in own]  # Auftrag 44 B/O3 (4): eigene Begriffe zuerst
         if synonyms:
             title, terms = synonyms[0]
             terms = terms[:SYNONYM_LIMIT]
-            shown.append((', '.join(terms[:3]), terms))
+            shown.append((', '.join(terms[:3]), terms, 'synonym'))
         if translations:
-            shown.append((SearchMeantTexts.tr("Translation"), translations[0][1][:TRANSLATION_LIMIT]))
+            shown.append((SearchMeantTexts.tr("Translation"), translations[0][1][:TRANSLATION_LIMIT], "translation"))
         hidden = sum(len(terms) for _, terms in synonyms) + sum(len(terms) for _, terms in translations) - sum(
-            len(terms) for title, terms in shown if title not in {item[0] for item in own})
+            len(terms) for _, terms, kind in shown if kind != "own")
         return shown, hidden
 
     def fill_related_part(self, menu, context, base, checked):
@@ -422,12 +422,12 @@ class MeantWords:
             self.preview_related()
             return
         shown, _hidden = planned
-        if not any(terms for _, terms in shown):
+        if not any(terms for _, terms, _ in shown):
             menu.add_caption(SearchMeantTexts.tr("No related terms."))
-        for title, terms in shown:
+        for title, terms, kind in shown:
             if not terms:
                 continue
-            menu.add_caption(title)
+            menu.add_caption(title).setData(kind)
             for term in terms:
                 menu.add_check(term, 'term:' + term, checked=term.casefold() in checked)
         menu.addAction(more_text(), lambda base=spelled: self.open_terms_window(base)).setData("more_terms")

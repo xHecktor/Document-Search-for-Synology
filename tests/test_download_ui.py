@@ -43,7 +43,7 @@ class DownloadUiTests(unittest.TestCase):
         menu=w.result_context_menu(hit,None)
         action=next(a for a in menu.actions() if a.text()=='View in browser')
         self.assertFalse(action.isEnabled())
-        self.assertIn('Dateityp',action.toolTip())
+        self.assertIn('file type',action.toolTip())
         self.assertFalse(browser_supported(hit))
 
     def test_context_menu_download_dispatches_single_and_multiple_selections(self):

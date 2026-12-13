@@ -1,15 +1,13 @@
-from .kit import Hint
-from .kit import Button, IconButton, Link, SearchField, TextField, WordLine
-from .shortcut_catalog import matches
 """Search field, mode menu, plain-language reading and one notice line.
 
 The text in the search field is the only source of truth for search words.
 Menus and the help only edit that text; nothing here sends requests.
 """
+from .kit import Button, Hint, IconButton, Link, MenuButton, SearchField, TextField, WordLine
+from .shortcut_catalog import matches
 
-from .theme import set_margins, set_spacing
 
-from .theme import set_enabled
+from .theme import set_enabled, set_margins, set_spacing
 from .. import observations
 
 import html
@@ -19,7 +17,6 @@ from PySide6.QtCore import QEvent, QObject, Qt, Signal, QTimer
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QMenu, QLabel, QSizePolicy, QStyle
 from .theme import SEARCH_HEIGHT
-
 from .search_bar_marks import SubmittedMarks
 
 
@@ -35,8 +32,6 @@ def search_modes():
         (SearchBarTexts.tr("Document content only"), SearchBarTexts.tr("Content"), "content"),
     )
 
-
-from .kit import MenuButton
 
 class ModeSelector(MenuButton):
     """Search mode as a menu button with a combo-box-like API.
@@ -108,7 +103,8 @@ class ModeSelector(MenuButton):
 
     def refresh(self):
         suffix = ""
-        caption=('Name + Inhalt','Dateiname','Inhalt')[self.index] if self.compact else self.labels[self.index]
+        compact_labels = (SearchBarTexts.tr("Name + content"), SearchBarTexts.tr("Filename"), SearchBarTexts.tr("Content"))
+        caption = compact_labels[self.index] if self.compact else self.labels[self.index]
         self.setText(caption+suffix)
         self.setToolTip(self.actions_[self.index].text() + suffix)
         self.setAccessibleDescription(self.toolTip())
@@ -185,13 +181,14 @@ class SearchInput(SearchField):
         language = OPERATOR_LANGUAGES[DEFAULT_LANGUAGE]
         names, separator = language.names, language.separator
         term = SearchBarTexts.tr("term", "placeholder for an alternative word")
-        for label, build in (
-            (SearchBarTexts.tr("Exclude"), lambda w: (f"{names['NOT']}({w})", None)),
-            (SearchBarTexts.tr("Add alternative"), lambda w: (f"{names['OR']}({w}{separator} {term})", term)),
-            (SearchBarTexts.tr("As a phrase"), lambda w: ('"' + w.strip('"') + '"', None)),
-            (SearchBarTexts.tr("Word prefix (*)"), lambda w: (w.rstrip("*") + "*", None)),
+        for key, label, build in (
+            ("exclude", SearchBarTexts.tr("Exclude"), lambda w: (f"{names['NOT']}({w})", None)),
+            ("alternative", SearchBarTexts.tr("Add alternative"), lambda w: (f"{names['OR']}({w}{separator} {term})", term)),
+            ("phrase", SearchBarTexts.tr("As a phrase"), lambda w: ('"' + w.strip('"') + '"', None)),
+            ("prefix", SearchBarTexts.tr("Word prefix (*)"), lambda w: (w.rstrip("*") + "*", None)),
         ):
             action = QAction(label, self)
+            action.setData(key)
             set_enabled(action, found is not None)
             if found:
                 action.triggered.connect(
@@ -628,10 +625,7 @@ class SearchBar(SubmittedMarks, QWidget):
         "(A oder B)". Dates link to their explanation.
         """
         from ..search.interpretation import describe, DATE
-        from ..search.condition_text import (
-            condition_sentence,
-            _join,
-        )
+        from ..search.condition_text import _join, condition_sentence
         from ..search.nas_query import thaw
 
         self.details = {}
@@ -643,7 +637,17 @@ class SearchBar(SubmittedMarks, QWidget):
         lead = len(raw) - len(raw.lstrip())
         self.date_spans = {(segment.start - lead, segment.end - lead): (f'date:{index}', segment.detail)
                            for index, segment in enumerate(dates)}
-        for value, role in describe(segments):
+        operator_words = {
+            "and": SearchBarTexts.tr("and"),
+            "or": SearchBarTexts.tr("or"),
+            "not": SearchBarTexts.tr("without"),
+            "required": "",
+        }
+
+        def joined_term(term):
+            return SearchBarTexts.tr("%1 (as one term)").replace("%1", term)
+
+        for value, role in describe(segments, words=operator_words, joined_term=joined_term):
             if role == "operator":
                 words.append("<b>" + html.escape(value) + "</b>")
             elif role == "date":
@@ -652,13 +656,14 @@ class SearchBar(SubmittedMarks, QWidget):
                 key = f"date:{index}"
                 if segment:
                     self.details[key] = segment.detail
+                date_filter = SearchBarTexts.tr("%1 → date filter").replace("%1", value.split(" → ")[0])
                 date_links.append(
-                    f'<a href="{key}">{html.escape(value.split(" → ")[0])} → Datumsfilter</a>'
+                    f'<a href="{key}">{html.escape(date_filter)}</a>'
                 )
             elif role == "group":
                 words.append(html.escape(value))
             else:
-                shown = value if value.startswith('"') else f"„{value}“"
+                shown = value if value.startswith('"') else SearchBarTexts.tr("“%1”").replace("%1", value)
                 # Teil M2: Zusätze aus der Zeile „Suchwörter“ in Klammern.
                 extra = query.word_additions(value) if query is not None and hasattr(query, 'word_additions') else ()
                 if extra:
@@ -678,7 +683,8 @@ class SearchBar(SubmittedMarks, QWidget):
                     )
                 else:
                     part = item.text
-                filters.append(html.escape(part).replace(" oder ", " <b>oder</b> "))
+                or_word = operator_words["or"]
+                filters.append(html.escape(part).replace(f" {or_word} ", f" <b>{or_word}</b> "))
         self.word_text = self.search_input.text().strip()
         if not text and not filters:
             self.sentence = ""
@@ -704,8 +710,9 @@ class SearchBar(SubmittedMarks, QWidget):
             if self.expand_check.isChecked() and self.related_count:
                 sentence += SearchBarTexts.tr(" and %1 related terms").replace("%1", str(self.related_count))
         if filters:
-            joined = _join(filters).replace(" und ", " <b>und</b> ")
-            sentence += (", " if text else " mit ") + joined
+            and_word = operator_words["and"]
+            joined = _join(filters, and_word).replace(f" {and_word} ", f" <b>{and_word}</b> ")
+            sentence += (", " if text else SearchBarTexts.tr(" with ")) + joined
         if source_note:
             sentence += " " + html.escape(source_note)
         prefix = (SearchBarTexts.tr("After “Update search”: %1.")

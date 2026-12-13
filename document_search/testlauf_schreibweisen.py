@@ -11,7 +11,6 @@ from contextlib import contextmanager
 from dataclasses import replace
 from time import perf_counter
 
-from .search.count_presentation import number
 from .testlauf_echter_weg import _picture, _wait
 from .testlauf_suchwoerter import PagedSearch, finish, meant_session
 from .testlauf_wait import wait_ms
@@ -359,13 +358,27 @@ def state_values(session, step):
         meinten_sie=bool(getattr(window.meant_notice, 'key', None)),
         leerzustand=window.connection_notice.body_stack.currentWidget() is window.connection_notice.empty_scroll,
         leer_text=empty.text.text() if empty.text.isVisible() else '',
+        leer_grund=empty.text.property("emptyReason"),
         angezeigt=proxy.visible_hits, anfragen_varianten=sum(len(item.spelling_requests) for item in session['services']),
         sortierung=proxy.inner.sortColumn())
 
 
 def compare(values, step, keys, problems):
+    states = {
+        "fusszeile_waehrenddessen": ("wird gezählt …", "zaehlung_ausstehend"),
+        "leer_titel_waehrenddessen": ("Suche läuft", "leer_sucht_waehrenddessen"),
+        "leer_text_waehrenddessen": ("Schreibweisen im Dateinamen werden gesucht …", "leer_sucht_waehrenddessen"),
+    }
     for key in keys:
-        if key in {"abschnitt_titel", "hinweis", "leer_text_waehrenddessen"} and key in step and isinstance(step[key], str):
+        if key in states and step.get(key) == states[key][0]:
+            if not values.get(states[key][1]):
+                problems.append(f"{key}: {values.get(key)!r} statt {step[key]!r}")
+            continue
+        if key == "leer_text" and step.get(key) == "Keine Dokumente gefunden. Suchtext ändern oder Suchfilter lockern.":
+            if values["leer_grund"] != "no_results" or not values["leer_text"]:
+                problems.append(f"Leerzustand ohne Treffer: {values['leer_text']!r}")
+            continue
+        if key in {"abschnitt_titel", "hinweis"} and key in step and isinstance(step[key], str):
             actual = values.get(key, "")
             if bool(actual) != bool(step[key]):
                 problems.append(f"{key}: {actual!r} statt {step[key]!r}")
@@ -443,11 +456,11 @@ def spellings_step(runner, step):
             # Abnahme S-e, Punkt 9: keine Zählung mit Feldangabe mehr; Indicate normal plus neue Dateien,
             # „mindestens“ nur, wenn eine Variantensuche 100 Treffer geliefert hat (Plan 0490 anpassen).
             values['zaehlung_normal'] = staged.normal
-            values['mindestens'] = 'mindestens' in values['fusszeile']
+            values['mindestens'] = values['mindestzahl']
             if any(values['zaehlung_mit_feld']):
                 problems.append(f'Zählung mit Feldangabe gesendet: {values["zaehlung_mit_feld"]}')
         if case == 'fehler':
-            values['meldung'] = bool(flow.search_progress.universal_error) or 'Code 1001' in window.status.text()
+            values['meldung'] = bool(flow.search_progress.universal_error)
             values['protokoll'] = any(record.get('event') == 'name_spellings' and record.get('state') == 'error'
                                       for record in events.records)
             if not values['protokoll']:
@@ -468,7 +481,7 @@ def checks(values, step, case, problems):
                            'trefferfilter_waehrenddessen', 'fusszeile_waehrenddessen', 'auswahl_bleibt',
                            'leer_titel_waehrenddessen', 'leer_text_waehrenddessen', 'meinten_sie_waehrenddessen',
                            'leer_text'), problems)
-    if case in EMPTY_CASES and values['leer_text_vor_erster_seite'] != 'Ergebnisse werden geladen …':
+    if case in EMPTY_CASES and not values['leer_laed_vor_erster_seite']:
         problems.append(f'Vor der ersten Seite: {values["leer_text_vor_erster_seite"]!r}'
                         ' statt „Ergebnisse werden geladen …“')
     expected_normal = step.get('normal', 0) if case != 'kein_neues_suchen' else None
@@ -503,15 +516,11 @@ def running_view(session, step):
     panel = window.filters
     presentation = window.count_presentation()
     summary = presentation.summary()
-    count_text = 'wird gezählt …' if 'wird gezählt …' in summary else summary
-    if presentation.native_lower_bound is not None and f'mindestens {number(presentation.native_lower_bound)} Dateien' in summary:
-        # Der bestehende Plan 0490 bezeichnet auch das Warten auf die Zählung so.
-        if step.get('fusszeile_waehrenddessen') == 'wird gezählt …':
-            count_text = 'wird gezählt …'
     during = dict(trefferfilter_wartet=(panel.spelling_section.isVisible() and not panel.spelling_section.body.isVisible()),
                   trefferfilter_waehrenddessen=panel.spelling_section.summary_label.text()
                   if hasattr(panel.spelling_section, 'summary_label') and not panel.spelling_section.isHidden() else '',
-                  fusszeile_waehrenddessen=count_text, fusszeile_waehrenddessen_text=summary)
+                  fusszeile_waehrenddessen=summary,
+                  zaehlung_ausstehend=presentation.counting or presentation.native_lower_bound is not None)
     table = window.table
     index = window.proxy.index(min(2, window.proxy.rowCount() - 1), 0)
     table.setCurrentIndex(index)
@@ -559,12 +568,16 @@ def empty_running_view(session, step):
         _wait(lambda: flow.search_progress.loading and flow.search_progress.last_results is None, 5,
               'Die erste Seite wird nicht abgerufen.')
         before = empty.text.text() if empty.text.isVisible() else ''
+        loading_before = bool(before) and empty.text.property("emptyReason") == "loading"
     finally:
         for service in services:
             service.release.set()
     state = related.name_spelling_state()
     _wait(lambda: state['status'] == 'läuft', 5, 'Die Variantensuche läuft nicht.')
     during = dict(leer_text_vor_erster_seite=before,
+                  leer_laed_vor_erster_seite=loading_before,
+                  leer_sucht_waehrenddessen=empty.text.isVisible() and empty.title.isVisible()
+                  and empty.text.property("emptyReason") == "spellings",
                   leer_titel_waehrenddessen=empty.title.text() if empty.title.isVisible() else '',
                   leer_text_waehrenddessen=empty.text.text() if empty.text.isVisible() else '',
                   meinten_sie_waehrenddessen=empty.isVisible() and bool(window.meant_notice.texts()['leer']))

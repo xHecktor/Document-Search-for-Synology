@@ -214,7 +214,7 @@ class PhotosPreviewTests(unittest.TestCase):
         self.assertTrue(window.search_button.isEnabled())
         with patch.object(window.service, 'photos_search', return_value=(((hit, None),), True, ())) as search:
             window.start_search()
-            UiTests.wait(self, lambda: window._search_progress.photos_status == 'vollständig')
+            UiTests.wait(self, lambda: window._search_progress.photos_outcome == 'complete')
         self.assertEqual(search.call_count, 1)
         self.assertEqual(window.count_presentation().photos_matches, 1)
         self.assertFalse(window.count_presentation().universal_applicable)
@@ -238,5 +238,5 @@ class PhotosPreviewTests(unittest.TestCase):
         window.search_input.setText('Probe')
         with patch.object(window.service, 'photos_search', return_value=((), False, (ApiError(105),))):
             window.start_search()
-            UiTests.wait(self, lambda: bool(window.model.rows) and 'Leseberechtigung' in window._search_progress.photos_status)
+            UiTests.wait(self, lambda: bool(window.model.rows) and window._search_progress.photos_outcome == 'incomplete')
         self.assertEqual(window.model.rows[0][0].source, 'universal')

@@ -137,7 +137,7 @@ def blocking_errors(segments):
     return [s for s in segments if s.kind == ERROR and s.blocking]
 
 
-def describe(segments):
+def describe(segments, *, words=WORDS, joined_term=None):
     """Parts ``(text, role)`` for the plain-language line, in text order.
 
     Roles: "term", "operator", "group", "date". An implicit AND (space) is shown
@@ -158,9 +158,9 @@ def describe(segments):
         ) or (segment.kind == OPERATOR and segment.meaning in ("not", "required"))
         # "ohne" already reads as a conjunction: "A ohne B", not "A und ohne B".
         if starts_operand and previous_operand and segment.meaning != "not":
-            parts.append(("und", "operator"))
+            parts.append((words["and"], "operator"))
         if segment.kind == OPERATOR:
-            word = WORDS[segment.meaning]
+            word = words[segment.meaning]
             if word:
                 parts.append((word, "operator"))
             previous_operand = False
@@ -171,7 +171,9 @@ def describe(segments):
             continue
         if segment.kind == TERM and HYPHENATED.fullmatch(segment.text):
             # Live: "E-Mail" gave the total of '"E-Mail"', not of "E Mail".
-            parts.append((segment.text + " (als zusammenhängender Begriff)", "term"))
+            caption = (joined_term(segment.text) if joined_term is not None
+                       else segment.text + " (als zusammenhängender Begriff)")
+            parts.append((caption, "term"))
         else:
             parts.append((segment.text, "term"))
         previous_operand = True

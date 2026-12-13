@@ -30,7 +30,7 @@ class PhotosResultTests(unittest.TestCase):
         from document_search.testlauf_nachtrag_n import photos_two_searches_step
 
         values = photos_two_searches_step(window_runner(self))
-        self.assertEqual(values['photos_status'], 'vollständig')
+        self.assertEqual(values['photos_status'], 'complete')
         self.assertEqual(values['photos_treffer'], 1)
         self.assertIn('applied', values['photos_result'])
 
@@ -50,30 +50,30 @@ class PhotosResultTests(unittest.TestCase):
         window.search_input.setText('urlaub')
         with patch.object(window.service, 'photos_search', side_effect=photos):
             flow.start_search()
-            self.assertEqual(flow.search_progress.photos_status, 'läuft')
+            self.assertEqual(flow.search_progress.photos_outcome, 'running')
             flow.search_progress.photos_id = None  # Nummer geht verloren (Befund 0440k)
             release.set()
-            UiTests.wait(self, lambda: flow.search_progress.photos_status != 'läuft' and not window.jobs)
+            UiTests.wait(self, lambda: flow.search_progress.photos_outcome != 'running' and not window.jobs)
         QApplication.processEvents()
-        self.assertEqual(flow.search_progress.photos_status, 'Keine passenden Fotos in den zugänglichen Bereichen.')
+        self.assertEqual(flow.search_progress.photos_outcome, 'empty')
         self.assertFalse(flow.search_running())
 
     def test_stale_result_and_stop_without_job_never_keep_running_state(self):
         runner = window_runner(self)
         flow = runner.window.search_flow_part
         progress = flow.search_progress
-        progress.photos_status, progress.photos_id = 'läuft', 999
+        progress.photos_outcome, progress.photos_id = 'running', 999
         flow.stop_loading()
-        self.assertEqual(progress.photos_status, 'abgebrochen')
+        self.assertEqual(progress.photos_outcome, 'canceled')
         self.assertIsNone(progress.photos_id)
-        progress.photos_status = 'läuft'
+        progress.photos_outcome = 'running'
         from document_search.photos.search import PhotoSearchResult
 
         events = []
         with patch('document_search.ui.main.search_paging.diagnostics.event',
                    lambda name, **values: events.append((name, values))):
             flow.completed(4242, 'photos_search', PhotoSearchResult((), True, ()))
-        self.assertEqual(progress.photos_status, 'abgebrochen')
+        self.assertEqual(progress.photos_outcome, 'canceled')
         self.assertEqual(events, [('photos_result', {'count': 0, 'complete': True, 'errors': 0, 'outcome': 'stale'})])
 
 

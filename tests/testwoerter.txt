@@ -474,6 +474,7 @@ ausschnitts
 aussehen
 ausser
 ausserhalb
+ausstehend
 ausstehende
 austausch
 auswahlen
@@ -1336,6 +1337,7 @@ empfohlene
 empfänger
 emptydrive
 emptylabel
+emptyreason
 endbfrange
 enden
 endet
@@ -1503,6 +1505,7 @@ exakt
 excerpts
 excludes
 excluding
+exclusions
 execution
 executionpolicy
 exercise
@@ -2581,6 +2584,7 @@ ladezeile
 ladezeiten
 ladezustand
 ladung
+laed
 laedt
 laender
 lager
@@ -4352,6 +4356,7 @@ textvergleich
 textwert
 textzeile
 tfindet
+tfinds
 that
 the
 their

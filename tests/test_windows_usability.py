@@ -65,7 +65,7 @@ class MainUsabilityTests(unittest.TestCase):
             self.assertGreaterEqual(w.connection_button.width(), w.connection_button.sizeHint().width())
         self.assertLessEqual(w.width(), 640)
         self.assertGreaterEqual(w.mode.width(), w.mode.sizeHint().width())
-        self.assertIn('Name + content', w.mode.text())
+        self.assertEqual(w.mode.currentData(), 'all')
         self.assertGreater(w.search_input.width(), 50)
 
     def test_metadata_columns_sort_numerically_and_visibility_survives_restart(self):
@@ -103,7 +103,7 @@ class MainUsabilityTests(unittest.TestCase):
         column = w.model.COLUMNS.index('SYNOMDISOSpeed')
         self.assertTrue(w.table.isColumnHidden(column))
         menu = w.result_column_menu()
-        photo = next(action.menu() for action in menu.actions() if action.text() == 'Foto')
+        photo = next(action.menu() for action in menu.actions() if action.text() == 'Photo')
         next(action for action in photo.actions() if action.text() == 'ISO').trigger()
         self.assertFalse(w.table.isColumnHidden(column))
         w.table.sortByColumn(column, Qt.SortOrder.AscendingOrder)

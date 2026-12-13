@@ -351,15 +351,21 @@ class SearchPresentation:
         aborted = (self.search_progress.search_aborted and self.search_progress.end_state != 'observed'
                    and not presentation.loaded and not self.search_progress.loading)
         if spelling_wait:
+            empty_reason = "spellings"
             empty_text = self.related.spelling_wait_text()  # Abnahme S-e, Punkt 10
         elif aborted:
+            empty_reason = "aborted"
             empty_text = aborted_text()  # Auftrag 44 K1
         elif presentation.loaded and not self.controls.proxy.visible_hits:
+            empty_reason = "filtered"
             empty_text = SearchPresentationTexts.tr("No results match the current result filters. Reset the result filters.")
         elif self.search_progress.last_results and not presentation.loaded:
+            empty_reason = "no_results"
             empty_text = SearchPresentationTexts.tr("No documents found. Change the search text or broaden the filters.")
         else:
+            empty_reason = "loading" if presentation.loading and not presentation.loaded else ""
             empty_text = ''
+        self.controls.empty_notice.setProperty("emptyReason", empty_reason)
         if self.controls.empty_notice.text() != empty_text:
             self.controls.empty_notice.setText(empty_text)
         active = presentation.loading

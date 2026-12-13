@@ -30,7 +30,7 @@ class PaginationStabilityTests(unittest.TestCase):
         finally:timer.stop()
         self.assertEqual(len(self.window.model.rows),1500)
         self.assertEqual(len({h.share_path for h,p in self.window.model.rows}),1500)
-        self.assertEqual(offsets[-2:],[1501,1501]);self.assertIn('Abrufstatus: vollständig',self.window.result_status.extra)
+        self.assertEqual(offsets[-2:],[1501,1501]);self.assertIn('loading status: complete',self.window.result_status.extra)
         self.assertGreater(len(beats),2);self.assertLess(max(b-a for a,b in zip(beats,beats[1:])),.250)
 
     def test_interrupted_page_resumes_at_same_offset_then_finishes(self):
@@ -57,7 +57,7 @@ class PaginationStabilityTests(unittest.TestCase):
         self.window.search_input.setText('first');self.window.search_button.click()
         self.wait(lambda: progress.paused and idle(), state=pagination_state)
         saved=self.window.stalled_offset;self.assertEqual(saved,102)
-        self.assertNotIn('Universal Search, Abrufstatus: vollständig',self.window.result_status.extra)
+        self.assertNotIn('Universal Search, loading status: complete',self.window.result_status.extra)
         blocked[0]=False;self.window.resume_loading()
         self.wait(lambda: progress.end_state == 'observed' and idle(), state=pagination_state)
         self.assertEqual(offsets.count(saved),2);self.assertEqual(len(self.window.model.rows),250)

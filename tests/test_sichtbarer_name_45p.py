@@ -26,7 +26,7 @@ class VisibleNameTests(unittest.TestCase):
 
     def test_window_titles_about_and_start_screen_use_new_name(self):
         for path, needle in (
-            ("document_search/ui/main_window.py", f'f"{NEW} {{__version__}}"'),
+            ("document_search/ui/main_window.py", f'MainWindowTexts.tr("{NEW} %1")'),
             ("document_search/ui/dialogs.py", f"Einstellungen · {NEW}"),
             ("document_search/ui/setup_assistant.py", f"Einrichtungshilfe · {NEW}"),
             ("document_search/ui/setup_overview.py", f"Einrichtungshilfe · {NEW}"),

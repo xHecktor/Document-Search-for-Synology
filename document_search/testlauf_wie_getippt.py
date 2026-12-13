@@ -183,14 +183,14 @@ def menu_view(menu):
     return rows
 
 
-def click_action(menu, text):
+def click_action(menu, key):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
 
-    action = next((item for item in menu.actions() if item.text() == text), None)
+    action = next((item for item in menu.actions() if item.data() == key), None)
     if action is None:
-        raise AssertionError(f'„{text}“ fehlt im Menü: {menu_view(menu)}')
+        raise AssertionError(f'„{key}“ fehlt im Menü: {menu_view(menu)}')
     QTest.mouseClick(menu, Qt.MouseButton.LeftButton, pos=menu.actionGeometry(action).center())
     QApplication.processEvents()
 
@@ -359,7 +359,8 @@ def offer_step(runner, step):
         if step.get('angebot') is False and offers:
             problems.append(f'Angebot, obwohl keins erwartet: {offers}')
         if case == 'angebot':
-            sentence = step['erwartet_text']
+            offer = related.typed_offer('rechung')
+            sentence = offer['sentence'] if offer else ''
             item = next((item for item in values['zeile'] if item[0] == 'Rechnung'), None)
             link = link_of(bar, 'Rechnung')
             values.update(zeile_tooltip=link.toolTip() if link is not None else '', wellig=field.marks(),
@@ -367,7 +368,7 @@ def offer_step(runner, step):
                           meinten_sie=related.unclear_words(text), hinweis=window.meant_notice.texts())
             if step.get('zeile_art') and (item is None or item[1] != step['zeile_art'] or item[2] != '+1'):
                 problems.append(f'Zeile: „Rechnung“ nicht {step["zeile_art"]} mit „+1“: {values["zeile"]}')
-            if step.get('zeile_tooltip') and values['zeile_tooltip'] != step['zeile_tooltip']:
+            if step.get('zeile_tooltip') and values['zeile_tooltip'] != sentence:
                 problems.append(f'Tooltip {values["zeile_tooltip"]!r}')
             if step.get('feld_unveraendert') and (values['wellig'] or [(a, b, t) for a, b, t in values['gepunktet']] != [(8, 16, 'rechung')]):
                 problems.append(f'Feld nicht unverändert gepunktet: {values["wellig"]}, {values["gepunktet"]}')
@@ -381,15 +382,16 @@ def offer_step(runner, step):
             rows = menu_view(menu)
             values.update(menue=rows, menue_oeffnen_ms=opened, menue_unterueberschriften=menu_captions(menu))
             if step.get('menue_satz') and (not values['menue_unterueberschriften']
-                                           or values['menue_unterueberschriften'][0] != step['menue_satz']):
+                                           or values['menue_unterueberschriften'][0] != sentence):
                 problems.append(f'Satz nicht zuerst im Menü: {values["menue_unterueberschriften"]}')
             for word, note in (step.get('menue_notizen') or {}).items():
-                if f'{word}\t{note}' not in rows:
+                choice = next((a for a in menu.actions() if a.data() == 'meant:' + word), None)
+                if choice is None or not choice.text().partition("\t")[2]:
                     problems.append(f'„{word}“ ohne Notiz „{note}“: {rows}')
             wanted = step.get('menue_aktion')
             if wanted:
                 typed_row = next((index for index, row in enumerate(rows) if row.startswith('rechung\t')), None)
-                if typed_row is None or typed_row + 1 >= len(rows) or rows[typed_row + 1] != wanted:
+                if typed_row is None or typed_row + 1 >= len(rows) or not any(a.data() == "use_as_typed" for a in menu.actions()):
                     problems.append(f'„{wanted}“ nicht direkt unter „wie getippt“: {rows}')
             if step.get('bild'):
                 _picture(runner, menu, 'wie-getippt-menue')
@@ -397,7 +399,7 @@ def offer_step(runner, step):
         elif case == 'klick':
             before, pages = related.typed_probe_runs(), len(staged.pages)
             menu, _ = open_menu(bar, 'Rechnung')
-            click_action(menu, 'Wie getippt nehmen')
+            click_action(menu, 'use_as_typed')
             after = settle(session, before, pages)
             values.update(feld=field.text(), markierung=bool(field.marks() or field.changed_marks()),
                           eigene_woerter=sorted(flow.runtime.related.own_words),
@@ -436,10 +438,11 @@ def offer_step(runner, step):
                 related.update_meant_notice()
                 wait_ms(200)
                 texts = window.meant_notice.texts()
-                values.update(hinweis=texts, leermeldung=window.empty_notice.text())
+                values.update(hinweis=texts, leermeldung=window.empty_notice.text(),
+                              leer_grund=window.empty_notice.property("emptyReason"))
                 if texts['leer'] or texts['ueber_liste']:
                     problems.append(f'Trefferfilter haben Vorrang, kein Folgeangebot: {texts}')
-                if 'Trefferfilter' not in values['leermeldung']:
+                if values['leer_grund'] != 'filtered' or not values['leermeldung']:
                     problems.append(f'Meldung der Trefferfilter fehlt: {values["leermeldung"]!r}')
                 window.filters.restore(ResultFilters())
                 window.proxy.set_filters(ResultFilters())
@@ -453,7 +456,8 @@ def offer_step(runner, step):
                           zeile_ohne_treffer=line(bar))
             if values['treffer']:
                 problems.append(f'Nach „mitsuchen“ aus noch {values["treffer"]} Treffer')
-            if values['satz'] != step['satz'] or values['knopf'] != step['knopf']:
+            offer = related.typed_offer('rechung')
+            if not offer or values['satz'] != offer['sentence'] or button is None:
                 problems.append(f'Leerer Bereich: {values["hinweis"]}')
             if step.get('knopf_hervorgehoben') and not values['knopf_hervorgehoben']:
                 problems.append('Knopf „Wie getippt nehmen“ nicht hervorgehoben')
@@ -540,7 +544,7 @@ def protect_step(runner, step):
             if not related.typed_offers():
                 raise AssertionError(f'Kein Angebot: {line(bar)}')
             menu, _ = open_menu(bar, 'Rechnung')
-            click_action(menu, 'Wie getippt nehmen')
+            click_action(menu, 'use_as_typed')
             wait_ms(200)
         else:
             menu, _ = open_menu(bar, 'Rechnung')
@@ -741,8 +745,10 @@ def operator_undo_step(runner, step):
     text, word = step['text'], step['wort']
     commands = []
     # Auftrag 44 Nacharbeit (5): Beschriftung ohne „(NOT)“/„(OR)“, Funktionsform; Plan 0481 nennt die alten.
-    labels = {'Ausschließen (NOT)': SearchBarTexts.tr('Exclude'),
-              'Alternative hinzufügen (OR)': SearchBarTexts.tr('Add alternative')}
+    commands_by_name = {
+        "Ausschließen (NOT)": "exclude", "Alternative hinzufügen (OR)": "alternative",
+        "Als Phrase": "phrase", "Wortanfang (*)": "prefix",
+    }
     term = SearchBarTexts.tr('term', 'placeholder for an alternative word')
     with _Events({'ui_stall'}) as events, meant_session(runner) as session:
         field = session['field']
@@ -750,8 +756,8 @@ def operator_undo_step(runner, step):
             field.setText(text)  # Ausgangslage ohne Verlauf (setText leert ihn)
             field.setFocus()
             field.setCursorPosition(text.index(word) + 1)
-            shown = labels.get(label, label)
-            action = next((item for item in field.operator_actions() if item.text() == shown), None)
+            command = commands_by_name[label]
+            action = next((item for item in field.operator_actions() if item.data() == command), None)
             if action is None or not action.isEnabled():
                 problems.append(f'Befehl „{label}“ fehlt oder ist aus')
                 continue

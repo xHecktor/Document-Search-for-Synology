@@ -204,7 +204,7 @@ class NegationSearchUiTests(unittest.TestCase):
         self.window.search_input.clear()
         self.window.start_search()
         self.assertIn("search term", self.window.status.text())
-        self.assertIn("Ausschlüsse", self.window.status.text())
+        self.assertIn("Exclusions", self.window.status.text())
         self.assertEqual(self.transport.requests, [])
         self.window.nas_filters.set_conditions([{"group": [PDF]*8, "negated": True}]*9)
         self.window.search_input.setText("Urlaub")

@@ -109,7 +109,7 @@ class NacharbeitUiTests(unittest.TestCase):
         self.assertNotIn('Synology Drive', w.search_bar.sentence)
         w.drive.available = None
         w.nas_filters.add(dict(field='SYNOMDAuthors', operator='contains', value='synthetisch', end=''))
-        self.assertIn('‚Shared with me” omitted: Autor gibt es in Drive nicht', w.search_bar.sentence)
+        self.assertIn('“Shared with me” omitted: Autor is unavailable in Drive', w.search_bar.sentence)
         w.nas_filters.restore(NasQuery(labels=('a',)))
         self.assertIn('nur in Synology Drive, weil es Kennzeichnungen nur dort gibt', w.search_bar.sentence)
         self.assertIsNone(w.findChild(QToolButton, 'whereChip'))

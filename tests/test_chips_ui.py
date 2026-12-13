@@ -130,7 +130,7 @@ class ChipTests(unittest.TestCase):
         self.assertEqual(names, ['Allgemein', 'Dokument', 'Foto', 'Audio/Video', 'Synology Drive', 'Synology Photos'])
         picker.search.setText('kamera')
         visible = [button.caption for button in picker.options]
-        self.assertEqual(visible, ['Camera', 'Camera model'])
+        self.assertEqual(visible, ['Kamera', 'Kameramodell'])
         self.assertEqual(picker.all_button.text(),'Edit all …')
 
     def test_operator_menu_offers_meanings_and_marks_status(self):

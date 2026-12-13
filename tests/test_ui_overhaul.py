@@ -25,7 +25,7 @@ class WorkspaceTests(unittest.TestCase):
     def test_five_menus_and_one_settings_entry_without_header(self):
         w = self.window
         self.assertEqual([a.text().replace('&','') for a in w.menuBar().actions()],
-                         ['Datei', 'Suche', 'Ansicht', 'Werkzeuge', 'Hilfe'])
+                         ['File', 'Search', 'View', 'Tools', 'Help'])
         self.assertFalse(w.settings_button.isVisible())
         self.assertFalse(w.tools_button.isVisible())
         self.assertTrue(w.statusBar().isAncestorOf(w.account_controls.button))
@@ -172,7 +172,7 @@ class WorkspaceTests(unittest.TestCase):
         try:
             demo.show(); demo.search_input.setText('invoice'); demo.start_search()
             self.wait(lambda: not demo.jobs and not demo.prefetch_pending,10)
-            self.assertIn('keine NAS-Verbindung', demo.account_controls.button.toolTip())
+            self.assertIn('no NAS connection', demo.account_controls.button.toolTip())
             self.assertTrue(demo.account_controls.button.isVisible())
         finally:
             test_ui.UiTests.close_window(self, demo)

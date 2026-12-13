@@ -125,15 +125,6 @@ def meaning_step(runner):
             raise AssertionError('Mit „Ähnliche Begriffe“ braucht das Wort ein Menü in der Zeile „Suchwörter“.')
         links[0].menu_requested.emit()  # Menü entsteht beim Öffnen (0460e, Punkt 5)
         menu = links[0].menu
-        # Teil P5: weitere Gruppen stehen hinter „Weitere Begriffe …“; im offenen Menü aufklappen.
-        more = next((action for action in menu.actions() if action.text() == 'Weitere Begriffe …'), None)
-        if more is not None:
-            from PySide6.QtWidgets import QApplication
-            menu.popup(window.search_bar.mapToGlobal(window.search_bar.rect().bottomLeft()))
-            QApplication.processEvents()
-            QTest.mouseClick(menu, Qt.MouseButton.LeftButton, pos=menu.actionGeometry(more).center())
-            QApplication.processEvents()
-            menu.hide()
         actions = menu.actions()
         # Teil M3: Bedeutungsgruppen sind Unterüberschriften (``CheckMenu.add_caption``).
         from .ui.main.search_words import menu_captions
@@ -144,7 +135,7 @@ def meaning_step(runner):
         # Teil S-b (0452e C, Abnahme 10): im Menü nur die erste Bedeutung und höchstens zwei
         # Übersetzungen; die übrigen Bedeutungen öffnet „Weitere Begriffe und Bedeutungen …“ im Fenster.
         translations = [term for term in terms if term in ('invoice', 'bill', 'check', 'arithmetic')]
-        if (not synonym or len(synonym[0].split(', ')) < 2 or not any(header.startswith('Übersetzung') for header in headers)
+        if (not synonym or len(synonym[0].split(', ')) < 2 or not any(action.data() == 'translation' for action in actions)
                 or not 1 <= len(translations) <= 2
                 or not any(action.data() == 'more_terms' for action in actions)):
             raise AssertionError(f'Bedeutungsgruppen im Menü weichen ab: {headers}, {terms}')

@@ -131,7 +131,7 @@ class WorkspaceTests(unittest.TestCase):
         w.table.sortByColumn(-1, Qt.SortOrder.AscendingOrder)
         w.model.append_rows([(SearchHit(name, f'/Synthetisch/{name}', '', False), None)
                              for name in ('Z.pdf', 'A.pdf')])
-        view = next(menu for menu in w.application_menus if menu.title() == '&Ansicht')
+        view = w.application_menus[2]
         sort_menu_action = next(a for a in view.actions() if a.text() == 'Sortieren nach')
         sort_menu = sort_menu_action.menu()
         next(a for a in sort_menu.actions() if a.text() == 'Absteigend').trigger()

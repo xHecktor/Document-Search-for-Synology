@@ -2079,6 +2079,19 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>MeantNoticeTexts</name>
+    <message>
+        <location filename="../document_search/ui/meant_notice.py" line="52" />
+        <source>Did you mean</source>
+        <translation>Meinten Sie</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/meant_notice.py" line="53" />
+        <source>Or choose the words individually in the line.</source>
+        <translation>Oder einzeln über die Wörter in der Zeile.</translation>
+    </message>
+</context>
+<context>
     <name>MetadataTexts</name>
     <message>
         <location filename="../document_search/ui/metadata_form.py" line="15" />
@@ -3437,142 +3450,147 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
     <name>SearchBarTexts</name>
     <message>
         <location filename="../document_search/testlauf_44_v.py" line="207" />
-        <location filename="../document_search/testlauf_wie_getippt.py" line="745" />
-        <location filename="../document_search/ui/search_bar.py" line="190" />
+        <location filename="../document_search/ui/search_bar.py" line="186" />
         <source>Add alternative</source>
         <translation>Alternative hinzufügen</translation>
     </message>
     <message>
         <location filename="../document_search/testlauf_44_v.py" line="207" />
-        <location filename="../document_search/testlauf_wie_getippt.py" line="744" />
-        <location filename="../document_search/ui/search_bar.py" line="189" />
+        <location filename="../document_search/ui/search_bar.py" line="185" />
         <source>Exclude</source>
         <translation>Ausschließen</translation>
     </message>
     <message>
-        <location filename="../document_search/testlauf_wie_getippt.py" line="746" />
-        <location filename="../document_search/ui/search_bar.py" line="187" />
+        <location filename="../document_search/testlauf_wie_getippt.py" line="752" />
+        <location filename="../document_search/ui/search_bar.py" line="183" />
         <source>term</source>
         <comment>placeholder for an alternative word</comment>
         <translation>Begriff</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="31" />
+        <location filename="../document_search/ui/search_bar.py" line="28" />
         <source>Filename + document content</source>
         <translation>Dateiname + Dokumentinhalt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="34" />
+        <location filename="../document_search/ui/search_bar.py" line="31" />
         <source>Filename only</source>
         <translation>Nur Dateiname</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="34" />
+        <location filename="../document_search/ui/search_bar.py" line="31" />
+        <location filename="../document_search/ui/search_bar.py" line="106" />
         <source>Filename</source>
         <translation>Dateiname</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="35" />
+        <location filename="../document_search/ui/search_bar.py" line="32" />
         <source>Document content only</source>
         <translation>Nur Dokumentinhalt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="35" />
+        <location filename="../document_search/ui/search_bar.py" line="32" />
+        <location filename="../document_search/ui/search_bar.py" line="106" />
         <source>Content</source>
         <translation>Inhalt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="74" />
+        <location filename="../document_search/ui/search_bar.py" line="69" />
         <source>Search mode and options</source>
         <translation>Suchmodus und Optionen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="128" />
+        <location filename="../document_search/ui/search_bar.py" line="106" />
+        <source>Name + content</source>
+        <translation>Name + Inhalt</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/search_bar.py" line="124" />
         <source>Enter search terms, e.g. vacation (Beispielland OR Musterland)</source>
         <translation>Suchbegriffe eingeben, z. B. Urlaub (Beispielland OR Musterland)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="134" />
+        <location filename="../document_search/ui/search_bar.py" line="130" />
         <source>Search help (F1)</source>
         <translation>Suchhilfe (F1)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="137" />
+        <location filename="../document_search/ui/search_bar.py" line="133" />
         <source>Recent searches</source>
         <translation>Letzte Suchen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="139" />
+        <location filename="../document_search/ui/search_bar.py" line="135" />
         <source>Recent searches (Alt+Down or F4). Select an entry to load the search. Find all entries in My searches.</source>
         <translation>Letzte Suchen (Alt+Pfeil nach unten oder F4). Auswahl lädt die Suche. Alle Einträge unter Meine Suchen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="191" />
+        <location filename="../document_search/ui/search_bar.py" line="187" />
         <source>As a phrase</source>
         <translation>Als Phrase</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="192" />
+        <location filename="../document_search/ui/search_bar.py" line="188" />
         <source>Word prefix (*)</source>
         <translation>Wortanfang (*)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="280" />
+        <location filename="../document_search/ui/search_bar.py" line="277" />
         <source>Related terms</source>
         <translation>Ähnliche Begriffe</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="285" />
-        <location filename="../document_search/ui/search_bar.py" line="422" />
-        <location filename="../document_search/ui/search_bar.py" line="783" />
+        <location filename="../document_search/ui/search_bar.py" line="282" />
+        <location filename="../document_search/ui/search_bar.py" line="419" />
+        <location filename="../document_search/ui/search_bar.py" line="790" />
         <source>Search</source>
         <translation>Suchen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="342" />
+        <location filename="../document_search/ui/search_bar.py" line="339" />
         <source>Searching for:</source>
         <translation>Gesucht wird:</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="346" />
+        <location filename="../document_search/ui/search_bar.py" line="343" />
         <source>Searching for</source>
         <translation>Gesucht wird</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="422" />
-        <location filename="../document_search/ui/search_bar.py" line="780" />
+        <location filename="../document_search/ui/search_bar.py" line="419" />
+        <location filename="../document_search/ui/search_bar.py" line="787" />
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="422" />
-        <location filename="../document_search/ui/search_bar.py" line="782" />
+        <location filename="../document_search/ui/search_bar.py" line="419" />
+        <location filename="../document_search/ui/search_bar.py" line="789" />
         <source>Search again</source>
         <translation>Neu suchen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="422" />
-        <location filename="../document_search/ui/search_bar.py" line="782" />
+        <location filename="../document_search/ui/search_bar.py" line="419" />
+        <location filename="../document_search/ui/search_bar.py" line="789" />
         <source>Update search</source>
         <translation>Suche aktualisieren</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="583" />
+        <location filename="../document_search/ui/search_bar.py" line="580" />
         <source>“%1” is a placeholder and is not searched</source>
         <translation>„%1“ ist ein Platzhalter und wird nicht gesucht</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="590" />
+        <location filename="../document_search/ui/search_bar.py" line="587" />
         <source>nothing entered yet</source>
         <translation>noch nichts eingegeben</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="594" />
+        <location filename="../document_search/ui/search_bar.py" line="591" />
         <source>(no search yet)</source>
         <translation>(noch keine Suche)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../document_search/ui/search_bar.py" line="614" />
+        <location filename="../document_search/ui/search_bar.py" line="611" />
         <source>%n related term(s) left out: search text too long</source>
         <translation>
             <numerusform>%n ähnlicher Begriff weggelassen: Suchtext zu lang</numerusform>
@@ -3580,88 +3598,123 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="665" />
+        <location filename="../document_search/ui/search_bar.py" line="641" />
+        <source>and</source>
+        <translation>und</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/search_bar.py" line="642" />
+        <source>or</source>
+        <translation>oder</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/search_bar.py" line="643" />
+        <source>without</source>
+        <translation>ohne</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/search_bar.py" line="648" />
+        <source>%1 (as one term)</source>
+        <translation>%1 (als zusammenhängender Begriff)</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/search_bar.py" line="659" />
+        <source>%1 → date filter</source>
+        <translation>%1 → Datumsfilter</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/search_bar.py" line="666" />
+        <source>“%1”</source>
+        <translation>„%1“</translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/search_bar.py" line="670" />
         <source> (or %1)</source>
         <translation> (oder %1)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="690" />
+        <location filename="../document_search/ui/search_bar.py" line="696" />
         <source>in name or content</source>
         <translation>in Name oder Inhalt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="691" />
+        <location filename="../document_search/ui/search_bar.py" line="697" />
         <source>in the filename</source>
         <translation>im Dateinamen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="692" />
+        <location filename="../document_search/ui/search_bar.py" line="698" />
         <source>in the content</source>
         <translation>im Inhalt</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="695" />
+        <location filename="../document_search/ui/search_bar.py" line="701" />
         <source>files and folders</source>
         <translation>Dateien und Ordner</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="696" />
+        <location filename="../document_search/ui/search_bar.py" line="702" />
         <source>files</source>
         <translation>Dateien</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="697" />
+        <location filename="../document_search/ui/search_bar.py" line="703" />
         <source>folders</source>
         <translation>Ordner</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="702" />
+        <location filename="../document_search/ui/search_bar.py" line="708" />
         <source> with %1 %2</source>
         <translation> mit %1 %2</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="705" />
+        <location filename="../document_search/ui/search_bar.py" line="711" />
         <source> and %1 related terms</source>
         <translation> und %1 ähnlichen Begriffen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="711" />
+        <location filename="../document_search/ui/search_bar.py" line="715" />
+        <source> with </source>
+        <translation> mit </translation>
+    </message>
+    <message>
+        <location filename="../document_search/ui/search_bar.py" line="718" />
         <source>After “Update search”: %1.</source>
         <translation>Nach ‚Suche aktualisieren‘: %1.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="712" />
+        <location filename="../document_search/ui/search_bar.py" line="719" />
         <source>Searching for: %1.</source>
         <translation>Gesucht wird: %1.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="726" />
+        <location filename="../document_search/ui/search_bar.py" line="733" />
         <source>without spellings</source>
         <translation>ohne Schreibweisen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="727" />
-        <location filename="../document_search/ui/search_bar.py" line="737" />
+        <location filename="../document_search/ui/search_bar.py" line="734" />
+        <location filename="../document_search/ui/search_bar.py" line="744" />
         <source>only %1</source>
         <translation>nur %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="746" />
+        <location filename="../document_search/ui/search_bar.py" line="753" />
         <source>only Synology Drive</source>
         <translation>nur Synology Drive</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="748" />
+        <location filename="../document_search/ui/search_bar.py" line="755" />
         <source>“Shared with me” left out</source>
         <translation>‚Für mich freigegeben‘ ausgelassen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="757" />
+        <location filename="../document_search/ui/search_bar.py" line="764" />
         <source>Error: %1</source>
         <translation>Fehler: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="758" />
+        <location filename="../document_search/ui/search_bar.py" line="765" />
         <source>Notice: %1</source>
         <translation>Hinweis: %1</translation>
     </message>
@@ -4177,7 +4230,7 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
     </message>
     <message>
         <location filename="../document_search/ui/main/search_presentation.py" line="289" />
-        <location filename="../document_search/ui/main/search_presentation.py" line="407" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="413" />
         <source>No cancellable job is running.</source>
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
@@ -4197,61 +4250,61 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Sortiert sind %1 von %2 Treffern.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="358" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="361" />
         <source>No results match the current result filters. Reset the result filters.</source>
         <translation>Keine Treffer entsprechen den aktuellen Trefferfiltern. Trefferfilter zurücksetzen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="360" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="364" />
         <source>No documents found. Change the search text or broaden the filters.</source>
         <translation>Keine Dokumente gefunden. Suchtext ändern oder Suchfilter lockern.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="371" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="377" />
         <source>Loading in progress</source>
         <translation>Abruf läuft</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="372" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="378" />
         <source>Loading in progress. See Details for counts by source.</source>
         <translation>Abruf läuft. Quellenspezifische Zahlen stehen unter Details.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="375" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="381" />
         <source>%v / %m files (%p%)</source>
         <translation>%v / %m Dateien (%p%)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="375" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="381" />
         <source>%v files loaded</source>
         <translation>%v Dateien geladen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="376" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="382" />
         <source>Universal Search: cached files from the original search, excluding folders and Drive.</source>
         <translation>Universal Search: zwischengespeicherte Dateien der Ursprungssuche, ohne Ordner und Drive.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="401" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="407" />
         <source>
 Universal Search, error: %1</source>
         <translation>
 Universal Search, Fehler: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="412" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="418" />
         <source>Search complete.</source>
         <translation>Suche abgeschlossen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="414" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="420" />
         <source>
 End of results observed from an empty page; native result count is evaluated independently.</source>
         <translation>
 Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausgewertet.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_presentation.py" line="417" />
+        <location filename="../document_search/ui/main/search_presentation.py" line="423" />
         <source>%1 results, including %2 hidden by Related terms</source>
         <translation>%1 Treffer, davon %2 ausgeblendet durch Ähnliche Begriffe</translation>
     </message>

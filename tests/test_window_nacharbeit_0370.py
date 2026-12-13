@@ -92,7 +92,7 @@ class WindowTests(unittest.TestCase):
         self.assertIs(unique_entries([*entries,duplicate])[0],duplicate)
         window.saved_store.save_query('Gespeichert',NasQuery(text='Archiv'),ResultFilters())
         window.fill_saved_menu();labels=[action.text() for action in window.saved_menu.actions()]
-        self.assertEqual(labels[0],'Gespeichert');self.assertNotIn('Zuletzt gesucht',labels);self.assertIn('Verlauf …',labels)
+        self.assertEqual(labels[0],'Gespeichert');self.assertNotIn('Zuletzt gesucht',labels);self.assertIn('History …',labels)
         self.assertEqual(len([value for value in labels if value.startswith('Anfrage ')]),0)
         self.assertEqual(labels[-1],'Verlauf …')
         window.completer.update([('Anfrage 6','history',{'history':entries[0]})])

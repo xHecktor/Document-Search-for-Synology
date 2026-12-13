@@ -394,7 +394,7 @@ class FirstSearchTests(unittest.TestCase):
         bar.sync_control_sizes(force=True)
         width = bar.search_button.width()
         with patch('document_search.ui.theme.matching_control_sizes') as measure:
-            for searching, caption in ((True, 'Abbrechen'), (False, 'Suchen')) * 3:
+            for searching, caption in ((True, 'Cancel'), (False, 'Search')) * 3:
                 bar.set_searching(searching)
                 bar.sync_control_sizes()
                 app.processEvents()
