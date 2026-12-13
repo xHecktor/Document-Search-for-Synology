@@ -105,7 +105,7 @@ def kit_texts():
     texts["rating.name"] = rating.accessibleName()
     texts["rating.tip"] = rating.toolTip()
     texts["rating.none"] = widgets.Rating(0, holder).toolTip()
-    texts["search.changed_tip"] = widgets.SearchField.CHANGED_TIP.format(typed="Rechung")
+    texts["search.changed_tip"] = widgets.SearchField.changed_tip("Rechung")
     texts["wordline.label"] = widgets.WordLine(parent=holder).label.text()
 
     for kind in file_icons.KINDS:
@@ -176,6 +176,9 @@ GERMAN = {
 }
 
 
+GERMAN_LETTERS = ("\u00e4", "\u00f6", "\u00fc", "\u00c4", "\u00d6", "\u00dc", "\u00df", "\u201e")
+
+
 class KitTextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -187,6 +190,23 @@ class KitTextTests(unittest.TestCase):
     def test_german_texts_are_unchanged(self):
         with i18n.using_language(self.app, "de"):
             self.assertEqual(kit_texts(), GERMAN)
+
+    def test_every_text_comes_from_the_catalog(self):
+        with i18n.using_language(self.app, "pseudo"):
+            texts = kit_texts()
+        untranslated = {key: text for key, text in texts.items()
+                        if not (text.startswith("[") and text.endswith("]"))}
+        self.assertEqual(untranslated, {})
+
+    def test_english_source_texts_have_no_german_left(self):
+        i18n.install_translations(self.app, None)
+        texts = kit_texts()
+        # "Öffnen" is input data of the split button, not a kit text.
+        german = {key: text for key, text in texts.items()
+                  if any(letter in text.replace("Öffnen", "") for letter in GERMAN_LETTERS)}
+        self.assertEqual(german, {})
+        self.assertEqual(texts["decision.reject"], "Cancel")
+        self.assertEqual(texts["start.counter"], "Step 2 of 3 · 12 s")
 
 
 if __name__ == "__main__":

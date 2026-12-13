@@ -206,7 +206,7 @@ class SearchFieldReplaceTests(unittest.TestCase):
         self.assertEqual(field.changed_marks(), [])
         field.setText('qy Rechnung')  # dasselbe Wort neu getippt: Punktung bleibt weg (#249)
         self.assertEqual(field.changed_marks(), [])
-        self.assertEqual(field.CHANGED_TIP.format(typed='rechung'), 'getippt: „rechung“ · Strg+Z oder Klick: zurück')
+        self.assertEqual(field.changed_tip('rechung'), 'typed: “rechung” · Ctrl+Z or click: undo')
 
 
 if __name__ == '__main__':

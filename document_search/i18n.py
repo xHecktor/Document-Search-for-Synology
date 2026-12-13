@@ -8,31 +8,18 @@ import sys
 from tempfile import TemporaryDirectory
 
 import PySide6
-from PySide6.QtCore import QLibraryInfo, QLocale, QTranslator
+from PySide6.QtCore import QLibraryInfo, QTranslator
 
-from . import console_process, diagnostics
-
-
-TRANSLATIONS = Path(__file__).resolve().parents[1] / "translations"
-LANGUAGES = ("en", "de")
-LANGUAGE_SETTING_VISIBLE = False
+from . import console_process, diagnostics, i18n_language
+from .i18n_language import LANGUAGES, resolve_language
 
 
-def resolve_language(preference="auto", *, locale=None):
-    if preference in LANGUAGES:
-        return preference
-    system_locale = QLocale.system() if locale is None else locale
-    for tag in system_locale.uiLanguages():
-        language = tag.split("-", 1)[0].lower()
-        if language in LANGUAGES:
-            return language
-    return "en"
+TRANSLATIONS = i18n_language.TRANSLATIONS
+LANGUAGE_SETTING_VISIBLE = i18n_language.LANGUAGE_SETTING_VISIBLE
 
 
 def application_language(preference="auto", *, locale=None):
-    if not LANGUAGE_SETTING_VISIBLE:
-        return "de"
-    return resolve_language(preference, locale=locale)
+    return i18n_language.application_language(preference, locale=locale, visible=LANGUAGE_SETTING_VISIBLE)
 
 
 def compile_catalog(source, target):

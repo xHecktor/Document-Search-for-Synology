@@ -284,7 +284,7 @@ def replace_step(runner, step):
         wanted = [(new, old) for old, new in step.get('ersetzt', [])]
         if values['gepunktet'] != wanted:
             problems.append(f'gepunktet {values["gepunktet"]} statt {wanted}')
-        tips = [SearchField.CHANGED_TIP.format(typed=typed_word) for _, _, typed_word in field.changed_marks()]
+        tips = [SearchField.changed_tip(typed_word) for _, _, typed_word in field.changed_marks()]
         values['tooltip'] = tips
         if step.get('cursor_bleibt') and field.cursorPosition() != len(field.text()):
             problems.append(f'Cursor bei {field.cursorPosition()} statt am Ende')

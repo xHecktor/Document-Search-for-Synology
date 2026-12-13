@@ -1,6 +1,6 @@
 """Gliedernde Bausteine: Abschnitte, Formularzeilen, Köpfe, Trenner, Hinweise."""
 
-from PySide6.QtCore import QEvent, QSettings, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QScrollArea, QSizePolicy, QSplitter,
                                QSplitterHandle, QVBoxLayout, QWidget)
@@ -8,6 +8,10 @@ from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout
 from . import icons, tokens
 from .style import font, refresh, styled
 from .widgets import Button, ElidedLabel, Hint, IconButton, InfoMark
+
+
+class KitTexts(QObject):
+    pass
 
 
 class ButtonRow(QWidget):
@@ -157,7 +161,7 @@ class Section(QFrame):
         head = QHBoxLayout(self.header)
         head.setContentsMargins(0, 0, 0, 0)
         head.setSpacing(tokens.SPACE_M)
-        self.toggle = IconButton('chevron-down', f'{title} ein- oder ausklappen', self.header, size=16 if sub else 20)
+        self.toggle = IconButton('chevron-down', KitTexts.tr('Expand or collapse %1').replace('%1', title), self.header, size=16 if sub else 20)
         self.toggle.setVisible(collapsible)
         self.toggle.clicked.connect(lambda: self.set_expanded(not self.expanded))
         self._leading = QHBoxLayout()
@@ -180,7 +184,7 @@ class Section(QFrame):
             from .widgets import CheckBox
             self.head_check = CheckBox('', self.header, wrap=False)
             self.head_check.setTristate(False)
-            self.head_check.setAccessibleName(f'{title}: alle wählen')
+            self.head_check.setAccessibleName(KitTexts.tr('%1: select all').replace('%1', title))
             self.head_check.clicked.connect(self._check_clicked)
             head.addWidget(self.head_check)
         head.addLayout(self._leading)
@@ -336,7 +340,7 @@ class Section(QFrame):
 
     def set_title(self, title):
         self.title_label.setText(title)
-        self.toggle.setAccessibleName(f'{title} ein- oder ausklappen')
+        self.toggle.setAccessibleName(KitTexts.tr('Expand or collapse %1').replace('%1', title))
 
     def set_summary(self, summary):
         # Testlauf 0500b: Die App setzt die Zusammenfassung nach jeder Seite neu;
@@ -539,7 +543,8 @@ class HelpList(ScrollPane):
         self._layout.insertWidget(self._layout.count() - 1, note)
         return note
 
-    def add_row(self, pattern, meaning, note='', *, action=None, action_text='Einfügen', warning=False):
+    def add_row(self, pattern, meaning, note='', *, action=None, action_text=None, warning=False):
+        action_text = KitTexts.tr('Insert') if action_text is None else action_text
         row = QFrame()
         row.setProperty('helpRow', True)
         grid = QGridLayout(row)
@@ -571,7 +576,7 @@ class HelpList(ScrollPane):
         button = None
         if action is not None and not warning:
             # 22 px, damit die Mitte des Knopfs auf der ersten Textzeile liegt.
-            button = IconButton('plus', f'{action_text}: {pattern}', row, size=22)
+            button = IconButton('plus', KitTexts.tr('%1: %2').replace('%1', action_text).replace('%2', pattern), row, size=22)
             button.clicked.connect(lambda checked=False: action())
         grid.addWidget(code_box, 0, 0, Qt.AlignmentFlag.AlignTop)
         grid.addWidget(text, 0, 1, Qt.AlignmentFlag.AlignTop)
@@ -651,7 +656,7 @@ class _StepBadge(QWidget):
         super().__init__(parent)
         self.number = number
         self.setFixedSize(tokens.STEP_BADGE, tokens.STEP_BADGE)
-        self.setAccessibleName(f'Schritt {number}')
+        self.setAccessibleName(KitTexts.tr('Step %1').replace('%1', str(number)))
         font(self, tokens.FONT_SMALL, bold=True)
 
     def paintEvent(self, event):
@@ -1023,7 +1028,7 @@ class SplitterHandle(QSplitterHandle):
     def __init__(self, orientation, parent):
         super().__init__(orientation, parent)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setAccessibleName('Bereichsgröße ändern; Pfeiltasten verwenden')
+        self.setAccessibleName(KitTexts.tr('Resize area; use the arrow keys'))
         self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
 
     def paintEvent(self, event):
@@ -1463,7 +1468,7 @@ class Banner(QFrame):
             row.addWidget(action, 0, Qt.AlignmentFlag.AlignVCenter)
         self.close_button = None
         if closable:
-            self.close_button = IconButton('close', 'Hinweis schließen', self)
+            self.close_button = IconButton('close', KitTexts.tr('Close notice'), self)
             self.close_button.clicked.connect(self._close)
             row.addWidget(self.close_button, 0, Qt.AlignmentFlag.AlignVCenter)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)

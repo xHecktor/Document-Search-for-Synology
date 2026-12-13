@@ -62,8 +62,13 @@ def aufrufname(knoten):
     return ""
 
 
+FARBE = re.compile(r"#[0-9a-fA-F]{3,8}")
+# Erstes Argument ist ein Symbolname, kein Text (Auftrag 43 B1).
+SYMBOL_ZUERST = {"IconButton"}
+
+
 def ist_text(wert):
-    return isinstance(wert, str) and BUCHSTABE.search(wert) is not None
+    return isinstance(wert, str) and BUCHSTABE.search(wert) is not None and not FARBE.fullmatch(wert)
 
 
 def docstring_knoten(baum):
@@ -130,7 +135,7 @@ class Zaehler(ast.NodeVisitor):
     def visit_Call(self, knoten):
         name = aufrufname(knoten)
         if name in SETTER or name in self.oberflaeche:
-            for a in knoten.args:
+            for a in knoten.args[1:] if name in SYMBOL_ZUERST else knoten.args:
                 self.argument(a)
         for k in knoten.keywords:
             if k.arg in SCHLUESSEL:

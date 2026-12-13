@@ -36,6 +36,10 @@ from PySide6.QtWidgets import (QAbstractItemView, QHeaderView, QMenu, QStyle, QS
 from . import icons, tokens
 from .style import styled
 
+
+class KitTexts(QObject):
+    pass
+
 # Gleicher Wert wie theme.STATE_ROLE, damit bestehende Modelle weiter passen.
 STATE_ROLE = int(Qt.ItemDataRole.UserRole) + 181
 GROUP_ROLE = int(Qt.ItemDataRole.UserRole) + 182
@@ -634,7 +638,7 @@ class ColumnLayout(QObject):
     @Slot(QPoint)
     def _menu(self, position):
         menu = QMenu(self.view)
-        menu.addAction('Spaltenbreiten zurücksetzen', self.reset)
+        menu.addAction(KitTexts.tr('Reset column widths'), self.reset)
         menu.exec(self.view.horizontalHeader().mapToGlobal(position))
 
 
@@ -782,7 +786,8 @@ class TableWidget(_TableMixin, QTableWidget):
         item.setData(GROUP_ROLE, True)
         if detail:
             item.setData(GROUP_DETAIL_ROLE, detail)
-            item.setToolTip(f'{text}   {detail}')
+            tip = f'{text}   {detail}'
+            item.setToolTip(tip)
         item.setFlags(Qt.ItemFlag.ItemIsEnabled)
         self.setItem(row, 0, item)
         self.setSpan(row, 0, 1, max(1, self.columnCount()))
