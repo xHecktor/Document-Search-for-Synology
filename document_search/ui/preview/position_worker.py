@@ -49,7 +49,7 @@ def prepare_page(data, page, fields, cancelled):
                 return tuple(PositionedWord(text, tuple(rect)) for text, rect in words), hidden
             if cancelled.is_set():
                 raise UserCancelled()
-            raise SearchError('Die Textpositionen der PDF-Seite konnten nicht ermittelt werden.')
+            raise SearchError('PDF page text positions are unavailable.')
         finally:
             if process.poll() is None:
                 process.kill()

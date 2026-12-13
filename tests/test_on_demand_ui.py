@@ -258,7 +258,7 @@ class OnDemandUiTests(unittest.TestCase):
             QTest.mouseClick(self.window.preview.full_preview_button, Qt.MouseButton.LeftButton)
             self.wait(started.is_set)
         QTest.mouseClick(self.window.preview.full_cancel_button, Qt.MouseButton.LeftButton)
-        self.assertIn("weiterlaufen", self.window.preview.message.text())
+        self.assertIn("may continue downloading", self.window.preview.message.text())
         self.assertFalse(self.window.preview.online_progress.isVisible())
         self.window.close()
         self.assertTrue(self.window.closing)

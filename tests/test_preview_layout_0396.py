@@ -74,7 +74,7 @@ class PreviewLayoutTests(unittest.TestCase):
         from document_search.search.models import SearchHit
         pane=self.pane();hit=SearchHit('synthetic.zip','/synthetic.zip','',False,extension='zip',snippets=('K\ufffdrnerkissen',))
         pane.show_details(hit,None,'synthetic')
-        self.assertEqual(pane.info.current_snippets,hit.snippets);self.assertEqual(pane.snippet_counter.toolTip(),'Zeichen vom NAS-Index nicht lesbar')
+        self.assertEqual(pane.info.current_snippets,hit.snippets);self.assertEqual(pane.snippet_counter.toolTip(),'Unreadable characters from the NAS index')
         for widget in pane.metadata.labels.values():self.assertEqual(widget.cursor().shape(),Qt.CursorShape.IBeamCursor)
         for form in pane.metadata.forms:
             for row in form.rows:self.assertEqual(row.label.cursor().shape(),Qt.CursorShape.ArrowCursor)

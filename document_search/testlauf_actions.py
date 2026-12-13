@@ -404,8 +404,11 @@ class InspectionActions(KitSurfaceSteps):
                         content=pane.notice if pane.notice.isVisible() else pane.tabs if pane.tabs.isVisible() else pane.splitter
                         gap=content.mapTo(pane,QPoint()).y()-(pane.toolbar.mapTo(pane,QPoint()).y()+pane.toolbar.height())
                         self.extra.update(reiter=tabs,abstand_oben=gap,vorschaubreite=pane.width(),informationen=step['informationen'])
-                        expected=['Dokument','Informationen'] if step['informationen']=='tabs' or step['informationen']=='auto' and pane.width()<720 else []
-                        if tabs!=expected:raise AssertionError('Unerwartete Reiter in der Vorschau.')
+                        tabbed = step['informationen'] == 'tabs' or step['informationen'] == 'auto' and pane.width() < 720
+                        expected = [pane.preview_frame, pane.details] if tabbed else []
+                        pages = [pane.tabs.widget(i) for i in range(pane.tabs.count())] if pane.tabs.isVisible() else []
+                        if pages != expected:
+                            raise AssertionError('Unerwartete Reiter in der Vorschau.')
                         if gap>8:raise AssertionError(f'Abstand über dem Vorschauinhalt: {gap} px, höchstens 8 px.')
                 finally:
                     if 'breite' in step:pane.setMinimumWidth(old[0]);pane.setMaximumWidth(old[1])

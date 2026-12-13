@@ -168,7 +168,7 @@ class UiTests(unittest.TestCase):
         self.assertIn("Büro", self.window.model.index(0, 0).data())
         self.assertNotIn("9.704", self.window.total.text())
         self.assertIn("9.704", self.window.result_status.extra)
-        self.assertEqual(self.window.model.index(0, 6).data(), "Dauerhaft lokal")
+        self.assertEqual(self.window.model.index(0, 6).data(), "Always available locally")
         self.assertEqual(
             json.loads(self.transport.requests[0]["keyword"]), "Büro & Rechnung"
         )
@@ -1010,7 +1010,7 @@ class UiTests(unittest.TestCase):
                     self.window.preview.splitter.orientation(), Qt.Orientation.Horizontal
                 )
             else:
-                self.assertEqual(self.window.preview.tabs.tabText(1), "Informationen")
+                self.assertIs(self.window.preview.tabs.widget(1), self.window.preview.details)
         for width, height in (
             (1280, 720),
             (1366, 768),

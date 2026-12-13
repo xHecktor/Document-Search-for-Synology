@@ -41,7 +41,8 @@ def populate(commands, menu, rows=None):
     for index,(text, callback, enabled, reason) in enumerate(definitions):
         if index==3:menu.addSeparator()
         action = menu.addAction(text, callback)
-        key={'Öffnen':'open','Im Ordner zeigen':'folder'}.get(text)
+        action.setObjectName(('open', 'folder', 'download', 'ocr')[index])
+        key = action.objectName() if index < 2 else None
         if key:
             action.setShortcut(shortcut_key(key))
             action.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)

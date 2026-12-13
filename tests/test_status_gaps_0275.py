@@ -84,7 +84,7 @@ class PreviewIdentityTests(unittest.TestCase):
         pane=self.window.preview
         pane.show_details(SearchHit('Beispiel.pdf','/Synthetisch/Beispiel.pdf','',False),None,'')
         pane.clear_details()
-        self.assertEqual(pane.title.text(),'Vorschau')
+        self.assertEqual(pane.title.text(),'Preview')
         self.assertIsNone(pane.storage_hit)
 
     def test_background_path_update_cannot_relabel_another_preview(self):
@@ -95,7 +95,7 @@ class PreviewIdentityTests(unittest.TestCase):
         w.table.setCurrentIndex(w.proxy.mapFromSource(w.model.index(1,0)))
         w.preview.show_details(first,None,'')
         def availability():
-            return next(w.preview.metadata.item(r,1).text() for r in range(w.preview.metadata.rowCount()) if w.preview.metadata.item(r,0).text()=='Verfügbarkeit')
+            return next(w.preview.metadata.item(r,1).text() for r in range(w.preview.metadata.rowCount()) if w.preview.metadata.item(r,0).text()=='Availability')
         before=availability()
         w.files.update_path(second,ResolvedPath(r'X:\Synthetisch\Zweite.pdf',True,Availability.LOCAL))
         self.assertEqual(availability(),before)

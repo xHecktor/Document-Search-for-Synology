@@ -88,7 +88,7 @@ class PreviewTests(unittest.TestCase):
         self.pane.show_details(hit,None,'synthetisch')
         self.pane.show_preview(Preview('text','Synthetisch'),hit.name)
         self.assertTrue(self.pane.metadata.isRowHidden(self.pane.metadata.group_row+1))
-        self.assertTrue(any(self.pane.metadata.item(row,0).text()=='Besitzer-ID' for row in range(self.pane.metadata.rowCount())))
+        self.assertTrue(any(self.pane.metadata.item(row,0).text()=='Owner ID' for row in range(self.pane.metadata.rowCount())))
         self.pane.metadata.toggle_group(self.pane.metadata.item(self.pane.metadata.group_row,0))
         self.assertEqual(self.pane.text.toPlainText(),'Synthetisch')
         other=DocumentPreview(settings=self.pane.metadata.settings);self.addCleanup(other.close)

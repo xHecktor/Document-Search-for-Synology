@@ -129,9 +129,9 @@ class PhotosPreviewTests(unittest.TestCase):
         self.assertEqual(companions, ((dng, None),))
         form = section.content.itemAt(0).widget()
         fields = {row.label.text(): row.field.text() for row in form.rows}
-        self.assertEqual(fields['JPG-Pfad'], '/photo/Probe.jpg')
-        self.assertEqual(fields['DNG-Pfad'], '/photo/Probe.dng')
-        self.assertIn('900', fields['DNG-Größe'])
+        self.assertEqual(fields['JPG path'], '/photo/Probe.jpg')
+        self.assertEqual(fields['DNG path'], '/photo/Probe.dng')
+        self.assertIn('900', fields['DNG size'])
 
         window.model.pair_photos = False
         window.model.update_photo_pairs()

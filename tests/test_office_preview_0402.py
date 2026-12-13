@@ -18,7 +18,7 @@ class OfficePreview0402(unittest.TestCase):
         QTest.qWait(1100);self.assertEqual(seen,[]);QTest.qWait(180);self.assertEqual(seen,['slow'])
     def test_office_text_uses_paper_and_resets_for_plain_text(self):
         widget=DocumentPreview();self.addCleanup(widget.close)
-        widget.show_preview(Preview('text','Synthetic office text\n'*200,'Seitenansicht wird erstellt …'),'example.docx')
+        widget.show_preview(Preview('text','Synthetic office text\n'*200,awaiting_pages=True),'example.docx')
         self.assertTrue(widget.text.page_mode);self.assertTrue(widget.text.numbers.isHidden())
         self.assertGreaterEqual(widget.text.document().documentMargin(),32)
         widget.show_preview(Preview('text','plain',''),'example.txt')
@@ -28,7 +28,7 @@ class OfficePreview0402(unittest.TestCase):
         from tests.test_pdf_viewer import pages_pdf
         widget=DocumentPreview();self.addCleanup(widget.close);widget.resize(900,650);widget.show()
         widget.content.terms=['needle'];widget.text_part.terms=['needle']
-        widget.show_preview(Preview('text','needle\n'*100,'Seitenansicht wird erstellt …'),'example.docx')
+        widget.show_preview(Preview('text','needle\n'*100,awaiting_pages=True),'example.docx')
         widget.text_part.move_match(1);self.assertEqual(widget.text_part.match_index,1)
         self.app.processEvents();bar=widget.text.verticalScrollBar();bar.setValue(round(bar.maximum()*.6));fraction=bar.value()/bar.maximum()
         widget.pdf.set_layout(continuous=True)

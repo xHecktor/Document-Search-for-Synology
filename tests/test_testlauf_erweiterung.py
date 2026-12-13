@@ -117,7 +117,7 @@ class ExtendedUiTests(unittest.TestCase):
         h=rows[0][0]
         self.window.model.append_rows([(replace(h,nas_path='/Freigabe/Zwei/'+h.name,share_path='/Freigabe/Zwei/'+h.name),None)])
         code,report=self.run_steps([step('markiere_treffer',name=h.name,ordner_enthaelt='/Ordner'),
-            step('pruefe',groesse_text='1 KB',oeffnen_ueber_enthaelt='Nur online')])
+            step('pruefe',groesse_text='1 KB',oeffnen_ueber_enthaelt='Online only')])
         self.assertEqual(code,0,report)
         self.assertEqual(self.window.selected()[0].share_path,h.share_path)
 

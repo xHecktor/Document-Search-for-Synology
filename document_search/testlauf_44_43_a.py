@@ -18,7 +18,7 @@ from .config.settings import Config, SettingsStore
 from .testlauf_wait import wait_ms
 
 
-WINDOWS = ("testlauf_zustimmung", "ueber")
+WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau")
 LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
@@ -45,9 +45,10 @@ def plain_text(widget):
     return text
 
 
-def measure_dialog(dialog):
+def measure_dialog(dialog, *, include_geometry=False):
     texts = {"fenstertitel": dialog.windowTitle()}
     clipped = []
+    geometry = {}
     outside = []
     for index, widget in enumerate(dialog.findChildren(QWidget)):
         if not widget.isVisibleTo(dialog):
@@ -72,13 +73,20 @@ def measure_dialog(dialog):
             fits = fits and metrics.height() <= rect.height()
         if not fits:
             clipped.append(key)
-    return {
+            if include_geometry:
+                geometry[key] = dict(text=text, width=rect.width(), height=rect.height(),
+                                     advance=metrics.horizontalAdvance(text), font_height=metrics.height(),
+                                     font_spacing=metrics.lineSpacing())
+    result = {
         "texte": texts,
         "texte_ohne_klammern": [key for key, text in texts.items()
                                  if not (text.startswith("[") and text.endswith("]"))],
         "abgeschnitten_ohne_tooltip": clipped,
         "ausserhalb": outside,
     }
+    if include_geometry:
+        result["text_geometrie"] = geometry
+    return result
 
 
 def window_step(runner, step):
@@ -87,6 +95,26 @@ def window_step(runner, step):
 
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
+    if name == "vorschau":
+        from .testlauf_preview_texts import german_reference, measured_preview, preview_texts
+
+        with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
+            if pseudo:
+                result = measured_preview()
+            else:
+                actual = preview_texts()
+        runner.extra.update(fenster=name, sprache="pseudo" if pseudo else "de")
+        if pseudo:
+            runner.extra.update(result)
+            if result["texte_ohne_klammern"] or result["abgeschnitten_ohne_tooltip"]:
+                raise AssertionError("Die Pseudosprache hat Beanstandungen in der Vorschau.")
+        else:
+            expected = german_reference()
+            runner.extra.update(texte_referenz=expected, texte_aktuell=actual,
+                                unveraendert=actual == expected)
+            if actual != expected:
+                raise AssertionError("Sichtbare Texte der Vorschau weichen vom Referenzabzug ab.")
+        return
     with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
         build = about_dialog if name == "ueber" else consent_dialog
         dialog = build(runner.window)

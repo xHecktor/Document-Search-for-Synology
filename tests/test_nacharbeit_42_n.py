@@ -37,13 +37,13 @@ class FundstelleTests(GermanLocale, unittest.TestCase):
         details._user_query = query
         details.update_badge()
         badge = details.fundstelle.badge
-        self.assertEqual(badge.toolTip(), f'Suche: {query}')
+        self.assertEqual(badge.toolTip(), f'Search: {query}')
         self.assertTrue(badge.text().endswith('…'))
-        self.assertLess(len(badge.text()), len(f'Suche: {query}'))
+        self.assertLess(len(badge.text()), len(f'Search: {query}'))
         details._user_query = ''
         details.snippet_source = 'nas'
         details.update_badge()
-        self.assertEqual((badge.text(), badge.toolTip()), ('aus dem NAS-Index', 'aus dem NAS-Index'))
+        self.assertEqual((badge.text(), badge.toolTip()), ('from the NAS index', 'from the NAS index'))
 
     def test_nas_only_warning_sits_in_the_button_row(self):
         # Punkt 1: Hinweis über set_footer(…, warning=…), nicht als eigener Hint vor der Knopfzeile.

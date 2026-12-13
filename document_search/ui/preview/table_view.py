@@ -5,14 +5,26 @@ from PySide6.QtWidgets import QStackedWidget
 from ..kit import Table, EmptyState, tokens
 
 
+
+
+class TableViewTexts(QObject):
+    pass
+
+
 class CsvModel(QAbstractTableModel):
     def __init__(self, data, parent):
         super().__init__(parent);self.value=data;self.matches=set();self.active=None
     def rowCount(self,parent=QModelIndex()):return 0 if parent.isValid() else len(self.value.rows)
     def columnCount(self,parent=QModelIndex()):return 0 if parent.isValid() else len(self.value.headers)
     def headerData(self,section,orientation,role=Qt.ItemDataRole.DisplayRole):
-        if role==Qt.ItemDataRole.DisplayRole:
-            return self.value.headers[section] if orientation==Qt.Orientation.Horizontal else section+1
+        if role != Qt.ItemDataRole.DisplayRole:
+            return None
+        if orientation == Qt.Orientation.Vertical:
+            return section + 1
+        if section in self.value.generated_columns:
+            return TableViewTexts.tr("Column %1").replace("%1", str(section + 1))
+        return self.value.headers[section]
+
     def data(self,index,role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid():return None
         if role==Qt.ItemDataRole.DisplayRole:
@@ -28,7 +40,7 @@ class TableView(QObject):
     def __init__(self,parent):
         super().__init__(parent);self.table=Table(fill=0);self.model=None;self.matches=[];self.match_index=-1
         self.widget=QStackedWidget();self.widget.addWidget(self.table);self.widget.setFocusProxy(self.table)
-        self.empty=EmptyState('Keine Tabellenzeilen','Die CSV/TSV-Datei ist leer.',icon='file');self.widget.addWidget(self.empty)
+        self.empty=EmptyState(TableViewTexts.tr("No table rows"),TableViewTexts.tr("The CSV/TSV file is empty."),icon='file');self.widget.addWidget(self.empty)
     def load(self,data):
         old=self.model
         self.model=CsvModel(data,self.table);self.table.setModel(self.model);self.table.setSelectionBehavior(self.table.SelectionBehavior.SelectItems);self.matches=[];self.match_index=-1

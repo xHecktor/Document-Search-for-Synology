@@ -1,7 +1,7 @@
 """Flat, independent availability choices; legacy local input expands on load."""
 from PySide6.QtCore import Qt, Signal, QSignalBlocker
 from .facet_choices import FacetChoices
-from ..storage_status import AVAILABILITY_LABELS, AVAILABILITY_ICONS
+from ..storage_status import availability_labels, AVAILABILITY_ICONS
 from .storage_icons import status_icon
 
 class AvailabilityChoices(FacetChoices):
@@ -10,11 +10,10 @@ class AvailabilityChoices(FacetChoices):
 
     def __init__(self, parent=None):
         super().__init__(parent, tristate=True)
-        self.keys = ['all', 'synology_pinned', 'local_available', 'online_only', 'smb', 'app_cache', 'unknown']
         # Use the canonical keys from the storage classifier.
-        from ..storage_status import AVAILABILITY_FILTERS
-        self.keys = ['all'] + [key for _, key in AVAILABILITY_FILTERS if key not in ('all', 'local')]
-        self.sync(dict.fromkeys(self.keys[1:], 0), labels=AVAILABILITY_LABELS, order=self.keys[1:])
+        from ..storage_status import availability_filters
+        self.keys = ['all'] + [key for _, key in availability_filters() if key not in ('all', 'local')]
+        self.sync(dict.fromkeys(self.keys[1:], 0), labels=availability_labels(), order=self.keys[1:])
         for key, box in self.checkboxes.items():
             if key in AVAILABILITY_ICONS: box.setIcon(status_icon(AVAILABILITY_ICONS[key]))
         self.changed.connect(lambda: self.currentIndexChanged.emit(self.currentIndex()))
@@ -31,6 +30,7 @@ class AvailabilityChoices(FacetChoices):
         self.changed.emit()
 
     def set_stale_counts(self, counts):
+        labels = availability_labels()
         for key, box in self.checkboxes.items():
             count = counts.get(key, 0) if box.isChecked() else 0
             with QSignalBlocker(box):
@@ -39,7 +39,7 @@ class AvailabilityChoices(FacetChoices):
                     box.setCheckState(Qt.CheckState.PartiallyChecked if count else Qt.CheckState.Checked)
             box.setToolTip(
                 f'{count} Treffer haben ihren Status geändert und bleiben bis zur nächsten Suche sichtbar. '
-                'Klicken, um den Filter neu anzuwenden.' if count else AVAILABILITY_LABELS[key]
+                'Klicken, um den Filter neu anzuwenden.' if count else labels[key]
             )
 
     def currentData(self):

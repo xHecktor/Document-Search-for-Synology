@@ -105,7 +105,7 @@ class FundstelleLayoutTests(unittest.TestCase):
         self.pane.tabs.setCurrentIndex(0)
         self.assertFalse(self.pane.info.fundstelle.isVisible())
         self.pane.tabs.setCurrentIndex(1)
-        self.assertEqual(self.pane.tabs.tabText(1), 'Informationen')
+        self.assertIs(self.pane.tabs.widget(1), self.pane.details)
         self.assert_above_metadata()
         self.pane.set_information_mode('beside', save=False)
         self.assertEqual(self.pane.splitter.orientation(), Qt.Orientation.Vertical)
@@ -140,8 +140,18 @@ class FundstellePlanTests(unittest.TestCase):
         plan = load_plan(PLAN)
         # Teil W4: Die 100 ms des Plans gelten für den Testlauf auf dem Rechner des Anwenders. Auf dem Runner
         # meldet der synthetische Lauf nur Aussetzer ab 1 s, damit Last keinen Schritt rot macht.
-        steps = [dict(step, kein_haenger_ueber_ms=1000)
-                 for step in plan['schritte'] if not step['aktion'].startswith('echt_')]
+        english = {
+            'Gefunden als „Rech-nung“': 'Found as “Rech-nung”',
+            'Stelle nur im NAS-Index gefunden': 'Match found only in the NAS index',
+            'Suche: Kosten': 'Search: Kosten',
+        }
+        steps = []
+        for step in plan['schritte']:
+            if step['aktion'].startswith('echt_'):
+                continue
+            overrides = {key: english[step[key]] for key in ('gefunden_als_text', 'hinweis', 'kopf_text')
+                         if step.get(key) in english}
+            steps.append(dict(step, kein_haenger_ueber_ms=1000, **overrides))
         before = len(self.backend.calls)
         code, report = self.run_steps(steps, policy='weiter', timeout_s=120)
         failures = [(step['nummer'], step['fehler']['meldung']) for step in report['schritte'] if not step['ok']]

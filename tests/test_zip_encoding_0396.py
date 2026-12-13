@@ -54,6 +54,6 @@ class ZipCodepointTests(unittest.TestCase):
         from document_search.ui.document_preview import DocumentPreview
         app=QApplication.instance() or QApplication([]);pane=DocumentPreview();self.addCleanup(pane.close)
         with patch('document_search.diagnostics.event'):hit=SearchHit.from_payload(self.payload('Synthetic\u0094.zip',('Readable synthetic entry','Synthetic\u0094')))
-        pane.show_details(hit,None,'synthetic');self.assertEqual(pane.metadata.labels['Name'].toolTip(),'Zeichen vom NAS-Index nicht lesbar');self.assertEqual(pane.snippet.toolTip(),'')
+        pane.show_details(hit,None,'synthetic');self.assertEqual(pane.metadata.labels['Name'].toolTip(),'Unreadable characters from the NAS index');self.assertEqual(pane.snippet.toolTip(),'')
         pane.info.show_fragment(dict(text=hit.snippets[1],total=2),1);self.assertEqual(pane.snippet.toolTip(),'');self.assertEqual(pane.info.current_snippets,hit.snippets)
         pane.info.show_fragment(dict(text=hit.snippets[0],total=2),0);self.assertEqual(pane.snippet.toolTip(),'');pane.clear_details();self.assertEqual(pane.snippet_counter.toolTip(),'')

@@ -266,7 +266,6 @@ class SearchHistory:
 def history_filter_description(values):
     """Local, user-facing description; never a log/report serialization."""
     from .result_filters import ResultFilters
-    from ..storage_status import AVAILABILITY_LABELS
     labels=dict(kind='Treffertyp',extensions='Dateiendungen',share_prefix='Pfadanfang',name_all='Name enthält alle',
         name_any='Name enthält eines',name_none='Name ohne',min_kb='Mindestgröße in KiB',max_kb='Höchstgröße in KiB',
         date_from='Geändert ab',date_to='Geändert bis',match_source='Trefferquelle',categories='Dateikategorien',

@@ -14,7 +14,7 @@ from document_search.drive.native_storage import NativeStorage
 from document_search.search.models import SearchHit
 from document_search.search.filters import Filters
 from document_search.search.result_filters import ResultFilters
-from document_search.storage_status import storage_status,matches_availability,AVAILABILITY_FILTERS
+from document_search.storage_status import storage_status,matches_availability,availability_filters
 from document_search.config.saved_searches import SavedSearches
 from document_search.config.settings import Config
 from document_search.search.service import DocumentService
@@ -44,7 +44,7 @@ class AvailabilityEvidenceTests(unittest.TestCase):
         with patch('builtins.open',side_effect=AssertionError('No content or hydration reads')):
             for path,wanted,icon in matrix:
                 for cls in (Filters,ResultFilters):
-                    actual={key for _,key in AVAILABILITY_FILTERS if cls(availability=key).matches(HIT,path)}
+                    actual={key for _,key in availability_filters() if cls(availability=key).matches(HIT,path)}
                     self.assertEqual(actual,wanted)
                 status=storage_status(path,HIT)
                 self.assertEqual(status.icon if status else None,icon)

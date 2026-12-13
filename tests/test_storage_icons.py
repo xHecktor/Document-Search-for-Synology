@@ -100,7 +100,7 @@ class StorageAssetTests(unittest.TestCase):
         dialog=storage_icons.StorageLegend()
         from PySide6.QtWidgets import QLabel
         labels=dialog.findChildren(QLabel)
-        self.assertEqual({w.accessibleName() for w in labels if w.accessibleName()}, {s.text for s in STATUSES.values()}|{'Unbekannt'})
+        self.assertEqual({w.accessibleName() for w in labels if w.accessibleName()}, {s.text for s in STATUSES.values()}|{'Unknown'})
         self.assertEqual(sum(not w.pixmap().isNull() for w in labels), 5)
         dialog.close()
 
@@ -275,12 +275,12 @@ class StorageViewsTests(unittest.TestCase):
         w.table.setCurrentIndex(w.proxy.index(4,0))
         w.preview.show_details(hit,path,'synthetic')
         def value():
-            return next(w.preview.metadata.item(r,1).text() for r in range(w.preview.metadata.rowCount()) if w.preview.metadata.item(r,0).text()=='Verfügbarkeit')
-        self.assertEqual(value(),'Zwischenspeicher')
+            return next(w.preview.metadata.item(r,1).text() for r in range(w.preview.metadata.rowCount()) if w.preview.metadata.item(r,0).text()=='Availability')
+        self.assertEqual(value(),'Cache')
         with patch.object(w.preview,'clear_document') as clear:
             w.files.update_path(hit,None)
             clear.assert_not_called()
-        self.assertEqual(value(),'Nur online · kein lokaler Ordner zugeordnet')
+        self.assertEqual(value(),'Online only · no local folder mapped')
         self.assertEqual(thumbnail_badge(*w.model.rows[4]),'online_cloud')
 
     def test_history_removal_revalidates_actual_cached_badge_and_metadata(self):
@@ -303,7 +303,7 @@ class StorageViewsTests(unittest.TestCase):
         self.wait(lambda: not w.jobs and not dialog.rows and w.model.rows[0][1] is None)
         self.assertEqual(thumbnail_badge(*w.model.rows[0]),'online_cloud')
         values={w.preview.metadata.item(r,0).text():w.preview.metadata.item(r,1).text() for r in range(w.preview.metadata.rowCount())}
-        self.assertEqual(values['Verfügbarkeit'],'Nur online · kein lokaler Ordner zugeordnet')
-        self.assertEqual(values['Windows-Ordner'],'Nicht zugeordnet')
+        self.assertEqual(values['Availability'],'Online only · no local folder mapped')
+        self.assertEqual(values['Windows folder'],'Unassigned')
         self.assertFalse(path.exists())
         dialog.close()

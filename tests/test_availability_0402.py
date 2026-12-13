@@ -24,7 +24,7 @@ class Availability0402(unittest.TestCase):
             self.assertTrue(self.window.progress.isHidden())
             self.assertTrue(self.window.search_input.isEnabled())
             self.assertTrue(self.window.search_input.help_action.isEnabled())
-            self.assertIn('Dauerhaft lokal, Nur online',self.window.filters.scope.text())
+            self.assertIn('Always available locally, Online only',self.window.filters.scope.text())
             self.assertFalse(any(call.args[0]=='ui_exception' for call in log.call_args_list))
     def test_scope_failure_cannot_keep_progress_running(self):
         flow=self.window.search_flow_part

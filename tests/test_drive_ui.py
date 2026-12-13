@@ -169,11 +169,11 @@ class DriveUiTests(unittest.TestCase):
         w.table.setCurrentIndex(w.proxy.index(0, 0))
         with patch.object(self.service, "remote_file") as download:
             w.start_preview()
-            self.assertIn("Vorschau laden", w.preview.full_preview_button.text())
+            self.assertIn("Load preview", w.preview.full_preview_button.text())
             download.assert_not_called()
             self.wait(lambda: w.preview_id is None)
             download.assert_not_called()
-            self.assertIn("Vorschau laden", w.preview.message.text())
+            self.assertIn("Load preview", w.preview.message.text())
         menu = w.result_context_menu(drive_hit, None)
         action = next(a for root in menu.actions() if root.menu() for a in root.menu().actions() if a.text() == "Windows-Pfad")
         self.assertFalse(action.isEnabled())

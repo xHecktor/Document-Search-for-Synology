@@ -16,6 +16,10 @@ from .requests import invoke
 from ..selection_keeper import hit_identity
 
 
+class PreviewControlTexts(QObject):
+    pass
+
+
 @dataclass
 class PreviewControls:
     dialog_parent: QWidget
@@ -133,7 +137,7 @@ class PreviewController(QObject):
         self.cancel_preview_jobs()
         self.controls.preview.set_online(False)
         self.controls.preview.clear_details()
-        self.controls.preview.show_message('Keine Datei gewählt.\nEinen Treffer anklicken, um die Vorschau zu laden.')
+        self.controls.preview.show_message(self.controls.preview.empty_message())
 
     def toggle_preview(self, visible):
         self.controls.preview.setVisible(visible)
@@ -158,7 +162,7 @@ class PreviewController(QObject):
         preview = self.controls.preview
         preview.set_online(False)
         preview.info.select_hit(hit, hit.variant_text or optional(self.search_progress, 'keyword', ''), loading=True)
-        preview.show_message('Vorschau wird geladen …', state='laden')
+        preview.show_message(PreviewControlTexts.tr("Loading preview …"), state='laden')
         preview.configure_toolbar()
 
     def present_details(self, hit, path):
@@ -187,17 +191,17 @@ class PreviewController(QObject):
         if preview.info.storage_hit != hit or preview.preview_state != 'laden':
             self.prepare_preview(hit)
         self.present_details(hit, path)
-        preview.full_preview_button.setText('Vollständige Vorschau laden')
+        preview.full_preview_button.setText(PreviewControlTexts.tr("Load full preview"))
         if path is None and (not hit.is_dir):
             size = file_size(hit.size)
-            self.controls.preview.full_preview_button.setText('Vorschau laden (' + size + ')')
+            self.controls.preview.full_preview_button.setText(PreviewControlTexts.tr("Load preview (%1)").replace("%1", size))
         if self.preview_state.highlight_id is None:
             self.start_highlight(preview.info.snippet_offset)
         if hit.is_dir:
-            self.controls.preview.show_message('Ordner ausgewählt. Mit Enter oder Doppelklick öffnen.')
+            self.controls.preview.show_message(PreviewControlTexts.tr("Folder selected. Press Enter or double-click to open."))
             return
         if not hit.readable:
-            self.controls.preview.show_message('Keine Leseberechtigung für die Vorschau.')
+            self.controls.preview.show_message(PreviewControlTexts.tr("You do not have permission to read the preview."))
             return
         service = self.runtime.service_for_hit(hit)
         self.load_photos_details(service, hit)
@@ -326,7 +330,7 @@ class PreviewController(QObject):
         self.preview_state.preview_id = None
         hit, _ = self.selected()
         if hit and self.controls.preview.online:
-            self.controls.preview.show_message('Vorschau abgebrochen. Eine Bereitstellung durch Windows kann weiterlaufen.')
+            self.controls.preview.show_message(PreviewControlTexts.tr("Preview canceled. Windows may continue downloading the file."))
             self.online_preview_controls(hit)
 
     def start_highlight(self, offset=0):
@@ -416,10 +420,14 @@ class PreviewController(QObject):
                         from ...transfers import duration_label
                         manager = getattr(self.runtime.service_for_hit(current), 'transfer_manager', None)
                         seconds = manager.estimate(value.transfer_route, value.size) if manager else None
-                        label = 'Vorschau laden'
+                        label = PreviewControlTexts.tr("Load preview")
                         if value.size is not None:
-                            duration = f', {duration_label(seconds)}' if seconds is not None else ''
-                            label += f' ({file_size(value.size)}{duration})'
+                            size = file_size(value.size)
+                            if seconds is None:
+                                label = PreviewControlTexts.tr("Load preview (%1)").replace("%1", size)
+                            else:
+                                label = PreviewControlTexts.tr("Load preview (%1, %2)").replace(
+                                    "%1", size).replace("%2", duration_label(seconds))
                         self.controls.preview.full_preview_button.setText(label)
                 elif value.mapping_notice:
                     self.controls.preview.set_online(False, reason=value.mapping_notice, mapping_required=True)

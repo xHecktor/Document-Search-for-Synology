@@ -53,7 +53,7 @@ class SessionWorkspaceTests(unittest.TestCase):
   f=self.fixture();w=f.window;w.resize(1680,1000)
   for _ in range(8):self.app.processEvents()
   def geometry():return tuple((widget.mapTo(w,widget.rect().topLeft()).toTuple(),widget.size().toTuple()) for widget in (w.filters.pane_header,w.results_heading.pane_header,w.preview.pane_header,w.splitter.handle(1),w.right_splitter.handle(1)))
-  self.assertEqual(w.size().toTuple(),(1680,1000));self.assertIn('Keine Datei gewählt.',w.preview.message.text())
+  self.assertEqual(w.size().toTuple(),(1680,1000));self.assertIn('No file selected.',w.preview.message.text())
   before=geometry();self.populate(f)
   for _ in range(8):self.app.processEvents()
   self.assertEqual(geometry(),before);self.assertEqual({item[1][1] for item in before[:3]},{40});self.assertEqual(w.splitter.handleWidth(),6);self.assertEqual(w.right_splitter.handleWidth(),6);self.assertTrue(w.batch.all_button.isVisible())

@@ -2,13 +2,20 @@
 from bisect import bisect_left
 from dataclasses import dataclass
 import re
-from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QPointF, QRectF, Qt
+from PySide6.QtCore import QObject, QBuffer, QByteArray, QIODevice, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFontMetricsF
 from PySide6.QtPdf import QPdfDocument
 from ...pdf_audit.readability import unusable_character
 from ..kit.tokens import LIGHT
 
-UNREADABLE_TEXT_NOTICE = 'Unsichtbar zusätzlich enthalten: unlesbarer Originaltext (Steuerzeichen), hier ausgeblendet.'
+
+
+class PositionTextTexts(QObject):
+    pass
+
+
+def unreadable_text_notice():
+    return PositionTextTexts.tr("This page also contains unreadable original text (control characters), hidden here.")
 
 @dataclass(frozen=True)
 class PositionedWord:
@@ -83,8 +90,12 @@ def paint_position_text(view, painter, page):
     words = view.position_words.get(page)
     painter.setPen(Qt.GlobalColor.black)
     if words is None:
-        view.request_position_text(page)
-        painter.drawText(QRectF(20, 20, size.width() - 40, 40), 'Text wird aufbereitet …')
+        if page in view.failed_text_pages:
+            text = PositionTextTexts.tr("Could not determine text positions on the PDF page.")
+        else:
+            view.request_position_text(page)
+            text = PositionTextTexts.tr("Preparing text …")
+        painter.drawText(QRectF(20, 20, size.width() - 40, 40), Qt.TextFlag.TextWordWrap, text)
         return
     for word, height in line_word_metrics(words):
         rect = QRectF(*word.rect)
@@ -102,5 +113,5 @@ def paint_position_text(view, painter, page):
         painter.save()
         painter.setPen(QColor(LIGHT.muted))
         painter.drawText(QRectF(12, max(0, size.height() - 40), max(0, size.width() - 24), 38),
-                         Qt.AlignmentFlag.AlignBottom | Qt.TextFlag.TextWordWrap, UNREADABLE_TEXT_NOTICE)
+                         Qt.AlignmentFlag.AlignBottom | Qt.TextFlag.TextWordWrap, unreadable_text_notice())
         painter.restore()

@@ -39,7 +39,7 @@ class Preview0397Tests(unittest.TestCase):
     event=QHelpEvent(QEvent.Type.ToolTip,button.rect().center(),button.mapToGlobal(button.rect().center()))
     self.app.sendEvent(button,event);self.assertTrue(event.isAccepted(),button.toolTip())
     self.assertEqual(QToolTip.text(),button.toolTip());QToolTip.hideText()
-  self.assertIn('benötigt Doppelseite',tools.layout_buttons['cover'].toolTip())
+  self.assertIn('requires two-page view',tools.layout_buttons['cover'].toolTip())
  def test_customization_drag_persists_and_escape_exits(self):
   pane=self.pane();tools=pane.tools;bar=tools.toolbar
   original=list(tools.order);bar.drop_group('search','view');self.assertEqual(tools.order,original)

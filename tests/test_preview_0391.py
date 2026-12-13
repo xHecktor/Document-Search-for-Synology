@@ -18,7 +18,7 @@ class PreviewTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as folder:
    pane=MetadataForm(settings=QSettings(str(Path(folder)/'layout.ini'),QSettings.Format.IniFormat));self.addCleanup(pane.close);pane.resize(280,500)
    pane.setRowCount(1);pane.setItem(0,0,QTableWidgetItem('Speichernachweis'));pane.setItem(0,1,QTableWidgetItem('Vierhundert Zeichen '*22));pane.show();self.app.processEvents()
-   pane.expanded=True;pane.apply_group();label=pane.labels['Speichernachweis'];self.assertTrue(label.textInteractionFlags()&Qt.TextInteractionFlag.TextSelectableByMouse);label.setSelection(0,12);pane.copy_selection();self.assertEqual(self.app.clipboard().text(),'Vierhundert ')
+   pane.expanded=True;pane.apply_group();label=pane.labels['Storage evidence'];self.assertTrue(label.textInteractionFlags()&Qt.TextInteractionFlag.TextSelectableByMouse);label.setSelection(0,12);pane.copy_selection();self.assertEqual(self.app.clipboard().text(),'Vierhundert ')
  def test_page_list_resets_and_virtualizes_5000_rows(self):
   from document_search.ui.pdf_audit_pages import PageList
   model=SimpleNamespace(marks={},pages_for=lambda result:())
@@ -39,7 +39,7 @@ class PreviewTests(unittest.TestCase):
     host.resize(width,240);self.app.processEvents()
     self.assertTrue(tools.hand_button.isVisibleTo(host));self.assertTrue(tools.text_button.isVisibleTo(host));self.assertTrue(tools.local_search.isVisibleTo(host))
     actions=[action.text() for action in tools.tool_menu_button.menu().actions()]
-    self.assertEqual(len(actions),len(set(actions)));self.assertNotIn('Öffnen',actions);self.assertIn('Werkzeugleiste',actions)
+    self.assertEqual(len(actions),len(set(actions)));self.assertNotIn('Open',actions);self.assertIn('Toolbar',actions)
  def test_render_tiles_reach_target_resolution_at_rest(self):
   from document_search.ui.document_preview import DocumentPreview
   from document_search.preview.reader import Preview

@@ -157,7 +157,7 @@ class NacharbeitUiTests(unittest.TestCase):
         self.assertIn('Auszug eins', w.preview.snippet.toPlainText())
         for b in (w.preview.snippet_previous, w.preview.snippet_next):
             self.assertFalse(b.isEnabled())
-            self.assertEqual(b.toolTip(), 'Genaue Fundstellen liefert DSM für diese Sitzung nicht')
+            self.assertEqual(b.toolTip(), 'DSM does not provide exact matches for this session')
         self.assertNotIn('DSM-Suchanfrage fehlgeschlagen', w.preview.snippet_counter.text())
 
     def test_persistent_tools_menu_contains_hidden_actions_at_narrow_width(self):
@@ -174,8 +174,8 @@ class NacharbeitUiTests(unittest.TestCase):
         from PySide6.QtWidgets import QLabel
         hidden = [(pane.toolbar.widgetForAction(a).text() if isinstance(pane.toolbar.widgetForAction(a), QLabel) else a.text()) for a in pane.toolbar.actions() if a.isVisible() and pane.toolbar.widgetForAction(a) and not pane.toolbar.widgetForAction(a).isVisible() and not a.isSeparator()]
         actions = [a.text() for a in pane.tool_menu_button.menu().actions()]
-        self.assertEqual(actions[:2],['Dateiinformationen anzeigen','Vorschau im eigenen Fenster'])
-        self.assertIn('Werkzeugleiste',actions)
+        self.assertEqual(actions[:2],['Show file information','Preview in a separate window'])
+        self.assertIn('Toolbar',actions)
         self.assertNotIn('Öffnen',actions)
         self.assertTrue(pane.tools.hand_button.isVisible())
         self.assertTrue(pane.tools.text_button.isVisible())

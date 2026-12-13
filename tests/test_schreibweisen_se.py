@@ -238,6 +238,8 @@ class PlanTests(unittest.TestCase):
         with patch.object(content, 'content_values', with_stall):
             for step in steps:
                 with self.subTest(fall=step['fall']):
+                    if step['fall'] == 'vorschau':
+                        step = dict(step, satz='Found as “Zwirbel-quast” (split at end of line).')
                     values = content.content_step(runner, step)
                     self.assertEqual(values['fall'], step['fall'])
             step = next(step for step in steps if step['fall'] == 'zwei_woerter_b_voll')

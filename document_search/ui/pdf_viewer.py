@@ -12,7 +12,7 @@ from .preview.pdf_navigation import PdfNavigator
 import math
 import time
 from collections import OrderedDict
-from PySide6.QtCore import Qt, QPointF, QRect, QRectF, QSize, Signal, QEvent, QTimer
+from PySide6.QtCore import QObject, Qt, QPointF, QRect, QRectF, QSize, Signal, QEvent, QTimer
 from PySide6.QtGui import QPainter, QColor, QKeySequence, QImage, QPainterPath
 from PySide6.QtPdf import QPdfPageRenderer, QPdfDocumentRenderOptions
 from PySide6.QtPdfWidgets import QPdfView
@@ -21,6 +21,12 @@ from PySide6.QtCore import QThreadPool
 
 
 import atexit,weakref
+
+
+class PdfViewerTexts(QObject):
+    pass
+
+
 _position_views=weakref.WeakSet()
 def finish_position_jobs():
     from shiboken6 import isValid
@@ -53,6 +59,7 @@ class PdfViewer(QAbstractScrollArea):
         self.document = None
         self.two_page_mode=False;self.continuous=False;self.cover_page=False;self._laying_out=False;self.display_mode=0;self.position_words={};self.position_jobs={};self.position_sequence=0
         self.hidden_text_pages = set()
+        self.failed_text_pages = set()
         self.position_pool=QThreadPool(self);self.position_pool.setMaxThreadCount(2);_position_views.add(self)
         self._show_text_layer=False;self._text_layers={}
         self.search_model = None
@@ -90,7 +97,7 @@ class PdfViewer(QAbstractScrollArea):
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.viewport().setMouseTracking(True)
         self.viewport().grabGesture(Qt.GestureType.PinchGesture)
-        self.setAccessibleName("PDF-Dokument; Handwerkzeug oder Textauswahl")
+        self.setAccessibleName(PdfViewerTexts.tr("PDF document; hand tool or text selection"))
         self.horizontalScrollBar().valueChanged.connect(self.position_changed)
         self.verticalScrollBar().valueChanged.connect(self.position_changed)
         self.set_tool("hand")
@@ -126,6 +133,7 @@ class PdfViewer(QAbstractScrollArea):
         self.position_sequence+=1;task=Task(self.position_sequence,'pdf_position_text',lambda cancelled:prepare_page(data,page,fields,cancelled))
         self.position_jobs[task.identifier]=(task,self.generation,page)
         task.signals.completed.connect(self.position_prepared);task.signals.finished.connect(self.position_finished)
+        task.signals.failed.connect(self.position_failed)
         self.position_pool.start(task)
     def position_prepared(self,identifier,kind,value):
         task,generation,page=self.position_jobs[identifier]
@@ -135,6 +143,12 @@ class PdfViewer(QAbstractScrollArea):
             if hidden:
                 self.hidden_text_pages.add(page)
             self.viewport().update()
+    def position_failed(self, identifier, kind, message, expired):
+        _, generation, page = self.position_jobs[identifier]
+        if generation == self.generation:
+            self.failed_text_pages.add(page)
+            self.viewport().update()
+
     def position_finished(self,identifier):self.position_jobs.pop(identifier,None)
     def set_text_layer_visible(self,visible):
         self._show_text_layer=bool(visible);self.viewport().update()
@@ -155,7 +169,7 @@ class PdfViewer(QAbstractScrollArea):
         self.document_status = status
         self.zoom_timer.stop()
         self.generation += 1
-        self._text_layers.clear();self.position_words.clear();self.hidden_text_pages.clear()
+        self._text_layers.clear();self.position_words.clear();self.hidden_text_pages.clear();self.failed_text_pages.clear()
         for task,_,_ in self.position_jobs.values():task.cancelled.set()
         self.pending.clear();self.pending_started.clear();self.request_watch.stop();self.render_started=time.perf_counter();self.sharp_ms=None;self._initial_image_ready=False;self.image_painted=False;self._paint_publish_pending=False;self._presenting_first_overview=False
         self.cache.clear()
@@ -524,14 +538,14 @@ class PdfViewer(QAbstractScrollArea):
 
     def contextMenuEvent(self, event):
         menu = QMenu(self)
-        copy = menu.addAction("Text kopieren")
-        set_enabled(copy, bool(self.selected_text), 'Zuerst Text im PDF markieren.')
+        copy = menu.addAction(PdfViewerTexts.tr("Copy text"))
+        set_enabled(copy, bool(self.selected_text), PdfViewerTexts.tr("Select text in the PDF first."))
         copy.triggered.connect(self.copy_selection)
         if not self.selected_text:
             set_enabled(menu.addAction(
-                "Keine Textauswahl. PDF gegebenenfalls auf OCR prüfen."
-            ), False, 'Zuerst Text im PDF markieren.')
-        page_copy=menu.addAction('Text der Seite kopieren')
+                PdfViewerTexts.tr("No text selected. Check whether the PDF needs OCR.")
+            ), False, PdfViewerTexts.tr("Select text in the PDF first."))
+        page_copy=menu.addAction(PdfViewerTexts.tr("Copy page text"))
         page_copy.triggered.connect(self.copy_page_text)
         menu.exec(event.globalPos())
 

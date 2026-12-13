@@ -1,7 +1,7 @@
 import unittest
 from PySide6.QtWidgets import QApplication,QLabel
 from PySide6.QtCore import QSize
-from document_search.storage_status import STATUSES,UNKNOWN,AVAILABILITY_FILTERS,AVAILABILITY_ICONS,details_status_text,storage_status
+from document_search.storage_status import STATUSES,UNKNOWN,availability_filters,AVAILABILITY_ICONS,details_status_text,storage_status
 from document_search.drive.paths import ResolvedPath,Availability
 from document_search.search.models import SearchHit
 from document_search.search.result_filters import ResultFilters
@@ -26,5 +26,5 @@ class StorageWordsTests(unittest.TestCase):
    self.assertEqual(panel.availability.checkboxes[key].icon().isNull(),state=='unknown')
    self.assertEqual(panel.availability.checkboxes[key].iconSize(),QSize(16,16))
   for old in ('nas','browser'):self.assertEqual(ResultFilters.from_dict({'availability':old}).availability,'online')
-  self.assertIn('kein lokaler Ordner zugeordnet',details_status_text(None,hit))
-  self.assertIn('Platzhalter von Synology Drive',details_status_text(paths['online_cloud'],hit))
+  self.assertIn('no local folder mapped',details_status_text(None,hit))
+  self.assertIn('Synology Drive placeholder',details_status_text(paths['online_cloud'],hit))

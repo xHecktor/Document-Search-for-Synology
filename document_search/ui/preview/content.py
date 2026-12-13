@@ -10,6 +10,12 @@ from ..image_preview import ImagePreview
 from ..pdf_viewer import PdfViewer
 from ..pdf_search import PdfSearch
 
+
+
+class ContentTexts(QObject):
+    pass
+
+
 @dataclass(frozen=True)
 class ContentControls:
     title: QLabel
@@ -28,6 +34,14 @@ class ContentControls:
     match_next: QToolButton
     pdf_display: Segmented
     csv_table: object = None
+
+
+def download_message(size):
+    if size is None:
+        return ContentTexts.tr("File information is available. The file size is unknown. Choose “Load preview” to request a preview.")
+    from ...formatting import file_size
+
+    return ContentTexts.tr("Large file (%1): choose “Load preview” to request a preview.").replace("%1", file_size(size))
 
 
 class PreviewContent(QObject):
@@ -59,8 +73,10 @@ class PreviewContent(QObject):
         self.previous=controls.previous
         self.next=controls.next
         self.pdf_display=controls.pdf_display
+        self.requires_download = False
         self.display_settings=settings;self.display_key=display_key;self.terms=[];self.preview_state='leer';self._pdf_active=False;self.image_pixmap=None
     def clear_document(self):
+        self.requires_download = False
         self._pdf_active=False;self._table_active=False;self.clear_requested.emit();self.image_pixmap=None
         self.document_cleared.emit()
 
@@ -99,16 +115,18 @@ class PreviewContent(QObject):
             bar=self.text.verticalScrollBar();owner=self.parent()
             transition=(bar.value()/max(1,bar.maximum()),owner.text_part.match_index)
         self.clear_document()
-        self.text.set_page_mode(preview.kind=='text' and preview.notice=='Seitenansicht wird erstellt …')
+        self.text.set_page_mode(preview.kind == 'text' and preview.awaiting_pages)
         if transition is not None:self.parent().pdf_part.restore_from_text=transition
         self.set_state("laden")
         self.title.setText(name)
         self.title.setToolTip("")
-        self.set_notice(preview.notice)
+        notice = ContentTexts.tr("Preparing page view …") if preview.awaiting_pages else preview.notice
+        self.set_notice(notice)
         self.base_notice = preview.notice
         self.local_search.setText(" ".join(self.terms))
         if preview.kind == "message":
-            self.message.setText(preview.content)
+            self.requires_download = preview.requires_download and preview.size is not None
+            self.message.setText(download_message(preview.size) if preview.requires_download else preview.content)
             self.stack.setCurrentWidget(self.message)
             self.previous.hide()
             self.next.hide()
@@ -117,12 +135,20 @@ class PreviewContent(QObject):
             self.stack.setCurrentWidget(self.csv_table)
             self.table_requested.emit(preview.content)
             self.text_requested.emit(preview.content.text,name)
-            self.set_notice(preview.content.notice)
+            from ...formatting import number
+            from ...preview.tabular import MAX_ROWS
+
+            if preview.content.total > MAX_ROWS:
+                self.set_notice(ContentTexts.tr("First %1 of %2 rows")
+                                .replace("%1", number(MAX_ROWS))
+                                .replace("%2", number(preview.content.total)))
+            else:
+                self.set_notice("")
             self.mark_requested.emit()
             self.toolbar_changed.emit()
         elif preview.kind == "text":
             if not preview.content:
-                self.show_message("Die Datei enthält keinen darstellbaren Text.",state="hinweis")
+                self.show_message(ContentTexts.tr("The file contains no text that can be displayed."),state="hinweis")
                 return
             self.stack.setCurrentWidget(self.text)
             self.text_requested.emit(preview.content,name)
@@ -167,7 +193,7 @@ class PreviewContent(QObject):
             self.set_notice(
                 (base + "\n" if base else "")
                 + (
-                    "In diesem PDF ist kein durchsuchbarer Text vorhanden. PDF auf OCR prüfen."
+                    ContentTexts.tr("This PDF contains no searchable text. Check whether it needs OCR.")
                     if has_text is False
                     else ""
                 )
