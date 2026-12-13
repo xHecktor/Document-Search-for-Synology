@@ -1540,11 +1540,10 @@ nur lesend, je Schritt ein Bild nur des betroffenen Fensters oder Menüs):
   Menüs der Wörter in der Zeile „Gesucht wird:“ öffnen. Seit Teil R7 je Wort
   `woerter`: Auslöser (`wort_fertig` oder `suchstart`), Dauer, Ergebnis und
   `beginn_ms`/`ende_ms` relativ zum Suchstart. Regel: Ein Wort mit Vorschlag
-  ist vor dem Suchen geprüft (`ende_ms` < 0). Beim Weg
-  `enter_vor_anmeldung` ist der Suchstart seit Runde S-b1 der echte Start
-  nach der Enter-Regel (nicht der Tastendruck); `enter_regel` meldet
+  ist vor dem Suchen geprüft (`ende_ms` < 0). Alle drei Wege messen den
+  Suchstart nach der Wartephase für Wortprüfungen. `enter_regel` meldet
   `gewartet_ms`, `fertig`, `offen` und `tastendruck_bis_start_ms`. Nur wenn
-  die Enter-Regel nach 400 ms ohne Ergebnis gesucht hat (`fertig` falsch),
+  `enter_vor_anmeldung` nach 400 ms ohne Ergebnis gesucht hat (`fertig` falsch),
   darf das letzte Wort bis 2 s nach dem Suchstart brauchen. Seit Runde S-b2
   laufen die Prüfungen nacheinander in einer eigenen Spur (ein Thread);
   der Bericht nennt `letzter_vorschlag_ms` (ab dem ersten Tastendruck),

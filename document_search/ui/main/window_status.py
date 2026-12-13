@@ -40,7 +40,7 @@ class WindowStatus:
 
     def refresh_connection_settings(self):
         dialog = getattr(self.dialogs, 'settings_dialog', None)
-        if dialog is not None and hasattr(dialog, 'login_status'):
+        if dialog is not None and 'connection' in dialog._built_pages:
             from ..settings_structure import refresh_connection
             refresh_connection(dialog)
 

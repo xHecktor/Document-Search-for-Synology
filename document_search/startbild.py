@@ -116,9 +116,11 @@ def zeiten_schreiben(ordner, version, schritte):
 class Beobachter:
     """Ob ein Prozess noch läuft; unter Windows über ein offenes Prozess-Handle."""
 
-    def __init__(self, pid):
+    def __init__(self, pid, *, can_stop=False):
         self.pid = int(pid)
         self._handle = None
+        self._pidfd = None
+        self._gone = False
         if os.name == 'nt':
             import ctypes
             from ctypes import wintypes
@@ -130,13 +132,32 @@ class Beobachter:
             kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
             self._kernel32 = kernel32
             # SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION
-            self._handle = kernel32.OpenProcess(0x00100000 | 0x1000, False, self.pid) or None
+            access = 0x00100000 | 0x1000
+            terminate_access = 0x0001 if can_stop else 0
+            self._handle = kernel32.OpenProcess(access | terminate_access, False, self.pid) or None
+            if can_stop and self._handle is None:
+                self._handle = kernel32.OpenProcess(access, False, self.pid) or None
+        elif can_stop and hasattr(os, 'pidfd_open'):
+            try:
+                self._pidfd = os.pidfd_open(self.pid)
+            except ProcessLookupError:
+                self._gone = True
+            except OSError:
+                pass
 
     def laeuft(self):
+        if self._gone:
+            return False
         if os.name == 'nt':
             if self._handle is None:
                 return False
             return self._kernel32.WaitForSingleObject(self._handle, 0) == 0x102  # WAIT_TIMEOUT
+        if self._pidfd is not None:
+            from select import POLLIN, poll
+
+            monitor = poll()
+            monitor.register(self._pidfd, POLLIN)
+            return not monitor.poll(0)
         try:
             os.kill(self.pid, 0)
         except ProcessLookupError:
@@ -154,6 +175,56 @@ class Beobachter:
         if self._handle is not None:
             self._kernel32.CloseHandle(self._handle)
             self._handle = None
+        if self._pidfd is not None:
+            os.close(self._pidfd)
+            self._pidfd = None
+
+    def warten(self, seconds):
+        from time import monotonic, sleep
+
+        deadline = monotonic() + seconds
+        while self.laeuft():
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                return False
+            sleep(min(0.02, remaining))
+        return True
+
+    def startbild_beenden(self, seconds):
+        """Stop the splash, including the child of a Windows Python launcher."""
+        import signal
+        import subprocess
+        from time import monotonic
+
+        if not self.laeuft():
+            return True
+        deadline = monotonic() + seconds
+        if os.name == 'nt':
+            from . import console_process
+
+            try:
+                result = console_process.run(['taskkill', '/PID', str(self.pid), '/T', '/F'],
+                                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                             stderr=subprocess.DEVNULL, timeout=seconds, purpose='startbild_stop')
+                failed = result.returncode != 0
+            except (OSError, subprocess.TimeoutExpired):
+                failed = True
+            if failed and self.laeuft():
+                from ctypes import wintypes
+
+                terminate = self._kernel32.TerminateProcess
+                terminate.argtypes = (wintypes.HANDLE, wintypes.UINT)
+                terminate.restype = wintypes.BOOL
+                terminate(self._handle, 1)
+        else:
+            try:
+                if self._pidfd is not None:
+                    signal.pidfd_send_signal(self._pidfd, signal.SIGKILL)
+                else:
+                    os.kill(self.pid, signal.SIGKILL)
+            except OSError:
+                pass
+        return self.warten(max(0, deadline - monotonic()))
 
 
 # Schreibende Seite (Hauptprozess und Bootstrap).
@@ -220,29 +291,38 @@ class Kanal:
         else:
             self.schliessen()
 
-    def vor_dialog(self, warten_s=1.0):
-        """Vor einem Dialog: „fertig“ und kurz warten, bis das Startbild verschwunden ist.
+    def vor_dialog(self, warten_s=5.0):
+        """Close the splash before a modal dialog, with a bounded forced shutdown."""
+        import subprocess
 
-        Gibt zurück, ob das Startbild beendet ist (``True`` auch ohne bekannten Prozess).
-        """
-        from time import monotonic, sleep
-        self.fertig()
         if self.prozess is not None:
+            self.fertig()
             try:
                 self.prozess.wait(warten_s)
-            except Exception:
-                return False
+            except subprocess.TimeoutExpired:
+                if os.name != 'nt':
+                    try:
+                        self.prozess.kill()
+                        self.prozess.wait(2)
+                    except (OSError, subprocess.TimeoutExpired):
+                        return self.prozess.poll() is not None
+                    return True
+                watch = Beobachter(self.prozess.pid, can_stop=True)
+                try:
+                    return watch.startbild_beenden(2)
+                finally:
+                    watch.schliessen()
             return True
         if not self.bild_pid:
+            self.fertig()
             return True
-        watch = Beobachter(self.bild_pid)
-        deadline = monotonic() + warten_s
+        if self.bild_pid == os.getpid():
+            self.fertig()
+            return False
+        watch = Beobachter(self.bild_pid, can_stop=True)
         try:
-            while watch.laeuft():
-                if monotonic() >= deadline:
-                    return False
-                sleep(0.02)
-            return True
+            self.fertig()
+            return watch.warten(warten_s) or watch.startbild_beenden(2)
         finally:
             watch.schliessen()
 
@@ -426,7 +506,7 @@ class Startschritte:
             self.kanal.fertig()
 
     def vor_dialog(self):
-        """Vor einem Dialog beim Start zuerst „fertig“; das Startbild ist dann zu."""
+        """Close the start screen before reporting a startup error."""
         if self.fertig_um is None:
             self.fertig_um = self._clock()
             self._schluessel = None

@@ -212,16 +212,16 @@ class SearchFlow(QObject):
         drive = optional(self.services, 'drive', None)
         return bool(getattr(self.related, '_pending_expansions', None) is not None or self.search_progress.loading or self.search_progress.prefetch_pending or self.search_progress.count_state == 'pending' or self.search_progress.photos_id is not None or (drive and drive.running))
 
-    def enter_search(self):
-        """Enter im Suchfeld (Teil S-b, Enter-Regel): höchstens 400 ms auf die Prüfung warten."""
-        self.related.enter_search(self.start_search)
+    def enter_search(self, *, finish_words=True):
+        """Submit the search after spelling has had its 400 ms budget."""
+        self.related.enter_search(self.start_search, finish_words=finish_words)
 
     def search_clicked(self):
         # Runde nach 0461b (1): „Abbrechen“ nur bei unverändertem Text; sonst neue Suche wie Enter.
         if self.search_running() and not self.query_changed():
             self.cancel_search(keep_waiting_count=True)
         else:
-            self.start_search()
+            self.enter_search(finish_words=False)
 
     def query_changed(self):
         """Weicht die Anfrage aus Feld und Filtern von der laufenden Suche ab? Frisch berechnet, nicht
@@ -241,12 +241,14 @@ class SearchFlow(QObject):
             return False
 
     def cancel_current(self):
+        self.related.cancel_pending_search()
         if self.search_running():
             self.cancel_search(keep_waiting_count=True)
         else:
             self.cancel()
 
     def cancel_search(self, *, keep_waiting_count=False):
+        self.related.cancel_pending_search()
         if not self.search_running():
             return
         batch = self.services.batch
@@ -272,6 +274,7 @@ class SearchFlow(QObject):
         self.controls.status.show()
 
     def start_search(self):
+        self.related.cancel_pending_search()
         if self.offline:
             self.show_offline();return
         self.controls.status.hide()

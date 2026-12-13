@@ -229,8 +229,11 @@ def load_bootstrap():
 class FakeChannel:
     def __init__(self):
         self.lines, self.finished = [], 0
+        self.offen = True
 
     def senden(self, text):
+        if not self.offen:
+            return False
         self.lines.append(text)
         return True
 
@@ -239,6 +242,7 @@ class FakeChannel:
 
     def fertig(self):
         self.finished += 1
+        self.offen = False
 
     def weitergeben(self):
         return {startbild.ENV_KANAL: '7', startbild.ENV_PID: '99'}, {'pass_fds': (7,)}
@@ -407,19 +411,61 @@ class HauptprozessSchritteTests(unittest.TestCase):
         self.assertEqual(state['schritte'], steps)
 
     def test_migration_dialog_comes_after_the_start_screen_closed(self):
+        kanal, bild = self.bild()
+        self.assert_migration_dialog_follows(kanal, bild)
+
+    def test_migration_dialog_waits_when_the_start_screen_acknowledges_slowly(self):
+        kanal, bild = self.delayed_splash(1.25)
+        self.assert_migration_dialog_follows(kanal, bild)
+
+    def test_migration_dialog_follows_forced_start_screen_shutdown(self):
+        kanal, bild = self.delayed_splash(60)
+        self.assert_migration_dialog_follows(kanal, bild)
+        self.assertNotEqual(bild.returncode, 0)
+
+    def test_own_unresponsive_start_screen_is_stopped(self):
+        kanal, bild = self.delayed_splash(60)
+        self.assertTrue(kanal.vor_dialog(warten_s=0))
+        self.assertIsNotNone(bild.poll())
+        self.assertNotEqual(bild.returncode, 0)
+
+    def delayed_splash(self, seconds):
+        child = (
+            "import sys, time\n"
+            "for line in sys.stdin:\n"
+            "    if line.strip() == 'fertig':\n"
+            "        time.sleep(float(sys.argv[1]))\n"
+            "        break\n"
+        )
+        read, write = os.pipe()
+        try:
+            bild = subprocess.Popen([sys.executable, '-c', child, str(seconds)], stdin=read, env=environment())
+        finally:
+            os.close(read)
+        kanal = startbild.Kanal(write, prozess=bild)
+        self.addCleanup(kanal.schliessen)
+        self.addCleanup(self.stop_process, bild)
+        return kanal, bild
+
+    @staticmethod
+    def stop_process(process):
+        if process.poll() is None:
+            process.kill()
+        process.wait(10)
+
+    def assert_migration_dialog_follows(self, kanal, bild):
         (Path(self.folder.name) / 'migration-0360.json').unlink()
         (Path(self.folder.name) / 'pdf-audit.sqlite').write_bytes(b'kein sqlite' * 100)
-        kanal, bild = self.bild()
         main = run_main(self.folder.name, kanal=kanal)
-        self.addCleanup(lambda: main.poll() is None and main.kill())
+        self.addCleanup(main.stdout.close)
+        self.addCleanup(self.stop_process, main)
         self.assertEqual(set(json.loads(main.stdout.readline())), {'pid'})
         line = main.stdout.readline()
+        self.assertTrue(line, 'Migration dialog was not reported.')
         output = json.loads(line)
         self.assertEqual(output['dialog'], 'Altdaten übernehmen')
+        self.assertIs(output['startbild_zu'], True)
         self.assertIsNotNone(bild.poll(), 'Startbild noch offen, als der Dialog kam.')
-        main.kill()
-        main.wait(10)
-        main.stdout.close()
 
 
 class LebenszeichenTests(unittest.TestCase):
@@ -450,22 +496,25 @@ class LebenszeichenTests(unittest.TestCase):
         moving, stop = threading.Event(), threading.Event()
 
         def worker():
+            moving.wait()
             while not stop.is_set():
-                if moving.is_set():
-                    sum(range(200))
-                else:
-                    time.sleep(0.6)
+                sum(range(200))
 
         thread = threading.Thread(target=worker, daemon=True)
         thread.start()
+        self.addCleanup(thread.join, 2)
+        self.addCleanup(moving.set)
+        self.addCleanup(stop.set)
         records = []
         diagnostics.add_listener(records.append)
         self.addCleanup(diagnostics.remove_listener, records.append)
         beat = startbild.Lebenszeichen(kanal, thread.ident)
         beat.start()
+        self.addCleanup(beat.join, 2)
+        self.addCleanup(kanal.fertig)
         time.sleep(0.4)
         self.lines(read)
-        time.sleep(0.45)  # steht in time.sleep: gleiche Stelle, kein Lebenszeichen
+        time.sleep(0.45)
         self.assertEqual(self.lines(read), [])
         moving.set()
         time.sleep(0.5)
@@ -473,10 +522,12 @@ class LebenszeichenTests(unittest.TestCase):
         kanal.fertig()
         beat.join(2)
         self.assertFalse(beat.is_alive())
-        self.assertEqual(self.lines(read), ['fertig'])
+        # A heartbeat can arrive after the previous read and before closing.
+        # The close message must be last once the heartbeat thread has stopped.
+        remaining = self.lines(read)
+        self.assertEqual(remaining[-1:], ['fertig'])
+        self.assertTrue(all(message == 'lebt' for message in remaining[:-1]), remaining)
         self.assertEqual(records, [])
-        stop.set()
-        thread.join(2)
 
     def test_thread_ends_silently_when_start_screen_is_gone(self):
         read, write = os.pipe()
