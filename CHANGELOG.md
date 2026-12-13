@@ -7,6 +7,7 @@ repository; its history is not published.
 
 - Close an unresponsive start screen before reporting a data migration error.
 - Submit the latest search text when typing continues during the spelling wait.
+- Keep the Connection settings page lazy when a background status update arrives.
 
 ## 0.45.6 (not released yet)
 

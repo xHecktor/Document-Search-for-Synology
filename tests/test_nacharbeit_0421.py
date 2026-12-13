@@ -124,6 +124,9 @@ class MaintenanceTests(unittest.TestCase):
                 return collect_values()
 
             with patch.object(dialog, 'collect_values', side_effect=collect):
+                self.assertNotIn('connection', dialog._built_pages)
+                window.connection.presentation_changed.emit()
+                self.assertNotIn('connection', dialog._built_pages)
                 dialog.mapping_suggestions_requested.emit()
                 loaded(dialog)
                 self.assertEqual(locations.call_count, 2)
