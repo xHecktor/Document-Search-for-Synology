@@ -8,13 +8,13 @@ from tempfile import TemporaryDirectory
 from PySide6.QtCore import QSettings
 from PySide6.QtGui import QFont, QImage
 from PySide6.QtPdf import QPdfDocument
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from .preview.reader import Preview
 from .preview.tabular import parse_table
 from .search.models import SearchHit
 from .self_test import portable_pdf
+from .testlauf_wait import wait_ms
 from .text_snapshot import widget_texts
 from .ui.document_preview import DocumentPreview
 from .ui.theme import apply_application_style
@@ -28,7 +28,7 @@ def _wait_for(check):
     for _ in range(100):
         if check():
             return
-        QTest.qWait(20)
+        wait_ms(20)
     raise AssertionError("Preview state did not settle")
 
 
@@ -166,7 +166,7 @@ def measured_preview():
 
     def inspect(state, root):
         # Widget creation, font matching and the metadata reflow use queued layout events.
-        QTest.qWait(25)
+        wait_ms(25)
         result = measure_dialog(root, include_geometry=True)
         geometry.update((f"{state}/{key}", value) for key, value in result["text_geometrie"].items())
         clipped.extend(f"{state}/{key}" for key in result["abgeschnitten_ohne_tooltip"])
