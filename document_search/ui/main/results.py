@@ -252,6 +252,7 @@ class ResultsController(QObject):
                     set_enabled(preview_action, False, 'Für diesen Treffer ist keine nutzbare Vorschau bestätigt.')
                     preview_action.setToolTip(str(error))
             browser = menu.addAction('Im Browser anzeigen', lambda: self.services.files.act(hit, 'local_browser'))
+            browser.setObjectName('local_browser')
             set_enabled(browser, browser_supported(hit))
             if not browser_supported(hit):
                 browser.setToolTip('Der Browser kann diesen Dateityp nicht anzeigen')
@@ -259,10 +260,12 @@ class ResultsController(QObject):
             menu.addAction('Vorschauen für Auswahl laden', lambda: self.services.batch.start('preview'))
         if not multiple:
             item=menu.addAction('In File Station zeigen',lambda:self.services.drive.file_station(hit))
+            item.setObjectName('file_station')
             station_available=hit.source!='drive'
             set_enabled(item,station_available,'Für diesen Drive-Treffer ist kein File-Station-Pfad bestätigt.')
             item.setToolTip(self.services.drive.browser_session_notice('File Station', hit) if station_available else 'Für diesen Drive-Treffer ist kein File-Station-Pfad bestätigt.')
             drive_action=menu.addAction('In Synology Drive öffnen',lambda:self.services.drive.browser(hit))
+            drive_action.setObjectName('drive_browser')
             drive_available=hit.source=='drive' or hit.share_path.startswith('/home/')
             set_enabled(drive_action,drive_available,'Für diesen NAS-Ordner ist kein Drive-Weg bestätigt.')
             drive_action.setToolTip(self.services.drive.browser_session_notice('Synology Drive', hit) if drive_available else 'Für diesen NAS-Ordner ist kein Drive-Weg bestätigt.')

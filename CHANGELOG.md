@@ -3,6 +3,11 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.45.9 (not released yet)
+
+- Use English source texts and a German catalog for the document preview, shared metadata and storage descriptions.
+- Add preview text comparisons and pseudo-language checks to Testlauf.
+
 ## 0.45.8 (not released yet)
 
 - Use English source texts with a German catalog for the UI kit (task 43 B1). The German interface is unchanged.

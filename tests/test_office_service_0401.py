@@ -13,7 +13,7 @@ class OfficeServiceTests(unittest.TestCase):
             with patch('document_search.preview.reader.find_office',return_value=Path('/synthetic/soffice')),patch('document_search.preview.reader.convert_pdf',side_effect=convert):
                 preview=read_preview(path,threading.Event(),text_ready=lambda p:order.append(p))
             self.assertEqual(order[0].kind,'text');self.assertIn('Synthetic example',order[0].content)
-            self.assertEqual(order[0].notice,'Seitenansicht wird erstellt …');self.assertEqual(order[1],'pdf');self.assertEqual(preview.kind,'pdf')
+            self.assertTrue(order[0].awaiting_pages);self.assertEqual(order[1],'pdf');self.assertEqual(preview.kind,'pdf')
     def test_one_server_reused_and_stopped(self):
         service=OfficeService();process=Mock();process.poll.return_value=None
         with tempfile.TemporaryDirectory() as tmp:

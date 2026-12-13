@@ -398,7 +398,7 @@ def build_files(dialog):
     update_download_directory(dialog)
     yield
 
-    from .preview.information import INFORMATION_OPTIONS
+    from .preview.information import information_options
     behavior = Section('Bedienung')
     behavior_form = Form()
     behavior.add(behavior_form)
@@ -408,7 +408,7 @@ def build_files(dialog):
          ('Vorschau', 'preview'), ('Im Browser anzeigen', 'local_browser')),
         'browser' if config.doubleclick_browser and config.doubleclick_action == 'open' else config.doubleclick_action,
     )
-    dialog.preview_information = dialog.choice(INFORMATION_OPTIONS, config.preview_information)
+    dialog.preview_information = dialog.choice(information_options(), config.preview_information)
     behavior_form.add_row('Doppelklick', dialog.doubleclick_action)
     behavior_form.add_row('Informationen in der Vorschau', dialog.preview_information)
     layout.addStretch()

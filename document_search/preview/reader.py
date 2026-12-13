@@ -83,6 +83,8 @@ class Preview:
     mapping_notice: str = ""
     size: int | None = None
     transfer_route: str | None = None
+    awaiting_pages: bool = False
+    requires_download: bool = False
 
 
 def preview_limit(path):
@@ -190,7 +192,7 @@ def read_preview(path, cancelled, *, office_executable="", online_permission=Non
         if extension in OFFICE_TYPES:
             if text_ready is not None:
                 text=office_text(data,extension)
-                if text:text_ready(Preview('text',text,'Seitenansicht wird erstellt …'))
+                if text:text_ready(Preview('text', text, awaiting_pages=True))
             executable = find_office(office_executable)
             if executable:
                 return Preview("pdf", convert_pdf(data, extension, executable, cancelled))

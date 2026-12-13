@@ -5,6 +5,12 @@ from ..theme import set_enabled
 from ..kit import (SegmentedGroup,IconButton,NumberField,Choice,TextField,CheckBox,Button,DragFrame,SplitButton,icons)
 from ..field_dialog import FieldDialog
 
+
+
+class ToolbarTexts(QObject):
+    pass
+
+
 class PdfDisplay(SegmentedGroup):
     pass
 
@@ -45,7 +51,7 @@ class PreviewToolbar(QObject):
         from .wrap_toolbar import WrapToolbar
         self.toolbar=WrapToolbar(host);self.row=QHBoxLayout();self.row.setContentsMargins(0,0,0,0);self.row.setSpacing(6);self.row.addWidget(self.toolbar,1)
         yield
-        self.finish_button=Button('Fertig',primary=True);self.finish_button.hide();self.finish_button.clicked.connect(lambda:self.toolbar.set_customizing(False));self.row.addWidget(self.finish_button)
+        self.finish_button=Button(ToolbarTexts.tr("Done"),primary=True);self.finish_button.hide();self.finish_button.clicked.connect(lambda:self.toolbar.set_customizing(False));self.row.addWidget(self.finish_button)
         yield
         def action(widget,title,callback=None):
             if not widget.toolTip():widget.setToolTip(title)
@@ -60,9 +66,9 @@ class PreviewToolbar(QObject):
         yield
         self.open_menu=QMenu(host);self.folder_menu=QMenu(host)
         yield
-        self.open_button=SplitButton('open-external','Öffnen',self.open_menu)
+        self.open_button=SplitButton(icon='open-external', text=ToolbarTexts.tr("Open"), menu=self.open_menu)
         yield
-        self.folder_button=SplitButton('folder','Ordner',self.folder_menu)
+        self.folder_button=SplitButton(icon='folder', text=ToolbarTexts.tr("Folder"), menu=self.folder_menu)
         yield
         self.open_button.triggered.connect(lambda:self.action_owner().activate_selected() if self.action_owner() is not None else None)
         yield
@@ -72,30 +78,30 @@ class PreviewToolbar(QObject):
         yield
         self.folder_menu.aboutToShow.connect(lambda:self.populate_open_menu(self.folder_menu,True))
         yield
-        action(self.open_button,'Öffnen');action(self.folder_button,'Ordner');group('open',[self.open_button,self.folder_button])
+        action(self.open_button,ToolbarTexts.tr("Open"));action(self.folder_button,ToolbarTexts.tr("Folder"));group('open',[self.open_button,self.folder_button])
         yield
-        self.pdf_display=PdfDisplay(('Bild','Text','Beides'),compact=True);self.pdf_display.setCurrentIndex(settings.value(display_key,2 if self.compact else 0,type=int));self.pdf_display.currentIndexChanged.connect(self.display_requested.emit)
+        self.pdf_display=PdfDisplay((ToolbarTexts.tr("Image"),ToolbarTexts.tr("Text"),ToolbarTexts.tr("Both")),compact=True);self.pdf_display.setCurrentIndex(settings.value(display_key,2 if self.compact else 0,type=int));self.pdf_display.currentIndexChanged.connect(self.display_requested.emit)
         yield
-        for button,caption in zip(self.pdf_display.buttons,('PDF als Bild anzeigen','PDF als Text anzeigen','PDF als Bild und Text anzeigen')):
+        for button,caption in zip(self.pdf_display.buttons,(ToolbarTexts.tr("Show PDF as an image"),ToolbarTexts.tr("Show PDF as text"),ToolbarTexts.tr("Show PDF as image and text"))):
             button.setToolTip(caption);button.setAccessibleName(caption)
         yield
-        self.csv_display=SegmentedGroup(('Tabelle','Text'),compact=True);self.csv_display.hide()
+        self.csv_display=SegmentedGroup((ToolbarTexts.tr("Table"),ToolbarTexts.tr("Text")),compact=True);self.csv_display.hide()
         yield
-        self.pdf_display_action=action(self.pdf_display,'Bild | Text | Beides',lambda:self.pdf_display.setCurrentIndex((self.pdf_display.currentIndex()+1)%3));group('view',[self.pdf_display,self.csv_display])
+        self.pdf_display_action=action(self.pdf_display,ToolbarTexts.tr("Image | Text | Both"),lambda:self.pdf_display.setCurrentIndex((self.pdf_display.currentIndex()+1)%3));group('view',[self.pdf_display,self.csv_display])
         yield
-        self.zoom_out=IconButton('minus','Verkleinern (Strg+Minus)');self.zoom_in=IconButton('plus','Vergrößern (Strg+Plus)');self.zoom_percent=NumberField(5,1600,100,suffix=' %');self.zoom_percent.setFixedWidth(56);self.zoom_percent.setAccessibleName('Aktueller PDF-Zoomfaktor')
+        self.zoom_out=IconButton('minus',ToolbarTexts.tr("Zoom out (Ctrl+Minus)"));self.zoom_in=IconButton('plus',ToolbarTexts.tr("Zoom in (Ctrl+Plus)"));self.zoom_percent=NumberField(5,1600,100,suffix=' %');self.zoom_percent.setFixedWidth(56);self.zoom_percent.setAccessibleName(ToolbarTexts.tr("Current PDF zoom level"))
         yield
         self.zoom_out.clicked.connect(lambda:self.zoom_delta.emit(1/1.1));self.zoom_in.clicked.connect(lambda:self.zoom_delta.emit(1.1));self.zoom_percent.valueChanged.connect(lambda value:self.zoom_requested.emit(value/100))
         yield
-        for widget,title,callback in ((self.zoom_out,'Verkleinern',self.zoom_out.click),(self.zoom_percent,'Zoomfaktor eingeben …',self.ask_zoom),(self.zoom_in,'Vergrößern',self.zoom_in.click)):action(widget,title,callback)
+        for widget,title,callback in ((self.zoom_out,ToolbarTexts.tr("Zoom out"),self.zoom_out.click),(self.zoom_percent,ToolbarTexts.tr("Enter zoom level …"),self.ask_zoom),(self.zoom_in,ToolbarTexts.tr("Zoom in"),self.zoom_in.click)):action(widget,title,callback)
         yield
         self.zoom = Choice()
-        self.zoom_preferred_width = max(190, self.zoom.fontMetrics().horizontalAdvance('Tatsächliche Größe (100 %)') + 32)
+        self.zoom_preferred_width = max(190, self.zoom.fontMetrics().horizontalAdvance(ToolbarTexts.tr("Actual size (100%)")) + 32)
         self.zoom.setFixedWidth(self.zoom_preferred_width)
         yield
-        for label,value in (('Ganze Seite','page'),('Seitenbreite','width'),('Tatsächliche Größe (100 %)','actual'),('Benutzerdefiniert','custom')):self.zoom.addItem(label,value)
+        for label,value in ((ToolbarTexts.tr("Whole page"),'page'),(ToolbarTexts.tr("Page width"),'width'),(ToolbarTexts.tr("Actual size (100%)"),'actual'),(ToolbarTexts.tr("Custom"),'custom')):self.zoom.addItem(label,value)
         yield
-        self.zoom.setCurrentIndex(self.zoom.findData('width'));self.zoom.currentIndexChanged.connect(self.zoom_mode_requested);action(self.zoom,'Zoommodus auswählen …',self.ask_zoom_mode)
+        self.zoom.setCurrentIndex(self.zoom.findData('width'));self.zoom.currentIndexChanged.connect(self.zoom_mode_requested);action(self.zoom,ToolbarTexts.tr("Select zoom mode …"),self.ask_zoom_mode)
         yield
         self.zoom_numeric_group=self.toolbar.group([self.zoom_out,self.zoom_percent,self.zoom_in],connected=True)
         yield
@@ -105,67 +111,68 @@ class PreviewToolbar(QObject):
         yield
         layout_widgets=[];self.layout_buttons={}
         yield
-        for key,icon,label in (('continuous','page-continuous','Fortlaufend'),('double','page-double','Doppelseite'),('cover','page-cover','Titelseite einzeln')):
+        for key,icon,label in (('continuous','page-continuous',ToolbarTexts.tr("Continuous")),('double','page-double',ToolbarTexts.tr("Two pages")),('cover','page-cover',ToolbarTexts.tr("Single cover page"))):
             button=IconButton(icon,label,checkable=True);button.setChecked(False);self.layout_buttons[key]=button
             yield
             button.toggled.connect(lambda checked,key=key:self.layout_requested.emit(key,checked));action(button,label,button.click);layout_widgets.append(button)
         yield
         self.layout_buttons['double'].toggled.connect(self.layout_buttons['cover'].setEnabled);self.layout_buttons['cover'].setEnabled(False)
         yield
-        self.rotate=IconButton('rotate','PDF-Seiten drehen');self.rotate.clicked.connect(self.rotation_requested.emit);action(self.rotate,'PDF-Seiten drehen',self.rotate.click);layout_widgets.append(self.rotate);group('layout',layout_widgets)
+        self.rotate=IconButton('rotate',ToolbarTexts.tr("Rotate PDF pages"));self.rotate.clicked.connect(self.rotation_requested.emit);action(self.rotate,ToolbarTexts.tr("Rotate PDF pages"),self.rotate.click);layout_widgets.append(self.rotate);group('layout',layout_widgets)
         yield
-        self.tool_group=SegmentedGroup((('','hand'),('','text')),icons={'hand':('hand','Handwerkzeug: Dokument ziehen'),'text':('text-cursor','Textauswahl: markieren und kopieren')},compact=True);self.hand_button,self.text_button=self.tool_group.buttons
+        tools = (('', 'hand'), ('', 'text'))
+        self.tool_group=SegmentedGroup(tools,icons={'hand':('hand',ToolbarTexts.tr("Hand tool: drag the document")),'text':('text-cursor',ToolbarTexts.tr("Text selection: select and copy"))},compact=True);self.hand_button,self.text_button=self.tool_group.buttons
         yield
-        self.hand_action=QAction('Handwerkzeug',self);self.text_action=QAction('Textauswahl',self);exclusive=QActionGroup(self)
+        self.hand_action=QAction(ToolbarTexts.tr("Hand tool"),self);self.text_action=QAction(ToolbarTexts.tr("Text selection"),self);exclusive=QActionGroup(self)
         yield
-        for index,(item,button,name,label) in enumerate(((self.hand_action,self.hand_button,'hand','Handwerkzeug: Dokument ziehen'),(self.text_action,self.text_button,'text-cursor','Textauswahl: markieren und kopieren'))):
+        for index,(item,button,name,label) in enumerate(((self.hand_action,self.hand_button,'hand',ToolbarTexts.tr("Hand tool: drag the document")),(self.text_action,self.text_button,'text-cursor',ToolbarTexts.tr("Text selection: select and copy")))):
             item.setCheckable(True);exclusive.addAction(item);item.triggered.connect(lambda checked=False,index=index:self.tool_group.setCurrentIndex(index))
             yield
             item.toggled.connect(lambda checked,index=index:self.tool_group.setCurrentIndex(index) if checked else None)
         yield
         self.tool_group.currentIndexChanged.connect(lambda index:(self.hand_action.setChecked(index==0),self.text_action.setChecked(index==1),self.tool_requested.emit('hand' if index==0 else 'text')));self.hand_action.setChecked(True)
         yield
-        action(self.tool_group,'Hand | Textauswahl');group('tool',[self.tool_group])
+        action(self.tool_group,ToolbarTexts.tr("Hand | Text selection"));group('tool',[self.tool_group])
         yield
-        self.previous=IconButton('chevron-left','Vorherige PDF-Seite');self.next=IconButton('chevron-right','Nächste PDF-Seite');self.page_input=NumberField(1,1,1);self.page_input.setFixedWidth(54);self.page_input.setAccessibleName('Aktuelle PDF-Seite');self.page_indicator=QLabel('von 0');self.page_indicator.setFixedHeight(28)
+        self.previous=IconButton('chevron-left',ToolbarTexts.tr("Previous PDF page"));self.next=IconButton('chevron-right',ToolbarTexts.tr("Next PDF page"));self.page_input=NumberField(1,1,1);self.page_input.setFixedWidth(54);self.page_input.setAccessibleName(ToolbarTexts.tr("Current PDF page"));self.page_indicator=QLabel(ToolbarTexts.tr("of 0"));self.page_indicator.setFixedHeight(28)
         yield
         self.previous.clicked.connect(lambda:self.page_delta.emit(-1));self.next.clicked.connect(lambda:self.page_delta.emit(1));self.page_input.valueChanged.connect(lambda value:self.page_requested.emit(value-1))
         yield
-        for widget,title,callback in ((self.previous,'Vorherige PDF-Seite',self.previous.click),(self.page_input,'PDF-Seite wählen …',self.ask_page),(self.page_indicator,'PDF-Seitenanzahl',None),(self.next,'Nächste PDF-Seite',self.next.click)):action(widget,title,callback)
+        for widget,title,callback in ((self.previous,ToolbarTexts.tr("Previous PDF page"),self.previous.click),(self.page_input,ToolbarTexts.tr("Choose PDF page …"),self.ask_page),(self.page_indicator,ToolbarTexts.tr("PDF page count"),None),(self.next,ToolbarTexts.tr("Next PDF page"),self.next.click)):action(widget,title,callback)
         yield
         group('page',[self.previous,self.page_input,self.page_indicator,self.next]);self.page_indicator=self.groups['page'].items[2]
         yield
         from ..kit import tokens
         self.page_indicator.setContentsMargins(tokens.SPACE_S,0,tokens.SPACE_S,0)
         yield
-        self.local_search=TextField(placeholder='Im Dokument suchen',width=150);self.local_search.setAccessibleName('Im geöffneten Dokument suchen');self.local_search.addAction(icons.icon('search',self.local_search),self.local_search.ActionPosition.LeadingPosition);self.local_search.textEdited.connect(self.query_requested.emit)
+        self.local_search=TextField(placeholder=ToolbarTexts.tr("Find in document"),width=150);self.local_search.setAccessibleName(ToolbarTexts.tr("Find in the open document"));self.local_search.addAction(icons.icon('search',self.local_search),self.local_search.ActionPosition.LeadingPosition);self.local_search.textEdited.connect(self.query_requested.emit)
         yield
-        self.match_previous=IconButton('chevron-up','Vorherige Fundstelle (Umschalt+F3)');self.match_next=IconButton('chevron-down','Nächste Fundstelle (F3)');self.match_counter=QLabel('0 / 0');self.match_counter.setFixedHeight(28)
+        self.match_previous=IconButton('chevron-up',ToolbarTexts.tr("Previous match (Shift+F3)"));self.match_next=IconButton('chevron-down',ToolbarTexts.tr("Next match (F3)"));self.match_counter=QLabel('0 / 0');self.match_counter.setFixedHeight(28)
         yield
         self.match_previous.clicked.connect(lambda:self.match_requested.emit(-1));self.match_next.clicked.connect(lambda:self.match_requested.emit(1))
         yield
-        for widget,title,callback in ((self.local_search,'Im Dokument suchen …',self.focus_document_search),(self.match_previous,'Vorherige Fundstelle',self.match_previous.click),(self.match_counter,'Fundstellenanzahl',None),(self.match_next,'Nächste Fundstelle',self.match_next.click)):action(widget,title,callback)
+        for widget,title,callback in ((self.local_search,ToolbarTexts.tr("Find in document …"),self.focus_document_search),(self.match_previous,ToolbarTexts.tr("Previous match"),self.match_previous.click),(self.match_counter,ToolbarTexts.tr("Match count"),None),(self.match_next,ToolbarTexts.tr("Next match"),self.match_next.click)):action(widget,title,callback)
         yield
-        group('search',[self.local_search,self.match_previous,self.match_counter,self.match_next]);self.find_action=QAction('Im Dokument suchen …',self);self.find_action.triggered.connect(self.focus_document_search)
+        group('search',[self.local_search,self.match_previous,self.match_counter,self.match_next]);self.find_action=QAction(ToolbarTexts.tr("Find in document …"),self);self.find_action.triggered.connect(self.focus_document_search)
         yield
         self.image_controls=[];self.text_controls=[]
         yield
-        for label,name,operation in (('Einpassen','fit-page','fit'),('100 %','fit-width','actual'),('Drehen','rotate','rotate')):
+        for label,name,operation in ((ToolbarTexts.tr("Fit"),'fit-page','fit'),(ToolbarTexts.tr("100%"),'fit-width','actual'),(ToolbarTexts.tr("Rotate"),'rotate','rotate')):
             button=IconButton(name,label);button.clicked.connect(lambda checked=False,operation=operation:self.image_requested.emit(operation));self.image_controls.append(action(button,label,button.click))
         yield
-        self.text_wrap=CheckBox('Zeilenumbruch');self.text_wrap.setChecked(True);self.text_wrap.toggled.connect(self.wrap_requested.emit);self.text_controls.append(action(self.text_wrap,'Zeilenumbruch',self.text_wrap.toggle))
+        self.text_wrap=CheckBox(ToolbarTexts.tr("Word wrap"));self.text_wrap.setChecked(True);self.text_wrap.toggled.connect(self.wrap_requested.emit);self.text_controls.append(action(self.text_wrap,ToolbarTexts.tr("Word wrap"),self.text_wrap.toggle))
         yield
-        self.font_size=NumberField(8,32,max(8,host.font().pointSize()));self.font_size.setFixedWidth(50);self.font_size.valueChanged.connect(self.font_requested.emit);self.text_controls.append(action(self.font_size,'Schriftgröße …',self.ask_font_size))
+        self.font_size=NumberField(8,32,max(8,host.font().pointSize()));self.font_size.setFixedWidth(50);self.font_size.valueChanged.connect(self.font_requested.emit);self.text_controls.append(action(self.font_size,ToolbarTexts.tr("Font size …"),self.ask_font_size))
         yield
-        self.details_button=IconButton('info','Dateiinformationen anzeigen',checkable=True);self.details_button.setChecked(True);self.details_button.hide()
+        self.details_button=IconButton('info',ToolbarTexts.tr("Show file information"),checkable=True);self.details_button.setChecked(True);self.details_button.hide()
         yield
-        self.detach_action=QAction('Vorschau im eigenen Fenster',self);self.detach_action.triggered.connect(self.detach_requested.emit)
+        self.detach_action=QAction(ToolbarTexts.tr("Preview in a separate window"),self);self.detach_action.triggered.connect(self.detach_requested.emit)
         yield
-        self.open_action=QAction('Öffnen',self);self.open_action.setVisible(False)
+        self.open_action=QAction(ToolbarTexts.tr("Open"),self);self.open_action.setVisible(False)
         yield
-        self.tool_menu_button=IconButton('more','Weitere Vorschauaktionen');self.tool_menu_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup);menu=QMenu(self.tool_menu_button);self.tool_menu_button.setMenu(menu)
+        self.tool_menu_button=IconButton('more',ToolbarTexts.tr("More preview actions"));self.tool_menu_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup);menu=QMenu(self.tool_menu_button);self.tool_menu_button.setMenu(menu)
         yield
-        self.details_action = QAction('Dateiinformationen anzeigen', self)
+        self.details_action = QAction(ToolbarTexts.tr("Show file information"), self)
         menu.addAction(self.details_action)
         self.details_action.setCheckable(True)
         self.details_action.setChecked(True)
@@ -173,12 +180,12 @@ class PreviewToolbar(QObject):
         self.details_button.toggled.connect(self.details_action.setChecked)
         menu.addAction(self.detach_action)
         yield
-        from .information import INFORMATION_OPTIONS
-        self.information_menu = QMenu('Informationen in der Vorschau', host)
+        from .information import information_options
+        self.information_menu = QMenu(ToolbarTexts.tr("Preview information"), host)
         menu.addMenu(self.information_menu)
         exclusive_information = QActionGroup(self)
         self.information_actions={}
-        for caption,value in INFORMATION_OPTIONS:
+        for caption,value in information_options():
             item = QAction(caption, self)
             item.setData(value)
             item.setCheckable(True)
@@ -190,7 +197,7 @@ class PreviewToolbar(QObject):
         yield
         self.fallback_actions={};self.fallback_menus={};menu.addSeparator()
         yield
-        for name,title,callbacks in (('view','Ansicht',[("Darstellung wechseln",lambda:self.pdf_display.setCurrentIndex((self.pdf_display.currentIndex()+1)%3))]),('zoom','Zoom',[('Verkleinern',self.zoom_out.click),('Vergrößern',self.zoom_in.click),('Zoomfaktor …',self.ask_zoom),('Zoommodus …',self.ask_zoom_mode)]),('tool','Werkzeug',[('Handwerkzeug',lambda:self.hand_action.trigger()),('Textauswahl',lambda:self.text_action.trigger())]),('page','Seite',[('Vorherige Seite',self.previous.click),('Seite wählen …',self.ask_page),('Nächste Seite',self.next.click)]),('search','Suche im Dokument',[('Im Dokument suchen …',self.focus_document_search),('Vorherige Fundstelle',self.match_previous.click),('Nächste Fundstelle',self.match_next.click)])):
+        for name,title,callbacks in (('view',ToolbarTexts.tr("View"),[(ToolbarTexts.tr("Change display mode"),lambda:self.pdf_display.setCurrentIndex((self.pdf_display.currentIndex()+1)%3))]),('zoom',ToolbarTexts.tr("Zoom"),[(ToolbarTexts.tr("Zoom out"),self.zoom_out.click),(ToolbarTexts.tr("Zoom in"),self.zoom_in.click),(ToolbarTexts.tr("Zoom level …"),self.ask_zoom),(ToolbarTexts.tr("Zoom mode …"),self.ask_zoom_mode)]),('tool',ToolbarTexts.tr("Tool"),[(ToolbarTexts.tr("Hand tool"),lambda:self.hand_action.trigger()),(ToolbarTexts.tr("Text selection"),lambda:self.text_action.trigger())]),('page',ToolbarTexts.tr("Page"),[(ToolbarTexts.tr("Previous page"),self.previous.click),(ToolbarTexts.tr("Choose page …"),self.ask_page),(ToolbarTexts.tr("Next page"),self.next.click)]),('search',ToolbarTexts.tr("Document search"),[(ToolbarTexts.tr("Find in document …"),self.focus_document_search),(ToolbarTexts.tr("Previous match"),self.match_previous.click),(ToolbarTexts.tr("Next match"),self.match_next.click)])):
             sub = QMenu(title, host)
             menu.addMenu(sub)
             self.fallback_menus[name] = sub
@@ -199,9 +206,9 @@ class PreviewToolbar(QObject):
             yield
             self.fallback_actions[name]=sub.menuAction()
         yield
-        self.groups_menu=QMenu('Werkzeugleiste',host);self.visibility_actions={}
+        self.groups_menu=QMenu(ToolbarTexts.tr("Toolbar"),host);self.visibility_actions={}
         yield
-        self.group_labels=dict(open='Öffnen',view='Ansicht',zoom='Zoom',layout='Seitenlayout',tool='Werkzeug',page='Seite',search='Suche',more='Weitere')
+        self.group_labels=dict(open=ToolbarTexts.tr("Open"),view=ToolbarTexts.tr("View"),zoom=ToolbarTexts.tr("Zoom"),layout=ToolbarTexts.tr("Page layout"),tool=ToolbarTexts.tr("Tool"),page=ToolbarTexts.tr("Page"),search=ToolbarTexts.tr("Search"),more=ToolbarTexts.tr("More"))
         yield
         if self.compact:self.group_labels.pop('open')
         yield
@@ -220,22 +227,22 @@ class PreviewToolbar(QObject):
         self.groups_anchor = QAction(self)
         self.groups_anchor.setSeparator(True)
         self.groups_menu.addAction(self.groups_anchor)
-        self.customize_action = QAction('Werkzeugleiste anpassen', self)
+        self.customize_action = QAction(ToolbarTexts.tr("Customize toolbar"), self)
         self.groups_menu.addAction(self.customize_action)
         self.customize_action.setCheckable(True)
         self.customize_action.toggled.connect(self.toolbar.set_customizing)
         self.toolbar.customizing_changed.connect(self.sync_customizing)
-        self.groups_menu.addAction('Standard wiederherstellen', self.reset_groups)
+        self.groups_menu.addAction(ToolbarTexts.tr("Restore defaults"), self.reset_groups)
         menu.addMenu(self.groups_menu)
         yield
         self.toolbar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu);self.toolbar.customContextMenuRequested.connect(lambda point:self.groups_menu.exec(self.toolbar.mapToGlobal(point)))
         yield
-        action(self.tool_menu_button,'Weitere Vorschauaktionen');group('more',[self.tool_menu_button]);self.populate_tools=lambda:None
+        action(self.tool_menu_button,ToolbarTexts.tr("More preview actions"));group('more',[self.tool_menu_button]);self.populate_tools=lambda:None
         yield
         for name,widget in list(self.groups.items()):
             self.groups[name]=DragFrame(widget,self.toolbar)
         yield
-        self.navigation_menu=IconButton('more','Seitennavigation und Fundstellen');self.navigation_menu.hide();self.navigation_actions=[]
+        self.navigation_menu=IconButton('more',ToolbarTexts.tr("Page navigation and matches"));self.navigation_menu.hide();self.navigation_actions=[]
         yield
         self.toolbar.resized.connect(self.resize_navigation)
         yield
@@ -254,10 +261,10 @@ class PreviewToolbar(QObject):
 
     def refresh_open_buttons(self):
         owner=self.action_owner();hit=getattr(getattr(self.host,'info',None),'storage_hit',None)
-        self.open_button.set_main_enabled(bool(owner and hit and hit.readable),'Zuerst eine lesbare Datei auswählen.')
+        self.open_button.set_main_enabled(bool(owner and hit and hit.readable),ToolbarTexts.tr("Select a readable file first."))
         path=owner.selected()[1] if owner is not None and hit is not None else None
         folder_ready=bool(owner and hit and (hit.source!='drive' or path is not None and (path.is_local or path.smb_verified)))
-        self.folder_button.set_main_enabled(folder_ready,'Kein bestätigter Windows- oder File-Station-Ordner; weitere Wege stehen im Pfeilmenü.')
+        self.folder_button.set_main_enabled(folder_ready,ToolbarTexts.tr("No confirmed Windows or File Station folder; see the arrow menu for more options."))
         compact=self.compact or self.host.width()<480
         for button in (self.open_button,self.folder_button):
             if button.is_compact()!=compact:button.set_compact(compact)
@@ -279,15 +286,26 @@ class PreviewToolbar(QObject):
         previous=getattr(menu,'canonical',None)
         if previous is not None:previous.deleteLater()
         menu.canonical=canonical
-        allowed={'Im Ordner zeigen','In File Station zeigen','In Synology Drive öffnen'} if folder else {'Öffnen','Im Browser anzeigen','In File Station zeigen','In Synology Drive öffnen','Herunterladen'}
+        labels = {
+            'open': ToolbarTexts.tr("Open"),
+            'folder': ToolbarTexts.tr("Show in folder"),
+            'local_browser': ToolbarTexts.tr("Show in browser"),
+            'file_station': ToolbarTexts.tr("Show in File Station"),
+            'drive_browser': ToolbarTexts.tr("Open in Synology Drive"),
+            'download': ToolbarTexts.tr("Download"),
+        }
+        allowed = {'folder', 'file_station', 'drive_browser'} if folder else labels.keys() - {'folder'}
         for item in canonical.actions():
-            if item.text() in allowed:menu.addAction(item)
-        menu.addSeparator();menu.addAction('Standard ändern …',lambda:owner.edit_settings('files'))
+            key = item.objectName()
+            if key in allowed:
+                item.setText(labels[key])
+                menu.addAction(item)
+        menu.addSeparator();menu.addAction(ToolbarTexts.tr("Change default …"),lambda:owner.edit_settings('files'))
 
     def sync_layout(self,continuous,double,cover):
         for key,value in (('continuous',continuous),('double',double),('cover',cover)):
             with QSignalBlocker(self.layout_buttons[key]):self.layout_buttons[key].setChecked(value)
-        set_enabled(self.layout_buttons['cover'],double,'Titelseite einzeln benötigt Doppelseite.')
+        set_enabled(self.layout_buttons['cover'],double,ToolbarTexts.tr("Single cover page requires two-page view."))
 
     def zoom_mode_requested(self):
         self.zoom_mode_changed.emit(self.zoom.currentData(),self.zoom_percent.value())
@@ -300,8 +318,8 @@ class PreviewToolbar(QObject):
         self.set_match_navigation(bool(count), bool(count))
 
     def set_match_navigation(self, previous, following):
-        set_enabled(self.match_previous, previous, 'Keine weitere Fundstelle vorhanden.')
-        set_enabled(self.match_next, following, 'Keine weitere Fundstelle vorhanden.')
+        set_enabled(self.match_previous, previous, ToolbarTexts.tr("No further match is available."))
+        set_enabled(self.match_next, following, ToolbarTexts.tr("No further match is available."))
 
     @Slot()
     def change_information_mode(self):
@@ -326,7 +344,7 @@ class PreviewToolbar(QObject):
     @Slot(bool)
     def sync_customizing(self,active):
         with QSignalBlocker(self.customize_action):self.customize_action.setChecked(active)
-        self.customize_action.setText('Fertig' if active else 'Werkzeugleiste anpassen')
+        self.customize_action.setText(ToolbarTexts.tr("Done") if active else ToolbarTexts.tr("Customize toolbar"))
         self.finish_button.setVisible(active);self.apply_groups()
 
     def drag_order_changed(self,order):
@@ -373,7 +391,7 @@ class PreviewToolbar(QObject):
             for item in self.group_actions[name]:item.setVisible(visible)
             if name in self.fallback_actions:
                 self.fallback_actions[name].setVisible(enabled and (not visible or name == 'zoom' and not numeric))
-        set_enabled(self.layout_buttons['cover'],self.layout_buttons['double'].isChecked(),'Titelseite einzeln benötigt Doppelseite.')
+        set_enabled(self.layout_buttons['cover'],self.layout_buttons['double'].isChecked(),ToolbarTexts.tr("Single cover page requires two-page view."))
         self.zoom.setFixedWidth(min(self.zoom_preferred_width, width))
         self.zoom_numeric_group.setVisible(numeric)
         if not self.groups['search'].isHidden():
@@ -388,7 +406,7 @@ class PreviewToolbar(QObject):
 
     def ask_zoom(self):
         value, ok = FieldDialog.getInt(
-            self.host, "PDF-Zoom", "Zoom in Prozent", self.zoom_percent.value(), 25, 500
+            self.host, ToolbarTexts.tr("PDF zoom"), ToolbarTexts.tr("Zoom percentage"), self.zoom_percent.value(), 25, 500
         )
         if ok:
             self.zoom_requested.emit(value / 100)
@@ -397,8 +415,8 @@ class PreviewToolbar(QObject):
     def ask_zoom_mode(self):
         label, ok = FieldDialog.getItem(
             self.host,
-            "PDF-Zoommodus",
-            "Ansicht",
+            ToolbarTexts.tr("PDF zoom mode"),
+            ToolbarTexts.tr("View"),
             [self.zoom.itemText(i) for i in range(self.zoom.count())],
             self.zoom.currentIndex(),
             False,
@@ -410,8 +428,8 @@ class PreviewToolbar(QObject):
     def ask_page(self):
         value, ok = FieldDialog.getInt(
             self.host,
-            "PDF-Seite",
-            "Seite",
+            ToolbarTexts.tr("PDF page"),
+            ToolbarTexts.tr("Page"),
             self.page_input.value(),
             1,
             max(1, self.page_input.maximum()),
@@ -421,7 +439,7 @@ class PreviewToolbar(QObject):
 
 
     def ask_font_size(self):
-        value,accepted=FieldDialog.getInt(self.host,'Schriftgröße','Punktgröße',self.font_size.value(),8,32)
+        value,accepted=FieldDialog.getInt(self.host,ToolbarTexts.tr("Font size"),ToolbarTexts.tr("Point size"),self.font_size.value(),8,32)
         if accepted:self.font_size.setValue(value)
 
 
@@ -434,7 +452,7 @@ class PreviewToolbar(QObject):
             self.search_popup = QFrame(self.host, Qt.WindowType.Popup)
             row = QHBoxLayout(self.search_popup)
             self.popup_query = TextField()
-            self.popup_query.setAccessibleName("Im geöffneten Dokument suchen")
+            self.popup_query.setAccessibleName(ToolbarTexts.tr("Find in the open document"))
             self.popup_query.textEdited.connect(
                 lambda text: (
                     self.local_search.setText(text),
@@ -442,14 +460,14 @@ class PreviewToolbar(QObject):
                 )
             )
             row.addWidget(self.popup_query)
-            previous = IconButton('chevron-up','Vorherige Fundstelle')
-            previous.setToolTip("Vorherige Fundstelle")
+            previous = IconButton('chevron-up',ToolbarTexts.tr("Previous match"))
+            previous.setToolTip(ToolbarTexts.tr("Previous match"))
             previous.clicked.connect(lambda: self.match_requested.emit(-1))
             row.addWidget(previous)
             self.popup_counter = QLabel()
             row.addWidget(self.popup_counter)
-            following = IconButton('chevron-down','Nächste Fundstelle')
-            following.setToolTip("Nächste Fundstelle")
+            following = IconButton('chevron-down',ToolbarTexts.tr("Next match"))
+            following.setToolTip(ToolbarTexts.tr("Next match"))
             following.clicked.connect(lambda: self.match_requested.emit(1))
             row.addWidget(following)
         self.popup_query.setText(self.local_search.text())

@@ -122,7 +122,7 @@ class FollowupUiTests(unittest.TestCase):
         w.storage_refresh.refresh()
         self.wait(lambda:not w.jobs and w.storage_refresh.task is None)
         self.assertEqual(w.selected()[0],hit)
-        self.assertEqual(storage_status(w.selected()[1]).text,'Dauerhaft lokal')
+        self.assertEqual(storage_status(w.selected()[1]).text,'Always available locally')
         self.assertTrue(all(n!=threading.get_ident() for n in threads))
         before=w.activity.sequence
         w.storage_refresh.refresh();self.wait(lambda:not w.jobs and w.storage_refresh.task is None)
@@ -165,7 +165,7 @@ class FollowupUiTests(unittest.TestCase):
             w.files.update_path(hit,self.service.route(hit))
             release.set();self.wait(lambda:not w.jobs and w.storage_refresh.task is None)
         self.assertEqual(w.selected()[1].availability,Availability.ONLINE)
-        self.assertEqual(storage_status(w.selected()[1]).text,'Nur online')
+        self.assertEqual(storage_status(w.selected()[1]).text,'Online only')
         self.assertEqual(w.selected()[0],hit)
 
 
@@ -210,17 +210,17 @@ class NativeStatusViews(unittest.TestCase):
         local=NativeStorage(attributes=0x20,path_attributes=0x20,reparse_tag=0,logical_size=1024,cloud_state=0,syncroot_ok=False)
         hydrated=NativeStorage(attributes=0x420,path_attributes=0x420,reparse_tag=0x9000601a,logical_size=1024,
             cloud_state=9,syncroot_ok=True,standard_hresult=0,on_disk_bytes=1024,pin_state=0)
-        examples=[(local,Availability.LOCAL,'synology_pinned','Dauerhaft lokal','universal'),
-            (replace(local,syncroot_ok=True,syncroot_hresult=0),Availability.LOCAL,'synology_pinned','Dauerhaft lokal','universal'),
-            (replace(local,attributes=0x30,path_attributes=0x30,logical_size=None),Availability.LOCAL,'synology_pinned','Dauerhaft lokal','universal'),
-            (replace(hydrated,attributes=0x430,path_attributes=0x430,logical_size=None,on_disk_bytes=0),Availability.LOCAL,'local_available','Lokal','universal'),
-            (replace(hydrated,attributes=0x80430,path_attributes=0x80430,logical_size=None,on_disk_bytes=0,pin_state=1),Availability.PINNED,'synology_pinned','Dauerhaft lokal','universal'),
-            (replace(hydrated,attributes=0x401630,path_attributes=0x401630,logical_size=None,cloud_state=0x39,reparse_tag=0x9000401a,on_disk_bytes=0),Availability.ONLINE,'online_cloud','Nur online','universal'),
-            (hydrated,Availability.LOCAL,'local_available','Lokal','drive'),
-            (replace(hydrated,attributes=0x80420,path_attributes=0x80420,pin_state=1),Availability.PINNED,'synology_pinned','Dauerhaft lokal','drive'),
-            (replace(hydrated,attributes=0x401620,path_attributes=0x401620,cloud_state=0x39,reparse_tag=0x9000401a,on_disk_bytes=0),Availability.ONLINE,'online_cloud','Nur online','drive'),
-            (None,None,'online_cloud','Nur online','universal'),
-            (None,None,'online_cloud','Nur online','drive')]
+        examples=[(local,Availability.LOCAL,'synology_pinned','Always available locally','universal'),
+            (replace(local,syncroot_ok=True,syncroot_hresult=0),Availability.LOCAL,'synology_pinned','Always available locally','universal'),
+            (replace(local,attributes=0x30,path_attributes=0x30,logical_size=None),Availability.LOCAL,'synology_pinned','Always available locally','universal'),
+            (replace(hydrated,attributes=0x430,path_attributes=0x430,logical_size=None,on_disk_bytes=0),Availability.LOCAL,'local_available','Local','universal'),
+            (replace(hydrated,attributes=0x80430,path_attributes=0x80430,logical_size=None,on_disk_bytes=0,pin_state=1),Availability.PINNED,'synology_pinned','Always available locally','universal'),
+            (replace(hydrated,attributes=0x401630,path_attributes=0x401630,logical_size=None,cloud_state=0x39,reparse_tag=0x9000401a,on_disk_bytes=0),Availability.ONLINE,'online_cloud','Online only','universal'),
+            (hydrated,Availability.LOCAL,'local_available','Local','drive'),
+            (replace(hydrated,attributes=0x80420,path_attributes=0x80420,pin_state=1),Availability.PINNED,'synology_pinned','Always available locally','drive'),
+            (replace(hydrated,attributes=0x401620,path_attributes=0x401620,cloud_state=0x39,reparse_tag=0x9000401a,on_disk_bytes=0),Availability.ONLINE,'online_cloud','Online only','drive'),
+            (None,None,'online_cloud','Online only','universal'),
+            (None,None,'online_cloud','Online only','drive')]
         rows=[]
         for n,(native,state,asset,text,source) in enumerate(examples):
             hit=SearchHit(f'Synthetisch {n}.pdf',f'/Synthetisch/Beispiel {n}.pdf','',bool(native and native.attributes & 0x10),source=source)

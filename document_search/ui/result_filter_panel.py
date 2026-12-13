@@ -512,8 +512,9 @@ class ResultFilterPanel(QWidget, ResultFacetView):
             parts.append(f'Kennzeichnungen ({len(self.current.drive_labels)})')
         self.extra.set_summary(' · '.join(parts) or 'keine')
         values=self.current.availability
-        from ..storage_status import AVAILABILITY_LABELS
-        self.availability_section.set_summary(' · '.join(AVAILABILITY_LABELS.get(key,key) for key in (values if isinstance(values,(tuple,list)) else (values,))) if values != 'all' else 'alle')
+        from ..storage_status import availability_labels
+        labels = availability_labels()
+        self.availability_section.set_summary(' · '.join(labels.get(key,key) for key in (values if isinstance(values,(tuple,list)) else (values,))) if values != 'all' else 'alle')
         self.source_section.set_summary(' · '.join(SOURCE_LABELS[key] for key in self.match_source.checked_values()) or 'alle')
         self.changed.emit(self.current)
         try:

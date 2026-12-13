@@ -1,6 +1,6 @@
 """Compose independent preview parts; public aliases preserve caller contracts."""
 from .kit import Button, ProgressBar, Tabs, tokens
-from PySide6.QtCore import Qt,Signal,Slot,QSettings,QTimer
+from PySide6.QtCore import QObject, Qt,Signal,Slot,QSettings,QTimer
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QStackedWidget, QSizePolicy
 from .field_dialog import FieldDialog
 from .theme import set_margins,set_enabled
@@ -9,9 +9,15 @@ from .preview.toolbar import PreviewToolbar
 from .preview.pdf_view import PdfView,PdfControls
 from .preview.text_view import TextView
 from .preview.image_view import ImageView
-from .preview.details import PreviewDetails,SOURCE_LABELS
+from .preview.details import PreviewDetails
 from .preview.content import PreviewContent,ContentControls
 from .main.exports import forward
+
+
+
+
+class PreviewTexts(QObject):
+    pass
 
 
 class PreviewNotice(QLabel):
@@ -25,7 +31,9 @@ class PreviewNotice(QLabel):
 
 
 class DocumentPreview(QWidget):
-    EMPTY_MESSAGE = 'Keine Datei gewählt.\nEinen Treffer anklicken, um die Vorschau zu laden.'
+    @staticmethod
+    def empty_message():
+        return PreviewTexts.tr("No file selected.\nClick a result to load its preview.")
     state_changed=Signal(str)
     snippet_requested=Signal(int)
     detach_requested=Signal()
@@ -56,11 +64,11 @@ class DocumentPreview(QWidget):
         layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0);layout.setSpacing(tokens.SPACE_S)
         yield
         from .header_labels import elide_header
-        self.pane_header=elide_header(PaneHeader('Vorschau'));self.title=self.pane_header.title;self.title.setTextFormat(Qt.TextFormat.PlainText)
+        self.pane_header=elide_header(PaneHeader(PreviewTexts.tr("Preview")));self.title=self.pane_header.title;self.title.setTextFormat(Qt.TextFormat.PlainText)
         yield
         self.title.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred);self.pane_header.layout().setStretchFactor(self.title,1);self.pane_header.detail.hide();layout.addWidget(self.pane_header)
         yield
-        self.setMinimumWidth(max(220,self.fontMetrics().horizontalAdvance('Ganze Seite')+120))
+        self.setMinimumWidth(max(220,self.fontMetrics().horizontalAdvance(PreviewTexts.tr("Whole page"))+120))
         yield
         self.tools=PreviewToolbar(self,settings=self.display_settings,display_key=self.display_key,inspector=inspector,deferred=True)
         yield from self.tools.build_steps()
@@ -127,7 +135,7 @@ class DocumentPreview(QWidget):
         yield
         self.stack=QStackedWidget();self.stack.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Ignored)
         self.stack.setMinimumHeight(4 * self.fontMetrics().lineSpacing())
-        self.message=QLabel(self.EMPTY_MESSAGE);self.message.setWordWrap(True);self.message.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.message=QLabel(self.empty_message());self.message.setWordWrap(True);self.message.setAlignment(Qt.AlignmentFlag.AlignCenter)
         yield
         from .preview.table_view import TableView
         self.csv_part=TableView(self);self.csv_table=self.csv_part.widget
@@ -191,13 +199,13 @@ class DocumentPreview(QWidget):
         yield
         online_layout.addWidget(self.online_notice)
         yield
-        self.full_preview_button = Button("Vollständige Vorschau laden")
+        self.full_preview_button = Button(PreviewTexts.tr("Load full preview"))
         yield
         self.full_preview_button.clicked.connect(self.full_requested.emit)
         yield
         online_layout.addWidget(self.full_preview_button)
         yield
-        self.preview_mapping_button = Button("Pfadzuordnung prüfen")
+        self.preview_mapping_button = Button(PreviewTexts.tr("Check path mapping"))
         yield
         self.preview_mapping_button.clicked.connect(self.mapping_requested.emit)
         yield
@@ -211,7 +219,7 @@ class DocumentPreview(QWidget):
         yield
         online_layout.addWidget(self.online_progress)
         yield
-        self.full_cancel_button = Button("Vorschau abbrechen")
+        self.full_cancel_button = Button(PreviewTexts.tr("Cancel preview"))
         yield
         self.full_cancel_button.clicked.connect(self.full_cancelled.emit)
         yield
@@ -221,11 +229,11 @@ class DocumentPreview(QWidget):
         yield
         self.online = False
         yield
-        self.set_online(False)
         yield
         self.preview_layout = "right"
         yield
         self.content=PreviewContent(ContentControls(**{name:getattr(self,name) for name in ContentControls.__annotations__}),settings=self.display_settings,display_key=self.display_key,parent=self)
+        self.set_online(False)
         yield
         self.content.clear_requested.connect(self.pdf_part.clear);self.content.clear_requested.connect(self.text_part.clear);self.content.clear_requested.connect(self.image_part.clear)
         yield
@@ -443,17 +451,17 @@ class DocumentPreview(QWidget):
 
     def set_online(self, online, *, eligible=True, reason="", busy=False, preparing=False, mapping_required=False):
         self.online = online
-        self.online_notice.setVisible(not (self.stack.currentWidget() is self.message and (self.message.text().startswith('Große Datei (') or reason and reason==self.message.text())))
+        self.online_notice.setVisible(not (self.stack.currentWidget() is self.message and (self.content.requires_download or reason and reason==self.message.text())))
         self.online_controls.setVisible(online or mapping_required)
-        set_enabled(self.full_preview_button, online and eligible and not busy, 'Für diesen Treffer ist keine weitere verfügbare Vorschau bestätigt.')
+        set_enabled(self.full_preview_button, online and eligible and not busy, PreviewTexts.tr("No further preview is confirmed for this result."))
         self.full_preview_button.setToolTip(reason)
         self.preview_mapping_button.setVisible(mapping_required)
         self.online_progress.setVisible(busy)
         self.full_cancel_button.setVisible(busy)
         self.online_notice.setText(
-            "Dateiverfügbarkeit wird geprüft …" if preparing else
-            "Datei wird über Synology Drive bereitgestellt …" if busy else
-            reason or "Online-Datei. Für die vollständige Vorschau muss Synology Drive die Datei bereitstellen."
+            PreviewTexts.tr("Checking file availability …") if preparing else
+            PreviewTexts.tr("Preparing the file through Synology Drive …") if busy else
+            reason or PreviewTexts.tr("Online file. Synology Drive must download the file for a full preview.")
         )
 
 
@@ -472,8 +480,8 @@ class DocumentPreview(QWidget):
         if tabbed:
             self._wide_sizes=self.splitter.sizes()
             self.splitter.hide()
-            self.tabs.addTab(self.preview_frame,"Dokument")
-            self.tabs.addTab(self.details,"Informationen")
+            self.tabs.addTab(self.preview_frame,PreviewTexts.tr("Document"))
+            self.tabs.addTab(self.details,PreviewTexts.tr("Information"))
             self.tabs.setTabVisible(1, details_visible)
             self.tabs.show()
         else:

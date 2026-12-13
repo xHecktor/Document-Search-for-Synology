@@ -327,7 +327,7 @@ class PdfViewerTests(unittest.TestCase):
     def test_wrapped_toolbar_keeps_tools_out_of_window_actions(self):
         self.pane.resize(480,600);self.app.processEvents()
         menu=self.pane.tool_menu_button.menu()
-        self.assertEqual([action.text() for action in menu.actions()][:2],['Dateiinformationen anzeigen','Vorschau im eigenen Fenster']);self.assertTrue(menu.actions()[0].isCheckable());self.assertNotIn('Öffnen',[action.text() for action in menu.actions()])
+        self.assertEqual([action.text() for action in menu.actions()][:2],['Show file information','Preview in a separate window']);self.assertTrue(menu.actions()[0].isCheckable());self.assertNotIn('Open',[action.text() for action in menu.actions()])
         self.assertTrue(self.pane.tools.hand_button.isVisible())
         self.assertTrue(self.pane.tools.text_button.isVisible())
         self.pane.tools.page_requested.emit(1)

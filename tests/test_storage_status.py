@@ -22,11 +22,11 @@ from document_search.downloads import DownloadStore, account_scope
 class StorageStatusTests(unittest.TestCase):
     def test_proven_states_and_sources(self):
         rows = [
-            (ResolvedPath(r'X:\Drive\Beispiel.pdf', True, Availability.ONLINE), 'online_cloud', 'Nur online'),
-            (ResolvedPath(r'X:\Drive\Beispiel.pdf', True), 'synology_pinned', 'Dauerhaft lokal'),
-            (ResolvedPath(r'X:\Drive\Beispiel.pdf', True, Availability.PINNED, pin_strategy='attributes_verified',file_attributes=0x80000,drive_mapping=True), 'synology_pinned', 'Dauerhaft lokal'),
-            (ResolvedPath(r'X:\Ablage\Beispiel.pdf', True, Availability.CACHED), 'app_cache', 'Zwischenspeicher'),
-            (ResolvedPath('\\\\files.example.invalid\\Beispiele\\Beispiel.pdf', False, smb_verified=True), 'smb_network', 'Netzwerkfreigabe'),
+            (ResolvedPath(r'X:\Drive\Beispiel.pdf', True, Availability.ONLINE), 'online_cloud', 'Online only'),
+            (ResolvedPath(r'X:\Drive\Beispiel.pdf', True), 'synology_pinned', 'Always available locally'),
+            (ResolvedPath(r'X:\Drive\Beispiel.pdf', True, Availability.PINNED, pin_strategy='attributes_verified',file_attributes=0x80000,drive_mapping=True), 'synology_pinned', 'Always available locally'),
+            (ResolvedPath(r'X:\Ablage\Beispiel.pdf', True, Availability.CACHED), 'app_cache', 'Cache'),
+            (ResolvedPath('\\\\files.example.invalid\\Beispiele\\Beispiel.pdf', False, smb_verified=True), 'smb_network', 'Network share'),
         ]
         from document_search.ui.icons import thumbnail_badge, result_icon_spec
         for route, icon, text in rows:
@@ -42,18 +42,18 @@ class StorageStatusTests(unittest.TestCase):
     def test_unknown_unavailable_and_unverified_smb_have_no_badge(self):
         for route in (None, ResolvedPath('', False), ResolvedPath(r'X:\Beispiel.pdf', True, Availability.UNAVAILABLE)):
             self.assertIsNone(storage_status(route))
-        self.assertEqual(status_text(None), 'Unbekannt')
-        self.assertNotIn('Nur online', status_text(None, detailed=True))
+        self.assertEqual(status_text(None), 'Unknown')
+        self.assertNotIn('Online only', status_text(None, detailed=True))
 
     def test_pin_strategy_is_uniform_and_never_assumes_windows_verification(self):
         for state in (Availability.LOCAL, Availability.PINNED):
             p = ResolvedPath(r'X:\Beispiel.pdf', True, state)
-            self.assertEqual(p.label, 'Dauerhaft lokal')
+            self.assertEqual(p.label, 'Always available locally')
             self.assertEqual(storage_status(p).icon, 'synology_pinned')
             fallback = replace(p, pin_strategy='local_fallback')
             self.assertEqual(storage_status(fallback).icon, 'synology_pinned')
-            self.assertEqual(fallback.label, 'Dauerhaft lokal')
-            self.assertIn('Dauerhaft lokal', status_text(fallback, detailed=True))
+            self.assertEqual(fallback.label, 'Always available locally')
+            self.assertIn('Always available locally', status_text(fallback, detailed=True))
             self.assertTrue(p.content_available)
             self.assertEqual(access_routes(p), frozenset({'local'}))
 

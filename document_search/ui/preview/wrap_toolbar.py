@@ -1,9 +1,15 @@
 """Wrapping preview controls; QWidgetAction-compatible fixed widget ports."""
 from ..kit import IconButton
-from PySide6.QtCore import QSize,Signal,Slot,Qt,QPropertyAnimation,QPoint
+from PySide6.QtCore import QObject, QSize,Signal,Slot,Qt,QPropertyAnimation,QPoint
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QWidget, QWidgetAction, QHBoxLayout, QSizePolicy, QLabel
 from ..flow_layout import FlowLayout
+
+
+
+class WrapToolbarTexts(QObject):
+    pass
+
 
 class WrapToolbar(QWidget):
  resized=Signal(int)
@@ -22,7 +28,7 @@ class WrapToolbar(QWidget):
   action=QAction(*values,self) if not isinstance(args[0],QAction) else args[0]
   if callback:action.triggered.connect(callback)
   if action not in self._actions:
-   self._actions.append(action);button=IconButton('more',action.text() or 'Aktion',self);button.setDefaultAction(action);self._widgets[action]=button;self.flow.addWidget(button)
+   self._actions.append(action);button=IconButton('more',action.text() or WrapToolbarTexts.tr("Action"),self);button.setDefaultAction(action);self._widgets[action]=button;self.flow.addWidget(button)
   return action
  @Slot()
  def sync_changed_action(self):self.sync(self.sender())

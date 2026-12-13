@@ -4,8 +4,16 @@ A ResolvedPath is evidence supplied by the I/O worker, never a request to probe
 files from a delegate. A readable API hit proves only the NAS route; a missing
 local mapping never proves a Windows cloud placeholder.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from collections.abc import Callable
 from .drive.paths import Availability
+
+from PySide6.QtCore import QObject
+
+
+class StorageTexts(QObject):
+    pass
+
 
 PIN_STRATEGIES = frozenset({'unverified', 'attributes_verified', 'local_fallback'})
 
@@ -13,9 +21,17 @@ PIN_STRATEGIES = frozenset({'unverified', 'attributes_verified', 'local_fallback
 @dataclass(frozen=True)
 class StorageStatus:
     icon: str
-    text: str
-    explanation: str
+    _text: Callable[[], str]
+    _explanation: Callable[[], str]
     kind: str = ""
+
+    @property
+    def text(self):
+        return self._text()
+
+    @property
+    def explanation(self):
+        return self._explanation()
 
     @property
     def tooltip(self):
@@ -23,16 +39,15 @@ class StorageStatus:
 
 
 STATUSES = {
-    'online_cloud': StorageStatus('online_cloud','Nur online','Nicht auf diesem PC; wird beim Öffnen geladen.'),
-    'local_available': StorageStatus('local_available','Lokal','Auf diesem PC; Synology Drive kann den Platz wieder freigeben.'),
-    'synology_pinned': StorageStatus('synology_pinned','Dauerhaft lokal','Auf diesem PC; bleibt dort.'),
-    'smb_network': StorageStatus('smb_network','Netzwerkfreigabe','Über die Netzwerkfreigabe (SMB) erreichbar.'),
-    'app_cache': StorageStatus('app_cache','Zwischenspeicher','Schreibgeschützte Kopie der App; Änderungen gehen nicht zurück zur NAS.'),
+    'online_cloud': StorageStatus('online_cloud',lambda: StorageTexts.tr("Online only"),lambda: StorageTexts.tr("Not on this PC; downloads when opened.")),
+    'local_available': StorageStatus('local_available',lambda: StorageTexts.tr("Local"),lambda: StorageTexts.tr("On this PC; Synology Drive can free up the space again.")),
+    'synology_pinned': StorageStatus('synology_pinned',lambda: StorageTexts.tr("Always available locally"),lambda: StorageTexts.tr("On this PC; stays there.")),
+    'smb_network': StorageStatus('smb_network',lambda: StorageTexts.tr("Network share"),lambda: StorageTexts.tr("Accessible through the network share (SMB).")),
+    'app_cache': StorageStatus('app_cache',lambda: StorageTexts.tr("Cache"),lambda: StorageTexts.tr("Read-only app copy; changes are not sent back to the NAS.")),
 }
-UNKNOWN=StorageStatus('','Unbekannt','Zustand nicht feststellbar.')
-NAS_ONLY=StorageStatus('online_cloud',STATUSES['online_cloud'].text,STATUSES['online_cloud'].explanation,'nas_only')
-LOCAL_FALLBACK=StorageStatus('synology_pinned',STATUSES['synology_pinned'].text,STATUSES['synology_pinned'].explanation,'local_fallback')
-
+UNKNOWN=StorageStatus('',lambda: StorageTexts.tr("Unknown"),lambda: StorageTexts.tr("Status could not be determined."))
+NAS_ONLY = replace(STATUSES['online_cloud'], kind='nas_only')
+LOCAL_FALLBACK = replace(STATUSES['synology_pinned'], kind='local_fallback')
 
 def api_readable(hit):
     # Auftrag 44 K5: Treffer nur aus Synology Photos liegen ebenso unter einem NAS-Pfad (File Station).
@@ -76,7 +91,9 @@ def status_text(path,*,detailed=False,hit=None):
 def details_status_text(path,hit):
     status=storage_status(path,hit) or UNKNOWN
     if status.icon=='online_cloud':
-        return status.text+(' · Platzhalter von Synology Drive' if status.kind!='nas_only' else ' · kein lokaler Ordner zugeordnet')
+        if status.kind == 'nas_only':
+            return StorageTexts.tr("%1 · no local folder mapped").replace("%1", status.text)
+        return StorageTexts.tr("%1 · Synology Drive placeholder").replace("%1", status.text)
     return status.text
 
 
@@ -124,17 +141,17 @@ def storage_description(hit,path,*,mapping_configured=False):
     if status:return status.explanation
     reason=storage_diagnosis(hit,path,mapping_configured=mapping_configured)['reason']
     return {
-        'pin_flags_conflict':'Windows meldet widersprüchliche Anheftungsmerkmale. Kein Speicherstatus wird behauptet.',
-        'pin_state_inconsistent':'Pin-Attribut und Cloud-Status widersprechen sich. Die Metadaten werden erneut geprüft.',
-        'native_metadata_timeout':'Windows hat die Metadaten nicht rechtzeitig geliefert. Es wird kein Dateiinhalt gelesen.',
-        'native_workers_busy':'Die begrenzten Windows-Metadatenprüfungen laufen noch.',
-        'cloud_api_unavailable':'Die Windows-Cloud-Metadaten sind nicht verfügbar. Der lokale Zustand bleibt unbestimmt.',
-        'placeholder_visibility_unavailable':'Windows stellt die vollständige Platzhaltersicht für diese Prüfung nicht bereit. Der Speicherzustand bleibt unbestimmt.',
-        'placeholder_visibility_failed':'Windows hat die vollständige Platzhaltersicht für diese Prüfung abgelehnt. Es wird kein lokaler oder angehefteter Zustand behauptet.',
-        'placeholder_visibility_restore_failed':'Die Windows-Metadatenprüfung konnte nicht sauber abgeschlossen werden. Ihr Ergebnis wird nicht als Speicherstatus übernommen.',
-        'cloud_context_inconsistent':'Windows liefert widersprüchliche lokale und Cloud-Merkmale. Anheftung und Verfügbarkeit sind daraus nicht zuverlässig bestimmbar.',
-        'no_access_evidence':'Kein hinreichender Nachweis für einen lesbaren Zugriffsweg.',
-    }.get(reason,'Die Windows-Metadaten belegen den Speicherzustand noch nicht eindeutig. Keine automatische Bereitstellung.')
+        'pin_flags_conflict':StorageTexts.tr("Windows reports conflicting pin attributes. Storage status is undetermined."),
+        'pin_state_inconsistent':StorageTexts.tr("The pin attribute conflicts with the cloud status. Metadata will be checked again."),
+        'native_metadata_timeout':StorageTexts.tr("Windows did not return metadata in time. No file content is read."),
+        'native_workers_busy':StorageTexts.tr("The limited Windows metadata checks are still running."),
+        'cloud_api_unavailable':StorageTexts.tr("Windows cloud metadata is unavailable. The local status is undetermined."),
+        'placeholder_visibility_unavailable':StorageTexts.tr("Windows does not provide full placeholder visibility for this check. Storage status is undetermined."),
+        'placeholder_visibility_failed':StorageTexts.tr("Windows denied full placeholder visibility for this check. Local and pinned status are undetermined."),
+        'placeholder_visibility_restore_failed':StorageTexts.tr("The Windows metadata check did not finish cleanly. Its result is not used as the storage status."),
+        'cloud_context_inconsistent':StorageTexts.tr("Windows reports conflicting local and cloud attributes. Pinning and availability cannot be determined reliably."),
+        'no_access_evidence':StorageTexts.tr("There is insufficient evidence of a readable access route."),
+    }.get(reason,StorageTexts.tr("Windows metadata does not yet establish the storage status. Automatic download is disabled."))
 
 
 def mapping_evidence(resolver,hit):
@@ -146,22 +163,34 @@ def mapping_evidence(resolver,hit):
 
 
 # UI choices and filters share the exact same evidence as badges and details.
-AVAILABILITY_FILTERS=(
-    ('Alle','all'),('Auf diesem PC','local'),
-    (STATUSES['synology_pinned'].text,'synology_pinned'),
-    (STATUSES['local_available'].text,'local_available'),
-    (STATUSES['online_cloud'].text,'online'),
-    (STATUSES['smb_network'].text,'smb'),
-    (STATUSES['app_cache'].text,'app_cache'),(UNKNOWN.text,'unknown'),
-)
-AVAILABILITY_LABELS={key:label for label,key in AVAILABILITY_FILTERS}
+AVAILABILITY_KEYS = frozenset({
+    "all", "local", "synology_pinned", "local_available", "online", "smb", "app_cache", "unknown",
+})
+
+
+def availability_filters():
+    return (
+        (StorageTexts.tr("All"), 'all'), (StorageTexts.tr("On this PC"), 'local'),
+        (STATUSES['synology_pinned'].text, 'synology_pinned'),
+        (STATUSES['local_available'].text, 'local_available'),
+        (STATUSES['online_cloud'].text, 'online'),
+        (STATUSES['smb_network'].text, 'smb'),
+        (STATUSES['app_cache'].text, 'app_cache'), (UNKNOWN.text, 'unknown'),
+    )
+
+
+def availability_labels():
+    return {key: label for label, key in availability_filters()}
+
+
 AVAILABILITY_ICONS={'local':'synology_pinned','synology_pinned':'synology_pinned','local_available':'local_available','online':'online_cloud','smb':'smb_network','app_cache':'app_cache'}
 
 
 def availability_text(selection):
     """One label formatter for scalar and multiple selected availability states."""
     values=selection if isinstance(selection,(tuple,list)) else (selection,)
-    return ', '.join(AVAILABILITY_LABELS[key] for key in values)
+    labels = availability_labels()
+    return ', '.join(labels[key] for key in values)
 
 
 def normalize_availability(value,local_only=False):
@@ -170,15 +199,15 @@ def normalize_availability(value,local_only=False):
         values=tuple(dict.fromkeys(normalize_availability(item) for item in value))
         return "all" if not values or "all" in values else values
     if not isinstance(value,str) or type(local_only) is not bool:
-        raise ConfigurationError('Ungültiger Verfügbarkeitsfilter.')
+        raise ConfigurationError(StorageTexts.tr("Invalid availability filter."))
     # The former browser option described an access route, not a storage state.
     # Readable NAS-only hits need no separate browser-probe evidence.
     value='online' if value in {'browser','nas'} else value
-    if value not in AVAILABILITY_LABELS:
-        raise ConfigurationError('Ungültiger Verfügbarkeitsfilter.')
+    if value not in AVAILABILITY_KEYS:
+        raise ConfigurationError(StorageTexts.tr("Invalid availability filter."))
     if local_only:
         if value not in {'all','local'}:
-            raise ConfigurationError('Widersprüchliche Verfügbarkeitsfilter. Verfügbarkeit einmal auswählen.')
+            raise ConfigurationError(StorageTexts.tr("Conflicting availability filters. Select availability once."))
         return 'local'
     return value
 

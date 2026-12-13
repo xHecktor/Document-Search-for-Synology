@@ -9,6 +9,12 @@ from ..kit import Choice, NumberField, TextField
 from ..theme import set_enabled,Segmented
 
 
+
+
+class PdfViewTexts(QObject):
+    pass
+
+
 @dataclass(frozen=True)
 class PdfControls:
     zoom: Choice
@@ -80,7 +86,7 @@ class PdfView(QObject):
         self.matches_changed.emit(self.match_index,count)
     def pdf_status(self,status):
         if status != self.document.status():return
-        if status==QPdfDocument.Status.Error:self.message_requested.emit('PDF-Vorschau nicht möglich. Datei eventuell verschlüsselt oder beschädigt.','fehler')
+        if status==QPdfDocument.Status.Error:self.message_requested.emit(PdfViewTexts.tr("Can't preview this PDF. The file may be encrypted or damaged."),'fehler')
         elif status==QPdfDocument.Status.Ready:
             self.display_requested.emit(self.pdf_display.currentIndex())
             self.search_model.set_terms(self.terms)
@@ -170,11 +176,11 @@ class PdfView(QObject):
     def update_page_indicator(self, *_):
         count=self.document.pageCount()
         page=self.pdf.pageNavigator().currentPage()+1 if count else 0
-        self.page_indicator.setText(f"von {count}" if count else "")
+        self.page_indicator.setText(PdfViewTexts.tr("of %n", "", count) if count else "")
         self.page_input.blockSignals(True)
         self.page_input.setMaximum(max(1,count));self.page_input.setValue(max(1,page))
         self.page_input.blockSignals(False)
-        set_enabled(self.page_input,bool(count),'Zuerst eine PDF-Vorschau öffnen.')
+        set_enabled(self.page_input,bool(count),PdfViewTexts.tr("Open a PDF preview first."))
         self.toolbar_changed.emit()
 
 

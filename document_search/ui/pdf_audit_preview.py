@@ -257,7 +257,7 @@ class AuditPreview(QWidget):
     def finished(self,token):self.tasks.pop(token,None)
     def clear(self):
         for task in self.tasks.values():task.cancelled.set()
-        self.pages.clear();self.rendered.clear();self.preview.clear_details();self.preview.show_message(self.preview.EMPTY_MESSAGE)
+        self.pages.clear();self.rendered.clear();self.preview.clear_details();self.preview.show_message(self.preview.empty_message())
         buffer=getattr(self,'buffer',None)
         if buffer is not None:buffer.close();buffer.deleteLater();self.buffer=None
     def detach_preview(self):

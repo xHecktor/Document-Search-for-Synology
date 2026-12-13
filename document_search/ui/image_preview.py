@@ -1,8 +1,14 @@
 """Zoomable image canvas; navigation only, never writes the source image."""
 from .kit import ScrollPane
-from PySide6.QtCore import Qt,QEvent,Signal
+from PySide6.QtCore import QObject, Qt,QEvent,Signal
 from PySide6.QtGui import QPixmap,QTransform,QPainter
 from PySide6.QtWidgets import QWidget
+
+
+
+
+class ImagePreviewTexts(QObject):
+    pass
 
 
 class ImageCanvas(QWidget):
@@ -27,7 +33,7 @@ class ImagePreview(ScrollPane):
         self.viewport().installEventFilter(self);self.canvas.installEventFilter(self)
         self.viewport().setCursor(Qt.CursorShape.OpenHandCursor)
         self.canvas.setCursor(Qt.CursorShape.OpenHandCursor)
-        self.setAccessibleName('Bildvorschau: Strg und Mausrad zoomt, Ziehen verschiebt')
+        self.setAccessibleName(ImagePreviewTexts.tr("Image preview: Ctrl and mouse wheel zooms, dragging pans"))
         from .scrolling import ScrollMetrics
         self.scroll_metrics=ScrollMetrics(self)
 

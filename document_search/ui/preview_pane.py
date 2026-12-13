@@ -7,4 +7,3 @@ from importlib import import_module
 # standard Qt API, so a source read is unnecessary when loading it.
 _preview = import_module('.document_preview', __package__)
 DocumentPreview = PreviewPane = _preview.DocumentPreview
-SOURCE_LABELS = _preview.SOURCE_LABELS

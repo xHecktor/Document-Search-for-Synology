@@ -36,8 +36,8 @@ class NativeStorageTests(unittest.TestCase):
             self.assertEqual(len({json.dumps(row,sort_keys=True) for row in rows if row['phase']==phase}),1)
         for row in rows:
             phase=row.pop('phase');evidence=NativeStorage(**row)
-            expected=('online','online_cloud','Nur online') if phase=='nur_online' else (
-                ('pinned','synology_pinned','Dauerhaft lokal') if phase=='dauerhaft_angeheftet' else ('cloud_local','local_available','Lokal'))
+            expected=('online','online_cloud','Online only') if phase=='nur_online' else (
+                ('pinned','synology_pinned','Always available locally') if phase=='dauerhaft_angeheftet' else ('cloud_local','local_available','Local'))
             self.assertEqual(evidence.classification()[0],expected[0])
             path=self.route(evidence);status=storage_status(path)
             self.assertEqual((status.icon,status.text),expected[1:])
@@ -46,7 +46,7 @@ class NativeStorageTests(unittest.TestCase):
                            cloud_state=0,syncroot_ok=False,syncroot_hresult=0x80070001)
         status=storage_status(self.route(full))
         self.assertEqual(status.icon,'synology_pinned')
-        self.assertEqual(status.text,'Dauerhaft lokal')
+        self.assertEqual(status.text,'Always available locally')
         self.assertNotIn('Anheftung ist bestätigt',status.explanation)
 
     def test_regular_local_file_inside_registered_syncroot_is_valid(self):
@@ -62,7 +62,7 @@ class NativeStorageTests(unittest.TestCase):
                     self.assertTrue(route.content_available)
                     diagnosis=storage_diagnosis(hit,route)
                     self.assertEqual(diagnosis['asset_id'],'synology_pinned')
-                    self.assertEqual(diagnosis['status_text'],'Dauerhaft lokal')
+                    self.assertEqual(diagnosis['status_text'],'Always available locally')
                     self.assertFalse(diagnosis['pin_proven'])
                     self.assertFalse(diagnosis['online_placeholder'])
                     self.assertEqual(diagnosis['synchronisationsmodus'],'unknown')
@@ -153,7 +153,7 @@ class NativeStorageTests(unittest.TestCase):
             hit=SearchHit('Beispiel.pdf','/Synthetisch/Beispiel.pdf','',False,source=source)
             status=storage_status(None,hit)
             self.assertEqual(status.icon,'online_cloud');self.assertEqual(status.kind,'nas_only')
-            self.assertEqual(status.text,'Nur online')
+            self.assertEqual(status.text,'Online only')
             diagnosis=storage_diagnosis(hit,None)
             self.assertFalse(diagnosis['online_placeholder']);self.assertTrue(diagnosis['api_lesbar'])
             self.assertNotIn(hit.share_path,str(diagnosis));self.assertNotIn(hit.name,str(diagnosis))
@@ -211,7 +211,7 @@ class NativeStorageTests(unittest.TestCase):
         route=replace(self.route(cloud(attributes=0x80420,path_attributes=0x80420,pin_state=1)),drive_mapping=False)
         diagnosis=storage_diagnosis(hit,route)
         self.assertEqual(diagnosis['asset_id'],'synology_pinned')
-        self.assertEqual(diagnosis['status_text'],'Dauerhaft lokal')
+        self.assertEqual(diagnosis['status_text'],'Always available locally')
         self.assertFalse(diagnosis['pin_proven'])
 
     def test_native_evidence_overrides_inconsistent_constructor_defaults(self):

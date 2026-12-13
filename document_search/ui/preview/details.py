@@ -2,10 +2,16 @@ from PySide6.QtCore import QObject,Signal,Qt
 from PySide6.QtWidgets import QWidget, QLayout, QSizePolicy, QVBoxLayout, QLabel, QTableWidgetItem
 from ..theme import set_enabled
 from ..kit import Button, ElidedLabel, Heading, Hint, ScrollPane, Section, TextView, tokens
-from ..metadata_form import MetadataForm
+from ..metadata_form import MetadataForm, metadata_label
 from ...search.query import positive_terms
 from ...search.filters import modified_datetime
 from .excerpt import ExcerptPresentation, nas_excerpt
+
+
+
+class DetailsTexts(QObject):
+    pass
+
 
 def folder_path(path,is_dir=False):
     import ntpath,posixpath
@@ -17,12 +23,33 @@ def spelling_sentence(hit):
     """Abnahme S-e, Punkt 11: Satz unter der Fundstelle eines Treffers aus „Schreibweisen im Inhalt“."""
     if getattr(hit, 'spelling_source', '') != 'inhalt' or not getattr(hit, 'spelling_found', ''):
         return ''
-    detail = hit.spelling_detail or hit.spelling
-    found = f'Gefunden als „{hit.spelling_found}“'
-    return f'{found} ({detail}).' if detail else f'{found}.'
+    from ...search.content_spellings import I_FOR_L, L_FOR_I, LIGATURE, LINE_END, SPLIT, STORED
+
+    detail_labels = {
+        I_FOR_L: DetailsTexts.tr("i instead of l"),
+        L_FOR_I: DetailsTexts.tr("l instead of i"),
+        LIGATURE: DetailsTexts.tr("Ligature"),
+        LINE_END: DetailsTexts.tr("split at end of line"),
+        SPLIT: DetailsTexts.tr("split"),
+        STORED: DetailsTexts.tr("umlaut stored differently"),
+    }
+    code = hit.spelling_detail or hit.spelling
+    detail = detail_labels.get(code, code)
+    if detail:
+        return DetailsTexts.tr("Found as “%1” (%2).").replace("%1", hit.spelling_found).replace("%2", detail)
+    return DetailsTexts.tr("Found as “%1”.").replace("%1", hit.spelling_found)
 
 
-SOURCE_LABELS={"name":"Dateiname passend","content":"Volltext","both":"Name und Volltext","unknown":"Nicht zugeordnet"}
+def preview_size(value, *, exact=False):
+    from ...formatting import exact_size, file_size
+
+    if value is None:
+        return DetailsTexts.tr("Unknown size")
+    return (exact_size if exact else file_size)(value)
+
+
+def source_labels():
+    return {"name":DetailsTexts.tr("File name match"),"content":DetailsTexts.tr("Full text"),"both":DetailsTexts.tr("Name and full text"),"unknown":DetailsTexts.tr("Unassigned")}
 
 
 class PreviewDetails(QObject):
@@ -49,7 +76,7 @@ class PreviewDetails(QObject):
 
         expanded = settings.value('preview/fundstelle_expanded', True, type=bool) if settings is not None else True
         self.fundstelle = Section(
-            'Fundstelle', body, collapsible=True, expanded=expanded, summary_always=True, flat=True,
+            DetailsTexts.tr("Match"), body, collapsible=True, expanded=expanded, summary_always=True, flat=True,
         )
         self.fundstelle.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.fundstelle.header.layout().setSpacing(tokens.SPACE_S)
@@ -61,8 +88,8 @@ class PreviewDetails(QObject):
         self.snippet_counter.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.snippet = self.fundstelle.add(TextView(links=False, max_lines=4))
         self.excerpt = ExcerptPresentation(self.snippet)
-        self.snippet_previous = Button('Zurück')
-        self.snippet_next = Button('Weiter')
+        self.snippet_previous = Button(DetailsTexts.tr("Back"))
+        self.snippet_next = Button(DetailsTexts.tr("Next"))
         self.snippet_previous.clicked.connect(lambda: self.move_snippet(-1))
         self.snippet_next.clicked.connect(lambda: self.move_snippet(1))
         buttons = [self.snippet_previous, self.snippet_next]
@@ -86,11 +113,11 @@ class PreviewDetails(QObject):
                                          QLayout.SizeConstraint.SetMinimumSize)
         detail_layout.setContentsMargins(tokens.SPACE_XL, 0, tokens.SPACE_M, 0)
         detail_layout.addWidget(self.fundstelle)
-        self.metadata_heading = Heading('Dateiinformationen', level=2)
+        self.metadata_heading = Heading(DetailsTexts.tr("File information"), level=2)
         detail_layout.addWidget(self.metadata_heading)
         self.metadata = MetadataForm(body, settings=settings)
         detail_layout.addWidget(self.metadata)
-        self.metadata_pending = Hint('Weitere Angaben werden geladen …')
+        self.metadata_pending = Hint(DetailsTexts.tr("Loading more information …"))
         self.metadata_pending.hide()
         detail_layout.addWidget(self.metadata_pending)
         detail_layout.addStretch(1)
@@ -121,7 +148,7 @@ class PreviewDetails(QObject):
         self.photo_files = None
         if hasattr(self, 'file_icon_label'):
             self.file_icon_label.hide()
-        self.title.setText('Vorschau')
+        self.title.setText(DetailsTexts.tr("Preview"))
         self.metadata.setRowCount(0)
         self.terms = []
         self.terms_changed.emit(self.terms)
@@ -137,16 +164,16 @@ class PreviewDetails(QObject):
         hit=getattr(self,"storage_hit",None)
         for row in range(self.metadata.rowCount()):
             label = self.metadata.item(row, 0)
-            if label and label.text() == 'Windows-Ordner':
+            if label and label.text() == DetailsTexts.tr("Windows folder"):
                 item = self.metadata.item(row, 1)
-                item.setText(folder_path(path.path,getattr(hit,'is_dir',False)) if path else 'Nicht zugeordnet')
-                self.metadata.full_paths['Windows-Ordner']=path.path if path else ''
+                item.setText(folder_path(path.path,getattr(hit,'is_dir',False)) if path else DetailsTexts.tr("Unassigned"))
+                self.metadata.full_paths[DetailsTexts.tr("Windows folder")]=path.path if path else ''
                 item.setToolTip("")
-            if label and label.text() == 'Verfügbarkeit':
+            if label and label.text() == DetailsTexts.tr("Availability"):
                 item = self.metadata.item(row, 1)
                 item.setText(details_status_text(path,hit))
                 item.setToolTip("")
-            if label and label.text()=='Speichernachweis' and hit:
+            if label and label.text()==DetailsTexts.tr("Storage evidence") and hit:
                 self.metadata.item(row,1).setText(storage_description(hit,path,mapping_configured=self.mapping_confirmed))
 
 
@@ -161,7 +188,7 @@ class PreviewDetails(QObject):
         self._metadata_loading = loading
         if loading:
             self.metadata.setRowCount(1)
-            self.metadata.setItem(0, 0, QTableWidgetItem('Name'))
+            self.metadata.setItem(0, 0, QTableWidgetItem(DetailsTexts.tr("Name")))
             self.metadata.setItem(0, 1, QTableWidgetItem(hit.name))
         self.photo_files = None
         self._reset_fundstelle()
@@ -190,35 +217,34 @@ class PreviewDetails(QObject):
         self.label_names = dict(label_names or {})
         self.mapping_confirmed = mapping_confirmed
         self.photo_files = None
-        from ...formatting import file_size, exact_size
         from ...storage_status import details_status_text
-        size = file_size(hit.size)
+        size = preview_size(hit.size)
         modified = modified_datetime(hit.modified)
         rows = [
-            ("Name", hit.name),
-            ("Typ", "Ordner" if hit.is_dir else hit.extension.upper() or "Datei"),
-            ("Größe", size),
+            (DetailsTexts.tr("Name"), hit.name),
+            (DetailsTexts.tr("Type"), DetailsTexts.tr("Folder") if hit.is_dir else hit.extension.upper() or DetailsTexts.tr("File")),
+            (DetailsTexts.tr("Size"), size),
             (
-                "Geändert",
+                DetailsTexts.tr("Modified"),
                 (
                     modified.strftime("%d.%m.%Y %H:%M")
                     if modified
                     else hit.modified or "—"
                 ),
             ),
-            ("NAS-Ordner", folder_path(hit.share_path,hit.is_dir)),
-            ("Windows-Ordner", folder_path(path.path,hit.is_dir) if path else "Nicht zugeordnet"),
-            ("Verfügbarkeit", details_status_text(path,hit)),
-            ("Trefferquelle", 'Fotos' if hit.source == 'photos' else 'Universal Search und Fotos' if hit.from_photos
-             else SOURCE_LABELS.get(hit.match_source, "Synology Drive" if hit.source == "drive" else "Nicht zugeordnet")),
-            ("Lesbar", "Ja" if hit.readable else "Nein"),
+            (DetailsTexts.tr("NAS folder"), folder_path(hit.share_path,hit.is_dir)),
+            (DetailsTexts.tr("Windows folder"), folder_path(path.path,hit.is_dir) if path else DetailsTexts.tr("Unassigned")),
+            (DetailsTexts.tr("Availability"), details_status_text(path,hit)),
+            (DetailsTexts.tr("Match source"), DetailsTexts.tr("Photos") if hit.source == 'photos' else DetailsTexts.tr("Universal Search and Photos") if hit.from_photos
+             else source_labels().get(hit.match_source, "Synology Drive" if hit.source == "drive" else DetailsTexts.tr("Unassigned"))),
+            (DetailsTexts.tr("Readable"), DetailsTexts.tr("Yes") if hit.readable else DetailsTexts.tr("No")),
         ]
         if hit.labels:
             names = self.label_names
             from ...search.labels import label_names
-            rows.append(("Kennzeichnungen", ", ".join(label_names(hit.labels,names))))
+            rows.append((DetailsTexts.tr("Labels"), ", ".join(label_names(hit.labels,names))))
         from ...storage_status import storage_description
-        rows.append(('Speichernachweis',storage_description(hit,path,mapping_configured=self.mapping_confirmed)))
+        rows.append((DetailsTexts.tr("Storage evidence"),storage_description(hit,path,mapping_configured=self.mapping_confirmed)))
         for label, value in hit.metadata:
             date = (
                 modified_datetime(value)
@@ -226,26 +252,25 @@ class PreviewDetails(QObject):
                 else None
             )
             from ...preview.pdf_metadata import decode_text
-            rows.append((label, date.strftime("%d.%m.%Y %H:%M") if date else decode_text(value)+(" px" if label in {"Breite","Höhe"} else "")))
-        captured=next((row for row in rows if row[0]=='Aufgenommen'),None)
+            rows.append((metadata_label(label), date.strftime("%d.%m.%Y %H:%M") if date else decode_text(value)+(" px" if label in {"Breite", "Höhe"} else "")))
+        captured=next((row for row in rows if row[0]==metadata_label('Aufgenommen')),None)
         if captured:rows.remove(captured);rows.insert(4,captured)
-        self.metadata.full_paths={"NAS-Ordner":hit.share_path,"Windows-Ordner":path.path if path else ""}
+        self.metadata.full_paths={DetailsTexts.tr("NAS folder"):hit.share_path,DetailsTexts.tr("Windows folder"):path.path if path else ""}
         self.metadata.setRowCount(len(rows))
         for row, (label, value) in enumerate(rows):
             self.metadata.setItem(row, 0, QTableWidgetItem(label))
             item = QTableWidgetItem(value)
-            item.setToolTip(exact_size(hit.size) if label=="Größe" else "")
+            item.setToolTip(preview_size(hit.size, exact=True) if label==DetailsTexts.tr("Size") else "")
             self.metadata.setItem(row, 1, item)
-            if label == "Verfügbarkeit":
+            if label == DetailsTexts.tr("Availability"):
                 self.update_availability(path)
         self.update_photo_companions(companions)
         self.refresh_visibility()
         from ...search.encoding import zip_codepoints
         if zip_codepoints(hit.name,hit.extension,source=hit.source):
-            self.metadata.labels['Name'].setToolTip('Zeichen vom NAS-Index nicht lesbar')
+            self.metadata.labels[DetailsTexts.tr("Name")].setToolTip(DetailsTexts.tr("Unreadable characters from the NAS index"))
 
     def update_photo_companions(self, companions):
-        from ...formatting import exact_size
         from ..kit import Form, Hint, PathLabel, Section
 
         if self.photo_files is not None:
@@ -258,12 +283,12 @@ class PreviewDetails(QObject):
             self.photo_files = None
         if not companions:
             return
-        section = Section('Dateien der Aufnahme', flat=True)
+        section = Section(DetailsTexts.tr("Capture files"), flat=True)
         form = section.add(Form(label_width=80))
         for hit in (self.storage_hit, *(raw for raw, _ in companions)):
             extension = hit.extension.upper()
-            form.add_row(f'{extension}-Pfad', PathLabel(hit.share_path, wrap=True))
-            form.add_row(f'{extension}-Größe', Hint(exact_size(hit.size)))
+            form.add_row(DetailsTexts.tr("%1 path").replace("%1", extension), PathLabel(hit.share_path, wrap=True))
+            form.add_row(DetailsTexts.tr("%1 size").replace("%1", extension), Hint(preview_size(hit.size, exact=True)))
         self.metadata.column.insertWidget(1, section)
         self.photo_files = section, companions
 
@@ -274,16 +299,19 @@ class PreviewDetails(QObject):
         from ... import external
         from ..kit import Chip, Form, Hint, Link, Rating, Section
 
-        section = Section('Synology Photos', flat=True)
+        section = Section(DetailsTexts.tr("Synology Photos"), flat=True)
         if rows or coordinates:
             form = Form(label_width=80)
             for label, value in rows:
                 if label == 'Vermuteter Ort':
+                    label = DetailsTexts.tr("Estimated location")
                     form.add_row(label, Chip(value, tone='warning'))
                     continue
                 if label == 'Bewertung':
+                    label = DetailsTexts.tr("Rating")
                     form.add_row(label, Rating(int(value)))
                     continue
+                label = metadata_label(label)
                 text = QLabel(value)
                 text.setTextFormat(Qt.TextFormat.PlainText)
                 text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -291,16 +319,17 @@ class PreviewDetails(QObject):
                 form.add_row(label, text)
             if coordinates is not None:
                 lat, lon = coordinates
+                location = f'{lat:.5f}, {lon:.5f}'
                 url = QUrl(f'https://www.google.com/maps?q={lat},{lon}' if map_provider == 'google'
                            else f'https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=17/{lat}/{lon}')
-                browser = Link('Im Browser öffnen')
+                browser = Link(DetailsTexts.tr("Open in browser"))
                 browser.clicked.connect(lambda: external.open_url(url))
                 if show_on_map is not None:
-                    embedded = Link('Auf Karte zeigen')
+                    embedded = Link(DetailsTexts.tr("Show on map"))
                     embedded.clicked.connect(show_on_map)
-                    form.add_row(f'{lat:.5f}, {lon:.5f}', embedded, browser)
+                    form.add_row(location, embedded, browser)
                 else:
-                    form.add_row(f'{lat:.5f}, {lon:.5f}', browser)
+                    form.add_row(location, browser)
             section.add(form)
         if notice:
             section.add(Hint(notice))
@@ -311,7 +340,7 @@ class PreviewDetails(QObject):
     def update_pdf_metadata(self,rows):
         if not rows:return
         current=[(self.metadata.item(row,0).text(),self.metadata.item(row,1).text()) for row in range(self.metadata.rowCount()) if row!=self.metadata.group_row]
-        merged=dict(current);merged.update(rows);self.metadata.setRowCount(len(merged))
+        merged=dict(current);merged.update((metadata_label(label), value) for label, value in rows);self.metadata.setRowCount(len(merged))
         for row,(label,value) in enumerate(merged.items()):self.metadata.setItem(row,0,QTableWidgetItem(label));self.metadata.setItem(row,1,QTableWidgetItem(value))
 
     def move_snippet(self, delta):
@@ -339,7 +368,7 @@ class PreviewDetails(QObject):
 
     def disable_exact_highlights(self):
         self._nas_exact_unavailable = True
-        self.set_nas_error('Genaue Fundstellen liefert DSM für diese Sitzung nicht')
+        self.set_nas_error(DetailsTexts.tr("DSM does not provide exact matches for this session"))
 
     def set_nas_error(self, message):
         self._nas_error = message
@@ -384,7 +413,7 @@ class PreviewDetails(QObject):
             parts = nas_excerpt(self._nas_text, terms).parts(context=len(self._nas_text))
             index, count = self.snippet_offset, self.snippet_total
             if hit and zip_codepoints(hit.name, hit.extension, (self._nas_text,), source=hit.source, include_name=False):
-                tooltip = 'Zeichen vom NAS-Index nicht lesbar'
+                tooltip = DetailsTexts.tr("Unreadable characters from the NAS index")
             else:
                 tooltip = self._nas_error
 
@@ -404,11 +433,11 @@ class PreviewDetails(QObject):
         note = spelling_sentence(hit)
         if note != self.spelling_note.text():
             self.snippet_footer.set_note(note)
-        warning = 'Stelle nur im NAS-Index gefunden' if self._search_missed and source == 'nas' else ''
+        warning = DetailsTexts.tr("Match found only in the NAS index") if self._search_missed and source == 'nas' else ''
         if warning != self.snippet_warning.text():
             self.snippet_footer.set_warning(warning)
         for button, available in zip((self.snippet_previous, self.snippet_next), self.navigation()):
-            reason = self._nas_error if source == 'nas' and self._nas_exact_unavailable else 'Keine weitere Fundstelle vorhanden.'
+            reason = self._nas_error if source == 'nas' and self._nas_exact_unavailable else DetailsTexts.tr("No further match is available.")
             set_enabled(button, available, reason)
         self.update_badge()
         visible = bool(source) or self._waiting_for_match
@@ -419,7 +448,7 @@ class PreviewDetails(QObject):
 
     def update_badge(self):
         # N Punkt 1: Section.set_badge kürzt selbst, voller Text im Tooltip.
-        full = f'Suche: {self._user_query}' if self._user_query else 'aus dem NAS-Index' if self.snippet_source == 'nas' else ''
+        full = DetailsTexts.tr("Search: %1").replace("%1", self._user_query) if self._user_query else DetailsTexts.tr("from the NAS index") if self.snippet_source == 'nas' else ''
         if full != self.fundstelle.badge.toolTip():
             self.fundstelle.set_badge(full)
             self.fundstelle.badge.label.setToolTip(full)

@@ -112,8 +112,8 @@ class PositionPreviewTests(unittest.TestCase):
    table.setRowCount(3)
    for row,(label,value) in enumerate((('NAS-Pfad','/synthetisch/'+('sehr/langer/pfad/'*14)),('Name','synthetic.pdf'),('Speichernachweis','bestätigt '+('lange Werte '*20)))):
     table.setItem(row,0,QTableWidgetItem(label));table.setItem(row,1,QTableWidgetItem(value))
-   self.app.processEvents();self.assertGreater(table.labels['NAS-Pfad'].height(),table.fontMetrics().lineSpacing()*2)
-   path=table.labels['NAS-Pfad'];path.setSelection(0,14);table.copy_selection();self.assertTrue(self.app.clipboard().text().startswith('/synthetisch/'))
+   self.app.processEvents();self.assertGreater(table.labels['NAS path'].height(),table.fontMetrics().lineSpacing()*2)
+   path=table.labels['NAS path'];path.setSelection(0,14);table.copy_selection();self.assertTrue(self.app.clipboard().text().startswith('/synthetisch/'))
    table.toggle_group(table.item(table.group_row,0));self.assertFalse(table.isRowHidden(table.group_row+1))
 
  def test_page_copy_places_a_top_form_field_before_lower_text(self):

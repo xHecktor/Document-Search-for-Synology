@@ -1026,7 +1026,7 @@ class DocumentService:
                 raise
             except (SearchError, OSError):
                 pass
-            return Preview('message', large_notice(hit.size), online=True, size=hit.size, transfer_route='nas')
+            return Preview('message', large_notice(hit.size), online=True, requires_download=True, size=hit.size, transfer_route='nas')
         over_limit = hit.size is None or limit == 0 or hit.size > limit
         if remote:
             try:
@@ -1057,13 +1057,13 @@ class DocumentService:
             except SearchError:
                 pass
         if remote and over_limit:
-            return Preview('message', large_notice(hit.size), online=True, size=hit.size, transfer_route='nas')
+            return Preview('message', large_notice(hit.size), online=True, requires_download=True, size=hit.size, transfer_route='nas')
         if remote:
             try:
                 if online and resolved is not None:
                     request = self.prepare_full_preview(hit, cancelled)
                     if request.size > limit:
-                        return Preview('message', large_notice(request.size), online=True,
+                        return Preview('message', large_notice(request.size), online=True, requires_download=True,
                                        size=request.size, transfer_route='nas')
                     return self.preview_full(hit, request, cancelled)
                 from ..preview.reader import preview_limit
@@ -1077,17 +1077,17 @@ class DocumentService:
             except (UserCancelled, SessionExpired):
                 raise
             except (SearchError, OSError):
-                return Preview('message', large_notice(hit.size), online=True, size=hit.size, transfer_route='nas')
+                return Preview('message', large_notice(hit.size), online=True, requires_download=True, size=hit.size, transfer_route='nas')
         from ..transfers import measure_speed
         import os
         try:
             size = os.stat(resolved.path).st_size
         except OSError:
             if not resolved.is_local:
-                return Preview('message', large_notice(None), online=True, transfer_route='smb')
+                return Preview('message', large_notice(None), online=True, requires_download=True, transfer_route='smb')
             raise ConfigurationError('Die Datei konnte über den gewählten Zugriffsweg nicht gelesen werden.') from None
         if not prefix and (limit == 0 or size > limit):
-            return Preview('message', large_notice(size), online=True, size=size,
+            return Preview('message', large_notice(size), online=True, requires_download=True, size=size,
                            transfer_route=None if resolved.is_local else 'smb')
         with measure_speed(self.transfer_manager, 'smb' if not resolved.is_local else None):
             result = read_preview(resolved.path, cancelled, office_executable=self.config.office_executable,

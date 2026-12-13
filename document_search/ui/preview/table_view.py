@@ -5,6 +5,12 @@ from PySide6.QtWidgets import QStackedWidget
 from ..kit import Table, EmptyState, tokens
 
 
+
+
+class TableViewTexts(QObject):
+    pass
+
+
 class CsvModel(QAbstractTableModel):
     def __init__(self, data, parent):
         super().__init__(parent);self.value=data;self.matches=set();self.active=None
@@ -28,7 +34,7 @@ class TableView(QObject):
     def __init__(self,parent):
         super().__init__(parent);self.table=Table(fill=0);self.model=None;self.matches=[];self.match_index=-1
         self.widget=QStackedWidget();self.widget.addWidget(self.table);self.widget.setFocusProxy(self.table)
-        self.empty=EmptyState('Keine Tabellenzeilen','Die CSV/TSV-Datei ist leer.',icon='file');self.widget.addWidget(self.empty)
+        self.empty=EmptyState(TableViewTexts.tr("No table rows"),TableViewTexts.tr("The CSV/TSV file is empty."),icon='file');self.widget.addWidget(self.empty)
     def load(self,data):
         old=self.model
         self.model=CsvModel(data,self.table);self.table.setModel(self.model);self.table.setSelectionBehavior(self.table.SelectionBehavior.SelectItems);self.matches=[];self.match_index=-1

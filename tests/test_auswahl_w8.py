@@ -35,7 +35,10 @@ class SelectionAcrossNewSearchTests(unittest.TestCase):
         self.addCleanup(runner.window.close)
         plan = steps()
         for case in cases:
-            content_step(runner, plan[case])
+            step = plan[case]
+            if case == 'vorschau':
+                step = dict(step, satz='Found as “Zwirbel-quast” (split at end of line).')
+            content_step(runner, step)
             self.assertEqual([repr(error) for error in errors], [], case)
         return runner
 

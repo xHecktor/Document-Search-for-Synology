@@ -26,8 +26,8 @@ class MetadataTests(unittest.TestCase):
  def test_select_copy_and_full_paths_without_horizontal_scroll(self):
   with tempfile.TemporaryDirectory() as folder:
    pane=DocumentPreview(settings=QSettings(str(Path(folder)/'layout.ini'),QSettings.Format.IniFormat));self.addCleanup(pane.close);pane.resize(1000,750);pane.show();path='/synthetic/'+('long_name/folder/'*12)+'file.pdf';pane.show_details(SearchHit('synthetic.pdf',path,'',False,metadata=(('Autor','Labor für Größe €'),)),None,'');self.app.processEvents()
-   form=pane.metadata;label=form.labels['Autor'];self.assertIsInstance(label,QLabel);label.setSelection(6,3);label.setFocus();QTest.keySequence(label,QKeySequence.StandardKey.Copy);self.assertEqual(self.app.clipboard().text(),'für')
-   self.assertEqual(form.labels['NAS-Ordner'].full_path,path.rsplit('/',1)[0]+'/')
+   form=pane.metadata;label=form.labels['Author'];self.assertIsInstance(label,QLabel);label.setSelection(6,3);label.setFocus();QTest.keySequence(label,QKeySequence.StandardKey.Copy);self.assertEqual(self.app.clipboard().text(),'für')
+   self.assertEqual(form.labels['NAS folder'].full_path,path.rsplit('/',1)[0]+'/')
    self.assertFalse(pane.metadata_scroll.horizontalScrollBar().isVisible())
 
 if __name__=='__main__':unittest.main()

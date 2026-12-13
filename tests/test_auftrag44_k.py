@@ -317,7 +317,7 @@ class PhotosOnlyHitTests(unittest.TestCase):
         owner = ResultsModel.HEADERS.index('Besitzer')
         self.assertEqual(model.format_cell(personal, None, owner, False), 'synthetisch')
         self.assertEqual(model.format_cell(shared, None, owner, False), '—')
-        self.assertEqual(model.format_cell(shared, None, 6, False), 'Nur online')
+        self.assertEqual(model.format_cell(shared, None, 6, False), 'Online only')
 
     def test_storage_state_without_mapping_is_nas_only(self):
         from document_search.photos.api import PERSONAL, SHARED
@@ -326,7 +326,7 @@ class PhotosOnlyHitTests(unittest.TestCase):
             with self.subTest(space=space):
                 hit = self.hit(space)
                 self.assertIs(storage_status(None, hit), NAS_ONLY)
-                self.assertIn('kein lokaler Ordner zugeordnet', details_status_text(None, hit))
+                self.assertIn('no local folder mapped', details_status_text(None, hit))
 
 
 

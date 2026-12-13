@@ -267,7 +267,7 @@ def validate_extended(step):
         if action == 'sprachneustart':
             require(step.get('sprache', 'en') in PREFERENCES, 'sprachneustart benötigt auto, en oder de.')
         else:
-            require(step.get('fenster') in WINDOWS, f'{action} benötigt testlauf_zustimmung oder ueber.')
+            require(step.get('fenster') in WINDOWS, f'{action} benötigt testlauf_zustimmung, ueber oder vorschau.')
         return
     if action in OPERATOR_KEYS:
         from .testlauf_44_o1 import validate as validate_operator_step
@@ -543,8 +543,8 @@ def validate_extended(step):
                     'endung_eingeben benötigt eine einzelne Endung und eine leere Werteliste.')
         if step['abschnitt']=='quelle':require(all(v in ('all','name','content','both','unknown') for v in values) and ('all' not in values or len(values) == 1), 'Ungültige Trefferquelle.')
         if step['abschnitt']=='verfuegbarkeit':
-            from .storage_status import AVAILABILITY_LABELS
-            require(all(v in AVAILABILITY_LABELS and v!='all' for v in values),'Ungültige Verfügbarkeit.')
+            from .storage_status import AVAILABILITY_KEYS
+            require(all(v in AVAILABILITY_KEYS and v!='all' for v in values),'Ungültige Verfügbarkeit.')
     if action=='suchhilfe':require(step.get('zustand') in ('oeffnen','schliessen'),'Suchhilfe benötigt zustand oeffnen/schliessen.')
     if action=='dialog':
         require(step.get('name') in ('netzwerkfreigaben','speicherort_hinzufuegen','speicherort_bearbeiten'),'Unbekannter Dialog.')
@@ -618,8 +618,8 @@ def validate_extended(step):
         if step['bereich']=='einrichtungshilfe' or 'schritt' in step:
             require(step['bereich']=='einrichtungshilfe' and type(step.get('schritt')) is int and 1<=step['schritt']<=5,'Einrichtungshilfe benötigt schritt 1 bis 5.')
         if 'werte' in step:
-            from .storage_status import AVAILABILITY_LABELS
-            require(step['bereich']=='verfuegbarkeit' and isinstance(step['werte'],list) and all(isinstance(value,str) and value in AVAILABILITY_LABELS and value!='all' for value in step['werte']),'Ungültige Verfügbarkeitsauswahl.')
+            from .storage_status import AVAILABILITY_KEYS
+            require(step['bereich']=='verfuegbarkeit' and isinstance(step['werte'],list) and all(isinstance(value,str) and value in AVAILABILITY_KEYS and value!='all' for value in step['werte']),'Ungültige Verfügbarkeitsauswahl.')
         if 'entfernen' in step:require(step['bereich']=='verfuegbarkeit' and type(step['entfernen']) is bool,'entfernen gilt nur für Verfügbarkeit.')
         if 'nas_ordner' in step:
             text('nas_ordner');require(step['bereich'] in ('speicherort','netzwerkfreigaben') and (step['nas_ordner'].startswith('/') or step['bereich']=='speicherort' and step['nas_ordner']=='verbunden') and '..' not in step['nas_ordner'].split('/'),'Ungültiger NAS-Ordner.')

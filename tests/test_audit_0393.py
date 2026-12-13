@@ -12,7 +12,7 @@ class AuditPreviewTests(unittest.TestCase):
  def test_empty_preview_and_functioning_inspector_and_detach(self):
   with tempfile.TemporaryDirectory() as folder:
    root=Path(folder);dialog=PdfAuditDialog(root/'audit.sqlite',QSettings(str(root/'layout.ini'),QSettings.Format.IniFormat));self.addCleanup(dialog.close);dialog.resize(1500,1000);dialog.show();area=dialog.page_preview;pane=area.preview;self.app.processEvents()
-   self.assertEqual(pane.message.text(),pane.EMPTY_MESSAGE);self.assertTrue(pane.preview_frame.isVisible());self.assertTrue(pane.details.isHidden());self.assertTrue(pane.tools.details_action.isCheckable())
+   self.assertEqual(pane.message.text(),pane.empty_message());self.assertTrue(pane.preview_frame.isVisible());self.assertTrue(pane.details.isHidden());self.assertTrue(pane.tools.details_action.isCheckable())
    for _ in range(8):self.app.processEvents()
    pane.show_details(SearchHit('synthetic.pdf','/synthetic/file.pdf','',False),None,'');pane.tools.details_action.setChecked(True);self.app.processEvents();pane.tabs.setCurrentIndex(1) if pane.tabs.isVisible() else None;self.assertTrue(pane.details.isVisible());pane.tools.details_action.setChecked(False);self.assertTrue(pane.details.isHidden())
    pane.detach_action.trigger();self.app.processEvents();self.assertIsNotNone(area.detached);self.assertIs(pane.window(),area.detached);area.detached.close();self.app.processEvents();self.assertIsNone(area.detached);self.assertIs(pane.parentWidget(),area.splitter)
