@@ -45,4 +45,7 @@ def slow_query_warning(keyword):
     if FUZZY in kinds:
         parts.append(QueryWarningTexts.tr("“~” (fuzzy search)"))
     separator = QueryWarningTexts.tr(" and ")
-    return QueryWarningTexts.tr("Slow search: %1 forces the NAS to search the entire index; test requests received no answer after 90 seconds. Wildcards at the end of a word, such as “Urla*” or “Urlau?”, are fast.").replace("%1", separator.join(parts))
+    warning = QueryWarningTexts.tr(
+        "Slow search: %1 forces the NAS to search the entire index; test requests received no answer after 90 seconds. Wildcards at the end of a word, such as “Urla*” or “Urlau?”, are fast."
+    )
+    return warning.replace("%1", separator.join(parts))

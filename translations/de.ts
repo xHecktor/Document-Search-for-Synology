@@ -2837,7 +2837,7 @@ Ergebniseingrenzung: %1</translation>
         <translation> und </translation>
     </message>
     <message>
-        <location filename="../document_search/search/query_warnings.py" line="48" />
+        <location filename="../document_search/search/query_warnings.py" line="49" />
         <source>Slow search: %1 forces the NAS to search the entire index; test requests received no answer after 90 seconds. Wildcards at the end of a word, such as “Urla*” or “Urlau?”, are fast.</source>
         <translation>Langsame Suche: %1 zwingt das NAS, den ganzen Index zu durchsuchen; in Messungen kam nach 90 Sekunden keine Antwort. Platzhalter am Wortende wie „Urla*“ oder „Urlau?“ sind schnell.</translation>
     </message>
@@ -3410,77 +3410,77 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
 <context>
     <name>SearchActionsTexts</name>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="74" />
+        <location filename="../document_search/ui/main/search_actions.py" line="75" />
         <source>Current API session confirmed.</source>
         <translation>Aktuelle API-Sitzung bestätigt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="74" />
+        <location filename="../document_search/ui/main/search_actions.py" line="76" />
         <source>DSM version retrieved for automatic session monitoring.</source>
         <translation>DSM-Version für die automatische Sitzungsbeobachtung gelesen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="74" />
+        <location filename="../document_search/ui/main/search_actions.py" line="77" />
         <source>Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed.</source>
         <translation>Lokales Gerätevertrauen und gespeichertes Passwort entfernt. DSM-Gerätevertrauen gegebenenfalls zusätzlich in DSM widerrufen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="74" />
+        <location filename="../document_search/ui/main/search_actions.py" line="78" />
         <source>Signed in. You can start searching.</source>
         <translation>Angemeldet. Die Suche kann gestartet werden.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="74" />
+        <location filename="../document_search/ui/main/search_actions.py" line="79" />
         <source>Signed out; local session removed.</source>
         <translation>Abgemeldet; lokale Sitzung entfernt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="74" />
+        <location filename="../document_search/ui/main/search_actions.py" line="80" />
         <source>Windows open request sent.</source>
         <translation>Windows-Öffnen ausgelöst.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="74" />
+        <location filename="../document_search/ui/main/search_actions.py" line="81" />
         <source>HTTPS connection and required API versions confirmed.</source>
         <translation>HTTPS-Verbindung und benötigte API-Versionen bestätigt.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="74" />
+        <location filename="../document_search/ui/main/search_actions.py" line="82" />
         <source>Desktop shortcut created. Double-click it to start the app.</source>
         <translation>Desktop-Verknüpfung erstellt. Das Programm lässt sich jetzt per Doppelklick starten.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="74" />
+        <location filename="../document_search/ui/main/search_actions.py" line="83" />
         <source>Log folder opened.</source>
         <translation>Protokollordner geöffnet.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="75" />
+        <location filename="../document_search/ui/main/search_actions.py" line="85" />
         <source>Action completed.</source>
         <translation>Aktion abgeschlossen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="92" />
+        <location filename="../document_search/ui/main/search_actions.py" line="102" />
         <source>Signed in; DSM did not return device trust. Automatic sign-in remains off.</source>
         <translation>Angemeldet; DSM hat kein Gerätevertrauen zurückgegeben. Automatische Wiederanmeldung bleibt aus.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="150" />
+        <location filename="../document_search/ui/main/search_actions.py" line="160" />
         <source>Open the log folder using the path shown.</source>
         <translation>Der Protokollordner kann über den angezeigten Pfad geöffnet werden.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="155" />
+        <location filename="../document_search/ui/main/search_actions.py" line="165" />
         <source>Universal Search reported error 1600. Loaded results are retained; “Retry” repeats the request from the same position.</source>
         <translation>Universal Search meldet Fehler 1600. Geladene Treffer bleiben erhalten; „Erneut versuchen“ fragt an derselben Stelle noch einmal.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="158" />
+        <location filename="../document_search/ui/main/search_actions.py" line="168" />
         <source>LibreOffice is being checked or set up.</source>
         <translation>Die LibreOffice-Prüfung oder Einrichtung läuft.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/main/search_actions.py" line="169" />
+        <location filename="../document_search/ui/main/search_actions.py" line="179" />
         <source>Local session removed; DSM sign-out could not be confirmed.</source>
         <translation>Lokale Sitzung entfernt; DSM-Abmeldung konnte nicht bestätigt werden.</translation>
     </message>

@@ -172,12 +172,12 @@ class Round2UiTests(unittest.TestCase):
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending, 30)
         heading = self.window.results_heading.text()
         self.assertEqual(heading, "Search results")
-        self.assertIn("Geladen: 1", self.window.result_status.summary.text())
-        self.assertIn("Angezeigt: 1", self.window.result_status.summary.text())
+        presentation = self.window.count_presentation()
+        self.assertEqual((presentation.loaded, presentation.visible), (1, 1))
         self.assertFalse(self.window.results_heading.toolTip())
         self.assertIn("Endung pdf",self.window.search_bar.sentence)
         self.assertFalse(self.window.total.toolTip())
-        self.assertEqual(self.window.filter_button.text(), "Trefferfilter")
+        self.assertEqual(self.window.filter_button.text(), "Result filters")
 
     def test_dateityp_with_synology_category_via_add_filter(self):
         bar = self.window.chip_bar

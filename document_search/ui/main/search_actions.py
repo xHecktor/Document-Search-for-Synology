@@ -71,7 +71,17 @@ class SearchActions:
             return
         self.tasks.action_id = None
         if kind != 'fetch':
-            labels = {'session_check': SearchActionsTexts.tr("Current API session confirmed."), 'session_evidence': SearchActionsTexts.tr("DSM version retrieved for automatic session monitoring."), 'forget_device': SearchActionsTexts.tr("Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed."), 'login': SearchActionsTexts.tr("Signed in. You can start searching."), 'logout': SearchActionsTexts.tr("Signed out; local session removed."), 'open': SearchActionsTexts.tr("Windows open request sent."), 'connection': SearchActionsTexts.tr("HTTPS connection and required API versions confirmed."), 'shortcut': SearchActionsTexts.tr("Desktop shortcut created. Double-click it to start the app."), 'logs': SearchActionsTexts.tr("Log folder opened.")}
+            labels = {
+                'session_check': SearchActionsTexts.tr("Current API session confirmed."),
+                'session_evidence': SearchActionsTexts.tr("DSM version retrieved for automatic session monitoring."),
+                'forget_device': SearchActionsTexts.tr("Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed."),
+                'login': SearchActionsTexts.tr("Signed in. You can start searching."),
+                'logout': SearchActionsTexts.tr("Signed out; local session removed."),
+                'open': SearchActionsTexts.tr("Windows open request sent."),
+                'connection': SearchActionsTexts.tr("HTTPS connection and required API versions confirmed."),
+                'shortcut': SearchActionsTexts.tr("Desktop shortcut created. Double-click it to start the app."),
+                'logs': SearchActionsTexts.tr("Log folder opened."),
+            }
             self.controls.status.setText(labels.get(kind, SearchActionsTexts.tr("Action completed.")))
             if kind == 'connection' and self.dialogs.settings_dialog:
                 self.dialogs.settings_dialog.connection_status.setText(labels[kind])
