@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.2 (not released yet)
+
+- Use English source texts and the German catalog for the PDF check and its exchange folder (task 43 D4). The German interface is unchanged.
+
 ## 0.46.1 (not released yet)
 
 - Use English source texts and the German catalog for the result filter sidebar, its facets, the active filter chips, the search filter chips and the filter picker (task 43 B4). The German interface is unchanged.
