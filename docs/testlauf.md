@@ -2110,8 +2110,8 @@ folgenden Aktionen benötigt nach der ausdrücklich erteilten Zustimmung keine N
 
 | Aktion | Parameter | Messwerte und Abnahme |
 | --- | --- | --- |
-| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster` oder `ocr` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
-| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`. |
+| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr` oder `filterleiste` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
+| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`. |
 | `sprachneustart` | optional `sprache` mit `en` (Vorgabe), `de` oder `auto` | Startet einen separaten Demo-Prozess mit temporären Einstellungen und deaktiviertem Suchverlauf. Klickt auf „Jetzt neu starten“ und prüft nach dem Prozesswechsel `vorher` und `nachher` mit Fenstergeometrie, eingegebenem Text, ausgeführter Abfrage und Trefferanzahl. Meldet `sprache`, `geladen` und `wiederhergestellt`. |
 
 Für `ocr` baut der Testlauf offscreen mit erfundenen Daten die OCR-Rückfrage
@@ -2122,6 +2122,24 @@ Sprachauswahl und „Nicht abgeschlossene OCR“ auf. Er erfasst die Meldungen a
 `document_search/ocr` für Fortschritt, Fehler, Zeitlimit, fehlende Programme,
 Programmprüfung sowie Sprach- und Modellzustände. Pfade, Sprachcodes,
 Programmnamen und Zahlen der erfundenen Daten bleiben ohne Pseudoklammern.
+
+Für `filterleiste` startet der Testlauf das Hauptfenster offscreen auf dem
+Demo-Dienst mit erfundenen Treffern (Dateitypen, NAS-Ordner, Trefferquellen,
+Besitzer, Papierkorb) und temporären Einstellungen. Erfasst werden die
+Seitenleiste „Trefferfilter“ vor der ersten Suche, ohne Treffer, mit Treffern,
+mit zugeklappten und aufgeklappten Abschnitten, mit Suchfeld in einer Facette,
+mit mehreren Konten, mit Auswahl in mehreren Facetten, mit Filtern ohne Treffer
+und nach „Zurücksetzen“; die Chips der aktiven Trefferfilter über der Liste; die
+Suchfilter-Chips einzeln, markiert, mit Warnung, ungeprüft, mit Überlauf und
+aufgeklappt; die Filterauswahl mit Synonym und ohne Fund sowie die Kontextmenüs
+einer Facette, eines Chips und einer ODER-Gruppe. Kontextmenüs werden ohne
+`exec()` aufgebaut; der Abzug öffnet kein modales Fenster. Die Texte der
+Suchbedingungen in den Chips und ihre Hinweise, die Feldnamen der
+Filterauswahl, der Abschnitt „Photos“ und der Tooltip zum Aufklappen eines
+NAS-Ordners gehören zu späteren Teilen und bleiben in der Pseudosprache
+ausgenommen. Erfundene Werte wie Endungen, Ordner, Besitzer und Zahlen bleiben
+ohne Pseudoklammern. Vor jeder Aufnahme wartet der Abzug, bis keine
+Filteränderung, keine getippte Endung und keine Facettenzählung mehr aussteht.
 
 Die Fensterprobe zur Zustimmung zeigt einen eigenen Dialog. Der Startdialog des Testlaufs
 wird weiterhin persönlich am Bildschirm bestätigt. Für die Startzeit bleibt `echt_start` in

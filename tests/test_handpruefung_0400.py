@@ -46,7 +46,7 @@ class FilterTests(unittest.TestCase):
         panel.restore(ResultFilters(exclude_recycle=False))
         self.assertTrue(panel.include_recycle.isChecked());self.assertFalse(panel.values().exclude_recycle)
         self.assertIn('Papierkorb einblenden: Ja',history_filter_description(panel.values().to_dict()))
-        self.assertEqual(panel.chips.itemAt(0).widget().label.text(),'Papierkorb einblenden: Ja')
+        self.assertEqual(panel.chips.itemAt(0).widget().label.text(),'Show recycle bin: Yes')
         panel.include_recycle.setChecked(False);self.assertTrue(panel.values().exclude_recycle)
 
     def test_open_threshold_defaults_and_settings_round_trip(self):

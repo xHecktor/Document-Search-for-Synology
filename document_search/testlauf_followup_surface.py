@@ -596,12 +596,14 @@ class FollowupSurfaceSteps:
                 raise AssertionError('Der Papierkorb-Zähler weicht von den gefilterten Treffern ab.')
             tooltip = panel.include_recycle.toolTip()
             hidden = proxy.filters.exclude_recycle
-            suffix = 'ausgeblendet' if hidden else 'angezeigt'
             headers = [proxy.entries[row] for row in proxy.header_positions]
             self.extra.update(papierkorb_zaehler=recycle, papierkorb_tooltip=tooltip, abschnittskoepfe=headers,
                               synthetische_treffer=self._recycle_fixture)
             self.extra['abschnitte'] = {key: proxy.filtered_counts.get(key, 0) for key in proxy.section_titles}
-            if not recycle or tooltip != f'{recycle} Treffer aus dem Papierkorb {suffix}':
+            from .ui.result_filter_panel import ResultFilterTexts
+            source = (ResultFilterTexts.tr('%n result(s) from the recycle bin hidden', '', recycle) if hidden
+                      else ResultFilterTexts.tr('%n result(s) from the recycle bin shown', '', recycle))
+            if not recycle or tooltip != source or panel.include_recycle.isChecked() == hidden:
                 raise AssertionError('Papierkorb-Treffer und passender Tooltip werden benötigt.')
             previous = getattr(self, '_recycle_count', recycle)
             self._recycle_count = recycle

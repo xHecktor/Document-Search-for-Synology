@@ -84,7 +84,7 @@ class GroupUiTests(unittest.TestCase):
         self.assertEqual(bar.selected_indices, {0, 1})
         self.assertTrue(self.chips()[0].selected)
         actions = {label.split(" (")[0]: (enabled, callback) for label, enabled, callback in bar.menu_actions(self.chips()[0])}
-        enabled, join = actions["Als ODER-Gruppe verbinden"]
+        enabled, join = actions["Join as OR group"]
         self.assertTrue(enabled)
         join()
         texts = [chip.item.text for chip in self.chips()]
@@ -100,7 +100,7 @@ class GroupUiTests(unittest.TestCase):
             sent,
         )
         ungroup = {label: callback for label, enabled, callback in bar.menu_actions(self.chips()[0])}
-        ungroup["Gruppe auflösen"]()
+        ungroup["Ungroup"]()
         self.assertEqual(len(self.chips()), 3)
 
     def test_single_chip_cannot_form_a_group_and_keyboard_selects(self):
@@ -109,7 +109,7 @@ class GroupUiTests(unittest.TestCase):
         bar = self.window.chip_bar
         label, enabled, _ = bar.menu_actions(self.chips()[0])[2]
         self.assertFalse(enabled)
-        self.assertIn("Strg+Klick", label)
+        self.assertIn("Ctrl+click", label)
         QTest.keyClick(self.chips()[1], Qt.Key.Key_Space, Qt.KeyboardModifier.ControlModifier)
         self.assertEqual(bar.selected_indices, {1})
 

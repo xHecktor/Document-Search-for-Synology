@@ -5,7 +5,7 @@ from hashlib import sha256
 import json
 import re
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QObject, Qt
 from PySide6.QtGui import QTextDocument
 from PySide6.QtWidgets import (
     QAbstractButton, QAbstractSpinBox, QComboBox, QGroupBox, QLabel, QLineEdit,
@@ -28,6 +28,13 @@ def plain_text(text):
         document = QTextDocument()
         document.setHtml(text)
         return document.toPlainText()
+    return text
+
+
+def normalized(text):
+    """Volatile parts as ``widget_texts`` records them: times and version-like numbers."""
+    for pattern, replacement in _VOLATILE:
+        text = pattern.sub(replacement, text)
     return text
 
 
@@ -183,7 +190,8 @@ def widget_texts(root, *, replacements=()):
             menu_entries(result, widget, ".menu")
 
         children = []
-        for child in widget.children():
+        # QObject.children: a widget class may shadow the method with its own attribute.
+        for child in QObject.children(widget):
             if not isinstance(child, QWidget):
                 continue
             if child.isWindow() or not child.isVisibleTo(root):

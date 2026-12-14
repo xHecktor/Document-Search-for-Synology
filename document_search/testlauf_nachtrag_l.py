@@ -99,18 +99,6 @@ def spelling_start_step():
             bar.deleteLater()
 
 
-def chip_texts(panel):
-    from PySide6.QtWidgets import QLabel
-
-    texts = []
-    for index in range(panel.chips.count()):
-        widget = panel.chips.itemAt(index).widget()
-        label = widget.findChild(QLabel) if widget is not None else None
-        if label is not None:
-            texts.append(label.text())
-    return texts
-
-
 def photo_sidebar_step():
     """L1/L2: Seitenleiste „Photos“ nach seitenleiste-photos-0450 und 0450b (Fall B)."""
     from pathlib import Path
@@ -172,7 +160,7 @@ def photo_sidebar_step():
                 raise AssertionError('Der Aufklappzustand der Gruppe wird nicht gespeichert.')
             QApplication.processEvents()
             search = person_choices.search
-            if search.isHidden() or search.placeholderText() != 'Personen durchsuchen':
+            if search.isHidden() or not search.placeholderText():
                 raise AssertionError('Ab mehr als acht Einträgen fehlt das Suchfeld der Gruppe.')
             search.setText('mar')
             QApplication.processEvents()
@@ -221,7 +209,7 @@ def photo_sidebar_step():
             if any(row.checkbox.match for row in person_choices.rows.values()):
                 raise AssertionError('Ohne Suchwort darf kein Eintrag hervorgehoben sein.')
             shown = sum(not row.isHidden() for row in person_choices.entries.values())
-            if shown != 6 or '6 weitere' not in person_choices.more.text():
+            if shown != 6 or person_choices.hidden_count != 6 or person_choices.more.isChecked():
                 raise AssertionError(f'Ohne Suchwort gelten wieder sechs Einträge und „6 weitere“ ({shown}, {person_choices.more.text()}).')
             result.update(kein_trennstrich=True, gruppen=captions, einrueckung_px=indent, suchfeld='Personen durchsuchen',
                           gekuerzt_auf=len(visible), haken_setzt_filter=True)
@@ -230,7 +218,8 @@ def photo_sidebar_step():
             values = panel.values()
             if values.photo_tags != ('Urlaub',) or values.photo_tag or values.photo_person != 'Niemand Bekannt':
                 raise AssertionError('Gespeicherte Photos-Suchwörter werden nicht in Kästchen übersetzt.')
-            if not any(text.startswith('Foto-Person: Niemand') for text in chip_texts(panel)):
+            from .ui.result_filter_chips import chip_keys
+            if ('photo_person', 'Niemand Bekannt') not in chip_keys(panel):
                 raise AssertionError('Ein Suchwort ohne Eintrag muss als Chip erhalten bleiben.')
             panel.restore(ResultFilters(photo_place='Beispielstadt'))
             if panel.values().photo_places != (place,):
@@ -954,8 +943,8 @@ def search_words_step():
         sidebar = ResultFilterPanel(None)
         try:
             sidebar.show()
-            visible = [section.title_label.text() for section in sidebar.findChildren(Section) if section.isVisibleTo(sidebar)]
-            if 'Ähnliche Begriffe' in visible:
+            visible = [section for section in sidebar.findChildren(Section) if section.isVisibleTo(sidebar)]
+            if sidebar.related_section in visible:
                 raise AssertionError('Die Seitenleiste zeigt noch „Ähnliche Begriffe“.')
         finally:
             sidebar.close()

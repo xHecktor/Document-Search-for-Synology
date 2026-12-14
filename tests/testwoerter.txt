@@ -102,6 +102,7 @@ abstand
 abstrahiert
 abstände
 abstürze
+abtastrate
 abwarten
 abwasch
 abwaschmaschine
@@ -389,6 +390,8 @@ attributen
 attribution
 attributsuche
 auch
+audiobitrate
+audiocodec
 auf
 aufbau
 aufbauen
@@ -675,6 +678,8 @@ belegt
 belegten
 belegter
 belegung
+belichtungszeit
+belong
 belutschisch
 belwerkstatt
 benannt
@@ -822,6 +827,7 @@ blau
 bleiben
 bleibender
 bleibt
+blende
 blenden
 blendet
 blieb
@@ -980,9 +986,11 @@ contarct
 contract
 contracts
 contradicted
+contribute
 controlled
 controlsdelegates
 conversion
+converts
 cookie
 cooperative
 copying
@@ -1137,6 +1145,7 @@ derzeit
 des
 descendantfonts
 descendants
+descriptions
 deselected
 deshalb
 deskew
@@ -1493,6 +1502,7 @@ epo
 epub
 equ
 ereignisdurchlauf
+ereignisfilter
 ereignisnamen
 ereignisschleife
 ereignisziel
@@ -1575,6 +1585,7 @@ erstellen
 erstellt
 erstellte
 erstellung
+erstellungsdatum
 ersten
 erster
 erstes
@@ -1771,6 +1782,7 @@ filterdialog
 filterfeld
 filterkennung
 filterlauf
+filterleiste
 filtermessung
 filtern
 filtert
@@ -2551,6 +2563,7 @@ jedem
 jeden
 jeder
 jedes
+jenseits
 jetzt
 jeweiligen
 jeweils
@@ -2616,6 +2629,7 @@ kaum
 kaz
 kbd
 keeppictures
+keeps
 kein
 keine
 keinem
@@ -2658,6 +2672,7 @@ kleine
 kleinen
 kleiner
 kleinschreibung
+klicken
 kmr
 knapp
 knappen
@@ -2676,6 +2691,7 @@ kommt
 kompatibel
 komplett
 komponenten
+komponist
 komprimiert
 konfiguration
 konfigurieren
@@ -3219,6 +3235,7 @@ nachgeholt
 nachgeladene
 nachgemessen
 nachgestellt
+nachgewiesen
 nachgezeichnet
 nachgezeichnete
 nachholen
@@ -3243,11 +3260,13 @@ namensliste
 namenszusatz
 nan
 napp
+naschip
 nasszelle
 nativ
 nativedialog
 nativen
 nativescroll
+nauch
 naus
 nausgabe
 nauszug
@@ -3399,6 +3418,7 @@ nsignierte
 nsprachen
 nstartxref
 nstream
+nstrg
 nsynthetic
 nteam
 ntest
@@ -3426,6 +3446,7 @@ nversion
 nvon
 nvorhanden
 nwhile
+nwiderlegt
 nwordline
 nzeile
 nzwirbel
@@ -3454,6 +3475,7 @@ oct
 oder
 odia
 odoc
+ods
 oeffnen
 oeffnet
 oeffnungen
@@ -3476,6 +3498,7 @@ omp
 once
 ongoing
 openbatch
+opendocument
 openfile
 opengl
 openthesaurus
@@ -3711,6 +3734,7 @@ programm
 programmcode
 programmdefekt
 programmen
+programmname
 programmpfad
 programmprüfung
 programmstart
@@ -3872,6 +3896,7 @@ reale
 realen
 reboot
 rec
+recently
 rechenleistung
 rechnen
 rechnenden
@@ -4390,6 +4415,7 @@ sprachpruefung
 sprachprüfung
 sprachspalten
 spread
+spreadsheets
 springen
 springt
 spritze
@@ -4472,6 +4498,7 @@ steuererklärung
 steuern
 steuerzeichen
 stichwort
+stift
 stilles
 stillstand
 stilstellen
@@ -4809,6 +4836,7 @@ transferdauer
 transitions
 transparentem
 travel
+treffen
 trefferaktion
 trefferanzahl
 trefferfilterabschnitt
@@ -5191,6 +5219,7 @@ veröffentlicht
 veröffentlichte
 veröffentlichung
 vid
+videobitrate
 videos
 vie
 viele
@@ -5494,6 +5523,7 @@ xfe
 xff
 xffsynthetic
 xhecktor
+xls
 xmlns
 xmpmeta
 xobject
@@ -5518,6 +5548,7 @@ zaehltext
 zaehne
 zahlbar
 zahlen
+zahlenvergleiche
 zahlung
 zahlungsbeleg
 zahn

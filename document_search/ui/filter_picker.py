@@ -3,42 +3,68 @@ from .kit import ScrollPane
 from .kit import Button, TextField
 
 from .theme import set_margins, set_spacing
-from PySide6.QtCore import Qt, Signal, QEvent, QSize, QTimer
+from PySide6.QtCore import QObject, Qt, Signal, QEvent, QSize, QTimer
 from PySide6.QtGui import QPalette, QPainter
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QWidget, QLabel, QSizePolicy, QStyle, QStyleOptionButton, QMainWindow, QWidgetItem
 from ..search.criteria import FIELDS, FIELD_GROUPS
 from .geometry import available_geometry
 from .flow_layout import FlowLayout
 
-DRIVE_ONLY = 'nur Drive'
-NOT_SHARED = 'nicht in ‚Für mich freigegeben‘'
+class FilterPickerTexts(QObject):
+    pass
 
 
 def field_hint(field):
     from ..drive.query import SUPPORTED
-    return DRIVE_ONLY if field == 'labels' else NOT_SHARED if field in FIELDS and field not in SUPPORTED else ''
+    if field == 'labels':
+        return FilterPickerTexts.tr('Drive only')
+    if field in FIELDS and field not in SUPPORTED:
+        #: "Shared with me" is the name of the Synology Drive area.
+        return FilterPickerTexts.tr('not in ‘Shared with me’')
+    return ''
 
 
 def normalized(text):
     return text.casefold().replace('ä', 'ae').replace('ö', 'oe').replace('ü', 'ue').replace('ß', 'ss')
 
 
-GROUPS = tuple((('Allgemein' if name == 'Datei' else name),
-                 ('kind', *fields) if name == 'Datei' else fields)
+def group_headings():
+    """Headings of the picker groups, keyed by the group names of ``FIELD_GROUPS``."""
+    return {'Datei': FilterPickerTexts.tr('General'), 'Dokument': FilterPickerTexts.tr('Document'),
+            'Foto': FilterPickerTexts.tr('Photo'), 'Audio/Video': FilterPickerTexts.tr('Audio/Video'),
+            'drive': FilterPickerTexts.tr('Synology Drive'), 'photos': FilterPickerTexts.tr('Synology Photos')}
+
+
+# (group key, fields); "Häufig" only repeats fields of the other groups.
+GROUPS = tuple((name, ('kind', *fields) if name == 'Datei' else fields)
                for name, fields in FIELD_GROUPS if name != 'Häufig') + (
-                   ('Synology Drive', ('labels',)), ('Synology Photos', ('photos',)),
+                   ('drive', ('labels',)), ('photos', ('photos',)),
                )
-NAMES = dict({k: v[0] for k, v in FIELDS.items()}, kind='Treffertyp', labels='Kennzeichnung',
-             storage='Speicherort', photos='Tags, Orte und Personen')
-NAMES['SYNOMDExtension'] = 'Dateiendung'
-SYNONYMS = {'kind': ('Ordner', 'Datei'), 'labels': ('Label', 'Tag'),
-            'photos': ('Photos', 'Bild', 'Person'),
-            'storage': ('Ordner', 'Pfad'), 'SYNOMDExtension': ('Endung', 'Typ', 'Format'),
-            'SYNOMDFSSize': ('Größe', 'MB'), 'SYNOMDLastUsedDate': ('Letzter Zugriff',)}
+
+
+def field_names():
+    """Visible field names in the current language, keyed by field identifier."""
+    names = {key: value[0] for key, value in FIELDS.items()}
+    names.update(kind=FilterPickerTexts.tr('Result type'), labels=FilterPickerTexts.tr('Label'),
+                 storage=FilterPickerTexts.tr('Storage location'), photos=FilterPickerTexts.tr('Tags, places and people'),
+                 SYNOMDExtension=FilterPickerTexts.tr('File extension'))
+    return names
 
 
 def synonyms(field):
-    return SYNONYMS.get(field, ()) + (('Datum',) if field in FIELDS and FIELDS[field][1] == 'date' else ())
+    """Further words under which the picker finds a field."""
+    words = {
+        'kind': (FilterPickerTexts.tr('Folder'), FilterPickerTexts.tr('File')),
+        'labels': (FilterPickerTexts.tr('Label', 'synonym'), FilterPickerTexts.tr('Tag')),
+        'photos': (FilterPickerTexts.tr('Photos'), FilterPickerTexts.tr('Picture'), FilterPickerTexts.tr('Person')),
+        'storage': (FilterPickerTexts.tr('Folder'), FilterPickerTexts.tr('Path')),
+        'SYNOMDExtension': (FilterPickerTexts.tr('Extension'), FilterPickerTexts.tr('Type'), FilterPickerTexts.tr('Format')),
+        'SYNOMDFSSize': (FilterPickerTexts.tr('Size'), FilterPickerTexts.tr('MB')),
+        'SYNOMDLastUsedDate': (FilterPickerTexts.tr('Last access'),),
+    }.get(field, ())
+    if field in FIELDS and FIELDS[field][1] == 'date':
+        words += (FilterPickerTexts.tr('Date'),)
+    return words
 
 
 class PickerItem(QWidgetItem):
@@ -58,7 +84,7 @@ class FieldButton(Button):
     def __init__(self, field, synonym, parent):
         super().__init__(parent=parent)
         self.field, self.synonym = field, synonym
-        self.caption = NAMES[field]
+        self.caption = field_names()[field]
         self.suffix = ' · ' + synonym if synonym else ''
         self.setText(self.caption + self.suffix)
         self.setAccessibleName(self.text())
@@ -66,7 +92,7 @@ class FieldButton(Button):
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         tips = [field_hint(field)] if field_hint(field) else []
         if synonyms(field):
-            tips.append('Auch unter: ' + ', '.join(synonyms(field)))
+            tips.append(FilterPickerTexts.tr('Also under: %1').replace('%1', ', '.join(synonyms(field))))
         self.setToolTip('\n'.join(tips) or self.caption)
 
     def sizeHint(self):
@@ -107,7 +133,7 @@ class FilterPicker(QFrame):
         set_margins(layout, 'row')
         set_spacing(layout, compact=False,compound=True)
         self.search = TextField(parent=self)
-        self.search.setPlaceholderText('Filter suchen …')
+        self.search.setPlaceholderText(FilterPickerTexts.tr('Search filters …'))
         self.search.setClearButtonEnabled(True)
         layout.addWidget(self.search)
         self.scroll = ScrollPane(parent=self, surface='window')
@@ -119,7 +145,7 @@ class FilterPicker(QFrame):
         layout.addWidget(self.scroll, 1)
         self.footer = QWidget(self)
         footer_layout = PickerFlow(self.footer, spacing=4)
-        self.all_button = Button('Alle bearbeiten …', self.footer)
+        self.all_button = Button(FilterPickerTexts.tr('Edit all …'), self.footer)
         self.all_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.all_button.clicked.connect(self.choose_all)
         footer_layout.addWidget(self.all_button)
@@ -153,11 +179,14 @@ class FilterPicker(QFrame):
         valid = {f for _, fields in groups for f in fields}
         recent = tuple(f for f in self.recent if f in valid)
         if recent and not needle:
-            groups = [('Zuletzt gewählt', recent)] + groups
-        for group, fields in groups:
+            groups = [('recent', recent)] + groups
+        headings = dict(group_headings(), recent=FilterPickerTexts.tr('Recently chosen'))
+        names = field_names()
+        for key, fields in groups:
+            group = headings.get(key, key)
             matches = []
             for field in fields:
-                words = NAMES[field] + ' ' + group + ' ' + ' '.join(synonyms(field))
+                words = names[field] + ' ' + group + ' ' + ' '.join(synonyms(field))
                 if not needle or needle in normalized(words):
                     alias = next((word for word in synonyms(field) if needle and needle in normalized(word)), '')
                     matches.append((field, alias))
@@ -190,7 +219,7 @@ class FilterPicker(QFrame):
                 self.options.append(button)
             content.addWidget(box)
             box.show()
-        self.empty = QLabel('Kein Filter gefunden', self.container)
+        self.empty = QLabel(FilterPickerTexts.tr('No filter found'), self.container)
         content.addWidget(self.empty)
         self.empty.setVisible(not self.options)
         self.scroll.setWidget(self.container)

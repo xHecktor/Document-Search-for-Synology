@@ -1,6 +1,7 @@
 """Synthetic main-window states shared by the test suite and Testlauf."""
 
 import json
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -66,6 +67,28 @@ class SnapshotService(DemoService):
         size = self.config.page_size if size is None else size
         rows = rows[offset:offset + size]
         return SearchResults(SearchPage(rows, total, offset, size), (None,) * len(rows), keyword, mode)
+
+
+@contextmanager
+def _quiet_failures():
+    """Keep the synthetic search error out of the real diagnostics (log, RECENT_ERRORS).
+
+    Testlauf counts a ``failure`` event during a step as a surface error. The search
+    worker reports through its own imported name, so both references are replaced.
+    """
+    from . import diagnostics
+    from .ui import workers
+
+    previous = diagnostics.failure, workers.failure
+
+    def ignore(kind, exc, **values):
+        return None
+
+    diagnostics.failure = workers.failure = ignore
+    try:
+        yield
+    finally:
+        diagnostics.failure, workers.failure = previous
 
 
 def _wait_for(check, state):
@@ -178,7 +201,8 @@ def main_window_texts(*, inspect=None):
                 raise AssertionError("The empty response was not applied")
             capture("no_results")
 
-            search("error")
+            with _quiet_failures():
+                search("error")
             if not window.search_flow_part.search_progress.universal_error:
                 raise AssertionError("The search failure was not presented")
             capture("search_error")
@@ -215,9 +239,6 @@ def measured_main_window():
 # User input, names and the symbols embedded in the word line are data.
 _SAMPLE_VALUES = {"tester", "hold", "error", "Rechnung", "Rechnung +1  ￼",
                   "Rechnung oder Rechung", "?"}
-# The filter chips' add action is shared by the search bar and B4.
-_FILTER_CHIP_TEXTS = {"+ Suchfilter", "Suchfilter hinzufügen",
-                      "Suchfilter hinzufügen (Strg+Umschalt+N)"}
 
 
 def pseudo_defects(states):
@@ -225,7 +246,6 @@ def pseudo_defects(states):
 
     return check_brackets({
         state: {key: text.removeprefix("Rechung\t") for key, text in values.items()
-                if text not in _SAMPLE_VALUES
-                and not ("ChipBar/" in key and text in _FILTER_CHIP_TEXTS)}
+                if text not in _SAMPLE_VALUES}
         for state, values in states.items()
     })

@@ -39,7 +39,7 @@ class SectionAndMenuTests(unittest.TestCase):
 
     def test_single_section_can_be_collapsed_and_reopened_without_filtering(self):
         self.seed();w=self.window;notice=w.connection_notice
-        before=w.filters.pane_header.detail.text();self.assertEqual(before,'1 von 1')
+        before=w.filters.pane_header.detail.text();self.assertEqual(before,'1 of 1')
         self.click_header('universal')
         self.assertEqual(w.proxy.rowCount(),1);self.assertEqual(w.proxy.visible_hits,1)
         self.assertIs(notice.body_stack.currentWidget(),notice.result_widget)
@@ -54,7 +54,7 @@ class SectionAndMenuTests(unittest.TestCase):
         self.click_header('universal');self.click_header('drive')
         self.assertEqual(w.proxy.rowCount(),2);self.assertEqual(w.proxy.visible_hits,2)
         self.assertIs(notice.body_stack.currentWidget(),notice.result_widget)
-        self.assertEqual(w.filters.pane_header.detail.text(),'2 von 2')
+        self.assertEqual(w.filters.pane_header.detail.text(),'2 of 2')
         w.proxy.set_filters(ResultFilters(text='not-present-synthetic'));w.update_load_controls()
         self.assertEqual(w.proxy.visible_hits,0);self.assertIs(notice.body_stack.currentWidget(),notice.empty_scroll)
         self.assertIn('No results',notice.empty.title.text())
@@ -76,7 +76,7 @@ class SectionAndMenuTests(unittest.TestCase):
         code,report=self.run_steps([dict(aktion='abschnitt',quelle='universal',zustand='aus'),dict(aktion='abschnitt',quelle='universal',zustand='ein'),dict(aktion='abschnitt',quelle='universal',zustand='aus'),dict(aktion='markiere_treffer',name='Synthetic A.txt'),dict(aktion='protokoll_pruefen',ereignisse=['ui_exception'],hoechstens=0)])
         self.assertEqual(code,0,report)
         closed,opened=report['schritte'][0]['messwerte'],report['schritte'][1]['messwerte']
-        self.assertEqual(closed['sichtbare_seite'],'liste');self.assertEqual(closed['trefferfilter_kopf'],'1 von 1')
+        self.assertEqual(closed['sichtbare_seite'],'liste');self.assertEqual(closed['trefferfilter_kopf'],'1 of 1')
         self.assertTrue(closed['kopfzeilen'][0]['eingeklappt']);self.assertFalse(opened['kopfzeilen'][0]['eingeklappt'])
         self.assertEqual(report['schritte'][3]['messwerte']['automatisch_aufgeklappte_abschnitte'],['universal'])
         self.assertEqual(report['schritte'][4]['messwerte']['ereignis_anzahl'],0)

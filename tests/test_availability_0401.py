@@ -3,6 +3,7 @@ from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 from document_search.ui.result_filter_panel import ResultFilterPanel
 from document_search.ui.kit import Chip
+from document_search.ui.result_filter_chips import CHIP_KEY
 
 class AvailabilityRegression(unittest.TestCase):
     @classmethod
@@ -16,7 +17,7 @@ class AvailabilityRegression(unittest.TestCase):
                 panel.availability.checkboxes[key].setChecked(True)
             self.assertEqual(set(events[-1].availability),{'synology_pinned','local_available','app_cache'})
             chips=[panel.chips.itemAt(i).widget() for i in range(panel.chips.count())]
-            self.assertEqual(sum(isinstance(c,Chip) and c.label.text().startswith('Verfügbarkeit:') for c in chips),1)
+            self.assertEqual(sum(isinstance(c,Chip) and c.property(CHIP_KEY)=='availability' for c in chips),1)
             chips[0].clicked.emit()
             self.assertTrue(panel.availability_section.expanded)
             chips[0].removed.emit()

@@ -203,8 +203,8 @@ class RepairUiTests(unittest.TestCase):
         seen = []
         picker.field_chosen.disconnect()
         picker.field_chosen.connect(seen.append)
-        cases = {'ordner': 'kind', 'label': 'labels', 'tag': 'labels', 'format': 'SYNOMDExtension',
-                 'groesse': 'SYNOMDFSSize', 'mb': 'SYNOMDFSSize', 'aenderungsdatum': 'SYNOMDContentModificationDate'}
+        cases = {'folder': 'kind', 'label': 'labels', 'tag': 'labels', 'format': 'SYNOMDExtension',
+                 'size': 'SYNOMDFSSize', 'mb': 'SYNOMDFSSize', 'aenderungsdatum': 'SYNOMDContentModificationDate'}
         for word, key in cases.items():
             picker.open_at(self.window.chip_bar.add_button)
             self.assertTrue(picker.search.hasFocus())
@@ -216,8 +216,10 @@ class RepairUiTests(unittest.TestCase):
         self.assertEqual(self.window.layout_settings.value('filter_picker/recent'), picker.recent)
         picker.search.setText('nichtvorhanden')
         self.assertTrue(picker.empty.isVisibleTo(picker.container))
-        picker.search.setText('datum')
-        self.assertEqual(len(picker.options), 3)
+        picker.search.setText('date')
+        # The synonym "Date" finds every date field (German field names may contain "date" as well).
+        self.assertEqual({b.field for b in picker.options if b.synonym},
+                         {'SYNOMDContentModificationDate', 'SYNOMDFSCreationDate', 'SYNOMDLastUsedDate'})
 
     def test_picker_font_screen_bounds_and_no_storage_entry(self):
         picker = self.window.chip_bar.field_menu
@@ -250,7 +252,7 @@ class RepairUiTests(unittest.TestCase):
         self.assertLessEqual(picker.width(),int(w.width()*.6))
         self.assertGreater(picker.scroll.verticalScrollBar().maximum(),0)
         self.assertEqual([h.text() for h in picker.headings],
-                         ['Zuletzt gewählt', 'Allgemein', 'Dokument', 'Foto', 'Audio/Video', 'Synology Drive', 'Synology Photos'])
+                         ['Recently chosen', 'General', 'Document', 'Photo', 'Audio/Video', 'Synology Drive', 'Synology Photos'])
         for heading in picker.headings:
             self.assertTrue(heading.font().bold())
             self.assertEqual(heading.textInteractionFlags(),Qt.TextInteractionFlag.NoTextInteraction)
@@ -263,13 +265,13 @@ class RepairUiTests(unittest.TestCase):
 
     def test_visible_synonym_matches_and_unfiltered_tooltips(self):
         picker = self.window.chip_bar.field_menu
-        for word, field, alias in [('label','labels','Label'),('format','SYNOMDExtension','Format'),('ordner','kind','Ordner')]:
+        for word, field, alias in [('label','labels','Label'),('format','SYNOMDExtension','Format'),('folder','kind','Folder')]:
             picker.search.setText(word)
             button = next(b for b in picker.options if b.field == field)
             self.assertEqual(button.synonym,alias)
             self.assertTrue(button.text().endswith(' · '+alias))
         picker.search.clear()
-        for field, alias in [('labels','Label'),('SYNOMDExtension','Format'),('kind','Ordner')]:
+        for field, alias in [('labels','Label'),('SYNOMDExtension','Format'),('kind','Folder')]:
             button = next(b for b in picker.options if b.field == field)
             self.assertIn(alias,button.toolTip())
             self.assertEqual(button.synonym,'')

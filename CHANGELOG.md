@@ -3,6 +3,14 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.1 (not released yet)
+
+- Use English source texts and the German catalog for the result filter sidebar, its facets, the active filter chips, the search filter chips and the filter picker (task 43 B4). The German interface is unchanged.
+- Compare the filter bar's German text and check pseudo-language layout in Testlauf (window `filterleiste`).
+- Show why a marked search filter cannot form an OR group yet; the reason next to the button no longer collapses to zero width.
+- Give active filter chips a filter key, so Testlauf and tests no longer compare their captions.
+- Keep the synthetic search error of the main window snapshot out of the diagnostics, so Testlauf no longer reports it as a surface error.
+
 ## 0.46.0 (not released yet)
 
 - Use English source texts and the German catalog for the main window, its menus and the controls that supply their text.

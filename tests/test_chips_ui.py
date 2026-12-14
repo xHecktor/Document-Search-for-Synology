@@ -126,12 +126,14 @@ class ChipTests(unittest.TestCase):
 
     def test_field_picker_groups_and_search(self):
         picker = self.window.chip_bar.field_menu
-        names = [name for name, _ in picker.candidates()]
-        self.assertEqual(names, ['Allgemein', 'Dokument', 'Foto', 'Audio/Video', 'Synology Drive', 'Synology Photos'])
+        from document_search.ui.filter_picker import group_headings
+        headings = group_headings()
+        names = [headings[key] for key, _ in picker.candidates()]
+        self.assertEqual(names, ['General', 'Document', 'Photo', 'Audio/Video', 'Synology Drive', 'Synology Photos'])
         picker.search.setText('kamera')
         visible = [button.caption for button in picker.options]
         self.assertEqual(visible, ['Kamera', 'Kameramodell'])
-        self.assertEqual(picker.all_button.text(),'Alle bearbeiten …')
+        self.assertEqual(picker.all_button.text(),'Edit all …')
 
     def test_operator_menu_offers_meanings_and_marks_status(self):
         dialog = CriteriaDialog(
@@ -268,7 +270,7 @@ class ChipTests(unittest.TestCase):
         panel = self.window.filters
         self.assertFalse(hasattr(panel, "legacy_widgets"))
         self.assertFalse(panel.extra.body.isVisible())
-        self.assertEqual(panel.pane_header.title.text(), 'Trefferfilter')
+        self.assertEqual(panel.pane_header.title.text(), 'Result filters')
         self.assertIs(panel.reset_button.parentWidget(), panel.pane_header)
 
     def test_facet_can_become_a_nas_chip(self):

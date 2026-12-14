@@ -363,13 +363,25 @@ def account_layout_step(runner):
         window.resize(previous_size)
 
 
+#: Sections of the result filter sidebar by attribute name; the order check needs no captions.
+SIDEBAR_SECTIONS = ('related_section', 'types_section', 'storage_section', 'source_section', 'spelling_section',
+                    'account_section', 'photos_section', 'availability_section', 'extra')
+
+
+def section_key(panel, section):
+    """The attribute name of a sidebar section, or its caption for an unknown section."""
+    return next((name for name in SIDEBAR_SECTIONS if getattr(panel, name, None) is section),
+                section.title_label.text())
+
+
 def sidebar_headings(panel):
     from PySide6.QtCore import QPoint
     from .ui.kit import Section
 
     layout = panel.body_widget.layout()
     sections = [panel.related_section, *(layout.itemAt(i).widget() for i in range(layout.count()))]
-    return [{'titel': section.title_label.text(), 'oben_px': section.mapTo(panel, QPoint()).y()}
+    return [{'titel': section.title_label.text(), 'abschnitt': section_key(panel, section),
+             'oben_px': section.mapTo(panel, QPoint()).y()}
             for section in sections if isinstance(section, Section) and section.isVisibleTo(panel)]
 
 
@@ -474,12 +486,12 @@ def result_filter_sidebar_step():
                 raise AssertionError('Der Start-Hinweis muss direkt unter dem Suchfeld stehen.')
             sections = [panel.body_widget.layout().itemAt(i).widget()
                         for i in range(panel.body_widget.layout().count())]
-            order = [widget.title_label.text() for widget in sections if isinstance(widget, Section)]
+            order = [section_key(panel, widget) for widget in sections if isinstance(widget, Section)]
             # Abnahme S-e, Punkt 7: ein Abschnitt „Schreibweise“ für Dateiname und Inhalt.
-            if order != ['Dateitypen', 'NAS-Ordner', 'Trefferquelle', 'Schreibweise', 'Konten', 'Photos',
-                         'Verfügbarkeit', 'Weitere Trefferfilter']:
+            if order != ['types_section', 'storage_section', 'source_section', 'spelling_section', 'account_section',
+                         'photos_section', 'availability_section', 'extra']:
                 raise AssertionError('Die Trefferfilter stehen in der falschen Reihenfolge.')
-            order.remove('Schreibweise')  # nur bei einer Suche nach Schreibweisen sichtbar (S-d, S-e)
+            order.remove('spelling_section')  # nur bei einer Suche nach Schreibweisen sichtbar (S-d, S-e)
             if not panel.types_section.expanded or not panel.storage_section.expanded or panel.source_section.expanded:
                 raise AssertionError('Die Einklappvorgaben der Trefferfilter stimmen nicht.')
             panel.types_section.set_expanded(False)
@@ -498,7 +510,7 @@ def result_filter_sidebar_step():
             expected = {'content', 'name'}
             if set(panel.values().match_source) != expected or panel.values().account_id != first.id:
                 raise AssertionError('Trefferquellen oder Konten wurden nicht angewählt.')
-            if panel.reset_button.isHidden() or panel.reset_button.text() != 'Zurücksetzen (3)':
+            if panel.reset_button.isHidden() or panel.chips.count() != 3:
                 raise AssertionError('Der Kopf muss die Anzahl aktiver Filter anzeigen.')
             panel.reset_button.click()
             if not panel.reset_button.isHidden() or panel.values().match_source != 'all' or panel.values().account_id:
@@ -547,7 +559,7 @@ def result_filter_sidebar_step():
                         raise AssertionError('Nachladen verändert die Bildlaufposition.')
             for snapshot in snapshots:
                 headings = snapshot['kopfzeilen']
-                captions = [heading['titel'] for heading in headings]
+                captions = [heading['abschnitt'] for heading in headings]
                 positions = [heading['oben_px'] for heading in headings]
                 if captions != order or positions != sorted(set(positions)):
                     raise AssertionError('Ein Filterabschnitt ist nach dem ersten Batch verschwunden oder gesprungen.')
@@ -582,7 +594,9 @@ def result_filter_sidebar_step():
             panel.set_drive_label_catalog({'probe': {'name': 'Probe', 'color': 'navy'}})
             panel.set_facets(counts(label_rows, panel.current))
             choices = panel.drive_label_choices
-            if choices.isHidden() or choices.checkboxes['unbekannt'].text() != 'Kennzeichnung unbekannt':
+            from .ui.result_facet_view import ResultFacetTexts
+            from .ui.result_filter_labels import fill
+            if choices.isHidden() or choices.checkboxes['unbekannt'].text() != fill(ResultFacetTexts.tr('Label %1'), 'unbekannt'):
                 raise AssertionError('Nicht aufgelöste Kennzeichnungen müssen auswählbar und benannt sein.')
             if choices.checkboxes['probe'].text() != 'Probe' or choices.checkboxes['probe'].icon().isNull():
                 raise AssertionError('Die Kennzeichnung muss Namen und Farbpunkt anzeigen.')

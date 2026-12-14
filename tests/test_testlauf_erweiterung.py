@@ -124,7 +124,7 @@ class ExtendedUiTests(unittest.TestCase):
     def test_filter_picker_synonyms_and_real_single_editor_cancel(self):
         self.window.nas_filters.add(dict(field='SYNOMDExtension',operator='exact',value='txt',end=''))
         code,report=self.run_steps([step('filterauswahl',suchtext='format',waehle='SYNOMDExtension'),
-            step('filterauswahl',suchtext='label'),step('filterauswahl',suchtext='ordner'),step('alle_filter')])
+            step('filterauswahl',suchtext='label'),step('filterauswahl',suchtext='folder'),step('alle_filter')])
         self.assertEqual(code,0,report)
         measures=[s['messwerte'] for s in report['schritte']]
         self.assertEqual(measures[0]['eintraege'][0]['synonym_hinweis'],'Format')
@@ -138,7 +138,7 @@ class ExtendedUiTests(unittest.TestCase):
 
     def test_special_field_dialogs_labels_and_kind_are_measured_and_cancelled(self):
         code,report=self.run_steps([step('filterauswahl',suchtext='label',waehle='labels'),
-            step('filterauswahl',suchtext='ordner',waehle='kind')])
+            step('filterauswahl',suchtext='folder',waehle='kind')])
         self.assertEqual(code,0,report)
         self.assertEqual([r['messwerte']['filterdialog']['zeilen'][0]['feldname'] for r in report['schritte']],['labels','kind'])
         self.assertFalse(self.window.nas_filters.base.labels)

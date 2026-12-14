@@ -77,7 +77,7 @@ class SichtungTests(unittest.TestCase):
         checkbox = panel.extension_choices.checkboxes['xyz']
         self.assertTrue(checkbox.isChecked())
         self.assertTrue(panel.categories.bodies['other'].isVisibleTo(panel))
-        self.assertEqual(panel.chips.itemAt(0).widget().label.text(), 'Dateityp: XYZ')
+        self.assertEqual(panel.chips.itemAt(0).widget().label.text(), 'File type: XYZ')
 
     def test_deleted_pdf_audit_disconnects_tool_updates(self):
         w = self.window

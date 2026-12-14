@@ -47,7 +47,7 @@ class StabilityTests(unittest.TestCase):
         self.assertTrue(self.window.expand_check.isChecked());download.assert_not_called()
         rows=report['schritte'][-1]['messwerte']['zeilen']
         # Teil M2: kein Abschnitt „Ähnliche Begriffe“ mehr in der Seitenleiste.
-        self.assertFalse(any(r['abschnitt']=='Ähnliche Begriffe' for r in rows))
+        self.assertFalse(any(r['schluessel']=='related_section' for r in rows))
         with self.assertRaises(ConfigurationError):validate_plan([dict(aktion='einstellung',schluessel='expand_default',wert='ja')])
 
 

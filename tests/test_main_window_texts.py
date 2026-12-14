@@ -8,9 +8,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QLabel, QMenu, QWidget
 
-from document_search import i18n
+from document_search import diagnostics, i18n
+from document_search.ui import workers
 from document_search.testlauf_main_window_texts import (
-    _FILTER_CHIP_TEXTS, german_reference, main_window_texts, measured_main_window,
+    german_reference, main_window_texts, measured_main_window,
 )
 from tests.text_snapshot import widget_texts
 
@@ -35,6 +36,22 @@ class MainWindowTextTests(unittest.TestCase):
                                if reference.get(key) != observed.get(key)}
                 self.assertEqual(differences, {})
 
+    def test_snapshot_writes_no_failure_events(self):
+        """The synthetic search error must not count as a surface error in a Testlauf step."""
+        real = diagnostics.failure, workers.failure
+        events = []
+        recent = len(diagnostics.RECENT_ERRORS)
+        diagnostics.add_listener(events.append)
+        try:
+            with i18n.using_language(self.app, "de"):
+                actual = main_window_texts()
+        finally:
+            diagnostics.remove_listener(events.append)
+        self.assertEqual([event for event in events if event["event"] in ("failure", "ui_exception")], [])
+        self.assertEqual(len(diagnostics.RECENT_ERRORS), recent)
+        self.assertEqual((diagnostics.failure, workers.failure), real)
+        self.assertEqual(actual["search_error"], german_reference()["search_error"])
+
     def test_pseudo_main_window_texts_come_from_catalog_and_fit(self):
         with i18n.using_language(self.app, "pseudo"):
             result = measured_main_window()
@@ -49,7 +66,8 @@ class MainWindowTextTests(unittest.TestCase):
         self.assertIn("Search results", values)
         self.assertIn("Sign-in required", values)
         self.assertIn("Search canceled", values)
-        self.assertEqual({text for text in values - _FILTER_CHIP_TEXTS if re.search("[äöüÄÖÜß„]", text)}, set())
+        self.assertIn("+ Search filter", values)
+        self.assertEqual({text for text in values if re.search("[äöüÄÖÜß„]", text)}, set())
 
 
     def test_snapshot_keys_survive_widget_and_menu_order_changes(self):
