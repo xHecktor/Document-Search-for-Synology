@@ -2,6 +2,12 @@
 from datetime import datetime,timedelta
 import json
 
+from PySide6.QtCore import QObject
+
+
+class HistoryPresentationTexts(QObject):
+    pass
+
 
 def history_time(entry):
     try:return datetime.fromisoformat(entry.get('last_used_at') or entry.get('created_at','')).astimezone().strftime('%d.%m.%Y %H:%M')
@@ -12,10 +18,11 @@ def recent_time(value,now=None):
     try:stamp=datetime.fromisoformat(value).astimezone()
     except (ValueError,TypeError):return ''
     now=now or datetime.now().astimezone()
-    if stamp.date()==now.date():prefix='Heute'
-    elif stamp.date()==now.date()-timedelta(days=1):prefix='Gestern'
+    if stamp.date()==now.date():prefix=HistoryPresentationTexts.tr('Today')
+    elif stamp.date()==now.date()-timedelta(days=1):prefix=HistoryPresentationTexts.tr('Yesterday')
     else:prefix=stamp.strftime('%d.%m.' if stamp.year==now.year else '%d.%m.%Y')
-    return prefix+' '+stamp.strftime('%H:%M')
+    #: Last use of a search: %1 day (Today, Yesterday or a date), %2 time.
+    return HistoryPresentationTexts.tr('%1 %2').replace('%2',stamp.strftime('%H:%M')).replace('%1',prefix)
 
 
 def history_identity(entry):

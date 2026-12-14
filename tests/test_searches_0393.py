@@ -15,9 +15,9 @@ class SearchTests(unittest.TestCase):
  def test_filter_values_are_localized_and_expansion_is_visible(self):
   from document_search.search.filter_display import CHOICES,filter_value
   for key,values in CHOICES.items():
-   for value,label in values.items():self.assertEqual(filter_value(key,value),label)
-  filters=ResultFilters(kind='files',match_source='name');description=history_filter_description(filters.to_dict());self.assertIn('Treffertyp: Dateien',description);self.assertIn('Trefferquelle: Dateiname',description)
-  entry={'schema':2,'nas_query':NasQuery(text='synthetic',expand=True).to_dict(),'result_filters':filters.to_dict()};self.assertIn('Ähnliche Begriffe',filter_chips(entry));self.assertNotEqual(history_identity(entry),history_identity(dict(entry,nas_query=replace(NasQuery.from_dict(entry['nas_query']),expand=False).to_dict())))
+   for value,label in values.items():self.assertEqual(filter_value(key,value),label())
+  filters=ResultFilters(kind='files',match_source='name');description=history_filter_description(filters.to_dict());self.assertIn('Hit type: Files',description);self.assertIn('Hit source: File name',description)
+  entry={'schema':2,'nas_query':NasQuery(text='synthetic',expand=True).to_dict(),'result_filters':filters.to_dict()};self.assertIn('Similar terms',filter_chips(entry));self.assertNotEqual(history_identity(entry),history_identity(dict(entry,nas_query=replace(NasQuery.from_dict(entry['nas_query']),expand=False).to_dict())))
  def test_saved_usage_is_counted_once_and_completion_records_hits(self):
   with tempfile.TemporaryDirectory() as folder:
    saved=SavedSearches(Path(folder)/'saved.json');saved.save_query('Synthetic',NasQuery(text='synthetic'),ResultFilters());saved.record_use('Synthetic');saved.record_use('Synthetic',75,increment=False);meta=saved.documents()['Synthetic']['metadata'];self.assertEqual(meta['used_count'],1);self.assertEqual(meta['hit_count'],75);self.assertTrue(meta['last_used_at'])

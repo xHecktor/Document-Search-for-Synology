@@ -583,6 +583,8 @@ SAMPLE_VALUES = frozenset({
 })
 _NUMBER = re.compile(r"[\d.,:\s×–-]+(?: ?(?:Bytes|KiB|MiB|GiB|KB|MB|GB|min|%))?")
 _BRACKETED = re.compile(r"\[[^\[\]]*\]")
+# File extensions in menus and lists are data, not interface text.
+_EXTENSION = re.compile(r"[a-z0-9]{1,5}")
 
 
 def foreign_texts():
@@ -600,7 +602,7 @@ def pseudo_defects(states):
     missing = {}
     for state, texts in states.items():
         for key, text in texts.items():
-            if text in SAMPLE_VALUES or _NUMBER.fullmatch(text):
+            if text in SAMPLE_VALUES or _NUMBER.fullmatch(text) or _EXTENSION.fullmatch(text):
                 continue
             remaining = text
             for fragment in foreign:
@@ -609,7 +611,8 @@ def pseudo_defects(states):
                 remaining = _BRACKETED.sub("", remaining)
             for value in sorted(SAMPLE_VALUES, key=len, reverse=True):
                 remaining = remaining.replace(value, "")
-            if remaining.strip(" :.;,·()\n–-→×*„“‚‘\"'/+|"):
+            remaining = remaining.strip(" :.;,·()\n–-→×*„“‚‘\"'/+|")
+            if remaining and not _NUMBER.fullmatch(remaining):
                 missing[f"{state}/{key}"] = text
     return missing
 

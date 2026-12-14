@@ -1,9 +1,14 @@
-"""Small labelled editors with inline validation and explicit German actions."""
+"""Small labelled editors with inline validation and explicit actions."""
 from .kit import NumberField, TextField
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QDialog
 from .theme import apply_theme
 from .kit import Section, Form, Button, ButtonRow, Banner, Choice
 from .dialog_kit import dialog_layout
+
+
+class FieldDialogTexts(QObject):
+    pass
 
 
 class FieldDialog(QDialog):
@@ -12,7 +17,7 @@ class FieldDialog(QDialog):
         self.setWindowTitle(title);self.editor=editor;self.validator=validator
         layout=dialog_layout(self);section=Section(title);layout.addWidget(section);form=Form();section.add(form);form.add_row(label,editor)
         self.error_banner=Banner('error','');self.error=self.error_banner.text;layout.addWidget(self.error_banner);self.error_banner.hide()
-        save=Button('Speichern',primary=True);self.save_button=save;cancel=Button('Abbrechen')
+        save=Button(FieldDialogTexts.tr('Save'),primary=True);self.save_button=save;cancel=Button(FieldDialogTexts.tr('Cancel'))
         save.clicked.connect(self.accept);cancel.clicked.connect(self.reject)
         layout.addStretch(1);layout.addWidget(ButtonRow([cancel,save]))
         apply_theme(self);self.resize(self.fontMetrics().horizontalAdvance('M')*38,self.sizeHint().height())
@@ -31,7 +36,7 @@ class FieldDialog(QDialog):
     @staticmethod
     def getText(parent,title,label,*,text='',validator=None):
         field=TextField(text);field.setMaxLength(160)
-        dialog=FieldDialog(parent,title,label,field,validator or (lambda value:'' if value else 'Bitte einen Namen eingeben.'))
+        dialog=FieldDialog(parent,title,label,field,validator or (lambda value:'' if value else FieldDialogTexts.tr('Please enter a name.')))
         ok=dialog.exec()==QDialog.DialogCode.Accepted
         return dialog.value(),ok
     @staticmethod

@@ -13,14 +13,18 @@ from shiboken6 import isValid
 from ..search.criteria_structure import StructureError, move
 
 
+class CriteriaDragTexts(QObject):
+    pass
+
+
 class DragGrip(IconButton):
     def __init__(self, owner, controller, key, group=False):
-        super().__init__("grip", "ODER-Gruppe verschieben" if group else "Bedingung verschieben", owner)
+        name = CriteriaDragTexts.tr("Move OR group") if group else CriteriaDragTexts.tr("Move condition")
+        super().__init__("grip", name, owner)
         self.controller, self.key, self.owner = controller, key, owner
         self.setAutoRaise(True)
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)  # clicking keeps editor focus
         self.setCursor(Qt.CursorShape.OpenHandCursor)
-        name = "ODER-Gruppe verschieben" if group else "Bedingung verschieben"
         self.setToolTip(name)
         self.setAccessibleName(name)
 

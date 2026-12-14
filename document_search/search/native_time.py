@@ -23,7 +23,13 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 import re
 
+from PySide6.QtCore import QObject
+
 from .expression import Date, ExpressionError, Span, parse_expression
+
+
+class NativeTimeTexts(QObject):
+    pass
 
 SUPPORTED = (
     "four_digit_year",
@@ -39,16 +45,17 @@ SUPPORTED = (
 
 # One example per supported family, shown and inserted by the search help.
 # tests/test_native_time.py checks that every example is recognised.
+# Example and meaning for the search help; the meaning is called when shown.
 EXAMPLES = {
-    "four_digit_year": ("2024", "ein Jahr"),
-    "year_range": ("2019-2021", "mehrere Jahre"),
-    "casual_day": ("yesterday", "today, yesterday, tomorrow"),
-    "year_month_day": ("2024/05/03", "Tag als Jahr/Monat/Tag"),
-    "month_day_year": ("05/03/2024", "Tag als Monat/Tag/Jahr"),
-    "month_name_year": ("March 2024", "erster Tag eines Monats"),
-    "weekday": ("monday", "nächstgelegener Wochentag"),
-    "time_ago": ("3 days ago", "vor Tagen, Wochen, Monaten, Stunden"),
-    "merged_date_range": ("today to tomorrow", "Zeitraum zwischen zwei Angaben"),
+    "four_digit_year": ("2024", lambda: NativeTimeTexts.tr("a year")),
+    "year_range": ("2019-2021", lambda: NativeTimeTexts.tr("several years")),
+    "casual_day": ("yesterday", lambda: NativeTimeTexts.tr("today, yesterday, tomorrow")),
+    "year_month_day": ("2024/05/03", lambda: NativeTimeTexts.tr("day as year/month/day")),
+    "month_day_year": ("05/03/2024", lambda: NativeTimeTexts.tr("day as month/day/year")),
+    "month_name_year": ("March 2024", lambda: NativeTimeTexts.tr("first day of a month")),
+    "weekday": ("monday", lambda: NativeTimeTexts.tr("nearest weekday")),
+    "time_ago": ("3 days ago", lambda: NativeTimeTexts.tr("days, weeks, months, hours ago")),
+    "merged_date_range": ("today to tomorrow", lambda: NativeTimeTexts.tr("period between two dates")),
 }
 # Not recognised by the native parser; the help names them so nobody relies on them.
 NOT_RECOGNISED = ("last week", "gestern")

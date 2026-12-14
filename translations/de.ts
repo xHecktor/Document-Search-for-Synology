@@ -2157,6 +2157,17 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>CriteriaDragTexts</name>
+    <message>
+        <source>Move OR group</source>
+        <translation>ODER-Gruppe verschieben</translation>
+    </message>
+    <message>
+        <source>Move condition</source>
+        <translation>Bedingung verschieben</translation>
+    </message>
+</context>
+<context>
     <name>CriteriaInteractionTexts</name>
     <message>
         <source>Undo structure change</source>
@@ -3108,6 +3119,21 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>FieldDialogTexts</name>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Please enter a name.</source>
+        <translation>Bitte einen Namen eingeben.</translation>
+    </message>
+</context>
+<context>
     <name>FileMenuTexts</name>
     <message>
         <source>Open</source>
@@ -3176,6 +3202,77 @@ Bekannte Dateigröße: %3
     <message>
         <source>File information</source>
         <translation>Dateiinformationen</translation>
+    </message>
+</context>
+<context>
+    <name>FilterDisplayTexts</name>
+    <message>
+        <source>All hits</source>
+        <translation>Alle Treffer</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>Dateien</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>All sources</source>
+        <translation>Alle Quellen</translation>
+    </message>
+    <message>
+        <source>File name</source>
+        <translation>Dateiname</translation>
+    </message>
+    <message>
+        <source>Full text</source>
+        <translation>Volltext</translation>
+    </message>
+    <message>
+        <source>Name and content</source>
+        <translation>Name und Inhalt</translation>
+    </message>
+    <message>
+        <source>Not assigned</source>
+        <translation>Nicht zugeordnet</translation>
+    </message>
+    <message>
+        <source>Documents</source>
+        <translation>Dokumente</translation>
+    </message>
+    <message>
+        <source>Spreadsheets</source>
+        <translation>Tabellen</translation>
+    </message>
+    <message>
+        <source>Presentations</source>
+        <translation>Präsentationen</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Other files</source>
+        <translation>Weitere Dateien</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Nein</translation>
     </message>
 </context>
 <context>
@@ -3438,6 +3535,22 @@ Bekannte Dateigröße: %3
     <message>
         <source>Demo · no NAS connection</source>
         <translation>Demo · keine NAS-Verbindung</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryPresentationTexts</name>
+    <message>
+        <source>Today</source>
+        <translation>Heute</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>Gestern</translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <extracomment>Last use of a search: %1 day (Today, Yesterday or a date), %2 time.</extracomment>
+        <translation>%1 %2</translation>
     </message>
 </context>
 <context>
@@ -3718,6 +3831,17 @@ Bekannte Dateigröße: %3
             <numerusform>%n gewählt</numerusform>
             <numerusform>%n gewählt</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>LabelTexts</name>
+    <message>
+        <source>Label not available</source>
+        <translation>Kennzeichnung nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>Loading label</source>
+        <translation>Kennzeichnung wird geladen</translation>
     </message>
 </context>
 <context>
@@ -4109,6 +4233,269 @@ Erkennung offen</translation>
         <source>%1, %2</source>
         <extracomment>Dictionary language: %1 language, %2 code such as de.</extracomment>
         <translation>%1, %2</translation>
+    </message>
+</context>
+<context>
+    <name>NasQueryTexts</name>
+    <message>
+        <source>Invalid label combination.</source>
+        <translation>Ungültige Kennzeichnungsverknüpfung.</translation>
+    </message>
+    <message>
+        <source>Invalid search area or label filter.</source>
+        <translation>Ungültiger Suchbereich oder Kennzeichnungsfilter.</translation>
+    </message>
+    <message>
+        <source>Invalid NAS search.</source>
+        <translation>Ungültige NAS-Suche.</translation>
+    </message>
+    <message>
+        <source>Invalid fixed search terms.</source>
+        <translation>Ungültige feste Suchbegriffe.</translation>
+    </message>
+    <message>
+        <source>Invalid original search text.</source>
+        <translation>Ungültiger ursprünglicher Suchtext.</translation>
+    </message>
+    <message>
+        <source>The quoted search text is too long.</source>
+        <translation>Der zitierte Suchtext ist zu lang.</translation>
+    </message>
+    <message>
+        <source>Invalid search words.</source>
+        <translation>Ungültige Suchwörter.</translation>
+    </message>
+    <message>
+        <source>Tag %1</source>
+        <extracomment>Photo filter in a summary: %1 is a tag.</extracomment>
+        <translation>Tag %1</translation>
+    </message>
+    <message>
+        <source>Place %1</source>
+        <extracomment>Photo filter in a summary: %1 is a place.</extracomment>
+        <translation>Ort %1</translation>
+    </message>
+    <message>
+        <source>Person %1</source>
+        <extracomment>Photo filter in a summary: %1 is a person.</extracomment>
+        <translation>Person %1</translation>
+    </message>
+    <message>
+        <source>Topic %1</source>
+        <translation>Thema %1</translation>
+    </message>
+    <message>
+        <source>Album %1</source>
+        <translation>Album %1</translation>
+    </message>
+    <message>
+        <source>Rating from %1</source>
+        <translation>Bewertung ab %1</translation>
+    </message>
+    <message>
+        <source>Favourites only</source>
+        <translation>Nur Favoriten</translation>
+    </message>
+    <message>
+        <source>Synology Photos · %1</source>
+        <extracomment>Summary of the photo filters: %1 lists them.</extracomment>
+        <translation>Synology Photos · %1</translation>
+    </message>
+    <message>
+        <source> and </source>
+        <extracomment>Joins label names; keep the spaces.</extracomment>
+        <translation> und </translation>
+    </message>
+    <message>
+        <source> or </source>
+        <translation> oder </translation>
+    </message>
+    <message>
+        <source>Label: %1 (Drive only)</source>
+        <extracomment>%1 lists the selected Drive labels.</extracomment>
+        <translation>Kennzeichnung: %1 (nur Drive)</translation>
+    </message>
+    <message>
+        <source>My and shared folders</source>
+        <translation>Meine und gemeinsame Ordner</translation>
+    </message>
+    <message>
+        <source>Shared with me</source>
+        <translation>Für mich freigegeben</translation>
+    </message>
+    <message>
+        <source>My Drive files</source>
+        <translation>Meine Drive-Dateien</translation>
+    </message>
+    <message>
+        <source>Saved search area: %1</source>
+        <extracomment>%1 names the search area of an older saved search.</extracomment>
+        <translation>Gespeicherter Suchbereich: %1</translation>
+    </message>
+    <message>
+        <source>Hit type: %1</source>
+        <extracomment>%1 is Files or Folders.</extracomment>
+        <translation>Treffertyp: %1</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>Dateien</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Hit type is a separate search parameter and cannot go into an OR group.</source>
+        <translation>Treffertyp ist ein eigener Suchparameter und kann nicht in eine ODER-Gruppe.</translation>
+    </message>
+    <message>
+        <source>File extension: %1</source>
+        <translation>Dateiendung: %1</translation>
+    </message>
+    <message>
+        <source>Modified from %1</source>
+        <translation>Geändert ab %1</translation>
+    </message>
+    <message>
+        <source>Modified until %1</source>
+        <translation>Geändert bis %1</translation>
+    </message>
+    <message>
+        <source>Size %1–%2 KiB</source>
+        <extracomment>Size range of an older saved search: %1 lower, %2 upper limit in KiB.</extracomment>
+        <translation>Größe %1–%2 KiB</translation>
+    </message>
+    <message>
+        <source>open</source>
+        <translation>offen</translation>
+    </message>
+    <message>
+        <source>Older search: AND/OR/NOT translated</source>
+        <translation>Ältere Suche: AND/OR/NOT übersetzt</translation>
+    </message>
+    <message>
+        <source>This saved search translates AND/OR/NOT itself into &amp;&amp;/||/!. Removing it sends the text unchanged, like new searches.</source>
+        <translation>Diese gespeicherte Suche übersetzt AND/OR/NOT selbst in &amp;&amp;/||/!. Entfernen sendet den Text unverändert, wie neue Suchen.</translation>
+    </message>
+    <message>
+        <source>Content contains all</source>
+        <translation>Inhalt enthält alle</translation>
+    </message>
+    <message>
+        <source>Content contains one</source>
+        <translation>Inhalt enthält eines</translation>
+    </message>
+    <message>
+        <source>Content without</source>
+        <translation>Inhalt ohne</translation>
+    </message>
+    <message>
+        <source>Content phrase</source>
+        <translation>Inhalt Phrase</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <extracomment>A content condition of an older saved search: %1 its name, %2 its words.</extracomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>From an older saved search. New content conditions belong in the search field.</source>
+        <translation>Aus einer älteren gespeicherten Suche. Neue Inhaltsbedingungen gehören ins Suchfeld.</translation>
+    </message>
+    <message>
+        <source>no further restrictions</source>
+        <translation>keine weiteren Einschränkungen</translation>
+    </message>
+</context>
+<context>
+    <name>NativeTimeTexts</name>
+    <message>
+        <source>a year</source>
+        <translation>ein Jahr</translation>
+    </message>
+    <message>
+        <source>several years</source>
+        <translation>mehrere Jahre</translation>
+    </message>
+    <message>
+        <source>today, yesterday, tomorrow</source>
+        <translation>today, yesterday, tomorrow</translation>
+    </message>
+    <message>
+        <source>day as year/month/day</source>
+        <translation>Tag als Jahr/Monat/Tag</translation>
+    </message>
+    <message>
+        <source>day as month/day/year</source>
+        <translation>Tag als Monat/Tag/Jahr</translation>
+    </message>
+    <message>
+        <source>first day of a month</source>
+        <translation>erster Tag eines Monats</translation>
+    </message>
+    <message>
+        <source>nearest weekday</source>
+        <translation>nächstgelegener Wochentag</translation>
+    </message>
+    <message>
+        <source>days, weeks, months, hours ago</source>
+        <translation>vor Tagen, Wochen, Monaten, Stunden</translation>
+    </message>
+    <message>
+        <source>period between two dates</source>
+        <translation>Zeitraum zwischen zwei Angaben</translation>
+    </message>
+</context>
+<context>
+    <name>NegationTexts</name>
+    <message>
+        <source>Enter valid file extensions, for example pdf, docx.</source>
+        <translation>Gültige Dateiendungen angeben, zum Beispiel pdf, docx.</translation>
+    </message>
+    <message>
+        <source>Enter the exposure time as a value, for example 1/17 sec..</source>
+        <translation>Belichtungszeit als Wert eingeben, zum Beispiel 1/17 sec..</translation>
+    </message>
+    <message>
+        <source>Enter a valid value for “is not”.</source>
+        <translation>Einen gültigen Wert für „ist nicht“ eingeben.</translation>
+    </message>
+    <message>
+        <source>Choose an owner or group from the DSM list.</source>
+        <translation>Besitzer oder Gruppe aus der DSM-Liste auswählen.</translation>
+    </message>
+    <message>
+        <source>Choose a codec value; search expressions are not allowed here.</source>
+        <translation>Einen Codec-Wert wählen; Suchausdrücke sind hier nicht erlaubt.</translation>
+    </message>
+    <message>
+        <source>“Is not” for the codec only works with a single codec, for example aac_lc.</source>
+        <translation>„Ist nicht“ beim Codec nur für einen einzelnen Codec, zum Beispiel aac_lc.</translation>
+    </message>
+    <message>
+        <source>Choose a valid Synology aperture or rating value.</source>
+        <translation>Einen gültigen Synology-Blenden- oder Bewertungswert wählen.</translation>
+    </message>
+    <message>
+        <source>“Is not” is not confirmed for this NAS field.</source>
+        <translation>„Ist nicht“ ist für dieses NAS-Feld nicht belegt.</translation>
+    </message>
+    <message>
+        <source>“Is not” needs exactly one value, no range.</source>
+        <translation>„Ist nicht“ benötigt genau einen Wert, keinen Bereich.</translation>
+    </message>
+    <message>
+        <source>Excluding a group is only possible for confirmed “is” conditions.</source>
+        <translation>Gruppenausschluss ist nur für belegte „ist“-Bedingungen möglich.</translation>
+    </message>
+    <message>
+        <source>To exclude a group, choose single file extensions instead of categories.</source>
+        <translation>Für den Gruppenausschluss einzelne Dateiendungen statt Kategorien wählen.</translation>
+    </message>
+    <message>
+        <source>Excluding a group needs “is” or “is not”; this comparison is not confirmed.</source>
+        <translation>Gruppenausschluss benötigt „ist“ oder „ist nicht“; dieser Vergleich ist nicht belegt.</translation>
     </message>
 </context>
 <context>
@@ -7503,6 +7890,17 @@ Ergebniseingrenzung: %1</translation>
     </message>
 </context>
 <context>
+    <name>RangeExclusionTexts</name>
+    <message>
+        <source>Enter both limits for “not between”.</source>
+        <translation>Für „nicht zwischen“ beide Grenzen angeben.</translation>
+    </message>
+    <message>
+        <source>Use whole bytes, seconds or numbers for “not between”. Fractions are not confirmed for this comparison.</source>
+        <translation>Für „nicht zwischen“ ganze Bytes, Sekunden oder Zahlen verwenden. Bruchteile sind für diesen Vergleich nicht belegt.</translation>
+    </message>
+</context>
+<context>
     <name>RelatedFlowTexts</name>
     <message>
         <source>
@@ -8592,6 +8990,31 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
     </message>
 </context>
 <context>
+    <name>SavedSearchDialogTexts</name>
+    <message>
+        <source>My searches</source>
+        <translation>Meine Suchen</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Gespeichert</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>Verlauf</translation>
+    </message>
+    <message>
+        <source>Saved (%1)</source>
+        <extracomment>Tab with the number of saved searches.</extracomment>
+        <translation>Gespeichert (%1)</translation>
+    </message>
+    <message>
+        <source>History (%1)</source>
+        <extracomment>Tab with the number of history entries.</extracomment>
+        <translation>Verlauf (%1)</translation>
+    </message>
+</context>
+<context>
     <name>SearchActionsTexts</name>
     <message>
         <source>Current API session confirmed.</source>
@@ -8926,6 +9349,197 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
     <message>
         <source>Canceled. Loaded results remain cached. Any active HTTPS request ends at the network timeout at the latest.</source>
         <translation>Abgebrochen. Geladene Treffer bleiben im Cache. Eine laufende HTTPS-Anfrage endet spätestens mit dem Netzwerk-Timeout.</translation>
+    </message>
+</context>
+<context>
+    <name>SearchHelpTexts</name>
+    <message>
+        <source>term</source>
+        <extracomment>Placeholder that the search help inserts for a word to type.</extracomment>
+        <translation>Begriff</translation>
+    </message>
+    <message>
+        <source>term-term</source>
+        <extracomment>Placeholder for two words joined with a hyphen; keep the hyphen.</extracomment>
+        <translation>Begriff-Begriff</translation>
+    </message>
+    <message>
+        <source>word start</source>
+        <extracomment>Placeholder for the beginning of a word before the wildcard *.</extracomment>
+        <translation>Wortanfang</translation>
+    </message>
+    <message>
+        <source>wor</source>
+        <extracomment>Placeholder for a word without its last letter before the wildcard ?.</extracomment>
+        <translation>Wor</translation>
+    </message>
+    <message>
+        <source>exact phrase</source>
+        <extracomment>Placeholder for an exact phrase in quotation marks.</extracomment>
+        <translation>genaue Phrase</translation>
+    </message>
+    <message>
+        <source>invoice electricity</source>
+        <extracomment>Example of two search words; use typical words of your language.</extracomment>
+        <translation>Rechnung Strom</translation>
+    </message>
+    <message>
+        <source>both words</source>
+        <translation>beide Wörter</translation>
+    </message>
+    <message>
+        <source>space means “and”</source>
+        <translation>Leerzeichen bedeutet „und“</translation>
+    </message>
+    <message>
+        <source>invoice, receipt</source>
+        <extracomment>Two example words for OR; separate them with a comma.</extracomment>
+        <translation>Rechnung, Quittung</translation>
+    </message>
+    <message>
+        <source>one of both</source>
+        <translation>eines von beiden</translation>
+    </message>
+    <message>
+        <source>draft</source>
+        <translation>Entwurf</translation>
+    </message>
+    <message>
+        <source>without this word</source>
+        <translation>ohne dieses Wort</translation>
+    </message>
+    <message>
+        <source>electricity, gas</source>
+        <extracomment>Two example words for AND; separate them with a comma.</extracomment>
+        <translation>Strom, Gas</translation>
+    </message>
+    <message>
+        <source>all of them</source>
+        <translation>alle davon</translation>
+    </message>
+    <message>
+        <source>like space</source>
+        <translation>wie Leerzeichen</translation>
+    </message>
+    <message>
+        <source>&quot;rental contract&quot;</source>
+        <extracomment>Example of an exact phrase; keep the quotation marks.</extracomment>
+        <translation>&quot;Vertrag Miete&quot;</translation>
+    </message>
+    <message>
+        <source>words exactly in this order</source>
+        <translation>Wörter genau in dieser Reihenfolge</translation>
+    </message>
+    <message>
+        <source>a date inside stays text</source>
+        <translation>ein Datum darin bleibt Text</translation>
+    </message>
+    <message>
+        <source>e-mail</source>
+        <extracomment>Example of a hyphenated word.</extracomment>
+        <translation>E-Mail</translation>
+    </message>
+    <message>
+        <source>hyphen joins</source>
+        <translation>Bindestrich verbindet</translation>
+    </message>
+    <message>
+        <source>works like a phrase</source>
+        <translation>wirkt wie eine Phrase</translation>
+    </message>
+    <message>
+        <source>Invoi*</source>
+        <extracomment>Example of a word start with the wildcard *.</extracomment>
+        <translation>Rechn*</translation>
+    </message>
+    <message>
+        <source>May?</source>
+        <extracomment>Example of a word with the wildcard ? for its last letter.</extracomment>
+        <translation>Mai?</translation>
+    </message>
+    <message>
+        <source>one character at the end</source>
+        <translation>ein Zeichen am Ende</translation>
+    </message>
+    <message>
+        <source>very slow, usually without an answer</source>
+        <translation>sehr langsam, meist ohne Antwort</translation>
+    </message>
+    <message>
+        <source>?nvoice</source>
+        <extracomment>Example of a wildcard at the start of a word.</extracomment>
+        <translation>?echnung</translation>
+    </message>
+    <message>
+        <source>wildcard at the start of a word</source>
+        <translation>Platzhalter am Wortanfang</translation>
+    </message>
+    <message>
+        <source>invoice~</source>
+        <extracomment>Example of a fuzzy search with ~.</extracomment>
+        <translation>Rechnung~</translation>
+    </message>
+    <message>
+        <source>fuzzy search</source>
+        <translation>unscharfe Suche</translation>
+    </message>
+    <message>
+        <source>Search help</source>
+        <translation>Suchhilfe</translation>
+    </message>
+    <message>
+        <source>What you type into the search field</source>
+        <translation>Was du ins Suchfeld tippst</translation>
+    </message>
+    <message>
+        <source>Close search help (Esc)</source>
+        <translation>Suchhilfe schließen (Esc)</translation>
+    </message>
+    <message>
+        <source>The search asks the index of the NAS. The hit filters on the left then only narrow the loaded hits. Clicking + puts the pattern into the search field.</source>
+        <translation>Die Suche fragt den Index der NAS. Die Trefferfilter links schränken danach nur die geladenen Treffer ein. Klick auf + setzt das Muster ins Suchfeld.</translation>
+    </message>
+    <message>
+        <source>Joining words</source>
+        <translation>Wörter verbinden</translation>
+    </message>
+    <message>
+        <source>Wildcards</source>
+        <translation>Platzhalter</translation>
+    </message>
+    <message>
+        <source>The opening parenthesis follows the function name directly. Separate arguments with “%1”. The previous notation with OR, AND, NOT, !word and -word is still understood.</source>
+        <extracomment>%1 is the separator of function arguments, such as a comma.</extracomment>
+        <translation>Die öffnende Klammer folgt direkt auf den Funktionsnamen. Argumente mit „%1“ trennen. Die bisherige Schreibweise mit OR, AND, NOT, !Wort und -Wort wird weiter verstanden.</translation>
+    </message>
+    <message>
+        <source>Date (English terms)</source>
+        <translation>Datum (englische Angaben)</translation>
+    </message>
+    <message>
+        <source>“last week” and non-English words such as “gestern” are not recognised. In quotation marks and in wildcard patterns a date stays search text.</source>
+        <extracomment>The quoted words are examples that the NAS does not understand; keep “gestern” as an example of a non-English word.</extracomment>
+        <translation>„last week“ und „gestern“ werden nicht erkannt. In Anführungszeichen und in Platzhaltermustern bleibt ein Datum Suchtext.</translation>
+    </message>
+    <message>
+        <source>Size limits</source>
+        <translation>Größengrenzen</translation>
+    </message>
+    <message>
+        <source>“Preview without loading up to” distinguishes “On this PC (Drive folder)”, “Network share (SMB)” and “Must be loaded first”. “Open without asking up to” applies to files that are only online or only on the NAS. The values are in Settings → Files and downloads.</source>
+        <translation>„Vorschau ohne Vorschau laden bis“ unterscheidet „Auf diesem PC (Drive-Ordner)“, „Netzwerkfreigabe (SMB)“ und „Muss erst geladen werden“. „Öffnen ohne Rückfrage bis“ gilt für nur online und nur auf der NAS verfügbare Dateien. Die Werte stehen in Einstellungen → Dateien und Downloads.</translation>
+    </message>
+    <message>
+        <source>Esc closes</source>
+        <translation>Esc schließt</translation>
+    </message>
+    <message>
+        <source>All search filters …</source>
+        <translation>Alle Suchfilter …</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts …</source>
+        <translation>Tastenkürzel …</translation>
     </message>
 </context>
 <context>
@@ -9350,6 +9964,27 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
     </message>
 </context>
 <context>
+    <name>SearchSnapshotTexts</name>
+    <message>
+        <source>Synology Drive</source>
+        <extracomment>Source of a stored search; product names.</extracomment>
+        <translation>Synology Drive</translation>
+    </message>
+    <message>
+        <source>Universal Search + Drive</source>
+        <translation>Universal Search + Drive</translation>
+    </message>
+    <message>
+        <source>Universal Search</source>
+        <translation>Universal Search</translation>
+    </message>
+    <message>
+        <source>Search with filters only</source>
+        <extracomment>A stored search without search text.</extracomment>
+        <translation>Suche nur mit Filtern</translation>
+    </message>
+</context>
+<context>
     <name>SearchTypedTexts</name>
     <message>
         <source>Use as typed</source>
@@ -9385,6 +10020,201 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
     <message>
         <source>Term for “%1”</source>
         <translation>Begriff für „%1“</translation>
+    </message>
+</context>
+<context>
+    <name>SearchesPageTexts</name>
+    <message>
+        <source>Today</source>
+        <translation>Heute</translation>
+    </message>
+    <message>
+        <source>This week</source>
+        <translation>Diese Woche</translation>
+    </message>
+    <message>
+        <source>Older</source>
+        <translation>Älter</translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <extracomment>Chip of a stored search: a location filter; %1 is the path.</extracomment>
+        <translation>Speicherort: %1</translation>
+    </message>
+    <message>
+        <source>Similar terms</source>
+        <translation>Ähnliche Begriffe</translation>
+    </message>
+    <message>
+        <source>Text, name or filter</source>
+        <translation>Text, Name oder Filter</translation>
+    </message>
+    <message>
+        <source>Search in the history</source>
+        <translation>Im Verlauf suchen</translation>
+    </message>
+    <message>
+        <source>Search in saved searches</source>
+        <translation>In gespeicherten Suchen suchen</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Suche</translation>
+    </message>
+    <message>
+        <source>Used</source>
+        <translation>Verwendet</translation>
+    </message>
+    <message>
+        <source>Last</source>
+        <translation>Zuletzt</translation>
+    </message>
+    <message>
+        <source>Hits</source>
+        <translation>Treffer</translation>
+    </message>
+    <message>
+        <source>No searches yet</source>
+        <translation>Noch keine Suchen</translation>
+    </message>
+    <message>
+        <source>Saved searches and the local history appear here.</source>
+        <translation>Gespeicherte Suchen und der lokale Verlauf erscheinen hier.</translation>
+    </message>
+    <message>
+        <source>Clear history …</source>
+        <translation>Verlauf leeren …</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Rename …</source>
+        <translation>Umbenennen …</translation>
+    </message>
+    <message>
+        <source>Load into search field</source>
+        <translation>Ins Suchfeld laden</translation>
+    </message>
+    <message>
+        <source>Search again</source>
+        <translation>Erneut suchen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Name and search</source>
+        <translation>Name und Suche</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Quelle</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <extracomment>History group heading with its number of entries.</extracomment>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>%1 ×</source>
+        <extracomment>How often a search was used: %1 is the number.</extracomment>
+        <translation>%1 ×</translation>
+    </message>
+    <message>
+        <source>Stop remembering</source>
+        <translation>Nicht mehr merken</translation>
+    </message>
+    <message>
+        <source>Remember search</source>
+        <translation>Suche merken</translation>
+    </message>
+    <message>
+        <source>Name and content</source>
+        <translation>Name und Inhalt</translation>
+    </message>
+    <message>
+        <source>Name only</source>
+        <translation>Nur Name</translation>
+    </message>
+    <message>
+        <source>Content only</source>
+        <translation>Nur Inhalt</translation>
+    </message>
+    <message>
+        <source>Search filters (next search)
+Search text: %1
+Search mode: %2
+Similar terms: %3
+Local result filters
+%4</source>
+        <extracomment>Tooltip of a stored search: %1 search text, %2 search mode, %3 yes or no, %4 one filter per line.</extracomment>
+        <translation>Suchfilter (nächste Suche)
+Suchtext: %1
+Suchmodus: %2
+Ähnliche Begriffe: %3
+Lokale Ergebnisfilter
+%4</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Nein</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n entries. Identical searches with identical filters appear only once in the list. The star remembers a search under Saved.</source>
+        <translation>
+            <numerusform>%n Einträge. Gleiche Suchen mit gleichen Filtern stehen nur einmal in der Liste. Stern merkt eine Suche unter Gespeichert.</numerusform>
+            <numerusform>%n Einträge. Gleiche Suchen mit gleichen Filtern stehen nur einmal in der Liste. Stern merkt eine Suche unter Gespeichert.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n saved searches. Long locations are shortened; the full path is in the tooltip.</source>
+        <translation>
+            <numerusform>%n gespeicherte Suchen. Lange Speicherorte sind gekürzt; der volle Pfad steht im Tooltip.</numerusform>
+            <numerusform>%n gespeicherte Suchen. Lange Speicherorte sind gekürzt; der volle Pfad steht im Tooltip.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Remove saved search</source>
+        <translation>Gespeicherte Suche entfernen</translation>
+    </message>
+    <message>
+        <source>Remove the saved search? The history is kept.</source>
+        <translation>Gespeicherte Suche entfernen? Der Verlauf bleibt erhalten.</translation>
+    </message>
+    <message>
+        <source>Name of the saved search:</source>
+        <translation>Name der gespeicherten Suche:</translation>
+    </message>
+    <message>
+        <source>Delete searches</source>
+        <translation>Suchen löschen</translation>
+    </message>
+    <message>
+        <source>Delete the selected searches?</source>
+        <translation>Ausgewählte Suchen löschen?</translation>
+    </message>
+    <message>
+        <source>Rename search</source>
+        <translation>Suche umbenennen</translation>
+    </message>
+    <message>
+        <source>New name:</source>
+        <translation>Neuer Name:</translation>
+    </message>
+    <message>
+        <source>Clear history</source>
+        <translation>Verlauf leeren</translation>
+    </message>
+    <message>
+        <source>Clear the entire history? Saved searches are kept.</source>
+        <translation>Gesamten Verlauf leeren? Gespeicherte Suchen bleiben erhalten.</translation>
     </message>
 </context>
 <context>
@@ -9644,6 +10474,65 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
     </message>
 </context>
 <context>
+    <name>StructureTexts</name>
+    <message>
+        <source>An OR group needs 2 to %1 conditions.</source>
+        <translation>Eine ODER-Gruppe braucht 2 bis %1 Bedingungen.</translation>
+    </message>
+    <message>
+        <source>Invalid group exclusion.</source>
+        <translation>Ungültiger Gruppenausschluss.</translation>
+    </message>
+    <message>
+        <source>Invalid, duplicate or nested condition.</source>
+        <translation>Ungültige, doppelte oder verschachtelte Bedingung.</translation>
+    </message>
+    <message>
+        <source>At most %1 conditions.</source>
+        <translation>Höchstens %1 Bedingungen.</translation>
+    </message>
+    <message>
+        <source>Condition or group no longer exists.</source>
+        <translation>Bedingung oder Gruppe nicht mehr vorhanden.</translation>
+    </message>
+    <message>
+        <source>Invalid clipboard position.</source>
+        <translation>Ungültige Zwischenspeicherposition.</translation>
+    </message>
+    <message>
+        <source>The remaining condition must stay excluded when dissolving.</source>
+        <translation>Die verbleibende Bedingung muss beim Auflösen ausgeschlossen bleiben.</translation>
+    </message>
+    <message>
+        <source>OR groups cannot be nested.</source>
+        <translation>ODER-Gruppen lassen sich nicht verschachteln.</translation>
+    </message>
+    <message>
+        <source>Clipboard only in an existing OR group.</source>
+        <translation>Zwischenspeicher nur in einer vorhandenen ODER-Gruppe.</translation>
+    </message>
+    <message>
+        <source>An OR group has at most %1 conditions.</source>
+        <translation>Eine ODER-Gruppe hat höchstens %1 Bedingungen.</translation>
+    </message>
+    <message>
+        <source>Mark 2 to %1 conditions to group them.</source>
+        <translation>Zum Gruppieren 2 bis %1 Bedingungen markieren.</translation>
+    </message>
+    <message>
+        <source>Only group plain conditions of the AND level together.</source>
+        <translation>Nur normale Bedingungen der UND-Ebene gemeinsam gruppieren.</translation>
+    </message>
+    <message>
+        <source>Only an existing OR group can be dissolved.</source>
+        <translation>Nur eine vorhandene ODER-Gruppe lässt sich auflösen.</translation>
+    </message>
+    <message>
+        <source>When an excluded group is dissolved, its conditions must be negated.</source>
+        <translation>Beim Auflösen einer ausgeschlossenen Gruppe müssen ihre Bedingungen negiert werden.</translation>
+    </message>
+</context>
+<context>
     <name>SuggestionPopupTexts</name>
     <message>
         <source>Remove this history entry</source>
@@ -9695,10 +10584,110 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
     </message>
 </context>
 <context>
+    <name>SuggestionTexts</name>
+    <message>
+        <source>Hit type</source>
+        <translation>Treffertyp</translation>
+    </message>
+    <message>
+        <source>File extensions</source>
+        <translation>Dateiendungen</translation>
+    </message>
+    <message>
+        <source>Path start</source>
+        <translation>Pfadanfang</translation>
+    </message>
+    <message>
+        <source>Name contains all</source>
+        <translation>Name enthält alle</translation>
+    </message>
+    <message>
+        <source>Name contains one</source>
+        <translation>Name enthält eines</translation>
+    </message>
+    <message>
+        <source>Name without</source>
+        <translation>Name ohne</translation>
+    </message>
+    <message>
+        <source>Minimum size in KiB</source>
+        <translation>Mindestgröße in KiB</translation>
+    </message>
+    <message>
+        <source>Maximum size in KiB</source>
+        <translation>Höchstgröße in KiB</translation>
+    </message>
+    <message>
+        <source>Modified from</source>
+        <translation>Geändert ab</translation>
+    </message>
+    <message>
+        <source>Modified until</source>
+        <translation>Geändert bis</translation>
+    </message>
+    <message>
+        <source>Hit source</source>
+        <translation>Trefferquelle</translation>
+    </message>
+    <message>
+        <source>File categories</source>
+        <translation>Dateikategorien</translation>
+    </message>
+    <message>
+        <source>Availability</source>
+        <translation>Verfügbarkeit</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>Speicherort</translation>
+    </message>
+    <message>
+        <source>Created from</source>
+        <translation>Erstellt ab</translation>
+    </message>
+    <message>
+        <source>Created until</source>
+        <translation>Erstellt bis</translation>
+    </message>
+    <message>
+        <source>Search in results</source>
+        <translation>In Ergebnissen suchen</translation>
+    </message>
+    <message>
+        <source>Locations</source>
+        <translation>Speicherorte</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Original hits only</source>
+        <translation>Nur ursprüngliche Treffer</translation>
+    </message>
+    <message>
+        <source>Show recycle bin</source>
+        <translation>Papierkorb einblenden</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <extracomment>A local filter of a stored search: %1 its name, %2 its value.</extracomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>No additional local filters</source>
+        <translation>Keine zusätzlichen lokalen Filter</translation>
+    </message>
+</context>
+<context>
     <name>SynologyTexts</name>
     <message>
         <source>Invalid non-negative Synology number.</source>
         <translation>Ungültiger nichtnegativer Synology-Zahlenwert.</translation>
+    </message>
+    <message>
+        <source>Enter the Synology point in time as an ISO date with optional time and time zone.</source>
+        <translation>Synology-Zeitpunkt als ISO-Datum mit optionaler Uhrzeit und Zeitzone eingeben.</translation>
     </message>
     <message>
         <source>Original comparison not available for this field.</source>
@@ -9707,6 +10696,10 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
     <message>
         <source>Enter at least one Synology limit.</source>
         <translation>Mindestens eine Synology-Grenze eingeben.</translation>
+    </message>
+    <message>
+        <source>The start is after the end of the period.</source>
+        <translation>Der Anfang liegt nach dem Ende des Zeitraums.</translation>
     </message>
     <message>
         <source>This Synology comparison needs exactly one value.</source>

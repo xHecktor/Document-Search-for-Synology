@@ -1,6 +1,6 @@
 """Non-modal search help below the search field (3.2). Inserts, never sends."""
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
 
 from ..search.expression import DEFAULT_LANGUAGE, OPERATOR_LANGUAGES
@@ -10,45 +10,74 @@ from ..search.native_time import EXAMPLES, SUPPORTED
 OPERATORS = OPERATOR_LANGUAGES[DEFAULT_LANGUAGE]
 
 
+class SearchHelpTexts(QObject):
+    pass
+
+
 def _function_row(operator, arguments, meaning, note=''):
     joined = (OPERATORS.separator + ' ').join(arguments)
     pattern = f'{OPERATORS.names[operator]}({joined})'
     return pattern, meaning, note, pattern, arguments[-1], False
 
-# (pattern shown, meaning, note, insert text, placeholder, slow)
-ROWS = (
-    ("Rechnung Strom", "beide Wörter", "Leerzeichen bedeutet „und“", "Begriff", "Begriff", False),
-    _function_row('OR', ('Rechnung', 'Quittung'), 'eines von beiden'),
-    _function_row('NOT', ('Entwurf',), 'ohne dieses Wort'),
-    _function_row('AND', ('Strom', 'Gas'), 'alle davon', 'wie Leerzeichen'),
-    (
-        '"Vertrag Miete"',
-        "Wörter genau in dieser Reihenfolge",
-        "ein Datum darin bleibt Text",
-        '"genaue Phrase"',
-        "genaue Phrase",
-        False,
-    ),
-    (
-        "E-Mail",
-        "Bindestrich verbindet",
-        "wirkt wie eine Phrase",
-        "Begriff-Begriff",
-        "Begriff-Begriff",
-        False,
-    ),
-    ("Rechn*", "Wortanfang", "", "Wortanfang*", "Wortanfang", False),
-    ("Mai?", "ein Zeichen am Ende", "", "Wor?", "Wor", False),
-)
-SLOW_ROWS = (
-    ("?echnung", "Platzhalter am Wortanfang", "sehr langsam, meist ohne Antwort"),
-    ("Rechnung~", "unscharfe Suche", "sehr langsam, meist ohne Antwort"),
-)
+
+def rows():
+    """(pattern shown, meaning, note, insert text, placeholder, slow) in the interface language."""
+    #: Placeholder that the search help inserts for a word to type.
+    term = SearchHelpTexts.tr("term")
+    #: Placeholder for two words joined with a hyphen; keep the hyphen.
+    joined = SearchHelpTexts.tr("term-term")
+    #: Placeholder for the beginning of a word before the wildcard *.
+    start = SearchHelpTexts.tr("word start")
+    #: Placeholder for a word without its last letter before the wildcard ?.
+    short = SearchHelpTexts.tr("wor")
+    #: Placeholder for an exact phrase in quotation marks.
+    phrase = SearchHelpTexts.tr("exact phrase")
+    return (
+        #: Example of two search words; use typical words of your language.
+        (SearchHelpTexts.tr("invoice electricity"), SearchHelpTexts.tr("both words"), SearchHelpTexts.tr("space means “and”"), term, term, False),
+        #: Two example words for OR; separate them with a comma.
+        _function_row('OR', tuple(SearchHelpTexts.tr("invoice, receipt").split(", ")), SearchHelpTexts.tr("one of both")),
+        _function_row('NOT', (SearchHelpTexts.tr("draft"),), SearchHelpTexts.tr("without this word")),
+        #: Two example words for AND; separate them with a comma.
+        _function_row('AND', tuple(SearchHelpTexts.tr("electricity, gas").split(", ")), SearchHelpTexts.tr("all of them"), SearchHelpTexts.tr("like space")),
+        (
+            #: Example of an exact phrase; keep the quotation marks.
+            SearchHelpTexts.tr('"rental contract"'),
+            SearchHelpTexts.tr("words exactly in this order"),
+            SearchHelpTexts.tr("a date inside stays text"),
+            '"' + phrase + '"',
+            phrase,
+            False,
+        ),
+        (
+            #: Example of a hyphenated word.
+            SearchHelpTexts.tr("e-mail"),
+            SearchHelpTexts.tr("hyphen joins"),
+            SearchHelpTexts.tr("works like a phrase"),
+            joined,
+            joined,
+            False,
+        ),
+        #: Example of a word start with the wildcard *.
+        (SearchHelpTexts.tr("Invoi*"), SearchHelpTexts.tr("word start"), "", start + "*", start, False),
+        #: Example of a word with the wildcard ? for its last letter.
+        (SearchHelpTexts.tr("May?"), SearchHelpTexts.tr("one character at the end"), "", short + "?", short, False),
+    )
+
+
+def slow_rows():
+    slow = SearchHelpTexts.tr("very slow, usually without an answer")
+    return (
+        #: Example of a wildcard at the start of a word.
+        (SearchHelpTexts.tr("?nvoice"), SearchHelpTexts.tr("wildcard at the start of a word"), slow),
+        #: Example of a fuzzy search with ~.
+        (SearchHelpTexts.tr("invoice~"), SearchHelpTexts.tr("fuzzy search"), slow),
+    )
 
 
 def date_rows():
     """Generated from native_time.SUPPORTED so help and behaviour stay together."""
-    return [(EXAMPLES[key][0], EXAMPLES[key][1]) for key in SUPPORTED]
+    return [(EXAMPLES[key][0], EXAMPLES[key][1]()) for key in SUPPORTED]
 
 
 class SearchHelpPopup(QFrame):
@@ -60,40 +89,43 @@ class SearchHelpPopup(QFrame):
         super().__init__(parent)
         from .kit import Button, Heading, HelpList, Hint, IconButton
         self.setObjectName("searchHelp");self.setAutoFillBackground(True)
-        self.setAccessibleName("Suchhilfe");self.setMinimumWidth(440)
+        self.setAccessibleName(SearchHelpTexts.tr("Search help"));self.setMinimumWidth(440)
         outer=QVBoxLayout(self);outer.setContentsMargins(16,16,16,16);outer.setSpacing(12)
-        head=QHBoxLayout();head.addWidget(Heading('Suchhilfe'))
-        subtitle=Hint('Was du ins Suchfeld tippst');subtitle.setWordWrap(False);head.addWidget(subtitle);head.addStretch()
-        close=IconButton('close','Suchhilfe schließen (Esc)');close.clicked.connect(self.hide);head.addWidget(close);outer.addLayout(head)
-        intro=Hint('Die Suche fragt den Index der NAS. Die Trefferfilter links schränken danach nur die geladenen Treffer ein. Klick auf + setzt das Muster ins Suchfeld.')
+        head=QHBoxLayout();head.addWidget(Heading(SearchHelpTexts.tr('Search help')))
+        subtitle=Hint(SearchHelpTexts.tr('What you type into the search field'));subtitle.setWordWrap(False);head.addWidget(subtitle);head.addStretch()
+        close=IconButton('close',SearchHelpTexts.tr('Close search help (Esc)'));close.clicked.connect(self.hide);head.addWidget(close);outer.addLayout(head)
+        intro=Hint(SearchHelpTexts.tr('The search asks the index of the NAS. The hit filters on the left then only narrow the loaded hits. Clicking + puts the pattern into the search field.'))
         outer.addWidget(intro)
         self.scroll=HelpList();outer.addWidget(self.scroll,1)
         self.insert_buttons=[];self.help_rows=[]
-        for title,rows in (('Wörter verbinden',ROWS[:6]),('Platzhalter',ROWS[6:])):
-            self.scroll.add_section(title)
-            for pattern,meaning,note,insert,placeholder,slow in rows:
+        help_rows=rows()
+        for joining,section_rows in ((True,help_rows[:6]),(False,help_rows[6:])):
+            self.scroll.add_section(SearchHelpTexts.tr('Joining words') if joining else SearchHelpTexts.tr('Wildcards'))
+            for pattern,meaning,note,insert,placeholder,slow in section_rows:
                 self.add_row(pattern,meaning,note,insert,placeholder)
-            if title == 'Wörter verbinden':
+            if joining:
                 self.operator_note = self.scroll.add_note(
-                    f'Die öffnende Klammer folgt direkt auf den Funktionsnamen. Argumente mit „{OPERATORS.separator}“ '
-                    'trennen. Die bisherige Schreibweise mit OR, AND, NOT, !Wort und -Wort wird weiter verstanden.'
+                    #: %1 is the separator of function arguments, such as a comma.
+                    SearchHelpTexts.tr('The opening parenthesis follows the function name directly. Separate arguments with “%1”. '
+                        'The previous notation with OR, AND, NOT, !word and -word is still understood.').replace('%1', OPERATORS.separator)
                 )
             else:
-                for pattern,meaning,note in SLOW_ROWS:self.add_row(pattern,meaning,note,None,None)
+                for pattern,meaning,note in slow_rows():self.add_row(pattern,meaning,note,None,None)
         dates=date_rows();self.date_patterns=[example for example,label in dates]
-        self.scroll.add_section('Datum (englische Angaben)')
+        self.scroll.add_section(SearchHelpTexts.tr('Date (English terms)'))
         for example,label in dates:self.add_row(example,label,'',example,example)
-        self.scroll.add_note('„last week“ und „gestern“ werden nicht erkannt. In Anführungszeichen und in Platzhaltermustern bleibt ein Datum Suchtext.')
-        self.scroll.add_section('Größengrenzen')
-        self.scroll.add_note('„Vorschau ohne Vorschau laden bis“ unterscheidet „Auf diesem PC (Drive-Ordner)“, '
-                             '„Netzwerkfreigabe (SMB)“ und „Muss erst geladen werden“. '
-                             '„Öffnen ohne Rückfrage bis“ gilt für nur online und nur auf der NAS verfügbare Dateien. '
-                             'Die Werte stehen in Einstellungen → Dateien und Downloads.')
+        #: The quoted words are examples that the NAS does not understand; keep “gestern” as an example of a non-English word.
+        self.scroll.add_note(SearchHelpTexts.tr('“last week” and non-English words such as “gestern” are not recognised. In quotation marks and in wildcard patterns a date stays search text.'))
+        self.scroll.add_section(SearchHelpTexts.tr('Size limits'))
+        self.scroll.add_note(SearchHelpTexts.tr('“Preview without loading up to” distinguishes “On this PC (Drive folder)”, '
+                             '“Network share (SMB)” and “Must be loaded first”. '
+                             '“Open without asking up to” applies to files that are only online or only on the NAS. '
+                             'The values are in Settings → Files and downloads.'))
         self._anchor=None
         self.window().installEventFilter(self)
-        foot=QHBoxLayout();foot.addWidget(Hint('Esc schließt'));foot.addStretch()
-        self.filters_link=Button('Alle Suchfilter …');self.filters_link.clicked.connect(self.filters_requested.emit)
-        keys=Button('Tastenkürzel …');keys.clicked.connect(self.keys_requested.emit)
+        foot=QHBoxLayout();foot.addWidget(Hint(SearchHelpTexts.tr('Esc closes')));foot.addStretch()
+        self.filters_link=Button(SearchHelpTexts.tr('All search filters …'));self.filters_link.clicked.connect(self.filters_requested.emit)
+        keys=Button(SearchHelpTexts.tr('Keyboard shortcuts …'));keys.clicked.connect(self.keys_requested.emit)
         foot.addWidget(self.filters_link);foot.addWidget(keys);outer.addLayout(foot);self.hide()
 
     def add_row(self,pattern,meaning,note,insert,placeholder):

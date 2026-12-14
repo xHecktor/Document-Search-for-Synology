@@ -62,7 +62,7 @@ def epoch(value):
         return str(int(seconds.to_integral_value(rounding=ROUND_HALF_UP)))
     except (ValueError, OverflowError, OSError):
         raise ConfigurationError(
-            "Synology-Zeitpunkt als ISO-Datum mit optionaler Uhrzeit und Zeitzone eingeben."
+            lambda: SynologyTexts.tr("Enter the Synology point in time as an ISO date with optional time and time zone.")
         ) from None
 
 
@@ -75,7 +75,7 @@ def encode_native(field, operator, value, end):
     if selector == "twindate":
         low, high = epoch(value) if value else "0", epoch(end) if end else "2147483647"
         if int(low) > int(high):
-            raise ConfigurationError("Der Anfang liegt nach dem Ende des Zeitraums.")
+            raise ConfigurationError(lambda: SynologyTexts.tr("The start is after the end of the period."))
         return dict(field=field, value=f"[{low} TO {high}]")
     if end or not value:
         raise ConfigurationError(lambda: SynologyTexts.tr("This Synology comparison needs exactly one value."))

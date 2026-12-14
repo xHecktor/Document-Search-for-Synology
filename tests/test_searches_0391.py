@@ -28,8 +28,8 @@ class SearchesTests(unittest.TestCase):
   from document_search.ui.history_presentation import recent_time
   from document_search.ui.searches_page import STAR_ROLE
   now=datetime.now().astimezone().replace(hour=12,minute=0,second=0,microsecond=0)
-  self.assertEqual(recent_time(now.replace(hour=8,minute=28).isoformat(),now),'Heute 08:28')
-  self.assertEqual(recent_time((now-timedelta(days=1)).replace(hour=17,minute=10).isoformat(),now),'Gestern 17:10')
+  self.assertEqual(recent_time(now.replace(hour=8,minute=28).isoformat(),now),'Today 08:28')
+  self.assertEqual(recent_time((now-timedelta(days=1)).replace(hour=17,minute=10).isoformat(),now),'Yesterday 17:10')
   self.assertEqual(recent_time('2026-11-03T15:48:00+01:00',datetime.fromisoformat('2026-11-05T12:00:00+01:00')),'03.11. 14:48' if now.utcoffset()==timedelta(0) else '03.11. 15:48')
   self.assertIn('2025',recent_time('2025-01-01T12:00:00+00:00',now))
   with tempfile.TemporaryDirectory() as folder:
