@@ -22,6 +22,18 @@ def application_language(preference="auto", *, locale=None):
     return i18n_language.application_language(preference, locale=locale, visible=LANGUAGE_SETTING_VISIBLE)
 
 
+def key_text(*sequences):
+    """Shortcuts as the platform writes them in the interface language: "Strg+Z" in German.
+
+    Several sequences are joined with " / ". Use it for a shortcut inside a tooltip, so the
+    tooltip never carries a fixed "Ctrl" or "Strg".
+    """
+    from PySide6.QtGui import QKeySequence
+
+    native = QKeySequence.SequenceFormat.NativeText
+    return " / ".join(QKeySequence(sequence).toString(native) for sequence in sequences)
+
+
 def compile_catalog(source, target):
     """Refresh a catalog atomically. A warm start only checks timestamps."""
     source, target = Path(source), Path(target)

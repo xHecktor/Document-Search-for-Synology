@@ -2157,6 +2157,260 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>CriteriaInteractionTexts</name>
+    <message>
+        <source>Undo structure change</source>
+        <translation>Strukturänderung rückgängig machen</translation>
+    </message>
+    <message>
+        <source>Redo structure change</source>
+        <translation>Strukturänderung wiederholen</translation>
+    </message>
+    <message>
+        <source>Form OR group</source>
+        <translation>ODER-Gruppe bilden</translation>
+    </message>
+    <message>
+        <source>Join marked conditions as an OR group</source>
+        <translation>Markierte Bedingungen als ODER-Gruppe verbinden</translation>
+    </message>
+    <message>
+        <source>Mark condition for an OR group</source>
+        <translation>Bedingung für eine ODER-Gruppe markieren</translation>
+    </message>
+    <message>
+        <source>Mark for a common OR group.</source>
+        <translation>Für gemeinsame ODER-Gruppe markieren.</translation>
+    </message>
+    <message>
+        <source>Mark several conditions to combine them into an OR group.</source>
+        <translation>Mehrere Bedingungen markieren, um sie zu einer ODER-Gruppe zusammenzufassen.</translation>
+    </message>
+    <message>
+        <source>This condition cannot be changed on its own.</source>
+        <translation>Diese Bedingung ist nicht einzeln änderbar.</translation>
+    </message>
+    <message>
+        <source>Cannot be grouped. %1</source>
+        <extracomment>%1 explains why the condition cannot go into an OR group.</extracomment>
+        <translation>Nicht gruppierbar. %1</translation>
+    </message>
+    <message>
+        <source>There is no change to undo.</source>
+        <translation>Es gibt keine Änderung zum Rückgängigmachen.</translation>
+    </message>
+    <message>
+        <source>There is no change to redo.</source>
+        <translation>Es gibt keine Änderung zum Wiederholen.</translation>
+    </message>
+    <message>
+        <source>Undo: %1</source>
+        <extracomment>%1 names the structure change that would be undone.</extracomment>
+        <translation>Rückgängig: %1</translation>
+    </message>
+    <message>
+        <source>Undo: No structure change</source>
+        <translation>Rückgängig: Keine Strukturänderung</translation>
+    </message>
+    <message>
+        <source>Redo: %1</source>
+        <extracomment>%1 names the structure change that would be redone.</extracomment>
+        <translation>Wiederholen: %1</translation>
+    </message>
+    <message>
+        <source>Redo: Nothing to redo</source>
+        <translation>Wiederholen: Keine Wiederholung</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <extracomment>%1 is an action, %2 its keyboard shortcut.</extracomment>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Select two to eight suitable conditions.</source>
+        <translation>Zwei bis acht passende Bedingungen auswählen.</translation>
+    </message>
+    <message>
+        <source>Mark at least two conditions.</source>
+        <translation>Mindestens zwei Bedingungen markieren.</translation>
+    </message>
+    <message>
+        <source>At most eight conditions per OR group.</source>
+        <translation>Höchstens acht Bedingungen je ODER-Gruppe.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Join %n marked conditions.</source>
+        <translation>
+            <numerusform>%n markierte Bedingungen verbinden.</numerusform>
+            <numerusform>%n markierte Bedingungen verbinden.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source> OR </source>
+        <extracomment>Joins the alternatives of an OR group in the search logic; keep the spaces.</extracomment>
+        <translation> ODER </translation>
+    </message>
+    <message>
+        <source>NOT %1</source>
+        <extracomment>An excluded OR group in the search logic; %1 is the group in parentheses.</extracomment>
+        <translation>NICHT %1</translation>
+    </message>
+    <message>
+        <source> AND </source>
+        <extracomment>Joins the conditions in the search logic; keep the spaces.</extracomment>
+        <translation> UND </translation>
+    </message>
+    <message>
+        <source>no additional search filter</source>
+        <translation>keinen zusätzlichen Suchfilter</translation>
+    </message>
+    <message>
+        <source>Searching with: %1</source>
+        <extracomment>%1 is the complete search logic.</extracomment>
+        <translation>Gesucht wird mit: %1</translation>
+    </message>
+    <message>
+        <source>Searching with: input still incomplete.</source>
+        <translation>Gesucht wird mit: Eingabe noch unvollständig.</translation>
+    </message>
+    <message>
+        <source>Dissolve the excluded group first; the single exclusions are kept.</source>
+        <translation>Ausgeschlossene Gruppe zuerst auflösen; dabei bleiben die einzelnen Ausschlüsse erhalten.</translation>
+    </message>
+    <message>
+        <source>Move condition or group</source>
+        <translation>Bedingung oder Gruppe verschieben</translation>
+    </message>
+    <message>
+        <source>Remove alternative and keep the remaining exclusion</source>
+        <translation>Alternative entfernen und verbleibenden Ausschluss erhalten</translation>
+    </message>
+    <message>
+        <source>Remove condition or group</source>
+        <translation>Bedingung oder Gruppe entfernen</translation>
+    </message>
+    <message>
+        <source>Remove all conditions</source>
+        <translation>Alle Bedingungen entfernen</translation>
+    </message>
+    <message>
+        <source>Add condition</source>
+        <translation>Bedingung hinzufügen</translation>
+    </message>
+    <message>
+        <source>OR groups need 2 to 8 conditions; at most 64 in total.</source>
+        <translation>ODER-Gruppen brauchen 2 bis 8 Bedingungen; insgesamt höchstens 64.</translation>
+    </message>
+    <message>
+        <source>Add OR group</source>
+        <translation>ODER-Gruppe hinzufügen</translation>
+    </message>
+    <message>
+        <source>An OR group has at most 8 conditions.</source>
+        <translation>Eine ODER-Gruppe hat höchstens 8 Bedingungen.</translation>
+    </message>
+    <message>
+        <source>Add alternative</source>
+        <translation>Alternative hinzufügen</translation>
+    </message>
+    <message>
+        <source>Convert condition to an OR group</source>
+        <translation>Bedingung in ODER-Gruppe umwandeln</translation>
+    </message>
+    <message>
+        <source>An OR group has at most eight conditions.</source>
+        <translation>Eine ODER-Gruppe hat höchstens acht Bedingungen.</translation>
+    </message>
+    <message>
+        <source>Group marked conditions</source>
+        <translation>Markierte Bedingungen gruppieren</translation>
+    </message>
+    <message>
+        <source>Dissolve excluded group into single AND exclusions</source>
+        <translation>Ausgeschlossene Gruppe in einzelne UND-Ausschlüsse auflösen</translation>
+    </message>
+    <message>
+        <source>Dissolve OR group</source>
+        <translation>ODER-Gruppe auflösen</translation>
+    </message>
+    <message>
+        <source>Exclude OR group</source>
+        <translation>ODER-Gruppe ausschließen</translation>
+    </message>
+    <message>
+        <source>Remove group exclusion</source>
+        <translation>Gruppenausschluss entfernen</translation>
+    </message>
+    <message>
+        <source>Convert to OR group</source>
+        <translation>In ODER-Gruppe umwandeln</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Nach oben verschieben</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Nach unten verschieben</translation>
+    </message>
+    <message>
+        <source>Dissolve group</source>
+        <translation>Gruppe auflösen</translation>
+    </message>
+    <message>
+        <source>Move to OR group %1</source>
+        <extracomment>%1 is the number of the OR group in the list.</extracomment>
+        <translation>In ODER-Gruppe %1 verschieben</translation>
+    </message>
+    <message>
+        <source>Take out of OR group</source>
+        <translation>Aus ODER-Gruppe herauslösen</translation>
+    </message>
+</context>
+<context>
+    <name>CriteriaSummaryTexts</name>
+    <message>
+        <source>Redo structure change</source>
+        <translation>Strukturänderung wiederholen</translation>
+    </message>
+    <message>
+        <source>Undo structure change</source>
+        <translation>Strukturänderung rückgängig machen</translation>
+    </message>
+    <message>
+        <source>Search logic</source>
+        <translation>Suchlogik</translation>
+    </message>
+    <message>
+        <source>Show or hide the complete search logic</source>
+        <translation>Vollständige Suchlogik ein- oder ausblenden</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
+    <message>
+        <source>Copy the complete search expression</source>
+        <translation>Vollständigen Suchausdruck kopieren</translation>
+    </message>
+    <message>
+        <source>Copy the complete expression including all groups</source>
+        <translation>Den vollständigen Ausdruck einschließlich aller Gruppen kopieren</translation>
+    </message>
+    <message>
+        <source>Complete search logic</source>
+        <translation>Vollständige Suchlogik</translation>
+    </message>
+    <message>
+        <source>Show more search logic</source>
+        <translation>Mehr Suchlogik anzeigen</translation>
+    </message>
+    <message>
+        <source>Show less search logic</source>
+        <translation>Weniger Suchlogik anzeigen</translation>
+    </message>
+</context>
+<context>
     <name>CriteriaTexts</name>
     <message>
         <source>File size</source>
@@ -3429,6 +3683,44 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>LabelSelectionTexts</name>
+    <message>
+        <source>Search label …</source>
+        <translation>Kennzeichnung suchen …</translation>
+    </message>
+    <message>
+        <source>Select labels</source>
+        <translation>Kennzeichnungen auswählen</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keine</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Labels exist only in Drive. AND checks each label separately.</source>
+        <translation>Kennzeichnungen gibt es nur in Drive. UND prüft jede Kennzeichnung einzeln.</translation>
+    </message>
+    <message>
+        <source>Stored label</source>
+        <translation>Gespeicherte Kennzeichnung</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n selected</source>
+        <translation>
+            <numerusform>%n gewählt</numerusform>
+            <numerusform>%n gewählt</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>LanguageRestartTexts</name>
     <message>
         <source>The app could not restart.</source>
@@ -3744,6 +4036,79 @@ Erkennung offen</translation>
             <numerusform>%1 · %n Sprachen</numerusform>
             <numerusform>%1 · %n Sprachen</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>MythesTexts</name>
+    <message>
+        <source>German</source>
+        <translation>Deutsch</translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation>Englisch</translation>
+    </message>
+    <message>
+        <source>French</source>
+        <translation>Französisch</translation>
+    </message>
+    <message>
+        <source>Spanish</source>
+        <translation>Spanisch</translation>
+    </message>
+    <message>
+        <source>Italian</source>
+        <translation>Italienisch</translation>
+    </message>
+    <message>
+        <source>Dutch</source>
+        <translation>Niederländisch</translation>
+    </message>
+    <message>
+        <source>Polish</source>
+        <translation>Polnisch</translation>
+    </message>
+    <message>
+        <source>Portuguese</source>
+        <translation>Portugiesisch</translation>
+    </message>
+    <message>
+        <source>Russian</source>
+        <translation>Russisch</translation>
+    </message>
+    <message>
+        <source>Czech</source>
+        <translation>Tschechisch</translation>
+    </message>
+    <message>
+        <source>USA</source>
+        <translation>USA</translation>
+    </message>
+    <message>
+        <source>United Kingdom</source>
+        <translation>Großbritannien</translation>
+    </message>
+    <message>
+        <source>Germany</source>
+        <translation>Deutschland</translation>
+    </message>
+    <message>
+        <source>Switzerland</source>
+        <translation>Schweiz</translation>
+    </message>
+    <message>
+        <source>Austria</source>
+        <translation>Österreich</translation>
+    </message>
+    <message>
+        <source>%1 (%2), %3</source>
+        <extracomment>Dictionary language: %1 language, %2 region, %3 code such as de-CH.</extracomment>
+        <translation>%1 (%2), %3</translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <extracomment>Dictionary language: %1 language, %2 code such as de.</extracomment>
+        <translation>%1, %2</translation>
     </message>
 </context>
 <context>
@@ -7177,6 +7542,87 @@ Für diese Abfrage geliefert: %2</translation>
     </message>
 </context>
 <context>
+    <name>RelatedTermsTexts</name>
+    <message>
+        <source>%1 · %2</source>
+        <extracomment>%1 is a term or subject area, %2 a language.</extracomment>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <extracomment>Translations of a search word: %1 subject area or language, %2 the terms.</extracomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>+ Term</source>
+        <translation>+ Begriff</translation>
+    </message>
+    <message>
+        <source>Enter your own term and press Enter</source>
+        <translation>Eigenen Begriff eingeben und Enter drücken</translation>
+    </message>
+    <message>
+        <source>More suggestions (%1)</source>
+        <translation>Weitere Vorschläge (%1)</translation>
+    </message>
+    <message>
+        <source>Load the dictionary for similar terms?</source>
+        <translation>Wörterbuch für ähnliche Begriffe laden?</translation>
+    </message>
+    <message>
+        <source>Load</source>
+        <translation>Laden</translation>
+    </message>
+    <message>
+        <source>Off ·</source>
+        <translation>Aus ·</translation>
+    </message>
+    <message>
+        <source>turn on</source>
+        <translation>einschalten</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <extracomment>Summary of a collapsed group without similar terms.</extracomment>
+        <translation>keine</translation>
+    </message>
+    <message>
+        <source>Unknown word, no similar terms.</source>
+        <translation>Unbekanntes Wort, keine ähnlichen Begriffe.</translation>
+    </message>
+    <message>
+        <source>Please enter a word without search operators or spaces.</source>
+        <translation>Bitte ein Wort ohne Suchoperatoren oder Leerzeichen eingeben.</translation>
+    </message>
+    <message>
+        <source>Search for this term afterwards</source>
+        <translation>Diesen Begriff nachträglich suchen</translation>
+    </message>
+    <message>
+        <source>Searching for the term …</source>
+        <translation>Begriff wird gesucht …</translation>
+    </message>
+    <message>
+        <source>%1 (search word)</source>
+        <extracomment>The search word itself in the list of similar terms.</extracomment>
+        <translation>%1 (Suchwort)</translation>
+    </message>
+    <message>
+        <source>%1 (excluded)</source>
+        <extracomment>An excluded similar term; %1 is the term.</extracomment>
+        <translation>%1 (ausgeschlossen)</translation>
+    </message>
+    <message>
+        <source>Allow %1 again</source>
+        <extracomment>Button that allows an excluded term again; %1 is the term.</extracomment>
+        <translation>%1 wieder zulassen</translation>
+    </message>
+    <message>
+        <source>Undo exclusion</source>
+        <translation>Ausschluss zurücknehmen</translation>
+    </message>
+</context>
+<context>
     <name>ResultCellTexts</name>
     <message>
         <source>Filename</source>
@@ -9027,6 +9473,58 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
     </message>
 </context>
 <context>
+    <name>SpecialConditionTexts</name>
+    <message>
+        <source>Hit type is a separate search parameter and cannot go into an OR group.</source>
+        <translation>Treffertyp ist ein eigener Suchparameter und kann nicht in eine ODER-Gruppe.</translation>
+    </message>
+    <message>
+        <source>Labels switch the search to Drive and cannot go into an OR group.</source>
+        <translation>Kennzeichnung wechselt die Suche auf Drive und kann nicht in eine ODER-Gruppe.</translation>
+    </message>
+    <message>
+        <source>Hit type</source>
+        <translation>Treffertyp</translation>
+    </message>
+    <message>
+        <source>Labels (Drive only)</source>
+        <translation>Kennzeichnung (nur Drive)</translation>
+    </message>
+    <message>
+        <source>Property</source>
+        <translation>Eigenschaft</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Vergleich</translation>
+    </message>
+    <message>
+        <source>Remove condition</source>
+        <translation>Bedingung entfernen</translation>
+    </message>
+    <message>
+        <source>is</source>
+        <extracomment>Comparison of the hit type: &quot;Hit type is Files&quot;.</extracomment>
+        <translation>ist</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>Dateien</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>one of them (OR)</source>
+        <translation>eine davon (ODER)</translation>
+    </message>
+    <message>
+        <source>all (AND)</source>
+        <translation>alle (UND)</translation>
+    </message>
+</context>
+<context>
     <name>StorageTexts</name>
     <message>
         <source>Online only</source>
@@ -9268,6 +9766,274 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
     <message>
         <source>The CSV/TSV file is empty.</source>
         <translation>Die CSV/TSV-Datei ist leer.</translation>
+    </message>
+</context>
+<context>
+    <name>TermGroupTexts</name>
+    <message>
+        <source>Own terms</source>
+        <translation>Eigene Begriffe</translation>
+    </message>
+    <message>
+        <source>Word forms</source>
+        <translation>Wortformen</translation>
+    </message>
+    <message>
+        <source>Translation (%1)</source>
+        <extracomment>Group of translations; %1 is the language.</extracomment>
+        <translation>Übersetzung (%1)</translation>
+    </message>
+    <message>
+        <source>Translation</source>
+        <translation>Übersetzung</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <extracomment>Group of translations: %1 translation and language, %2 subject area from the dictionary.</extracomment>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>Translation (%1), without meaning information</source>
+        <extracomment>Group of translations without meaning information; %1 is the language.</extracomment>
+        <translation>Übersetzung (%1), ohne Bedeutungsangabe</translation>
+    </message>
+    <message>
+        <source>OpenThesaurus, %1</source>
+        <extracomment>Source of similar terms: %1 is the state of the OpenThesaurus dictionary.</extracomment>
+        <translation>OpenThesaurus, %1</translation>
+    </message>
+    <message>
+        <source>LibreOffice: %1</source>
+        <extracomment>Source of similar terms: %1 lists the languages of the LibreOffice thesauri.</extracomment>
+        <translation>LibreOffice: %1</translation>
+    </message>
+    <message>
+        <source>German–%1</source>
+        <extracomment>A WikDict language pair; %1 is the other language.</extracomment>
+        <translation>Deutsch–%1</translation>
+    </message>
+    <message>
+        <source>WikDict: %1</source>
+        <extracomment>Source of similar terms: %1 lists the WikDict language pairs.</extracomment>
+        <translation>WikDict: %1</translation>
+    </message>
+    <message>
+        <source>Sources: %1</source>
+        <extracomment>Line under the similar terms window; %1 lists the dictionaries.</extracomment>
+        <translation>Quellen: %1</translation>
+    </message>
+    <message>
+        <source>no dictionaries set up</source>
+        <translation>keine Wörterbücher eingerichtet</translation>
+    </message>
+</context>
+<context>
+    <name>TermsDialogTexts</name>
+    <message>
+        <source>searched</source>
+        <translation>wird gesucht</translation>
+    </message>
+    <message>
+        <source>in reserve</source>
+        <extracomment>State of a term that is allowed but not searched, because enough other terms are searched.</extracomment>
+        <translation>in Reserve</translation>
+    </message>
+    <message>
+        <source>excluded</source>
+        <translation>ausgeschlossen</translation>
+    </message>
+    <message>
+        <source>Checked: allowed for the search. The order of the groups and within each group decides which terms are searched; the others stay in reserve. Move with a right click.</source>
+        <translation>Häkchen gesetzt: für die Suche zugelassen. Die Reihenfolge der Gruppen und in jeder Gruppe bestimmt, welche Begriffe gesucht werden; weitere bleiben in Reserve. Verschieben mit Rechtsklick.</translation>
+    </message>
+    <message>
+        <source>own word</source>
+        <translation>eigenes Wort</translation>
+    </message>
+    <message>
+        <source>edited</source>
+        <translation>bearbeitet</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n added</source>
+        <translation>
+            <numerusform>%n hinzugefügt</numerusform>
+            <numerusform>%n hinzugefügt</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n excluded</source>
+        <translation>
+            <numerusform>%n ausgeschlossen</numerusform>
+            <numerusform>%n ausgeschlossen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Manage similar terms</source>
+        <translation>Ähnliche Begriffe verwalten</translation>
+    </message>
+    <message>
+        <source>Search words</source>
+        <translation>Suchwörter</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>Edited</source>
+        <translation>Bearbeitet</translation>
+    </message>
+    <message>
+        <source>Own</source>
+        <translation>Eigene</translation>
+    </message>
+    <message>
+        <source>Language: All</source>
+        <translation>Sprache: Alle</translation>
+    </message>
+    <message>
+        <source>Search for a search word or term</source>
+        <translation>Suchwort oder Begriff suchen</translation>
+    </message>
+    <message>
+        <source>New search word</source>
+        <translation>Neues Suchwort</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Hinzufügen</translation>
+    </message>
+    <message>
+        <source>Terms</source>
+        <translation>Begriffe</translation>
+    </message>
+    <message>
+        <source>Choose a search word on the left</source>
+        <translation>Links ein Suchwort wählen</translation>
+    </message>
+    <message>
+        <source>Its terms then appear on the right, ordered by groups.</source>
+        <translation>Rechts erscheinen dann seine Begriffe, nach Gruppen geordnet.</translation>
+    </message>
+    <message>
+        <source>Term</source>
+        <translation>Begriff</translation>
+    </message>
+    <message>
+        <source>Last hits</source>
+        <translation>Treffer zuletzt</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>Add term</source>
+        <translation>Begriff hinzufügen</translation>
+    </message>
+    <message>
+        <source>e.g. holiday flat</source>
+        <translation>z. B. Ferienwohnung</translation>
+    </message>
+    <message>
+        <source>Manage dictionaries …</source>
+        <translation>Wörterbücher verwalten …</translation>
+    </message>
+    <message>
+        <source>Reset all changes …</source>
+        <translation>Alle Änderungen zurücksetzen …</translation>
+    </message>
+    <message>
+        <source>Search with this search word</source>
+        <translation>Mit diesem Suchwort suchen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Edited (%1)</source>
+        <extracomment>Filter tab with the number of edited words.</extracomment>
+        <translation>Bearbeitet (%1)</translation>
+    </message>
+    <message>
+        <source>Own (%1)</source>
+        <extracomment>Filter tab with the number of own words.</extracomment>
+        <translation>Eigene (%1)</translation>
+    </message>
+    <message>
+        <source>Language: %1</source>
+        <translation>Sprache: %1</translation>
+    </message>
+    <message>
+        <source>%1 · Meaning %2</source>
+        <extracomment>Number of terms and number of the meaning in a group row.</extracomment>
+        <translation>%1 · Bedeutung %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n searched</source>
+        <translation>
+            <numerusform>%n werden gesucht</numerusform>
+            <numerusform>%n werden gesucht</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 in reserve · %2 excluded</source>
+        <extracomment>%1 terms in reserve, %2 excluded terms.</extracomment>
+        <translation>%1 in Reserve · %2 ausgeschlossen</translation>
+    </message>
+    <message>
+        <source>Remove search word</source>
+        <translation>Suchwort entfernen</translation>
+    </message>
+    <message>
+        <source>Reset “%1”</source>
+        <translation>„%1“ zurücksetzen</translation>
+    </message>
+    <message>
+        <source>There are no changes for this search word.</source>
+        <translation>Für dieses Suchwort gibt es keine Änderungen.</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Nach oben</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Nach unten</translation>
+    </message>
+    <message>
+        <source>Move to the start of the group</source>
+        <translation>An den Anfang der Gruppe</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Please enter a single search word.</source>
+        <translation>Bitte ein einzelnes Suchwort eingeben.</translation>
+    </message>
+    <message>
+        <source>Search word already exists; selected.</source>
+        <translation>Suchwort bereits vorhanden; ausgewählt.</translation>
+    </message>
+    <message>
+        <source>Please enter a new term; no duplicates and not the search word itself.</source>
+        <translation>Bitte einen neuen Begriff eingeben; keine Doppel und nicht das Suchwort selbst.</translation>
+    </message>
+    <message>
+        <source>Remove your own search word and its changes?</source>
+        <translation>Eigenes Suchwort und seine Änderungen entfernen?</translation>
+    </message>
+    <message>
+        <source>Reset changes</source>
+        <translation>Änderungen zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Reset all your own words and changes?</source>
+        <translation>Alle eigenen Wörter und Änderungen zurücksetzen?</translation>
     </message>
 </context>
 <context>

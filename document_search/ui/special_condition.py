@@ -3,11 +3,15 @@ from .kit import Frame
 from .kit import Choice
 
 from .theme import set_margins
-from PySide6.QtCore import Signal, Qt
+from PySide6.QtCore import QObject, Signal, Qt
 from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QSizePolicy, QStyle
 
 from .condition_row import remove_button
 from .label_selection import LabelSelection
+
+
+class SpecialConditionTexts(QObject):
+    pass
 
 
 class SpecialConditionRow(Frame):
@@ -20,9 +24,11 @@ class SpecialConditionRow(Frame):
         self.special = condition['special']
         self.in_group = False
         self.setObjectName('specialConditionRow')
-        self.reason = ('Treffertyp ist ein eigener Suchparameter und kann nicht in eine ODER-Gruppe.'
-                       if self.special == 'kind' else
-                       'Kennzeichnung wechselt die Suche auf Drive und kann nicht in eine ODER-Gruppe.')
+        self.reason = (
+            SpecialConditionTexts.tr('Hit type is a separate search parameter and cannot go into an OR group.')
+            if self.special == 'kind'
+            else SpecialConditionTexts.tr('Labels switch the search to Drive and cannot go into an OR group.')
+        )
         self.setToolTip(self.reason)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         outer = QVBoxLayout(self)
@@ -32,30 +38,36 @@ class SpecialConditionRow(Frame):
         self.row.setAlignment(Qt.AlignmentFlag.AlignLeft)
         outer.addLayout(self.row)
         self.field = Choice()
-        self.field.addItem('Treffertyp' if self.special == 'kind' else 'Kennzeichnung (nur Drive)', self.special)
-        self.field.setAccessibleName('Eigenschaft')
+        self.field.addItem(
+            SpecialConditionTexts.tr('Hit type')
+            if self.special == 'kind'
+            else SpecialConditionTexts.tr('Labels (Drive only)'),
+            self.special,
+        )
+        self.field.setAccessibleName(SpecialConditionTexts.tr('Property'))
         self.field.setToolTip(self.reason)
         self.operator = Choice()
-        self.operator.setAccessibleName('Vergleich')
+        self.operator.setAccessibleName(SpecialConditionTexts.tr('Comparison'))
         for combo in (self.field, self.operator):
             combo.setMinimumContentsLength(8)
             combo.setSizeAdjustPolicy(Choice.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.remove = remove_button('Bedingung entfernen')
+        self.remove = remove_button(SpecialConditionTexts.tr('Remove condition'))
         self.remove.setVisible(removable)
         self.remove.clicked.connect(lambda: self.remove_requested.emit(self))
         self.row.addWidget(self.field)
         self.row.addWidget(self.operator)
         if self.special == 'kind':
-            self.operator.addItem('ist', 'is')
+            #: Comparison of the hit type: "Hit type is Files".
+            self.operator.addItem(SpecialConditionTexts.tr('is'), 'is')
             self.value = Choice()
-            self.value.addItem('Dateien', 'files')
-            self.value.addItem('Ordner', 'directories')
+            self.value.addItem(SpecialConditionTexts.tr('Files'), 'files')
+            self.value.addItem(SpecialConditionTexts.tr('Folders'), 'directories')
             self.value.setCurrentIndex(max(0, self.value.findData(condition.get('kind', 'files'))))
             self.value.currentIndexChanged.connect(lambda *_: self.changed.emit())
             self.row.addWidget(self.value, 1)
         else:
-            self.operator.addItem('eine davon (ODER)', 'any')
-            self.operator.addItem('alle (UND)', 'all')
+            self.operator.addItem(SpecialConditionTexts.tr('one of them (OR)'), 'any')
+            self.operator.addItem(SpecialConditionTexts.tr('all (AND)'), 'all')
             self.operator.setCurrentIndex(self.operator.findData(condition.get('label_match', 'any')))
             self.value = LabelSelection(condition.get('labels', ()))
             self.value.changed.connect(self.changed.emit)

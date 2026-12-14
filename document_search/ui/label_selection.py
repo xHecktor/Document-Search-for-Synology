@@ -3,7 +3,7 @@ from .kit import Button, ListWidget, TextField
 from .theme import LABEL_FALLBACK_COLOR
 
 from .theme import set_margins
-from PySide6.QtCore import Qt, Signal, QEvent, QTimer
+from PySide6.QtCore import QObject, Qt, Signal, QEvent, QTimer
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QListWidgetItem, QLabel, QSizePolicy
 from .icons import color_dot
 
@@ -39,6 +39,10 @@ class LabelList(ListWidget):
             super().mouseDoubleClickEvent(event)
 
 
+class LabelSelectionTexts(QObject):
+    pass
+
+
 class LabelSelection(QWidget):
     changed = Signal()
     catalog_changed = Signal()
@@ -53,23 +57,23 @@ class LabelSelection(QWidget):
         layout = QVBoxLayout(self)
         set_margins(layout, 'flat')
         self.search = TextField()
-        self.search.setPlaceholderText('Kennzeichnung suchen …')
+        self.search.setPlaceholderText(LabelSelectionTexts.tr('Search label …'))
         self.search.setClearButtonEnabled(True)
         layout.addWidget(self.search)
         self.listing = LabelList()
-        self.listing.setAccessibleName('Kennzeichnungen auswählen')
+        self.listing.setAccessibleName(LabelSelectionTexts.tr('Select labels'))
         self.listing.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.listing.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
         layout.addWidget(self.listing, 1)
         controls = QHBoxLayout()
-        self.all_button = Button('Alle')
-        self.none_button = Button('Keine')
-        self.refresh_button = Button('Aktualisieren')
+        self.all_button = Button(LabelSelectionTexts.tr('All'))
+        self.none_button = Button(LabelSelectionTexts.tr('None'))
+        self.refresh_button = Button(LabelSelectionTexts.tr('Refresh'))
         self.count = QLabel()
         for widget in (self.all_button, self.none_button, self.count, self.refresh_button):
             controls.addWidget(widget)
         layout.addLayout(controls)
-        self.message = QLabel('Kennzeichnungen gibt es nur in Drive. UND prüft jede Kennzeichnung einzeln.')
+        self.message = QLabel(LabelSelectionTexts.tr('Labels exist only in Drive. AND checks each label separately.'))
         self.message.setWordWrap(True)
         layout.addWidget(self.message)
         self.search.textChanged.connect(self.narrow)
@@ -87,7 +91,7 @@ class LabelSelection(QWidget):
         # IDs absent from the current catalog remain selected until explicitly
         # cleared. A refresh must not silently change an existing saved query.
         known = {row['label_id'] for row in self.catalog}
-        rows = self.catalog + tuple(dict(label_id=key, name='Gespeicherte Kennzeichnung', color=LABEL_FALLBACK_COLOR) for key in sorted(self.selected_ids - known))
+        rows = self.catalog + tuple(dict(label_id=key, name=LabelSelectionTexts.tr('Stored label'), color=LABEL_FALLBACK_COLOR) for key in sorted(self.selected_ids - known))
         for row in rows:
             item = QListWidgetItem(row['name'], self.listing)
             item.setData(Qt.ItemDataRole.UserRole, row['label_id'])
@@ -127,7 +131,7 @@ class LabelSelection(QWidget):
         self.changed.emit()
 
     def update_count(self):
-        self.count.setText(f'{len(self.selected_ids)} gewählt')
+        self.count.setText(LabelSelectionTexts.tr('%n selected', '', len(self.selected_ids)))
 
     def select_all(self, selected):
         if not selected:
