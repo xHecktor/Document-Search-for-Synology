@@ -1,6 +1,7 @@
 from dataclasses import replace
 """Search generations, paging, counts and task lifecycle orchestration."""
 from ..result_merging import projected_photo_rows
+from ..result_filter_labels import fill
 from ..theme import set_enabled
 from PySide6.QtCore import QLocale, QObject
 from ...errors import SearchError
@@ -159,10 +160,12 @@ class SearchPresentation:
             universal_state = SearchPresentationTexts.tr("limited")
         else:
             universal_state = SearchPresentationTexts.tr("not yet confirmed")
-        from ..result_filter_panel import FILTER_LABELS
+        from ..result_filter_labels import filter_labels
         filters = self.controls.proxy.filters
         defaults = ResultFilters().to_dict()
-        names = [FILTER_LABELS.get(key, 'Papierkorb') for key, value in filters.to_dict(save=False).items() if key != 'exclude_recycle' and value != defaults.get(key, '')]
+        labels = filter_labels()
+        fallback = SearchPresentationTexts.tr("Recycle bin")
+        names = [labels.get(key, fallback) for key, value in filters.to_dict(save=False).items() if key != 'exclude_recycle' and value != defaults.get(key, '')]
         if filters.exclude_recycle:
             names.append(SearchPresentationTexts.tr("Hide recycle bin"))
         if self.controls.proxy.nas_predicate is not None:
@@ -177,7 +180,10 @@ class SearchPresentation:
                       else SearchPresentationTexts.tr("%n result(s)", "", self.controls.model.logical_count))
             header.set_detail(detail)
         header=getattr(self.controls.filters,'pane_header',None)
-        if header:header.set_detail(str(self.controls.proxy.visible_hits)+' von '+str(self.controls.model.logical_count))
+        if header:
+            #: Results shown after the result filters, of all loaded results.
+            header.set_detail(fill(SearchPresentationTexts.tr("%1 of %2"), self.controls.proxy.visible_hits,
+                                   self.controls.model.logical_count))
         self.controls.results_heading.setToolTip('')
         self.controls.results_heading.show()
         self.controls.total.setToolTip('')

@@ -241,6 +241,7 @@ class NasQuery:
                     describe(condition, directory),
                     index,
                     tooltip=condition_tooltip(condition),
+                    group="group" in condition,
                 )
             )
         return items

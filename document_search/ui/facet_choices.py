@@ -4,8 +4,12 @@ from itertools import islice
 from .theme import set_margins, set_enabled
 from .kit import CheckRow, Link, TextField
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QSizePolicy, QWidget, QVBoxLayout
+
+
+class FacetChoiceTexts(QObject):
+    pass
 
 
 def reserve_count_size(label):
@@ -47,7 +51,7 @@ class FacetChoices(QWidget):
         self._row_timer = QTimer(self)
         self._row_timer.setSingleShot(True)
         self._row_timer.timeout.connect(self.add_staged_rows)
-        self.more = Link("Weitere anzeigen")
+        self.more = Link(FacetChoiceTexts.tr("Show more"))
         self._more_expanded=False
         self.more.isChecked=lambda:self._more_expanded
         self.more.click=self.more.clicked.emit
@@ -65,7 +69,8 @@ class FacetChoices(QWidget):
 
     def set_search_label(self, label):
         self.search_label = label
-        text = f'{label} durchsuchen' if label else 'Einträge durchsuchen'
+        #: %1 is the name of the list, e.g. "Owner".
+        text = FacetChoiceTexts.tr('Search %1').replace('%1', label) if label else FacetChoiceTexts.tr('Search entries')
         self.search.setPlaceholderText(text)
         self.search.setAccessibleName(text)
 
@@ -149,10 +154,11 @@ class FacetChoices(QWidget):
         self.refresh_visibility()
 
     def adopt_action(self, key, menu):
-        action = menu.addAction("Als Suchfilter übernehmen")
-        set_enabled(action, bool(self.adoptable(key)), 'Diese Einschränkung kann nicht sicher als Suchfilter übernommen werden.')
+        action = menu.addAction(FacetChoiceTexts.tr("Use as search filter"))
+        set_enabled(action, bool(self.adoptable(key)),
+                    FacetChoiceTexts.tr('This restriction cannot be used as a search filter reliably.'))
         action.setToolTip(
-            "Die NAS sucht dann selbst nach diesem Typ, auch jenseits der geladenen Treffer."
+            FacetChoiceTexts.tr("The NAS then searches for this type itself, including results not loaded yet.")
         )
         action.triggered.connect(lambda: self.adopt_requested.emit(key))
         return action
@@ -286,7 +292,7 @@ class FacetChoices(QWidget):
         show_more = not term and (hidden > 0 or self.more.isChecked() and len(self.available) > 6)
         if self.more.isHidden() == show_more:
             self.more.setVisible(show_more)
-        label = "Weniger anzeigen" if self.more.isChecked() else f"{hidden} weitere"
+        label = FacetChoiceTexts.tr("Show less") if self.more.isChecked() else FacetChoiceTexts.tr("%n more", "", hidden)
         if self.more.text() != label:
             self.more.setText(label)
 

@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication, QLabel, QMenu, QWidget
 
 from document_search import i18n
 from document_search.testlauf_main_window_texts import (
-    _FILTER_CHIP_TEXTS, german_reference, main_window_texts, measured_main_window,
+    german_reference, main_window_texts, measured_main_window,
 )
 from tests.text_snapshot import widget_texts
 
@@ -49,7 +49,8 @@ class MainWindowTextTests(unittest.TestCase):
         self.assertIn("Search results", values)
         self.assertIn("Sign-in required", values)
         self.assertIn("Search canceled", values)
-        self.assertEqual({text for text in values - _FILTER_CHIP_TEXTS if re.search("[äöüÄÖÜß„]", text)}, set())
+        self.assertIn("+ Search filter", values)
+        self.assertEqual({text for text in values if re.search("[äöüÄÖÜß„]", text)}, set())
 
 
     def test_snapshot_keys_survive_widget_and_menu_order_changes(self):

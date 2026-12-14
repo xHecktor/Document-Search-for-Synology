@@ -14,11 +14,16 @@ from .theme import set_margins, set_spacing
 
 from .theme import set_enabled
 
-from PySide6.QtCore import Qt, Signal, QTimer
+from PySide6.QtCore import QObject, Qt, Signal, QTimer
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QLabel, QMenu, QSizePolicy, QWidget
 
 from .flow_layout import FlowLayout
 from .kit import MenuButton, tokens
+from .result_filter_labels import fill
+
+
+class ChipBarTexts(QObject):
+    pass
 
 
 class Chip(KitChip):
@@ -31,25 +36,26 @@ class Chip(KitChip):
         self.item=item
         # Runde S-a1 (3): Hinweis zum Operator ohne Zeichen ohne Glyphe: „warning“ färbt den Chip,
         # „open“ hängt ein Wort an; die Erklärung steht im Tooltip.
-        self.base_text=item.text + (" (ungeprüft)" if marker == "open" else "")
+        #: Marks a condition whose operator is not yet confirmed on the NAS.
+        self.base_text=fill(ChipBarTexts.tr("%1 (unverified)"), item.text) if marker == "open" else item.text
         super().__init__(self.base_text,parent=parent,removable=True,tone='warning' if marker == 'warning' else 'default')
         self.setObjectName('nasChip')
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         tips=[t for t in (item.tooltip,marker_tip) if t]
         if item.editable:
-            tips.insert(0,'Klicken oder Stift: bearbeiten · ×: entfernen\n'+('Strg+Klick: für eine ODER-Gruppe markieren' if item.key=='criterion' else ''))
+            tips.insert(0,ChipBarTexts.tr('Click or pencil: edit · ×: remove')+'\n'+(ChipBarTexts.tr('Ctrl+click: mark for an OR group') if item.key=='criterion' else ''))
         self.setToolTip('\n'.join(tips))
         self.label.setToolTip(self.toolTip())
-        set_enabled(self.label,item.editable,'Diese Bedingung ist nicht einzeln änderbar.')
-        self.setAccessibleName('Suchfilter '+item.text)
-        self.edit=IconButton('edit','Bearbeiten: '+item.text,self,size=tokens.HEIGHT_CHIP-4)
+        set_enabled(self.label,item.editable,ChipBarTexts.tr('This condition cannot be changed on its own.'))
+        self.setAccessibleName(fill(ChipBarTexts.tr('Search filter %1'), item.text))
+        self.edit=IconButton('edit',fill(ChipBarTexts.tr('Edit: %1'), item.text),self,size=tokens.HEIGHT_CHIP-4)
         self.edit.setVisible(item.editable)
-        self.edit.setToolTip('Bedingung bearbeiten')
+        self.edit.setToolTip(ChipBarTexts.tr('Edit condition'))
         self.edit.clicked.connect(lambda:self.edit_requested.emit(self.item))
         self.layout().insertWidget(1,self.edit)
         self.remove=self.remove_button
-        self.remove.setToolTip('Bedingung entfernen')
-        self.remove.setAccessibleName('Entfernen: '+item.text)
+        self.remove.setToolTip(ChipBarTexts.tr('Remove condition'))
+        self.remove.setAccessibleName(fill(ChipBarTexts.tr('Remove: %1'), item.text))
         self.removed.connect(lambda:self.remove_requested.emit(self.item))
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(lambda position:self.menu_requested.emit(self,self.mapToGlobal(position)))
@@ -72,7 +78,7 @@ class Chip(KitChip):
         """Marked chips: accent fill from theme.py and a check mark (3.3)."""
         super().set_selected(selected)
         self.setProperty('selected',selected)
-        self.setAccessibleDescription('markiert' if selected else '')
+        self.setAccessibleDescription(ChipBarTexts.tr('marked') if selected else '')
 
     def keyPressEvent(self, event):
         if (
@@ -132,14 +138,14 @@ class ChipBar(QWidget):
         self.expand_button.clicked.connect(self.toggle_expanded)
         outer.addWidget(self.expand_button)
         self.expand_button.hide()
-        self.title = QLabel("Suchfilter")
+        self.title = QLabel(ChipBarTexts.tr("Search filters"))
         actions.addWidget(self.title)
         # First and filled: the NAS filters are a main part of the search (3.1).
         self.add_button = Button()
         self.add_button.setObjectName("addFilterButton")
-        self.add_button.setText("+ Suchfilter")
-        self.add_button.setToolTip("Suchfilter hinzufügen (Strg+Umschalt+N)")
-        self.add_button.setAccessibleName("Suchfilter hinzufügen")
+        self.add_button.setText(ChipBarTexts.tr("+ Search filter"))
+        self.add_button.setToolTip(ChipBarTexts.tr("Add search filter (Ctrl+Shift+N)"))
+        self.add_button.setAccessibleName(ChipBarTexts.tr("Add search filter"))
         from .filter_picker import FilterPicker
         self.field_menu = FilterPicker(self.add_button, settings=settings,
                                        available_specials=lambda: {'kind', 'labels', 'photos'})
@@ -154,14 +160,21 @@ class ChipBar(QWidget):
         bar = FlowLayout(self.selection_bar, spacing=4)
         set_margins(bar, 'flat')
         self.selection_label = QLabel()
-        self.group_button = Button("Als ODER-Gruppe verbinden")
+        self.group_button = Button(ChipBarTexts.tr("Join as OR group"))
         self.group_button.clicked.connect(
             lambda: self.group_requested.emit(sorted(self.selected_indices))
         )
-        self.clear_button = Button("Markierung aufheben")
+        self.clear_button = Button(ChipBarTexts.tr("Clear marking"))
         self.clear_button.clicked.connect(self.clear_selection)
         for widget in (self.selection_label, self.group_button, self.clear_button):
             bar.addWidget(widget)
+        # The disabled reason of the row. A flow item with an ignored width would get no width at all.
+        from .theme import Reason
+        self.selection_reason = Reason((self.group_button, self.clear_button), self.selection_bar)
+        self.selection_reason.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        self.selection_reason.setProperty('flowFlexible', True)
+        bar.addWidget(self.selection_reason)
+        bar._button_reason = self.selection_reason
         self.selection_bar.hide()
         outer.addWidget(self.selection_bar)
         self.chips = []
@@ -193,7 +206,7 @@ class ChipBar(QWidget):
         self.relayout()
 
     def groupable(self, chip):
-        return chip.item.key == "criterion" and not chip.item.text.startswith(("eines von:", "ODER-Gruppe ausschließen:"))
+        return chip.item.key == "criterion" and not chip.item.group
 
     def toggle_selection(self, chip):
         if not self.groupable(chip):
@@ -216,12 +229,10 @@ class ChipBar(QWidget):
         from ..search.criteria import MAX_GROUP
 
         count = len(self.selected_indices)
-        self.selection_label.setText(
-            f"{count} markiert:"
-        )
-        set_enabled(self.group_button, 2 <= count <= MAX_GROUP, 'Zwei bis acht passende Bedingungen auswählen.')
+        self.selection_label.setText(ChipBarTexts.tr("%n marked:", "", count))
+        set_enabled(self.group_button, 2 <= count <= MAX_GROUP, ChipBarTexts.tr('Select two to eight matching conditions.'))
         self.group_button.setToolTip(
-            f"Höchstens {MAX_GROUP} Bedingungen je Gruppe" if count > MAX_GROUP else ""
+            fill(ChipBarTexts.tr("At most %1 conditions per group"), MAX_GROUP) if count > MAX_GROUP else ""
         )
         self.selection_bar.setVisible(count > 0)
 
@@ -233,21 +244,21 @@ class ChipBar(QWidget):
         if self.groupable(chip):
             selection.add(chip.item.index)
         actions = [
-            ("Bearbeiten …", chip.item.editable, lambda: self.edit_requested.emit(chip.item)),
-            ("Entfernen", True, lambda: self.remove_requested.emit(chip.item)),
+            (ChipBarTexts.tr("Edit …"), chip.item.editable, lambda: self.edit_requested.emit(chip.item)),
+            (ChipBarTexts.tr("Remove"), True, lambda: self.remove_requested.emit(chip.item)),
         ]
         if chip.item.key == "criterion":
-            if chip.item.text.startswith(("eines von:", "ODER-Gruppe ausschließen:")):
+            if chip.item.group:
                 actions.append(
-                    ("Gruppe auflösen", True, lambda: self.ungroup_requested.emit(chip.item.index))
+                    (ChipBarTexts.tr("Ungroup"), True, lambda: self.ungroup_requested.emit(chip.item.index))
                 )
             else:
                 count = len(selection)
                 actions.append(
                     (
-                        f"Als ODER-Gruppe verbinden ({count} markiert)"
+                        ChipBarTexts.tr("Join as OR group (%n marked)", "", count)
                         if count > 1
-                        else "Als ODER-Gruppe verbinden (weitere mit Strg+Klick markieren)",
+                        else ChipBarTexts.tr("Join as OR group (mark more with Ctrl+click)"),
                         2 <= count <= MAX_GROUP,
                         lambda: self.group_requested.emit(sorted(selection)),
                     )
@@ -258,7 +269,7 @@ class ChipBar(QWidget):
         menu = QMenu(chip)
         for label, enabled, callback in self.menu_actions(chip):
             action = menu.addAction(label)
-            set_enabled(action, enabled, 'Diese Bedingung ist nicht einzeln änderbar.')
+            set_enabled(action, enabled, ChipBarTexts.tr('This condition cannot be changed on its own.'))
             action.triggered.connect(lambda checked=False, c=callback: c())
         menu.exec(position)
         menu.deleteLater()
@@ -291,8 +302,8 @@ class ChipBar(QWidget):
             x += hint.width() + self.area_layout.spacing()
         self.expand_button.setVisible(hidden > 0 or self.expanded)
         self.expand_button.setText(
-            "Weniger Filter anzeigen" if self.expanded
-            else f"Weitere Filter anzeigen ({hidden} ausgeblendet)")
+            ChipBarTexts.tr("Show fewer filters") if self.expanded
+            else ChipBarTexts.tr("Show more filters (%n hidden)", "", hidden))
         height = self.area_layout.heightForWidth(max(1, self.chip_scroll.viewport().width()))
         self.chip_scroll.setFixedHeight(min(220, height) if self.expanded else height)
         self.updateGeometry()

@@ -1,12 +1,17 @@
 """Present result-facet counts and labels in the filter sidebar."""
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QObject, QTimer
 
 from ..search.result_filters import OWNER_UNKNOWN
 from .kit import tokens
+from .result_filter_labels import fill
 from .result_load_metrics import measure_load
 from .scrolling import scroll_parent
 from .. import observations
+
+
+class ResultFacetTexts(QObject):
+    pass
 
 
 def retain_counts(previous, incoming):
@@ -104,7 +109,7 @@ class ResultFacetView:
 
     def sync_owners(self):
         selected = self.current.owners
-        self.owner_choices.sync(self.owner_counts, selected, labels={OWNER_UNKNOWN: 'ohne Angabe'})
+        self.owner_choices.sync(self.owner_counts, selected, labels={OWNER_UNKNOWN: ResultFacetTexts.tr('not specified')})
         self.owner_row.set_visible(len(self.owner_counts) > 1 or bool(selected))
 
     def decorate_owner(self, key, box):
@@ -113,7 +118,7 @@ class ResultFacetView:
             box.setToolTip(text)
 
     def drive_label_name(self, key):
-        return self.drive_label_catalog.get(key, {}).get('name') or f'Kennzeichnung {key}'
+        return self.drive_label_catalog.get(key, {}).get('name') or fill(ResultFacetTexts.tr('Label %1'), str(key))
 
     def set_drive_label_catalog(self, catalog):
         if self.drive_label_catalog == catalog:

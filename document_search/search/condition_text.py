@@ -33,6 +33,8 @@ class SummaryItem:
     index: int = -1
     editable: bool = True
     tooltip: str = ""
+    # An OR group of conditions; it can be ungrouped but not joined into another group.
+    group: bool = False
 
 
 def _number(text):

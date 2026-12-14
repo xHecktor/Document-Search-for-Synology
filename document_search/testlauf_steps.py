@@ -402,8 +402,9 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 text=b.text(),feld=b.field,synonym_hinweis=b.synonym,hinweis=b.toolTip()) for b in picker.options]
             self.extra['scrollbalken']=picker.scroll.verticalScrollBar().isVisible()
             if 'waehle' in step:
-                from .ui.filter_picker import NAMES
-                found=[i for i,b in enumerate(picker.options) if step['waehle'] in (b.field,NAMES[b.field])]
+                from .ui.filter_picker import field_names
+                names=field_names()
+                found=[i for i,b in enumerate(picker.options) if step['waehle'] in (b.field,names[b.field])]
                 if not found:
                     picker.hide()
                     raise AssertionError('Filter ist in der Auswahl nicht sichtbar.')

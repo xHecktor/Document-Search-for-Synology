@@ -9,6 +9,7 @@ shows no modal window; context menus are built and captured without exec().
 
 import json
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 
 from PySide6.QtCore import QPoint, QRect, QSettings
@@ -20,7 +21,7 @@ from .search.models import SearchHit, SearchPage
 from .search.service import SearchResults
 from .testlauf_main_window_texts import SnapshotToolCatalog, _wait_for
 from .testlauf_wait import wait_ms
-from .text_snapshot import widget_texts
+from .text_snapshot import normalized as widget_texts_normalized, widget_texts
 from .ui.demo import DemoService
 from .ui.main_window import MainWindow
 from .ui.result_paint_metrics import unmeasured_views
@@ -69,6 +70,8 @@ MANY_CONDITIONS = CONDITIONS + tuple(
     dict(field="SYNOMDAuthors", operator="contains", value=f"tester {number}", end="")
     for number in range(1, 31)
 )
+# The invented operator note of the unverified chip.
+SAMPLE_NOTE = "Synthetic note"
 
 
 class FilterBarService(DemoService):
@@ -235,7 +238,7 @@ def filter_bar_texts(*, inspect=None):
             capture("search_chip_warning", ("search_filters",))
             # No operator is unconfirmed in the shipped status table; mark one as the summary would.
             chip_bar.set_items(list(chip_bar.chips[0].item for _ in (0,)),
-                               {("criterion", 0): ("open", "Synthetic note")})
+                               {("criterion", 0): ("open", SAMPLE_NOTE)})
             capture("search_chip_unchecked", ("search_filters",))
 
             conditions(MANY_CONDITIONS)
@@ -276,10 +279,59 @@ def measured_filter_bar():
     return measure_snapshot(filter_bar_texts, pseudo_defects)
 
 
-def pseudo_defects(states):
-    from .testlauf_preview_texts import pseudo_defects as check_brackets
+# Invented values the snapshot types or receives, and internal keys that the
+# facet rows show as tooltips; none of them is interface text.
+SAMPLE_VALUES = frozenset({
+    "synthetic", "example", "tester", "first", "second", "abc", "ordner", "zzz", "absent",
+    "2020-01-01", "KB", "MB", "GB",
+})
+_NUMBER = re.compile(r"[\d.,]+(?: (?:Bytes|KB|MB|GB))?")
+_BRACKETED = re.compile(r"\[[^\[\]]*\]")
 
-    return check_brackets(states)
+
+def foreign_texts():
+    """Texts the filter bar shows from modules outside this part, in the current language.
+
+    The descriptions of search conditions and the field names belong to the search
+    conditions; "Photos" is the title of the photo filters; the folder tree names its
+    toggles itself. They stay German until their own part converts them.
+    """
+    from .search import operator_status
+    from .search.condition_text import condition_sentence, condition_tooltip, describe
+    from .search.criteria import FIELDS
+
+    texts = {name for name, _ in FIELDS.values()} | {"Photos", SAMPLE_NOTE}
+    for condition in (*MANY_CONDITIONS, WARNING_CONDITION):
+        texts |= {describe(condition), condition_sentence(condition), condition_tooltip(condition)}
+    texts.add(operator_status.hint(WARNING_CONDITION["field"], WARNING_CONDITION["operator"]))
+    texts |= {f"Unterordner von {share} aufklappen; setzt keinen Filter" for share in ("synthetic", "example")}
+    # The snapshot writes dates and versions as placeholders; so must the fragments.
+    texts = {widget_texts_normalized(text) for text in texts if text}
+    return sorted(texts, key=len, reverse=True)
+
+
+def pseudo_defects(states):
+    """Texts that did not pass through the catalog: anything left outside pseudo brackets."""
+    from .search.facets import CATEGORIES
+    from .ui.result_filter_labels import extension_label, source_labels
+
+    data = SAMPLE_VALUES | set(CATEGORIES) | set(source_labels()) | {
+        extension_label(ending) for _, endings in CATEGORIES.values() for ending in endings
+    } | {extension_label(hit.extension) for hit in ROWS if hit.extension}
+    foreign = foreign_texts()
+    missing = {}
+    for state, texts in states.items():
+        for key, text in texts.items():
+            if text in data or _NUMBER.fullmatch(text):
+                continue
+            remaining = text
+            for fragment in foreign:
+                remaining = remaining.replace(fragment, "")
+            while _BRACKETED.search(remaining):
+                remaining = _BRACKETED.sub("", remaining)
+            if remaining.strip(" :.;,·()\n"):
+                missing[f"{state}/{key}"] = text
+    return missing
 
 
 def write_reference():

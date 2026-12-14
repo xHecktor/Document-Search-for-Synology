@@ -2134,8 +2134,12 @@ Suchfilter-Chips einzeln, markiert, mit Warnung, ungeprüft, mit Überlauf und
 aufgeklappt; die Filterauswahl mit Synonym und ohne Fund sowie die Kontextmenüs
 einer Facette, eines Chips und einer ODER-Gruppe. Kontextmenüs werden ohne
 `exec()` aufgebaut; der Abzug öffnet kein modales Fenster. Die Texte der
-Suchbedingungen in den Chips und die Feldnamen der Filterauswahl gehören zu
-einem späteren Teil und bleiben in der Pseudosprache ausgenommen.
+Suchbedingungen in den Chips und ihre Hinweise, die Feldnamen der
+Filterauswahl, der Abschnitt „Photos“ und der Tooltip zum Aufklappen eines
+NAS-Ordners gehören zu späteren Teilen und bleiben in der Pseudosprache
+ausgenommen. Erfundene Werte wie Endungen, Ordner, Besitzer und Zahlen bleiben
+ohne Pseudoklammern. Vor jeder Aufnahme wartet der Abzug, bis keine
+Filteränderung, keine getippte Endung und keine Facettenzählung mehr aussteht.
 
 Die Fensterprobe zur Zustimmung zeigt einen eigenen Dialog. Der Startdialog des Testlaufs
 wird weiterhin persönlich am Bildschirm bestätigt. Für die Startzeit bleibt `echt_start` in

@@ -1106,6 +1106,123 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>ChipBarTexts</name>
+    <message>
+        <source>%1 (unverified)</source>
+        <extracomment>Marks a condition whose operator is not yet confirmed on the NAS.</extracomment>
+        <translation>%1 (ungeprüft)</translation>
+    </message>
+    <message>
+        <source>Click or pencil: edit · ×: remove</source>
+        <translation>Klicken oder Stift: bearbeiten · ×: entfernen</translation>
+    </message>
+    <message>
+        <source>Ctrl+click: mark for an OR group</source>
+        <translation>Strg+Klick: für eine ODER-Gruppe markieren</translation>
+    </message>
+    <message>
+        <source>This condition cannot be changed on its own.</source>
+        <translation>Diese Bedingung ist nicht einzeln änderbar.</translation>
+    </message>
+    <message>
+        <source>Search filter %1</source>
+        <translation>Suchfilter %1</translation>
+    </message>
+    <message>
+        <source>Edit: %1</source>
+        <translation>Bearbeiten: %1</translation>
+    </message>
+    <message>
+        <source>Edit condition</source>
+        <translation>Bedingung bearbeiten</translation>
+    </message>
+    <message>
+        <source>Remove condition</source>
+        <translation>Bedingung entfernen</translation>
+    </message>
+    <message>
+        <source>Remove: %1</source>
+        <translation>Entfernen: %1</translation>
+    </message>
+    <message>
+        <source>marked</source>
+        <translation>markiert</translation>
+    </message>
+    <message>
+        <source>Search filters</source>
+        <translation>Suchfilter</translation>
+    </message>
+    <message>
+        <source>+ Search filter</source>
+        <translation>+ Suchfilter</translation>
+    </message>
+    <message>
+        <source>Add search filter (Ctrl+Shift+N)</source>
+        <translation>Suchfilter hinzufügen (Strg+Umschalt+N)</translation>
+    </message>
+    <message>
+        <source>Add search filter</source>
+        <translation>Suchfilter hinzufügen</translation>
+    </message>
+    <message>
+        <source>Join as OR group</source>
+        <translation>Als ODER-Gruppe verbinden</translation>
+    </message>
+    <message>
+        <source>Clear marking</source>
+        <translation>Markierung aufheben</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n marked:</source>
+        <translation>
+            <numerusform>%n markiert:</numerusform>
+            <numerusform>%n markiert:</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Select two to eight matching conditions.</source>
+        <translation>Zwei bis acht passende Bedingungen auswählen.</translation>
+    </message>
+    <message>
+        <source>At most %1 conditions per group</source>
+        <translation>Höchstens %1 Bedingungen je Gruppe</translation>
+    </message>
+    <message>
+        <source>Edit …</source>
+        <translation>Bearbeiten …</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Ungroup</source>
+        <translation>Gruppe auflösen</translation>
+    </message>
+    <message numerus="yes">
+        <source>Join as OR group (%n marked)</source>
+        <translation>
+            <numerusform>Als ODER-Gruppe verbinden (%n markiert)</numerusform>
+            <numerusform>Als ODER-Gruppe verbinden (%n markiert)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Join as OR group (mark more with Ctrl+click)</source>
+        <translation>Als ODER-Gruppe verbinden (weitere mit Strg+Klick markieren)</translation>
+    </message>
+    <message>
+        <source>Show fewer filters</source>
+        <translation>Weniger Filter anzeigen</translation>
+    </message>
+    <message numerus="yes">
+        <source>Show more filters (%n hidden)</source>
+        <translation>
+            <numerusform>Weitere Filter anzeigen (%n ausgeblendet)</numerusform>
+            <numerusform>Weitere Filter anzeigen (%n ausgeblendet)</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ConnectionTexts</name>
     <message>
         <source>Connected</source>
@@ -1766,6 +1883,45 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>FacetChoiceTexts</name>
+    <message>
+        <source>Show more</source>
+        <translation>Weitere anzeigen</translation>
+    </message>
+    <message>
+        <source>Search %1</source>
+        <extracomment>%1 is the name of the list, e.g. &quot;Owner&quot;.</extracomment>
+        <translation>%1 durchsuchen</translation>
+    </message>
+    <message>
+        <source>Search entries</source>
+        <translation>Einträge durchsuchen</translation>
+    </message>
+    <message>
+        <source>Use as search filter</source>
+        <translation>Als Suchfilter übernehmen</translation>
+    </message>
+    <message>
+        <source>This restriction cannot be used as a search filter reliably.</source>
+        <translation>Diese Einschränkung kann nicht sicher als Suchfilter übernommen werden.</translation>
+    </message>
+    <message>
+        <source>The NAS then searches for this type itself, including results not loaded yet.</source>
+        <translation>Die NAS sucht dann selbst nach diesem Typ, auch jenseits der geladenen Treffer.</translation>
+    </message>
+    <message>
+        <source>Show less</source>
+        <translation>Weniger anzeigen</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more</source>
+        <translation>
+            <numerusform>%n weitere</numerusform>
+            <numerusform>%n weitere</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>FileMenuTexts</name>
     <message>
         <source>Open</source>
@@ -1834,6 +1990,143 @@ Bekannte Dateigröße: %3
     <message>
         <source>File information</source>
         <translation>Dateiinformationen</translation>
+    </message>
+</context>
+<context>
+    <name>FilterPickerTexts</name>
+    <message>
+        <source>Drive only</source>
+        <translation>nur Drive</translation>
+    </message>
+    <message>
+        <source>not in ‘Shared with me’</source>
+        <extracomment>&quot;Shared with me&quot; is the name of the Synology Drive area.</extracomment>
+        <translation>nicht in ‚Für mich freigegeben‘</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Allgemein</translation>
+    </message>
+    <message>
+        <source>Document</source>
+        <translation>Dokument</translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation>Foto</translation>
+    </message>
+    <message>
+        <source>Audio/Video</source>
+        <translation>Audio/Video</translation>
+    </message>
+    <message>
+        <source>Synology Drive</source>
+        <translation>Synology Drive</translation>
+    </message>
+    <message>
+        <source>Synology Photos</source>
+        <translation>Synology Photos</translation>
+    </message>
+    <message>
+        <source>Result type</source>
+        <translation>Treffertyp</translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <translation>Kennzeichnung</translation>
+    </message>
+    <message>
+        <source>Storage location</source>
+        <translation>Speicherort</translation>
+    </message>
+    <message>
+        <source>Tags, places and people</source>
+        <translation>Tags, Orte und Personen</translation>
+    </message>
+    <message>
+        <source>File extension</source>
+        <translation>Dateiendung</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Datei</translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <comment>synonym</comment>
+        <translation>Label</translation>
+    </message>
+    <message>
+        <source>Tag</source>
+        <translation>Tag</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>Photos</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Bild</translation>
+    </message>
+    <message>
+        <source>Person</source>
+        <translation>Person</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation>Pfad</translation>
+    </message>
+    <message>
+        <source>Extension</source>
+        <translation>Endung</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>MB</source>
+        <translation>MB</translation>
+    </message>
+    <message>
+        <source>Last access</source>
+        <translation>Letzter Zugriff</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <source>Also under: %1</source>
+        <translation>Auch unter: %1</translation>
+    </message>
+    <message>
+        <source>Search filters …</source>
+        <translation>Filter suchen …</translation>
+    </message>
+    <message>
+        <source>Edit all …</source>
+        <translation>Alle bearbeiten …</translation>
+    </message>
+    <message>
+        <source>Recently chosen</source>
+        <translation>Zuletzt gewählt</translation>
+    </message>
+    <message>
+        <source>No filter found</source>
+        <translation>Kein Filter gefunden</translation>
     </message>
 </context>
 <context>
@@ -6167,6 +6460,558 @@ Für diese Abfrage geliefert: %2</translation>
     </message>
 </context>
 <context>
+    <name>ResultFacetTexts</name>
+    <message>
+        <source>not specified</source>
+        <translation>ohne Angabe</translation>
+    </message>
+    <message>
+        <source>Label %1</source>
+        <translation>Kennzeichnung %1</translation>
+    </message>
+</context>
+<context>
+    <name>ResultFilterChipTexts</name>
+    <message>
+        <source>Files</source>
+        <translation>Dateien</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Available locally</source>
+        <translation>Lokal vorhanden</translation>
+    </message>
+    <message>
+        <source>Drive, not downloaded yet</source>
+        <translation>Drive, noch nicht heruntergeladen</translation>
+    </message>
+    <message>
+        <source>Reachable via SMB</source>
+        <translation>Über SMB erreichbar</translation>
+    </message>
+    <message>
+        <source>Web browser only</source>
+        <translation>Nur Webbrowser</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Nein</translation>
+    </message>
+    <message>
+        <source>Map section</source>
+        <translation>Kartenausschnitt</translation>
+    </message>
+    <message>
+        <source>Photos without location</source>
+        <translation>Fotos ohne Ort</translation>
+    </message>
+    <message>
+        <source>File type: %1</source>
+        <translation>Dateityp: %1</translation>
+    </message>
+    <message>
+        <source>NAS folders: %1 (partial)</source>
+        <translation>NAS-Ordner: %1 (teilweise)</translation>
+    </message>
+    <message>
+        <source>NAS folders: %1</source>
+        <translation>NAS-Ordner: %1</translation>
+    </message>
+    <message>
+        <source>Availability: %1</source>
+        <translation>Verfügbarkeit: %1</translation>
+    </message>
+    <message>
+        <source>Map photo: %1</source>
+        <translation>Kartenfoto: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Map group: %n photo(s)</source>
+        <translation>
+            <numerusform>Kartengruppe: %n Fotos</numerusform>
+            <numerusform>Kartengruppe: %n Fotos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1: %2 selected</source>
+        <translation>%1: %2 ausgewählt</translation>
+    </message>
+    <message>
+        <source>Unknown account</source>
+        <translation>Unbekanntes Konto</translation>
+    </message>
+    <message>
+        <source>not specified</source>
+        <translation>ohne Angabe</translation>
+    </message>
+    <message>
+        <source>Synology Photos</source>
+        <translation>Synology Photos</translation>
+    </message>
+    <message>
+        <source>Show recycle bin</source>
+        <translation>Papierkorb einblenden</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Reset (%1)</source>
+        <translation>Zurücksetzen (%1)</translation>
+    </message>
+</context>
+<context>
+    <name>ResultFilterLabelTexts</name>
+    <message>
+        <source>Owner</source>
+        <translation>Besitzer</translation>
+    </message>
+    <message>
+        <source>Map group</source>
+        <translation>Kartengruppe</translation>
+    </message>
+    <message>
+        <source>Labels</source>
+        <translation>Kennzeichnungen</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Konto</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>Fotos</translation>
+    </message>
+    <message>
+        <source>Photo tag</source>
+        <translation>Foto-Tag</translation>
+    </message>
+    <message>
+        <source>Photo place</source>
+        <translation>Foto-Ort</translation>
+    </message>
+    <message>
+        <source>Photo person</source>
+        <translation>Foto-Person</translation>
+    </message>
+    <message>
+        <source>Tag</source>
+        <translation>Tag</translation>
+    </message>
+    <message>
+        <source>Place</source>
+        <translation>Ort</translation>
+    </message>
+    <message>
+        <source>Person</source>
+        <translation>Person</translation>
+    </message>
+    <message>
+        <source>Topic</source>
+        <translation>Thema</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>Album</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Objektiv</translation>
+    </message>
+    <message>
+        <source>Focal length</source>
+        <translation>Brennweite</translation>
+    </message>
+    <message>
+        <source>Exposure time</source>
+        <translation>Belichtungszeit</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>Blende</translation>
+    </message>
+    <message>
+        <source>ISO</source>
+        <translation>ISO</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <source>Extension</source>
+        <translation>Endung</translation>
+    </message>
+    <message>
+        <source>Storage location</source>
+        <translation>Speicherort</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Results</source>
+        <translation>Ergebnisse</translation>
+    </message>
+    <message>
+        <source>Modified from</source>
+        <translation>Geändert ab</translation>
+    </message>
+    <message>
+        <source>Modified until</source>
+        <translation>Geändert bis</translation>
+    </message>
+    <message>
+        <source>Created from</source>
+        <translation>Erstellt ab</translation>
+    </message>
+    <message>
+        <source>Created until</source>
+        <translation>Erstellt bis</translation>
+    </message>
+    <message>
+        <source>Size from</source>
+        <translation>Größe ab</translation>
+    </message>
+    <message>
+        <source>Size up to</source>
+        <translation>Größe bis</translation>
+    </message>
+    <message>
+        <source>Name contains all</source>
+        <translation>Name enthält alle</translation>
+    </message>
+    <message>
+        <source>Name contains any</source>
+        <translation>Name enthält eines</translation>
+    </message>
+    <message>
+        <source>Name without</source>
+        <translation>Name ohne</translation>
+    </message>
+    <message>
+        <source>Result source</source>
+        <translation>Trefferquelle</translation>
+    </message>
+    <message>
+        <source>Availability</source>
+        <translation>Verfügbarkeit</translation>
+    </message>
+    <message>
+        <source>Original search</source>
+        <translation>Ursprüngliche Suche</translation>
+    </message>
+    <message>
+        <source>Result type</source>
+        <translation>Treffertyp</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>Lokal</translation>
+    </message>
+    <message>
+        <source>Documents</source>
+        <translation>Dokumente</translation>
+    </message>
+    <message>
+        <source>Spreadsheets</source>
+        <translation>Tabellen</translation>
+    </message>
+    <message>
+        <source>Presentations</source>
+        <translation>Präsentationen</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Other files</source>
+        <translation>Weitere Dateien</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>File name</source>
+        <translation>Dateiname</translation>
+    </message>
+    <message>
+        <source>File content</source>
+        <translation>Dateiinhalt</translation>
+    </message>
+    <message>
+        <source>Not assigned</source>
+        <translation>Nicht zugeordnet</translation>
+    </message>
+    <message>
+        <source>Name and full text</source>
+        <translation>Name und Volltext</translation>
+    </message>
+</context>
+<context>
+    <name>ResultFilterTexts</name>
+    <message>
+        <source>Related terms</source>
+        <translation>Ähnliche Begriffe</translation>
+    </message>
+    <message>
+        <source>Filters appear after the first search.</source>
+        <translation>Filter erscheinen nach der ersten Suche.</translation>
+    </message>
+    <message>
+        <source>Reset result filters</source>
+        <translation>Trefferfilter zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Accounts</source>
+        <translation>Konten</translation>
+    </message>
+    <message>
+        <source>Applies only to results already loaded.</source>
+        <translation>Wirkt nur auf bereits geladene Treffer.</translation>
+    </message>
+    <message>
+        <source>Search loaded results</source>
+        <translation>In geladenen Ergebnissen suchen</translation>
+    </message>
+    <message>
+        <source>File types</source>
+        <translation>Dateitypen</translation>
+    </message>
+    <message>
+        <source>NAS folders</source>
+        <translation>NAS-Ordner</translation>
+    </message>
+    <message>
+        <source>Subfolders from loaded results; not the complete NAS structure.</source>
+        <translation>Unterordner aus geladenen Treffern; keine vollständige NAS-Struktur.</translation>
+    </message>
+    <message>
+        <source>Show recycle bin</source>
+        <translation>Papierkorb einblenden</translation>
+    </message>
+    <message>
+        <source>more extensions: pdf, docx</source>
+        <extracomment>The examples are file extensions and stay as they are.</extracomment>
+        <translation>weitere Endungen: pdf, docx</translation>
+    </message>
+    <message>
+        <source>Modification date</source>
+        <translation>Änderungsdatum</translation>
+    </message>
+    <message>
+        <source>More result filters</source>
+        <translation>Weitere Trefferfilter</translation>
+    </message>
+    <message>
+        <source>All results</source>
+        <translation>Alle Treffer</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>Dateien</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Folder not in the list</source>
+        <translation>Ordner außerhalb der Liste</translation>
+    </message>
+    <message>
+        <source>Replaces the selection in the tree. Folders already loaded are marked in the tree once the entry is complete.</source>
+        <translation>Ersetzt die Auswahl im Baum. Bereits geladene Ordner werden nach Abschluss der Eingabe im Baum markiert.</translation>
+    </message>
+    <message>
+        <source>all</source>
+        <extracomment>Summary of a filter section without any restriction.</extracomment>
+        <translation>alle</translation>
+    </message>
+    <message>
+        <source>Availability</source>
+        <translation>Verfügbarkeit</translation>
+    </message>
+    <message>
+        <source>Result source</source>
+        <translation>Trefferquelle</translation>
+    </message>
+    <message>
+        <source>Creation date</source>
+        <translation>Erstellungsdatum</translation>
+    </message>
+    <message>
+        <source>Date taken</source>
+        <translation>Aufnahmedatum</translation>
+    </message>
+    <message>
+        <source>Taken from</source>
+        <translation>Aufgenommen ab</translation>
+    </message>
+    <message>
+        <source>Taken until</source>
+        <translation>Aufgenommen bis</translation>
+    </message>
+    <message>
+        <source>Original search only</source>
+        <translation>Nur ursprüngliche Suche</translation>
+    </message>
+    <message>
+        <source>Folder (path)</source>
+        <translation>Ordner (Pfad)</translation>
+    </message>
+    <message>
+        <source>Extensions</source>
+        <translation>Endungen</translation>
+    </message>
+    <message>
+        <source>Name contains all</source>
+        <translation>Name enthält alle</translation>
+    </message>
+    <message>
+        <source>Name contains any</source>
+        <translation>Name enthält eines</translation>
+    </message>
+    <message>
+        <source>Name without</source>
+        <translation>Name ohne</translation>
+    </message>
+    <message>
+        <source>Size from</source>
+        <translation>Größe ab</translation>
+    </message>
+    <message>
+        <source>Size up to</source>
+        <translation>Größe bis</translation>
+    </message>
+    <message>
+        <source>Modified from</source>
+        <translation>Geändert ab</translation>
+    </message>
+    <message>
+        <source>Modified until</source>
+        <translation>Geändert bis</translation>
+    </message>
+    <message>
+        <source>Created from</source>
+        <translation>Erstellt ab</translation>
+    </message>
+    <message>
+        <source>Created until</source>
+        <translation>Erstellt bis</translation>
+    </message>
+    <message>
+        <source>DD.MM.YYYY</source>
+        <extracomment>Empty date field; letters of the fixed day.month.year display format.</extracomment>
+        <translation>TT.MM.JJJJ</translation>
+    </message>
+    <message>
+        <source>Owner</source>
+        <translation>Besitzer</translation>
+    </message>
+    <message>
+        <source>Labels</source>
+        <translation>Kennzeichnungen</translation>
+    </message>
+    <message>
+        <source>No NAS search run yet.</source>
+        <translation>Noch keine NAS-Suche ausgeführt.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Result filters</source>
+        <translation>Trefferfilter</translation>
+    </message>
+    <message>
+        <source>Unknown account</source>
+        <translation>Unbekanntes Konto</translation>
+    </message>
+    <message>
+        <source>Owner (%1)</source>
+        <translation>Besitzer (%1)</translation>
+    </message>
+    <message>
+        <source>Labels (%1)</source>
+        <translation>Kennzeichnungen (%1)</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <extracomment>Summary of &quot;More result filters&quot; when none of them is set.</extracomment>
+        <translation>keine</translation>
+    </message>
+    <message>
+        <source>Turn on the matching filter first.</source>
+        <translation>Den zugehörigen Filter zuerst aktivieren.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n result(s) from the recycle bin shown</source>
+        <translation>
+            <numerusform>%n Treffer aus dem Papierkorb angezeigt</numerusform>
+            <numerusform>%n Treffer aus dem Papierkorb angezeigt</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n result(s) from the recycle bin hidden</source>
+        <translation>
+            <numerusform>%n Treffer aus dem Papierkorb ausgeblendet</numerusform>
+            <numerusform>%n Treffer aus dem Papierkorb ausgeblendet</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n photo(s)</source>
+        <translation>
+            <numerusform>%n Fotos</numerusform>
+            <numerusform>%n Fotos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>no photos in the results</source>
+        <translation>keine Fotos in den Treffern</translation>
+    </message>
+    <message>
+        <source>No results to filter.</source>
+        <translation>Keine Treffer zum Filtern.</translation>
+    </message>
+    <message>
+        <source>The result filter currently covers only the loaded results.</source>
+        <translation>Der Trefferfilter berücksichtigt derzeit nur die geladenen Treffer.</translation>
+    </message>
+    <message>
+        <source>All delivered results loaded.</source>
+        <translation>Alle gelieferten Treffer geladen.</translation>
+    </message>
+    <message>
+        <source>No results loaded yet.</source>
+        <translation>Noch keine geladenen Treffer.</translation>
+    </message>
+</context>
+<context>
     <name>ResultsModelTexts</name>
     <message>
         <source>Spellings in filenames</source>
@@ -6945,6 +7790,10 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>noch nicht bestätigt</translation>
     </message>
     <message>
+        <source>Recycle bin</source>
+        <translation>Papierkorb</translation>
+    </message>
+    <message>
         <source>Hide recycle bin</source>
         <translation>Papierkorb ausblenden</translation>
     </message>
@@ -6966,6 +7815,11 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
             <numerusform>%n Treffer</numerusform>
             <numerusform>%n Treffer</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Results shown after the result filters, of all loaded results.</extracomment>
+        <translation>%1 von %2</translation>
     </message>
     <message>
         <source>Applies to loaded results.</source>

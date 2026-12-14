@@ -215,9 +215,6 @@ def measured_main_window():
 # User input, names and the symbols embedded in the word line are data.
 _SAMPLE_VALUES = {"tester", "hold", "error", "Rechnung", "Rechnung +1  ￼",
                   "Rechnung oder Rechung", "?"}
-# The filter chips' add action is shared by the search bar and B4.
-_FILTER_CHIP_TEXTS = {"+ Suchfilter", "Suchfilter hinzufügen",
-                      "Suchfilter hinzufügen (Strg+Umschalt+N)"}
 
 
 def pseudo_defects(states):
@@ -225,7 +222,6 @@ def pseudo_defects(states):
 
     return check_brackets({
         state: {key: text.removeprefix("Rechung\t") for key, text in values.items()
-                if text not in _SAMPLE_VALUES
-                and not ("ChipBar/" in key and text in _FILTER_CHIP_TEXTS)}
+                if text not in _SAMPLE_VALUES}
         for state, values in states.items()
     })

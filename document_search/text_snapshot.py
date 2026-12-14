@@ -31,6 +31,13 @@ def plain_text(text):
     return text
 
 
+def normalized(text):
+    """Volatile parts as ``widget_texts`` records them: times and version-like numbers."""
+    for pattern, replacement in _VOLATILE:
+        text = pattern.sub(replacement, text)
+    return text
+
+
 def _caption(text):
     return re.sub(r"&(?!&)", "", text.replace("&&", "\0")).replace("\0", "&")
 

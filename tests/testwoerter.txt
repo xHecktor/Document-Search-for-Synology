@@ -679,6 +679,7 @@ belegten
 belegter
 belegung
 belichtungszeit
+belong
 belutschisch
 belwerkstatt
 benannt
@@ -989,6 +990,7 @@ contribute
 controlled
 controlsdelegates
 conversion
+converts
 cookie
 cooperative
 copying
@@ -1143,6 +1145,7 @@ derzeit
 des
 descendantfonts
 descendants
+descriptions
 deselected
 deshalb
 deskew
@@ -4409,6 +4412,7 @@ sprachpruefung
 sprachprüfung
 sprachspalten
 spread
+spreadsheets
 springen
 springt
 spritze

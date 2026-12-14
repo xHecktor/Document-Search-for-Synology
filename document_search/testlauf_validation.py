@@ -252,7 +252,7 @@ EXTRA_KEYS = {
 
 
 def validate_extended(step):
-    from .ui.filter_picker import NAMES
+    from .ui.filter_picker import field_names
     action = step['aktion']
     def require(ok, message):
         if not ok:
@@ -668,7 +668,8 @@ def validate_extended(step):
     if action == 'filterauswahl':
         text('suchtext','',empty=True)
         if 'waehle' in step:
-            require(step['waehle'] in NAMES or step['waehle'] in NAMES.values(), 'Unbekanntes Filterfeld.')
+            names = field_names()
+            require(step['waehle'] in names or step['waehle'] in names.values(), 'Unbekanntes Filterfeld.')
     if action == 'ansicht':
         require(step.get('wert') in VIEWS, 'Unbekannte Ansicht.')
     if action == 'scrollen':
