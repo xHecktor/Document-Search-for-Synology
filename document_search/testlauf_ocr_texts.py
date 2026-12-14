@@ -40,6 +40,21 @@ def _swap(target, name, value):
         setattr(target, name, previous)
 
 
+@contextmanager
+def _owned(own, window):
+    """Register a window as a window of the current Testlauf step while it is shown.
+
+    ``own(window)`` registers it and returns a callable that releases it after the
+    window is closed. Without a Testlauf runner (unit tests) ``own`` is None.
+    """
+    release = own(window) if own is not None else None
+    try:
+        yield window
+    finally:
+        if release is not None:
+            release()
+
+
 def _raise(error):
     def call(*args, **kwargs):
         raise error
@@ -254,7 +269,7 @@ def _download_progress(directory):
     raise AssertionError("The synthetic download was accepted")
 
 
-def _decision_states(capture, recorder, directory):
+def _decision_states(capture, recorder, directory, own=None):
     from .ocr.engine import skip_message
     from .ocr.entry import confirmation
     from .ui.pdf_audit_ocr import resume_label
@@ -303,21 +318,27 @@ def _decision_states(capture, recorder, directory):
     )
     for name, options in cases:
         dialog = ocr_decision.ocr_decision(None, **options)
-        try:
-            dialog.resize(*SIZE)
-            dialog.show()
-            capture(name, dialog)
-        finally:
-            dialog.close()
-            dialog.deleteLater()
+        with _owned(own, dialog):
+            try:
+                dialog.resize(*SIZE)
+                dialog.show()
+                capture(name, dialog)
+            finally:
+                dialog.close()
+        dialog.deleteLater()
 
     shown = []
 
     def exec_dialog(dialog):
-        dialog.resize(*SIZE)
-        dialog.show()
-        capture("decision_password", dialog)
-        shown.append(dialog)
+        with _owned(own, dialog):
+            try:
+                dialog.resize(*SIZE)
+                dialog.show()
+                capture("decision_password", dialog)
+                shown.append(dialog)
+            finally:
+                # A real exec() returns only after the window is closed.
+                dialog.close()
         return QDialog.DialogCode.Rejected
 
     with _swap(DecisionDialog, "exec", exec_dialog):
@@ -333,7 +354,7 @@ def _decision_states(capture, recorder, directory):
     return skipped
 
 
-def _model_states(capture, recorder, directory):
+def _model_states(capture, recorder, directory, own=None):
     from .config.settings import Config
     from .errors import ConfigurationError
     from .ui.ocr_models_dialog import OcrModelsDialog
@@ -345,6 +366,7 @@ def _model_states(capture, recorder, directory):
     messages = {}
     with _swap(OcrModelsDialog, "schedule_proof", lambda self, rows: None):
         dialog = OcrModelsDialog(window, "tesseract")
+        release = own(dialog) if own is not None else None
         try:
             dialog.finish_contents()
             dialog.resize(*SIZE)
@@ -389,17 +411,20 @@ def _model_states(capture, recorder, directory):
             capture("models_download", dialog)
         finally:
             dialog.close()
+            if release is not None:
+                release()
             dialog.deleteLater()
             window.deleteLater()
     return messages
 
 
-def _placement_states(capture):
+def _placement_states(capture, own=None):
     from .config.settings import Config
     from .ui.ocr_placement import PlacementForm
 
     host = QWidget()
     form = PlacementForm(Config(ocr_destination_directory=SYNTHETIC + "/output"), host, job=True)
+    release = own(host) if own is not None else None
     try:
         host.resize(*SIZE)
         form.resize(*SIZE)
@@ -419,10 +444,12 @@ def _placement_states(capture):
         capture("placement_default", host)
     finally:
         host.close()
+        if release is not None:
+            release()
         host.deleteLater()
 
 
-def _language_states(capture):
+def _language_states(capture, own=None):
     from .external_tools import ToolInfo
     from .ui.ocr_languages import OcrLanguages
 
@@ -444,20 +471,21 @@ def _language_states(capture):
     for name, options, expanded, plain in cases:
         host = QWidget()
         picker = OcrLanguages(options["value"], host, engine=options["engine"], states=options["states"])
-        try:
-            host.resize(*SIZE)
-            picker.resize(SIZE[0], SIZE[1])
-            host.show()
-            if plain:
-                picker.set_plain()
-            picker.button.setChecked(expanded)
-            capture(name, host)
-        finally:
-            host.close()
-            host.deleteLater()
+        with _owned(own, host):
+            try:
+                host.resize(*SIZE)
+                picker.resize(SIZE[0], SIZE[1])
+                host.show()
+                if plain:
+                    picker.set_plain()
+                picker.button.setChecked(expanded)
+                capture(name, host)
+            finally:
+                host.close()
+        host.deleteLater()
 
 
-def _recovery_states(capture, recorder, directory):
+def _recovery_states(capture, recorder, directory, own=None):
     from .config.settings import Config
     from .ocr.recovery import RecoveryFile
     from .ui import ocr_recovery
@@ -490,6 +518,7 @@ def _recovery_states(capture, recorder, directory):
     dialog.worker = None
     dialog.closing = False
     messages = {}
+    release = own(dialog) if own is not None else None
     try:
         section = ocr_recovery.OcrRecovery(dialog, Queue())
         dialog.resize(*SIZE)
@@ -516,6 +545,8 @@ def _recovery_states(capture, recorder, directory):
             messages["recovery.cleaned"] = dialog.status.text()
     finally:
         dialog.close()
+        if release is not None:
+            release()
         dialog.deleteLater()
     return messages
 
@@ -986,8 +1017,11 @@ def _catalog_messages():
     return messages
 
 
-def ocr_texts(*, inspect=None):
-    """Exercise OCR windows and messages with synthetic values and isolated settings."""
+def ocr_texts(*, inspect=None, own=None):
+    """Exercise OCR windows and messages with synthetic values and isolated settings.
+
+    ``own`` registers each shown window with a Testlauf runner, see ``_owned``.
+    """
     app = QApplication.instance() or QApplication([])
     apply_application_style(app)
     states = {}
@@ -1011,11 +1045,11 @@ def ocr_texts(*, inspect=None):
                 raise AssertionError(f"No visible text captured: {name}")
             states[name] = texts
 
-        skipped = _decision_states(capture, recorder, directory)
-        model_messages = _model_states(capture, recorder, directory)
-        _placement_states(capture)
-        _language_states(capture)
-        recovery_messages = _recovery_states(capture, recorder, directory)
+        skipped = _decision_states(capture, recorder, directory, own)
+        model_messages = _model_states(capture, recorder, directory, own)
+        _placement_states(capture, own)
+        _language_states(capture, own)
+        recovery_messages = _recovery_states(capture, recorder, directory, own)
         states["messages_windows"] = {
             **{f"decision.skip[{key}]": value for key, value in skipped.items()},
             **model_messages, **recovery_messages, **_audit_messages(recorder, directory),
@@ -1057,7 +1091,7 @@ def pseudo_defects(states):
     return missing
 
 
-def measured_ocr():
+def measured_ocr(*, own=None):
     from .testlauf_44_43_a import measure_dialog
 
     clipped = []
@@ -1074,7 +1108,7 @@ def measured_ocr():
         outside.extend(f"{state}/{key}" for key in result["ausserhalb"])
         scroll_content += result["ausserhalb_in_bildlaufbereichen"]
 
-    states = ocr_texts(inspect=inspect)
+    states = ocr_texts(inspect=inspect, own=own)
     return {
         "texte": states,
         "texte_ohne_klammern": pseudo_defects(states),

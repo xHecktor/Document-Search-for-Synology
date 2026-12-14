@@ -3916,6 +3916,7 @@ refreshtoken
 regel
 regeln
 registereintrag
+registers
 registriert
 registriertes
 registrierung
@@ -3995,6 +3996,7 @@ retain
 retaining
 retention
 retrieve
+returns
 reuses
 reusing
 rev
@@ -4169,6 +4171,7 @@ searchword
 sec
 sechs
 sechzig
+see
 seeblick
 segoe
 sehen
