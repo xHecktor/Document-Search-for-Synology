@@ -51,6 +51,11 @@ Ordner, Datum, Größe, Autor und mehr. **Alle bearbeiten …** zeigt alle
 Bedingungen; mehrere lassen sich zu einer ODER-Gruppe zusammenfassen. Suchfilter
 wirken erst beim nächsten **Suchen**.
 
+Strg+Klick markiert Suchfilter für eine ODER-Gruppe. Solange weniger als zwei
+oder mehr als acht passende Bedingungen markiert sind, nennt die Leiste neben
+**Als ODER-Gruppe verbinden** den Grund. In der englischen Oberfläche heißt der
+Knopf **+ Search filter**.
+
 Suchfilter sind etwas anderes als [Trefferfilter](trefferfilter.md): Diese
 grenzen die schon geladenen Treffer ein, ohne die NAS zu fragen.
 

@@ -18,3 +18,6 @@ Das Feld ganz oben sucht in den geladenen Ergebnissen nach Text in Namen und
 Pfaden. Aktive Filter stehen als Kärtchen über der Trefferliste; ✕ entfernt
 einen. **Trefferfilter zurücksetzen** entfernt alle. Nach einem Neustart sind die
 Trefferfilter leer.
+
+In der englischen Oberfläche heißt die Leiste **Result filters**, der Knopf zum
+Zurücksetzen **Reset** und **Weitere Trefferfilter** heißt **More result filters**.
