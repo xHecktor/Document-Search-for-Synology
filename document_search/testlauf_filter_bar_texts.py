@@ -123,8 +123,10 @@ def filter_bar_texts(*, inspect=None):
         facet_timer = window.filters_part.facet_timer
 
         def settle():
-            # Facet counts refresh at most every 500 ms; wait for a pending refresh.
-            _wait_for(lambda: not facet_timer.isActive() and not window.jobs, "facets")
+            # Filter changes commit after 120 ms, typed endings after 400 ms and facet
+            # counts refresh at most every 500 ms; wait until none of them is pending.
+            timers = (window.filter_timer, panel.extension_timer, facet_timer)
+            _wait_for(lambda: not any(timer.isActive() for timer in timers) and not window.jobs, "facets")
             wait_ms(0)
 
         roots = dict(pane=pane, active=panel.active_bar, search_filters=chip_bar, picker=chip_bar.field_menu)
