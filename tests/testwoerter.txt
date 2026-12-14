@@ -229,6 +229,9 @@ amd
 amh
 amharisch
 amp
+analysed
+analyser
+analysierbar
 analysis
 anbieten
 andere
@@ -419,6 +422,7 @@ aufheben
 aufklappen
 aufklappzustand
 auflösen
+auflösung
 aufnahme
 aufnahmedatum
 aufnahmen
@@ -459,6 +463,7 @@ ausführbarkeit
 ausführen
 ausführlicher
 ausführung
+ausgaben
 ausgabename
 ausgabeordner
 ausgabeschutz
@@ -480,6 +485,7 @@ ausgeschalteten
 ausgeschlossen
 ausgeschlossener
 ausgewertet
+ausgewiesen
 ausgewählt
 ausgewählte
 ausgewählten
@@ -510,7 +516,9 @@ ausserhalb
 ausstehend
 ausstehende
 austausch
+austauschdateien
 austauschen
+austauschordner
 auswahlen
 auswahlinformationen
 auswahlkombinationen
@@ -956,12 +964,14 @@ codepoint
 codepoints
 codex
 coherent
+collecting
 collector
 collects
 colorspace
 combobox
 combofield
 come
+comes
 comm
 commits
 community
@@ -999,6 +1009,7 @@ correct
 correctly
 could
 countingsearch
+covers
 crash
 createfolder
 createprofile
@@ -1075,6 +1086,7 @@ dateitypen
 dateitypsymbol
 dateiverfügbarkeit
 dateizahl
+dateizugriff
 dateiübernahme
 dateiübertragung
 daten
@@ -1133,12 +1145,14 @@ denen
 denial
 denselben
 depend
+dependencies
 dependency
 depot
 der
 deren
 derivate
 derived
+derives
 derselbe
 derselben
 derzeit
@@ -1173,6 +1187,7 @@ dfe
 diagnose
 diagnosebefunde
 diagnosefelder
+diagnoseprotokoll
 diagnosissharebutton
 diagnosticwindowtitle
 diagonalen
@@ -1228,6 +1243,7 @@ dokumente
 dokumentensammlung
 dokumentenverarbeitung
 dokumentiert
+dokumenttext
 dokumentvorschau
 dokumentwoerter
 dokumentwörter
@@ -1430,6 +1446,7 @@ einzeln
 einzelne
 einzelnes
 einzelprüfung
+einzelprüfungen
 einzeltests
 einziger
 einzugrenzen
@@ -1486,6 +1503,7 @@ enthält
 entirely
 entity
 entscheidung
+entsperrt
 entsprechen
 entspricht
 entstehen
@@ -1523,11 +1541,13 @@ erfüllt
 ergaenzen
 ergeben
 ergebnisabschnitt
+ergebnisdatei
 ergebnisdetails
 ergebnisfilter
 ergebnisliste
 ergebnismengen
 ergebnismodell
+ergebnisnamen
 ergebnisseite
 ergebnissen
 ergebnisspalten
@@ -1602,6 +1622,7 @@ erweiterte
 erweitertem
 erweiterung
 erzeugen
+erzeuger
 erzeugt
 erzeugte
 erzeugtem
@@ -1647,12 +1668,14 @@ explicitly
 explizit
 expliziter
 exportieren
+exportiert
 exportoptions
 expose
 externally
 externe
 externeaktionen
 externen
+externer
 externes
 extraarguments
 extraction
@@ -1798,6 +1821,7 @@ finnisch
 firefox
 firstchar
 five
+flach
 flache
 flaky
 flaum
@@ -1895,6 +1919,7 @@ fundstellenanzahl
 fundstellenprüfung
 fundstellenzeilen
 funktionen
+funktionieren
 funktionierende
 funktionsbeleg
 funktionsfehler
@@ -2059,6 +2084,7 @@ gerätetoken
 gerätevertrauen
 gesamtabnahme
 gesamtdauer
+gesamte
 gesamtgröße
 gesamtlauf
 gesamtlänge
@@ -2085,6 +2111,8 @@ geschützt
 gescrollt
 gesenkt
 gesetzt
+gesichert
+gesichertes
 gesondert
 gesonderte
 gespeicherte
@@ -2137,6 +2165,7 @@ gezählt
 geändert
 geänderte
 geändertem
+geänderten
 geänderter
 geöffnet
 geöffneten
@@ -2179,6 +2208,7 @@ google
 gpl
 grafik
 grafikseite
+grafikseiten
 graphs
 graphsplugin
 grau
@@ -2196,6 +2226,7 @@ groupclick
 groß
 großbuchstaben
 große
+großem
 großer
 gru
 gruen
@@ -2216,6 +2247,7 @@ größen
 größengrenzen
 größengrenzentabelle
 größenlauf
+größenlimit
 größenrückfrage
 größer
 größte
@@ -2359,6 +2391,7 @@ hintergrundauftrag
 hintergrundbetrieb
 hinterlassen
 hinterlässt
+hinweisen
 hinweiskasten
 hinzufuegen
 hinzufügen
@@ -2640,6 +2673,7 @@ keins
 kennt
 kennungen
 kennwort
+kennwörter
 kennzeichnung
 kennzeichnungen
 kennzeichnungsabfrage
@@ -2671,6 +2705,7 @@ klein
 kleine
 kleinen
 kleiner
+kleinere
 kleinschreibung
 klicken
 kmr
@@ -2692,6 +2727,7 @@ kompatibel
 komplett
 komponenten
 komponist
+kompression
 komprimiert
 konfiguration
 konfigurieren
@@ -2776,6 +2812,7 @@ kurs
 kurz
 kurzbeschreibung
 kurze
+kurzen
 kurzfenster
 kwdefaults
 kyrillisch
@@ -2936,6 +2973,7 @@ ließ
 ließe
 lifecycle
 ligatur
+like
 linien
 liniensymbole
 linke
@@ -3154,6 +3192,7 @@ mitgelieferte
 mitgelieferten
 mitgesucht
 mitmodultests
+mitprüfen
 mitschreiben
 mitsuchen
 mitte
@@ -3163,6 +3202,7 @@ mittelfranzösisch
 mittig
 mitvertrag
 mitwachsen
+mixin
 mkd
 mlt
 mnk
@@ -3256,6 +3296,7 @@ nafrikaans
 namedcaption
 namens
 namensdatum
+namensgleiche
 namensliste
 namenszusatz
 nan
@@ -3285,6 +3326,7 @@ ndef
 nder
 ndeu
 ndiese
+ndiesen
 neben
 nebeneinander
 nebenkosten
@@ -3309,6 +3351,7 @@ nennt
 nentrypoints
 nep
 nepalesisch
+nergebnis
 nerkennung
 nerrorless
 netto
@@ -3317,6 +3360,7 @@ netzfehler
 netzlagen
 netzverweigerung
 netzwerk
+netzwerkdateien
 netzwerkfreigabe
 netzwerkfreigaben
 netzwerkmitschnitte
@@ -3344,11 +3388,13 @@ nfaktura
 nfd
 nfeature
 nfehler
+nfertig
 nfra
 nfrom
 nfunktionsprüfung
 ngemeinsame
 nhaus
+nhinweise
 nic
 nicht
 nichtleere
@@ -3365,10 +3411,14 @@ nina
 nindex
 ninstalliert
 nitem
+nkein
+nkeine
 nkonto
 nküche
 nlabel
 nld
+nmarkierung
+nmindestens
 nmüller
 nnicht
 nnoch
@@ -3385,6 +3435,8 @@ nope
 noprofile
 nor
 nord
+nordner
+noriginal
 normale
 normalen
 normaler
@@ -3411,6 +3463,7 @@ nrelease
 nrequirements
 nschritt
 nschräglage
+nschutz
 nsec
 nselten
 nsfx
@@ -3422,6 +3475,7 @@ nstrg
 nsynthetic
 nteam
 ntest
+ntext
 ntextebene
 nthe
 null
@@ -3445,6 +3499,7 @@ nutzung
 nversion
 nvon
 nvorhanden
+nwartet
 nwhile
 nwiderlegt
 nwordline
@@ -3453,6 +3508,7 @@ nzwirbel
 nächste
 nächsten
 nächte
+nöffnungspasswort
 nötig
 oben
 ober
@@ -3603,11 +3659,13 @@ passwd
 passwort
 paul
 pauschal
+pausiert
 pdfa
 pdfeoa
 pdfminer
 pdfnew
 pdfoptions
+pdfpruefung
 pdfs
 pdfsearchable
 pdfwrite
@@ -3719,6 +3777,7 @@ privates
 privilegesrequired
 privilegesrequiredoverridesallowed
 pro
+probeerkennung
 probetexts
 proc
 procedure
@@ -3773,6 +3832,7 @@ präsentationen
 prüfbar
 prüfbare
 prüfbericht
+prüfcache
 prüfdialogs
 prüfe
 prüfen
@@ -3783,11 +3843,14 @@ prüffenster
 prüfknopf
 prüfmeldung
 prüfmeldungen
+prüfmethode
 prüfnachweis
 prüfplan
+prüfquelle
 prüfrechners
 prüfstand
 prüfstatus
+prüfstände
 prüfsumme
 prüft
 prüftest
@@ -4077,6 +4140,7 @@ rückfall
 rückfrage
 rückfragen
 rückgabe
+rückgabeordner
 rückgängig
 rückkanal
 rückmeldung
@@ -4175,6 +4239,7 @@ schwebendes
 schwedisch
 schweiz
 schwellen
+schwächer
 schärfe
 schätzung
 schützt
@@ -4460,6 +4525,7 @@ standart
 standarte
 standbild
 standort
+stands
 stapelaktion
 stapelfunktion
 starren
@@ -4487,6 +4553,7 @@ steigen
 stellen
 stellenmitte
 stellt
+stepbadge
 sternen
 steuer
 steuerbescheid
@@ -4517,6 +4584,7 @@ straßen
 stresstest
 strg
 stringstruct
+stripbar
 stro
 strom
 stromabrechnung
@@ -4590,6 +4658,7 @@ sued
 suitable
 sundanesisch
 superseded
+supplies
 support
 suppression
 survive
@@ -4820,6 +4889,7 @@ tomorrow
 ton
 tongaisch
 tonight
+too
 tooldivider
 tooltips
 topf
@@ -5075,6 +5145,7 @@ vacation
 vaeter
 validating
 validierungstest
+vanished
 variantensuche
 variantensuchen
 vater
@@ -5126,6 +5197,7 @@ verkleinern
 verknüpft
 verknüpfung
 verknüpfungen
+verknüpfungsordner
 verkäufer
 verlag
 verlangen
@@ -5137,6 +5209,7 @@ verletzt
 verlieren
 verloren
 verlustbehaftet
+verlustbehaftete
 verlässt
 vermag
 vermerk
@@ -5147,6 +5220,7 @@ vermutet
 vermutete
 vermutlich
 verorteten
+verringerter
 versand
 versatz
 verschachtelte
@@ -5214,9 +5288,11 @@ verzoegert
 verändern
 verändert
 veränderter
+verändertes
 veränderung
 veröffentlicht
 veröffentlichte
+veröffentlichtes
 veröffentlichung
 vid
 videobitrate
@@ -5238,6 +5314,7 @@ virtuellen
 visuelle
 vmrss
 void
+volatile
 vollantwort
 volle
 voller
@@ -5259,6 +5336,7 @@ vorarbeit
 vorausgefüllt
 voraussetzung
 voraussetzungen
+voraussichtlich
 voraussichtliche
 vorauswählen
 vorbau
@@ -5421,7 +5499,10 @@ widgetwin
 wie
 wieder
 wiederaufnahme
+wiedererkannt
 wiederherstellen
+wiederherstellung
+wiederherstellungsnachweis
 wiederholbare
 wiederholen
 wiederholt
@@ -5542,6 +5623,7 @@ yoruba
 you
 your
 yourself
+ytes
 yyyy
 zaehlt
 zaehltext
@@ -5641,6 +5723,7 @@ zugeordneter
 zugesagtes
 zugriff
 zugriffsprüfung
+zugriffsrechte
 zugänge
 zugänglichen
 zulassen
@@ -5733,6 +5816,7 @@ zügig
 ältere
 älteren
 älterer
+änderbar
 ändern
 ändert
 änderung
