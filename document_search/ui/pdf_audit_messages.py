@@ -80,6 +80,8 @@ def _text(message):
         'trial_cancelled': lambda: AuditMessageTexts.tr("Trial recognition cancelled. Original unchanged."),
         'trial_failed': lambda: AuditMessageTexts.tr(
             "Trial recognition not possible. Check the program, language models and file access."),
+        'exchange_cancelled': lambda: AuditMessageTexts.tr("External job cancelled. Originals and completed outputs are kept."),
+        'exchange_failed': lambda: AuditMessageTexts.tr("External job not completed. Check file access and the diagnostic log."),
         'restored': lambda: AuditMessageTexts.tr("Original restored. The previous version is backed up: %1"),
         'restore_cancelled': lambda: AuditMessageTexts.tr("Restore cancelled before the exchange."),
         'restore_failed': lambda: AuditMessageTexts.tr(

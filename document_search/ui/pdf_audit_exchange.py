@@ -8,7 +8,7 @@ from .kit import ExampleBox, StepCard, TableWidget, ProgressBar, STATE_ROLE
 from datetime import datetime
 from pathlib import Path
 import threading
-from PySide6.QtCore import Qt,QThread,Signal,Slot,QStandardPaths,QTimer
+from PySide6.QtCore import QObject,Qt,QThread,Signal,Slot,QStandardPaths,QTimer
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFileDialog, QTableWidget, QTableWidgetItem
 from document_search.ui.message_dialog import MessageBox
 from .theme import set_margins,set_enabled,state_label,STATE_ROLE,color
@@ -16,23 +16,57 @@ from .kit import PathLabel
 from ..ocr.exchange import ExchangeStore
 from ..errors import ConfigurationError,UserCancelled
 from .. import diagnostics
+from ..pdf_audit.keys import AuditConfigurationError
+from .pdf_audit_messages import AuditMessage, message_text, worker_error
 
-LABELS={'waiting':('neutral','wartet im Eingang'), 'processing':('checking','in Bearbeitung'),
-        'ready':('ready','fertig, geprüft'),'unchanged':('neutral','beim Programm'),
-        'conflict':('warning','Problem'),'error':('error','Problem'),
-        'found':('checking','wird geprüft'),'imported':('ready','abgelegt')}
+class ExchangeTexts(QObject):
+    pass
+
+
+def exchange_labels():
+    """Level and displayed state of each exchange row status."""
+    return {'waiting':('neutral',ExchangeTexts.tr("waiting in the inbox")), 'processing':('checking',ExchangeTexts.tr("in progress")),
+            'ready':('ready',ExchangeTexts.tr("done, checked")),'unchanged':('neutral',ExchangeTexts.tr("at the program")),
+            'conflict':('warning',ExchangeTexts.tr("Problem")),'error':('error',ExchangeTexts.tr("Problem")),
+            'found':('checking',ExchangeTexts.tr("being checked")),'imported':('ready',ExchangeTexts.tr("filed"))}
 
 
 def completion_summary(rows,automatic):
     total=len(rows);waiting=sum(row.status=='ready' for row in rows)
     finished=waiting+sum(row.status=='imported' for row in rows)
-    if not finished:return f'0 von {total} fertig.'
-    if waiting:return f'{finished} von {total} fertig, {waiting} warten auf „Ergebnisse ablegen“.'
-    return f'{finished} von {total} fertig, '+('automatisch abgelegt.' if automatic else 'abgelegt.')
+    if not finished:return ExchangeTexts.tr("0 of %1 done.").replace('%1',str(total))
+    if waiting:
+        #: %1 finished files, %2 all files, %3 files waiting to be filed.
+        text=ExchangeTexts.tr("%1 of %2 done, %3 waiting for “File results”.").replace('%3',str(waiting))
+    elif automatic:text=ExchangeTexts.tr("%1 of %2 done, filed automatically.")
+    else:text=ExchangeTexts.tr("%1 of %2 done, filed.")
+    return text.replace('%2',str(total)).replace('%1',str(finished))
+
+
+
+def task_caption(name,default):
+    return (ExchangeTexts.tr("ABBYY Hot Folder: %1 (default)") if default
+            else ExchangeTexts.tr("ABBYY Hot Folder: %1")).replace('%1',name)
+
+
+# Folder on disk, not a display text: the same name in every language, so an existing
+# exchange folder is found again after switching the language.
+DEFAULT_FOLDER = 'SDS-Externe-OCR'
+
+
+def example_source():
+    #: Invented file name for the example of result names.
+    return Path(ExchangeTexts.tr("Invoice.pdf"))
+
+
+def recognition_example(source):
+    #: %1 handed-off file, %2 the file the program returns.
+    return ExchangeTexts.tr("%1 → %2").replace('%2',str(source.with_name(source.stem+'_OCR.pdf'))).replace('%1',str(source))
 
 
 class ExchangeThread(QThread):
-    completed=Signal(object);ended=Signal(str);progress=Signal(int,int,object)
+    """``message`` is the text for success, made in the GUI thread; errors end with an AuditMessage."""
+    completed=Signal(object);ended=Signal(object);progress=Signal(int,int,object)
     def __init__(self,path,operation,message,parent):
         super().__init__(parent);self.path=path;self.operation=operation;self.message=message;self.cancelled=threading.Event()
     def run(self):
@@ -40,10 +74,10 @@ class ExchangeThread(QThread):
         try:
             store=ExchangeStore(self.path);value=self.operation(store,self.cancelled,self.progress.emit)
             self.completed.emit(value);self.ended.emit(self.message)
-        except UserCancelled:self.ended.emit('Externer Auftrag abgebrochen. Originale und abgeschlossene Ausgaben bleiben erhalten.')
-        except ConfigurationError as error:self.ended.emit(str(error))
+        except UserCancelled:self.ended.emit(AuditMessage('exchange_cancelled'))
+        except ConfigurationError as error:self.ended.emit(worker_error(error))
         except Exception as error:
-            diagnostics.failure('external_ocr',error);self.ended.emit('Externer Auftrag nicht abgeschlossen. Dateizugriff und Diagnoseprotokoll prüfen.')
+            diagnostics.failure('external_ocr',error);self.ended.emit(AuditMessage('exchange_failed'))
         finally:
             if store is not None:store.close()
             self.operation=None
@@ -69,20 +103,20 @@ class ExchangePanel(QWidget):
 
         layout=QVBoxLayout(self);set_margins(layout,'flat')
         yield
-        layout.addWidget(QLabel('Programm oder Aufgabe'),0,Qt.AlignmentFlag.AlignLeft)
+        layout.addWidget(QLabel(ExchangeTexts.tr("Program or task")),0,Qt.AlignmentFlag.AlignLeft)
         yield
-        self.method=Choice();self.method.setMaximumWidth(420);self.method.setAccessibleName('Programm oder Aufgabe');layout.addWidget(self.method,0,Qt.AlignmentFlag.AlignLeft)
+        self.method=Choice();self.method.setMaximumWidth(420);self.method.setAccessibleName(ExchangeTexts.tr("Program or task"));layout.addWidget(self.method,0,Qt.AlignmentFlag.AlignLeft)
         yield
         updates=getattr(dialog.parentWidget(),'tool_updates',None)
         yield
         for task in getattr(updates,'abbyy_tasks',()):
-            self.tasks[task.name]=task;self.method.addItem('ABBYY Hot Folder: '+task.name+(' (Standard)' if task.name==dialog.config.abbyy_task_name else ''),task.name)
+            self.tasks[task.name]=task;self.method.addItem(task_caption(task.name,task.name==dialog.config.abbyy_task_name),task.name)
         yield
-        self.method.addItem('Anderes Programm','other')
+        self.method.addItem(ExchangeTexts.tr("Other program"),'other')
         yield
         cards=QHBoxLayout();layout.addLayout(cards)
         yield
-        self.handoff=StepCard(1,'Übergabe','PDFs ohne OCR an das Programm');self.program=StepCard(2,'Anderes Programm','erkennt den Text außerhalb der App');self.filing=StepCard(3,'Ablage','PDFs mit OCR an ihren Platz')
+        self.handoff=StepCard(1,ExchangeTexts.tr("Handoff"),ExchangeTexts.tr("PDFs without OCR to the program"));self.program=StepCard(2,ExchangeTexts.tr("Other program"),ExchangeTexts.tr("recognizes the text outside the app"));self.filing=StepCard(3,ExchangeTexts.tr("Filing"),ExchangeTexts.tr("PDFs with OCR to their place"))
         yield
         for index,card in enumerate((self.handoff,self.program,self.filing)):
             if index:
@@ -90,67 +124,67 @@ class ExchangePanel(QWidget):
             yield
             cards.addWidget(card,1,Qt.AlignmentFlag.AlignTop);card.layout().setAlignment(Qt.AlignmentFlag.AlignTop);card.content.setAlignment(Qt.AlignmentFlag.AlignTop)
         yield
-        self.folder=TextField(dialog.config.external_ocr_directory or str(Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation))/'SDS-Externe-OCR'))
+        self.folder=TextField(dialog.config.external_ocr_directory or str(Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation))/DEFAULT_FOLDER))
         yield
-        self.result_folder=TextField(dialog.config.external_ocr_result_directory);self.result_folder.setPlaceholderText('Wie Übergabeordner')
+        self.result_folder=TextField(dialog.config.external_ocr_result_directory);self.result_folder.setPlaceholderText(ExchangeTexts.tr("Like the handoff folder"))
         yield
-        self.structure=Choice();self.structure.addItem('Ordnerstruktur beibehalten','preserve');self.structure.addItem('Flach exportieren','flat');self.structure.setCurrentIndex(self.structure.findData(dialog.config.external_ocr_structure));self.structure.setMaximumWidth(420)
+        self.structure=Choice();self.structure.addItem(ExchangeTexts.tr("Keep folder structure"),'preserve');self.structure.addItem(ExchangeTexts.tr("Export flat"),'flat');self.structure.setCurrentIndex(self.structure.findData(dialog.config.external_ocr_structure));self.structure.setMaximumWidth(420)
         yield
         self.folder_labels=[];self.folder_titles=[]
         yield
-        self.recognition_heading=QLabel("So erkennt die App fertige PDFs");relative_font(self.recognition_heading,bold=True);self.program.content.addWidget(self.recognition_heading)
+        self.recognition_heading=QLabel(ExchangeTexts.tr("How the app recognizes finished PDFs"));relative_font(self.recognition_heading,bold=True);self.program.content.addWidget(self.recognition_heading)
         yield
-        for title,editor,section in [('Übergabeordner',self.folder,self.handoff),('Rückgabeordner',self.result_folder,self.program)]:
+        for title,editor,section in [(ExchangeTexts.tr("Handoff folder"),self.folder,self.handoff),(ExchangeTexts.tr("Return folder"),self.result_folder,self.program)]:
             caption=QLabel(title);caption.setWordWrap(True);self.folder_titles.append(caption);section.content.addWidget(caption);host=QWidget();row=QHBoxLayout(host);set_margins(row,'flat');row.addWidget(editor,1)
             yield
-            choose=Button('Ordner wählen …');choose.clicked.connect(lambda checked=False,editor=editor,title=title:self.choose(editor,title));row.addWidget(choose)
+            choose=Button(ExchangeTexts.tr("Choose folder …"));choose.clicked.connect(lambda checked=False,editor=editor,title=title:self.choose(editor,title));row.addWidget(choose)
             yield
             label=PathLabel();label.hide();dot=StatusDot('ready','');dot.hide();row.addWidget(dot);label.status_dot=dot;row.addWidget(label,1);section.content.addWidget(host);self.folder_labels.append((editor,choose,label))
         yield
-        self.structure_label=QLabel('Ordnerstruktur');self.handoff.content.addWidget(self.structure_label);self.handoff.content.addWidget(self.structure)
+        self.structure_label=QLabel(ExchangeTexts.tr("Folder structure"));self.handoff.content.addWidget(self.structure_label);self.handoff.content.addWidget(self.structure)
         yield
-        self.whole_file=QLabel('Externe Programme verarbeiten ganze Dateien; die Seitenwahl gilt hier nicht.');self.whole_file.setWordWrap(True);self.handoff.content.addWidget(self.whole_file)
+        self.whole_file=QLabel(ExchangeTexts.tr("External programs process whole files; the page selection does not apply here."));self.whole_file.setWordWrap(True);self.handoff.content.addWidget(self.whole_file)
         yield
-        self.flat_note=QLabel('Aus der Aufgabe gelesen. Übergabe immer flach; Namensgleiche erhalten einen Zähler.');self.flat_note.setWordWrap(True);self.handoff.content.insertWidget(2,self.flat_note)
+        self.flat_note=QLabel(ExchangeTexts.tr("Read from the task. Handoff is always flat; files with the same name get a counter."));self.flat_note.setWordWrap(True);self.handoff.content.insertWidget(2,self.flat_note)
         yield
         self.handoff.content.addStretch(1)
         yield
-        self.open_folder=Button('Übergabe öffnen');self.open_folder.clicked.connect(self.open_export);
+        self.open_folder=Button(ExchangeTexts.tr("Open handoff"));self.open_folder.clicked.connect(self.open_export);
         yield
-        self.export_button=Button('In Übergabeordner kopieren (0 PDFs)');self.export_button.set_primary(True);self.export_button.setProperty('workflowPrimary',True);self.export_button.clicked.connect(self.export)
+        self.export_button=Button(ExchangeTexts.tr("Copy to handoff folder (0 PDFs)"));self.export_button.set_primary(True);self.export_button.setProperty('workflowPrimary',True);self.export_button.clicked.connect(self.export)
         yield
         actions=QHBoxLayout();actions._button_reason=True;actions.addWidget(self.open_folder);actions.addStretch(1);actions.addWidget(self.export_button);self.handoff.content.addLayout(actions)
         yield
         self.recognition=QWidget();recognition=QVBoxLayout(self.recognition);set_margins(recognition,'flat');
         yield
-        self.patterns=TextField(dialog.config.external_ocr_patterns);recognition.addWidget(QLabel('Ergebnisnamen'));recognition.addWidget(self.patterns)
+        self.patterns=TextField(dialog.config.external_ocr_patterns);recognition.addWidget(QLabel(ExchangeTexts.tr("Result names")));recognition.addWidget(self.patterns)
         yield
-        self.recursive=CheckBox('Unterordner der Rückgabe mit durchsuchen');self.recursive.setChecked(dialog.config.external_ocr_recursive);recognition.addWidget(self.recursive)
+        self.recursive=CheckBox(ExchangeTexts.tr("Also search subfolders of the return folder"));self.recursive.setChecked(dialog.config.external_ocr_recursive);recognition.addWidget(self.recursive)
         yield
-        self.recognition_example=ExampleBox('Rechnung.pdf → Rechnung_OCR.pdf');recognition.addWidget(self.recognition_example)
+        self.recognition_example=ExampleBox(recognition_example(example_source()),prefix=ExchangeTexts.tr("Example:"));recognition.addWidget(self.recognition_example)
         yield
-        self.recognition_status=QLabel('Standard aus den Einstellungen');recognition.addWidget(self.recognition_status);reset=Button('Standard wiederherstellen');reset.clicked.connect(self.reset_recognition);recognition.addWidget(reset);self.program.content.addWidget(self.recognition)
+        self.recognition_status=QLabel(ExchangeTexts.tr("Default from the settings"));recognition.addWidget(self.recognition_status);reset=Button(ExchangeTexts.tr("Restore default"));reset.clicked.connect(self.reset_recognition);recognition.addWidget(reset);self.program.content.addWidget(self.recognition)
         yield
         from .abbyy_task_form import AbbyyTaskForm
         self.task_summary=StatusDot();self.program.content.addWidget(self.task_summary)
         yield
         disclosure=QWidget();disclosure_layout=QVBoxLayout(disclosure);set_margins(disclosure_layout,'flat');self.task_disclosure=disclosure;self.task_form=AbbyyTaskForm();self.task_form.hide()
         yield
-        self.task_link=LinkButton('Alle Angaben der Aufgabe');self.task_link.setProperty('navigation',True);font=self.task_link.font();font.setPixelSize(12);self.task_link.setFont(font);disclosure_layout.addWidget(self.task_link);disclosure_layout.addWidget(self.task_form)
+        self.task_link=LinkButton(ExchangeTexts.tr("All details of the task"));self.task_link.setProperty('navigation',True);font=self.task_link.font();font.setPixelSize(12);self.task_link.setFont(font);disclosure_layout.addWidget(self.task_link);disclosure_layout.addWidget(self.task_form)
         yield
         self.task_link.clicked.connect(self.toggle_task);self.program.content.addWidget(disclosure)
         yield
         self.program.content.addStretch(1)
         yield
-        self.return_progress=StatusDot('neutral','0 von 0 zurück, App prüft jede Minute');relative_font(self.return_progress,bold=True);self.return_progress.setWordWrap(True);self.program.content.addWidget(self.return_progress)
+        self.return_progress=StatusDot('neutral',ExchangeTexts.tr("0 of 0 returned, the app checks every minute"));relative_font(self.return_progress,bold=True);self.return_progress.setWordWrap(True);self.program.content.addWidget(self.return_progress)
         yield
         self.abbyy_progress = ProgressBar(text=True)
         self.program.content.addWidget(self.abbyy_progress)
         buttons = QHBoxLayout()
-        self.check_now = Button('Jetzt prüfen')
+        self.check_now = Button(ExchangeTexts.tr("Check now"))
         self.check_now.clicked.connect(self.poll)
         buttons.addWidget(self.check_now)
-        returned=Button('Rückgabe öffnen');returned.clicked.connect(self.open_return)
+        returned=Button(ExchangeTexts.tr("Open return"));returned.clicked.connect(self.open_return)
         buttons.addWidget(returned)
         self.program.content.addLayout(buttons)
         yield
@@ -161,19 +195,19 @@ class ExchangePanel(QWidget):
         yield
         self.compression_warning=Hint(tone='warning');self.placement.forms['replace'].layout().addWidget(self.compression_warning);self.compression_warning.hide()
         yield
-        self.destination=Choice(parent=self);self.destination.addItem('Neben dem Original',False);self.destination.addItem('Original ersetzen',True);self.destination.hide()
+        self.destination=Choice(parent=self);self.destination.addItem(ExchangeTexts.tr("Next to the original"),False);self.destination.addItem(ExchangeTexts.tr("Replace original"),True);self.destination.hide()
         yield
-        self.auto_file=CheckBox('Fertige automatisch ablegen');self.auto_file.setChecked(True);auto_row=QHBoxLayout();auto_row.addWidget(self.auto_file)
+        self.auto_file=CheckBox(ExchangeTexts.tr("File finished results automatically"));self.auto_file.setChecked(True);auto_row=QHBoxLayout();auto_row.addWidget(self.auto_file)
         yield
-        self.auto_reason=Hint('nie beim Ersetzen');auto_row.addWidget(self.auto_reason);auto_row.addStretch(1);self.filing.content.addLayout(auto_row)
+        self.auto_reason=Hint(ExchangeTexts.tr("never when replacing"));auto_row.addWidget(self.auto_reason);auto_row.addStretch(1);self.filing.content.addLayout(auto_row)
         yield
         self.recycle_original=self.placement.backup;self.recycle_reason=QLabel();self.recycle_reason.hide()
         yield
         self.filing.content.addStretch(1)
         yield
-        self.import_button=Button('Ergebnisse ablegen (0)');self.import_button.set_primary(True);self.import_button.setProperty('workflowPrimary',True);self.import_button.clicked.connect(self.import_results);self.filing.content.addWidget(ButtonRow(primary=self.import_button,reason=False))
+        self.import_button=Button(ExchangeTexts.tr("File results (0)"));self.import_button.set_primary(True);self.import_button.setProperty('workflowPrimary',True);self.import_button.clicked.connect(self.import_results);self.filing.content.addWidget(ButtonRow(primary=self.import_button,reason=False))
         yield
-        self.table=TableWidget(0,4,fill=3,key='ocr-exchange');self.table.setProperty('fillColumn',3);self.table.setShowGrid(False);self.table.setWordWrap(False);self.table.verticalHeader().setMinimumSectionSize(34);self.table.setTextElideMode(Qt.TextElideMode.ElideMiddle);self.table.setHorizontalHeaderLabels(['Datei','1 Übergeben','2 Zustand','3 Ablage']);self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers);layout.addWidget(self.table);self.table.hide()
+        self.table=TableWidget(0,4,fill=3,key='ocr-exchange');self.table.setProperty('fillColumn',3);self.table.setShowGrid(False);self.table.setWordWrap(False);self.table.verticalHeader().setMinimumSectionSize(34);self.table.setTextElideMode(Qt.TextElideMode.ElideMiddle);self.table.setHorizontalHeaderLabels([ExchangeTexts.tr("File"),ExchangeTexts.tr("1 Handed off"),ExchangeTexts.tr("2 State"),ExchangeTexts.tr("3 Filing")]);self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers);layout.addWidget(self.table);self.table.hide()
         yield
         self.status=QLabel();self.status.setWordWrap(True);layout.addWidget(self.status)
         yield
@@ -218,7 +252,7 @@ class ExchangePanel(QWidget):
         from PySide6.QtCore import QTimer
         QTimer.singleShot(0,self.dialog,self.dialog.fit_steps)
     def toggle_task(self):
-        expanded=self.task_form.isHidden();self.task_form.setVisible(expanded);self.task_link.setText('Angaben ausblenden' if expanded else 'Alle Angaben der Aufgabe')
+        expanded=self.task_form.isHidden();self.task_form.setVisible(expanded);self.task_link.setText(ExchangeTexts.tr("Hide details") if expanded else ExchangeTexts.tr("All details of the task"))
         self.dialog.fit_steps()
     def poll_task_changes(self):
         if self.stopped or not self.dialog.isVisible() or getattr(self,'_task_polling',False):return
@@ -246,8 +280,8 @@ class ExchangePanel(QWidget):
             default=self.dialog.config.abbyy_task_name
             if default not in new:default=next((task.name for task in new.values() if task.ready),'')
             self.method.blockSignals(True);self.method.clear()
-            for task in new.values():self.method.addItem('ABBYY Hot Folder: '+task.name+(' (Standard)' if task.name==default else ''),task.name)
-            self.method.addItem('Anderes Programm','other');key=selected if selected=='other' or selected in new else default or 'other';self.method.setCurrentIndex(max(0,self.method.findData(key)));self.method.blockSignals(False);self.method_changed()
+            for task in new.values():self.method.addItem(task_caption(task.name,task.name==default),task.name)
+            self.method.addItem(ExchangeTexts.tr("Other program"),'other');key=selected if selected=='other' or selected in new else default or 'other';self.method.setCurrentIndex(max(0,self.method.findData(key)));self.method.blockSignals(False);self.method_changed()
             from PySide6.QtCore import QTimer
             QTimer.singleShot(0,self.dialog,self.dialog.fit_steps)
             self.poll_task_changes()
@@ -257,7 +291,7 @@ class ExchangePanel(QWidget):
         self.result_folder.setText(self.dialog.config.external_ocr_result_directory);self.patterns.setText(self.dialog.config.external_ocr_patterns);self.recursive.setChecked(self.dialog.config.external_ocr_recursive)
     def recognition_changed(self,*args):
         changed=(self.result_folder.text()!=self.dialog.config.external_ocr_result_directory or self.patterns.text()!=self.dialog.config.external_ocr_patterns or self.recursive.isChecked()!=self.dialog.config.external_ocr_recursive)
-        self.recognition_status.setText('Für diesen Auftrag geändert' if changed else 'Standard aus den Einstellungen')
+        self.recognition_status.setText(ExchangeTexts.tr("Changed for this job") if changed else ExchangeTexts.tr("Default from the settings"))
 
     @Slot(int)
     def destination_changed(self, _index):
@@ -275,7 +309,7 @@ class ExchangePanel(QWidget):
     def open_return(self):
         from .. import external
         try:external.open_file(self.folders()[1])
-        except (OSError,ConfigurationError):self.status.setText('Rückgabeordner konnte nicht geöffnet werden.')
+        except (OSError,ConfigurationError):self.status.setText(ExchangeTexts.tr("The return folder could not be opened."))
     def eventFilter(self,watched,event):
         from PySide6.QtCore import QEvent,QTimer
         if event.type()==QEvent.Type.Show and self.dialog.__dict__.get('_build_complete',True):
@@ -297,19 +331,26 @@ class ExchangePanel(QWidget):
         task=self.tasks.get(self.method.currentData())
         self.task_disclosure.setVisible(task is not None);self.recognition.setVisible(task is None)
         if task:self.present_task(task)
-        self.program.set_title('ABBYY FineReader' if task else 'Anderes Programm');self.flat_note.setVisible(task is not None);self.task_summary.setVisible(task is not None);self.recognition_heading.setVisible(task is None)
-        self.folder_titles[0].setText('Übergabeordner (Eingang der ABBYY-Aufgabe)' if task else 'Übergabeordner');self.folder_titles[1].setText('Rückgabeordner (Ausgabe der ABBYY-Aufgabe)' if task else 'Rückgabeordner')
+        self.program.set_title('ABBYY FineReader' if task else ExchangeTexts.tr("Other program"));self.flat_note.setVisible(task is not None);self.task_summary.setVisible(task is not None);self.recognition_heading.setVisible(task is None)
+        self.folder_titles[0].setText(ExchangeTexts.tr("Handoff folder (inbox of the ABBYY task)") if task else ExchangeTexts.tr("Handoff folder"))
+        self.folder_titles[1].setText(ExchangeTexts.tr("Return folder (output of the ABBYY task)") if task else ExchangeTexts.tr("Return folder"))
         self.structure.setVisible(task is None)
         if self.structure_label:self.structure_label.setVisible(task is None)
         for (editor,choose,label),value in zip(self.folder_labels,(task.incoming,task.outgoing) if task else ('','')):
             editor.setVisible(task is None);choose.setVisible(task is None);label.setVisible(task is not None);label.status_dot.setVisible(task is not None);label.setText(value)
         self.refresh()
+        # The cards have fixed heights; other task texts can need more lines.
+        QTimer.singleShot(0,self.dialog,self.dialog.fit_steps)
     def present_task(self,task):
         from .abbyy_task_form import checked_usage
         info=getattr(getattr(self.dialog.parentWidget(),'tool_updates',None),'states',{}).get('abbyy')
         count=sum(row.state=='warning' for row in __import__('document_search.ocr.abbyy_tasks',fromlist=['task_details']).task_details(task))
-        self.task_summary.set_state('ready' if task.ready else 'error',('Aufgabe ohne Fehler' if task.ready else 'Aufgabe mit Fehler')+' · '+str(count)+(' Hinweis' if count==1 else ' Hinweise'))
-        self.compression_warning.setText('Die ABBYY-Aufgabe nutzt '+('MRC-Kompression' if task.mrc else 'verlustbehaftete JPEG-Kompression')+'; Bilder im Ergebnis können schwächer aussehen als im Original.')
+        summary=(ExchangeTexts.tr("Task without errors · %n hint(s)","",count) if task.ready
+                 else ExchangeTexts.tr("Task with errors · %n hint(s)","",count))
+        self.task_summary.set_state('ready' if task.ready else 'error',summary)
+        self.compression_warning.setText(
+            ExchangeTexts.tr("The ABBYY task uses MRC compression; images in the result can look weaker than in the original.") if task.mrc
+            else ExchangeTexts.tr("The ABBYY task uses lossy JPEG compression; images in the result can look weaker than in the original."))
         self.task_form.present(task,used=checked_usage(info),reserve=self.dialog.config.abbyy_page_reserve,replacing=bool(self.destination.currentData()),summary_error=info.message if info and info.status=='Fehler' else '')
     def choose(self,editor,title):
         value=QFileDialog.getExistingDirectory(self,title,editor.text())
@@ -324,27 +365,33 @@ class ExchangePanel(QWidget):
     def refresh(self):
         busy=self.dialog.worker is not None or self.poll_worker is not None
         handed=bool(self.dialog.model.marked_results()) and all(str(row.path) in self.exported_paths for row in self.dialog.model.marked_results())
-        set_enabled(self.export_button,bool(self.dialog.model.marked_results()) and not busy and not handed,'Bereits übergeben.' if handed else 'Zuerst PDFs markieren oder die laufende Erkennung abwarten.')
+        set_enabled(self.export_button,bool(self.dialog.model.marked_results()) and not busy and not handed,ExchangeTexts.tr("Already handed off.") if handed else ExchangeTexts.tr("First mark PDFs or wait for the running recognition."))
         task=self.tasks.get(self.method.currentData())
         self.compression_warning.setVisible(bool(task and task.lossy and self.destination.currentData()))
         if task:self.present_task(task)
         ready=[row for row in self.rows if row.status=='ready']
-        set_enabled(self.import_button,bool(ready) and not busy and not self.placement.error.text(),'Wartet auf ein geprüftes Ergebnis. Die App erkennt neue PDFs automatisch.')
-        self.export_button.setText(('An ABBYY übergeben' if task else 'In Übergabeordner kopieren')+('' if handed else f' ({len(self.dialog.model.marked_results())} PDFs)'))
-        # Runde S-a1 (3): Haken als Symbol des Baukastens statt „✓“ (keine Ersatzschrift unter Windows).
+        set_enabled(self.import_button,bool(ready) and not busy and not self.placement.error.text(),ExchangeTexts.tr("Waiting for a checked result. The app recognizes new PDFs automatically."))
+        if handed:
+            caption=ExchangeTexts.tr("Hand off to ABBYY") if task else ExchangeTexts.tr("Copy to handoff folder")
+        else:
+            #: German keeps "PDFs" for every count.
+            caption=(ExchangeTexts.tr("Hand off to ABBYY (%n PDF(s))","",len(self.dialog.model.marked_results())) if task
+                     else ExchangeTexts.tr("Copy to handoff folder (%n PDF(s))","",len(self.dialog.model.marked_results())))
+        self.export_button.setText(caption)
+        # Round S-a1 (3): check mark as a kit icon instead of a text glyph (no fallback font on Windows).
         from .kit import icons
         from PySide6.QtGui import QIcon
         self.export_button.setIcon(icons.icon('check',self.export_button) if handed else QIcon())
-        self.import_button.setText(f'Ergebnisse ablegen ({len(ready)})')
-        returned=len(ready)+len(self.completed_rows);total=max(len(self.rows)+len(self.completed_rows),sum(job.get('count',0) for job in self.jobs));self.return_progress.set_state('ready' if total and returned==total else 'warning' if returned else 'neutral',f'{returned} von {total} zurück, App prüft jede Minute')
+        self.import_button.setText(ExchangeTexts.tr("File results (%1)").replace('%1',str(len(ready))))
+        returned=len(ready)+len(self.completed_rows);total=max(len(self.rows)+len(self.completed_rows),sum(job.get('count',0) for job in self.jobs));self.return_progress.set_state('ready' if total and returned==total else 'warning' if returned else 'neutral',ExchangeTexts.tr("%1 of %2 returned, the app checks every minute").replace('%2',str(total)).replace('%1',str(returned)))
         self.abbyy_progress.setRange(0, max(total, 1))
         self.abbyy_progress.setValue(returned)
-        self.abbyy_progress.setFormat(f'{returned} von {total} zurück')
-        set_enabled(self.check_now, not busy, 'Eine Prüfung läuft bereits.')
+        self.abbyy_progress.setFormat(ExchangeTexts.tr("%1 of %2 returned").replace('%2',str(total)).replace('%1',str(returned)))
+        set_enabled(self.check_now, not busy, ExchangeTexts.tr("A check is already running."))
         marked=self.dialog.model.marked_results()
-        source=Path(marked[0].path) if marked else Path('Rechnung.pdf')
+        source=Path(marked[0].path) if marked else example_source()
         if self.placement.source!=source:self.placement.set_source(source,tuple(self.dialog.roots.item(i).text() for i in range(self.dialog.roots.count())))
-        self.recognition_example.set_text(str(source)+' → '+str(source.with_name(source.stem+'_OCR.pdf')))
+        self.recognition_example.set_text(recognition_example(source))
         replacing=bool(self.destination.currentData())
         if replacing:
             from .replacement_policy import show_backup_description
@@ -354,7 +401,7 @@ class ExchangePanel(QWidget):
         dialog=self.dialog
         if dialog.worker or self.poll_worker:return
         task=ExchangeThread(self.store_path,operation,message,dialog);dialog.worker=task
-        task.completed.connect(completed);task.ended.connect(dialog.status.setText);task.progress.connect(dialog.receive_ocr)
+        task.completed.connect(completed);task.ended.connect(lambda message:dialog.status.setText(message_text(message)));task.progress.connect(dialog.receive_ocr)
         task.finished.connect(dialog.on_worker_finished);task.finished.connect(self.refresh)
         if show_results:
             dialog.run_results.begin()
@@ -362,8 +409,8 @@ class ExchangePanel(QWidget):
         from PySide6.QtCore import QTimer
         task.finished.connect(lambda:QTimer.singleShot(0,self,self.poll))
         dialog.progress.show();dialog.progress.setRange(0,0);dialog.cancel.show();set_enabled(dialog.cancel,True)
-        for control in (dialog.start,dialog.add,dialog.remove,dialog.smb,dialog.csv,dialog.ocr_controls):set_enabled(control,False,'Ein externer Auftrag läuft.')
-        self.refresh();dialog.status.setText('Externer Auftrag läuft …');task.start()
+        for control in (dialog.start,dialog.add,dialog.remove,dialog.smb,dialog.csv,dialog.ocr_controls):set_enabled(control,False,ExchangeTexts.tr("An external job is running."))
+        self.refresh();dialog.status.setText(ExchangeTexts.tr("External job running …"));task.start()
     def write_scope(self):
         from ..drive.account_writes import write_checker
 
@@ -383,7 +430,7 @@ class ExchangePanel(QWidget):
             skipped = tuple(row for row in rows if row.unreadable or row.mismatch)
             for count, row in enumerate(skipped, 1):
                 dialog.receive_ocr(count, len(rows), OcrResult(
-                    row.path, status='skipped', message='Übersprungen: Text nicht lesbar, Tesseract wählen'))
+                    row.path, status='skipped', message=ExchangeTexts.tr("Skipped: text not readable, choose Tesseract")))
             rows = tuple(row for row in rows if not (row.unreadable or row.mismatch))
             if not rows:
                 return
@@ -395,7 +442,7 @@ class ExchangePanel(QWidget):
             if task:
                 from ..ocr.abbyy_tasks import read_task
                 current=read_task(task.file)
-                if not current.ready or current.digest!=task.digest:raise ConfigurationError('Die gewählte Hot-Folder-Aufgabe wurde geändert. Unter Programme und Updates erneut auswählen.')
+                if not current.ready or current.digest!=task.digest:raise AuditConfigurationError('task_changed')
                 from ..ocr.abbyy_usage import Usage
                 usage=Usage(self.store_path.parent);stamp=usage.reserve(sum(row.pages for row in rows),dialog.config.abbyy_page_reserve,event)
             try:return store.export(rows,directory,event,structure=structure,roots=roots,allow_smb=smb,result_directory=results,patterns=self.patterns.text(),recursive=self.recursive.isChecked(),abbyy=bool(task),
@@ -404,8 +451,8 @@ class ExchangePanel(QWidget):
                 if usage:usage.settle(stamp,0)
                 raise
         def done(job):
-            self.exported_paths.update(str(row.path) for row in rows);self.auto_file.setChecked(not bool(self.destination.currentData()));self.reload_jobs();self.status.setText(f"{job['count']} PDFs exportiert. Ergebnisse werden automatisch erkannt.")
-        self.start(operation,'Export abgeschlossen. Ergebnisse werden automatisch erkannt.',done)
+            self.exported_paths.update(str(row.path) for row in rows);self.auto_file.setChecked(not bool(self.destination.currentData()));self.reload_jobs();self.status.setText(ExchangeTexts.tr("%1 PDFs exported. Results are recognized automatically.").replace('%1',str(job['count'])))
+        self.start(operation,ExchangeTexts.tr("Export complete. Results are recognized automatically."),done)
     def poll(self):
         if self.stopped or not self.dialog.isVisible() or self.dialog.worker or self.poll_worker:return
         self.reload_jobs()
@@ -413,7 +460,7 @@ class ExchangePanel(QWidget):
         abbyy_folders = {Path(task.incoming) for task in self.tasks.values() if task.incoming}
         task=ExchangeThread(self.store_path,lambda store,event,progress:store.inspect_all(event, abbyy_folders=abbyy_folders),'',self)
         self.poll_worker=task;task.completed.connect(self.show_rows)
-        task.ended.connect(lambda text:self.status.setText(text) if text else None)
+        task.ended.connect(lambda message:self.status.setText(message_text(message)) if message else None)
         task.finished.connect(self.poll_finished);self.refresh();task.start()
     def poll_finished(self):
         task=self.poll_worker;self.poll_worker=None
@@ -431,16 +478,17 @@ class ExchangePanel(QWidget):
         completed={(row.job,row.source):row for row in self.completed_rows}
         completed.update({(row.job,row.source):row for row in rows if row.status=='imported'})
         self.completed_rows=list(completed.values());self.rows=tuple(row for row in rows if row.status!='imported');all_rows=(*self.completed_rows,*self.rows);self.table.setRowCount(len(all_rows));self.table.setVisible(bool(all_rows));self.table.setMaximumHeight(self.table.horizontalHeader().height()+max(1,min(8,len(all_rows)))*max(34,self.table.fontMetrics().lineSpacing()+16)+8)
+        labels=exchange_labels()
         for index,row in enumerate(all_rows):
-            level,label=LABELS[row.status]
+            level,label=labels[row.status]
             if row.status == 'unchanged' and self.method.currentData() != 'other':
-                label = 'wartet im Eingang'
+                label = labels['waiting'][1]
             if self.method.currentData() != 'other' or getattr(row, 'abbyy', False):
-                label = {'ready': 'zurück', 'imported': 'zurück', 'error': 'Fehler',
-                         'conflict': 'Fehler'}.get(row.status, label)
+                label = {'ready': ExchangeTexts.tr("returned"), 'imported': ExchangeTexts.tr("returned"), 'error': ExchangeTexts.tr("Error"),
+                         'conflict': ExchangeTexts.tr("Error")}.get(row.status, label)
             try:date=datetime.fromisoformat(row.exported_at).astimezone().strftime('%d.%m. %H:%M')
             except ValueError:date='–'
-            filing=row.result or row.message if row.status=='imported' else 'wartet auf „Ergebnisse ablegen“' if row.status=='ready' else row.message if row.status in {'error','conflict'} else ''
+            filing=row.result or row.message if row.status=='imported' else ExchangeTexts.tr("waiting for “File results”") if row.status=='ready' else row.message if row.status in {'error','conflict'} else ''
             for column,value in enumerate((row.name,date,label,filing)):
                 item=QTableWidgetItem(value);item.setToolTip(row.source+'\n'+row.message);self.table.setItem(index,column,item)
                 if column==2:item.setData(STATE_ROLE,'ready' if row.status=='ready' else 'warning')
@@ -460,9 +508,9 @@ class ExchangePanel(QWidget):
         from .ocr_decision import ocr_decision, permissions_for, protected_file
         protected = tuple(row.original for row in ready if row.original and protected_file(row.original))
         if protected or replace_source:
-            text = (f'{len(ready)} Originale ersetzen? Die Originale bleiben im Papierkorb '
-                    'oder als .bak-Sicherung neben der Datei erhalten.') if replace_source else ''
-            decision = ocr_decision(self, protected=protected, confirmation=text, accept='Ergebnisse ablegen',
+            text = ExchangeTexts.tr("Replace %1 originals? The originals are kept in the recycle bin "
+                                    "or as a .bak backup next to the file.").replace('%1', str(len(ready))) if replace_source else ''
+            decision = ocr_decision(self, protected=protected, confirmation=text, accept=ExchangeTexts.tr("File results"),
                                     attachment_files=sum(bool(row.original and row.original.attachments) for row in ready),
                                     replacing=replace_source)
             accepted = decision.exec() == decision.DialogCode.Accepted
@@ -495,8 +543,8 @@ class ExchangePanel(QWidget):
                     row=next((row for row in ready if row.source==result.source),None)
                     if row:self.completed_rows.append(replace(row,status='imported',message=result.output,result=result.output))
             self.show_rows(());self.reload_jobs()
-        self.start(operation,'Externe OCR übernommen. Austauschdateien wurden entfernt.',done,show_results=True)
+        self.start(operation,ExchangeTexts.tr("External OCR taken over. Exchange files were removed."),done,show_results=True)
     def open_export(self):
         from .. import external
         try:external.open_file(self.folders()[0])
-        except (OSError,ConfigurationError):self.status.setText('Exportordner konnte nicht geöffnet werden.')
+        except (OSError,ConfigurationError):self.status.setText(ExchangeTexts.tr("The export folder could not be opened."))

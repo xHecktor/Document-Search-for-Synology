@@ -932,20 +932,26 @@ def pdf_audit_texts(*, inspect=None, own=None):
 
 # Paths, names and values of the synthetic fixtures. Everything else must come
 # from the catalogue: in the pseudo-language it is enclosed in brackets.
+# Values of the invented test data and the PDF metadata of the preview, not interface texts.
+_SAMPLE_VALUES = {"synthetic", "PDF", "pypdf"}
 _FIXTURE_TEXT = re.compile(
-    r"(?:\[[a-z ]+\]|\[path\][\w./ -]*|/synthetic/[\w./-]*|[\w.-]+\.(?:pdf|csv|json|bak|xml)|"
+    r"(?:\[[a-z ]+\]|\[path\][\w./ -]*|/synthetic/[\w./-]*|\s*[\w.-]*\.(?:pdf|csv|json|bak|xml)|stage:|"
     r"Tesseract|PaddleOCR|OCRmyPDF|ABBYY(?: FineReader)?|_?OCR\b|PDF/A|"
-    r"Synthetic task|Second task|synthetic-absent|\*_synthetic\.pdf|"
+    r"Synthetic task|Second task|synthetic-absent|\*_synthetic\.pdf|(?<![\w-])synthetic(?![\w-])|(?<!\w)(?:deu|eng)(?!\w)|\{name\}[^;]*;?|"
     r"[\d\s/%,.:·—–×()\[\]+-]+|\d+ (?:s|min|h)|→|➔)"
 )
 _BRACKETED = re.compile(r"\[[^\[\]]*\]")
+# Replacements of the snapshot ([path]/…, [date], [size]); removed before the pseudo brackets.
+_PLACEHOLDER = re.compile(r"\[path\][\w./ -]*|\[[a-z ]+\]")
 
 
 def pseudo_defects(states):
     missing = {}
     for state, texts in states.items():
         for key, text in texts.items():
-            remaining = text
+            if text in _SAMPLE_VALUES:
+                continue
+            remaining = _PLACEHOLDER.sub("", text)
             while _BRACKETED.search(remaining):
                 remaining = _BRACKETED.sub("", remaining)
             remaining = _FIXTURE_TEXT.sub("", remaining)

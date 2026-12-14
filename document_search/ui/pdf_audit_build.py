@@ -1,13 +1,19 @@
 """Incremental construction of the PDF workspace; the dialog owns its state."""
+from PySide6.QtCore import QObject
+
 from .pdf_audit_dialog import (
     AuditCache, AuditModel, AuditProxy, Button, ButtonRow, CheckBox, Choice, FILE_COLUMN, KitButtonRow, KitForm, ListWidget, MARK_COLUMN, OcrStack, PROTECTION_COLUMN, ProgressBar, QAbstractItemView, QHBoxLayout, QLabel, QMenuBar, QSizePolicy, QTableView, QTimer, QVBoxLayout, QWidget, Qt, Reason, Segmented, Splitter, StepCard, Table, set_enabled, set_margins, tokens
 )
 
 
+class AuditBuildTexts(QObject):
+    pass
+
+
 def build(self,cache_path,settings,parent,config):
     # AuditState already exists when the shell is returned. Keep the same
     # object if a caller assigns an operation before requesting a control.
-    self.setWindowTitle("PDF-Prüfung und OCR")
+    self.setWindowTitle(AuditBuildTexts.tr("PDF check and OCR"))
     yield
     available = self.screen().availableGeometry()
     yield
@@ -30,7 +36,7 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.sections=[];pages=[];self._steps_initialized=False
     yield
-    for index,title in enumerate(('PDF-Dateien auswählen und prüfen','Prüfergebnisse auswählen','OCR')):
+    for index,title in enumerate((AuditBuildTexts.tr("Select and check PDF files"),AuditBuildTexts.tr("Select check results"),'OCR')):
         section=StepCard(index+1,title,collapsible=True,expanded=True)
         self.sections.append(section);pages.append(section.content)
         if index==1:
@@ -51,7 +57,7 @@ def build(self,cache_path,settings,parent,config):
     files, results, ocr = pages
     yield
     from .flow_layout import FlowLayout
-    hint = QLabel("Ordner für die PDF-Prüfung auswählen. Online-Platzhalter und Verknüpfungsordner werden nicht automatisch gelesen.")
+    hint = QLabel(AuditBuildTexts.tr("Choose folders for the PDF check. Online placeholders and linked folders are not read automatically."))
     yield
     hint.setWordWrap(True)
     yield
@@ -70,9 +76,9 @@ def build(self,cache_path,settings,parent,config):
     yield
     row = FlowLayout(spacing=6)
     yield
-    self.add = Button("Ordner hinzufügen")
+    self.add = Button(AuditBuildTexts.tr("Add folder"))
     yield
-    self.remove = Button("Ordner entfernen")
+    self.remove = Button(AuditBuildTexts.tr("Remove folder"))
     yield
     self.add.clicked.connect(self.choose_root)
     yield
@@ -84,22 +90,23 @@ def build(self,cache_path,settings,parent,config):
     yield
     files.addLayout(row);source_buttons=row
     yield
-    self.smb = CheckBox("SMB-Dateien ausdrücklich mitprüfen")
+    self.smb = CheckBox(AuditBuildTexts.tr("Explicitly include SMB files in the check"))
     yield
-    self.smb.setToolTip("Liest Netzwerkdateien nacheinander; kann vollständige PDF-Dateien übertragen.")
+    self.smb.setToolTip(AuditBuildTexts.tr("Reads network files one after the other; can transfer complete PDF files."))
     yield
     files.addWidget(self.smb)
     yield
-    cache_hint = QLabel("Prüfergebnisse werden lokal gespeichert, ohne Dokumenttext oder Kennwörter. "
-                        "Eine neue Prüfung verwendet unveränderte Einzelprüfungen erneut. "
-                        "Der letzte gespeicherte Stand lässt sich auch ohne erneutes Lesen der PDFs öffnen. "
-                        "Es werden bis zu 25.000 Ergebnisse / 32 MiB gespeichert; CSV exportiert die gesamte Liste.")
+    cache_hint = QLabel(AuditBuildTexts.tr(
+        "Check results are saved locally, without document text or passwords. "
+        "A new check reuses unchanged single checks. "
+        "The last saved state can also be opened without reading the PDFs again. "
+        "Up to 25,000 results / 32 MiB are saved; CSV exports the whole list."))
     yield
     cache_hint.setWordWrap(True)
     yield
-    cache_hint.setText("Prüfstände werden lokal gespeichert · bis zu 25.000 Ergebnisse")
+    cache_hint.setText(AuditBuildTexts.tr("Check states are saved locally · up to 25,000 results"))
     yield
-    cache_hint.setToolTip("Ohne Dokumenttext oder Kennwörter. Letzte Prüfung laden liest keine PDF-Dateien. Gespeicherte Ergebnisse können veraltet sein; CSV exportiert die gesamte aktuelle Liste.")
+    cache_hint.setToolTip(AuditBuildTexts.tr("Without document text or passwords. Loading the last check reads no PDF files. Saved results can be outdated; CSV exports the whole current list."))
     yield
     files.addWidget(cache_hint)
     yield
@@ -108,9 +115,9 @@ def build(self,cache_path,settings,parent,config):
     from .kit import SplitButton
     from PySide6.QtWidgets import QMenu
     options = QMenu(self)
-    options.addAction('PDFs prüfen', self.begin)
-    options.addAction('Gründlich prüfen (langsamer)', lambda: self.auditScan.begin_thorough())
-    self.start = SplitButton('search', 'PDFs prüfen', options, primary=True)
+    options.addAction(AuditBuildTexts.tr("Check PDFs"), self.begin)
+    options.addAction(AuditBuildTexts.tr("Check thoroughly (slower)"), lambda: self.auditScan.begin_thorough())
+    self.start = SplitButton('search', AuditBuildTexts.tr("Check PDFs"), options, primary=True)
     yield
     row.addWidget(self.start)
     yield
@@ -133,7 +140,7 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.result_count = self.sections[1].summary_label
     yield
-    self.result_count.setText("Noch keine Prüfergebnisse")
+    self.result_count.setText(AuditBuildTexts.tr("No check results yet"))
     yield
     self.model = AuditModel(self)
     yield
@@ -180,11 +187,11 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.table.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
     yield
-    self.mark_all=Button('Alle angezeigten markieren')
+    self.mark_all=Button(AuditBuildTexts.tr("Mark all shown"))
     self.mark_all.clicked.connect(lambda:self.mark_visible(True))
-    self.mark_selected=Button('Gewählte markieren')
+    self.mark_selected=Button(AuditBuildTexts.tr("Mark selected"))
     self.mark_selected.clicked.connect(lambda:self.mark_selection(True))
-    self.unmark=Button('Markierung entfernen')
+    self.unmark=Button(AuditBuildTexts.tr("Remove mark"))
     self.unmark.clicked.connect(lambda:self.mark_selection(False))
     from .pdf_audit_run_results import RunResults
     self.run_results=RunResults(self)
@@ -209,9 +216,9 @@ def build(self,cache_path,settings,parent,config):
     self.page_preview=AuditPreview(self,deferred=True,parent=self.result_splitter)
     yield from self.page_preview.build_steps()
     yield
-    view_menu = self.preview_menu_bar.addMenu('Ansicht')
+    view_menu = self.preview_menu_bar.addMenu(AuditBuildTexts.tr("View"))
     self.view_menu = view_menu
-    self.preview_action = view_menu.addAction('Vorschau')
+    self.preview_action = view_menu.addAction(AuditBuildTexts.tr("Preview"))
     self.preview_action.setCheckable(True)
     view_menu.addSeparator()
     toolbar_menu = view_menu.addMenu(self.page_preview.preview.tools.groups_menu)
@@ -244,18 +251,18 @@ def build(self,cache_path,settings,parent,config):
     internal=QVBoxLayout(self.internal_ocr);set_margins(internal,'flat')
     controls_row=QHBoxLayout();internal.addLayout(controls_row)
     self.ocr_controls=QWidget(self.internal_ocr);controls_row.addWidget(self.ocr_controls,1)
-    card=Section('Ablage',parent=self.internal_ocr);controls_row.addWidget(card,1)
+    card=Section(AuditBuildTexts.tr("Filing"),parent=self.internal_ocr);controls_row.addWidget(card,1)
     yield
     controls_layout=QVBoxLayout(self.ocr_controls);controls_layout.setContentsMargins(0,0,0,0);form=KitForm();controls_layout.addWidget(form)
     yield
     from .ocr_languages import OcrLanguages
     self.ocr_language=OcrLanguages(self.config.ocr_languages,parent=form,engine=self.config.ocr_engine)
-    self.ocr_language.setAccessibleName('OCR-Sprachen')
+    self.ocr_language.setAccessibleName(AuditBuildTexts.tr("OCR languages"))
     yield
     from ..ocr.engines import CHOICES
     self.ocr_engine=Choice()
     yield
-    self.ocr_engine.addItem("Voreinstellung verwenden",None)
+    self.ocr_engine.addItem(AuditBuildTexts.tr("Use default"),None)
     yield
     for label,value in CHOICES:self.ocr_engine.addItem(label,value)
     yield
@@ -269,11 +276,11 @@ def build(self,cache_path,settings,parent,config):
     if hasattr(self.parentWidget(),'tool_updates'):
         self.ocr_language.proof_requested.connect(lambda code:self.parentWidget().tool_updates.language_selected(self.ocr_engine.currentData() or self.config.ocr_engine,code))
     yield
-    form.add_row("OCR-Engine",self.ocr_engine)
+    form.add_row(AuditBuildTexts.tr("OCR engine"),self.ocr_engine)
     yield
     self.ocr_mode = Choice()
     yield
-    for label,value in (("Markierte Seiten ergänzen","auto"),("Vorhandene OCR neu erkennen","redo")):
+    for label,value in ((AuditBuildTexts.tr("Add to marked pages"),"auto"),(AuditBuildTexts.tr("Recognize existing OCR again"),"redo")):
         self.ocr_mode.addItem(label, value)
     yield
     self.ocr_mode.setCurrentIndex(self.ocr_mode.findData('redo' if self.config.ocr_default_mode=='redo' else 'auto'))
@@ -285,29 +292,29 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.ocr_destination = Choice()
     yield
-    self.ocr_destination.addItem("OCR-Kopie", False)
+    self.ocr_destination.addItem(AuditBuildTexts.tr("OCR copy"), False)
     yield
-    self.ocr_destination.addItem("Original ersetzen", True)
+    self.ocr_destination.addItem(AuditBuildTexts.tr("Replace original"), True)
     yield
-    form.add_row("OCR-Sprachen", self.ocr_language)
+    form.add_row(AuditBuildTexts.tr("OCR languages"), self.ocr_language)
     yield
     # hidden-adapter: Boolescher Zieladapter fuer vorhandene Auftragssignale; sichtbar ist das gemeinsame Ablageformular.
     self.ocr_destination.setParent(self);self.ocr_destination.hide()
     yield
-    self.ocr_mode.setToolTip('Vorhandene OCR neu erkennen: Die Textebene wird erneuert. Beim Ersetzen bleibt das Original im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.')
+    self.ocr_mode.setToolTip(AuditBuildTexts.tr("Recognize existing OCR again: the text layer is renewed. When replacing, the original is kept in the recycle bin or as a .bak backup next to the file."))
     yield
-    self.recycle_original=QLabel('Sicherung: Papierkorb')
+    self.recycle_original=QLabel(AuditBuildTexts.tr("Backup: recycle bin"))
     yield
     self.recycle_reason=QLabel();self.recycle_reason.setWordWrap(True)
     yield
     # hidden-adapter: Bestehende Ergebnisaktualisierungen schreiben diese Labels; den Sicherungssatz zeigt das Ablageformular.
     self.recycle_original.setParent(self);self.recycle_original.hide();self.recycle_reason.setParent(self);self.recycle_reason.hide()
     yield
-    self.ocr_mode._form_help=form.add_row("Textebene",self.ocr_mode,help_text=mode_help(self.ocr_mode.currentData())).help
+    self.ocr_mode._form_help=form.add_row(AuditBuildTexts.tr("Text layer"),self.ocr_mode,help_text=mode_help(self.ocr_mode.currentData())).help
     yield
-    self.ocr_rotate=CheckBox('Seitenausrichtung');self.ocr_rotate.setChecked(self.config.ocr_rotate_pages)
+    self.ocr_rotate=CheckBox(AuditBuildTexts.tr("Page orientation"));self.ocr_rotate.setChecked(self.config.ocr_rotate_pages)
     yield
-    self.ocr_deskew=CheckBox('Schräglage');self.ocr_deskew.setChecked(self.config.ocr_deskew)
+    self.ocr_deskew=CheckBox(AuditBuildTexts.tr("Skew"));self.ocr_deskew.setChecked(self.config.ocr_deskew)
     yield
     self.ocr_pdfa=CheckBox('PDF/A');self.ocr_pdfa.setChecked(self.config.ocr_pdfa)
     yield
@@ -323,11 +330,11 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.pdfa_reason=Reason((self.ocr_pdfa,));help_row.addWidget(self.pdfa_reason,1)
     yield
-    self.ghostscript_link=Button('Ghostscript einrichten');self.ghostscript_link.clicked.connect(self.setup_ghostscript)
+    self.ghostscript_link=Button(AuditBuildTexts.tr("Set up Ghostscript"));self.ghostscript_link.clicked.connect(self.setup_ghostscript)
     yield
     help_row.addWidget(self.ghostscript_link)
     yield
-    form.add_row('Verarbeitung',options)
+    form.add_row(AuditBuildTexts.tr("Processing"),options)
     yield
     for control in (self.ocr_rotate,self.ocr_deskew,self.ocr_pdfa):control.toggled.connect(self.refresh_option_summary)
     yield
@@ -343,7 +350,7 @@ def build(self,cache_path,settings,parent,config):
     self.refresh_option_summary()
     yield
 
-    self.ocr_button = Button("Markierte PDFs mit OCR verarbeiten …")
+    self.ocr_button = Button(AuditBuildTexts.tr("Process marked PDFs with OCR …"))
     yield
     self.ocr_button.set_primary(True);self.ocr_button.setProperty("workflowPrimary",True)
     yield
@@ -352,11 +359,11 @@ def build(self,cache_path,settings,parent,config):
     self.ocr_start_row = KitButtonRow([self.ocr_button])
     ocr.addWidget(self.ocr_start_row)
     yield
-    self.ocr_probe = Button("Programme prüfen")
+    self.ocr_probe = Button(AuditBuildTexts.tr("Check programs"))
     yield
     self.ocr_probe.clicked.connect(lambda: self.begin_ocr(probe_only=True))
     yield
-    self.ocr_setup = Button("Einrichtung …")
+    self.ocr_setup = Button(AuditBuildTexts.tr("Setup …"))
     yield
     self.ocr_setup.clicked.connect(self.setup_ocr)
     yield
@@ -369,15 +376,15 @@ def build(self,cache_path,settings,parent,config):
     ocr.addLayout(row)
     yield
 
-    self.clear = Button("Gespeicherte Prüfungen löschen")
+    self.clear = Button(AuditBuildTexts.tr("Delete saved checks"))
     yield
-    self.csv = Button("CSV exportieren")
+    self.csv = Button(AuditBuildTexts.tr("Export CSV"))
     yield
-    self.open_file = Button("Datei öffnen")
+    self.open_file = Button(AuditBuildTexts.tr("Open file"))
     yield
-    self.open_folder = Button("Ordner öffnen")
+    self.open_folder = Button(AuditBuildTexts.tr("Open folder"))
     yield
-    self.ocr_output = Button("OCR-Datei öffnen")
+    self.ocr_output = Button(AuditBuildTexts.tr("Open OCR file"))
     yield
     for button in (self.clear, self.csv, self.open_file, self.open_folder, self.ocr_output):
         # hidden-adapter: Aktionen werden in Abschnittsköpfe und Kontextmenüs einsortiert; frühe Elternzuordnung verhindert elternlose Fenster.
@@ -396,9 +403,9 @@ def build(self,cache_path,settings,parent,config):
     yield
     row=FlowLayout(spacing=6)
     yield
-    self.cancel = Button("Auftrag abbrechen")
+    self.cancel = Button(AuditBuildTexts.tr("Cancel job"))
     yield
-    set_enabled(self.cancel, False, 'Es läuft kein abbrechbarer Auftrag.')
+    set_enabled(self.cancel, False, AuditBuildTexts.tr("No job that can be cancelled is running."))
     yield
     self.cancel.clicked.connect(self.pause)
     yield
@@ -416,7 +423,7 @@ def build(self,cache_path,settings,parent,config):
     yield
     outer.addWidget(self.progress)
     yield
-    self.status = QLabel("Ordner wählen und prüfen oder die letzte Prüfung laden.")
+    self.status = QLabel(AuditBuildTexts.tr("Choose folders and check them, or load the last check."))
     yield
     self.status.setWordWrap(True)
     yield
@@ -484,7 +491,7 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.ocr_destination.currentIndexChanged.connect(self.show_details)
     yield
-    self.ocr_route=Segmented((('In dieser App','internal'),('Externes Programm','external')))
+    self.ocr_route=Segmented(((AuditBuildTexts.tr("In this app"),'internal'),(AuditBuildTexts.tr("External program"),'external')))
     yield
     ocr.insertWidget(0,self.ocr_route,0,Qt.AlignmentFlag.AlignLeft)
     yield
@@ -547,7 +554,7 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.result_height_handle=self.result_height_splitter.handle(1);self.result_height_handle.installEventFilter(self)
     yield
-    self.result_height_handle.setToolTip('Höhe von Schritt 2 ziehen · Doppelklick: Standard')
+    self.result_height_handle.setToolTip(AuditBuildTexts.tr("Drag the height of step 2 · Double-click: default"))
     yield
     self._height_drag=None;self.height_scroll_timer=QTimer(self);self.height_scroll_timer.setInterval(30);self.height_scroll_timer.timeout.connect(self.scroll_height_drag)
     yield

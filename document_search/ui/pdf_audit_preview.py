@@ -97,7 +97,7 @@ class AuditPreview(QWidget):
         yield
         trial.addWidget(self.trial_engine,1)
         yield
-        self.trial_button=Button(AuditPreviewTexts.tr("Trial recognition of this page"));trial.addWidget(self.trial_button)
+        self.trial_button=Button(AuditPreviewTexts.tr("Try OCR on this page"));trial.addWidget(self.trial_button)
         yield
         self.trial_button.clicked.connect(self.try_page)
         yield

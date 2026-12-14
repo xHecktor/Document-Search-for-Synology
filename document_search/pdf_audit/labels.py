@@ -100,6 +100,7 @@ def error_text(key):
         "trial_smb": PdfAuditLabelTexts.tr("SMB processing not confirmed."),
         "page_unreadable": PdfAuditLabelTexts.tr("Page not readable."),
         "page_format": PdfAuditLabelTexts.tr("Invalid page format."),
+        "task_changed": PdfAuditLabelTexts.tr("The selected Hot Folder task was changed. Select it again under Programs and updates."),
         "page_render": PdfAuditLabelTexts.tr("The page could not be rendered for the trial recognition."),
     }
     return texts.get(key, key)

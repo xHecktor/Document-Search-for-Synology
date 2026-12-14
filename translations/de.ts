@@ -65,6 +65,34 @@
     </message>
 </context>
 <context>
+    <name>AbbyyTaskFormTexts</name>
+    <message>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <comment>past participle: when the task file was read</comment>
+        <translation>Gelesen</translation>
+    </message>
+    <message>
+        <source>No task selected</source>
+        <translation>Keine Aufgabe gewählt</translation>
+    </message>
+    <message>
+        <source>No Hot Folder task selected</source>
+        <translation>Keine Hot-Folder-Aufgabe gewählt</translation>
+    </message>
+    <message>
+        <source>Reserve</source>
+        <translation>Reserve</translation>
+    </message>
+    <message>
+        <source>Other values of the task</source>
+        <translation>Weitere Werte der Aufgabe</translation>
+    </message>
+</context>
+<context>
     <name>AbbyyTaskTexts</name>
     <message>
         <source>Does not fit (%1)</source>
@@ -868,6 +896,201 @@
     </message>
 </context>
 <context>
+    <name>AuditBuildTexts</name>
+    <message>
+        <source>PDF check and OCR</source>
+        <translation>PDF-Prüfung und OCR</translation>
+    </message>
+    <message>
+        <source>Select and check PDF files</source>
+        <translation>PDF-Dateien auswählen und prüfen</translation>
+    </message>
+    <message>
+        <source>Select check results</source>
+        <translation>Prüfergebnisse auswählen</translation>
+    </message>
+    <message>
+        <source>Choose folders for the PDF check. Online placeholders and linked folders are not read automatically.</source>
+        <translation>Ordner für die PDF-Prüfung auswählen. Online-Platzhalter und Verknüpfungsordner werden nicht automatisch gelesen.</translation>
+    </message>
+    <message>
+        <source>Add folder</source>
+        <translation>Ordner hinzufügen</translation>
+    </message>
+    <message>
+        <source>Remove folder</source>
+        <translation>Ordner entfernen</translation>
+    </message>
+    <message>
+        <source>Explicitly include SMB files in the check</source>
+        <translation>SMB-Dateien ausdrücklich mitprüfen</translation>
+    </message>
+    <message>
+        <source>Reads network files one after the other; can transfer complete PDF files.</source>
+        <translation>Liest Netzwerkdateien nacheinander; kann vollständige PDF-Dateien übertragen.</translation>
+    </message>
+    <message>
+        <source>Check results are saved locally, without document text or passwords. A new check reuses unchanged single checks. The last saved state can also be opened without reading the PDFs again. Up to 25,000 results / 32 MiB are saved; CSV exports the whole list.</source>
+        <translation>Prüfergebnisse werden lokal gespeichert, ohne Dokumenttext oder Kennwörter. Eine neue Prüfung verwendet unveränderte Einzelprüfungen erneut. Der letzte gespeicherte Stand lässt sich auch ohne erneutes Lesen der PDFs öffnen. Es werden bis zu 25.000 Ergebnisse / 32 MiB gespeichert; CSV exportiert die gesamte Liste.</translation>
+    </message>
+    <message>
+        <source>Check states are saved locally · up to 25,000 results</source>
+        <translation>Prüfstände werden lokal gespeichert · bis zu 25.000 Ergebnisse</translation>
+    </message>
+    <message>
+        <source>Without document text or passwords. Loading the last check reads no PDF files. Saved results can be outdated; CSV exports the whole current list.</source>
+        <translation>Ohne Dokumenttext oder Kennwörter. Letzte Prüfung laden liest keine PDF-Dateien. Gespeicherte Ergebnisse können veraltet sein; CSV exportiert die gesamte aktuelle Liste.</translation>
+    </message>
+    <message>
+        <source>Check PDFs</source>
+        <translation>PDFs prüfen</translation>
+    </message>
+    <message>
+        <source>Check thoroughly (slower)</source>
+        <translation>Gründlich prüfen (langsamer)</translation>
+    </message>
+    <message>
+        <source>No check results yet</source>
+        <translation>Noch keine Prüfergebnisse</translation>
+    </message>
+    <message>
+        <source>Mark all shown</source>
+        <translation>Alle angezeigten markieren</translation>
+    </message>
+    <message>
+        <source>Mark selected</source>
+        <translation>Gewählte markieren</translation>
+    </message>
+    <message>
+        <source>Remove mark</source>
+        <translation>Markierung entfernen</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Ansicht</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Vorschau</translation>
+    </message>
+    <message>
+        <source>Filing</source>
+        <translation>Ablage</translation>
+    </message>
+    <message>
+        <source>OCR languages</source>
+        <translation>OCR-Sprachen</translation>
+    </message>
+    <message>
+        <source>Use default</source>
+        <translation>Voreinstellung verwenden</translation>
+    </message>
+    <message>
+        <source>OCR engine</source>
+        <translation>OCR-Engine</translation>
+    </message>
+    <message>
+        <source>Add to marked pages</source>
+        <translation>Markierte Seiten ergänzen</translation>
+    </message>
+    <message>
+        <source>Recognize existing OCR again</source>
+        <translation>Vorhandene OCR neu erkennen</translation>
+    </message>
+    <message>
+        <source>OCR copy</source>
+        <translation>OCR-Kopie</translation>
+    </message>
+    <message>
+        <source>Replace original</source>
+        <translation>Original ersetzen</translation>
+    </message>
+    <message>
+        <source>Recognize existing OCR again: the text layer is renewed. When replacing, the original is kept in the recycle bin or as a .bak backup next to the file.</source>
+        <translation>Vorhandene OCR neu erkennen: Die Textebene wird erneuert. Beim Ersetzen bleibt das Original im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.</translation>
+    </message>
+    <message>
+        <source>Backup: recycle bin</source>
+        <translation>Sicherung: Papierkorb</translation>
+    </message>
+    <message>
+        <source>Text layer</source>
+        <translation>Textebene</translation>
+    </message>
+    <message>
+        <source>Page orientation</source>
+        <translation>Seitenausrichtung</translation>
+    </message>
+    <message>
+        <source>Skew</source>
+        <translation>Schräglage</translation>
+    </message>
+    <message>
+        <source>Set up Ghostscript</source>
+        <translation>Ghostscript einrichten</translation>
+    </message>
+    <message>
+        <source>Processing</source>
+        <translation>Verarbeitung</translation>
+    </message>
+    <message>
+        <source>Process marked PDFs with OCR …</source>
+        <translation>Markierte PDFs mit OCR verarbeiten …</translation>
+    </message>
+    <message>
+        <source>Check programs</source>
+        <translation>Programme prüfen</translation>
+    </message>
+    <message>
+        <source>Setup …</source>
+        <translation>Einrichtung …</translation>
+    </message>
+    <message>
+        <source>Delete saved checks</source>
+        <translation>Gespeicherte Prüfungen löschen</translation>
+    </message>
+    <message>
+        <source>Export CSV</source>
+        <translation>CSV exportieren</translation>
+    </message>
+    <message>
+        <source>Open file</source>
+        <translation>Datei öffnen</translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation>Ordner öffnen</translation>
+    </message>
+    <message>
+        <source>Open OCR file</source>
+        <translation>OCR-Datei öffnen</translation>
+    </message>
+    <message>
+        <source>Cancel job</source>
+        <translation>Auftrag abbrechen</translation>
+    </message>
+    <message>
+        <source>No job that can be cancelled is running.</source>
+        <translation>Es läuft kein abbrechbarer Auftrag.</translation>
+    </message>
+    <message>
+        <source>Choose folders and check them, or load the last check.</source>
+        <translation>Ordner wählen und prüfen oder die letzte Prüfung laden.</translation>
+    </message>
+    <message>
+        <source>In this app</source>
+        <translation>In dieser App</translation>
+    </message>
+    <message>
+        <source>External program</source>
+        <translation>Externes Programm</translation>
+    </message>
+    <message>
+        <source>Drag the height of step 2 · Double-click: default</source>
+        <translation>Höhe von Schritt 2 ziehen · Doppelklick: Standard</translation>
+    </message>
+</context>
+<context>
     <name>AuditDialogTexts</name>
     <message numerus="yes">
         <source>%n PDF(s)</source>
@@ -1206,6 +1429,14 @@
         <translation>Probeerkennung nicht möglich. Programm, Sprachmodelle und Dateizugriff prüfen.</translation>
     </message>
     <message>
+        <source>External job cancelled. Originals and completed outputs are kept.</source>
+        <translation>Externer Auftrag abgebrochen. Originale und abgeschlossene Ausgaben bleiben erhalten.</translation>
+    </message>
+    <message>
+        <source>External job not completed. Check file access and the diagnostic log.</source>
+        <translation>Externer Auftrag nicht abgeschlossen. Dateizugriff und Diagnoseprotokoll prüfen.</translation>
+    </message>
+    <message>
         <source>Original restored. The previous version is backed up: %1</source>
         <translation>Original wiederhergestellt. Die vorherige Version ist gesichert: %1</translation>
     </message>
@@ -1521,7 +1752,7 @@
         <translation>Automatisch</translation>
     </message>
     <message>
-        <source>Trial recognition of this page</source>
+        <source>Try OCR on this page</source>
         <translation>Probeerkennung dieser Seite</translation>
     </message>
     <message>
@@ -1735,6 +1966,34 @@
     <message>
         <source>Writing CSV …</source>
         <translation>CSV wird geschrieben …</translation>
+    </message>
+</context>
+<context>
+    <name>BackupTexts</name>
+    <message>
+        <source>Backup: recycle bin, otherwise a backup file next to the original</source>
+        <translation>Sicherung: Papierkorb, sonst Sicherungsdatei neben dem Original</translation>
+    </message>
+    <message>
+        <source>Backup: recycle bin</source>
+        <translation>Sicherung: Papierkorb</translation>
+    </message>
+    <message>
+        <source>Backup: backup file next to the original</source>
+        <translation>Sicherung: Sicherungsdatei neben dem Original</translation>
+    </message>
+    <message>
+        <source>Backup: %1 to the recycle bin, %2 as a backup file</source>
+        <extracomment>%1 files moved to the recycle bin, %2 files kept as a backup file.</extracomment>
+        <translation>Sicherung: %1 in den Papierkorb, %2 als Sicherungsdatei</translation>
+    </message>
+    <message>
+        <source>Backup: checking …</source>
+        <translation>Sicherung: wird geprüft …</translation>
+    </message>
+    <message>
+        <source>Backup: the recycle bin could not be checked.</source>
+        <translation>Sicherung: Papierkorb konnte nicht geprüft werden.</translation>
     </message>
 </context>
 <context>
@@ -2675,6 +2934,361 @@ Bekannte Dateigröße: %3
     <message>
         <source>Select no more than 100 labels.</source>
         <translation>Höchstens 100 Kennzeichnungen auswählen.</translation>
+    </message>
+</context>
+<context>
+    <name>ExchangeTexts</name>
+    <message>
+        <source>waiting in the inbox</source>
+        <translation>wartet im Eingang</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <translation>in Bearbeitung</translation>
+    </message>
+    <message>
+        <source>done, checked</source>
+        <translation>fertig, geprüft</translation>
+    </message>
+    <message>
+        <source>at the program</source>
+        <translation>beim Programm</translation>
+    </message>
+    <message>
+        <source>Problem</source>
+        <translation>Problem</translation>
+    </message>
+    <message>
+        <source>being checked</source>
+        <translation>wird geprüft</translation>
+    </message>
+    <message>
+        <source>filed</source>
+        <translation>abgelegt</translation>
+    </message>
+    <message>
+        <source>0 of %1 done.</source>
+        <translation>0 von %1 fertig.</translation>
+    </message>
+    <message>
+        <source>%1 of %2 done, %3 waiting for “File results”.</source>
+        <extracomment>%1 finished files, %2 all files, %3 files waiting to be filed.</extracomment>
+        <translation>%1 von %2 fertig, %3 warten auf „Ergebnisse ablegen“.</translation>
+    </message>
+    <message>
+        <source>%1 of %2 done, filed automatically.</source>
+        <translation>%1 von %2 fertig, automatisch abgelegt.</translation>
+    </message>
+    <message>
+        <source>%1 of %2 done, filed.</source>
+        <translation>%1 von %2 fertig, abgelegt.</translation>
+    </message>
+    <message>
+        <source>ABBYY Hot Folder: %1 (default)</source>
+        <translation>ABBYY Hot Folder: %1 (Standard)</translation>
+    </message>
+    <message>
+        <source>ABBYY Hot Folder: %1</source>
+        <translation>ABBYY Hot Folder: %1</translation>
+    </message>
+    <message>
+        <source>Invoice.pdf</source>
+        <extracomment>Invented file name for the example of result names.</extracomment>
+        <translation>Rechnung.pdf</translation>
+    </message>
+    <message>
+        <source>%1 → %2</source>
+        <extracomment>%1 handed-off file, %2 the file the program returns.</extracomment>
+        <translation>%1 → %2</translation>
+    </message>
+    <message>
+        <source>Program or task</source>
+        <translation>Programm oder Aufgabe</translation>
+    </message>
+    <message>
+        <source>Other program</source>
+        <translation>Anderes Programm</translation>
+    </message>
+    <message>
+        <source>Handoff</source>
+        <translation>Übergabe</translation>
+    </message>
+    <message>
+        <source>PDFs without OCR to the program</source>
+        <translation>PDFs ohne OCR an das Programm</translation>
+    </message>
+    <message>
+        <source>recognizes the text outside the app</source>
+        <translation>erkennt den Text außerhalb der App</translation>
+    </message>
+    <message>
+        <source>Filing</source>
+        <translation>Ablage</translation>
+    </message>
+    <message>
+        <source>PDFs with OCR to their place</source>
+        <translation>PDFs mit OCR an ihren Platz</translation>
+    </message>
+    <message>
+        <source>Like the handoff folder</source>
+        <translation>Wie Übergabeordner</translation>
+    </message>
+    <message>
+        <source>Keep folder structure</source>
+        <translation>Ordnerstruktur beibehalten</translation>
+    </message>
+    <message>
+        <source>Export flat</source>
+        <translation>Flach exportieren</translation>
+    </message>
+    <message>
+        <source>How the app recognizes finished PDFs</source>
+        <translation>So erkennt die App fertige PDFs</translation>
+    </message>
+    <message>
+        <source>Handoff folder</source>
+        <translation>Übergabeordner</translation>
+    </message>
+    <message>
+        <source>Return folder</source>
+        <translation>Rückgabeordner</translation>
+    </message>
+    <message>
+        <source>Choose folder …</source>
+        <translation>Ordner wählen …</translation>
+    </message>
+    <message>
+        <source>Folder structure</source>
+        <translation>Ordnerstruktur</translation>
+    </message>
+    <message>
+        <source>External programs process whole files; the page selection does not apply here.</source>
+        <translation>Externe Programme verarbeiten ganze Dateien; die Seitenwahl gilt hier nicht.</translation>
+    </message>
+    <message>
+        <source>Read from the task. Handoff is always flat; files with the same name get a counter.</source>
+        <translation>Aus der Aufgabe gelesen. Übergabe immer flach; Namensgleiche erhalten einen Zähler.</translation>
+    </message>
+    <message>
+        <source>Open handoff</source>
+        <translation>Übergabe öffnen</translation>
+    </message>
+    <message>
+        <source>Copy to handoff folder (0 PDFs)</source>
+        <translation>In Übergabeordner kopieren (0 PDFs)</translation>
+    </message>
+    <message>
+        <source>Result names</source>
+        <translation>Ergebnisnamen</translation>
+    </message>
+    <message>
+        <source>Also search subfolders of the return folder</source>
+        <translation>Unterordner der Rückgabe mit durchsuchen</translation>
+    </message>
+    <message>
+        <source>Example:</source>
+        <translation>Beispiel:</translation>
+    </message>
+    <message>
+        <source>Default from the settings</source>
+        <translation>Standard aus den Einstellungen</translation>
+    </message>
+    <message>
+        <source>Restore default</source>
+        <translation>Standard wiederherstellen</translation>
+    </message>
+    <message>
+        <source>All details of the task</source>
+        <translation>Alle Angaben der Aufgabe</translation>
+    </message>
+    <message>
+        <source>0 of 0 returned, the app checks every minute</source>
+        <translation>0 von 0 zurück, App prüft jede Minute</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>Jetzt prüfen</translation>
+    </message>
+    <message>
+        <source>Open return</source>
+        <translation>Rückgabe öffnen</translation>
+    </message>
+    <message>
+        <source>Next to the original</source>
+        <translation>Neben dem Original</translation>
+    </message>
+    <message>
+        <source>Replace original</source>
+        <translation>Original ersetzen</translation>
+    </message>
+    <message>
+        <source>File finished results automatically</source>
+        <translation>Fertige automatisch ablegen</translation>
+    </message>
+    <message>
+        <source>never when replacing</source>
+        <translation>nie beim Ersetzen</translation>
+    </message>
+    <message>
+        <source>File results (0)</source>
+        <translation>Ergebnisse ablegen (0)</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Datei</translation>
+    </message>
+    <message>
+        <source>1 Handed off</source>
+        <translation>1 Übergeben</translation>
+    </message>
+    <message>
+        <source>2 State</source>
+        <translation>2 Zustand</translation>
+    </message>
+    <message>
+        <source>3 Filing</source>
+        <translation>3 Ablage</translation>
+    </message>
+    <message>
+        <source>Hide details</source>
+        <translation>Angaben ausblenden</translation>
+    </message>
+    <message>
+        <source>Changed for this job</source>
+        <translation>Für diesen Auftrag geändert</translation>
+    </message>
+    <message>
+        <source>The return folder could not be opened.</source>
+        <translation>Rückgabeordner konnte nicht geöffnet werden.</translation>
+    </message>
+    <message>
+        <source>Handoff folder (inbox of the ABBYY task)</source>
+        <translation>Übergabeordner (Eingang der ABBYY-Aufgabe)</translation>
+    </message>
+    <message>
+        <source>Return folder (output of the ABBYY task)</source>
+        <translation>Rückgabeordner (Ausgabe der ABBYY-Aufgabe)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Task without errors · %n hint(s)</source>
+        <translation>
+            <numerusform>Aufgabe ohne Fehler · %n Hinweis</numerusform>
+            <numerusform>Aufgabe ohne Fehler · %n Hinweise</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Task with errors · %n hint(s)</source>
+        <translation>
+            <numerusform>Aufgabe mit Fehler · %n Hinweis</numerusform>
+            <numerusform>Aufgabe mit Fehler · %n Hinweise</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The ABBYY task uses MRC compression; images in the result can look weaker than in the original.</source>
+        <translation>Die ABBYY-Aufgabe nutzt MRC-Kompression; Bilder im Ergebnis können schwächer aussehen als im Original.</translation>
+    </message>
+    <message>
+        <source>The ABBYY task uses lossy JPEG compression; images in the result can look weaker than in the original.</source>
+        <translation>Die ABBYY-Aufgabe nutzt verlustbehaftete JPEG-Kompression; Bilder im Ergebnis können schwächer aussehen als im Original.</translation>
+    </message>
+    <message>
+        <source>Already handed off.</source>
+        <translation>Bereits übergeben.</translation>
+    </message>
+    <message>
+        <source>First mark PDFs or wait for the running recognition.</source>
+        <translation>Zuerst PDFs markieren oder die laufende Erkennung abwarten.</translation>
+    </message>
+    <message>
+        <source>Waiting for a checked result. The app recognizes new PDFs automatically.</source>
+        <translation>Wartet auf ein geprüftes Ergebnis. Die App erkennt neue PDFs automatisch.</translation>
+    </message>
+    <message>
+        <source>Hand off to ABBYY</source>
+        <translation>An ABBYY übergeben</translation>
+    </message>
+    <message>
+        <source>Copy to handoff folder</source>
+        <translation>In Übergabeordner kopieren</translation>
+    </message>
+    <message numerus="yes">
+        <source>Hand off to ABBYY (%n PDF(s))</source>
+        <extracomment>German keeps &quot;PDFs&quot; for every count.</extracomment>
+        <translation>
+            <numerusform>An ABBYY übergeben (%n PDFs)</numerusform>
+            <numerusform>An ABBYY übergeben (%n PDFs)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Copy to handoff folder (%n PDF(s))</source>
+        <translation>
+            <numerusform>In Übergabeordner kopieren (%n PDFs)</numerusform>
+            <numerusform>In Übergabeordner kopieren (%n PDFs)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>File results (%1)</source>
+        <translation>Ergebnisse ablegen (%1)</translation>
+    </message>
+    <message>
+        <source>%1 of %2 returned, the app checks every minute</source>
+        <translation>%1 von %2 zurück, App prüft jede Minute</translation>
+    </message>
+    <message>
+        <source>%1 of %2 returned</source>
+        <translation>%1 von %2 zurück</translation>
+    </message>
+    <message>
+        <source>A check is already running.</source>
+        <translation>Eine Prüfung läuft bereits.</translation>
+    </message>
+    <message>
+        <source>An external job is running.</source>
+        <translation>Ein externer Auftrag läuft.</translation>
+    </message>
+    <message>
+        <source>External job running …</source>
+        <translation>Externer Auftrag läuft …</translation>
+    </message>
+    <message>
+        <source>Skipped: text not readable, choose Tesseract</source>
+        <translation>Übersprungen: Text nicht lesbar, Tesseract wählen</translation>
+    </message>
+    <message>
+        <source>%1 PDFs exported. Results are recognized automatically.</source>
+        <translation>%1 PDFs exportiert. Ergebnisse werden automatisch erkannt.</translation>
+    </message>
+    <message>
+        <source>Export complete. Results are recognized automatically.</source>
+        <translation>Export abgeschlossen. Ergebnisse werden automatisch erkannt.</translation>
+    </message>
+    <message>
+        <source>returned</source>
+        <translation>zurück</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <source>waiting for “File results”</source>
+        <translation>wartet auf „Ergebnisse ablegen“</translation>
+    </message>
+    <message>
+        <source>Replace %1 originals? The originals are kept in the recycle bin or as a .bak backup next to the file.</source>
+        <translation>%1 Originale ersetzen? Die Originale bleiben im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.</translation>
+    </message>
+    <message>
+        <source>File results</source>
+        <translation>Ergebnisse ablegen</translation>
+    </message>
+    <message>
+        <source>External OCR taken over. Exchange files were removed.</source>
+        <translation>Externe OCR übernommen. Austauschdateien wurden entfernt.</translation>
+    </message>
+    <message>
+        <source>The export folder could not be opened.</source>
+        <translation>Exportordner konnte nicht geöffnet werden.</translation>
     </message>
 </context>
 <context>
@@ -6741,6 +7355,10 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     <message>
         <source>Invalid page format.</source>
         <translation>Ungültiges Seitenformat.</translation>
+    </message>
+    <message>
+        <source>The selected Hot Folder task was changed. Select it again under Programs and updates.</source>
+        <translation>Die gewählte Hot-Folder-Aufgabe wurde geändert. Unter Programme und Updates erneut auswählen.</translation>
     </message>
     <message>
         <source>The page could not be rendered for the trial recognition.</source>
