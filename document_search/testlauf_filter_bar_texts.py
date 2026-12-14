@@ -30,6 +30,7 @@ from .ui.theme import apply_application_style
 
 BASELINE = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "texte_de" / "filterleiste.json"
 SIZE = (1400, 850)
+_DIGITS = re.compile(r"\d+")
 
 
 def _hit(path, extension="", *, size=1024, source="name", folder=False, owner=""):
@@ -100,6 +101,18 @@ def filter_bar_texts(*, inspect=None):
     app = QApplication.instance() or QApplication([])
     apply_application_style(app)
     states = {}
+    # Count labels reserve their size when they are created, so the snapshot font
+    # must be the application font before the window exists (Windows defaults differ).
+    previous_font = app.font()
+    app.setFont(QFont("Sans Serif", 10))
+    try:
+        _capture_filter_bar(app, states, inspect)
+    finally:
+        app.setFont(previous_font)
+    return states
+
+
+def _capture_filter_bar(app, states, inspect):
     with TemporaryDirectory() as directory:
         folder = Path(directory)
         config = Config(dsm_url="https://nas.example.invalid", username="tester",
@@ -134,8 +147,11 @@ def filter_bar_texts(*, inspect=None):
 
         roots = dict(pane=pane, active=panel.active_bar, search_filters=chip_bar, picker=chip_bar.field_menu)
 
-        def capture(name, parts=("pane", "active"), *, menu=None):
-            """Record the named parts of the filter bar; hidden parts contribute nothing."""
+        def capture(name, parts=("pane", "active"), *, menu=None, only=None):
+            """Record the named parts of the filter bar; hidden parts contribute nothing.
+
+            ``only`` keeps the keys it accepts and makes their digits platform-neutral.
+            """
             settle()
             # Collapsible sections and the chip rows settle in queued layout passes.
             wait_ms(25)
@@ -150,6 +166,8 @@ def filter_bar_texts(*, inspect=None):
                 finally:
                     menu.hide()
                     menu.deleteLater()
+            if only is not None:
+                result = {key: _DIGITS.sub("[n]", value) for key, value in result.items() if only(key)}
             if not result:
                 raise AssertionError(f"No visible text captured: {name}")
             states[name] = result
@@ -244,7 +262,9 @@ def filter_bar_texts(*, inspect=None):
             conditions(MANY_CONDITIONS)
             if not chip_bar.expand_button.isVisible():
                 raise AssertionError("The search-filter chips did not overflow")
-            capture("search_chips_overflow", ("search_filters",))
+            # How many chips fit before the overflow button depends on the font metrics of the
+            # platform; the overflow state records the button with a neutral count only.
+            capture("search_chips_overflow", ("search_filters",), only=lambda key: "/ButtonRow/" in key)
             chip_bar.expand_button.click()
             for chip in chip_bar.chips[:10]:
                 chip_bar.toggle_selection(chip)

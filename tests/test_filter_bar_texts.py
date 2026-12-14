@@ -60,7 +60,7 @@ class FilterBarTextTests(unittest.TestCase):
             states = filter_bar_texts()
             foreign = foreign_texts()
         values = {text for state in states.values() for text in state.values()}
-        for text in ("Result filters", "+ Search filter", "Show more filters (19 hidden)", "2 marked:",
+        for text in ("Result filters", "+ Search filter", "Show more filters ([n] hidden)", "2 marked:",
                      "Join as OR group (2 marked)", "File type: Spreadsheets, PDF", "Reset (4)",
                      "1 result(s) from the recycle bin hidden", "No filter found", "21 of 22"):
             self.assertIn(text, values)
