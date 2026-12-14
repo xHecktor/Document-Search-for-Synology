@@ -2110,9 +2110,18 @@ folgenden Aktionen benötigt nach der ausdrücklich erteilten Zustimmung keine N
 
 | Aktion | Parameter | Messwerte und Abnahme |
 | --- | --- | --- |
-| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau` oder `ocr` | Öffnet das Fenster in der Pseudosprache. Meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Für die beiden Dialoge müssen alle drei Beanstandungslisten leer sein. Bei `vorschau` müssen Kataloglücken und abgeschnittene Texte ohne Tooltip ausbleiben. `ausserhalb` enthält dort auch regulär scrollbare Elemente und dient als Messwert. `ocr` prüft dieselben Listen für alle OCR-Fenster und die OCR-Meldungen (siehe `textvergleich`); Pfade, Sprachcodes, Programmnamen und Zahlen der erfundenen Daten bleiben ohne Klammern. |
-| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Vergleicht `texte_aktuell` mit den sichtbaren Texten `texte_0440` einschließlich Fenstertitel. `unveraendert` muss wahr sein. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für `vorschau` vergleicht der Testlauf die Offline-Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/vorschau.json`. Für `ocr` baut der Testlauf offscreen mit erfundenen Daten die OCR-Rückfrage vor dem Start (mit und ohne geschützte, unlesbare und abweichende Dateien, Formulare, Anhänge, Passwort), „OCR-Sprachmodelle verwalten“ (installiert, fehlend, Download läuft, Fehler, leere Auswahl, Pakete), die Ablage, die Sprachauswahl und „Nicht abgeschlossene OCR“ auf und erfasst dazu die Meldungen aus `document_search/ocr` (Fortschritt, Fehler, Zeitlimit, fehlendes Programm, Programmprüfung, Sprach- und Modellzustände). Verglichen wird mit `tests/fixtures/texte_de/ocr.json`; die Schlüssel hängen nicht von der Reihenfolge der Elemente ab. Kein Programm, keine NAS und keine Einstellung des Anwenders wird gelesen. |
+| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster` oder `ocr` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
+| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`. |
 | `sprachneustart` | optional `sprache` mit `en` (Vorgabe), `de` oder `auto` | Startet einen separaten Demo-Prozess mit temporären Einstellungen und deaktiviertem Suchverlauf. Klickt auf „Jetzt neu starten“ und prüft nach dem Prozesswechsel `vorher` und `nachher` mit Fenstergeometrie, eingegebenem Text, ausgeführter Abfrage und Trefferanzahl. Meldet `sprache`, `geladen` und `wiederhergestellt`. |
+
+Für `ocr` baut der Testlauf offscreen mit erfundenen Daten die OCR-Rückfrage
+vor dem Start (mit und ohne geschützte, unlesbare und abweichende Dateien,
+Formulare, Anhänge, Passwort), „OCR-Sprachmodelle verwalten“ (installiert,
+fehlend, Download läuft, Fehler, leere Auswahl, Pakete), die Ablage, die
+Sprachauswahl und „Nicht abgeschlossene OCR“ auf. Er erfasst die Meldungen aus
+`document_search/ocr` für Fortschritt, Fehler, Zeitlimit, fehlende Programme,
+Programmprüfung sowie Sprach- und Modellzustände. Pfade, Sprachcodes,
+Programmnamen und Zahlen der erfundenen Daten bleiben ohne Pseudoklammern.
 
 Die Fensterprobe zur Zustimmung zeigt einen eigenen Dialog. Der Startdialog des Testlaufs
 wird weiterhin persönlich am Bildschirm bestätigt. Für die Startzeit bleibt `echt_start` in

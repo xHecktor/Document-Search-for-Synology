@@ -22,17 +22,17 @@ class ConnectionTests(unittest.TestCase):
         self.runtime=Runtime(Config(dsm_url='https://nas.example.invalid:5001',username='synthetisch'),None,self.service,None)
         self.part=ConnectionController(self.runtime,ConnectionControls(self.button,self.information,self.parent))
     def test_presentation_is_pure_and_keeps_the_existing_states(self):
-        self.assertEqual(connection_presentation('Verbunden ●').state,'connected')
-        self.assertEqual(connection_presentation('DSM nicht erreichbar ○').state,'error')
-        self.assertEqual(connection_presentation('Verbindung wird geprüft ○').state,'checking')
-        self.assertEqual(connection_presentation('Abgemeldet ○',demo=True).text,'Demo · keine NAS-Verbindung')
+        self.assertEqual(connection_presentation('connected').state,'connected')
+        self.assertEqual(connection_presentation('offline').state,'error')
+        self.assertEqual(connection_presentation('checking').state,'checking')
+        self.assertEqual(connection_presentation('logged_out',demo=True).text,'Demo · no NAS connection')
     def test_status_and_information_need_no_window_subclass(self):
         changed=[];self.part.presentation_changed.connect(lambda:changed.append(True))
-        self.part.set_connection_status('Verbunden ●');self.part.refresh_connection_information()
+        self.part.set_connection_status('connected');self.part.refresh_connection_information()
         self.assertEqual(self.button.property('connectionState'),'connected')
         self.assertEqual(self.information[1].text(),'NAS: nas.example.invalid:5001')
         self.assertEqual(len(changed),1)
-        self.part.set_connection_status('Verbunden ●');self.assertEqual(len(changed),1)
+        self.part.set_connection_status('connected');self.assertEqual(len(changed),1)
     def test_keepalive_emits_a_request_only_when_idle_without_starting_network_work(self):
         requests=[];self.part.request_started.connect(lambda kind,operation:requests.append((kind,operation)))
         with patch('document_search.ui.main.connection.time.monotonic',return_value=100),patch('document_search.ui.main.connection.time.time',return_value=100):

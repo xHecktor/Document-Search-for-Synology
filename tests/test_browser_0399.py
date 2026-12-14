@@ -33,9 +33,9 @@ class Browser0399Tests(unittest.TestCase):
         window.config=replace(window.config,username='synthetic-account')
         hit=SearchHit('x.jpg','/home/Photos/x.jpg','',False)
         menu=window.result_context_menu(hit,None)
-        station=next(a for a in menu.actions() if a.text()=='In File Station zeigen')
-        drive=next(a for a in menu.actions() if a.text()=='In Synology Drive öffnen')
-        self.assertTrue(drive.isEnabled());self.assertIn('synthetic-account',drive.toolTip());self.assertIn('Zielordner nicht vorhanden',station.toolTip())
+        station=next(a for a in menu.actions() if a.text()=='Show in File Station')
+        drive=next(a for a in menu.actions() if a.text()=='Open in Synology Drive')
+        self.assertTrue(drive.isEnabled());self.assertIn('synthetic-account',drive.toolTip());self.assertIn('Destination folder not found',station.toolTip())
         with patch('document_search.external.open_url') as opened:
             station.trigger();opened.assert_called_once()
         self.assertIn('synthetic-account',window.statusBar().currentMessage())

@@ -97,7 +97,7 @@ class UiTests(unittest.TestCase):
         )
         self.window.show()
         self.service.sessions().activity(session=self.service.vault().session())
-        self.window.set_connection_status('Verbunden')
+        self.window.set_connection_status('connected')
         # Other UI contracts isolate the optional background suggestion probe.
         self.window.search_flow_part.maybe_probe_related=lambda:None
         # Abnahme S-d: die Variantensuche (Schreibweisen im Dateinamen) ist eine eigene Anfrage nach der
@@ -232,11 +232,11 @@ class UiTests(unittest.TestCase):
         self.assertEqual(self.window.model.rowCount(), 100)
         self.assertEqual(json.loads(self.transport.requests[1]["size"]), 99)
         self.assertEqual(len(self.transport.requests), 2)
-        self.assertIn("Ladeschritt fertig", self.window.total.text())
-        self.assertEqual(self.window.load_state.text(), "Ladeschritt fertig")
+        self.assertIn("Loading step complete", self.window.total.text())
+        self.assertEqual(self.window.load_state.text(), "Loading step complete")
         self.assertFalse(self.window.next_button.isHidden())
-        self.assertEqual(self.window.next_button.text(), "Nächste 100")
-        self.assertEqual(self.window.more_button.text(), "Alle laden")
+        self.assertEqual(self.window.next_button.text(), "Next 100")
+        self.assertEqual(self.window.more_button.text(), "Load all")
         self.assertTrue(self.window.more_button.isEnabled())
 
     def test_manual_loading_appends_instead_of_replacing_cached_rows(self):
@@ -251,7 +251,7 @@ class UiTests(unittest.TestCase):
         self.assertEqual(self.window.model.rowCount(), 1)
         self.assertTrue(self.window.more_button.isVisible())
         self.assertTrue(self.window.more_button.isEnabled())
-        self.assertEqual(self.window.more_button.text(), "Alle laden")
+        self.assertEqual(self.window.more_button.text(), "Load all")
         QTest.mouseClick(self.window.more_button, Qt.MouseButton.LeftButton)
         self.assertFalse(self.window.more_button.isEnabled())
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
@@ -289,7 +289,7 @@ class UiTests(unittest.TestCase):
         self.transport.responses.append(empty)
         self.search()
         self.assertEqual(self.window.model.rowCount(), 1202)
-        self.assertIn("Abruf unvollständig", self.window.total.text())
+        self.assertIn("Loading incomplete", self.window.total.text())
         self.assertTrue(self.window.more_button.isEnabled())
         self.assertEqual(self.window.stalled_offset, 1202)
         self.transport.responses = [page([hit("Last.pdf"), hit("Final.pdf")], total)]
@@ -297,7 +297,7 @@ class UiTests(unittest.TestCase):
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
         self.assertEqual(json.loads(self.transport.requests[-1]["from"]), 1202)
         self.assertEqual(self.window.model.rowCount(), total)
-        self.assertIn("Abruf unvollständig", self.window.total.text())
+        self.assertIn("Loading incomplete", self.window.total.text())
 
     def test_raw_total_is_preserved_and_reported_end_is_distinct_from_full_cache(self):
         total = 5267
@@ -350,8 +350,8 @@ class UiTests(unittest.TestCase):
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
         self.assertEqual(json.loads(self.transport.requests[-1]["from"]), 0)
         self.assertNotIn("5.267", self.window.total.text())
-        self.assertIn("unbekannt", self.window.total.text())
-        self.assertIn("1 Dateien", self.window.total.text())
+        self.assertIn("unknown", self.window.total.text())
+        self.assertEqual(self.window.count_presentation().files, 1)
 
     def test_local_source_filter_does_not_change_nas_mode(self):
         from document_search.search.filters import Filters
@@ -362,7 +362,7 @@ class UiTests(unittest.TestCase):
         weights = json.loads(self.transport.requests[0]["search_weight_list"])
         self.assertEqual({w["field"] for w in weights}, {"SYNOMDTextContent"})
         self.assertEqual(self.window.proxy.rowCount(), 1)
-        self.assertEqual(self.window.model.index(0, 7).data(), "Name und Volltext")
+        self.assertEqual(self.window.model.index(0, 7).data(), "Name and full text")
 
     def test_preview_marks_positive_terms_and_keeps_information_on_missing_file(self):
         from document_search.preview.reader import Preview
@@ -472,7 +472,7 @@ class UiTests(unittest.TestCase):
         self.window.search_input.setFocus()
         QTest.keyClick(self.window.search_input,Qt.Key.Key_Escape)
         self.assertTrue(self.window.search_button.isEnabled())
-        self.assertIn("Suche abgebrochen", self.window.status.text())
+        self.assertIn("Search canceled", self.window.status.text())
         release.set()
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
         self.assertEqual(self.window.model.rowCount(), 0)
@@ -537,7 +537,7 @@ class UiTests(unittest.TestCase):
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
         self.assertEqual(self.window.model.rowCount(), 1)
         self.assertTrue(self.window.more_button.isEnabled())
-        self.assertIn("Abgebrochen", self.window.status.text())
+        self.assertIn("Canceled", self.window.status.text())
         self.assertEqual(self.window.progress.maximum(), 1)
         self.assertEqual(self.window.progress.value(), 1)
 
@@ -877,7 +877,7 @@ class UiTests(unittest.TestCase):
             self.search()
             self.wait(lambda: dialog.call_count == 1)
             self.assertEqual(dialog.call_count, 1)
-        self.assertIn("Sitzung abgelaufen", self.window.status.text())
+        self.assertIn("Session expired", self.window.status.text())
         self.assertEqual(len(self.transport.requests), 1)
         self.assertIsNone(self.service.vault().session())
 
@@ -902,14 +902,14 @@ class UiTests(unittest.TestCase):
         self.transport.responses = [page([hit("A.pdf", "/home/Drive/A.pdf")])]
         self.search("?rlaub")
         self.assertTrue(self.window.slow_query_notice.isVisible())
-        self.assertIn("Wortanfang", self.window.slow_query_notice.text())
+        self.assertIn("start of a word", self.window.slow_query_notice.text())
         self.assertTrue(self.transport.requests)
         self.window.search_input.setText("Urla*")
         self.app.processEvents()
         self.assertFalse(self.window.slow_query_notice.isVisible())
         self.assertEqual(self.window.slow_query_notice.text(), "")
-        self.assertTrue(self.window.search_bar.sentence.startswith("Nach ‚Suche aktualisieren‘:"))
-        self.assertEqual(self.window.search_button.text(), "Neu suchen" if self.window.search_bar.compact else "Suche aktualisieren")
+        self.assertTrue(self.window.search_bar.sentence.startswith("After “Update search”:"))
+        self.assertEqual(self.window.search_button.text(), "Search again" if self.window.search_bar.compact else "Update search")
 
     def test_invalid_search_displays_validation_message(self):
         self.window.search_input.setText("x" * 1025)
@@ -988,7 +988,7 @@ class UiTests(unittest.TestCase):
         # Incomplete set: no local fast path, the change stays a draft.
         self.window.stalled_offset = 0
         self.window.nas_filters.set_kind("files")
-        self.assertEqual(self.window.search_button.text(), "Neu suchen" if self.window.search_bar.compact else "Suche aktualisieren")
+        self.assertEqual(self.window.search_button.text(), "Search again" if self.window.search_bar.compact else "Update search")
         self.assertFalse(self.window.slow_query_notice.isVisible())
         self.assertEqual(len(self.transport.requests), requests)
         self.transport.responses = [page([hit("B.pdf", "/home/Drive/B.pdf")])]
@@ -996,7 +996,7 @@ class UiTests(unittest.TestCase):
         self.wait(lambda: not self.window.jobs)
         self.assertEqual(self.window.filters.values().extensions, "pdf")
         self.assertEqual(self.window.search_state.active.query.kind, "files")
-        self.assertEqual(self.window.search_button.text(), "Suchen")
+        self.assertEqual(self.window.search_bar.search_button_mode(), "search")
         self.assertFalse(self.window.slow_query_notice.isVisible())
         self.assertEqual(self.window.model.rowCount(), 1)
 

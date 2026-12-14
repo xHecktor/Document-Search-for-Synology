@@ -3,7 +3,7 @@ from ..theme import set_enabled
 from ..result_merging import photo_companions, transfer_hits
 from document_search import external
 from ...formatting import file_size
-from PySide6.QtCore import Qt, QModelIndex, QItemSelectionModel
+from PySide6.QtCore import Qt, QModelIndex, QItemSelectionModel, QObject
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
 from ...errors import SearchError
 from dataclasses import dataclass
@@ -14,6 +14,11 @@ from .tasks import TaskBus
 from .dialogs import Dialogs
 from .state import ResultState, LegacyServices, optional
 from .requests import invoke
+
+
+
+class ResultsTexts(QObject):
+    pass
 
 
 @dataclass
@@ -87,19 +92,19 @@ class ResultsController(QObject):
     def result_column_menu(self, parent=None):
         menu = QMenu(parent if parent is not None else self.controls.dialog_parent)
         categories = {}
-        for column, name in enumerate(self.controls.model.HEADERS):
-            if name == 'Konto' and len(getattr(self.controls.model, 'accounts', ())) < 2:
+        for column, name in enumerate(self.controls.model.headers()):
+            if column == self.controls.model.ACCOUNT_COLUMN and len(getattr(self.controls.model, 'accounts', ())) < 2:
                 continue
             category = self.controls.model.column_category(column)
             if category not in categories:
-                categories[category] = menu.addMenu(category)
+                categories[category] = menu.addMenu(self.controls.model.category_caption(category))
             action = categories[category].addAction(name)
             action.setCheckable(True)
             action.setChecked(not self.controls.table.isColumnHidden(column))
-            set_enabled(action, column != 0, 'Die Dateispalte bleibt immer sichtbar.')
+            set_enabled(action, column != 0, ResultsTexts.tr("The file column always remains visible."))
             action.toggled.connect(lambda checked, c=column: self.set_result_column_visible(c, checked))
         menu.addSeparator()
-        menu.addAction('Spaltenbreiten zurücksetzen',self.controls.table.reset_column_widths)
+        menu.addAction(ResultsTexts.tr("Reset column widths"),self.controls.table.reset_column_widths)
         menu.column_categories = categories
         menu.category_actions = menu.actions()
         return menu
@@ -206,7 +211,7 @@ class ResultsController(QObject):
         if rows:
             values = [hit.name if kind == 'name' else folder_path(path.path if path else hit.share_path,hit.is_dir) if kind=='folder' else hit.share_path if kind == 'nas' else path.path if path else hit.share_path for hit, path in rows]
             QApplication.clipboard().setText('\n'.join(values))
-            self.controls.status.setText(f'{len(values)} Einträge kopiert.')
+            self.controls.status.setText(ResultsTexts.tr("%1 entries copied.").replace("%1", str(len(values))))
 
     def context_menu(self, position, view=None):
         view = view or self.controls.table
@@ -236,53 +241,57 @@ class ResultsController(QObject):
         menu.addSeparator()
         if not multiple:
             for raw, _ in photo_companions(self.controls.model, hit):
-                menu.addAction('DNG öffnen', lambda checked=False, raw=raw: self.services.files.act(raw, 'open'))
-                menu.addAction('DNG herunterladen', lambda checked=False, raw=raw: self.services.files.act(raw, 'download'))
+                menu.addAction(ResultsTexts.tr("Open DNG"), lambda checked=False, raw=raw: self.services.files.act(raw, 'open')).setData("open_dng")
+                menu.addAction(ResultsTexts.tr("Download DNG"), lambda checked=False, raw=raw: self.services.files.act(raw, 'download')).setData("download_dng")
             if not hit.is_dir and (path is None or not path.content_available):
                 size = file_size(hit.size)
-                preview_action = menu.addAction('Vorschau laden (' + size + ')', self.request_full_preview_from_menu)
-                set_enabled(preview_action, not self.runtime.demo or path is not None, 'Für diesen Treffer ist keine nutzbare Vorschau bestätigt.')
+                preview_action = menu.addAction(ResultsTexts.tr("Load preview (%1)").replace("%1", size), self.request_full_preview_from_menu)
+                preview_action.setData("preview")
+                set_enabled(preview_action, not self.runtime.demo or path is not None, ResultsTexts.tr("No usable preview is confirmed for this result."))
                 try:
                     from ...preview.policy import preview_acquisition_limit
                     limit=preview_acquisition_limit(hit.name)
                     if hit.size is not None and hit.size > limit:
-                        set_enabled(preview_action, False, 'Für diesen Treffer ist keine nutzbare Vorschau bestätigt.')
-                        preview_action.setToolTip('Die Datei überschreitet die technische Vorschau-Obergrenze.')
+                        set_enabled(preview_action, False, ResultsTexts.tr("No usable preview is confirmed for this result."))
+                        preview_action.setToolTip(ResultsTexts.tr("The file exceeds the technical preview limit."))
                 except SearchError as error:
-                    set_enabled(preview_action, False, 'Für diesen Treffer ist keine nutzbare Vorschau bestätigt.')
+                    set_enabled(preview_action, False, ResultsTexts.tr("No usable preview is confirmed for this result."))
                     preview_action.setToolTip(str(error))
-            browser = menu.addAction('Im Browser anzeigen', lambda: self.services.files.act(hit, 'local_browser'))
+            browser = menu.addAction(ResultsTexts.tr("View in browser"), lambda: self.services.files.act(hit, 'local_browser'))
             browser.setObjectName('local_browser')
             set_enabled(browser, browser_supported(hit))
             if not browser_supported(hit):
-                browser.setToolTip('Der Browser kann diesen Dateityp nicht anzeigen')
+                browser.setToolTip(ResultsTexts.tr("The browser cannot display this file type"))
         if multiple:
-            menu.addAction('Vorschauen für Auswahl laden', lambda: self.services.batch.start('preview'))
+            menu.addAction(ResultsTexts.tr("Load previews for selection"), lambda: self.services.batch.start('preview'))
         if not multiple:
-            item=menu.addAction('In File Station zeigen',lambda:self.services.drive.file_station(hit))
+            item=menu.addAction(ResultsTexts.tr("Show in File Station"),lambda:self.services.drive.file_station(hit))
+            item.setData("file_station")
             item.setObjectName('file_station')
             station_available=hit.source!='drive'
-            set_enabled(item,station_available,'Für diesen Drive-Treffer ist kein File-Station-Pfad bestätigt.')
-            item.setToolTip(self.services.drive.browser_session_notice('File Station', hit) if station_available else 'Für diesen Drive-Treffer ist kein File-Station-Pfad bestätigt.')
-            drive_action=menu.addAction('In Synology Drive öffnen',lambda:self.services.drive.browser(hit))
+            set_enabled(item,station_available,ResultsTexts.tr("No File Station path is confirmed for this Drive result."))
+            item.setToolTip(self.services.drive.browser_session_notice(ResultsTexts.tr("File Station"), hit) if station_available else ResultsTexts.tr("No File Station path is confirmed for this Drive result."))
+            drive_action=menu.addAction(ResultsTexts.tr("Open in Synology Drive"),lambda:self.services.drive.browser(hit))
+            drive_action.setData("drive")
             drive_action.setObjectName('drive_browser')
             drive_available=hit.source=='drive' or hit.share_path.startswith('/home/')
-            set_enabled(drive_action,drive_available,'Für diesen NAS-Ordner ist kein Drive-Weg bestätigt.')
-            drive_action.setToolTip(self.services.drive.browser_session_notice('Synology Drive', hit) if drive_available else 'Für diesen NAS-Ordner ist kein Drive-Weg bestätigt.')
+            set_enabled(drive_action,drive_available,ResultsTexts.tr("No Drive route is confirmed for this NAS folder."))
+            drive_action.setToolTip(self.services.drive.browser_session_notice(ResultsTexts.tr("Synology Drive"), hit) if drive_available else ResultsTexts.tr("No Drive route is confirmed for this NAS folder."))
             if self.services.drive.can_open_photos(hit):
-                photos_action = menu.addAction('In Synology Photos öffnen', lambda: self.services.drive.photos_browser(hit))
-                photos_action.setToolTip('Browseranmeldung bei Synology Photos nötig.')
+                photos_action = menu.addAction(ResultsTexts.tr("Open in Synology Photos"), lambda: self.services.drive.photos_browser(hit))
+                photos_action.setData("open_photos")
+                photos_action.setToolTip(ResultsTexts.tr("Sign in to Synology Photos in the browser first."))
             if hit.photo_coordinates:
                 from ..photo_map import embedded_map_available, show_on_map
 
                 if embedded_map_available():
-                    menu.addAction('Auf Karte zeigen',
+                    menu.addAction(ResultsTexts.tr("Show on map"),
                                    lambda: show_on_map(self.controls.dialog_parent, hit.photo_coordinates))
             menu.addSeparator()
         if multiple:
-            menu.addAction('Auswahl aufheben', self.controls.table.clearSelection)
+            menu.addAction(ResultsTexts.tr("Clear selection"), self.controls.table.clearSelection)
         elif path is None:
-            menu.addAction('Pfadzuordnung prüfen', lambda: self.edit_storage_settings(getattr(hit, 'account_id', None)))
+            menu.addAction(ResultsTexts.tr("Check path mapping"), lambda: self.edit_storage_settings(getattr(hit, 'account_id', None)))
         menu.action_refs = menu.actions()
         return menu
 
@@ -291,11 +300,11 @@ class ResultsController(QObject):
         rows = self.selected_rows() or ((fallback,) if fallback and fallback[0] else ())
         paths, smb, skipped = eligible(rows)
         if not paths:
-            self.controls.status.setText('Nur für lokal verfügbare PDFs')
+            self.controls.status.setText(ResultsTexts.tr("For locally available PDFs only"))
             return
         dialog = optional(self.dialogs, 'pdf_audit_dialog', None)
         if dialog is not None and dialog.worker:
-            self.controls.status.setText('Eine PDF-Prüfung oder ein OCR-Auftrag läuft bereits. Auswahl nach dem Abschluss übernehmen.')
+            self.controls.status.setText(ResultsTexts.tr("A PDF audit or OCR job is already running. Apply the selection when it finishes."))
             return
         dialog = self.open_pdf_audit()
         if dialog is not None:

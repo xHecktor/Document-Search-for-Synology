@@ -72,12 +72,12 @@ class WindowTests(unittest.TestCase):
     def test_known_offline_blocks_search_and_running_request_is_cancelled(self):
         window=composition(self)
         with patch.object(window.service,'search') as search:
-            window.set_connection_status('DSM nicht erreichbar: synthetischer Netzfehler')
+            window.set_connection_status('offline', detail='synthetischer Netzfehler')
             window.start_search();search.assert_not_called()
             self.assertTrue(window.reconnect_button.isVisible());self.assertIn('Netzfehler',window.empty_notice.text())
         window.search_flow_part.search_progress.loading=True
         with patch.object(window.search_flow_part,'cancel_search') as cancel:
-            window.set_connection_status('DSM nicht erreichbar: synthetische Unterbrechung')
+            window.set_connection_status('offline', detail='synthetische Unterbrechung')
             cancel.assert_called_once()
         self.assertNotEqual(window.search_button.text(),'Abbrechen')
 
@@ -92,10 +92,10 @@ class WindowTests(unittest.TestCase):
         self.assertIs(unique_entries([*entries,duplicate])[0],duplicate)
         window.saved_store.save_query('Gespeichert',NasQuery(text='Archiv'),ResultFilters())
         window.fill_saved_menu();labels=[action.text() for action in window.saved_menu.actions()]
-        self.assertEqual(labels[0],'Gespeichert');self.assertNotIn('Zuletzt gesucht',labels);self.assertIn('Verlauf …',labels)
+        self.assertEqual(labels[0],'Gespeichert');self.assertNotIn('Zuletzt gesucht',labels);self.assertIn('History …',labels)
         self.assertEqual(len([value for value in labels if value.startswith('Anfrage ')]),0)
-        self.assertEqual(labels[-1],'Verlauf …')
-        window.completer.update([('Anfrage 6','Verlauf',{'history':entries[0]})])
+        self.assertEqual(labels[-1],'History …')
+        window.completer.update([('Anfrage 6','history',{'history':entries[0]})])
         item=window.completer.items.item(0)
         self.assertEqual(item.text(),'Anfrage 6');self.assertTrue(item.data(int(Qt.ItemDataRole.UserRole)+2))
 

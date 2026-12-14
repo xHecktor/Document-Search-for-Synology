@@ -117,7 +117,7 @@ class AccountSettings:
         with QSignalBlocker(self.table):
             self.table.setRowCount(len(self.accounts))
             for index, account in enumerate(self.accounts):
-                state = self.controller.state(account) if self.controller else 'Gespeichert'
+                state = self.controller.account_connection(account).text if self.controller else 'Gespeichert'
                 role = ['Hauptkonto'] if account.id == config.main_account_id else []
                 if account.id == config.account_id and not account.account_disabled:
                     role.append('Aktiv')
@@ -177,7 +177,7 @@ class AccountSettings:
         ):
             set_enabled(button, bool(condition))
         self.session_status.set_state('warning' if account and account.account_disabled else 'neutral',
-                                      self.controller.state(account) if managed and account else 'Nicht angemeldet')
+                                      self.controller.account_connection(account).text if managed and account else 'Nicht angemeldet')
         self.password_remove.setEnabled(False)
         self.device_remove.setEnabled(False)
         self.password.setText('–')
@@ -207,7 +207,7 @@ class AccountSettings:
             self.device.setText('Ja · Zwei-Faktor-Abfrage auf diesem Gerät entfällt' if device else 'Nein')
             self.password_remove.setEnabled(password)
             self.device_remove.setEnabled(device)
-            self.session_status.set_state('ready' if verified else 'neutral', self.controller.state(account),
+            self.session_status.set_state('ready' if verified else 'neutral', self.controller.account_connection(account).text,
                                           datetime.fromtimestamp(verified).strftime('Zuletzt bestätigt: %d.%m.%Y %H:%M')
                                           if verified else '')
 

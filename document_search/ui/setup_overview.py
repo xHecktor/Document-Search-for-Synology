@@ -61,7 +61,7 @@ class SetupOverview(WorkspaceDialog):
         accounts = config.accounts
         mappings = sum(len(account.local_mappings) + len(account.smb_mappings) for account in accounts)
         connected = self.window.connection.presentation.state == 'connected'
-        session_text = ', '.join(f'{account.name}: {self.window.account_controls.state(account)}' for account in accounts)
+        session_text = ', '.join(f'{account.name}: {self.window.account_controls.account_connection(account).text}' for account in accounts)
         programs = self.window.tool_updates.states
         installed = sum(bool(info.installed) for info in programs.values())
         self.lines[0].set_state('ready' if connected else 'neutral',

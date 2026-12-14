@@ -71,7 +71,7 @@ class PlanStepTests(unittest.TestCase):
         # Entwurf 0452g: mit Treffern kein Hinweis; ohne Treffer Frage, Knopf, Anmerkung (EmptyState).
         self.assertEqual(with_hits['hinweis'], dict(ueber_liste='', leer=''))
         self.assertIn('reifn', with_hits['wellig'])
-        self.assertEqual(without['hinweis']['leer'], 'Meinten Sie Reifen Oder einzeln über die Wörter in der Zeile.')
+        self.assertEqual(without['hinweis']['leer'], 'Did you mean Reifen Or choose the words individually in the line.')
         self.assertEqual((without['knopf'], without['knopf_baustein']), ('Reifen', 'Button'))
         self.assertIn('Reifen', without['neu_gesucht'])
         self.assertEqual(filtered['hinweis'], dict(ueber_liste='', leer=''))
@@ -96,9 +96,9 @@ class PlanStepTests(unittest.TestCase):
 
     def test_paging(self):
         (values,) = self.run_steps('suchknopf_nachladen')
-        self.assertEqual(values['waehrend']['knopf'], 'Abbrechen')
+        self.assertEqual(values['waehrend']['knopf'], 'Cancel')
         self.assertEqual(values['waehrend']['zeile_unter_suchleiste'], '')
-        self.assertIn('Laden angehalten', values['angehalten']['fusszeile'])
+        self.assertIn('Loading stopped', values['angehalten']['fusszeile'])
         self.assertTrue(values['angehalten']['fortsetzen'])
         self.assertFalse(values['fertig']['fortschritt'])
         # Auftrag 44 Runde 2 (1): „Details“ bleibt beim Laden trotz anderem Zustandstext; rechts Leistenabstand.
@@ -107,11 +107,11 @@ class PlanStepTests(unittest.TestCase):
         from document_search.ui.kit import tokens
         for state in ('waehrend', 'angehalten', 'fertig'):
             self.assertIn(values[state]['details_abstand_rechts'], (None, tokens.SPACE_S))
-        self.assertIn('Suche abgebrochen', values['vor_erster_seite'])
-        # Runde S-b3 (4): während der Zählung „wird gezählt …“, danach die Zahl.
+        self.assertIn('Search canceled', values['vor_erster_seite'])
+        # Runde S-b3 (4): während der Zählung „counting …“, danach die Zahl.
         self.assertEqual(values['zaehlung']['zustand'], 'pending')
-        self.assertIn('Universal Search: wird gezählt …', values['zaehlung']['fusszeile'])
-        self.assertIn('Universal Search: 150 Dateien', values['zaehlung']['danach'])
+        self.assertIn('Universal Search: counting …', values['zaehlung']['fusszeile'])
+        self.assertIn('Universal Search: 150 files', values['zaehlung']['danach'])
         # Runde S-b1 (2): 20 Seiten ohne Pause, Zeichenzeit unabhängig von der Zeilenzahl.
         fast = values['schnell']
         self.assertEqual(fast['treffer'], 20 * 50)
@@ -207,7 +207,7 @@ class RuleTests(unittest.TestCase):
 
 
 class CountTextTests(unittest.TestCase):
-    """Runde S-b3 (4): „Dateizahl unbekannt“ nur nach Fehler oder Zeitüberschreitung."""
+    """Runde S-b3 (4): „file count unknown“ nur nach Fehler oder Zeitüberschreitung."""
 
     def test_footer_text_follows_the_count_state(self):
         from document_search.search.count_presentation import CountPresentation
@@ -217,12 +217,12 @@ class CountTextTests(unittest.TestCase):
                                         native_file=native).summary()
             return summary.split(' · ')[2]
 
-        self.assertEqual(text('pending'), 'Universal Search: wird gezählt …')
-        self.assertEqual(text('not_requested'), 'Universal Search: wird gezählt …')
-        self.assertEqual(text('unavailable'), 'Universal Search: Dateizahl unbekannt')
-        self.assertEqual(text('unavailable', loading=False), 'Universal Search: Dateizahl unbekannt')
-        self.assertEqual(text('not_requested', loading=False), 'Universal Search: Dateizahl unbekannt')
-        self.assertEqual(text('confirmed', native=1234), 'Universal Search: 1.234 Dateien')
+        self.assertEqual(text('pending'), 'Universal Search: counting …')
+        self.assertEqual(text('not_requested'), 'Universal Search: counting …')
+        self.assertEqual(text('unavailable'), 'Universal Search: file count unknown')
+        self.assertEqual(text('unavailable', loading=False), 'Universal Search: file count unknown')
+        self.assertEqual(text('not_requested', loading=False), 'Universal Search: file count unknown')
+        self.assertEqual(text('confirmed', native=1234), 'Universal Search: 1.234 files')
 
 
 class TermsWindowTests(unittest.TestCase):

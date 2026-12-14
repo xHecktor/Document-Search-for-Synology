@@ -33,8 +33,8 @@ class QueryWarningTests(unittest.TestCase):
 
     def test_message_names_the_cause_and_a_fast_alternative(self):
         message = slow_query_warning("?rlaub Urlaub~")
-        self.assertIn("„?“ am Wortanfang", message)
-        self.assertIn("„~“", message)
+        self.assertIn("“?” at the start of a word", message)
+        self.assertIn("“~”", message)
         self.assertIn("Urla*", message)
         self.assertEqual(slow_query_warning("Urlaub"), "")
 

@@ -175,14 +175,14 @@ class OnDemandUiTests(unittest.TestCase):
             QTest.mouseClick(self.window.preview.preview_mapping_button, Qt.MouseButton.LeftButton)
             settings.assert_called_once_with(page="storage")
         menu = self.window.result_context_menu(item, None)
-        full = next(action for action in menu.actions() if action.text().startswith("Vorschau laden ("))
+        full = next(action for action in menu.actions() if action.data() == 'preview')
         self.assertFalse(full.isEnabled())
         self.assertFalse(any(kind == "full" for kind, _, _ in self.calls))
 
     def test_context_menu_requests_confirmed_full_preview_without_a_prior_preview_click(self):
         item, path = self.window.selected()
         menu = self.window.result_context_menu(item, path)
-        action = next(action for action in menu.actions() if action.text().startswith("Vorschau laden ("))
+        action = next(action for action in menu.actions() if action.data() == 'preview')
         self.assertTrue(action.isEnabled())
         self.window.preview_button.setChecked(False)
         with patch("document_search.ui.main.preview_control.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):

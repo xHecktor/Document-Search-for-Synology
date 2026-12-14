@@ -9,11 +9,13 @@ unklar, aber hat ein von selbst ersetztes Wort das Angebot „Wie getippt nehmen
 dem Knopf „Wie getippt nehmen“ dort (immer nur ein Folgeangebot). Liegt es an Trefferfiltern, gilt nur
 deren Meldung.
 """
-from .kit import Button
+from PySide6.QtCore import QObject
 
-QUESTION = 'Meinten Sie'
-NOTE = 'Oder einzeln über die Wörter in der Zeile.'
-TYPED_BUTTON = 'Wie getippt nehmen'
+from .kit import Button
+from .main.search_typed import offer_action
+
+class MeantNoticeTexts(QObject):
+    pass
 
 
 class MeantNotice:
@@ -40,14 +42,15 @@ class MeantNotice:
         if kind == 'getippt':
             typed, sentence = words[0]
             # Abnahme S-c, Punkt 5: Satz wie im Menü, hervorgehobener Knopf (0452g).
-            self.button = Button(TYPED_BUTTON, primary=True)
+            self.button = Button(offer_action(), primary=True)
             self.button.clicked.connect(lambda _=False, typed=typed: flow.take_as_typed(typed))
             self.empty.set_followup(sentence, self.button, '')
             return
         # Runde S-b3 und S-c (8): Knopf hervorgehoben wie in 0452g G.
         self.button = Button(' '.join(candidates[0] for _, candidates in words), primary=True)
         self.button.clicked.connect(lambda _=False, words=tuple(words): flow.choose_all_from_notice(words))
-        self.empty.set_followup(QUESTION, self.button, NOTE)
+        self.empty.set_followup(MeantNoticeTexts.tr("Did you mean"), self.button,
+                                MeantNoticeTexts.tr("Or choose the words individually in the line."))
 
     def texts(self):
         """Für Testlauf und Tests: sichtbarer Text im leeren Bereich (Frage, Knopf, Anmerkung)."""

@@ -2,7 +2,7 @@
 
 from .theme import set_enabled
 
-from PySide6.QtCore import Qt,Signal,QEvent,QCoreApplication,QModelIndex,QSize,QRectF
+from PySide6.QtCore import Qt,Signal,QEvent,QCoreApplication,QObject,QModelIndex,QSize,QRectF
 from PySide6.QtGui import QKeyEvent, QStandardItem, QStandardItemModel, QTextDocument
 from PySide6.QtWidgets import QCompleter,QMenu,QStyledItemDelegate,QStyle,QStyleOptionViewItem
 from PySide6.QtGui import QPalette
@@ -12,6 +12,10 @@ from .history_presentation import history_time
 from difflib import SequenceMatcher
 import json
 import html
+
+
+class SuggestionPopupTexts(QObject):
+    pass
 
 
 class SuggestionCompleter(QCompleter):
@@ -35,10 +39,10 @@ class SuggestionCompleter(QCompleter):
         index=self.popup().indexAt(position)
         entry=index.data(int(Qt.ItemDataRole.UserRole)+1)
         menu=QMenu(self.popup())
-        remove=menu.addAction('Diesen Verlaufseintrag entfernen')
-        set_enabled(remove, isinstance(entry,dict) and 'history' in entry, 'Nur Einträge aus dem lokalen Verlauf können entfernt werden.')
+        remove=menu.addAction(SuggestionPopupTexts.tr("Remove this history entry"))
+        set_enabled(remove, isinstance(entry,dict) and 'history' in entry, SuggestionPopupTexts.tr("Only entries from local history can be removed."))
         remove.triggered.connect(lambda:self.remove_requested.emit(entry['history']))
-        all_entries=menu.addAction('Alle anzeigen …');all_entries.triggered.connect(self.all_requested.emit)
+        all_entries=menu.addAction(SuggestionPopupTexts.tr("Show all …"));all_entries.triggered.connect(self.all_requested.emit)
         menu.exec(self.popup().viewport().mapToGlobal(position));menu.deleteLater()
 
     def activate_spelling(self):
@@ -96,11 +100,11 @@ class SuggestionCompleter(QCompleter):
         return index.data(Qt.ItemDataRole.UserRole) or ""
 
     def add_history_footer(self, *, grouped=False):
-        item = QStandardItem('Alle Suchen anzeigen …' if grouped else 'Alle anzeigen …')
+        item = QStandardItem(SuggestionPopupTexts.tr("Show all searches …") if grouped else SuggestionPopupTexts.tr("Show all …"))
         item.setEditable(False)
         if grouped:
-            item.setToolTip('Pfeiltasten wählen · Enter übernimmt · Esc schließt')
-            item.setData('Pfeiltasten · Enter · Esc', int(Qt.ItemDataRole.UserRole) + 2)
+            item.setToolTip(SuggestionPopupTexts.tr("Arrows select · Enter applies · Esc closes"))
+            item.setData(SuggestionPopupTexts.tr("Arrows · Enter · Esc"), int(Qt.ItemDataRole.UserRole) + 2)
         item.setData({'history_all':True},int(Qt.ItemDataRole.UserRole)+1)
         self.items.appendRow(item)
 
@@ -120,7 +124,11 @@ class SuggestionCompleter(QCompleter):
             history=payload.get('history') if isinstance(payload,dict) else None
             if grouped:
                 if source != last_group:
-                    title = {'Rechtschreibung': 'Meinten Sie', 'Verlauf': 'Zuletzt gesucht'}.get(source, source)
+                    title = {
+                        "spelling": SuggestionPopupTexts.tr("Did you mean"),
+                        "history": SuggestionPopupTexts.tr("Recently searched"),
+                        "saved": SuggestionPopupTexts.tr("My searches"),
+                    }[source]
                     header = QStandardItem(title)
                     font = header.font()
                     font.setBold(True)
@@ -128,21 +136,23 @@ class SuggestionCompleter(QCompleter):
                     header.setFlags(Qt.ItemFlag.NoItemFlags)
                     self.items.appendRow(header)
                     last_group = source
-                item = QStandardItem(caption if source != 'Verlauf' or history is None else text or 'Suche nur mit Filtern')
-                icon = {'Rechtschreibung': 'edit', 'Verlauf': 'history', 'Meine Suchen': 'star'}[source]
+                item = QStandardItem(caption if source != 'history' or history is None else text or SuggestionPopupTexts.tr("Search with filters only"))
+                icon = {'spelling': 'edit', 'history': 'history', 'saved': 'star'}[source]
                 item.setIcon(icons.icon(icon, self.widget()))
                 stamp = history_time(history) if history is not None else (
-                    'Enter: danach suchen' if source == 'Rechtschreibung' else
-                    'gespeichert' if source == 'Meine Suchen' else '')
+                    SuggestionPopupTexts.tr("Enter: search for this") if source == 'spelling' else
+                    SuggestionPopupTexts.tr("saved") if source == 'saved' else '')
                 item.setData(stamp, int(Qt.ItemDataRole.UserRole) + 2)
                 if payload.get('empty'):
                     item.setFlags(Qt.ItemFlag.NoItemFlags)
             else:
-                item = QStandardItem((text or 'Suche nur mit Filtern') if history is not None else f"{source} · {caption}")
+                item = QStandardItem((text or SuggestionPopupTexts.tr("Search with filters only")) if history is not None
+                                     else " · ".join((source, caption)))
                 if history is not None:
                     item.setData(history_time(history), int(Qt.ItemDataRole.UserRole) + 2)
             tooltip=proposal[4] if len(proposal)>4 else item.text()
-            item.setToolTip('<qt>'+html.escape(tooltip).replace('\n','<br>')+'</qt>')
+            display_tooltip = "<qt>" + html.escape(tooltip).replace("\n", "<br>") + "</qt>"
+            item.setToolTip(display_tooltip)
             item.setEditable(False)
             item.setData(text, Qt.ItemDataRole.UserRole)
             item.setData(

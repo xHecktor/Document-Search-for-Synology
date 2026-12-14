@@ -1,4 +1,5 @@
 """Timers scoped to an individual result viewport paint in the Testlauf."""
+from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
 from time import perf_counter
@@ -15,6 +16,18 @@ def enable_measurement():
     """Enable timing before importing the result model and delegates."""
     global _enabled
     _enabled = True
+
+
+@contextmanager
+def unmeasured_views():
+    """Keep auxiliary snapshot windows out of result paint measurements."""
+    global _enabled
+    previous = _enabled
+    _enabled = False
+    try:
+        yield
+    finally:
+        _enabled = previous
 
 
 def measure(key):

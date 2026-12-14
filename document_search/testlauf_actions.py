@@ -438,11 +438,11 @@ class InspectionActions(KitSurfaceSteps):
                 if not w.search_button.isEnabled():raise ConfigurationError('Die Oberfläche erlaubt diesen Suchentwurf nicht.')
                 w.search_button.click();self.wire_tasks()
                 self.extra['knopf_laufend']=w.search_button.text()
-                if w.search_button.text()!='Abbrechen':raise AssertionError('Die Suchschaltfläche bietet keinen Abbruch an.')
+                if w.search_bar.search_button_mode() != 'cancel':raise AssertionError('Die Suchschaltfläche bietet keinen Abbruch an.')
                 w.search_button.click()
                 self.extra.update(abgebrochen=w.search_aborted,knopf_danach=w.search_button.text(),status=w.status.text(),
                     dauer_ms=round((time.perf_counter()-started)*1000,2))
-                if not w.search_aborted or w.search_button.text()=='Abbrechen':raise AssertionError('Suchabbruch wurde nicht übernommen.')
+                if not w.search_aborted or w.search_bar.search_button_mode() == 'cancel':raise AssertionError('Suchabbruch wurde nicht übernommen.')
                 state['rows']=tuple(w.model.rows)
                 return False
             self.extra['verspaetete_treffer_verworfen']=tuple(w.model.rows)==state['rows']

@@ -88,7 +88,7 @@ class SearchButtonTests(unittest.TestCase):
         from document_search.testlauf_nachtrag_p import search_button_width_step
 
         values = search_button_width_step()['breiten']
-        self.assertTrue(any('Suche aktualisieren' in key for key in values))
+        self.assertTrue(any('Update search' in key for key in values))
 
 
 class SpellingTests(unittest.TestCase):

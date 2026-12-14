@@ -1,15 +1,13 @@
-from .kit import Hint
-from .kit import Button, IconButton, Link, SearchField, TextField, WordLine
-from .shortcut_catalog import matches
 """Search field, mode menu, plain-language reading and one notice line.
 
 The text in the search field is the only source of truth for search words.
 Menus and the help only edit that text; nothing here sends requests.
 """
+from .kit import Button, Hint, IconButton, Link, MenuButton, SearchField, TextField, WordLine
+from .shortcut_catalog import matches
 
-from .theme import set_margins, set_spacing
 
-from .theme import set_enabled
+from .theme import set_enabled, set_margins, set_spacing
 from .. import observations
 
 import html
@@ -19,7 +17,6 @@ from PySide6.QtCore import QEvent, QObject, Qt, Signal, QTimer
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QMenu, QLabel, QSizePolicy, QStyle
 from .theme import SEARCH_HEIGHT
-
 from .search_bar_marks import SubmittedMarks
 
 
@@ -27,14 +24,14 @@ class SearchBarTexts(QObject):
     pass
 
 
-MODES = (
-    ("Dateiname + Dokumentinhalt", "Dateiname + Dokumentinhalt", "all"),
-    ("Nur Dateiname", "Dateiname", "name"),
-    ("Nur Dokumentinhalt", "Inhalt", "content"),
-)
+def search_modes():
+    both = SearchBarTexts.tr("Filename + document content")
+    return (
+        (both, both, "all"),
+        (SearchBarTexts.tr("Filename only"), SearchBarTexts.tr("Filename"), "name"),
+        (SearchBarTexts.tr("Document content only"), SearchBarTexts.tr("Content"), "content"),
+    )
 
-
-from .kit import MenuButton
 
 class ModeSelector(MenuButton):
     """Search mode as a menu button with a combo-box-like API.
@@ -53,7 +50,7 @@ class ModeSelector(MenuButton):
         self.compact=False
         self.labels = []
         self.actions_ = []
-        for long, short, value in MODES:
+        for long, short, value in search_modes():
             action = self.menu_.addAction(long)
             action.setCheckable(True)
             action.setData(value)
@@ -69,7 +66,7 @@ class ModeSelector(MenuButton):
         self.index = -1
         self.setCurrentIndex(0)
         # The text carries the arrow; the style's indicator would overlap it.
-        self.setAccessibleName("Suchmodus und Optionen")
+        self.setAccessibleName(SearchBarTexts.tr("Search mode and options"))
         self.setToolTip(self.actions_[self.index].text())
 
     def count(self):
@@ -106,7 +103,8 @@ class ModeSelector(MenuButton):
 
     def refresh(self):
         suffix = ""
-        caption=('Name + Inhalt','Dateiname','Inhalt')[self.index] if self.compact else self.labels[self.index]
+        compact_labels = (SearchBarTexts.tr("Name + content"), SearchBarTexts.tr("Filename"), SearchBarTexts.tr("Content"))
+        caption = compact_labels[self.index] if self.compact else self.labels[self.index]
         self.setText(caption+suffix)
         self.setToolTip(self.actions_[self.index].text() + suffix)
         self.setAccessibleDescription(self.toolTip())
@@ -123,18 +121,18 @@ class SearchInput(SearchField):
         super().__init__('', parent)
         # Leeres Feld: jedes Wort gilt beim erneuten Tippen wieder als neu (kit.SearchField.reset_words).
         self.textChanged.connect(lambda text: None if text else self.reset_words())
-        self.setPlaceholderText("Suchbegriffe eingeben, z. B. Urlaub (Beispielland OR Musterland)")
+        self.setPlaceholderText(SearchBarTexts.tr("Enter search terms, e.g. vacation (Beispielland OR Musterland)"))
         self.setMinimumHeight(SEARCH_HEIGHT)
         self.help_action = QAction("?", self)
         self.help_action.setIcon(
             self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxQuestion)
         )
-        self.help_action.setToolTip("Suchhilfe (F1)")
+        self.help_action.setToolTip(SearchBarTexts.tr("Search help (F1)"))
         self.help_action.triggered.connect(self.help_requested.emit)
         self.addAction(self.help_action, TextField.ActionPosition.TrailingPosition)
-        self.history_action=QAction('Letzte Suchen',self)
+        self.history_action=QAction(SearchBarTexts.tr("Recent searches"),self)
         self.history_action.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_ArrowDown))
-        self.history_action.setToolTip('Letzte Suchen (Alt+Pfeil nach unten oder F4). Auswahl lädt die Suche. Alle Einträge unter Meine Suchen.')
+        self.history_action.setToolTip(SearchBarTexts.tr("Recent searches (Alt+Down or F4). Select an entry to load the search. Find all entries in My searches."))
         self.history_action.triggered.connect(self.history_requested.emit)
         self.addAction(self.history_action,TextField.ActionPosition.TrailingPosition)
 
@@ -183,13 +181,14 @@ class SearchInput(SearchField):
         language = OPERATOR_LANGUAGES[DEFAULT_LANGUAGE]
         names, separator = language.names, language.separator
         term = SearchBarTexts.tr("term", "placeholder for an alternative word")
-        for label, build in (
-            (SearchBarTexts.tr("Exclude"), lambda w: (f"{names['NOT']}({w})", None)),
-            (SearchBarTexts.tr("Add alternative"), lambda w: (f"{names['OR']}({w}{separator} {term})", term)),
-            ("Als Phrase", lambda w: ('"' + w.strip('"') + '"', None)),
-            ("Wortanfang (*)", lambda w: (w.rstrip("*") + "*", None)),
+        for key, label, build in (
+            ("exclude", SearchBarTexts.tr("Exclude"), lambda w: (f"{names['NOT']}({w})", None)),
+            ("alternative", SearchBarTexts.tr("Add alternative"), lambda w: (f"{names['OR']}({w}{separator} {term})", term)),
+            ("phrase", SearchBarTexts.tr("As a phrase"), lambda w: ('"' + w.strip('"') + '"', None)),
+            ("prefix", SearchBarTexts.tr("Word prefix (*)"), lambda w: (w.rstrip("*") + "*", None)),
         ):
             action = QAction(label, self)
+            action.setData(key)
             set_enabled(action, found is not None)
             if found:
                 action.triggered.connect(
@@ -275,12 +274,12 @@ class SearchBar(SubmittedMarks, QWidget):
         self.mode = ModeSelector()
         self.mode.setCurrentIndex(max(0, self.mode.findData(config.default_mode)))
         self.expand_check = Button()
-        self.expand_check.setText("Ähnliche Begriffe")
+        self.expand_check.setText(SearchBarTexts.tr("Related terms"))
         self.expand_check.setCheckable(True)
         self.related_count=0
         self.expand_check.setChecked(config.expand_default)
         self.expand_check.toggled.connect(lambda *_: self.mode.refresh())
-        self.search_button = Button("Suchen",primary=True)
+        self.search_button = Button(SearchBarTexts.tr("Search"),primary=True)
         self.search_button.setObjectName("searchButton")
         self.search_button.setMinimumHeight(SEARCH_HEIGHT)
         # Internal action preserves the window's cancellation state without a
@@ -337,11 +336,11 @@ class SearchBar(SubmittedMarks, QWidget):
         # Satz am Ende der Filterzeile.
         # Auftrag 44 O2 (1, 2): Formel mit eigenen Trennzeichen, höchstens zwei Zeilen, dann „…“ und
         # die ganze Formel im Tooltip (kit.WordLine).
-        self.word_line = WordLine('Gesucht wird:', separator=None, max_lines=2)
+        self.word_line = WordLine(SearchBarTexts.tr("Searching for:"), separator=None, max_lines=2)
         self.word_line.setProperty('flowTail', True)
         self.word_line.setProperty('flowFill', True)
         self.word_line.setProperty('flowFlexible', True)
-        self.word_line.setAccessibleName('Gesucht wird')
+        self.word_line.setAccessibleName(SearchBarTexts.tr("Searching for"))
         self.word_line.menu_requested.connect(self.word_requested)
         self.word_formula = None
         # Auftrag 44 O3 (3): ``(Text, Anzahl)`` der ähnlichen Begriffe, die die Länge nicht mehr zuließ.
@@ -417,7 +416,7 @@ class SearchBar(SubmittedMarks, QWidget):
         matching_control_sizes(controls,compact=self.compact)
         from .theme import SPACE
         from PySide6.QtWidgets import QStyle
-        texts=('Suchen','Abbrechen','Neu suchen') if self.compact else ('Suchen','Abbrechen','Suche aktualisieren')
+        texts=(SearchBarTexts.tr("Search"),SearchBarTexts.tr("Cancel"),SearchBarTexts.tr("Search again")) if self.compact else (SearchBarTexts.tr("Search"),SearchBarTexts.tr("Cancel"),SearchBarTexts.tr("Update search"))
         width=max(self.search_button.fontMetrics().horizontalAdvance(text) for text in texts)
         width+=SPACE*2+self.style().pixelMetric(QStyle.PixelMetric.PM_ButtonMargin)*2
         # Teil P7: Symbol und Abstand zählen mit; je Beschriftung die Breite des Knopfs selbst messen.
@@ -585,7 +584,7 @@ class SearchBar(SubmittedMarks, QWidget):
         blocked = expression.root is None and not expression.dates and any(
             diagnostic.blocking for diagnostic in expression.diagnostics)
         errors = self.shown_errors()
-        empty = 'noch nichts eingegeben'
+        empty = SearchBarTexts.tr("nothing entered yet")
         if errors:
             items = [{'text': errors[0].meaning, 'kind': 'error', 'tooltip': errors[0].meaning}]
         elif blocked:
@@ -619,19 +618,14 @@ class SearchBar(SubmittedMarks, QWidget):
         if detail:
             self.show_notice(html.escape(detail), "info")
 
-    def show_interpretation(self, segments, query=None, directory=None, source_note=""):
+    def show_interpretation(self, segments, query=None, directory=None, source_note="", *, shared_omitted=False):
         """ "Gesucht wird: …" for search text and NAS filters (round 2, 3.2).
 
         One sentence in the real logic: space and AND read "und", groups
         "(A oder B)". Dates link to their explanation.
         """
         from ..search.interpretation import describe, DATE
-        from ..search.condition_text import (
-            KIND_WORDS,
-            MODE_WORDS,
-            condition_sentence,
-            _join,
-        )
+        from ..search.condition_text import _join, condition_sentence
         from ..search.nas_query import thaw
 
         self.details = {}
@@ -643,7 +637,17 @@ class SearchBar(SubmittedMarks, QWidget):
         lead = len(raw) - len(raw.lstrip())
         self.date_spans = {(segment.start - lead, segment.end - lead): (f'date:{index}', segment.detail)
                            for index, segment in enumerate(dates)}
-        for value, role in describe(segments):
+        operator_words = {
+            "and": SearchBarTexts.tr("and"),
+            "or": SearchBarTexts.tr("or"),
+            "not": SearchBarTexts.tr("without"),
+            "required": "",
+        }
+
+        def joined_term(term):
+            return SearchBarTexts.tr("%1 (as one term)").replace("%1", term)
+
+        for value, role in describe(segments, words=operator_words, joined_term=joined_term):
             if role == "operator":
                 words.append("<b>" + html.escape(value) + "</b>")
             elif role == "date":
@@ -652,17 +656,18 @@ class SearchBar(SubmittedMarks, QWidget):
                 key = f"date:{index}"
                 if segment:
                     self.details[key] = segment.detail
+                date_filter = SearchBarTexts.tr("%1 → date filter").replace("%1", value.split(" → ")[0])
                 date_links.append(
-                    f'<a href="{key}">{html.escape(value.split(" → ")[0])} → Datumsfilter</a>'
+                    f'<a href="{key}">{html.escape(date_filter)}</a>'
                 )
             elif role == "group":
                 words.append(html.escape(value))
             else:
-                shown = value if value.startswith('"') else f"„{value}“"
+                shown = value if value.startswith('"') else SearchBarTexts.tr("“%1”").replace("%1", value)
                 # Teil M2: Zusätze aus der Zeile „Suchwörter“ in Klammern.
                 extra = query.word_additions(value) if query is not None and hasattr(query, 'word_additions') else ()
                 if extra:
-                    shown += " (oder " + ", ".join(extra) + ")"
+                    shown += SearchBarTexts.tr(" (or %1)").replace("%1", ", ".join(extra))
                 words.append(html.escape(shown))
         text = " ".join(words).replace("( ", "(").replace(" )", ")")
         filters = list(date_links)
@@ -678,7 +683,8 @@ class SearchBar(SubmittedMarks, QWidget):
                     )
                 else:
                     part = item.text
-                filters.append(html.escape(part).replace(" oder ", " <b>oder</b> "))
+                or_word = operator_words["or"]
+                filters.append(html.escape(part).replace(f" {or_word} ", f" <b>{or_word}</b> "))
         self.word_text = self.search_input.text().strip()
         if not text and not filters:
             self.sentence = ""
@@ -686,22 +692,36 @@ class SearchBar(SubmittedMarks, QWidget):
             self.word_scope_full = ''
             self.render_words()
             return
-        sentence = html.escape(KIND_WORDS.get(kind, KIND_WORDS["all"]))
+        mode_words = {
+            "all": SearchBarTexts.tr("in name or content"),
+            "name": SearchBarTexts.tr("in the filename"),
+            "content": SearchBarTexts.tr("in the content"),
+        }
+        kind_words = {
+            "all": SearchBarTexts.tr("files and folders"),
+            "files": SearchBarTexts.tr("files"),
+            "directories": SearchBarTexts.tr("folders"),
+        }
+        sentence = html.escape(kind_words.get(kind, kind_words["all"]))
         if text:
             mode = query.mode if query is not None else self.mode.currentData()
-            sentence += f" mit {text} {html.escape(MODE_WORDS.get(mode, MODE_WORDS['all']))}"
+            sentence += (SearchBarTexts.tr(" with %1 %2")
+                         .replace("%2", html.escape(mode_words.get(mode, mode_words["all"]))).replace("%1", text))
             if self.expand_check.isChecked() and self.related_count:
-                sentence += f" und {self.related_count} ähnlichen Begriffen"
+                sentence += SearchBarTexts.tr(" and %1 related terms").replace("%1", str(self.related_count))
         if filters:
-            joined = _join(filters).replace(" und ", " <b>und</b> ")
-            sentence += (", " if text else " mit ") + joined
+            and_word = operator_words["and"]
+            joined = _join(filters, and_word).replace(f" {and_word} ", f" <b>{and_word}</b> ")
+            sentence += (", " if text else SearchBarTexts.tr(" with ")) + joined
         if source_note:
             sentence += " " + html.escape(source_note)
-        html_text = ("Nach ‚Suche aktualisieren‘: " if getattr(self, "draft_query", False) else "Gesucht wird: ") + sentence + "."
+        prefix = (SearchBarTexts.tr("After “Update search”: %1.")
+                  if getattr(self, "draft_query", False) else SearchBarTexts.tr("Searching for: %1."))
+        html_text = prefix.replace("%1", sentence)
         self.sentence = QLabelText.plain(html_text)
         # Teil R7: gedämpfter Rest der Zeile – Suchart, Art, Filter, Quellen (Wörter stehen davor).
         mode = query.mode if query is not None else self.mode.currentData()
-        mode_words = MODE_WORDS.get(mode, MODE_WORDS['all'])
+        mode_words = mode_words.get(mode, mode_words['all'])
         spellings = spellings_off = ''
         # Abnahme S-d und S-e, Punkt 8 (Entwurf 0520, Legende 1): beim Suchbereich die Schreibweisen.
         # Runde 2 (5): nur im Tooltip; in der Zeile „ohne Schreibweisen“, wenn „wie getippt“ (zitiert) sie abschaltet.
@@ -711,7 +731,7 @@ class SearchBar(SubmittedMarks, QWidget):
             spellings = self.spellings_note(searched, mode, query.exact_terms if query is not None else ())
             if not spellings and self.spellings_note(typed, mode, ()):
                 spellings_off = SearchBarTexts.tr("without spellings")
-        rest = ['nur ' + KIND_WORDS.get(kind, '')] if kind != 'all' else []
+        rest = [SearchBarTexts.tr("only %1").replace('%1', kind_words.get(kind, ''))] if kind != 'all' else []
         rest.extend(QLabelText.plain(part) for part in filters)
         source = (source_note or '').strip()
         if source.startswith('(') and source.endswith(')'):
@@ -722,16 +742,16 @@ class SearchBar(SubmittedMarks, QWidget):
         shown_mode = ''
         if text and mode != self.default_mode:
             shown_mode = mode_words if mode == 'all' else SearchBarTexts.tr("only %1").replace('%1', mode_words)
-        shown = [shown_mode, spellings_off, *rest, self.source_deviation(query, source_note)]
+        shown = [shown_mode, spellings_off, *rest, self.source_deviation(query, shared_omitted)]
         self.word_scope = ' · '.join(part for part in shown if part)
         self.render_words()
 
     @staticmethod
-    def source_deviation(query, source_note):
+    def source_deviation(query, shared_omitted):
         """Kurzform der Quellen, wenn sie von der Voreinstellung abweichen (sonst leer)."""
         if query is not None and getattr(query, 'labels', ()):
             return SearchBarTexts.tr("only Synology Drive")
-        if source_note and 'ausgelassen' in source_note:
+        if shared_omitted:
             return SearchBarTexts.tr("“Shared with me” left out")
         return ''
 
@@ -741,30 +761,39 @@ class SearchBar(SubmittedMarks, QWidget):
             self.notice.setText("")
             return
         # Runde S-a1 (3): Wort statt „✖“/„⚠“ (Zeichen ohne Glyphe kosten unter Windows rund 400 ms).
-        prefix = {"error": "Fehler: ", "warning": "Hinweis: ", "info": ""}[level]
+        template = {"error": SearchBarTexts.tr("Error: %1"),
+                    "warning": SearchBarTexts.tr("Notice: %1"), "info": "%1"}[level]
         self.notice.set_tone({"error":"error", "warning":"warning"}.get(level,"muted"))
         self.notice.setProperty("level", level)
         self.notice.setToolTip("")
         from .theme import rich_text
-        rich_text(self.notice,prefix + text)
+        rich_text(self.notice, template.replace("%1", text))
         self.notice.show()
 
     def set_searching(self, searching):
         self.searching=bool(searching)
         self.set_dirty(bool(self.search_button.property("dirty")))
 
+    def search_button_mode(self, dirty=None):
+        if dirty is None:
+            dirty = self.search_button.property("dirty")
+        if getattr(self, "searching", False) and not (dirty and getattr(self, "searchable", True)):
+            return "cancel"
+        return "update" if dirty else "search"
+
     def button_caption(self, dirty):
-        """Runde nach 0461b (1): „Abbrechen“ nur, solange eine Suche läuft und der Knopf nicht neu suchen kann
-        (Text unverändert, leer oder unvollständig); sonst sucht er neu wie Enter."""
-        if getattr(self,"searching",False) and not (dirty and getattr(self,"searchable",True)):
-            return "Abbrechen"
-        return ("Neu suchen" if getattr(self,"compact",False) else "Suche aktualisieren") if dirty else "Suchen"
+        mode = self.search_button_mode(dirty)
+        if mode == "cancel":
+            return SearchBarTexts.tr("Cancel")
+        if mode == "update":
+            return SearchBarTexts.tr("Search again") if getattr(self, "compact", False) else SearchBarTexts.tr("Update search")
+        return SearchBarTexts.tr("Search")
 
     def set_dirty(self, dirty, searchable=None):
         if searchable is not None:
             self.searchable=bool(searchable)
         caption = self.button_caption(dirty)
         self.search_button.setProperty("dirty", dirty)
-        self.search_button.set_attention(bool(dirty) and caption != "Abbrechen")
+        self.search_button.set_attention(bool(dirty) and self.search_button_mode(dirty) != "cancel")
         if self.search_button.text() != caption:
             self.search_button.setText(caption)

@@ -177,7 +177,7 @@ class SubmitErrorTests(unittest.TestCase):
         self.assertEqual(self.window.search_input.highlights('error'), [])
         self.assertFalse(self.window.slow_query_notice.isVisible())
         self.assertTrue(self.window.search_button.isEnabled())
-        self.assertNotEqual(self.window.results_heading.pane_header.detail.text(), 'nicht gesucht')
+        self.assertNotEqual(self.window.results_heading.pane_header.detail.text(), 'not searched')
 
     def test_submit_shows_the_error_in_the_line_and_clears_results(self):
         from tests.test_client import hit, page
@@ -197,12 +197,12 @@ class SubmitErrorTests(unittest.TestCase):
         start = text.index(';')
         self.assertEqual(self.window.search_input.highlights('error'), [(start, start + 1)])
         self.assertEqual(self.window.model.rowCount(), 0)
-        self.assertEqual(self.window.results_heading.pane_header.detail.text(), 'nicht gesucht')
+        self.assertEqual(self.window.results_heading.pane_header.detail.text(), 'not searched')
         self.assertEqual(len(self.transport.requests), requests)
         self.assertFalse(self.window.slow_query_notice.isVisible())
         QTest.keyClicks(self.window.search_input, ' ')
         self.assertEqual(self.window.search_input.highlights('error'), [])
-        self.assertNotEqual(self.window.results_heading.pane_header.detail.text(), 'nicht gesucht')
+        self.assertNotEqual(self.window.results_heading.pane_header.detail.text(), 'not searched')
 
     def test_completed_bracket_is_a_notice_after_the_formula(self):
         items = self.show('ODER(Rechnung; Angebot')
@@ -339,8 +339,8 @@ class ScopeTests(unittest.TestCase):
         state = self.window.search_bar.word_line.scope_state()
         self.assertFalse(state['sichtbar'])
         self.assertEqual(state['text'], '')
-        self.assertIn('in Name oder Inhalt', self.window.search_bar.word_line.tooltip())
-        self.assertIn('in Name oder Inhalt', self.tooltip())
+        self.assertIn('in name or content', self.window.search_bar.word_line.tooltip())
+        self.assertIn('in name or content', self.tooltip())
 
     def test_other_mode_is_shown_short(self):
         from document_search.testlauf_44_o2 import show_text
@@ -348,8 +348,8 @@ class ScopeTests(unittest.TestCase):
         show_text(self.window, 'Strom')
         state = self.window.search_bar.word_line.scope_state()
         self.assertTrue(state['sichtbar'])
-        self.assertTrue(state['text'].endswith('im Dateinamen'))
-        self.assertIn('im Dateinamen', self.tooltip())
+        self.assertTrue(state['text'].endswith('in the filename'))
+        self.assertIn('in the filename', self.tooltip())
         self.window.mode.setCurrentIndex(self.window.mode.findData('all'))
 
 
@@ -368,7 +368,7 @@ class SpellingScopeTests(unittest.TestCase):
         from dataclasses import replace
         bar = self.window.search_bar
         # „Wie getippt“ zitiert das Wort in der Anfrage; zitierte Wörter bekommen keine Schreibweisen.
-        bar.spellings_note = lambda text, mode, exact_terms=(): '' if '"' in text else 'Schreibweisen im Dateinamen'
+        bar.spellings_note = lambda text, mode, exact_terms=(): '' if '"' in text else 'Schreibweisen in the filename'
         self.window.mode.setCurrentIndex(self.window.mode.findData(mode))
         self.window.search_input.setText('Strom')
         query = replace(self.window.prepared_query(), exact_terms=exact_terms)
@@ -380,10 +380,10 @@ class SpellingScopeTests(unittest.TestCase):
         from document_search.ui.search_bar import SearchBarTexts
         state, full = self.show('all')
         self.assertFalse(state['sichtbar'])
-        self.assertIn('Schreibweisen im Dateinamen', full)
+        self.assertIn('Schreibweisen in the filename', full)
         state, full = self.show('name')
-        self.assertEqual(state['text'], SearchBarTexts.tr('only %1').replace('%1', 'im Dateinamen'))
-        self.assertIn('Schreibweisen im Dateinamen', full)
+        self.assertEqual(state['text'], SearchBarTexts.tr('only %1').replace('%1', 'in the filename'))
+        self.assertIn('Schreibweisen in the filename', full)
 
     def test_spellings_switched_off_for_this_search(self):
         from document_search.ui.search_bar import SearchBarTexts
@@ -799,7 +799,7 @@ class TestlaufActionTests(unittest.TestCase):
         typed = values['vor_dem_abschicken']
         self.assertEqual((typed['fehler'], typed['markierungen'], typed['zeile_unter_suchleiste']), ([], [], ''))
         self.assertEqual(values['arten'], ['error'])
-        self.assertEqual((values['zeilen'], values['woerter'], values['ergebnisse']), (0, [], 'nicht gesucht'))
+        self.assertEqual((values['zeilen'], values['woerter'], values['ergebnisse']), (0, [], 'not searched'))
         self.assertEqual(values['geometrie_nachher'], values['geometrie_vorher'])
         notice = self.run_step(aktion='operatoren_fehler', suchtext='ODER(Rechnung; Angebot', hinweis='Klammer ergänzt')
         self.assertEqual(notice['hinweis'], ['Klammer ergänzt'])
@@ -823,25 +823,25 @@ class TestlaufActionTests(unittest.TestCase):
 
     def test_scope_step_only_on_deviation(self):
         default = self.run_step(aktion='operatoren_umfang', suchtext='Strom Rechnung', sichtbar=False,
-                                tooltip='in Name oder Inhalt')
+                                tooltip='in name or content')
         self.assertFalse(default['umfang']['sichtbar'])
         self.assertEqual(default['modus'], 'all')
         name = self.run_step(aktion='operatoren_umfang', suchtext='Strom', modus='name', sichtbar=True,
-                             angezeigt='im Dateinamen', tooltip='im Dateinamen')
+                             angezeigt='in the filename', tooltip='in the filename')
         self.assertGreater(name['umfang_breite'], 0)
         self.assertEqual(self.window.search_bar.mode.currentData(), 'all')
         with self.assertRaisesRegex(AssertionError, 'sichtbar'):
             self.run_step(aktion='operatoren_umfang', suchtext='Strom', sichtbar=True)
 
     def test_scope_step_spellings_only_in_tooltip(self):
-        """Runde 2 (5): Schreibweisen eingeschaltet → „nur im Dateinamen“ zeigt nur das, Schreibweisen im Tooltip."""
+        """Runde 2 (5): Schreibweisen eingeschaltet → „nur in the filename“ zeigt nur das, Schreibweisen im Tooltip."""
         bar = self.window.search_bar
-        bar.spellings_note = lambda text, mode, exact_terms=(): '' if '"' in text else 'Schreibweisen im Dateinamen'
+        bar.spellings_note = lambda text, mode, exact_terms=(): '' if '"' in text else 'Schreibweisen in the filename'
         self.addCleanup(vars(bar).pop, 'spellings_note', None)
         name = self.run_step(aktion='operatoren_umfang', suchtext='Strom', modus='name', sichtbar=True,
-                             angezeigt='im Dateinamen')
+                             angezeigt='in the filename')
         self.assertNotIn('Schreibweisen', name['umfang']['text'])
-        self.assertIn('Schreibweisen im Dateinamen', name['tooltip_text'])
+        self.assertIn('Schreibweisen in the filename', name['tooltip_text'])
 
 
 class TermsFilterStepTests(unittest.TestCase):

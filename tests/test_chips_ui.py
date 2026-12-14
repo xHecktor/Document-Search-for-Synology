@@ -93,7 +93,7 @@ class ChipTests(unittest.TestCase):
         self.window.add_filter("SYNOMDExtension")
         self.assertFalse(failures, failures)
         self.assertEqual([c.item.text for c in self.chips()], ["Endung: pdf, docx"])
-        self.assertEqual(self.window.search_button.text(), "Neu suchen" if self.window.search_bar.compact else "Suche aktualisieren")
+        self.assertEqual(self.window.search_button.text(), 'Search again' if self.window.search_bar.compact else 'Update search')
         failures = self.accept_next_dialog(
             lambda d: d.rows()[0].value.editor.setText("odt")
         )
@@ -102,7 +102,7 @@ class ChipTests(unittest.TestCase):
         self.assertEqual(self.chips()[0].item.text, "Endung: odt")
         QTest.mouseClick(self.chips()[0].remove, Qt.MouseButton.LeftButton)
         self.assertEqual(self.chips(), [])
-        self.assertEqual(self.window.search_button.text(), "Suchen")
+        self.assertEqual(self.window.search_button.text(), 'Search')
 
     def test_keyboard_on_chip_edits_and_deletes(self):
         self.window.nas_filters.add(
@@ -252,7 +252,7 @@ class ChipTests(unittest.TestCase):
         self.assertTrue(self.window.nas_filters.group([0, 1]))  # raised KeyError before
         self.assertIsNone(self.window.proxy.nas_predicate)
         self.assertTrue(self.window.search_state.dirty)
-        self.assertEqual(self.window.search_button.text(), "Neu suchen" if self.window.search_bar.compact else "Suche aktualisieren")
+        self.assertEqual(self.window.search_button.text(), 'Search again' if self.window.search_bar.compact else 'Update search')
 
     def test_incomplete_set_is_never_narrowed_locally(self):
         rows = files(("A.pdf", "pdf", 1000), ("B.doc", "doc", 1))
@@ -268,7 +268,7 @@ class ChipTests(unittest.TestCase):
         panel = self.window.filters
         self.assertFalse(hasattr(panel, "legacy_widgets"))
         self.assertFalse(panel.extra.body.isVisible())
-        self.assertEqual(panel.pane_header.title.text(), "Trefferfilter")
+        self.assertEqual(panel.pane_header.title.text(), 'Trefferfilter')
         self.assertIs(panel.reset_button.parentWidget(), panel.pane_header)
 
     def test_facet_can_become_a_nas_chip(self):

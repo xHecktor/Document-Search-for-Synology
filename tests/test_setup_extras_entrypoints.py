@@ -133,4 +133,4 @@ class ContinueSettingsTests(unittest.TestCase):
         def choose(prompt):prompt.chosen=StandardButton.Save;return 1
         with patch('document_search.ui.message_dialog.MessageDialog.exec',new=choose),patch.object(owner.settings_store,'save',side_effect=OSError('synthetic failure')),patch.object(owner.tool_updates,'request') as request:
             dialog.setup_extra('tesseract');owner.finish_settings(dialog,dialog.result());request.assert_not_called()
-        self.assertIn('nicht gespeichert',owner.status.text())
+        self.assertIn('Could not save settings',owner.status.text())

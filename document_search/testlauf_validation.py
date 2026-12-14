@@ -267,7 +267,7 @@ def validate_extended(step):
         if action == 'sprachneustart':
             require(step.get('sprache', 'en') in PREFERENCES, 'sprachneustart benötigt auto, en oder de.')
         else:
-            require(step.get('fenster') in WINDOWS, f'{action} benötigt testlauf_zustimmung, ueber, vorschau oder ocr.')
+            require(step.get('fenster') in WINDOWS, f'{action} benötigt eines dieser Fenster: {", ".join(WINDOWS)}.')
         return
     if action in OPERATOR_KEYS:
         from .testlauf_44_o1 import validate as validate_operator_step

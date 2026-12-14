@@ -1,16 +1,21 @@
 """German decimal file sizes shared by every result presentation."""
 from decimal import Decimal,ROUND_HALF_UP
+from PySide6.QtCore import QObject
+
+
+class FormattingTexts(QObject):
+    pass
 
 
 def exact_size(value):
-    return f'{value:,} Bytes'.replace(',','.') if value is not None else 'Größe unbekannt'
+    return FormattingTexts.tr("%1 bytes").replace("%1", f"{value:,}".replace(",", ".")) if value is not None else FormattingTexts.tr("Size unknown")
 
 
 def file_size(value):
     if value is None:
-        return 'Größe unbekannt'
+        return FormattingTexts.tr("Size unknown")
     if value < 1000:
-        return f'{value} Bytes'
+        return FormattingTexts.tr("%1 bytes").replace("%1", str(value))
     amount=Decimal(value)
     for unit in ('KB','MB','GB','TB','PB'):
         amount/=1000

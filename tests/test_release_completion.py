@@ -121,7 +121,7 @@ class CompletionTests(unittest.TestCase):
         w.search_input.setText("explicit update")
         with patch("document_search.ui.main.query_bar.MessageBox.question", side_effect=AssertionError('The update action is explicit')):
             w.update_saved_search()
-        self.assertIn("Suche aktualisiert",w.status.text())
+        self.assertIn("search updated",w.status.text())
         updated = SavedSearches(w.saved_store.path).documents()["Complete"]
         self.assertEqual(updated["nas_query"]["text"], "explicit update")
         self.assertEqual(ResultFilters.from_dict(updated["result_filters"]), local)
@@ -135,7 +135,7 @@ class CompletionTests(unittest.TestCase):
         with patch.object(w, "check_updates"), patch("document_search.updates.restart_for_update") as install:
             from PySide6.QtGui import QAction
             actions = w.findChildren(QAction)
-            next(action for action in actions if "Nach Updates suchen" in action.text()).trigger()
+            next(action for action in actions if "Check for updates" in action.text()).trigger()
             dialog = w.update_dialog
             self.assertTrue(dialog.isVisible())
             w.open_update_dialog()

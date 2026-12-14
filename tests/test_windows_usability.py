@@ -56,16 +56,16 @@ class MainUsabilityTests(unittest.TestCase):
     def test_mode_and_connection_are_not_elided_at_small_window_size(self):
         w = self.window
         w.resize(640, 360)
-        for status, expected in (("Verbunden ●", "connected"), ("Sitzung abgelaufen ○", "error"),
-                                 ("Sitzung wird geprüft ○", "checking"), ("Abgemeldet ○", "signed_out")):
+        for status, expected in (("connected", "connected"), ("expired", "error"),
+                                 ("checking_session", "checking"), ("logged_out", "signed_out")):
             w.set_connection_status(status)
             self.app.processEvents()
             self.assertEqual(w.connection_button.property('connectionState'), expected)
-            self.assertEqual(w.connection_button.text(), status)
+            self.assertEqual(w.connection.presentation.code, status)
             self.assertGreaterEqual(w.connection_button.width(), w.connection_button.sizeHint().width())
         self.assertLessEqual(w.width(), 640)
         self.assertGreaterEqual(w.mode.width(), w.mode.sizeHint().width())
-        self.assertIn('Name + Inhalt', w.mode.text())
+        self.assertEqual(w.mode.currentData(), 'all')
         self.assertGreater(w.search_input.width(), 50)
 
     def test_metadata_columns_sort_numerically_and_visibility_survives_restart(self):
@@ -89,7 +89,7 @@ class MainUsabilityTests(unittest.TestCase):
         w.show()
         self.assertFalse(w.table.isColumnHidden(9))
         # Teil R7: „Ähnliche Begriffe“ ist dauerhaft an, daher ist „Gefunden über“ sichtbar.
-        found_via = w.model.HEADERS.index('Gefunden über')
+        found_via = w.model.VARIANT_COLUMN
         self.assertTrue(all(w.table.isColumnHidden(i) for i in range(11, w.model.columnCount()) if i != found_via))
         entries = []
         for name, iso in (('Ten.pdf', '10'), ('Two.pdf', '2'), ('Unknown.pdf', '')):
@@ -100,10 +100,10 @@ class MainUsabilityTests(unittest.TestCase):
         w.model.beginResetModel()
         w.model.rows = entries
         w.model.endResetModel()
-        column = w.model.HEADERS.index('ISO')
+        column = w.model.COLUMNS.index('SYNOMDISOSpeed')
         self.assertTrue(w.table.isColumnHidden(column))
         menu = w.result_column_menu()
-        photo = next(action.menu() for action in menu.actions() if action.text() == 'Foto')
+        photo = next(action.menu() for action in menu.actions() if action.text() == 'Photo')
         next(action for action in photo.actions() if action.text() == 'ISO').trigger()
         self.assertFalse(w.table.isColumnHidden(column))
         w.table.sortByColumn(column, Qt.SortOrder.AscendingOrder)

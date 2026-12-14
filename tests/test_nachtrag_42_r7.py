@@ -158,7 +158,7 @@ class HiddenControlsTests(unittest.TestCase):
         self.assertEqual(window.mode.currentData(), 'name')
         self.assertTrue(window.search_in_actions['name'].isChecked())
         window.search_input.setText('Urlaub')
-        self.assertIn('im Dateinamen', window.search_bar.word_scope)
+        self.assertIn('in the filename', window.search_bar.word_scope)
         window.search_in_actions['all'].trigger()
 
     def test_history_entry_searches_with_related_terms(self):
@@ -300,7 +300,7 @@ class HandCheckE8358ecTests(unittest.TestCase):
         self.assertEqual(len(captions), len(set(captions)), f'Doppelte Überschriften: {captions}')
         self.assertIn('Ansatz, Berechnung, Festsetzung', captions)
         texts = [action.text() for action in menu.actions()]
-        self.assertIn('Weitere Begriffe und Bedeutungen …', texts)
+        self.assertIn('More terms and meanings …', texts)
         self.assertNotIn('Faktura', texts, 'zweite Bedeutung nur im Fenster')
         self.assertNotIn('Taxierung', texts, 'höchstens vier Begriffe der ersten Bedeutung')
         self.assertNotIn('Rechnungen', texts, 'Wortform unter „Ähnliche Begriffe“')

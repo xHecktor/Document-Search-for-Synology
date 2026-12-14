@@ -501,25 +501,370 @@
 <context>
     <name>AboutTexts</name>
     <message>
-        <location filename="../document_search/ui/navigation.py" line="24"/>
         <source>About Document Search for Synology</source>
         <translation>Über Document Search for Synology</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/navigation.py" line="26"/>
         <source>Document Search for Synology %1</source>
         <extracomment>%1 is the installed application version.</extracomment>
         <translation>Document Search for Synology %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/navigation.py" line="27"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/navigation.py" line="246"/>
+        <source>&amp;File</source>
+        <translation>&amp;Datei</translation>
+    </message>
+    <message>
+        <source>&amp;Search</source>
+        <translation>&amp;Suche</translation>
+    </message>
+    <message>
+        <source>&amp;View</source>
+        <translation>&amp;Ansicht</translation>
+    </message>
+    <message>
+        <source>&amp;Tools</source>
+        <translation>&amp;Werkzeuge</translation>
+    </message>
+    <message>
+        <source>&amp;Help</source>
+        <translation>&amp;Hilfe</translation>
+    </message>
+    <message>
+        <source>NAS accounts</source>
+        <translation>NAS-Konten</translation>
+    </message>
+    <message>
+        <source>Downloads …</source>
+        <translation>Downloads …</translation>
+    </message>
+    <message>
+        <source>Cache …</source>
+        <translation>Zwischenspeicher …</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>Beenden</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Suchen</translation>
+    </message>
+    <message>
+        <source>Cancel search</source>
+        <translation>Suche abbrechen</translation>
+    </message>
+    <message>
+        <source>No cancellable search is running.</source>
+        <translation>Es läuft keine abbrechbare Suche.</translation>
+    </message>
+    <message>
+        <source>Save current search …</source>
+        <translation>Aktuelle Suche speichern …</translation>
+    </message>
+    <message>
+        <source>Update loaded search</source>
+        <translation>Geladene Suche aktualisieren</translation>
+    </message>
+    <message>
+        <source>Load a saved search first.</source>
+        <translation>Zuerst eine gespeicherte Suche laden.</translation>
+    </message>
+    <message>
+        <source>My searches …</source>
+        <translation>Meine Suchen …</translation>
+    </message>
+    <message>
+        <source>Search in</source>
+        <translation>Suchen in</translation>
+    </message>
+    <message>
+        <source>Name or content</source>
+        <translation>Name oder Inhalt</translation>
+    </message>
+    <message>
+        <source>name only</source>
+        <translation>nur Name</translation>
+    </message>
+    <message>
+        <source>content only</source>
+        <translation>nur Inhalt</translation>
+    </message>
+    <message>
+        <source>Result filters</source>
+        <translation>Trefferfilter</translation>
+    </message>
+    <message>
+        <source>Document preview</source>
+        <translation>Dokumentvorschau</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Darstellung</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Details</translation>
+    </message>
+    <message>
+        <source>Details with snippets</source>
+        <translation>Details mit Fundstellen</translation>
+    </message>
+    <message>
+        <source>Medium tiles</source>
+        <translation>Kacheln mittel</translation>
+    </message>
+    <message>
+        <source>Large tiles</source>
+        <translation>Kacheln groß</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>Karte</translation>
+    </message>
+    <message>
+        <source>Sort by</source>
+        <translation>Sortieren nach</translation>
+    </message>
+    <message>
+        <source>Group in sections</source>
+        <translation>In Abschnitte gliedern</translation>
+    </message>
+    <message>
+        <source>Folders before files</source>
+        <translation>Ordner vor Dateien</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Vorschau</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Rechts</translation>
+    </message>
+    <message>
+        <source>Below</source>
+        <translation>Unten</translation>
+    </message>
+    <message>
+        <source>Default zoom</source>
+        <translation>Standard-Zoom</translation>
+    </message>
+    <message>
+        <source>Whole page</source>
+        <translation>Ganze Seite</translation>
+    </message>
+    <message>
+        <source>Page width</source>
+        <translation>Seitenbreite</translation>
+    </message>
+    <message>
+        <source>File information in preview</source>
+        <translation>Dateiinformationen in der Vorschau</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>Alle zeigen</translation>
+    </message>
+    <message>
+        <source>Follow selection</source>
+        <translation>Folgt Auswahl</translation>
+    </message>
+    <message>
+        <source>Visible area only</source>
+        <translation>Nur Ausschnitt</translation>
+    </message>
+    <message>
+        <source>List next to map</source>
+        <translation>Liste neben der Karte</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>Kacheln</translation>
+    </message>
+    <message>
+        <source>Right of map</source>
+        <translation>Rechts von der Karte</translation>
+    </message>
+    <message>
+        <source>Below map</source>
+        <translation>Unter der Karte</translation>
+    </message>
+    <message>
+        <source>Map only</source>
+        <translation>Nur Karte</translation>
+    </message>
+    <message>
+        <source>Detach map</source>
+        <translation>Karte auskoppeln</translation>
+    </message>
+    <message>
+        <source>Map source …</source>
+        <translation>Kartenquelle …</translation>
+    </message>
+    <message>
+        <source>Dock map</source>
+        <translation>Karte einbetten</translation>
+    </message>
+    <message>
+        <source>Reset window layout</source>
+        <translation>Fensterlayout zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Handbuch</translation>
+    </message>
+    <message>
+        <source>Setup guide …</source>
+        <translation>Einrichtungshilfe …</translation>
+    </message>
+    <message>
+        <source>Search help</source>
+        <translation>Suchhilfe</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Tastenkürzel</translation>
+    </message>
+    <message>
+        <source>Explain icons …</source>
+        <translation>Symbole erklären …</translation>
+    </message>
+    <message>
+        <source>Check for updates …</source>
+        <translation>Nach Updates suchen …</translation>
+    </message>
+    <message>
+        <source>License information</source>
+        <translation>Lizenzinformationen</translation>
+    </message>
+    <message>
         <source>About …</source>
         <translation>Über …</translation>
+    </message>
+</context>
+<context>
+    <name>AccountsTexts</name>
+    <message>
+        <source>No NAS account</source>
+        <translation>Kein NAS-Konto</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>signed in</source>
+        <translation>angemeldet</translation>
+    </message>
+    <message>
+        <source>disabled</source>
+        <translation>deaktiviert</translation>
+    </message>
+    <message>
+        <source>Active</source>
+        <translation>Aktiv</translation>
+    </message>
+    <message>
+        <source>Activate</source>
+        <translation>Aktivieren</translation>
+    </message>
+    <message>
+        <source>Sign in again …</source>
+        <translation>Neu anmelden …</translation>
+    </message>
+    <message>
+        <source>Sign in …</source>
+        <translation>Anmelden …</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>Abmelden</translation>
+    </message>
+    <message>
+        <source>Check session</source>
+        <translation>Sitzung prüfen</translation>
+    </message>
+    <message>
+        <source>Search all accounts</source>
+        <translation>Alle Konten durchsuchen</translation>
+    </message>
+    <message>
+        <source>Manage accounts …</source>
+        <translation>Konten verwalten …</translation>
+    </message>
+    <message>
+        <source>Finish the current connection action first.</source>
+        <translation>Die laufende Verbindungsaktion zuerst abschließen.</translation>
+    </message>
+    <message>
+        <source>The NAS account is disabled.</source>
+        <translation>Das NAS-Konto ist deaktiviert.</translation>
+    </message>
+    <message>
+        <source>0 results</source>
+        <translation>0 Treffer</translation>
+    </message>
+    <message>
+        <source>This NAS account is already configured.</source>
+        <translation>Dieses NAS-Konto ist bereits eingerichtet.</translation>
+    </message>
+    <message>
+        <source>Assign default profile</source>
+        <translation>Standardprofil zuordnen</translation>
+    </message>
+    <message>
+        <source>Assign the default profile to this account? Then sign in to DSM again in the browser.</source>
+        <translation>Standardprofil diesem Konto zuordnen? Danach im Browser erneut bei DSM anmelden.</translation>
+    </message>
+    <message>
+        <source>The last NAS account cannot be removed.</source>
+        <translation>Das letzte NAS-Konto kann nicht entfernt werden.</translation>
+    </message>
+    <message>
+        <source>Remove account</source>
+        <translation>Konto entfernen</translation>
+    </message>
+    <message>
+        <source>Delete this account’s saved sign-in, history, cache and in-app browser profiles?</source>
+        <translation>Gespeicherte Anmeldung, Verlauf, Zwischenspeicher und App-Browserprofile dieses Kontos löschen?</translation>
+    </message>
+    <message>
+        <source>Finish transfers, OCR and connection actions before removing the account.</source>
+        <translation>Übertragungen, OCR und Verbindungsaktionen vor dem Entfernen abschließen.</translation>
+    </message>
+    <message>
+        <source>The last NAS cannot be removed.</source>
+        <translation>Die letzte NAS kann nicht entfernt werden.</translation>
+    </message>
+    <message>
+        <source>Remove NAS</source>
+        <translation>NAS entfernen</translation>
+    </message>
+    <message>
+        <source>The NAS and the saved data for these accounts will be removed:
+%1</source>
+        <translation>Die NAS und die gespeicherten Daten folgender Konten werden entfernt:
+%1</translation>
+    </message>
+    <message>
+        <source>New primary account</source>
+        <translation>Neues Hauptkonto</translation>
+    </message>
+    <message>
+        <source>The accounts have changed. Check the selection again.</source>
+        <translation>Die Konten haben sich geändert. Auswahl erneut prüfen.</translation>
+    </message>
+    <message>
+        <source>A cache entry is in use. Remove the account later.</source>
+        <translation>Ein Cache-Eintrag ist in Benutzung. Konto später entfernen.</translation>
     </message>
 </context>
 <context>
@@ -598,6 +943,264 @@
     </message>
 </context>
 <context>
+    <name>BatchActionsTexts</name>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Copy paths</source>
+        <translation>Pfade kopieren</translation>
+    </message>
+    <message>
+        <source>More actions …</source>
+        <translation>Weitere Aktionen …</translation>
+    </message>
+    <message>
+        <source>Show in File Explorer</source>
+        <translation>Im Explorer anzeigen</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Herunterladen</translation>
+    </message>
+    <message>
+        <source>Copy NAS paths</source>
+        <translation>NAS-Pfade kopieren</translation>
+    </message>
+    <message>
+        <source>Copy filenames</source>
+        <translation>Dateinamen kopieren</translation>
+    </message>
+    <message>
+        <source>Selection information</source>
+        <translation>Auswahlinformationen</translation>
+    </message>
+    <message>
+        <source>Clear selection</source>
+        <translation>Auswahl aufheben</translation>
+    </message>
+    <message>
+        <source>Load previews</source>
+        <translation>Vorschauen laden</translation>
+    </message>
+    <message>
+        <source>For selected results</source>
+        <translation>Für markierte Treffer</translation>
+    </message>
+    <message>
+        <source>For all displayed results</source>
+        <translation>Für alle angezeigten Treffer</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Details</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>Kacheln</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>Karte</translation>
+    </message>
+    <message>
+        <source>Cancel job</source>
+        <translation>Auftrag abbrechen</translation>
+    </message>
+    <message>
+        <source>%1 selected</source>
+        <translation>%1 ausgewählt</translation>
+    </message>
+    <message>
+        <source>Select eligible results first; wait for any active preview to finish.</source>
+        <translation>Zuerst passende Treffer auswählen; eine laufende Vorschau abwarten.</translation>
+    </message>
+    <message>
+        <source>All results from the fully loaded search, with active result filters applied. File count and total size are confirmed before staging.</source>
+        <translation>Alle Treffer der vollständig geladenen Suche; aktive Ergebnisfilter werden berücksichtigt. Dateianzahl und Gesamtgröße werden vor dem Bereitstellen bestätigt.</translation>
+    </message>
+    <message>
+        <source>Drive results are incomplete.</source>
+        <translation>Drive ist unvollständig.</translation>
+    </message>
+    <message>
+        <source>Related terms are still loading.</source>
+        <translation>Ähnliche Begriffe sind noch nicht vollständig geladen.</translation>
+    </message>
+    <message>
+        <source>Loading more results is still pending.</source>
+        <translation>Das Nachladen der Treffer ist offen.</translation>
+    </message>
+    <message>
+        <source>Search results still loading</source>
+        <translation>Suche noch nicht vollständig geladen</translation>
+    </message>
+    <message>
+        <source>Load for the %1 visible results</source>
+        <translation>Für die %1 sichtbaren Treffer laden</translation>
+    </message>
+    <message>
+        <source>all currently displayed results (local result filters applied)</source>
+        <translation>alle derzeit angezeigten Treffer (lokale Ergebnisfilter berücksichtigt)</translation>
+    </message>
+    <message>
+        <source>the selected results</source>
+        <translation>die markierten Treffer</translation>
+    </message>
+    <message>
+        <source>%v / %m files checked</source>
+        <translation>%v / %m Dateien geprüft</translation>
+    </message>
+    <message>
+        <source>Checking files and sizes; staging has not started yet …</source>
+        <translation>Dateien und Größen werden geprüft; noch keine Bereitstellung …</translation>
+    </message>
+    <message>
+        <source>%v / %m files processed</source>
+        <translation>%v / %m Dateien bearbeitet</translation>
+    </message>
+    <message>
+        <source>Selected files opened in File Station.</source>
+        <translation>Gewählte Dateien in File Station geöffnet.</translation>
+    </message>
+    <message>
+        <source>File action canceled.</source>
+        <translation>Dateiaktion abgebrochen.</translation>
+    </message>
+    <message>
+        <source>The folder has no mapped drive, so it was opened in File Station.</source>
+        <translation>Ordner ist nicht als Laufwerk verbunden, in File Station geöffnet.</translation>
+    </message>
+    <message>
+        <source>%1 files saved</source>
+        <translation>%1 Dateien gespeichert</translation>
+    </message>
+    <message>
+        <source>%1 of %2 processed · %3 failed. Processing the next file …</source>
+        <translation>%1 von %2 bearbeitet · %3 fehlgeschlagen. Nächste Datei wird bearbeitet …</translation>
+    </message>
+    <message>
+        <source>Job complete: %1 successful · %2 failed · %3 already local · %4 skipped · %5 duplicates.</source>
+        <translation>Auftrag abgeschlossen: %1 erfolgreich · %2 fehlgeschlagen · %3 bereits lokal · %4 übersprungen · %5 doppelt.</translation>
+    </message>
+    <message>
+        <source>Job canceled: %1 successful, %2 failed. </source>
+        <translation>Auftrag abgebrochen: %1 erfolgreich, %2 fehlgeschlagen. </translation>
+    </message>
+    <message>
+        <source>Windows may continue staging the files.</source>
+        <translation>Eine Bereitstellung durch Windows kann weiterlaufen.</translation>
+    </message>
+    <message>
+        <source>Transfers with no other consumers are canceled; shared jobs are listed under Downloads.</source>
+        <translation>Eigene Übertragungen werden ohne weitere Verbraucher abgebrochen; gemeinsame Aufträge stehen unter Downloads.</translation>
+    </message>
+    <message>
+        <source>%1 files · %2 folders
+Known file size: %3
+%4 file sizes unknown.</source>
+        <translation>%1 Dateien · %2 Ordner
+Bekannte Dateigröße: %3
+%4 Dateigrößen unbekannt.</translation>
+    </message>
+</context>
+<context>
+    <name>ConnectionTexts</name>
+    <message>
+        <source>Connected</source>
+        <translation>Verbunden</translation>
+    </message>
+    <message>
+        <source>Sign-in required</source>
+        <translation>Anmeldung erforderlich</translation>
+    </message>
+    <message>
+        <source>Signed out</source>
+        <translation>Abgemeldet</translation>
+    </message>
+    <message>
+        <source>Checking connection</source>
+        <translation>Verbindung wird geprüft</translation>
+    </message>
+    <message>
+        <source>Checking session</source>
+        <translation>Sitzung wird geprüft</translation>
+    </message>
+    <message>
+        <source>Signing in again</source>
+        <translation>Wiederanmeldung läuft</translation>
+    </message>
+    <message>
+        <source>Session expired</source>
+        <translation>Sitzung abgelaufen</translation>
+    </message>
+    <message>
+        <source>Cannot reach DSM</source>
+        <translation>DSM nicht erreichbar</translation>
+    </message>
+    <message>
+        <source>Password rejected</source>
+        <translation>Kennwort abgelehnt</translation>
+    </message>
+    <message>
+        <source>Demo · no NAS connection</source>
+        <translation>Demo · keine NAS-Verbindung</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Deaktiviert</translation>
+    </message>
+    <message>
+        <source>Connect when needed</source>
+        <translation>Bei Bedarf verbinden</translation>
+    </message>
+    <message>
+        <source>Cannot reach DSM: %1</source>
+        <translation>DSM nicht erreichbar: %1</translation>
+    </message>
+    <message>
+        <source>Connected on home network</source>
+        <translation>Heimnetz verbunden</translation>
+    </message>
+    <message>
+        <source>Connected remotely</source>
+        <translation>Extern verbunden</translation>
+    </message>
+    <message>
+        <source>Remote connection limits active</source>
+        <translation>Grenzen für unterwegs aktiv</translation>
+    </message>
+    <message>
+        <source>Network location unknown, remote connection limits active</source>
+        <translation>Netzlage unbekannt, Grenzen für unterwegs aktiv</translation>
+    </message>
+    <message>
+        <source>Not configured yet</source>
+        <translation>Noch nicht konfiguriert</translation>
+    </message>
+    <message>
+        <source>NAS: </source>
+        <translation>NAS: </translation>
+    </message>
+    <message>
+        <source>Not yet checked</source>
+        <translation>Noch nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Last successful check: </source>
+        <translation>Letzte erfolgreiche Prüfung: </translation>
+    </message>
+    <message>
+        <source>Enter the six-digit code.</source>
+        <translation>Bitte den sechsstelligen Code eingeben.</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Anmelden</translation>
+    </message>
+</context>
+<context>
     <name>ContentTexts</name>
     <message>
         <source>File information is available. The file size is unknown. Choose “Load preview” to request a preview.</source>
@@ -622,6 +1225,149 @@
     <message>
         <source>This PDF contains no searchable text. Check whether it needs OCR.</source>
         <translation>In diesem PDF ist kein durchsuchbarer Text vorhanden. PDF auf OCR prüfen.</translation>
+    </message>
+</context>
+<context>
+    <name>CountTexts</name>
+    <message>
+        <source>At least %1 NAS files found</source>
+        <translation>mindestens %1 NAS-Dateien gefunden</translation>
+    </message>
+    <message>
+        <source>%1 NAS files found</source>
+        <translation>%1 NAS-Dateien gefunden</translation>
+    </message>
+    <message>
+        <source>Counting in progress</source>
+        <translation>Zählung läuft</translation>
+    </message>
+    <message>
+        <source>Count canceled</source>
+        <translation>Zählung abgebrochen</translation>
+    </message>
+    <message>
+        <source>Count failed</source>
+        <translation>Zählung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>not requested</source>
+        <translation>nicht angefragt</translation>
+    </message>
+    <message>
+        <source>NAS file count unknown (%1)</source>
+        <translation>NAS-Dateizahl unbekannt (%1)</translation>
+    </message>
+    <message>
+        <source> (original search)</source>
+        <translation> (Ursprungssuche)</translation>
+    </message>
+    <message>
+        <source>Total: %1 entries (all pages loaded)</source>
+        <translation>Gesamtzahl: %1 Einträge (vollständig paginiert)</translation>
+    </message>
+    <message>
+        <source>completion of all pages not confirmed</source>
+        <translation>vollständige Paginierung nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>Total unknown (%1)</source>
+        <translation>Gesamtzahl unbekannt (%1)</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <translation>laufend</translation>
+    </message>
+    <message>
+        <source>limited</source>
+        <translation>begrenzt</translation>
+    </message>
+    <message>
+        <source>complete</source>
+        <translation>vollständig</translation>
+    </message>
+    <message>
+        <source>not yet confirmed</source>
+        <translation>noch nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>Universal Search: %1</source>
+        <translation>Universal Search: %1</translation>
+    </message>
+    <message>
+        <source>Universal Search loaded: %1 files, %2 folders</source>
+        <translation>Universal Search geladen: %1 Dateien, %2 Ordner</translation>
+    </message>
+    <message>
+        <source>Universal Search, loading status: %1</source>
+        <translation>Universal Search, Abrufstatus: %1</translation>
+    </message>
+    <message>
+        <source>Shared with me</source>
+        <translation>Für mich freigegeben</translation>
+    </message>
+    <message>
+        <source>%1: %2 files, %3 folders loaded</source>
+        <translation>%1: %2 Dateien, %3 Ordner geladen</translation>
+    </message>
+    <message>
+        <source>Drive, %1</source>
+        <translation>Drive, %1</translation>
+    </message>
+    <message>
+        <source>Drive, loading status: %1</source>
+        <translation>Drive, Abrufstatus: %1</translation>
+    </message>
+    <message>
+        <source>Photos: %1 results, %2</source>
+        <translation>Fotos: %1 Treffer, %2</translation>
+    </message>
+    <message>
+        <source>Loaded: %1 entries · Displayed: %2 · Hidden: %3</source>
+        <translation>Geladen: %1 Einträge · Angezeigt: %2 · Ausgeblendet: %3</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>keine</translation>
+    </message>
+    <message>
+        <source>Local result filters: %1</source>
+        <translation>Lokale Ergebnisfilter: %1</translation>
+    </message>
+    <message>
+        <source>Displayed: %1 · Loaded: %2</source>
+        <translation>Angezeigt: %1 · Geladen: %2</translation>
+    </message>
+    <message>
+        <source>%1 files</source>
+        <translation>%1 Dateien</translation>
+    </message>
+    <message>
+        <source>at least %1 files</source>
+        <translation>mindestens %1 Dateien</translation>
+    </message>
+    <message>
+        <source>counting …</source>
+        <translation>wird gezählt …</translation>
+    </message>
+    <message>
+        <source>file count unknown</source>
+        <translation>Dateizahl unbekannt</translation>
+    </message>
+    <message>
+        <source>US: %1</source>
+        <translation>US: %1</translation>
+    </message>
+    <message>
+        <source>Drive: %1 loaded</source>
+        <translation>Drive: %1 geladen</translation>
+    </message>
+    <message>
+        <source>Photos: %1</source>
+        <translation>Fotos: %1</translation>
+    </message>
+    <message>
+        <source>%1 hidden by Related terms</source>
+        <translation>%1 ausgeblendet durch Ähnliche Begriffe</translation>
     </message>
 </context>
 <context>
@@ -830,19 +1576,389 @@
 <context>
     <name>DiagnosisShareTexts</name>
     <message>
-        <location filename="../document_search/ui/settings_diagnosis.py" line="55"/>
         <source>Share diagnosis</source>
         <translation>Diagnose teilen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/settings_diagnosis.py" line="67"/>
         <source>Share in full (with file names, paths and search words)</source>
         <translation>Vollständig teilen (mit Dateinamen, Pfaden und Suchwörtern)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/settings_diagnosis.py" line="72"/>
         <source>From the log of the last 7 days. Share diagnosis copies state, errors and app version without credentials. File names, paths, search words, host names and user names are replaced unless you choose to share in full.</source>
         <translation>Aus dem Protokoll der letzten 7 Tage. „Diagnose teilen“ kopiert Zustand, Fehler und App-Version ohne Zugangsdaten. Dateinamen, Pfade, Suchwörter, Hostnamen und Benutzer werden ersetzt, außer bei „Vollständig teilen“.</translation>
+    </message>
+</context>
+<context>
+    <name>DriveControllerTexts</name>
+    <message>
+        <source>only in Synology Drive, because labels are available only there</source>
+        <translation>nur in Synology Drive, weil es Kennzeichnungen nur dort gibt</translation>
+    </message>
+    <message>
+        <source>; the “%1” filters are unavailable in Drive, results hidden</source>
+        <translation>; Filter „%1“ gibt es in Drive nicht, Treffer ausgeblendet</translation>
+    </message>
+    <message>
+        <source>in your files (Universal Search)</source>
+        <translation>in deinen Dateien (Universal Search)</translation>
+    </message>
+    <message>
+        <source>only in “Shared with me” (Synology Drive), saved search scope</source>
+        <translation>nur in ‚Für mich freigegeben‘ (Synology Drive), gespeicherter Suchbereich</translation>
+    </message>
+    <message>
+        <source>%1; “Shared with me” omitted: %2 is unavailable in Drive</source>
+        <translation>%1; ‚Für mich freigegeben‘ ausgelassen: %2 gibt es in Drive nicht</translation>
+    </message>
+    <message>
+        <source>in your files (Universal Search) and in “Shared with me” (Synology Drive)</source>
+        <translation>in deinen Dateien (Universal Search) und in ‚Für mich freigegeben‘ (Synology Drive)</translation>
+    </message>
+    <message>
+        <source>incomplete: canceled</source>
+        <translation>unvollständig: abgebrochen</translation>
+    </message>
+    <message>
+        <source>loading …</source>
+        <translation>wird geladen …</translation>
+    </message>
+    <message>
+        <source>incomplete: memory limit reached, narrow the search</source>
+        <translation>unvollständig: Speichergrenze erreicht, Suche eingrenzen</translation>
+    </message>
+    <message>
+        <source>incomplete: the NAS returns no more results after %1, narrow the search</source>
+        <translation>unvollständig: die NAS liefert nach %1 Treffern keine weiteren, Suche eingrenzen</translation>
+    </message>
+    <message>
+        <source>incomplete: %1</source>
+        <translation>unvollständig: %1</translation>
+    </message>
+    <message>
+        <source>not requested</source>
+        <translation>noch nicht angefragt</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>complete</source>
+        <translation>vollständig</translation>
+    </message>
+    <message>
+        <source>limited</source>
+        <translation>begrenzt</translation>
+    </message>
+    <message>
+        <source>canceled</source>
+        <translation>abgebrochen</translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation>fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <translation>laufend</translation>
+    </message>
+    <message>
+        <source>Universal Search reported error 1600</source>
+        <translation>Universal Search meldet Fehler 1600</translation>
+    </message>
+    <message>
+        <source>Synology Drive</source>
+        <translation>Synology Drive</translation>
+    </message>
+    <message>
+        <source>Shared with me</source>
+        <translation>Für mich freigegeben</translation>
+    </message>
+    <message>
+        <source>%1 opened in the browser. Sign in there as “%2”, or DSM will report “Destination folder not found”.</source>
+        <translation>%1 im Browser geöffnet. Dort muss „%2“ angemeldet sein, sonst meldet DSM „Zielordner nicht vorhanden“.</translation>
+    </message>
+    <message>
+        <source>Looking up the Synology Photos link …</source>
+        <translation>Synology-Photos-Link wird gesucht …</translation>
+    </message>
+    <message>
+        <source>Not found in Synology Photos (not indexed yet?)</source>
+        <translation>In Synology Photos nicht gefunden (noch nicht indiziert?)</translation>
+    </message>
+    <message>
+        <source>Looking up the Drive link …</source>
+        <translation>Drive-Link wird gesucht …</translation>
+    </message>
+    <message>
+        <source>Found and opened only the folder in Drive. %1</source>
+        <translation>Nur den Ordner in Drive gefunden und geöffnet. %1</translation>
+    </message>
+    <message>
+        <source>No unique match in Drive. Use “Show in File Station”.</source>
+        <translation>In Drive nicht eindeutig gefunden. „In File Station zeigen“ verwenden.</translation>
+    </message>
+    <message>
+        <source>Show in File Station</source>
+        <translation>In File Station zeigen</translation>
+    </message>
+    <message>
+        <source>Loading folder contents …</source>
+        <translation>Ordnerinhalt wird geladen …</translation>
+    </message>
+    <message>
+        <source>Folder contents</source>
+        <translation>Ordnerinhalt</translation>
+    </message>
+    <message>
+        <source>No entries</source>
+        <translation>Keine Einträge</translation>
+    </message>
+    <message>
+        <source>Loading the folder contents …</source>
+        <translation>Der Ordnerinhalt wird geladen …</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n loaded · complete</source>
+        <translation>
+            <numerusform>%n geladen · vollständig</numerusform>
+            <numerusform>%n geladen · vollständig</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n loaded · incomplete: %1</source>
+        <translation>
+            <numerusform>%n geladen · unvollständig: %1</numerusform>
+            <numerusform>%n geladen · unvollständig: %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Loading labels …</source>
+        <translation>Kennzeichnungen werden geladen …</translation>
+    </message>
+    <message>
+        <source>Labels are only available in Drive. AND checks each label separately.</source>
+        <translation>Kennzeichnungen gibt es nur in Drive. UND prüft jede Kennzeichnung einzeln.</translation>
+    </message>
+    <message>
+        <source>Search filter: label</source>
+        <translation>Suchfilter: Kennzeichnung</translation>
+    </message>
+    <message>
+        <source>Labels</source>
+        <translation>Kennzeichnungen</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Übernehmen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Select no more than 100 labels.</source>
+        <translation>Höchstens 100 Kennzeichnungen auswählen.</translation>
+    </message>
+</context>
+<context>
+    <name>FileMenuTexts</name>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Select readable results first.</source>
+        <translation>Zuerst lesbare Treffer auswählen.</translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation>Im Ordner zeigen</translation>
+    </message>
+    <message>
+        <source>Each result requires a mapped Windows folder.</source>
+        <translation>Für jeden Treffer wird ein zugeordneter Windows-Ordner benötigt.</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Herunterladen</translation>
+    </message>
+    <message>
+        <source>Select a readable file first.</source>
+        <translation>Zuerst eine lesbare Datei auswählen.</translation>
+    </message>
+    <message>
+        <source>Process with OCR …</source>
+        <translation>Mit OCR verarbeiten …</translation>
+    </message>
+    <message>
+        <source>Only for PDFs verified to be available locally.</source>
+        <translation>Nur für verifiziert lokal verfügbare PDFs.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
+    <message>
+        <source>Copy full path</source>
+        <translation>Vollständigen Pfad kopieren</translation>
+    </message>
+    <message>
+        <source>Copy folder</source>
+        <translation>Ordner kopieren</translation>
+    </message>
+    <message>
+        <source>Windows path</source>
+        <translation>Windows-Pfad</translation>
+    </message>
+    <message>
+        <source>NAS path</source>
+        <translation>NAS-Pfad</translation>
+    </message>
+    <message>
+        <source>Filename</source>
+        <translation>Dateiname</translation>
+    </message>
+    <message>
+        <source>Select results with a matching path mapping first.</source>
+        <translation>Zuerst Treffer mit einer passenden Pfadzuordnung auswählen.</translation>
+    </message>
+    <message>
+        <source>Select a result first.</source>
+        <translation>Zuerst einen Treffer auswählen.</translation>
+    </message>
+    <message>
+        <source>File information</source>
+        <translation>Dateiinformationen</translation>
+    </message>
+</context>
+<context>
+    <name>FiltersTexts</name>
+    <message>
+        <source>Search filters: result type</source>
+        <translation>Suchfilter: Treffertyp</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Übernehmen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Synology Photos</source>
+        <translation>Synology Photos</translation>
+    </message>
+    <message>
+        <source>These search filters apply to Synology Photos. The search text is also sent to Universal Search.</source>
+        <translation>Diese Suchfilter gelten für Synology Photos. Der Suchtext wird auch in Universal Search gesucht.</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>Album</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Thema</translation>
+    </message>
+    <message>
+        <source>Favorites only</source>
+        <translation>Nur Favoriten</translation>
+    </message>
+    <message>
+        <source>Minimum rating</source>
+        <translation>Bewertung ab</translation>
+    </message>
+    <message>
+        <source>Search photos</source>
+        <translation>Fotos durchsuchen</translation>
+    </message>
+    <message>
+        <source>Reading DSM users and groups …</source>
+        <translation>DSM-Benutzer und Gruppen werden gelesen …</translation>
+    </message>
+    <message>
+        <source>DSM names loaded; owners and groups can be selected in the condition editor.</source>
+        <translation>DSM-Namen geladen; Besitzer und Gruppen sind im Bedingungseditor auswählbar.</translation>
+    </message>
+    <message>
+        <source> Manual search conditions are still available.</source>
+        <translation> Manuelle Suchbedingungen bleiben verfügbar.</translation>
+    </message>
+</context>
+<context>
+    <name>FormattingTexts</name>
+    <message>
+        <source>%1 bytes</source>
+        <translation>%1 Bytes</translation>
+    </message>
+    <message>
+        <source>Size unknown</source>
+        <translation>Größe unbekannt</translation>
+    </message>
+</context>
+<context>
+    <name>HeaderViewTexts</name>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Anmelden</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>Abmelden</translation>
+    </message>
+    <message>
+        <source>Preview (F8)</source>
+        <translation>Vorschau (F8)</translation>
+    </message>
+    <message>
+        <source>Preview below</source>
+        <translation>Vorschau unten</translation>
+    </message>
+    <message>
+        <source>Preview on the right</source>
+        <translation>Vorschau rechts</translation>
+    </message>
+    <message>
+        <source>Sign-in required</source>
+        <translation>Anmeldung erforderlich</translation>
+    </message>
+    <message>
+        <source>NAS: Not configured yet</source>
+        <translation>NAS: Noch nicht konfiguriert</translation>
+    </message>
+    <message>
+        <source>Last successful check: Not yet checked</source>
+        <translation>Letzte erfolgreiche Prüfung: Noch nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Check session</source>
+        <translation>Sitzung prüfen</translation>
+    </message>
+    <message>
+        <source>Saved sign-ins …</source>
+        <translation>Gespeicherte Anmeldungen …</translation>
+    </message>
+    <message>
+        <source>Configure connection …</source>
+        <translation>Verbindung konfigurieren …</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Werkzeuge</translation>
+    </message>
+    <message>
+        <source>Demo · no NAS connection</source>
+        <translation>Demo · keine NAS-Verbindung</translation>
     </message>
 </context>
 <context>
@@ -870,275 +1986,219 @@
 <context>
     <name>KitTexts</name>
     <message>
-        <location filename="../document_search/ui/kit/decision.py" line="103"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/decision.py" line="128"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/decision.py" line="129"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="59"/>
         <source>PDF</source>
         <translation>PDF</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="59"/>
         <source>Document</source>
         <translation>Textdokument</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="59"/>
         <source>Spreadsheet</source>
         <translation>Tabelle</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="60"/>
         <source>Presentation</source>
         <translation>Präsentation</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="60"/>
         <source>Text</source>
         <translation>Text</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="60"/>
         <source>Image</source>
         <translation>Bild</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="61"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="61"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="61"/>
         <source>Archive</source>
         <translation>Archiv</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="62"/>
         <source>Source code</source>
         <translation>Quelltext</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="62"/>
         <source>Web page</source>
         <translation>Webseite</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="62"/>
         <source>Email</source>
         <translation>E-Mail</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="63"/>
         <source>E-book</source>
         <translation>E-Book</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="63"/>
         <source>Program</source>
         <translation>Programm</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="63"/>
         <source>File</source>
         <translation>Datei</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/file_icons.py" line="64"/>
         <source>Folder</source>
         <translation>Ordner</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/layout.py" line="164"/>
-        <location filename="../document_search/ui/kit/layout.py" line="343"/>
         <source>Expand or collapse %1</source>
         <translation>%1 ein- oder ausklappen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/layout.py" line="187"/>
         <source>%1: select all</source>
         <translation>%1: alle wählen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/layout.py" line="547"/>
         <source>Insert</source>
         <translation>Einfügen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/layout.py" line="579"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/layout.py" line="659"/>
         <source>Step %1</source>
         <translation>Schritt %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/layout.py" line="1031"/>
         <source>Resize area; use the arrow keys</source>
         <translation>Bereichsgröße ändern; Pfeiltasten verwenden</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/layout.py" line="1471"/>
         <source>Close notice</source>
         <translation>Hinweis schließen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/table.py" line="641"/>
         <source>Reset column widths</source>
         <translation>Spaltenbreiten zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/tokens.py" line="166"/>
         <source>Blue</source>
         <translation>Blau</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/tokens.py" line="166"/>
         <source>Green</source>
         <translation>Grün</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/tokens.py" line="166"/>
         <source>Orange</source>
         <translation>Orange</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/tokens.py" line="167"/>
         <source>Violet</source>
         <translation>Violett</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/tokens.py" line="167"/>
         <source>Red</source>
         <translation>Rot</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/tokens.py" line="167"/>
         <source>Turquoise</source>
         <translation>Türkis</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/tokens.py" line="168"/>
         <source>Brown</source>
         <translation>Braun</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/tokens.py" line="168"/>
         <source>Gray</source>
         <translation>Grau</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/views.py" line="421"/>
         <source>Steps</source>
         <translation>Schritte</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/views.py" line="731"/>
         <source>Starting %1</source>
         <translation>%1 wird gestartet</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/views.py" line="851"/>
         <source>No response for %1 s; the program may have stopped responding.</source>
         <translation>Keine Rückmeldung seit %1 s; das Programm hängt möglicherweise.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/views.py" line="863"/>
         <source>%1 s</source>
         <translation>%1 s</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/views.py" line="864"/>
         <source>Step %1 of %2 · %3 s</source>
         <translation>Schritt %1 von %2 · %3 s</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="962"/>
         <source>Remove %1</source>
         <translation>%1 entfernen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="1147"/>
         <source>Copy path</source>
         <translation>Pfad kopieren</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="1149"/>
         <source>Copy selection</source>
         <translation>Auswahl kopieren</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="1375"/>
         <source>Unit</source>
         <translation>Einheit</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="1671"/>
         <source>Expand %1</source>
         <translation>%1 aufklappen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="2015"/>
         <source>More options: %1</source>
         <translation>Weitere Wege: %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="2186"/>
         <source>Account %1 on %2</source>
         <translation>Konto %1 auf %2</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="2187"/>
-        <location filename="../document_search/ui/kit/widgets.py" line="2214"/>
         <source>Account %1</source>
         <translation>Konto %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="2282"/>
         <source>Account color</source>
         <translation>Kontofarbe</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="2409"/>
         <source>Rating: %1 of %2</source>
         <translation>Bewertung: %1 von %2</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="2410"/>
         <source>%1 of %2 stars</source>
         <translation>%1 von %2 Sternen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="2411"/>
         <source>No rating</source>
         <translation>Keine Bewertung</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="2598"/>
         <source>typed: “%1” · Ctrl+Z or click: undo</source>
         <extracomment>%1 is the word as the user typed it before the automatic correction.</extracomment>
         <translation>getippt: „%1“ · Strg+Z oder Klick: zurück</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/kit/widgets.py" line="3520"/>
         <source>Searching for:</source>
         <translation>Gesucht wird:</translation>
     </message>
@@ -1146,9 +2206,42 @@
 <context>
     <name>LanguageRestartTexts</name>
     <message>
-        <location filename="../document_search/ui/main/settings_flow.py" line="367"/>
         <source>The app could not restart.</source>
         <translation>Die App konnte nicht neu gestartet werden.</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindowTexts</name>
+    <message>
+        <source>Document Search for Synology %1 · Demo</source>
+        <translation>Document Search for Synology %1 · Demo</translation>
+    </message>
+    <message>
+        <source>Document Search for Synology %1</source>
+        <translation>Document Search for Synology %1</translation>
+    </message>
+    <message>
+        <source>Configure settings, sign in and search for a known indexed term.</source>
+        <translation>Einstellungen konfigurieren, anmelden und einen bekannten indizierten Begriff suchen.</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Werkzeuge</translation>
+    </message>
+</context>
+<context>
+    <name>MeantNoticeTexts</name>
+    <message>
+        <source>Did you mean</source>
+        <translation>Meinten Sie</translation>
+    </message>
+    <message>
+        <source>Or choose the words individually in the line.</source>
+        <translation>Oder einzeln über die Wörter in der Zeile.</translation>
     </message>
 </context>
 <context>
@@ -1263,39 +2356,6 @@
 <context>
     <name>ModelInventoryTexts</name>
     <message>
-        <source>Own model file differs from the bound source</source>
-        <translation>Eigene Modelldatei weicht von der gebundenen Quelle ab</translation>
-    </message>
-    <message>
-        <source>Custom model (%1)</source>
-        <extracomment>%1 is the code of a model file the catalog does not know.</extracomment>
-        <translation>Eigenes Modell (%1)</translation>
-    </message>
-    <message>
-        <source>Error: %1</source>
-        <translation>Fehler: %1</translation>
-    </message>
-    <message>
-        <source>Installed and function-checked</source>
-        <translation>Installiert und funktionsgeprüft</translation>
-    </message>
-    <message>
-        <source>Present
-present</source>
-        <translation>Vorhanden
-Vorhanden</translation>
-    </message>
-    <message>
-        <source>File present
-recognition pending</source>
-        <translation>Datei vorhanden
-Erkennung offen</translation>
-    </message>
-    <message>
-        <source>Not installed</source>
-        <translation>Nicht installiert</translation>
-    </message>
-    <message>
         <source>Repair</source>
         <translation>Reparieren</translation>
     </message>
@@ -1364,6 +2424,39 @@ Erkennung offen</translation>
         <translation>Offizielle gebundene Modellfamilie %1</translation>
     </message>
     <message>
+        <source>Not installed</source>
+        <translation>Nicht installiert</translation>
+    </message>
+    <message>
+        <source>Own model file differs from the bound source</source>
+        <translation>Eigene Modelldatei weicht von der gebundenen Quelle ab</translation>
+    </message>
+    <message>
+        <source>Custom model (%1)</source>
+        <extracomment>%1 is the code of a model file the catalog does not know.</extracomment>
+        <translation>Eigenes Modell (%1)</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Fehler: %1</translation>
+    </message>
+    <message>
+        <source>Installed and function-checked</source>
+        <translation>Installiert und funktionsgeprüft</translation>
+    </message>
+    <message>
+        <source>Present
+present</source>
+        <translation>Vorhanden
+Vorhanden</translation>
+    </message>
+    <message>
+        <source>File present
+recognition pending</source>
+        <translation>Datei vorhanden
+Erkennung offen</translation>
+    </message>
+    <message>
         <source>The model folder contains too many entries for a safe overview.</source>
         <translation>Modellordner enthält zu viele Einträge für eine sichere Übersicht.</translation>
     </message>
@@ -1429,7 +2522,76 @@ Erkennung offen</translation>
     </message>
 </context>
 <context>
+    <name>NetworkLocationTexts</name>
+    <message>
+        <source>Network location unknown</source>
+        <translation>Netzlage unbekannt</translation>
+    </message>
+    <message>
+        <source>Home network</source>
+        <translation>Heimnetz</translation>
+    </message>
+    <message>
+        <source>Remote</source>
+        <translation>Extern</translation>
+    </message>
+    <message>
+        <source>%1 ms · measured %2</source>
+        <translation>%1 ms · gemessen %2</translation>
+    </message>
+    <message>
+        <source>No response time</source>
+        <translation>Keine Antwortzeit</translation>
+    </message>
+    <message>
+        <source>%1 · Accounts: %2</source>
+        <translation>%1 · Konten: %2</translation>
+    </message>
+    <message>
+        <source>Home network limits</source>
+        <translation>Grenzen für das Heimnetz</translation>
+    </message>
+    <message>
+        <source>Remote limits</source>
+        <translation>Grenzen für unterwegs</translation>
+    </message>
+    <message>
+        <source>unlimited</source>
+        <translation>unbegrenzt</translation>
+    </message>
+    <message>
+        <source>%1: online preview up to %2, open without confirmation up to %3</source>
+        <translation>%1: Online-Vorschau bis %2, Öffnen ohne Rückfrage bis %3</translation>
+    </message>
+    <message>
+        <source>Measure network location again</source>
+        <translation>Netzlage neu messen</translation>
+    </message>
+    <message>
+        <source>Size limits …</source>
+        <translation>Größengrenzen …</translation>
+    </message>
+    <message>
+        <source>Configure connection …</source>
+        <translation>Verbindung konfigurieren …</translation>
+    </message>
+</context>
+<context>
     <name>OcrDecisionTexts</name>
+    <message numerus="yes">
+        <source>Protected (%n PDF(s))</source>
+        <translation>
+            <numerusform>Geschützt (%n PDF)</numerusform>
+            <numerusform>Geschützt (%n PDFs)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Attachments (%n PDF(s))</source>
+        <translation>
+            <numerusform>Anhänge (%n PDF)</numerusform>
+            <numerusform>Anhänge (%n PDFs)</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Overlay a text layer</source>
         <translation>Textebene darüberlegen</translation>
@@ -1555,13 +2717,6 @@ Erkennung offen</translation>
         <source>Merge form values into the page</source>
         <translation>Formularwerte in die Seite übernehmen</translation>
     </message>
-    <message numerus="yes">
-        <source>Attachments (%n PDF(s))</source>
-        <translation>
-            <numerusform>Anhänge (%n PDF)</numerusform>
-            <numerusform>Anhänge (%n PDFs)</numerusform>
-        </translation>
-    </message>
     <message>
         <source>The app checks the names and contents of all attachments before saving.</source>
         <translation>Die App prüft Namen und Inhalt aller Anhänge vor dem Ablegen.</translation>
@@ -1569,13 +2724,6 @@ Erkennung offen</translation>
     <message>
         <source>Replace originals with embedded attachments</source>
         <translation>Originale mit eingebetteten Anhängen ersetzen</translation>
-    </message>
-    <message numerus="yes">
-        <source>Protected (%n PDF(s))</source>
-        <translation>
-            <numerusform>Geschützt (%n PDF)</numerusform>
-            <numerusform>Geschützt (%n PDFs)</numerusform>
-        </translation>
     </message>
     <message>
         <source>Affected files</source>
@@ -2922,7 +4070,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Vorhandenes Sprachmodell wird ohne bestätigte Reparatur nicht überschrieben.</translation>
     </message>
     <message>
-        <source>The app&apos;s own origin record is missing. This file is not overwritten by a repair.</source>
+        <source>The app's own origin record is missing. This file is not overwritten by a repair.</source>
         <translation>Eigener Herkunftsbeleg fehlt. Diese Datei wird nicht durch eine Reparatur überschrieben.</translation>
     </message>
     <message>
@@ -3049,10 +4197,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>%1 · Die Aufgabe läuft nach Schließen des Fensters weiter.</translation>
     </message>
     <message>
-        <source>%1. No automatic removal or overwriting.</source>
-        <translation>%1. Keine automatische Entfernung oder Überschreibung.</translation>
-    </message>
-    <message>
         <source>Checking · Reading language files and their origin.</source>
         <translation>Wird geprüft · Sprachdateien und Herkunft werden gelesen.</translation>
     </message>
@@ -3079,6 +4223,10 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     <message>
         <source>Model commit: %1</source>
         <translation>Modellcommit: %1</translation>
+    </message>
+    <message>
+        <source>%1. No automatic removal or overwriting.</source>
+        <translation>%1. Keine automatische Entfernung oder Überschreibung.</translation>
     </message>
     <message>
         <source>Install these models: %1. Default OCR languages stay unchanged. Existing foreign files are not overwritten.</source>
@@ -3713,7 +4861,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>%1. Fehlend: %2. Offizielle tessdata_fast-Modelle verwenden; eigene Modelle bleiben erhalten.</translation>
     </message>
     <message>
-        <source>%1. Add output profiles to the app&apos;s own model folder after confirmation.</source>
+        <source>%1. Add output profiles to the app's own model folder after confirmation.</source>
         <translation>%1. Ausgabeprofile im eigenen App-Modellordner nach Bestätigung ergänzen.</translation>
     </message>
     <message>
@@ -3973,7 +5121,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Nicht genügend freier Platz für die bestätigten Modellfamilien.</translation>
     </message>
     <message>
-        <source>The app&apos;s own file record is too large.</source>
+        <source>The app's own file record is too large.</source>
         <translation>Eigener Dateibeleg ist zu groß.</translation>
     </message>
     <message>
@@ -4290,7 +5438,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
 <context>
     <name>PdfViewTexts</name>
     <message>
-        <source>Can&apos;t preview this PDF. The file may be encrypted or damaged.</source>
+        <source>Can't preview this PDF. The file may be encrypted or damaged.</source>
         <translation>PDF-Vorschau nicht möglich. Datei eventuell verschlüsselt oder beschädigt.</translation>
     </message>
     <message numerus="yes">
@@ -4331,6 +5479,10 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
 <context>
     <name>PlacementTexts</name>
     <message>
+        <source>Choose folder …</source>
+        <translation>Ordner wählen …</translation>
+    </message>
+    <message>
         <source>Invoice</source>
         <comment>example file name</comment>
         <translation>Rechnung</translation>
@@ -4346,10 +5498,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     <message>
         <source>Folder name</source>
         <translation>Ordnername</translation>
-    </message>
-    <message>
-        <source>Choose folder …</source>
-        <translation>Ordner wählen …</translation>
     </message>
     <message>
         <source>Folder</source>
@@ -4410,6 +5558,10 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
 <context>
     <name>PreviewControlTexts</name>
     <message>
+        <source>Document preview</source>
+        <translation>Dokumentvorschau</translation>
+    </message>
+    <message>
         <source>Loading preview …</source>
         <translation>Vorschau wird geladen …</translation>
     </message>
@@ -4428,6 +5580,18 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     <message>
         <source>You do not have permission to read the preview.</source>
         <translation>Keine Leseberechtigung für die Vorschau.</translation>
+    </message>
+    <message>
+        <source>Synology Photos has no additional information about this image.</source>
+        <translation>Synology Photos liefert zu diesem Bild keine zusätzlichen Angaben.</translation>
+    </message>
+    <message>
+        <source>This image is unavailable in Photos.</source>
+        <translation>Dieses Bild ist im Photos-Bereich nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>The file exceeds the technical preview limit.</source>
+        <translation>Die Datei überschreitet die technische Vorschau-Obergrenze.</translation>
     </message>
     <message>
         <source>Preview canceled. Windows may continue downloading the file.</source>
@@ -4496,9 +5660,884 @@ Einen Treffer anklicken, um die Vorschau zu laden.</translation>
     </message>
 </context>
 <context>
+    <name>QueryBarTexts</name>
+    <message>
+        <source>Search history cleared.</source>
+        <translation>Suchverlauf gelöscht.</translation>
+    </message>
+    <message>
+        <source>Could not clear search history.</source>
+        <translation>Suchverlauf konnte nicht gelöscht werden.</translation>
+    </message>
+    <message>
+        <source>No saved searches</source>
+        <translation>Keine gespeicherten Suchen</translation>
+    </message>
+    <message>
+        <source>Save current search …</source>
+        <translation>Aktuelle Suche speichern …</translation>
+    </message>
+    <message>
+        <source>Saved …</source>
+        <translation>Gespeichert …</translation>
+    </message>
+    <message>
+        <source>History …</source>
+        <translation>Verlauf …</translation>
+    </message>
+    <message>
+        <source>Check NAS search conditions.</source>
+        <translation>NAS-Suchbedingungen prüfen.</translation>
+    </message>
+    <message>
+        <source>Save search</source>
+        <translation>Suche speichern</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Name:</translation>
+    </message>
+    <message>
+        <source>Enter a name.</source>
+        <translation>Bitte einen Namen eingeben.</translation>
+    </message>
+    <message>
+        <source>This name is already in use.</source>
+        <translation>Name bereits vergeben.</translation>
+    </message>
+    <message>
+        <source>This name is already in use. To update it, load the saved search and choose “Update loaded search”.</source>
+        <translation>Name bereits vergeben. Zum Aktualisieren die gespeicherte Suche laden und „Geladene Suche aktualisieren“ wählen.</translation>
+    </message>
+    <message>
+        <source>Search saved.</source>
+        <translation>Suche gespeichert.</translation>
+    </message>
+    <message>
+        <source>Check the search name, search text and write permissions.</source>
+        <translation>Suchname, Suchtext und Schreibrechte prüfen.</translation>
+    </message>
+    <message>
+        <source>Search loaded from history. Choose Search to run it.</source>
+        <translation>Suchanfrage aus dem Verlauf geladen. Zum Ausführen Suchen wählen.</translation>
+    </message>
+    <message>
+        <source>Local search history is disabled in Settings.</source>
+        <translation>Lokaler Suchverlauf ist in den Einstellungen deaktiviert.</translation>
+    </message>
+    <message>
+        <source>Could not remove the history entry.</source>
+        <translation>Verlaufseintrag konnte nicht entfernt werden.</translation>
+    </message>
+    <message>
+        <source>Search with filters only</source>
+        <translation>Suche nur mit Filtern</translation>
+    </message>
+    <message>
+        <source>Name + content</source>
+        <translation>Name + Inhalt</translation>
+    </message>
+    <message>
+        <source>Filename</source>
+        <translation>Dateiname</translation>
+    </message>
+    <message>
+        <source>Content</source>
+        <translation>Inhalt</translation>
+    </message>
+    <message>
+        <source>
+Time: %1</source>
+        <translation>
+Zeitpunkt: %1</translation>
+    </message>
+    <message>
+        <source>
+Additional Drive source: On</source>
+        <translation>
+Zusätzliche Drive-Quelle: Ein</translation>
+    </message>
+    <message>
+        <source>
+Additional Drive source: Off</source>
+        <translation>
+Zusätzliche Drive-Quelle: Aus</translation>
+    </message>
+    <message>
+        <source>
+Result filters: %1</source>
+        <translation>
+Ergebniseingrenzung: %1</translation>
+    </message>
+    <message>
+        <source>No matching searches in local history.</source>
+        <translation>Keine passenden Suchanfragen im lokalen Verlauf.</translation>
+    </message>
+    <message>
+        <source>No matching searches in history</source>
+        <translation>Keine passenden Suchen im Verlauf</translation>
+    </message>
+    <message>
+        <source>Check search filters: </source>
+        <translation>Suchfilter prüfen: </translation>
+    </message>
+    <message>
+        <source>“%1” is searched as a word. Write %2 to use it as an operator. &lt;a href="fix:0"&gt;Insert %2&lt;/a&gt;</source>
+        <translation>„%1“ wird als Wort gesucht. Als Verknüpfung %2 schreiben. &lt;a href="fix:0"&gt;%2 einsetzen&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <source>“%1” is sent as a date filter.</source>
+        <translation>„%1“ wird als Datumsfilter gesendet.</translation>
+    </message>
+    <message>
+        <source> The date filter above also applies (AND).</source>
+        <translation> Zusammen mit dem Datumsfilter oben gelten beide (UND).</translation>
+    </message>
+    <message>
+        <source>Sign in or reconnect first.</source>
+        <translation>Zuerst anmelden oder die Verbindung wiederherstellen.</translation>
+    </message>
+    <message>
+        <source>An action is in progress.</source>
+        <translation>Eine Aktion läuft.</translation>
+    </message>
+    <message>
+        <source>Enter a search term or filter.</source>
+        <translation>Suchwort oder Filter eingeben.</translation>
+    </message>
+    <message>
+        <source>Correct the search text.</source>
+        <translation>Suchtext korrigieren.</translation>
+    </message>
+    <message>
+        <source>Cancel the current search. Downloads and OCR will continue.</source>
+        <translation>Laufende Suche abbrechen. Downloads und OCR laufen weiter.</translation>
+    </message>
+    <message>
+        <source>Start search (F5)</source>
+        <translation>Suche starten (F5)</translation>
+    </message>
+    <message>
+        <source>My searches</source>
+        <translation>Meine Suchen</translation>
+    </message>
+    <message>
+        <source>Loaded search: </source>
+        <translation>Geladene Suche: </translation>
+    </message>
+    <message>
+        <source> · changed</source>
+        <translation> · geändert</translation>
+    </message>
+    <message>
+        <source>Manage saved searches and search history</source>
+        <translation>Gespeicherte Suchen und Suchverlauf verwalten</translation>
+    </message>
+    <message>
+        <source>Load a saved search first.</source>
+        <translation>Zuerst eine gespeicherte Suche laden.</translation>
+    </message>
+    <message>
+        <source>Saved search updated.</source>
+        <translation>Gespeicherte Suche aktualisiert.</translation>
+    </message>
+    <message>
+        <source>Update search</source>
+        <translation>Suche aktualisieren</translation>
+    </message>
+    <message>
+        <source>Check the search conditions and write permissions.</source>
+        <translation>Suchbedingungen und Schreibrechte prüfen.</translation>
+    </message>
+    <message>
+        <source>Invoice</source>
+        <translation>Rechnung</translation>
+    </message>
+    <message>
+        <source>Enter a search term, then choose “Search”.</source>
+        <translation>Suchwort eingeben, dann „Suchen“.</translation>
+    </message>
+    <message>
+        <source>Enter a camera, then enter a search term and choose “Search”.</source>
+        <translation>Kamera eintragen, dann ein Suchwort eingeben und „Suchen“.</translation>
+    </message>
+</context>
+<context>
+    <name>QueryViewTexts</name>
+    <message>
+        <source>My searches</source>
+        <translation>Meine Suchen</translation>
+    </message>
+    <message>
+        <source>My searches with a long name</source>
+        <translation>Meine Suchen mit langem Namen</translation>
+    </message>
+    <message>
+        <source>Manage saved searches and search history</source>
+        <translation>Gespeicherte Suchen und Suchverlauf verwalten</translation>
+    </message>
+    <message>
+        <source>Update loaded search …</source>
+        <translation>Geladene Suche aktualisieren …</translation>
+    </message>
+    <message>
+        <source>Load a saved search first.</source>
+        <translation>Zuerst eine gespeicherte Suche laden.</translation>
+    </message>
+    <message>
+        <source>Edit all …</source>
+        <translation>Alle bearbeiten …</translation>
+    </message>
+    <message>
+        <source>All search filters in one list, with and / or</source>
+        <translation>Alle Suchfilter in einer Liste, mit und / oder</translation>
+    </message>
+</context>
+<context>
+    <name>QueryWarningTexts</name>
+    <message>
+        <source>“?” at the start of a word</source>
+        <translation>„?“ am Wortanfang</translation>
+    </message>
+    <message>
+        <source>“~” (fuzzy search)</source>
+        <translation>„~“ (unscharfe Suche)</translation>
+    </message>
+    <message>
+        <source> and </source>
+        <translation> und </translation>
+    </message>
+    <message>
+        <source>Slow search: %1 forces the NAS to search the entire index; test requests received no answer after 90 seconds. Wildcards at the end of a word, such as “Urla*” or “Urlau?”, are fast.</source>
+        <translation>Langsame Suche: %1 zwingt das NAS, den ganzen Index zu durchsuchen; in Messungen kam nach 90 Sekunden keine Antwort. Platzhalter am Wortende wie „Urla*“ oder „Urlau?“ sind schnell.</translation>
+    </message>
+</context>
+<context>
+    <name>RelatedFlowTexts</name>
+    <message>
+        <source>
+Technical Search.total for this query: %1
+Returned for this query: %2</source>
+        <translation>
+Technischer Search.total dieser Abfrage: %1
+Für diese Abfrage geliefert: %2</translation>
+    </message>
+    <message>
+        <source>DSM is repeating the same results page. Loading paused; loaded results are retained.</source>
+        <translation>DSM wiederholt dieselbe Trefferseite. Abruf pausiert; geladene Treffer bleiben erhalten.</translation>
+    </message>
+    <message>
+        <source>DSM is returning only previously loaded results. Loading paused; loaded results are retained.</source>
+        <translation>DSM liefert ausschließlich bereits geladene Treffer. Abruf pausiert; geladene Treffer bleiben erhalten.</translation>
+    </message>
+    <message>
+        <source>Loading dictionary …</source>
+        <translation>Wörterbuch wird geladen …</translation>
+    </message>
+    <message>
+        <source>Term</source>
+        <translation>Begriff</translation>
+    </message>
+    <message>
+        <source>Only %1 results ·</source>
+        <translation>Nur %1 Treffer ·</translation>
+    </message>
+    <message>
+        <source>Enable related terms</source>
+        <translation>Ähnliche Begriffe einschalten</translation>
+    </message>
+    <message>
+        <source>Dictionary loaded.</source>
+        <translation>Wörterbuch geladen.</translation>
+    </message>
+</context>
+<context>
+    <name>ResultCellTexts</name>
+    <message>
+        <source>Filename</source>
+        <translation>Dateiname</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>Speicherort</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Modified</source>
+        <translation>Geändert</translation>
+    </message>
+    <message>
+        <source>Relevance</source>
+        <translation>Relevanz</translation>
+    </message>
+    <message>
+        <source>Open via</source>
+        <translation>Öffnen über</translation>
+    </message>
+    <message>
+        <source>Result source</source>
+        <translation>Trefferquelle</translation>
+    </message>
+    <message>
+        <source>Creation date</source>
+        <translation>Erstellungsdatum</translation>
+    </message>
+    <message>
+        <source>Owner</source>
+        <translation>Besitzer</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation>Autor</translation>
+    </message>
+    <message>
+        <source>Date taken</source>
+        <translation>Aufgenommen</translation>
+    </message>
+    <message>
+        <source>Last used</source>
+        <translation>Zuletzt verwendet</translation>
+    </message>
+    <message>
+        <source>Application</source>
+        <translation>Programm</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>Album</translation>
+    </message>
+    <message>
+        <source>Year</source>
+        <translation>Jahr</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>Genre</translation>
+    </message>
+    <message>
+        <source>Duration (seconds)</source>
+        <translation>Dauer (Sekunden)</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Camera model</source>
+        <translation>Kameramodell</translation>
+    </message>
+    <message>
+        <source>ISO</source>
+        <translation>ISO</translation>
+    </message>
+    <message>
+        <source>Exposure time</source>
+        <translation>Belichtungszeit</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>Blende</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Breite</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Höhe</translation>
+    </message>
+    <message>
+        <source>Owner ID</source>
+        <translation>Besitzer-ID</translation>
+    </message>
+    <message>
+        <source>Group ID</source>
+        <translation>Gruppen-ID</translation>
+    </message>
+    <message>
+        <source>Composer</source>
+        <translation>Komponist</translation>
+    </message>
+    <message>
+        <source>Audio sample rate</source>
+        <translation>Audio-Abtastrate</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Beschreibung</translation>
+    </message>
+    <message>
+        <source>Rating</source>
+        <translation>Bewertung</translation>
+    </message>
+    <message>
+        <source>Audio bitrate</source>
+        <translation>Audiobitrate</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Videobitrate</translation>
+    </message>
+    <message>
+        <source>Codec</source>
+        <translation>Codec</translation>
+    </message>
+    <message>
+        <source>Found via</source>
+        <translation>Gefunden über</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Konto</translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation>Foto</translation>
+    </message>
+    <message>
+        <source>Audio and video</source>
+        <translation>Audio und Video</translation>
+    </message>
+    <message>
+        <source>Documents and administration</source>
+        <translation>Dokumente und Verwaltung</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Allgemein</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Datei</translation>
+    </message>
+    <message>
+        <source>Not readable</source>
+        <translation>Nicht lesbar</translation>
+    </message>
+    <message>
+        <source>NAS recycle bin</source>
+        <translation>Papierkorb der NAS</translation>
+    </message>
+    <message>
+        <source>Matching filename</source>
+        <translation>Dateiname passend</translation>
+    </message>
+    <message>
+        <source>Full text</source>
+        <translation>Volltext</translation>
+    </message>
+    <message>
+        <source>Name and full text</source>
+        <translation>Name und Volltext</translation>
+    </message>
+    <message>
+        <source>Unassigned</source>
+        <translation>Nicht zugeordnet</translation>
+    </message>
+    <message>
+        <source>Synology Drive</source>
+        <translation>Synology Drive</translation>
+    </message>
+    <message>
+        <source>JPG and DNG of the same shot</source>
+        <translation>JPG und DNG derselben Aufnahme</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>Fotos</translation>
+    </message>
+    <message>
+        <source>Universal Search and Photos</source>
+        <translation>Universal Search und Fotos</translation>
+    </message>
+</context>
+<context>
+    <name>ResultsModelTexts</name>
+    <message>
+        <source>Spellings in filenames</source>
+        <translation>Schreibweisen im Dateinamen</translation>
+    </message>
+    <message>
+        <source>Spellings in content</source>
+        <translation>Schreibweisen im Inhalt</translation>
+    </message>
+    <message>
+        <source>Your files</source>
+        <translation>Deine Dateien</translation>
+    </message>
+    <message>
+        <source>Shared with me</source>
+        <translation>Für mich freigegeben</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>Fotos</translation>
+    </message>
+    <message>
+        <source>Recycle bin</source>
+        <translation>Papierkorb</translation>
+    </message>
+</context>
+<context>
+    <name>ResultsStatusTexts</name>
+    <message>
+        <source>Displayed and loaded results, Universal Search and Drive</source>
+        <translation>Angezeigte und geladene Treffer, Universal Search und Drive</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Details</translation>
+    </message>
+    <message>
+        <source>
+Technical Search.total: %1 (without checking permissions, not the result count)
+End of results: </source>
+        <translation>
+Technischer Search.total: %1 (ohne Berechtigungsprüfung, nicht die Trefferzahl)
+Abrufende: </translation>
+    </message>
+    <message>
+        <source>observed</source>
+        <translation>beobachtet</translation>
+    </message>
+    <message>
+        <source>checking</source>
+        <translation>wird geprüft</translation>
+    </message>
+    <message>
+        <source>not confirmed</source>
+        <translation>nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>
+Native counting and the end of results are checked independently.</source>
+        <translation>
+Native Zählung und Abrufende werden unabhängig geprüft.</translation>
+    </message>
+    <message>
+        <source>
+Search.total counts index entries without checking permissions; use the native file count for the signed-in user.</source>
+        <translation>
+Search.total zählt Indexeinträge ohne Berechtigungsprüfung; maßgeblich ist die native Dateizählung für den angemeldeten Benutzer.</translation>
+    </message>
+    <message>
+        <source>
+The confirmed native file count differs from the files loaded for the original search.</source>
+        <translation>
+Die bestätigte native Dateizählung weicht von den geladenen Dateien der Ursprungssuche ab.</translation>
+    </message>
+    <message>
+        <source>
+Reason the Indicate count is missing: %1</source>
+        <translation>
+Ursache der fehlenden Indicate-Zählung: %1</translation>
+    </message>
+    <message>
+        <source>
+Native Indicate counters: %1</source>
+        <translation>
+Native Indicate-Zähler: %1</translation>
+    </message>
+    <message>
+        <source>
+The DSM counter applies to the original search. Search variants run: %1.</source>
+        <translation>
+DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarianten: %1.</translation>
+    </message>
+    <message>
+        <source>Result details</source>
+        <translation>Ergebnisdetails</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
+    <name>ResultsTexts</name>
+    <message>
+        <source>The file column always remains visible.</source>
+        <translation>Die Dateispalte bleibt immer sichtbar.</translation>
+    </message>
+    <message>
+        <source>Reset column widths</source>
+        <translation>Spaltenbreiten zurücksetzen</translation>
+    </message>
+    <message>
+        <source>%1 entries copied.</source>
+        <translation>%1 Einträge kopiert.</translation>
+    </message>
+    <message>
+        <source>Open DNG</source>
+        <translation>DNG öffnen</translation>
+    </message>
+    <message>
+        <source>Download DNG</source>
+        <translation>DNG herunterladen</translation>
+    </message>
+    <message>
+        <source>Load preview (%1)</source>
+        <translation>Vorschau laden (%1)</translation>
+    </message>
+    <message>
+        <source>No usable preview is confirmed for this result.</source>
+        <translation>Für diesen Treffer ist keine nutzbare Vorschau bestätigt.</translation>
+    </message>
+    <message>
+        <source>The file exceeds the technical preview limit.</source>
+        <translation>Die Datei überschreitet die technische Vorschau-Obergrenze.</translation>
+    </message>
+    <message>
+        <source>View in browser</source>
+        <translation>Im Browser anzeigen</translation>
+    </message>
+    <message>
+        <source>The browser cannot display this file type</source>
+        <translation>Der Browser kann diesen Dateityp nicht anzeigen</translation>
+    </message>
+    <message>
+        <source>Load previews for selection</source>
+        <translation>Vorschauen für Auswahl laden</translation>
+    </message>
+    <message>
+        <source>Show in File Station</source>
+        <translation>In File Station zeigen</translation>
+    </message>
+    <message>
+        <source>No File Station path is confirmed for this Drive result.</source>
+        <translation>Für diesen Drive-Treffer ist kein File-Station-Pfad bestätigt.</translation>
+    </message>
+    <message>
+        <source>File Station</source>
+        <translation>File Station</translation>
+    </message>
+    <message>
+        <source>Open in Synology Drive</source>
+        <translation>In Synology Drive öffnen</translation>
+    </message>
+    <message>
+        <source>No Drive route is confirmed for this NAS folder.</source>
+        <translation>Für diesen NAS-Ordner ist kein Drive-Weg bestätigt.</translation>
+    </message>
+    <message>
+        <source>Synology Drive</source>
+        <translation>Synology Drive</translation>
+    </message>
+    <message>
+        <source>Open in Synology Photos</source>
+        <translation>In Synology Photos öffnen</translation>
+    </message>
+    <message>
+        <source>Sign in to Synology Photos in the browser first.</source>
+        <translation>Browseranmeldung bei Synology Photos nötig.</translation>
+    </message>
+    <message>
+        <source>Show on map</source>
+        <translation>Auf Karte zeigen</translation>
+    </message>
+    <message>
+        <source>Clear selection</source>
+        <translation>Auswahl aufheben</translation>
+    </message>
+    <message>
+        <source>Check path mapping</source>
+        <translation>Pfadzuordnung prüfen</translation>
+    </message>
+    <message>
+        <source>For locally available PDFs only</source>
+        <translation>Nur für lokal verfügbare PDFs</translation>
+    </message>
+    <message>
+        <source>A PDF audit or OCR job is already running. Apply the selection when it finishes.</source>
+        <translation>Eine PDF-Prüfung oder ein OCR-Auftrag läuft bereits. Auswahl nach dem Abschluss übernehmen.</translation>
+    </message>
+</context>
+<context>
+    <name>SearchActionsTexts</name>
+    <message>
+        <source>Current API session confirmed.</source>
+        <translation>Aktuelle API-Sitzung bestätigt.</translation>
+    </message>
+    <message>
+        <source>DSM version retrieved for automatic session monitoring.</source>
+        <translation>DSM-Version für die automatische Sitzungsbeobachtung gelesen.</translation>
+    </message>
+    <message>
+        <source>Local device trust and the saved password were removed. Revoke device trust in DSM as well if needed.</source>
+        <translation>Lokales Gerätevertrauen und gespeichertes Passwort entfernt. DSM-Gerätevertrauen gegebenenfalls zusätzlich in DSM widerrufen.</translation>
+    </message>
+    <message>
+        <source>Signed in. You can start searching.</source>
+        <translation>Angemeldet. Die Suche kann gestartet werden.</translation>
+    </message>
+    <message>
+        <source>Signed out; local session removed.</source>
+        <translation>Abgemeldet; lokale Sitzung entfernt.</translation>
+    </message>
+    <message>
+        <source>Windows open request sent.</source>
+        <translation>Windows-Öffnen ausgelöst.</translation>
+    </message>
+    <message>
+        <source>HTTPS connection and required API versions confirmed.</source>
+        <translation>HTTPS-Verbindung und benötigte API-Versionen bestätigt.</translation>
+    </message>
+    <message>
+        <source>Desktop shortcut created. Double-click it to start the app.</source>
+        <translation>Desktop-Verknüpfung erstellt. Das Programm lässt sich jetzt per Doppelklick starten.</translation>
+    </message>
+    <message>
+        <source>Log folder opened.</source>
+        <translation>Protokollordner geöffnet.</translation>
+    </message>
+    <message>
+        <source>Action completed.</source>
+        <translation>Aktion abgeschlossen.</translation>
+    </message>
+    <message>
+        <source>Signed in; DSM did not return device trust. Automatic sign-in remains off.</source>
+        <translation>Angemeldet; DSM hat kein Gerätevertrauen zurückgegeben. Automatische Wiederanmeldung bleibt aus.</translation>
+    </message>
+    <message>
+        <source>Open the log folder using the path shown.</source>
+        <translation>Der Protokollordner kann über den angezeigten Pfad geöffnet werden.</translation>
+    </message>
+    <message>
+        <source>Universal Search reported error 1600. Loaded results are retained; “Retry” repeats the request from the same position.</source>
+        <translation>Universal Search meldet Fehler 1600. Geladene Treffer bleiben erhalten; „Erneut versuchen“ fragt an derselben Stelle noch einmal.</translation>
+    </message>
+    <message>
+        <source>LibreOffice is being checked or set up.</source>
+        <translation>Die LibreOffice-Prüfung oder Einrichtung läuft.</translation>
+    </message>
+    <message>
+        <source>Local session removed; DSM sign-out could not be confirmed.</source>
+        <translation>Lokale Sitzung entfernt; DSM-Abmeldung konnte nicht bestätigt werden.</translation>
+    </message>
+</context>
+<context>
     <name>SearchBarTexts</name>
+    <message>
+        <source>Add alternative</source>
+        <translation>Alternative hinzufügen</translation>
+    </message>
+    <message>
+        <source>Exclude</source>
+        <translation>Ausschließen</translation>
+    </message>
+    <message>
+        <source>term</source>
+        <comment>placeholder for an alternative word</comment>
+        <translation>Begriff</translation>
+    </message>
+    <message>
+        <source>Filename + document content</source>
+        <translation>Dateiname + Dokumentinhalt</translation>
+    </message>
+    <message>
+        <source>Filename only</source>
+        <translation>Nur Dateiname</translation>
+    </message>
+    <message>
+        <source>Filename</source>
+        <translation>Dateiname</translation>
+    </message>
+    <message>
+        <source>Document content only</source>
+        <translation>Nur Dokumentinhalt</translation>
+    </message>
+    <message>
+        <source>Content</source>
+        <translation>Inhalt</translation>
+    </message>
+    <message>
+        <source>Search mode and options</source>
+        <translation>Suchmodus und Optionen</translation>
+    </message>
+    <message>
+        <source>Name + content</source>
+        <translation>Name + Inhalt</translation>
+    </message>
+    <message>
+        <source>Enter search terms, e.g. vacation (Beispielland OR Musterland)</source>
+        <translation>Suchbegriffe eingeben, z. B. Urlaub (Beispielland OR Musterland)</translation>
+    </message>
+    <message>
+        <source>Search help (F1)</source>
+        <translation>Suchhilfe (F1)</translation>
+    </message>
+    <message>
+        <source>Recent searches</source>
+        <translation>Letzte Suchen</translation>
+    </message>
+    <message>
+        <source>Recent searches (Alt+Down or F4). Select an entry to load the search. Find all entries in My searches.</source>
+        <translation>Letzte Suchen (Alt+Pfeil nach unten oder F4). Auswahl lädt die Suche. Alle Einträge unter Meine Suchen.</translation>
+    </message>
+    <message>
+        <source>As a phrase</source>
+        <translation>Als Phrase</translation>
+    </message>
+    <message>
+        <source>Word prefix (*)</source>
+        <translation>Wortanfang (*)</translation>
+    </message>
+    <message>
+        <source>Related terms</source>
+        <translation>Ähnliche Begriffe</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Suchen</translation>
+    </message>
+    <message>
+        <source>Searching for:</source>
+        <translation>Gesucht wird:</translation>
+    </message>
+    <message>
+        <source>Searching for</source>
+        <translation>Gesucht wird</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Search again</source>
+        <translation>Neu suchen</translation>
+    </message>
+    <message>
+        <source>Update search</source>
+        <translation>Suche aktualisieren</translation>
+    </message>
+    <message>
+        <source>“%1” is a placeholder and is not searched</source>
+        <translation>„%1“ ist ein Platzhalter und wird nicht gesucht</translation>
+    </message>
+    <message>
+        <source>nothing entered yet</source>
+        <translation>noch nichts eingegeben</translation>
+    </message>
+    <message>
+        <source>(no search yet)</source>
+        <translation>(noch keine Suche)</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../document_search/ui/search_bar.py" line="612"/>
         <source>%n related term(s) left out: search text too long</source>
         <translation>
             <numerusform>%n ähnlicher Begriff weggelassen: Suchtext zu lang</numerusform>
@@ -4506,83 +6545,698 @@ Einen Treffer anklicken, um die Vorschau zu laden.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="592"/>
-        <source>(no search yet)</source>
-        <translation>(noch keine Suche)</translation>
+        <source>and</source>
+        <translation>und</translation>
     </message>
     <message>
-        <location filename="../document_search/testlauf_wie_getippt.py" line="746"/>
-        <location filename="../document_search/ui/search_bar.py" line="185"/>
-        <source>term</source>
-        <comment>placeholder for an alternative word</comment>
-        <translation>Begriff</translation>
+        <source>or</source>
+        <translation>oder</translation>
     </message>
     <message>
-        <location filename="../document_search/testlauf_44_v.py" line="207"/>
-        <location filename="../document_search/testlauf_wie_getippt.py" line="744"/>
-        <location filename="../document_search/ui/search_bar.py" line="187"/>
-        <source>Exclude</source>
-        <translation>Ausschließen</translation>
+        <source>without</source>
+        <translation>ohne</translation>
     </message>
     <message>
-        <location filename="../document_search/testlauf_44_v.py" line="207"/>
-        <location filename="../document_search/testlauf_wie_getippt.py" line="745"/>
-        <location filename="../document_search/ui/search_bar.py" line="188"/>
-        <source>Add alternative</source>
-        <translation>Alternative hinzufügen</translation>
+        <source>%1 (as one term)</source>
+        <translation>%1 (als zusammenhängender Begriff)</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="581"/>
-        <source>“%1” is a placeholder and is not searched</source>
-        <translation>„%1“ ist ein Platzhalter und wird nicht gesucht</translation>
+        <source>%1 → date filter</source>
+        <translation>%1 → Datumsfilter</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="713"/>
+        <source>“%1”</source>
+        <translation>„%1“</translation>
+    </message>
+    <message>
+        <source> (or %1)</source>
+        <translation> (oder %1)</translation>
+    </message>
+    <message>
+        <source>in name or content</source>
+        <translation>in Name oder Inhalt</translation>
+    </message>
+    <message>
+        <source>in the filename</source>
+        <translation>im Dateinamen</translation>
+    </message>
+    <message>
+        <source>in the content</source>
+        <translation>im Inhalt</translation>
+    </message>
+    <message>
+        <source>files and folders</source>
+        <translation>Dateien und Ordner</translation>
+    </message>
+    <message>
+        <source>files</source>
+        <translation>Dateien</translation>
+    </message>
+    <message>
+        <source>folders</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source> with %1 %2</source>
+        <translation> mit %1 %2</translation>
+    </message>
+    <message>
+        <source> and %1 related terms</source>
+        <translation> und %1 ähnlichen Begriffen</translation>
+    </message>
+    <message>
+        <source> with </source>
+        <translation> mit </translation>
+    </message>
+    <message>
+        <source>After “Update search”: %1.</source>
+        <translation>Nach ‚Suche aktualisieren‘: %1.</translation>
+    </message>
+    <message>
+        <source>Searching for: %1.</source>
+        <translation>Gesucht wird: %1.</translation>
+    </message>
+    <message>
         <source>without spellings</source>
         <translation>ohne Schreibweisen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="724"/>
         <source>only %1</source>
         <translation>nur %1</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="733"/>
         <source>only Synology Drive</source>
         <translation>nur Synology Drive</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/search_bar.py" line="735"/>
         <source>“Shared with me” left out</source>
         <translation>‚Für mich freigegeben‘ ausgelassen</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Fehler: %1</translation>
+    </message>
+    <message>
+        <source>Notice: %1</source>
+        <translation>Hinweis: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SearchFlowTexts</name>
+    <message>
+        <source>Sign in</source>
+        <translation>Anmelden</translation>
+    </message>
+    <message>
+        <source>Reconnect</source>
+        <translation>Erneut verbinden</translation>
+    </message>
+    <message>
+        <source>Cannot reach DSM. Check the connection and the NAS.</source>
+        <translation>DSM nicht erreichbar. Verbindung und NAS prüfen.</translation>
+    </message>
+    <message>
+        <source>Count request canceled.</source>
+        <translation>Zählabfrage abgebrochen.</translation>
+    </message>
+    <message>
+        <source>Search canceled. Downloads and OCR will continue. Any active request ends at the network timeout at the latest.</source>
+        <translation>Suche abgebrochen. Downloads und OCR laufen weiter. Eine laufende Anfrage endet spätestens mit dem Netzwerk-Timeout.</translation>
+    </message>
+    <message>
+        <source>Activate a NAS account before searching.</source>
+        <translation>Zum Suchen zuerst ein NAS-Konto aktivieren.</translation>
+    </message>
+    <message>
+        <source>Enter between 1 and 1024 characters of search text.</source>
+        <translation>Bitte 1 bis 1024 Zeichen als Suchtext eingeben.</translation>
+    </message>
+    <message>
+        <source>Enter a search term to narrow the search. Exclusions without a search term can take especially long.</source>
+        <translation>Suchbegriff eingeben, um die Suche einzugrenzen. Besonders Ausschlüsse ohne Suchwort können sehr lange dauern.</translation>
+    </message>
+    <message>
+        <source>Check NAS search conditions: </source>
+        <translation>NAS-Suchbedingungen prüfen: </translation>
+    </message>
+    <message>
+        <source>Could not save search history; search is still available.</source>
+        <translation>Suchverlauf konnte nicht gespeichert werden; Suche bleibt verfügbar.</translation>
+    </message>
+    <message>
+        <source>No cancellable job is running.</source>
+        <translation>Es läuft kein abbrechbarer Auftrag.</translation>
+    </message>
+    <message>
+        <source>Action in progress …</source>
+        <translation>Aktion läuft …</translation>
+    </message>
+    <message>
+        <source>Check for updates first; wait while checking or installing.</source>
+        <translation>Zuerst nach Updates suchen; während der Prüfung oder Installation warten.</translation>
+    </message>
+    <message>
+        <source>LibreOffice is being checked or set up.</source>
+        <translation>Die LibreOffice-Prüfung oder Einrichtung läuft.</translation>
+    </message>
+    <message>
+        <source>Canceled. Loaded results remain cached. Any active HTTPS request ends at the network timeout at the latest.</source>
+        <translation>Abgebrochen. Geladene Treffer bleiben im Cache. Eine laufende HTTPS-Anfrage endet spätestens mit dem Netzwerk-Timeout.</translation>
+    </message>
+</context>
+<context>
+    <name>SearchMeantTexts</name>
+    <message>
+        <source>as typed</source>
+        <translation>wie getippt</translation>
+    </message>
+    <message>
+        <source>chosen automatically</source>
+        <translation>von selbst gewählt</translation>
+    </message>
+    <message>
+        <source>Arrows: choose meaning · Space: toggle · Enter: apply and close</source>
+        <translation>Pfeiltasten wählen unter „Gemeint“ · Leertaste: Haken an/aus · Enter: übernehmen und schließen</translation>
+    </message>
+    <message>
+        <source>Space: toggle selection · Enter: apply and close</source>
+        <translation>Leertaste: Haken an/aus · Enter: übernehmen und schließen</translation>
+    </message>
+    <message>
+        <source>More terms and meanings …</source>
+        <translation>Weitere Begriffe und Bedeutungen …</translation>
+    </message>
+    <message>
+        <source> (%1 of %2 languages)</source>
+        <translation> (%1 von %2 Sprachen)</translation>
+    </message>
+    <message>
+        <source>Preliminary suggestions: spelling is being set up%1. Until then, nothing is replaced automatically.</source>
+        <translation>Vorläufige Vorschläge: Rechtschreibung wird eingerichtet%1. Bis dahin wird nichts von selbst ersetzt.</translation>
+    </message>
+    <message>
+        <source>Search for “%1”</source>
+        <translation>Suche für „%1“</translation>
+    </message>
+    <message>
+        <source>Did you mean</source>
+        <translation>Gemeint</translation>
+    </message>
+    <message>
+        <source>also search for “%1”</source>
+        <translation>auch „%1“ mitsuchen</translation>
+    </message>
+    <message>
+        <source>Related terms</source>
+        <translation>Ähnliche Begriffe</translation>
+    </message>
+    <message>
+        <source>First select the intended meaning above.</source>
+        <translation>Erst oben wählen, was gemeint ist.</translation>
+    </message>
+    <message>
+        <source>Stop marking “%1” as an error</source>
+        <translation>„%1“ nicht mehr als Fehler markieren</translation>
+    </message>
+    <message>
+        <source>Remember selection for “%1”</source>
+        <translation>Auswahl für „%1“ merken</translation>
+    </message>
+    <message>
+        <source>Translation</source>
+        <translation>Übersetzung</translation>
+    </message>
+    <message>
+        <source>Related terms for “%1”</source>
+        <translation>Ähnliche Begriffe zu „%1“</translation>
+    </message>
+    <message>
+        <source>Loading related terms …</source>
+        <translation>Ähnliche Begriffe werden geladen …</translation>
+    </message>
+    <message>
+        <source>No related terms.</source>
+        <translation>Keine ähnlichen Begriffe.</translation>
+    </message>
+    <message>
+        <source>+ custom term …</source>
+        <translation>+ eigenen Begriff …</translation>
+    </message>
+</context>
+<context>
+    <name>SearchNameSpellingsTexts</name>
+    <message>
+        <source>searching …</source>
+        <translation>wird gesucht …</translation>
+    </message>
+    <message>
+        <source>Nothing found for “%1” itself. </source>
+        <translation>Mit „%1“ selbst nichts gefunden. </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) with a different spelling in the filename or content.</source>
+        <translation>
+            <numerusform>%n Datei mit abweichender Schreibweise im Namen oder Inhalt.</numerusform>
+            <numerusform>%n Dateien mit abweichender Schreibweise im Namen oder Inhalt.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) where the word is split or spelled differently.</source>
+        <translation>
+            <numerusform>%n Datei, in der das Wort getrennt oder anders geschrieben steht.</numerusform>
+            <numerusform>%n Dateien, in denen das Wort getrennt oder anders geschrieben steht.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) with a different spelling in the filename.</source>
+        <translation>
+            <numerusform>%n Datei mit abweichender Schreibweise im Namen.</numerusform>
+            <numerusform>%n Dateien mit abweichender Schreibweise im Namen.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Spellings in filenames and content</source>
+        <translation>Schreibweisen im Dateinamen und im Inhalt</translation>
+    </message>
+    <message>
+        <source>Spellings in content</source>
+        <translation>Schreibweisen im Inhalt</translation>
+    </message>
+    <message>
+        <source>Spellings in filenames</source>
+        <translation>Schreibweisen im Dateinamen</translation>
+    </message>
+    <message>
+        <source>Searching for spellings in filenames and content …</source>
+        <translation>Schreibweisen im Dateinamen und im Inhalt werden gesucht …</translation>
+    </message>
+    <message>
+        <source>Searching for spellings in content …</source>
+        <translation>Schreibweisen im Inhalt werden gesucht …</translation>
+    </message>
+    <message>
+        <source>Searching for spellings in filenames …</source>
+        <translation>Schreibweisen im Dateinamen werden gesucht …</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPagingTexts</name>
+    <message>
+        <source>No cancellable job is running.</source>
+        <translation>Es läuft kein abbrechbarer Auftrag.</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <translation>läuft</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>canceled</source>
+        <translation>abgebrochen</translation>
+    </message>
+    <message>
+        <source>complete</source>
+        <translation>vollständig</translation>
+    </message>
+    <message>
+        <source>No matching photos in accessible areas.</source>
+        <translation>Keine passenden Fotos in den zugänglichen Bereichen.</translation>
+    </message>
+    <message>
+        <source>Loading failed</source>
+        <translation>Abruf fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Synology Photos is unavailable here. Check the installation and Photos version.</source>
+        <translation>Synology Photos ist hier nicht verfügbar. Installation und Photos-Version prüfen.</translation>
+    </message>
+    <message>
+        <source>This account lacks read permission for the Photos area.</source>
+        <translation>Dieses Konto hat keine Leseberechtigung für den Photos-Bereich.</translation>
+    </message>
+    <message>
+        <source>Sign in to DSM again for Synology Photos.</source>
+        <translation>Für Synology Photos erneut bei DSM anmelden.</translation>
+    </message>
+    <message>
+        <source>Could not read Synology Photos.</source>
+        <translation>Synology Photos konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>incomplete · %1</source>
+        <translation>unvollständig · %1</translation>
+    </message>
+    <message>
+        <source>Result limit reached.</source>
+        <translation>Treffergrenze erreicht.</translation>
+    </message>
+    <message>
+        <source>Double-click to open a result. Sorting applies to loaded results within search groups.</source>
+        <translation>Doppelklick öffnet einen Treffer. Sortierung betrifft geladene Treffer innerhalb der Suchgruppen.</translation>
+    </message>
+    <message>
+        <source>DSM returned an empty results page before the reported end. Loaded results are retained. Choose “Resume loading” to retry at the same position; open the diagnostic log in Settings.</source>
+        <translation>DSM liefert eine leere Treffergruppe vor dem gemeldeten Ende. Geladene Treffer bleiben erhalten. Mit „Laden fortsetzen“ an derselben Position erneut versuchen; Diagnoseprotokoll in den Einstellungen öffnen.</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPresentationTexts</name>
+    <message>
+        <source>Synology Drive (all areas)</source>
+        <translation>Synology Drive (alle Bereiche)</translation>
+    </message>
+    <message>
+        <source>Synology Drive (My Files)</source>
+        <translation>Synology Drive (Meine Dateien)</translation>
+    </message>
+    <message>
+        <source>Shared with me</source>
+        <translation>Für mich freigegeben</translation>
+    </message>
+    <message>
+        <source>Search incomplete for %1</source>
+        <translation>Suche unvollständig für %1</translation>
+    </message>
+    <message>
+        <source>failed</source>
+        <translation>fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>in progress</source>
+        <translation>laufend</translation>
+    </message>
+    <message>
+        <source>canceled</source>
+        <translation>abgebrochen</translation>
+    </message>
+    <message>
+        <source>limited</source>
+        <translation>begrenzt</translation>
+    </message>
+    <message>
+        <source>complete</source>
+        <translation>vollständig</translation>
+    </message>
+    <message>
+        <source>not yet confirmed</source>
+        <translation>noch nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>Hide recycle bin</source>
+        <translation>Papierkorb ausblenden</translation>
+    </message>
+    <message>
+        <source>changed search filters on loaded results</source>
+        <translation>geänderte Suchfilter auf geladenen Treffern</translation>
+    </message>
+    <message>
+        <source>Search results</source>
+        <translation>Suchergebnisse</translation>
+    </message>
+    <message>
+        <source>not searched</source>
+        <translation>nicht gesucht</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n result(s)</source>
+        <translation>
+            <numerusform>%n Treffer</numerusform>
+            <numerusform>%n Treffer</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Applies to loaded results.</source>
+        <translation>Gilt für die geladenen Treffer.</translation>
+    </message>
+    <message>
+        <source>Availability: %1. %2 loaded entries hidden by active result filters.</source>
+        <translation>Verfügbarkeit: %1. %2 geladene Einträge durch aktive Ergebnisfilter ausgeblendet.</translation>
+    </message>
+    <message>
+        <source>incomplete: memory limit reached, narrow the search</source>
+        <translation>unvollständig: Speichergrenze erreicht, Suche eingrenzen</translation>
+    </message>
+    <message>
+        <source>incomplete: the NAS returns no more results after %1, narrow the search</source>
+        <translation>unvollständig: die NAS liefert nach %1 Treffern keine weiteren, Suche eingrenzen</translation>
+    </message>
+    <message>
+        <source>Loading more results …</source>
+        <translation>Weitere Treffer werden geladen …</translation>
+    </message>
+    <message>
+        <source>loading …</source>
+        <translation>wird geladen …</translation>
+    </message>
+    <message>
+        <source>counting native results …</source>
+        <translation>native Trefferzahl wird ermittelt …</translation>
+    </message>
+    <message>
+        <source>Loading incomplete. Retry from the same position.</source>
+        <translation>Abruf unvollständig. An gleicher Position erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>Loading stopped</source>
+        <translation>Laden angehalten</translation>
+    </message>
+    <message>
+        <source>Loading step complete</source>
+        <translation>Ladeschritt fertig</translation>
+    </message>
+    <message>
+        <source>Loading paused</source>
+        <translation>Abruf pausiert</translation>
+    </message>
+    <message>
+        <source>End of results observed</source>
+        <translation>Abrufende beobachtet</translation>
+    </message>
+    <message>
+        <source>End of results not yet confirmed</source>
+        <translation>Abrufende noch nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>Empty page; checking for end of results</source>
+        <translation>Leere Seite; Abrufende wird geprüft</translation>
+    </message>
+    <message>
+        <source>Next %1</source>
+        <translation>Nächste %1</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+        <source>Load all</source>
+        <translation>Alle laden</translation>
+    </message>
+    <message>
+        <source>Retry Universal Search from the same position</source>
+        <translation>Universal Search an derselben Stelle erneut abfragen</translation>
+    </message>
+    <message>
+        <source>Load all remaining results</source>
+        <translation>Alle weiteren Treffer laden</translation>
+    </message>
+    <message>
+        <source>More results can be loaded once the current request finishes, if another page is available.</source>
+        <translation>Weitere Treffer können erst nach dem laufenden Abruf geladen werden, sofern eine weitere Seite verfügbar ist.</translation>
+    </message>
+    <message>
+        <source>Enter a search term or filter.</source>
+        <translation>Suchwort oder Filter eingeben.</translation>
+    </message>
+    <message>
+        <source>No cancellable job is running.</source>
+        <translation>Es läuft kein abbrechbarer Auftrag.</translation>
+    </message>
+    <message>
+        <source> &lt;a href="all"&gt;Load all&lt;/a&gt;</source>
+        <translation> &lt;a href="all"&gt;Alle laden&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <source>Result filters apply to %1 of %2 results.</source>
+        <translation>Trefferfilter gelten für %1 von %2 Treffern.</translation>
+    </message>
+    <message>
+        <source>%1 of %2 results are sorted.</source>
+        <translation>Sortiert sind %1 von %2 Treffern.</translation>
+    </message>
+    <message>
+        <source>No results match the current result filters. Reset the result filters.</source>
+        <translation>Keine Treffer entsprechen den aktuellen Trefferfiltern. Trefferfilter zurücksetzen.</translation>
+    </message>
+    <message>
+        <source>No documents found. Change the search text or broaden the filters.</source>
+        <translation>Keine Dokumente gefunden. Suchtext ändern oder Suchfilter lockern.</translation>
+    </message>
+    <message>
+        <source>Loading in progress</source>
+        <translation>Abruf läuft</translation>
+    </message>
+    <message>
+        <source>Loading in progress. See Details for counts by source.</source>
+        <translation>Abruf läuft. Quellenspezifische Zahlen stehen unter Details.</translation>
+    </message>
+    <message>
+        <source>%v / %m files (%p%)</source>
+        <translation>%v / %m Dateien (%p%)</translation>
+    </message>
+    <message>
+        <source>%v files loaded</source>
+        <translation>%v Dateien geladen</translation>
+    </message>
+    <message>
+        <source>Universal Search: cached files from the original search, excluding folders and Drive.</source>
+        <translation>Universal Search: zwischengespeicherte Dateien der Ursprungssuche, ohne Ordner und Drive.</translation>
+    </message>
+    <message>
+        <source>
+Universal Search, error: %1</source>
+        <translation>
+Universal Search, Fehler: %1</translation>
+    </message>
+    <message>
+        <source>Search complete.</source>
+        <translation>Suche abgeschlossen.</translation>
+    </message>
+    <message>
+        <source>
+End of results observed from an empty page; native result count is evaluated independently.</source>
+        <translation>
+Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausgewertet.</translation>
+    </message>
+    <message>
+        <source>%1 results, including %2 hidden by Related terms</source>
+        <translation>%1 Treffer, davon %2 ausgeblendet durch Ähnliche Begriffe</translation>
+    </message>
+</context>
+<context>
+    <name>SearchTypedTexts</name>
+    <message>
+        <source>Use as typed</source>
+        <translation>Wie getippt nehmen</translation>
+    </message>
+    <message>
+        <source>finds files</source>
+        <translation>findet Dateien</translation>
+    </message>
+    <message>
+        <source>finds nothing</source>
+        <translation>findet nichts</translation>
+    </message>
+    <message>
+        <source>“%1” finds files, “%2” finds none.</source>
+        <translation>„%1“ findet Dateien, „%2“ keine.</translation>
+    </message>
+</context>
+<context>
+    <name>SearchWordsTexts</name>
+    <message>
+        <source>%1 → date filter: %2</source>
+        <translation>%1 → Datumsfilter: %2</translation>
+    </message>
+    <message>
+        <source>%1%2: search term menu</source>
+        <translation>%1%2: Suchwort-Menü</translation>
+    </message>
+    <message>
+        <source>Custom term</source>
+        <translation>Eigener Begriff</translation>
+    </message>
+    <message>
+        <source>Term for “%1”</source>
+        <translation>Begriff für „%1“</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsFlowTexts</name>
+    <message>
+        <source>Save connection changes first.</source>
+        <translation>Verbindungsänderungen zuerst speichern.</translation>
+    </message>
+    <message>
+        <source>Unavailable on this NAS</source>
+        <translation>Auf dieser NAS nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>Check for updates first; wait while checking or installing.</source>
+        <translation>Zuerst nach Updates suchen; während der Prüfung oder Installation warten.</translation>
+    </message>
+    <message>
+        <source>0 results</source>
+        <translation>0 Treffer</translation>
+    </message>
+    <message>
+        <source>Settings saved. Sign in to DSM.</source>
+        <translation>Einstellungen gespeichert. Bei DSM anmelden.</translation>
+    </message>
+    <message>
+        <source>Connection re-established; displayed results come from the previous session.</source>
+        <translation>Verbindung neu aufgebaut; angezeigte Treffer stammen aus der vorigen Sitzung.</translation>
+    </message>
+    <message>
+        <source>Settings saved.</source>
+        <translation>Einstellungen gespeichert.</translation>
+    </message>
+    <message>
+        <source>Could not save settings.</source>
+        <translation>Einstellungen konnten nicht gespeichert werden.</translation>
     </message>
 </context>
 <context>
     <name>SettingsLanguageTexts</name>
     <message>
-        <location filename="../document_search/ui/settings_pages.py" line="42"/>
         <source>General</source>
         <translation>Allgemein</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/settings_pages.py" line="203"/>
         <source>Automatic</source>
         <translation>Automatisch</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/settings_pages.py" line="208"/>
         <source>Restart now</source>
         <translation>Jetzt neu starten</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/settings_pages.py" line="211"/>
         <source>Language</source>
         <translation>Sprache</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/settings_pages.py" line="212"/>
         <source>The change takes effect after a restart.</source>
         <translation>Die Änderung wird nach dem Neustart wirksam.</translation>
+    </message>
+</context>
+<context>
+    <name>SortMenuTexts</name>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <source>Relevance</source>
+        <translation>Relevanz</translation>
+    </message>
+    <message>
+        <source>Descending</source>
+        <translation>Absteigend</translation>
     </message>
 </context>
 <context>
@@ -4705,6 +7359,57 @@ Einen Treffer anklicken, um die Vorschau zu laden.</translation>
     </message>
 </context>
 <context>
+    <name>SuggestionPopupTexts</name>
+    <message>
+        <source>Remove this history entry</source>
+        <translation>Diesen Verlaufseintrag entfernen</translation>
+    </message>
+    <message>
+        <source>Only entries from local history can be removed.</source>
+        <translation>Nur Einträge aus dem lokalen Verlauf können entfernt werden.</translation>
+    </message>
+    <message>
+        <source>Show all …</source>
+        <translation>Alle anzeigen …</translation>
+    </message>
+    <message>
+        <source>Show all searches …</source>
+        <translation>Alle Suchen anzeigen …</translation>
+    </message>
+    <message>
+        <source>Arrows select · Enter applies · Esc closes</source>
+        <translation>Pfeiltasten wählen · Enter übernimmt · Esc schließt</translation>
+    </message>
+    <message>
+        <source>Arrows · Enter · Esc</source>
+        <translation>Pfeiltasten · Enter · Esc</translation>
+    </message>
+    <message>
+        <source>Did you mean</source>
+        <translation>Meinten Sie</translation>
+    </message>
+    <message>
+        <source>Recently searched</source>
+        <translation>Zuletzt gesucht</translation>
+    </message>
+    <message>
+        <source>My searches</source>
+        <translation>Meine Suchen</translation>
+    </message>
+    <message>
+        <source>Search with filters only</source>
+        <translation>Suche nur mit Filtern</translation>
+    </message>
+    <message>
+        <source>Enter: search for this</source>
+        <translation>Enter: danach suchen</translation>
+    </message>
+    <message>
+        <source>saved</source>
+        <translation>gespeichert</translation>
+    </message>
+</context>
+<context>
     <name>TableViewTexts</name>
     <message>
         <source>Column %1</source>
@@ -4722,12 +7427,10 @@ Einen Treffer anklicken, um die Vorschau zu laden.</translation>
 <context>
     <name>TestRunConsentTexts</name>
     <message>
-        <location filename="../document_search/ui/testlauf_consent.py" line="14"/>
         <source>Allow test run?</source>
         <translation>Testlauf zulassen?</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/testlauf_consent.py" line="15"/>
         <source>A test run wants to control the app using your NAS session. Allow it?
 
 The test run will stop if you do not confirm within 60 seconds. Only allow a test run you started yourself.</source>
@@ -4736,13 +7439,11 @@ The test run will stop if you do not confirm within 60 seconds. Only allow a tes
 Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst gestarteten Testlauf zulassen.</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/testlauf_consent.py" line="19"/>
         <source>Allow</source>
         <comment>verb</comment>
         <translation>Zulassen</translation>
     </message>
     <message>
-        <location filename="../document_search/ui/testlauf_consent.py" line="20"/>
         <source>Cancel</source>
         <comment>verb</comment>
         <translation>Abbrechen</translation>
@@ -4769,6 +7470,25 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Missing</source>
         <translation>Fehlt</translation>
+    </message>
+</context>
+<context>
+    <name>ToolMenuTexts</name>
+    <message>
+        <source>PDF audit and OCR …</source>
+        <translation>PDF-Prüfung und OCR …</translation>
+    </message>
+    <message>
+        <source>Manage related terms …</source>
+        <translation>Ähnliche Begriffe verwalten …</translation>
+    </message>
+    <message>
+        <source>Network shares …</source>
+        <translation>Netzwerkfreigaben …</translation>
+    </message>
+    <message>
+        <source>Settings …</source>
+        <translation>Einstellungen …</translation>
     </message>
 </context>
 <context>
@@ -5355,6 +8075,373 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Point size</source>
         <translation>Punktgröße</translation>
+    </message>
+</context>
+<context>
+    <name>ToolsTexts</name>
+    <message>
+        <source>Checking OCR programs and language models …</source>
+        <translation>OCR-Programme und Sprachmodelle werden geprüft …</translation>
+    </message>
+    <message>
+        <source>Finish the PDF or OCR job first.</source>
+        <translation>PDF-/OCR-Auftrag zuerst beenden.</translation>
+    </message>
+    <message>
+        <source>Update to version %1 available (installed: %2).</source>
+        <translation>Update auf Version %1 verfügbar (installiert: %2).</translation>
+    </message>
+    <message>
+        <source>Install update</source>
+        <translation>Update installieren</translation>
+    </message>
+    <message>
+        <source>After the download and verification finish, setup starts and this program closes. Starting setup does not confirm a successful installation. </source>
+        <translation>Nach dem vollständigen Laden und Prüfen wird das Setup gestartet und dieses Programm geschlossen. Ein gestartetes Setup bestätigt noch keine erfolgreiche Installation. </translation>
+    </message>
+    <message>
+        <source>The program will close for the Git update and then restart. </source>
+        <translation>Das Programm wird für das Git-Update geschlossen und anschließend neu gestartet. </translation>
+    </message>
+    <message>
+        <source>Unsaved settings will be lost. Close other app windows first. Install now?</source>
+        <translation>Ungespeicherte Einstellungen gehen verloren. Weitere Programmfenster vorher schließen. Jetzt installieren?</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Update</translation>
+    </message>
+    <message>
+        <source>ABBYY not detected</source>
+        <translation>ABBYY nicht erkannt</translation>
+    </message>
+    <message>
+        <source>Select an existing ABBYY FineReader installation in Settings → Programs and updates.</source>
+        <translation>Ein vorhandenes ABBYY FineReader unter Einstellungen → Programme und Updates zuordnen.</translation>
+    </message>
+    <message>
+        <source>ABBYY opened. Select the file there.</source>
+        <translation>ABBYY geöffnet. Die Datei dort auswählen.</translation>
+    </message>
+    <message>
+        <source>ABBYY</source>
+        <translation>ABBYY</translation>
+    </message>
+    <message>
+        <source>Could not start the configured program.</source>
+        <translation>Das zugeordnete Programm konnte nicht gestartet werden.</translation>
+    </message>
+    <message>
+        <source>LibreOffice %1</source>
+        <translation>LibreOffice %1</translation>
+    </message>
+    <message>
+        <source>Manage LibreOffice</source>
+        <translation>LibreOffice verwalten</translation>
+    </message>
+    <message>
+        <source>LibreOffice is being checked or set up.</source>
+        <translation>Die LibreOffice-Prüfung oder Einrichtung läuft.</translation>
+    </message>
+    <message>
+        <source>Version %1 · %2 · %3</source>
+        <translation>Version %1 · %2 · %3</translation>
+    </message>
+    <message>
+        <source>Unsaved settings</source>
+        <translation>Ungespeicherte Einstellungen</translation>
+    </message>
+    <message>
+        <source>Save or discard changes first. Then set up LibreOffice in the updates section.</source>
+        <translation>Änderungen zuerst speichern oder verwerfen. Danach LibreOffice im Updatebereich einrichten.</translation>
+    </message>
+    <message>
+        <source>Check settings</source>
+        <translation>Einstellungen prüfen</translation>
+    </message>
+    <message>
+        <source>Save or discard changes first.</source>
+        <translation>Änderungen zuerst speichern oder verwerfen.</translation>
+    </message>
+    <message>
+        <source>Could not start the installer.</source>
+        <translation>Installer konnte nicht gestartet werden.</translation>
+    </message>
+    <message>
+        <source>GitHub access updated in Windows Credential Manager.</source>
+        <translation>GitHub-Zugriff im Windows Credential Manager aktualisiert.</translation>
+    </message>
+    <message>
+        <source>LibreOffice is available. Office layout preview is ready.</source>
+        <translation>LibreOffice ist verfügbar. Die Office-Layoutvorschau ist bereit.</translation>
+    </message>
+    <message>
+        <source>LibreOffice was not found. To use layout preview, install it or select the program path.</source>
+        <translation>LibreOffice wurde nicht gefunden. Für die Layoutvorschau installieren oder den Programmpfad auswählen.</translation>
+    </message>
+</context>
+<context>
+    <name>TransfersTexts</name>
+    <message>
+        <source>Waiting</source>
+        <translation>Wartet</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Prüft</translation>
+    </message>
+    <message>
+        <source>Downloading</source>
+        <translation>Lädt</translation>
+    </message>
+    <message>
+        <source>Copying</source>
+        <translation>Kopiert</translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation>Abgeschlossen</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Canceled</source>
+        <translation>Abgebrochen</translation>
+    </message>
+    <message>
+        <source>No readable file.</source>
+        <translation>Keine lesbare Datei.</translation>
+    </message>
+    <message>
+        <source>The file exceeds the download limit.</source>
+        <translation>Die Datei überschreitet das Download-Limit.</translation>
+    </message>
+    <message>
+        <source>Downloads: 0</source>
+        <translation>Downloads: 0</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation>Im Ordner zeigen</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Datei</translation>
+    </message>
+    <message>
+        <source>Destination</source>
+        <translation>Ziel</translation>
+    </message>
+    <message>
+        <source>Progress</source>
+        <translation>Fortschritt</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Aktion</translation>
+    </message>
+    <message>
+        <source>Transfers</source>
+        <translation>Übertragungen</translation>
+    </message>
+    <message>
+        <source>No downloads</source>
+        <translation>Keine Downloads</translation>
+    </message>
+    <message>
+        <source>Cancel all</source>
+        <translation>Alle abbrechen</translation>
+    </message>
+    <message>
+        <source>At most %1 files per selection. Complete or cancel the current precheck first.</source>
+        <translation>Höchstens %1 Dateien je Auswahl. Eine laufende Vorprüfung zuerst abschließen oder abbrechen.</translation>
+    </message>
+    <message>
+        <source>Save downloads in</source>
+        <translation>Downloads speichern in</translation>
+    </message>
+    <message>
+        <source>Not enough free space for the known total size.</source>
+        <translation>Nicht genügend freier Speicherplatz für die bekannte Gesamtgröße.</translation>
+    </message>
+    <message>
+        <source>The file is no longer in the cache.</source>
+        <translation>Die Datei ist nicht mehr im Zwischenspeicher.</translation>
+    </message>
+    <message>
+        <source>Failed: %1</source>
+        <translation>Fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <source>Download failed.</source>
+        <translation>Herunterladen fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <source>Loaded into cache: </source>
+        <translation>In Zwischenspeicher geladen: </translation>
+    </message>
+    <message>
+        <source>Saved in Downloads: </source>
+        <translation>Gespeichert in Downloads: </translation>
+    </message>
+    <message>
+        <source>Downloads: %1</source>
+        <translation>Downloads: %1</translation>
+    </message>
+    <message>
+        <source>%1 active · %2 failed</source>
+        <translation>%1 aktiv · %2 fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>%1 running, %2 waiting</source>
+        <translation>%1 läuft, %2 wartet</translation>
+    </message>
+    <message>
+        <source>%1 transfers failed.</source>
+        <translation>%1 Übertragungen fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+</context>
+<context>
+    <name>ViewTexts</name>
+    <message>
+        <source>Search for a word</source>
+        <translation>Nach Wort suchen</translation>
+    </message>
+    <message>
+        <source>Only PDFs from 2024</source>
+        <translation>Nur PDFs von 2024</translation>
+    </message>
+    <message>
+        <source>Photos from a camera</source>
+        <translation>Fotos einer Kamera</translation>
+    </message>
+    <message>
+        <source>No search yet</source>
+        <translation>Noch keine Suche</translation>
+    </message>
+    <message>
+        <source>Enter a search term and press “Search”. Examples only fill in the fields.</source>
+        <translation>Suchwort eingeben und „Suchen“ drücken. Beispiele füllen nur die Felder aus.</translation>
+    </message>
+    <message>
+        <source>0 results</source>
+        <translation>0 Treffer</translation>
+    </message>
+    <message>
+        <source>Loading status</source>
+        <translation>Stand des Ladens</translation>
+    </message>
+    <message>
+        <source>Next 1,000</source>
+        <translation>Nächste 1.000</translation>
+    </message>
+    <message>
+        <source>Load the next batch</source>
+        <translation>Den nächsten Ladeschritt laden</translation>
+    </message>
+    <message>
+        <source>Load all</source>
+        <translation>Alle laden</translation>
+    </message>
+    <message>
+        <source>Load all remaining results</source>
+        <translation>Alle weiteren Treffer laden</translation>
+    </message>
+    <message>
+        <source>More results can be loaded once the current request finishes, if another page is available.</source>
+        <translation>Weitere Treffer können erst nach dem laufenden Abruf geladen werden, sofern eine weitere Seite verfügbar ist.</translation>
+    </message>
+</context>
+<context>
+    <name>WindowStatusTexts</name>
+    <message>
+        <source>No cancellable job is running.</source>
+        <translation>Es läuft kein abbrechbarer Auftrag.</translation>
+    </message>
+</context>
+<context>
+    <name>WorkspaceViewTexts</name>
+    <message>
+        <source>Search canceled</source>
+        <translation>Suche abgebrochen</translation>
+    </message>
+    <message>
+        <source>The search was canceled before the first results arrived. Press Enter or choose “Search” to try again.</source>
+        <translation>Die Suche wurde vor den ersten Treffern abgebrochen. Mit Enter oder „Suchen“ erneut suchen.</translation>
+    </message>
+    <message>
+        <source>No results</source>
+        <translation>Keine Treffer</translation>
+    </message>
+    <message>
+        <source>Connection interrupted; displayed results remain available. %1</source>
+        <translation>Verbindung unterbrochen; angezeigte Treffer bleiben verfügbar. %1</translation>
+    </message>
+    <message>
+        <source>No results match the result filters</source>
+        <translation>Keine Treffer entsprechen den Trefferfiltern</translation>
+    </message>
+    <message>
+        <source>Reset the result filters.</source>
+        <translation>Trefferfilter zurücksetzen.</translation>
+    </message>
+    <message>
+        <source>Connection interrupted</source>
+        <translation>Verbindung unterbrochen</translation>
+    </message>
+    <message>
+        <source>Searching</source>
+        <translation>Suche läuft</translation>
+    </message>
+    <message>
+        <source>Loading results …</source>
+        <translation>Ergebnisse werden geladen …</translation>
+    </message>
+    <message>
+        <source>No documents found. Change the search text or broaden the filters.</source>
+        <translation>Keine Dokumente gefunden. Suchtext ändern oder Suchfilter lockern.</translation>
+    </message>
+    <message>
+        <source>Result filters</source>
+        <translation>Trefferfilter</translation>
+    </message>
+    <message>
+        <source>Toggle the left sidebar: narrow loaded results without a new NAS search</source>
+        <translation>Linke Leiste ein/aus: geladene Treffer weiter eingrenzen, ohne neue NAS-Suche</translation>
+    </message>
+    <message>
+        <source>Toggle result filters</source>
+        <translation>Trefferfilter ein/aus</translation>
+    </message>
+    <message>
+        <source>Scroll area</source>
+        <translation>Bildlauffläche</translation>
+    </message>
+    <message>
+        <source>Related terms</source>
+        <translation>Ähnliche Begriffe</translation>
+    </message>
+    <message>
+        <source>Search results</source>
+        <translation>Suchergebnisse</translation>
+    </message>
+    <message>
+        <source>Reconnect</source>
+        <translation>Erneut verbinden</translation>
     </message>
 </context>
 <context>

@@ -13,7 +13,7 @@ from tests.test_suchwoerter_sb import needs_hunspell
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / 'tests/fixtures/pruefplaene/0481-wie-getippt.json'
-SENTENCE = '„rechung“ findet Dateien, „Rechnung“ keine.'
+SENTENCE = '“rechung” finds files, “Rechnung” finds none.'
 
 
 def plan_steps(action, **match):
@@ -49,10 +49,10 @@ class PlanStepTests(unittest.TestCase):
         self.assertEqual(values['zeile_tooltip'], SENTENCE)
         self.assertEqual(values['band'], [])
         self.assertEqual(values['meinten_sie'], [])
-        self.assertEqual(values['menue_unterueberschriften'][:2], [SENTENCE, 'Gemeint'])
+        self.assertEqual(values['menue_unterueberschriften'][:2], [SENTENCE, 'Did you mean'])
         menu = values['menue']
-        self.assertIn('Rechnung\tfindet nichts', menu)
-        self.assertEqual(menu[menu.index('rechung\tfindet Dateien') + 1], 'Wie getippt nehmen')
+        self.assertIn('Rechnung\tfinds nothing', menu)
+        self.assertEqual(menu[menu.index('rechung\tfinds files') + 1], 'Use as typed')
 
     def test_click_takes_the_typed_word(self):
         values = self.offer('klick')
@@ -73,7 +73,7 @@ class PlanStepTests(unittest.TestCase):
         values = self.offer('ohne_treffer')
         self.assertEqual(values['zweite_suche'], 'angebot Rechnung')
         self.assertEqual((values['satz'], values['knopf'], values['knopf_hervorgehoben']),
-                         (SENTENCE, 'Wie getippt nehmen', True))
+                         (SENTENCE, 'Use as typed', True))
         self.assertEqual(values['feld_nach_klick'], 'angebot rechung')
         self.assertIn('rechung', values['eigene_woerter'])
 
@@ -129,7 +129,7 @@ class PlanStepTests(unittest.TestCase):
     def test_result_filters_take_precedence(self):
         values = self.offer('trefferfilter_vorrang')
         self.assertEqual(values['hinweis'], dict(ueber_liste='', leer=''))
-        self.assertIn('Trefferfilter', values['leermeldung'])
+        self.assertEqual(values['leer_grund'], 'filtered')
 
     def test_no_new_probes_when_paging_sorting_or_filtering(self):
         values = self.offer('kein_neues_proben')

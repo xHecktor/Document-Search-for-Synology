@@ -3,7 +3,7 @@ from ..theme import Splitter
 from ..kit import PaneHeader,EmptyState,Banner,Button,ScrollPane
 from dataclasses import dataclass
 from typing import Any
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QObject
 from PySide6.QtWidgets import QScrollArea,QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSizePolicy,QStackedWidget
 from ..result_filter_panel import ResultFilterPanel
 from ..preview_pane import PreviewPane
@@ -11,8 +11,17 @@ from ..splitter import KeyboardSplitter
 from ..theme import set_margins,ButtonRow
 
 
-ABORTED_TITLE='Suche abgebrochen'
-ABORTED_TEXT='Die Suche wurde vor den ersten Treffern abgebrochen. Mit Enter oder „Suchen“ erneut suchen.'
+
+class WorkspaceViewTexts(QObject):
+    pass
+
+
+def aborted_title():
+    return WorkspaceViewTexts.tr("Search canceled")
+
+def aborted_text():
+    return WorkspaceViewTexts.tr("The search was canceled before the first results arrived. Press Enter or choose “Search” to try again.")
+
 
 
 class ConnectionNotice(QWidget):
@@ -24,9 +33,9 @@ class ConnectionNotice(QWidget):
         self.has_rows=lambda:bool(getattr(table.model().sourceModel(),'rows',()))
         self.visible_rows=lambda:bool(table.model().visible_hits) if hasattr(table.model(),'visible_hits') else bool(table.model().rowCount())
         layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0);layout.setSpacing(0)
-        self.banner=Banner('warning','',action=button);layout.addWidget(self.banner);self.hide()
+        self.banner=Banner(kind="warning", text="", action=button);layout.addWidget(self.banner);self.hide()
         self.body_stack=QStackedWidget();self.body_stack.addWidget(table)
-        self.empty=EmptyState('Keine Treffer');self.empty_scroll=self.scroll_page(self.empty);self.body_stack.addWidget(self.empty_scroll)
+        self.empty=EmptyState(WorkspaceViewTexts.tr("No results"));self.empty_scroll=self.scroll_page(self.empty);self.body_stack.addWidget(self.empty_scroll)
         self.start_scroll=self.scroll_page(start_panel);self.body_stack.addWidget(self.start_scroll)
         self.body_stack.setMinimumHeight(54)
         self.label=self.empty.text;label.deleteLater()
@@ -66,13 +75,13 @@ class ConnectionNotice(QWidget):
         if self.blocked:
             if rows:
                 self.banner.layout().addWidget(self.button);self.button.setVisible(self.offline_action)
-                self.banner.set_text('warning','Verbindung unterbrochen; angezeigte Treffer bleiben verfügbar. '+self.offline_text)
+                self.banner.set_text(kind="warning", text=WorkspaceViewTexts.tr("Connection interrupted; displayed results remain available. %1").replace("%1", self.offline_text))
                 if self.visible_rows():self.select_page(self.result_widget)
                 else:
-                    self.empty.set_text('Keine Treffer entsprechen den Trefferfiltern',self.empty_message or 'Trefferfilter zurücksetzen.')
+                    self.empty.set_text(WorkspaceViewTexts.tr("No results match the result filters"),self.empty_message or WorkspaceViewTexts.tr("Reset the result filters."))
                     self.select_page(self.empty_scroll)
             else:
-                self.empty.set_text('Verbindung unterbrochen',self.offline_text)
+                self.empty.set_text(WorkspaceViewTexts.tr("Connection interrupted"),self.offline_text)
                 self.empty.layout().insertWidget(4,self.button,0,Qt.AlignmentFlag.AlignHCenter);self.button.setVisible(self.offline_action)
                 self.select_page(self.empty_scroll)
             return
@@ -84,12 +93,12 @@ class ConnectionNotice(QWidget):
         else:
             # Auftrag 44 K1: abgebrochen vor der ersten Seite ist kein Ergebnis; kein „Keine Treffer“.
             # Eine noch wartende Zählung (keep_waiting_count) gilt dabei nicht als laufende Suche.
-            if rows:title='Keine Treffer entsprechen den Trefferfiltern'
-            elif self.aborted:title=ABORTED_TITLE
-            elif self.loading:title='Suche läuft'
-            else:title='Keine Treffer'
-            default=('Ergebnisse werden geladen …' if self.loading and not self.aborted
-                     else ABORTED_TEXT if self.aborted and not rows else 'Keine Dokumente gefunden. Suchtext ändern oder Suchfilter lockern.')
+            if rows:title=WorkspaceViewTexts.tr("No results match the result filters")
+            elif self.aborted:title=aborted_title()
+            elif self.loading:title=WorkspaceViewTexts.tr("Searching")
+            else:title=WorkspaceViewTexts.tr("No results")
+            default=(WorkspaceViewTexts.tr("Loading results …") if self.loading and not self.aborted
+                     else aborted_text() if self.aborted and not rows else WorkspaceViewTexts.tr("No documents found. Change the search text or broaden the filters."))
             self.empty.set_text(title,self.empty_message or default)
             self.select_page(self.empty_scroll)
 
@@ -145,17 +154,17 @@ def discard_narrow_filter_state(settings):
 
 def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layout_settings,preview_button,preview_position,preview_position_combo,saved_store,set_preview_position,table):
     view=WorkspaceWidgets()
-    view.filter_button = Button('Trefferfilter')
+    view.filter_button = Button(WorkspaceViewTexts.tr("Result filters"))
     view.filter_button.setCheckable(True)
     view.filter_button.setChecked(True)
-    view.filter_button.setText('Trefferfilter')
-    view.filter_button.setToolTip('Linke Leiste ein/aus: geladene Treffer weiter eingrenzen, ohne neue NAS-Suche')
-    view.filter_button.setAccessibleName('Trefferfilter ein/aus')
+    view.filter_button.setText(WorkspaceViewTexts.tr("Result filters"))
+    view.filter_button.setToolTip(WorkspaceViewTexts.tr("Toggle the left sidebar: narrow loaded results without a new NAS search"))
+    view.filter_button.setAccessibleName(WorkspaceViewTexts.tr("Toggle result filters"))
     view.filters = ResultFilterPanel(saved_store, parent, layout_settings=layout_settings)
     view.filter_scroll = ScrollPane(parent=parent)
-    view.filter_scroll.setProperty("sidebarRegion", "Bildlauffläche")
-    view.filters.setProperty("sidebarRegion", "Trefferfilter")
-    view.filters.related_panel.setProperty("sidebarRegion", "Ähnliche Begriffe")
+    view.filter_scroll.setProperty("sidebarRegion", WorkspaceViewTexts.tr("Scroll area"))
+    view.filters.setProperty("sidebarRegion", WorkspaceViewTexts.tr("Result filters"))
+    view.filters.related_panel.setProperty("sidebarRegion", WorkspaceViewTexts.tr("Related terms"))
     view.filter_scroll.setWidgetResizable(True)
     view.filter_scroll.setWidget(view.filters)
     view.filter_scroll.setMinimumWidth(220)
@@ -169,7 +178,7 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     view.preview = PreviewPane(parent)
     view.preview.set_layout(preview_position)
     view.preview.setVisible(preview_button.isChecked())
-    view.right_splitter = Splitter('layout_'+preview_position, orientation=Qt.Orientation.Horizontal if preview_position == 'right' else Qt.Orientation.Vertical)
+    view.right_splitter = Splitter(key='layout_'+preview_position, orientation=Qt.Orientation.Horizontal if preview_position == 'right' else Qt.Orientation.Vertical)
     view.right_splitter.setChildrenCollapsible(False)
     view.results_container = QWidget()
     results_layout = QVBoxLayout(view.results_container)
@@ -181,7 +190,8 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     view.filter_button.setParent(parent)
     view.filter_button.hide()
     from ..header_labels import elide_header
-    result_header=elide_header(PaneHeader('Suchergebnisse'));results_layout.addWidget(result_header)
+    result_header=elide_header(PaneHeader(WorkspaceViewTexts.tr("Search results")));results_layout.addWidget(result_header)
+    result_header.setProperty("resultHeading", True)
     table_head=result_header.actions
     results_layout.addWidget(view.filters.active_bar)
     from ..results_status import CountHeading
@@ -207,7 +217,7 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     view.empty_notice = QLabel()
     view.empty_notice.hide()
     view.empty_notice.setWordWrap(True)
-    view.reconnect_button=Button("Erneut verbinden")
+    view.reconnect_button=Button(WorkspaceViewTexts.tr("Reconnect"))
     view.reconnect_button.hide()
     view.connection_notice=ConnectionNotice(view.empty_notice,view.reconnect_button,table,
         view.results_heading,view.start_panel,view.filter_scope_notice,view.spelling_notice)
@@ -228,7 +238,7 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     view.preview.detach_requested.connect(detach_preview)
     preview_position_combo.currentIndexChanged.connect(lambda: set_preview_position(preview_position_combo.currentData()))
     discarded=discard_narrow_filter_state(layout_settings)
-    view.splitter = Splitter('workspace_view/workspace_widgets/view.splitter', orientation=Qt.Orientation.Horizontal)
+    view.splitter = Splitter(key='workspace_view/workspace_widgets/view.splitter', orientation=Qt.Orientation.Horizontal)
     view.splitter.setChildrenCollapsible(False);view.splitter.setProperty("discardedNarrowFilter",discarded)
     view.splitter.addWidget(filter_pane)
     view.splitter.addWidget(view.right_splitter)

@@ -98,7 +98,7 @@ class BatchActionsUiTests(unittest.TestCase):
         self.window.copy_selection("nas")
         self.assertEqual(QApplication.clipboard().text(), "/test/A.txt\n/test/C.txt")
         menu = self.window.result_context_menu(*self.window.selected())
-        self.assertIn("Vorschauen für Auswahl laden", [action.text() for action in menu.actions()])
+        self.assertIn('Load previews for selection', [action.text() for action in menu.actions()])
         QTimer.singleShot(10, lambda: QApplication.activePopupWidget().close())
         self.window.context_menu(table.visualRect(self.window.proxy.index(0, 0)).center())
         self.assertEqual(len(self.window.selected_rows()), 2)
@@ -172,9 +172,9 @@ class BatchActionsUiTests(unittest.TestCase):
             dialog.return_value.chosen = StandardButton.Cancel
             self.window.batch.start("preview", all_results=True)
             dialog.assert_called_once()
-            self.assertIn("Nachladen", dialog.call_args.args[2])
+            self.assertIn('Loading more results', dialog.call_args.args[2])
             self.assertEqual(dialog.call_args.kwargs['captions'][StandardButton.Yes],
-                             "Für die 3 sichtbaren Treffer laden")
+                             "Load for the 3 visible results")
         self.assertEqual(self.calls, [])
 
         self.window.apply_filters(ResultFilters(name_all="B"))
@@ -255,4 +255,4 @@ class BatchActionsUiTests(unittest.TestCase):
             self.release.set()
             self.wait(lambda: not self.window.jobs)
         self.assertEqual([name for kind, name, _ in self.calls if kind == "full"], ["A.txt"])
-        self.assertIn("abgebrochen", self.window.batch.message.text())
+        self.assertIn("canceled", self.window.batch.message.text())

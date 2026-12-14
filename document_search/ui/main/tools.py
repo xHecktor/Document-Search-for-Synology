@@ -16,6 +16,14 @@ from .tasks import TaskBus
 from .dialogs import Dialogs,DialogReply
 
 
+
+class ToolsTexts(QObject):
+    pass
+
+
+LOG_FOLDER_PATH_ONLY = "log_folder_path_only"
+
+
 @dataclass
 class ToolState:
     update_checker: Any = updates.check_update_details
@@ -68,7 +76,7 @@ class ToolsController(QObject):
         self.tasks.jobs[identifier] = task
         self.tasks.pool.start(task)
         if self.dialogs.settings_dialog:
-            self.dialogs.settings_dialog.ocr_status.setText('OCR-Programme und Sprachmodelle werden geprüft …')
+            self.dialogs.settings_dialog.ocr_status.setText(ToolsTexts.tr("Checking OCR programs and language models …"))
 
     def prepare_pdf_audit(self, *, layout_settings=None):
         from ..pdf_audit_dialog import PdfAuditDialog
@@ -122,7 +130,7 @@ class ToolsController(QObject):
     def clear_audit_cache(self):
         audit = getattr(self.dialogs, 'pdf_audit_dialog', None)
         if audit and audit.worker:
-            self.controls.status.setText('PDF-/OCR-Auftrag zuerst beenden.')
+            self.controls.status.setText(ToolsTexts.tr("Finish the PDF or OCR job first."))
             return
 
         def clear(event):
@@ -172,7 +180,7 @@ class ToolsController(QObject):
         message = updates.MESSAGES.get(state, updates.MESSAGES['offline'])
         available = state == 'available'
         if available and self.state.available_version:
-            message = f'Update auf Version {self.state.available_version} verfügbar (installiert: {__version__}).'
+            message = ToolsTexts.tr("Update to version %1 available (installed: %2).").replace("%2", str(__version__)).replace("%1", str(self.state.available_version))
         elif not available:
             self.state.available_version = ''
         self.state.update_message = message
@@ -188,7 +196,7 @@ class ToolsController(QObject):
             return
         parent = self.dialogs.settings_dialog or self.controls.dialog_parent
         from ...installation_scope import update_notice
-        answer = MessageBox.question(parent, 'Update installieren', ('Nach dem vollständigen Laden und Prüfen wird das Setup gestartet und dieses Programm geschlossen. Ein gestartetes Setup bestätigt noch keine erfolgreiche Installation. ' if getattr(sys, 'frozen', False) else 'Das Programm wird für das Git-Update geschlossen und anschließend neu gestartet. ') + update_notice() + 'Ungespeicherte Einstellungen gehen verloren. Weitere Programmfenster vorher schließen. Jetzt installieren?', MessageBox.StandardButton.Yes | MessageBox.StandardButton.No, MessageBox.StandardButton.No)
+        answer = MessageBox.question(parent, ToolsTexts.tr("Install update"), (ToolsTexts.tr("After the download and verification finish, setup starts and this program closes. Starting setup does not confirm a successful installation. ") if getattr(sys, 'frozen', False) else ToolsTexts.tr("The program will close for the Git update and then restart. ")) + update_notice() + ToolsTexts.tr("Unsaved settings will be lost. Close other app windows first. Install now?"), MessageBox.StandardButton.Yes | MessageBox.StandardButton.No, MessageBox.StandardButton.No)
         if answer != MessageBox.StandardButton.Yes:
             return
         if getattr(sys, 'frozen', False):
@@ -200,7 +208,7 @@ class ToolsController(QObject):
         try:
             updates.restart_for_update(settings_path=self.runtime.settings_store.path)
         except SearchError as exc:
-            MessageBox.warning(parent, 'Update', str(exc))
+            MessageBox.warning(parent, ToolsTexts.tr("Update"), str(exc))
             return
         if self.dialogs.settings_dialog:
             self.dialogs.settings_dialog.reject()
@@ -236,13 +244,13 @@ class ToolsController(QObject):
         self.updates.states['abbyy'] = info
         self.updates.changed.emit()
         if not info.path or not Path(info.path).is_file():
-            MessageBox.information(self.controls.dialog_parent, 'ABBYY nicht erkannt', 'Ein vorhandenes ABBYY FineReader unter Einstellungen → Programme und Updates zuordnen.')
+            MessageBox.information(self.controls.dialog_parent, ToolsTexts.tr("ABBYY not detected"), ToolsTexts.tr("Select an existing ABBYY FineReader installation in Settings → Programs and updates."))
             return
         try:
             external.open_program(info.path)
-            self.controls.status.setText('ABBYY geöffnet. Die Datei dort auswählen.');self.controls.status.show()
+            self.controls.status.setText(ToolsTexts.tr("ABBYY opened. Select the file there."));self.controls.status.show()
         except OSError:
-            MessageBox.information(self.controls.dialog_parent, 'ABBYY', 'Das zugeordnete Programm konnte nicht gestartet werden.')
+            MessageBox.information(self.controls.dialog_parent, ToolsTexts.tr("ABBYY"), ToolsTexts.tr("Could not start the configured program."))
 
     def open_logs(self):
         directory = self.runtime.settings_store.path.parent / 'logs'
@@ -250,7 +258,7 @@ class ToolsController(QObject):
         def operation(event):
             directory.mkdir(parents=True, exist_ok=True)
             if os.name != 'nt':
-                raise SearchError('Der Protokollordner kann über den angezeigten Pfad geöffnet werden.')
+                raise SearchError(LOG_FOLDER_PATH_ONLY)
             external.open_file(str(directory))
             return True
         self.request_started.emit('logs', operation)
@@ -263,10 +271,12 @@ class ToolsController(QObject):
                 return
             if 'office_install_button' not in dialog.__dict__:return
             info = self.updates.states['libreoffice']
-            dialog.office_install_button.setText('LibreOffice ' + info.action.lower() if info.action else 'LibreOffice verwalten')
-            set_enabled(dialog.office_install_button, 'libreoffice' not in self.updates.active, 'Die LibreOffice-Prüfung oder Einrichtung läuft.')
+            dialog.office_install_button.setText(ToolsTexts.tr("LibreOffice %1").replace("%1", info.action.lower()) if info.action else ToolsTexts.tr("Manage LibreOffice"))
+            set_enabled(dialog.office_install_button, 'libreoffice' not in self.updates.active, ToolsTexts.tr("LibreOffice is being checked or set up."))
             if dialog.office.text() == self.runtime.config.office_executable:
-                dialog.office_status.setText(('Version ' + info.version + ' · ' if info.version else '') + info.status + ' · ' + info.message)
+                dialog.office_status.setText((ToolsTexts.tr("Version %1 · %2 · %3")
+                     .replace("%3", info.message).replace("%2", info.status).replace("%1", info.version)
+                     if info.version else ' · '.join((info.status, info.message))))
 
     def probe_office(self, executable):
         dialog = self.dialogs.settings_dialog
@@ -287,10 +297,10 @@ class ToolsController(QObject):
         if dialog:
             try:
                 if dialog.collect() != dialog.config:
-                    MessageBox.information(dialog, 'Ungespeicherte Einstellungen', 'Änderungen zuerst speichern oder verwerfen. Danach LibreOffice im Updatebereich einrichten.')
+                    MessageBox.information(dialog, ToolsTexts.tr("Unsaved settings"), ToolsTexts.tr("Save or discard changes first. Then set up LibreOffice in the updates section."))
                     return
             except SearchError:
-                MessageBox.information(dialog, 'Einstellungen prüfen', 'Änderungen zuerst speichern oder verwerfen.')
+                MessageBox.information(dialog, ToolsTexts.tr("Check settings"), ToolsTexts.tr("Save or discard changes first."))
                 return
             dialog.requested_tool = 'libreoffice'
             dialog.reject()
@@ -318,20 +328,20 @@ class ToolsController(QObject):
             from ...installation_scope import launch_update
             try:launch_update(value)
             except OSError:
-                self.controls.status.setText('Installer konnte nicht gestartet werden.')
+                self.controls.status.setText(ToolsTexts.tr("Could not start the installer."))
                 self.busy_requested.emit(False);return True
             self.tasks.closing=True;self.cancel_requested.emit();self.close_requested.emit()
         elif kind=='github_token':
             if self.dialogs.settings_dialog:
-                self.dialogs.settings_dialog.update_status.setText('GitHub-Zugriff im Windows Credential Manager aktualisiert.')
+                self.dialogs.settings_dialog.update_status.setText(ToolsTexts.tr("GitHub access updated in Windows Credential Manager."))
             self.busy_requested.emit(False);self.check_updates()
         else:
-            message=('LibreOffice ist verfügbar. Die Office-Layoutvorschau ist bereit.' if value else
-                     'LibreOffice wurde nicht gefunden. Für die Layoutvorschau installieren oder den Programmpfad auswählen.')
+            message=(ToolsTexts.tr("LibreOffice is available. Office layout preview is ready.") if value else
+                     ToolsTexts.tr("LibreOffice was not found. To use layout preview, install it or select the program path."))
             self.controls.status.setText(message)
             if self.dialogs.settings_dialog:
                 self.dialogs.settings_dialog.office_status.setText(message)
-                set_enabled(self.dialogs.settings_dialog.office_install_button,True,'Die LibreOffice-Prüfung oder Einrichtung läuft.')
+                set_enabled(self.dialogs.settings_dialog.office_install_button,True,ToolsTexts.tr("LibreOffice is being checked or set up."))
             self.busy_requested.emit(False)
         return True
 

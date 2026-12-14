@@ -37,14 +37,23 @@ class PhotosUnavailable(ProtocolError):
     pass
 
 
-def photo_notice(error):
+def photo_notice_code(error):
     if isinstance(error, PhotosUnavailable):
-        return 'Synology Photos ist hier nicht verfügbar. Installation und Photos-Version prüfen.'
+        return "unavailable"
     if isinstance(error, ApiError) and error.code in {105, 160, 405, 602, 801, 803}:
-        return 'Dieses Konto hat keine Leseberechtigung für den Photos-Bereich.'
+        return "permission"
     if isinstance(error, SessionExpired):
-        return 'Für Synology Photos erneut bei DSM anmelden.'
-    return 'Synology Photos konnte nicht gelesen werden.'
+        return "session"
+    return "failed"
+
+
+def photo_notice(error):
+    return {
+        "unavailable": "Synology Photos ist hier nicht verfügbar. Installation und Photos-Version prüfen.",
+        "permission": "Dieses Konto hat keine Leseberechtigung für den Photos-Bereich.",
+        "session": "Für Synology Photos erneut bei DSM anmelden.",
+        "failed": "Synology Photos konnte nicht gelesen werden.",
+    }[photo_notice_code(error)]
 
 
 @dataclass(frozen=True)

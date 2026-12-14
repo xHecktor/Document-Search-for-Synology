@@ -142,7 +142,7 @@ class AcceptanceUiTests(unittest.TestCase):
         popup.exec.assert_called_once_with(w.table.horizontalHeader().mapToGlobal(point))
         columns=w.result_column_menu()
         self.assertTrue(columns.isWindow());self.assertFalse(columns.isVisible())
-        action=[a for a in columns.column_categories['Allgemein'].actions() if a.isCheckable()][1]
+        action=[a for a in columns.column_categories['general'].actions() if a.isCheckable()][1]
         before=action.isChecked();action.trigger()
         self.assertNotEqual(action.isChecked(),before)
         self.assertEqual(w.table.isColumnHidden(1),before)
@@ -201,7 +201,7 @@ class AcceptanceUiTests(unittest.TestCase):
             w.resize(1164,850);self.app.processEvents();QTest.qWait(25)
             header=w.table.horizontalHeader()
             for col in range(w.model.columnCount()):
-                if not header.isSectionHidden(col):self.assertGreaterEqual(header.sectionSize(col),header.fontMetrics().horizontalAdvance(w.model.HEADERS[col])+16) # kit header padding; native sizeHint also reserves an unused sort arrow
+                if not header.isSectionHidden(col):self.assertGreaterEqual(header.sectionSize(col),header.fontMetrics().horizontalAdvance(w.model.headers()[col])+16) # kit header padding; native sizeHint also reserves an unused sort arrow
             position=w.table.visualRect(w.proxy.index(0,0)).center()
             QToolTip.hideText()
             self.app.sendEvent(w.table.viewport(),QHelpEvent(QEvent.Type.ToolTip,position,w.table.viewport().mapToGlobal(position)))
@@ -284,7 +284,7 @@ class AcceptanceUiTests(unittest.TestCase):
         header=w.table.horizontalHeader()
         self.wait(lambda: not w.result_columns.heading_timer.isActive() and not w.table.column_layout().pending)
         for column in range(w.model.columnCount()):
-            if not header.isSectionHidden(column):self.assertGreaterEqual(header.sectionSize(column),header.fontMetrics().horizontalAdvance(w.model.HEADERS[column])+16) # kit header padding; native sizeHint also reserves an unused sort arrow
+            if not header.isSectionHidden(column):self.assertGreaterEqual(header.sectionSize(column),header.fontMetrics().horizontalAdvance(w.model.headers()[column])+16) # kit header padding; native sizeHint also reserves an unused sort arrow
         column = 1
         original = header.sectionSize(column)
         start = QPoint(header.sectionViewportPosition(column) + original - 1, header.height() // 2)

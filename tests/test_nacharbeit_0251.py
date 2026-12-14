@@ -47,10 +47,10 @@ class RepairCoreTests(unittest.TestCase):
         return service
 
     def test_decimal_sizes_and_exact_bytes(self):
-        for value,expected in [(0,'0 Bytes'),(830,'830 Bytes'),(312000,'312 KB'),(1200000,'1,2 MB'),(2400000000,'2,4 GB'),(1200000000000,'1,2 TB')]:
+        for value,expected in [(0,'0 bytes'),(830,'830 bytes'),(312000,'312 KB'),(1200000,'1,2 MB'),(2400000000,'2,4 GB'),(1200000000000,'1,2 TB')]:
             self.assertEqual(file_size(value),expected)
-        self.assertEqual(exact_size(1234567),'1.234.567 Bytes')
-        self.assertEqual(file_size(None),'Größe unbekannt')
+        self.assertEqual(exact_size(1234567),'1.234.567 bytes')
+        self.assertEqual(file_size(None),'Size unknown')
 
     def test_recycle_default_and_hidden_count_follow_other_local_filters(self):
         ordinary=replace(file_hit(),share_path='/Bilder/Normal.jpg')
@@ -236,7 +236,7 @@ class RepairUiTests(unittest.TestCase):
         row=w.search_bar.row
         self.app.processEvents()
         self.assertFalse(hasattr(w.search_bar,'expand_toggle'))
-        self.assertEqual(w.expand_check.text(),'Ähnliche Begriffe')
+        self.assertEqual(w.expand_check.text(),'Related terms')
         self.assertFalse(any(button.isVisible() and button.toolTip()=='Suche abbrechen' for button in w.findChildren(__import__('PySide6.QtWidgets',fromlist=['QPushButton']).QPushButton)))
         w.expand_check.setChecked(True)
         self.assertTrue(w.expand_check.isChecked())
@@ -269,9 +269,9 @@ class RepairUiTests(unittest.TestCase):
             QTest.keyClick(w.search_input,Qt.Key.Key_Escape)
             self.assertTrue(w.paused)
             self.assertTrue(w.status.isVisible())
-            self.assertIn('abgebrochen',w.status.text().casefold())
+            self.assertIn('canceled',w.status.text().casefold())
             self.wait(lambda:not w.jobs)
-            self.assertIn('abgebrochen',w.status.text().casefold())
+            self.assertIn('canceled',w.status.text().casefold())
 
     def test_interactive_columns_overflow_rest_width_and_saved_user_sizes(self):
         w=self.window
@@ -313,13 +313,13 @@ class RepairUiTests(unittest.TestCase):
         b=replace(file_hit(),size=830,doc_id='synthetic-b')
         w.model.append_rows([(a,None),(b,None)])
         self.assertEqual(w.model.index(0,3).data(),'1,2 MB')
-        self.assertEqual(w.model.index(0,3).data(Qt.ItemDataRole.ToolTipRole),'1.200.000 Bytes')
+        self.assertEqual(w.model.index(0,3).data(Qt.ItemDataRole.ToolTipRole),'1.200.000 bytes')
         w.proxy.sort(3)
         self.assertEqual(w.proxy.index(0,0).data(Qt.ItemDataRole.UserRole).size,830)
         w.preview.show_details(a,None,'')
         row=next(i for i in range(w.preview.metadata.rowCount()) if w.preview.metadata.item(i,0).text()=='Size')
         self.assertEqual(w.preview.metadata.item(row,1).text(),'1,2 MB')
-        self.assertEqual(w.preview.metadata.item(row,1).toolTip(),'1.200.000 Bytes')
+        self.assertEqual(w.preview.metadata.item(row,1).toolTip(),'1.200.000 bytes')
 
     def test_startup_preview_action_and_natural_wrapping_chips(self):
         w=self.window
@@ -344,7 +344,7 @@ class RepairUiTests(unittest.TestCase):
         self.assertEqual(w.model.index(0,6).data(),'Online only')
         w.model.append_rows([(replace(a,source='drive',doc_id='drive:synthetic'),None)])
         self.assertEqual(w.model.index(2,6).data(),'Online only')
-        self.assertEqual(w.model.index(1,6).data(),'Papierkorb der NAS')
+        self.assertEqual(w.model.index(1,6).data(),'NAS recycle bin')
         self.assertEqual(w.proxy.visible_hits,2)
         self.assertEqual(w.filters.include_recycle.text().replace('\n',' '),'Papierkorb einblenden');self.assertEqual(w.filters.recycle_count.text(),'1')
         w.filters.include_recycle.setChecked(True)

@@ -234,7 +234,7 @@ class NasSettings:
     def reachability_chip(self, address):
         if address not in self.reachability:
             controls = getattr(self.dialog.parentWidget(), 'account_controls', None)
-            if controls is not None and any(controls.state(account).startswith('Verbunden')
+            if controls is not None and any(controls.account_connection(account).connected
                                             for account in self.devices.get(address, ())):
                 return 'Erreichbar', 'default'
             return 'Nicht geprüft', 'default'

@@ -175,11 +175,9 @@ def verify_map_surface(runner, view, saved_geometry):
     window.map_menu.aboutToShow.emit()
     entries = [('abschnitt' if a.isSeparator() and a.text() else 'trenner' if a.isSeparator() else 'aktion', a.text())
                for a in window.map_menu.actions() if a.text() or a.isSeparator()]
-    if not window.map_menu.isEnabled() or entries != [
-            ('aktion', 'Alle zeigen'), ('aktion', 'Folgt Auswahl'), ('aktion', 'Nur Ausschnitt'),
-            ('abschnitt', 'Liste neben der Karte'), ('aktion', 'Details'), ('aktion', 'Kacheln'),
-            ('abschnitt', 'Position'), ('aktion', 'Rechts von der Karte'), ('aktion', 'Unter der Karte'),
-            ('aktion', 'Nur Karte'), ('trenner', ''), ('aktion', 'Karte auskoppeln'), ('aktion', 'Kartenquelle …')]:
+    if not window.map_menu.isEnabled() or [action.data() for action in window.map_menu.actions()] != [
+            "fit", "follow", "crop", "map_list", "compact", "tiles_medium",
+            "map_position", "right", "bottom", "map", None, "detach", "map_source"]:
         raise AssertionError(f'Untermenü Karte entspricht nicht dem Entwurf kartenkopf-0447 C: {entries}')
     if any(a.menu() is not None for a in window.map_menu.actions()):
         raise AssertionError('Das Kartenmenü darf keine Untermenüs enthalten.')
@@ -213,7 +211,7 @@ def verify_map_surface(runner, view, saved_geometry):
                 if view.splitter.orientation() != orientation or view.result_list().isHidden() != hidden:
                     raise AssertionError('Die Listenposition neben der Karte ist falsch.')
                 headings = [header.title for header in window.findChildren(PaneHeader)
-                            if header.title.text().startswith('Suchergebnisse')]
+                            if header.property('resultHeading')]
                 if headings != [window.results_heading] or headings[0].isHidden():
                     raise AssertionError('Die Karte muss genau eine Kopfzeile „Suchergebnisse“ haben.')
         view.set_list_mode('compact', save=False)

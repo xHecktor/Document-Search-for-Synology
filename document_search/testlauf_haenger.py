@@ -378,7 +378,7 @@ def echt_haenger_step(runner, step):
             type_text(field, search)
             if field.text() != search:
                 raise AssertionError('Der Suchtext aus dem Prüfplan steht nicht im Suchfeld.')
-            _wait(lambda: window.search_button.text() != 'Abbrechen', 2,
+            _wait(lambda: window.search_bar.search_button_mode() != 'cancel', 2,
                   'Der Suchknopf zeigt weiter „Abbrechen“.')
             QTest.mouseClick(window.search_button, left)
             _wait(lambda: progress.query_generation > previous_generation

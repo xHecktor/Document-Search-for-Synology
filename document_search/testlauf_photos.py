@@ -335,9 +335,9 @@ def photo_pair_step():
     facets = counts(tuple(projected_photo_rows(model)), ResultFilters())
     table.selectRow(0)
     menu = controller.result_context_menu(jpg, None)
-    actions = {action.text(): action for action in menu.actions()}
-    actions['DNG öffnen'].trigger()
-    actions['DNG herunterladen'].trigger()
+    actions = {action.data(): action for action in menu.actions() if isinstance(action.data(), str)}
+    actions['open_dng'].trigger()
+    actions['download_dng'].trigger()
     if calls != [(dng, 'open'), (dng, 'download')]:
         raise AssertionError('Dateiaktionen für DNG zeigen auf die falsche Datei.')
     if transfer_hits(model, controller.selected_rows()) != (jpg, dng):
@@ -365,9 +365,8 @@ def photo_pair_step():
     outside = replace(universal, share_path='/music/Probe.jpg', nas_path='/music/Probe.jpg')
     inside_menu = controller.result_context_menu(universal, None)
     outside_menu = controller.result_context_menu(outside, None)
-    caption = 'In Synology Photos öffnen'
-    action = next((action for action in inside_menu.actions() if action.text() == caption), None)
-    if action is None or any(action.text() == caption for action in outside_menu.actions()) or opened:
+    action = next((action for action in inside_menu.actions() if action.data() == "open_photos"), None)
+    if action is None or any(action.data() == "open_photos" for action in outside_menu.actions()) or opened:
         raise AssertionError('Photos-Menüeintrag muss lokal anhand des Bereichs erscheinen.')
     action.trigger()
     if opened != ['https://photos.example.invalid/bilder/#/shared_space/folder/17/item/42']:

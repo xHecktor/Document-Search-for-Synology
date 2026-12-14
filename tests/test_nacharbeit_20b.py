@@ -97,7 +97,7 @@ class ConnectionNoticeAlignmentTests(unittest.TestCase):
         window=composition(self)
         for width,height in ((900,700),(1280,800),(1600,1000)):
             with self.subTest(size=(width,height)):
-                window.resize(width,height);window.set_connection_status('Nicht angemeldet')
+                window.resize(width,height);window.set_connection_status('signed_out')
                 self.app.processEvents()
                 notice=window.connection_notice;viewport=notice.empty
                 label=window.empty_notice;button=window.reconnect_button

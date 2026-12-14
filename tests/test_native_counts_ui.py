@@ -87,7 +87,7 @@ class NativeCountUiTests(unittest.TestCase):
             service=self.service,
             update_checker=lambda *a: ("current", ""),check_session_on_start=False,
         )
-        self.window.set_connection_status('Verbunden')
+        self.window.set_connection_status('connected')
         self.window.search_flow_part.maybe_probe_related=lambda:None
         # Feste Folge von Seitenanfragen: ohne Suche nach Schreibweisen (Abnahme S-d)
         self.window.search_flow_part.related.name_spellings_enabled = False
@@ -143,7 +143,7 @@ class NativeCountUiTests(unittest.TestCase):
         name_started, name_release, content_started, content_release = self.stage_spellings()
         self.search('zwirbelquast')
         self.wait(name_started.is_set)
-        self.assertIn('mindestens 2 Dateien', self.window.count_presentation().summary())
+        self.assertIn('at least 2 files', self.window.count_presentation().summary())
         self.assertEqual(self.backend.count_requests, [])
         name_release.set()
         self.wait(content_started.is_set)
@@ -220,7 +220,7 @@ class NativeCountUiTests(unittest.TestCase):
         self.backend.release.set()
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
         self.assertEqual(self.window.native_counts.file, 348)
-        self.assertIn("348 Dateien", self.window.result_status.summary.text())
+        self.assertIn('348 files', self.window.result_status.summary.text())
         self.assertEqual(self.window.last_results.page.total, 1527)
 
     def test_editing_the_draft_does_not_change_active_count_context(self):
@@ -299,12 +299,12 @@ class NativeCountUiTests(unittest.TestCase):
             self.assertNotIn("5.279", text)
             self.assertNotIn("abweich", text)
             self.assertNotIn("unvollständig", text)
-        self.assertIn("1.213 Dateien", self.window.total.text())
-        self.assertIn("Geladen: 1.214", self.window.result_status.summary.text())
-        self.assertIn("Angezeigt: 1.214", self.window.result_status.summary.text())
-        self.assertIn("1 Ordner", self.window.total.text())
+        self.assertIn('1.213 files', self.window.total.text())
+        self.assertIn('Loaded: 1.214', self.window.result_status.summary.text())
+        self.assertIn('Displayed: 1.214', self.window.result_status.summary.text())
+        self.assertIn('1 folders', self.window.total.text())
         self.assertIn("5.279", self.window.result_status.extra)
-        self.assertIn("Abrufende beobachtet", self.window.total.text())
+        self.assertIn('End of results observed', self.window.total.text())
 
     def test_count_timeout_releases_pagination_and_keeps_error_details(self):
         from document_search.errors import TransportError
@@ -336,10 +336,10 @@ class NativeCountUiTests(unittest.TestCase):
         self.assertEqual(self.window.end_state, "observed")
         self.assertEqual(self.window.count_state, "unavailable")
         self.assertIn("Zeitüberschreitung", self.window.result_status.extra)
-        self.assertIn("unbekannt", self.window.total.text())
+        self.assertIn("unknown", self.window.total.text())
         self.assertNotIn("1.527", self.window.total.text())
         self.assertNotIn("unvollständig", self.window.total.text())
-        self.assertEqual(self.service.sessions().state, "Verbunden")
+        self.assertEqual(self.service.sessions().state, 'Verbunden')
 
     def test_pending_count_does_not_block_pagination_or_independent_search(
         self,
@@ -367,11 +367,11 @@ class NativeCountUiTests(unittest.TestCase):
         # Simulate a successful already-in-flight request from another consumer.
         result = self.service.search("first", "all", 2, threading.Event())
         self.assertEqual(result.page.total, 5267)
-        self.assertEqual(self.service.sessions().state, "Verbunden")
+        self.assertEqual(self.service.sessions().state, 'Verbunden')
         self.backend.release.set()
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
         self.assertEqual(self.window.model.rowCount(), 2)
-        self.assertEqual(self.service.sessions().state, "Verbunden")
+        self.assertEqual(self.service.sessions().state, 'Verbunden')
         self.assertIn("Zeitüberschreitung", self.window.result_status.extra)
 
     def test_one_empty_page_does_not_cut_off_later_hits(self):

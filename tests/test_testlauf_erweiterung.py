@@ -103,7 +103,7 @@ class ExtendedUiTests(unittest.TestCase):
         self.assertEqual(len(self.window.selected_rows()),2)
         entries=report['schritte'][-1]['messwerte']['eintraege']
         self.assertFalse(entries[0]['fett'])
-        copy=next(e for e in entries if e['text']=='Kopieren')
+        copy=next(e for e in entries if e['text']=='Copy')
         self.assertTrue(copy['untermenue'])
         expected=[e['text'] for e in entries if not e['trenner']]
         expected[0],expected[1]=expected[1],expected[0]

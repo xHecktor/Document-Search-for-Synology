@@ -3,11 +3,16 @@ from .kit import Button, ButtonRow, ScrollPane
 
 from .theme import set_margins, set_spacing
 
-from PySide6.QtCore import QEvent, Qt, QLocale, QSize, Signal
+from PySide6.QtCore import QEvent, Qt, QLocale, QSize, Signal, QObject
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel, QDialog, QVBoxLayout, QSizePolicy
 
 
 from .kit import tokens, ElidedLabel
+
+
+class ResultsStatusTexts(QObject):
+    pass
+
 
 class CountHeading(ElidedLabel):
     """Compact heading can shrink without forcing the window beyond its screen."""
@@ -56,7 +61,7 @@ class CountSummary(ElidedLabel):
         self.setWordWrap(False)
         self.setTextFormat(Qt.TextFormat.PlainText)
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
-        self.setAccessibleName('Angezeigte und geladene Treffer, Universal Search und Drive')
+        self.setAccessibleName(ResultsStatusTexts.tr("Displayed and loaded results, Universal Search and Drive"))
 
     def reserved_width(self):
         sample = 'Angezeigt: 888.888 · Geladen: 888.888 · US: mindestens 888.888 Dateien'
@@ -104,7 +109,7 @@ class SearchResultsStatus(QWidget):
         self.summary.font_changed.connect(self.resize_summary)
         self.resize_summary()
         self.summary.show()
-        self.details_button = Button("Details")
+        self.details_button = Button(ResultsStatusTexts.tr("Details"))
         self.details_button.setAutoDefault(False)
         self.details_button.setDefault(False)
         self.details_button.setObjectName('resultDetailsButton')
@@ -166,23 +171,22 @@ class SearchResultsStatus(QWidget):
         self.extra = presentation.heading()
         if presentation.universal_applicable:
             self.extra += (
-                f"\nTechnischer Search.total: {locale.toString(total)} (ohne Berechtigungsprüfung, nicht die Trefferzahl)\nAbrufende: "
-                + ("beobachtet" if end_state == "observed" else
-                   "wird geprüft" if end_state == "checking" else "nicht bestätigt")
-                + "\nNative Zählung und Abrufende werden unabhängig geprüft."
-                + "\nSearch.total zählt Indexeinträge ohne Berechtigungsprüfung; maßgeblich ist die native Dateizählung für den angemeldeten Benutzer."
+                ResultsStatusTexts.tr("\nTechnical Search.total: %1 (without checking permissions, not the result count)\nEnd of results: ").replace("%1", str(locale.toString(total)))
+                + (ResultsStatusTexts.tr("observed") if end_state == "observed" else
+                   ResultsStatusTexts.tr("checking") if end_state == "checking" else ResultsStatusTexts.tr("not confirmed"))
+                + ResultsStatusTexts.tr("\nNative counting and the end of results are checked independently.")
+                + ResultsStatusTexts.tr("\nSearch.total counts index entries without checking permissions; use the native file count for the signed-in user.")
             )
             if mismatch:
-                self.extra += "\nDie bestätigte native Dateizählung weicht von den geladenen Dateien der Ursprungssuche ab."
+                self.extra += ResultsStatusTexts.tr("\nThe confirmed native file count differs from the files loaded for the original search.")
             if count_error:
-                self.extra += "\nUrsache der fehlenden Indicate-Zählung: " + count_error
+                self.extra += ResultsStatusTexts.tr("\nReason the Indicate count is missing: %1").replace("%1", count_error)
             if native_counts is not None:
-                self.extra += "\nNative Indicate-Zähler: " + ", ".join(
-                    f"{key}={locale.toString(value)}"
-                    for key, value in native_counts.to_dict().items()
-                )
+                self.extra += ResultsStatusTexts.tr("\nNative Indicate counters: %1").replace("%1", ", ".join(
+                    f"{key}={locale.toString(value)}" for key, value in native_counts.to_dict().items()
+                ))
             if variants > 1:
-                self.extra += f"\nDSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarianten: {variants}."
+                self.extra += ResultsStatusTexts.tr("\nThe DSM counter applies to the original search. Search variants run: %1.").replace("%1", str(variants))
 
     def open_details(self):
         trace=getattr(self.window(),'activity',None)
@@ -191,7 +195,7 @@ class SearchResultsStatus(QWidget):
         dialog = QDialog(self)
         if trace:
             trace.record('dialog_parent', state='result_details', widget=type(dialog).__name__, origin=type(self).__name__)
-        dialog.setWindowTitle("Ergebnisdetails")
+        dialog.setWindowTitle(ResultsStatusTexts.tr("Result details"))
         layout = QVBoxLayout(dialog)
         label = QLabel(self.extra)
         label.setWordWrap(True)
@@ -201,7 +205,7 @@ class SearchResultsStatus(QWidget):
         scroll.setWidgetResizable(True)
         scroll.setWidget(label)
         layout.addWidget(scroll, 1)
-        close = Button('Schließen')
+        close = Button(ResultsStatusTexts.tr("Close"))
         close.clicked.connect(dialog.reject)
         layout.addWidget(ButtonRow([close]))
         available = dialog.screen().availableGeometry()

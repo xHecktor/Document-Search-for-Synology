@@ -206,7 +206,7 @@ class InterpretationTests(unittest.TestCase):
     def test_slow_syntax_is_part_of_the_reading(self):
         segments = interpret("?rlaub", now=NOW)
         slow = next(s for s in segments if s.extra.get("kind") == "slow")
-        self.assertIn("„?“ am Wortanfang", slow.detail)
+        self.assertIn("“?” at the start of a word", slow.detail)
         self.assertFalse(slow.blocking)
         self.assertFalse(
             any(s.extra.get("kind") == "slow" for s in interpret("Urla* Urlau?", now=NOW))

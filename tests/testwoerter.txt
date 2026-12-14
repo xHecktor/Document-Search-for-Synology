@@ -83,6 +83,7 @@ abruf
 abrufende
 abrufs
 abrufstatus
+abrufzustand
 abschalten
 abschicken
 abschließende
@@ -503,6 +504,7 @@ ausschnitts
 aussehen
 ausser
 ausserhalb
+ausstehend
 ausstehende
 austausch
 austauschen
@@ -585,6 +587,7 @@ bearbeitungen
 bearbeitungs
 bearer
 became
+because
 bedarf
 bedeutet
 bedeutung
@@ -901,6 +904,7 @@ calender
 california
 camping
 can
+canceled
 cancellation
 cannot
 captures
@@ -981,6 +985,7 @@ controlsdelegates
 conversion
 cookie
 cooperative
+copying
 corporate
 correct
 correctly
@@ -1433,6 +1438,7 @@ empfohlene
 empfänger
 emptydrive
 emptylabel
+emptyreason
 endbfrange
 enden
 endet
@@ -1615,6 +1621,7 @@ exakt
 excerpts
 excludes
 excluding
+exclusions
 executability
 execution
 executionpolicy
@@ -2213,6 +2220,7 @@ gswin
 guards
 guess
 guidance
+guide
 guj
 gujarati
 gälisch
@@ -2443,6 +2451,7 @@ inconclusive
 ind
 independent
 independently
+individually
 indizierung
 indonesisch
 inf
@@ -2791,6 +2800,7 @@ ladezeile
 ladezeiten
 ladezustand
 ladung
+laed
 laedt
 laender
 lager
@@ -2843,6 +2853,7 @@ layoutänderung
 lcnet
 leaf
 lease
+least
 leaves
 leere
 leerem
@@ -2925,7 +2936,9 @@ lizenzen
 lizenzinformationen
 lizenztext
 lnk
+loadcommand
 loadinglabel
+loadstate
 localappdata
 locales
 locally
@@ -3223,6 +3236,7 @@ nachweise
 nady
 naechte
 nafrikaans
+namedcaption
 namens
 namensdatum
 namensliste
@@ -3940,6 +3954,7 @@ reliable
 reliably
 relieve
 remain
+remotely
 removal
 remus
 renamed
@@ -3976,6 +3991,7 @@ reste
 restzeit
 restzeitangabe
 resultdetailsbutton
+resultheading
 retain
 retaining
 retention
@@ -4111,6 +4127,7 @@ schreibrechte
 schreibt
 schreibtisch
 schreibweise
+schreibweisenfilter
 schrieb
 schrift
 schriften
@@ -4137,6 +4154,7 @@ schärfe
 schätzung
 schützt
 sck
+scopestate
 screenshots
 scripted
 scrollable
@@ -4252,6 +4270,7 @@ sie
 siehe
 sieht
 sig
+sign
 signalverbindungen
 signalweg
 signatur
@@ -4319,6 +4338,7 @@ sortierdauer
 sortierspalte
 sortiert
 sortierte
+sortierumfang
 soutputfile
 soweit
 sowie
@@ -4728,6 +4748,7 @@ textvergleich
 textwert
 textzeile
 tfindet
+tfinds
 tgk
 tha
 thailändisch
@@ -4739,6 +4760,7 @@ thema
 themas
 themen
 then
+there
 therein
 thermin
 thermit

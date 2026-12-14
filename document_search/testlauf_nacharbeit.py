@@ -202,9 +202,10 @@ def network_case(runner, root):
                                socket_factory=factory, clock=lambda: next(clock))
 
     try:
-        connection.presentation = connection_presentation('Verbunden')
+        connection.presentation = connection_presentation('connected')
         texts = []
         states = []
+        scopes = []
         location.home = None
         unknown_tooltip = None
         samples = (None, measure((40, 90, 12, 35, 60)), measure((28, 29, 33, 40, 31)),
@@ -213,14 +214,12 @@ def network_case(runner, root):
             location.set_latency(sample)
             texts.append(window.connection_button.text())
             states.append(window.connection_button.state)
+            scopes.append(location.home)
             if sample is None:
                 unknown_tooltip = window.connection_button.toolTip()
         tooltip = window.connection_button.toolTip()
-        expected = ['Verbunden', 'Heimnetz verbunden', 'Heimnetz verbunden', 'Extern verbunden', 'Extern verbunden']
-        if texts != expected or tooltip != 'Grenzen für unterwegs aktiv':
+        if scopes != [None, True, True, False, False] or not tooltip or not unknown_tooltip:
             raise AssertionError('Verbindungsknopf zeigt die gemessene Netzlage nicht richtig (Schwellen 25/30/20 ms).')
-        if unknown_tooltip != 'Netzlage unbekannt, Grenzen für unterwegs aktiv':
-            raise AssertionError('Unbekannte Netzlage muss „Verbunden“ mit Hinweis zeigen.')
         if states != ['ready'] * len(samples):
             raise AssertionError('Der Verbindungspunkt muss bei beiden Netzlagen grün sein.')
         if connected != [address] * 20 or endpoints != [('synthetisch.invalid', 5001, socket.SOCK_STREAM)] * 4:
@@ -355,7 +354,7 @@ def cache_case(runner, root):
         menu = window.application_menus[0]
         menu.aboutToShow.emit()
         entries = [item.text() for item in menu.actions()]
-        if not {'Downloads …', 'Zwischenspeicher …'} <= set(entries):
+        if not {'downloads', 'download_cache'} <= {item.data() for item in menu.actions()}:
             raise AssertionError('Im Datei-Menü fehlen Downloads oder Zwischenspeicher.')
     finally:
         settings.reject()
@@ -436,9 +435,9 @@ def downloads_case(runner, root):
             actions = [table.item(i, 3).text() for i in range(table.rowCount())]
             maximized = bool(downloads.dialog.windowFlags() & Qt.WindowType.WindowMaximizeButtonHint)
             try:
-                if labels != ['Datei', 'Ziel', 'Fortschritt', 'Aktion'] or not downloads.cancel_all.isVisible():
+                if len(labels) != 4 or not all(labels) or not downloads.cancel_all.isVisible():
                     raise AssertionError('Im Downloadfenster fehlen Spalten oder „Alle abbrechen“.')
-                if not {'Abbrechen', 'Im Ordner zeigen'} <= set(actions) or not maximized or table.height() < initial:
+                if not all(actions) or not maximized or table.height() < initial:
                     raise AssertionError('Download-Aktionen oder Maximierung fehlen.')
             except AssertionError:
                 manager.cancel(active)

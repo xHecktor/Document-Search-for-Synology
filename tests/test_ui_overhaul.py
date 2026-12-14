@@ -23,16 +23,22 @@ class WorkspaceTests(unittest.TestCase):
     wait = test_ui.UiTests.wait
 
     def test_five_menus_and_one_settings_entry_without_header(self):
+        import gc
+
         w = self.window
+        gc.collect()
         self.assertEqual([a.text().replace('&','') for a in w.menuBar().actions()],
-                         ['Datei', 'Suche', 'Ansicht', 'Werkzeuge', 'Hilfe'])
+                         ['File', 'Search', 'View', 'Tools', 'Help'])
+        self.assertTrue({'display', 'preview_options'} <= {
+            action.data() for action in w.application_menus[2].actions() if action.menu()
+        })
         self.assertFalse(w.settings_button.isVisible())
         self.assertFalse(w.tools_button.isVisible())
         self.assertTrue(w.statusBar().isAncestorOf(w.account_controls.button))
         self.assertTrue(w.connection_button.isHidden())
         self.assertTrue(all(not a.isEnabled() for a in w.file_actions))
         self.assertFalse(hasattr(w, 'developer_action'))
-        self.assertIn('Verbunden', w.account_controls.button.toolTip())
+        self.assertEqual(w.connection.presentation.state, 'connected')
         self.assertFalse(w.cancel_button.isVisible())
         self.assertFalse(hasattr(w.search_bar,'expand_toggle'))
 
@@ -137,7 +143,7 @@ class WorkspaceTests(unittest.TestCase):
         batch = self.window.batch
         self.assertTrue(batch.all_button.isVisible())
         self.assertEqual([a.text() for a in batch.all_button.menu().actions() if not a.property('uiReason')],
-                         ['Für markierte Treffer','Für alle angezeigten Treffer'])
+                         ['For selected results', 'For all displayed results'])
         self.assertFalse(batch.selection_bar.isVisible())
         self.assertFalse(batch.selected_preview_action.isEnabled())
 
@@ -172,7 +178,7 @@ class WorkspaceTests(unittest.TestCase):
         try:
             demo.show(); demo.search_input.setText('invoice'); demo.start_search()
             self.wait(lambda: not demo.jobs and not demo.prefetch_pending,10)
-            self.assertIn('keine NAS-Verbindung', demo.account_controls.button.toolTip())
+            self.assertIn('no NAS connection', demo.account_controls.button.toolTip())
             self.assertTrue(demo.account_controls.button.isVisible())
         finally:
             test_ui.UiTests.close_window(self, demo)

@@ -657,8 +657,9 @@ def shares_tool_step(window=None):
     menu = QMenu()
     populate(menu, pdf=lambda: None, terms=lambda: None, settings=lambda: None, shares=lambda: None)
     entries = [action.text() for action in menu.actions()]
+    identifiers = [action.data() for action in menu.actions()]
     menu.deleteLater()
-    if entries[:4] != ['PDF-Prüfung und OCR …', 'Ähnliche Begriffe verwalten …', 'Netzwerkfreigaben …', '']:
+    if identifiers[:4] != ["audit", "terms", "shares", None]:
         raise AssertionError(f'Werkzeuge: „Netzwerkfreigaben …“ fehlt vor dem Trenner: {entries}')
 
     primary = Config(dsm_url='https://nas.example.invalid', username='synthetic-a',
@@ -861,12 +862,13 @@ def search_words_step():
                                                     {'Rechnung': [('en', ['invoice'])]})
         links[3].menu_requested.emit()  # Menü entsteht beim Öffnen (0460e, Punkt 5)
         menu = links[3].menu
-        from .ui.main.search_words import menu_captions, menu_sections
+        from .ui.main.search_words import menu_captions, menu_section_ids, menu_sections
         # Entwurf 0452e B: unklar, „wie getippt“ gewählt – unter „Ähnliche Begriffe“ nur der Hinweis.
         sections, captions = menu_sections(menu), menu_captions(menu)
         meant = [str(key)[6:] for key in menu.state() if str(key).startswith('meant:')]
-        if (sections != ['Suche für „rechung“', 'Ähnliche Begriffe'] or 'Gemeint' not in captions
-                or 'Erst oben wählen, was gemeint ist.' not in captions or menu.choice('meant') != 'meant:rechung'
+        if (menu_section_ids(menu) != ["word_search", "word_related"]
+                or not {"did_you_mean", "choose_meaning"} <= {a.data() for a in menu.actions() if isinstance(a.data(), str)}
+                or menu.choice('meant') != 'meant:rechung'
                 or meant != ['Rechnung', 'Rechnungen', 'Rechnungs', 'rechung']
                 or any(action.text() == 'Beleg' for action in menu.actions())):
             raise AssertionError(f'Offener Tippfehler: „Gemeint“ und Hinweis erwartet: {sections}, {captions}, {meant}')
@@ -879,10 +881,11 @@ def search_words_step():
             raise AssertionError(f'Wahl „Rechnung“: Feld {bar.search_input.text()!r}, {bar.search_input.changed_marks()}')
         sections, captions = menu_sections(menu), menu_captions(menu)
         texts = [action.text() for action in menu.actions()] + captions
-        if (sections != ['Suche für „rechung“', 'Ähnliche Begriffe zu „Rechnung“']
-                or 'Beleg, Quittung' not in captions or 'Übersetzung' not in captions or '+ eigenen Begriff …' not in texts
-                or 'Weitere Begriffe und Bedeutungen …' not in texts or 'auch „rechung“ mitsuchen' not in texts
-                or 'Auswahl für „rechung“ merken' not in texts or 'Faktura' in texts):
+        if (menu_section_ids(menu) != ["word_search", "word_related"]
+                or 'Beleg, Quittung' not in captions
+                or not {'custom_term', 'more_terms', 'term:rechung', 'remember:rechung'} <= {
+                    a.data() for a in menu.actions() if isinstance(a.data(), str)}
+                or 'Faktura' in texts):
             raise AssertionError(f'Teil unter „Gemeint“ für „Rechnung“ (nur erste Bedeutung) erwartet: {sections}, {texts}')
         if any(key.startswith('term:Beleg, ') for key in menu.state()):
             raise AssertionError(f'Bedeutungsgruppen als Unterüberschrift erwartet (add_caption): {captions}')
@@ -943,7 +946,7 @@ def search_words_step():
         flow.offline = False
         flow.controls.search_state.active = SimpleNamespace(query=NasQuery(text='Probe'))
         flow.maybe_probe_related()
-        if tasks or bar.few_text.text() != 'Nur 2 Treffer ·' or bar.few_notice.text_value() != 'Ähnliche Begriffe einschalten':
+        if tasks or bar.few_text.isHidden() or bar.few_notice.isHidden():
             raise AssertionError(f'Wenige Treffer ohne Probesuche erwartet: {tasks}, {bar.few_text.text()}')
         # Seitenleiste ohne Abschnitt „Ähnliche Begriffe“ (Punkt 5).
         from .ui.kit import Section

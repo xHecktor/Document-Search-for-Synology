@@ -25,7 +25,7 @@ class ScrollTests(unittest.TestCase):
             service=synthetic_service(config, self.directory.name),
             demo=False, auto_check_updates=False, auto_check_tools=False, check_session_on_start=False,
         )
-        self.window.search_flow_part.connection_changed('connected','Verbunden (synthetisch)')
+        self.window.search_flow_part.connection_changed('connected','Verbunden (synthetisch)','connected')
         self.window.show()
         self.window.filter_button.setChecked(True)
         self.window.filters.extra.set_expanded(True)

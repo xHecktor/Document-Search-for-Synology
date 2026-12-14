@@ -16,18 +16,21 @@ UNIVERSAL_1600 = '(Code 1600)'
 
 
 
-def drive_end_status(status, result):
-    """Abnahme L, Punkt 6 und 7: Ende durch Speicher oder NAS (Entwurf laden-speicher-0530 D)."""
-    from ..search.result_memory import NAS_END_MINIMUM, number
+class DriveControllerTexts(QObject):
+    pass
+
+
+def drive_end_reason(result):
+    from ..search.result_memory import NAS_END_MINIMUM
 
     if result.complete:
-        return status
-    if getattr(result, 'kind', '') == 'memory':
-        return 'unvollständig: Speichergrenze erreicht, Suche eingrenzen'
-    stopped = getattr(result, 'kind', '') in {'timeout', 'network', 'http'} or getattr(result, 'code', None) is not None
-    if stopped and 'abgebrochen' not in result.reason and len(result.hits) >= NAS_END_MINIMUM:
-        return f'unvollständig: die NAS liefert nach {number(len(result.hits))} Treffern keine weiteren, Suche eingrenzen'
-    return status
+        return ""
+    if result.kind == 'memory':
+        return 'memory'
+    if (result.kind in {'timeout', 'network', 'http'} or result.code is not None) and len(result.hits) >= NAS_END_MINIMUM:
+        return 'nas_end'
+    return ""
+
 
 class DriveController(QObject):
     def __init__(self, window):
@@ -37,6 +40,9 @@ class DriveController(QObject):
         self.task = None
         self.running = False
         self.status = ""
+        self.incomplete = False
+        self.end_reason = ""
+        self.end_message = ""
         self.available = None
         self.enabled = False
         self.sections_override = None
@@ -58,25 +64,36 @@ class DriveController(QObject):
             # still be renderable without raising in a Qt signal callback.
             translation = translate(replace(query, text=""), self.window.nas_filters.directory)
         if query.labels:
-            note = "nur in Synology Drive, weil es Kennzeichnungen nur dort gibt"
+            note = DriveControllerTexts.tr("only in Synology Drive, because labels are available only there")
             if translation.unsupported:
-                note += "; Filter „" + ", ".join(translation.unsupported) + "“ gibt es in Drive nicht, Treffer ausgeblendet"
+                note += DriveControllerTexts.tr("; the “%1” filters are unavailable in Drive, results hidden").replace("%1", ", ".join(translation.unsupported))
             return note
-        note = "in deinen Dateien (Universal Search)"
+        note = DriveControllerTexts.tr("in your files (Universal Search)")
         if query.where == "shared":
-            return "nur in ‚Für mich freigegeben‘ (Synology Drive), gespeicherter Suchbereich"
-        if query.where not in {"everywhere"} or not self.include_shared or self.available is False:
+            return DriveControllerTexts.tr("only in “Shared with me” (Synology Drive), saved search scope")
+        if query.where != "everywhere" or not self.include_shared or self.available is False:
             return note
         if translation.unsupported:
-            return note + "; ‚Für mich freigegeben‘ ausgelassen: " + ", ".join(translation.unsupported) + " gibt es in Drive nicht"
-        return note + " und in ‚Für mich freigegeben‘ (Synology Drive)"
+            return DriveControllerTexts.tr("%1; “Shared with me” omitted: %2 is unavailable in Drive").replace("%2", ", ".join(translation.unsupported)).replace("%1", note)
+        return DriveControllerTexts.tr("in your files (Universal Search) and in “Shared with me” (Synology Drive)")
+
+    def shared_omitted(self, query):
+        if query is None or query.labels or query.where != "everywhere" or not self.include_shared or self.available is False:
+            return False
+        from ..drive.query import translate
+        from ..errors import ConfigurationError
+        try:
+            return bool(translate(query, self.window.nas_filters.directory).unsupported)
+        except ConfigurationError:
+            return False
 
     def cancel(self):
         self.revision += 1
         if self.task:
             self.task.cancelled.set()
         if self.running:
-            self.status = "unvollständig: abgebrochen"
+            self.status = DriveControllerTexts.tr("incomplete: canceled")
+            self.incomplete = True
             self.complete = False
             self.outcome = "abgebrochen"
         self.running = False
@@ -87,6 +104,9 @@ class DriveController(QObject):
         self.enabled = not self.window.demo and (bool(query.labels) or bool(query.text) and (
             query.where == "shared" or query.where == "everywhere" and self.include_shared))
         self.status = ""
+        self.incomplete = False
+        self.end_reason = ""
+        self.end_message = ""
         self.complete = False
         self.outcome = "noch nicht angefragt"
         if not self.enabled:
@@ -95,7 +115,7 @@ class DriveController(QObject):
         self.running = True
         self.outcome = "laufend"
         self.available = getattr(self.window.service, "drive_available", None)
-        self.status = "wird geladen …"
+        self.status = DriveControllerTexts.tr("loading …")
         revision = self.revision
         w = self.window
         service = w.service
@@ -165,9 +185,17 @@ class DriveController(QObject):
         labels = getattr(self.window.service, "_drive_labels", None) or ()
         self.window.set_label_catalog(labels)
         self.window.filters.set_drive_label_catalog({**peer_catalog, **{row['label_id']: row for row in labels}})
-        self.status = ("nicht verfügbar" if not self.available else
-                       "vollständig" if result.complete else "unvollständig: " + result.reason)
-        self.status = drive_end_status(self.status, result)
+        self.incomplete = bool(self.available and not result.complete)
+        self.end_reason = drive_end_reason(result)
+        if self.end_reason == "memory":
+            self.end_message = DriveControllerTexts.tr("incomplete: memory limit reached, narrow the search")
+        elif self.end_reason == "nas_end":
+            from ..search.result_memory import number
+            self.end_message = DriveControllerTexts.tr("incomplete: the NAS returns no more results after %1, narrow the search").replace("%1", number(len(result.hits)))
+        else:
+            self.end_message = ""
+        self.status = (self.end_message or DriveControllerTexts.tr("incomplete: %1").replace("%1", result.reason)
+                       if self.incomplete else self.outcome_caption())
         if warnings:
             self.status += " · " + "; ".join(warnings)
         self.update_sections()
@@ -180,11 +208,23 @@ class DriveController(QObject):
         if not self.current(identifier) or self.window.closing:
             return
         self.running = False
-        self.status = "unvollständig: " + message
+        self.status = DriveControllerTexts.tr("incomplete: %1").replace("%1", message)
+        self.incomplete = True
         self.complete = False
         self.outcome = "fehlgeschlagen"
         self.update_sections()
         self.window.update_load_controls()
+
+    def outcome_caption(self):
+        return {
+            "noch nicht angefragt": DriveControllerTexts.tr("not requested"),
+            "nicht verfügbar": DriveControllerTexts.tr("not available"),
+            "vollständig": DriveControllerTexts.tr("complete"),
+            "begrenzt": DriveControllerTexts.tr("limited"),
+            "abgebrochen": DriveControllerTexts.tr("canceled"),
+            "fehlgeschlagen": DriveControllerTexts.tr("failed"),
+            "laufend": DriveControllerTexts.tr("in progress"),
+        }.get(self.outcome, "")
 
     @property
     def sections_enabled(self):
@@ -217,14 +257,23 @@ class DriveController(QObject):
         error = getattr(getattr(w, '_search_progress', None), 'universal_error', '')
         if universal and UNIVERSAL_1600 in error:
             # Teil N4: vorübergehender Fehler der Universal Search, Wiederholen über „Erneut versuchen“.
-            universal = 'Universal Search meldet Fehler 1600'
+            universal = DriveControllerTexts.tr("Universal Search reported error 1600")
         statuses = {'universal': universal,
-                    'drive': self.outcome if self.enabled and self.available is not False else '',
+                    'drive': self.outcome_caption() if self.enabled and self.available is not False else '',
                     'photos': photos_status}
         query = w.search_state.active.query if w.search_state.active else w.nas_filters.base
         sections = self.sections_enabled
-        drive_title = "Synology Drive" if query.labels else "Für mich freigegeben"
-        w.proxy.set_sections(sections, statuses, titles={"drive": drive_title})
+        drive_title = DriveControllerTexts.tr("Synology Drive") if query.labels else DriveControllerTexts.tr("Shared with me")
+        from .result_sections import section_visible
+        open_sections = set()
+        if universal and (view.universal_open or UNIVERSAL_1600 in error):
+            open_sections.add("universal")
+        if self.enabled and self.available is not False and section_visible(0, self.outcome):
+            open_sections.add("drive")
+        photos_outcome = getattr(getattr(w, "_search_progress", None), "photos_outcome", "")
+        if photos_outcome not in {"", "complete", "empty"}:
+            open_sections.add("photos")
+        w.proxy.set_sections(sections, statuses, titles={"drive": drive_title}, open_sections=open_sections)
         w.update_results_heading()
 
     def capture_selection(self):
@@ -290,7 +339,7 @@ class DriveController(QObject):
             w.preview.show_message(text,state="fehler")
             w.preview.set_online(True, reason=text)
         if expired:
-            w.set_connection_status("Sitzung abgelaufen")
+            w.set_connection_status('expired')
         self.show_error(text)
 
     def show_error(self, text):
@@ -299,7 +348,8 @@ class DriveController(QObject):
 
     def browser_session_notice(self, application, hit=None):
         config = self.service_for_hit(hit).config if hit is not None and hit.account_id else self.window.config
-        return f'{application} im Browser geöffnet. Dort muss „{config.username}“ angemeldet sein, sonst meldet DSM „Zielordner nicht vorhanden“.'
+        return (DriveControllerTexts.tr("%1 opened in the browser. Sign in there as “%2”, or DSM will report “Destination folder not found”.")
+                .replace("%2", config.username).replace("%1", application))
 
     def service_for_hit(self, hit):
         runtime = getattr(self.window, '_runtime', None)
@@ -347,13 +397,13 @@ class DriveController(QObject):
     def photos_browser(self, hit):
         service = self.service_for_hit(hit)
         status = self.window.statusBar()
-        status.showMessage('Synology-Photos-Link wird gesucht …')
+        status.showMessage(DriveControllerTexts.tr("Looking up the Synology Photos link …"))
 
         def ready(url):
             if url:
                 self.open_account_url(url, hit, 'Synology Photos')
             else:
-                status.showMessage('In Synology Photos nicht gefunden (noch nicht indiziert?)', 8000)
+                status.showMessage(DriveControllerTexts.tr("Not found in Synology Photos (not indexed yet?)"), 8000)
 
         self.action('photos_browser_lookup', lambda event: service.photos_browser_url(hit, event), ready)
 
@@ -366,15 +416,15 @@ class DriveController(QObject):
         w=self.window;service=self.service_for_hit(hit)
         if hit.source!='drive' and not hit.share_path.startswith('/home/'):
             self.file_station(hit);return
-        w.statusBar().showMessage('Drive-Link wird gesucht …')
+        w.statusBar().showMessage(DriveControllerTexts.tr("Looking up the Drive link …"))
         def ready(result):
             if result.url:
                 self.open_account_url(result.url, hit, 'Synology Drive')
-                if result.outcome=='folder' and not hit.is_dir:w.statusBar().showMessage('Nur den Ordner in Drive gefunden und geöffnet. '+self.browser_session_notice('Synology Drive', hit),8000)
+                if result.outcome=='folder' and not hit.is_dir:w.statusBar().showMessage(DriveControllerTexts.tr("Found and opened only the folder in Drive. %1").replace("%1", self.browser_session_notice("Synology Drive", hit)),8000)
             else:
                 from .message_dialog import MessageDialog,StandardButton
-                box=MessageDialog(w,'Synology Drive','In Drive nicht eindeutig gefunden. „In File Station zeigen“ verwenden.',StandardButton.Yes|StandardButton.Close,StandardButton.Close)
-                box.buttons[StandardButton.Yes].setText('In File Station zeigen');box.exec()
+                box=MessageDialog(w, DriveControllerTexts.tr("Synology Drive"), DriveControllerTexts.tr("No unique match in Drive. Use “Show in File Station”."),StandardButton.Yes|StandardButton.Close,StandardButton.Close)
+                box.buttons[StandardButton.Yes].setText(DriveControllerTexts.tr("Show in File Station"));box.exec()
                 if box.chosen==StandardButton.Yes:self.file_station(hit)
         self.action('drive_browser_lookup',lambda event:service.browser_lookup(hit,event),ready)
 
@@ -383,17 +433,17 @@ class DriveController(QObject):
 
     def folder(self, hit):
         dialog = QDialog(self.window)
-        dialog.setProperty('diagnosticWindowTitle', 'Ordnerinhalt')
+        dialog.setProperty('diagnosticWindowTitle', "Folder contents")
         dialog.setWindowTitle(hit.name)
         dialog.resize(650, 450)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         layout=dialog_layout(dialog)
-        notice=Banner("info","Ordnerinhalt wird geladen …");status=notice.text
+        notice=Banner(kind="info", text=DriveControllerTexts.tr("Loading folder contents …"));status=notice.text
         listing = ListWidget()
         layout.addWidget(notice)
-        section=content_section(layout,'Ordnerinhalt',expand=True);section.add(listing,1)
-        empty=EmptyState('Keine Einträge','Der Ordnerinhalt wird geladen …',icon='folder');section.add(empty,1);listing.hide()
-        close=Button('Schließen');close.clicked.connect(dialog.close);layout.addWidget(ButtonRow([close]))
+        section=content_section(layout,DriveControllerTexts.tr("Folder contents"),expand=True);section.add(listing,1)
+        empty=EmptyState(DriveControllerTexts.tr("No entries"),DriveControllerTexts.tr("Loading the folder contents …"),icon='folder');section.add(empty,1);listing.hide()
+        close=Button(DriveControllerTexts.tr("Close"));close.clicked.connect(dialog.close);layout.addWidget(ButtonRow([close]))
         active = {"task": None, "generation": 0, "closed": False}
         service = self.service_for_hit(hit)
         def load(folder):
@@ -411,7 +461,11 @@ class DriveController(QObject):
                     item=QListWidgetItem(child.name,listing);item.setIcon(icons.icon("folder" if child.is_dir else "file",listing))
                     item.setData(Qt.ItemDataRole.UserRole, child)
                 listing.setVisible(bool(result.hits));empty.setVisible(not result.hits)
-                status.setText(f"{len(result.hits)} geladen · " + ("vollständig" if result.complete else "unvollständig: " + result.reason))
+                loaded = len(result.hits)
+                caption = (DriveControllerTexts.tr("%n loaded · complete", "", loaded) if result.complete
+                           else DriveControllerTexts.tr("%n loaded · incomplete: %1", "", loaded)
+                           .replace("%1", result.reason))
+                status.setText(caption)
             from ..search.result_memory import ResultMemory, effective_memory_mb
             stop = ResultMemory(effective_memory_mb(service.config)).drive_stop()
             active["task"] = self.action("drive_folder", lambda event: service.drive_api(event).list_children(folder.doc_id[6:], stop=stop), ready)
@@ -437,14 +491,14 @@ class DriveController(QObject):
         def load(force=False):
             widget.catalog_generation += 1
             generation = widget.catalog_generation
-            widget.message.setText("Kennzeichnungen werden geladen …")
+            widget.message.setText(DriveControllerTexts.tr("Loading labels …"))
             def ready(rows):
                 if not isValid(widget) or generation != widget.catalog_generation:
                     return
                 self.window.set_label_catalog(rows)
                 widget.set_catalog(rows)
                 self.window.prepare_query()
-                widget.message.setText("Kennzeichnungen gibt es nur in Drive. UND prüft jede Kennzeichnung einzeln.")
+                widget.message.setText(DriveControllerTexts.tr("Labels are only available in Drive. AND checks each label separately."))
             task = self.spawn("drive_labels", lambda cancelled, task: self.window.service.drive_labels(cancelled, refresh=force))
             task.signals.completed.connect(lambda identifier, kind, rows: ready(rows))
             def failed(identifier,kind,text,expired):
@@ -464,25 +518,25 @@ class DriveController(QObject):
             return
         from .special_condition import SpecialConditionRow
         dialog = QDialog(self.window)
-        dialog.setWindowTitle("Suchfilter: Kennzeichnung")
+        dialog.setWindowTitle(DriveControllerTexts.tr("Search filter: label"))
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.label_dialog = dialog
         dialog.destroyed.connect(lambda: setattr(self, "label_dialog", None))
         layout=dialog_layout(dialog)
         base = self.window.nas_filters.base
         row = SpecialConditionRow(dict(special="labels", labels=base.labels, label_match=base.label_match), removable=False)
-        section=content_section(layout,'Kennzeichnungen',expand=True);section.add(row,1)
+        section=content_section(layout,DriveControllerTexts.tr("Labels"),expand=True);section.add(row,1)
         dialog.label_list, dialog.label_match = row.value.listing, row.operator
         dialog.label_selection = row.value
         buttons = StandardButtons(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Übernehmen")
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(DriveControllerTexts.tr("Apply"))
         buttons.button(QDialogButtonBox.StandardButton.Ok).setDefault(True)
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Abbrechen")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(DriveControllerTexts.tr("Cancel"))
         layout.addWidget(buttons)
         def accept():
             selected = row.value.values()
             if len(selected) > 100:
-                row.value.message.setText("Höchstens 100 Kennzeichnungen auswählen.")
+                row.value.message.setText(DriveControllerTexts.tr("Select no more than 100 labels."))
                 return
             base = self.window.nas_filters.base
             where = "everywhere" if selected and not base.labels else "ordinary" if not selected and base.where == "mydrive" else base.where

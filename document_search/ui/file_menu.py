@@ -1,10 +1,15 @@
 from .shortcut_catalog import key as shortcut_key
 """Canonical file actions, shared by the menu bar and result context menu."""
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QObject
 from dataclasses import dataclass
 from typing import Callable
 
 from .theme import set_enabled
+
+
+
+class FileMenuTexts(QObject):
+    pass
 
 
 @dataclass(frozen=True)
@@ -28,14 +33,14 @@ def populate(commands, menu, rows=None):
     from ..ocr.entry import eligible
     candidates, _, _ = eligible(rows)
     definitions = (
-        ('Öffnen', commands.open_selected, bool(rows) and all(hit.readable for hit, _ in rows),
-         'Zuerst lesbare Treffer auswählen.'),
-        ('Im Ordner zeigen', lambda: commands.open_selected(True), bool(rows) and all(path is not None for _, path in rows),
-         'Für jeden Treffer wird ein zugeordneter Windows-Ordner benötigt.'),
-        ('Herunterladen', commands.download_selected, any(hit.readable and not hit.is_dir for hit, _ in rows),
-         'Zuerst eine lesbare Datei auswählen.'),
-        ('Mit OCR verarbeiten …', commands.ocr_selected, bool(candidates),
-         'Nur für verifiziert lokal verfügbare PDFs.'),
+        (FileMenuTexts.tr("Open"), commands.open_selected, bool(rows) and all(hit.readable for hit, _ in rows),
+         FileMenuTexts.tr("Select readable results first.")),
+        (FileMenuTexts.tr("Show in folder"), lambda: commands.open_selected(True), bool(rows) and all(path is not None for _, path in rows),
+         FileMenuTexts.tr("Each result requires a mapped Windows folder.")),
+        (FileMenuTexts.tr("Download"), commands.download_selected, any(hit.readable and not hit.is_dir for hit, _ in rows),
+         FileMenuTexts.tr("Select a readable file first.")),
+        (FileMenuTexts.tr("Process with OCR …"), commands.ocr_selected, bool(candidates),
+         FileMenuTexts.tr("Only for PDFs verified to be available locally.")),
     )
     actions = []
     for index,(text, callback, enabled, reason) in enumerate(definitions):
@@ -51,17 +56,23 @@ def populate(commands, menu, rows=None):
         action.setToolTip('' if enabled else reason)
         actions.append(action)
     menu.addSeparator()
-    copy = menu.addMenu('Kopieren')
-    for text, kind in (('Vollständigen Pfad kopieren', 'path'), ('Ordner kopieren','folder'), ('Windows-Pfad', 'path'), ('NAS-Pfad', 'nas'), ('Dateiname', 'name')):
+    copy = menu.addMenu(FileMenuTexts.tr("Copy"))
+    for key, text, kind in (
+        ("copy_full_path", FileMenuTexts.tr("Copy full path"), "path"),
+        ("copy_folder", FileMenuTexts.tr("Copy folder"), "folder"),
+        ("copy_windows_path", FileMenuTexts.tr("Windows path"), "path"),
+        ("copy_nas_path", FileMenuTexts.tr("NAS path"), "nas"),
+        ("copy_filename", FileMenuTexts.tr("Filename"), "name"),
+    ):
         action = copy.addAction(text, lambda checked=False, key=kind: commands.copy_selection(key))
-        if text=='Vollständigen Pfad kopieren':
+        if key == 'copy_full_path':
             action.setShortcut(shortcut_key('copy'));action.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
             action.setShortcutVisibleInContextMenu(True)
-        set_enabled(action, bool(rows) and (text != 'Windows-Pfad' or all(path is not None for _, path in rows)),
-                    'Zuerst Treffer mit einer passenden Pfadzuordnung auswählen.')
+        set_enabled(action, bool(rows) and (key != 'copy_windows_path' or all(path is not None for _, path in rows)),
+                    FileMenuTexts.tr("Select results with a matching path mapping first."))
     menu.copy_menu = copy
     menu.copy_actions = copy.actions()
-    set_enabled(copy.menuAction(), bool(rows), 'Zuerst einen Treffer auswählen.')
-    info = menu.addAction('Dateiinformationen', lambda: file_information(commands))
-    set_enabled(info, bool(rows), 'Zuerst einen Treffer auswählen.')
+    set_enabled(copy.menuAction(), bool(rows), FileMenuTexts.tr("Select a result first."))
+    info = menu.addAction(FileMenuTexts.tr("File information"), lambda: file_information(commands))
+    set_enabled(info, bool(rows), FileMenuTexts.tr("Select a result first."))
     return actions + [copy.menuAction(), info]

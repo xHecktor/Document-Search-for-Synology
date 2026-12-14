@@ -99,7 +99,7 @@ class NacharbeitUiTests(unittest.TestCase):
     def test_sources_in_sentence_and_no_separate_where_or_label_button(self):
         w = self.window
         w.search_input.setText('Reise')
-        self.assertIn('in deinen Dateien (Universal Search) und in ‚Für mich freigegeben‘ (Synology Drive)', w.search_bar.sentence)
+        self.assertIn('in your files (Universal Search) and in “Shared with me” (Synology Drive)', w.search_bar.sentence)
         w.config = replace(w.config, include_drive_shared=False)
         w.prepare_query()
         self.assertNotIn("Synology Drive",w.search_bar.sentence)
@@ -109,9 +109,9 @@ class NacharbeitUiTests(unittest.TestCase):
         self.assertNotIn('Synology Drive', w.search_bar.sentence)
         w.drive.available = None
         w.nas_filters.add(dict(field='SYNOMDAuthors', operator='contains', value='synthetisch', end=''))
-        self.assertIn('‚Für mich freigegeben‘ ausgelassen: Autor gibt es in Drive nicht', w.search_bar.sentence)
+        self.assertIn('“Shared with me” omitted: Autor is unavailable in Drive', w.search_bar.sentence)
         w.nas_filters.restore(NasQuery(labels=('a',)))
-        self.assertIn('nur in Synology Drive, weil es Kennzeichnungen nur dort gibt', w.search_bar.sentence)
+        self.assertIn('only in Synology Drive, because labels are available only there', w.search_bar.sentence)
         self.assertIsNone(w.findChild(QToolButton, 'whereChip'))
         self.assertFalse(any(b.text() == 'Kennzeichnung ▾' for b in w.findChildren(QToolButton)))
         picker = w.chip_bar.field_menu

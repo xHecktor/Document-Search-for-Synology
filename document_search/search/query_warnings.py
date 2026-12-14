@@ -1,6 +1,11 @@
 """Warnings for search text that the NAS index answers very slowly or not at all."""
 
 import re
+from PySide6.QtCore import QObject
+
+
+class QueryWarningTexts(QObject):
+    pass
 
 # Measured live (browser audit 1.5.2-1.6.3): "?rlaub" and "Urlaub~" were not
 # answered within 90 s, while "Urla*" and "Urlau?" took well under a second.
@@ -36,13 +41,11 @@ def slow_query_warning(keyword):
         return ""
     parts = []
     if LEADING_QUESTION in kinds:
-        parts.append("„?“ am Wortanfang")
+        parts.append(QueryWarningTexts.tr("“?” at the start of a word"))
     if FUZZY in kinds:
-        parts.append("„~“ (unscharfe Suche)")
-    return (
-        "Langsame Suche: "
-        + " und ".join(parts)
-        + " zwingt das NAS, den ganzen Index zu durchsuchen; in Messungen kam "
-        "nach 90 Sekunden keine Antwort. Platzhalter am Wortende wie „Urla*“ "
-        "oder „Urlau?“ sind schnell."
+        parts.append(QueryWarningTexts.tr("“~” (fuzzy search)"))
+    separator = QueryWarningTexts.tr(" and ")
+    warning = QueryWarningTexts.tr(
+        "Slow search: %1 forces the NAS to search the entire index; test requests received no answer after 90 seconds. Wildcards at the end of a word, such as “Urla*” or “Urlau?”, are fast."
     )
+    return warning.replace("%1", separator.join(parts))

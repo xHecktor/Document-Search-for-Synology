@@ -1,5 +1,5 @@
 """NAS conditions, chips and facet requests with fixed widget inputs."""
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QObject
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QWidget
 from ...errors import SearchError
 from dataclasses import replace
@@ -14,6 +14,11 @@ from .tasks import TaskBus
 from .dialogs import Dialogs
 from .state import FilterState, LegacyServices, defined
 from .requests import invoke
+
+
+class FiltersTexts(QObject):
+    pass
+
 
 FACET_REFRESH_MS = 500
 
@@ -83,14 +88,14 @@ class FiltersController(QObject):
         from ..special_condition import SpecialConditionRow
         from PySide6.QtWidgets import QDialogButtonBox
         dialog = QDialog(self.controls.dialog_parent)
-        dialog.setWindowTitle('Suchfilter: Treffertyp')
+        dialog.setWindowTitle(FiltersTexts.tr("Search filters: result type"))
         layout = QVBoxLayout(dialog)
         row = SpecialConditionRow(dict(special='kind', kind=self.controls.nas_filters.kind), removable=False)
         layout.addWidget(row)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        buttons.button(QDialogButtonBox.StandardButton.Ok).setText('Übernehmen')
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(FiltersTexts.tr("Apply"))
         buttons.button(QDialogButtonBox.StandardButton.Ok).setDefault(True)
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText('Abbrechen')
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(FiltersTexts.tr("Cancel"))
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
@@ -142,25 +147,24 @@ class FiltersController(QObject):
         from ..photo_filters import photo_filter_form
 
         nas_filters = self.controls.nas_filters
-        dialog = DecisionDialog('Synology Photos', 'Diese Suchfilter gelten für Synology Photos. '
-                                'Der Suchtext wird auch in Universal Search gesucht.',
-                                self.controls.dialog_parent, accept='Übernehmen')
+        dialog = DecisionDialog(FiltersTexts.tr("Synology Photos"), FiltersTexts.tr("These search filters apply to Synology Photos. The search text is also sent to Universal Search."),
+                                self.controls.dialog_parent, accept=FiltersTexts.tr("Apply"))
         places = sorted({value for hit, _ in self.controls.model.rows for value in hit.photo_places})
         albums = sorted({value for hit, _ in self.controls.model.rows for value in hit.photo_albums})
         form, fields = photo_filter_form(nas_filters.base, label_width=80, place_options=places)
         album = Choice(albums, editable=True)
         album.lineEdit().setMaxLength(512)
         album.setEditText(nas_filters.base.photo_album)
-        form.add_row('Album', album)
+        form.add_row(FiltersTexts.tr("Album"), album)
         fields['photo_album'] = album
         topic = TextField(nas_filters.base.photo_concept)
         topic.setMaxLength(512)
-        form.add_row('Thema', topic)
+        form.add_row(FiltersTexts.tr("Subject"), topic)
         fields['photo_concept'] = topic
         rating = Rating(nas_filters.base.photo_rating, editable=True)
-        favorite = CheckBox('Nur Favoriten')
+        favorite = CheckBox(FiltersTexts.tr("Favorites only"))
         favorite.setChecked(nas_filters.base.photo_favorite)
-        form.add_row('Bewertung ab', rating)
+        form.add_row(FiltersTexts.tr("Minimum rating"), rating)
         form.add_row('', favorite)
         service = getattr(self.runtime, 'service', None)
         read_options = getattr(service, 'photo_filter_options', None)
@@ -176,7 +180,7 @@ class FiltersController(QObject):
                     choice.setEditText(current)
 
             submit(dialog, 'photos_filter_options', read_options, present)
-        dialog.section('Fotos durchsuchen').add(form)
+        dialog.section(FiltersTexts.tr("Search photos")).add(form)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             nas_filters.set_photos(photo_rating=rating.value(), photo_favorite=favorite.isChecked(),
                                    **{key: (field.currentText() if isinstance(field, Choice) else field.text()).strip()
@@ -289,7 +293,7 @@ class FiltersController(QObject):
         task.signals.failed.connect(self.tasks.failed.emit)
         task.signals.finished.connect(self.tasks.finished.emit)
         self.tasks.jobs[identifier] = task
-        self.controls.status.setText('DSM-Benutzer und Gruppen werden gelesen …')
+        self.controls.status.setText(FiltersTexts.tr("Reading DSM users and groups …"))
         self.tasks.pool.start(task)
 
     def set_label_catalog(self, rows):
@@ -375,7 +379,7 @@ class FiltersController(QObject):
                 editor = self.controls.nas_filters.active_editor
                 if editor:
                     editor.refresh_directory(value)
-                self.controls.status.setText('DSM-Namen geladen; Besitzer und Gruppen sind im Bedingungseditor auswählbar.')
+                self.controls.status.setText(FiltersTexts.tr("DSM names loaded; owners and groups can be selected in the condition editor."))
             return True
         return False
 
@@ -387,6 +391,6 @@ class FiltersController(QObject):
         if kind == 'directory':
             if identifier == self.filter_state.directory_id:
                 self.filter_state.directory_id = None
-                self.controls.status.setText(text + ' Manuelle Suchbedingungen bleiben verfügbar.')
+                self.controls.status.setText(text + FiltersTexts.tr(" Manual search conditions are still available."))
             return True
         return False

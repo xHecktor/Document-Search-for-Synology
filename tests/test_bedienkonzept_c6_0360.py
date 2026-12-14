@@ -18,28 +18,28 @@ class SearchBarTests(unittest.TestCase):
         self.assertEqual(len({control.height() for control in controls}),1)
         positions=[control.mapTo(w,QPoint(0,0)).y() for control in controls]
         self.assertLessEqual(max(positions)-min(positions),1)
-        self.assertEqual(w.saved_button.text(),'Meine Suchen')
+        self.assertEqual(w.saved_button.text(),'My searches')
         from document_search.ui.kit import MenuButton
         self.assertIsInstance(w.saved_button,MenuButton)
         width=w.search_button.width()
         for searching,dirty in ((True,False),(False,True),(False,False)):
             w.search_bar.set_searching(searching);w.search_bar.set_dirty(dirty);self.app.processEvents()
             self.assertEqual(w.search_button.width(),width)
-        self.assertFalse(hasattr(w.search_bar,'expand_toggle'));self.assertNotIn(w.expand_check,w.mode.menu_.actions());self.assertEqual(w.expand_check.text(),'Ähnliche Begriffe')
+        self.assertFalse(hasattr(w.search_bar,'expand_toggle'));self.assertNotIn(w.expand_check,w.mode.menu_.actions());self.assertEqual(w.expand_check.text(),'Related terms')
     def test_empty_field_click_and_arrow_load_the_same_history_popup(self):
         w=self.window;w.search_history.add('Synthetische Anfrage');w.search_input.clear()
         QTest.mouseClick(w.search_input,Qt.MouseButton.LeftButton)
         self.wait(lambda:w.completer.popup().isVisible())
         self.assertTrue(w.completer.history_mode);w.completer.popup().hide()
         w.search_input.history_action.trigger();self.app.processEvents()
-        self.assertTrue(w.completer.popup().isVisible());self.assertIn('Letzte Suchen',w.search_input.history_action.toolTip())
+        self.assertTrue(w.completer.popup().isVisible());self.assertIn('Recent searches',w.search_input.history_action.toolTip())
 
     def test_dirty_caption_tracks_available_width_without_losing_state(self):
         w=self.window
         w.resize(1280,800);self.app.processEvents()
         w.search_bar.set_dirty(True);self.app.processEvents()
-        self.assertEqual(w.search_button.text(),'Suche aktualisieren')
+        self.assertEqual(w.search_button.text(),'Update search')
         w.resize(640,360);self.app.processEvents()
-        self.assertEqual(w.search_button.text(),'Neu suchen')
+        self.assertEqual(w.search_button.text(),'Search again')
         w.resize(1280,800);self.app.processEvents()
-        self.assertEqual(w.search_button.text(),'Suche aktualisieren')
+        self.assertEqual(w.search_button.text(),'Update search')

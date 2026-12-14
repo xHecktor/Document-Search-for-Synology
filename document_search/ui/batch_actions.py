@@ -20,6 +20,11 @@ from .results_model import PATH_ROLE
 from ..formatting import file_size as byte_label
 
 
+
+class BatchActionsTexts(QObject):
+    pass
+
+
 class BatchActions(QObject):
     def __init__(self, window, layout, actions_layout):
         super().__init__(window)
@@ -41,36 +46,36 @@ class BatchActions(QObject):
         layout.addWidget(self.selection_bar)
         self.selection_label = Hint()
         row.addWidget(self.selection_label)
-        for label, callback in (("Öffnen", window.open_selected), ("Pfade kopieren", window.copy_path)):
+        for label, callback in ((BatchActionsTexts.tr("Open"), window.open_selected), (BatchActionsTexts.tr("Copy paths"), window.copy_path)):
             button = Button(label)
             button.clicked.connect(lambda checked=False, c=callback: c())
             row.addWidget(button)
-        self.actions = MenuButton("Weitere Aktionen …")
+        self.actions = MenuButton(BatchActionsTexts.tr("More actions …"))
         menu = QMenu(self.actions)
         for label, callback in (
-            ("Im Explorer anzeigen", lambda: window.open_selected(True)),
-            ("Herunterladen", window.download_selected),
-            ("NAS-Pfade kopieren", lambda: window.copy_selection("nas")),
-            ("Dateinamen kopieren", lambda: window.copy_selection("name")),
-            ("Auswahlinformationen", self.information),
-            ("Auswahl aufheben", window.table.clearSelection),
+            (BatchActionsTexts.tr("Show in File Explorer"), lambda: window.open_selected(True)),
+            (BatchActionsTexts.tr("Download"), window.download_selected),
+            (BatchActionsTexts.tr("Copy NAS paths"), lambda: window.copy_selection("nas")),
+            (BatchActionsTexts.tr("Copy filenames"), lambda: window.copy_selection("name")),
+            (BatchActionsTexts.tr("Selection information"), self.information),
+            (BatchActionsTexts.tr("Clear selection"), window.table.clearSelection),
         ):
             menu.addAction(label, lambda checked=False, callback=callback: callback())
         self.actions.setMenu(menu)
         row.addWidget(self.actions)
-        self.all_button = MenuButton("Vorschauen laden")
-        self.all_button.setAccessibleName("Vorschauen laden")
+        self.all_button = MenuButton(BatchActionsTexts.tr("Load previews"))
+        self.all_button.setAccessibleName(BatchActionsTexts.tr("Load previews"))
         # These commands outlive a popup's contents. QMenu.clear() deletes
         # menu-owned actions even when the controller still holds their wrappers.
         self.preview_menu = None
-        self.selected_preview_action = QAction("Für markierte Treffer", self)
-        self.visible_preview_action = QAction("Für alle angezeigten Treffer", self)
+        self.selected_preview_action = QAction(BatchActionsTexts.tr("For selected results"), self)
+        self.visible_preview_action = QAction(BatchActionsTexts.tr("For all displayed results"), self)
         self.selected_preview_action.triggered.connect(lambda:self.start("preview"))
         self.visible_preview_action.triggered.connect(lambda:self.start("preview", all_results=True))
         self.restore_preview_menu()
         modes = (('', 'compact'), ('', 'tiles_medium'), ('', 'map'))
         self.views = SegmentedGroup(modes, icons={
-            'compact': ('list', 'Details'), 'tiles_medium': ('tiles', 'Kacheln'), 'map': ('map', 'Karte'),
+            'compact': ('list', BatchActionsTexts.tr("Details")), 'tiles_medium': ('tiles', BatchActionsTexts.tr("Tiles")), 'map': ('map', BatchActionsTexts.tr("Map")),
         }, compact=True)
         self.views.currentIndexChanged.connect(lambda _: window.set_result_view(self.views.currentData()))
         actions_layout.addWidget(self.views)
@@ -83,7 +88,7 @@ class BatchActions(QObject):
         progress_row = QHBoxLayout()
         self.progress = ProgressBar(text=True)
         progress_row.addWidget(self.progress, 1)
-        self.cancel_button = Button("Auftrag abbrechen")
+        self.cancel_button = Button(BatchActionsTexts.tr("Cancel job"))
         self.cancel_button.clicked.connect(self.cancel)
         progress_row.addWidget(self.cancel_button)
         panel_layout.addLayout(progress_row)
@@ -135,7 +140,7 @@ class BatchActions(QObject):
         count = len(self.window.table.selectionModel().selectedRows())
         if count != self._selection_count:
             self._selection_count = count
-            self.selection_label.setText(f"{count} ausgewählt")
+            self.selection_label.setText(BatchActionsTexts.tr("%1 selected").replace("%1", str(count)))
             self.selection_bar.setVisible(count > 1)
         states = (
             (self.actions, count > 0),
@@ -146,17 +151,16 @@ class BatchActions(QObject):
         for control, enabled in states:
             if self._enabled_states.get(control) != enabled:
                 self._enabled_states[control] = enabled
-                set_enabled(control, enabled, 'Zuerst passende Treffer auswählen; eine laufende Vorschau abwarten.')
+                set_enabled(control, enabled, BatchActionsTexts.tr("Select eligible results first; wait for any active preview to finish."))
                 if control is self.all_button:
                     control.setToolTip(
-                        "Alle Treffer der vollständig geladenen Suche; aktive Ergebnisfilter werden berücksichtigt. "
-                        "Dateianzahl und Gesamtgröße werden vor dem Bereitstellen bestätigt."
+                        BatchActionsTexts.tr("All results from the fully loaded search, with active result filters applied. File count and total size are confirmed before staging.")
                     )
 
     def complete_search(self):
         w = self.window
         return (w.end_state == "observed" and not w.loading and not w.prefetch_pending
-                and (not hasattr(w, "drive") or not w.drive.running and (not w.drive.enabled or w.drive.available is False or "unvollständig" not in w.drive.status and "+, Suche" not in w.drive.status))
+                and (not hasattr(w, "drive") or not w.drive.running and (not w.drive.enabled or w.drive.available is False or not w.drive.incomplete))
                 and not w.expansion_waiting and not w.expansion_limited
                 and not w.server_warning and w.stalled_offset is None
                 and (not w.search_variants or w.variant_index == len(w.search_variants) - 1))
@@ -179,19 +183,18 @@ class BatchActions(QObject):
             if w.proxy.filters == ResultFilters():
                 reasons = []
                 drive = getattr(w, 'drive', None)
-                if drive is not None and drive.enabled and (drive.running or 'unvollständig' in drive.status
-                                                          or '+, Suche' in drive.status):
-                    reasons.append('Drive ist unvollständig.')
+                if drive is not None and drive.enabled and (drive.running or drive.incomplete):
+                    reasons.append(BatchActionsTexts.tr("Drive results are incomplete."))
                 if w.expansion_waiting or w.expansion_limited:
-                    reasons.append('Ähnliche Begriffe sind noch nicht vollständig geladen.')
+                    reasons.append(BatchActionsTexts.tr("Related terms are still loading."))
                 if w.loading or w.prefetch_pending or w.end_state != 'observed' or not reasons:
-                    reasons.append('Das Nachladen der Treffer ist offen.')
+                    reasons.append(BatchActionsTexts.tr("Loading more results is still pending."))
                 from .message_dialog import MessageDialog, StandardButton
 
                 generation, service = w.query_generation, w.service
-                box = MessageDialog(w, 'Suche noch nicht vollständig geladen', ' '.join(reasons),
+                box = MessageDialog(w, BatchActionsTexts.tr("Search results still loading"), ' '.join(reasons),
                                     StandardButton.Yes | StandardButton.Cancel, StandardButton.Cancel,
-                                    captions={StandardButton.Yes: f'Für die {len(rows)} sichtbaren Treffer laden'})
+                                    captions={StandardButton.Yes: BatchActionsTexts.tr("Load for the %1 visible results").replace("%1", str(len(rows)))})
                 box.exec()
                 accepted = box.chosen == StandardButton.Yes
                 box.deleteLater()
@@ -205,8 +208,8 @@ class BatchActions(QObject):
         self.generation = w.query_generation
         self.service = w.service
         self.scope_label = (
-            "alle derzeit angezeigten Treffer (lokale Ergebnisfilter berücksichtigt)"
-            if all_results else "die markierten Treffer"
+            BatchActionsTexts.tr("all currently displayed results (local result filters applied)")
+            if all_results else BatchActionsTexts.tr("the selected results")
         )
         self.row_index = {}
         for index, (hit, path) in enumerate(w.model.rows):
@@ -217,10 +220,10 @@ class BatchActions(QObject):
         self.panel.show()
         self.progress.show()
         self.progress.setRange(0, len(rows))
-        self.progress.setFormat("%v / %m Dateien geprüft")
+        self.progress.setFormat(BatchActionsTexts.tr("%v / %m files checked"))
         self.progress.setValue(0)
         self.cancel_button.show()
-        self.message.setText("Dateien und Größen werden geprüft; noch keine Bereitstellung …")
+        self.message.setText(BatchActionsTexts.tr("Checking files and sizes; staging has not started yet …"))
         self.update_controls()
         hits = tuple(hit for hit, path in rows)
         self.run("batch_prepare", lambda event, progress: prepare(
@@ -259,7 +262,7 @@ class BatchActions(QObject):
                 self.window.queue_preview()
                 return
             self.progress.setRange(0, len(value.items))
-            self.progress.setFormat("%v / %m Dateien bearbeitet")
+            self.progress.setFormat(BatchActionsTexts.tr("%v / %m files processed"))
             self.progress.setValue(0)
             network = {'drive-download': 'online', 'online-open': 'online', 'smb-open': 'smb'}
             in_scope = tuple(item for item in value.items if item.request in tuple(network)
@@ -297,9 +300,9 @@ class BatchActions(QObject):
                             self.message.setText(str(error))
                             self.window.drive.show_error(str(error))
                             return
-                        self.message.setText('Gewählte Dateien in File Station geöffnet.')
+                        self.message.setText(BatchActionsTexts.tr("Selected files opened in File Station."))
                     else:
-                        self.message.setText('Dateiaktion abgebrochen.')
+                        self.message.setText(BatchActionsTexts.tr("File action canceled."))
                     self.window.status.setText(self.message.text())
                     self.window.status.show()
                     return
@@ -308,13 +311,13 @@ class BatchActions(QObject):
         item = self.plan.items[self.position]
         path, preview = value
         if item.request=='file-station':
-            self.window.status.setText('Ordner ist nicht als Laufwerk verbunden, in File Station geöffnet.');self.window.status.show()
+            self.window.status.setText(BatchActionsTexts.tr("The folder has no mapped drive, so it was opened in File Station."));self.window.status.show()
         self.succeeded += 1
         if self.plan.operation == 'download':
             from pathlib import Path
             self.window.files.last_download = Path(preview)
             self.window.files.show_folder.show()
-            self.window.status.setText(f'{self.succeeded} Dateien gespeichert')
+            self.window.status.setText(BatchActionsTexts.tr("%1 files saved").replace("%1", str(self.succeeded)))
             self.window.status.show()
             preview = None
         self.update_path(item.hit, path)
@@ -343,7 +346,7 @@ class BatchActions(QObject):
         if self.position >= len(self.plan.items):
             self.finish()
             return
-        self.message.setText(f"{self.position} von {len(self.plan.items)} bearbeitet · {self.errors} fehlgeschlagen. Nächste Datei wird bearbeitet …")
+        self.message.setText(BatchActionsTexts.tr("%1 of %2 processed · %3 failed. Processing the next file …").replace("%3", str(self.errors)).replace("%2", str(len(self.plan.items))).replace("%1", str(self.position)))
         item, operation, service = self.plan.items[self.position], self.plan.operation, self.service
         make_space = self.plan.space is not None and self.plan.space.needs_confirmation
         self.run("batch_item", lambda event, progress: execute(service, item, operation, event, make_space=make_space))
@@ -357,7 +360,7 @@ class BatchActions(QObject):
             self.cancel()
             self.message.setText(text)
             if expired:
-                self.window.set_connection_status("Sitzung abgelaufen")
+                self.window.set_connection_status('expired')
             return
         self.errors += 1
         self.last_error = text
@@ -371,8 +374,7 @@ class BatchActions(QObject):
         self.active = False
         self.progress.hide()
         self.cancel_button.hide()
-        self.message.setText(f"Auftrag abgeschlossen: {self.succeeded} erfolgreich · {self.errors} fehlgeschlagen · "
-                             f"{plan.local} bereits lokal · {plan.skipped} übersprungen · {plan.duplicates} doppelt."
+        self.message.setText(BatchActionsTexts.tr("Job complete: %1 successful · %2 failed · %3 already local · %4 skipped · %5 duplicates.").replace("%5", str(plan.duplicates)).replace("%4", str(plan.skipped)).replace("%3", str(plan.local)).replace("%2", str(self.errors)).replace("%1", str(self.succeeded))
                              + ("\nLetzter Fehler: " + self.last_error if self.last_error else ""))
         self.plan = None
         self.service = None
@@ -393,9 +395,9 @@ class BatchActions(QObject):
         self.row_index = {}
         self.progress.hide()
         self.cancel_button.hide()
-        self.message.setText(f"Auftrag abgebrochen: {self.succeeded} erfolgreich, {self.errors} fehlgeschlagen. "
-                             + ("Eine Bereitstellung durch Windows kann weiterlaufen." if self.window.demo else
-                              "Eigene Übertragungen werden ohne weitere Verbraucher abgebrochen; gemeinsame Aufträge stehen unter Downloads."))
+        self.message.setText(BatchActionsTexts.tr("Job canceled: %1 successful, %2 failed. ").replace("%2", str(self.errors)).replace("%1", str(self.succeeded))
+                             + (BatchActionsTexts.tr("Windows may continue staging the files.") if self.window.demo else
+                              BatchActionsTexts.tr("Transfers with no other consumers are canceled; shared jobs are listed under Downloads.")))
         self.update_controls()
 
     def invalidate(self, *args):
@@ -406,7 +408,5 @@ class BatchActions(QObject):
         rows = self.window.selected_rows()
         files = [hit for hit, path in rows if not hit.is_dir]
         unknown = sum(hit.size is None for hit in files)
-        MessageBox.information(self.window, "Auswahlinformationen",
-            f"{len(files)} Dateien · {len(rows) - len(files)} Ordner\n"
-            f"Bekannte Dateigröße: {byte_label(sum(hit.size or 0 for hit in files))}\n"
-            f"{unknown} Dateigrößen unbekannt.")
+        MessageBox.information(self.window, BatchActionsTexts.tr("Selection information"),
+            BatchActionsTexts.tr("%1 files · %2 folders\nKnown file size: %3\n%4 file sizes unknown.").replace("%4", str(unknown)).replace("%3", str(byte_label(sum(hit.size or 0 for hit in files)))).replace("%2", str(len(rows) - len(files))).replace("%1", str(len(files))))

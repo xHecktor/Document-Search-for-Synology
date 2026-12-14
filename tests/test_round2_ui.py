@@ -162,7 +162,7 @@ class Round2UiTests(unittest.TestCase):
         QTest.mouseClick(self.chips()[1].label, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.ControlModifier)
         QTest.mouseClick(self.window.chip_bar.group_button, Qt.MouseButton.LeftButton)
         self.assertIsNone(self.window.proxy.nas_predicate)
-        self.assertEqual(self.window.search_button.text(), "Neu suchen" if self.window.search_bar.compact else "Suche aktualisieren")
+        self.assertEqual(self.window.search_button.text(), 'Search again' if self.window.search_bar.compact else 'Update search')
 
     def test_results_heading_and_status_do_not_repeat_sentence_as_tooltip(self):
         self.window.nas_filters.add(PDF)
@@ -171,13 +171,13 @@ class Round2UiTests(unittest.TestCase):
         QTest.mouseClick(self.window.search_button, Qt.MouseButton.LeftButton)
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending, 30)
         heading = self.window.results_heading.text()
-        self.assertEqual(heading, "Suchergebnisse")
-        self.assertIn("Geladen: 1", self.window.result_status.summary.text())
-        self.assertIn("Angezeigt: 1", self.window.result_status.summary.text())
+        self.assertEqual(heading, "Search results")
+        presentation = self.window.count_presentation()
+        self.assertEqual((presentation.loaded, presentation.visible), (1, 1))
         self.assertFalse(self.window.results_heading.toolTip())
         self.assertIn("Endung pdf",self.window.search_bar.sentence)
         self.assertFalse(self.window.total.toolTip())
-        self.assertEqual(self.window.filter_button.text(), "Trefferfilter")
+        self.assertEqual(self.window.filter_button.text(), "Result filters")
 
     def test_dateityp_with_synology_category_via_add_filter(self):
         bar = self.window.chip_bar
@@ -249,7 +249,7 @@ class Round2UiTests(unittest.TestCase):
         QTest.mouseClick(self.window.example_buttons["pdf2024"], Qt.MouseButton.LeftButton)
         self.assertEqual(len(self.window.nas_filters.extra_criteria), 2)
         QTest.mouseClick(self.window.example_buttons["word"], Qt.MouseButton.LeftButton)
-        self.assertEqual(self.window.search_input.text(), "Rechnung")
+        self.assertEqual(self.window.search_input.text(), "Invoice")
         self.assertEqual(len(self.transport.requests), before)
         self.transport.responses = [page([hit()])]
         QTest.mouseClick(self.window.search_button, Qt.MouseButton.LeftButton)

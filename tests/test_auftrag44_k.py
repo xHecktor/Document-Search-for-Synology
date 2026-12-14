@@ -13,7 +13,7 @@ from document_search.ui.results_model import ResultsModel, ResultsProxy, SECTION
 from document_search.ui.sort_menu import SortMenu
 from PySide6.QtCore import QPoint, QSettings
 from PySide6.QtWidgets import QMenu, QWidget
-from document_search.ui.main.workspace_view import ABORTED_TITLE, ABORTED_TEXT
+from document_search.ui.main.workspace_view import aborted_title, aborted_text
 from tests import test_ui as fixture
 from tests.test_auftrag14_suchabbruch import result
 
@@ -71,8 +71,8 @@ class AbortedEmptyAreaTests(unittest.TestCase):
         self.app.processEvents()
         notice = w.connection_notice
         self.assertIs(notice.body_stack.currentWidget(), notice.empty_scroll)
-        self.assertEqual(self.empty_texts(), (ABORTED_TITLE, ABORTED_TEXT))
-        self.assertNotIn('Keine Treffer', ' '.join(self.empty_texts()))
+        self.assertEqual(self.empty_texts(), (aborted_title(), aborted_text()))
+        self.assertNotIn('No results', ' '.join(self.empty_texts()))
         self.assertNotIn('Keine Dokumente', ' '.join(self.empty_texts()))
 
     def test_new_search_after_abort_shows_normal_zero_hit_text(self):
@@ -86,7 +86,7 @@ class AbortedEmptyAreaTests(unittest.TestCase):
             w.start_search()
             self.wait(lambda: not w.search_running() and w.end_state == 'observed')
         self.app.processEvents()
-        self.assertEqual(self.empty_texts()[0], 'Keine Treffer')
+        self.assertEqual(self.empty_texts()[0], 'No results')
 
 
 
@@ -314,7 +314,7 @@ class PhotosOnlyHitTests(unittest.TestCase):
         self.assertEqual(dict(personal.metadata).get('Besitzer'), 'synthetisch')
         self.assertNotIn('Besitzer', dict(shared.metadata))
         model = ResultsModel()
-        owner = ResultsModel.HEADERS.index('Besitzer')
+        owner = ResultsModel.COLUMNS.index('owner')
         self.assertEqual(model.format_cell(personal, None, owner, False), 'synthetisch')
         self.assertEqual(model.format_cell(shared, None, owner, False), '—')
         self.assertEqual(model.format_cell(shared, None, 6, False), 'Online only')
@@ -387,13 +387,13 @@ class TestlaufStepTests(unittest.TestCase):
 
     def test_aborted_empty_area(self):
         values = self.run_action('k_abbruch_leer')['abbruch_leer']
-        self.assertEqual(values['titel'], ABORTED_TITLE)
+        self.assertEqual(values['titel'], aborted_title())
         self.assertTrue(values['leerer_bereich'])
 
     def test_third_click(self):
         states = self.run_action('k_dritter_klick')['dritter_klick']
         self.assertEqual([s['spalte'] for s in states], [0, 0, -1])
-        self.assertEqual(states[-1]['menue'], 'Relevanz')
+        self.assertEqual(states[-1]['menue'], 'Relevance')
 
     def test_mapping_hint(self):
         self.assertIn('Freigabe „photo“', self.run_action('k_hinweis_zuordnung')['hinweis_zuordnung'])

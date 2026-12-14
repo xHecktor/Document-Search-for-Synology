@@ -7,7 +7,7 @@ from .icons import result_icon_spec, section_icon
 from .result_paint_metrics import measure
 from .result_load_metrics import measure_load
 
-from PySide6.QtCore import Signal, QSize, QAbstractTableModel, QModelIndex, Qt, QLocale, QAbstractProxyModel
+from PySide6.QtCore import QObject, Signal, QSize, QAbstractTableModel, QModelIndex, Qt, QLocale, QAbstractProxyModel
 from PySide6.QtGui import QFont, QIcon
 from ..search.result_filters import ResultFilters, is_recycle
 from ..search.models import META_FIELDS
@@ -25,6 +25,10 @@ from .results_filter_proxy import FilteredResultsProxy, ResultSortKeys, SORT_ROL
 SECTION_ROLE = PATH_ROLE + 1
 SPELLING_SECTION = 'schreibweisen'
 CONTENT_SPELLING_SECTION = 'schreibweisen_inhalt'  # Abnahme S-e, Punkt 6
+
+class ResultsModelTexts(QObject):
+    pass
+
 RELEVANCE_COLUMNS = (-1, 5)
 LABEL_COLORS_ROLE = SECTION_ROLE + 1
 FILE_KIND_ROLE = LABEL_COLORS_ROLE + 1
@@ -50,9 +54,10 @@ class ResultsProxy(QAbstractProxyModel):
         # Abnahme S-d, Punkt 6: Schreibweisen im Dateinamen als erster Abschnitt, nur nach Relevanz.
         self.spellings = False
         self.section_minimum = set()  # Abnahme S-e, Punkt 9: Abschnitte mit „mindestens“ vor der Zahl
-        self.section_titles = {SPELLING_SECTION: "Schreibweisen im Dateinamen", CONTENT_SPELLING_SECTION: "Schreibweisen im Inhalt", "universal": "Deine Dateien", "drive": "Für mich freigegeben",
-                               "photos": "Fotos", "papierkorb": "Papierkorb"}
+        self.section_titles = {SPELLING_SECTION: ResultsModelTexts.tr("Spellings in filenames"), CONTENT_SPELLING_SECTION: ResultsModelTexts.tr("Spellings in content"), "universal": ResultsModelTexts.tr("Your files"), "drive": ResultsModelTexts.tr("Shared with me"),
+                               "photos": ResultsModelTexts.tr("Photos"), "papierkorb": ResultsModelTexts.tr("Recycle bin")}
         self.section_status = {}
+        self.open_sections = None
         self.collapsed = set()
         self.labels = {}
         self.entries = []
@@ -179,7 +184,7 @@ class ResultsProxy(QAbstractProxyModel):
         entries = []
         for key in self.section_titles:
             group = groups[key]
-            if section_visible(len(group), self.section_status.get(key)):
+            if self.shows_section(key, len(group)):
                 entries.append(key)
                 if key not in self.collapsed:
                     entries.extend(group)
@@ -364,14 +369,20 @@ class ResultsProxy(QAbstractProxyModel):
         """Hits remaining after filters, independent of collapsed sections."""
         return sum(self.filtered_counts.values())
 
+    def shows_section(self, key, count):
+        if self.open_sections is None:
+            return section_visible(count, self.section_status.get(key))
+        return bool(count) or key in self.open_sections
+
     @measure_load('abschnitte')
-    def set_sections(self, enabled, statuses=None, *, titles=None):
+    def set_sections(self, enabled, statuses=None, *, titles=None, open_sections=None):
         previous_statuses = self.section_status
         changed_titles = {key for key, title in (titles or {}).items() if self.section_titles[key] != title}
         if changed_titles:
             self.section_titles.update(titles)
         if statuses is not None:
             self.section_status = dict(statuses)
+            self.open_sections = None if open_sections is None else frozenset(open_sections)
         if self.sections != enabled:
             self.sections = enabled
             if enabled and self.insert_section_headers():
@@ -388,7 +399,7 @@ class ResultsProxy(QAbstractProxyModel):
             row = headers.get(key)
             if row is not None:
                 row += shift
-            wanted = section_visible(self.filtered_counts.get(key, 0), self.section_status.get(key))
+            wanted = self.shows_section(key, self.filtered_counts.get(key, 0))
             if wanted and row is None:
                 following = sections[index + 1:]
                 end = next((headers[section] + shift for section in following if section in headers), len(self.entries))
@@ -415,7 +426,7 @@ class ResultsProxy(QAbstractProxyModel):
             return False
         offset = 0
         for key, count in zip(ordered_sections, counts):
-            if section_visible(count, self.section_status.get(key)):
+            if self.shows_section(key, count):
                 self.insert_entries(offset, [key])
                 offset += 1
             offset += count
@@ -538,44 +549,26 @@ class ResultsProxy(QAbstractProxyModel):
 
 class ResultsModel(ResultCellFormatting, QAbstractTableModel):
     photoPairsChanged = Signal()
-    HEADERS = [
-        "Dateiname",
-        "Typ",
-        "Speicherort",
-        "Größe",
-        "Geändert",
-        "Relevanz",
-        "Öffnen über",
-        "Trefferquelle",
-        "Erstellungsdatum",
-        "Besitzer",
-        "Autor",
-    ]
-
-    EXTRA_HEADERS = tuple(label for label in META_FIELDS.values()
-                          if label not in {"Erstellt", "Besitzer", "Autor"})
-    HEADERS = HEADERS + list(EXTRA_HEADERS) + ["Gefunden über", "Konto"]
-    VARIANT_COLUMN = len(HEADERS) - 2
-    ACCOUNT_COLUMN = len(HEADERS) - 1
-    related_enabled=False
-    variant_names={}
+    BASE_COLUMNS = ('filename', 'type', 'location', 'size', 'modified', 'relevance', 'route', 'source', 'created', 'owner', 'author')
+    EXTRA_FIELDS = tuple(field for field, key in META_FIELDS.items()
+                         if key not in {"Erstellt", "Besitzer", "Autor"})
+    COLUMNS = BASE_COLUMNS + EXTRA_FIELDS + ("variant", "account")
+    VARIANT_COLUMN = COLUMNS.index("variant")
+    ACCOUNT_COLUMN = COLUMNS.index("account")
+    related_enabled = False
+    variant_names = {}
     NUMERIC = {"Jahr", "Dauer (Sekunden)", "ISO", "Blende", "Belichtungszeit",
-               "Breite", "Höhe", "Audio-Abtastrate",
-               "Bewertung", "Audiobitrate", "Videobitrate"}
+                   "Breite", "Höhe", "Audio-Abtastrate",
+                   "Bewertung", "Audiobitrate", "Videobitrate"}
     PHOTO = {"Kamera", "Kameramodell", "ISO", "Blende", "Belichtungszeit",
-             "Breite", "Höhe"}
+                 "Breite", "Höhe"}
     MEDIA = {"Album", "Jahr", "Genre", "Dauer (Sekunden)", "Komponist",
-             "Audio-Abtastrate", "Audiobitrate", "Videobitrate", "Codec"}
-
-    @classmethod
-    def column_category(cls, column):
-        name = cls.HEADERS[column]
-        return ("Foto" if name in cls.PHOTO else "Audio und Video" if name in cls.MEDIA
-                else "Dokumente und Verwaltung" if column >= 11 else "Allgemein")
+                 "Audio-Abtastrate", "Audiobitrate", "Videobitrate", "Codec"}
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.rows = []
+        self._headers = self.headers()
         self.merging_rows = False
         self.row_positions = {}
         self.photo_file_positions = {}
@@ -610,12 +603,12 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         return 0 if parent.isValid() else len(self.rows)
 
     def columnCount(self, parent=QModelIndex()):
-        return 0 if parent.isValid() else len(self.HEADERS)
+        return 0 if parent.isValid() else len(self.COLUMNS)
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
         if role == Qt.ItemDataRole.DisplayRole:
             return (
-                self.HEADERS[section]
+                self._headers[section]
                 if orientation == Qt.Orientation.Horizontal
                 else section + 1
             )
@@ -746,7 +739,7 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
 
     @measure("cell_ms")
     def row_data(self, row, column, role):
-        if not 0 <= row < len(self.rows) or not 0 <= column < len(self.HEADERS):
+        if not 0 <= row < len(self.rows) or not 0 <= column < len(self.COLUMNS):
             return None
         if role == DISPLAY_ROLE and column < self.VARIANT_COLUMN:
             cells = self._cell_values.get(row)

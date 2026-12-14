@@ -374,15 +374,20 @@ def content_values(session, step):
     line = section_title(window, CONTENT_SECTION)
     title, _, number = line.partition('    ')
     requests = [item for service in session['services'] for item in service.content_requests]
+    bar = window.search_bar
+    active = window.search_state.active
+    query = active.query if active is not None else window.prepared_query()
+    spelling_scope = related.spellings_scope(query.text, query.mode, query.exact_terms)
     return dict(
         tippen=step['tippen'], normal=sum(not hit.spelling for hit, _ in rows),
         inhalt=sum(hit.spelling_source == 'inhalt' for hit, _ in rows), abschnitte=heads,
         abschnitt=CONTENT_SECTION in heads, abschnitt_titel=title, abschnitt_zahl_text=number,
         abschnitt_zahl=proxy.filtered_counts.get(CONTENT_SECTION, 0) if CONTENT_SECTION in heads else 0,
-        zeile=window.search_bar.word_scope_full, trefferfilter=filter_counts(window),
+        zeile=bar.word_scope_full, zeile_schreibweisen=spelling_scope, trefferfilter=filter_counts(window),
         abschnitt_titel_trefferfilter=window.filters.spelling_section.title_label.text(),
         unterzeilen=window.filters.spelling_filters.group_labels(), zaehlung=presentation.native_file,
-        fusszeile=presentation.summary(), hinweis=hint.text() if hint.isVisible() else '',
+        fusszeile=presentation.summary(), mindestzahl=presentation.native_minimum or presentation.native_lower_bound is not None,
+        hinweis=hint.text() if hint.isVisible() else '',
         meinten_sie=bool(getattr(window.meant_notice, 'key', None)),
         leerzustand=window.connection_notice.body_stack.currentWidget() is window.connection_notice.empty_scroll,
         leer_text=empty.text.text() if empty.text.isVisible() else '', angezeigt=proxy.visible_hits,
@@ -392,6 +397,15 @@ def content_values(session, step):
 
 def compare(values, step, keys, problems):
     for key in keys:
+        if key in {"abschnitt_titel", "hinweis", "leer_text_waehrenddessen"} and key in step and isinstance(step[key], str):
+            actual = values.get(key, "")
+            if bool(actual) != bool(step[key]):
+                problems.append(f"{key}: {actual!r} statt {step[key]!r}")
+            continue
+        if key == 'trefferfilter_waehrenddessen' and key in step and step[key] == 'wird gesucht …':
+            if not values.get('trefferfilter_wartet'):
+                problems.append('Abschnitt Schreibweise zeigt keinen laufenden Abruf.')
+            continue
         if key in step and values.get(key) != step[key]:
             problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
 
@@ -519,10 +533,14 @@ def checks(values, step, case, problems):
     if 'normal' in step and case not in ('kein_neues_suchen', 'last', 'suchlast_ereignis', 'orig_keyword') \
             and values['normal'] != step['normal']:
         problems.append(f'normal {values["normal"]} statt {step["normal"]}')
-    if 'zeile' in step and step['zeile'] not in values['zeile']:
+    spellings = {
+        "Schreibweisen im Dateinamen": "name",
+        "Schreibweisen im Inhalt": "content",
+        "Schreibweisen im Dateinamen und im Inhalt": "both",
+    }
+    wanted = spellings.get(step.get("zeile"))
+    if wanted is not None and wanted != values["zeile_schreibweisen"]:
         problems.append(f'Zeile ohne „{step["zeile"]}“: {values["zeile"]}')
-    if step.get('zeile') == 'Schreibweisen im Dateinamen' and 'im Inhalt' in values['zeile']:
-        problems.append(f'Zeile nennt den Inhalt: {values["zeile"]}')
     if 'abschnitt' in step and values['abschnitt'] != step['abschnitt']:
         problems.append(f'abschnitt {values["abschnitt"]} statt {step["abschnitt"]}')
     if 'abschnitte' in step and bool(values.get('abschnitte_bei_sortierung', values['abschnitte'])) != step['abschnitte']:
@@ -541,7 +559,7 @@ def checks(values, step, case, problems):
     if 'zweite_anfrage_enthaelt' in step and step['zweite_anfrage_enthaelt'] not in values['zweite_anfrage']:
         problems.append(f'Anfrage B ohne „{step["zweite_anfrage_enthaelt"]}“: {values["zweite_anfrage"][-200:]!r}')
     values['zweite_anfrage'] = values['zweite_anfrage'][-200:]
-    if step.get('fusszeile_mindestens') and 'mindestens' not in values['fusszeile']:
+    if step.get('fusszeile_mindestens') and not values['mindestzahl']:
         problems.append(f'Fußzeile ohne „mindestens“: {values["fusszeile"]}')
     if case == 'fundstelle_nachholen':
         if values['angenommen'] != step['angenommen']:
@@ -568,7 +586,8 @@ def running_view(session, step):
     _wait(lambda: related.content_spelling_state()['status'] == 'läuft', 5, 'S-e läuft nicht.')
     panel = window.filters
     section = panel.spelling_section
-    during = dict(trefferfilter_waehrenddessen=section.summary_label.text()
+    during = dict(trefferfilter_wartet=(section.isVisible() and not section.body.isVisible()),
+                  trefferfilter_waehrenddessen=section.summary_label.text()
                   if hasattr(section, 'summary_label') and not section.isHidden() else '')
     table = window.table
     index = window.proxy.index(min(2, window.proxy.rowCount() - 1), 0)

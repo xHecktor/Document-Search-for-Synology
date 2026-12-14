@@ -10,6 +10,12 @@ from ...config.accounts import NAS_FIELDS, Account, account_id, account_abbrevia
 from ...errors import ConfigurationError, SearchError
 from ..kit import AccountButton, CheckBox, Hint, DecisionDialog, StatusLine, icons, menu_row, tokens
 from ..message_dialog import MessageBox
+from .connection import connection_presentation, session_code
+
+
+
+class AccountsTexts(QObject):
+    pass
 
 
 class AccountControls(QObject):
@@ -31,11 +37,11 @@ class AccountControls(QObject):
         config = self.runtime.config.with_account_settings()
         account = next((item for item in config.accounts if item.id == config.account_id), None)
         if account is None:
-            self.button.set_account('Kein NAS-Konto', 'grau')
-            self.button.setToolTip(self.window.connection.presentation.text if self.runtime.demo else 'Kein NAS-Konto')
+            self.button.set_account(AccountsTexts.tr("No NAS account"), 'grau')
+            self.button.setToolTip(self.window.connection.presentation.text if self.runtime.demo else AccountsTexts.tr("No NAS account"))
         else:
             self.button.set_account(account.name, account.color)
-            self.button.setToolTip(f'{account.name} · {self.state(account)}')
+            self.button.setToolTip(AccountsTexts.tr("%1 · %2").replace("%2", self.account_connection(account).text).replace("%1", account.name))
         state = self.window.connection.controls.button.state
         self.button.set_status('warning' if account is not None and account.account_disabled else state)
         if self._result_accounts != config.accounts:
@@ -46,31 +52,32 @@ class AccountControls(QObject):
             self._result_accounts = config.accounts
             self.window.filters.set_accounts(config.accounts)
             self.window.model.accounts = tuple((item.id, item.name, item.color) for item in config.accounts)
-            column = self.window.model.HEADERS.index('Konto')
+            column = self.window.model.ACCOUNT_COLUMN
             self.window.result_columns.set_visible(column, len(config.accounts) > 1)
 
-    def state(self, account):
+    def account_connection(self, account):
         if account.account_disabled:
-            return 'Deaktiviert'
+            return connection_presentation("disabled")
         if account.id == self.runtime.config.account_id:
-            return self.window.connection.presentation.text
+            return self.window.connection.presentation
         service = self.runtime.account_services.get(account.id)
-        if service is not None and hasattr(service, 'sessions'):
-            return service.sessions().state
-        return 'Bei Bedarf verbinden'
+        if service is not None and hasattr(service, "sessions"):
+            return connection_presentation(session_code(service.sessions()))
+        return connection_presentation("on_demand")
 
     def populate(self, menu):
         menu.clear()
         config = self.runtime.config.with_account_settings()
         for account in config.accounts:
-            raw = self.state(account)
+            presentation = self.account_connection(account)
             active = account.id == config.account_id and not account.account_disabled
-            connected = raw.startswith('Verbunden')
-            failed = raw == 'Kennwort abgelehnt'
-            status = ('angemeldet' if connected else 'deaktiviert' if account.account_disabled
-                      else raw if failed else 'Anmeldung erforderlich')
+            connected = presentation.connected
+            failed = presentation.code == "password_rejected"
+            status = (AccountsTexts.tr("signed in") if connected else
+                      AccountsTexts.tr("disabled") if account.account_disabled else
+                      presentation.text if failed else connection_presentation("signed_out").text)
             tone = 'ready' if connected else 'error' if failed else 'neutral'
-            title = StatusLine(tone, account.name, '· ' + status, menu)
+            title = StatusLine(tone, account.name, detail='· ' + status, parent=menu)
             title.dot.hide()
             icon = Hint(parent=title)
             size = tokens.DOT_SIZE + 4
@@ -78,27 +85,27 @@ class AccountControls(QObject):
             title.layout().insertWidget(0, icon)
             title.set_detail_tone(tone)
             menu_row(menu, title)
-            switch = menu.addAction('Aktiv' if active else 'Aktivieren',
+            switch = menu.addAction(AccountsTexts.tr("Active") if active else AccountsTexts.tr("Activate"),
                                     lambda checked=False, identifier=account.id: self.activate(identifier))
             switch.setCheckable(active)
             switch.setChecked(active)
             switch.setEnabled(not active)
             if not account.account_disabled:
-                menu.addAction('Neu anmelden …' if connected or failed else 'Anmelden …',
+                menu.addAction(AccountsTexts.tr("Sign in again …") if connected or failed else AccountsTexts.tr("Sign in …"),
                                lambda checked=False, identifier=account.id: self.login(identifier))
                 if connected:
-                    menu.addAction('Abmelden', lambda checked=False, identifier=account.id: self.logout(identifier))
-                    menu.addAction('Sitzung prüfen',
+                    menu.addAction(AccountsTexts.tr("Sign out"), lambda checked=False, identifier=account.id: self.logout(identifier))
+                    menu.addAction(AccountsTexts.tr("Check session"),
                                    lambda checked=False, identifier=account.id: self.check_session(identifier))
             menu.addSeparator()
-        search_all = CheckBox('Alle Konten durchsuchen', menu)
+        search_all = CheckBox(AccountsTexts.tr("Search all accounts"), menu)
         search_all.setEnabled(sum(not account.account_disabled for account in config.accounts) > 1)
         search_all.setChecked(self.runtime.search_all_accounts)
         search_all.toggled.connect(self.set_search_all)
         checkbox = QWidgetAction(menu)
         checkbox.setDefaultWidget(search_all)
         menu.addAction(checkbox)
-        menu.addAction('Konten verwalten …', lambda: self.window.edit_settings('accounts'))
+        menu.addAction(AccountsTexts.tr("Manage accounts …"), lambda: self.window.edit_settings('accounts'))
 
     def startup(self):
         from ..workers import Task
@@ -115,7 +122,7 @@ class AccountControls(QObject):
                 if check is None:
                     return main.check_session(cancelled)
                 if not check(cancelled):
-                    if main.sessions().state == 'Kennwort abgelehnt':
+                    if session_code(main.sessions()) == 'password_rejected':
                         raise SearchError('Kennwort abgelehnt')
                     raise SessionExpired()
                 return True
@@ -148,7 +155,7 @@ class AccountControls(QObject):
 
     def block_pending_action(self):
         if self.window._tasks.action_id is not None:
-            self.window.status.setText('Die laufende Verbindungsaktion zuerst abschließen.')
+            self.window.status.setText(AccountsTexts.tr("Finish the current connection action first."))
             self.window.status.show()
             return True
         return False
@@ -179,7 +186,7 @@ class AccountControls(QObject):
             if other is not None:
                 self.switch(other.id)
             else:
-                self.window.set_connection_status('Anmeldung erforderlich')
+                self.window.set_connection_status('signed_out')
         event('account_disabled' if disabled else 'account_enabled', name=account_abbreviation(identifier))
         return identifier
 
@@ -210,7 +217,7 @@ class AccountControls(QObject):
         try:
             config = self.runtime.config.for_account(identifier)
             if config.account_disabled:
-                raise ConfigurationError('Das NAS-Konto ist deaktiviert.')
+                raise ConfigurationError(AccountsTexts.tr("The NAS account is disabled."))
             service = self.runtime.service_for_account(identifier)
             self.use(config, service)
         except (OSError, SearchError) as error:
@@ -250,14 +257,14 @@ class AccountControls(QObject):
         window._search_progress.server_warning = False
         window.model.clear()
         window.clear_preview()
-        window.total.setText('0 Treffer')
+        window.total.setText(AccountsTexts.tr("0 results"))
         if not same_nas:
             window.network_location.invalidate()
             window.load_operator_status()
         window.connection.keepalive_last = 0
         window.connection.last_connection_check = None
         window.connection.reauth_pending = False
-        window.set_connection_status('Anmeldung erforderlich')
+        window.set_connection_status('signed_out')
         self.refresh()
         if hasattr(service, 'vault') and service.vault().session() is not None:
             window.connection.confirm_success()
@@ -273,7 +280,7 @@ class AccountControls(QObject):
 
         def ready(_):
             if service is self.runtime.service:
-                window.set_connection_status('Anmeldung erforderlich')
+                window.set_connection_status('signed_out')
             self.refresh()
 
         window.drive.action('account_logout', lambda _event: service.logout(), ready)
@@ -297,7 +304,7 @@ class AccountControls(QObject):
         account = Account.from_config(config, name=name, color=color)
         identity = account_id(account.dsm_url, account.username)
         if any(item.id != identifier and account_id(item.dsm_url, item.username) == identity for item in current.accounts):
-            raise ConfigurationError('Dieses NAS-Konto ist bereits eingerichtet.')
+            raise ConfigurationError(AccountsTexts.tr("This NAS account is already configured."))
         records = tuple(account if item.id == identifier else item for item in current.accounts)
         if not identifier:
             records += (account,)
@@ -327,8 +334,8 @@ class AccountControls(QObject):
         self.save(replace(self.runtime.config.with_account_settings(), main_account_id=identifier))
 
     def use_standard_profile(self, identifier):
-        if MessageBox.question(self.window, 'Standardprofil zuordnen',
-                               'Standardprofil diesem Konto zuordnen? Danach im Browser erneut bei DSM anmelden.',
+        if MessageBox.question(self.window, AccountsTexts.tr("Assign default profile"),
+                               AccountsTexts.tr("Assign the default profile to this account? Then sign in to DSM again in the browser."),
                                MessageBox.StandardButton.Yes | MessageBox.StandardButton.No,
                                MessageBox.StandardButton.No) == MessageBox.StandardButton.Yes:
             self.save(replace(self.runtime.config.with_account_settings(),
@@ -339,10 +346,10 @@ class AccountControls(QObject):
         current = self.runtime.config.with_account_settings()
         remaining = tuple(account for account in current.accounts if account.id != identifier)
         if not remaining:
-            raise ConfigurationError('Das letzte NAS-Konto kann nicht entfernt werden.')
+            raise ConfigurationError(AccountsTexts.tr("The last NAS account cannot be removed."))
         self.check_removal()
-        if MessageBox.question(window, 'Konto entfernen',
-                               'Gespeicherte Anmeldung, Verlauf, Zwischenspeicher und App-Browserprofile dieses Kontos löschen?',
+        if MessageBox.question(window, AccountsTexts.tr("Remove account"),
+                               AccountsTexts.tr("Delete this account’s saved sign-in, history, cache and in-app browser profiles?"),
                                MessageBox.StandardButton.Yes | MessageBox.StandardButton.No,
                                MessageBox.StandardButton.No) != MessageBox.StandardButton.Yes:
             return False
@@ -352,7 +359,7 @@ class AccountControls(QObject):
         window = self.window
         audit = window._dialogs.pdf_audit_dialog
         if window.transfers.busy or (audit is not None and audit.worker) or self.block_pending_action():
-            raise ConfigurationError('Übertragungen, OCR und Verbindungsaktionen vor dem Entfernen abschließen.')
+            raise ConfigurationError(AccountsTexts.tr("Finish transfers, OCR and connection actions before removing the account."))
 
     def remove_nas(self, address, parent=None):
         current = self.runtime.config.with_account_settings()
@@ -361,15 +368,14 @@ class AccountControls(QObject):
             return False
         remaining = tuple(account for account in current.accounts if account.dsm_url != address)
         if not remaining:
-            raise ConfigurationError('Die letzte NAS kann nicht entfernt werden.')
+            raise ConfigurationError(AccountsTexts.tr("The last NAS cannot be removed."))
         self.check_removal()
         removed = {account.id for account in accounts}
-        dialog = DecisionDialog('NAS entfernen',
-            'Die NAS und die gespeicherten Daten folgender Konten werden entfernt:\n'
-            + '\n'.join(account.name for account in accounts), parent or self.window, accept='NAS entfernen')
+        dialog = DecisionDialog(AccountsTexts.tr("Remove NAS"),
+            AccountsTexts.tr("The NAS and the saved data for these accounts will be removed:\n%1").replace("%1", "\n".join(account.name for account in accounts)), parent or self.window, accept=AccountsTexts.tr("Remove NAS"))
         main = current.main_account_id
         if main in removed:
-            replacement = dialog.section('Neues Hauptkonto')
+            replacement = dialog.section(AccountsTexts.tr("New primary account"))
             replacement.choice('main', [(account.id, account.name, (), ()) for account in remaining])
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         if accepted and main in removed:
@@ -379,7 +385,7 @@ class AccountControls(QObject):
             return False
         # Account actions can finish while the modal confirmation is open.
         if self.runtime.config.with_account_settings() != current:
-            raise ConfigurationError('Die Konten haben sich geändert. Auswahl erneut prüfen.')
+            raise ConfigurationError(AccountsTexts.tr("The accounts have changed. Check the selection again."))
         self.check_removal()
         return self.remove_accounts(current, removed, remaining, main=main)
 
@@ -393,7 +399,7 @@ class AccountControls(QObject):
             self.window.filters.set_search_accounts(())
             window.model.clear()
             window.clear_preview()
-            window.total.setText('0 Treffer')
+            window.total.setText(AccountsTexts.tr("0 results"))
         for account in current.accounts:
             if account.id in identifiers:
                 self.clear_account_data(current, account.id)
@@ -431,7 +437,7 @@ class AccountControls(QObject):
             store = service.storage()
             for entry in store.entries(verify=False):
                 if not store.remove(entry['key'], expected_generation=entry_version(entry), verify_legacy=False):
-                    raise ConfigurationError('Ein Cache-Eintrag ist in Benutzung. Konto später entfernen.')
+                    raise ConfigurationError(AccountsTexts.tr("A cache entry is in use. Remove the account later."))
         delete_profiles(self.runtime.settings_store.path.parent / 'browser-profiles', identifier)
         vault = service.vault()
         vault.invalidate_session()

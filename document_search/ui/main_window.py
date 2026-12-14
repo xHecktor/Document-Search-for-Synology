@@ -7,7 +7,7 @@ from .kit import PaneHeader, StatusDot
 
 from .activity import timed_ui
 from .latency import record_first_paint
-from PySide6.QtCore import Qt, QThreadPool, QTimer, QSettings, QModelIndex
+from PySide6.QtCore import Qt, QThreadPool, QTimer, QSettings, QModelIndex, QObject
 from PySide6.QtGui import QShortcut
 from PySide6.QtWidgets import QApplication, QDialog, QLabel, QMainWindow, QVBoxLayout, QWidget, QStyle, QSizePolicy
 
@@ -20,6 +20,11 @@ from .results_model import ResultsModel, SORT_ROLE, ResultsProxy
 from ..search.result_filters import ResultFilters
 from ..search.coordinator import SearchCoordinator
 from ..config.saved_searches import SavedSearches
+
+
+class MainWindowTexts(QObject):
+    pass
+
 
 @window_exports
 class MainWindow(QMainWindow):
@@ -38,6 +43,7 @@ class MainWindow(QMainWindow):
         update_checker=updates.check_update_details,
         tool_catalog=None,
         layout_settings=None,
+        initial_screen_area=None,
     ):
         super().__init__()
         self.started_language_preference = config.ui_language
@@ -67,10 +73,11 @@ class MainWindow(QMainWindow):
         self.search_state = SearchCoordinator()
         self.pending_filters = ResultFilters()
         self.setWindowTitle(
-            f"Document Search for Synology {__version__}" + (" · Demo" if demo else "")
+            ((MainWindowTexts.tr("Document Search for Synology %1 · Demo")
+             if demo else MainWindowTexts.tr("Document Search for Synology %1")).replace("%1", __version__))
         )
         screen = QApplication.primaryScreen()
-        available = screen.availableGeometry() if screen else None
+        available = initial_screen_area if initial_screen_area is not None else (screen.availableGeometry() if screen else None)
         wide_screen = bool(available and available.width() >= 1500)
         self.resize(
             min(1440, int(available.width() * 0.9)) if available else 1440,
@@ -126,7 +133,7 @@ class MainWindow(QMainWindow):
         self.connection.status_changed.connect(lambda text:self.status.setText(text))
         self.connection.reauthentication_changed.connect(lambda value:setattr(self,'reauth_pending',value))
         self.connection.presentation_changed.connect(self.refresh_connection_settings)
-        self.set_connection_status("Anmeldung erforderlich")
+        self.set_connection_status('signed_out')
         self.connection_button.hide()
         self._help_popup = None
         from .main.query_view import query_widgets,QueryActions,QueryWidgets
@@ -151,7 +158,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.search_area)
         layout.addWidget(self.update_notice)
         self.status = QLabel(
-            "Einstellungen konfigurieren, anmelden und einen bekannten indizierten Begriff suchen."
+            MainWindowTexts.tr("Configure settings, sign in and search for a known indexed term.")
         )
         self.status.setWordWrap(True)
         self.status.hide()
@@ -280,8 +287,8 @@ class MainWindow(QMainWindow):
         self.filters.related_panel.add_requested.connect(self.search_flow_part.add_related_term)
         self.filters.related_panel.download_requested.connect(self.search_flow_part.download_dictionary)
         self.expand_check.toggled.connect(self.search_flow_part.related_switch_changed)
-        self.expand_check.toggled.connect(lambda checked:self.result_columns.set_visible(self.model.HEADERS.index('Gefunden über'),checked))
-        self.result_columns.set_visible(self.model.HEADERS.index('Gefunden über'),self.expand_check.isChecked())
+        self.expand_check.toggled.connect(lambda checked:self.result_columns.set_visible(self.model.VARIANT_COLUMN,checked))
+        self.result_columns.set_visible(self.model.VARIANT_COLUMN,self.expand_check.isChecked())
         self.filters_part.prepare_query_requested.connect(lambda request:request.evaluate(lambda:self.prepare_query(*request.args,**request.kwargs)))
         self.filters_part.prepared_query_requested.connect(lambda request:request.evaluate(lambda:self.prepared_query(*request.args,**request.kwargs)))
         self.filters_part.queue_preview_requested.connect(lambda request:request.evaluate(lambda:self.queue_preview(*request.args,**request.kwargs)))
@@ -315,11 +322,13 @@ class MainWindow(QMainWindow):
         self.search_flow_part.connection_checked.connect(self.connection.record_check)
         self.search_flow_part.session_expired_requested.connect(lambda request:request.evaluate(lambda:self.connection.session_expired(request.args[0],blocked=getattr(self,"testlauf_active",False))))
         self.search_flow_part.cancel_full_preview_requested.connect(lambda request:request.evaluate(lambda:self.cancel_full_preview(*request.args,**request.kwargs)))
-        self.connection.state_changed.connect(self.search_flow_part.connection_changed)
+        self.connection.state_changed.connect(
+            lambda state, text: self.search_flow_part.connection_changed(state, text, self.connection.presentation.code))
         self.search_flow_part.reconnect_requested.connect(self.connection.reconnect)
         self.search_flow_part.login_requested.connect(self.connection.login)
         self.query_bar_part.search_available_requested.connect(lambda request:request.evaluate(lambda:not self.search_flow_part.offline))
-        self.search_flow_part.connection_changed(self.connection.presentation.state,self.connection.presentation.text)
+        presentation = self.connection.presentation
+        self.search_flow_part.connection_changed(presentation.state, presentation.text, presentation.code)
         from .navigation import build_menus
         build_menus(self)
         from .shortcut_catalog import keys as shortcut_keys
@@ -340,8 +349,8 @@ class MainWindow(QMainWindow):
             button.setIcon(self.style().standardIcon(icon))
         if self.compact_controls:
             for button, name in (
-                (self.settings_button, "Einstellungen"),
-                (self.tools_button, "Werkzeuge"),
+                (self.settings_button, MainWindowTexts.tr("Settings")),
+                (self.tools_button, MainWindowTexts.tr("Tools")),
             ):
                 button.setToolTip(name)
                 button.setAccessibleName(name)

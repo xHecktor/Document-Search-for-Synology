@@ -34,40 +34,49 @@ def view_entries(menu, level=1, *, structural=False):
 
 
 def check_view_menu(menu, *, audit=False):
-    entries = view_entries(menu, structural=True)
-    expected = [('Vorschau', 'aktion'), ('', 'trenner'), ('previewToolbarMenu', 'menue')] if audit else [
-        ('Trefferfilter', 'aktion'), ('Dokumentvorschau', 'aktion'), ('', 'trenner'),
-        ('Darstellung', 'menue'), ('Sortieren nach', 'menue'), ('In Abschnitte gliedern', 'aktion'),
-        ('Ordner vor Dateien', 'aktion'), ('', 'trenner'), ('Vorschau', 'menue'), ('Karte', 'menue'), ('', 'trenner'),
-        ('Fensterlayout zurücksetzen', 'aktion')]
-    if [(entry['text'], entry['art']) for entry in entries if entry['ebene'] == 1] != expected:
-        raise AssertionError('Das Menü Ansicht hat eine andere Gliederung.')
-    if not audit:
+    if audit:
         actions = menu.actions()
-        preview_action = next(action for action in actions if action.text() == 'Vorschau')
-        preview = preview_action.menu()
-        expected_preview = [('Position', 'abschnitt'), ('Rechts', 'aktion'), ('Unten', 'aktion'),
-                            ('Standard-Zoom', 'abschnitt'), ('Ganze Seite', 'aktion'),
-                            ('Seitenbreite', 'aktion'), ('100 %', 'aktion'), ('', 'trenner'),
-                            ('Dateiinformationen in der Vorschau', 'aktion'), ('previewToolbarMenu', 'menue')]
-        if [(entry['text'], entry['art']) for entry in view_entries(preview, structural=True)] != expected_preview:
-            raise AssertionError('Das Untermenü Vorschau hat eine andere Gliederung.')
-        map_menu = next(action.menu() for action in actions if action.text() == 'Karte')
-        map_entries = [(entry['text'], entry['art']) for entry in view_entries(map_menu)]
-        expected_map = [('Alle zeigen', 'aktion'), ('Folgt Auswahl', 'aktion'),
-                        ('Nur Ausschnitt', 'aktion'), ('Liste neben der Karte', 'abschnitt'),
-                        ('Details', 'aktion'), ('Kacheln', 'aktion'),
-                        ('Position', 'abschnitt'), ('Rechts von der Karte', 'aktion'), ('Unter der Karte', 'aktion'),
-                        ('Nur Karte', 'aktion'), ('', 'trenner')]
-        if (map_entries[:-2] != expected_map
-                or map_entries[-2] not in {('Karte auskoppeln', 'aktion'), ('Karte einbetten', 'aktion')}
-                or map_entries[-1] != ('Kartenquelle …', 'aktion')):
-            raise AssertionError('Das Untermenü Karte hat eine andere Gliederung.')
-    checkable = {'Vorschau'} if audit else {'Trefferfilter', 'Dokumentvorschau', 'In Abschnitte gliedern',
-                                           'Ordner vor Dateien', 'Dateiinformationen in der Vorschau', 'Folgt Auswahl', 'Nur Ausschnitt'}
-    if any(not entry['checkbar'] for entry in entries if entry['text'] in checkable):
+        if (len(actions) != 3 or not actions[0].isCheckable() or not actions[1].isSeparator()
+                or actions[2].menu() is None or actions[2].menu().objectName() != "previewToolbarMenu"):
+            raise AssertionError('Das Menü Ansicht hat eine andere Gliederung.')
+        return view_entries(menu)
+
+    def structure(menu):
+        return [(action.menu().objectName() or action.data() if action.menu() else action.data(),
+                 "menu" if action.menu() else "section" if action.isSeparator() and action.data()
+                 else "separator" if action.isSeparator() else "action")
+                for action in menu.actions()]
+
+    expected = [
+        ("filters", "action"), ("preview", "action"), (None, "separator"),
+        ("display", "menu"), ("sort", "menu"), ("sections", "action"), ("folders_first", "action"),
+        (None, "separator"), ("preview_options", "menu"), ("map", "menu"), (None, "separator"),
+        ("reset_layout", "action"),
+    ]
+    if structure(menu) != expected:
+        raise AssertionError('Das Menü Ansicht hat eine andere Gliederung.')
+    entries = {action.data(): action for action in menu.actions() if action.data()}
+    preview = entries["preview_options"].menu()
+    expected_preview = [
+        ("position", "section"), ("right", "action"), ("bottom", "action"), ("default_zoom", "section"),
+        ("page", "action"), ("width", "action"), ("actual", "action"), (None, "separator"),
+        ("preview_details", "action"), ("previewToolbarMenu", "menu"),
+    ]
+    if structure(preview) != expected_preview:
+        raise AssertionError('Das Untermenü Vorschau hat eine andere Gliederung.')
+    map_menu = entries["map"].menu()
+    if [action.data() for action in map_menu.actions()] != [
+        "fit", "follow", "crop", "map_list", "compact", "tiles_medium",
+        "map_position", "right", "bottom", "map", None, "detach", "map_source",
+    ]:
+        raise AssertionError('Das Untermenü Karte hat eine andere Gliederung.')
+    checkable = {"filters", "preview", "sections", "folders_first", "preview_details", "follow", "crop"}
+    if any(not entry.isCheckable() for surface in (menu, preview, map_menu) for entry in surface.actions()
+           if entry.data() in checkable):
         raise AssertionError('Im Menü Ansicht fehlt ein Häkchen.')
     return view_entries(menu)
+
+
 def placement_form_data(placement):
     from PySide6.QtWidgets import QFrame
     from .ui.kit import Button, Form

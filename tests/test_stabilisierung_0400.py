@@ -19,8 +19,8 @@ class StabilityTests(unittest.TestCase):
         code,report=self.run_steps(steps)
         self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
         values=report['schritte'][1]['messwerte']
-        self.assertEqual(values['knopf_laufend'],'Abbrechen')
-        self.assertNotEqual(values['knopf_danach'],'Abbrechen')
+        self.assertEqual(values['knopf_laufend'],'Cancel')
+        self.assertNotEqual(values['knopf_danach'],'Cancel')
         self.assertTrue(values['abgebrochen']);self.assertTrue(values['verspaetete_treffer_verworfen'])
 
     def test_result_details_are_measured_and_closed_through_normal_button(self):
@@ -28,7 +28,7 @@ class StabilityTests(unittest.TestCase):
             dict(aktion='warten_bis',timeout_s=COMPLETION_TIMEOUT),dict(aktion='oberflaeche',bereich='trefferstatus')])
         self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
         values=report['schritte'][-1]['messwerte']
-        self.assertIn('Geladen',values['status'])
+        self.assertIn('Loaded',values['status'])
         self.assertTrue(any('Universal' in text for text in values['details']))
         self.assertIn('bild',values);self.assertFalse(values['fortschritt_sichtbar'])
         self.assertIsNone(self.app.activeModalWidget())

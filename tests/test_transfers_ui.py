@@ -160,7 +160,7 @@ class TransferUiTests(unittest.TestCase):
             w.transfers.show()
         table = w.transfers.table
         self.assertEqual(table.columnCount(), 4)
-        self.assertEqual(table.item(0, 3).text(), 'Im Ordner zeigen')
+        self.assertEqual(table.item(0, 3).text(), 'Show in folder')
         self.assertTrue(w.transfers.cancel_all.isHidden())
         with patch('document_search.ui.transfers.external.reveal') as reveal:
             w.transfers.action_delegate.triggered.emit(table.model().index(0, 3))
@@ -192,7 +192,7 @@ class TransferUiTests(unittest.TestCase):
             self.wait(lambda: not w.transfers.busy)
             w.transfers.refresh()
             self.assertEqual(transfer.call_count, 2)
-            self.assertEqual(table.item(0, 3).text(), 'Im Ordner zeigen')
+            self.assertEqual(table.item(0, 3).text(), 'Show in folder')
             self.assertTrue(w.transfers.summary_banner.isHidden())
 
     def test_failed_manual_transfer_remains_visible_without_success_claim(self):
@@ -209,7 +209,7 @@ class TransferUiTests(unittest.TestCase):
         self.assertIn('Synthetischer Downloadfehler',rows[0].error)
         w.transfers.show()
         self.assertEqual(w.transfers.table.rowCount(),1)
-        self.assertIn('Fehlgeschlagen',w.transfers.table.item(0,2).text())
+        self.assertIn('Failed',w.transfers.table.item(0,2).text())
         self.assertIsNone(w.files.last_download)
         self.assertFalse(w.files.show_folder.isVisible())
 

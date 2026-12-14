@@ -13,6 +13,11 @@ from ..api.transport import nas_request_slots
 from .kit import Hint, StatusButton, StatusLine, menu_row
 from .workers import Task
 
+
+class NetworkLocationTexts(QObject):
+    pass
+
+
 FIRST_HOME_MS = 25
 TO_EXTERNAL_MS = 30
 TO_HOME_MS = 20
@@ -101,15 +106,15 @@ class NetworkLocation(QObject):
         self.addresses = None
         self.started = False
         self.measurements = {}
-        self.button = StatusButton('neutral', 'Netzlage unbekannt', window)
+        self.button = StatusButton(text=NetworkLocationTexts.tr("Network location unknown"), parent=window)
         self.menu = QMenu(self.button)
         self.button.setMenu(self.menu)
         self.menu.aboutToShow.connect(self.populate_menu)
 
     @staticmethod
     def description(home):
-        return ('ready', 'Heimnetz') if home is True else (
-            ('warning', 'Extern') if home is False else ('neutral', 'Netzlage unbekannt'))
+        return ('ready', NetworkLocationTexts.tr("Home network")) if home is True else (
+            ('warning', NetworkLocationTexts.tr("Remote")) if home is False else ('neutral', NetworkLocationTexts.tr("Network location unknown")))
 
     def nas_accounts(self):
         accounts = {}
@@ -128,20 +133,26 @@ class NetworkLocation(QObject):
         for url, accounts in self.nas_accounts().items():
             home, latency, stamp = self.measurements.get(url, (None, None, None))
             tone, text = self.description(home)
-            menu_row(self.menu, StatusLine(tone, urlsplit(url).netloc, '· ' + text))
-            timing = f'{latency:.0f} ms · gemessen {stamp:%H:%M}' if latency is not None and stamp is not None else 'Keine Antwortzeit'
-            menu_row(self.menu, Hint(timing + ' · Konten: ' + ', '.join(accounts)))
-            label = 'Grenzen für das Heimnetz' if home else 'Grenzen für unterwegs'
+            menu_row(self.menu, StatusLine(tone, urlsplit(url).netloc, detail='· ' + text))
+            timing = (NetworkLocationTexts.tr("%1 ms · measured %2")
+                      .replace("%2", stamp.strftime("%H:%M")).replace("%1", f"{latency:.0f}")
+                      if latency is not None and stamp is not None else NetworkLocationTexts.tr("No response time"))
+            menu_row(self.menu, Hint(NetworkLocationTexts.tr("%1 · Accounts: %2")
+                                     .replace("%2", ", ".join(accounts)).replace("%1", timing)))
+            label = (NetworkLocationTexts.tr("Home network limits") if home else
+                     NetworkLocationTexts.tr("Remote limits"))
             config = self.window.config
             preview = config.preview_online_mb if home else config.preview_online_external_mb
             opening = config.open_download_confirm_mb if home else config.open_online_external_mb
-            preview_text = 'unbegrenzt' if preview is None else f'{preview:g} MB'
-            opening_text = 'unbegrenzt' if opening is None else f'{opening:g} MB'
-            menu_row(self.menu, Hint(f'{label}: Online-Vorschau bis {preview_text}, Öffnen ohne Rückfrage bis {opening_text}'))
+            unlimited = NetworkLocationTexts.tr("unlimited")
+            preview_text = unlimited if preview is None else f'{preview:g} MB'
+            opening_text = unlimited if opening is None else f'{opening:g} MB'
+            limits = NetworkLocationTexts.tr("%1: online preview up to %2, open without confirmation up to %3")
+            menu_row(self.menu, Hint(limits.replace("%3", opening_text).replace("%2", preview_text).replace("%1", label)))
             self.menu.addSeparator()
-        self.menu.addAction('Netzlage neu messen', self.network_changed)
-        self.menu.addAction('Größengrenzen …', lambda: self.window.edit_settings('files'))
-        self.menu.addAction('Verbindung konfigurieren …', lambda: self.window.edit_settings('connection'))
+        self.menu.addAction(NetworkLocationTexts.tr("Measure network location again"), self.network_changed).setData("measure_network")
+        self.menu.addAction(NetworkLocationTexts.tr("Size limits …"), lambda: self.window.edit_settings('files')).setData("size_limits")
+        self.menu.addAction(NetworkLocationTexts.tr("Configure connection …"), lambda: self.window.edit_settings('connection')).setData("configure_connection")
 
 
     def start(self):

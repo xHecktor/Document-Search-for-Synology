@@ -33,4 +33,4 @@ class ResultsTests(unittest.TestCase):
             self.part.ocr_selected()
         dialog.accept_files.assert_not_called()
         self.assertIs(dialog.worker,active)
-        self.assertIn('läuft bereits',self.part.controls.status.text())
+        self.assertIn('already running',self.part.controls.status.text())

@@ -164,7 +164,7 @@ class SetupAssistantTests(unittest.TestCase):
 
     def test_help_menu_opens_assistant(self):
         menu=self.window.application_menus[-1]
-        action=next(action for action in menu.actions() if action.text()=='Einrichtungshilfe …')
+        action=next(action for action in menu.actions() if action.text()=='Setup guide …')
         # The menu shares the production public method used by the testlauf.
         action.trigger();self.dialog=self.window.setup_assistant
         self.assertTrue(self.dialog.isVisible())

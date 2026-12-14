@@ -25,14 +25,15 @@ class AcceptanceScenarios(unittest.TestCase):
 
     def test_negative_wait_requires_the_expected_incomplete_reason(self):
         w=self.window
-        w.drive.enabled=True;w.drive.available=True;w.drive.status='unvollständig: Feld nicht unterstützt'
-        code,report=self.run_steps([step('warten_bis',zustand='unvollstaendig',grund_enthaelt='nicht unterstützt',timeout_s=2)])
+        w.drive.enabled=True;w.drive.available=True;w.drive.incomplete=True;w.drive.status='incomplete: Field not supported'
+        code,report=self.run_steps([step('warten_bis',zustand='unvollstaendig',grund_enthaelt='not supported',timeout_s=2)])
         self.assertEqual(code,0,report)
         self.assertFalse(report['schritte'][0]['messwerte']['suche_vollstaendig'])
         code,report=self.run_steps([step('warten_bis',zustand='fertig',timeout_s=2)])
         self.assertEqual(code,1)
-        w.drive.status='vollständig'
-        code,report=self.run_steps([step('warten_bis',zustand='unvollstaendig',grund_enthaelt='nicht unterstützt',timeout_s=2)])
+        w.drive.incomplete=False
+        w.drive.status='complete'
+        code,report=self.run_steps([step('warten_bis',zustand='unvollstaendig',grund_enthaelt='not supported',timeout_s=2)])
         self.assertEqual(code,1)
 
     def test_same_names_have_explicit_source_refs_in_multi_and_action(self):
@@ -108,17 +109,17 @@ class AcceptanceScenarios(unittest.TestCase):
             w.model.append_rows([(hit,None)]);w.table.setCurrentIndex(w.proxy.index(0,0))
             menu=w.result_context_menu(hit,None)
             data=[a for a in menu_data(menu) if not a['trenner']]
-            expected=['Öffnen','Im Ordner zeigen','Herunterladen','Mit OCR verarbeiten …','Kopieren','Dateiinformationen']
-            expected+=([] if is_dir else ['Vorschau laden (Größe unbekannt)'])
-            expected+=['Im Browser anzeigen','In File Station zeigen','In Synology Drive öffnen','Pfadzuordnung prüfen']
-            self.assertEqual(next(a for a in data if a['text']=='In Synology Drive öffnen')['aktiv'],source=='drive')
-            self.assertEqual(next(a for a in data if a['text']=='In File Station zeigen')['aktiv'],source!='drive')
+            expected=['Open','Show in folder','Download','Process with OCR …','Copy','File information']
+            expected+=([] if is_dir else ['Load preview (Size unknown)'])
+            expected+=['View in browser','Show in File Station','Open in Synology Drive','Check path mapping']
+            self.assertEqual(next(a for a in data if a['text']=='Open in Synology Drive')['aktiv'],source=='drive')
+            self.assertEqual(next(a for a in data if a['text']=='Show in File Station')['aktiv'],source!='drive')
             self.assertEqual([a['text'] for a in data],expected)
-            self.assertFalse(next(a for a in data if a['text']=='Im Ordner zeigen')['aktiv'])
-            self.assertTrue(next(a for a in data if a['text']=='Im Ordner zeigen')['tooltip'])
+            self.assertFalse(next(a for a in data if a['text']=='Show in folder')['aktiv'])
+            self.assertTrue(next(a for a in data if a['text']=='Show in folder')['tooltip'])
             columns=w.result_column_menu()
             self.assertIs(columns.parent(),w)
-            column=[action for action in columns.column_categories['Allgemein'].actions() if action.isCheckable()][1]
+            column=[action for action in columns.column_categories['general'].actions() if action.isCheckable()][1]
             before=column.isChecked();column.trigger()
             self.assertNotEqual(before,column.isChecked())
             columns.deleteLater()
@@ -127,7 +128,7 @@ class AcceptanceScenarios(unittest.TestCase):
         w.table.selectAll();hit,path=w.selected()
         menu=w.result_context_menu(hit,path)
         self.assertEqual([a.text() for a in menu.actions() if not a.isSeparator()],
-            ['Öffnen','Im Ordner zeigen','Herunterladen','Mit OCR verarbeiten …','Kopieren','Dateiinformationen','Vorschauen für Auswahl laden','Auswahl aufheben'])
+            ['Open','Show in folder','Download','Process with OCR …','Copy','File information','Load previews for selection','Clear selection'])
         menu.deleteLater()
 
     def test_shipped_targeted_plans_validate_and_limit_external_effects(self):
