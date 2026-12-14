@@ -43,12 +43,12 @@ def main():
         assert window.model.rowCount() == 32
         assert window.last_results.page.total == 32
         assert window.end_state == "observed"
-        assert "Abrufende beobachtet" in window.total.text()
+        assert "End of results observed" in window.total.text()
         assert window.native_counts is None  # DemoService has no Indicate endpoint.
-        assert "unbekannt" in window.total.text()
-        assert "32 Dateien" in window.total.text()
-        assert "0 Ordner" in window.total.text()
-        assert "Technischer Search.total: 32" in window.result_status.extra
+        assert "unknown" in window.total.text()
+        assert "32 files" in window.total.text()
+        assert "0 folders" in window.total.text()
+        assert "Technical Search.total: 32" in window.result_status.extra
         window.table.verticalScrollBar().setValue(window.table.verticalScrollBar().maximum())
         assert not window.jobs
         window.table.scrollToTop()
