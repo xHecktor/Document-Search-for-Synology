@@ -9,13 +9,15 @@ from ..pdf_audit.engine import PdfAudit, export_csv
 from ..pdf_audit.cache import AuditCache, signature
 from ..errors import UserCancelled, ConfigurationError
 from .. import diagnostics
+from .pdf_audit_messages import AuditMessage, worker_error
 
 class AuditThread(QThread):
+    """``ended`` and ``stage`` carry AuditMessage objects; pdf_audit_messages.message_text shows them."""
     progress = Signal(int, int, object)
-    ended = Signal(str)
+    ended = Signal(object)
     snapshot_loaded = Signal(object)
     comparison_updated = Signal(int, object)
-    stage = Signal(str)
+    stage = Signal(object)
 
     def __init__(
         self, cache, roots, allow_smb, parent=None, *, clear=False, export=None, load=False, cache_limit=25000,
@@ -30,7 +32,7 @@ class AuditThread(QThread):
         )
         self.export = export
         self.load = load
-        self.save_note = ""
+        self.save_note = AuditMessage("paused")
         self.cache_limit=cache_limit
         self.cancelled = threading.Event()
         self.config = config
@@ -43,7 +45,7 @@ class AuditThread(QThread):
 
         def progress(count, total):
             self.progress.emit(count, total, None)
-            self.stage.emit(f'Textebene mit Seitenbild abgleichen · {count} von {total} PDFs')
+            self.stage.emit(AuditMessage('compare_progress', (count, total)))
 
         cache = AuditCache(self.cache, limit=self.cache_limit)
         try:
@@ -67,18 +69,14 @@ class AuditThread(QThread):
                     cache.close()
                 self.snapshot_loaded.emit(snapshot)
                 if snapshot is None:
-                    self.ended.emit("Keine gespeicherte Prüfung vorhanden. Ordner auswählen und PDFs prüfen.")
+                    self.ended.emit(AuditMessage("load_empty"))
                 else:
                     from datetime import datetime
                     from ..pdf_audit.analyzer import ALGORITHM
                     date = datetime.fromtimestamp(snapshot['saved_at']).strftime('%d.%m.%Y %H:%M')
-                    outdated = (' Ältere Prüfmethode. „PDFs prüfen“ aktualisiert die Ergebnisse.'
-                                if snapshot['algorithm'] != ALGORITHM else '')
-                    state = "abgeschlossen" if snapshot['complete'] else "unvollständig / pausiert"
-                    self.ended.emit(f"Gespeicherter Stand vom {date} ({state}): "
-                                    f"{len(snapshot['results'])} von {snapshot['total']} Ergebnissen geladen. "
-                                    "Dateien wurden nicht erneut gelesen. Für aktuelle Ergebnisse Prüfung aktualisieren."
-                                    + outdated)
+                    state = AuditMessage("state_complete" if snapshot['complete'] else "state_incomplete")
+                    self.ended.emit(AuditMessage("loaded" if snapshot['algorithm'] == ALGORITHM else "loaded_outdated",
+                                                 (date, state, len(snapshot['results']), snapshot['total'])))
                 return
             elif self.export:
                 export_csv(*self.export)
@@ -105,32 +103,26 @@ class AuditThread(QThread):
                         cache = AuditCache(self.cache)
                         try:
                             stored = cache.save_scan(results, self.roots, complete=complete, total=scanned)
-                            self.save_note = f" {stored} von {scanned} Ergebnissen als letzten Stand gespeichert."
+                            self.save_note = AuditMessage("paused_saved", (stored, scanned))
                         except Exception as error:
                             diagnostics.failure("pdf_audit_save", error)
-                            self.save_note = " Letzter Stand konnte nicht gespeichert werden; CSV-Export ist möglich."
+                            self.save_note = AuditMessage("paused_unsaved")
                         finally:
                             cache.close()
-            self.ended.emit(
-                "Prüfergebnisse exportiert."
-                if self.export
-                else (
-                    f"{len(results)} PDFs · {sum(r.cached for r in results)} unverändert übernommen · {sum(not r.cached for r in results)} neu geprüft"
-                    if not self.clear
-                    else "PDF-Prüfcache gelöscht."
-                )
-            )
+            if self.export:
+                self.ended.emit(AuditMessage("exported"))
+            elif self.clear:
+                self.ended.emit(AuditMessage("cleared"))
+            else:
+                cached = sum(r.cached for r in results)
+                self.ended.emit(AuditMessage("scanned", (len(results), cached, len(results) - cached)))
         except UserCancelled:
-            self.ended.emit(
-                "Pausiert. Erneutes Prüfen verwendet unveränderte Einzelprüfungen erneut." + self.save_note
-            )
+            self.ended.emit(self.save_note)
         except ConfigurationError as error:
-            self.ended.emit(str(error))
+            self.ended.emit(worker_error(error))
         except Exception as error:
             diagnostics.failure("pdf_audit", error)
-            self.ended.emit(
-                "PDF-Prüfung konnte nicht abgeschlossen werden. Ordner und Diagnoseprotokoll prüfen."
-            )
+            self.ended.emit(AuditMessage("check_failed"))
 
 
 class FileAuditThread(AuditThread):
@@ -152,28 +144,28 @@ class FileAuditThread(AuditThread):
                 try:
                     source=Path(path);info=source.stat(follow_symlinks=False)
                     if source.is_symlink() or getattr(info,'st_file_attributes',0)&PLACEHOLDER:
-                        result=PdfResult(path,'uncheckable',reason='Nicht vollständig lokal verfügbar. Keine Bereitstellung.')
+                        result=PdfResult(path,'uncheckable',reason='not_local')
                     elif network_path(source) and path not in self.smb_paths:
-                        result=PdfResult(path,'uncheckable',reason='SMB-Zugriff nicht bestätigt.')
+                        result=PdfResult(path,'uncheckable',reason='smb_not_confirmed')
                     else:
                         identity = signature(info, source)
                         result = cache.get(source, identity)
                         if result is None:
                             result = isolated_analysis(source, self.cancelled)
                             if signature(source.stat(follow_symlinks=False), source) != identity:
-                                result = PdfResult(path, 'uncheckable', reason='Datei wurde während der Prüfung verändert.')
+                                result = PdfResult(path, 'uncheckable', reason='changed')
                             elif result.status != 'uncheckable':
                                 result = replace(result, identity=identity)
                                 cache.put(result, identity)
-                except OSError:result=PdfResult(path,'uncheckable',reason='Datei nicht erreichbar.')
+                except OSError:result=PdfResult(path,'uncheckable',reason='unreachable')
                 results.append(result)
                 self.progress.emit(count,len(self.paths),result)
             self.loaded.emit()
             self.compare(results)
-            self.ended.emit(f'{len(self.paths)} ausgewählte PDFs geprüft. OCR ist noch nicht gestartet.')
-        except UserCancelled:self.ended.emit('Prüfung der Auswahl abgebrochen.')
+            self.ended.emit(AuditMessage('selection_done', count=len(self.paths)))
+        except UserCancelled:self.ended.emit(AuditMessage('selection_cancelled'))
         except Exception as error:
-            diagnostics.failure('pdf_selection',error);self.ended.emit('Ausgewählte PDFs konnten nicht vollständig geprüft werden.')
+            diagnostics.failure('pdf_selection',error);self.ended.emit(AuditMessage('selection_failed'))
         finally:
             if cache is not None:
                 cache.close()
@@ -181,8 +173,8 @@ class FileAuditThread(AuditThread):
 
 class OcrThread(QThread):
     progress = Signal(int, int, object)
-    ended = Signal(str)
-    stage = Signal(str)
+    ended = Signal(object)
+    stage = Signal(object)
     component_failed = Signal(str,str)
 
     password_required = Signal(str)
@@ -223,7 +215,6 @@ class OcrThread(QThread):
         from ..ocr.discovery import probe
         from ..ocr.engine import OcrResult
         from ..ocr.engines import ENGINES
-        from ..ocr.progress import file_progress
         running_engine=''
         try:
             total=len(self.paths);count=created=errors=0;skipped=self.skipped_before
@@ -249,12 +240,12 @@ class OcrThread(QThread):
                     output = self.queue.published_output(path)
                     if output:
                         collected(OcrResult(path, output, 'replaced' if self.replace_source else 'created',
-                                            'Bereits veröffentlichtes OCR-Ergebnis wiedererkannt.'))
+                                            reason='published'))
                         continue
                 skip_reason = self.options.get(path, {}).get('skip_reason')
                 if skip_reason:
-                    from ..ocr.engine import skip_message
-                    collected(OcrResult(path, status='skipped', message=skip_message(skip_reason), reason=skip_reason))
+                    # The message stays empty: pdf_audit_run_results.ocr_message shows the reason.
+                    collected(OcrResult(path, status='skipped', reason=skip_reason))
                     continue
                 if self.mode=='auto':
                     from ..pdf_audit.engine import isolated_analysis,PLACEHOLDER,network_path
@@ -266,11 +257,11 @@ class OcrThread(QThread):
                         options = self.options.get(path, {})
                         if (info is not None and info.status=='text'
                                 and not (info.scant_scan or options.get('flatten_forms') or options.get('mismatch_pages'))):
-                            collected(OcrResult(path,status='skipped',message='Übersprungen: bereits durchsuchbar (vollständig durchsuchbar)',pages=info.pages,mode='auto',reason='searchable'));continue
+                            collected(OcrResult(path,status='skipped',pages=info.pages,mode='auto',reason='searchable'));continue
                     except OSError:pass
                 paths.append(path)
             if self.paths and not paths:
-                self.ended.emit(f'{created} verarbeitet, {skipped} übersprungen, {errors} Fehler');return
+                self.ended.emit(AuditMessage('ocr_done', (created, skipped, errors)));return
             tools=probe(self.config,self.cancelled)
             running_engine=tools.engine
             if not tools.ready:
@@ -281,14 +272,14 @@ class OcrThread(QThread):
                 self.ended.emit(tools.message);return
             self.stage.emit(tools.message)
             if not self.paths:
-                self.ended.emit(tools.message+' · Verfügbare OCR-Sprachen: '+', '.join(tools.languages));return
+                self.ended.emit(AuditMessage('ocr_languages', (tools.message, ', '.join(tools.languages))));return
             self.progress.emit(count,total,None)
             for path in paths:
                 if self.cancelled.is_set():raise UserCancelled()
                 position = count + 1
-                self.stage.emit(file_progress(position, total))
+                self.stage.emit(AuditMessage('ocr_file', (position, total, '')))
                 def progress(text):
-                    self.stage.emit(file_progress(position, total, text))
+                    self.stage.emit(AuditMessage('ocr_file', (position, total, text)))
 
                 options = self.options.pop(path, {})
                 origin = options.pop('origin', None) or {'account_id': self.account_id}
@@ -315,26 +306,27 @@ class OcrThread(QThread):
                     from dataclasses import replace
                     from ..ocr.discovery import probe_tesseract
 
-                    failure = 'PaddleOCR fehlgeschlagen: ' + result.message
+                    failure = result.message
                     self.component_failed.emit('paddleocr', result.message)
-                    progress(failure + ' Tesseract wird geprüft …')
+                    progress(AuditMessage('paddle_failed_checking', (failure,)))
                     fallback = probe_tesseract(self.config, self.cancelled)
                     if fallback.ready:
                         diagnostics.event('ocr_engine_fallback', requested='paddleocr', selected='tesseract')
-                        progress('Eingestellter Rückfall auf Tesseract.')
+                        progress(AuditMessage('paddle_fallback'))
                         result = recognize(fallback)
-                        result = replace(result, message=failure + ' Rückfall auf Tesseract. ' + result.message)
+                        # pdf_audit_run_results.ocr_message composes the displayed text.
+                        result = replace(result, fallback=(failure, 'tesseract'))
                     else:
-                        result = replace(result, message=failure + ' ' + fallback.message)
+                        result = replace(result, message=fallback.message, fallback=(failure, ''))
                 collected(result, origin)
-            self.ended.emit(f'{created} verarbeitet, {skipped} übersprungen, {errors} Fehler'+(' · Abbruch angefordert' if self.cancelled.is_set() else ''))
+            self.ended.emit(AuditMessage('ocr_done_cancelling' if self.cancelled.is_set() else 'ocr_done', (created, skipped, errors)))
         except UserCancelled:
-            self.ended.emit('OCR abgebrochen. Abgeschlossene Dateien und Sicherungen bleiben erhalten.')
+            self.ended.emit(AuditMessage('ocr_cancelled'))
         except ConfigurationError as error:
             if running_engine:self.component_failed.emit('ocrmypdf' if running_engine=='tesseract' else running_engine,str(error))
-            self.ended.emit(str(error))
+            self.ended.emit(worker_error(error))
         except Exception as error:
-            diagnostics.failure('ocr',error);self.ended.emit('OCR fehlgeschlagen. Installation und Diagnoseprotokoll prüfen.')
+            diagnostics.failure('ocr',error);self.ended.emit(AuditMessage('ocr_failed'))
         finally:
             self._password = None
             self.options.clear()
@@ -344,7 +336,7 @@ class OcrThread(QThread):
 
 
 class RestoreThread(QThread):
-    ended = Signal(str)
+    ended = Signal(object)
 
     def __init__(self, journal, parent=None, *, check_write=None):
         super().__init__(parent)
@@ -356,8 +348,8 @@ class RestoreThread(QThread):
         from ..ocr.replacement import restore_backup
         try:
             backup, journal = restore_backup(self.journal, self.cancelled, check_write=self.check_write)
-            self.ended.emit("Original wiederhergestellt. Die vorherige Version ist gesichert: " + str(backup))
+            self.ended.emit(AuditMessage("restored", (str(backup),)))
         except UserCancelled:
-            self.ended.emit("Wiederherstellung vor dem Austausch abgebrochen.")
+            self.ended.emit(AuditMessage("restore_cancelled"))
         except Exception:
-            self.ended.emit("Wiederherstellung nicht bestätigt. Nachweis, unveränderte Dateien und Zugriffsrechte prüfen; Sicherungen bleiben erhalten.")
+            self.ended.emit(AuditMessage("restore_failed"))

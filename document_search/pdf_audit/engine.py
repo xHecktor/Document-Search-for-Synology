@@ -14,6 +14,7 @@ from .analyzer import PdfResult
 from ..ocr.private_temp import private_directory
 from .cache import AuditCache, signature
 from ..errors import UserCancelled, ConfigurationError
+from .keys import AuditConfigurationError
 
 PLACEHOLDER=0x1000|0x40000|0x400000
 REPARSE=0x400
@@ -34,12 +35,12 @@ def candidates(roots,cancelled,*,allow_smb=False):
     files=[]; seen=set()
     for root in roots:
         if cancelled.is_set(): raise UserCancelled()
-        if network_path(root) and not allow_smb: raise ConfigurationError('SMB-Prüfung ist nicht aktiviert.')
+        if network_path(root) and not allow_smb: raise AuditConfigurationError('smb_disabled')
         root=Path(root)
         info=root.stat(follow_symlinks=False)
-        if getattr(info,'st_file_attributes',0)&PLACEHOLDER: raise ConfigurationError('Der ausgewählte Ordner ist ein Online-Platzhalter.')
+        if getattr(info,'st_file_attributes',0)&PLACEHOLDER: raise AuditConfigurationError('placeholder_folder')
         resolved=root.resolve()
-        if network_path(resolved) and not allow_smb: raise ConfigurationError('Der Ordner verweist auf einen Netzwerkpfad.')
+        if network_path(resolved) and not allow_smb: raise AuditConfigurationError('network_folder')
         for directory,dirs,names in os.walk(resolved,followlinks=False):
             if cancelled.is_set(): raise UserCancelled()
             safe=[]
@@ -55,7 +56,7 @@ def candidates(roots,cancelled,*,allow_smb=False):
                     path=Path(directory)/name
                     key=os.path.normcase(str(path))
                     if key not in seen: seen.add(key); files.append(path)
-                    if len(files)>MAX_FILES: raise ConfigurationError('Mehr als 200.000 PDFs; kleinere Ordner auswählen.')
+                    if len(files)>MAX_FILES: raise AuditConfigurationError('too_many')
     return files
 
 
@@ -77,9 +78,9 @@ def isolated_analysis(path,cancelled,*,timeout=60,password=None,prepare_output=N
         try:
             while process.poll() is None:
                 if cancelled.wait(0.05): raise UserCancelled()
-                if time.monotonic()>deadline: return PdfResult(str(path),'uncheckable',reason='Zeitlimit von 60 Sekunden überschritten.')
+                if time.monotonic()>deadline: return PdfResult(str(path),'uncheckable',reason='timeout')
             if process.returncode or not output.is_file() or output.stat().st_size>2*1024*1024:
-                return PdfResult(str(path),'uncheckable',reason='PDF-Prüfprozess konnte die Datei nicht vollständig prüfen.')
+                return PdfResult(str(path),'uncheckable',reason='worker_failed')
             result=PdfResult.from_dict(json.loads(output.read_text(encoding='utf-8')))
             if result.path!=str(path): raise ValueError('Unexpected PDF result path')
             return result
@@ -102,36 +103,37 @@ class PdfAudit:
                 try:
                     info=path.stat(follow_symlinks=False)
                     if path.is_symlink() or getattr(info,'st_file_attributes',0)&REPARSE and not os.path.isfile(path):
-                        result=PdfResult(str(path),'uncheckable',reason='Verknüpfung wird nicht automatisch verfolgt.')
+                        result=PdfResult(str(path),'uncheckable',reason='link')
                     elif getattr(info,'st_file_attributes',0)&PLACEHOLDER:
-                        result=PdfResult(str(path),'uncheckable',reason='Online-Platzhalter; wird nicht heruntergeladen.')
+                        result=PdfResult(str(path),'uncheckable',reason='placeholder')
                     elif path.resolve().parent != path.parent.resolve():
-                        result=PdfResult(str(path),"uncheckable",reason="Datei verweist außerhalb des ausgewählten Ordners.")
+                        result=PdfResult(str(path),"uncheckable",reason="outside")
                     elif network_path(path.resolve()) and not allow_smb:
-                        result=PdfResult(str(path),'uncheckable',reason='Netzwerkzugriff nicht aktiviert.')
+                        result=PdfResult(str(path),'uncheckable',reason='network')
                     else:
                         identity=signature(info,path); result=cache.get(path,identity)
                         if result is None:
                             result=self.analyzer(path,cancelled)
                             after=path.stat(follow_symlinks=False)
-                            if signature(after,path)!=identity: result=PdfResult(str(path),'uncheckable',reason='Datei wurde während der Prüfung verändert.')
+                            if signature(after,path)!=identity: result=PdfResult(str(path),'uncheckable',reason='changed')
                             elif result.status!='uncheckable':
                                 result=replace(result,identity=identity)
                                 cache.put(result,identity)
-                except OSError: result=PdfResult(str(path),'uncheckable',reason='Datei nicht erreichbar.')
+                except OSError: result=PdfResult(str(path),'uncheckable',reason='unreachable')
                 progress(index,len(files),result)
         finally: cache.close()
 
 
 def export_csv(path,results):
-    from .special import hint_labels
+    from .special import hint_keys
     def cell(value):
         value=str(value)
         return "'"+value if value.startswith(('=','+','-','@','\t','\r')) else value
     with open(path,'w',encoding='utf-8-sig',newline='') as target:
         writer=csv.writer(target,delimiter=';')
-        writer.writerow(['Dateipfad','Ergebnis','Seiten','Ohne Text','Wenig Text','Bildseiten','Vermutlich Scan ohne OCR','Hinweis','Hinweise'])
+        # The export keeps keys, like the cache: status, reason and hint keys, no display texts.
+        writer.writerow(['path','status','pages','no_text','sparse','image_pages','suspected_scan','reason','hints'])
         for result in results:
             writer.writerow([cell(result.path),result.status,result.pages,','.join(map(str,result.no_text)),','.join(map(str,result.sparse)),
-                             ','.join(map(str,result.image_pages)),'Ja' if result.suspected_scan else 'Nein',cell(result.reason),
-                             cell(' · '.join(hint_labels(result, full=True)))])
+                             ','.join(map(str,result.image_pages)),'yes' if result.suspected_scan else 'no',cell(result.reason),
+                             cell(','.join(hint_keys(result)))])

@@ -868,6 +868,510 @@
     </message>
 </context>
 <context>
+    <name>AuditDialogTexts</name>
+    <message numerus="yes">
+        <source>%n PDF(s)</source>
+        <comment>summary</comment>
+        <extracomment>Count in a title or summary; German always uses the plural &quot;PDFs&quot; here.</extracomment>
+        <translation>
+            <numerusform>%n PDFs</numerusform>
+            <numerusform>%n PDFs</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n page(s)</source>
+        <comment>summary</comment>
+        <extracomment>Count in a title or summary; German always uses the plural &quot;Seiten&quot; here.</extracomment>
+        <translation>
+            <numerusform>%n Seiten</numerusform>
+            <numerusform>%n Seiten</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>PDF check and OCR</source>
+        <translation>PDF-Prüfung und OCR</translation>
+    </message>
+    <message>
+        <source>Checking …</source>
+        <translation>Wird geprüft …</translation>
+    </message>
+    <message>
+        <source>Delete saved checks</source>
+        <translation>Gespeicherte Prüfungen löschen</translation>
+    </message>
+    <message>
+        <source>Delete check states and OCR marks? PDF files, OCR outputs and backups are kept.</source>
+        <translation>Prüfstände und OCR-Markierungen löschen? PDF-Dateien, OCR-Ausgaben und Sicherungen bleiben erhalten.</translation>
+    </message>
+    <message>
+        <source>PDF/A requires a function-tested Ghostscript.</source>
+        <translation>PDF/A benötigt funktionsgeprüftes Ghostscript.</translation>
+    </message>
+    <message>
+        <source>%1 shown · %2 checked / saved</source>
+        <translation>%1 angezeigt · %2 geprüft / gespeichert</translation>
+    </message>
+    <message>
+        <source>Choose a folder with PDFs</source>
+        <translation>Ordner mit PDFs wählen</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Voreinstellung</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>Replace original</source>
+        <translation>Original ersetzen</translation>
+    </message>
+    <message>
+        <source>OCR copy</source>
+        <translation>OCR-Kopie</translation>
+    </message>
+    <message>
+        <source>External via exchange folder</source>
+        <translation>Extern über Austauschordner</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n external job(s) ready</source>
+        <extracomment>German keeps the singular &quot;externer Auftrag&quot; for every count.</extracomment>
+        <translation>
+            <numerusform>%n externer Auftrag bereit</numerusform>
+            <numerusform>%n externer Auftrag bereit</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>OCR · %1 · %2</source>
+        <translation>OCR · %1 · %2</translation>
+    </message>
+    <message>
+        <source>Select and check PDF files</source>
+        <translation>PDF-Dateien auswählen und prüfen</translation>
+    </message>
+    <message>
+        <source>ABBYY processes whole files. The adjusted page selection is not applied.</source>
+        <translation>ABBYY verarbeitet ganze Dateien. Die angepasste Seitenwahl wird dabei nicht angewendet.</translation>
+    </message>
+    <message>
+        <source>%1 shown · %2 marked · %3</source>
+        <translation>%1 angezeigt · %2 markiert · %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>Mark all %n shown PDF(s)</source>
+        <translation>
+            <numerusform>Alle %n angezeigten PDFs markieren</numerusform>
+            <numerusform>Alle %n angezeigten PDFs markieren</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n PDF(s)</source>
+        <translation>
+            <numerusform>%n PDF</numerusform>
+            <numerusform>%n PDFs</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n page(s)</source>
+        <translation>
+            <numerusform>%n Seite</numerusform>
+            <numerusform>%n Seiten</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Start OCR (%1, %2)</source>
+        <translation>OCR starten (%1, %2)</translation>
+    </message>
+    <message>
+        <source>Marked: %1 · %2, %3 of them with unreadable text</source>
+        <translation>Markiert: %1 · %2, davon %3 mit unlesbarem Text</translation>
+    </message>
+    <message>
+        <source>Marked: %1 · %2, %3 of them with unreadable text · probably %4</source>
+        <translation>Markiert: %1 · %2, davon %3 mit unlesbarem Text · voraussichtlich %4</translation>
+    </message>
+    <message>
+        <source>First mark PDFs for this action.</source>
+        <translation>Zuerst PDFs für diese Aktion markieren.</translation>
+    </message>
+    <message>
+        <source>All marked PDFs are already searchable</source>
+        <translation>Alle markierten PDFs sind bereits durchsuchbar</translation>
+    </message>
+    <message>
+        <source>None of the marked pages is selected for this OCR method.</source>
+        <translation>Keine der markierten Seiten ist für dieses OCR-Verfahren ausgewählt.</translation>
+    </message>
+    <message>
+        <source>A check or OCR processing is running.</source>
+        <translation>Eine Prüfung oder OCR-Verarbeitung läuft.</translation>
+    </message>
+</context>
+<context>
+    <name>AuditFilterTexts</name>
+    <message>
+        <source>Search file name or folder</source>
+        <translation>Dateiname oder Ordner suchen</translation>
+    </message>
+    <message>
+        <source>+ Filter</source>
+        <translation>+ Filter</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Ergebnis</translation>
+    </message>
+    <message>
+        <source>Without text or partial</source>
+        <translation>Ohne Text oder teilweise</translation>
+    </message>
+    <message>
+        <source>All results</source>
+        <translation>Alle Ergebnisse</translation>
+    </message>
+    <message>
+        <source>OCR errors</source>
+        <translation>OCR-Fehler</translation>
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation>Markierung</translation>
+    </message>
+    <message>
+        <source>Marked</source>
+        <translation>Markiert</translation>
+    </message>
+    <message>
+        <source>Not marked</source>
+        <translation>Nicht markiert</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>All folders</source>
+        <translation>Alle Ordner</translation>
+    </message>
+    <message>
+        <source>Protection</source>
+        <translation>Schutz</translation>
+    </message>
+    <message>
+        <source>Protected</source>
+        <translation>Geschützt</translation>
+    </message>
+    <message>
+        <source>No protection</source>
+        <translation>Ohne Schutz</translation>
+    </message>
+    <message>
+        <source>Hints</source>
+        <translation>Hinweise</translation>
+    </message>
+    <message>
+        <source>With hints</source>
+        <translation>Mit Hinweisen</translation>
+    </message>
+    <message>
+        <source>Without hints</source>
+        <translation>Ohne Hinweise</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <extracomment>Filter chip: filter name and chosen value.</extracomment>
+        <translation>%1: %2</translation>
+    </message>
+</context>
+<context>
+    <name>AuditMessageTexts</name>
+    <message>
+        <source>Comparing text layer with page image · %1 of %2 PDFs</source>
+        <translation>Textebene mit Seitenbild abgleichen · %1 von %2 PDFs</translation>
+    </message>
+    <message>
+        <source>No saved check available. Choose folders and check PDFs.</source>
+        <translation>Keine gespeicherte Prüfung vorhanden. Ordner auswählen und PDFs prüfen.</translation>
+    </message>
+    <message>
+        <source>Saved state of %1 (%2): %3 of %4 results loaded. Files were not read again. Update the check for current results.</source>
+        <extracomment>%1 date and time, %2 state of the saved check, %3 loaded results, %4 all results.</extracomment>
+        <translation>Gespeicherter Stand vom %1 (%2): %3 von %4 Ergebnissen geladen. Dateien wurden nicht erneut gelesen. Für aktuelle Ergebnisse Prüfung aktualisieren.</translation>
+    </message>
+    <message>
+        <source>Saved state of %1 (%2): %3 of %4 results loaded. Files were not read again. Update the check for current results. Older check method. “Check PDFs” updates the results.</source>
+        <extracomment>%1 date and time, %2 state of the saved check, %3 loaded results, %4 all results.</extracomment>
+        <translation>Gespeicherter Stand vom %1 (%2): %3 von %4 Ergebnissen geladen. Dateien wurden nicht erneut gelesen. Für aktuelle Ergebnisse Prüfung aktualisieren. Ältere Prüfmethode. „PDFs prüfen“ aktualisiert die Ergebnisse.</translation>
+    </message>
+    <message>
+        <source>complete</source>
+        <translation>abgeschlossen</translation>
+    </message>
+    <message>
+        <source>incomplete / paused</source>
+        <translation>unvollständig / pausiert</translation>
+    </message>
+    <message>
+        <source>Check results exported.</source>
+        <translation>Prüfergebnisse exportiert.</translation>
+    </message>
+    <message>
+        <source>%1 PDFs · %2 taken over unchanged · %3 checked again</source>
+        <extracomment>%1 all PDFs, %2 taken over unchanged from the cache, %3 checked again.</extracomment>
+        <translation>%1 PDFs · %2 unverändert übernommen · %3 neu geprüft</translation>
+    </message>
+    <message>
+        <source>PDF check cache deleted.</source>
+        <translation>PDF-Prüfcache gelöscht.</translation>
+    </message>
+    <message>
+        <source>Paused. Checking again reuses unchanged single checks.</source>
+        <translation>Pausiert. Erneutes Prüfen verwendet unveränderte Einzelprüfungen erneut.</translation>
+    </message>
+    <message>
+        <source>Paused. Checking again reuses unchanged single checks. %1 of %2 results saved as the last state.</source>
+        <translation>Pausiert. Erneutes Prüfen verwendet unveränderte Einzelprüfungen erneut. %1 von %2 Ergebnissen als letzten Stand gespeichert.</translation>
+    </message>
+    <message>
+        <source>Paused. Checking again reuses unchanged single checks. The last state could not be saved; CSV export is possible.</source>
+        <translation>Pausiert. Erneutes Prüfen verwendet unveränderte Einzelprüfungen erneut. Letzter Stand konnte nicht gespeichert werden; CSV-Export ist möglich.</translation>
+    </message>
+    <message>
+        <source>The PDF check could not be completed. Check the folders and the diagnostic log.</source>
+        <translation>PDF-Prüfung konnte nicht abgeschlossen werden. Ordner und Diagnoseprotokoll prüfen.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n selected PDF(s) checked. OCR has not started yet.</source>
+        <extracomment>German keeps &quot;ausgewählte PDFs&quot; for every count.</extracomment>
+        <translation>
+            <numerusform>%n ausgewählte PDFs geprüft. OCR ist noch nicht gestartet.</numerusform>
+            <numerusform>%n ausgewählte PDFs geprüft. OCR ist noch nicht gestartet.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check of the selection cancelled.</source>
+        <translation>Prüfung der Auswahl abgebrochen.</translation>
+    </message>
+    <message>
+        <source>The selected PDFs could not be checked completely.</source>
+        <translation>Ausgewählte PDFs konnten nicht vollständig geprüft werden.</translation>
+    </message>
+    <message>
+        <source>%1 processed, %2 skipped, %3 errors</source>
+        <extracomment>%1 processed files, %2 skipped files, %3 errors.</extracomment>
+        <translation>%1 verarbeitet, %2 übersprungen, %3 Fehler</translation>
+    </message>
+    <message>
+        <source>%1 processed, %2 skipped, %3 errors · cancellation requested</source>
+        <extracomment>%1 processed files, %2 skipped files, %3 errors.</extracomment>
+        <translation>%1 verarbeitet, %2 übersprungen, %3 Fehler · Abbruch angefordert</translation>
+    </message>
+    <message>
+        <source>%1 · Available OCR languages: %2</source>
+        <extracomment>%1 state of the OCR programs, %2 list of languages.</extracomment>
+        <translation>%1 · Verfügbare OCR-Sprachen: %2</translation>
+    </message>
+    <message>
+        <source>OCR cancelled. Completed files and backups are kept.</source>
+        <translation>OCR abgebrochen. Abgeschlossene Dateien und Sicherungen bleiben erhalten.</translation>
+    </message>
+    <message>
+        <source>OCR failed. Check the installation and the diagnostic log.</source>
+        <translation>OCR fehlgeschlagen. Installation und Diagnoseprotokoll prüfen.</translation>
+    </message>
+    <message>
+        <source>PaddleOCR failed: %1 Checking Tesseract …</source>
+        <translation>PaddleOCR fehlgeschlagen: %1 Tesseract wird geprüft …</translation>
+    </message>
+    <message>
+        <source>Configured fallback to Tesseract.</source>
+        <translation>Eingestellter Rückfall auf Tesseract.</translation>
+    </message>
+    <message>
+        <source>Trial recognition complete. Original unchanged; temporary copies removed.</source>
+        <translation>Probeerkennung abgeschlossen. Original unverändert; temporäre Kopien entfernt.</translation>
+    </message>
+    <message>
+        <source>Trial recognition cancelled. Original unchanged.</source>
+        <translation>Probeerkennung abgebrochen. Original unverändert.</translation>
+    </message>
+    <message>
+        <source>Trial recognition not possible. Check the program, language models and file access.</source>
+        <translation>Probeerkennung nicht möglich. Programm, Sprachmodelle und Dateizugriff prüfen.</translation>
+    </message>
+    <message>
+        <source>Original restored. The previous version is backed up: %1</source>
+        <translation>Original wiederhergestellt. Die vorherige Version ist gesichert: %1</translation>
+    </message>
+    <message>
+        <source>Restore cancelled before the exchange.</source>
+        <translation>Wiederherstellung vor dem Austausch abgebrochen.</translation>
+    </message>
+    <message>
+        <source>Restore not confirmed. Check the proof, unchanged files and access rights; backups are kept.</source>
+        <translation>Wiederherstellung nicht bestätigt. Nachweis, unveränderte Dateien und Zugriffsrechte prüfen; Sicherungen bleiben erhalten.</translation>
+    </message>
+</context>
+<context>
+    <name>AuditModelTexts</name>
+    <message>
+        <source>Searchable</source>
+        <translation>Durchsuchbar</translation>
+    </message>
+    <message>
+        <source>Partly searchable</source>
+        <translation>Teilweise durchsuchbar</translation>
+    </message>
+    <message>
+        <source>No extractable text</source>
+        <translation>Kein extrahierbarer Text</translation>
+    </message>
+    <message>
+        <source>Text not readable</source>
+        <translation>Text nicht lesbar</translation>
+    </message>
+    <message>
+        <source>Text differs from the page image</source>
+        <translation>Text weicht vom Seitenbild ab</translation>
+    </message>
+    <message>
+        <source>Not checkable</source>
+        <translation>Nicht prüfbar</translation>
+    </message>
+    <message>
+        <source>Content not checkable (dynamic form)</source>
+        <translation>Inhalt nicht prüfbar (dynamisches Formular)</translation>
+    </message>
+    <message>
+        <source>PDF portfolio: content in embedded files</source>
+        <translation>PDF-Mappe: Inhalt in eingebetteten Dateien</translation>
+    </message>
+    <message>
+        <source>Not checkable: %1</source>
+        <translation>Nicht prüfbar: %1</translation>
+    </message>
+    <message>
+        <source>Mark</source>
+        <translation>Markierung</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Datei</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Ergebnis</translation>
+    </message>
+    <message>
+        <source>Pages for OCR</source>
+        <translation>Seiten für OCR</translation>
+    </message>
+    <message>
+        <source>Protection</source>
+        <translation>Schutz</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <translation>Seiten</translation>
+    </message>
+    <message>
+        <source>Without text</source>
+        <translation>Ohne Text</translation>
+    </message>
+    <message>
+        <source>Little text</source>
+        <translation>Wenig Text</translation>
+    </message>
+    <message>
+        <source>Scan hint</source>
+        <translation>Scan-Hinweis</translation>
+    </message>
+    <message>
+        <source>Check source</source>
+        <translation>Prüfquelle</translation>
+    </message>
+    <message>
+        <source>Hints</source>
+        <translation>Hinweise</translation>
+    </message>
+    <message>
+        <source>OCR result</source>
+        <translation>OCR-Ergebnis</translation>
+    </message>
+    <message>
+        <source>OCR output</source>
+        <translation>OCR-Ausgabe</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n page(s) without text</source>
+        <translation>
+            <numerusform>%n Seite ohne Text</numerusform>
+            <numerusform>%n Seiten ohne Text</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n page(s) with little text</source>
+        <translation>
+            <numerusform>%n Seite mit wenig Text</numerusform>
+            <numerusform>%n Seiten mit wenig Text</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Text not readable (%n page(s))</source>
+        <extracomment>The German text keeps the plural &quot;Seiten&quot; for every count.</extracomment>
+        <translation>
+            <numerusform>Text nicht lesbar (%n Seiten)</numerusform>
+            <numerusform>Text nicht lesbar (%n Seiten)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 of %2 · adjusted</source>
+        <translation>%1 von %2 · angepasst</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 von %2</translation>
+    </message>
+    <message>
+        <source>Probably a scan without OCR</source>
+        <translation>Vermutlich Scan ohne OCR</translation>
+    </message>
+    <message>
+        <source>No confirmed scan hint</source>
+        <translation>Kein belegter Scan-Hinweis</translation>
+    </message>
+    <message>
+        <source>Saved check</source>
+        <translation>Gespeicherter Stand</translation>
+    </message>
+    <message>
+        <source>Cache</source>
+        <translation>Cache</translation>
+    </message>
+    <message>
+        <source>Checked</source>
+        <translation>Geprüft</translation>
+    </message>
+    <message>
+        <source>Encrypted</source>
+        <translation>Verschlüsselt</translation>
+    </message>
+    <message>
+        <source>Read-only</source>
+        <translation>Schreibgeschützt</translation>
+    </message>
+</context>
+<context>
     <name>AuditOcrTexts</name>
     <message>
         <source>Searchable</source>
@@ -940,6 +1444,297 @@
     <message>
         <source>The OCR file cannot be opened.</source>
         <translation>OCR-Datei kann nicht geöffnet werden.</translation>
+    </message>
+</context>
+<context>
+    <name>AuditPageTexts</name>
+    <message>
+        <source>In OCR</source>
+        <extracomment>Header of the mark column in the page list: the page goes into OCR.</extracomment>
+        <translation>In OCR</translation>
+    </message>
+    <message>
+        <source>Page %1</source>
+        <translation>Seite %1</translation>
+    </message>
+    <message>
+        <source>Processed</source>
+        <translation>Bearbeitet</translation>
+    </message>
+    <message>
+        <source>Text not readable</source>
+        <translation>Text nicht lesbar</translation>
+    </message>
+    <message>
+        <source>Text differs from the page image</source>
+        <translation>Text weicht vom Seitenbild ab</translation>
+    </message>
+    <message>
+        <source>Parts of the page only as an image</source>
+        <translation>Teile der Seite nur als Bild</translation>
+    </message>
+    <message>
+        <source>Scan with little text</source>
+        <translation>Scan mit wenig Text</translation>
+    </message>
+    <message>
+        <source>No text, probably graphics or text converted to outlines</source>
+        <translation>Kein Text, vermutlich Grafik oder Text in Linien umgewandelt</translation>
+    </message>
+    <message>
+        <source>Form values</source>
+        <translation>Formularwerte</translation>
+    </message>
+    <message>
+        <source>Large page</source>
+        <translation>Große Seite</translation>
+    </message>
+    <message>
+        <source>Empty</source>
+        <translation>Leer</translation>
+    </message>
+    <message>
+        <source>No text</source>
+        <translation>Kein Text</translation>
+    </message>
+    <message>
+        <source>Partial</source>
+        <translation>Teilweise</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Text</translation>
+    </message>
+    <message>
+        <source>Page</source>
+        <translation>Seite</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+</context>
+<context>
+    <name>AuditPreviewTexts</name>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>Trial recognition of this page</source>
+        <translation>Probeerkennung dieser Seite</translation>
+    </message>
+    <message>
+        <source>Text of the trial recognition. The original file stays unchanged.</source>
+        <translation>Text der Probeerkennung. Originaldatei bleibt unverändert.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n page(s) · %1</source>
+        <extracomment>German keeps &quot;Seiten&quot; for every count; %1 is the protection of the file.</extracomment>
+        <translation>
+            <numerusform>%n Seiten · %1</numerusform>
+            <numerusform>%n Seiten · %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Loading the preview. Online files are not downloaded.</source>
+        <translation>Vorschau wird geladen. Keine Bereitstellung von Online-Dateien.</translation>
+    </message>
+    <message>
+        <source>File no longer exists</source>
+        <translation>Datei nicht mehr vorhanden</translation>
+    </message>
+    <message>
+        <source>Hints</source>
+        <translation>Hinweise</translation>
+    </message>
+    <message>
+        <source>PDF preview</source>
+        <translation>PDF-Vorschau</translation>
+    </message>
+    <message>
+        <source>PDF preview not possible. Check the protection or the file format.</source>
+        <translation>PDF-Vorschau nicht möglich. Schutz oder Dateiformat prüfen.</translation>
+    </message>
+    <message>
+        <source>No text recognized.</source>
+        <translation>Kein Text erkannt.</translation>
+    </message>
+    <message>
+        <source>The trial recognition is running.</source>
+        <translation>Die Probeerkennung läuft.</translation>
+    </message>
+    <message>
+        <source>One page is recognized only in a temporary copy.</source>
+        <translation>Eine Seite wird ausschließlich in einer temporären Kopie erkannt.</translation>
+    </message>
+</context>
+<context>
+    <name>AuditResultTexts</name>
+    <message>
+        <source>The OCR mark could not be saved. Check the drive and the log.</source>
+        <translation>OCR-Markierung konnte nicht gespeichert werden. Datenträger und Protokoll prüfen.</translation>
+    </message>
+    <message>
+        <source>OCR mark</source>
+        <translation>OCR-Markierung</translation>
+    </message>
+    <message>
+        <source>File and OCR mark always stay visible.</source>
+        <translation>Datei und OCR-Markierung bleiben immer sichtbar.</translation>
+    </message>
+    <message>
+        <source>Reset column widths</source>
+        <translation>Spaltenbreiten zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Mark selected</source>
+        <translation>Gewählte markieren</translation>
+    </message>
+    <message>
+        <source>Remove mark</source>
+        <translation>Markierung entfernen</translation>
+    </message>
+    <message>
+        <source>Restore backed-up original …</source>
+        <translation>Gesichertes Original wiederherstellen …</translation>
+    </message>
+    <message>
+        <source>Open file</source>
+        <translation>Datei öffnen</translation>
+    </message>
+    <message>
+        <source>Open containing folder</source>
+        <translation>Enthaltenden Ordner öffnen</translation>
+    </message>
+    <message>
+        <source>Copy file paths</source>
+        <translation>Dateipfade kopieren</translation>
+    </message>
+    <message>
+        <source>Go to OCR with selection</source>
+        <translation>Mit Auswahl zu OCR</translation>
+    </message>
+    <message>
+        <source>Open OCR file</source>
+        <translation>OCR-Datei öffnen</translation>
+    </message>
+    <message>
+        <source>First mark PDFs for this action.</source>
+        <translation>Zuerst PDFs für diese Aktion markieren.</translation>
+    </message>
+    <message>
+        <source>Windows could not open the file or the folder.</source>
+        <translation>Windows konnte die Datei oder den Ordner nicht öffnen.</translation>
+    </message>
+</context>
+<context>
+    <name>AuditScanTexts</name>
+    <message>
+        <source>Cannot be changed during the check or OCR processing.</source>
+        <translation>Während der Prüfung oder OCR-Verarbeitung nicht änderbar.</translation>
+    </message>
+    <message>
+        <source>No job that can be cancelled is running.</source>
+        <translation>Es läuft kein abbrechbarer Auftrag.</translation>
+    </message>
+    <message>
+        <source>A check or an OCR job is already running. Take over the selection when it is done.</source>
+        <translation>Eine Prüfung oder ein OCR-Auftrag läuft bereits. Auswahl nach Abschluss übernehmen.</translation>
+    </message>
+    <message>
+        <source>Checking the selected PDFs. No folder scan.</source>
+        <translation>Ausgewählte PDFs werden geprüft. Kein Ordnerscan.</translation>
+    </message>
+    <message>
+        <source>Loading saved check results; PDFs are not read …</source>
+        <translation>Gespeicherte Prüfergebnisse werden geladen; PDFs werden nicht gelesen …</translation>
+    </message>
+    <message>
+        <source>Saved folders:
+%1</source>
+        <extracomment>%1 is a list of folders, one per line.</extracomment>
+        <translation>Gespeicherte Ordner:
+%1</translation>
+    </message>
+    <message>
+        <source>Select restore proof</source>
+        <translation>Wiederherstellungsnachweis auswählen</translation>
+    </message>
+    <message>
+        <source>OCR restore (.sds-ocr-*.json)</source>
+        <translation>OCR-Wiederherstellung (.sds-ocr-*.json)</translation>
+    </message>
+    <message>
+        <source>Restore original</source>
+        <translation>Original wiederherstellen</translation>
+    </message>
+    <message>
+        <source>Restore the backed-up original? The current OCR version is backed up as well. Restoring is blocked for files changed afterwards.
+%1</source>
+        <translation>Gesichertes Original wiederherstellen? Die aktuelle OCR-Version wird ebenfalls gesichert. Bei nachträglich geänderten Dateien ist die Wiederherstellung gesperrt.
+%1</translation>
+    </message>
+    <message>
+        <source>Choose at least one folder.</source>
+        <translation>Mindestens einen Ordner wählen.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Estimated additional time for %n PDF(s) with text: about %1 seconds.</source>
+        <extracomment>German keeps &quot;PDFs&quot; and &quot;Sekunden&quot; for every count.</extracomment>
+        <translation>
+            <numerusform>Geschätzte Zusatzdauer für %n PDFs mit Text: rund %1 Sekunden.</numerusform>
+            <numerusform>Geschätzte Zusatzdauer für %n PDFs mit Text: rund %1 Sekunden.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Estimated additional time: about 3 seconds per PDF with text, about 5 minutes for 100 PDFs.</source>
+        <translation>Geschätzte Zusatzdauer: rund 3 Sekunden je PDF mit Text, etwa 5 Minuten für 100 PDFs.</translation>
+    </message>
+    <message>
+        <source>Check thoroughly (slower)</source>
+        <translation>Gründlich prüfen (langsamer)</translation>
+    </message>
+    <message>
+        <source>Check thoroughly</source>
+        <translation>Gründlich prüfen</translation>
+    </message>
+    <message>
+        <source>Finding PDF files …</source>
+        <translation>PDF-Dateien werden ermittelt …</translation>
+    </message>
+    <message>
+        <source>Deleting the check cache …</source>
+        <translation>Prüfcache wird gelöscht …</translation>
+    </message>
+    <message>
+        <source>%1 checked · %2 remaining</source>
+        <translation>%1 geprüft · %2 verbleibend</translation>
+    </message>
+    <message>
+        <source>Ending the job …</source>
+        <translation>Auftrag wird beendet …</translation>
+    </message>
+    <message>
+        <source>%1 selected PDFs checked. %2 files skipped: protected or not readable. OCR has not started yet.</source>
+        <extracomment>%1 checked PDFs, %2 skipped files.</extracomment>
+        <translation>%1 ausgewählte PDFs geprüft. %2 Dateien übersprungen: geschützt oder nicht lesbar. OCR ist noch nicht gestartet.</translation>
+    </message>
+    <message>
+        <source>Export check results</source>
+        <translation>Prüfergebnisse exportieren</translation>
+    </message>
+    <message>
+        <source>PDF check.csv</source>
+        <translation>PDF-Prüfung.csv</translation>
+    </message>
+    <message>
+        <source>CSV (*.csv)</source>
+        <translation>CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Writing CSV …</source>
+        <translation>CSV wird geschrieben …</translation>
     </message>
 </context>
 <context>
@@ -1911,6 +2706,7 @@ Bekannte Dateigröße: %3
     </message>
     <message>
         <source>Show less</source>
+        <extracomment>Entries behind &quot;Show more&quot;; checks read this instead of the link caption.</extracomment>
         <translation>Weniger anzeigen</translation>
     </message>
     <message numerus="yes">
@@ -5729,6 +6525,229 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     </message>
 </context>
 <context>
+    <name>PdfAuditLabelTexts</name>
+    <message>
+        <source>Online placeholder; it is not downloaded.</source>
+        <translation>Online-Platzhalter; wird nicht heruntergeladen.</translation>
+    </message>
+    <message>
+        <source>PDF larger than 128 MiB; not checked completely.</source>
+        <translation>PDF größer als 128 MiB; nicht vollständig geprüft.</translation>
+    </message>
+    <message>
+        <source>Not a valid PDF file, or the size limit was exceeded.</source>
+        <translation>Keine gültige PDF-Datei oder Größenlimit überschritten.</translation>
+    </message>
+    <message>
+        <source>Certificate encryption is not supported.</source>
+        <translation>Zertifikatsverschlüsselung wird nicht unterstützt.</translation>
+    </message>
+    <message>
+        <source>Open password required, or the password is not correct.</source>
+        <translation>Öffnungspasswort erforderlich oder Passwort nicht korrekt.</translation>
+    </message>
+    <message>
+        <source>Dynamic forms are built only when the file is opened. The PDF check cannot capture their content.</source>
+        <translation>Dynamische Formulare werden erst beim Öffnen aufgebaut. Die PDF-Prüfung kann ihren Inhalt nicht erfassen.</translation>
+    </message>
+    <message>
+        <source>The documents of this PDF portfolio are embedded files.</source>
+        <translation>Die Dokumente dieser PDF-Mappe liegen als eingebettete Dateien vor.</translation>
+    </message>
+    <message>
+        <source>No pages or more than 10,000 pages; not checked completely.</source>
+        <translation>Keine Seiten oder mehr als 10.000 Seiten; nicht vollständig geprüft.</translation>
+    </message>
+    <message>
+        <source>The text on one page exceeds the check limit.</source>
+        <translation>Textmenge einer Seite überschreitet das Prüf-Limit.</translation>
+    </message>
+    <message>
+        <source>PDF damaged, not reachable or not safely analyzable.</source>
+        <translation>PDF beschädigt, nicht erreichbar oder nicht sicher analysierbar.</translation>
+    </message>
+    <message>
+        <source>Time limit of 60 seconds exceeded.</source>
+        <translation>Zeitlimit von 60 Sekunden überschritten.</translation>
+    </message>
+    <message>
+        <source>The PDF check process could not check the file completely.</source>
+        <translation>PDF-Prüfprozess konnte die Datei nicht vollständig prüfen.</translation>
+    </message>
+    <message>
+        <source>Links are not followed automatically.</source>
+        <translation>Verknüpfung wird nicht automatisch verfolgt.</translation>
+    </message>
+    <message>
+        <source>The file points outside the selected folder.</source>
+        <translation>Datei verweist außerhalb des ausgewählten Ordners.</translation>
+    </message>
+    <message>
+        <source>Network access is not enabled.</source>
+        <translation>Netzwerkzugriff nicht aktiviert.</translation>
+    </message>
+    <message>
+        <source>The file was changed during the check.</source>
+        <translation>Datei wurde während der Prüfung verändert.</translation>
+    </message>
+    <message>
+        <source>File not reachable.</source>
+        <translation>Datei nicht erreichbar.</translation>
+    </message>
+    <message>
+        <source>The memory limit of the check process could not be set.</source>
+        <translation>Der Speichergrenzwert des Prüfprozesses konnte nicht gesetzt werden.</translation>
+    </message>
+    <message>
+        <source>Authorized PDF preparation failed.</source>
+        <translation>Autorisierte PDF-Vorbereitung fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <source>Not completely available locally. Not downloaded.</source>
+        <translation>Nicht vollständig lokal verfügbar. Keine Bereitstellung.</translation>
+    </message>
+    <message>
+        <source>SMB access not confirmed.</source>
+        <translation>SMB-Zugriff nicht bestätigt.</translation>
+    </message>
+    <message>
+        <source>No protection</source>
+        <translation>Ohne Schutz</translation>
+    </message>
+    <message>
+        <source>Open password required</source>
+        <translation>Öffnungspasswort erforderlich</translation>
+    </message>
+    <message>
+        <source>Editing or copying restrictions</source>
+        <translation>Bearbeitungs-/Kopierbeschränkungen</translation>
+    </message>
+    <message>
+        <source>Digital signature / signature field</source>
+        <translation>Digitale Signatur / Signaturfeld</translation>
+    </message>
+    <message>
+        <source>Encrypted (unlocked)</source>
+        <translation>Verschlüsselt (entsperrt)</translation>
+    </message>
+    <message>
+        <source>Certificate encryption (not supported)</source>
+        <translation>Zertifikatsverschlüsselung (nicht unterstützt)</translation>
+    </message>
+    <message>
+        <source>Not safely analyzable</source>
+        <translation>Nicht sicher analysierbar</translation>
+    </message>
+    <message>
+        <source>Suspicious, comparison not possible (Tesseract missing)</source>
+        <translation>Auffällig, Abgleich nicht möglich (Tesseract fehlt)</translation>
+    </message>
+    <message>
+        <source>Suspicious, comparison not possible (OCR language packs missing)</source>
+        <translation>Auffällig, Abgleich nicht möglich (OCR-Sprachpakete fehlen)</translation>
+    </message>
+    <message>
+        <source>Suspicious, comparison could not be completed.</source>
+        <translation>Auffällig, Abgleich konnte nicht abgeschlossen werden.</translation>
+    </message>
+    <message>
+        <source>Contains attachments (e.g. e-invoice).</source>
+        <translation>Enthält Anhänge (z. B. E-Rechnung).</translation>
+    </message>
+    <message>
+        <source>Form values are not in the page text; search does not find entries.</source>
+        <translation>Formularwerte nicht im Seitentext, Suche findet Eingaben nicht.</translation>
+    </message>
+    <message>
+        <source>Pages with a large image and a short visible text layer.</source>
+        <translation>Seiten mit großem Bild und einer kurzen sichtbaren Textebene.</translation>
+    </message>
+    <message>
+        <source>No text, probably graphics or text converted to outlines.</source>
+        <translation>Kein Text, vermutlich Grafik oder Text in Linien umgewandelt.</translation>
+    </message>
+    <message>
+        <source>At least one visible page is larger than A2.</source>
+        <translation>Mindestens eine sichtbare Seite ist größer als A2.</translation>
+    </message>
+    <message>
+        <source>Parts of the page only as an image. The comparison found additional text in the page image.</source>
+        <translation>Teile der Seite nur als Bild. Der Abgleich fand zusätzlichen Text im Seitenbild.</translation>
+    </message>
+    <message>
+        <source>Attachments</source>
+        <translation>Anhänge</translation>
+    </message>
+    <message>
+        <source>Form values</source>
+        <translation>Formularwerte</translation>
+    </message>
+    <message>
+        <source>Scan with little text</source>
+        <translation>Scan mit wenig Text</translation>
+    </message>
+    <message>
+        <source>Graphics pages</source>
+        <translation>Grafikseiten</translation>
+    </message>
+    <message>
+        <source>Large pages</source>
+        <translation>Große Seiten</translation>
+    </message>
+    <message>
+        <source>Parts only as an image</source>
+        <translation>Teile nur als Bild</translation>
+    </message>
+    <message>
+        <source>Suspicious</source>
+        <translation>Auffällig</translation>
+    </message>
+    <message>
+        <source>SMB check is not enabled.</source>
+        <translation>SMB-Prüfung ist nicht aktiviert.</translation>
+    </message>
+    <message>
+        <source>The selected folder is an online placeholder.</source>
+        <translation>Der ausgewählte Ordner ist ein Online-Platzhalter.</translation>
+    </message>
+    <message>
+        <source>The folder points to a network path.</source>
+        <translation>Der Ordner verweist auf einen Netzwerkpfad.</translation>
+    </message>
+    <message>
+        <source>More than 200,000 PDFs; choose smaller folders.</source>
+        <translation>Mehr als 200.000 PDFs; kleinere Ordner auswählen.</translation>
+    </message>
+    <message>
+        <source>Online placeholder or link. No preview loaded.</source>
+        <translation>Online-Platzhalter oder Verknüpfung. Keine Vorschau geladen.</translation>
+    </message>
+    <message>
+        <source>SMB preview was not allowed.</source>
+        <translation>SMB-Vorschau wurde nicht freigegeben.</translation>
+    </message>
+    <message>
+        <source>Online placeholders and links are not read.</source>
+        <translation>Online-Platzhalter und Verknüpfungen werden nicht gelesen.</translation>
+    </message>
+    <message>
+        <source>SMB processing not confirmed.</source>
+        <translation>SMB-Verarbeitung nicht bestätigt.</translation>
+    </message>
+    <message>
+        <source>Page not readable.</source>
+        <translation>Seite nicht lesbar.</translation>
+    </message>
+    <message>
+        <source>Invalid page format.</source>
+        <translation>Ungültiges Seitenformat.</translation>
+    </message>
+    <message>
+        <source>The page could not be rendered for the trial recognition.</source>
+        <translation>Seite konnte nicht für die Probeerkennung gerendert werden.</translation>
+    </message>
+</context>
+<context>
     <name>PdfViewTexts</name>
     <message>
         <source>Can't preview this PDF. The file may be encrypted or damaged.</source>
@@ -6467,6 +7486,7 @@ Für diese Abfrage geliefert: %2</translation>
     </message>
     <message>
         <source>Label %1</source>
+        <extracomment>Sections of the result filter sidebar by attribute name; the order check needs no captions.</extracomment>
         <translation>Kennzeichnung %1</translation>
     </message>
 </context>
@@ -7210,6 +8230,167 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
     <message>
         <source>A PDF audit or OCR job is already running. Apply the selection when it finishes.</source>
         <translation>Eine PDF-Prüfung oder ein OCR-Auftrag läuft bereits. Auswahl nach dem Abschluss übernehmen.</translation>
+    </message>
+</context>
+<context>
+    <name>RunResultTexts</name>
+    <message>
+        <source>PaddleOCR failed: %1 Fallback to Tesseract. %2</source>
+        <translation>PaddleOCR fehlgeschlagen: %1 Rückfall auf Tesseract. %2</translation>
+    </message>
+    <message>
+        <source>PaddleOCR failed: %1 %2</source>
+        <translation>PaddleOCR fehlgeschlagen: %1 %2</translation>
+    </message>
+    <message>
+        <source>Already published OCR result recognized.</source>
+        <translation>Bereits veröffentlichtes OCR-Ergebnis wiedererkannt.</translation>
+    </message>
+    <message>
+        <source>Skipped: already searchable (fully searchable)</source>
+        <translation>Übersprungen: bereits durchsuchbar (vollständig durchsuchbar)</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Fehler: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Unreadable text overlaid (%n page(s))</source>
+        <translation>
+            <numerusform>Unlesbaren Text überlagert (%n Seite)</numerusform>
+            <numerusform>Unlesbaren Text überlagert (%n Seiten)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pages rebuilt (%n page(s))</source>
+        <translation>
+            <numerusform>Seiten neu aufgebaut (%n Seite)</numerusform>
+            <numerusform>Seiten neu aufgebaut (%n Seiten)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Text added (%n page(s))</source>
+        <translation>
+            <numerusform>Text ergänzt (%n Seite)</numerusform>
+            <numerusform>Text ergänzt (%n Seiten)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Form values taken over (%n page(s))</source>
+        <translation>
+            <numerusform>Formularwerte übernommen (%n Seite)</numerusform>
+            <numerusform>Formularwerte übernommen (%n Seiten)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mixed · Character mapping repaired on: %1 · Text layer on: %2</source>
+        <translation>Gemischt · Zeichenzuordnung repariert auf: %1 · Textebene auf: %2</translation>
+    </message>
+    <message>
+        <source>Character mapping repaired on: %1</source>
+        <translation>Zeichenzuordnung repariert auf: %1</translation>
+    </message>
+    <message>
+        <source>Hardly any text on: %1</source>
+        <translation>Kaum Text auf: %1</translation>
+    </message>
+    <message>
+        <source>with reduced resolution</source>
+        <translation>mit verringerter Auflösung</translation>
+    </message>
+    <message>
+        <source>Skipped: text not readable, Tesseract with text layer not available</source>
+        <translation>Übersprungen: Text nicht lesbar, Tesseract mit Textebene nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>Skipped: already searchable</source>
+        <translation>Übersprungen: bereits durchsuchbar</translation>
+    </message>
+    <message>
+        <source>no file</source>
+        <translation>keine Datei</translation>
+    </message>
+    <message>
+        <source>Original replaced</source>
+        <translation>Original ersetzt</translation>
+    </message>
+    <message>
+        <source>next to the original</source>
+        <translation>neben Original</translation>
+    </message>
+    <message>
+        <source>Subfolder</source>
+        <translation>Unterordner</translation>
+    </message>
+    <message>
+        <source>Own folder</source>
+        <translation>Eigener Ordner</translation>
+    </message>
+    <message>
+        <source>Check results (%1)</source>
+        <translation>Prüfergebnisse (%1)</translation>
+    </message>
+    <message>
+        <source>Result file</source>
+        <translation>Ergebnisdatei</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Ergebnis</translation>
+    </message>
+    <message>
+        <source>Filing</source>
+        <translation>Ablage</translation>
+    </message>
+    <message>
+        <source>Show in folder</source>
+        <translation>Im Ordner zeigen</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Show original</source>
+        <translation>Original zeigen</translation>
+    </message>
+    <message>
+        <source>OCR results</source>
+        <translation>OCR-Ergebnisse</translation>
+    </message>
+    <message>
+        <source>Certificate encryption is not supported. A PDF printer creates the pages again.</source>
+        <translation>Zertifikatsverschlüsselung wird nicht unterstützt. Ein PDF-Drucker erzeugt die Seiten neu.</translation>
+    </message>
+    <message>
+        <source>OCR results · last run (%1)</source>
+        <translation>OCR-Ergebnisse · letzter Lauf (%1)</translation>
+    </message>
+    <message>
+        <source>OCR complete: %1 PDFs · %2 processed · %3 skipped · %4 errors. Select a row to check the result in the preview.</source>
+        <extracomment>%1 PDFs, %2 processed, %3 skipped, %4 errors.</extracomment>
+        <translation>OCR abgeschlossen: %1 PDFs · %2 bearbeitet · %3 übersprungen · %4 Fehler. Zeile wählen, um das Ergebnis in der Vorschau zu prüfen.</translation>
+    </message>
+    <message>
+        <source>OCR complete: %1 PDFs · %2 processed · %3 skipped. Select a row to check the result in the preview.</source>
+        <extracomment>%1 PDFs, %2 processed, %3 skipped.</extracomment>
+        <translation>OCR abgeschlossen: %1 PDFs · %2 bearbeitet · %3 übersprungen. Zeile wählen, um das Ergebnis in der Vorschau zu prüfen.</translation>
+    </message>
+    <message>
+        <source>There is no result file for this row.</source>
+        <translation>Zu dieser Zeile gibt es keine Ergebnisdatei.</translation>
+    </message>
+    <message>
+        <source>There is no separate original file for this row.</source>
+        <translation>Zu dieser Zeile gibt es keine separate Originaldatei.</translation>
+    </message>
+    <message>
+        <source>Show result</source>
+        <translation>Ergebnis zeigen</translation>
+    </message>
+    <message>
+        <source>The result file or its folder could not be opened.</source>
+        <translation>Die Ergebnisdatei oder ihr Ordner konnte nicht geöffnet werden.</translation>
     </message>
 </context>
 <context>

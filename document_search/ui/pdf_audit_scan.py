@@ -4,19 +4,26 @@
 
 from .theme import set_enabled
 
-from PySide6.QtCore import QItemSelectionModel, QTimer
+from PySide6.QtCore import QItemSelectionModel, QObject, QTimer
 from PySide6.QtWidgets import QFileDialog
 from document_search.ui.message_dialog import MessageBox
 from ..pdf_audit.cache import AuditCache
 
 
+from .pdf_audit_messages import message_text
 from .pdf_audit_workers import AuditThread, FileAuditThread, OcrThread, RestoreThread
-LABELS = {
-    "text": "Durchsuchbar",
-    "partial": "Teilweise durchsuchbar",
-    "none": "Kein extrahierbarer Text",
-    "uncheckable": "Nicht prüfbar",
-}
+
+
+class AuditScanTexts(QObject):
+    pass
+
+
+def busy_reason():
+    return AuditScanTexts.tr("Cannot be changed during the check or OCR processing.")
+
+
+def no_job_reason():
+    return AuditScanTexts.tr("No job that can be cancelled is running.")
 
 
 from dataclasses import dataclass
@@ -69,9 +76,13 @@ class AuditScan:
         self.controls = controls
         self.audit_state = audit_state
 
+    def show_message(self, message):
+        """Status line for a worker message, translated here in the GUI thread."""
+        self.controls.status.setText(message_text(message))
+
     def accept_files(self, paths, *, smb=frozenset(), skipped=0, source_accounts=None):
         if self.audit_state.worker:
-            self.controls.status.setText('Eine Prüfung oder ein OCR-Auftrag läuft bereits. Auswahl nach Abschluss übernehmen.')
+            self.controls.status.setText(AuditScanTexts.tr("A check or an OCR job is already running. Take over the selection when it is done."))
             return False
         self.audit_state.source_accounts = dict(source_accounts or {})
         self.audit_state.source_skipped = skipped
@@ -87,17 +98,17 @@ class AuditScan:
         self.audit_state.worker = FileAuditThread(self.controls.cache_path, paths, smb, owner, cache_limit=self.audit_state.config.pdf_audit_cache_limit, config=self.audit_state.config)
         self.audit_state.worker.progress.connect(self.controls.entry_receive)
         self.audit_state.worker.comparison_updated.connect(owner.receive_comparison)
-        self.audit_state.worker.stage.connect(self.controls.status.setText)
+        self.audit_state.worker.stage.connect(self.show_message)
         self.audit_state.worker.loaded.connect(owner.select_direct_results)
-        self.audit_state.worker.ended.connect(self.controls.status.setText)
+        self.audit_state.worker.ended.connect(self.show_message)
         self.audit_state.worker.finished.connect(self.controls.entry_on_worker_finished)
         for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_controls):
-            set_enabled(widget, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
+            set_enabled(widget, False, busy_reason())
         self.controls.cancel.show()
-        set_enabled(self.controls.cancel, True, 'Es läuft kein abbrechbarer Auftrag.')
+        set_enabled(self.controls.cancel, True, no_job_reason())
         self.controls.progress.show()
         self.controls.progress.setRange(0, len(paths))
-        self.controls.status.setText('Ausgewählte PDFs werden geprüft. Kein Ordnerscan.')
+        self.controls.status.setText(AuditScanTexts.tr("Checking the selected PDFs. No folder scan."))
         self.audit_state.worker.start()
         self.controls.open_section(2)
         return True
@@ -107,11 +118,11 @@ class AuditScan:
             return
         self.audit_state.worker = AuditThread(self.controls.cache_path, [], False, self.controls.dialog_parent, load=True)
         self.audit_state.worker.snapshot_loaded.connect(self.controls.entry_restore_snapshot)
-        self.audit_state.worker.ended.connect(self.controls.status.setText)
+        self.audit_state.worker.ended.connect(self.show_message)
         self.audit_state.worker.finished.connect(self.controls.entry_on_worker_finished)
         for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_controls):
-            set_enabled(widget, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
-        self.controls.status.setText('Gespeicherte Prüfergebnisse werden geladen; PDFs werden nicht gelesen …')
+            set_enabled(widget, False, busy_reason())
+        self.controls.status.setText(AuditScanTexts.tr("Loading saved check results; PDFs are not read …"))
         measurement=self.controls.dialog_parent.__dict__.get('_open_measurement')
         if measurement and not measurement.reported:measurement.pending.add('pdf_restore')
         self.audit_state.worker.start()
@@ -142,7 +153,8 @@ class AuditScan:
         self.controls.present_results()
         self.controls.refresh_result_count()
         self.controls.model.roots = tuple(snapshot['roots'])
-        self.controls.result_count.setToolTip('Gespeicherte Ordner:\n' + '\n'.join(snapshot['roots']))
+        #: %1 is a list of folders, one per line.
+        self.controls.result_count.setToolTip(AuditScanTexts.tr("Saved folders:\n%1").replace('%1', '\n'.join(snapshot['roots'])))
         self.controls.show_details()
 
     def restore_original(self):
@@ -152,25 +164,25 @@ class AuditScan:
         previous = self.controls.model.ocr_results.get(selected.path) if selected else None
         journal = previous.journal if previous else ''
         if not journal:
-            journal, _ = QFileDialog.getOpenFileName(self.controls.dialog_parent, 'Wiederherstellungsnachweis auswählen', '', 'OCR-Wiederherstellung (.sds-ocr-*.json)')
+            journal, _ = QFileDialog.getOpenFileName(self.controls.dialog_parent, AuditScanTexts.tr("Select restore proof"), '', AuditScanTexts.tr("OCR restore (.sds-ocr-*.json)"))
         if not journal:
             return
-        if MessageBox.question(self.controls.dialog_parent, 'Original wiederherstellen', 'Gesichertes Original wiederherstellen? Die aktuelle OCR-Version wird ebenfalls gesichert. Bei nachträglich geänderten Dateien ist die Wiederherstellung gesperrt.\n' + journal, MessageBox.StandardButton.Yes | MessageBox.StandardButton.No, MessageBox.StandardButton.No) != MessageBox.StandardButton.Yes:
+        if MessageBox.question(self.controls.dialog_parent, AuditScanTexts.tr("Restore original"), AuditScanTexts.tr("Restore the backed-up original? The current OCR version is backed up as well. Restoring is blocked for files changed afterwards.\n%1").replace('%1', journal), MessageBox.StandardButton.Yes | MessageBox.StandardButton.No, MessageBox.StandardButton.No) != MessageBox.StandardButton.Yes:
             return
         owner = self.controls.dialog_parent
         _account, check_write = owner.exchange.write_scope()
         self.audit_state.worker = RestoreThread(journal, owner, check_write=check_write)
-        self.audit_state.worker.ended.connect(self.controls.status.setText)
+        self.audit_state.worker.ended.connect(self.show_message)
         self.audit_state.worker.finished.connect(self.controls.entry_on_worker_finished)
-        set_enabled(self.controls.ocr_controls, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
+        set_enabled(self.controls.ocr_controls, False, busy_reason())
         self.controls.cancel.show()
-        set_enabled(self.controls.cancel, True, 'Es läuft kein abbrechbarer Auftrag.')
+        set_enabled(self.controls.cancel, True, no_job_reason())
         self.audit_state.worker.start()
 
     def begin_thorough(self):
         if self.audit_state.worker or not self.controls.roots.count():
             if not self.audit_state.worker:
-                self.controls.status.setText('Mindestens einen Ordner wählen.')
+                self.controls.status.setText(AuditScanTexts.tr("Choose at least one folder."))
             return
         question = self.thorough_decision()
         accepted = question.exec() == question.DialogCode.Accepted
@@ -182,17 +194,18 @@ class AuditScan:
         from .kit import DecisionDialog
 
         known = sum(bool(row.text_page and not row.compared) for row in self.controls.model.rows)
-        estimate = (f'Geschätzte Zusatzdauer für {known} PDFs mit Text: rund {3 * known} Sekunden.'
-                    if known else 'Geschätzte Zusatzdauer: rund 3 Sekunden je PDF mit Text, etwa 5 Minuten für 100 PDFs.')
-        return DecisionDialog('Gründlich prüfen (langsamer)', estimate, self.controls.dialog_parent,
-                              accept='Gründlich prüfen')
+        #: German keeps "PDFs" and "Sekunden" for every count.
+        estimate = (AuditScanTexts.tr("Estimated additional time for %n PDF(s) with text: about %1 seconds.", "", known).replace('%1', str(3 * known))
+                    if known else AuditScanTexts.tr("Estimated additional time: about 3 seconds per PDF with text, about 5 minutes for 100 PDFs."))
+        return DecisionDialog(AuditScanTexts.tr("Check thoroughly (slower)"), estimate, self.controls.dialog_parent,
+                              accept=AuditScanTexts.tr("Check thoroughly"))
 
     def begin(self, *args, clear=False, thorough=False):
         if self.audit_state.worker:
             return
         roots = [self.controls.roots.item(i).text() for i in range(self.controls.roots.count())]
         if not roots and (not clear):
-            self.controls.status.setText('Mindestens einen Ordner wählen.')
+            self.controls.status.setText(AuditScanTexts.tr("Choose at least one folder."))
             return
         self.audit_state.source_accounts.clear()
         self.controls.settings.setValue('pdf_roots', roots)
@@ -207,21 +220,21 @@ class AuditScan:
             self.controls.open_section(1)
         self.controls.progress.show()
         self.controls.progress.setRange(0, 0)
-        self.controls.status.setText('PDF-Dateien werden ermittelt …' if not clear else 'Prüfcache wird gelöscht …')
+        self.controls.status.setText(AuditScanTexts.tr("Finding PDF files …") if not clear else AuditScanTexts.tr("Deleting the check cache …"))
         owner = self.controls.dialog_parent
         self.audit_state.worker = AuditThread(self.controls.cache_path, roots, self.controls.smb.isChecked(), owner,
                                               clear=clear, cache_limit=self.audit_state.config.pdf_audit_cache_limit,
                                               config=self.audit_state.config, thorough=thorough)
         self.audit_state.worker.progress.connect(self.controls.entry_receive)
         self.audit_state.worker.comparison_updated.connect(owner.receive_comparison)
-        self.audit_state.worker.stage.connect(self.controls.status.setText)
-        self.audit_state.worker.ended.connect(self.controls.status.setText)
+        self.audit_state.worker.stage.connect(self.show_message)
+        self.audit_state.worker.ended.connect(self.show_message)
         self.audit_state.worker.finished.connect(self.controls.entry_on_worker_finished)
         for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
-            set_enabled(widget, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
+            set_enabled(widget, False, busy_reason())
         self.controls.cancel.show()
-        set_enabled(self.controls.cancel, True, 'Es läuft kein abbrechbarer Auftrag.')
-        set_enabled(self.controls.ocr_controls, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
+        set_enabled(self.controls.cancel, True, no_job_reason())
+        set_enabled(self.controls.ocr_controls, False, busy_reason())
         self.audit_state.worker.start()
 
     def receive(self, count, total, result):
@@ -231,12 +244,12 @@ class AuditScan:
         self.controls.show_details()
         self.controls.progress.setRange(0, max(total, 1))
         self.controls.progress.setValue(count)
-        self.controls.progress.setFormat(f'{count} geprüft · {max(0, total - count)} verbleibend')
+        self.controls.progress.setFormat(AuditScanTexts.tr("%1 checked · %2 remaining").replace('%2', str(max(0, total - count))).replace('%1', str(count)))
 
     def pause(self):
         if self.audit_state.worker:
             self.audit_state.worker.cancelled.set()
-            self.controls.status.setText('Auftrag wird beendet …')
+            self.controls.status.setText(AuditScanTexts.tr("Ending the job …"))
 
     def select_direct_results(self):
         if not self.audit_state._direct_files:
@@ -254,7 +267,7 @@ class AuditScan:
         self.controls.show_details()
 
     def on_worker_finished(self):
-        set_enabled(self.controls.ocr_controls, True, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
+        set_enabled(self.controls.ocr_controls, True, busy_reason())
         worker = self.audit_state.worker
         if isinstance(worker, AuditThread) and (not worker.load) and (not worker.clear) and (not worker.export):
             from datetime import datetime
@@ -272,12 +285,12 @@ class AuditScan:
         if isinstance(worker, FileAuditThread):
             self.select_direct_results()
             if not worker.cancelled.is_set() and self.audit_state.source_skipped:
-                self.controls.status.setText(f'{self.controls.model.rowCount()} ausgewählte PDFs geprüft. '
-                                             f'{self.audit_state.source_skipped} Dateien übersprungen: geschützt oder nicht lesbar. '
-                                             'OCR ist noch nicht gestartet.')
+                #: %1 checked PDFs, %2 skipped files.
+                self.controls.status.setText(AuditScanTexts.tr("%1 selected PDFs checked. %2 files skipped: protected or not readable. OCR has not started yet.")
+                                             .replace('%2', str(self.audit_state.source_skipped)).replace('%1', str(self.controls.model.rowCount())))
         for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
-            set_enabled(widget, True, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
-        set_enabled(self.controls.cancel, False, 'Es läuft kein abbrechbarer Auftrag.')
+            set_enabled(widget, True, busy_reason())
+        set_enabled(self.controls.cancel, False, no_job_reason())
         self.controls.cancel.hide()
         self.controls.show_details()
         if isinstance(worker, AuditThread) and (not isinstance(worker, FileAuditThread)) and self.controls.model.rows:
@@ -290,14 +303,14 @@ class AuditScan:
     def export(self):
         if self.audit_state.worker:
             return
-        path, _ = QFileDialog.getSaveFileName(self.controls.dialog_parent, 'Prüfergebnisse exportieren', 'PDF-Prüfung.csv', 'CSV (*.csv)')
+        path, _ = QFileDialog.getSaveFileName(self.controls.dialog_parent, AuditScanTexts.tr("Export check results"), AuditScanTexts.tr("PDF check.csv"), AuditScanTexts.tr("CSV (*.csv)"))
         if path:
             self.audit_state.worker = AuditThread(self.controls.cache_path, [], False, self.controls.dialog_parent, export=(path, tuple(self.controls.model.rows)))
-            self.audit_state.worker.ended.connect(self.controls.status.setText)
+            self.audit_state.worker.ended.connect(self.show_message)
             self.audit_state.worker.finished.connect(self.controls.entry_on_worker_finished)
             for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
-                set_enabled(widget, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
-            set_enabled(self.controls.cancel, False, 'Es läuft kein abbrechbarer Auftrag.')
-            set_enabled(self.controls.ocr_controls, False, 'Während der Prüfung oder OCR-Verarbeitung nicht änderbar.')
+                set_enabled(widget, False, busy_reason())
+            set_enabled(self.controls.cancel, False, no_job_reason())
+            set_enabled(self.controls.ocr_controls, False, busy_reason())
             self.audit_state.worker.start()
-            self.controls.status.setText('CSV wird geschrieben …')
+            self.controls.status.setText(AuditScanTexts.tr("Writing CSV …"))

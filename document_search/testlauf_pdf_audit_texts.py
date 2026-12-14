@@ -319,7 +319,9 @@ def _analyzer_reasons(folder):
     with _swap(pypdf, "PdfReader", Reader), _swap(diagnostics, "failure", lambda *args, **kwargs: None):
         reasons["damaged"] = analyzer.analyze(big).reason
     reasons["missing"] = _scan_reason(target, engine)
-    return reasons
+    # The results keep reason keys; the windows show them through reason_text.
+    from .pdf_audit.labels import reason_text
+    return {name: reason_text(key) for name, key in reasons.items()}
 
 
 def _scan_reason(folder, engine):
@@ -360,10 +362,13 @@ def _inline(cls):
 
 
 def _ended(worker):
+    # Workers send message objects; the windows show them through message_text.
+    from .ui.pdf_audit_messages import message_text
+
     messages = []
-    worker.ended.connect(messages.append)
+    worker.ended.connect(lambda message: messages.append(message_text(message)))
     if hasattr(worker, "stage"):
-        worker.stage.connect(lambda text: messages.append("stage: " + text))
+        worker.stage.connect(lambda message: messages.append("stage: " + message_text(message)))
     worker.run()
     return messages
 
@@ -444,7 +449,8 @@ def _scan_messages(folder, cache):
     missing = folder / "missing.pdf"
     worker = FileAuditThread(cache, [str(missing)], (), None)
     reasons = []
-    worker.progress.connect(lambda count, total, result: reasons.append(result.reason))
+    from .pdf_audit.labels import reason_text
+    worker.progress.connect(lambda count, total, result: reasons.append(reason_text(result.reason)))
     messages["selection.done"] = _ended(worker) + reasons
     worker = FileAuditThread(cache, [str(missing)], (), None)
     worker.cancelled.set()
@@ -470,7 +476,8 @@ def _ocr_messages(folder):
 
     def run(worker, key):
         results = []
-        worker.progress.connect(lambda count, total, result: result and results.append(result.message))
+        from .ui.pdf_audit_run_results import ocr_message
+        worker.progress.connect(lambda count, total, result: result and results.append(ocr_message(result)))
         messages[key] = " | ".join(_ended(worker) + results)
 
     def searchable(path, cancelled, **options):
@@ -558,13 +565,14 @@ def _other_worker_messages(folder):
 def _label_messages(rows):
     """Labels the PDF check derives from stored keys: protection, hints, OCR results."""
     from .ocr.engine import OcrResult
-    from .pdf_audit.analyzer import PROTECTION_LABELS, PdfResult
+    from .pdf_audit.analyzer import PdfResult
+    from .pdf_audit.keys import PROTECTIONS
     from .pdf_audit.special import hint_labels
     from .ui.pdf_audit_dialog import protection_label
     from .ui.pdf_audit_run_results import placement_label, result_label
 
     messages = {}
-    for key in PROTECTION_LABELS:
+    for key in PROTECTIONS:
         messages[f"protection[{key}]"] = protection_label(PdfResult("/synthetic/a.pdf", "text", protection=key))
     messages["protection[combined]"] = protection_label(
         PdfResult("/synthetic/a.pdf", "text", restricted=True, encrypted=True, writable=False))

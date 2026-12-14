@@ -1,9 +1,10 @@
 """Read-only all-page inspection; persist counts/page numbers, never extracted text."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import io
 import logging
 from pathlib import Path
+from .keys import PROTECTIONS, stored_note, stored_reason
 from .readability import MIN_TEXT_CHARACTERS, UNREADABLE_FRACTION, unusable_character, unusable_fraction
 
 MAX_BYTES = 128 * 1024 * 1024
@@ -56,6 +57,8 @@ class PdfResult:
         if not isinstance(value, dict) or set(value) - fields:
             raise ValueError("Invalid PDF result")
         result = cls(**value)
+        # Results saved before 0.46.2 hold German reason and note texts.
+        result = replace(result, reason=stored_reason(result.reason), comparison_note=stored_note(result.comparison_note))
         if (
             result.status not in {"text", "partial", "none", "uncheckable", "unreadable", "mismatch"}
             or type(result.pages) is not int
@@ -79,7 +82,7 @@ class PdfResult:
                    for val in (result.text_page, result.suspicious_page))
         ):
             raise ValueError("Invalid PDF metadata")
-        if (result.protection not in PROTECTION_LABELS or result.unsupported not in {'', 'xfa', 'collection'}
+        if (result.protection not in PROTECTIONS or result.unsupported not in {'', 'xfa', 'collection'}
                 or any(type(getattr(result, k)) is not bool
                        for k in ("signed", "encrypted", "restricted", "writable", "attachments", "compared"))):
             raise ValueError("Invalid PDF protection")
@@ -114,12 +117,6 @@ def has_image(resources, depth=0, seen=None):
     return False
 
 
-PROTECTION_LABELS = {
-    "none": "Ohne Schutz", "password": "Öffnungspasswort erforderlich",
-    "permissions": "Bearbeitungs-/Kopierbeschränkungen", "signature": "Digitale Signatur / Signaturfeld",
-    "encrypted": "Verschlüsselt (entsperrt)", "certificate": "Zertifikatsverschlüsselung (nicht unterstützt)",
-    "unknown": "Nicht sicher analysierbar",
-}
 
 
 def analyze(path, password=None):
@@ -141,13 +138,13 @@ def analyze(path, password=None):
             return PdfResult(
                 str(path),
                 "uncheckable",
-                reason="Online-Platzhalter; wird nicht heruntergeladen.",
+                reason="placeholder",
             )
         if info.st_size > MAX_BYTES:
             return PdfResult(
                 str(path),
                 "uncheckable",
-                reason="PDF größer als 128 MiB; nicht vollständig geprüft.",
+                reason="too_large",
             )
         with open(path, "rb") as source:
             data = source.read(MAX_BYTES + 1)
@@ -155,7 +152,7 @@ def analyze(path, password=None):
             return PdfResult(
                 str(path),
                 "uncheckable",
-                reason="Keine gültige PDF-Datei oder Größenlimit überschritten.",
+                reason="invalid",
             )
         reader = InspectionReader(io.BytesIO(data), strict=True)
         encrypted, restricted = reader.is_encrypted, False
@@ -164,23 +161,23 @@ def analyze(path, password=None):
             encryption = reader.trailer["/Encrypt"].get_object()
             if encryption.get("/Filter") != "/Standard":
                 return PdfResult(str(path), "uncheckable", protection="certificate", encrypted=True,
-                                 reason="Zertifikatsverschlüsselung wird nicht unterstützt.")
+                                 reason="certificate")
             permission = int(encryption.get("/P", 0))
             restricted = not (permission & 8 and permission & 16)
             if not reader.decrypt(password or ""):
                 return PdfResult(str(path), "uncheckable", protection="password", encrypted=True,
                                  restricted=restricted,
-                                 reason="Öffnungspasswort erforderlich oder Passwort nicht korrekt.")
+                                 reason="password")
             protection = "permissions" if restricted else "encrypted"
         root = reader.root_object
         signed = bool(root.get("/Perms"))
         form = root.get("/AcroForm")
         if form and '/XFA' in form.get_object():
             return PdfResult(str(path), 'uncheckable', unsupported='xfa',
-                             reason='Dynamische Formulare werden erst beim Öffnen aufgebaut. Die PDF-Prüfung kann ihren Inhalt nicht erfassen.')
+                             reason='xfa')
         if '/Collection' in root:
             return PdfResult(str(path), 'uncheckable', unsupported='collection',
-                             reason='Die Dokumente dieser PDF-Mappe liegen als eingebettete Dateien vor.')
+                             reason='collection')
         pending = list(form.get_object().get("/Fields", ())) if form else []
         visited = set()
         while pending:
@@ -200,7 +197,7 @@ def analyze(path, password=None):
             return PdfResult(
                 str(path),
                 "uncheckable",
-                reason="Keine Seiten oder mehr als 10.000 Seiten; nicht vollständig geprüft.",
+                reason="pages",
             )
         from .page_graphics import may_contain_inline_image, page_graphics
         from .comparison import suspicion
@@ -220,7 +217,7 @@ def analyze(path, password=None):
                 return PdfResult(
                     str(path),
                     "uncheckable",
-                    reason="Textmenge einer Seite überschreitet das Prüf-Limit.",
+                    reason="text_limit",
                 )
             useful = sum(character.isalnum() for character in text)
             nonspace, unusable = unusable_fraction(text)
@@ -273,12 +270,12 @@ def analyze(path, password=None):
         )
     except CertificateEncryption:
         return PdfResult(str(path), "uncheckable", protection="certificate", encrypted=True,
-                         reason="Zertifikatsverschlüsselung wird nicht unterstützt.")
+                         reason="certificate")
     except Exception:
         # Parser messages can contain document data; return only a fixed classification.
         return PdfResult(
             str(path),
             "uncheckable",
-            reason="PDF beschädigt, nicht erreichbar oder nicht sicher analysierbar.",
+            reason="damaged",
             protection="unknown",
         )

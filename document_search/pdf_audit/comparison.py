@@ -92,13 +92,13 @@ def compare_results(results, config, cancelled, changed, progress, *, thorough=F
     if not candidates:
         return
     tesseract = find_tool('tesseract', config.tesseract_executable)
-    missing = 'Auffällig, Abgleich nicht möglich (Tesseract fehlt)'
+    missing = 'tesseract_missing'
     if tesseract:
         try:
             available = set(capture([tesseract, '--list-langs'], environment(tesseract, config.ocr_tessdata), cancelled).split())
             if set(config.ocr_languages.split('+')) - available:
                 tesseract = None
-                missing = 'Auffällig, Abgleich nicht möglich (OCR-Sprachpakete fehlen)'
+                missing = 'languages_missing'
         except (ValueError, OSError, TimeoutError):
             tesseract = None
     for number, (index, row, page) in enumerate(candidates, 1):
@@ -140,6 +140,6 @@ def compare_results(results, config, cancelled, changed, progress, *, thorough=F
             except UserCancelled:
                 raise
             except (OSError, ValueError, ConfigurationError):
-                updated = replace(row, comparison_note='Auffällig, Abgleich konnte nicht abgeschlossen werden.')
+                updated = replace(row, comparison_note='incomplete')
         results[index] = updated
         changed(index, updated)

@@ -211,14 +211,13 @@ class FollowupSurfaceSteps:
                     or self.extra['pdf_uebernahme'] != dict(ausgewaehlt=True, markiert=True, vorschauseiten=1)):
                 raise AssertionError('Die Dateiübernahme muss die Beispieldatei zügig auswählen, markieren und anzeigen.')
             if step.get('unlesbarer_text'):
-                from .ui.pdf_audit_model import LABELS
                 dialog.filters.choose('status', 'unreadable')
-                self.extra['lesbarkeit'] = dict(ergebnis=LABELS[selected.status],
+                self.extra['lesbarkeit'] = dict(ergebnis=selected.status,
                                                 seiten_fuer_ocr=len(dialog.model.pages_for(selected)),
                                                 sichtbare_pdfs=dialog.proxy.rowCount(),
-                                                seitenzustand=preview.pages.source.status(0)[1])
-                if self.extra['lesbarkeit'] != dict(ergebnis='Text nicht lesbar', seiten_fuer_ocr=1,
-                                                     sichtbare_pdfs=1, seitenzustand='Text nicht lesbar'):
+                                                seitenzustand=preview.pages.source.state(0))
+                if self.extra['lesbarkeit'] != dict(ergebnis='unreadable', seiten_fuer_ocr=1,
+                                                     sichtbare_pdfs=1, seitenzustand='unreadable'):
                     raise AssertionError('Unlesbare Seite fehlt im Ergebnis, im Filter oder in der Seitenliste.')
             from .testlauf_sichtung import compare_preview_heads, preview_head
             audit_head = preview_head(preview.preview)
