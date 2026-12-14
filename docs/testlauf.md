@@ -2110,8 +2110,8 @@ folgenden Aktionen benötigt nach der ausdrücklich erteilten Zustimmung keine N
 
 | Aktion | Parameter | Messwerte und Abnahme |
 | --- | --- | --- |
-| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr` oder `filterleiste` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
-| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`. |
+| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr`, `filterleiste` oder `pdfpruefung` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
+| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, für `pdfpruefung` `tests/fixtures/texte_de/pdfpruefung.json`. |
 | `sprachneustart` | optional `sprache` mit `en` (Vorgabe), `de` oder `auto` | Startet einen separaten Demo-Prozess mit temporären Einstellungen und deaktiviertem Suchverlauf. Klickt auf „Jetzt neu starten“ und prüft nach dem Prozesswechsel `vorher` und `nachher` mit Fenstergeometrie, eingegebenem Text, ausgeführter Abfrage und Trefferanzahl. Meldet `sprache`, `geladen` und `wiederhergestellt`. |
 
 Für `ocr` baut der Testlauf offscreen mit erfundenen Daten die OCR-Rückfrage
@@ -2140,6 +2140,23 @@ NAS-Ordners gehören zu späteren Teilen und bleiben in der Pseudosprache
 ausgenommen. Erfundene Werte wie Endungen, Ordner, Besitzer und Zahlen bleiben
 ohne Pseudoklammern. Vor jeder Aufnahme wartet der Abzug, bis keine
 Filteränderung, keine getippte Endung und keine Facettenzählung mehr aussteht.
+
+Für `pdfpruefung` öffnet der Testlauf „PDF-Prüfung und OCR“ offscreen mit
+temporären Einstellungen, temporärem Prüfcache und kleinen erzeugten PDFs. Er
+erfasst den leeren Dialog, die Ordnerauswahl, eine laufende Prüfung mit
+Fortschritt, den Abbruch, die Ergebnisse mit allen Ergebnisarten, Hinweisen und
+Schutzarten, die Filter und ihre Menüs, „Keine Treffer“, die Kontextmenüs der
+Ergebnisliste, die Rückfrage „Gründlich prüfen“, die Vorschau einer Seite mit
+Seitenliste, Schritt 3 mit OCR in der App und mit externem Programm (anderes
+Programm und ABBYY-Aufgabe), Übergabe und Ablage mit Erfolg und mit Fehler, die
+Rückgabeliste in allen Zuständen und die OCR-Ergebnisse eines Laufs. Die
+Arbeitsthreads (Prüfung, Auswahlprüfung, OCR, Wiederherstellung, Austausch,
+Probeerkennung) laufen ohne eigenen Thread mit ersetzten Abhängigkeiten; ihre
+Meldungen, die Gründe der PDF-Analyse, Schutz- und Hinweisbezeichnungen sowie
+Titel und Dateifilter der Dateidialoge stehen unter `messages_*`. Synthetische
+Fehler erreichen das Diagnoseprotokoll nicht. Modale Fenster des Abzugs gehören
+zum Testlauf-Schritt. Pfade, Dateinamen, Programmnamen, Datum, Uhrzeit,
+Dateigrößen und Zahlen der erfundenen Daten bleiben ohne Pseudoklammern.
 
 Die Fensterprobe zur Zustimmung zeigt einen eigenen Dialog. Der Startdialog des Testlaufs
 wird weiterhin persönlich am Bildschirm bestätigt. Für die Startzeit bleibt `echt_start` in

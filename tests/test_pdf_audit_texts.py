@@ -2,10 +2,12 @@
 
 import os
 import re
+from types import SimpleNamespace
 import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
@@ -54,6 +56,31 @@ class PdfAuditTextTests(unittest.TestCase):
         self.assertEqual(result["texte_ohne_klammern"], {})
         self.assertEqual(result["abgeschnitten_ohne_tooltip"], [])
         self.assertEqual(result["ausserhalb"], [])
+
+    def test_window_step_for_pdf_audit_raises_no_dialog_error(self):
+        from document_search.testlauf_44_43_a import window_step
+        from document_search.testlauf_steps import ExtendedSteps
+
+        runner = SimpleNamespace(surface_dialogs=set(), extra={}, active=None, dialog_inspector=False,
+                                 dialog_error=None)
+        watcher = QTimer()
+        watcher.setInterval(5)
+        watcher.timeout.connect(lambda: ExtendedSteps.handle_dialog(runner))
+        watcher.start()
+        try:
+            for action in ("sprachpruefung", "textvergleich"):
+                with self.subTest(action=action):
+                    try:
+                        window_step(runner, {"aktion": action, "fenster": "pdfpruefung"})
+                    except AssertionError:
+                        if action == "textvergleich":
+                            raise
+                    self.assertIsNone(runner.dialog_error)
+                    self.assertEqual(runner.surface_dialogs, set())
+        finally:
+            watcher.stop()
+        self.assertTrue(runner.extra["unveraendert"])
+        self.assertEqual(runner.extra["texte_ohne_klammern"], {})
 
     def test_pdf_audit_source_texts_are_english(self):
         with i18n.using_language(self.app, None):
