@@ -51,7 +51,9 @@ class FilterBarTextTests(unittest.TestCase):
         with i18n.using_language(self.app, "pseudo"):
             result = measured_filter_bar()
         self.assertEqual(result["texte_ohne_klammern"], {})
-        self.assertEqual(result["abgeschnitten_ohne_tooltip"], [])
+        clipped = result["abgeschnitten_ohne_tooltip"]
+        # The geometry of the first entries tells a platform font problem from a text problem.
+        self.assertEqual(clipped, [], {key: result["text_geometrie"].get(key) for key in clipped[:4]})
         self.assertEqual(result["text_geometrie"], {})
         self.assertEqual(result["ausserhalb"], [])
 
