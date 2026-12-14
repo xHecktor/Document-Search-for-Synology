@@ -84,7 +84,7 @@ class WorkspaceTests(unittest.TestCase):
                  (w.refine_button,w.all_filters_button,w.saved_button)]
         self.assertEqual(before, after)
         self.assertTrue(any(not c.isVisible() for c in bar.chips))
-        self.assertIn('ausgeblendet', bar.expand_button.text())
+        self.assertIn('hidden', bar.expand_button.text())
         original = w.prepared_query()
         bar.expand_button.click()
         self.assertTrue(all(c.isVisible() for c in bar.chips))

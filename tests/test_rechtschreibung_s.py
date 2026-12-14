@@ -339,7 +339,7 @@ class GlyphTests(unittest.TestCase):
         QApplication.instance() or QApplication([])
         item = SimpleNamespace(text='Größe > 1 MB', tooltip='', editable=True, key='criterion', index=0)
         self.assertEqual(Chip(item, marker='warning').base_text, 'Größe > 1 MB')
-        self.assertEqual(Chip(item, marker='open').base_text, 'Größe > 1 MB (ungeprüft)')
+        self.assertEqual(Chip(item, marker='open').base_text, 'Größe > 1 MB (unverified)')
         self.assertNotIn('✎', Chip(item).toolTip())
 
 

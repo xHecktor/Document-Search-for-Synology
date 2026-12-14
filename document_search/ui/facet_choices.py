@@ -15,7 +15,8 @@ class FacetChoiceTexts(QObject):
 def reserve_count_size(label):
     """Prevent new digits from triggering a layout pass for the entire sidebar."""
     metrics = label.fontMetrics()
-    label.setFixedSize(metrics.horizontalAdvance('888888') + 2, label.sizeHint().height())
+    # On Windows the line spacing (the label's size hint) is one pixel below the font height.
+    label.setFixedSize(metrics.horizontalAdvance('888888') + 2, max(label.sizeHint().height(), metrics.height()))
 
 
 class FacetChoices(QWidget):
