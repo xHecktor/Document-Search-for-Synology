@@ -18,7 +18,7 @@ from .config.settings import Config, SettingsStore
 from .testlauf_wait import wait_ms
 
 
-WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "ocr")
+WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "ocr", "filterleiste")
 LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
@@ -146,11 +146,14 @@ def window_step(runner, step):
 
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
-    if name in {"vorschau", "hauptfenster", "ocr"}:
+    if name in {"vorschau", "hauptfenster", "ocr", "filterleiste"}:
         if name == "vorschau":
             from .testlauf_preview_texts import german_reference, measured_preview as measure, preview_texts as capture
         elif name == "hauptfenster":
             from .testlauf_main_window_texts import german_reference, main_window_texts as capture, measured_main_window as measure
+        elif name == "filterleiste":
+            # Menus are captured without exec(); the snapshot opens no modal window to register.
+            from .testlauf_filter_bar_texts import filter_bar_texts as capture, german_reference, measured_filter_bar as measure
         else:
             from .testlauf_ocr_texts import german_reference, measured_ocr as measure, ocr_texts as capture
 
