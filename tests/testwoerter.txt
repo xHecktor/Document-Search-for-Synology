@@ -1911,6 +1911,7 @@ früherer
 fstring
 fuer
 fuesse
+fulfils
 fund
 funde
 fundstellen
