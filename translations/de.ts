@@ -1223,6 +1223,542 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>ConditionLogicTexts</name>
+    <message>
+        <source>%1: %2 and %3 exclude each other. The search returns no hits.</source>
+        <extracomment>%1 is a field, %2 and %3 are its two conditions.</extracomment>
+        <translation>%1: %2 und %3 schließen sich aus. Die Suche liefert keine Treffer.</translation>
+    </message>
+    <message>
+        <source>and</source>
+        <translation>und</translation>
+    </message>
+    <message>
+        <source>The OR group changes nothing: %1 already fulfils it.</source>
+        <extracomment>%1 lists the conditions that already fulfil the OR group.</extracomment>
+        <translation>Die ODER-Gruppe ändert nichts: %1 erfüllt sie bereits.</translation>
+    </message>
+</context>
+<context>
+    <name>ConditionRowTexts</name>
+    <message>
+        <source>between (with time)</source>
+        <translation>zwischen (mit Uhrzeit)</translation>
+    </message>
+    <message>
+        <source>Contains</source>
+        <translation>Enthält</translation>
+    </message>
+    <message>
+        <source>Phrase (no field equality)</source>
+        <translation>Phrase (keine Feldgleichheit)</translation>
+    </message>
+    <message>
+        <source>Does not contain</source>
+        <translation>Enthält nicht</translation>
+    </message>
+    <message>
+        <source>Is one of</source>
+        <translation>Ist eines von</translation>
+    </message>
+    <message>
+        <source>Is (own encoding)</source>
+        <translation>Ist (eigene Kodierung)</translation>
+    </message>
+    <message>
+        <source>Is not</source>
+        <translation>Ist nicht</translation>
+    </message>
+    <message>
+        <source>On this day</source>
+        <translation>An diesem Tag</translation>
+    </message>
+    <message>
+        <source>Period</source>
+        <translation>Zeitraum</translation>
+    </message>
+    <message>
+        <source>Not between</source>
+        <translation>Nicht zwischen</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <comment>date</comment>
+        <extracomment>Date comparison: on or after the date.</extracomment>
+        <translation>Ab</translation>
+    </message>
+    <message>
+        <source>Until</source>
+        <comment>date</comment>
+        <extracomment>Date comparison: on or before the date.</extracomment>
+        <translation>Bis</translation>
+    </message>
+    <message>
+        <source>Is</source>
+        <translation>Ist</translation>
+    </message>
+    <message>
+        <source>Range</source>
+        <translation>Bereich</translation>
+    </message>
+    <message>
+        <source>At least</source>
+        <translation>Mindestens</translation>
+    </message>
+    <message>
+        <source>At most</source>
+        <translation>Höchstens</translation>
+    </message>
+    <message>
+        <source>Stored: %1</source>
+        <extracomment>Comparison that only a stored search uses; %1 is its name.</extracomment>
+        <translation>Gespeichert: %1</translation>
+    </message>
+    <message>
+        <source>Technical: %1</source>
+        <extracomment>Comparison offered for diagnosis only; %1 is its name.</extracomment>
+        <translation>Technisch: %1</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <extracomment>Unit after the number of days, with its leading space.</extracomment>
+        <translation> Tage</translation>
+    </message>
+    <message>
+        <source>Number of days up to today</source>
+        <translation>Anzahl Tage bis heute</translation>
+    </message>
+    <message>
+        <source>with time</source>
+        <translation>mit Uhrzeit</translation>
+    </message>
+    <message>
+        <source>Synology then filters to the minute (points in time instead of days).</source>
+        <translation>Synology filtert dann auf die Minute genau (Zeitpunkte statt Tage).</translation>
+    </message>
+    <message>
+        <source>not in ‘Shared with me’</source>
+        <extracomment>Tooltip of a property that the Drive search of shared files cannot use.</extracomment>
+        <translation>nicht in ‚Für mich freigegeben‘</translation>
+    </message>
+    <message>
+        <source>Property</source>
+        <translation>Eigenschaft</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Vergleich</translation>
+    </message>
+    <message>
+        <source>and</source>
+        <comment>range</comment>
+        <extracomment>Between the two values of a range: &quot;between 1 and 5&quot;.</extracomment>
+        <translation>und</translation>
+    </message>
+    <message>
+        <source>Remove condition</source>
+        <translation>Bedingung entfernen</translation>
+    </message>
+    <message>
+        <source>Convert to OR group</source>
+        <translation>In ODER-Gruppe umwandeln</translation>
+    </message>
+    <message>
+        <source>%1 · unverified</source>
+        <extracomment>Comparison not yet checked against the NAS; %1 is its name.</extracomment>
+        <translation>%1 · ungeprüft</translation>
+    </message>
+    <message>
+        <source>%1 · suspicious</source>
+        <extracomment>%1 is the name of a comparison with doubtful results on the NAS.</extracomment>
+        <translation>%1 · verdächtig</translation>
+    </message>
+    <message>
+        <source>%1 · refuted</source>
+        <extracomment>%1 is the name of a comparison that the NAS does not honour.</extracomment>
+        <translation>%1 · widerlegt</translation>
+    </message>
+    <message>
+        <source>No lower limit</source>
+        <translation>Keine Untergrenze</translation>
+    </message>
+    <message>
+        <source>No upper limit</source>
+        <translation>Keine Obergrenze</translation>
+    </message>
+    <message>
+        <source>Stored lower limit</source>
+        <translation>Gespeicherte Untergrenze</translation>
+    </message>
+    <message>
+        <source>Stored upper limit</source>
+        <translation>Gespeicherte Obergrenze</translation>
+    </message>
+    <message>
+        <source>Historical API limit %1 stays unchanged as long as this row is not edited.</source>
+        <extracomment>%1 is a limit that an older version stored in its own API notation.</extracomment>
+        <translation>Historische API-Grenze %1 bleibt unverändert, solange diese Zeile nicht bearbeitet wird.</translation>
+    </message>
+    <message>
+        <source>First choose a comparison with two limits.</source>
+        <translation>Zuerst einen Vergleich mit zwei Grenzen wählen.</translation>
+    </message>
+    <message>
+        <source>At least one of them</source>
+        <translation>Mindestens eine davon</translation>
+    </message>
+    <message>
+        <source>Exclude OR group</source>
+        <translation>ODER-Gruppe ausschließen</translation>
+    </message>
+    <message>
+        <source>Exclude this entire OR group</source>
+        <translation>Diese gesamte ODER-Gruppe ausschließen</translation>
+    </message>
+    <message>
+        <source>Remove OR group</source>
+        <translation>ODER-Gruppe entfernen</translation>
+    </message>
+    <message>
+        <source>+ Alternative</source>
+        <translation>+ Alternative</translation>
+    </message>
+    <message>
+        <source>Another condition, one of which must apply</source>
+        <translation>Weitere Bedingung, von der eine zutreffen muss</translation>
+    </message>
+    <message>
+        <source>None of them may apply (OR group excluded)</source>
+        <translation>Keine davon darf zutreffen (ODER-Gruppe ausgeschlossen)</translation>
+    </message>
+    <message>
+        <source>At least one of them (OR)</source>
+        <translation>Mindestens eine davon (ODER)</translation>
+    </message>
+    <message>
+        <source>Exclusion is not confirmed for this condition.</source>
+        <translation>Ausschluss ist für diese Bedingung nicht bestätigt.</translation>
+    </message>
+    <message>
+        <source>None of the alternatives may apply. The NAS receives single AND exclusions.</source>
+        <translation>Keine der Alternativen darf zutreffen. Die NAS erhält einzelne UND-Ausschlüsse.</translation>
+    </message>
+    <message>
+        <source>Remove alternative</source>
+        <translation>Alternative entfernen</translation>
+    </message>
+</context>
+<context>
+    <name>ConditionTexts</name>
+    <message>
+        <source>Modified</source>
+        <translation>Geändert</translation>
+    </message>
+    <message>
+        <source>Created</source>
+        <translation>Erstellt</translation>
+    </message>
+    <message>
+        <source>Last used</source>
+        <translation>Zuletzt verwendet</translation>
+    </message>
+    <message>
+        <source>exactly</source>
+        <translation>genau</translation>
+    </message>
+    <message>
+        <source>between</source>
+        <translation>zwischen</translation>
+    </message>
+    <message>
+        <source>not between</source>
+        <translation>nicht zwischen</translation>
+    </message>
+    <message>
+        <source>at least</source>
+        <translation>mindestens</translation>
+    </message>
+    <message>
+        <source>at most</source>
+        <translation>höchstens</translation>
+    </message>
+    <message>
+        <source>contains</source>
+        <translation>enthält</translation>
+    </message>
+    <message>
+        <source>does not contain</source>
+        <translation>enthält nicht</translation>
+    </message>
+    <message>
+        <source>Document</source>
+        <translation>Dokument</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Bild</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Bytes</source>
+        <extracomment>Unit of a file size; the other units are GiB, MiB and KiB in every language.</extracomment>
+        <translation>Bytes</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 (Synology, %n extension(s))</source>
+        <translation>
+            <numerusform>%1 (Synology, %n Endung)</numerusform>
+            <numerusform>%1 (Synology, %n Endungen)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Folders only (Synology)</source>
+        <translation>Nur Ordner (Synology)</translation>
+    </message>
+    <message>
+        <source>Files only (Synology)</source>
+        <translation>Nur Dateien (Synology)</translation>
+    </message>
+    <message>
+        <source>Extension: %1 (Synology)</source>
+        <translation>Endung: %1 (Synology)</translation>
+    </message>
+    <message>
+        <source>File type: %1</source>
+        <translation>Dateityp: %1</translation>
+    </message>
+    <message>
+        <source>%1 … more</source>
+        <translation>%1 … weitere</translation>
+    </message>
+    <message numerus="yes">
+        <source>Synology&apos;s list (%n extension(s)): %1</source>
+        <translation>
+            <numerusform>Synologys Liste (%n Endung): %1</numerusform>
+            <numerusform>Synologys Liste (%n Endungen): %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 do not count as %2 at Synology.</source>
+        <translation>%1 zählen bei Synology nicht als %2.</translation>
+    </message>
+    <message>
+        <source>Exclude OR group: %1</source>
+        <translation>ODER-Gruppe ausschließen: %1</translation>
+    </message>
+    <message>
+        <source>one of: %1</source>
+        <translation>eines von: %1</translation>
+    </message>
+    <message>
+        <source>stored ID %1</source>
+        <translation>gespeicherte ID %1</translation>
+    </message>
+    <message>
+        <source>Extension: %1</source>
+        <translation>Endung: %1</translation>
+    </message>
+    <message>
+        <source>%1 in the last %2 days</source>
+        <translation>%1 in den letzten %2 Tagen</translation>
+    </message>
+    <message>
+        <source>%1 not between %2 and %3</source>
+        <translation>%1 nicht zwischen %2 und %3</translation>
+    </message>
+    <message>
+        <source>%1 between %2 and %3</source>
+        <translation>%1 zwischen %2 und %3</translation>
+    </message>
+    <message>
+        <source>%1 from %2</source>
+        <comment>date</comment>
+        <translation>%1 ab %2</translation>
+    </message>
+    <message>
+        <source>%1 at least %2</source>
+        <translation>%1 mindestens %2</translation>
+    </message>
+    <message>
+        <source>%1 until %2</source>
+        <translation>%1 bis %2</translation>
+    </message>
+    <message>
+        <source>%1 at most %2</source>
+        <translation>%1 höchstens %2</translation>
+    </message>
+    <message>
+        <source>%1 (points in time)</source>
+        <translation>%1 (Zeitpunkte)</translation>
+    </message>
+    <message>
+        <source>%1 (legacy)</source>
+        <translation>%1 (Altbestand)</translation>
+    </message>
+    <message>
+        <source>Phrase</source>
+        <extracomment>Comparison of older saved searches: the words as one phrase.</extracomment>
+        <translation>Phrase</translation>
+    </message>
+    <message>
+        <source>%1: %2 %3</source>
+        <translation>%1: %2 %3</translation>
+    </message>
+    <message>
+        <source>%1 %2 %3</source>
+        <comment>field, comparison, value</comment>
+        <translation>%1 %2 %3</translation>
+    </message>
+    <message>
+        <source>in name or content</source>
+        <translation>in Name oder Inhalt</translation>
+    </message>
+    <message>
+        <source>in the filename</source>
+        <translation>im Dateinamen</translation>
+    </message>
+    <message>
+        <source>in the content</source>
+        <translation>im Inhalt</translation>
+    </message>
+    <message>
+        <source>files and folders</source>
+        <translation>Dateien und Ordner</translation>
+    </message>
+    <message>
+        <source>files</source>
+        <translation>Dateien</translation>
+    </message>
+    <message>
+        <source>folders</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>%1 and %2</source>
+        <comment>list</comment>
+        <translation>%1 und %2</translation>
+    </message>
+    <message>
+        <source>or</source>
+        <translation>oder</translation>
+    </message>
+    <message>
+        <source>NOT %1</source>
+        <translation>NICHT %1</translation>
+    </message>
+    <message>
+        <source>and</source>
+        <translation>und</translation>
+    </message>
+    <message>
+        <source>without</source>
+        <translation>ohne</translation>
+    </message>
+    <message>
+        <source>%1 (as one term)</source>
+        <translation>%1 (als zusammenhängender Begriff)</translation>
+    </message>
+    <message>
+        <source>“%1”</source>
+        <translation>„%1“</translation>
+    </message>
+    <message>
+        <source>%1 (or %2)</source>
+        <translation>%1 (oder %2)</translation>
+    </message>
+    <message>
+        <source>%1 with %2 %3</source>
+        <translation>%1 mit %2 %3</translation>
+    </message>
+    <message>
+        <source>%1 as a date filter (modification, creation, use or filename)</source>
+        <translation>%1 als Datumsfilter (Änderung, Erstellung, Nutzung oder Dateiname)</translation>
+    </message>
+    <message>
+        <source>%1 with %2</source>
+        <translation>%1 mit %2</translation>
+    </message>
+    <message>
+        <source>Searching for: %1.</source>
+        <translation>Gesucht wird: %1.</translation>
+    </message>
+</context>
+<context>
+    <name>ConditionValueTexts</name>
+    <message>
+        <source>No limit</source>
+        <translation>Keine Grenze</translation>
+    </message>
+    <message>
+        <source>Use limit</source>
+        <translation>Grenze verwenden</translation>
+    </message>
+    <message>
+        <source>pdf, docx, …</source>
+        <translation>pdf, docx, …</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <extracomment>Opens the menu of known file extensions.</extracomment>
+        <translation>Auswählen</translation>
+    </message>
+    <message>
+        <source>Stored: %1</source>
+        <extracomment>A stored category that is no longer offered; %1 describes it.</extracomment>
+        <translation>Gespeichert: %1</translation>
+    </message>
+    <message>
+        <source>Synology category</source>
+        <translation>Synology-Kategorie</translation>
+    </message>
+    <message>
+        <source>Name or ID</source>
+        <translation>Name oder Kennung</translation>
+    </message>
+    <message>
+        <source>Use value</source>
+        <translation>Wert verwenden</translation>
+    </message>
+    <message>
+        <source>%1 or use value</source>
+        <extracomment>%1 is the label for an empty limit, such as &quot;No limit&quot;.</extracomment>
+        <translation>%1 oder Wert verwenden</translation>
+    </message>
+    <message>
+        <source>Bytes</source>
+        <translation>Bytes</translation>
+    </message>
+    <message>
+        <source> min</source>
+        <extracomment>Unit after a duration in minutes, with its leading space.</extracomment>
+        <translation> min</translation>
+    </message>
+    <message>
+        <source>First turn the value on with the check box.</source>
+        <translation>Den Wert zuerst über das Kontrollkästchen aktivieren.</translation>
+    </message>
+    <message>
+        <source>Stored ID %1</source>
+        <extracomment>A stored user or group ID without a known name; %1 is the number.</extracomment>
+        <translation>Gespeicherte ID %1</translation>
+    </message>
+    <message>
+        <source>Choose a name or ID</source>
+        <translation>Name oder Kennung wählen</translation>
+    </message>
+    <message>
+        <source>Loading names …</source>
+        <translation>Namen werden geladen …</translation>
+    </message>
+</context>
+<context>
     <name>ConnectionTexts</name>
     <message>
         <source>Connected</source>
@@ -1485,6 +2021,401 @@ Bekannte Dateigröße: %3
     <message>
         <source>%1 hidden by Related terms</source>
         <translation>%1 ausgeblendet durch Ähnliche Begriffe</translation>
+    </message>
+</context>
+<context>
+    <name>CriteriaDialogTexts</name>
+    <message>
+        <source>Search filter</source>
+        <translation>Suchfilter</translation>
+    </message>
+    <message>
+        <source>All search filters</source>
+        <translation>Alle Suchfilter</translation>
+    </message>
+    <message>
+        <source>Graphical editor</source>
+        <translation>Grafischer Editor</translation>
+    </message>
+    <message>
+        <source>Technical Synology view</source>
+        <translation>Technische Synology-Ansicht</translation>
+    </message>
+    <message>
+        <source>Actually encoded criteria_list</source>
+        <translation>Tatsächlich kodierte criteria_list</translation>
+    </message>
+    <message>
+        <source>Hits meet all of the following conditions</source>
+        <translation>Treffer erfüllen alle folgenden Bedingungen</translation>
+    </message>
+    <message>
+        <source>Condition</source>
+        <translation>Bedingung</translation>
+    </message>
+    <message>
+        <source>+ Condition</source>
+        <translation>+ Bedingung</translation>
+    </message>
+    <message>
+        <source>Another condition that must also apply</source>
+        <translation>Weitere Bedingung, die zusätzlich gelten muss</translation>
+    </message>
+    <message>
+        <source>+ OR group</source>
+        <translation>+ ODER-Gruppe</translation>
+    </message>
+    <message>
+        <source>Block of conditions, at least one of which must apply</source>
+        <translation>Block mit Bedingungen, von denen mindestens eine zutreffen muss</translation>
+    </message>
+    <message>
+        <source>Read the complete filter hint</source>
+        <translation>Vollständigen Filterhinweis lesen</translation>
+    </message>
+    <message>
+        <source>add</source>
+        <extracomment>Button: add the missing extensions to the Synology category.</extracomment>
+        <translation>ergänzen</translation>
+    </message>
+    <message>
+        <source>Forms an OR group of the Synology category and these extensions.</source>
+        <translation>Bildet eine ODER-Gruppe aus der Synology-Kategorie und diesen Endungen.</translation>
+    </message>
+    <message>
+        <source>Remove all</source>
+        <translation>Alle entfernen</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Übernehmen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Synology code</source>
+        <translation>Synology-Code</translation>
+    </message>
+    <message>
+        <source>Metadata filter (criteria_list); no search field syntax. Edit in the graphical editor.</source>
+        <translation>Metadatenfilter (criteria_list); keine Suchfeld-Syntax. Bearbeiten im grafischen Editor.</translation>
+    </message>
+    <message>
+        <source>Copy Synology code</source>
+        <translation>Synology-Code kopieren</translation>
+    </message>
+    <message>
+        <source>Synology code (read-only view)</source>
+        <translation>Synology-Code (Lesansicht)</translation>
+    </message>
+    <message>
+        <source>At most %1 conditions.</source>
+        <translation>Höchstens %1 Bedingungen.</translation>
+    </message>
+    <message>
+        <source>An OR group has at most %1 conditions.</source>
+        <translation>Eine ODER-Gruppe hat höchstens %1 Bedingungen.</translation>
+    </message>
+    <message>
+        <source>%1: %2. %3</source>
+        <extracomment>%1 is a property, %2 the status of its comparison, %3 a note about the checks.</extracomment>
+        <translation>%1: %2. %3</translation>
+    </message>
+    <message>
+        <source>%1 Add them with “+ OR group” and “Specific extensions …”.</source>
+        <extracomment>%1 names the missing extensions; the quotes name a button and a comparison.</extracomment>
+        <translation>%1 Mit „+ ODER-Gruppe“ und „Bestimmte Endungen …“ ergänzen.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n condition(s)</source>
+        <translation>
+            <numerusform>%n Bedingungen</numerusform>
+            <numerusform>%n Bedingungen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <extracomment>Count of conditions, then count of OR groups.</extracomment>
+        <translation>%1 · %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n OR group(s)</source>
+        <translation>
+            <numerusform>%n ODER-Gruppe</numerusform>
+            <numerusform>%n ODER-Gruppen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check search conditions</source>
+        <translation>Suchbedingungen prüfen</translation>
+    </message>
+    <message>
+        <source>Not yet valid: %1</source>
+        <translation>Noch nicht gültig: %1</translation>
+    </message>
+</context>
+<context>
+    <name>CriteriaTexts</name>
+    <message>
+        <source>File size</source>
+        <translation>Dateigröße</translation>
+    </message>
+    <message>
+        <source>File type</source>
+        <translation>Dateityp</translation>
+    </message>
+    <message>
+        <source>Creation date</source>
+        <translation>Erstellungsdatum</translation>
+    </message>
+    <message>
+        <source>Modification date</source>
+        <translation>Änderungsdatum</translation>
+    </message>
+    <message>
+        <source>Last used</source>
+        <translation>Zuletzt verwendet</translation>
+    </message>
+    <message>
+        <source>Owner</source>
+        <translation>Besitzer</translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <comment>owner group</comment>
+        <extracomment>User group that owns a file on the NAS.</extracomment>
+        <translation>Gruppe</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation>Autor</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>Album</translation>
+    </message>
+    <message>
+        <source>Release year</source>
+        <translation>Jahr der Veröffentlichung</translation>
+    </message>
+    <message>
+        <source>Program name</source>
+        <translation>Programmname</translation>
+    </message>
+    <message>
+        <source>Genre</source>
+        <translation>Genre</translation>
+    </message>
+    <message>
+        <source>Composer</source>
+        <translation>Komponist</translation>
+    </message>
+    <message>
+        <source>Duration (min)</source>
+        <translation>Dauer (Min.)</translation>
+    </message>
+    <message>
+        <source>Audio bit rate</source>
+        <translation>Audiobitrate</translation>
+    </message>
+    <message>
+        <source>Audio sample rate</source>
+        <translation>Audio-Abtastrate</translation>
+    </message>
+    <message>
+        <source>Video bit rate</source>
+        <translation>Videobitrate</translation>
+    </message>
+    <message>
+        <source>Video/audio codec</source>
+        <translation>Video-/Audiocodec</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Beschreibung</translation>
+    </message>
+    <message>
+        <source>Rating</source>
+        <translation>Bewertung</translation>
+    </message>
+    <message>
+        <source>ISO</source>
+        <translation>ISO</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Camera model</source>
+        <translation>Kameramodell</translation>
+    </message>
+    <message>
+        <source>Exposure time</source>
+        <translation>Belichtungszeit</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>Blende</translation>
+    </message>
+    <message>
+        <source>Width (px)</source>
+        <translation>Breite (px)</translation>
+    </message>
+    <message>
+        <source>Height (px)</source>
+        <translation>Höhe (px)</translation>
+    </message>
+    <message>
+        <source>on</source>
+        <translation>am</translation>
+    </message>
+    <message>
+        <source>between</source>
+        <translation>zwischen</translation>
+    </message>
+    <message>
+        <source>from</source>
+        <comment>date</comment>
+        <translation>ab</translation>
+    </message>
+    <message>
+        <source>until</source>
+        <translation>bis</translation>
+    </message>
+    <message>
+        <source>in the last N days</source>
+        <translation>in den letzten N Tagen</translation>
+    </message>
+    <message>
+        <source>about (±5 %)</source>
+        <translation>ungefähr (±5 %)</translation>
+    </message>
+    <message>
+        <source>at least</source>
+        <translation>mindestens</translation>
+    </message>
+    <message>
+        <source>at most</source>
+        <translation>höchstens</translation>
+    </message>
+    <message>
+        <source>exactly</source>
+        <translation>genau</translation>
+    </message>
+    <message>
+        <source>is</source>
+        <translation>ist</translation>
+    </message>
+    <message>
+        <source>contains</source>
+        <translation>enthält</translation>
+    </message>
+    <message>
+        <source>is exactly</source>
+        <translation>ist genau</translation>
+    </message>
+    <message>
+        <source>does not contain</source>
+        <translation>enthält nicht</translation>
+    </message>
+    <message>
+        <source>is (Synology category)</source>
+        <translation>ist (Synology-Kategorie)</translation>
+    </message>
+    <message>
+        <source>Specific extensions …</source>
+        <translation>Bestimmte Endungen …</translation>
+    </message>
+    <message>
+        <source>not between</source>
+        <translation>nicht zwischen</translation>
+    </message>
+    <message>
+        <source>is not</source>
+        <translation>ist nicht</translation>
+    </message>
+    <message>
+        <source>An OR group needs 2 to %1 conditions and a valid exclusion flag.</source>
+        <translation>Eine ODER-Gruppe braucht 2 bis %1 Bedingungen und ein gültiges Ausschlussflag.</translation>
+    </message>
+    <message>
+        <source>OR groups cannot be nested.</source>
+        <translation>ODER-Gruppen lassen sich nicht verschachteln.</translation>
+    </message>
+    <message>
+        <source>After excluded OR groups are expanded, at most 66 search filters are possible. Remove conditions.</source>
+        <translation>Nach dem Auflösen ausgeschlossener ODER-Gruppen sind höchstens 66 Suchfilter möglich. Bitte Bedingungen entfernen.</translation>
+    </message>
+    <message>
+        <source>Expand excluded OR groups with the criteria list compiler.</source>
+        <translation>Ausgeschlossene ODER-Gruppen mit dem Kriterienlisten-Compiler auflösen.</translation>
+    </message>
+    <message>
+        <source>Invalid condition in the OR group.</source>
+        <translation>Ungültige Bedingung in der ODER-Gruppe.</translation>
+    </message>
+    <message>
+        <source>After “not between” is expanded, at most eight alternatives per OR group are possible.</source>
+        <translation>Nach dem Auflösen von „nicht zwischen“ sind höchstens acht Alternativen je ODER-Gruppe möglich.</translation>
+    </message>
+    <message>
+        <source>Invalid NAS metadata condition.</source>
+        <translation>Ungültige NAS-Metadatenbedingung.</translation>
+    </message>
+    <message>
+        <source>Comparison not implemented for this NAS field.</source>
+        <translation>Vergleich für dieses NAS-Feld nicht implementiert.</translation>
+    </message>
+    <message>
+        <source>Invalid historical date limit.</source>
+        <translation>Ungültige historische Datumsgrenze.</translation>
+    </message>
+    <message>
+        <source>Invalid display unit.</source>
+        <translation>Ungültige Anzeigeeinheit.</translation>
+    </message>
+    <message>
+        <source>Invalid “in the last N days” value.</source>
+        <translation>Ungültige Angabe „in den letzten N Tagen“.</translation>
+    </message>
+    <message>
+        <source>Historical limits belong only to the stored legacy comparison.</source>
+        <translation>Historische Grenzen gehören nur zum gespeicherten Altvergleich.</translation>
+    </message>
+    <message>
+        <source>Enter at least one value for the search filters.</source>
+        <translation>Mindestens einen Wert für die Suchfilter eingeben.</translation>
+    </message>
+    <message>
+        <source>Enter file extensions as a comma-separated list.</source>
+        <translation>Dateiendungen als kommagetrennte Mehrfachauswahl eingeben.</translation>
+    </message>
+    <message>
+        <source>Text conditions need a search value.</source>
+        <translation>Textbedingungen benötigen einen Suchwert.</translation>
+    </message>
+    <message>
+        <source>Numbers and dates need a value or a range.</source>
+        <translation>Zahlen und Datum benötigen einen Wert oder einen Bereich.</translation>
+    </message>
+    <message>
+        <source>Invalid number or date; enter dates as YYYY-MM-DD.</source>
+        <translation>Zahl oder Datum ungültig; Datum als JJJJ-MM-TT eingeben.</translation>
+    </message>
+    <message>
+        <source>Choose the owner or group from the DSM list.</source>
+        <translation>Besitzer oder Gruppe aus der DSM-Liste auswählen.</translation>
+    </message>
+    <message>
+        <source>The start value is greater than the end value.</source>
+        <translation>Der Anfangswert liegt über dem Endwert.</translation>
     </message>
 </context>
 <context>
@@ -1911,6 +2842,7 @@ Bekannte Dateigröße: %3
     </message>
     <message>
         <source>Show less</source>
+        <extracomment>Entries behind &quot;Show more&quot;; checks read this instead of the link caption.</extracomment>
         <translation>Weniger anzeigen</translation>
     </message>
     <message numerus="yes">
@@ -4363,7 +5295,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Vorhandenes Sprachmodell wird ohne bestätigte Reparatur nicht überschrieben.</translation>
     </message>
     <message>
-        <source>The app's own origin record is missing. This file is not overwritten by a repair.</source>
+        <source>The app&apos;s own origin record is missing. This file is not overwritten by a repair.</source>
         <translation>Eigener Herkunftsbeleg fehlt. Diese Datei wird nicht durch eine Reparatur überschrieben.</translation>
     </message>
     <message>
@@ -5154,7 +6086,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>%1. Fehlend: %2. Offizielle tessdata_fast-Modelle verwenden; eigene Modelle bleiben erhalten.</translation>
     </message>
     <message>
-        <source>%1. Add output profiles to the app's own model folder after confirmation.</source>
+        <source>%1. Add output profiles to the app&apos;s own model folder after confirmation.</source>
         <translation>%1. Ausgabeprofile im eigenen App-Modellordner nach Bestätigung ergänzen.</translation>
     </message>
     <message>
@@ -5414,7 +6346,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Nicht genügend freier Platz für die bestätigten Modellfamilien.</translation>
     </message>
     <message>
-        <source>The app's own file record is too large.</source>
+        <source>The app&apos;s own file record is too large.</source>
         <translation>Eigener Dateibeleg ist zu groß.</translation>
     </message>
     <message>
@@ -5731,7 +6663,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
 <context>
     <name>PdfViewTexts</name>
     <message>
-        <source>Can't preview this PDF. The file may be encrypted or damaged.</source>
+        <source>Can&apos;t preview this PDF. The file may be encrypted or damaged.</source>
         <translation>PDF-Vorschau nicht möglich. Datei eventuell verschlüsselt oder beschädigt.</translation>
     </message>
     <message numerus="yes">
@@ -6075,8 +7007,8 @@ Ergebniseingrenzung: %1</translation>
         <translation>Suchfilter prüfen: </translation>
     </message>
     <message>
-        <source>“%1” is searched as a word. Write %2 to use it as an operator. &lt;a href="fix:0"&gt;Insert %2&lt;/a&gt;</source>
-        <translation>„%1“ wird als Wort gesucht. Als Verknüpfung %2 schreiben. &lt;a href="fix:0"&gt;%2 einsetzen&lt;/a&gt;</translation>
+        <source>“%1” is searched as a word. Write %2 to use it as an operator. &lt;a href=&quot;fix:0&quot;&gt;Insert %2&lt;/a&gt;</source>
+        <translation>„%1“ wird als Wort gesucht. Als Verknüpfung %2 schreiben. &lt;a href=&quot;fix:0&quot;&gt;%2 einsetzen&lt;/a&gt;</translation>
     </message>
     <message>
         <source>“%1” is sent as a date filter.</source>
@@ -6467,6 +7399,7 @@ Für diese Abfrage geliefert: %2</translation>
     </message>
     <message>
         <source>Label %1</source>
+        <extracomment>Sections of the result filter sidebar by attribute name; the order check needs no captions.</extracomment>
         <translation>Kennzeichnung %1</translation>
     </message>
 </context>
@@ -7910,8 +8843,8 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
     <message>
-        <source> &lt;a href="all"&gt;Load all&lt;/a&gt;</source>
-        <translation> &lt;a href="all"&gt;Alle laden&lt;/a&gt;</translation>
+        <source> &lt;a href=&quot;all&quot;&gt;Load all&lt;/a&gt;</source>
+        <translation> &lt;a href=&quot;all&quot;&gt;Alle laden&lt;/a&gt;</translation>
     </message>
     <message>
         <source>Result filters apply to %1 of %2 results.</source>
@@ -8261,6 +9194,65 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
     <message>
         <source>saved</source>
         <translation>gespeichert</translation>
+    </message>
+</context>
+<context>
+    <name>SynologyTexts</name>
+    <message>
+        <source>Invalid non-negative Synology number.</source>
+        <translation>Ungültiger nichtnegativer Synology-Zahlenwert.</translation>
+    </message>
+    <message>
+        <source>Original comparison not available for this field.</source>
+        <translation>Originalvergleich für dieses Feld nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>Enter at least one Synology limit.</source>
+        <translation>Mindestens eine Synology-Grenze eingeben.</translation>
+    </message>
+    <message>
+        <source>This Synology comparison needs exactly one value.</source>
+        <translation>Dieser Synology-Vergleich benötigt genau einen Wert.</translation>
+    </message>
+    <message>
+        <source>Choose a numeric DSM user or group ID.</source>
+        <translation>Numerische DSM-Benutzer-/Gruppenkennung wählen.</translation>
+    </message>
+    <message>
+        <source>Choose a Synology category or type:extension.</source>
+        <translation>Synology-Kategorie oder type:Dateiendung wählen.</translation>
+    </message>
+    <message>
+        <source>Choose a Synology rating between 1 and 5.</source>
+        <translation>Synology-Bewertung zwischen 1 und 5 wählen.</translation>
+    </message>
+    <message>
+        <source>Choose a known Synology aperture or exposure value.</source>
+        <translation>Einen belegten Synology-Blenden-/Belichtungswert wählen.</translation>
+    </message>
+    <message>
+        <source>Synology: period (points in time)</source>
+        <translation>Synology: Zeitraum (Zeitpunkte)</translation>
+    </message>
+    <message>
+        <source>Synology: greater (limit included)</source>
+        <translation>Synology: größer (inklusive Grenze)</translation>
+    </message>
+    <message>
+        <source>Synology: less (limit included)</source>
+        <translation>Synology: kleiner (inklusive Grenze)</translation>
+    </message>
+    <message>
+        <source>Synology: equal (±5 %, rounded)</source>
+        <translation>Synology: gleich (±5 %, gerundet)</translation>
+    </message>
+    <message>
+        <source>Synology: text (escaped literally)</source>
+        <translation>Synology: Text (wörtlich maskiert)</translation>
+    </message>
+    <message>
+        <source>Synology: is</source>
+        <translation>Synology: ist</translation>
     </message>
 </context>
 <context>

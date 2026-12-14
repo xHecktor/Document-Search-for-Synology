@@ -8,12 +8,16 @@ from .theme import set_enabled
 from decimal import Decimal
 from datetime import datetime
 from ..search.synology import parse_datetime
-from PySide6.QtCore import QDate, QDateTime, QTime, Qt, Signal, QSignalBlocker
+from PySide6.QtCore import QDate, QDateTime, QObject, QTime, Qt, Signal, QSignalBlocker
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QSizePolicy, QMenu, QStackedWidget, QStyle, QStyleOptionButton, QStylePainter
 
 from .kit import IconButton
 
 from .kit import DateField,DateTimeField,DecimalField
+
+
+class ConditionValueTexts(QObject):
+    pass
 
 
 class CompactNumber(DecimalField):
@@ -102,10 +106,12 @@ class ConditionValue(QWidget):
         choices=(),
         parent=None,
         optional=True,
-        empty_label="Keine Grenze",
+        empty_label=None,
         initial_unit="1",
     ):
         super().__init__(parent)
+        if empty_label is None:
+            empty_label = ConditionValueTexts.tr("No limit")
         self.kind = kind
         self.initial_value = value
         self.optional = optional
@@ -113,7 +119,7 @@ class ConditionValue(QWidget):
         set_margins(layout, 'flat')
         set_spacing(layout, compact=False)
         self.present = CheckBox()
-        self.present.setAccessibleName("Grenze verwenden")
+        self.present.setAccessibleName(ConditionValueTexts.tr("Use limit"))
         self.present.setChecked(bool(value))
         if kind == "datetime":
             self.editor = DateTimeField()
@@ -153,8 +159,9 @@ class ConditionValue(QWidget):
             from ..search.facets import CATEGORIES
 
             self.editor = TextField(value)
-            self.editor.setPlaceholderText("pdf, docx, …")
-            button = Button("Auswählen")
+            self.editor.setPlaceholderText(ConditionValueTexts.tr("pdf, docx, …"))
+            #: Opens the menu of known file extensions.
+            button = Button(ConditionValueTexts.tr("Select"))
             self.selection_menu = QMenu(button)
             supported = sorted(
                 set().union(*(extensions for label, extensions in CATEGORIES.values()))
@@ -199,29 +206,28 @@ class ConditionValue(QWidget):
             layout.addWidget(button)
         elif kind == "category":
             # Synology's own categories, as in its search UI (round 2, 3.5).
-            from ..search.condition_text import category_text, category_tooltip
-            from ..search.facets import SYNOLOGY_NAMES
+            from ..search.condition_text import SYNOLOGY_NAMES, category_name, category_text, category_tooltip
 
             self.editor = Choice()
             for key in SYNOLOGY_NAMES:
-                text = category_text(key).removeprefix("Dateityp: ")
-                self.editor.addItem(text, key)
+                self.editor.addItem(category_name(key), key)
                 self.editor.setItemData(
                     self.editor.count() - 1, category_tooltip(key), Qt.ItemDataRole.ToolTipRole
                 )
             index = self.editor.findData(value)
             if value and index < 0:
-                self.editor.addItem("Gespeichert: " + category_text(value), value)
+                #: A stored category that is no longer offered; %1 describes it.
+                self.editor.addItem(ConditionValueTexts.tr("Stored: %1").replace("%1", category_text(value)), value)
                 index = self.editor.count() - 1
             self.editor.setCurrentIndex(max(0, index))
-            self.editor.setAccessibleName("Synology-Kategorie")
+            self.editor.setAccessibleName(ConditionValueTexts.tr("Synology category"))
         elif kind == "identity":
             # Names arrive from the NAS on demand; until then a uid/gid can be
             # typed (round 3, phase 4).
             self.editor = Choice()
             self.editor.setEditable(True)
             self.editor.setInsertPolicy(Choice.InsertPolicy.NoInsert)
-            self.editor.setAccessibleName("Name oder Kennung")
+            self.editor.setAccessibleName(ConditionValueTexts.tr("Name or ID"))
             self.set_choices(choices, value)
         else:
             self.editor = Choice() if choices else TextField()
@@ -234,9 +240,10 @@ class ConditionValue(QWidget):
         self.presence = None
         if kind in {"date", "datetime", "number", "size", "duration"}:
             self.presence = Choice()
-            self.presence.addItems([empty_label, "Wert verwenden"])
+            self.presence.addItems([empty_label, ConditionValueTexts.tr("Use value")])
             self.presence.setCurrentIndex(int(bool(value)))
-            self.presence.setAccessibleName(empty_label + " oder Wert verwenden")
+            #: %1 is the label for an empty limit, such as "No limit".
+            self.presence.setAccessibleName(ConditionValueTexts.tr("%1 or use value").replace("%1", empty_label))
             self.presence.currentIndexChanged.connect(
                 lambda index: self.present.setChecked(bool(index))
             )
@@ -250,7 +257,7 @@ class ConditionValue(QWidget):
         if kind == "size":
             self.unit = Choice()
             for name, power in (
-                ("Bytes", 1),
+                (ConditionValueTexts.tr("Bytes"), 1),
                 ("KiB", 1024),
                 ("MiB", 1024**2),
                 ("GiB", 1024**3),
@@ -265,10 +272,15 @@ class ConditionValue(QWidget):
             self.unit.currentIndexChanged.connect(self.change_unit)
             layout.addWidget(self.unit)
         if kind == "duration":
-            self.editor.setSuffix(" min")
+            #: Unit after a duration in minutes, with its leading space.
+            self.editor.setSuffix(ConditionValueTexts.tr(" min"))
         if kind in {"date", "datetime", "number", "size", "duration"}:
             self.present.toggled.connect(self.editor.setEnabled)
-            set_enabled(self.editor, self.present.isChecked(), 'Den Wert zuerst über das Kontrollkästchen aktivieren.')
+            set_enabled(
+                self.editor,
+                self.present.isChecked(),
+                ConditionValueTexts.tr('First turn the value on with the check box.'),
+            )
         self.value_stack = None
         if kind in {"date", "datetime", "number", "size", "duration"}:
             self.presence.hide()
@@ -322,7 +334,8 @@ class ConditionValue(QWidget):
             self.editor.addItem(name, str(identifier))
         index = self.editor.findData(value) if value else -1
         if value and index < 0:
-            self.editor.addItem("Gespeicherte ID " + value, value)
+            #: A stored user or group ID without a known name; %1 is the number.
+            self.editor.addItem(ConditionValueTexts.tr("Stored ID %1").replace("%1", value), value)
             index = self.editor.count() - 1
         self.editor.setCurrentIndex(index)
         if index < 0:
@@ -330,7 +343,7 @@ class ConditionValue(QWidget):
                 self.editor.setEditText("")
         if self.editor.lineEdit() is not None:
             self.editor.lineEdit().setPlaceholderText(
-                "Name oder Kennung wählen" if choices else "Namen werden geladen …"
+                ConditionValueTexts.tr("Choose a name or ID") if choices else ConditionValueTexts.tr("Loading names …")
             )
         self.editor.blockSignals(False)
 

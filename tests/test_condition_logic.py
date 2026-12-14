@@ -20,8 +20,8 @@ class RedundancyTests(unittest.TestCase):
     def test_contradiction_on_the_top_level(self):
         self.assertEqual(
             redundancy([day("atleast", "2026-10-18"), day("atmost", "2026-10-10")], TODAY),
-            ["Änderungsdatum: ab 18.10.2026 und bis 10.10.2026 schließen sich aus. "
-             "Die Suche liefert keine Treffer."],
+            ["Modification date: from 18.10.2026 and until 10.10.2026 exclude each other. "
+             "The search returns no hits."],
         )
 
     def test_group_without_effect(self):
@@ -30,7 +30,7 @@ class RedundancyTests(unittest.TestCase):
              {"group": [day("atleast", "2026-10-17"), day("atleast", "2026-10-16")]}],
             TODAY,
         )
-        self.assertEqual(hints, ["Die ODER-Gruppe ändert nichts: ab 18.10.2026 erfüllt sie bereits."])
+        self.assertEqual(hints, ["The OR group changes nothing: from 18.10.2026 already fulfils it."])
 
     def test_group_that_narrows_gives_no_hint(self):
         self.assertEqual(

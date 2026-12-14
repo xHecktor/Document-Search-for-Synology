@@ -2,15 +2,21 @@
 
 Pure functions, no Qt. Only fields with interval meaning are judged (dates,
 size, duration, numbers) and only the operators exact, range, atleast and
-atmost, plus "in den letzten N Tagen". Groups with mixed fields, text and
+atmost, plus "in the last N days". Groups with mixed fields, text and
 identity fields are never judged: rather no hint than a wrong one.
 """
 
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from .condition_text import DATE_NAMES, describe
-from .criteria import FIELDS, relative_range
+from PySide6.QtCore import QObject
+
+from .condition_text import date_name, describe
+from .criteria import FIELDS, field_name, relative_range
+
+
+class ConditionLogicTexts(QObject):
+    pass
 
 INTERVAL_KINDS = {"date", "size", "duration", "number"}
 OPERATORS = {"exact", "range", "atleast", "atmost"}
@@ -61,10 +67,10 @@ def interval(condition, today=None):
 
 
 def _short(condition, directory=None):
-    """ "ab 18.10.2026" from "Geändert ab 18.10.2026"."""
+    """ "from 18.10.2026" from "Modified from 18.10.2026"."""
     text = describe(condition, directory)
     field = condition["field"]
-    for name in (DATE_NAMES.get(field), FIELDS[field][0]):
+    for name in (date_name(field), field_name(field)):
         if name and text.startswith(name + " "):
             return text[len(name) + 1 :]
     return text
@@ -87,7 +93,7 @@ def _covers(outer, inner):
 
 
 def redundancy(conditions, today=None, directory=None):
-    """German sentences for contradictions and groups without effect."""
+    """Sentences for contradictions and groups without effect, in the interface language."""
     today = today or date.today()
     hints = []
     top = {}  # field -> (intersection, [conditions])
@@ -112,8 +118,11 @@ def redundancy(conditions, today=None, directory=None):
                 key=lambda m: interval(m, today)[1],
             )
             hints.append(
-                f"{FIELDS[field][0]}: {_short(low, directory)} und {_short(high, directory)} "
-                "schließen sich aus. Die Suche liefert keine Treffer."
+                #: %1 is a field, %2 and %3 are its two conditions.
+                ConditionLogicTexts.tr("%1: %2 and %3 exclude each other. The search returns no hits.")
+                .replace("%1", field_name(field))
+                .replace("%2", _short(low, directory))
+                .replace("%3", _short(high, directory))
             )
     for condition in conditions:
         if "group" not in condition or condition.get("negated"):
@@ -128,6 +137,9 @@ def redundancy(conditions, today=None, directory=None):
             continue
         outer, plain = top[field]
         if all(_covers(s, outer) for s in spans):
-            reason = " und ".join(_short(m, directory) for m in plain)
-            hints.append(f"Die ODER-Gruppe ändert nichts: {reason} erfüllt sie bereits.")
+            reason = (" " + ConditionLogicTexts.tr("and") + " ").join(_short(m, directory) for m in plain)
+            hints.append(
+                #: %1 lists the conditions that already fulfil the OR group.
+                ConditionLogicTexts.tr("The OR group changes nothing: %1 already fulfils it.").replace("%1", reason)
+            )
     return hints
