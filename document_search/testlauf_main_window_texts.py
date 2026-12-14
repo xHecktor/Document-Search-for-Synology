@@ -1,6 +1,7 @@
 """Synthetic main-window states shared by the test suite and Testlauf."""
 
 import json
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -66,6 +67,28 @@ class SnapshotService(DemoService):
         size = self.config.page_size if size is None else size
         rows = rows[offset:offset + size]
         return SearchResults(SearchPage(rows, total, offset, size), (None,) * len(rows), keyword, mode)
+
+
+@contextmanager
+def _quiet_failures():
+    """Keep the synthetic search error out of the real diagnostics (log, RECENT_ERRORS).
+
+    Testlauf counts a ``failure`` event during a step as a surface error. The search
+    worker reports through its own imported name, so both references are replaced.
+    """
+    from . import diagnostics
+    from .ui import workers
+
+    previous = diagnostics.failure, workers.failure
+
+    def ignore(kind, exc, **values):
+        return None
+
+    diagnostics.failure = workers.failure = ignore
+    try:
+        yield
+    finally:
+        diagnostics.failure, workers.failure = previous
 
 
 def _wait_for(check, state):
@@ -178,7 +201,8 @@ def main_window_texts(*, inspect=None):
                 raise AssertionError("The empty response was not applied")
             capture("no_results")
 
-            search("error")
+            with _quiet_failures():
+                search("error")
             if not window.search_flow_part.search_progress.universal_error:
                 raise AssertionError("The search failure was not presented")
             capture("search_error")

@@ -26,9 +26,10 @@ class RelatedFilterTests(unittest.TestCase):
         self.assertEqual(code,0,{k:v for k,v in report['schritte'][0]['messwerte'].items() if k in ('zeilen','ueberschriften','spalten_buendig','abschnitte_buendig','kaestchen_buendig')})
         values=report['schritte'][0]['messwerte']
         self.assertTrue(all(values[k] for k in ('kaestchen_buendig','spalten_buendig','abschnitte_buendig')))
-        self.assertFalse([r for r in values['zeilen'] if r['abschnitt']=='Ähnliche Begriffe'])
+        self.assertFalse([r for r in values['zeilen'] if r['schluessel']=='related_section'])
         # A shifted section must produce a failing report, not silently pass.
-        section=next(s for s in panel.findChildren(Section) if s.isVisibleTo(panel) and s.title_label.text()=='Dateitypen')
+        section=panel.types_section
+        self.assertTrue(section.isVisibleTo(panel))
         section.layout().setContentsMargins(12,8,0,8)
         code,report=self.run_steps([dict(aktion='oberflaeche',bereich='trefferfilter')])
         self.assertEqual(code,1)

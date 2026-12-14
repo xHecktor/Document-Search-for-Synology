@@ -423,8 +423,8 @@ def map_filters_step(runner):
         apply(replace(ResultFilters(photo_tag='2011'), map_group=group))
         view.update_points()
         page = window.connection_notice.body_stack.currentWidget()
-        chips = [panel.chips.itemAt(i).widget().label.text() for i in range(panel.chips.count())
-                 if hasattr(panel.chips.itemAt(i).widget(), 'label')]
+        from .ui.result_filter_chips import chip_keys
+        chips = chip_keys(panel)
         visible = proxy.visible_hits
         if everything != 5:
             raise AssertionError(f'Ohne Trefferfilter zeigt die Karte alle verorteten Fotos: {everything}')
@@ -434,7 +434,7 @@ def map_filters_step(runner):
             raise AssertionError('Bei null Treffern muss die Kartenansicht sichtbar bleiben.')
         if view.empty_list.isHidden() and view.result_list().isVisible():
             raise AssertionError('Die Liste neben der Karte braucht bei null Treffern einen Hinweis.')
-        if not any('Karte' in chip for chip in chips):
+        if not any(key == 'map_group' for key, _member in chips):
             raise AssertionError(f'Kartengruppe als Chip erwartet: {chips}')
         if len(view.points) != 0 or view.without_location != 37:
             raise AssertionError('Die Karte ignoriert ihren eigenen Filter (Gruppe) und folgt dem Tag.')

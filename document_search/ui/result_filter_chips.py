@@ -43,6 +43,23 @@ def map_photo_name(panel, token):
     return next((point['name'] for point in getattr(view, 'points', ()) if point['id'] == token), '')
 
 
+CHIP_KEY = 'filter_key'
+CHIP_MEMBER = 'filter_member'
+
+
+def _add(panel, chip, key, member=''):
+    """Add a chip that names its filter by key, so checks need not read its caption."""
+    chip.setProperty(CHIP_KEY, key)
+    chip.setProperty(CHIP_MEMBER, member)
+    panel.chips.addWidget(chip)
+
+
+def chip_keys(panel):
+    """The (key, member) pairs of the active result-filter chips, in display order."""
+    widgets = (panel.chips.itemAt(index).widget() for index in range(panel.chips.count()))
+    return [(widget.property(CHIP_KEY), widget.property(CHIP_MEMBER)) for widget in widgets if widget is not None]
+
+
 def update_chips(panel):
     while panel.chips.count():
         take_widget(panel.chips, 0, retire=True)
@@ -60,7 +77,7 @@ def update_chips(panel):
         chip = Chip(fill(ResultFilterChipTexts.tr('File type: %1'), ', '.join(types)), removable=True)
         chip.removed.connect(lambda: panel.restore(replace(panel.current, extensions='', categories=())))
         chip.clicked.connect(panel.focus_types)
-        panel.chips.addWidget(chip)
+        _add(panel, chip, 'types')
 
     locations = (*panel.current.shares, *panel.current.folders)
     if locations:
@@ -74,14 +91,14 @@ def update_chips(panel):
         chip.label.setMinimumWidth(0)
         chip.removed.connect(lambda: panel.restore(replace(panel.current, shares=(), folders=(), excluded_folders=())))
         chip.clicked.connect(panel.focus_storage)
-        panel.chips.addWidget(chip)
+        _add(panel, chip, 'locations')
 
     if panel.current.availability != 'all':
         chip = Chip(fill(ResultFilterChipTexts.tr('Availability: %1'), availability_text(panel.current.availability)),
                     removable=True)
         chip.removed.connect(lambda: panel.remove_filter('availability'))
         chip.clicked.connect(panel.focus_availability)
-        panel.chips.addWidget(chip)
+        _add(panel, chip, 'availability')
 
     defaults = ResultFilters().to_dict()
     labels = filter_labels()
@@ -94,18 +111,18 @@ def update_chips(panel):
             chip = Chip(fill(ResultFilterChipTexts.tr('Map photo: %1'), name) if name
                         else ResultFilterChipTexts.tr('Map group: %n photo(s)', '', len(value)), removable=True)
             chip.removed.connect(lambda: panel.remove_filter('map_group'))
-            panel.chips.addWidget(chip)
+            _add(panel, chip, key, name)
             continue
         if key in MAP_KEYS:
             chip = Chip(map_labels()[key], removable=True)
             chip.removed.connect(lambda filter_key=key: panel.remove_filter(filter_key))
-            panel.chips.addWidget(chip)
+            _add(panel, chip, key)
             continue
         members = value if isinstance(value, (tuple, list)) else (value,)
         if key in PHOTO_FACETS and len(members) > 12:
             chip = Chip(fill(ResultFilterChipTexts.tr('%1: %2 selected'), labels.get(key, PHOTO_FACETS[key]), str(len(members))), removable=True)
             chip.removed.connect(lambda filter_key=key: panel.remove_filter(filter_key))
-            panel.chips.addWidget(chip)
+            _add(panel, chip, key)
             continue
         for member in members:
             display = values.get(str(member), str(member))
@@ -127,7 +144,7 @@ def update_chips(panel):
             chip = Chip(fill(ResultFilterChipTexts.tr('%1: %2'), caption, display[:28]), removable=True)
             chip.setToolTip(display)
             chip.removed.connect(lambda filter_key=key, item=member: panel.remove_member(filter_key, item))
-            panel.chips.addWidget(chip)
+            _add(panel, chip, key, str(member))
 
     count = panel.chips.count()
     panel.active_bar.setVisible(count > 0)

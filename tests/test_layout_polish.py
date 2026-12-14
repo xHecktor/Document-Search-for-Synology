@@ -139,7 +139,7 @@ class NaturalFilterWidthTests(unittest.TestCase):
         longest = max((key for key, (_, kind) in FIELDS.items() if kind == 'text'), key=lambda key: len(FIELDS[key][0]))
         d.add(dict(TEXT, field=longest))
         d.add(dict(SIZE, value='9007199254740993', end='9007199254740995'))
-        self.assertEqual(d.rows()[-2].field.toolTip(), d.rows()[-2].field.currentText() + '\nnicht in ‚Für mich freigegeben‘')
+        self.assertEqual(d.rows()[-2].field.toolTip(), d.rows()[-2].field.currentText() + '\n' + 'not in ‘Shared with me’')
         encoded = [encode(c) for c in d.conditions()]
         self.assertTrue(d.rows()[0].wide, (d.width(), d.rows()[0].width(), d.rows()[0].one_line_width()))
         for width in (1200, 640, 1600, 640):

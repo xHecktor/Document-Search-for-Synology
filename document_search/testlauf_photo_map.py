@@ -347,8 +347,9 @@ def selection_step(window, view, hits):
         chosen = [row.data(Qt.ItemDataRole.UserRole) for row in selection.selectedRows(0)]
         if listed != [hits[3]] or chosen != [hits[3]] or panel.current.map_group != (single,):
             raise AssertionError('Klick auf ein Einzelfoto muss die Liste auf genau dieses Foto filtern und es wählen.')
-        chips = [panel.chips.itemAt(i).widget().label.text() for i in range(panel.chips.count())]
-        if 'Kartenfoto: Probe3.jpg' not in chips:
+        from .ui.result_filter_chips import chip_keys
+        chips = chip_keys(panel)
+        if ('map_group', 'Probe3.jpg') not in chips:
             raise AssertionError(f'Chip „Kartenfoto: <Dateiname>“ fehlt: {chips}')
         view.reply('events', [{'type': 'group', 'ids': [first, second]}])
         window.commit_filters()

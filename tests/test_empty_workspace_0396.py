@@ -27,12 +27,12 @@ class EmptyWorkspaceTests(unittest.TestCase):
         self.assertIs(notice.body_stack.currentWidget(),notice.start_scroll)
         self.assertTrue(w.start_panel.isVisible());self.assertFalse(w.table.isVisible())
         self.assertAlmostEqual(notice.start_scroll.height(),notice.body_stack.contentsRect().height(),delta=2)
-        self.assertEqual(w.filters.empty_hint.text(),'Filter erscheinen nach der ersten Suche.')
+        self.assertEqual(w.filters.empty_hint.text(),'Filters appear after the first search.')
         self.assertFalse(w.filters.body_widget.isVisible());self.assertFalse(w.filters.reset_button.isVisible())
     def test_zero_hit_search_uses_whole_result_height_and_filter_hint(self):
         self.search_rows([]);self.assert_empty_geometry()
         self.assertEqual(self.window.connection_notice.empty.title.text(),'No results')
-        self.assertEqual(self.window.filters.empty_hint.text(),'Keine Treffer zum Filtern.')
+        self.assertEqual(self.window.filters.empty_hint.text(),'No results to filter.')
         self.assertFalse(self.window.filters.body_widget.isVisible())
         empty=self.window.connection_notice.empty
         self.assertAlmostEqual((empty.symbol.y()+empty.text.y()+empty.text.height())/2,empty.rect().center().y(),delta=2)

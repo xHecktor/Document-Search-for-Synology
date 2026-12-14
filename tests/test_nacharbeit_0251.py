@@ -215,7 +215,7 @@ class RepairUiTests(unittest.TestCase):
         for heading in picker.headings:
             self.assertTrue(heading.font().bold())
             self.assertEqual(heading.textInteractionFlags(),Qt.TextInteractionFlag.NoTextInteraction)
-        for word,field in [('label','labels'),('format','SYNOMDExtension'),('ordner','kind')]:
+        for word,field in [('label','labels'),('format','SYNOMDExtension'),('folder','kind')]:
             picker.search.setText(word)
             self.assertIn(' · ',next(b.text() for b in picker.options if b.field==field))
         picker.search.clear()
@@ -227,7 +227,7 @@ class RepairUiTests(unittest.TestCase):
         QTest.keyClick(picker.search,Qt.Key.Key_Return)
         self.assertEqual(picked,[chosen])
         picker.open_at(w.chip_bar.add_button)
-        self.assertEqual(picker.headings[0].text(),'Zuletzt gewählt')
+        self.assertEqual(picker.headings[0].text(),'Recently chosen')
         QTest.keyClick(picker.search,Qt.Key.Key_Escape)
         self.assertFalse(picker.isVisible())
 
@@ -346,7 +346,7 @@ class RepairUiTests(unittest.TestCase):
         self.assertEqual(w.model.index(2,6).data(),'Online only')
         self.assertEqual(w.model.index(1,6).data(),'NAS recycle bin')
         self.assertEqual(w.proxy.visible_hits,2)
-        self.assertEqual(w.filters.include_recycle.text().replace('\n',' '),'Papierkorb einblenden');self.assertEqual(w.filters.recycle_count.text(),'1')
+        self.assertEqual(w.filters.include_recycle.text().replace('\n',' '),'Show recycle bin');self.assertEqual(w.filters.recycle_count.text(),'1')
         w.filters.include_recycle.setChecked(True)
         w.commit_filters()
         self.assertEqual(w.proxy.visible_hits,3)

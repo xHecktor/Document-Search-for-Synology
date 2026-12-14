@@ -53,6 +53,7 @@ class FacetChoices(QWidget):
         self._row_timer.timeout.connect(self.add_staged_rows)
         self.more = Link(FacetChoiceTexts.tr("Show more"))
         self._more_expanded=False
+        self.hidden_count = 0
         self.more.isChecked=lambda:self._more_expanded
         self.more.click=self.more.clicked.emit
         self.more.setChecked=self.set_more_expanded
@@ -289,6 +290,8 @@ class FacetChoices(QWidget):
             # Entwurf 0450b: Suchtreffer im Namen der sichtbaren Einträge hervorheben.
             self.rows[key].set_match(term if show else '')
         hidden = 0 if term else len(self.available) - visible
+        #: Entries behind "Show more"; checks read this instead of the link caption.
+        self.hidden_count = hidden
         show_more = not term and (hidden > 0 or self.more.isChecked() and len(self.available) > 6)
         if self.more.isHidden() == show_more:
             self.more.setVisible(show_more)

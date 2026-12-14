@@ -10,29 +10,32 @@ from .testlauf_widgets import rect_data
 def result_filter_geometry(panel):
     """Measure kit row columns in panel coordinates, including nested rows."""
     from .ui.kit import CheckRow, Section
+    # Root rows of these sections must align; sections are matched by object, not by caption.
+    aligned={getattr(panel,name,None):name for name in ('related_section','types_section','storage_section','availability_section')}
+    aligned.pop(None,None)
     rows=[]
     for row in panel.findChildren(CheckRow):
         if not row.isVisible():continue
         section=row.parentWidget()
         while section is not None and not isinstance(section,Section):section=section.parentWidget()
-        rows.append(dict(abschnitt=section.title_label.text() if section else '',
+        rows.append(dict(abschnitt=section.title_label.text() if section else '',schluessel=aligned.get(section,''),
             text=row.checkbox.text(),angekreuzt=row.checkbox.isChecked(),hoehe=row.height(),
             kaestchen_x=row.checkbox.mapTo(panel,QPoint()).x(),
             zaehler_rechts=row.count.mapTo(panel,QPoint(row.count.width(),0)).x(),
             aktion_x=row.arrow.mapTo(panel,QPoint()).x(),
             aktion_sichtbar=row.arrow.isVisible()))
-    headings=[dict(abschnitt=section.title_label.text(),x=section.title_label.mapTo(panel,QPoint()).x(),kopf_x=section.header.mapTo(panel,QPoint()).x())
+    headings=[dict(abschnitt=section.title_label.text(),schluessel=aligned.get(section,''),x=section.title_label.mapTo(panel,QPoint()).x(),kopf_x=section.header.mapTo(panel,QPoint()).x())
         for section in panel.findChildren(Section) if section.isVisible() and section.flat]
     # Child folders deliberately indent their checkbox; only root rows must align.
-    names={'Ähnliche Begriffe','Dateitypen','NAS-Ordner','Verfügbarkeit'}
-    roots=[r for r in rows if r['abschnitt'] in names]
-    left={name:min(r['kaestchen_x'] for r in roots if r['abschnitt']==name)
-        for name in names if any(r['abschnitt']==name for r in roots)}
-    roots=[r for r in roots if r['kaestchen_x']==left[r['abschnitt']]]
+    names=set(aligned.values())
+    roots=[r for r in rows if r['schluessel'] in names]
+    left={name:min(r['kaestchen_x'] for r in roots if r['schluessel']==name)
+        for name in names if any(r['schluessel']==name for r in roots)}
+    roots=[r for r in roots if r['kaestchen_x']==left[r['schluessel']]]
     return dict(zeilen=rows,ueberschriften=headings,
         kaestchen_buendig=len(set(left.values()))<=1,
         spalten_buendig=len({(r['zaehler_rechts'],r['aktion_x']) for r in roots})<=1,
-        abschnitte_buendig=len({h['kopf_x'] for h in headings if h['abschnitt'] in names})<=1)
+        abschnitte_buendig=len({h['kopf_x'] for h in headings if h['schluessel'] in names})<=1)
 
 def metadata_geometry(pane):
     metadata=pane.metadata;rows=[]
@@ -93,8 +96,9 @@ class SurfaceSteps:
             values=step.get('werte',[]);w.filters.availability.set_values(tuple(values) if values else 'all');w.filters.notify()
             def measure():
                 if w.filter_timer.isActive():return False
+                from .ui.result_filter_chips import CHIP_KEY
                 chips=[w.filters.chips.itemAt(i).widget() for i in range(w.filters.chips.count())]
-                chips=[chip for chip in chips if chip.label.text().startswith('Verfügbarkeit:')]
+                chips=[chip for chip in chips if chip.property(CHIP_KEY)=='availability']
                 self.extra.update(chips=[chip.label.text() for chip in chips],suchfeld_aktiv=w.search_input.isEnabled(),suchhilfe_aktiv=w.search_input.help_action.isEnabled(),fortschritt_sichtbar=w.progress.isVisible())
                 if values and len(chips)!=1:raise AssertionError('Verfügbarkeit muss genau einen Chip haben.')
                 if chips:

@@ -102,7 +102,7 @@ class Round2UiTests(unittest.TestCase):
         self.assertTrue(self.chips()[0].selected)
         self.assertEqual(self.chips()[0].property("kit"),"chip")
         QTest.mouseClick(self.chips()[1].label, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.ControlModifier)
-        self.assertEqual(bar.selection_label.text(), "2 markiert:")
+        self.assertEqual(bar.selection_label.text(), "2 marked:")
         QTest.mouseClick(bar.group_button, Qt.MouseButton.LeftButton)
         self.assertEqual(
             self.window.nas_filters.extra_criteria, ({"group": [AUTHOR, TITLE]}, PDF)
@@ -184,7 +184,7 @@ class Round2UiTests(unittest.TestCase):
         picker = bar.field_menu
         picker.search.setText("format")
         item = next(button for button in picker.options if button.field == "SYNOMDExtension")
-        self.assertEqual(item.text(), "Dateiendung · Format")
+        self.assertEqual(item.text(), "File extension · Format")
 
         def choose(dialog):
             combo = dialog.rows()[0].operator
@@ -284,8 +284,8 @@ class Round2UiTests(unittest.TestCase):
         row = bar.trailing
         widgets = [row.itemAt(i).widget() for i in range(row.count())]
         self.assertIs(next(widget for widget in widgets if widget is not None and widget.isVisibleTo(bar)),bar.add_button)
-        self.assertEqual(bar.add_button.text(), "+ Suchfilter")
-        self.assertIn("Strg+Umschalt+N", bar.add_button.toolTip())
+        self.assertEqual(bar.add_button.text(), "+ Search filter")
+        self.assertIn("Ctrl+Shift+N", bar.add_button.toolTip())
         self.assertIn(self.window.search_bar.interpretation, widgets)
 
 

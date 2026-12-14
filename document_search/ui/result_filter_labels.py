@@ -13,6 +13,10 @@ class ResultFilterLabelTexts(QObject):
     pass
 
 
+# Result-source keys in display order; captions come from source_labels().
+SOURCE_KEYS = ('name', 'content', 'unknown', 'both')
+
+
 _PLACEHOLDER = re.compile(r"%([1-9])")
 
 

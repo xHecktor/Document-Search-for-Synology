@@ -31,7 +31,7 @@ class Main0397Tests(unittest.TestCase):
         self.assertEqual(panel.extensions.text(),'')
         self.assertEqual(panel.chips.count(),1)
         self.assertIn('Word (DOCX)',panel.chips.itemAt(0).widget().text())
-        self.assertIn('Bilder',panel.chips.itemAt(0).widget().text())
+        self.assertIn('Images',panel.chips.itemAt(0).widget().text())
         panel.reset_facets();self.assertIn('docx',panel.values().extensions)
         self.assertEqual(panel.categories.checkboxes['images'].checkState(),Qt.CheckState.Checked)
         self.assertNotIn('pdf',panel.extension_groups['documents'].available)

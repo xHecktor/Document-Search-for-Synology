@@ -1,12 +1,10 @@
 """Only local metadata filters; no authentication or NAS query controls."""
 from .kit import Button, Choice, TextField
 from .photo_filters import PHOTO_TERMS, add_local_photos_section
-from .result_filter_labels import category_labels, extension_label, fill, filter_labels, source_labels
+from .result_filter_labels import SOURCE_KEYS, category_labels, extension_label, fill, filter_labels, source_labels
 from .kit import Form, PaneHeader, Section, tokens
 from .theme import LinkButton
-
 from .theme import set_margins, set_spacing
-
 from .theme import set_enabled
 
 from dataclasses import replace
@@ -20,7 +18,6 @@ from .facet_choices import FacetChoices, ExtensionSelection, reserve_count_size
 from .scrolling import scroll_parent
 from PySide6.QtCore import QTimer
 from .kit import DateField,DateTimeField,DecimalField
-
 from .kit import NumberField, CheckBox, Hint
 
 
@@ -52,10 +49,6 @@ def facet_equivalent(dimension, key):
     return {
         "condition": dict(field="SYNOMDExtension", operator="exact", value=key, end="")
     }
-
-
-# Result-source keys in display order; captions come from source_labels().
-SOURCE_KEYS = ('name', 'content', 'unknown', 'both')
 
 
 class ResultFilterPanel(QWidget, ResultFacetView):
@@ -665,10 +658,8 @@ class ResultFilterPanel(QWidget, ResultFacetView):
 
     def update_recycle_tooltip(self):
         count = int(self.recycle_count.text() or 0)
-        if self.include_recycle.isChecked():
-            text = ResultFilterTexts.tr('%n result(s) from the recycle bin shown', '', count)
-        else:
-            text = ResultFilterTexts.tr('%n result(s) from the recycle bin hidden', '', count)
+        text = (ResultFilterTexts.tr('%n result(s) from the recycle bin shown', '', count) if self.include_recycle.isChecked()
+                else ResultFilterTexts.tr('%n result(s) from the recycle bin hidden', '', count))
         self.recycle_row.setToolTip(text)
         self.include_recycle.setToolTip(text)
 
