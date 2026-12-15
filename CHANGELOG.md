@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.4 (not released yet)
+
+- Use English source texts and the German catalog for the network share, mapping, NAS folder and NAS check windows (task 43 D3). The German interface is unchanged.
+
 ## 0.46.3 (not released yet)
 
 - Use English source texts and the German catalog for the PDF check and its exchange folder (task 43 D4). The German interface is unchanged.
