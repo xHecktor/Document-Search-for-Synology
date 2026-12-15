@@ -11,6 +11,7 @@ repository; its history is not published.
 - Keep keys instead of display texts for occupied drive letters, failed automatic connections and NAS check job errors.
 - Read the chosen NAS address from the list entry's data, not from its shown text.
 - Testlauf compares states, keys or texts in the interface language for these windows instead of German captions.
+- Wrap the sign-in hint of the mapping dialog, and keep the "In Windows" line of the network shares window in its own module.
 
 ## 0.46.3 (not released yet)
 
