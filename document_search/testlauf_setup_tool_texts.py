@@ -392,7 +392,7 @@ def _assistant_states(capture, recorder, window, own):
                     dialog.routes_pending = 5
                     dialog.account_routes.show()
                     dialog.completed(5, "setup_account_routes",
-                                     "example · Drive zugeordnet · HTTPS über eigenes Konto")
+                                     [("example", [("Drive", "mapped")])])
                     dialog.routes_pending = 6
                     dialog.failed(6, "setup_account_routes", ERROR, False)
                     capture("assistant_storage_routes_failed", dialog, keep=_chrome)

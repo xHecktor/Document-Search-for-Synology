@@ -9,16 +9,26 @@ import re
 import shutil
 import zipfile
 
+from PySide6.QtCore import QObject
+
 from .errors import ConfigurationError,UserCancelled,SearchError
-from .tool_states import STATUS
+from .tool_messages import ToolError,note,refusal
+from .tool_states import STATUS,has_action,has_source,source_only,state_key,step_key
 from .tool_processes import run
 from .tool_registry import installed_programs
 from .tool_usage import using,updating
 
+class ExternalToolTexts(QObject):
+    pass
+
+
 NAMES={'libreoffice':'LibreOffice','tesseract':'Tesseract','ocrmypdf':'OCRmyPDF'}
-PURPOSES={'libreoffice':'Office-Vorschau','tesseract':'Texterkennung','ocrmypdf':'PDF-Aufbereitung und Textebene'}
 NAMES.update(paddleocr='PaddleOCR',ghostscript='Ghostscript',abbyy='ABBYY FineReader')
-PURPOSES.update(paddleocr='Lokale CPU-Texterkennung',ghostscript='Wird nur für die Ausgabe als PDF/A benötigt.',abbyy='Gewählte Hot-Folder-Aufgabe oder manuelles Öffnen')
+# What each program is for; call in the GUI thread.
+PURPOSES={'libreoffice':lambda:ExternalToolTexts.tr("Office preview"),'tesseract':lambda:ExternalToolTexts.tr("Text recognition"),
+    'ocrmypdf':lambda:ExternalToolTexts.tr("PDF preparation and text layer"),'paddleocr':lambda:ExternalToolTexts.tr("Local CPU text recognition"),
+    'ghostscript':lambda:ExternalToolTexts.tr("Only needed for output as PDF/A."),
+    'abbyy':lambda:ExternalToolTexts.tr("Chosen Hot Folder task or opening manually")}
 OFFICE_ID='TheDocumentFoundation.LibreOffice'
 
 
@@ -65,7 +75,7 @@ def stamp():return datetime.now(timezone.utc).isoformat()
 
 def version(value):
     if not isinstance(value,str) or not re.fullmatch(r'\d+(?:\.\d+){1,4}',value):
-        raise ConfigurationError('Die Programmversion konnte nicht eindeutig gelesen werden.')
+        raise ToolError('version_unreadable')
     parts=tuple(map(int,value.split('.')))
     return parts+(0,)*(5-len(parts))
 
@@ -73,7 +83,7 @@ def version(value):
 def latest_winget(package,event,*,runner=run):
     """Read available versions from the same exact WinGet source used for setup."""
     if not re.fullmatch(r'[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+',package):
-        raise ConfigurationError('Unbekanntes Paket.')
+        raise ToolError('package_unknown')
     if event.is_set():raise UserCancelled()
     # No GitHub API dependency or private token. WinGet resolves the exact
     # package from its own named source before an installation is offered.
@@ -82,17 +92,15 @@ def latest_winget(package,event,*,runner=run):
     try:
         code,output=runner(command,event,timeout=20)
         if code or not isinstance(output,str):
-            raise ConfigurationError('Die WinGet-Paketquelle ist nicht erreichbar.')
+            raise ToolError('winget_unreachable')
         choices=[line.strip() for line in output.splitlines()
                  if re.fullmatch(r'\s*\d+(?:\.\d+){1,4}\s*',line)]
         if not choices:
-            raise ConfigurationError('WinGet hat keine eindeutig lesbare Version geliefert.')
+            raise ToolError('winget_no_version')
         return max(choices,key=version)
     except UserCancelled:raise
     except (SearchError,OSError,ValueError,TypeError):
-        raise ConfigurationError(
-            f'Die Versionsabfrage für {package} über WinGet ist fehlgeschlagen. '
-            'WinGet-Paketquelle, Internetverbindung und App Installer prüfen.') from None
+        raise ToolError('winget_query_failed',package) from None
 
 
 def office_managed(path,actual,rows):
@@ -122,54 +130,54 @@ class OfficeProvider:
 
     def probe(self,event,*,updates=True):
         if self.platform!='nt':
-            return ToolInfo(self.identifier,source='Lokales Programm',status='Update nicht prüfbar',
-                message='Automatische Einrichtung wird unter Windows angeboten.',checked_at=stamp())
-        info=ToolInfo(self.identifier,path=self.config.office_executable,status="Update nicht prüfbar",checked_at=stamp())
+            return ToolInfo(self.identifier,**source_only('local_program'),**state_key('update_unknown'),
+                message=note('windows_setup_only'),checked_at=stamp())
+        info=ToolInfo(self.identifier,path=self.config.office_executable,**state_key('update_unknown'),checked_at=stamp())
         try:
             path=self.finder(self.config.office_executable)
             registered=self.registry()
             if path is None:
                 if any('libreoffice' in row.get('DisplayName','').casefold() for row in registered):
-                    return ToolInfo(self.identifier,True,source='Registrierte Installation',status='Programmpfad nicht gefunden',
-                        checked_at=stamp(),message='LibreOffice ist registriert. Den tatsächlich verwendeten Programmpfad auswählen, bevor eine weitere Kopie installiert wird.')
-                return ToolInfo(self.identifier,False,source='WinGet',status='Optional, nicht installiert',
-                    action='Installieren' if self.which('winget') else '',checked_at=stamp(),
-                    message='' if self.which('winget') else 'WinGet fehlt. Offizielle LibreOffice-Einrichtung verwenden.')
+                    return ToolInfo(self.identifier,True,**source_only('registered'),**state_key('path_not_found'),
+                        checked_at=stamp(),message=note('office_registered'))
+                return ToolInfo(self.identifier,False,**source_only('winget'),**state_key('not_installed'),
+                    **step_key('install' if self.which('winget') else ''),checked_at=stamp(),
+                    message='' if self.which('winget') else note('office_no_winget'))
             with using(self.identifier):
                 code,text=self.runner([str(path),'--headless','--version'],event,timeout=10)
             match=re.search(r'LibreOffice\s+(\d+(?:\.\d+){1,4})(?:\s|$)',text)
             if code or not match:
-                return ToolInfo(self.identifier,True,path=str(path),status='Fehlerhafte Installation',checked_at=stamp(),
-                    message='Die Version des gewählten LibreOffice-Programms ist nicht lesbar.')
+                return ToolInfo(self.identifier,True,path=str(path),**state_key('broken'),checked_at=stamp(),
+                    message=note('office_version_unreadable'))
             actual=match[1]
             managed=office_managed(path,actual,registered)
             from .installation_scope import tool_scope
-            info=ToolInfo(self.identifier,True,actual,str(path),scope=tool_scope(str(path),registered),source='Registrierte Installation' if managed else 'Manuell oder benutzerdefiniert',
-                status='Update nicht prüfbar',checked_at=stamp(),validated=True)
+            info=ToolInfo(self.identifier,True,actual,str(path),scope=tool_scope(str(path),registered),**source_only('registered' if managed else 'manual'),
+                **state_key('update_unknown'),checked_at=stamp(),validated=True)
             if not managed or not self.which('winget'):
-                return replace(info,message='Keine sichere WinGet-Zuordnung zum verwendeten Programm. Offizielle Einrichtung verwenden.')
+                return replace(info,message=note('office_unmanaged'))
             code,text=self.runner(['winget','list','--id',OFFICE_ID,'--exact','--source','winget','--disable-interactivity'],event,timeout=15)
             listed=list(re.finditer(re.escape(OFFICE_ID)+r'\s+(\d+(?:\.\d+){1,4})(?:\s|$)',text))
             if code or len(listed)!=1 or version(listed[0][1])!=version(actual):
-                return replace(info,message='WinGet bestätigt die verwendete Installation nicht eindeutig.')
-            info=replace(info,source='WinGet-Zuordnung')
+                return replace(info,message=note('office_unlisted'))
+            info=replace(info,**source_only('winget_bound'))
             if not updates:return info
             available=self.latest(OFFICE_ID,event)
-            return replace(info,available=available,status='Update verfügbar' if version(available)>version(actual) else 'Aktuell',
-                action='Aktualisieren' if version(available)>version(actual) else '')
+            return replace(info,available=available,**state_key('update_available' if version(available)>version(actual) else 'current'),
+                **step_key('upgrade' if version(available)>version(actual) else ''))
         except UserCancelled:raise
         except (SearchError,OSError):
-            return replace(info,status='Update nicht prüfbar',
-                message='Programm, Programmpfad oder Versionsquelle konnten nicht sicher geprüft werden.')
+            return replace(info,**state_key('update_unknown'),message=note('office_uncheckable'))
 
     def prepare(self,event):
         info=self.probe(event)
         if info.installed is False:
-            if not self.which('winget'):raise ConfigurationError('WinGet ist nicht verfügbar.')
+            if not self.which('winget'):raise ToolError('winget_unavailable')
             info=replace(info,available=self.latest(OFFICE_ID,event))
             operation='install'
-        elif info.action=='Aktualisieren':operation='upgrade'
-        else:raise ConfigurationError(info.message or 'Keine bestätigte LibreOffice-Aktualisierung verfügbar.')
+        elif has_action(info,'upgrade'):operation='upgrade'
+        elif info.message:raise refusal(info.message)
+        else:raise ToolError('office_no_update')
         command=('winget',operation,'--id',OFFICE_ID,'--exact','--source','winget','--version',info.available,
             '--interactive','--accept-source-agreements','--accept-package-agreements','--disable-interactivity',
             '--custom','REBOOT=ReallySuppress MSIRESTARTMANAGERCONTROL=DisableShutdown')
@@ -181,40 +189,39 @@ class OfficeProvider:
 
     def execute(self,plan,event,progress=lambda text:None):
         with updating(self.identifier):
-            progress('Prüfe laufende Office-Prozesse')
+            progress(note('office_checking_processes'))
             code,text=self.runner(['tasklist','/FI','IMAGENAME eq soffice.bin','/FO','CSV','/NH'],event,timeout=10)
             if code or any(row and row[0].casefold()=='soffice.bin' for row in csv.reader(io.StringIO(text))):
-                raise ConfigurationError('LibreOffice ist noch geöffnet oder die Prozessprüfung ist nicht möglich. Dokumente zuerst schließen.')
+                raise ToolError('office_open')
             if event.is_set():raise UserCancelled()
             # Recheck the exact binary identity before passing control to WinGet.
             current=self.probe(event,updates=False)
             if plan.info.installed:
                 if (current.path!=plan.info.path or current.version!=plan.info.version
-                        or current.source!='WinGet-Zuordnung' or current.message):
-                    raise ConfigurationError('Die verwendete Installation hat sich geändert oder ist nicht mehr bestätigt. Erneut prüfen.')
+                        or not has_source(current,'winget_bound') or current.message):
+                    raise ToolError('installation_changed')
             elif current.installed is not False:
-                raise ConfigurationError('Der Installationsstand hat sich geändert. Erneut prüfen, bevor eine weitere Kopie eingerichtet wird.')
-            progress('Installiere oder aktualisiere über WinGet')
+                raise ToolError('installation_state_changed')
+            progress(note('winget_installing'))
             code,_=self.runner(plan.command,event,timeout=None,foreign_setup=True)
-            progress('Prüfe Ergebnis')
+            progress(note('checking_result'))
             fresh_event=__import__('threading').Event()
             info=self.probe(fresh_event,updates=False)
             if code in (1223,1602,-2147023673):
-                return replace(info,status='Abgebrochen',functional=False,message='Die Windows-Rechteabfrage oder das Setup wurde abgebrochen. LibreOffice wurde nicht aktualisiert; du kannst es erneut versuchen.')
+                return replace(info,**state_key('cancelled'),functional=False,message=note('office_setup_cancelled'))
             if code not in (0,3010):
-                return replace(info,status='Einrichtung nicht abgeschlossen',functional=False,
-                    message=f'WinGet hat das Setup nicht abgeschlossen (Exitcode {code}). Windows-Setup, Rechte und Internetzugang prüfen.')
-            if not info.installed or not info.validated or info.source!='WinGet-Zuordnung' or info.message or version(info.version)<version(plan.info.available):
-                return replace(info,status='Einrichtung nicht bestätigt',functional=False,
-                    message='Windows-Neustart erforderlich.' if code==3010 else 'Setup und tatsächlich verwendete Version prüfen.')
+                return replace(info,**state_key('setup_unfinished'),functional=False,message=note('winget_unfinished',code))
+            if not info.installed or not info.validated or not has_source(info,'winget_bound') or info.message or version(info.version)<version(plan.info.available):
+                return replace(info,**state_key('setup_unconfirmed'),functional=False,
+                    message=note('windows_restart' if code==3010 else 'check_setup_version'))
             if event.is_set():
-                return replace(info,status='Installiert, Vorhanden',message='Weitere Schritte abgebrochen. Das bereits gestartete Windows-Setup wurde nicht zwangsweise beendet.')
-            progress('Prüfe synthetische Office-Vorschau')
+                return replace(info,**state_key('installed_present'),message=note('setup_not_stopped'))
+            progress(note('office_checking_preview'))
             try:
                 self.self_test(info.path,fresh_event)
             except (SearchError,OSError,ValueError):
-                return replace(info,status='Installiert, Vorschauprüfung fehlgeschlagen',message='Die neue Version wurde erkannt; die Office-Funktionsprüfung ist noch offen.',functional=False)
-            return replace(info,status='Vorhanden',available=info.version,message='Version und synthetische Office-Vorschau geprüft.',validated=True,functional=True)
+                return replace(info,**state_key('preview_check_failed'),message=note('office_preview_open'),functional=False)
+            return replace(info,**state_key('present'),available=info.version,message=note('office_checked'),validated=True,functional=True)
 
     @staticmethod
     def self_test(executable,event):
@@ -231,7 +238,7 @@ class OfficeProvider:
             if not document.pages or 'synthetische' not in (document.pages[0].extract_text() or '').casefold():
                 raise ValueError()
         except Exception:
-            raise ConfigurationError('Die synthetische Office-Vorschau ist fehlgeschlagen.') from None
+            raise ToolError('office_preview_failed') from None
 
 
 class ToolCatalog:
@@ -246,15 +253,15 @@ class ToolCatalog:
 
     def provider(self,identifier,config=None):
         factory=self.factories.get(identifier)
-        if factory is None:raise ConfigurationError('Die Komponente wird über die OCR-Einrichtung geprüft.')
+        if factory is None:raise ToolError('ocr_setup_component')
         return factory(config or self.config())
 
     def quick_info(self,identifier):
         factory=self.factories.get(identifier)
         if factory is None:
-            return ToolInfo(identifier,status='Über OCR-Einrichtung prüfen',action='Einrichten',message='Die OCR-Einrichtung zeigt vorhandene Programme und Installationshinweise.')
+            return ToolInfo(identifier,**state_key('via_ocr_setup'),**step_key('set_up'),message=note('ocr_setup_shows'))
         if os.name!='nt' and getattr(factory,'windows_only',False):
-            return ToolInfo(identifier,status='Update nicht prüfbar',message='Automatische Einrichtung wird unter Windows angeboten.')
+            return ToolInfo(identifier,**state_key('update_unknown'),message=note('windows_setup_only'))
         return None
 
     def info(self,identifier,event):

@@ -6,7 +6,7 @@ from .testlauf_widgets import rect_data
 
 
 def setup_data(dialog):
-    from .ui.setup_assistant import STEPS
+    from .ui.setup_assistant import STEP_KEYS
     from .ui.kit.views import STEP_OPTIONAL_ROLE
     from PySide6.QtCore import Qt
     current=dialog.stack.currentIndex();page=dialog.stack.currentWidget();fields=[];buttons=[];rows=[];clipped=[]
@@ -26,7 +26,8 @@ def setup_data(dialog):
     for button in dialog.findChildren(Button):
         if button.isVisible():buttons.append(dict(text=button.text(),aktiv=button.isEnabled(),sperrgrund=button.toolTip() if not button.isEnabled() else '',rechteck=rect_data(button.rect().translated(button.mapTo(dialog,QPoint())))))
     overlaps=[(a,b) for i,(a,r) in enumerate(rows) for b,s in rows[i+1:] if r.intersects(s)]
-    states = {name: dialog.navigation.state(i) for i, name in enumerate(STEPS)}
+    names = dict(connection='Verbindung', login='Anmeldung', storage='Speicherorte', programs='Programme', finish='Fertig')
+    states = {names[key]: dialog.navigation.state(i) for i, key in enumerate(STEP_KEYS)}
     evidence = dialog.step_evidence()
     programs = evidence['programme'].values()
     checks = {
@@ -42,7 +43,7 @@ def setup_data(dialog):
             raise AssertionError(f'Schrittzustand für {name} entspricht nicht dem App-Zustand.')
     return dict(schritt=current+1,geometrie=rect_data(dialog.geometry()),modal=dialog.isModal(),
                 schritt_zustaende=states,zustandsgrundlage=evidence,
-                schritte=[dict(text=STEPS[i],erledigt=dialog.navigation.state(i) == 'fertig',optional=bool(dialog.navigation.item(i).data(STEP_OPTIONAL_ROLE)),anklickbar=bool(dialog.navigation.item(i).flags()&Qt.ItemFlag.ItemIsEnabled)) for i in range(5)],
+                schritte=[dict(text=dialog.navigation.item(i).text(),erledigt=dialog.navigation.state(i) == 'fertig',optional=bool(dialog.navigation.item(i).data(STEP_OPTIONAL_ROLE)),anklickbar=bool(dialog.navigation.item(i).flags()&Qt.ItemFlag.ItemIsEnabled)) for i in range(5)],
                 felder=fields,knoepfe=buttons,programme=[dict(name=key,zustand=dialog.program_status[key].word.text(),vorausgewaehlt=box.isChecked(), installationskaestchen=not box.isHidden()) for key,box in dialog.boxes.items()] if current==3 else [],
                 texte=[label.text() for label in page.findChildren(QLabel) if label.isVisible()],
                 ueberlappung=overlaps,abgeschnitten=clipped,

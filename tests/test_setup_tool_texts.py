@@ -66,7 +66,7 @@ class SetupToolTextTests(unittest.TestCase):
             states = setup_tool_texts()
         values = {text for state in states.values() for text in state.values()}
         joined = " | ".join(values)
-        for text in ("Setup assistant", "Check connection", "Programs and updates", "Cache", "Install"):
+        for text in ("Setup guide", "Check connection", "Programs and updates", "Cache", "Install"):
             self.assertIn(text, joined)
         german = set()
         for text in values:

@@ -474,7 +474,7 @@ def build_programs(dialog):
     overview.add_action(dialog.update_check_button)
     if table:overview.add(table,1)
     dialog.components=table;dialog.notes=table.change_text if table else TextView()
-    dialog.update_status=table.details.values['Meldung'] if table else QLabel('Programme im Hauptfenster verwalten.')
+    dialog.update_status=table.details.values['message'] if table else QLabel('Programme im Hauptfenster verwalten.')
     dialog.status=dialog.update_status;dialog.check=dialog.update_check_button;dialog.install=table.primary_action if table else None
     if table:
         from .settings_programs import ProgramSettings

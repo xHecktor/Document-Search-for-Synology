@@ -8,9 +8,18 @@ from PySide6.QtCore import QObject,QThreadPool,QTimer,Signal,Qt
 from document_search.ui.message_dialog import MessageBox
 
 from ..external_tools import ToolCatalog,ToolInfo,NAMES,stamp
-from ..tool_states import action,has_action,has_status
+from ..tool_messages import ToolError,message_text,note
+from ..tool_states import action,has_action,has_status,state_key
 from ..errors import UserCancelled,SearchError
 from .workers import Task
+
+
+class ToolUpdateTexts(QObject):
+    pass
+
+
+# Status of a job while it waits for or runs in its worker.
+JOB_STATES={'install':'installing','remove':'uninstalling','model_install':'installing_models','model_remove':'removing_model'}
 
 
 class ToolUpdates(QObject):
@@ -42,6 +51,7 @@ class ToolUpdates(QObject):
         self.cancel_events={}
         self.cancelled=set()
         self.pending_requests=set()
+        self.failure_notes={}
         self.pending_languages={}
         self.custom_callbacks={}
         self.pool=QThreadPool(self)
@@ -62,7 +72,7 @@ class ToolUpdates(QObject):
         self.states['ghostscript']=replace(self.states['ghostscript'],functional=bool(value))
 
     @property
-    def ghostscript_message(self):return self.states['ghostscript'].message or 'Ghostscript noch nicht funktionsgeprüft'
+    def ghostscript_message(self):return self.states['ghostscript'].message or note('ghostscript_unchecked')
 
     @ghostscript_message.setter
     def ghostscript_message(self,value):
@@ -109,7 +119,7 @@ class ToolUpdates(QObject):
         self.contexts[identifier]=(key,kind,self.binding(key))
         self.active[key]=identifier
         if cancel_event is not None:self.cancel_events[identifier]=cancel_event
-        self.states[key]=replace(self.states[key],functional=False,status={'install':'Installiere oder aktualisiere','remove':'Deinstalliere','model_install':'Installiere Sprachmodelle','model_remove':'Entferne Sprachmodell'}.get(kind,'Release prüfen' if key=='ghostscript' and kind=='prepare' else 'Prüfe'),message='')
+        self.states[key]=replace(self.states[key],functional=False,**state_key(JOB_STATES.get(kind,'checking_release' if key=='ghostscript' and kind=='prepare' else 'checking')),message='')
         self.changed.emit()
         self.pool.start(task)
         return identifier
@@ -117,7 +127,7 @@ class ToolUpdates(QObject):
     def check(self,key,*,updates=True):
         if self.closing or self.window.closing or key in self.active:return
         if self.window.demo:
-            self.states[key]=ToolInfo(key,status='Demomodus, nicht geprüft')
+            self.states[key]=ToolInfo(key,**state_key('demo_unchecked'))
             self.changed.emit()
             return
         if key=='abbyy':
@@ -161,21 +171,21 @@ class ToolUpdates(QObject):
             result=self.function_result(self.catalog.provider(key,config),info,event,progress)
             if result.functional:result=replace(result,ready_languages=tuple(sorted(set(result.ready_languages)|set(previous))))
             if before!=fingerprint(result,self.window.config):
-                return replace(result,functional=False,ready_languages=(),status='Vorhanden',message='Programm oder Modelle wurden während der Prüfung geändert.')
+                return replace(result,functional=False,ready_languages=(),**state_key('present'),message=note('changed_during_check'))
             self.proofs.remember(result,self.window.config)
             return result
         except UserCancelled:raise
         except (SearchError,OSError,ValueError) as error:
-            result=replace(info,functional=False,ready_languages=(),status='Funktionsprüfung fehlgeschlagen',message=str(error))
+            result=replace(info,functional=False,ready_languages=(),**state_key('function_failed'),message=getattr(error,'note','') or str(error))
             self.proofs.remember(result,self.window.config)
             return result
         except (TypeError,AttributeError):
-            return replace(info,functional=False,ready_languages=(),status='Prüfung nicht möglich',
-                           message='Die Funktionsprüfung ist für diese Programmerkennung nicht verfügbar.')
+            return replace(info,functional=False,ready_languages=(),**state_key('check_impossible'),
+                           message=note('function_check_unavailable'))
 
     def mark_failure(self,key,reason):
         if key not in self.states:return
-        self.states[key]=replace(self.states[key],functional=False,ready_languages=(),status='Fehler',message=reason)
+        self.states[key]=replace(self.states[key],functional=False,ready_languages=(),**state_key('error'),message=reason)
         self.proofs.remember(self.states[key],self.window.config)
         self.function_bindings.pop(key,None)
         self.changed.emit()
@@ -183,7 +193,7 @@ class ToolUpdates(QObject):
     def request(self,key,*,preserve_languages=False,families=None):
         if self.closing or self.window.closing:return
         if self.window.demo:
-            MessageBox.information(self.window,'Demomodus','Programme in der normalen Anwendung einrichten.')
+            MessageBox.information(self.window,ToolUpdateTexts.tr("Demo mode"),ToolUpdateTexts.tr("Set up programs in the normal application."))
             return
         if key in self.active:
             context=self.contexts.get(self.active[key])
@@ -207,7 +217,7 @@ class ToolUpdates(QObject):
         key,operation,binding=context
         if self.closing or self.window.closing:return
         if binding!=self.binding(key):
-            self.states[key]=ToolInfo(key,status='Programmpfad geändert, erneut prüfen')
+            self.states[key]=ToolInfo(key,**state_key('path_changed'))
             self.changed.emit()
             return
         if operation in ('check','abbyy_check'):
@@ -251,8 +261,9 @@ class ToolUpdates(QObject):
                 from PySide6.QtCore import QUrl
                 external.open_url(QUrl('ms-settings:appsfeatures'))
                 return
-            text=f'{NAMES[key]} {plan.info.version or "(Version unbekannt)"}\n\n'+plan.explanation+'\n\nDie aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurückgesetzt. Jetzt deinstallieren?'
-            if MessageBox.question(self.action_parent(key),'Deinstallation bestätigen',text,MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
+            #: %1 is the program and its version, %2 explains what is removed.
+            text=ToolUpdateTexts.tr("%1\n\n%2\n\nThe active OCR engine is reset to Automatic after the removal is verified. Uninstall now?").replace('%2',message_text(plan.explanation)).replace('%1',NAMES[key]+' '+(plan.info.version or ToolUpdateTexts.tr("(version unknown)")))
+            if MessageBox.question(self.action_parent(key),ToolUpdateTexts.tr("Confirm uninstallation"),text,MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
             if binding!=self.binding(key) or self.closing or self.window.closing:return
             from ..component_lifecycle import execute_removal
             event=threading.Event()
@@ -269,19 +280,20 @@ class ToolUpdates(QObject):
                 if not selected_languages:return
                 provider.config=replace(provider.config,ocr_languages=selected_languages)
                 plan=replace(plan,config=provider.config)
-            answer=MessageBox.question(self.action_parent(key),NAMES[key]+' einrichten',
-                (plan.explanation or f'{NAMES[key]} wird über die bestätigte Paketverwaltung auf Version {plan.info.available} eingerichtet.')+' '+
-                ('LibreOffice wird unter Program Files installiert; Windows kann nach Administratorrechten fragen. ' if key=='libreoffice' else '')+
-                'Internet und gegebenenfalls Administratorrechte werden benötigt. Dabei werden die Paket- und Quellbedingungen akzeptiert. '
-                'Eigene Dokumente bleiben unberührt. Ein gestartetes Windows-Setup bitte dort abbrechen; '
-                'der Abbruch hier stoppt weitere Schritte. Jetzt fortfahren?',
+            #: %1 is the program.
+            explanation=message_text(plan.explanation) or ToolUpdateTexts.tr("%1 is set up through the confirmed package manager in version %2.").replace('%2',plan.info.available).replace('%1',NAMES[key])
+            office=ToolUpdateTexts.tr("LibreOffice is installed under Program Files; Windows may ask for administrator rights.")+' ' if key=='libreoffice' else ''
+            #: %1 explains the setup, %2 is an extra note for LibreOffice or empty.
+            text=ToolUpdateTexts.tr("%1 %2Internet access and possibly administrator rights are needed. The package and source terms are accepted. Your own documents stay untouched. Please cancel a Windows setup already started there; canceling here stops further steps. Continue now?").replace('%2',office).replace('%1',explanation)
+            #: %1 is the program.
+            answer=MessageBox.question(self.action_parent(key),ToolUpdateTexts.tr("Set up %1").replace('%1',NAMES[key]),text,
                 MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)
             if answer!=MessageBox.StandardButton.Yes or self.closing or self.window.closing:
-                self.states[key]=replace(plan.info,status='Nicht gestartet')
+                self.states[key]=replace(plan.info,**state_key('not_started'))
                 self.changed.emit()
                 return
             if binding!=self.binding(key):
-                self.states[key]=replace(plan.info,status='Einstellungen geändert, erneut prüfen');self.changed.emit();return
+                self.states[key]=replace(plan.info,**state_key('settings_changed'));self.changed.emit();return
             event=threading.Event()
             job=self.submit(key,'install',lambda unused,progress:provider.execute(plan,event,progress),cancel_event=event)
             if job is not None:
@@ -315,7 +327,7 @@ class ToolUpdates(QObject):
                 self.window.service.config=config
                 self.sync_settings(changes)
             except OSError:
-                self.states[key]=replace(value,message='Das Programm wurde erkannt; der Programmpfad konnte nicht gespeichert werden.')
+                self.states[key]=replace(value,message=note('path_not_saved'))
         if operation=='remove' and (value.installed is False or key=='paddleocr' and value.settings==(('paddle_runtime',''),)):
             changes={}
             field={'libreoffice':'office_executable','tesseract':'tesseract_executable','ocrmypdf':'ocr_executable','paddleocr':'paddle_runtime'}.get(key)
@@ -326,8 +338,8 @@ class ToolUpdates(QObject):
                 self.window.settings_store.save(config);self.window.config=config;self.window.service.config=config
                 self.sync_settings(changes)
                 if changes.get('ocr_engine')=='auto':
-                    self.states[key]=replace(value,message=value.message+' Aktive OCR-Engine auf Automatisch zurückgesetzt.')
-            except OSError:self.states[key]=replace(value,message='Komponente entfernt. Geänderte Einstellungen konnten nicht gespeichert werden; OCR-Auswahl prüfen.')
+                    self.states[key]=replace(value,message=note('engine_reset',value.message))
+            except OSError:self.states[key]=replace(value,message=note('removed_unsaved'))
         if value.functional:self.function_bindings[key]=self.binding(key)
         if value.functional and operation in {'check','function','install','model_install'}:
             self.proofs.remember(value,self.window.config)
@@ -362,9 +374,13 @@ class ToolUpdates(QObject):
 
     def exception(self,identifier,kind,error):
         if isinstance(error,UserCancelled):self.cancelled.add(identifier)
+        # Refusals of the providers carry a key; the worker's text is already translated.
+        if identifier in self.contexts:
+            self.failure_notes[identifier]=getattr(error,'note','') or ('' if isinstance(error,SearchError) else note('action_failed'))
 
     def failed(self,identifier,kind,text,expired):
         context=self.contexts.get(identifier)
+        text=self.failure_notes.pop(identifier,'') or text
         if context:
             key,_,binding=context
             if context[1] in ('check','abbyy_check') and identifier not in self.cancelled and binding==self.binding(key):self.checked_bindings[key]=binding
@@ -377,9 +393,9 @@ class ToolUpdates(QObject):
                 callback,baseline=self.custom_callbacks.pop(identifier)
                 self.states[key]=baseline
                 self.changed.emit()
-                callback(replace(baseline,functional=False,status='Funktionsprüfung fehlgeschlagen',message=text))
+                callback(replace(baseline,functional=False,**state_key('function_failed'),message=text))
                 return
-            self.states[key]=replace(self.states[key],functional=False,status='Abgebrochen' if identifier in self.cancelled else 'Nicht abgeschlossen',message=text)
+            self.states[key]=replace(self.states[key],functional=False,**state_key('cancelled' if identifier in self.cancelled else 'not_completed'),message=text)
             if identifier not in self.cancelled:
                 self.states[key]=replace(self.states[key],ready_languages=())
                 self.proofs.remember(self.states[key],self.window.config)
@@ -391,13 +407,14 @@ class ToolUpdates(QObject):
         context=self.contexts.pop(identifier,None)
         self.cancel_events.pop(identifier,None)
         self.custom_callbacks.pop(identifier,None)
+        self.failure_notes.pop(identifier,None)
         self.cancelled.discard(identifier)
         if context:
             key,_,_=context
             if self.active.get(key)==identifier:
                 self.active.pop(key,None)
                 if task and task.cancelled.is_set():
-                    self.states[key]=replace(self.states[key],status='Prüfung abgebrochen')
+                    self.states[key]=replace(self.states[key],**state_key('check_cancelled'))
         self.changed.emit()
         if context and context[0] in self.pending_requests and not self.closing:
             self.pending_requests.discard(context[0])
@@ -415,8 +432,7 @@ class ToolUpdates(QObject):
             if identifier in self.cancel_events:
                 self.cancel_events[identifier].set()
                 tool=context[0]
-                self.states[tool]=replace(self.states[tool],status='Weitere Schritte gestoppt',
-                    message='Ein bereits gestartetes Windows-Setup bitte in dessen Fenster beenden oder abbrechen.')
+                self.states[tool]=replace(self.states[tool],**state_key('stopped'),message=note('stop_windows_setup'))
             else:task.cancelled.set()
         self.changed.emit()
 
@@ -479,7 +495,7 @@ class ToolUpdates(QObject):
     @staticmethod
     def function_result(provider,info,event,progress):
         key=info.identifier
-        progress('Synthetische Funktionsprüfung')
+        progress(note('synthetic_function_check'))
         from ..ocr.tool_selftest import tesseract_test,ocr_test
         if key=='tesseract':tesseract_test(info.path,provider.config,event,provider.call)
         elif key=='ocrmypdf':ocr_test(provider.config,event)
@@ -491,7 +507,7 @@ class ToolUpdates(QObject):
             return provider.execute(ToolPlan(replace(info,**action('self_test')),('selftest',),provider.config,payload=root),event,progress)
         else:return info
         return replace(info,functional=True,ready_languages=tuple(provider.config.ocr_languages.split('+')) if key in {'tesseract','ocrmypdf'} else (),
-                       status='Funktionsprüfung bestanden',checked_at=stamp(),function_checked_at=stamp())
+                       **state_key('function_passed'),checked_at=stamp(),function_checked_at=stamp())
 
     def manage_languages(self,key,*,parent=None):
         if key not in {'tesseract','ocrmypdf','paddleocr'}:return
@@ -531,7 +547,7 @@ class ToolUpdates(QObject):
             catalog=tesseract_catalog()
             codes=('deu','eng') if key=='paddleocr' else tuple(catalog)
             from ..ocr.language_names import language_name
-            callback(tuple(ModelLanguage(code,language_name(code)) for code in codes),'Demomodus: keine Modellprüfung oder Installation.')
+            callback(tuple(ModelLanguage(code,language_name(code)) for code in codes),ToolUpdateTexts.tr("Demo mode: no model check or installation."))
             return None
         from ..ocr.model_inventory import inventory
         provider=self.catalog.provider(key)
@@ -553,12 +569,11 @@ class ToolUpdates(QObject):
             with using('tesseract','ocrmypdf'):
                 info=provider.probe(event,updates=False)
                 if not info.validated or not info.path:
-                    from ..errors import ConfigurationError
-                    raise ConfigurationError('Zuerst die Tesseract-Installation prüfen.')
+                    raise ToolError('check_tesseract_first')
                 tesseract_test(info.path,config,event,provider.call)
                 old=self.proofs.proven(info,self.window.config)
                 previous=set(old.ready_languages) if old else set()
-                return replace(info,functional=True,ready_languages=tuple(sorted(previous|set(codes))),status='Funktionsprüfung bestanden',checked_at=stamp())
+                return replace(info,functional=True,ready_languages=tuple(sorted(previous|set(codes))),**state_key('function_passed'),checked_at=stamp())
         self.submit(key,'function',operation)
 
     def language_selected(self,engine,code):
@@ -575,34 +590,31 @@ class ToolUpdates(QObject):
         from ..ocr.tessdata import prepare,copy_models,verify_complete
         def confirmed(plan):
             if config!=self.window.config:return
-            if plan.files:
-                text=f'{len(plan.files)} bisher erreichbare Sprachmodelle als eigene Kopien übernehmen. Platzbedarf: {plan.size:,} Bytes. Systemdateien bleiben unverändert. Fortfahren?'
             def operation(event,progress):
                 from ..ocr.tool_models import install_models
                 from ..ocr.tool_selftest import tesseract_test
                 from ..ocr.languages import tesseract_catalog
                 from ..tool_usage import updating
-                from ..errors import ConfigurationError
                 with updating('tesseract','ocrmypdf'):
                     initial=provider.probe(event,updates=False)
-                    if not initial.validated or not initial.path:raise ConfigurationError('Vor der Modellinstallation Tesseract einrichten und prüfen.')
+                    if not initial.validated or not initial.path:raise ToolError('set_up_tesseract_first')
                     folder=copy_models(plan,event,progress)
                     selected_codes=set(filter(None,selected.split('+')))
                     desired={'deu','eng','osd'}|set(config.ocr_languages.split('+'))|selected_codes
                     download=desired-set(plan.previous)
                     if repair:download|=selected_codes
-                    if not download<=set(tesseract_catalog()):raise ConfigurationError('Für eigene Sprachcodes fehlt eine bestätigte Downloadquelle.')
+                    if not download<=set(tesseract_catalog()):raise ToolError('no_download_source')
                     if download:install_models(event,directory=folder,languages=tuple(sorted(download)),progress=progress,repair=repair)
                     # Also restore the known output configs in a previously migrated folder.
                     else:install_models(event,directory=folder,languages=(),progress=progress)
                     candidate=replace(config,ocr_tessdata=folder)
                     target=self.catalog.provider('tesseract',candidate)
                     actual=verify_complete(target,plan,event)
-                    if not desired<=set(actual):raise ConfigurationError('Neue Modelle sind nicht vollständig lesbar. Bisherige Einstellung bleibt erhalten.')
+                    if not desired<=set(actual):raise ToolError('models_unreadable')
                     checked=tuple(sorted((selected_codes|set(config.ocr_languages.split('+')))-{'osd'}))
                     tesseract_test(initial.path,replace(candidate,ocr_languages='+'.join(checked)),event,target.call)
                     info=target.probe(event,updates=False)
-                    return replace(info,functional=True,ready_languages=checked,status='Sprachmodelle funktionsgeprüft',settings=(('ocr_tessdata',folder),))
+                    return replace(info,functional=True,ready_languages=checked,**state_key('models_checked'),settings=(('ocr_tessdata',folder),))
             job=self.submit('tesseract','model_install',operation)
             if job is not None and default_after:self.jobs[job].selected_languages=default_after
         baseline=self.states['tesseract']
@@ -614,7 +626,7 @@ class ToolUpdates(QObject):
         provider=self.catalog.provider('paddleocr')
         baseline=self.states['paddleocr']
         def ready(plan):
-            if MessageBox.question(self.action_parent('paddleocr'),'Modellfamilien installieren',plan.explanation,MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
+            if MessageBox.question(self.action_parent('paddleocr'),ToolUpdateTexts.tr("Install model families"),message_text(plan.explanation),MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
             self.submit('paddleocr','model_install',lambda event,progress:provider.execute(plan,event,progress))
         if provider.active_root() is None:
             self.request('paddleocr',preserve_languages=True,families=keys);return
@@ -636,15 +648,15 @@ class ToolUpdates(QObject):
                     remove_family(provider,code,event)
                 # Never keep a green proof after changing its model inventory.
                 info=self.catalog.provider(key).probe(event,updates=False)
-                return replace(info,functional=False,status='Modell entfernt, Funktion erneut prüfen',checked_at=stamp())
+                return replace(info,functional=False,**state_key('model_removed'),checked_at=stamp())
         self.submit(key,'model_remove',operation)
 
     def select_install_languages(self,key):
         from PySide6.QtWidgets import QDialog,QVBoxLayout,QLabel,QDialogButtonBox
         from .ocr_languages import OcrLanguages
-        dialog=QDialog(self.action_parent(key));dialog.setWindowTitle('OCR-Sprachen vor der Erstinstallation')
+        dialog=QDialog(self.action_parent(key));dialog.setWindowTitle(ToolUpdateTexts.tr("OCR languages before the first installation"))
         layout=QVBoxLayout(dialog)
-        text=QLabel('Deutsch und Englisch sind vorausgewählt. Tesseract-Sprachen benötigen eigene Sprachdateien; PaddleOCR verwendet das freigegebene gemeinsame Modellpaket. OCRmyPDF benötigt die gewählten Sprachen in Tesseract. Nicht unterstützte Sprachen vor der Installation abwählen.')
+        text=QLabel(ToolUpdateTexts.tr("German and English are preselected. Tesseract languages need their own language files; PaddleOCR uses the released shared model package. OCRmyPDF needs the chosen languages in Tesseract. Deselect unsupported languages before the installation."))
         text.setWordWrap(True);layout.addWidget(text)
         picker=OcrLanguages('deu+eng+'+self.window.config.ocr_languages,engine='tesseract' if key=='ocrmypdf' else key,states=self.states)
         picker.button.setChecked(True);layout.addWidget(picker)
@@ -659,7 +671,7 @@ class ToolUpdates(QObject):
         config=replace(self.window.config,abbyy_task_name=name)
         try:self.window.settings_store.save(config)
         except OSError:
-            MessageBox.information(self.action_parent('abbyy'),'ABBYY-Aufgabe','Aufgabenname konnte nicht gespeichert werden.');return
+            MessageBox.information(self.action_parent('abbyy'),ToolUpdateTexts.tr("ABBYY task"),ToolUpdateTexts.tr("The task name could not be saved."));return
         self.window.config=config;self.window.service.config=config
         from shiboken6 import isValid
         dialog=getattr(self.window,'settings_dialog',None)
@@ -681,7 +693,7 @@ class ToolUpdates(QObject):
         from ..ocr.abbyy import AbbyyProvider
         caps=AbbyyProvider(self.window.config).capabilities(threading.Event())
         if not caps.hot_folder:
-            MessageBox.information(self.action_parent('abbyy'),'Hot Folder','Keine Hot-Folder-Programmdatei erkannt. Pfad unter Dokumentenverarbeitung auswählen.');return
+            MessageBox.information(self.action_parent('abbyy'),ToolUpdateTexts.tr("Hot Folder"),ToolUpdateTexts.tr("No Hot Folder program file detected. Choose the path under document processing."));return
         from .. import external
         try:external.open_program(caps.hot_folder)
-        except OSError:MessageBox.information(self.action_parent('abbyy'),'Hot Folder','Hot Folder konnte nicht geöffnet werden.')
+        except OSError:MessageBox.information(self.action_parent('abbyy'),ToolUpdateTexts.tr("Hot Folder"),ToolUpdateTexts.tr("Hot Folder could not be opened."))

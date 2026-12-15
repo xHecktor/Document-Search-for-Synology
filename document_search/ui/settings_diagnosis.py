@@ -160,9 +160,9 @@ def attach_steps(dialog, page):
         values['Wörterbuch'].set_state('ready' if dictionary and dictionary.installed() else 'neutral', 'Bereit' if dictionary and dictionary.installed() else 'Nicht geladen', dictionary.search_status() if dictionary else '')
         tools = getattr(getattr(owner, 'tool_updates', None), 'states', {})
         from ..external_tools import NAMES
-        from .theme import component_state
+        from .theme import update_available
         failed = [NAMES.get(key, key.title()) for key, info in tools.items() if info.installed is False or has_status(info, 'error')]
-        updates = [key for key, info in tools.items() if component_state(info)[1] == 'Update verfügbar']
+        updates = [key for key, info in tools.items() if update_available(info)]
         values['Programme'].set_state('error' if failed else 'ready', str(len(failed)) + ' Fehler' if failed else 'Bereit', ', '.join(failed))
         values['Updates'].set_state('warning' if updates else 'neutral', str(len(updates)) + ' verfügbar' if updates else 'Kein bestätigtes Update')
         rows = [friendly_error(entry) for entry in diagnostics.recent_errors()]

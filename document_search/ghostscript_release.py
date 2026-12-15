@@ -1,6 +1,7 @@
 """Official Artifex release metadata, bounded downloads and Authenticode checks."""
 import base64,json,re,urllib.request,urllib.parse,hashlib,time
 from pathlib import Path
+from .tool_messages import ToolError,note,refusal
 from .errors import ConfigurationError,UserCancelled
 
 API='https://api.github.com/repos/ArtifexSoftware/ghostpdl-downloads/releases/latest'
@@ -27,32 +28,32 @@ def latest_release(event):
   from .network_trust import network_details
   from . import diagnostics
   details=network_details(error)
-  if not isinstance(error,OSError):details['reason']='Das offizielle Release enthält keine eindeutig prüfbare w64-Datei.'
+  if not isinstance(error,OSError):details['reason']=note('release_no_asset')
   diagnostics.event('ghostscript_install',kind='Programme',state='release',**details)
-  failure=ConfigurationError(details['reason'])
+  failure=refusal(details['reason'])
   for key,value in details.items():setattr(failure,key,value)
   raise failure from None
 
 class ReleaseRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,request,fp,code,msg,headers,url):
   parsed=urllib.parse.urlsplit(url)
-  if parsed.scheme!='https' or parsed.hostname not in {'github.com','release-assets.githubusercontent.com'} or parsed.username or parsed.password:raise ConfigurationError('Unerwartetes Ghostscript-Downloadziel.')
+  if parsed.scheme!='https' or parsed.hostname not in {'github.com','release-assets.githubusercontent.com'} or parsed.username or parsed.password:raise ToolError('download_target')
   return super().redirect_request(request,fp,code,msg,headers,url)
 
 def download(release,path,event,progress=lambda text:None):
- if not release['url'].startswith(PREFIX):raise ConfigurationError('Unbekannte Ghostscript-Quelle.')
+ if not release['url'].startswith(PREFIX):raise ToolError('download_source')
  deadline=time.monotonic()+240
  total=0;opener=urllib.request.build_opener(ReleaseRedirect())
  with opener.open(release['url'],timeout=30) as response,path.open('xb') as output:
   while True:
    if event.is_set():raise UserCancelled()
-   if time.monotonic()>=deadline:raise ConfigurationError('Herunterladen: Zeitlimit von vier Minuten erreicht.')
+   if time.monotonic()>=deadline:raise ToolError('download_timeout')
    chunk=response.read(1024*1024)
    if not chunk:break
    total+=len(chunk)
-   if total>min(MAXIMUM,release['size']):raise ConfigurationError('Ghostscript-Download überschreitet die bestätigte Größe.')
-   output.write(chunk);progress(f"Herunterladen: {total/1000000:.1f} MB von {release['size']/1000000:.1f} MB")
- if total!=release['size']:raise ConfigurationError('Ghostscript-Download ist unvollständig.')
+   if total>min(MAXIMUM,release['size']):raise ToolError('download_too_large')
+   output.write(chunk);progress(note('download_progress',f"{total/1000000:.1f}",f"{release['size']/1000000:.1f}"))
+ if total!=release['size']:raise ToolError('download_incomplete')
 
 def verify_signature(path,event,runner=None,*,native_verifier=None):
  from .powershell import run_powershell,json_result,redact_error
@@ -68,13 +69,13 @@ def verify_signature(path,event,runner=None,*,native_verifier=None):
   try:result=json_result(text)
   except (ValueError,TypeError):
    diagnostics.event('ghostscript_install',kind='Programme',state='signature',reason='PowerShell-Ausgabe unlesbar',code=code)
-   raise ConfigurationError('Signatur konnte nicht gelesen werden (PowerShell-Ausgabe unlesbar). Protokoll öffnen.') from None
+   raise ToolError('signature_unreadable') from None
   if isinstance(result,dict) and result.get('Status')=='Unavailable':
    from .authenticode import verify
    result=(native_verifier or verify)(path);code=0
- if not isinstance(result,dict):raise ConfigurationError('Signatur konnte nicht gelesen werden (PowerShell-Ausgabe unlesbar). Protokoll öffnen.')
+ if not isinstance(result,dict):raise ToolError('signature_unreadable')
  diagnostics.event('ghostscript_install',kind='Programme',state='signature',reason=str(result.get('Status',''))[:80],source=redact_error(result.get('Subject',''))[:512],code=code)
- if code or result.get('Status')!='Valid' or not artifex_subject(result.get('Subject','')):raise ConfigurationError('Ghostscript-Signatur ungültig oder Herausgeber ist nicht Artifex Software. Installation gesperrt.')
+ if code or result.get('Status')!='Valid' or not artifex_subject(result.get('Subject','')):raise ToolError('signature_invalid')
  return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
