@@ -92,7 +92,8 @@ def _segment(value):
 def _clean(text, directory):
     text = str(text).replace(directory, "[path]")
     if os.name == "nt":
-        text = re.sub(r"\[path\](?:\\[^\\\s:*?\"<>|→·\n]+)+",
+        # A folder path can end with a separator (…\synthetic\); it becomes "/" as on Linux.
+        text = re.sub(r"\[path\](?:\\[^\\\s:*?\"<>|→·\n]+)+\\?",
                       lambda match: match[0].replace("\\", "/"), text)
     return normalized(_SIZE.sub("[size]", _DATE.sub("[date]", text)))
 
@@ -122,7 +123,7 @@ def _replacements(root, directory):
             for match in pattern.finditer(value):
                 pairs[match[0]] = _clean(match[0], directory)
         if os.name == "nt":
-            for match in re.finditer(re.escape(directory) + r"(?:\\[^\\\s:*?\"<>|→·]+)*", value):
+            for match in re.finditer(re.escape(directory) + r"(?:\\[^\\\s:*?\"<>|→·]+)*\\?", value):
                 pairs[match[0]] = _clean(match[0], directory)
     pairs.pop("", None)
     return tuple(sorted(pairs.items(), key=lambda pair: -len(pair[0])))
