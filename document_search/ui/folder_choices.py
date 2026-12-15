@@ -1,7 +1,11 @@
 """Lazy folder facets from loaded hit metadata, within the shared outer scroll area."""
 
 from .facet_choices import FacetChoices
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QObject, Qt
+
+
+class FolderChoicesTexts(QObject):
+    pass
 
 
 class FolderChoices(FacetChoices):
@@ -22,9 +26,9 @@ class FolderChoices(FacetChoices):
         for key, toggle in self.toggles.items():
             if not toggle.property("folder_connected"):
                 toggle.setProperty("folder_connected", True)
-                toggle.setAccessibleName(
-                    "Unterordner von " + key + " aufklappen; setzt keinen Filter"
-                )
+                #: %1 name of the shared folder.
+                toggle.setAccessibleName(FolderChoicesTexts.tr(
+                    "Expand subfolders of %1; sets no filter").replace("%1", key))
                 toggle.toggled.connect(
                     lambda enabled, k=key: (
                         self.populate("/" + k, self.bodies[k]) if enabled else None
@@ -76,7 +80,7 @@ class FolderChoices(FacetChoices):
         for key, toggle in group.toggles.items():
             if not toggle.property("folder_connected"):
                 toggle.setProperty("folder_connected", True)
-                toggle.setAccessibleName("Unterordner aufklappen; setzt keinen Filter")
+                toggle.setAccessibleName(FolderChoicesTexts.tr("Expand subfolders; sets no filter"))
                 toggle.toggled.connect(
                     lambda enabled, k=key, g=group: (
                         self.populate(k, g.bodies[k]) if enabled else None

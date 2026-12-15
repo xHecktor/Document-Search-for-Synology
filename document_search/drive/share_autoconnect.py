@@ -12,20 +12,36 @@ import threading
 import time
 from datetime import datetime
 
+from PySide6.QtCore import QObject
+
 from ..errors import SearchError, UserCancelled
-from .windows_shares import MissingPassword, share_root
+from .windows_shares import MissingPassword, share_root, text_of
+
+
+class ShareAutoconnectTexts(QObject):
+    pass
+
 
 _lock = threading.Lock()
 _failures = {}
 _last_run = None
 
-# Kurze Gründe für die Zustandszeile (Entwurf 0451e C: „… fehlgeschlagen: Netzwerkpfad nicht gefunden“).
+# Kurze Gründe für die Zustandszeile (Entwurf 0451e C: „… fehlgeschlagen: Netzwerkpfad nicht gefunden“),
+# translated when the window shows them.
 REASONS = {
-    5: 'Zugriff verweigert', 53: 'Netzwerkpfad nicht gefunden', 64: 'Netzwerkname nicht mehr verfügbar',
-    67: 'Freigabe nicht gefunden', 86: 'Kennwort falsch', 1203: 'Netzwerkpfad nicht gefunden',
-    1219: 'anderes Konto angemeldet', 1222: 'kein Netzwerk', 1326: 'Anmeldung abgelehnt',
-    1311: 'kein Anmeldeserver',
+    5: lambda: ShareAutoconnectTexts.tr("access denied"),
+    53: lambda: ShareAutoconnectTexts.tr("network path not found"),
+    64: lambda: ShareAutoconnectTexts.tr("network name no longer available"),
+    67: lambda: ShareAutoconnectTexts.tr("share not found"),
+    86: lambda: ShareAutoconnectTexts.tr("wrong password"),
+    1203: lambda: ShareAutoconnectTexts.tr("network path not found"),
+    1219: lambda: ShareAutoconnectTexts.tr("another account signed in"),
+    1222: lambda: ShareAutoconnectTexts.tr("no network"),
+    1326: lambda: ShareAutoconnectTexts.tr("sign-in rejected"),
+    1311: lambda: ShareAutoconnectTexts.tr("no logon server"),
 }
+# Key of the reason "no password saved" in a remembered failure.
+NO_PASSWORD = 'kein_kennwort'
 
 
 def key_of(remote, local=''):
@@ -34,12 +50,25 @@ def key_of(remote, local=''):
 
 
 def reason_of(error):
+    """Key of the reason: ``NO_PASSWORD``, the Windows error code, or the error's message (translated when shown)."""
     code = getattr(error, 'code', None)
     if isinstance(error, MissingPassword):
-        return 'kein Kennwort gespeichert'
-    if isinstance(code, int) and code in REASONS:
-        return REASONS[code]
-    return f'Fehler {code}' if isinstance(code, int) else (str(error) or 'unbekannter Fehler')
+        return NO_PASSWORD
+    if isinstance(code, int):
+        return code
+    return error.args[0] if len(error.args) == 1 else str(error)
+
+
+def reason_text(reason):
+    """Displayed reason of a remembered failure; call it in the GUI thread."""
+    if reason == NO_PASSWORD:
+        return ShareAutoconnectTexts.tr("no password saved")
+    if isinstance(reason, int):
+        if reason in REASONS:
+            return REASONS[reason]()
+        #: %1 Windows error code.
+        return ShareAutoconnectTexts.tr("error %1").replace('%1', str(reason))
+    return text_of(reason) or ShareAutoconnectTexts.tr("unknown error")
 
 
 # Runde nach 0461b (6b): nur diese Fehler heißen „nicht erreichbar“ (Entwurf 0451e C); Anmeldefehler
@@ -85,7 +114,9 @@ def unreachable(remote, local=''):
 
 
 def failure_text(failure):
-    return f'Verbinden um {failure["zeit"]} fehlgeschlagen: {failure["grund"]}'
+    #: %1 time of the attempt, %2 reason.
+    return ShareAutoconnectTexts.tr("Connecting at %1 failed: %2").replace('%2', reason_text(failure["grund"])).replace(
+        '%1', failure["zeit"])
 
 
 def last_run():
