@@ -854,9 +854,10 @@ def _folder_choices(capture, own):
     choices.set_folders({"/music/Archiv": 2, "/music/Neu": 1}, ())
     for toggle in choices.toggles.values():
         toggle.setChecked(True)
-    host.show()
-    wait_ms(0)
-    capture("folder_choices", host)
+    with _owned(own, host):
+        host.show()
+        wait_ms(0)
+        capture("folder_choices", host)
     host.deleteLater()
 
 
@@ -874,8 +875,16 @@ def network_dialog_texts(*, inspect=None, own=None):
 
     def capture(name, root, show=False):
         if show:
-            root.show()
-            wait_ms(0)
+            # Recorded prompts are shown for the capture only; they belong to the Testlauf step.
+            with _owned(own, root):
+                root.show()
+                wait_ms(0)
+                record(name, root)
+                root.hide()
+            return
+        record(name, root)
+
+    def record(name, root):
         app.processEvents()
         wait_ms(0)
         if inspect is not None and isinstance(root, QDialog):
@@ -885,8 +894,6 @@ def network_dialog_texts(*, inspect=None, own=None):
         if not texts:
             raise AssertionError(f"No visible text captured: {name}")
         states[name] = texts
-        if show:
-            root.hide()
 
     prompts = _Prompts(capture)
     prompts.calls = []
