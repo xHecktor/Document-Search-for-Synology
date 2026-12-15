@@ -12,6 +12,26 @@ from PySide6.QtCore import QObject, QThread, Signal, Slot
 from ..errors import UserCancelled
 
 
+class DiagnosticJobTexts(QObject):
+    pass
+
+
+# Keys of job errors; ``error_text`` makes the message in the GUI thread.
+CANCELLED, NOT_RUNNABLE, INCOMPLETE, NOT_STARTED = "cancelled", "not_runnable", "incomplete", "not_started"
+
+
+def error_text(key):
+    """Displayed message of a job error key; other values pass unchanged."""
+    texts = {
+        CANCELLED: lambda: DiagnosticJobTexts.tr("Check cancelled. No sign-in or NAS change was triggered."),
+        NOT_RUNNABLE: lambda: DiagnosticJobTexts.tr(
+            "Check cannot run. Check the connection, the saved SID and local write permissions."),
+        INCOMPLETE: lambda: DiagnosticJobTexts.tr("The check could not be completed."),
+        NOT_STARTED: lambda: DiagnosticJobTexts.tr("The check job could not be started."),
+    }
+    return texts[key]() if key in texts else str(key)
+
+
 class JobState(str, Enum):
     READY = "ready"
     RUNNING = "running"
@@ -37,21 +57,22 @@ class _Worker(QThread):
                 lambda value, total, key, status: self.progress.emit(self.epoch, value, total, key, status),
             )
         except UserCancelled:
-            self.error = "Prüfung abgebrochen. Keine Anmeldung oder NAS-Änderung ausgelöst."
+            self.error = CANCELLED
         except Exception:
-            self.error = "Prüfung nicht ausführbar. Verbindung, gespeicherte SID und lokale Schreibrechte prüfen."
+            self.error = NOT_RUNNABLE
         finally:
             try:
                 if self.cleanup:
                     self.cleanup()
             except Exception:
-                self.error = "Prüfung konnte nicht vollständig abgeschlossen werden."
+                self.error = INCOMPLETE
             self.operation = self.cleanup = None
 
 
 class DiagnosticJobs(QObject):
     progress = Signal(int, int, str, str)
     completed = Signal(object)
+    # Error key; see ``error_text``.
     failed = Signal(str)
     state_changed = Signal(str)
     busy_changed = Signal(bool)
@@ -98,7 +119,7 @@ class DiagnosticJobs(QObject):
                 self._worker = None
                 worker.deleteLater()
                 self._state(JobState.FAILED)
-                self.failed.emit("Prüfauftrag konnte nicht gestartet werden.")
+                self.failed.emit(NOT_STARTED)
                 self._finishing = False
                 self.busy_changed.emit(False)
                 if not self.busy:self.settled.emit()

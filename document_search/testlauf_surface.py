@@ -163,8 +163,9 @@ class SurfaceSteps:
                 if area == 'netzwerkfreigaben':
                     access_text = dialog.nas_state.word.text()
                     self.extra['nas_zugriff'] = access_text
+                    from .ui.network_shares_dialog import NetworkSharesTexts
                     if step.get('schreibrecht_pruefen') and access_text not in {
-                        'Zugriff auf der NAS: lesen und schreiben', 'Zugriff auf der NAS: nur lesen'
+                        NetworkSharesTexts.tr("Access on the NAS: read and write"), NetworkSharesTexts.tr("Access on the NAS: read only")
                     }:
                         raise AssertionError(f'{access_text}. {dialog.nas_state.toolTip()}')
                 if area=='netzwerkfreigaben':self.extra.update(laufwerke=[dialog.letter.itemText(i) for i in range(dialog.letter.count())],baum=[dict(ordner=item.text(0),zustand=item.text(1)) for item in dialog.tree.items()])

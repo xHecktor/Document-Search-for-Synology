@@ -17,26 +17,26 @@ class Tree0402(unittest.TestCase):
         self.assertIsInstance(dialog.tree.itemDelegateForColumn(1),KitDelegate)
         root=dialog.tree.find_path('/music');child=dialog.tree.find_path('/music/Child')
         self.assertEqual(root.data(1,STATE_ROLE),'ready');self.assertTrue(root.font(0).bold())
-        self.assertEqual(child.text(1),'über U:');self.assertIsNone(child.data(1,STATE_ROLE));self.assertFalse(child.font(0).bold())
+        self.assertEqual(child.text(1),'through U:');self.assertIsNone(child.data(1,STATE_ROLE));self.assertFalse(child.font(0).bold())
         self.assertTrue(dialog.change_button.isHidden())
         dialog.tree.select_path('/music/Child');self.assertFalse(dialog.disconnect_button.isEnabled())
     def test_letterless_and_offline_and_error(self):
         settings,backend,dialog=self.dialog()
         # Teil M4: nur der Weg, kein Benutzername (Entwurf 0451d).
-        dialog.present([Connection(r'\\nas.invalid\music','','synthetic')]);self.assertEqual(dialog.tree.find_path('/music').text(1),'ohne Laufwerk')
+        dialog.present([Connection(r'\\nas.invalid\music','','synthetic')]);self.assertEqual(dialog.tree.find_path('/music').text(1),'without drive')
         self.assertNotIn('synthetic',dialog.tree.find_path('/music').toolTip(1))
         # Runde nach 0460g (5b): „nicht verbunden“ nach dem Neustart warnt nicht; erst ein gescheitertes Verbinden.
         from document_search.drive import share_autoconnect
         share_autoconnect.reset();self.addCleanup(share_autoconnect.reset)
         dialog.present([Connection(r'\\nas.invalid\music','U:',remembered=True,connected=False)])
         self.assertTrue(dialog.change_button.isHidden());self.assertTrue(dialog.notice.isHidden())
-        self.assertEqual(dialog.status.word.text(),'In Windows: nicht verbunden (U:)')
+        self.assertEqual(dialog.status.word.text(),'In Windows: not connected (U:)')
         share_autoconnect.record_failure(r'\\nas.invalid\music','U:',WindowsShareError(53),source='start')
         dialog.present([Connection(r'\\nas.invalid\music','U:',remembered=True,connected=False)])
-        self.assertFalse(dialog.change_button.isHidden());self.assertIn('Windows erreicht',dialog.notice.text.text())
-        self.assertEqual(dialog.status.word.text(),'In Windows: nicht erreichbar (U:)')
-        self.assertIn('fehlgeschlagen: Netzwerkpfad nicht gefunden',dialog.status.detail.text())
-        dialog.present([]);dialog.show_error(WindowsShareError(53));self.assertEqual(dialog.status.word.text(),'In Windows: nicht verbunden');self.assertEqual(dialog.status.detail.text(),'Fehler 53')
+        self.assertFalse(dialog.change_button.isHidden());self.assertIn('Windows cannot reach',dialog.notice.text.text())
+        self.assertEqual(dialog.status.word.text(),'In Windows: not reachable (U:)')
+        self.assertIn('failed: network path not found',dialog.status.detail.text())
+        dialog.present([]);dialog.show_error(WindowsShareError(53));self.assertEqual(dialog.status.word.text(),'In Windows: not connected');self.assertEqual(dialog.status.detail.text(),'Error 53')
         dialog.address.setCurrentText('192.0.2.9');self.assertTrue(dialog.address_note.isHidden())
     def test_both_dialogs_size_state_to_contents_and_tree_fills_splitter(self):
         settings,backend,network=self.dialog()

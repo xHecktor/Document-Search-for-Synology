@@ -476,8 +476,16 @@ def network_restart_step(runner):
         dialog.show()
         select('/docker')
         values['nicht_verbunden'] = before = state()
-        if (before['zustand'] != 'In Windows: nicht verbunden (W:)' or before['knopf'] != 'Verbinden'
-                or before['meldung'] or before['adresse_aendern'] or before['entfernen'] != 'W: entfernen …'
+        # Task 43 D3: expected texts in the interface language.
+        from .drive.share_autoconnect import ShareAutoconnectTexts, reason_text
+        from .ui.network_share_state import NetworkShareStateTexts
+        from .ui.network_shares_dialog import NetworkSharesTexts
+        from .ui.result_filter_labels import fill
+
+        def windows(word, *values):
+            return fill(NetworkSharesTexts.tr("In Windows: %1"), fill(word, *values))
+        if (before['zustand'] != windows(NetworkShareStateTexts.tr("not connected (%1)"), 'W:') or before['knopf'] != NetworkSharesTexts.tr("Connect")
+                or before['meldung'] or before['adresse_aendern'] or before['entfernen'] != fill(NetworkSharesTexts.tr("Remove %1 …"), 'W:')
                 or before['kaestchen'] != (True, False, True)):
             problems.append(f'A „nicht verbunden“: {before}')
         QTest.mouseClick(dialog.autostart, Qt.MouseButton.LeftButton, pos=dialog.autostart.rect().center())
@@ -489,9 +497,12 @@ def network_restart_step(runner):
         QTest.mouseClick(dialog.connect_button, Qt.MouseButton.LeftButton, pos=dialog.connect_button.rect().center())
         wait_ms(50)
         values['verbinden_gescheitert'] = after = state()
-        if (not after['zustand'].startswith('In Windows: nicht erreichbar (W:)')
-                or not after['detail'].startswith('Verbinden um ') or 'Netzwerkpfad nicht gefunden' not in after['detail']
-                or after['meldung_art'] != 'warning' or 'Windows erreicht' not in after['meldung']
+        unreachable = fill(NetworkSharesTexts.tr("Windows cannot reach %1. If the NAS now has another address, “Change address …” reconnects %2; the storage location follows."),
+                           'nas.example.invalid', 'W:')
+        if (not after['zustand'].startswith(windows(NetworkShareStateTexts.tr("not reachable (%1)"), 'W:'))
+                or not after['detail'].startswith(ShareAutoconnectTexts.tr("Connecting at %1 failed: %2").split('%1')[0])
+                or reason_text(53) not in after['detail']
+                or after['meldung_art'] != 'warning' or after['meldung'] != unreachable
                 or not after['adresse_aendern']):
             problems.append(f'C „Verbinden gescheitert“: {after}')
         values['verbinden_aufrufe'] = [(call[2], call[3] != '', call[4]) for call in backend.calls]
@@ -500,18 +511,18 @@ def network_restart_step(runner):
         QTest.mouseClick(dialog.connect_button, Qt.MouseButton.LeftButton, pos=dialog.connect_button.rect().center())
         wait_ms(50)
         values['anmeldung_noetig'] = login = state()
-        if (login['zustand'] != 'In Windows: nicht verbunden (L:) · Anmeldung nötig' or login['adresse_aendern']
+        if (login['zustand'] != windows(NetworkShareStateTexts.tr("not connected (%1) · sign-in needed"), 'L:') or login['adresse_aendern']
                 or login['meldung_art'] == 'warning'):
             problems.append(f'Anmeldefehler 1326: {login}')
         select('/music')
         values['zugeordnet'] = mapped = state()
         if (mapped['kaestchen'] != (True, True, False) or '(/music)' not in mapped['kaestchen_hinweis']
-                or mapped['zustand'] != 'In Windows: verbunden ohne Laufwerk' or mapped['entfernen'] != 'Entfernen …'
-                or mapped['in_der_app'] != 'In der App: zugeordnet (/music)'):
+                or mapped['zustand'] != windows(NetworkShareStateTexts.tr("connected without drive")) or mapped['entfernen'] != NetworkSharesTexts.tr("Remove …")
+                or mapped['in_der_app'] != fill(NetworkSharesTexts.tr("In the app: mapped (%1)"), '/music')):
             problems.append(f'B „zugeordnet“: {mapped}')
         select('/' + LONG_SHARE)
         values['lang'] = long = state()
-        if long['zustand'] != 'In Windows: nicht verbunden' or long['entfernen'] != 'Entfernen …':
+        if long['zustand'] != windows(NetworkSharesTexts.tr("not connected")) or long['entfernen'] != NetworkSharesTexts.tr("Remove …"):
             problems.append(f'Lange Freigabe ohne Laufwerk: {long}')
         for name in ('nicht_verbunden', 'verbinden_gescheitert', 'zugeordnet', 'lang'):
             if values[name]['pfade_in_knoepfen'] or '\\' in values[name]['zustand']:
@@ -634,14 +645,14 @@ def storage_logins_step(runner):
         count = len(backend.calls)
         QTest.mouseClick(accounts.access_connect, Qt.MouseButton.LeftButton,
                          pos=accounts.access_connect.rect().center())
-        _wait(lambda: 'kein Kennwort gespeichert' in dialog.storage_error.text.text(), 5,
+        # Task 43 D3: the message in the interface language.
+        from .drive.windows_shares import missing_credentials_text, text_of
+        expected = text_of(missing_credentials_text('nas.example.invalid', 'synthetic-a'))
+        _wait(lambda: dialog.storage_error.text.text() == expected, 5,
               lambda: f'Lehnt Windows ab, fehlt die Meldung: {dialog.storage_error.text.text()!r}')
         tried = [(call[2], call[3], call[4]) for call in backend.calls[count:]]
         values['ohne_kennwort'] = dict(aufrufe=tried, meldung=dialog.storage_error.text.text())
-        # Runde nach 0461b (12): Meldung nennt Server, Konto und beide Abhilfen.
-        expected = ('Windows hat für nas.example.invalid keine Anmeldedaten gespeichert, und in der App ist für '
-                    'synthetic-a kein Kennwort gespeichert. Die Freigabe einmal im Explorer mit „Anmeldedaten '
-                    'speichern“ verbinden oder in der App „Kennwort merken“ wählen.')
+        # Runde nach 0461b (12): Meldung nennt Server, Konto und beide Abhilfen (expected above).
         if tried != [('W:', '', False), ('Z:', '', False)] or values['ohne_kennwort']['meldung'] != expected:
             problems.append(f'Ohne Kennwort: erst Windows fragen, dann Meldung mit beiden Wegen: {values["ohne_kennwort"]}')
         # Windows hat Anmeldedaten gespeichert → verbunden, keine Meldung.

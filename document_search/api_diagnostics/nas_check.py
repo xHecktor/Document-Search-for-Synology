@@ -16,11 +16,12 @@ from ..search import operator_status
 from .runner import DiagnosticRunner
 
 GREEN, YELLOW, RED, GREY = "grün", "gelb", "rot", "grau"
+# Key, internal name (the window shows a translated name per key) and tests.
 AREAS = (
-    ("connection", "Verbindung", ("dns", "catalog", "versions", "session")),
-    ("count", "Trefferzählung", ("indicate",)),
-    ("pagination", "Paginierung bis zum Ende", ("pagination_deep",)),
-    ("filters", "Offene Filterkombinationen", ()),
+    ("connection", "Connection", ("dns", "catalog", "versions", "session")),
+    ("count", "Hit count", ("indicate",)),
+    ("pagination", "Pagination to the end", ("pagination_deep",)),
+    ("filters", "Open filter combinations", ()),
 )
 
 

@@ -83,4 +83,4 @@ class MappingDialogTests(unittest.TestCase):
             probe=probe_share(row.remote,threading.Event(),backend=backend,reader=lambda *args:None)
         self.dialog.completed(7,'mapping_wizard',probe)
         self.assertTrue(self.apply.isEnabled());self.assertTrue(self.dialog.checked)
-        self.assertIn('erreichbar',self.dialog.note.text());self.assertFalse(self.dialog.manual.isChecked())
+        self.assertIn('reachable',self.dialog.note.text());self.assertFalse(self.dialog.manual.isChecked())

@@ -5,6 +5,7 @@ from .kit import Form, Section, Banner, StepCard, ScrollPane
 from .dialog_kit import dialog_layout,StandardButtons
 
 from .theme import set_enabled
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QFileDialog, QDialogButtonBox
 from document_search.ui.message_dialog import MessageBox
 
@@ -12,8 +13,14 @@ from ..drive.paths import PathMapping
 from ..drive.inventory import path_available
 from ..errors import SearchError
 
-# Teil R2: Prüfmeldungen aus ``PathMapping`` sind intern; im Fenster steht dieser Text.
-INCOMPLETE_ROOT = 'Der Windows-Pfad ist noch unvollständig. Einen Laufwerks- oder Netzwerkpfad wählen, z. B. „W:\\Ordner“.'
+class MappingDialogTexts(QObject):
+    pass
+
+
+def incomplete_root():
+    """Teil R2: Prüfmeldungen aus ``PathMapping`` sind intern; im Fenster steht dieser Text."""
+    #: The example is a drive letter with a folder.
+    return MappingDialogTexts.tr("The Windows path is still incomplete. Choose a drive or network path, e.g. “W:\\Folder”.")
 
 
 def drive_root(text):
@@ -40,7 +47,7 @@ class MappingDialog(DeferredContents,QDialog):
         self.identifier = None
         self.checked = False
         self._network_rows=getattr(settings,"windows_connections",());self._start=(prefix,root,kind);self._chosen_kind=None;self._manual_roots={};self.existing_row=None
-        self.setWindowTitle("Speicherort bearbeiten" if root else "Speicherort hinzufügen")
+        self.setWindowTitle(MappingDialogTexts.tr("Edit storage location") if root else MappingDialogTexts.tr("Add storage location"))
         self.resize(1000,460)
         from .kit import Splitter,StatusLine,PathLabel
         from .nas_folder_tree import NasFolderTree
@@ -73,15 +80,15 @@ class MappingDialog(DeferredContents,QDialog):
         from ..config.settings import Config
         config = getattr(self.controller, 'config', None) or getattr(settings, 'config', None) or Config()
         self.account_tag = AccountTag(account.name if account else config.username,
-                                      account.color if account else 'grau',
-                                      nas_name(account.dsm_url if account else config.dsm_url))
+                                      color=account.color if account else 'grau',
+                                      nas=nas_name(account.dsm_url if account else config.dsm_url))
         account_row = QWidget()
         account_layout = QHBoxLayout(account_row)
         account_layout.setContentsMargins(0, 0, 0, 0)
-        account_layout.addWidget(Hint('Für Konto'))
+        account_layout.addWidget(Hint(MappingDialogTexts.tr("For account")))
         account_layout.addSpacing(24)
         account_layout.addWidget(self.account_tag)
-        account_layout.addWidget(Hint('Wechsel auf der Seite Speicherorte'))
+        account_layout.addWidget(Hint(MappingDialogTexts.tr("Change it on the Storage locations page")))
         account_layout.addStretch(1)
         layout.addWidget(account_row)
         split = Splitter(Qt.Orientation.Horizontal, key='mapping-dialog')
@@ -97,7 +104,7 @@ class MappingDialog(DeferredContents,QDialog):
         yield
         left_layout.addWidget(self.tree, 1)
         from .kit import ProgressBar
-        self.windows_loading = StatusLine('checking', 'Windows-Verbindungen werden gelesen …')
+        self.windows_loading = StatusLine(state='checking', word=MappingDialogTexts.tr("Reading Windows connections …"))
         yield
         self.windows_progress = ProgressBar()
         self.windows_progress.setRange(0, 0)
@@ -123,34 +130,38 @@ class MappingDialog(DeferredContents,QDialog):
         self.prefix = TextField(prefix)
         yield
         self.prefix.setReadOnly(True)
-        form.add_row('NAS-Ordner', self.prefix)
-        self.kind = Choice([('Synology Drive', 'Lokal'), ('Netzwerkfreigabe', 'SMB')])
+        form.add_row(MappingDialogTexts.tr("NAS folder"), self.prefix)
+        # The data values 'Lokal' and 'SMB' are stored keys, not display texts.
+        kinds = [(MappingDialogTexts.tr("Synology Drive"), 'Lokal'), (MappingDialogTexts.tr("Network share"), 'SMB')]
+        self.kind = Choice(kinds)
         yield
         self.kind.setCurrentIndex(1 if kind == 'SMB' else 0)
-        form.add_row('Zugriffsart', self.kind)
-        self.connection_state = StatusLine('neutral', 'Nicht geprüft')
+        form.add_row(MappingDialogTexts.tr("Access type"), self.kind)
+        self.connection_state = StatusLine(state='neutral', word=MappingDialogTexts.tr("Not checked"))
         yield
-        self.connect_button = Button('Verbinden …')
+        self.connect_button = Button(MappingDialogTexts.tr("Connect …"))
         self.connect_button.clicked.connect(lambda: self.connect_direct() if self.kind.currentData() == 'SMB'
                                             and not self._candidates['SMB'][0] else self.browse_windows())
-        self.connection_row = form.add_row('Windows-Verbindung', self.connection_state, self.connect_button)
+        self.connection_row = form.add_row(MappingDialogTexts.tr("Windows connection"), self.connection_state, self.connect_button)
         yield
         self.root = TextField(root)
         self.derived_path = PathLabel(root, wrap=True)
-        browse = Button('Ordner auswählen …')
+        browse = Button(MappingDialogTexts.tr("Choose folder …"))
         yield
         browse.clicked.connect(self.browse_windows)
-        self.drive_row = form.add_row('Windows-Pfad', self.root, browse)
+        self.drive_row = form.add_row(MappingDialogTexts.tr("Windows path"), self.root, browse)
         from .kit import Hint as _Hint
         self.derived_note = _Hint('')
-        self.network_row = form.add_row('Windows-Pfad', self.derived_path, self.derived_note)
+        # Longer translations wrap beside the path instead of being cut off.
+        self.derived_note.setWordWrap(True)
+        self.network_row = form.add_row(MappingDialogTexts.tr("Windows path"), self.derived_path, self.derived_note)
         yield
-        self.notice = Banner('info', '')
+        self.notice = Banner(kind='info', text='')
         self.note = self.notice.text
         self.notice.hide()
         yield
         right_layout.addWidget(self.notice)
-        self.manual = CheckBox('Ohne erfolgreiche Prüfung übernehmen')
+        self.manual = CheckBox(MappingDialogTexts.tr("Apply without a successful check"))
         self.manual.toggled.connect(self.update_apply)
         yield
         right_layout.addWidget(self.manual)
@@ -159,9 +170,9 @@ class MappingDialog(DeferredContents,QDialog):
         yield
         self.connection_identifier = None
         self.buttons = StandardButtons(QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Apply)
-        self.buttons.button(QDialogButtonBox.StandardButton.Apply).setText('Übernehmen')
+        self.buttons.button(QDialogButtonBox.StandardButton.Apply).setText(MappingDialogTexts.tr("Apply"))
         yield
-        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText('Abbrechen')
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(MappingDialogTexts.tr("Cancel"))
         self.buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
         self.buttons.rejected.connect(self.reject)
         yield
@@ -242,7 +253,7 @@ class MappingDialog(DeferredContents,QDialog):
             return target + remote[len(share_root(remote)):], letter, note
 
         self.connect_button.setEnabled(False)
-        self.connection_state.set_state('checking', 'Wird verbunden …')
+        self.connection_state.set_state('checking', MappingDialogTexts.tr("Connecting …"))
         self.connection_identifier = self.controller.run('mapping_connect', operation, self)
 
     def foreign(self):
@@ -283,7 +294,7 @@ class MappingDialog(DeferredContents,QDialog):
         super().showEvent(event)
 
     def set_note(self,text):
-        self.notice.set_text('info',text);self.notice.setVisible(bool(text));self.fit_content()
+        self.notice.set_text(kind='info', text=text);self.notice.setVisible(bool(text));self.fit_content()
 
     def sync_kind(self):
         network=self.kind.currentData()=='SMB'
@@ -320,16 +331,17 @@ class MappingDialog(DeferredContents,QDialog):
         self._candidates=candidates(self.prefix.text(),local,self.settings.__dict__.get('local_locations',()),self.own_rows(self._network_rows))
         self.existing_row=exact[0] if exact else None
         editing=exact or (self._start[0]==self.prefix.text() and self._start[1])
-        self.setWindowTitle('Speicherort bearbeiten' if editing else 'Speicherort hinzufügen')
+        self.setWindowTitle(MappingDialogTexts.tr("Edit storage location") if editing else MappingDialogTexts.tr("Add storage location"))
         selected=self._chosen_kind or (exact[2] if exact else self._start[2] if editing else 'Lokal' if self._candidates['Lokal'][0] else 'SMB' if self._candidates['SMB'][0] else 'Lokal')
         if drive_blocked:
             selected = 'SMB'
         with QSignalBlocker(self.kind):
             self.kind.clear()
-            for label,key in (('Synology Drive','Lokal'),('Netzwerkfreigabe','SMB')):
+            for label,key in ((MappingDialogTexts.tr("Synology Drive"),'Lokal'),(MappingDialogTexts.tr("Network share"),'SMB')):
                 target,display=self._candidates[key];self.kind.addItem(label+(' · '+display if display else ''),key)
             if drive_blocked:
-                self.kind.set_option_enabled('Lokal', False, f'Der Drive Client ist an „{drive_user}“ gebunden.')
+                #: %1 Windows user the Drive Client is signed in with.
+                self.kind.set_option_enabled('Lokal', False, MappingDialogTexts.tr("The Drive Client is bound to “%1”.").replace('%1', drive_user))
             self.kind.setCurrentIndex(max(0,self.kind.findData(selected)))
         target=self._manual_roots.get(selected,self._candidates[selected][0])
         if exact and selected==exact[2]:target=exact[1]
@@ -337,15 +349,18 @@ class MappingDialog(DeferredContents,QDialog):
         self.root.setText(drive_root(target));self.sync_kind()
         connected=bool(self._candidates['SMB'][0])
         letter=getattr(self,'_free_letter','')
-        self.connect_button.setText('Ordner auswählen …' if self.kind.currentData()=='Lokal' else
-                                    'Netzwerkfreigaben …' if connected else f'Verbinden (Laufwerk {letter}) …' if letter else 'Verbinden …')
+        #: %1 free drive letter.
+        self.connect_button.setText(MappingDialogTexts.tr("Choose folder …") if self.kind.currentData()=='Lokal' else
+                                    MappingDialogTexts.tr("Network shares …") if connected else MappingDialogTexts.tr("Connect (drive %1) …").replace('%1',letter) if letter else MappingDialogTexts.tr("Connect …"))
         # Teil R9: bei Synology Drive steht „Ordner auswählen …“ schon beim Windows-Pfad; nur ein Knopf.
         self.connect_button.setVisible(not connected and self.kind.currentData()=='SMB')
-        self.connection_state.set_state('ready' if connected else 'neutral','Verbunden über '+self._candidates['SMB'][1] if connected else 'Nicht verbunden')
+        #: %1 drive letter or network path.
+        self.connection_state.set_state('ready' if connected else 'neutral',MappingDialogTexts.tr("Connected through %1").replace('%1',self._candidates['SMB'][1]) if connected else MappingDialogTexts.tr("Not connected"))
         from .account_line import current_account
         account=current_account(self.settings)
         self.show_derived()
-        self.derived_note.setText(f'über die Anmeldung von {account.name}' if account and self.kind.currentData()=='SMB' else '')
+        #: %1 account name.
+        self.derived_note.setText(MappingDialogTexts.tr("signed in as %1").replace('%1',account.name) if account and self.kind.currentData()=='SMB' else '')
         self.fit_content()
 
     def refresh_connection(self):
@@ -377,7 +392,7 @@ class MappingDialog(DeferredContents,QDialog):
         if _schedule and self.prefix.text().strip() and self.root.text().strip():self.check_timer.start()
 
     def update_apply(self, *args):
-        set_enabled(self.buttons.button(QDialogButtonBox.StandardButton.Apply), self.checked or self.manual.isChecked(), 'Die Zuordnung zuerst prüfen oder ausdrücklich manuell bestätigen.')
+        set_enabled(self.buttons.button(QDialogButtonBox.StandardButton.Apply), self.checked or self.manual.isChecked(), MappingDialogTexts.tr("Check the mapping first or confirm it explicitly by hand."))
 
     def browse_nas(self):
         self.tree.setFocus()
@@ -387,14 +402,15 @@ class MappingDialog(DeferredContents,QDialog):
             # Teil M4: verbunden wird direkt hier; der Sprung „Verbinden und zurück“ entfällt.
             self.connect_direct()
             return
-        root = QFileDialog.getExistingDirectory(self, "Passenden Windows-Pfad auswählen", self.root.text())
+        root = QFileDialog.getExistingDirectory(self, MappingDialogTexts.tr("Choose the matching Windows path"), self.root.text())
         if root:
             self._manual_roots[self.kind.currentData()]=root
             self.root.setText(root)
             duplicates=[self.settings.mappings.item(i,0).text() for i in range(self.settings.mappings.rowCount()) if self.settings.mapping_root(i).casefold()==root.casefold() and self.settings.mappings.item(i,0).text()!=self.prefix.text()]
-            if duplicates:self.set_note('Dieses Ziel wird schon verwendet für: '+', '.join(duplicates))
+            #: %1 NAS folders that use the same Windows target.
+            if duplicates:self.set_note(MappingDialogTexts.tr("This target is already used for: %1").replace('%1',', '.join(duplicates)))
             elif not any(root.casefold().startswith(item.path.casefold()) for item in self.settings.local_locations if getattr(item,'kind','')=='local'):
-                self.set_note('Dieses Ziel liegt außerhalb eines erkannten Synology-Drive-Client-Ordners.')
+                self.set_note(MappingDialogTexts.tr("This target is outside a detected Synology Drive Client folder."))
 
     def not_connected_note(self):
         """Teil R2: Netzwerkfreigabe ohne bestehende Verbindung – kein Pfad zu prüfen."""
@@ -405,8 +421,9 @@ class MappingDialog(DeferredContents,QDialog):
         if not re.fullmatch(r'([A-Za-z]:\\?)?', self.root.text().strip()):
             return ''  # selbst eingegebener Pfad: wie bisher prüfen
         letter = getattr(self, '_free_letter', '') or ''
-        return ('Noch nicht verbunden; zuerst „Verbinden (Laufwerk ' + letter + ') …“ wählen.' if letter
-                else 'Noch nicht verbunden; zuerst „Verbinden …“ wählen.')
+        #: %1 free drive letter.
+        return (MappingDialogTexts.tr("Not connected yet; first choose “Connect (drive %1) …”.").replace('%1', letter) if letter
+                else MappingDialogTexts.tr("Not connected yet; first choose “Connect …”."))
 
     def check(self):
         note = self.not_connected_note()
@@ -416,13 +433,13 @@ class MappingDialog(DeferredContents,QDialog):
         try:
             mapping = PathMapping(self.prefix.text().strip(), drive_root(self.root.text()))
         except SearchError:
-            self.set_note(INCOMPLETE_ROOT)
+            self.set_note(incomplete_root())
             return
         if not self.controller:
-            self.set_note("Prüfung nicht verfügbar. Manuelle Zuordnung bleibt möglich.")
+            self.set_note(MappingDialogTexts.tr("Check not available. A manual mapping is still possible."))
             return
         self.invalidate(_schedule=False)
-        self.set_note("Windows-Pfad wird im Hintergrund geprüft …")
+        self.set_note(MappingDialogTexts.tr("Checking the Windows path in the background …"))
         self.identifier = self.controller.run("mapping_wizard", lambda cancelled: path_available(mapping.windows_root, cancelled), self)
 
     def completed(self, identifier, kind, value):
@@ -431,7 +448,10 @@ class MappingDialog(DeferredContents,QDialog):
             self.connection_identifier=None
             remote,letter,note=value
             self._chosen_kind='SMB';self._manual_roots['SMB']=remote
-            self.set_note(('Verbunden über '+letter+'. ' if letter else 'Verbunden. ')+note)
+            from ..drive.windows_shares import text_of
+            #: %1 drive letter, %2 note on the server name used (may be empty).
+            self.set_note((MappingDialogTexts.tr("Connected through %1. %2").replace('%1',letter) if letter else
+                           MappingDialogTexts.tr("Connected. %2")).replace('%2',text_of(note)))
             owner=self.settings.parentWidget()
             if owner is not None and hasattr(owner,'storage'):owner.storage.read_windows()
             self.refresh_connection();self.prefill();self.check()
@@ -468,18 +488,18 @@ class MappingDialog(DeferredContents,QDialog):
             return
         self.identifier = None
         self.checked = bool(value)
-        self.set_note("Windows-Pfad erreichbar. Die NAS-Pfadzuordnung bitte selbst bestätigen." if value else "Windows-Pfad nicht erreichbar. Pfad, Freigabe und Zugriffsrechte prüfen.")
+        self.set_note(MappingDialogTexts.tr("Windows path reachable. Please confirm the NAS path mapping yourself.") if value else MappingDialogTexts.tr("Windows path not reachable. Check the path, share and access rights."))
         self.update_apply()
 
     def failed(self, identifier, kind, text, expired):
         if kind=='mapping_connect' and identifier==self.connection_identifier:
-            self.connection_identifier=None;self.connection_state.set_state('error','Nicht verbunden',text);self.connect_button.setEnabled(True);self.set_note(text);return
+            self.connection_identifier=None;self.connection_state.set_state('error',MappingDialogTexts.tr("Not connected"),text);self.connect_button.setEnabled(True);self.set_note(text);return
         if kind=='mapping_connections' and identifier==self.connection_identifier:
-            self.connection_identifier=None;self.windows_loading.hide();self.windows_progress.hide();self.connection_state.set_state('error','Prüfung fehlgeschlagen',text);self.tree.present_connections(self._network_rows);self.fit_content()
+            self.connection_identifier=None;self.windows_loading.hide();self.windows_progress.hide();self.connection_state.set_state('error',MappingDialogTexts.tr("Check failed"),text);self.tree.present_connections(self._network_rows);self.fit_content()
             self.connections_checked+=1
         if identifier == self.identifier:
             self.identifier = None
-            self.set_note("Zielprüfung fehlgeschlagen oder abgebrochen. Pfad und Zugriffsrechte prüfen.")
+            self.set_note(MappingDialogTexts.tr("Target check failed or cancelled. Check the path and access rights."))
 
     def apply(self):
         if self.root.text().strip() != drive_root(self.root.text()):
@@ -487,7 +507,7 @@ class MappingDialog(DeferredContents,QDialog):
         try:
             PathMapping(self.prefix.text().strip(), self.root.text().strip())
         except SearchError:
-            MessageBox.warning(self, "Zuordnung prüfen", self.not_connected_note() or INCOMPLETE_ROOT)
+            MessageBox.warning(self, MappingDialogTexts.tr("Check mapping"), self.not_connected_note() or incomplete_root())
             return
         if self.checked or self.manual.isChecked():
             self.accepted_checked = self.checked

@@ -306,7 +306,7 @@ class InterimRunETests(unittest.TestCase):
         dialog.kind.setCurrentIndex(dialog.kind.findData('Lokal'))
         QApplication.processEvents()
         visible = [button for button in dialog.findChildren(Button)
-                   if button.text() == 'Ordner auswählen …' and button.isVisible()]
+                   if button.text() == 'Choose folder …' and button.isVisible()]
         self.assertEqual(len(visible), 1)
         dialog.reject()
 

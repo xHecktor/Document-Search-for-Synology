@@ -293,15 +293,18 @@ def share_account_step():
     fremde Verbindung als „verbunden als <Benutzer>“. Erzeugtes Backend, keine Windows-Änderung."""
     from types import SimpleNamespace
 
-    from .drive.windows_shares import Connection, connect_as_account, server_of
+    from .drive.windows_shares import Connection, WindowsShareTexts, connect_as_account, server_of, text_of
     from .errors import ConfigurationError
-    from .ui.nas_folder_tree import NasFolderTree
+    from .ui.nas_folder_tree import NasFolderTree, NasFolderTreeTexts
+    from .ui.result_filter_labels import fill
 
     remote = '\\\\nas.example.invalid\\home\\Fotos'
     backend = FakeShares()
     backend.failure = lambda path: server_of(path) == 'nas.example.invalid'
     used, note = connect_as_account(backend, remote, 'X:', username='konto-b', password='example-geheim',
                                     alternatives=('192.0.2.10',), bound={'nas.example.invalid': 'konto-a'})
+    # Task 43 D3: the note is translated when it is shown.
+    note = text_of(note)
     if used != '\\\\192.0.2.10\\home\\Fotos' or not note or 'konto-a' not in note:
         raise AssertionError(f'Ausweichname nicht verwendet: {used} / {note}')
     if any(call[0] == 'connect' and (call[3] != 'konto-b' or not call[4]) for call in backend.calls):
@@ -313,7 +316,9 @@ def share_account_step():
         message = str(error)
     else:
         raise AssertionError('Ohne freien Namen muss eine Meldung erscheinen.')
-    if message != 'Windows erlaubt je Servername nur eine Anmeldung; „nas.example.invalid“ ist schon als konto-a verbunden.':
+    expected = fill(WindowsShareTexts.tr("Windows allows only one sign-in per server name; “%1” is already connected as %2."),
+                    'nas.example.invalid', 'konto-a')
+    if message != expected:
         raise AssertionError(f'Meldung weicht ab: {message}')
     tree = NasFolderTree(SimpleNamespace(), None, '/home')
     try:
@@ -330,7 +335,7 @@ def share_account_step():
         child = tree.find_path('/home/Fotos').text(1)
         tree.add_path('/music')
         tree.present_connections((Connection('\\\\nas.example.invalid\\home', 'X:'),))
-        if own != 'X:' or child != 'über X:' or tree.find_path('/music').text(1) != '–':
+        if own != 'X:' or child != fill(NasFolderTreeTexts.tr("through %1"), 'X:') or tree.find_path('/music').text(1) != '–':
             raise AssertionError(f'Ordnerbaum: {own}, {child}, {tree.find_path("/music").text(1)}')
     finally:
         tree.deleteLater()
@@ -602,9 +607,12 @@ def mapping_dialog_step():
         if texts.get('/home') != '–' or texts.get('/music') != '–':
             raise AssertionError(f'Die Spalte „In Windows“ zeigt keine Verbindung eines anderen Kontos: {texts}')
         wizard.kind.setCurrentIndex(wizard.kind.findData('SMB'))
-        if wizard.connect_button.text() != 'Verbinden (Laufwerk Y:) …':
+        from .ui.mapping_dialog import MappingDialogTexts
+        from .ui.result_filter_labels import fill
+        connect = fill(MappingDialogTexts.tr("Connect (drive %1) …"), 'Y:')
+        if wizard.connect_button.text() != connect:
             raise AssertionError(f'Knopf: {wizard.connect_button.text()}')
-        if wizard.derived_note.text() != 'über die Anmeldung von Konto B':
+        if wizard.derived_note.text() != fill(MappingDialogTexts.tr("signed in as %1"), 'Konto B'):
             raise AssertionError('Der Windows-Pfad nennt die Anmeldung des Kontos nicht.')
         if not wizard.derived_path.path().endswith('\\music'):
             raise AssertionError('Der Windows-Pfad fehlt.')
@@ -619,7 +627,7 @@ def mapping_dialog_step():
             raise AssertionError(f'Verbunden werden muss direkt mit dem Konto und Y:: {backend.calls}')
         if 'nas.example.invalid' in connects[0][1].casefold():
             raise AssertionError('Der Name eines anderen Kontos darf nicht verwendet werden.')
-        return {'konto': wizard.account_tag.text(), 'knopf': 'Verbinden (Laufwerk Y:) …',
+        return {'konto': wizard.account_tag.text(), 'knopf': connect,
                 'verbunden_mit': connects[0][1], 'baum': texts}
     finally:
         if wizard is not None:
@@ -678,8 +686,10 @@ def shares_tool_step(window=None):
             raise AssertionError('„Anmelden als“ muss mit dem übergebenen Konto öffnen.')
         labels = [dialog.address.itemText(index) for index in range(dialog.address.count())]
         locked = dialog.address.model().item(dialog.address.findData('nas.example.invalid'))
-        if (f'nas.example.invalid · angemeldet als {primary.accounts[0].name}' not in labels
-                or '192.0.2.10 · frei' not in labels or locked.isEnabled()):
+        from .ui.network_shares_dialog import NetworkSharesTexts
+        from .ui.result_filter_labels import fill
+        if (fill(NetworkSharesTexts.tr("%1 · signed in as %2"), 'nas.example.invalid', primary.accounts[0].name) not in labels
+                or fill(NetworkSharesTexts.tr("%1 · free"), '192.0.2.10') not in labels or locked.isEnabled()):
             raise AssertionError(f'Adresse der NAS: {labels}')
         if not dialog.use_app.isHidden() or dialog.zuordnen.isHidden():
             raise AssertionError('Kästchen entfällt; bei „nicht zugeordnet“ steht der Link „Als Speicherort zuordnen …“.')

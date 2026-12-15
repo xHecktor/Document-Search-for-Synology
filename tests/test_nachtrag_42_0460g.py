@@ -208,12 +208,12 @@ class NetworkRestartTests(unittest.TestCase):
         from document_search.testlauf_runde_0460g import network_restart_step
 
         values = network_restart_step(None)
-        self.assertEqual(values['nicht_verbunden']['zustand'], 'In Windows: nicht verbunden (W:)')
+        self.assertEqual(values['nicht_verbunden']['zustand'], 'In Windows: not connected (W:)')
         self.assertFalse(values['nicht_verbunden']['adresse_aendern'])
         self.assertEqual(values['verbinden_gescheitert']['meldung_art'], 'warning')
         self.assertEqual(values['zugeordnet']['kaestchen'], (True, True, False))
         self.assertEqual(values['verbinden_aufrufe'], [('W:', True, False)])  # Testfenster ohne Schlüsselbund
-        self.assertEqual(values['anmeldung_noetig']['zustand'], 'In Windows: nicht verbunden (L:) · Anmeldung nötig')
+        self.assertEqual(values['anmeldung_noetig']['zustand'], 'In Windows: not connected (L:) · sign-in needed')
         self.assertFalse(values['anmeldung_noetig']['adresse_aendern'])
 
     def test_storage_page_rows_buttons_and_quiet_connect(self):

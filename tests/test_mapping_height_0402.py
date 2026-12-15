@@ -15,5 +15,5 @@ class MappingHeight0402(unittest.TestCase):
         self.assertGreaterEqual(dialog.tree.height(),288);self.assertLess(dialog.height(),500)
         dialog.connection_identifier=7
         dialog.completed(7,'mapping_connections',('/home',(Connection(r'\\nas.invalid\home','U:'),)))
-        self.assertEqual(dialog.connect_button.text(),'Netzwerkfreigaben …')
+        self.assertEqual(dialog.connect_button.text(),'Network shares …')
         self.assertEqual(dialog.tree.columnCount(),2)

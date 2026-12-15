@@ -340,12 +340,10 @@ _BRACKETED = re.compile(r"\[[^\[\]]*\]")
 def foreign_texts():
     """Texts the filter bar shows from modules outside this part, in the current language.
 
-    "Photos" is the title of the photo filters; the folder tree names its toggles itself.
-    They stay German until their own part converts them. Field names and condition texts
+    "Photos" is the title of the photo filters. It stays German until its own part converts it. Field names and condition texts
     come from the catalog since task 43 D1.
     """
     texts = {"Photos", SAMPLE_NOTE}
-    texts |= {f"Unterordner von {share} aufklappen; setzt keinen Filter" for share in ("synthetic", "example")}
     # The filter picker also finds fields by their German words and shows the hit after " · ".
     from .ui.filter_picker import GROUPS, german_words
 
