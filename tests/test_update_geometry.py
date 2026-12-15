@@ -58,7 +58,7 @@ class UpdateGeometryTests(unittest.TestCase):
                 self.assertFalse(hasattr(window, "update_button"))
                 self.assertEqual(dialog.install.isEnabled(), state == "available")
                 if state == "private":
-                    self.assertEqual("Release-Seite", dialog.release.text())
+                    self.assertEqual("Release page", dialog.release.text())
                     self.assertIn("privat", dialog.status.text())
                     self.assertNotIn("aktuell", dialog.status.text())
                     with patch("PySide6.QtGui.QDesktopServices.openUrl") as opened:

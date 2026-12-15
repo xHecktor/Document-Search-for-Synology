@@ -53,12 +53,12 @@ class SetupEntryUiTests(unittest.TestCase):
     def test_settings_rubric_includes_app_and_readonly_refresh_is_not_an_edit(self):
         w=self.window;dialog=SettingsDialog(w.config,w)
         self.assertIn('Programme und Updates',[dialog.tabs.tabText(i) for i in range(dialog.tabs.count())])
-        self.assertEqual(dialog.extra_components.keys,['group:Programme','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:Wörterbücher','dictionary','office-dictionaries','hunspell','wordlists'])
-        self.assertEqual(dialog.changed_notice.text(),'Keine ungespeicherten Änderungen.')
+        self.assertEqual(dialog.extra_components.keys,['group:programs','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:dictionaries','dictionary','office-dictionaries','hunspell','wordlists'])
+        self.assertEqual(dialog.changed_notice.text(),'No unsaved changes.')
         w.tool_updates.states['libreoffice']=ToolInfo('libreoffice',True,'25.2.0',source='WinGet-Zuordnung',status='Aktuell',validated=True)
         w.tool_updates.changed.emit();self.app.processEvents()
         self.assertEqual(dialog.extra_components.table.item(dialog.extra_components.keys.index('libreoffice'),1).text(),'25.2.0')
-        self.assertEqual(dialog.changed_notice.text(),'Keine ungespeicherten Änderungen.')
+        self.assertEqual(dialog.changed_notice.text(),'No unsaved changes.')
         self.assertEqual(dialog.collect(),w.config)
         dialog.close()
 

@@ -127,7 +127,7 @@ class SettingsCorrectionsTests(unittest.TestCase):
                     expected=(form.label_width+tokens.SPACE_L if isinstance(form,Form) and form.row_of(row) else form.body.mapTo(form,QPoint()).x())
                     self.assertAlmostEqual(row.mapTo(form,QPoint()).x(),expected,delta=2)
         dialog.tabs.set_page('programs');row=dialog.components.keys.index('synology');dialog.components.table.setCurrentCell(row,0);self.app.processEvents()
-        self.assertEqual(dialog.components.table.item(row,3).text(),'Bereit');self.assertEqual(dialog.components.table.item(row,2).text(),'Entwicklungszweig (Updates nur für main)')
+        self.assertEqual(dialog.components.table.item(row,3).text(),'Ready');self.assertEqual(dialog.components.table.item(row,2).text(),'Development branch (updates only for main)')
         self.assertIsNotNone(dialog.app_preferences.findChild(Form).row_of(dialog.check_updates_on_start))
         dialog.resize(1180,1000)
         for index,key in enumerate(dialog.components.keys):

@@ -80,7 +80,7 @@ class OptionalToolUiTests(unittest.TestCase):
         self.release.set()
         self.wait(lambda:not w.tool_updates.busy)
         self.assertEqual(w.tool_updates.states['libreoffice'].version,'1.0.0')
-        self.assertEqual(w.update_dialog.components.keys,['group:Programme','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:Wörterbücher','dictionary','office-dictionaries','hunspell','wordlists'])
+        self.assertEqual(w.update_dialog.components.keys,['group:programs','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:dictionaries','dictionary','office-dictionaries','hunspell','wordlists'])
 
     def test_decline_never_installs_and_confirmed_install_keeps_downloads_and_service(self):
         w=self.window
@@ -146,7 +146,7 @@ class OptionalToolUiTests(unittest.TestCase):
         self.app.processEvents()
         self.assertEqual(len(dialog.components.program_keys),7)
         groups = [key for key in dialog.components.keys if key.startswith('group:')]
-        self.assertEqual(groups,['group:Programme','group:Wörterbücher'])
+        self.assertEqual(groups,['group:programs','group:dictionaries'])
         self.assertEqual(dialog.components.table.rowCount(),len(dialog.components.keys))
         self.assertTrue(dialog.isModal())
         self.assertIs(dialog.install,dialog.components.primary_action)

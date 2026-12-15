@@ -48,7 +48,7 @@ class OcrSetupUiTests(unittest.TestCase):
     def test_setup_uses_one_settings_window_states_and_detail_actions(self):
         w=self.window;dialog=w.ocr_setup_dialog
         self.assertEqual(dialog.windowModality(),Qt.WindowModality.WindowModal)
-        self.assertEqual(dialog.components.keys,['group:Programme','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:Wörterbücher','dictionary','office-dictionaries','hunspell','wordlists'])
+        self.assertEqual(dialog.components.keys,['group:programs','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:dictionaries','dictionary','office-dictionaries','hunspell','wordlists'])
         dialog.components.table.setCurrentCell(dialog.components.keys.index('ocrmypdf'),0)
         with patch.object(w,'check_updates'):w.open_update_dialog()
         self.assertIs(dialog,w.update_dialog)

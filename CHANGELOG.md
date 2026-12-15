@@ -6,6 +6,12 @@ repository; its history is not published.
 ## 0.46.4 (not released yet)
 
 - Use English source texts and the German catalog for the setup assistant, the setup overview, the general dialogs, programs and tools with their updates, the download history and the processing tasks (task 43 D5). The German interface is unchanged.
+- Compare the setup and program windows' German text and check pseudo-language layout in Testlauf (window `einrichtung`).
+- Store keys instead of German display texts for program states, actions, sources, check labels and provider messages; worker threads no longer produce display text. Tool checks saved by earlier versions with German texts are still read and shown.
+- Translate the buttons of message dialogs and the "not connected" configuration message in the interface language.
+- The PDF check exchange reads the program state by key instead of comparing it with "Fehler".
+- Remove unused methods of the settings dialog left over from earlier pages.
+- Testlauf and tests compare states, keys and translated texts instead of German captions; the program table's group rows use the keys `group:programs` and `group:dictionaries`.
 
 ## 0.46.3 (not released yet)
 

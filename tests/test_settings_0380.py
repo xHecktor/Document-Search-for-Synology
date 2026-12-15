@@ -19,7 +19,7 @@ class SettingsTests(unittest.TestCase):
   from document_search.ui.theme import Section
   w=composition(self);dialog=SettingsDialog(w.config,w);dialog.show();self.addCleanup(dialog.close);self.app.processEvents()
   self.assertNotIn('Darstellung',[dialog.tabs.tabText(i) for i in range(dialog.tabs.count())])
-  self.assertEqual(dialog.changed_notice.text(),'Keine ungespeicherten Änderungen.');self.assertFalse(dialog.save_button.isEnabled())
+  self.assertEqual(dialog.changed_notice.text(),'No unsaved changes.');self.assertFalse(dialog.save_button.isEnabled())
   dialog.tabs.set_page('connection');self.app.processEvents()
   captions=[b.text() for b in dialog.findChildren(QPushButton) if b.isVisible()]
   self.assertNotIn('Verbindung prüfen',captions)
@@ -64,9 +64,9 @@ class SettingsTests(unittest.TestCase):
   for key in ('synology','tesseract','dictionary'):
    table.table.setCurrentCell(table.keys.index(key),0);self.app.processEvents()
    self.assertTrue(table.details.isVisible());self.assertTrue(table.primary_action.isVisible())
-   self.assertIn('Version',table.details.values);self.assertIn('Pfad',table.details.values)
+   self.assertIn('version',table.details.values);self.assertIn('path',table.details.values)
   table.table.setCurrentCell(table.keys.index('tesseract'),0)
-  self.assertIn('Versionshinweise beim Hersteller',table.change_text.toPlainText())
+  self.assertIn('Release notes from the vendor',table.change_text.toPlainText())
  def test_dictionary_download_is_single_flight_and_error_is_visible_in_programs(self):
   from document_search.ui.dialogs import SettingsDialog
   w=composition(self);flow=w.search_flow_part;dictionary=w._runtime.dictionary

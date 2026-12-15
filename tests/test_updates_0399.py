@@ -36,4 +36,4 @@ class Updates0399Tests(unittest.TestCase):
             from document_search.external_tools import NAMES
             states={key:ToolInfo(key,status='Update verfügbar',available='2.0') for key in NAMES}
             notice.present(states,complete=False);self.assertTrue(notice.banner.isHidden())
-            notice.present(states);self.assertIn('und 3 weitere',notice.banner.text.text());parent.close()
+            notice.present(states);self.assertIn('and 3 more',notice.banner.text.text());parent.close()
