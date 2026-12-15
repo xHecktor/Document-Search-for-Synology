@@ -339,7 +339,7 @@ def full_cache_case(runner, root):
 def cache_case(runner, root):
     from .config.settings import Config
     from .downloads import DownloadStore
-    from .ui.download_history import DownloadHistory
+    from .ui.download_history import DownloadHistory, DownloadHistoryTexts
 
     window = runner.window
     settings = window.prepare_settings('files')
@@ -348,7 +348,7 @@ def cache_case(runner, root):
         settings.show()
         settings.open_download_cache.click()
         actual = window.download_history
-        if actual is None or not actual.isVisible() or actual.windowTitle() != 'Zwischenspeicher':
+        if actual is None or not actual.isVisible() or actual.windowTitle() != DownloadHistoryTexts.tr("Cache"):
             raise AssertionError('„Dateien anzeigen …“ öffnet den Zwischenspeicher nicht.')
         actual.close()
         menu = window.application_menus[0]
@@ -589,6 +589,7 @@ def abbyy_case(runner, root):
 
 def programs_case(runner, root):
     from .testlauf_setup import setup_data
+    from .tool_states import status
     from .ui.setup_assistant import SetupAssistant
     from .ui.setup_programs import SETUP_ORDER
 
@@ -596,7 +597,7 @@ def programs_case(runner, root):
     updates = window.tool_updates
     originals = {key: updates.states[key] for key in SETUP_ORDER}
     for key, info in originals.items():
-        updates.states[key] = replace(info, installed=True, status='Vorhanden')
+        updates.states[key] = replace(info, installed=True, **status('present'))
     try:
         dialog = SetupAssistant(window, step=3, inspect_only=True)
         try:

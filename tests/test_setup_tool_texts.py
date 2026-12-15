@@ -99,5 +99,67 @@ class SetupToolTextTests(unittest.TestCase):
         self.assertEqual(runner.extra["texte_ohne_klammern"], {})
 
 
+class OldToolChecksFileTests(unittest.TestCase):
+    """A tool-checks file written before task 43 D5 holds German display texts instead of keys."""
+
+    OLD_FILE = {
+        "schema": 1,
+        "tools": {
+            "ghostscript": {"fingerprint": "beispiel", "info": {
+                "identifier": "ghostscript", "installed": True, "version": "10.05.1",
+                "path": "C:/Beispiel/gs/bin/gswin64c.exe", "source": "WinGet",
+                "status": "Update verfügbar", "action": "Aktualisieren",
+                "message": "Erfundene Meldung aus einer alten Prüfung",
+                "checks": [["Aufgabe", "PDF/A-Prüfung"], ["Einrichtung", "Beispielwert"]],
+            }},
+        },
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def stored(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        from document_search.tool_proofs import ProofStore
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "tool-checks.json"
+            path.write_text(json.dumps(self.OLD_FILE, ensure_ascii=False), encoding="utf-8")
+            return ProofStore(path).latest()["ghostscript"]
+
+    def test_old_values_keep_their_meaning(self):
+        from document_search.tool_states import check_value, current_state, has_action, has_source, has_status
+
+        info = self.stored()
+        self.assertEqual(info.state, "")
+        self.assertTrue(has_status(info, "update_available"))
+        self.assertTrue(has_action(info, "upgrade"))
+        self.assertTrue(has_source(info, "winget"))
+        self.assertEqual(check_value(info, "purpose"), "PDF/A-Prüfung")
+        self.assertIn(current_state(info), ("", "update_available"))
+
+    def test_old_values_are_shown_in_each_language(self):
+        from document_search.tool_messages import message_text
+        from document_search.tool_states import action_text, check_text, source_text, status_text
+
+        info = self.stored()
+        expected = {
+            "de": ("Update verfügbar", "Aktualisieren", "WinGet", ("Aufgabe", "PDF/A-Prüfung")),
+            None: ("Update available", "Update", "WinGet", ("Task", "PDF/A-Prüfung")),
+        }
+        for language, (status, action, source, check) in expected.items():
+            with self.subTest(language=language), i18n.using_language(self.app, language):
+                self.assertEqual(status_text(info), status)
+                self.assertEqual(action_text(info), action)
+                self.assertEqual(source_text(info), source)
+                self.assertEqual(check_text(*info.checks[0]), check)
+                # A free message from an old file is shown as it was stored.
+                self.assertEqual(message_text(info.message), "Erfundene Meldung aus einer alten Prüfung")
+
+
 if __name__ == "__main__":
     unittest.main()

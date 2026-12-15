@@ -222,7 +222,7 @@ def check_text(label, value):
     """A row of `ToolInfo.checks`; producers in worker threads store keys."""
     from .tool_messages import message_text
 
-    key = label if label in CHECK else _legacy(CHECK_SOURCE, label)
+    key = label if label in CHECK else _legacy(CHECK_SOURCE, label) or _legacy(LEGACY_CHECK, label)
     return (CHECK[key]() if key else label), message_text(value)
 
 

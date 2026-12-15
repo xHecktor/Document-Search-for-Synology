@@ -689,6 +689,7 @@ beispielkurses
 beispielobjektiv
 beispielrechnung
 beispielweg
+beispielwert
 bekannte
 bekannten
 bekanntes

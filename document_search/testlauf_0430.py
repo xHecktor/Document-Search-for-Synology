@@ -1,6 +1,7 @@
 """Read-only acceptance checks for the 0.43.0 OCR and dictionary changes."""
 from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
 from .ui.main.search_words import word_links
+from .ui.component_table import ComponentTableTexts, dictionary_state_text
 from dataclasses import replace
 from time import perf_counter
 
@@ -422,14 +423,14 @@ def dictionary_programs_step(runner):
             if 'programs' not in settings._built_pages:
                 return False
             table = settings.components
-            groups = [table.table.item(row, 0).text() for row in range(table.table.rowCount())
+            groups = [key for row, key in enumerate(table.keys)
                       if table.table.item(row, 0).data(GROUP_ROLE)]
-            if groups != ['Programme', 'Wörterbücher']:
+            if groups != ['group:programs', 'group:dictionaries']:
                 raise AssertionError(f'Gruppen der Programmtabelle weichen ab: {groups}')
             for key in ('synology', 'libreoffice', 'dictionary', 'office-dictionaries',
                         *(key for key in table.keys if key.startswith('wikdict:'))):
                 table.table.setCurrentCell(table.keys.index(key), 0)
-                if not table.details.values['Zustand'].text():
+                if not table.details.values['state'].text():
                     raise AssertionError('Für jede Zeilenart wird der Zustand im Detailbereich erwartet.')
                 if key == 'office-dictionaries' and not table.primary_action.isHidden():
                     raise AssertionError('Die LibreOffice-Wörterbuchzeile hat keine Ladeaktion.')
@@ -460,7 +461,7 @@ def dictionary_programs_step(runner):
             if sorted(pairs) != ['wikdict:en', 'wikdict:fr']:
                 raise AssertionError('Englisch und Französisch müssen mit Rechtschreibpaket angeboten werden.')
             synthetic_table.table.setCurrentCell(synthetic_table.keys.index('wikdict:en'), 0)
-            if synthetic_table.primary_action.text() != 'Laden' or not synthetic_table.remove.isHidden():
+            if synthetic_table.primary_action.text() != ComponentTableTexts.tr('Load') or not synthetic_table.remove.isHidden():
                 raise AssertionError('Für ein fehlendes Paar wird nur Laden angeboten.')
             synthetic_table.primary_action.click()
             stage = 'install'
@@ -474,11 +475,11 @@ def dictionary_programs_step(runner):
             installed_row = synthetic_table.keys.index('wikdict:en')
             if synthetic_table.table.item(installed_row, 1).text() != 'Stand 02.11.2026':
                 raise AssertionError('Als installiert gilt der neueste Quellstand der beiden Richtungen.')
-            if (synthetic_table.primary_action.text() != 'Aktualisieren'
+            if (synthetic_table.primary_action.text() != ComponentTableTexts.tr('Update')
                     or synthetic_table.remove.isHidden()
-                    or 'CC BY-SA' not in synthetic_table.details.values['Herkunft'].text()
-                    or synthetic_table.details.values['Größe'].text() in ('', '–')
-                    or not synthetic_table.details.values['Pfad'].text().endswith('de-en.sqlite3')):
+                    or 'CC BY-SA' not in synthetic_table.details.values['origin'].text()
+                    or synthetic_table.details.values['size'].text() in ('', '–')
+                    or not synthetic_table.details.values['path'].text().endswith('de-en.sqlite3')):
                 raise AssertionError('Beim geladenen Paar fehlen Details oder Aktionen.')
             english.setChecked(False)
             from .ui.settings_dictionaries import translation_preference
@@ -508,11 +509,11 @@ def dictionary_programs_step(runner):
                 raise AssertionError('Die Prüfung soll neuere Quellstände erkennen und keine Daten installieren.')
             for key in ('dictionary', 'wikdict:en'):
                 row = synthetic_table.keys.index(key)
-                if synthetic_table.table.item(row, 3).text() != 'Update verfügbar':
+                if synthetic_table.table.item(row, 3).text() != dictionary_state_text('update'):
                     raise AssertionError('Die Programmtabelle muss neuere Quellstände anzeigen.')
             statuses = {}
-            for key, expected in (('wikdict:en', ('Stand 02.11.2026', 'Stand 26.11.2026', 'Update verfügbar')),
-                                  ('wikdict:fr', ('–', 'Stand 25.11.2026', 'Nicht geladen'))):
+            for key, expected in (('wikdict:en', ('Stand 02.11.2026', 'Stand 26.11.2026', dictionary_state_text('update'))),
+                                  ('wikdict:fr', ('–', 'Stand 25.11.2026', dictionary_state_text('not_loaded')))):
                 row = synthetic_table.keys.index(key)
                 statuses[key] = tuple(synthetic_table.table.item(row, col).text() for col in (1, 2, 3))
                 if statuses[key] != expected:
