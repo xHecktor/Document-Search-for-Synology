@@ -334,15 +334,19 @@ class FollowupSurfaceSteps:
             wait_ms(30)
         page_list = PageModel(dialog)
         measured = {}
+        captions = {}
         for result in dialog.model.rows:
             page_list.load(result, result.pages)
-            measured[Path(result.path).name] = dict(zustand=page_list.status(0)[1],
+            # Page state keys are compared; the caption stays in the report only.
+            measured[Path(result.path).name] = dict(zustand=page_list.state(0),
                                                     fuer_ocr=len(dialog.model.pages_for(result)))
+            captions[Path(result.path).name] = page_list.status(0)[1]
         self.extra['pdf_sonderseiten'] = measured
+        self.extra['pdf_sonderseiten_texte'] = captions
         expected = {
-            inline.name: dict(zustand='Kein Text', fuer_ocr=1),
-            graphic.name: dict(zustand='Kein Text, vermutlich Grafik oder Text in Linien umgewandelt', fuer_ocr=0),
-            header.name: dict(zustand='Scan mit wenig Text', fuer_ocr=1),
+            inline.name: dict(zustand='no_text', fuer_ocr=1),
+            graphic.name: dict(zustand='graphics', fuer_ocr=0),
+            header.name: dict(zustand='scant_scan', fuer_ocr=1),
         }
         if measured != expected:
             raise AssertionError('Scan mit Kopfzeile, eingebettetes Bild und Grafikseite wurden nicht unterschieden.')
@@ -358,11 +362,14 @@ class FollowupSurfaceSteps:
         deadline = time.monotonic() + 10
         while dialog.worker and time.monotonic() < deadline:
             wait_ms(30)
+        from .pdf_audit.special import hint_keys
         models = {}
         for row, result in enumerate(dialog.model.rows):
+            # States and keys are compared; the displayed texts stay in the report only.
             models[Path(result.path).name] = dict(
                 ergebnis=dialog.model.index(row, STATUS_COLUMN).data(),
                 hinweise=dialog.model.index(row, NOTE_COLUMN).data(CHIPS_ROLE),
+                zustand=result.status, grund=result.reason, hinweis_kennungen=hint_keys(result),
                 markiert=result.path in dialog.model.marks,
             )
         dialog.filters.choose('hints', 'with')
@@ -371,10 +378,11 @@ class FollowupSurfaceSteps:
         self.extra['pdf_sonderfaelle'] = dict(dateien=models, mit_hinweisen=sorted(visible))
         if (set(models) != {invoice.name, form.name, xfa.name, portfolio.name}
                 or visible != {invoice.name, form.name}
-                or models[invoice.name]['hinweise'] != ('Anhänge',)
-                or models[form.name]['hinweise'] != ('Formularwerte',)
-                or models[xfa.name]['markiert'] or 'dynamisches Formular' not in models[xfa.name]['ergebnis']
-                or models[portfolio.name]['markiert'] or not models[portfolio.name]['ergebnis'].startswith('PDF-Mappe')):
+                or models[invoice.name]['hinweis_kennungen'] != ('attachments',)
+                or models[form.name]['hinweis_kennungen'] != ('forms',)
+                or len(models[invoice.name]['hinweise']) != 1 or len(models[form.name]['hinweise']) != 1
+                or models[xfa.name]['markiert'] or models[xfa.name]['grund'] != 'xfa'
+                or models[portfolio.name]['markiert'] or models[portfolio.name]['grund'] != 'collection'):
             raise AssertionError('Hinweise, Filter oder nicht prüfbare PDF-Sonderfälle stimmen nicht.')
 
     def audit_comparison_examples(self, dialog):
@@ -389,7 +397,10 @@ class FollowupSurfaceSteps:
         question = dialog.auditScan.thorough_decision()
         estimate = question.text.text()
         question.deleteLater()
-        if 'Gründlich prüfen (langsamer)' not in choices or 'Geschätzte Zusatzdauer' not in estimate:
+        from .ui.pdf_audit_build import AuditBuildTexts
+        # Compared with the translated menu entry; the estimate must name a duration.
+        if (AuditBuildTexts.tr("Check thoroughly (slower)") not in choices
+                or not any(character.isdigit() for character in estimate)):
             raise AssertionError('Gründliche Prüfung oder Schätzung fehlt.')
         self.extra['gruendliche_pruefung'] = dict(wege=choices, schaetzung=estimate)
 
@@ -410,7 +421,7 @@ class FollowupSurfaceSteps:
                             seiten_fuer_ocr=len(dialog.model.pages_for(wrong_result)),
                             nur_hinweis=len(dialog.model.pages_for(extra_result)) == 0)
             self.extra['textabgleich'] = measured
-            if wrong_result.comparison_note.startswith('Auffällig, Abgleich nicht möglich'):
+            if wrong_result.comparison_note in ('tesseract_missing', 'languages_missing'):
                 measured.update(uebersprungen=True, grund=wrong_result.comparison_note)
                 return
             if (wrong_result.status != 'mismatch' or measured['seiten_fuer_ocr'] != 1
@@ -429,8 +440,8 @@ class FollowupSurfaceSteps:
                 raise AssertionError('Die gründliche Prüfung wurde nicht gestartet.')
 
             def cancel(status):
-                stages.append(status)
-                if status.startswith('Textebene mit Seitenbild abgleichen'):
+                stages.append(getattr(status, 'key', status))
+                if getattr(status, 'key', None) == 'compare_progress':
                     dialog.pause()
 
             worker.stage.connect(cancel)

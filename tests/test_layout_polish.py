@@ -196,7 +196,7 @@ class SharedOcrLayoutTests(unittest.TestCase):
         self.assertEqual(form.label_width,200)
         self.assertTrue(d.placement.isVisible());self.assertTrue(d.placement.buttons['adjacent'].isVisible());self.assertFalse(d.ocr_destination.isVisible())
         d.table.selectAll()
-        self.assertIn('0 PDFs',d.sections[2].title_label.text())
+        self.assertIn('0 PDF(s)',d.sections[2].title_label.text())
         d.mark_selection(True)
         self.assertIn('12', d.sections[2].title_label.text())
         self.assertTrue(d.mark_selected.isVisible())

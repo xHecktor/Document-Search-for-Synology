@@ -537,6 +537,7 @@ authenticate
 authorization
 authorizes
 autodesktop
+automatically
 automatisch
 automatische
 automatischen
@@ -655,6 +656,7 @@ beider
 beides
 beigelegten
 beim
+being
 beiseitegelegt
 beispiel
 beispielartikel
@@ -992,6 +994,7 @@ connectionstate
 consecutive
 constructing
 contain
+containing
 contarct
 contract
 contracts
@@ -1786,6 +1789,7 @@ fffd
 ffffff
 fiktive
 fil
+filed
 fileindexing
 filenames
 filesize
@@ -3084,6 +3088,7 @@ markierte
 markierten
 markierungsart
 markierungsarten
+markierungsspalte
 marking
 maschiene
 maschine
@@ -3614,6 +3619,7 @@ ossetisch
 ostslawische
 otherapp
 otherroot
+otherwise
 otpcode
 outdated
 outlook
@@ -4401,6 +4407,7 @@ slides
 slk
 slowakisch
 slowenisch
+slower
 slv
 snd
 sobald
@@ -4864,6 +4871,7 @@ thermit
 these
 they
 this
+thoroughly
 three
 through
 tibetisch
@@ -5479,6 +5487,7 @@ weniger
 wenn
 wer
 werden
+were
 werkzeuge
 werkzeugen
 werkzeugleiste

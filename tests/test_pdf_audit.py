@@ -68,6 +68,38 @@ class PdfAuditTests(unittest.TestCase):
             self.assertNotIn('Urlaub',payload); self.assertNotIn('Mueller',payload)
             cache.clear(); self.assertEqual(cache.db.execute('SELECT count(*) FROM checks').fetchone()[0],0)
         finally: cache.close()
+    def test_cache_written_before_keys_reads_german_reasons_as_keys(self):
+        """An invented cache from 0.46.1 stored German reason and note texts; they still load."""
+        import time
+        with tempfile.TemporaryDirectory() as directory:
+            cache = AuditCache(Path(directory) / 'audit.sqlite')
+            old = dict(path='/synthetic/Rechnung-Beispiel.pdf', status='uncheckable', pages=0,
+                       reason='Online-Platzhalter; wird nicht heruntergeladen.')
+            noted = dict(path='/synthetic/Scan-Beispiel.pdf', status='none', pages=2, no_text=[1, 2],
+                         comparison_note='Auffällig, Abgleich nicht möglich (Tesseract fehlt)')
+            cache.db.execute('INSERT INTO checks VALUES (?,?,?)', (old['path'], 'sig', json.dumps(old, ensure_ascii=False)))
+            scan = dict(algorithm=1, saved_at=time.time(), roots=['/synthetic'], complete=True, total=2,
+                        results=[old, noted])
+            cache.db.execute('INSERT OR REPLACE INTO last_scan VALUES (1,?)', (json.dumps(scan, ensure_ascii=False),))
+            cache.db.commit()
+            self.assertEqual(cache.get(old['path'], 'sig').reason, 'placeholder')
+            loaded = cache.load_scan()['results']
+            self.assertEqual([result.reason for result in loaded], ['placeholder', ''])
+            self.assertEqual(loaded[1].comparison_note, 'tesseract_missing')
+            # New entries store the key, never a display text.
+            cache.put(loaded[0], 'sig')
+            stored = json.loads(cache.db.execute('SELECT result FROM checks').fetchone()[0])
+            self.assertEqual(stored['reason'], 'placeholder')
+            cache.db.close()
+
+    def test_csv_export_writes_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / 'audit.csv'
+            export_csv(target, [PdfResult('/synthetic/Rechnung-Beispiel.pdf', 'uncheckable', reason='placeholder')])
+            text = target.read_text(encoding='utf-8-sig')
+            self.assertIn('placeholder', text)
+            self.assertNotIn('Platzhalter', text)
+
     def test_network_folders_require_explicit_activation(self):
         with patch('document_search.pdf_audit.engine.network_path',return_value=True):
             with self.assertRaises(ConfigurationError): candidates([self.root],self.event)
@@ -80,7 +112,7 @@ class PdfAuditTests(unittest.TestCase):
         results=[]
         with patch.object(Path,'stat',stat):
             PdfAudit(self.root/'cache.sqlite',analyzer=lambda *args:self.fail('Placeholder read')).scan([folder],self.event,lambda i,n,r:results.append(r) if r else None)
-        self.assertEqual(results[0].status,'uncheckable'); self.assertIn('Platzhalter',results[0].reason)
+        self.assertEqual(results[0].status,'uncheckable'); self.assertEqual(results[0].reason,'placeholder')
     def test_cancellation_stops_before_next_file_and_isolated_parser_really_works(self):
         folder=self.root/'docs'; folder.mkdir(); path=fixture(folder/'a.pdf','text'); fixture(folder/'b.pdf','text')
         calls=[]

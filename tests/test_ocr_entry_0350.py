@@ -51,7 +51,7 @@ class EntryTests(unittest.TestCase):
         self.wait(lambda: dialog.page_preview.pages.count() == 1)
         self.assertEqual(dialog.page_preview.path, dialog.selected().path)
         self.assertEqual(set(dialog.model.marks) & {str(p) for p in paths}, {str(p) for p in paths})
-        self.assertTrue(dialog.sections[2].expanded);self.assertIn('1 Dateien übersprungen',dialog.status.text())
+        self.assertTrue(dialog.sections[2].expanded);self.assertIn('1 files skipped',dialog.status.text())
         self.assertEqual(dialog.source_skipped,1);self.assertFalse(any(dialog.model.ocr_results));dialog.close()
     def test_smb_entry_forces_new_copy_and_keeps_replace_unselectable(self):
         dialog=self.window.open_pdf_audit();path=str(Path(self.directory.name)/'synthetic-smb.pdf');pdf(Path(path),scan=True)
@@ -87,7 +87,7 @@ class EntryTests(unittest.TestCase):
         ended=[];results=[];thread.ended.connect(ended.append);thread.progress.connect(lambda a,b,r:results.append(r) if r else None)
         with patch('document_search.ocr.discovery.probe',side_effect=AssertionError('Keine Engine für übersprungene Datei')):
             thread.run()
-        self.assertEqual(results[0].status,'skipped');self.assertEqual(ended[-1],'0 verarbeitet, 1 übersprungen, 0 Fehler')
+        self.assertEqual(results[0].status,'skipped');self.assertEqual((ended[-1].key,ended[-1].values),('ocr_done',(0,1,0)))
     def test_confirmation_has_five_summary_lines_and_only_relevant_notices(self):
         rows=(PdfResult('/synthetic/a.pdf','none',pages=2),)
         cfg=Config()

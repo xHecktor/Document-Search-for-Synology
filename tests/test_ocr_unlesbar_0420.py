@@ -391,7 +391,7 @@ class ReadabilityTests(TestCase):
                 available.assert_not_called()
                 rows = [candidate]
                 compare_results(rows, Config(), Event(), Mock(), Mock())
-                self.assertEqual(rows[0].comparison_note, 'Auffällig, Abgleich nicht möglich (Tesseract fehlt)')
+                self.assertEqual(rows[0].comparison_note, 'tesseract_missing')
                 self.assertFalse(rows[0].compared)
 
     def test_automatic_comparison_marks_mismatch_and_keeps_additional_image_text_as_hint(self):
