@@ -100,6 +100,10 @@ class AuditPreview(QWidget):
         self.trial_button=Button(AuditPreviewTexts.tr("Try OCR on this page"));trial.addWidget(self.trial_button)
         yield
         self.trial_button.clicked.connect(self.try_page)
+        # The viewer keeps room for the whole trial row: longer button captions
+        # (other languages) must not push the button out of the preview.
+        margins=self.preview.layout().contentsMargins()
+        self.preview.setMinimumWidth(max(320,trial.minimumSize().width()+margins.left()+margins.right()));self.update_minimum_width(True)
         yield
         self.trial_text=TextArea();self.trial_text.setReadOnly(True)
         yield

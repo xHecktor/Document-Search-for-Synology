@@ -42,12 +42,10 @@ def _text(message):
         'load_empty': lambda: AuditMessageTexts.tr("No saved check available. Choose folders and check PDFs."),
         #: %1 date and time, %2 state of the saved check, %3 loaded results, %4 all results.
         'loaded': lambda: AuditMessageTexts.tr(
-            "Saved state of %1 (%2): %3 of %4 results loaded. Files were not read again. "
-            "Update the check for current results."),
+            "Saved state of %1 (%2): %3 of %4 results loaded. Files were not read again. Update the check for current results."),
         #: %1 date and time, %2 state of the saved check, %3 loaded results, %4 all results.
         'loaded_outdated': lambda: AuditMessageTexts.tr(
-            "Saved state of %1 (%2): %3 of %4 results loaded. Files were not read again. "
-            "Update the check for current results. Older check method. “Check PDFs” updates the results."),
+            "Saved state of %1 (%2): %3 of %4 results loaded. Files were not read again. Update the check for current results. Older check method. “Check PDFs” updates the results."),
         'state_complete': lambda: AuditMessageTexts.tr("complete"),
         'state_incomplete': lambda: AuditMessageTexts.tr("incomplete / paused"),
         'exported': lambda: AuditMessageTexts.tr("Check results exported."),
@@ -58,8 +56,7 @@ def _text(message):
         'paused_saved': lambda: AuditMessageTexts.tr(
             "Paused. Checking again reuses unchanged single checks. %1 of %2 results saved as the last state."),
         'paused_unsaved': lambda: AuditMessageTexts.tr(
-            "Paused. Checking again reuses unchanged single checks. "
-            "The last state could not be saved; CSV export is possible."),
+            "Paused. Checking again reuses unchanged single checks. The last state could not be saved; CSV export is possible."),
         'check_failed': lambda: AuditMessageTexts.tr(
             "The PDF check could not be completed. Check the folders and the diagnostic log."),
         #: German keeps "ausgewählte PDFs" for every count.

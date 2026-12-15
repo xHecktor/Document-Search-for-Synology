@@ -960,6 +960,22 @@ def pseudo_defects(states):
     return missing
 
 
+def _settle(root, rounds=20):
+    """Wait until a text change has finished resizing the window (scroll areas follow one event later)."""
+    from PySide6.QtWidgets import QWidget
+
+    def sizes():
+        return tuple((widget.width(), widget.height()) for widget in (root, *root.findChildren(QWidget)))
+
+    before = None
+    for _ in range(rounds):
+        wait_ms(25)
+        current = sizes()
+        if current == before:
+            return
+        before = current
+
+
 def measured_pdf_audit(*, own=None):
     from .testlauf_44_43_a import measure_dialog
 
@@ -970,7 +986,7 @@ def measured_pdf_audit(*, own=None):
 
     def inspect(state, root):
         nonlocal scroll_content
-        wait_ms(25)
+        _settle(root)
         result = measure_dialog(root, include_geometry=True)
         geometry.update((f"{state}/{key}", value) for key, value in result["text_geometrie"].items())
         clipped.extend(f"{state}/{key}" for key in result["abgeschnitten_ohne_tooltip"])

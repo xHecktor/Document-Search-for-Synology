@@ -1026,6 +1026,10 @@
         <translation>Schräglage</translation>
     </message>
     <message>
+        <source>PDF/A</source>
+        <translation>PDF/A</translation>
+    </message>
+    <message>
         <source>Set up Ghostscript</source>
         <translation>Ghostscript einrichten</translation>
     </message>

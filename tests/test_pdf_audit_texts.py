@@ -55,14 +55,8 @@ class PdfAuditTextTests(unittest.TestCase):
             result = measured_pdf_audit()
         self.assertEqual(result["texte_ohne_klammern"], {})
         self.assertEqual(result["ausserhalb"], [])
-        clipped = set(result["abgeschnitten_ohne_tooltip"])
-        if clipped:
-            # Texts the German interface clips as well are layout defects of the shared
-            # placement and ABBYY task forms, not of the translation (see the pull request).
-            with i18n.using_language(self.app, "de"):
-                german = set(measured_pdf_audit()["abgeschnitten_ohne_tooltip"])
-            self.assertEqual(clipped - german, set(),
-                             {key: result["text_geometrie"].get(key) for key in sorted(clipped - german)[:4]})
+        clipped = result["abgeschnitten_ohne_tooltip"]
+        self.assertEqual(clipped, [], {key: result["text_geometrie"].get(key) for key in clipped[:4]})
 
     def test_window_step_for_pdf_audit_raises_no_dialog_error(self):
         from document_search.testlauf_44_43_a import window_step

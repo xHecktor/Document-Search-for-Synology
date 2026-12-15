@@ -49,6 +49,12 @@ def task_caption(name,default):
             else ExchangeTexts.tr("ABBYY Hot Folder: %1")).replace('%1',name)
 
 
+# Keys of the method, structure and row states, and a product name: not display texts.
+OTHER = 'other'
+PRESERVE, FLAT = 'preserve', 'flat'
+READY, NEUTRAL, IMPORTED = 'ready', 'neutral', 'imported'
+ABBYY_PROGRAM = 'ABBYY FineReader'
+
 # Folder on disk, not a display text: the same name in every language, so an existing
 # exchange folder is found again after switching the language.
 DEFAULT_FOLDER = 'SDS-Externe-OCR'
@@ -112,7 +118,7 @@ class ExchangePanel(QWidget):
         for task in getattr(updates,'abbyy_tasks',()):
             self.tasks[task.name]=task;self.method.addItem(task_caption(task.name,task.name==dialog.config.abbyy_task_name),task.name)
         yield
-        self.method.addItem(ExchangeTexts.tr("Other program"),'other')
+        self.method.addItem(ExchangeTexts.tr("Other program"),OTHER)
         yield
         cards=QHBoxLayout();layout.addLayout(cards)
         yield
@@ -128,7 +134,7 @@ class ExchangePanel(QWidget):
         yield
         self.result_folder=TextField(dialog.config.external_ocr_result_directory);self.result_folder.setPlaceholderText(ExchangeTexts.tr("Like the handoff folder"))
         yield
-        self.structure=Choice();self.structure.addItem(ExchangeTexts.tr("Keep folder structure"),'preserve');self.structure.addItem(ExchangeTexts.tr("Export flat"),'flat');self.structure.setCurrentIndex(self.structure.findData(dialog.config.external_ocr_structure));self.structure.setMaximumWidth(420)
+        self.structure=Choice();self.structure.addItem(ExchangeTexts.tr("Keep folder structure"),PRESERVE);self.structure.addItem(ExchangeTexts.tr("Export flat"),FLAT);self.structure.setCurrentIndex(self.structure.findData(dialog.config.external_ocr_structure));self.structure.setMaximumWidth(420)
         yield
         self.folder_labels=[];self.folder_titles=[]
         yield
@@ -139,7 +145,7 @@ class ExchangePanel(QWidget):
             yield
             choose=Button(ExchangeTexts.tr("Choose folder …"));choose.clicked.connect(lambda checked=False,editor=editor,title=title:self.choose(editor,title));row.addWidget(choose)
             yield
-            label=PathLabel();label.hide();dot=StatusDot('ready','');dot.hide();row.addWidget(dot);label.status_dot=dot;row.addWidget(label,1);section.content.addWidget(host);self.folder_labels.append((editor,choose,label))
+            label=PathLabel();label.hide();dot=StatusDot(READY,'');dot.hide();row.addWidget(dot);label.status_dot=dot;row.addWidget(label,1);section.content.addWidget(host);self.folder_labels.append((editor,choose,label))
         yield
         self.structure_label=QLabel(ExchangeTexts.tr("Folder structure"));self.handoff.content.addWidget(self.structure_label);self.handoff.content.addWidget(self.structure)
         yield
@@ -176,7 +182,7 @@ class ExchangePanel(QWidget):
         yield
         self.program.content.addStretch(1)
         yield
-        self.return_progress=StatusDot('neutral',ExchangeTexts.tr("0 of 0 returned, the app checks every minute"));relative_font(self.return_progress,bold=True);self.return_progress.setWordWrap(True);self.program.content.addWidget(self.return_progress)
+        self.return_progress=StatusDot(NEUTRAL,ExchangeTexts.tr("0 of 0 returned, the app checks every minute"));relative_font(self.return_progress,bold=True);self.return_progress.setWordWrap(True);self.program.content.addWidget(self.return_progress)
         yield
         self.abbyy_progress = ProgressBar(text=True)
         self.program.content.addWidget(self.abbyy_progress)
@@ -281,7 +287,7 @@ class ExchangePanel(QWidget):
             if default not in new:default=next((task.name for task in new.values() if task.ready),'')
             self.method.blockSignals(True);self.method.clear()
             for task in new.values():self.method.addItem(task_caption(task.name,task.name==default),task.name)
-            self.method.addItem(ExchangeTexts.tr("Other program"),'other');key=selected if selected=='other' or selected in new else default or 'other';self.method.setCurrentIndex(max(0,self.method.findData(key)));self.method.blockSignals(False);self.method_changed()
+            self.method.addItem(ExchangeTexts.tr("Other program"),OTHER);key=selected if selected=='other' or selected in new else default or 'other';self.method.setCurrentIndex(max(0,self.method.findData(key)));self.method.blockSignals(False);self.method_changed()
             from PySide6.QtCore import QTimer
             QTimer.singleShot(0,self.dialog,self.dialog.fit_steps)
             self.poll_task_changes()
@@ -331,7 +337,7 @@ class ExchangePanel(QWidget):
         task=self.tasks.get(self.method.currentData())
         self.task_disclosure.setVisible(task is not None);self.recognition.setVisible(task is None)
         if task:self.present_task(task)
-        self.program.set_title('ABBYY FineReader' if task else ExchangeTexts.tr("Other program"));self.flat_note.setVisible(task is not None);self.task_summary.setVisible(task is not None);self.recognition_heading.setVisible(task is None)
+        self.program.set_title(ABBYY_PROGRAM if task else ExchangeTexts.tr("Other program"));self.flat_note.setVisible(task is not None);self.task_summary.setVisible(task is not None);self.recognition_heading.setVisible(task is None)
         self.folder_titles[0].setText(ExchangeTexts.tr("Handoff folder (inbox of the ABBYY task)") if task else ExchangeTexts.tr("Handoff folder"))
         self.folder_titles[1].setText(ExchangeTexts.tr("Return folder (output of the ABBYY task)") if task else ExchangeTexts.tr("Return folder"))
         self.structure.setVisible(task is None)
@@ -426,11 +432,11 @@ class ExchangePanel(QWidget):
         directory,results=self.folders();task=self.tasks.get(self.method.currentData())
         structure='flat' if task else self.structure.currentData()
         if task:
-            from ..ocr.engine import OcrResult
+            from ..ocr.engine import OcrResult, SKIPPED
             skipped = tuple(row for row in rows if row.unreadable or row.mismatch)
             for count, row in enumerate(skipped, 1):
                 dialog.receive_ocr(count, len(rows), OcrResult(
-                    row.path, status='skipped', message=ExchangeTexts.tr("Skipped: text not readable, choose Tesseract")))
+                    row.path, status=SKIPPED, message=ExchangeTexts.tr("Skipped: text not readable, choose Tesseract")))
             rows = tuple(row for row in rows if not (row.unreadable or row.mismatch))
             if not rows:
                 return
@@ -490,7 +496,7 @@ class ExchangePanel(QWidget):
             except ValueError:date='–'
             filing=row.result or row.message if row.status=='imported' else ExchangeTexts.tr("waiting for “File results”") if row.status=='ready' else row.message if row.status in {'error','conflict'} else ''
             for column,value in enumerate((row.name,date,label,filing)):
-                item=QTableWidgetItem(value);item.setToolTip(row.source+'\n'+row.message);self.table.setItem(index,column,item)
+                item=QTableWidgetItem(value);item.setToolTip('\n'.join((row.source,row.message)));self.table.setItem(index,column,item)
                 if column==2:item.setData(STATE_ROLE,'ready' if row.status=='ready' else 'warning')
                 if column==2:item.setData(STATE_ROLE,level)
         from .theme import interactive_table
@@ -508,8 +514,7 @@ class ExchangePanel(QWidget):
         from .ocr_decision import ocr_decision, permissions_for, protected_file
         protected = tuple(row.original for row in ready if row.original and protected_file(row.original))
         if protected or replace_source:
-            text = ExchangeTexts.tr("Replace %1 originals? The originals are kept in the recycle bin "
-                                    "or as a .bak backup next to the file.").replace('%1', str(len(ready))) if replace_source else ''
+            text = ExchangeTexts.tr("Replace %1 originals? The originals are kept in the recycle bin or as a .bak backup next to the file.").replace('%1', str(len(ready))) if replace_source else ''
             decision = ocr_decision(self, protected=protected, confirmation=text, accept=ExchangeTexts.tr("File results"),
                                     attachment_files=sum(bool(row.original and row.original.attachments) for row in ready),
                                     replacing=replace_source)
@@ -541,7 +546,7 @@ class ExchangePanel(QWidget):
             for result in results:
                 if result.status in {'created','replaced'}:
                     row=next((row for row in ready if row.source==result.source),None)
-                    if row:self.completed_rows.append(replace(row,status='imported',message=result.output,result=result.output))
+                    if row:self.completed_rows.append(replace(row,status=IMPORTED,message=result.output,result=result.output))
             self.show_rows(());self.reload_jobs()
         self.start(operation,ExchangeTexts.tr("External OCR taken over. Exchange files were removed."),done,show_results=True)
     def open_export(self):

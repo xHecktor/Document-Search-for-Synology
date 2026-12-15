@@ -11,6 +11,10 @@ from .kit import Banner, Button, STATE_ROLE, TabStrip, TableWidget
 from .theme import set_enabled
 
 
+# Banner states, not display texts.
+READY, ERROR = 'ready', 'error'
+
+
 class RunResultTexts(QObject):
     pass
 
@@ -92,7 +96,7 @@ class RunResults:
         self.rows = ()
         self.show_original = False
         self.check_display = None
-        self.banner = Banner('ready', '', closable=True)
+        self.banner = Banner(READY, '', closable=True)
         self.banner.hide()
         self.banner.closed.connect(dialog.fit_steps)
         self.tabs = TabStrip()
@@ -166,7 +170,7 @@ class RunResults:
             #: %1 PDFs, %2 processed, %3 skipped.
             text = RunResultTexts.tr("OCR complete: %1 PDFs · %2 processed · %3 skipped. Select a row to check the result in the preview.")
         text = text.replace('%4', str(errors)).replace('%3', str(skipped)).replace('%2', str(success)).replace('%1', str(len(self.rows)))
-        self.banner.set_text('error' if errors else 'ready', text)
+        self.banner.set_text(ERROR if errors else READY, text)
         self.banner.show()
         self.dialog.open_section(1)
         self.tabs.setCurrentIndex(1)

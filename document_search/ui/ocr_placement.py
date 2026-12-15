@@ -5,6 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFileDialog
 from .theme import set_margins
+from .settings_storage_accounts import HeightForWidthFloor
 from .kit import Form, ExampleBox as ExamplePath
 from ..ocr.placement import FIELDS,modes,target_path
 from ..errors import ConfigurationError
@@ -31,7 +32,7 @@ class PlacementForm(QWidget):
    def field_row(label,editor):
     container=QWidget();row=QHBoxLayout(container);row.setContentsMargins(0,0,0,0);row.addWidget(editor);row.addStretch(1);return form.add_row(label,container)
    if value=='replace':
-    self.backup=QLabel(PlacementTexts.tr("Backup: recycle bin, otherwise a backup file next to the original"));self.backup.setWordWrap(True);form.add_row(PlacementTexts.tr("Backup"),self.backup)
+    self.backup=QLabel(PlacementTexts.tr("Backup: recycle bin, otherwise a backup file next to the original"));self.backup.setWordWrap(True);self.backup_floor=HeightForWidthFloor(self.backup);form.add_row(PlacementTexts.tr("Backup"),self.backup)
    else:
     if value=='subfolder':
      self.subfolder=TextField(config.ocr_subfolder);self.subfolder.setMaximumWidth(240);field_row(PlacementTexts.tr("Folder name"),self.subfolder);self.subfolder.textChanged.connect(self.edited)

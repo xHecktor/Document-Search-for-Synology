@@ -9,6 +9,8 @@ from .readability import UNREADABLE_FRACTION
 IMAGE_SUSPICION = 0.30
 CONTROL_SUSPICION = 0.05
 VOWELLESS_SUSPICION = 0.40
+# Status key of a result whose text layer differs from the page image.
+MISMATCH = 'mismatch'
 MIN_SUSPICIOUS_WORDS = 6
 MIN_OCR_WORDS = 5
 MISMATCH_OVERLAP = 0.25
@@ -136,7 +138,7 @@ def compare_results(results, config, cancelled, changed, progress, *, thorough=F
                 updated = replace(row, compared=True, comparison_note='',
                                   mismatch=(page,) if evidence == 'mismatch' else (),
                                   image_text=(page,) if evidence == 'image_text' else (),
-                                  status='mismatch' if evidence == 'mismatch' and not row.unreadable else row.status)
+                                  status=MISMATCH if evidence == MISMATCH and not row.unreadable else row.status)
             except UserCancelled:
                 raise
             except (OSError, ValueError, ConfigurationError):

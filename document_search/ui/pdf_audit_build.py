@@ -6,6 +6,12 @@ from .pdf_audit_dialog import (
 )
 
 
+# Keys of stored splitter sizes and the start button icon, not display texts.
+RESULT_HEIGHT_KEY = 'audit/result-height-handle'
+RESULT_SPLIT_KEY = 'pdf_audit_dialog/PdfAuditDialog/__init__/result_splitter'
+CHECK_ICON = 'search'
+
+
 class AuditBuildTexts(QObject):
     pass
 
@@ -41,7 +47,7 @@ def build(self,cache_path,settings,parent,config):
         self.sections.append(section);pages.append(section.content)
         if index==1:
             # Existing kit grip, confined to step 2; no splitter between steps.
-            self.result_height_splitter=Splitter('audit/result-height-handle',orientation=Qt.Orientation.Vertical,settings=self.settings)
+            self.result_height_splitter=Splitter(RESULT_HEIGHT_KEY,orientation=Qt.Orientation.Vertical,settings=self.settings)
             self.result_height_splitter.addWidget(section)
             rest=QWidget();rest.setFixedHeight(0);self.result_height_splitter.addWidget(rest)
             self.result_height_splitter.setChildrenCollapsible(False)
@@ -97,10 +103,7 @@ def build(self,cache_path,settings,parent,config):
     files.addWidget(self.smb)
     yield
     cache_hint = QLabel(AuditBuildTexts.tr(
-        "Check results are saved locally, without document text or passwords. "
-        "A new check reuses unchanged single checks. "
-        "The last saved state can also be opened without reading the PDFs again. "
-        "Up to 25,000 results / 32 MiB are saved; CSV exports the whole list."))
+        "Check results are saved locally, without document text or passwords. A new check reuses unchanged single checks. The last saved state can also be opened without reading the PDFs again. Up to 25,000 results / 32 MiB are saved; CSV exports the whole list."))
     yield
     cache_hint.setWordWrap(True)
     yield
@@ -117,7 +120,7 @@ def build(self,cache_path,settings,parent,config):
     options = QMenu(self)
     options.addAction(AuditBuildTexts.tr("Check PDFs"), self.begin)
     options.addAction(AuditBuildTexts.tr("Check thoroughly (slower)"), lambda: self.auditScan.begin_thorough())
-    self.start = SplitButton('search', AuditBuildTexts.tr("Check PDFs"), options, primary=True)
+    self.start = SplitButton(CHECK_ICON, AuditBuildTexts.tr("Check PDFs"), options, primary=True)
     yield
     row.addWidget(self.start)
     yield
@@ -204,7 +207,7 @@ def build(self,cache_path,settings,parent,config):
     results.addWidget(self.run_results.banner)
     results.addWidget(self.mark_scroller)
     yield
-    self.result_splitter=Splitter('pdf_audit_dialog/PdfAuditDialog/__init__/result_splitter', orientation=Qt.Orientation.Horizontal,parent=results.parentWidget())
+    self.result_splitter=Splitter(RESULT_SPLIT_KEY, orientation=Qt.Orientation.Horizontal,parent=results.parentWidget())
     yield
     self.result_splitter.setProperty('ownState',True)
     yield
@@ -316,7 +319,7 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.ocr_deskew=CheckBox(AuditBuildTexts.tr("Skew"));self.ocr_deskew.setChecked(self.config.ocr_deskew)
     yield
-    self.ocr_pdfa=CheckBox('PDF/A');self.ocr_pdfa.setChecked(self.config.ocr_pdfa)
+    self.ocr_pdfa=CheckBox(AuditBuildTexts.tr("PDF/A"));self.ocr_pdfa.setChecked(self.config.ocr_pdfa)
     yield
     options=QWidget();option_layout=QVBoxLayout(options);set_margins(option_layout,'flat')
     yield
