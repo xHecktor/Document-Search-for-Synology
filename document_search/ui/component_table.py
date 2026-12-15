@@ -17,7 +17,7 @@ import html
 from pathlib import Path
 from .. import __version__
 from ..external_tools import NAMES,PURPOSES
-from ..tool_messages import SEPARATOR,message_key,message_text
+from ..tool_messages import message_text
 from ..tool_states import action_text,check_text,source_text,status_text
 
 
@@ -25,145 +25,13 @@ class ComponentTableTexts(QObject):
     pass
 
 
-
-PROGRAM_LICENSES = {
-    'libreoffice': 'MPL 2.0',
-    'tesseract': 'Apache 2.0',
-    'ocrmypdf': 'MPL 2.0',
-    'paddleocr': 'Apache 2.0',
-    'ghostscript': lambda: ComponentTableTexts.tr("AGPL or commercial license"),
-    'abbyy': lambda: ComponentTableTexts.tr("proprietary license"),
-}
-
-
-def program_license(key):
-    value = PROGRAM_LICENSES[key]
-    return value() if callable(value) else value
-
-
-SPELLING_KEYS = ('hunspell', 'wordlists')
-HUNSPELL_BUILD = 'MSYS2 mingw-w64-x86_64-hunspell 1.7.2'
-
-
-def hunspell_license():
-    return ComponentTableTexts.tr("MPL 1.1, GPL 2 or LGPL 2.1")
-
-
-def wordlist_note():
-    #: %1 is the Search page, %2 its Spelling section.
-    text = ComponentTableTexts.tr("Built in the background, once and after a dictionary change; searching continues. Only languages chosen under %1 › %2. License CC BY-SA 4.0 (Hermit Dave, FrequencyWords).")
-    return text.replace('%1', ComponentTableTexts.tr("Search")).replace('%2', ComponentTableTexts.tr("Spelling"))
-
-
-# State keys of the dictionary rows, with their text and tone.
-DICTIONARY_STATES = {
-    'ready': (lambda: ComponentTableTexts.tr("Ready"), 'ready'),
-    'loaded': (lambda: ComponentTableTexts.tr("Loaded"), 'ready'),
-    'update': (lambda: ComponentTableTexts.tr("Update available"), 'warning'),
-    'busy': (lambda: ComponentTableTexts.tr("In progress"), 'checking'),
-    'checking': (lambda: ComponentTableTexts.tr("Being checked"), 'checking'),
-    'error': (lambda: ComponentTableTexts.tr("Error"), 'error'),
-    'setting_up': (lambda: ComponentTableTexts.tr("Being set up"), 'checking'),
-    'not_found': (lambda: ComponentTableTexts.tr("Not found"), 'error'),
-    'not_loaded': (lambda: ComponentTableTexts.tr("Not loaded"), 'neutral'),
-}
-# `RelatedTermDictionary.state()` reports these texts.
-_THESAURUS_STATES = {'Wird geprüft': 'checking', 'Fehler': 'error', 'Bereit': 'ready', 'Nicht geladen': 'not_loaded'}
-
-
-def dictionary_state_text(key):
-    return DICTIONARY_STATES[key][0]() if key in DICTIONARY_STATES else key
-
-
-def dictionary_level(key):
-    return DICTIONARY_STATES[key][1] if key in DICTIONARY_STATES else 'neutral'
-
-
-def wordlist_base_of(dictionary):
-    from .main.spelling_setup import wordlist_base
-    return wordlist_base(dictionary)
-
-
-def wordlist_state_text(state):
-    """State of one language as in draft 0452e L ("Ready · 94 MB", "Building … 60 %")."""
-    from .settings_dictionaries import size_label
-    kind = state['zustand']
-    if kind == 'bereit':
-        return ComponentTableTexts.tr("Ready · %1").replace('%1', size_label(state.get('groesse', 0)))
-    if kind == 'baut':
-        return ComponentTableTexts.tr("Building … %1").replace('%1', f"{state.get('prozent', 0):.0f} %")
-    if kind == 'laedt':
-        return ComponentTableTexts.tr("Loading …")
-    if kind == 'fehler':
-        return ComponentTableTexts.tr("Error")
-    if kind == 'keine_liste':
-        return ComponentTableTexts.tr("No list available")
-    return ComponentTableTexts.tr("Waiting")
-
-
-def spelling_row(key, dictionary, flow):
-    """Rows "Spelling (Hunspell …)" and "Word lists (FrequencyWords)" (draft 0452e L); column 3 is a state key."""
-    import os
-    from ..search import hunspell
-
-    if key == 'hunspell':
-        ready, version, _ = hunspell.library_state()
-        name = ComponentTableTexts.tr("Spelling (Hunspell, bundled)") if os.name == 'nt' else ComponentTableTexts.tr("Spelling (Hunspell, system)")
-        return [name, version or '–', '–', 'ready' if ready else 'not_found']
-    states = getattr(dictionary, 'wordlist_states', {}) or {}
-    counted = [state for state in states.values() if state['zustand'] != 'keine_liste']
-    done = sum(state['zustand'] == 'bereit' for state in counted)
-    total = len(counted)
-    running = flow is not None and flow.wordlist_setup() is not None and flow.wordlist_setup().running()
-    #: %1 counts the languages ready, %n all languages.
-    installed = ComponentTableTexts.tr("%1 of %n language(s)", '', total).replace('%1', str(done)) if total else '–'
-    if any(state['zustand'] == 'fehler' for state in counted) and not running:
-        status = 'error'
-    elif total and done == total:
-        status = 'ready'
-    elif running or any(state['zustand'] in ('baut', 'laedt', 'wartet') for state in counted):
-        status = 'setting_up'
-    else:
-        status = 'not_loaded'
-    return [ComponentTableTexts.tr("Word lists (FrequencyWords)"), installed, ComponentTableTexts.tr("As of %1").replace('%1', '2018'), status]
-
-
-def component_status(info):
-    from .theme import component_state
-    return component_state(info)[1]
-
-
-def download_fraction(status):
-    """Share of a download from its progress message, None when the status reports none."""
-    import re
-    if message_key(status) == 'download_progress':
-        values = status.split(SEPARATOR)[1:3]
-    else:
-        match = re.search(r'([0-9.]+) MB von ([0-9.]+) MB', status)
-        values = match.groups() if match else ()
-    try:
-        done, total = (float(value) for value in values)
-    except ValueError:
-        return None
-    return done / max(.1, total)
-
-
-def development_branch_text():
-    return ComponentTableTexts.tr("Development branch (updates only for main)")
-
-
-# Ghostscript failures whose details are in the log.
-_LOGGED_MESSAGES = frozenset({'ghostscript_stage_failed', 'signature_unreadable', 'signature_invalid', 'installer_changed',
-                              'ghostscript_setup_failed', 'download_timeout', 'download_too_large', 'download_incomplete',
-                              'download_target', 'download_source'})
-
-
-def log_worthy(message):
-    """Whether a Ghostscript message points to the log; messages of earlier releases are German text."""
-    key = message_key(message)
-    if key:
-        return key in _LOGGED_MESSAGES
-    return any(word in message for word in ('Signatur', 'Setup', 'Download', 'Ghostscript –'))
+from .component_texts import (  # noqa: F401 - shared names stay importable from here
+    PROGRAM_LICENSES, program_license, SPELLING_KEYS,
+    HUNSPELL_BUILD, hunspell_license, wordlist_note,
+    DICTIONARY_STATES, _THESAURUS_STATES, dictionary_state_text, dictionary_level, wordlist_base_of,
+    wordlist_state_text, spelling_row, component_status,
+    download_fraction, development_branch_text, log_worthy,
+)
 
 
 # Rows of the program details: key and label.

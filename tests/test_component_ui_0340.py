@@ -4,6 +4,7 @@ from pathlib import Path
 import threading
 import unittest
 from unittest.mock import Mock,patch
+from document_search.tool_messages import message_text
 from PySide6.QtCore import Qt,QRect
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication,QMessageBox,QSplitter,QDialog
@@ -66,15 +67,15 @@ class ComponentUiTests(unittest.TestCase):
         dialog.resize(1000,650);dialog.tabs.set_page('programs');dialog.show();self.app.processEvents()
         components=dialog.extra_components;components.table.setCurrentCell(components.keys.index("tesseract"),0);self.app.processEvents()
         self.assertEqual(components.table.columnCount(),4)
-        self.assertEqual([components.table.horizontalHeaderItem(i).text() for i in range(4)],['Programm','Installiert','Verfügbar','Status'])
+        self.assertEqual([components.table.horizontalHeaderItem(i).text() for i in range(4)],['Program','Installed','Available','Status'])
         self.assertIs(dialog.tabs.navigation.parentWidget(),dialog.tabs)
         self.assertEqual(components.splitter.orientation(),Qt.Orientation.Vertical)
         components.splitter.setSizes([120,220]);self.app.processEvents()
         self.assertGreater(components.table.verticalScrollBar().maximum(),0)
         self.assertGreaterEqual(components.table.height(),components.table.horizontalHeader().height()+3*32)
         self.assertLessEqual(dialog.height(),800)
-        self.assertEqual(components.table.item(components.keys.index('tesseract'),2).text(),'Unbekannt')
-        self.assertIn('Funktionsprüfung: Nicht bestätigt',components.details.text())
+        self.assertEqual(components.table.item(components.keys.index('tesseract'),2).text(),'Unknown')
+        self.assertIn('Function check: Not confirmed',components.details.text())
         self.assertEqual(dialog.collect(),w.config);dialog.close()
 
     def test_first_install_language_choice_and_confirmation_precede_backend_and_save(self):
@@ -108,7 +109,7 @@ class ComponentUiTests(unittest.TestCase):
             w.tool_updates.uninstall('tesseract');self.wait(lambda:not w.tool_updates.busy)
         self.assertEqual(w.config.ocr_engine,'auto');self.assertEqual(w.config.tesseract_executable,'')
         self.assertEqual(dialog.ocr_engine.currentData(),'auto');self.assertEqual(dialog.collect(),w.config)
-        self.assertIn('Automatisch',w.tool_updates.states['tesseract'].message);dialog.close()
+        self.assertIn('Automatic',message_text(w.tool_updates.states['tesseract'].message));dialog.close()
 
     def test_abbyy_settings_link_is_one_surface_and_no_ui_construction_launches_anything(self):
         w=self.window;dialog=SettingsDialog(w.config,w);w.settings_dialog=dialog;dialog.show()
@@ -145,10 +146,10 @@ class ComponentUiTests(unittest.TestCase):
         with patch('document_search.ocr.tool_selftest.tesseract_test',side_effect=ConfigurationError('Synthetischer Fehler')):
             dialog.check_program('tesseract');self.wait(lambda:not w.tool_updates.busy)
         self.assertIs(w.tool_updates.states['tesseract'],baseline)
-        self.assertIn('Funktionsprüfung: Nicht bestätigt',dialog.path_status['tesseract'].text())
-        self.assertIn('fehlgeschlagen',dialog.path_status['tesseract'].text())
+        self.assertIn('Function check: Not confirmed',dialog.path_status['tesseract'].text())
+        self.assertIn('failed',dialog.path_status['tesseract'].text())
         dialog.tesseract_executable.setText(w.config.tesseract_executable)
-        self.assertNotIn('fehlgeschlagen',dialog.path_status['tesseract'].text())
+        self.assertNotIn('failed',dialog.path_status['tesseract'].text())
         with patch('document_search.ocr.tool_selftest.tesseract_test',side_effect=ConfigurationError('Synthetischer Fehler')):
             w.tool_updates.check_function('tesseract');self.wait(lambda:not w.tool_updates.busy)
         self.assertFalse(w.tool_updates.states['tesseract'].functional)

@@ -171,7 +171,7 @@ class DictionaryWordingTests(unittest.TestCase):
   w=composition(self);dialog=SettingsDialog(w.config,w);self.addCleanup(dialog.close);dialog.show()
   table=dialog.extra_components;row=table.keys.index('dictionary')
   self.assertEqual(dialog.dictionary_status.word.text(),'Nicht geladen')
-  self.assertEqual([table.table.item(row,col).text() for col in (1,2,3)],['–','–','Nicht geladen'])
+  self.assertEqual([table.table.item(row,col).text() for col in (1,2,3)],['–','–','Not loaded'])
   from PySide6.QtCore import Qt,QPoint
   from PySide6.QtTest import QTest
   dialog.tabs.set_page('search');self.app.processEvents();QTest.mouseClick(dialog.dictionary_load,Qt.MouseButton.LeftButton,pos=QPoint(8,dialog.dictionary_load.height()//2));self.assertEqual(dialog.tabs.widget(dialog.tabs.currentIndex()).property('pageKey'),'programs')
@@ -204,8 +204,8 @@ class AppDetailsReviewTests(unittest.TestCase):
   table=dialog.extra_components;row=table.keys.index('synology');table.table.setCurrentCell(row,0)
   for state in (None,'current','available','offline','branch'):
    w.update_state=state;table.refresh();self.app.processEvents()
-   self.assertEqual(table.table.item(row,3).text(),'Bereit');self.assertEqual(table.table.item(row,3).data(STATE_ROLE),'ready')
-   self.assertEqual(table.details.values['Zustand'].text(),'Bereit')
+   self.assertEqual(table.table.item(row,3).text(),'Ready');self.assertEqual(table.table.item(row,3).data(STATE_ROLE),'ready')
+   self.assertEqual(table.details.values['state'].text(),'Ready')
   links=(dialog.release,dialog.desktop_button,dialog.repository_link,dialog.licenses_link)
   from document_search.ui.kit import ButtonRow,Form
   self.assertTrue(all(isinstance(link.parentWidget(),ButtonRow) and dialog.app_links.isAncestorOf(link) for link in links))

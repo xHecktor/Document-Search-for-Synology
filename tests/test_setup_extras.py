@@ -96,15 +96,15 @@ class SetupFlowTests(unittest.TestCase):
                     self.assertEqual({key for key,action in self.executions},expected)
                     if 'ocrmypdf' in selected:
                         self.assertEqual([action for key,action in self.executions if key=='ocrmypdf'],['uv installieren','Installieren'])
-                        if 'tesseract' not in selected:self.assertTrue(any(call.args[1]=='Tesseract erforderlich' for call in consent.call_args_list))
-                    self.assertIn('Endübersicht',dialog.summary_text)
+                        if 'tesseract' not in selected:self.assertTrue(any(call.args[1]=='Tesseract required' for call in consent.call_args_list))
+                    self.assertIn('Final overview',dialog.summary_text)
                     self.assertTrue(self.window.search_input.isEnabled())
 
     def test_declined_missing_dependency_never_installs_tesseract_or_ocr(self):
         dialog=self.open(('ocrmypdf',))
         with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.No):
             dialog.start();self.wait(lambda:not dialog.running)
-        self.assertEqual(self.executions,[]);self.assertIn('nicht freigegeben',dialog.summary_text)
+        self.assertEqual(self.executions,[]);self.assertIn('not approved',dialog.summary_text)
 
     def test_existing_and_custom_programs_are_not_reinstalled_or_downgraded(self):
         for source in ('WinGet-Zuordnung','Manuell oder benutzerdefiniert'):
@@ -114,7 +114,7 @@ class SetupFlowTests(unittest.TestCase):
             dialog=self.open(ORDER)
             with patch.object(QMessageBox,'question',side_effect=AssertionError('Unwanted installation')):
                 dialog.start();self.wait(lambda:not dialog.running)
-            self.assertEqual(self.executions,[]);self.assertIn('Bereits vorhanden',dialog.summary_text)
+            self.assertEqual(self.executions,[]);self.assertIn('Already present',dialog.summary_text)
 
     def test_missing_winget_offline_or_unreadable_source_leave_core_and_data_usable(self):
         sentinel=Path(self.directory.name)/'synthetische-benutzerdaten.txt';sentinel.write_bytes(b'keep')
@@ -122,24 +122,24 @@ class SetupFlowTests(unittest.TestCase):
         dialog=self.open(ORDER)
         with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes):
             dialog.start();self.wait(lambda:not dialog.running)
-        self.assertEqual(self.executions,[]);self.assertIn('Offen:',dialog.summary_text)
+        self.assertEqual(self.executions,[]);self.assertIn('Open:',dialog.summary_text)
         self.assertEqual(sentinel.read_bytes(),b'keep');self.assertTrue(self.window.search_input.isEnabled())
 
     def test_failed_optional_install_does_not_stop_other_selected_tools(self):
         self.fail={'libreoffice'};dialog=self.open(ORDER)
         with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes):
             dialog.start();self.wait(lambda:not dialog.running and not self.window.tool_updates.busy)
-        self.assertTrue(dialog.outcomes['libreoffice'].startswith('Offen:'))
-        self.assertTrue(dialog.outcomes['tesseract'].startswith('Eingerichtet:'))
-        self.assertTrue(dialog.outcomes['ocrmypdf'].startswith('Eingerichtet:'))
+        self.assertTrue(dialog.outcomes['libreoffice'].startswith('Open:'))
+        self.assertTrue(dialog.outcomes['tesseract'].startswith('Set up:'))
+        self.assertTrue(dialog.outcomes['ocrmypdf'].startswith('Set up:'))
         self.assertTrue(self.window.search_input.isEnabled())
 
     def test_declined_single_install_never_reports_it_as_installed(self):
         dialog=self.open(('libreoffice',))
         with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.No):
             dialog.start();self.wait(lambda:not dialog.running and not self.window.tool_updates.busy)
-        self.assertEqual(self.executions,[]);self.assertIn('Nicht gestartet',dialog.outcomes['libreoffice'])
-        self.assertNotIn('Eingerichtet',dialog.outcomes['libreoffice'])
+        self.assertEqual(self.executions,[]);self.assertIn('Not started',dialog.outcomes['libreoffice'])
+        self.assertNotIn('Set up',dialog.outcomes['libreoffice'])
 
     def test_stop_keeps_started_foreign_job_owned_and_starts_no_more_tools(self):
         self.blocked='libreoffice';dialog=self.open(ORDER)
@@ -150,7 +150,7 @@ class SetupFlowTests(unittest.TestCase):
         self.assertTrue(self.window.search_input.isEnabled())
         self.release.set();self.wait(lambda:not self.window.tool_updates.busy)
         self.assertEqual([key for key,action in self.executions],['libreoffice'])
-        self.assertIn('Offen:',dialog.summary_text)
+        self.assertIn('Open:',dialog.summary_text)
 
     def test_timer_does_not_advance_during_nested_confirmation_event_loop(self):
         dialog=self.open(('libreoffice','tesseract'))
@@ -173,7 +173,7 @@ class SetupFlowTests(unittest.TestCase):
         self.assertEqual(settings.office.text(),self.paths['libreoffice'])
         self.assertEqual(settings.config.office_executable,self.paths['libreoffice'])
         self.assertEqual(settings.ocr_executable.text(),'synthetic-manual-draft')
-        self.assertEqual(settings.changed_notice.text(),'Ungespeicherte Änderungen')
+        self.assertEqual(settings.changed_notice.text(),'Unsaved changes')
         self.assertEqual(settings.collect().ocr_executable,'synthetic-manual-draft')
         w.settings_dialog=None;settings.close()
 

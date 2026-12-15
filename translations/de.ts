@@ -14250,113 +14250,12 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
 <context>
     <name>ComponentTableTexts</name>
     <message>
-        <source>AGPL or commercial license</source>
-        <translation>AGPL oder kommerzielle Lizenz</translation>
-    </message>
-    <message>
-        <source>proprietary license</source>
-        <translation>proprietäre Lizenz</translation>
-    </message>
-    <message>
-        <source>MPL 1.1, GPL 2 or LGPL 2.1</source>
-        <translation>MPL 1.1, GPL 2 oder LGPL 2.1</translation>
-    </message>
-    <message>
-        <source>Built in the background, once and after a dictionary change; searching continues. Only languages chosen under %1 › %2. License CC BY-SA 4.0 (Hermit Dave, FrequencyWords).</source>
-        <extracomment>%1 is the Search page, %2 its Spelling section.</extracomment>
-        <translation>Aufbau im Hintergrund, einmalig und nach einem Wörterbuchwechsel; Suchen geht weiter. Nur Sprachen, die unter %1 › %2 gewählt sind. Lizenz CC BY-SA 4.0 (Hermit Dave, FrequencyWords).</translation>
-    </message>
-    <message>
-        <source>Search</source>
-        <translation>Suche</translation>
-    </message>
-    <message>
-        <source>Spelling</source>
-        <translation>Rechtschreibung</translation>
-    </message>
-    <message>
         <source>Ready</source>
         <translation>Bereit</translation>
     </message>
     <message>
-        <source>Loaded</source>
-        <translation>Geladen</translation>
-    </message>
-    <message>
-        <source>Update available</source>
-        <translation>Update verfügbar</translation>
-    </message>
-    <message>
-        <source>In progress</source>
-        <translation>Wird bearbeitet</translation>
-    </message>
-    <message>
         <source>Being checked</source>
         <translation>Wird geprüft</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation>Fehler</translation>
-    </message>
-    <message>
-        <source>Being set up</source>
-        <translation>Wird eingerichtet</translation>
-    </message>
-    <message>
-        <source>Not found</source>
-        <translation>Nicht gefunden</translation>
-    </message>
-    <message>
-        <source>Not loaded</source>
-        <translation>Nicht geladen</translation>
-    </message>
-    <message>
-        <source>Ready · %1</source>
-        <translation>Bereit · %1</translation>
-    </message>
-    <message>
-        <source>Building … %1</source>
-        <translation>Wird aufgebaut … %1</translation>
-    </message>
-    <message>
-        <source>Loading …</source>
-        <translation>Wird geladen …</translation>
-    </message>
-    <message>
-        <source>No list available</source>
-        <translation>Keine Liste verfügbar</translation>
-    </message>
-    <message>
-        <source>Waiting</source>
-        <translation>Wartet</translation>
-    </message>
-    <message>
-        <source>Spelling (Hunspell, bundled)</source>
-        <translation>Rechtschreibung (Hunspell, mitgeliefert)</translation>
-    </message>
-    <message>
-        <source>Spelling (Hunspell, system)</source>
-        <translation>Rechtschreibung (Hunspell, System)</translation>
-    </message>
-    <message numerus="yes">
-        <source>%1 of %n language(s)</source>
-        <extracomment>%1 counts the languages ready, %n all languages.</extracomment>
-        <translation>
-            <numerusform>%1 von %n Sprache</numerusform>
-            <numerusform>%1 von %n Sprachen</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Word lists (FrequencyWords)</source>
-        <translation>Wortlisten (FrequencyWords)</translation>
-    </message>
-    <message>
-        <source>As of %1</source>
-        <translation>Stand %1</translation>
-    </message>
-    <message>
-        <source>Development branch (updates only for main)</source>
-        <translation>Entwicklungszweig (Updates nur für main)</translation>
     </message>
     <message>
         <source>Version</source>
@@ -16162,6 +16061,118 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
     <message>
         <source>Enter the DSM address and user name in the settings first.</source>
         <translation>In den Einstellungen zuerst DSM-Adresse und Benutzername eintragen.</translation>
+    </message>
+</context>
+<context>
+    <name>ComponentTexts</name>
+    <message>
+        <source>AGPL or commercial license</source>
+        <translation>AGPL oder kommerzielle Lizenz</translation>
+    </message>
+    <message>
+        <source>proprietary license</source>
+        <translation>proprietäre Lizenz</translation>
+    </message>
+    <message>
+        <source>MPL 1.1, GPL 2 or LGPL 2.1</source>
+        <translation>MPL 1.1, GPL 2 oder LGPL 2.1</translation>
+    </message>
+    <message>
+        <source>Built in the background, once and after a dictionary change; searching continues. Only languages chosen under %1 › %2. License CC BY-SA 4.0 (Hermit Dave, FrequencyWords).</source>
+        <extracomment>%1 is the Search page, %2 its Spelling section.</extracomment>
+        <translation>Aufbau im Hintergrund, einmalig und nach einem Wörterbuchwechsel; Suchen geht weiter. Nur Sprachen, die unter %1 › %2 gewählt sind. Lizenz CC BY-SA 4.0 (Hermit Dave, FrequencyWords).</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Suche</translation>
+    </message>
+    <message>
+        <source>Spelling</source>
+        <translation>Rechtschreibung</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>Bereit</translation>
+    </message>
+    <message>
+        <source>Loaded</source>
+        <translation>Geladen</translation>
+    </message>
+    <message>
+        <source>Update available</source>
+        <translation>Update verfügbar</translation>
+    </message>
+    <message>
+        <source>In progress</source>
+        <translation>Wird bearbeitet</translation>
+    </message>
+    <message>
+        <source>Being checked</source>
+        <translation>Wird geprüft</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <source>Being set up</source>
+        <translation>Wird eingerichtet</translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Nicht gefunden</translation>
+    </message>
+    <message>
+        <source>Not loaded</source>
+        <translation>Nicht geladen</translation>
+    </message>
+    <message>
+        <source>Ready · %1</source>
+        <translation>Bereit · %1</translation>
+    </message>
+    <message>
+        <source>Building … %1</source>
+        <translation>Wird aufgebaut … %1</translation>
+    </message>
+    <message>
+        <source>Loading …</source>
+        <translation>Wird geladen …</translation>
+    </message>
+    <message>
+        <source>No list available</source>
+        <translation>Keine Liste verfügbar</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Wartet</translation>
+    </message>
+    <message>
+        <source>Spelling (Hunspell, bundled)</source>
+        <translation>Rechtschreibung (Hunspell, mitgeliefert)</translation>
+    </message>
+    <message>
+        <source>Spelling (Hunspell, system)</source>
+        <translation>Rechtschreibung (Hunspell, System)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 of %n language(s)</source>
+        <extracomment>%1 counts the languages ready, %n all languages.</extracomment>
+        <translation>
+            <numerusform>%1 von %n Sprache</numerusform>
+            <numerusform>%1 von %n Sprachen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Word lists (FrequencyWords)</source>
+        <translation>Wortlisten (FrequencyWords)</translation>
+    </message>
+    <message>
+        <source>As of %1</source>
+        <translation>Stand %1</translation>
+    </message>
+    <message>
+        <source>Development branch (updates only for main)</source>
+        <translation>Entwicklungszweig (Updates nur für main)</translation>
     </message>
 </context>
 </TS>

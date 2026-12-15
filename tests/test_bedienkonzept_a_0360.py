@@ -96,9 +96,9 @@ class UiFoundationTests(unittest.TestCase):
             link=luminance(widget.palette().color(QPalette.ColorRole.Link))
             background=luminance(widget.palette().color(QPalette.ColorRole.Window))
             self.assertGreaterEqual((max(link,background)+.05)/(min(link,background)+.05),4.5)
-            self.assertEqual(component_state(ToolInfo('tesseract',True,functional=True)),('ready','Bereit'))
-            self.assertEqual(component_state(ToolInfo('tesseract',False)),('error','Fehlt'))
-            self.assertEqual(component_state(ToolInfo('tesseract',True),active=True),('checking','Wird geprüft'))
+            self.assertEqual(component_state(ToolInfo('tesseract',True,functional=True)),('ready','Ready'))
+            self.assertEqual(component_state(ToolInfo('tesseract',False)),('error','Missing'))
+            self.assertEqual(component_state(ToolInfo('tesseract',True),active=True),('checking','Being checked'))
 
     def test_disabled_submenu_reason_is_added_to_its_containing_menu(self):
         from PySide6.QtWidgets import QMenu
@@ -131,7 +131,7 @@ class UiFoundationTests(unittest.TestCase):
             self.assertEqual(function.call_count,2)
             w.tool_updates.mark_failure('tesseract','Synthetischer Auftragsfehler')
             self.assertFalse(w.tool_updates.states['tesseract'].functional)
-            self.assertEqual(component_state(w.tool_updates.states['tesseract']),('error','Fehler'))
+            self.assertEqual(component_state(w.tool_updates.states['tesseract']),('error','Error'))
 
     def test_slow_background_probe_does_not_block_dispatch(self):
         w=self.window;release=threading.Event();self.addCleanup(release.set)

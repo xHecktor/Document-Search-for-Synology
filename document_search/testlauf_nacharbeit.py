@@ -383,7 +383,10 @@ def cache_case(runner, root):
             raise AssertionError('Die Tabelle muss im maximierbaren Zwischenspeicher mitwachsen.')
         before = dialog.usage.text()
         menu = [action.text() for action in dialog.delete_menu.actions()]
-        if len(menu) != 5 or any('danach' not in text for text in menu):
+        # Each entry names the space used afterwards, in any interface language.
+        from .ui.download_history import DownloadHistoryTexts
+        afterwards = DownloadHistoryTexts.tr('%1 (afterwards %2)').split('%2')[0].split('(')[-1].strip()
+        if len(menu) != 5 or any(afterwards not in text for text in menu):
             raise AssertionError('Das Löschen-Menü benötigt fünf Einträge mit Belegung danach.')
         dialog.table.selectRow(1)
         dialog.delete_menu.actions()[0].trigger()
