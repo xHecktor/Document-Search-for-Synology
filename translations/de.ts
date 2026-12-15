@@ -2601,7 +2601,7 @@ Bekannte Dateigröße: %3
         <translation>%1 … weitere</translation>
     </message>
     <message numerus="yes">
-        <source>Synology's list (%n extension(s)): %1</source>
+        <source>Synology&apos;s list (%n extension(s)): %1</source>
         <translation>
             <numerusform>Synologys Liste (%n Endung): %1</numerusform>
             <numerusform>Synologys Liste (%n Endungen): %1</numerusform>
@@ -3979,6 +3979,25 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>DiagnosticJobTexts</name>
+    <message>
+        <source>Check cancelled. No sign-in or NAS change was triggered.</source>
+        <translation>Prüfung abgebrochen. Keine Anmeldung oder NAS-Änderung ausgelöst.</translation>
+    </message>
+    <message>
+        <source>Check cannot run. Check the connection, the saved SID and local write permissions.</source>
+        <translation>Prüfung nicht ausführbar. Verbindung, gespeicherte SID und lokale Schreibrechte prüfen.</translation>
+    </message>
+    <message>
+        <source>The check could not be completed.</source>
+        <translation>Prüfung konnte nicht vollständig abgeschlossen werden.</translation>
+    </message>
+    <message>
+        <source>The check job could not be started.</source>
+        <translation>Prüfauftrag konnte nicht gestartet werden.</translation>
+    </message>
+</context>
+<context>
     <name>DriveControllerTexts</name>
     <message>
         <source>only in Synology Drive, because labels are available only there</source>
@@ -4904,6 +4923,18 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>FolderChoicesTexts</name>
+    <message>
+        <source>Expand subfolders of %1; sets no filter</source>
+        <extracomment>%1 name of the shared folder.</extracomment>
+        <translation>Unterordner von %1 aufklappen; setzt keinen Filter</translation>
+    </message>
+    <message>
+        <source>Expand subfolders; sets no filter</source>
+        <translation>Unterordner aufklappen; setzt keinen Filter</translation>
+    </message>
+</context>
+<context>
     <name>FormattingTexts</name>
     <message>
         <source>%1 bytes</source>
@@ -5311,6 +5342,177 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>MappingDialogTexts</name>
+    <message>
+        <source>The Windows path is still incomplete. Choose a drive or network path, e.g. “W:\Folder”.</source>
+        <extracomment>The example is a drive letter with a folder.</extracomment>
+        <translation>Der Windows-Pfad ist noch unvollständig. Einen Laufwerks- oder Netzwerkpfad wählen, z. B. „W:\Ordner“.</translation>
+    </message>
+    <message>
+        <source>Edit storage location</source>
+        <translation>Speicherort bearbeiten</translation>
+    </message>
+    <message>
+        <source>Add storage location</source>
+        <translation>Speicherort hinzufügen</translation>
+    </message>
+    <message>
+        <source>For account</source>
+        <translation>Für Konto</translation>
+    </message>
+    <message>
+        <source>Change it on the Storage locations page</source>
+        <translation>Wechsel auf der Seite Speicherorte</translation>
+    </message>
+    <message>
+        <source>Reading Windows connections …</source>
+        <translation>Windows-Verbindungen werden gelesen …</translation>
+    </message>
+    <message>
+        <source>NAS folder</source>
+        <translation>NAS-Ordner</translation>
+    </message>
+    <message>
+        <source>Synology Drive</source>
+        <translation>Synology Drive</translation>
+    </message>
+    <message>
+        <source>Network share</source>
+        <translation>Netzwerkfreigabe</translation>
+    </message>
+    <message>
+        <source>Access type</source>
+        <translation>Zugriffsart</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>Nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Connect …</source>
+        <translation>Verbinden …</translation>
+    </message>
+    <message>
+        <source>Windows connection</source>
+        <translation>Windows-Verbindung</translation>
+    </message>
+    <message>
+        <source>Choose folder …</source>
+        <extracomment>%1 free drive letter.</extracomment>
+        <translation>Ordner auswählen …</translation>
+    </message>
+    <message>
+        <source>Windows path</source>
+        <translation>Windows-Pfad</translation>
+    </message>
+    <message>
+        <source>Apply without a successful check</source>
+        <translation>Ohne erfolgreiche Prüfung übernehmen</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Übernehmen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Connecting …</source>
+        <translation>Wird verbunden …</translation>
+    </message>
+    <message>
+        <source>The Drive Client is bound to “%1”.</source>
+        <extracomment>%1 Windows user the Drive Client is signed in with.</extracomment>
+        <translation>Der Drive Client ist an „%1“ gebunden.</translation>
+    </message>
+    <message>
+        <source>Network shares …</source>
+        <translation>Netzwerkfreigaben …</translation>
+    </message>
+    <message>
+        <source>Connect (drive %1) …</source>
+        <translation>Verbinden (Laufwerk %1) …</translation>
+    </message>
+    <message>
+        <source>Connected through %1</source>
+        <extracomment>%1 drive letter or network path.</extracomment>
+        <translation>Verbunden über %1</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Nicht verbunden</translation>
+    </message>
+    <message>
+        <source>signed in as %1</source>
+        <extracomment>%1 account name.</extracomment>
+        <translation>über die Anmeldung von %1</translation>
+    </message>
+    <message>
+        <source>Check the mapping first or confirm it explicitly by hand.</source>
+        <translation>Die Zuordnung zuerst prüfen oder ausdrücklich manuell bestätigen.</translation>
+    </message>
+    <message>
+        <source>Choose the matching Windows path</source>
+        <translation>Passenden Windows-Pfad auswählen</translation>
+    </message>
+    <message>
+        <source>This target is already used for: %1</source>
+        <extracomment>%1 NAS folders that use the same Windows target.</extracomment>
+        <translation>Dieses Ziel wird schon verwendet für: %1</translation>
+    </message>
+    <message>
+        <source>This target is outside a detected Synology Drive Client folder.</source>
+        <translation>Dieses Ziel liegt außerhalb eines erkannten Synology-Drive-Client-Ordners.</translation>
+    </message>
+    <message>
+        <source>Not connected yet; first choose “Connect (drive %1) …”.</source>
+        <extracomment>%1 free drive letter.</extracomment>
+        <translation>Noch nicht verbunden; zuerst „Verbinden (Laufwerk %1) …“ wählen.</translation>
+    </message>
+    <message>
+        <source>Not connected yet; first choose “Connect …”.</source>
+        <translation>Noch nicht verbunden; zuerst „Verbinden …“ wählen.</translation>
+    </message>
+    <message>
+        <source>Check not available. A manual mapping is still possible.</source>
+        <translation>Prüfung nicht verfügbar. Manuelle Zuordnung bleibt möglich.</translation>
+    </message>
+    <message>
+        <source>Checking the Windows path in the background …</source>
+        <translation>Windows-Pfad wird im Hintergrund geprüft …</translation>
+    </message>
+    <message>
+        <source>Connected through %1. %2</source>
+        <extracomment>%1 drive letter, %2 note on the server name used (may be empty).</extracomment>
+        <translation>Verbunden über %1. %2</translation>
+    </message>
+    <message>
+        <source>Connected. %2</source>
+        <translation>Verbunden. %2</translation>
+    </message>
+    <message>
+        <source>Windows path reachable. Please confirm the NAS path mapping yourself.</source>
+        <translation>Windows-Pfad erreichbar. Die NAS-Pfadzuordnung bitte selbst bestätigen.</translation>
+    </message>
+    <message>
+        <source>Windows path not reachable. Check the path, share and access rights.</source>
+        <translation>Windows-Pfad nicht erreichbar. Pfad, Freigabe und Zugriffsrechte prüfen.</translation>
+    </message>
+    <message>
+        <source>Check failed</source>
+        <translation>Prüfung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Target check failed or cancelled. Check the path and access rights.</source>
+        <translation>Zielprüfung fehlgeschlagen oder abgebrochen. Pfad und Zugriffsrechte prüfen.</translation>
+    </message>
+    <message>
+        <source>Check mapping</source>
+        <translation>Zuordnung prüfen</translation>
+    </message>
+</context>
+<context>
     <name>MeantNoticeTexts</name>
     <message>
         <source>Did you mean</source>
@@ -5672,6 +5874,308 @@ Erkennung offen</translation>
     </message>
 </context>
 <context>
+    <name>NasCheckTexts</name>
+    <message>
+        <source>OK</source>
+        <translation>in Ordnung</translation>
+    </message>
+    <message>
+        <source>partly checked or open</source>
+        <translation>teilweise geprüft oder offen</translation>
+    </message>
+    <message>
+        <source>error or contradiction</source>
+        <translation>Fehler oder Widerspruch</translation>
+    </message>
+    <message>
+        <source>not checked</source>
+        <translation>nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Verbindung</translation>
+    </message>
+    <message>
+        <source>Hit count</source>
+        <translation>Trefferzählung</translation>
+    </message>
+    <message>
+        <source>Pagination to the end</source>
+        <translation>Paginierung bis zum Ende</translation>
+    </message>
+    <message>
+        <source>Open filter combinations</source>
+        <translation>Offene Filterkombinationen</translation>
+    </message>
+    <message>
+        <source>Check NAS</source>
+        <translation>NAS prüfen</translation>
+    </message>
+    <message>
+        <source>Checks the connection, search function, result retrieval, hit count and search filters including OR groups. The check only reads data and changes no files. If the sign-in is missing, first open the connection status in the main window.</source>
+        <translation>Prüft Verbindung, Suchfunktion, Ergebnisabruf, Trefferzählung und Suchfilter einschließlich ODER-Gruppen. Die Prüfung liest nur Daten und verändert keine Dateien. Bei fehlender Anmeldung zuerst den Verbindungsstatus im Hauptfenster öffnen.</translation>
+    </message>
+    <message>
+        <source>Known search word, e.g. vacation</source>
+        <extracomment>The example is a search word that exists on many NAS.</extracomment>
+        <translation>Bekanntes Suchwort, z. B. Urlaub</translation>
+    </message>
+    <message>
+        <source>Search word</source>
+        <translation>Suchwort</translation>
+    </message>
+    <message>
+        <source>Check job</source>
+        <translation>Prüfauftrag</translation>
+    </message>
+    <message>
+        <source>Technical limits: Settings → Diagnostics and development.</source>
+        <translation>Technische Grenzen: Einstellungen → Diagnose und Entwicklung.</translation>
+    </message>
+    <message>
+        <source>Check steps</source>
+        <translation>Prüfschritte</translation>
+    </message>
+    <message>
+        <source>Start check</source>
+        <translation>Prüfung starten</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>No cancellable check is running.</source>
+        <translation>Es läuft kein abbrechbarer Prüflauf.</translation>
+    </message>
+    <message>
+        <source>A controlled session measurement is running; do not start a competing NAS check until it ends.</source>
+        <translation>Kontrollierte Sitzungsmessung läuft; bis zu ihrem Ende keine konkurrierende NAS-Prüfung starten.</translation>
+    </message>
+    <message>
+        <source>Enter a known search word; without a search word the NAS does not answer.</source>
+        <translation>Ein bekanntes Suchwort eingeben; ohne Suchwort antwortet die NAS nicht.</translation>
+    </message>
+    <message>
+        <source>The check is already running.</source>
+        <translation>Der Prüflauf läuft bereits.</translation>
+    </message>
+    <message>
+        <source>The result could not be saved locally.</source>
+        <translation>Ergebnis konnte nicht lokal gespeichert werden.</translation>
+    </message>
+    <message>
+        <source>%1 · The report history could not be saved.</source>
+        <extracomment>%1 status of the check.</extracomment>
+        <translation>%1 · Berichtsverlauf konnte nicht gespeichert werden.</translation>
+    </message>
+</context>
+<context>
+    <name>NasFolderTexts</name>
+    <message>
+        <source>Choose NAS folder</source>
+        <translation>NAS-Ordner auswählen</translation>
+    </message>
+    <message>
+        <source>Expand and choose NAS folders. Then choose the matching Windows folder. “Shared with me” in Drive can contain virtual shares; only folders actually visible through File Station appear here.</source>
+        <translation>NAS-Ordner aufklappen und auswählen. Danach den passenden Windows-Ordner wählen. „Für mich freigegeben“ in Drive kann virtuelle Freigaben enthalten; hier erscheinen nur tatsächlich über FileStation sichtbare Ordner.</translation>
+    </message>
+    <message>
+        <source>NAS folder</source>
+        <translation>NAS-Ordner</translation>
+    </message>
+    <message>
+        <source>No folders yet</source>
+        <translation>Noch keine Ordner</translation>
+    </message>
+    <message>
+        <source>Loading shares …</source>
+        <translation>Freigaben werden geladen …</translation>
+    </message>
+    <message>
+        <source>Reload</source>
+        <translation>Erneut laden</translation>
+    </message>
+    <message>
+        <source>Use folder</source>
+        <translation>Ordner übernehmen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Set up network shares</source>
+        <translation>Netzwerkfreigaben einrichten</translation>
+    </message>
+    <message>
+        <source>Expand and choose NAS shares. Windows checks the proposed UNC path read-only; its existing sign-in is used.</source>
+        <translation>NAS-Freigaben aufklappen und auswählen. Windows prüft den vorgeschlagenen UNC-Pfad nur lesend; seine vorhandene Anmeldung wird verwendet.</translation>
+    </message>
+    <message>
+        <source>Existing mapping</source>
+        <translation>Vorhandene Zuordnung</translation>
+    </message>
+    <message>
+        <source>Network share</source>
+        <translation>Netzwerkfreigabe</translation>
+    </message>
+    <message>
+        <source>Check reachability</source>
+        <translation>Erreichbarkeit prüfen</translation>
+    </message>
+    <message>
+        <source>Windows path</source>
+        <translation>Windows-Pfad</translation>
+    </message>
+    <message>
+        <source>Add mapping</source>
+        <translation>Zuordnung hinzufügen</translation>
+    </message>
+    <message>
+        <source>Already mapped: %1</source>
+        <extracomment>%1 Windows path of the existing mapping.</extracomment>
+        <translation>Bereits zugeordnet: %1</translation>
+    </message>
+    <message>
+        <source>Checking whether the Windows path is reachable …</source>
+        <translation>Erreichbarkeit des Windows-Pfads wird geprüft …</translation>
+    </message>
+    <message>
+        <source>Choose a NAS folder.</source>
+        <translation>NAS-Ordner auswählen.</translation>
+    </message>
+    <message>
+        <source>Choose a reachable folder.</source>
+        <translation>Einen erreichbaren Ordner auswählen.</translation>
+    </message>
+    <message>
+        <source>Choose a NAS folder first.</source>
+        <translation>Zuerst einen NAS-Ordner auswählen.</translation>
+    </message>
+    <message>
+        <source>Loading folders …</source>
+        <translation>Ordner werden geladen …</translation>
+    </message>
+    <message>
+        <source>Windows network share reachable. Add the mapping to use it.</source>
+        <translation>Windows-Netzwerkfreigabe erreichbar. Zum Übernehmen Zuordnung hinzufügen.</translation>
+    </message>
+    <message>
+        <source>Network share not reachable. Check the share name and Windows access rights.</source>
+        <translation>Netzwerkfreigabe nicht erreichbar. Freigabename und Windows-Zugriffsrechte prüfen.</translation>
+    </message>
+    <message>
+        <source>Confirm the reachability first.</source>
+        <translation>Zuerst die Erreichbarkeit bestätigen.</translation>
+    </message>
+    <message>
+        <source>The selection contains 5000 folders. Please choose the part of the tree you need.</source>
+        <translation>Auswahl enthält 5000 Ordner. Bitte den gewünschten Teilbaum auswählen.</translation>
+    </message>
+    <message>
+        <source>Expand to load …</source>
+        <translation>Aufklappen zum Laden …</translation>
+    </message>
+    <message>
+        <source>Load more folders … (double-click)</source>
+        <translation>Weitere Ordner laden … (Doppelklick)</translation>
+    </message>
+    <message>
+        <source>No NAS folders</source>
+        <translation>Keine NAS-Ordner</translation>
+    </message>
+    <message>
+        <source>No visible shares were found for this account.</source>
+        <translation>Für dieses Konto wurden keine sichtbaren Freigaben gefunden.</translation>
+    </message>
+    <message>
+        <source>Choose or expand a folder. No files are loaded.</source>
+        <translation>Ordner auswählen oder aufklappen. Es werden keine Dateien geladen.</translation>
+    </message>
+    <message>
+        <source>The network share could not be checked. Check the share and Windows access rights.</source>
+        <translation>Netzwerkfreigabe konnte nicht geprüft werden. Freigabe und Windows-Zugriffsrechte prüfen.</translation>
+    </message>
+    <message>
+        <source>%1 To try again, select the folder and choose “Reload”.</source>
+        <extracomment>%1 error message.</extracomment>
+        <translation>%1 Zum Wiederholen den Ordner markieren und „Erneut laden“ wählen.</translation>
+    </message>
+    <message>
+        <source>%1 is already mapped locally (%2). The network share is added as well.</source>
+        <extracomment>%1 NAS folder, %2 Windows path.</extracomment>
+        <translation>%1 ist bereits lokal zugeordnet (%2). Die Netzwerkfreigabe wird zusätzlich eingetragen.</translation>
+    </message>
+    <message>
+        <source>%1 is already mapped through a network share (%2). The network share is added as well.</source>
+        <translation>%1 ist bereits über Netzwerkfreigabe zugeordnet (%2). Die Netzwerkfreigabe wird zusätzlich eingetragen.</translation>
+    </message>
+    <message>
+        <source>Inside %1 (mapped locally). The network share then applies to this subfolder.</source>
+        <extracomment>%1 mapped NAS folder that contains the chosen folder.</extracomment>
+        <translation>Liegt in %1 (lokal zugeordnet). Für diesen Unterordner gilt dann die Netzwerkfreigabe.</translation>
+    </message>
+    <message>
+        <source>Inside %1 (mapped through a network share). The network share then applies to this subfolder.</source>
+        <translation>Liegt in %1 (über Netzwerkfreigabe zugeordnet). Für diesen Unterordner gilt dann die Netzwerkfreigabe.</translation>
+    </message>
+    <message>
+        <source>Contains %1 (mapped locally). Its own mapping keeps priority for that subfolder.</source>
+        <extracomment>%1 mapped NAS folder inside the chosen folder.</extracomment>
+        <translation>Enthält %1 (lokal zugeordnet). Für diesen Unterordner bleibt die eigene Zuordnung vorrangig.</translation>
+    </message>
+    <message>
+        <source>Contains %1 (mapped through a network share). Its own mapping keeps priority for that subfolder.</source>
+        <translation>Enthält %1 (über Netzwerkfreigabe zugeordnet). Für diesen Unterordner bleibt die eigene Zuordnung vorrangig.</translation>
+    </message>
+    <message>
+        <source>Checking reachability.</source>
+        <translation>Die Erreichbarkeit wird geprüft.</translation>
+    </message>
+    <message>
+        <source>Checking the Windows network share read-only …</source>
+        <translation>Windows-Netzwerkfreigabe wird nur lesend geprüft …</translation>
+    </message>
+</context>
+<context>
+    <name>NasFolderTreeTexts</name>
+    <message>
+        <source>NAS folder</source>
+        <translation>NAS-Ordner</translation>
+    </message>
+    <message>
+        <source>In Windows</source>
+        <translation>In Windows</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Nicht verbunden</translation>
+    </message>
+    <message>
+        <source>checking …</source>
+        <translation>wird geprüft …</translation>
+    </message>
+    <message>
+        <source>through %1</source>
+        <extracomment>%1 drive letter or network path of the connection that contains the folder.</extracomment>
+        <translation>über %1</translation>
+    </message>
+    <message>
+        <source>%1 not connected</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>%1 nicht verbunden</translation>
+    </message>
+    <message>
+        <source>not connected</source>
+        <translation>nicht verbunden</translation>
+    </message>
+    <message>
+        <source>without drive</source>
+        <translation>ohne Laufwerk</translation>
+    </message>
+</context>
+<context>
     <name>NasQueryDialogTexts</name>
     <message>
         <source>not available in Drive; with a label there are no hits</source>
@@ -6029,6 +6533,429 @@ Erkennung offen</translation>
     <message>
         <source>Configure connection …</source>
         <translation>Verbindung konfigurieren …</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkShareStateTexts</name>
+    <message>
+        <source>not reachable (%1)</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>nicht erreichbar (%1)</translation>
+    </message>
+    <message>
+        <source>not reachable</source>
+        <translation>nicht erreichbar</translation>
+    </message>
+    <message>
+        <source>not connected (%1)</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>nicht verbunden (%1)</translation>
+    </message>
+    <message>
+        <source>not connected</source>
+        <extracomment>%1 server name of the NAS.</extracomment>
+        <translation>nicht verbunden</translation>
+    </message>
+    <message>
+        <source>not connected (%1) · sign-in needed</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>nicht verbunden (%1) · Anmeldung nötig</translation>
+    </message>
+    <message>
+        <source>not connected · sign-in needed</source>
+        <translation>nicht verbunden · Anmeldung nötig</translation>
+    </message>
+    <message>
+        <source>saved, not connected since Windows started</source>
+        <translation>gespeichert, seit dem Windows-Start nicht verbunden</translation>
+    </message>
+    <message>
+        <source>connected through %1</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>verbunden über %1</translation>
+    </message>
+    <message>
+        <source>connected without drive</source>
+        <translation>verbunden ohne Laufwerk</translation>
+    </message>
+    <message>
+        <source>to %1 as %2</source>
+        <extracomment>%1 server name, %2 account name.</extracomment>
+        <translation>an %1 als %2</translation>
+    </message>
+    <message>
+        <source>“Connect” uses %1</source>
+        <translation>„Verbinden“ nutzt %1</translation>
+    </message>
+    <message>
+        <source>Used as a storage location (%1) and therefore always connected.</source>
+        <extracomment>%1 NAS folder of the storage location.</extracomment>
+        <translation>Wird als Speicherort genutzt (%1) und deshalb immer verbunden.</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkSharesTexts</name>
+    <message>
+        <source>Network shares</source>
+        <translation>Netzwerkfreigaben</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <extracomment>%1 account name, %2 NAS name.</extracomment>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>Sign in as</source>
+        <translation>Anmelden als</translation>
+    </message>
+    <message>
+        <source>Connects NAS folders in Windows, e.g. as a drive. Takes effect at once and belongs to Windows; storage locations of the app are not affected.</source>
+        <translation>Verbindet Ordner der NAS in Windows, z. B. als Laufwerk. Wirkt sofort und gehört zu Windows; Speicherorte der App bleiben davon unberührt.</translation>
+    </message>
+    <message>
+        <source>Folders on the NAS</source>
+        <translation>Ordner auf der NAS</translation>
+    </message>
+    <message>
+        <source>Reading Windows connections …</source>
+        <translation>Windows-Verbindungen werden gelesen …</translation>
+    </message>
+    <message>
+        <source>Choose a folder</source>
+        <translation>Ordner auswählen</translation>
+    </message>
+    <message>
+        <source>Windows path</source>
+        <translation>Windows-Pfad</translation>
+    </message>
+    <message>
+        <source>NAS address</source>
+        <extracomment>%1 server name.</extracomment>
+        <translation>Adresse der NAS</translation>
+    </message>
+    <message>
+        <source>No drive</source>
+        <translation>Kein Laufwerk</translation>
+    </message>
+    <message>
+        <source>A and B are left out on purpose; C is the system drive. D to Z are offered.</source>
+        <translation>A und B fehlen absichtlich; C ist das Systemlaufwerk. Angeboten werden D bis Z.</translation>
+    </message>
+    <message>
+        <source>checking …</source>
+        <translation>wird geprüft …</translation>
+    </message>
+    <message>
+        <source>Drive letter</source>
+        <translation>Laufwerksbuchstabe</translation>
+    </message>
+    <message>
+        <source>Optional; without a drive the share does not appear under “This PC”.</source>
+        <translation>Optional; ohne Laufwerk erscheint die Freigabe nicht unter „Dieser PC“.</translation>
+    </message>
+    <message>
+        <source>Open search results through this connection</source>
+        <translation>Suchergebnisse über diese Verbindung öffnen</translation>
+    </message>
+    <message>
+        <source>Use SMB only in the home network or through a VPN.</source>
+        <translation>SMB nur im Heimnetz oder per VPN verwenden.</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>Access on the NAS: not checked</source>
+        <translation>Zugriff auf der NAS: nicht geprüft</translation>
+    </message>
+    <message>
+        <source>In Windows: not checked</source>
+        <translation>In Windows: nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Connect when the app starts</source>
+        <translation>Beim Programmstart verbinden</translation>
+    </message>
+    <message>
+        <source>Connects this Windows connection in the background when the app starts, without asking: with the account&apos;s password, otherwise with the credentials saved in Windows.</source>
+        <translation>Verbindet diese Windows-Verbindung beim Start der App im Hintergrund, ohne Abfrage: mit dem Kennwort des Kontos, sonst mit den in Windows gespeicherten Anmeldedaten.</translation>
+    </message>
+    <message>
+        <source>In the app: not mapped</source>
+        <translation>In der App: nicht zugeordnet</translation>
+    </message>
+    <message>
+        <source>Map as storage location …</source>
+        <translation>Als Speicherort zuordnen …</translation>
+    </message>
+    <message>
+        <source>Remove …</source>
+        <translation>Entfernen …</translation>
+    </message>
+    <message>
+        <source>Change address …</source>
+        <translation>Adresse ändern …</translation>
+    </message>
+    <message>
+        <source>Check again …</source>
+        <translation>Erneut prüfen …</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Verbinden</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>this account</source>
+        <translation>diesem Konto</translation>
+    </message>
+    <message>
+        <source>not connected</source>
+        <translation>nicht verbunden</translation>
+    </message>
+    <message>
+        <source>Remove Windows connection</source>
+        <extracomment>%1 drive letter and network path of the connection.</extracomment>
+        <translation>Windows-Verbindung entfernen</translation>
+    </message>
+    <message>
+        <source>Remove storage location</source>
+        <extracomment>%1 NAS folder.</extracomment>
+        <translation>Speicherort entfernen</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Does %1 belong to this NAS?</source>
+        <translation>Gehört %1 zu dieser NAS?</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Nein</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Später</translation>
+    </message>
+    <message>
+        <source>Forget address assignments</source>
+        <translation>Zuordnung von Adressen vergessen</translation>
+    </message>
+    <message>
+        <source>Remove %1 from Windows although files or windows are open? Files on the NAS stay unchanged.</source>
+        <translation>%1 trotz geöffneter Dateien oder Fenster aus Windows entfernen? Dateien auf der NAS bleiben unverändert.</translation>
+    </message>
+    <message>
+        <source>Public address: use SMB only in the home network or through a VPN.</source>
+        <translation>Öffentliche Adresse: SMB nur im Heimnetz oder per VPN verwenden.</translation>
+    </message>
+    <message>
+        <source>In the app: mapped (%1)</source>
+        <extracomment>%1 NAS folder of the storage location.</extracomment>
+        <translation>In der App: zugeordnet (%1)</translation>
+    </message>
+    <message>
+        <source>Remove %1 …</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>%1 entfernen …</translation>
+    </message>
+    <message>
+        <source>Connect and return</source>
+        <translation>Verbinden und zurück</translation>
+    </message>
+    <message>
+        <source>Apply changes</source>
+        <translation>Änderungen übernehmen</translation>
+    </message>
+    <message>
+        <source>Error %1</source>
+        <extracomment>%1 Windows error code.</extracomment>
+        <translation>Fehler %1</translation>
+    </message>
+    <message>
+        <source>In Windows: %1</source>
+        <extracomment>%1 state of the connection in Windows.</extracomment>
+        <translation>In Windows: %1</translation>
+    </message>
+    <message>
+        <source>Remove anyway …</source>
+        <translation>Trotzdem entfernen …</translation>
+    </message>
+    <message>
+        <source>%1 Next step: use %2.</source>
+        <extracomment>%1 error message, %2 private address of the NAS.</extracomment>
+        <translation>%1 Nächster Schritt: %2 verwenden.</translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <extracomment>%1 private address of the NAS.</extracomment>
+        <translation>%1 verwenden</translation>
+    </message>
+    <message>
+        <source>Access on the NAS: not readable</source>
+        <translation>Zugriff auf der NAS: nicht lesbar</translation>
+    </message>
+    <message>
+        <source>Access on the NAS: read and write</source>
+        <translation>Zugriff auf der NAS: lesen und schreiben</translation>
+    </message>
+    <message>
+        <source>Access on the NAS: read only</source>
+        <translation>Zugriff auf der NAS: nur lesen</translation>
+    </message>
+    <message>
+        <source>Access on the NAS: read, write permission unknown</source>
+        <translation>Zugriff auf der NAS: lesen, Schreibrecht unbekannt</translation>
+    </message>
+    <message>
+        <source>checked through File Station</source>
+        <translation>geprüft über File Station</translation>
+    </message>
+    <message>
+        <source>Connections through %1 count for the NAS. The arrow expands subfolders; read from the NAS.</source>
+        <extracomment>%1 server names of the NAS.</extracomment>
+        <translation>Zur NAS zählen Verbindungen über %1. Pfeil klappt Unterordner auf; von der NAS gelesen.</translation>
+    </message>
+    <message>
+        <source>%1 · signed in as %2</source>
+        <extracomment>%1 server name, %2 account; keep “%1 · ” at the start.</extracomment>
+        <translation>%1 · angemeldet als %2</translation>
+    </message>
+    <message>
+        <source>%1 · signed in</source>
+        <extracomment>Keep “%1 · ” at the start.</extracomment>
+        <translation>%1 · angemeldet</translation>
+    </message>
+    <message>
+        <source>%1 · free</source>
+        <translation>%1 · frei</translation>
+    </message>
+    <message>
+        <source>In the app: effective after saving</source>
+        <translation>In der App: nach Speichern wirksam</translation>
+    </message>
+    <message>
+        <source>No storage location</source>
+        <translation>Kein Speicherort</translation>
+    </message>
+    <message>
+        <source>In Windows: connected as %1</source>
+        <extracomment>%1 name of the other account.</extracomment>
+        <translation>In Windows: verbunden als %1</translation>
+    </message>
+    <message>
+        <source>belongs to another account; “Connect” uses another name of the same NAS</source>
+        <translation>gehört zu einem anderen Konto; „Verbinden“ nutzt einen anderen Namen derselben NAS</translation>
+    </message>
+    <message>
+        <source>Windows cannot reach %1. If the NAS now has another address, “Change address …” reconnects %2; the storage location follows.</source>
+        <extracomment>%1 server name, %2 drive letter.</extracomment>
+        <translation>Windows erreicht %1 nicht. Liegt die NAS jetzt unter einer anderen Adresse, „Adresse ändern …“ verbindet %2 neu; der Speicherort folgt.</translation>
+    </message>
+    <message>
+        <source>Windows cannot reach %1. If the NAS now has another address, “Change address …” reconnects the share; the storage location follows.</source>
+        <translation>Windows erreicht %1 nicht. Liegt die NAS jetzt unter einer anderen Adresse, „Adresse ändern …“ verbindet die Freigabe neu; der Speicherort folgt.</translation>
+    </message>
+    <message>
+        <source>In Windows: not set up</source>
+        <translation>In Windows: nicht eingerichtet</translation>
+    </message>
+    <message>
+        <source>No connection with this name; remembered connection removed.</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>Keine Verbindung mit diesem Namen; gemerkte Verbindung entfernt.</translation>
+    </message>
+    <message>
+        <source>%1 removed from Windows.</source>
+        <translation>%1 aus Windows entfernt.</translation>
+    </message>
+    <message>
+        <source>Connection removed from Windows.</source>
+        <translation>Verbindung aus Windows entfernt.</translation>
+    </message>
+    <message>
+        <source>Connected through %1</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>Verbunden über %1</translation>
+    </message>
+    <message>
+        <source>Connected without drive: in Explorer under “Network”, not under “This PC”.</source>
+        <translation>Verbunden ohne Laufwerk: im Explorer unter „Netzwerk“, nicht unter „Dieser PC“.</translation>
+    </message>
+    <message>
+        <source>Stop opening %1 through this connection? The Windows connection stays.</source>
+        <translation>%1 nicht mehr über diese Verbindung öffnen? Die Windows-Verbindung bleibt bestehen.</translation>
+    </message>
+    <message>
+        <source>In the app: removal effective after saving</source>
+        <translation>In der App: Entfernung nach Speichern wirksam</translation>
+    </message>
+    <message>
+        <source>Replace storage location</source>
+        <extracomment>%1 current Windows path, %2 new Windows path.</extracomment>
+        <translation>Speicherort ersetzen</translation>
+    </message>
+    <message>
+        <source>Opens through %1 today. Replace with %2?</source>
+        <translation>Öffnet heute über %1. Durch %2 ersetzen?</translation>
+    </message>
+    <message>
+        <source>Enter only the name or the IP address of the NAS.</source>
+        <translation>Nur den Namen oder die IP der NAS eingeben.</translation>
+    </message>
+    <message>
+        <source>%1 loses %2.</source>
+        <extracomment>%1 name of the other account, %2 drive letter.</extracomment>
+        <translation>%1 verliert %2.</translation>
+    </message>
+    <message>
+        <source>%1 loses the connection.</source>
+        <translation>%1 verliert die Verbindung.</translation>
+    </message>
+    <message>
+        <source>Affected storage locations: %1</source>
+        <extracomment>%1 NAS folders of the storage locations.</extracomment>
+        <translation>Betroffene Speicherorte: %1</translation>
+    </message>
+    <message>
+        <source>No storage location uses this connection.</source>
+        <translation>Kein Speicherort nutzt diese Verbindung.</translation>
+    </message>
+    <message>
+        <source>%1 is removed from Windows and not connected again at the next start. Files on the NAS stay unchanged.</source>
+        <extracomment>%1 drive letter and network path of the connection.</extracomment>
+        <translation>%1 wird aus Windows entfernt und beim nächsten Start nicht wieder verbunden. Dateien auf der NAS bleiben unverändert.</translation>
+    </message>
+    <message>
+        <source>Remove these storage locations as well</source>
+        <translation>Diese Speicherorte auch entfernen</translation>
+    </message>
+    <message>
+        <source>Change address</source>
+        <extracomment>%1 drive letter, %2 NAS folders of the storage locations or “none”.</extracomment>
+        <translation>Adresse ändern</translation>
+    </message>
+    <message>
+        <source>Reconnect connection %1. These storage locations follow after saving: %2</source>
+        <translation>Verbindung %1 neu verbinden. Folgende Speicherorte folgen nach Speichern: %2</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>keine</translation>
     </message>
 </context>
 <context>
@@ -7525,7 +8452,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Vorhandenes Sprachmodell wird ohne bestätigte Reparatur nicht überschrieben.</translation>
     </message>
     <message>
-        <source>The app's own origin record is missing. This file is not overwritten by a repair.</source>
+        <source>The app&apos;s own origin record is missing. This file is not overwritten by a repair.</source>
         <translation>Eigener Herkunftsbeleg fehlt. Diese Datei wird nicht durch eine Reparatur überschrieben.</translation>
     </message>
     <message>
@@ -8316,7 +9243,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>%1. Fehlend: %2. Offizielle tessdata_fast-Modelle verwenden; eigene Modelle bleiben erhalten.</translation>
     </message>
     <message>
-        <source>%1. Add output profiles to the app's own model folder after confirmation.</source>
+        <source>%1. Add output profiles to the app&apos;s own model folder after confirmation.</source>
         <translation>%1. Ausgabeprofile im eigenen App-Modellordner nach Bestätigung ergänzen.</translation>
     </message>
     <message>
@@ -8630,7 +9557,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Nicht genügend freier Platz für die bestätigten Modellfamilien.</translation>
     </message>
     <message>
-        <source>The app's own file record is too large.</source>
+        <source>The app&apos;s own file record is too large.</source>
         <translation>Eigener Dateibeleg ist zu groß.</translation>
     </message>
     <message>
@@ -9230,7 +10157,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
 <context>
     <name>PdfViewTexts</name>
     <message>
-        <source>Can't preview this PDF. The file may be encrypted or damaged.</source>
+        <source>Can&apos;t preview this PDF. The file may be encrypted or damaged.</source>
         <translation>PDF-Vorschau nicht möglich. Datei eventuell verschlüsselt oder beschädigt.</translation>
     </message>
     <message numerus="yes">
@@ -9574,8 +10501,8 @@ Ergebniseingrenzung: %1</translation>
         <translation>Suchfilter prüfen: </translation>
     </message>
     <message>
-        <source>“%1” is searched as a word. Write %2 to use it as an operator. &lt;a href="fix:0"&gt;Insert %2&lt;/a&gt;</source>
-        <translation>„%1“ wird als Wort gesucht. Als Verknüpfung %2 schreiben. &lt;a href="fix:0"&gt;%2 einsetzen&lt;/a&gt;</translation>
+        <source>“%1” is searched as a word. Write %2 to use it as an operator. &lt;a href=&quot;fix:0&quot;&gt;Insert %2&lt;/a&gt;</source>
+        <translation>„%1“ wird als Wort gesucht. Als Verknüpfung %2 schreiben. &lt;a href=&quot;fix:0&quot;&gt;%2 einsetzen&lt;/a&gt;</translation>
     </message>
     <message>
         <source>“%1” is sent as a date filter.</source>
@@ -11393,9 +12320,9 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>wie Leerzeichen</translation>
     </message>
     <message>
-        <source>"rental contract"</source>
+        <source>&quot;rental contract&quot;</source>
         <extracomment>Example of an exact phrase; keep the quotation marks.</extracomment>
-        <translation>"Vertrag Miete"</translation>
+        <translation>&quot;Vertrag Miete&quot;</translation>
     </message>
     <message>
         <source>words exactly in this order</source>
@@ -11874,8 +12801,8 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
     <message>
-        <source> &lt;a href="all"&gt;Load all&lt;/a&gt;</source>
-        <translation> &lt;a href="all"&gt;Alle laden&lt;/a&gt;</translation>
+        <source> &lt;a href=&quot;all&quot;&gt;Load all&lt;/a&gt;</source>
+        <translation> &lt;a href=&quot;all&quot;&gt;Alle laden&lt;/a&gt;</translation>
     </message>
     <message>
         <source>Result filters apply to %1 of %2 results.</source>
@@ -12244,6 +13171,63 @@ Lokale Ergebnisfilter
     <message>
         <source>The change takes effect after a restart.</source>
         <translation>Die Änderung wird nach dem Neustart wirksam.</translation>
+    </message>
+</context>
+<context>
+    <name>ShareAutoconnectTexts</name>
+    <message>
+        <source>access denied</source>
+        <translation>Zugriff verweigert</translation>
+    </message>
+    <message>
+        <source>network path not found</source>
+        <translation>Netzwerkpfad nicht gefunden</translation>
+    </message>
+    <message>
+        <source>network name no longer available</source>
+        <translation>Netzwerkname nicht mehr verfügbar</translation>
+    </message>
+    <message>
+        <source>share not found</source>
+        <translation>Freigabe nicht gefunden</translation>
+    </message>
+    <message>
+        <source>wrong password</source>
+        <translation>Kennwort falsch</translation>
+    </message>
+    <message>
+        <source>another account signed in</source>
+        <translation>anderes Konto angemeldet</translation>
+    </message>
+    <message>
+        <source>no network</source>
+        <translation>kein Netzwerk</translation>
+    </message>
+    <message>
+        <source>sign-in rejected</source>
+        <translation>Anmeldung abgelehnt</translation>
+    </message>
+    <message>
+        <source>no logon server</source>
+        <translation>kein Anmeldeserver</translation>
+    </message>
+    <message>
+        <source>no password saved</source>
+        <translation>kein Kennwort gespeichert</translation>
+    </message>
+    <message>
+        <source>error %1</source>
+        <extracomment>%1 Windows error code.</extracomment>
+        <translation>Fehler %1</translation>
+    </message>
+    <message>
+        <source>unknown error</source>
+        <translation>unbekannter Fehler</translation>
+    </message>
+    <message>
+        <source>Connecting at %1 failed: %2</source>
+        <extracomment>%1 time of the attempt, %2 reason.</extracomment>
+        <translation>Verbinden um %1 fehlgeschlagen: %2</translation>
     </message>
 </context>
 <context>
@@ -14167,6 +15151,132 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>No cancellable job is running.</source>
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
+    </message>
+</context>
+<context>
+    <name>WindowsShareTexts</name>
+    <message>
+        <source>Access denied. Check the folder permissions in File Station.</source>
+        <translation>Zugriff verweigert. Rechte des Ordners in File Station prüfen.</translation>
+    </message>
+    <message>
+        <source>NAS not found. Connect in the home network or through a VPN; check DSM → Control Panel → File Services → SMB.</source>
+        <translation>NAS nicht gefunden. Im Heimnetz oder per VPN verbinden; DSM → Systemsteuerung → Dateidienste → SMB prüfen.</translation>
+    </message>
+    <message>
+        <source>Folder not found. Check the share name and the SMB service in DSM.</source>
+        <translation>Ordner nicht gefunden. Freigabename und SMB-Dienst in DSM prüfen.</translation>
+    </message>
+    <message>
+        <source>Windows is already signed in to the same server with another account. Use the existing sign-in or disconnect the other connection in Windows.</source>
+        <translation>Windows ist am selben Server bereits mit einem anderen Konto angemeldet. Bestehende Anmeldung verwenden oder die andere Verbindung in Windows trennen.</translation>
+    </message>
+    <message>
+        <source>Connection cancelled by the user. Connect again if needed.</source>
+        <translation>Verbindung durch den Benutzer abgebrochen. Bei Bedarf erneut verbinden.</translation>
+    </message>
+    <message>
+        <source>Files or windows are still open.</source>
+        <translation>Es sind noch Dateien oder Fenster geöffnet.</translation>
+    </message>
+    <message>
+        <source>No connection with this name.</source>
+        <translation>Keine Verbindung mit diesem Namen.</translation>
+    </message>
+    <message>
+        <source>Windows has no saved credentials for %1, and the app has no saved password for %2. Connect the share once in Explorer with “Remember my credentials” or choose “Remember password” in the app.</source>
+        <extracomment>%1 server name, %2 account name.</extracomment>
+        <translation>Windows hat für %1 keine Anmeldedaten gespeichert, und in der App ist für %2 kein Kennwort gespeichert. Die Freigabe einmal im Explorer mit „Anmeldedaten speichern“ verbinden oder in der App „Kennwort merken“ wählen.</translation>
+    </message>
+    <message>
+        <source>Windows has no saved credentials for %1, and the app has no saved password. Connect the share once in Explorer with “Remember my credentials” or choose “Remember password” in the app.</source>
+        <extracomment>%1 server name.</extracomment>
+        <translation>Windows hat für %1 keine Anmeldedaten gespeichert, und in der App ist kein Kennwort gespeichert. Die Freigabe einmal im Explorer mit „Anmeldedaten speichern“ verbinden oder in der App „Kennwort merken“ wählen.</translation>
+    </message>
+    <message>
+        <source>Windows has no saved credentials, and the app has no saved password for %2. Connect the share once in Explorer with “Remember my credentials” or choose “Remember password” in the app.</source>
+        <extracomment>%2 account name.</extracomment>
+        <translation>Windows hat keine Anmeldedaten gespeichert, und in der App ist für %2 kein Kennwort gespeichert. Die Freigabe einmal im Explorer mit „Anmeldedaten speichern“ verbinden oder in der App „Kennwort merken“ wählen.</translation>
+    </message>
+    <message>
+        <source>Windows has no saved credentials, and the app has no saved password. Connect the share once in Explorer with “Remember my credentials” or choose “Remember password” in the app.</source>
+        <translation>Windows hat keine Anmeldedaten gespeichert, und in der App ist kein Kennwort gespeichert. Die Freigabe einmal im Explorer mit „Anmeldedaten speichern“ verbinden oder in der App „Kennwort merken“ wählen.</translation>
+    </message>
+    <message>
+        <source>The app has no saved password for “%1”, so Windows does not ask. Choose “Remember password” when signing in or connect the share once in Windows with this user.</source>
+        <extracomment>%1 user name of the account.</extracomment>
+        <translation>Für „%1“ ist in der App kein Kennwort gespeichert, deshalb fragt Windows nicht nach. Beim Anmelden „Kennwort merken“ wählen oder die Freigabe einmal in Windows mit diesem Benutzer verbinden.</translation>
+    </message>
+    <message>
+        <source>Windows network connections are only available on Windows.</source>
+        <translation>Windows-Netzwerkverbindungen sind nur unter Windows verfügbar.</translation>
+    </message>
+    <message>
+        <source>Choose a UNC share.</source>
+        <translation>Eine UNC-Freigabe auswählen.</translation>
+    </message>
+    <message>
+        <source>The list of Windows connections is too large.</source>
+        <translation>Windows-Verbindungsliste ist zu groß.</translation>
+    </message>
+    <message>
+        <source>occupied · drive of this PC</source>
+        <translation>belegt · Laufwerk dieses PCs</translation>
+    </message>
+    <message>
+        <source>occupied · %1 (SUBST)</source>
+        <extracomment>%1 folder of a SUBST drive.</extracomment>
+        <translation>belegt · %1 (SUBST)</translation>
+    </message>
+    <message>
+        <source>occupied · %1 (remembered)</source>
+        <extracomment>%1 network path of a remembered connection that is not connected.</extracomment>
+        <translation>belegt · %1 (gemerkt)</translation>
+    </message>
+    <message>
+        <source>occupied · %1</source>
+        <extracomment>%1 network path of the connection.</extracomment>
+        <translation>belegt · %1</translation>
+    </message>
+    <message>
+        <source>Files or windows are still open on %1.</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>Auf %1 sind noch Dateien oder Fenster geöffnet.</translation>
+    </message>
+    <message>
+        <source>Windows could not complete the action. Check the connection and access rights.</source>
+        <translation>Windows konnte die Aktion nicht abschließen. Verbindung und Zugriffsrechte prüfen.</translation>
+    </message>
+    <message>
+        <source>%1 (Windows error %2)</source>
+        <extracomment>%1 message, %2 Windows error code.</extracomment>
+        <translation>%1 (Windows-Fehler %2)</translation>
+    </message>
+    <message>
+        <source>another user</source>
+        <extracomment>Stands for the name of another account in “… is already signed in as another user”.</extracomment>
+        <translation>einem anderen Benutzer</translation>
+    </message>
+    <message>
+        <source>Connected through “%1” because “%2” is already signed in as %3.</source>
+        <extracomment>%1 server name used instead, %2 server name already in use, %3 account or “another user”.</extracomment>
+        <translation>Verbunden über „%1“, weil „%2“ schon als %3 angemeldet ist.</translation>
+    </message>
+    <message>
+        <source>Windows allows only one sign-in per server name; “%1” is already connected as %2.</source>
+        <extracomment>%1 server name, %2 account or “another user”.</extracomment>
+        <translation>Windows erlaubt je Servername nur eine Anmeldung; „%1“ ist schon als %2 verbunden.</translation>
+    </message>
+    <message>
+        <source>This connection belongs to another NAS.</source>
+        <translation>Diese Verbindung gehört zu einer anderen NAS.</translation>
+    </message>
+</context>
+<context>
+    <name>WorkerTexts</name>
+    <message>
+        <source>The action could not be completed. Check the settings and Windows access.</source>
+        <translation>Die Aktion konnte nicht abgeschlossen werden. Einstellungen und Windows-Zugriff prüfen.</translation>
     </message>
 </context>
 <context>

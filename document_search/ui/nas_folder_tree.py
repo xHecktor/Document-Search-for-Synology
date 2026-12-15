@@ -1,8 +1,12 @@
 """Shared lazy NAS folder tree for storage mapping and Windows connections."""
-from PySide6.QtCore import Qt,Signal,QTimer
+from PySide6.QtCore import QObject,Qt,Signal,QTimer
 from PySide6.QtWidgets import QTreeWidgetItem,QHeaderView,QAbstractItemView
 from .kit import TreeWidget,KitDelegate,STATE_ROLE,tokens
 from PySide6.QtGui import QBrush
+
+class NasFolderTreeTexts(QObject):
+    pass
+
 
 class NasFolderTree(TreeWidget):
     path_changed=Signal(str)
@@ -13,7 +17,7 @@ class NasFolderTree(TreeWidget):
         # einer Windows-Verbindung stammen (fallen weg, sobald die Verbindung als fremd erkannt ist).
         self.known_paths=set();self.connection_paths=set()
         self.setItemDelegateForColumn(1,KitDelegate(self))
-        self.setHeaderLabels(['NAS-Ordner','In Windows'])
+        self.setHeaderLabels([NasFolderTreeTexts.tr("NAS folder"),NasFolderTreeTexts.tr("In Windows")])
         self.header().setStretchLastSection(False)
         self.header().setSectionResizeMode(0,QHeaderView.ResizeMode.Stretch)
         self.header().setSectionResizeMode(1,QHeaderView.ResizeMode.ResizeToContents)
@@ -75,7 +79,7 @@ class NasFolderTree(TreeWidget):
             accum+='/'+part;item=self.find_path(accum)
             (self.connection_paths if connection else self.known_paths).add(accum.casefold())
             if item is None:
-                item=QTreeWidgetItem([part,'Nicht verbunden']);item.setData(0,Qt.ItemDataRole.UserRole,accum)
+                item=QTreeWidgetItem([part,NasFolderTreeTexts.tr("Not connected")]);item.setData(0,Qt.ItemDataRole.UserRole,accum)
                 item.setChildIndicatorPolicy(QTreeWidgetItem.ChildIndicatorPolicy.ShowIndicator)
                 parent.addChild(item) if parent else self.addTopLevelItem(item)
             parent=item
@@ -135,15 +139,17 @@ class NasFolderTree(TreeWidget):
             direct=bool(connection and ('/'+'/'.join(connection.remote.strip('\\').split('\\')[1:])).casefold()==path.casefold())
             state=None
             # Teil M4/M5 (0451d): nur der Weg („Z:“, „über Z:“, „–“), kein Benutzername.
-            if loading:text='wird geprüft …'
+            if loading:text=NasFolderTreeTexts.tr("checking …")
             elif connection is None:text='–';state=None
-            elif not direct:text='über '+(connection.local or share_root(connection.remote))
+            #: %1 drive letter or network path of the connection that contains the folder.
+            elif not direct:text=NasFolderTreeTexts.tr("through %1").replace('%1',connection.local or share_root(connection.remote))
             # Runde nach 0460g (5a, Entwurf 0451e): „W: nicht verbunden“, ohne Laufwerk ohne Pfad.
-            elif not connection.connected:text=(connection.local+' nicht verbunden') if connection.local else 'nicht verbunden';state='error'
-            else:text=connection.local or 'ohne Laufwerk';state='ready'
+            #: %1 drive letter.
+            elif not connection.connected:text=NasFolderTreeTexts.tr("%1 not connected").replace('%1',connection.local) if connection.local else NasFolderTreeTexts.tr("not connected");state='error'
+            else:text=connection.local or NasFolderTreeTexts.tr("without drive");state='ready'
             item.setText(1,text);item.setData(1,STATE_ROLE,state)
             item.setData(1,Qt.ItemDataRole.ForegroundRole,QBrush(tokens.palette(self).color('muted')) if connection and not direct else None)
-            item.setToolTip(1,connection.remote if connection else 'Nicht verbunden')
+            item.setToolTip(1,connection.remote if connection else NasFolderTreeTexts.tr("Not connected"))
             font=item.font(0);font.setBold(bool(direct and connection.connected and state!='warning'));item.setFont(0,font)
 
     def drop_foreign_paths(self,own):

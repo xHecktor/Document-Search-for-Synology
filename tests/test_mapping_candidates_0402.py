@@ -24,5 +24,5 @@ class MappingCandidates0402(unittest.TestCase):
         dialog.prefix.setText('/unknown')
         self.assertEqual(dialog.kind.currentData(),'Lokal');self.assertEqual(dialog.root.text(),'');self.assertTrue(dialog.connection_row.is_visible());self.assertTrue(dialog.connect_button.isHidden(),'Teil R9: nur ein Knopf „Ordner auswählen …“')
         settings.add_mapping('/known',r'D:\Known','Lokal');dialog.prefix.setText('/known')
-        self.assertEqual(dialog.windowTitle(),'Speicherort bearbeiten');self.assertIsNotNone(dialog.existing_row)
+        self.assertEqual(dialog.windowTitle(),'Edit storage location');self.assertIsNotNone(dialog.existing_row)
         self.assertEqual(dialog.root.text(),r'D:\Known')

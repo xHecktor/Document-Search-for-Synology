@@ -8,7 +8,17 @@ import socket
 import ipaddress
 import threading
 from urllib.parse import urlsplit
+from PySide6.QtCore import QObject
 from ..errors import ConfigurationError,SearchError,UserCancelled
+
+
+class WindowsShareTexts(QObject):
+    pass
+
+
+def text_of(message):
+    """Displayed text of a message that may be translated later (a callable); call it in the GUI thread."""
+    return message() if callable(message) else str(message or '')
 
 
 def inventory_unavailable(error,*,source):
@@ -16,7 +26,16 @@ def inventory_unavailable(error,*,source):
     from ..diagnostics import event
     event('share_inventory_unavailable',source=source,code=getattr(error,'code',None) or getattr(error,'winerror',None) or getattr(error,'errno',None) or 'unavailable')
 
-ERRORS={5:'Zugriff verweigert. Rechte des Ordners in File Station prüfen.',53:'NAS nicht gefunden. Im Heimnetz oder per VPN verbinden; DSM → Systemsteuerung → Dateidienste → SMB prüfen.',67:'Ordner nicht gefunden. Freigabename und SMB-Dienst in DSM prüfen.',1219:'Windows ist am selben Server bereits mit einem anderen Konto angemeldet. Bestehende Anmeldung verwenden oder die andere Verbindung in Windows trennen.',1223:'Verbindung durch den Benutzer abgebrochen. Bei Bedarf erneut verbinden.',2401:'Es sind noch Dateien oder Fenster geöffnet.',2250:'Keine Verbindung mit diesem Namen.'}
+# Windows error codes and their messages; each is translated when it is shown.
+ERRORS={
+    5:lambda:WindowsShareTexts.tr("Access denied. Check the folder permissions in File Station."),
+    53:lambda:WindowsShareTexts.tr("NAS not found. Connect in the home network or through a VPN; check DSM → Control Panel → File Services → SMB."),
+    67:lambda:WindowsShareTexts.tr("Folder not found. Check the share name and the SMB service in DSM."),
+    1219:lambda:WindowsShareTexts.tr("Windows is already signed in to the same server with another account. Use the existing sign-in or disconnect the other connection in Windows."),
+    1223:lambda:WindowsShareTexts.tr("Connection cancelled by the user. Connect again if needed."),
+    2401:lambda:WindowsShareTexts.tr("Files or windows are still open."),
+    2250:lambda:WindowsShareTexts.tr("No connection with this name."),
+}
 
 @dataclass(frozen=True)
 class Connection:
@@ -59,10 +78,18 @@ def connect_flags(local, interactive, retry=False):
 
 def missing_credentials_text(server='', account=''):
     """Runde nach 0461b (12): Beide Wege gescheitert (Windows-Anmeldedaten und Kennwort der App)."""
-    where = f'für {server} ' if server else ''
-    whom = f'für {account} ' if account else ''
-    return (f'Windows hat {where}keine Anmeldedaten gespeichert, und in der App ist {whom}kein Kennwort gespeichert. '
-            'Die Freigabe einmal im Explorer mit „Anmeldedaten speichern“ verbinden oder in der App „Kennwort merken“ wählen.')
+    if server and account:
+        #: %1 server name, %2 account name.
+        text = WindowsShareTexts.tr("Windows has no saved credentials for %1, and the app has no saved password for %2. Connect the share once in Explorer with “Remember my credentials” or choose “Remember password” in the app.")
+    elif server:
+        #: %1 server name.
+        text = WindowsShareTexts.tr("Windows has no saved credentials for %1, and the app has no saved password. Connect the share once in Explorer with “Remember my credentials” or choose “Remember password” in the app.")
+    elif account:
+        #: %2 account name.
+        text = WindowsShareTexts.tr("Windows has no saved credentials, and the app has no saved password for %2. Connect the share once in Explorer with “Remember my credentials” or choose “Remember password” in the app.")
+    else:
+        text = WindowsShareTexts.tr("Windows has no saved credentials, and the app has no saved password. Connect the share once in Explorer with “Remember my credentials” or choose “Remember password” in the app.")
+    return text.replace('%1', server).replace('%2', account)
 
 
 class MissingPassword(ConfigurationError):
@@ -72,11 +99,11 @@ class MissingPassword(ConfigurationError):
         self.username = username
         self.server = server
         if username:
-            text = (f'Für „{username}“ ist in der App kein Kennwort gespeichert, deshalb fragt Windows nicht nach. '
-                    'Beim Anmelden „Kennwort merken“ wählen oder die Freigabe einmal in Windows mit diesem Benutzer verbinden.')
+            #: %1 user name of the account.
+            text = lambda: WindowsShareTexts.tr("The app has no saved password for “%1”, so Windows does not ask. Choose “Remember password” when signing in or connect the share once in Windows with this user.").replace('%1', username)
         else:
             # Ohne Benutzer verbunden (Weg „windows“, 0461b, 9): kein leeres „Für „““.
-            text = missing_credentials_text(server)
+            text = lambda: missing_credentials_text(server)
         super().__init__(text)
 
 
@@ -89,7 +116,7 @@ class WindowsShares:
     def invalidate_sessions(cls):
         with cls._session_lock:cls._session_cache=None;cls._session_checked=0.;cls._session_generation+=1
     def _mpr(self):
-        if os.name!='nt':raise ConfigurationError('Windows-Netzwerkverbindungen sind nur unter Windows verfügbar.')
+        if os.name!='nt':raise ConfigurationError(lambda:WindowsShareTexts.tr("Windows network connections are only available on Windows."))
         return ctypes.WinDLL('mpr',use_last_error=True)
     def resolve(self,path):
         drive,rest=ntpath.splitdrive(path)
@@ -105,7 +132,7 @@ class WindowsShares:
         Ohne ``username`` nähme Windows die vorhandene Anmeldung des PCs. Das
         Kennwort bleibt in diesem Aufruf und erscheint in keinem Protokoll.
         """
-        if not share_root(remote):raise ConfigurationError('Eine UNC-Freigabe auswählen.')
+        if not share_root(remote):raise ConfigurationError(lambda:WindowsShareTexts.tr("Choose a UNC share."))
         if local:
             for previous in self.remembered_connections():
                 if previous.local.casefold()==local.casefold() and previous.remote.rstrip('\\').casefold()!=remote.rstrip('\\').casefold():
@@ -221,7 +248,7 @@ class WindowsShares:
                     code=mpr.WNetEnumResourceW(handle,ctypes.byref(count),buffer,ctypes.byref(size))
                     if code!=234:break
                     capacity=int(size.value)
-                    if capacity>1024*1024:raise ConfigurationError('Windows-Verbindungsliste ist zu groß.')
+                    if capacity>1024*1024:raise ConfigurationError(lambda:WindowsShareTexts.tr("The list of Windows connections is too large."))
                 if code==259:break
                 if code:raise WindowsShareError(code)
                 entries=ctypes.cast(buffer,ctypes.POINTER(Resource))
@@ -232,30 +259,63 @@ class WindowsShares:
         return tuple(rows)
 
     def occupied_letters(self,connections=()):
-        if os.name!='nt':return {row.local:'belegt · '+row.remote+(' (gemerkt)' if not row.connected else '') for row in connections if row.local}
+        if os.name!='nt':return occupied_descriptions(connections)
         mask=ctypes.windll.kernel32.GetLogicalDrives()
-        occupied={chr(value)+':':'belegt · Laufwerk dieses PCs' for value in range(ord('D'),ord('Z')+1) if mask&(1<<(value-ord('A')))}
-        for row in connections or self.native_connections():
-            if row.local:occupied[row.local.upper()]='belegt · '+row.remote+(' (gemerkt)' if not row.connected else '')
+        local=tuple(chr(value)+':' for value in range(ord('D'),ord('Z')+1) if mask&(1<<(value-ord('A'))))
         # QueryDosDevice covers SUBST even when a drive is not a network mapping.
+        subst={}
         for value in range(ord('D'),ord('Z')+1):
             letter=chr(value)+':'
             buffer=ctypes.create_unicode_buffer(32768)
             if ctypes.windll.kernel32.QueryDosDeviceW(ctypes.c_wchar_p(letter),buffer,len(buffer)) and buffer.value.startswith('\\??\\'):
-                occupied[letter]='belegt · '+buffer.value[4:]+' (SUBST)'
-        return occupied
+                subst[letter]=buffer.value[4:]
+        return occupied_descriptions(connections or self.native_connections(),local=local,subst=subst)
 
     def free_letters(self):
         occupied=self.occupied_letters()
         return tuple(chr(value)+':' for value in range(ord('Z'),ord('D')-1,-1) if chr(value)+':' not in occupied)
 
 
+def occupied_descriptions(connections=(),*,local=(),subst=None):
+    """Occupied drive letters: local drives of this PC, connections, then SUBST drives.
+
+    Values are data, made into text by ``occupied_text`` when a window shows them:
+    ``('local',)``, ``('connection', remote, remembered)`` or ``('subst', target)``.
+    """
+    occupied={letter:('local',) for letter in local}
+    for row in connections:
+        if row.local:occupied[row.local.upper()]=('connection',row.remote,not row.connected)
+    for letter,target in (subst or {}).items():occupied[letter]=('subst',target)
+    return occupied
+
+
+def occupied_text(value):
+    """Why a drive letter is occupied, in the interface language; other values pass unchanged."""
+    if not isinstance(value,tuple) or not value:return text_of(value)
+    if value[0]=='local':return WindowsShareTexts.tr("occupied · drive of this PC")
+    if value[0]=='subst':
+        #: %1 folder of a SUBST drive.
+        return WindowsShareTexts.tr("occupied · %1 (SUBST)").replace('%1',value[1])
+    if value[2]:
+        #: %1 network path of a remembered connection that is not connected.
+        return WindowsShareTexts.tr("occupied · %1 (remembered)").replace('%1',value[1])
+    #: %1 network path of the connection.
+    return WindowsShareTexts.tr("occupied · %1").replace('%1',value[1])
+
+
 class WindowsShareError(ConfigurationError):
     def __init__(self,code,letter=''):
         self.code=int(code)
-        text=ERRORS.get(self.code,'Windows konnte die Aktion nicht abschließen. Verbindung und Zugriffsrechte prüfen.')
-        if self.code==2401 and letter:text='Auf '+letter+' sind noch Dateien oder Fenster geöffnet.'
-        super().__init__(f'{text} (Windows-Fehler {self.code})')
+        code=self.code
+        def text():
+            if code==2401 and letter:
+                #: %1 drive letter.
+                message=WindowsShareTexts.tr("Files or windows are still open on %1.").replace('%1',letter)
+            elif code in ERRORS:message=ERRORS[code]()
+            else:message=WindowsShareTexts.tr("Windows could not complete the action. Check the connection and access rights.")
+            #: %1 message, %2 Windows error code.
+            return WindowsShareTexts.tr("%1 (Windows error %2)").replace('%2',str(code)).replace('%1',message)
+        super().__init__(text)
 
 
 def known_servers(address,confirmed=(),resolver=socket.getaddrinfo):
@@ -327,7 +387,10 @@ def connect_as_account(backend,remote,local,*,owner=0,username='',password=None,
         return remote,''
     except WindowsShareError as error:
         if error.code!=1219:raise
-    other=bound.get(server,'einem anderen Benutzer')
+    other=bound.get(server)
+    def signed_in_as():
+        #: Stands for the name of another account in “… is already signed in as another user”.
+        return other or WindowsShareTexts.tr("another user")
     for name in alternatives:
         name=name.casefold()
         if name==server or name in bound:continue
@@ -336,8 +399,11 @@ def connect_as_account(backend,remote,local,*,owner=0,username='',password=None,
         except WindowsShareError as error:
             if error.code==1219:continue
             raise
-        return candidate,f'Verbunden über „{name}“, weil „{server}“ schon als {other} angemeldet ist.'
-    raise ConfigurationError(f'Windows erlaubt je Servername nur eine Anmeldung; „{server}“ ist schon als {other} verbunden.')
+        # The note is shown by the window; it is translated there.
+        #: %1 server name used instead, %2 server name already in use, %3 account or “another user”.
+        return candidate,lambda:WindowsShareTexts.tr("Connected through “%1” because “%2” is already signed in as %3.").replace('%1',name).replace('%2',server).replace('%3',signed_in_as())
+    #: %1 server name, %2 account or “another user”.
+    raise ConfigurationError(lambda:WindowsShareTexts.tr("Windows allows only one sign-in per server name; “%1” is already connected as %2.").replace('%1',server).replace('%2',signed_in_as()))
 
 
 def related_mappings(config,remote,backend):
@@ -346,7 +412,7 @@ def related_mappings(config,remote,backend):
 
 
 def change_connection(backend,connection,local,*,server,owner=0):
-    if server_of(connection.remote)!=server.casefold():raise ConfigurationError('Diese Verbindung gehört zu einer anderen NAS.')
+    if server_of(connection.remote)!=server.casefold():raise ConfigurationError(lambda:WindowsShareTexts.tr("This connection belongs to another NAS."))
     backend.disconnect(connection)
     try:backend.connect(connection.remote,local,owner=owner)
     except Exception:

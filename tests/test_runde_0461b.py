@@ -297,11 +297,11 @@ class MissingCredentialsTextTests(unittest.TestCase):
         from document_search.drive.windows_shares import MissingPassword
 
         text = str(MissingPassword('', 'nas.example'))
-        self.assertNotIn('„“', text)
-        self.assertEqual(text, 'Windows hat für nas.example keine Anmeldedaten gespeichert, und in der App ist kein '
-                               'Kennwort gespeichert. Die Freigabe einmal im Explorer mit „Anmeldedaten speichern“ '
-                               'verbinden oder in der App „Kennwort merken“ wählen.')
-        self.assertIn('„synthetic“', str(MissingPassword('synthetic')))  # mit Benutzer wie Teil P3
+        self.assertNotIn('“”', text)
+        self.assertEqual(text, 'Windows has no saved credentials for nas.example, and the app has no saved password. '
+                               'Connect the share once in Explorer with “Remember my credentials” or choose '
+                               '“Remember password” in the app.')
+        self.assertIn('“synthetic”', str(MissingPassword('synthetic')))  # mit Benutzer wie Teil P3
 
     def test_windows_shares_names_the_server(self):
         from unittest.mock import Mock
@@ -314,4 +314,4 @@ class MissingCredentialsTextTests(unittest.TestCase):
                 patch.object(backend, 'remembered_connections', return_value=()), \
                 patch('document_search.diagnostics.event'), self.assertRaises(MissingPassword) as caught:
             backend.connect(r'\\Nas.Example\home', 'Z:', username='', password=None, interactive=False)
-        self.assertIn('für nas.example keine Anmeldedaten', str(caught.exception))
+        self.assertIn('no saved credentials for nas.example', str(caught.exception))

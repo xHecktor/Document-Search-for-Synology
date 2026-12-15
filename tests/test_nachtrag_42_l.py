@@ -204,7 +204,7 @@ class StorageSwitchTests(unittest.TestCase):
 
     def test_mapping_dialog_after_0451d(self):
         from document_search.testlauf_nachtrag_l import mapping_dialog_step
-        self.assertEqual(mapping_dialog_step()['knopf'], 'Verbinden (Laufwerk Y:) …')
+        self.assertEqual(mapping_dialog_step()['knopf'], 'Connect (drive Y:) …')
 
     def test_shares_tool_after_0451d(self):
         from document_search.testlauf_nachtrag_l import shares_tool_step

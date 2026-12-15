@@ -1,7 +1,7 @@
 """Qt worker tasks with cancellation and safe error messages."""
 
 import threading
-from PySide6.QtCore import QObject, QRunnable, Signal
+from PySide6.QtCore import QObject, QRunnable, Signal, Slot
 
 from ..errors import SearchError, SessionExpired
 from ..diagnostics import event, failure, REQUEST
@@ -15,12 +15,30 @@ class TaskEvents(QObject):
 TASK_EVENTS = TaskEvents()
 
 
+class WorkerTexts(QObject):
+    pass
+
+
 class TaskSignals(QObject):
     progress = Signal(int, str, object)
     completed = Signal(int, str, object)
     failed = Signal(int, str, str, bool)
     exception_raised = Signal(int, str, object)
     finished = Signal(int)
+    # The worker sends the error; ``failed`` carries its text, made in the thread of this object (the GUI).
+    error = Signal(int, str, object, bool)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.error.connect(self._fail)
+
+    @Slot(int, str, object, bool)
+    def _fail(self, identifier, kind, exc, expired):
+        if isinstance(exc, SearchError):
+            text = str(exc)
+        else:
+            text = WorkerTexts.tr("The action could not be completed. Check the settings and Windows access.")
+        self.failed.emit(identifier, kind, text, expired)
 
 
 class Task(QRunnable):
@@ -51,13 +69,13 @@ class Task(QRunnable):
             failure(self.kind, exc, request=self.identifier)
             self.signals.exception_raised.emit(self.identifier, self.kind, exc)
             if not self.cancelled.is_set():
-                self.signals.failed.emit(self.identifier, self.kind, str(exc), isinstance(exc, SessionExpired))
+                self.signals.error.emit(self.identifier, self.kind, exc, isinstance(exc, SessionExpired))
         except Exception as exc:
             if self.cancelled.is_set():return
             failure(self.kind, exc, request=self.identifier)
             self.signals.exception_raised.emit(self.identifier, self.kind, exc)
             if not self.cancelled.is_set():
-                self.signals.failed.emit(self.identifier, self.kind, "Die Aktion konnte nicht abgeschlossen werden. Einstellungen und Windows-Zugriff prüfen.", False)
+                self.signals.error.emit(self.identifier, self.kind, exc, False)
         finally:
             if self.kind!='storage_metadata_refresh':event("task_finish", kind=self.kind, request=self.identifier, cancelled=self.cancelled.is_set())
             REQUEST.reset(context)

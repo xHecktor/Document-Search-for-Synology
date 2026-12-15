@@ -166,7 +166,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                                            or self.active['aktion']=='nacharbeit_37_38'):
                     self.dialog_error=ConfigurationError('Unerwartete Öffnen-Rückfrage wurde abgebrochen.')
                 return
-            if title=='Adresse der NAS':
+            if dialog.property('question')=='nas_address':
                 self.extra.setdefault('adressfrage',[]).append(dict(adresse=dialog.message.text(),antwort='Später'))
                 dialog.buttons[MessageBox.StandardButton.Cancel].click()
                 return

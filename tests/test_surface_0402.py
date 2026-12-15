@@ -50,7 +50,7 @@ class Surface0402(unittest.TestCase):
         self.assertFalse(any(call.get('method') in ('create','delete') for call in self.backend.calls))
         for result in report['schritte']:
             values=result['messwerte']
-            self.assertEqual([c['name'] for c in values['spalten']],['NAS-Ordner','In Windows'])
+            self.assertEqual([c['name'] for c in values['spalten']],['NAS folder','In Windows'])
             self.assertTrue(all(c['vollstaendig_lesbar'] for c in values['spalten']),values)
             self.assertFalse(values['waagerechte_bildlaufleiste']);self.assertTrue(values['baum_waechst_mit'])
     def test_network_storage_waits_for_successful_probe_and_records_enabled_apply(self):
@@ -67,7 +67,7 @@ class Surface0402(unittest.TestCase):
         with patch.object(WindowsShares,'native_connections',return_value=(row,)),patch.object(WindowsShares,'sessions',side_effect=WindowsShareError(5)),patch('document_search.ui.mapping_dialog.path_available',side_effect=probe):
             code,report=self.run_steps([dict(aktion='oberflaeche',bereich='speicherort',nas_ordner='/home/Drive',zugriffsart='netzwerkfreigabe'),dict(aktion='oberflaeche',bereich='netzwerkfreigaben',nas_ordner='/home/Drive')])
         self.assertEqual(code,0,report);values=report['schritte'][0]['messwerte']
-        self.assertTrue(values['erreichbar']);self.assertTrue(values['uebernehmen_aktiv']);self.assertIn('Windows-Pfad erreichbar. Die NAS-Pfadzuordnung bitte selbst bestätigen.',values['texte'])
+        self.assertTrue(values['erreichbar']);self.assertTrue(values['uebernehmen_aktiv']);self.assertIn('Windows path reachable. Please confirm the NAS path mapping yourself.',values['texte'])
         self.assertFalse(report.get('oberflaechenfehler',[]));self.assertFalse(any(e['ausgefuehrt'] for e in report.get('externe_aktionen',[])))
     def test_wrapped_information_and_first_pdf_frame(self):
         pane=self.window.preview;self.window.preview_button.setChecked(True);pane.show()

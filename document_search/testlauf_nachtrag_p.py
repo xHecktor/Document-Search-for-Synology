@@ -127,9 +127,16 @@ def network_shares_accounts_step():
         if password != 'kennwort-b':
             raise AssertionError('Verbinden muss das Kennwort des gewählten Kontos verwenden.')
         # Runde nach 0460g (5e): Zustand ohne Pfad, der Name steht gedämpft daneben.
-        if first_address != '192.0.2.10' or first_state != ('In Windows: nicht verbunden', '„Verbinden“ nutzt 192.0.2.10'):
+        # Task 43 D3: expected texts in the interface language.
+        from .ui.network_share_state import NetworkShareStateTexts
+        from .ui.network_shares_dialog import NetworkSharesTexts
+        from .ui.result_filter_labels import fill
+        state = NetworkSharesTexts.tr("In Windows: %1")
+        if first_address != '192.0.2.10' or first_state != (
+                fill(state, NetworkSharesTexts.tr("not connected")), fill(NetworkShareStateTexts.tr("“Connect” uses %1"), '192.0.2.10')):
             raise AssertionError(f'Vorauswahl unter dem ersten Konto: {first_address!r}, {first_state!r}')
-        if second_address != 'nas.example.invalid' or second_state != ('In Windows: verbunden über Z:', 'an nas.example.invalid als Konto B'):
+        if second_address != 'nas.example.invalid' or second_state != (
+                fill(state, fill(NetworkShareStateTexts.tr("connected through %1"), 'Z:')), fill(NetworkShareStateTexts.tr("to %1 as %2"), 'nas.example.invalid', 'Konto B')):
             raise AssertionError(f'Vorauswahl unter Konto B: {second_address!r}, {second_state!r}')
         index = dialog.address.findData('nas.example.invalid')
         dialog.account_choice.setCurrentIndex(dialog.account_choice.findData(first))
@@ -191,7 +198,10 @@ def connect_without_password_step():
     events = [record for record in records if record.get('event') == 'share_connect']
     if not events or any('password' not in record or 'interactive' not in record for record in events):
         raise AssertionError(f'share_connect ohne Feld password/interactive: {events}')
-    if 'kein Kennwort gespeichert' not in message:
+    from .drive.windows_shares import WindowsShareTexts
+    from .ui.result_filter_labels import fill
+    expected = fill(WindowsShareTexts.tr("The app has no saved password for “%1”, so Windows does not ask. Choose “Remember password” when signing in or connect the share once in Windows with this user."), 'synthetic-b')
+    if message != expected:
         raise AssertionError(f'Meldung unklar: {message}')
     return {'ohne_kennwort': message, 'versuche_ohne_kennwort': len(without), 'ereignisse': len(events)}
 
