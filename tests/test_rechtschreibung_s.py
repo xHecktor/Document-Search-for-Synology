@@ -448,18 +448,18 @@ class ProgramsPageTests(unittest.TestCase):
                                                       'fr': state('wartet'), 'it': state('wartet')})
         flow = SimpleNamespace(wordlist_setup=lambda: SimpleNamespace(running=lambda: True))
         self.assertEqual(spelling_row('wordlists', dictionary, flow),
-                         ['Wortlisten (FrequencyWords)', '2 von 5 Sprachen', 'Stand 2018', 'Wird eingerichtet'])
-        self.assertEqual(wordlist_state_text(state('baut', prozent=60.0)), 'Wird aufgebaut … 60 %')
-        self.assertTrue(wordlist_state_text(state('bereit', groesse=94 * 2**20)).startswith('Bereit · '))
-        self.assertEqual(wordlist_state_text(state('wartet')), 'Wartet')
+                         ['Word lists (FrequencyWords)', '2 of 5 language(s)', 'As of 2018', 'setting_up'])
+        self.assertEqual(wordlist_state_text(state('baut', prozent=60.0)), 'Building … 60 %')
+        self.assertTrue(wordlist_state_text(state('bereit', groesse=94 * 2**20)).startswith('Ready · '))
+        self.assertEqual(wordlist_state_text(state('wartet')), 'Waiting')
         done = SimpleNamespace(wordlist_states={'de': state('bereit')})
         idle = SimpleNamespace(wordlist_setup=lambda: None)
-        self.assertEqual(spelling_row('wordlists', done, idle)[3], 'Bereit')
+        self.assertEqual(spelling_row('wordlists', done, idle)[3], 'ready')
         failed = SimpleNamespace(wordlist_states={'de': state('fehler', meldung='x')})
-        self.assertEqual(spelling_row('wordlists', failed, idle)[3], 'Fehler')
+        self.assertEqual(spelling_row('wordlists', failed, idle)[3], 'error')
         row = spelling_row('hunspell', done, idle)
-        self.assertTrue(row[0].startswith('Rechtschreibung (Hunspell, '))
-        self.assertEqual(row[3], 'Bereit' if hunspell.library() is not None else 'Nicht gefunden')
+        self.assertTrue(row[0].startswith('Spelling (Hunspell, '))
+        self.assertEqual(row[3], 'ready' if hunspell.library() is not None else 'not_found')
 
 
 class TestlaufTests(unittest.TestCase):

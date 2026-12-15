@@ -577,7 +577,7 @@ class UiTests(unittest.TestCase):
                 dialog.components.table.setCurrentCell(dialog.components.keys.index(key),0)
                 dialog.components.refresh()
                 button = dialog.components.function
-                self.assertEqual(button.text(), "Erneut prüfen")
+                self.assertEqual(button.text(), "Check again")
                 QTest.mouseClick(button, Qt.MouseButton.LeftButton)
                 check.assert_called_once_with(key)
                 request.assert_not_called()
@@ -593,7 +593,7 @@ class UiTests(unittest.TestCase):
                     dialog.components.table.setCurrentCell(dialog.components.keys.index(identifier),0)
                     self.app.processEvents()
                     button = dialog.components.primary_action
-                    self.assertEqual(button.text(), "Installieren")
+                    self.assertEqual(button.text(), "Install")
                     self.assertTrue(button.isEnabled())
                     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
                 self.assertEqual(

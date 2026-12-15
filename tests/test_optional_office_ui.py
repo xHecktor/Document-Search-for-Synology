@@ -2,6 +2,7 @@
 from dataclasses import replace
 from pathlib import Path
 import threading
+from document_search.tool_states import has_status
 import time
 import unittest
 from unittest.mock import patch
@@ -121,7 +122,7 @@ class OptionalToolUiTests(unittest.TestCase):
             question.assert_not_called()
         self.assertEqual(self.prepare_calls,0)
         self.assertFalse(self.executed.is_set())
-        self.assertIn('abgebrochen',w.tool_updates.states['libreoffice'].status.casefold())
+        self.assertTrue(has_status(w.tool_updates.states['libreoffice'],'check_cancelled'))
 
     def test_draft_office_probe_does_not_replace_active_catalog_path(self):
         from document_search.ui.dialogs import SettingsDialog

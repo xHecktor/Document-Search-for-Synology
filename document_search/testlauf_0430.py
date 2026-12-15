@@ -453,7 +453,7 @@ def dictionary_programs_step(runner):
             runner.surface_dialogs.discard(settings)
             office_row = synthetic_table.keys.index('office-dictionaries')
             office_installed = synthetic_table.table.item(office_row, 1).text()
-            if office_installed != '4 Sprachen':
+            if office_installed != ComponentTableTexts.tr('%n language(s)', '', 4):
                 raise AssertionError('LibreOffice muss die Zahl der Synonymsprachen anzeigen.')
             runner.extra['libreoffice_installiert'] = office_installed
             # Dictionary pairs by their keys; the shown names follow the interface language (task 43 D1).
