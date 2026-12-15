@@ -62,6 +62,8 @@ WINDOWS = {'QDialog', 'QMainWindow'}
 # Fundstellen, die keine Darstellung sind (Datei -> Regel -> Anzahl).
 ALLOWED = {
     'document_search/drive/api.py': {'hex': 1},  # Ersatzfarbe eines Synology-Labels (Datenwert)
+    # Erfundene Farben der Drive-Kennzeichnungen im Textabzug (Datenwerte, Auftrag 43 D1).
+    'document_search/testlauf_search_condition_texts.py': {'hex': 2},
     # Meldung im Testlauf-Bericht, nennt den Knopf der Karte (Webseite); kein Qt-Text.
     'document_search/testlauf_photo_map.py': {'glyph': 1},
 }

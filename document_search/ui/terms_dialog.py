@@ -3,7 +3,7 @@
 Auftrag 44 B (Entwurf 0510b, Ansicht A): links Wörter aller Sprachen mit Sprache je Zeile und Filter
 „Sprache“; rechts die Gruppen des Menüs am Wort (``search/term_groups.py``) in fester Folge, die
 Reihenfolge in der Gruppe ist der Rang; unten alle Quellen mit „Wörterbücher verwalten …“."""
-from PySide6.QtCore import Qt,QAbstractListModel,QModelIndex,QSortFilterProxyModel,Signal,QSize,QRectF
+from PySide6.QtCore import QObject,Qt,QAbstractListModel,QModelIndex,QSortFilterProxyModel,Signal,QSize,QRectF
 from PySide6.QtGui import QFont,QPen
 from PySide6.QtWidgets import QDialog, QWidget, QVBoxLayout, QHBoxLayout, QStyledItemDelegate, QStyleOptionViewItem, QStyle, QTableWidgetItem, QMenu, QSizePolicy
 from document_search.ui.message_dialog import MessageBox
@@ -15,17 +15,47 @@ from ..search.term_groups import moved, source_summary, term_groups, word_langua
 
 TERM_ROLE = int(Qt.ItemDataRole.UserRole) + 1
 KIND_ROLE = int(Qt.ItemDataRole.UserRole) + 2
-STATES = {'wird gesucht': 'ready', 'in Reserve': 'warning', 'ausgeschlossen': 'neutral'}
-DESCRIPTION = ('Häkchen gesetzt: für die Suche zugelassen. Die Reihenfolge der Gruppen und in jeder Gruppe bestimmt, '
-               'welche Begriffe gesucht werden; weitere bleiben in Reserve. Verschieben mit Rechtsklick.')
+# Role of the state cell with the state id (``STATES``), independent of the interface language.
+STATE_ID_ROLE = int(Qt.ItemDataRole.UserRole) + 3
+
+
+class TermsDialogTexts(QObject):
+ pass
+
+
+# State of a term: id -> kit state of the cell.
+STATES = {'searched': 'ready', 'reserve': 'warning', 'excluded': 'neutral'}
+# Labels of the states; called when shown.
+STATE_LABELS = {
+ 'searched': lambda: TermsDialogTexts.tr('searched'),
+ #: State of a term that is allowed but not searched, because enough other terms are searched.
+ 'reserve': lambda: TermsDialogTexts.tr('in reserve'),
+ 'excluded': lambda: TermsDialogTexts.tr('excluded'),
+}
+
+
+def description():
+ return TermsDialogTexts.tr('Checked: allowed for the search. The order of the groups and within each group decides which terms are searched; the others stay in reserve. Move with a right click.')
+
+
+def own_badge():
+ """Badge of a word the user added."""
+ return TermsDialogTexts.tr('own word')
+
+
+def edited_badge():
+ """Badge of a dictionary word the user changed."""
+ return TermsDialogTexts.tr('edited')
 
 
 def language_label(code):
  """Name der Sprache; je Code einmal ermittelt (Nacharbeit 7: ``QLocale`` je Wort hielt beim Öffnen die GIL)."""
- label=_LANGUAGE_LABELS.get(code)
+ from PySide6.QtCore import QCoreApplication
+ key=(code,getattr(QCoreApplication.instance(),'_sds_language',None))  # one entry per interface language
+ label=_LANGUAGE_LABELS.get(key)
  if label is None:
   from ..search.term_groups import _language_name
-  label=_LANGUAGE_LABELS[code]=_language_name(code)
+  label=_LANGUAGE_LABELS[key]=_language_name(code)
  return label
 
 _LANGUAGE_LABELS={}
@@ -67,7 +97,8 @@ def ranked_hits(words,names,needle):
  return tuple(chain(starts,compress(named,map(not_,front)),compress(words,map(not_,inside))))
 
 def word_summary(entry,dictionary,word):
- changes=[f'{len(entry[key])} {label}' for key,label in (('added','hinzugefügt'),('excluded','ausgeschlossen')) if entry[key]]
+ labels={'added':lambda count:TermsDialogTexts.tr('%n added','',count),'excluded':lambda count:TermsDialogTexts.tr('%n excluded','',count)}
+ changes=[labels[key](len(entry[key])) for key in ('added','excluded') if entry[key]]
  return ' · '.join(changes) if changes else ', '.join(dictionary.lookup.get(word,())[:4])
 
 class DictionaryModel(QAbstractListModel):
@@ -211,7 +242,7 @@ class DictionaryModel(QAbstractListModel):
  def badges(self,word):
   """Pillen rechts: Sprache(n), dazu „eigenes Wort“ oder „bearbeitet“ (Entwurf 0510b, Legende 1)."""
   entry=self.store.entry(word)
-  badge='eigenes Wort' if word in self.store.own_words else 'bearbeitet' if entry['added'] or entry['excluded'] else ''
+  badge=own_badge() if word in self.store.own_words else edited_badge() if entry['added'] or entry['excluded'] else ''
   return (*(language_label(code) for code in self.word_languages(word)),*((badge,) if badge else ()))
 
 class WordDelegate(QStyledItemDelegate):
@@ -224,7 +255,7 @@ class WordDelegate(QStyledItemDelegate):
   right=option.rect.right()-8;widths=[metrics.horizontalAdvance(badge)+16 for badge in badges]
   for badge,width in reversed(tuple(zip(badges,widths))):
    rect=QRectF(right-width,option.rect.center().y()-11,width,22);right-=width+6
-   language=badge not in ('eigenes Wort','bearbeitet')
+   language=badge not in (own_badge(),edited_badge())
    painter.setPen(QPen(color(opt.widget,'border')));painter.setBrush(color(opt.widget,'card'));painter.drawRoundedRect(rect,10,10)
    painter.setPen(color(opt.widget,'muted' if language else 'warning' if own else 'selection_line'));painter.drawText(rect,Qt.AlignmentFlag.AlignCenter,badge)
   width=right-left-4;font=QFont(option.font);font.setBold(changed or own);painter.setFont(font);painter.setPen(color(opt.widget,'text'));painter.drawText(left,top+metrics.ascent(),metrics.elidedText(name,Qt.TextElideMode.ElideRight,width))
@@ -241,37 +272,37 @@ class TermsDialog(QDialog):
   self._painted = False
   self._pending_selection = ''
   self.groups=[];self.ordered_terms=[]
-  self.setWindowTitle('Ähnliche Begriffe verwalten');self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint,True);self.setMinimumSize(1000,640);self.resize(1100,720)
+  self.setWindowTitle(TermsDialogTexts.tr('Manage similar terms'));self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint,True);self.setMinimumSize(1000,640);self.resize(1100,720)
   layout=QVBoxLayout(self);layout.setContentsMargins(16,16,16,16);layout.setSpacing(12);split=Splitter(key='terms-manager');self.splitter=split;layout.addWidget(split,1)
-  left=Section('Suchwörter');left.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Expanding);left.setMinimumWidth(340);column=left.content;split.addWidget(left)
+  left=Section(TermsDialogTexts.tr('Search words'));left.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Expanding);left.setMinimumWidth(340);column=left.content;split.addWidget(left)
   # Befund 2 (09.12.): Umschalter und Filter „Sprache“ je in eigener Zeile, keine gekürzten Beschriftungen.
-  self.filter=SegmentedGroup(('Alle','Bearbeitet','Eigene'));column.addWidget(self.filter)
-  self.language=Choice((('Sprache: Alle',''),));column.addWidget(self.language)
-  self.search=TextField();self.search.setPlaceholderText('Suchwort oder Begriff suchen');column.addWidget(self.search)
+  self.filter=SegmentedGroup((TermsDialogTexts.tr('All'),TermsDialogTexts.tr('Edited'),TermsDialogTexts.tr('Own')));column.addWidget(self.filter)
+  self.language=Choice(((TermsDialogTexts.tr('Language: All'),''),));column.addWidget(self.language)
+  self.search=TextField();self.search.setPlaceholderText(TermsDialogTexts.tr('Search for a search word or term'));column.addWidget(self.search)
   self.model=DictionaryModel(dictionary,store,self,deferred=self._defer_index);self.list=List()
   # Runde 4 (1): die Liste sieht das Modell über einen Proxy (ohne Filter, ohne Sortierung, gleiche Zeilen). Er
   # hält die Zeilenzahl in C++; sonst fragte die Ansicht beim Auslegen nachgeladener Zeilen je Zeile mehrmals
   # ``rowCount`` in Python (Sprung zu Zeile 95.000: 381.000 Aufrufe, 350 ms hier, 1 bis 3,6 s beim Anwender).
   self.rows_view=QSortFilterProxyModel(self);self.rows_view.setSourceModel(self.model);self.list.setModel(self.rows_view);self.list.setItemDelegate(WordDelegate(self.list));self.list.setUniformItemSizes(True);column.addWidget(self.list,1)
-  add=QHBoxLayout();self.new_word=TextField();self.new_word.setPlaceholderText('Neues Suchwort');add.addWidget(self.new_word);button=Button('Hinzufügen');button.clicked.connect(self.add_word);add.addWidget(button);column.addLayout(add);self.new_word.returnPressed.connect(self.add_word)
+  add=QHBoxLayout();self.new_word=TextField();self.new_word.setPlaceholderText(TermsDialogTexts.tr('New search word'));add.addWidget(self.new_word);button=Button(TermsDialogTexts.tr('Add'));button.clicked.connect(self.add_word);add.addWidget(button);column.addLayout(add);self.new_word.returnPressed.connect(self.add_word)
   self.word_notice=Hint('');column.addWidget(self.word_notice)
-  right=Section('Begriffe');right.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Expanding);right.setMinimumWidth(620);column=right.content;split.addWidget(right);split.setStretchFactor(0,0);split.setStretchFactor(1,1);split.setSizes([340,720])
+  right=Section(TermsDialogTexts.tr('Terms'));right.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Expanding);right.setMinimumWidth(620);column=right.content;split.addWidget(right);split.setStretchFactor(0,0);split.setStretchFactor(1,1);split.setSizes([340,720])
   self.heading=Heading('');column.addWidget(self.heading);self.state=StatusLine();self.state.setVisible(False);column.addWidget(self.state)
   # Auftrag 44 S, Punkt 3 (09.12.): ohne gewähltes Wort ein Hinweis statt der leeren Tabelle.
-  self.no_word=EmptyState('Links ein Suchwort wählen','Rechts erscheinen dann seine Begriffe, nach Gruppen geordnet.');column.addWidget(self.no_word,1)
+  self.no_word=EmptyState(TermsDialogTexts.tr('Choose a search word on the left'),TermsDialogTexts.tr('Its terms then appear on the right, ordered by groups.'));column.addWidget(self.no_word,1)
   self.term_area=QWidget();self.term_area.setVisible(False);terms=QVBoxLayout(self.term_area);terms.setContentsMargins(0,0,0,0);terms.setSpacing(column.spacing());column.addWidget(self.term_area,1);outer=column;column=terms
-  self.description=Hint(DESCRIPTION);column.addWidget(self.description)
-  self.table=TableWidget(0,3,fill=0,fill_min=240,caps={2:140},align={1:'right'},key='related-groups');self.table.setHorizontalHeaderLabels(['Begriff','Treffer zuletzt','Zustand']);column.addWidget(self.table,1)
+  self.description=Hint(description());column.addWidget(self.description)
+  self.table=TableWidget(0,3,fill=0,fill_min=240,caps={2:140},align={1:'right'},key='related-groups');self.table.setHorizontalHeaderLabels([TermsDialogTexts.tr('Term'),TermsDialogTexts.tr('Last hits'),TermsDialogTexts.tr('State')]);column.addWidget(self.table,1)
   self.table.itemChanged.connect(self.term_changed);self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu);self.table.customContextMenuRequested.connect(self.term_menu)
-  add=QHBoxLayout();add.addWidget(Hint('Begriff hinzufügen'));self.new_term=TextField();self.new_term.setPlaceholderText('z. B. Ferienwohnung');self.new_term.setFixedWidth(320);add.addWidget(self.new_term);button=Button('Hinzufügen');button.clicked.connect(self.add_term);add.addWidget(button);add.addStretch(1);column.addLayout(add);self.new_term.returnPressed.connect(self.add_term)
+  add=QHBoxLayout();add.addWidget(Hint(TermsDialogTexts.tr('Add term')));self.new_term=TextField();self.new_term.setPlaceholderText(TermsDialogTexts.tr('e.g. holiday flat'));self.new_term.setFixedWidth(320);add.addWidget(self.new_term);button=Button(TermsDialogTexts.tr('Add'));button.clicked.connect(self.add_term);add.addWidget(button);add.addStretch(1);column.addLayout(add);self.new_term.returnPressed.connect(self.add_term)
   self.term_notice=Hint('');column.addWidget(self.term_notice);column=outer
   # Befund 3 (09.12.): Quellen in einer Zeile über die ganze Breite, „Wörterbücher verwalten …“ am Ende.
   sources=QHBoxLayout();self.dictionary_note=Hint(source_summary(dictionary));sources.addWidget(self.dictionary_note,1)
-  self.manage_link=Link('Wörterbücher verwalten …');self.manage_link.clicked.connect(self.manage_dictionaries);sources.addWidget(self.manage_link);layout.addLayout(sources)
+  self.manage_link=Link(TermsDialogTexts.tr('Manage dictionaries …'));self.manage_link.clicked.connect(self.manage_dictionaries);sources.addWidget(self.manage_link);layout.addLayout(sources)
   self.reset_word=Button('');self.reset_word.clicked.connect(self.reset_current);self.reset_word.setVisible(False)
-  reset=Button('Alle Änderungen zurücksetzen …');reset.clicked.connect(self.reset_all)
-  search=Button('Mit diesem Suchwort suchen',primary=True);search.clicked.connect(lambda:(self.search_requested.emit(self.display_word()),self.accept()))
-  close=Button('Schließen');close.clicked.connect(self.reject);bottom=ButtonRow([reset,self.reset_word,close,search]);layout.addWidget(bottom)
+  reset=Button(TermsDialogTexts.tr('Reset all changes …'));reset.clicked.connect(self.reset_all)
+  search=Button(TermsDialogTexts.tr('Search with this search word'),primary=True);search.clicked.connect(lambda:(self.search_requested.emit(self.display_word()),self.accept()))
+  close=Button(TermsDialogTexts.tr('Close'));close.clicked.connect(self.reject);bottom=ButtonRow([reset,self.reset_word,close,search]);layout.addWidget(bottom)
   # Nacharbeit 7: Tippen gebündelt, gefiltert wird nach einer kurzen Pause (``FILTER_DELAY_MS``).
   from PySide6.QtCore import QTimer
   self.filter_timer=QTimer(self);self.filter_timer.setSingleShot(True);self.filter_timer.setInterval(FILTER_DELAY_MS);self.filter_timer.timeout.connect(self.typed_filter)
@@ -392,7 +423,10 @@ class TermsDialog(QDialog):
   else:self.select('')
  def count_tabs(self):
   """Reiter immer mit Zahl, auch bevor die Wortliste geladen ist (Auftrag 44 S, Punkt 3)."""
-  self.filter.setItemText(1,f'Bearbeitet ({len(self.store.entries)})');self.filter.setItemText(2,f'Eigene ({len(self.store.own_words)})')
+  #: Filter tab with the number of edited words.
+  self.filter.setItemText(1,TermsDialogTexts.tr('Edited (%1)').replace('%1',str(len(self.store.entries))))
+  #: Filter tab with the number of own words.
+  self.filter.setItemText(2,TermsDialogTexts.tr('Own (%1)').replace('%1',str(len(self.store.own_words))))
  def fill_languages(self):
   """Filter „Sprache“: Alle und die Sprachen der Wortliste; die Wahl bleibt, solange es die Sprache gibt."""
   codes=self.model.language_codes();current=self.language_filter()
@@ -400,7 +434,7 @@ class TermsDialog(QDialog):
   self.language.blockSignals(True)
   try:
    while self.language.count()>1:self.language.removeItem(1)
-   for code in codes:self.language.addItem(f'Sprache: {language_label(code)}',code)
+   for code in codes:self.language.addItem(TermsDialogTexts.tr('Language: %1').replace('%1',language_label(code)),code)
    self.language.setCurrentIndex(max(0,self.language.findData(current)) if current else 0)
   finally:self.language.blockSignals(False)
  def word_key(self,word):
@@ -451,7 +485,8 @@ class TermsDialog(QDialog):
   self.table.clearContents();self.table.clearSpans();self.table.setRowCount(len(groups)+len(self.ordered_terms))
   counts={state:0 for state in STATES};row=0
   for group in groups:
-   detail=f'{len(group.terms)}'+(f' · Bedeutung {group.number}' if group.number else '')
+   #: Number of terms and number of the meaning in a group row.
+   detail=(TermsDialogTexts.tr('%1 · Meaning %2').replace('%2',str(group.number)) if group.number else '%1').replace('%1',str(len(group.terms)))
    self.table.set_group_row(row,group.title,detail).setData(KIND_ROLE,group.kind);row+=1
    for term in group.terms:
     catalog=group.kind in ('meaning','translation')
@@ -461,28 +496,30 @@ class TermsDialog(QDialog):
     else:
      selected=term.casefold() not in excluded and (not catalog or self.dictionary.initially_checked(
       word,term,self.store,translation=group.kind=='translation',data=data))
-    state='wird gesucht' if term.casefold() in searched else 'in Reserve' if term.casefold() not in excluded else 'ausgeschlossen'
+    state='searched' if term.casefold() in searched else 'reserve' if term.casefold() not in excluded else 'excluded'
     counts[state]+=1
     score=str(self.store.score(word,term)) if self.store.has_score(word,term) else '–'
-    for column,value in enumerate((term,score,state)):
+    for column,value in enumerate((term,score,STATE_LABELS[state]())):
      cell=QTableWidgetItem(value);cell.setFlags(Qt.ItemFlag.ItemIsEnabled|Qt.ItemFlag.ItemIsSelectable)
      if column==0:
       cell.setFlags(cell.flags()|Qt.ItemFlag.ItemIsUserCheckable);cell.setCheckState(Qt.CheckState.Checked if selected else Qt.CheckState.Unchecked)
       cell.setData(TERM_ROLE,term);cell.setData(KIND_ROLE,group.kind)
       font=cell.font();font.setBold(group.kind=='own');font.setStrikeOut(not selected);cell.setFont(font)
-     if column==2:cell.setData(STATE_ROLE,STATES[state])
+     if column==2:cell.setData(STATE_ROLE,STATES[state]);cell.setData(STATE_ID_ROLE,state)
      self.table.setItem(row,column,cell)
     row+=1
-  self.state.set_state('ready',f'{counts["wird gesucht"]} werden gesucht',f'{counts["in Reserve"]} in Reserve · {counts["ausgeschlossen"]} ausgeschlossen')
+  self.state.set_state('ready',TermsDialogTexts.tr('%n searched','',counts['searched']),
+   #: %1 terms in reserve, %2 excluded terms.
+   TermsDialogTexts.tr('%1 in reserve · %2 excluded').replace('%1',str(counts['reserve'])).replace('%2',str(counts['excluded'])))
   # Befund 4: ohne Wort kein einzelner Punkt; Befund 5: Spalten sofort nach dem Inhalt, „Begriff“ füllt den Rest.
   self.state.setVisible(bool(word));self.heading.setVisible(bool(word));self.term_area.setVisible(bool(word));self.no_word.setVisible(not word)
   columns=self.table.column_layout()
   if columns.user_sized:columns.structure_changed()
   else:columns.fit()
   # Nacharbeit 7 (Entwurf 0510b): „„Wort“ zurücksetzen“ steht bei jedem gewählten Wort, ohne Änderung gesperrt.
-  self.reset_word.setText('Suchwort entfernen' if word in self.store.own_words else f'„{self.display_word()}“ zurücksetzen');self.reset_word.setVisible(bool(word))
+  self.reset_word.setText(TermsDialogTexts.tr('Remove search word') if word in self.store.own_words else TermsDialogTexts.tr('Reset “%1”').replace('%1',self.display_word()));self.reset_word.setVisible(bool(word))
   from .theme import set_enabled
-  set_enabled(self.reset_word,word in self.store.entries or word in self.store.own_words,'Für dieses Suchwort gibt es keine Änderungen.')
+  set_enabled(self.reset_word,word in self.store.entries or word in self.store.own_words,TermsDialogTexts.tr('There are no changes for this search word.'))
   self.filling=False
  def term_at(self,row):
   """``(Begriff, Gruppenart)`` einer Begriffszeile, sonst ``('', '')`` (Gruppenzeile, leer)."""
@@ -509,20 +546,20 @@ class TermsDialog(QDialog):
   term,kind=self.term_at(row)
   if not term:return None
   menu=QMenu(self)
-  for label,delta,top in (('Nach oben',-1,False),('Nach unten',1,False),('An den Anfang der Gruppe',None,True)):
+  for label,delta,top in ((TermsDialogTexts.tr('Move up'),-1,False),(TermsDialogTexts.tr('Move down'),1,False),(TermsDialogTexts.tr('Move to the start of the group'),None,True)):
    action=menu.addAction(label);action.setEnabled(moved(self.groups,term,delta,top=top) is not None)
    action.triggered.connect(lambda checked=False,delta=delta,top=top:self.move_term(term,delta,top=top))
   if kind=='own':
-   menu.addSeparator();menu.addAction('Entfernen').triggered.connect(lambda checked=False:self.store.remove_term(self.current_word,term))
+   menu.addSeparator();menu.addAction(TermsDialogTexts.tr('Remove')).triggered.connect(lambda checked=False:self.store.remove_term(self.current_word,term))
   return menu
  def move_term(self,term,delta=None,*,top=False):
   order=moved(self.groups,term,delta,top=top)
   if order is not None:self.store.reorder(self.current_word,order)
  def add_word(self):
   word=self.new_word.text().strip();key=word.casefold()
-  if not valid_word(word):self.word_notice.setText('Bitte ein einzelnes Suchwort eingeben.');return
+  if not valid_word(word):self.word_notice.setText(TermsDialogTexts.tr('Please enter a single search word.'));return
   if key not in self.dictionary.lookup and key not in self.model.languages and key not in self.store.own_words and key not in self.store.entries:self.store.add_word(word)
-  else:self.word_notice.setText('Suchwort bereits vorhanden; ausgewählt.')
+  else:self.word_notice.setText(TermsDialogTexts.tr('Search word already exists; selected.'))
   self.show_all();self.refilter()
   self._pending_selection=''
   if key in self.model.rows:self.list.setCurrentIndex(self.view_index(self.model.row_index(key)))
@@ -532,12 +569,12 @@ class TermsDialog(QDialog):
   existing={value.casefold() for value in self.ordered_terms}
   import re
   valid_term=len(term)<=80 and bool(re.fullmatch(r'[^\W_]+(?:[ -][^\W_]+)*',term)) and word_operator(term) is None
-  if not word or not valid_term or term.casefold()==word or term.casefold() in existing:self.term_notice.setText('Bitte einen neuen Begriff eingeben; keine Doppel und nicht das Suchwort selbst.');return
+  if not word or not valid_term or term.casefold()==word or term.casefold() in existing:self.term_notice.setText(TermsDialogTexts.tr('Please enter a new term; no duplicates and not the search word itself.'));return
   self.store.add(word,term);self.new_term.clear();self.term_notice.clear()
  def confirmed(self,title,text):return MessageBox.question(self,title,text,MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)==MessageBox.StandardButton.Yes
  def reset_current(self):
   if self.current_word in self.store.own_words:
-   if self.confirmed('Suchwort entfernen','Eigenes Suchwort und seine Änderungen entfernen?'):self.store.remove_word(self.current_word)
+   if self.confirmed(TermsDialogTexts.tr('Remove search word'),TermsDialogTexts.tr('Remove your own search word and its changes?')):self.store.remove_word(self.current_word)
   else:self.store.reset(self.current_word)
  def reset_all(self):
-  if self.confirmed('Änderungen zurücksetzen','Alle eigenen Wörter und Änderungen zurücksetzen?'):self.store.reset()
+  if self.confirmed(TermsDialogTexts.tr('Reset changes'),TermsDialogTexts.tr('Reset all your own words and changes?')):self.store.reset()

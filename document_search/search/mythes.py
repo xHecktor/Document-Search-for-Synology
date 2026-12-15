@@ -170,23 +170,41 @@ class MyThes:
         return ''
 
 
+from PySide6.QtCore import QObject
+
+
+class MythesTexts(QObject):
+    pass
+
+
+# Names of dictionary languages and regions; called when shown.
 LANGUAGES = {
-    'de': 'Deutsch', 'en': 'Englisch', 'fr': 'Französisch', 'es': 'Spanisch',
-    'it': 'Italienisch', 'nl': 'Niederländisch', 'pl': 'Polnisch',
-    'pt': 'Portugiesisch', 'ru': 'Russisch', 'cs': 'Tschechisch',
+    'de': lambda: MythesTexts.tr('German'), 'en': lambda: MythesTexts.tr('English'), 'fr': lambda: MythesTexts.tr('French'),
+    'es': lambda: MythesTexts.tr('Spanish'), 'it': lambda: MythesTexts.tr('Italian'), 'nl': lambda: MythesTexts.tr('Dutch'),
+    'pl': lambda: MythesTexts.tr('Polish'), 'pt': lambda: MythesTexts.tr('Portuguese'), 'ru': lambda: MythesTexts.tr('Russian'),
+    'cs': lambda: MythesTexts.tr('Czech'),
 }
-REGIONS = {'us': 'USA', 'gb': 'Großbritannien', 'de': 'Deutschland', 'ch': 'Schweiz', 'at': 'Österreich'}
+REGIONS = {
+    'us': lambda: MythesTexts.tr('USA'), 'gb': lambda: MythesTexts.tr('United Kingdom'), 'de': lambda: MythesTexts.tr('Germany'),
+    'ch': lambda: MythesTexts.tr('Switzerland'), 'at': lambda: MythesTexts.tr('Austria'),
+}
 
 
 def language_name(code, *, detail=False):
     language, _, suffix = code.partition('-')
     from PySide6.QtCore import QLocale
     locale = QLocale(code.replace('-', '_'))
-    name = LANGUAGES.get(language, locale.nativeLanguageName() or language)
+    known = LANGUAGES.get(language)
+    name = known() if known else locale.nativeLanguageName() or language
     if not detail:
         return name
-    region = REGIONS.get(suffix.split('-')[0], locale.nativeTerritoryName())
-    return f'{name} ({region}), {code}' if suffix and region else f'{name}, {code}'
+    known = REGIONS.get(suffix.split('-')[0])
+    region = known() if known else locale.nativeTerritoryName()
+    if suffix and region:
+        #: Dictionary language: %1 language, %2 region, %3 code such as de-CH.
+        return MythesTexts.tr('%1 (%2), %3').replace('%1', name).replace('%2', region).replace('%3', code)
+    #: Dictionary language: %1 language, %2 code such as de.
+    return MythesTexts.tr('%1, %2').replace('%1', name).replace('%2', code)
 
 
 @dataclass(frozen=True)

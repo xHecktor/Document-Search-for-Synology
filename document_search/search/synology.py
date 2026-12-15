@@ -7,8 +7,14 @@ editor. Static source evidence does not establish live NAS filter effectiveness.
 from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import math
+from PySide6.QtCore import QObject
+
 from .synology_data import SELECTORS, CHOICES, CATEGORIES, SOURCE_SHA256
 from ..errors import ConfigurationError
+
+
+class SynologyTexts(QObject):
+    pass
 
 ORIGINAL = "Original-Synology-Syntax nachgewiesen"
 EXTENSION = "Eigene Ähnliche Begriffe, NAS-Wirkung getestet"
@@ -37,9 +43,7 @@ def numeric(value):
             raise ValueError
         return format(number.normalize(), "f")
     except (InvalidOperation, ValueError):
-        raise ConfigurationError(
-            "Ungültiger nichtnegativer Synology-Zahlenwert."
-        ) from None
+        raise ConfigurationError(lambda: SynologyTexts.tr("Invalid non-negative Synology number.")) from None
 
 
 def parse_datetime(value):
@@ -58,28 +62,28 @@ def epoch(value):
         return str(int(seconds.to_integral_value(rounding=ROUND_HALF_UP)))
     except (ValueError, OverflowError, OSError):
         raise ConfigurationError(
-            "Synology-Zeitpunkt als ISO-Datum mit optionaler Uhrzeit und Zeitzone eingeben."
+            lambda: SynologyTexts.tr("Enter the Synology point in time as an ISO date with optional time and time zone.")
         ) from None
 
 
 def encode_native(field, operator, value, end):
     if operator not in operators(field):
-        raise ConfigurationError("Originalvergleich für dieses Feld nicht verfügbar.")
+        raise ConfigurationError(lambda: SynologyTexts.tr("Original comparison not available for this field."))
     if not value and not end:
-        raise ConfigurationError("Mindestens eine Synology-Grenze eingeben.")
+        raise ConfigurationError(lambda: SynologyTexts.tr("Enter at least one Synology limit."))
     selector = SELECTORS[field]
     if selector == "twindate":
         low, high = epoch(value) if value else "0", epoch(end) if end else "2147483647"
         if int(low) > int(high):
-            raise ConfigurationError("Der Anfang liegt nach dem Ende des Zeitraums.")
+            raise ConfigurationError(lambda: SynologyTexts.tr("The start is after the end of the period."))
         return dict(field=field, value=f"[{low} TO {high}]")
     if end or not value:
-        raise ConfigurationError("Dieser Synology-Vergleich benötigt genau einen Wert.")
+        raise ConfigurationError(lambda: SynologyTexts.tr("This Synology comparison needs exactly one value."))
     if selector == "textfield":
         expression = escape(value)
     elif selector == "combobox":
         if not value.isascii() or not value.isdigit():
-            raise ConfigurationError("Numerische DSM-Benutzer-/Gruppenkennung wählen.")
+            raise ConfigurationError(lambda: SynologyTexts.tr("Choose a numeric DSM user or group ID."))
         expression = value
     elif field == "SYNOMDExtension":
         if value in ("dir", "file"):
@@ -89,14 +93,14 @@ def encode_native(field, operator, value, end):
         elif value.startswith("type:") and value[5:]:
             expression = escape(value[5:])
         else:
-            raise ConfigurationError("Synology-Kategorie oder type:Dateiendung wählen.")
+            raise ConfigurationError(lambda: SynologyTexts.tr("Choose a Synology category or type:extension."))
     elif selector == "combofield":
         if field == "SYNOMDISOSpeed":
             number = numeric(value)
             expression = f"[{number} TO {number}]"
         else:
             if field == "SYNOMDStarRating" and value not in CHOICES[field]:
-                raise ConfigurationError("Synology-Bewertung zwischen 1 und 5 wählen.")
+                raise ConfigurationError(lambda: SynologyTexts.tr("Choose a Synology rating between 1 and 5."))
             expression = "(" + escape(value) + ")"
     elif selector == "twincombo":
         if value not in CHOICES[field]:
@@ -106,9 +110,7 @@ def encode_native(field, operator, value, end):
                 from .negation import exposure
                 value = '"' + exposure(value) + '"'
             else:
-                raise ConfigurationError(
-                    "Einen belegten Synology-Blenden-/Belichtungswert wählen."
-                )
+                raise ConfigurationError(lambda: SynologyTexts.tr("Choose a known Synology aperture or exposure value."))
         low = "*" if operator == "synology_less" else value
         high = "*" if operator == "synology_greater" else value
         expression = f"[{low} TO {high}]"
@@ -148,16 +150,16 @@ def input_kind(field, operator, legacy_kind):
 def label(field, operator):
     selector = SELECTORS[field]
     if operator == "synology_range":
-        return "Synology: Zeitraum (Zeitpunkte)"
+        return SynologyTexts.tr("Synology: period (points in time)")
     if operator == "synology_greater":
-        return "Synology: größer (inklusive Grenze)"
+        return SynologyTexts.tr("Synology: greater (limit included)")
     if operator == "synology_less":
-        return "Synology: kleiner (inklusive Grenze)"
+        return SynologyTexts.tr("Synology: less (limit included)")
     if selector in ("sizefield", "timefield"):
-        return "Synology: gleich (±5 %, gerundet)"
+        return SynologyTexts.tr("Synology: equal (±5 %, rounded)")
     if selector == "textfield":
-        return "Synology: Text (wörtlich maskiert)"
-    return "Synology: ist"
+        return SynologyTexts.tr("Synology: text (escaped literally)")
+    return SynologyTexts.tr("Synology: is")
 
 
 def evidence(operator, effect_confirmed=False, *, field=None):

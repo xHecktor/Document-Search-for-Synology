@@ -17,11 +17,19 @@ def size(operator, value="", end=""):
 
 
 class RedundancyTests(unittest.TestCase):
+    def setUp(self):
+        from document_search.i18n import using_region
+
+        # Dates in the sentences follow the region; these expectations use a German one.
+        region = using_region("de_DE")
+        region.__enter__()
+        self.addCleanup(region.__exit__, None, None, None)
+
     def test_contradiction_on_the_top_level(self):
         self.assertEqual(
             redundancy([day("atleast", "2026-10-18"), day("atmost", "2026-10-10")], TODAY),
-            ["Änderungsdatum: ab 18.10.2026 und bis 10.10.2026 schließen sich aus. "
-             "Die Suche liefert keine Treffer."],
+            ["Modification date: from 18.10.2026 and until 10.10.2026 exclude each other. "
+             "The search returns no hits."],
         )
 
     def test_group_without_effect(self):
@@ -30,7 +38,7 @@ class RedundancyTests(unittest.TestCase):
              {"group": [day("atleast", "2026-10-17"), day("atleast", "2026-10-16")]}],
             TODAY,
         )
-        self.assertEqual(hints, ["Die ODER-Gruppe ändert nichts: ab 18.10.2026 erfüllt sie bereits."])
+        self.assertEqual(hints, ["The OR group changes nothing: from 18.10.2026 already fulfils it."])
 
     def test_group_that_narrows_gives_no_hint(self):
         self.assertEqual(
@@ -81,9 +89,9 @@ class DialogHintTests(unittest.TestCase):
             [day("atleast", "2026-10-18"),
              {"group": [day("atleast", "2026-10-17"), day("atleast", "2026-10-16")]}]
         )
-        self.assertIn("Die ODER-Gruppe ändert nichts", dialog.status_hint.text())
+        self.assertIn("The OR group changes nothing", dialog.status_hint.text())
         self.assertTrue(dialog.buttons.button(QDialogButtonBox.StandardButton.Apply).isEnabled())
         dialog.entries()[1].remove.click()
         dialog.update_count()
-        self.assertNotIn("ODER-Gruppe ändert nichts", dialog.status_hint.text())
+        self.assertNotIn("OR group changes nothing", dialog.status_hint.text())
         dialog.deleteLater()

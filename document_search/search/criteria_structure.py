@@ -6,13 +6,25 @@ new positions atomically, or raise without touching the original structure.
 """
 
 from dataclasses import dataclass, replace
+
+from PySide6.QtCore import QObject
+
 from .criteria import MAX_GROUP
 
 MAX_ROWS = 64
 
 
-class StructureError(ValueError):
+class StructureTexts(QObject):
     pass
+
+
+class StructureError(ValueError):
+    """Its message may be a callable that translates when the message is shown."""
+
+    def __str__(self):
+        if len(self.args) == 1 and callable(self.args[0]):
+            return str(self.args[0]())
+        return super().__str__()
 
 
 @dataclass(frozen=True)
@@ -30,16 +42,16 @@ def validate(entries):
         key = entry.key if isinstance(entry, Group) else entry
         keys = (key, *entry.rows) if isinstance(entry, Group) else (key,)
         if isinstance(entry, Group) and not 2 <= len(entry.rows) <= MAX_GROUP:
-            raise StructureError(f"Eine ODER-Gruppe braucht 2 bis {MAX_GROUP} Bedingungen.")
+            raise StructureError(lambda: StructureTexts.tr("An OR group needs 2 to %1 conditions.").replace("%1", str(MAX_GROUP)))
         if isinstance(entry, Group) and (type(entry.negated) is not bool or type(entry.explicit_negated) is not bool):
-            raise StructureError("Ungültiger Gruppenausschluss.")
+            raise StructureError(lambda: StructureTexts.tr("Invalid group exclusion."))
         for key in keys:
             if type(key) is not int or key <= 0 or key in seen:
-                raise StructureError("Ungültige, doppelte oder verschachtelte Bedingung.")
+                raise StructureError(lambda: StructureTexts.tr("Invalid, duplicate or nested condition."))
             seen.add(key)
         count += len(entry.rows) if isinstance(entry, Group) else 1
     if count > MAX_ROWS:
-        raise StructureError(f"Höchstens {MAX_ROWS} Bedingungen.")
+        raise StructureError(lambda: StructureTexts.tr("At most %1 conditions.").replace("%1", str(MAX_ROWS)))
     return entries
 
 
@@ -52,12 +64,12 @@ def locate(entries, key):
                 return index, entry.rows.index(key)
         elif entry == key:
             return index, None
-    raise StructureError("Bedingung oder Gruppe nicht mehr vorhanden.")
+    raise StructureError(lambda: StructureTexts.tr("Condition or group no longer exists."))
 
 
 def _slot(index, length):
     if type(index) is not int or not 0 <= index <= length:
-        raise StructureError("Ungültige Zwischenspeicherposition.")
+        raise StructureError(lambda: StructureTexts.tr("Invalid clipboard position."))
 
 
 def remove(entries, key):
@@ -72,7 +84,7 @@ def remove(entries, key):
             entries[top] = replace(group, rows=rows)
         elif rows:
             if group.negated:
-                raise StructureError("Die verbleibende Bedingung muss beim Auflösen ausgeschlossen bleiben.")
+                raise StructureError(lambda: StructureTexts.tr("The remaining condition must stay excluded when dissolving."))
             entries[top] = rows[0]
         else:
             entries.pop(top)
@@ -86,11 +98,11 @@ def insert(entries, entry, index, parent=None):
         entries.insert(index, entry)
     else:
         if isinstance(entry, Group):
-            raise StructureError("ODER-Gruppen lassen sich nicht verschachteln.")
+            raise StructureError(lambda: StructureTexts.tr("OR groups cannot be nested."))
         top, member = locate(entries, parent)
         group = entries[top]
         if member is not None or not isinstance(group, Group):
-            raise StructureError("Zwischenspeicher nur in einer vorhandenen ODER-Gruppe.")
+            raise StructureError(lambda: StructureTexts.tr("Clipboard only in an existing OR group."))
         _slot(index, len(group.rows))
         entries[top] = replace(group, rows=group.rows[:index] + (entry,) + group.rows[index:])
     return validate(entries)
@@ -106,9 +118,9 @@ def move(entries, key, index, parent=None):
         target, target_member = locate(entries, parent)
         group = entries[target]
         if target_member is not None or not isinstance(group, Group):
-            raise StructureError("Zwischenspeicher nur in einer vorhandenen ODER-Gruppe.")
+            raise StructureError(lambda: StructureTexts.tr("Clipboard only in an existing OR group."))
         if isinstance(item, Group):
-            raise StructureError("ODER-Gruppen lassen sich nicht verschachteln.")
+            raise StructureError(lambda: StructureTexts.tr("OR groups cannot be nested."))
         _slot(index, len(group.rows))
         if member is not None and source.key == parent:
             rows = list(source.rows)
@@ -118,7 +130,7 @@ def move(entries, key, index, parent=None):
             changed[top] = replace(source, rows=tuple(rows))
             return validate(changed)
         if len(group.rows) >= MAX_GROUP:
-            raise StructureError(f"Eine ODER-Gruppe hat höchstens {MAX_GROUP} Bedingungen.")
+            raise StructureError(lambda: StructureTexts.tr("An OR group has at most %1 conditions.").replace("%1", str(MAX_GROUP)))
     else:
         _slot(index, len(entries))
         index -= member is None and top < index
@@ -129,10 +141,10 @@ def group(entries, keys, group_key):
     entries = validate(entries)
     keys = set(keys)
     if not 2 <= len(keys) <= MAX_GROUP:
-        raise StructureError(f"Zum Gruppieren 2 bis {MAX_GROUP} Bedingungen markieren.")
+        raise StructureError(lambda: StructureTexts.tr("Mark 2 to %1 conditions to group them.").replace("%1", str(MAX_GROUP)))
     positions = [locate(entries, key) for key in keys]
     if any(member is not None or isinstance(entries[top], Group) for top, member in positions):
-        raise StructureError("Nur normale Bedingungen der UND-Ebene gemeinsam gruppieren.")
+        raise StructureError(lambda: StructureTexts.tr("Only group plain conditions of the AND level together."))
     first = min(top for top, _ in positions)
     members = tuple(entry for entry in entries if type(entry) is int and entry in keys)
     result = []
@@ -149,7 +161,7 @@ def dissolve(entries, key):
     top, member = locate(entries, key)
     entry = entries[top]
     if member is not None or not isinstance(entry, Group):
-        raise StructureError("Nur eine vorhandene ODER-Gruppe lässt sich auflösen.")
+        raise StructureError(lambda: StructureTexts.tr("Only an existing OR group can be dissolved."))
     if entry.negated:
-        raise StructureError("Beim Auflösen einer ausgeschlossenen Gruppe müssen ihre Bedingungen negiert werden.")
+        raise StructureError(lambda: StructureTexts.tr("When an excluded group is dissolved, its conditions must be negated."))
     return validate(entries[:top] + entry.rows + entries[top+1:])

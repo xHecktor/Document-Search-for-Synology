@@ -36,7 +36,7 @@ class NegationUiTests(unittest.TestCase):
         for row in dialog.rows():
             index = row.operator.findData("is_not")
             self.assertGreaterEqual(index, 0)
-            self.assertIn("ist nicht", row.operator.itemText(index))
+            self.assertIn("is not", row.operator.itemText(index))
             row.operator.setCurrentIndex(index)
         self.assertEqual([c["operator"] for c in dialog.conditions()], ["is_not"]*3)
         self.assertEqual(dialog.rows()[0].value.text(), "pdf, docx")
@@ -57,8 +57,8 @@ class NegationUiTests(unittest.TestCase):
         self.assertTrue(group.exclude.isEnabled())
         QTest.mouseClick(group.exclude, Qt.MouseButton.LeftButton, pos=QPoint(8, group.exclude.height()//2))
         self.assertTrue(group.negated)
-        self.assertIn("Keine davon", group.title.text())
-        self.assertIn("NICHT", dialog.interaction.summary.full_text)
+        self.assertIn("None of them", group.title.text())
+        self.assertIn("NOT", dialog.interaction.summary.full_text)
         dialog.switch_view(1)
         sent = json.loads(dialog.native_preview.toPlainText())
         self.assertEqual(sent, dialog.query().criteria())
@@ -74,7 +74,7 @@ class NegationUiTests(unittest.TestCase):
         dialog = self.dialog([{"group": [PDF, bad]}])
         group = dialog.entries()[0]
         self.assertFalse(group.exclude.isEnabled())
-        self.assertIn("belegt", group.exclude.toolTip())
+        self.assertIn("confirmed", group.exclude.toolTip())
         valid = self.dialog([{"group": [PDF, OWNER], "negated": True}])
         group = valid.entries()[0]
         row = group.rows()[1]
@@ -183,7 +183,7 @@ class NegationUiTests(unittest.TestCase):
             self.addCleanup(dialog.close)
             dialog.list.setCurrentRow(0)
             text = dialog.table.item(0,1).toolTip()
-            for phrase in ("Urlaub", "Nur Name", "Ähnliche Begriffe: Ja", "Sommer", "ODER-Gruppe ausschließen", "ist nicht", "1/17 sec."):
+            for phrase in ("Urlaub", "Name only", "Similar terms: Yes", "Sommer", "Exclude OR group", "is not", "1/17 sec."):
                 self.assertIn(phrase, text)
             loaded = []
             dialog.load_requested.connect(loaded.append)
@@ -209,7 +209,7 @@ class NegationSearchUiTests(unittest.TestCase):
         self.window.nas_filters.set_conditions([{"group": [PDF]*8, "negated": True}]*9)
         self.window.search_input.setText("Urlaub")
         self.window.start_search()
-        self.assertIn("66 Suchfilter", self.window.status.text())
+        self.assertIn("66 search filters", self.window.status.text())
         self.assertEqual(self.transport.requests, [])
 
     def test_search_timeout_and_count_timeout_never_claim_zero_hits(self):

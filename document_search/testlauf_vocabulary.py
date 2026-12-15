@@ -132,7 +132,11 @@ def _vocabulary_example(root, dictionary):
             panel.present(variants, {}, excluded, preview=True, categories=categories, language_labels=labels)
             group = panel.suggestions
             title = group.title_label.text()
-            if group.isHidden() or group.expanded or not title.startswith('Weitere Vorschläge ('):
+            # Title in the interface language; the check uses the panel's own text, not German.
+            from .ui.related_terms_panel import RelatedTermsTexts
+
+            expected = RelatedTermsTexts.tr('More suggestions (%1)').split('%1')[0]
+            if group.isHidden() or group.expanded or not title.startswith(expected):
                 raise AssertionError('Genau eine Gruppe für weitere Vorschläge muss eingeklappt sein.')
             previous_rows = panel.row_changes
             old_checks = panel.checks.copy()

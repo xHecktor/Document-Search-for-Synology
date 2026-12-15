@@ -316,7 +316,7 @@ class FilterValidator:
                     self.rows.append(
                         dict(
                             field=field,
-                            label=FIELDS[field][0],
+                            label=field,
                             operator=operators[index],
                             operator_family=(
                                 "original_synology"

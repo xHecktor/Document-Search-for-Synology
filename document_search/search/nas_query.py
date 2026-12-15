@@ -1,8 +1,15 @@
 """Immutable NAS requests, independent of metadata-only result filters."""
 
 from dataclasses import asdict, dataclass
+
+from PySide6.QtCore import QObject
+
 from .filters import Filters
 from ..errors import ConfigurationError
+
+
+class NasQueryTexts(QObject):
+    pass
 
 
 def freeze(item):
@@ -67,9 +74,9 @@ class NasQuery:
         object.__setattr__(self, "exact_terms", tuple(self.exact_terms))
         object.__setattr__(self, "labels", tuple(self.labels))
         if self.label_match not in {"any", "all"}:
-            raise ConfigurationError("Ungültige Kennzeichnungsverknüpfung.")
+            raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid label combination."))
         if self.where not in {"everywhere", "ordinary", "shared", "folder", "mydrive"} or len(self.labels) > 100 or any(not isinstance(v, str) or not v or len(v) > 512 for v in self.labels):
-            raise ConfigurationError("Ungültiger Suchbereich oder Kennzeichnungsfilter.")
+            raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid search area or label filter."))
         if (
             not isinstance(self.text, str)
             or len(self.text) > 1024
@@ -81,17 +88,17 @@ class NasQuery:
             or any(not isinstance(value, str) or len(value) > 512
                    for value in (self.photo_tag, self.photo_place, self.photo_person, self.photo_concept, self.photo_album))
         ):
-            raise ConfigurationError("Ungültige NAS-Suche.")
+            raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid NAS search."))
         if len(self.exact_terms) > 50 or any(
             not isinstance(v, str) or len(v) > 100 for v in self.exact_terms
         ):
-            raise ConfigurationError("Ungültige feste Suchbegriffe.")
+            raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid fixed search terms."))
         legacy = self.legacy_text
         if legacy is not None:
             from .expression_migration import legacy_display
 
             if not isinstance(legacy, str) or not legacy or len(legacy) > 1024:
-                raise ConfigurationError('Ungültiger ursprünglicher Suchtext.')
+                raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid original search text."))
             display = legacy_display(legacy, self.syntax)
             if self.text not in (display, display.strip()):
                 legacy = None
@@ -101,7 +108,7 @@ class NasQuery:
             import re
             exact={word.casefold() for word in self.exact_terms}
             text=re.sub(r'"(?:\\.|[^"\\])*"|\S+',lambda match:'"'+match[0]+'"' if not match[0].startswith('"') and match[0].casefold() in exact else match[0],legacy if legacy is not None else self.text)
-            if len(text)>1024:raise ConfigurationError('Der zitierte Suchtext ist zu lang.')
+            if len(text)>1024:raise ConfigurationError(lambda: NasQueryTexts.tr("The quoted search text is too long."))
             if legacy is not None:
                 object.__setattr__(self, 'legacy_text', text)
                 text = legacy_display(text, self.syntax)
@@ -114,10 +121,10 @@ class NasQuery:
             if (not isinstance(word, str) or not word or len(word) > 100 or not isinstance(values, (list, tuple))
                     or not 1 <= len(values) <= 20
                     or any(not isinstance(value, str) or not value.strip() or len(value) > 100 for value in values)):
-                raise ConfigurationError("Ungültige Suchwörter.")
+                raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid search words."))
             normalized.append((word, tuple(dict.fromkeys(value.strip() for value in values))))
         if len(normalized) > 50:
-            raise ConfigurationError("Ungültige Suchwörter.")
+            raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid search words."))
         object.__setattr__(self, "word_terms", tuple(normalized))
         self.adapter().criteria()
         # Simple drafts are shown while incomplete. The request boundary compiles them.
@@ -167,70 +174,92 @@ class NasQuery:
 
         items = []
         if self.photos:
-            labels = {'photo_tag': 'Tag', 'photo_place': 'Ort', 'photo_person': 'Person'}
-            details = [f'{labels[key]} {value}' for key, value in self.photo_terms]
+            labels = {
+                #: Photo filter in a summary: %1 is a tag.
+                'photo_tag': lambda: NasQueryTexts.tr('Tag %1'),
+                #: Photo filter in a summary: %1 is a place.
+                'photo_place': lambda: NasQueryTexts.tr('Place %1'),
+                #: Photo filter in a summary: %1 is a person.
+                'photo_person': lambda: NasQueryTexts.tr('Person %1'),
+            }
+            details = [labels[key]().replace('%1', value) for key, value in self.photo_terms]
             if self.photo_concept:
-                details.append(f'Thema {self.photo_concept}')
+                details.append(NasQueryTexts.tr('Topic %1').replace('%1', self.photo_concept))
             if self.photo_album:
-                details.append(f'Album {self.photo_album}')
+                details.append(NasQueryTexts.tr('Album %1').replace('%1', self.photo_album))
             if self.photo_rating:
-                details.append(f'Bewertung ab {self.photo_rating}')
+                details.append(NasQueryTexts.tr('Rating from %1').replace('%1', str(self.photo_rating)))
             if self.photo_favorite:
-                details.append('Nur Favoriten')
+                details.append(NasQueryTexts.tr('Favourites only'))
             terms = ', '.join(details)
-            items.append(SummaryItem('photos', 'Synology Photos' + (' · ' + terms if terms else '')))
+            #: Summary of the photo filters: %1 lists them.
+            text = NasQueryTexts.tr('Synology Photos · %1').replace('%1', terms) if terms else 'Synology Photos'
+            items.append(SummaryItem('photos', text))
         if self.labels:
             catalog = (directory or {}).get("labels", {})
             from .labels import label_names
             names = label_names(self.labels,catalog,failed=(directory or {}).get("labels_state")=="failed")
-            joiner = " und " if self.label_match == "all" else " oder "
-            items.append(SummaryItem("labels", "Kennzeichnung: " + joiner.join(names) + " (nur Drive)"))
+            #: Joins label names; keep the spaces.
+            joiner = NasQueryTexts.tr(" and ") if self.label_match == "all" else NasQueryTexts.tr(" or ")
+            #: %1 lists the selected Drive labels.
+            items.append(SummaryItem("labels", NasQueryTexts.tr("Label: %1 (Drive only)").replace("%1", joiner.join(names))))
         if self.where in {"ordinary", "shared", "mydrive"}:
-            title = {"ordinary": "Meine und gemeinsame Ordner", "shared": "Für mich freigegeben", "mydrive": "Meine Drive-Dateien"}[self.where]
-            items.append(SummaryItem("where", "Gespeicherter Suchbereich: " + title, editable=False))
+            title = {
+                "ordinary": lambda: NasQueryTexts.tr("My and shared folders"),
+                "shared": lambda: NasQueryTexts.tr("Shared with me"),
+                "mydrive": lambda: NasQueryTexts.tr("My Drive files"),
+            }[self.where]()
+            #: %1 names the search area of an older saved search.
+            items.append(SummaryItem("where", NasQueryTexts.tr("Saved search area: %1").replace("%1", title), editable=False))
 
         if self.kind != "all":
             items.append(
-                SummaryItem("kind", "Treffertyp: " + ("Dateien" if self.kind == "files" else "Ordner"), tooltip="Treffertyp ist ein eigener Suchparameter und kann nicht in eine ODER-Gruppe.")
+                SummaryItem(
+                    "kind",
+                    #: %1 is Files or Folders.
+                    NasQueryTexts.tr("Hit type: %1").replace("%1", NasQueryTexts.tr("Files") if self.kind == "files" else NasQueryTexts.tr("Folders")),
+                    tooltip=NasQueryTexts.tr("Hit type is a separate search parameter and cannot go into an OR group."),
+                )
             )
         if self.extensions:
-            items.append(SummaryItem("extensions", "Dateiendung: " + self.extensions))
+            items.append(SummaryItem("extensions", NasQueryTexts.tr("File extension: %1").replace("%1", self.extensions)))
         if self.date_from:
-            items.append(SummaryItem("date_from", "Geändert ab " + self.date_from))
+            items.append(SummaryItem("date_from", NasQueryTexts.tr("Modified from %1").replace("%1", self.date_from)))
         if self.date_to:
-            items.append(SummaryItem("date_to", "Geändert bis " + self.date_to))
+            items.append(SummaryItem("date_to", NasQueryTexts.tr("Modified until %1").replace("%1", self.date_to)))
         if self.min_kb or self.max_kb:
             items.append(
                 SummaryItem(
                     "size",
-                    f'Größe {self.min_kb or "0"}–{self.max_kb or "offen"} KiB',
+                    #: Size range of an older saved search: %1 lower, %2 upper limit in KiB.
+                    NasQueryTexts.tr("Size %1–%2 KiB").replace("%1", str(self.min_kb or "0")).replace(
+                        "%2", str(self.max_kb) if self.max_kb else NasQueryTexts.tr("open")),
                 )
             )
         if self.syntax == "boolean":
             items.append(
                 SummaryItem(
                     "syntax",
-                    "Ältere Suche: AND/OR/NOT übersetzt",
+                    NasQueryTexts.tr("Older search: AND/OR/NOT translated"),
                     editable=False,
-                    tooltip="Diese gespeicherte Suche übersetzt AND/OR/NOT selbst in "
-                    "&&/||/!. Entfernen sendet den Text unverändert, wie neue Suchen.",
+                    tooltip=NasQueryTexts.tr('This saved search translates AND/OR/NOT itself into &&/||/!. Removing it sends the text unchanged, like new searches.'),
                 )
             )
         for key, label in (
-            ("content_all", "Inhalt enthält alle"),
-            ("content_any", "Inhalt enthält eines"),
-            ("content_none", "Inhalt ohne"),
-            ("content_phrase", "Inhalt Phrase"),
+            ("content_all", lambda: NasQueryTexts.tr("Content contains all")),
+            ("content_any", lambda: NasQueryTexts.tr("Content contains one")),
+            ("content_none", lambda: NasQueryTexts.tr("Content without")),
+            ("content_phrase", lambda: NasQueryTexts.tr("Content phrase")),
         ):
             if getattr(self, key):
                 # Older saved searches only: removable, not created anew (3.3).
                 items.append(
                     SummaryItem(
                         key,
-                        label + ": " + getattr(self, key),
+                        #: A content condition of an older saved search: %1 its name, %2 its words.
+                        NasQueryTexts.tr("%1: %2").replace("%2", getattr(self, key)).replace("%1", label()),
                         editable=False,
-                        tooltip="Aus einer älteren gespeicherten Suche. Neue "
-                        "Inhaltsbedingungen gehören ins Suchfeld.",
+                        tooltip=NasQueryTexts.tr('From an older saved search. New content conditions belong in the search field.'),
                     )
                 )
         for index, frozen in enumerate(self.extra_criteria):
@@ -248,7 +277,7 @@ class NasQuery:
 
     def summary(self, directory=None):
         parts = [item.text for item in self.summary_items(directory)]
-        return " · ".join(parts) if parts else "keine weiteren Einschränkungen"
+        return " · ".join(parts) if parts else NasQueryTexts.tr("no further restrictions")
 
     def adapter(self):
         values = {
@@ -303,13 +332,13 @@ class NasQuery:
     @classmethod
     def from_dict(cls, values):
         if not isinstance(values, dict) or set(values) - set(cls.__dataclass_fields__):
-            raise ConfigurationError("Ungültige NAS-Suche.")
+            raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid NAS search."))
         try:
             from .criteria_migration import unified
 
             return unified(cls(**values))
         except (TypeError, ValueError, AttributeError):
-            raise ConfigurationError("Ungültige NAS-Suche.") from None
+            raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid NAS search.")) from None
 
 
 @dataclass(frozen=True)

@@ -455,9 +455,9 @@ def dictionary_programs_step(runner):
             if office_installed != '4 Sprachen':
                 raise AssertionError('LibreOffice muss die Zahl der Synonymsprachen anzeigen.')
             runner.extra['libreoffice_installiert'] = office_installed
-            pairs = [synthetic_table.table.item(i, 0).text() for i, key in enumerate(synthetic_table.keys)
-                     if key.startswith('wikdict:')]
-            if sorted(pairs) != ['WikDict Deutsch – Englisch', 'WikDict Deutsch – Französisch']:
+            # Dictionary pairs by their keys; the shown names follow the interface language (task 43 D1).
+            pairs = [key for key in synthetic_table.keys if key.startswith('wikdict:')]
+            if sorted(pairs) != ['wikdict:en', 'wikdict:fr']:
                 raise AssertionError('Englisch und Französisch müssen mit Rechtschreibpaket angeboten werden.')
             synthetic_table.table.setCurrentCell(synthetic_table.keys.index('wikdict:en'), 0)
             if synthetic_table.primary_action.text() != 'Laden' or not synthetic_table.remove.isHidden():

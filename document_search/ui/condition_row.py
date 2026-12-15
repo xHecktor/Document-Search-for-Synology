@@ -1,9 +1,9 @@
 """One NAS condition as a row, and the OR group that frames several rows.
 
-A row reads as a sentence: property, comparison, value; for "zwischen" an
-inline "und" and a second value. Every row and every group has its own
+A row reads as a sentence: property, comparison, value; for "between" an
+inline "and" and a second value. Every row and every group has its own
 remove button. The structure is the display: the top level is always AND,
-an OR group is a framed block "Mindestens eine davon" (one level, at most
+an OR group is a framed block "At least one of them" (one level, at most
 ``MAX_GROUP`` members, as ``criteria.encode`` allows).
 """
 from .kit import Frame
@@ -18,100 +18,24 @@ from decimal import Decimal, InvalidOperation
 
 from .theme import color as theme_color
 
-from PySide6.QtCore import Qt, Signal, QEvent, QSize
+from PySide6.QtCore import QObject, Qt, Signal, QEvent, QSize
 from PySide6.QtWidgets import QAbstractSpinBox, QDateTimeEdit, QHBoxLayout, QLabel, QMenu, QSizePolicy, QStyle, QVBoxLayout, QWidget
 
 from .kit import IconButton
 from ..search import operator_status
-from ..search.criteria import FIELDS, MAX_GROUP, operators_for, presented_operators, group_exclusion_reason
-from ..search.synology import input_kind, label as native_label
+from ..search.criteria import FIELDS, MAX_GROUP, field_name, group_exclusion_reason
+from ..search.synology import input_kind
 from ..search.synology_data import CHOICES
 from .condition_value import ConditionValue
 from .searchable_choice import SearchableChoice
 
-FREQUENT = (
-    "SYNOMDContentModificationDate",
-    "SYNOMDFSCreationDate",
-    "SYNOMDExtension",
-    "SYNOMDFSSize",
-    "SYNOMDOwnerUserID",
+from .condition_choices import (  # noqa: F401  (re-exported for callers and tests)
+    FREQUENT, LAST_DAYS, OWN_LABELS, RANGES, SEPARATOR, default_condition, operator_choices, own_label, timed_label,
 )
-LAST_DAYS = "last_days"
-TIMED_LABEL = "zwischen (mit Uhrzeit)"
-RANGES = {"range", "synology_range", "not_between"}
-OWN_LABELS = {
-    "text": {
-        "contains": "Enthält",
-        "exact": "Phrase (keine Feldgleichheit)",
-        "not": "Enthält nicht",
-    },
-    "extensions": {"exact": "Ist eines von"},
-    "identity": {"exact": "Ist (eigene Kodierung)"},
-}
-# Separator entry of operator_choices(); a combo shows it as a line.
-SEPARATOR = (None, None, None)
 
 
-def own_label(kind, operator):
-    if operator == "is_not":
-        return "Ist nicht"
-    if kind in OWN_LABELS:
-        return OWN_LABELS[kind].get(operator, operator)
-    date = kind == "date"
-    return {
-        "exact": "An diesem Tag" if date else "Ist",
-        "range": "Zeitraum" if date else "Bereich",
-        "not_between": "Nicht zwischen",
-        "atleast": "Ab" if date else "Mindestens",
-        "atmost": "Bis" if date else "Höchstens",
-    }[operator]
-
-
-def default_condition(field=FREQUENT[0], operator="atleast"):
-    return dict(field=field, operator=operator, value="", end="")
-
-
-def operator_choices(field, current=None, keep=(), technical=False):
-    """(label, data, status) in menu order.
-
-    First the meanings of the field. After a ``SEPARATOR`` only what a stored
-    condition already uses ("Gespeichert: …"), or with ``technical`` every
-    variant that is not refuted (diagnosis and tests; no visible switch).
-    ``data`` is the encoder operator, or LAST_DAYS for "in den letzten N Tagen".
-    Date ranges with time are reached through "mit Uhrzeit" under "zwischen".
-    """
-    kind = FIELDS[field][1]
-    choices, extra, seen = [], [], set()
-    for key, label, operator in presented_operators(field):
-        data = LAST_DAYS if key == LAST_DAYS else operator
-        choices.append((label, data))
-        seen.add(data)
-    for operator in operators_for(field):
-        stored = operator == current or operator in keep
-        if kind == "date" and operator == "synology_range":
-            if operator == current:
-                choices.append((TIMED_LABEL, operator))
-                seen.add(operator)
-            continue
-        if operator in seen or not (technical or stored):
-            continue
-        if not stored and operator_status.status(field, operator) == operator_status.REFUTED:
-            continue
-        label = (
-            native_label(field, operator)
-            if operator.startswith("synology")
-            else own_label(kind, operator)
-        )
-        extra.append((("Gespeichert: " if stored else "Technisch: ") + label, operator))
-        seen.add(operator)
-    result = [
-        (label, data, operator_status.status(field, "range" if data == LAST_DAYS else data))
-        for label, data in choices
-    ]
-    if extra:
-        result.append(SEPARATOR)
-        result += [(label, data, operator_status.status(field, data)) for label, data in extra]
-    return result
+class ConditionRowTexts(QObject):
+    pass
 
 
 class DaysValue(QWidget):
@@ -126,8 +50,9 @@ class DaysValue(QWidget):
         self.editor = NumberField()
         self.editor.setRange(1, 36500)
         self.editor.setValue(int(days) if str(days).isdigit() else 30)
-        self.editor.setSuffix(" Tage")
-        self.editor.setAccessibleName("Anzahl Tage bis heute")
+        #: Unit after the number of days, with its leading space.
+        self.editor.setSuffix(ConditionRowTexts.tr(" days"))
+        self.editor.setAccessibleName(ConditionRowTexts.tr("Number of days up to today"))
         layout.addWidget(self.editor)
         self.unit = None
         self.value_stack = None
@@ -159,10 +84,10 @@ class EndValue(QWidget):
         layout.addWidget(content, 1)
         self.time_check = None
         if timed is not None:
-            self.time_check = CheckBox("mit Uhrzeit")
+            self.time_check = CheckBox(ConditionRowTexts.tr("with time"))
             self.time_check.setChecked(timed)
             self.time_check.setToolTip(
-                "Synology filtert dann auf die Minute genau (Zeitpunkte statt Tage)."
+                ConditionRowTexts.tr("Synology then filters to the minute (points in time instead of days).")
             )
             layout.addWidget(self.time_check)
 
@@ -246,21 +171,27 @@ class ConditionRow(Frame):
         if compact:
             self.field.setMinimumContentsLength(8)
         order = list(FREQUENT) + sorted(
-            set(FIELDS) - set(FREQUENT), key=lambda key: FIELDS[key][0].casefold()
+            set(FIELDS) - set(FREQUENT), key=lambda key: field_name(key).casefold()
         )
         for key in order:
-            self.field.addItem(FIELDS[key][0], key)
+            self.field.addItem(field_name(key), key)
             from ..drive.query import SUPPORTED
             if key not in SUPPORTED:
-                self.field.setItemData(self.field.count() - 1, "nicht in ‚Für mich freigegeben‘", Qt.ItemDataRole.ToolTipRole)
+                self.field.setItemData(
+                    self.field.count() - 1,
+                    #: Tooltip of a property that the Drive search of shared files cannot use.
+                    ConditionRowTexts.tr("not in ‘Shared with me’"),
+                    Qt.ItemDataRole.ToolTipRole,
+                )
         self.field.setCurrentIndex(self.field.findData(condition["field"]))
-        self.field.setAccessibleName("Eigenschaft")
+        self.field.setAccessibleName(ConditionRowTexts.tr("Property"))
         self.operator = Choice()
         if compact:
             self.operator.setMinimumContentsLength(8)
-        self.operator.setAccessibleName("Vergleich")
-        self.and_label = QLabel("und")
-        self.remove = remove_button("Bedingung entfernen")
+        self.operator.setAccessibleName(ConditionRowTexts.tr("Comparison"))
+        #: Between the two values of a range: "between 1 and 5".
+        self.and_label = QLabel(ConditionRowTexts.tr("and", "range"))
+        self.remove = remove_button(ConditionRowTexts.tr("Remove condition"))
         self.removable = removable
         self.remove.setVisible(removable)
         self.remove.clicked.connect(lambda: self.remove_requested.emit(self))
@@ -282,7 +213,7 @@ class ConditionRow(Frame):
             return self.structural_actions()
         if self.in_group or not self.removable:
             return []
-        return [("In ODER-Gruppe umwandeln", lambda: self.group_requested.emit(self))]
+        return [(ConditionRowTexts.tr("Convert to OR group"), lambda: self.group_requested.emit(self))]
 
     def show_menu(self, position):
         actions = self.menu_actions()
@@ -482,11 +413,14 @@ class ConditionRow(Frame):
                 self.operator.insertSeparator(self.operator.count())
                 continue
             marker = {
-                operator_status.OPEN: " · ungeprüft",
-                operator_status.SUSPICIOUS: " · verdächtig",
-                operator_status.REFUTED: " · widerlegt",
-            }.get(status, "")
-            self.operator.addItem(label + marker, value)
+                #: Comparison not yet checked against the NAS; %1 is its name.
+                operator_status.OPEN: lambda: ConditionRowTexts.tr("%1 · unverified"),
+                #: %1 is the name of a comparison with doubtful results on the NAS.
+                operator_status.SUSPICIOUS: lambda: ConditionRowTexts.tr("%1 · suspicious"),
+                #: %1 is the name of a comparison that the NAS does not honour.
+                operator_status.REFUTED: lambda: ConditionRowTexts.tr("%1 · refuted"),
+            }.get(status)
+            self.operator.addItem(marker().replace("%1", label) if marker else label, value)
             position = self.operator.count() - 1
             tip = operator_status.hint(key, "range" if value == LAST_DAYS else value)
             if tip:
@@ -526,7 +460,7 @@ class ConditionRow(Frame):
             previous["value"],
             choices=known,
             optional=selected in RANGES,
-            empty_label="Keine Untergrenze",
+            empty_label=ConditionRowTexts.tr("No lower limit"),
             initial_unit=previous.get("display_unit", "1"),
         )
         if selected == "is_not" and kind == "identity":
@@ -541,7 +475,7 @@ class ConditionRow(Frame):
             editor_kind,
             previous["end"],
             choices=known,
-            empty_label="Keine Obergrenze",
+            empty_label=ConditionRowTexts.tr("No upper limit"),
             initial_unit=previous.get("display_unit_end", "1"),
         )
         timed = editor_kind == "datetime" if kind == "date" and selected in RANGES else None
@@ -551,12 +485,14 @@ class ConditionRow(Frame):
         for marker, cell in (("legacy_lower", value), ("legacy_upper", last)):
             if marker in previous and cell.value_stack:
                 cell.empty_button.setText(
-                    "Gespeicherte Untergrenze" if marker.endswith("lower") else "Gespeicherte Obergrenze"
+                    ConditionRowTexts.tr("Stored lower limit")
+                    if marker.endswith("lower")
+                    else ConditionRowTexts.tr("Stored upper limit")
                 )
                 cell.empty_button.setToolTip(
-                    "Historische API-Grenze "
-                    + previous[marker]
-                    + " bleibt unverändert, solange diese Zeile nicht bearbeitet wird."
+                    #: %1 is a limit that an older version stored in its own API notation.
+                    ConditionRowTexts.tr("Historical API limit %1 stays unchanged as long as this row is not edited.")
+                    .replace("%1", previous[marker])
                 )
         self.set_editors(value, end)
         if kind == "identity":
@@ -566,7 +502,7 @@ class ConditionRow(Frame):
     def enable_end(self):
         ranged = self.operator.currentData() in RANGES
         self.value.set_optional(ranged)
-        set_enabled(self.end, ranged, 'Zuerst einen Vergleich mit zwei Grenzen wählen.')
+        set_enabled(self.end, ranged, ConditionRowTexts.tr('First choose a comparison with two limits.'))
         self.end.setVisible(ranged)
         self.and_label.setVisible(ranged)
         self.update_minimum()
@@ -612,7 +548,7 @@ class ConditionRow(Frame):
             value, end = value[:10], end[:10]
         if self.operator.findData(target) < 0:
             self.operator.blockSignals(True)
-            self.operator.addItem(TIMED_LABEL, target)
+            self.operator.addItem(timed_label(), target)
             self.operator.blockSignals(False)
         self.rebuild(original=dict(operator=target, value=value, end=end))
 
@@ -650,7 +586,7 @@ class ConditionRow(Frame):
 
 
 class OrGroup(Frame):
-    """ "Mindestens eine davon": a framed block of 2 to MAX_GROUP rows."""
+    """ "At least one of them": a framed block of 2 to MAX_GROUP rows."""
 
     changed = Signal()
     remove_requested = Signal(object)
@@ -667,7 +603,7 @@ class OrGroup(Frame):
         layout = QVBoxLayout(self)
         head = QHBoxLayout()
         self.head = head
-        self.title = QLabel("Mindestens eine davon")
+        self.title = QLabel(ConditionRowTexts.tr("At least one of them"))
         font = self.title.font()
         font.setBold(True)
         self.title.setFont(font)
@@ -677,10 +613,10 @@ class OrGroup(Frame):
         self.title.setWordWrap(True)
         self.negated = False
         self.explicit_negated = False
-        self.exclude = CheckBox("ODER-Gruppe ausschließen")
-        self.exclude.setAccessibleName("Diese gesamte ODER-Gruppe ausschließen")
+        self.exclude = CheckBox(ConditionRowTexts.tr("Exclude OR group"))
+        self.exclude.setAccessibleName(ConditionRowTexts.tr("Exclude this entire OR group"))
         self.exclude.toggled.connect(self.toggle_negated)
-        self.remove = remove_button("ODER-Gruppe entfernen")
+        self.remove = remove_button(ConditionRowTexts.tr("Remove OR group"))
         self.remove.clicked.connect(lambda: self.remove_requested.emit(self))
         head.addWidget(self.title, 1)
         head.addWidget(self.remove)
@@ -693,8 +629,8 @@ class OrGroup(Frame):
         set_margins(self.members, 'indent')
         layout.addLayout(self.members)
         foot = QHBoxLayout()
-        self.add_button = Button("+ Alternative")
-        self.add_button.setToolTip("Weitere Bedingung, von der eine zutreffen muss")
+        self.add_button = Button(ConditionRowTexts.tr("+ Alternative"))
+        self.add_button.setToolTip(ConditionRowTexts.tr("Another condition, one of which must apply"))
         self.add_button.clicked.connect(lambda: self.add_member())
         foot.addWidget(self.add_button)
         foot.addStretch()
@@ -711,7 +647,11 @@ class OrGroup(Frame):
         self.exclude.blockSignals(True)
         self.exclude.setChecked(value)
         self.exclude.blockSignals(False)
-        self.title.setText("Keine davon darf zutreffen (ODER-Gruppe ausgeschlossen)" if value else "Mindestens eine davon (ODER)")
+        self.title.setText(
+            ConditionRowTexts.tr("None of them may apply (OR group excluded)")
+            if value
+            else ConditionRowTexts.tr("At least one of them (OR)")
+        )
         self.setAccessibleName(self.title.text())
         self.update_exclusion()
 
@@ -726,8 +666,15 @@ class OrGroup(Frame):
         reason = group_exclusion_reason({"group": [r.condition() for r in self._rows]})
         # An already excluded, subsequently edited group must remain excluded.
         # The user can turn it off, or correct the member; never change meaning.
-        set_enabled(self.exclude, not reason or self.negated, 'Ausschluss ist für diese Bedingung nicht bestätigt.')
-        self.exclude.setToolTip(reason or "Keine der Alternativen darf zutreffen. Die NAS erhält einzelne UND-Ausschlüsse.")
+        set_enabled(
+            self.exclude,
+            not reason or self.negated,
+            ConditionRowTexts.tr("Exclusion is not confirmed for this condition."),
+        )
+        self.exclude.setToolTip(
+            reason
+            or ConditionRowTexts.tr("None of the alternatives may apply. The NAS receives single AND exclusions.")
+        )
         self.exclude.setAccessibleDescription(self.exclude.toolTip())
 
     def rows(self):
@@ -751,7 +698,7 @@ class OrGroup(Frame):
 
     def attach(self, row, index=None):
         row.in_group = True
-        row.remove.setToolTip("Alternative entfernen")
+        row.remove.setToolTip(ConditionRowTexts.tr("Remove alternative"))
         if not getattr(self, "managed", False):
             row.remove_requested.connect(self.drop)
             row.changed.connect(self.changed.emit)
@@ -772,7 +719,7 @@ class OrGroup(Frame):
         self._rows.remove(row)
         self.members.removeWidget(row)
         row.in_group = False
-        row.remove.setToolTip("Bedingung entfernen")
+        row.remove.setToolTip(ConditionRowTexts.tr("Remove condition"))
         return row
 
     def drop(self, row):

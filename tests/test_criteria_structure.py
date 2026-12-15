@@ -49,8 +49,8 @@ class StructureTests(unittest.TestCase):
         self.assertIsInstance(entries[0], OrGroup)
         self.assertIsInstance(entries[1], ConditionRow)
         self.assertEqual(len(dialog.rows()), 3)
-        self.assertEqual(dialog.title.text(), "Treffer erfüllen alle folgenden Bedingungen")
-        self.assertEqual(dialog.count_label.text(), "3 Bedingungen · 1 ODER-Gruppe")
+        self.assertEqual(dialog.title.text(), "Hits meet all of the following conditions")
+        self.assertEqual(dialog.count_label.text(), "3 condition(s) · 1 OR group(s)")
         self.assertFalse(hasattr(dialog, "advanced_check"))
         self.assertFalse(hasattr(dialog, "table"))
 
@@ -84,7 +84,7 @@ class StructureTests(unittest.TestCase):
     def test_convert_row_to_group_keeps_property_and_comparison(self):
         dialog = self.dialog((PDF, SIZE))
         label, convert = dialog.rows()[0].menu_actions()[0]
-        self.assertEqual(label, "In ODER-Gruppe umwandeln")
+        self.assertEqual(label, "Convert to OR group")
         convert()
         group = dialog.entries()[0]
         self.assertIsInstance(group, OrGroup)
@@ -94,7 +94,7 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(dialog.conditions()[0], {"group": [PDF, dict(PDF, value="docx")]})
         self.assertEqual(dialog.conditions()[1], SIZE)
         # Members offer no further conversion: one level only.
-        self.assertNotIn("In ODER-Gruppe umwandeln", [label for label, callback in group.rows()[0].menu_actions()])
+        self.assertNotIn("Convert to OR group", [label for label, callback in group.rows()[0].menu_actions()])
 
     def test_add_group_button_creates_two_default_rows(self):
         dialog = self.dialog(())
@@ -107,7 +107,7 @@ class StructureTests(unittest.TestCase):
     def test_ninth_alternative_never_reaches_the_encoder(self):
         dialog = self.dialog(({"group": [AUTHOR] * 8},))
         dialog.entries()[0].add_button.click()
-        self.assertIn("höchstens 8 Bedingungen", dialog.status_hint.text())
+        self.assertIn("at most 8 conditions", dialog.status_hint.text())
         encode(dialog.conditions()[0])  # still valid
 
     def test_sixty_four_rows_including_group_members(self):
@@ -146,13 +146,13 @@ class OperatorChoiceTests(unittest.TestCase):
 
     def test_meanings_only_without_separator(self):
         items = self.items(dict(field="SYNOMDFSSize", operator="atleast", value="1", end=""))
-        self.assertEqual([t for t, d in items], ["ungefähr (±5 %)", "zwischen", "nicht zwischen", "mindestens", "höchstens"])
+        self.assertEqual([t for t, d in items], ["about (±5 %)", "between", "not between", "at least", "at most"])
 
     def test_stored_variant_after_separator_with_value_kept(self):
         stored = dict(field="SYNOMDFSSize", operator="synology_greater", value="1024", end="")
         items = self.items(stored)
         self.assertIn(("", None), items)  # separator
-        self.assertTrue(any(t.startswith("Gespeichert: ") and d == "synology_greater" for t, d in items))
+        self.assertTrue(any(t.startswith("Stored: ") and d == "synology_greater" for t, d in items))
         dialog = CriteriaDialog((stored,))
         self.assertEqual(dialog.conditions(), (stored,))
 
@@ -177,7 +177,7 @@ class DirectoryOnDemandTests(unittest.TestCase):
         dialog.add(OWNER)
         self.assertEqual(requests, [1])
         owner = dialog.rows()[1]
-        self.assertIn("Namen werden geladen", owner.value.editor.lineEdit().placeholderText())
+        self.assertIn("Loading names", owner.value.editor.lineEdit().placeholderText())
         owner.value.editor.setEditText("1026")
         self.assertEqual(owner.condition()["value"], "1026")
         dialog.rows()[0].value.editor.setText("pd")
@@ -193,7 +193,7 @@ class DirectoryOnDemandTests(unittest.TestCase):
 class SentenceTests(unittest.TestCase):
     def test_groups_read_as_brackets(self):
         text = describe_conditions((PDF, {"group": [AUTHOR, TITLE]}))
-        self.assertEqual(text, "Endung pdf und (Autor enthält Müller oder Titel enthält Müller)")
+        self.assertEqual(text, "Extension pdf and (Author contains Müller or Title contains Müller)")
 
 
 if __name__ == "__main__":

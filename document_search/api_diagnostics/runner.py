@@ -52,8 +52,9 @@ BASIC = {
 TESTS = {
     **BASIC,
     **{
-        "field:" + field: "Suchfilter: " + label
-        for field, (label, kind) in FIELDS.items()
+        # Reports keep the field id, never a translated field name.
+        "field:" + field: "Suchfilter: " + field
+        for field in FIELDS
     },
 }
 QUICK = ("dns", "catalog", "versions", "session", "device")

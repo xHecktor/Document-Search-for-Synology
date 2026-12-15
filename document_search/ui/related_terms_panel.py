@@ -1,5 +1,5 @@
 """Immediate local inclusion filters and explicit one-variant searches."""
-from PySide6.QtCore import Signal,Qt
+from PySide6.QtCore import QObject,Signal,Qt
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QSizePolicy
 from .kit import Section,Button,CheckRow,Link,TextField,Hint,tokens
 from .facet_choices import reserve_count_size
@@ -9,10 +9,21 @@ from .. import diagnostics
 from ..search.mythes import language_name
 
 
+class RelatedTermsTexts(QObject):
+    pass
+
+
+def with_language(text, language):
+    """ "text · language"; the order follows the interface language."""
+    #: %1 is a term or subject area, %2 a language.
+    return RelatedTermsTexts.tr('%1 · %2').replace('%1', text).replace('%2', language)
+
+
 def translation_caption(meaning, terms):
     language = language_name(meaning.language)
-    topic = f'{meaning.topic} · {language}' if meaning.topic else language
-    return f'{topic}: {terms}'
+    topic = with_language(meaning.topic, language) if meaning.topic else language
+    #: Translations of a search word: %1 subject area or language, %2 the terms.
+    return RelatedTermsTexts.tr('%1: %2').replace('%1', topic).replace('%2', terms)
 
 
 
@@ -36,10 +47,10 @@ class RelatedTermsPanel(QWidget):
         self._categories = {}
         self._structure = None
         self.row_changes = 0
-        self.add_button = Link('+ Begriff')
+        self.add_button = Link(RelatedTermsTexts.tr('+ Term'))
         self.content.addWidget(self.add_button, 0, Qt.AlignmentFlag.AlignLeft)
         self.editor = TextField()
-        self.editor.setPlaceholderText('Eigenen Begriff eingeben und Enter drücken')
+        self.editor.setPlaceholderText(RelatedTermsTexts.tr('Enter your own term and press Enter'))
         self.editor.hide()
         self.content.addWidget(self.editor)
         self.add_button.clicked.connect(self.open_editor)
@@ -49,7 +60,7 @@ class RelatedTermsPanel(QWidget):
         self.rows_layout.setContentsMargins(0, 0, 0, 0)
         self.rows_layout.setSpacing(0)
         self.content.addWidget(self.rows)
-        self.suggestions = Section('Weitere Vorschläge (0)', collapsible=True, expanded=False, flat=True)
+        self.suggestions = Section(RelatedTermsTexts.tr('More suggestions (%1)').replace('%1', '0'), collapsible=True, expanded=False, flat=True)
         self.content.addWidget(self.suggestions)
         self.suggestions.hide()
         self.meanings = {}
@@ -71,8 +82,8 @@ class RelatedTermsPanel(QWidget):
         self.remembered_rows = []
         self.reserve_labels = []
         self.error=Hint('');self.content.addWidget(self.error);self.error.hide()
-        self.prompt=Section('Wörterbuch für ähnliche Begriffe laden?');self.prompt.title_label.setWordWrap(True);load=Button('Laden');load.clicked.connect(self.download_requested.emit);self.prompt.add(load);self.content.addWidget(self.prompt);self.prompt.hide()
-        self.off=QWidget();off_row=QHBoxLayout(self.off);off_row.setContentsMargins(0,0,0,0);off_row.addWidget(Hint('Aus ·'));enable=Link('einschalten');enable.clicked.connect(self.enable_requested.emit);off_row.addWidget(enable);off_row.addStretch();self.content.addWidget(self.off)
+        self.prompt=Section(RelatedTermsTexts.tr('Load the dictionary for similar terms?'));self.prompt.title_label.setWordWrap(True);load=Button(RelatedTermsTexts.tr('Load'));load.clicked.connect(self.download_requested.emit);self.prompt.add(load);self.content.addWidget(self.prompt);self.prompt.hide()
+        self.off=QWidget();off_row=QHBoxLayout(self.off);off_row.setContentsMargins(0,0,0,0);off_row.addWidget(Hint(RelatedTermsTexts.tr('Off ·')));enable=Link(RelatedTermsTexts.tr('turn on'));enable.clicked.connect(self.enable_requested.emit);off_row.addWidget(enable);off_row.addStretch();self.content.addWidget(self.off)
         self.present_disabled(show=False)
     def show_unknown_words(self, words):
         while self.unknown_layout.count():
@@ -87,8 +98,9 @@ class RelatedTermsPanel(QWidget):
                 if word == term and line.variant_index == 0:
                     line.setVisible(word.casefold() not in unknown)
         for word, link in words:
-            group = Section(word, sub=True, collapsible=True, expanded=False, summary='keine')
-            group.add(Hint('Unbekanntes Wort, keine ähnlichen Begriffe.'))
+            #: Summary of a collapsed group without similar terms.
+            group = Section(word, sub=True, collapsible=True, expanded=False, summary=RelatedTermsTexts.tr('none'))
+            group.add(Hint(RelatedTermsTexts.tr('Unknown word, no similar terms.')))
             group.add(link)
             self.unknown_layout.addWidget(group)
         self.unknown.setVisible(bool(words))
@@ -108,7 +120,7 @@ class RelatedTermsPanel(QWidget):
     def submit(self):
         from ..search.related_terms import valid_word
         word=self.editor.text().strip()
-        if not valid_word(word):self.error.setText('Bitte ein Wort ohne Suchoperatoren oder Leerzeichen eingeben.');self.error.show();return
+        if not valid_word(word):self.error.setText(RelatedTermsTexts.tr('Please enter a word without search operators or spaces.'));self.error.show();return
         self.error.clear();self.error.hide();self.add_requested.emit(word);self.editor.clear();self.editor.hide();self.add_button.show()
     def _line(self,key):
         if key not in self._cache:
@@ -116,7 +128,7 @@ class RelatedTermsPanel(QWidget):
             reserve_count_size(count)
             check.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
             # Reuse the kit's reserved action slot, without a parallel row layout.
-            button.clicked.disconnect();button.set_icon('refresh');button.setAccessibleName('Diesen Begriff nachträglich suchen')
+            button.clicked.disconnect();button.set_icon('refresh');button.setAccessibleName(RelatedTermsTexts.tr('Search for this term afterwards'))
             line.variant_index=None;line.word,line.term=key
             def toggle(checked):
                 if line.variant_index is not None:self.term_toggled.emit(line.variant_index,checked)
@@ -190,7 +202,7 @@ class RelatedTermsPanel(QWidget):
             enabled = index not in running
             if button.isEnabled() != enabled:
                 button.setEnabled(enabled)
-                button.setToolTip('Diesen Begriff nachträglich suchen' if enabled else 'Begriff wird gesucht …')
+                button.setToolTip(RelatedTermsTexts.tr('Search for this term afterwards') if enabled else RelatedTermsTexts.tr('Searching for the term …'))
         self.off.hide()
         self.rows.show()
         self.remembered.setVisible(bool(self.remembered_rows))
@@ -246,9 +258,10 @@ class RelatedTermsPanel(QWidget):
             if meaning is not None and sizes[meaning] == 1 and meaning.category == 'translation':
                 caption = translation_caption(meaning, caption)
             elif languages.get(key) and sizes[meaning] < 2:
-                caption += f' · {languages[key]}'
+                caption = with_language(caption, languages[key])
             if index == 0:
-                caption += ' (Suchwort)'
+                #: The search word itself in the list of similar terms.
+                caption = RelatedTermsTexts.tr('%1 (search word)').replace('%1', caption)
             if check.text() != caption:
                 check.setText(caption)
             if check.isChecked() != checked:
@@ -290,7 +303,7 @@ class RelatedTermsPanel(QWidget):
             if meaning.category == 'translation':
                 title = translation_caption(meaning, title)
             elif meaning.language and meaning.language.split('-')[0] != 'de':
-                title = f'{title} · {language_name(meaning.language)}'
+                title = with_language(title, language_name(meaning.language))
             if header.checkbox.text() != title:
                 header.checkbox.setText(title)
             if header.checkbox.toolTip() != (meaning.description or title):
@@ -320,7 +333,7 @@ class RelatedTermsPanel(QWidget):
             self.meaning_layout.removeWidget(group)
             group.hide()
             group.deleteLater()
-        self.suggestions.set_title(f'Weitere Vorschläge ({len(suggestions)})')
+        self.suggestions.set_title(RelatedTermsTexts.tr('More suggestions (%1)').replace('%1', str(len(suggestions))))
         self.row_changes += 1
 
     def present_remembered(self,entries,variants=()):
@@ -329,9 +342,12 @@ class RelatedTermsPanel(QWidget):
             for term in entry.get('excluded',()):
                 key=(word,term);shown.add(key)
                 if key not in self._excluded_cache:
-                    line=CheckRow(term+' (ausgeschlossen)');line.checkbox.setEnabled(False)
-                    line.checkbox.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);line.checkbox.setToolTip(term+' (ausgeschlossen)')
-                    restore=line.arrow;restore.clicked.disconnect();restore.set_icon('rotate');restore.setAccessibleName(term+' wieder zulassen');restore.setToolTip('Ausschluss zurücknehmen');restore.show()
+                    #: An excluded similar term; %1 is the term.
+                    caption=RelatedTermsTexts.tr('%1 (excluded)').replace('%1',term)
+                    line=CheckRow(caption);line.checkbox.setEnabled(False)
+                    line.checkbox.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);line.checkbox.setToolTip(caption)
+                    #: Button that allows an excluded term again; %1 is the term.
+                    restore=line.arrow;restore.clicked.disconnect();restore.set_icon('rotate');restore.setAccessibleName(RelatedTermsTexts.tr('Allow %1 again').replace('%1',term));restore.setToolTip(RelatedTermsTexts.tr('Undo exclusion'));restore.show()
                     restore.clicked.connect(lambda checked=False,word=word,term=term:self.restore_requested.emit(word,term))
                     self.remembered_layout.addWidget(line);self._excluded_cache[key]=line
                 self.remembered_rows.append((word,term,True,self._excluded_cache[key]))

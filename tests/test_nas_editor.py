@@ -41,8 +41,8 @@ class NasEditorTests(unittest.TestCase):
         field = dialog.rows()[0].field
         self.assertEqual(field.count(), 28)
         self.assertEqual({field.itemData(i) for i in range(field.count())}, set(FIELDS))
-        field.lineEdit().setText("kamera")
-        field.completer().setCompletionPrefix("kamera")
+        field.lineEdit().setText("camera")
+        field.completer().setCompletionPrefix("camera")
         self.assertEqual(field.completer().completionCount(), 2)
         field.restore_label()
         self.assertEqual(dialog.query(), query)
@@ -149,7 +149,7 @@ class NasEditorTests(unittest.TestCase):
         self.assertLessEqual(
             button.mapTo(dialog, button.rect().bottomRight()).y(), dialog.height()
         )
-        self.assertEqual(dialog.count_label.text(), "2 Bedingungen")
+        self.assertEqual(dialog.count_label.text(), "2 condition(s)")
         for widget in (dialog.add_button, dialog.add_group_button):
             self.assertTrue(widget.isVisible())
             self.assertLessEqual(

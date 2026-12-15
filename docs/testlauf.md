@@ -2110,8 +2110,8 @@ folgenden Aktionen benötigt nach der ausdrücklich erteilten Zustimmung keine N
 
 | Aktion | Parameter | Messwerte und Abnahme |
 | --- | --- | --- |
-| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr` oder `filterleiste` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
-| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`. |
+| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr`, `filterleiste` oder `suchbedingungen` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
+| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, für `suchbedingungen` `tests/fixtures/texte_de/suchbedingungen.json`. |
 | `sprachneustart` | optional `sprache` mit `en` (Vorgabe), `de` oder `auto` | Startet einen separaten Demo-Prozess mit temporären Einstellungen und deaktiviertem Suchverlauf. Klickt auf „Jetzt neu starten“ und prüft nach dem Prozesswechsel `vorher` und `nachher` mit Fenstergeometrie, eingegebenem Text, ausgeführter Abfrage und Trefferanzahl. Meldet `sprache`, `geladen` und `wiederhergestellt`. |
 
 Für `ocr` baut der Testlauf offscreen mit erfundenen Daten die OCR-Rückfrage
@@ -2140,6 +2140,27 @@ NAS-Ordners gehören zu späteren Teilen und bleiben in der Pseudosprache
 ausgenommen. Erfundene Werte wie Endungen, Ordner, Besitzer und Zahlen bleiben
 ohne Pseudoklammern. Vor jeder Aufnahme wartet der Abzug, bis keine
 Filteränderung, keine getippte Endung und keine Facettenzählung mehr aussteht.
+
+Für `suchbedingungen` baut der Testlauf offscreen mit erfundenen Werten und
+ohne NAS „Alle Suchfilter“ auf: leer, mit Bedingungen jeder Feldart
+(Datum, Zeitraum, „in den letzten N Tagen“, Größe, Synology-Kategorie,
+Endungen, Besitzer, Text, Zahl, Dauer, Blende, ODER-Gruppe, ausgeschlossene
+ODER-Gruppe, Treffertyp, Kennzeichnungen), mit den Vergleichsmenüs jeder
+Feldart einschließlich gespeicherter und technischer Vergleiche, mit
+markierten Bedingungen, nach „ODER-Gruppe bilden“ und „Rückgängig“, mit
+aufgeklappter Suchlogik, in der Ansicht „Synology-Code“, mit ungültiger
+Eingabe samt Meldung, mit widersprüchlichen Bedingungen, mit unvollständiger
+Eingabe und an der Grenze von 64 Bedingungen. Dazu kommen der Dialog
+„Suchfilter“ für einzelne Feldarten, „Ähnliche Begriffe verwalten“ mit und
+ohne Vorschläge und ohne Fund, die Auswahl ähnlicher Begriffe der
+Seitenleiste (mit Bedeutungen, Übersetzung, Reserve, Ausschluss, unbekanntem
+Wort, ungültiger Eingabe, Wörterbuchfrage und ausgeschaltet), „Meine Suchen“
+leer und gefüllt mit Verlauf, die Rückfragen beim Löschen, Merken und Leeren,
+„Suche speichern“ mit vergebenem und leerem Namen und die Suchhilfe.
+Meldungen werden aufgezeichnet statt gezeigt; die übrigen Fenster meldet der
+Abzug beim Testlauf-Schritt an. Der Abzug schreibt keine Diagnose-Ereignisse
+`failure`. Erfundene Werte wie Namen, Endungen und Zahlen bleiben ohne
+Pseudoklammern.
 
 Die Fensterprobe zur Zustimmung zeigt einen eigenen Dialog. Der Startdialog des Testlaufs
 wird weiterhin persönlich am Bildschirm bestätigt. Für die Startzeit bleibt `echt_start` in

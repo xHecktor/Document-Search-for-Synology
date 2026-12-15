@@ -55,6 +55,8 @@ Auftrag gelöscht oder ein Baustein fehlt; dann „Fehlende Bausteine“).
 - Hinweise für Übersetzende stehen mit `#:` in der Zeile davor. Schlüssel in `#~` haben keinen Doppelpunkt.
 - Für Datums- und Zahlformate gilt `QLocale.system()`. Die Sprache der Oberfläche
   und die Sprachen der Dokumente werden unabhängig davon gewählt.
+  Datumsfelder kommen aus `ui/date_input.py` (Reihenfolge und Trennzeichen der Region,
+  Platzhalterbuchstaben der Oberflächensprache, ISO-Datum immer angenommen).
 - `tests/test_translation_guard.py` prüft die Aufrufform und erfasst unübersetzte
   Literale in UI-Aufrufen. Nach dem Umstellen eines Bereichs senkt
   `python -m tests.test_translation_guard --update` die zugehörigen Zahlen.

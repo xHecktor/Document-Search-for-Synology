@@ -2,7 +2,15 @@
 
 
 class SearchError(Exception):
-    pass
+    """A message may be a callable that returns the text in the current language.
+
+    Messages from ``document_search.search`` are translated when they are shown,
+    not when the error is raised.
+    """
+
+    def __str__(self):
+        message = self.args[0] if len(self.args) == 1 else None
+        return message() if callable(message) else super().__str__()
 
 
 class ConfigurationError(SearchError):

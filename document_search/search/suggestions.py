@@ -9,6 +9,11 @@ from datetime import datetime,timezone,timedelta
 from .expansion import DEFAULT_GROUPS
 from .expression_migration import backup_expression_file, legacy_display, migrate_query, remove_expression_backups
 from ..errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class SuggestionTexts(QObject):
+    pass
 
 # Authored vocabulary: German administrative/document words, not a document-derived index.
 WORDS = tuple(
@@ -266,11 +271,29 @@ class SearchHistory:
 def history_filter_description(values):
     """Local, user-facing description; never a log/report serialization."""
     from .result_filters import ResultFilters
-    labels=dict(kind='Treffertyp',extensions='Dateiendungen',share_prefix='Pfadanfang',name_all='Name enthält alle',
-        name_any='Name enthält eines',name_none='Name ohne',min_kb='Mindestgröße in KiB',max_kb='Höchstgröße in KiB',
-        date_from='Geändert ab',date_to='Geändert bis',match_source='Trefferquelle',categories='Dateikategorien',
-        availability='Verfügbarkeit',share='Speicherort',created_from='Erstellt ab',created_to='Erstellt bis',
-        text='In Ergebnissen suchen',shares='Speicherorte',folders='Ordner',original_only='Nur ursprüngliche Treffer',exclude_recycle='Papierkorb einblenden')
+    labels=dict(
+        kind=lambda:SuggestionTexts.tr('Hit type'),
+        extensions=lambda:SuggestionTexts.tr('File extensions'),
+        share_prefix=lambda:SuggestionTexts.tr('Path start'),
+        name_all=lambda:SuggestionTexts.tr('Name contains all'),
+        name_any=lambda:SuggestionTexts.tr('Name contains one'),
+        name_none=lambda:SuggestionTexts.tr('Name without'),
+        min_kb=lambda:SuggestionTexts.tr('Minimum size in KiB'),
+        max_kb=lambda:SuggestionTexts.tr('Maximum size in KiB'),
+        date_from=lambda:SuggestionTexts.tr('Modified from'),
+        date_to=lambda:SuggestionTexts.tr('Modified until'),
+        match_source=lambda:SuggestionTexts.tr('Hit source'),
+        categories=lambda:SuggestionTexts.tr('File categories'),
+        availability=lambda:SuggestionTexts.tr('Availability'),
+        share=lambda:SuggestionTexts.tr('Location'),
+        created_from=lambda:SuggestionTexts.tr('Created from'),
+        created_to=lambda:SuggestionTexts.tr('Created until'),
+        text=lambda:SuggestionTexts.tr('Search in results'),
+        shares=lambda:SuggestionTexts.tr('Locations'),
+        folders=lambda:SuggestionTexts.tr('Folders'),
+        original_only=lambda:SuggestionTexts.tr('Original hits only'),
+        exclude_recycle=lambda:SuggestionTexts.tr('Show recycle bin'),
+    )
     values=ResultFilters.from_dict(values).to_dict()
     defaults=ResultFilters().to_dict();parts=[]
     for key,label in labels.items():
@@ -278,5 +301,6 @@ def history_filter_description(values):
         if value==defaults.get(key):continue
         from .filter_display import filter_value
         shown=filter_value(key,not value if key=='exclude_recycle' else value)
-        parts.append(label+': '+shown)
-    return '; '.join(parts) or 'Keine zusätzlichen lokalen Filter'
+        #: A local filter of a stored search: %1 its name, %2 its value.
+        parts.append(SuggestionTexts.tr('%1: %2').replace('%2',shown).replace('%1',label()))
+    return '; '.join(parts) or SuggestionTexts.tr('No additional local filters')

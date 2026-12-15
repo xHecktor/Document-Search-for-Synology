@@ -210,6 +210,7 @@ altdaten
 alte
 alten
 alter
+alternativen
 alternativwort
 altes
 altformat
@@ -238,6 +239,7 @@ anderes
 anders
 anfahrt
 anfang
+anfangswert
 anfrageart
 anfragegrenze
 anfragelimit
@@ -312,6 +314,7 @@ anschließend
 ansichten
 ansichtseinstellungen
 ansichtswechsel
+answered
 anteil
 anteile
 antonym
@@ -330,6 +333,7 @@ anzeige
 anzeigeeinstellung
 anzeigen
 anzeigenamen
+anzeigetext
 anzeigt
 apfel
 appear
@@ -365,8 +369,10 @@ arithmetic
 arithmetischen
 armed
 armenisch
+around
 artifex
 artifexsoftware
+arw
 arzt
 aserbaidschanisch
 asm
@@ -541,6 +547,7 @@ autorin
 außer
 außerdem
 außerhalb
+avi
 aze
 bach
 backends
@@ -675,6 +682,7 @@ beleg
 belege
 belegen
 belegt
+belegte
 belegten
 belegter
 belegung
@@ -743,6 +751,7 @@ bestehenden
 bestehender
 bestellung
 bestimmt
+bestimmte
 bestätigen
 bestätigt
 bestätigte
@@ -789,6 +798,7 @@ bildbeschreibung
 bilddateiformat
 bilden
 bildern
+bildet
 bildkompression
 bildlage
 bildlaufbereichen
@@ -840,6 +850,7 @@ blockierten
 blockierter
 bloßer
 blättern
+bmp
 bod
 book
 booleans
@@ -962,12 +973,14 @@ colorspace
 combobox
 combofield
 come
+comes
 comm
 commits
 community
 comobject
 compatibility
 compileall
+composed
 compoundmin
 compressed
 con
@@ -999,6 +1012,7 @@ correct
 correctly
 could
 countingsearch
+covers
 crash
 createfolder
 createprofile
@@ -1008,6 +1022,7 @@ creation
 creator
 credential
 crew
+crw
 ctrl
 currently
 currentversion
@@ -1097,6 +1112,7 @@ dazukommt
 dba
 dcoreplugin
 dcorrect
+dcr
 dddddddd
 dead
 deadlock
@@ -1184,6 +1200,7 @@ dienen
 dienst
 dienste
 diensten
+dient
 diese
 dieselbe
 dieselben
@@ -1284,6 +1301,7 @@ durchsuchbar
 durchsuchbare
 durchsuchbarer
 durchsuchen
+durchsucht
 dynamisches
 dzo
 dzongkha
@@ -1316,9 +1334,11 @@ eigenem
 eigenen
 eigener
 eigenes
+eigenschaft
 eigenständige
 eigentlichen
 eigenwort
+eight
 ein
 einbetten
 einbeziehen
@@ -1434,6 +1454,7 @@ einzeltests
 einziger
 einzugrenzen
 einzutragende
+electricity
 electron
 elektrizität
 elektro
@@ -1456,6 +1477,7 @@ endian
 endpaint
 endung
 endungen
+endwert
 endübersicht
 enen
 energie
@@ -1506,6 +1528,7 @@ ereignisfilter
 ereignisnamen
 ereignisschleife
 ereignisziel
+erf
 erfassen
 erfolg
 erfolgen
@@ -1543,6 +1566,7 @@ ergänzte
 ergänzungen
 erhalten
 erholung
+erhält
 erkannt
 erkannte
 erkannten
@@ -1628,6 +1652,7 @@ every
 everyminute
 everywhere
 evil
+exactly
 exakt
 excerpts
 excludes
@@ -1643,6 +1668,7 @@ exist
 existiert
 expansions
 experimentell
+explaining
 explicitly
 explizit
 expliziter
@@ -1727,6 +1753,7 @@ fehlten
 feiertag
 feldangabe
 feldes
+feldgleichheit
 feldspalte
 feldtext
 fensteraufbau
@@ -1780,6 +1807,7 @@ filterauswahl
 filterchips
 filterdialog
 filterfeld
+filterhinweis
 filterkennung
 filterlauf
 filterleiste
@@ -1798,6 +1826,7 @@ finnisch
 firefox
 firstchar
 five
+flac
 flache
 flaky
 flaum
@@ -1888,6 +1917,7 @@ früherer
 fstring
 fuer
 fuesse
+fulfils
 fund
 funde
 fundstellen
@@ -1907,6 +1937,7 @@ funktionsname
 funktionsnamen
 funktionsprüfung
 funktionsstatus
+further
 fusion
 fuss
 fuß
@@ -2059,6 +2090,8 @@ gerätetoken
 gerätevertrauen
 gesamtabnahme
 gesamtdauer
+gesamte
+gesamten
 gesamtgröße
 gesamtlauf
 gesamtlänge
@@ -2142,8 +2175,10 @@ geöffnet
 geöffneten
 ghostpdl
 ghp
+gib
 gibt
 gid
+gif
 gift
 gilt
 ging
@@ -2151,6 +2186,7 @@ gingen
 githooks
 githubusercontent
 gitignore
+given
 gla
 glass
 gle
@@ -2179,6 +2215,8 @@ google
 gpl
 grafik
 grafikseite
+grafischen
+grafischer
 graphs
 graphsplugin
 grau
@@ -2205,11 +2243,13 @@ grundbausteine
 grundlage
 grundschule
 grunzwirbel
+gruppenausschluss
 gruppenfolge
 gruppenklick
 gruppenköpfe
 gruppenzeile
 gruppenzeilen
+gruppieren
 grösse
 größe
 größen
@@ -2319,6 +2359,7 @@ heißt
 hell
 hellem
 helpers
+helphost
 helv
 helvetica
 her
@@ -2420,6 +2461,7 @@ höhere
 hört
 hülle
 ich
+ico
 iconfonts
 icudtl
 ida
@@ -2550,6 +2592,7 @@ its
 itself
 ivborw
 jahr
+jahre
 jahresabschluss
 jahresübersicht
 jakutisch
@@ -2570,6 +2613,7 @@ jeweils
 jiddisch
 jjjj
 jonas
+jpe
 jpn
 junction
 just
@@ -2621,6 +2665,7 @@ kassenbon
 kat
 katalanisch
 katalog
+kategorie
 kaufbetrag
 kaufpreis
 kaufvertrag
@@ -2628,6 +2673,7 @@ kaufvetrag
 kaum
 kaz
 kbd
+kdc
 keeppictures
 keeps
 kein
@@ -2638,6 +2684,7 @@ keiner
 keines
 keins
 kennt
+kennung
 kennungen
 kennwort
 kennzeichnung
@@ -2680,6 +2727,8 @@ knoepfen
 knopfes
 knöpfe
 knöpfen
+kodierte
+kodierung
 koepfe
 kom
 kombinierte
@@ -2897,6 +2946,7 @@ leptonica
 leqvr
 lernen
 les
+lesansicht
 lesbare
 lesbarem
 lesbares
@@ -3069,9 +3119,12 @@ maß
 maßgeblich
 maßgebliche
 mean
+means
 medien
 medium
 meer
+meet
+mef
 mehr
 mehrdeutig
 mehrdeutige
@@ -3122,6 +3175,7 @@ messwerten
 messzeilen
 metadaten
 metadatenabruf
+metadatenfilter
 metadatenprüfung
 metadatenzeile
 mhr
@@ -3164,12 +3218,14 @@ mittig
 mitvertrag
 mitwachsen
 mkd
+mkv
 mlt
 mnk
 mobile
 mod
 modale
 modales
+modally
 modeless
 modell
 modellbestand
@@ -3191,13 +3247,19 @@ modultests
 mol
 moldauisch
 mon
+monat
+monaten
+monats
 mongolisch
 montage
+mos
 mountpoints
+mov
 mozillawindowclass
 mpdf
 mpl
 mri
+mrw
 msa
 msedge
 msirestartmanagercontrol
@@ -3214,6 +3276,7 @@ mustermann
 mutex
 mya
 mydrive
+mysearches
 mzsynthetic
 mztest
 mäntel
@@ -3281,6 +3344,7 @@ nclass
 ncompoundflag
 ndas
 ndatei
+ndateityp
 ndef
 nder
 ndeu
@@ -3293,6 +3357,7 @@ nebenkostenabrechnung
 nebenläufigen
 nechter
 needs
+nef
 negations
 nehmen
 neigene
@@ -3301,6 +3366,7 @@ neinen
 neither
 nendobj
 nendstream
+nendung
 neng
 nengine
 nenglisch
@@ -3348,6 +3414,7 @@ nfra
 nfrom
 nfunktionsprüfung
 ngemeinsame
+ngeändert
 nhaus
 nic
 nicht
@@ -3365,10 +3432,13 @@ nina
 nindex
 ninstalliert
 nitem
+nkennzeichnung
 nkonto
 nküche
 nlabel
 nld
+nlokale
+nmindestens
 nmüller
 nnicht
 nnoch
@@ -3380,6 +3450,7 @@ noextras
 noffizielle
 noffizieller
 nologo
+non
 noninteractive
 nope
 noprofile
@@ -3390,6 +3461,7 @@ normalen
 normaler
 norwegisch
 noserror
+notation
 nother
 nothing
 notiz
@@ -3415,10 +3487,13 @@ nsec
 nselten
 nsfx
 nsignierte
+nspeicherort
 nsprachen
 nstartxref
 nstream
 nstrg
+nsuchmodus
+nsuchtext
 nsynthetic
 nteam
 ntest
@@ -3443,6 +3518,7 @@ nutzers
 nutzt
 nutzung
 nversion
+nvoice
 nvon
 nvorhanden
 nwhile
@@ -3452,7 +3528,9 @@ nzeile
 nzwirbel
 nächste
 nächsten
+nächstgelegener
 nächte
+nähnliche
 nötig
 oben
 ober
@@ -3463,6 +3541,8 @@ oberflächen
 oberflächenbereich
 oberflächenfehler
 oberflächenprobe
+oberflächensprache
+obergrenze
 objekt
 objektiv
 objs
@@ -3475,6 +3555,7 @@ oct
 oder
 odia
 odoc
+odp
 ods
 oeffnen
 oeffnet
@@ -3491,6 +3572,7 @@ offizieller
 offizielles
 offscreen
 oft
+ogg
 oktober
 okzitanisch
 omits
@@ -3531,6 +3613,7 @@ ordnerteil
 ordnerzugriff
 ordnerzuordnung
 ordnerübernahme
+orf
 org
 organigrammform
 ori
@@ -3562,6 +3645,7 @@ otpcode
 outlook
 outputencoding
 outsideband
+over
 overhaul
 overwritten
 owning
@@ -3615,6 +3699,7 @@ pdfx
 pdiparams
 peakpagefileusage
 peakworkingsetsize
+pef
 pem
 per
 perf
@@ -3663,6 +3748,7 @@ plattenspeicher
 platz
 platzhalterbereiche
 platzhaltermarkierung
+platzhaltermustern
 platzhalters
 plausiblen
 plausibly
@@ -3692,6 +3778,7 @@ posix
 postdata
 postinstall
 postprocessing
+ppt
 pptx
 pragma
 praktischen
@@ -3796,7 +3883,9 @@ prüfungen
 prüfungsfehler
 prüfwörter
 psapi
+psd
 pseudosprache
+ptx
 pubsec
 puffer
 pull
@@ -3873,6 +3962,7 @@ quotapeakpagedpoolusage
 qwindowicon
 qzurlaubqz
 radbewegung
+raf
 rahmen
 ram
 rand
@@ -3972,6 +4062,8 @@ reise
 reisebericht
 reisender
 rejects
+relatedhost
+relatedterms
 relaunched
 releases
 relevanz
@@ -3979,6 +4071,7 @@ reliable
 reliably
 relieve
 remain
+remembering
 remotely
 removal
 remus
@@ -3986,6 +4079,7 @@ renamed
 renderdiagnose
 rendering
 renewal
+rental
 rentenbescheid
 rentenbeschied
 reorganised
@@ -4103,6 +4197,7 @@ sanskrit
 sat
 sauber
 sauberem
+savesearch
 savestepscollection
 scans
 scant
@@ -4168,6 +4263,7 @@ schritttexten
 schrittzustand
 schrumpfen
 schräglage
+schränken
 schuldschein
 schutz
 schwebenden
@@ -4192,6 +4288,7 @@ sdevice
 sds
 searchareacompact
 searchbutton
+searchhelp
 searchword
 sec
 sechs
@@ -4316,6 +4413,7 @@ sind
 sindhi
 singhalesisch
 singlepagesheets
+sinthetic
 site
 sitzung
 sitzungen
@@ -4375,6 +4473,7 @@ spaltensteuerung
 spanisch
 spanische
 spannen
+spare
 spatialaudio
 specific
 specifier
@@ -4438,6 +4537,7 @@ sql
 sqlite
 square
 src
+srf
 srp
 stabil
 stabilen
@@ -4487,6 +4587,7 @@ steigen
 stellen
 stellenmitte
 stellt
+stern
 sternen
 steuer
 steuerbescheid
@@ -4528,11 +4629,13 @@ stromrechung
 structural
 structurally
 struktur
+strukturänderung
 studentin
 studentinnen
 stufe
 stumm
 stummer
+stunden
 styling
 städte
 stücke
@@ -4569,7 +4672,10 @@ suchkonto
 suchkopf
 suchkopfs
 suchleiste
+suchlogik
 suchmodus
+suchoperatoren
+suchparameter
 suchphrase
 suchschaltfläche
 suchschritte
@@ -4644,6 +4750,7 @@ syntheticadded
 syntheticclosejob
 syntheticdrive
 syntheticexcluded
+synthetik
 synthetische
 synthetischen
 synthetischer
@@ -4798,6 +4905,7 @@ three
 through
 tibetisch
 tierarzt
+tif
 tigrinya
 tilesloaded
 timefield
@@ -4809,6 +4917,7 @@ tippens
 tippfehlern
 tippliste
 tippmessung
+tippst
 tippt
 tir
 tisch
@@ -4909,6 +5018,7 @@ ufeff
 ufffd
 ufffdrnerkissen
 ufffdrper
+ufo
 ugs
 uhrzeit
 uig
@@ -4918,6 +5028,7 @@ uirole
 ukr
 ukrainisch
 umbenannt
+umbenennen
 umbrechendem
 umbrechender
 umbrochen
@@ -4994,6 +5105,7 @@ unprotected
 unread
 unrelatedapp
 unreleased
+unscharfe
 unsere
 unserer
 unsichere
@@ -5069,6 +5181,7 @@ useprevioustasks
 usergrp
 uses
 ust
+usually
 utf
 uzb
 vacation
@@ -5111,6 +5224,7 @@ verfügbare
 verfügbaren
 verfügbarkeit
 verfügbarkeitsauswahl
+vergeben
 vergibt
 vergingen
 vergleichen
@@ -5208,6 +5322,7 @@ verwendete
 verwendeten
 verwertbaren
 verwirft
+very
 verysilent
 verzeichnis
 verzoegert
@@ -5356,11 +5471,13 @@ wartung
 was
 waschmaschine
 washer
+wav
 wax
 webadresse
 webapi
 webengine
 webenginecore
+webm
 webp
 webseite
 webviewquick
@@ -5449,7 +5566,10 @@ wirksam
 wirksame
 wirkt
 wirkung
+wma
 wmv
+wochen
+wochentag
 woerterbuecher
 woertermenue
 wohin
@@ -5578,6 +5698,7 @@ zeilenart
 zeilenende
 zeilenhoehe
 zeilenhöhe
+zeilennamen
 zeilenumbruch
 zeilenupdates
 zeilenzahl
@@ -5635,6 +5756,7 @@ zugang
 zugangsdaten
 zugehörigen
 zugeklappte
+zugelassen
 zugeordnet
 zugeordnete
 zugeordneter
@@ -5660,6 +5782,7 @@ zurückgeholtes
 zurückgescrollt
 zurückgesetzt
 zurückgestellt
+zurücknehmen
 zurücksetzen
 zusaetzlicher
 zusammen
@@ -5671,6 +5794,7 @@ zusammengefasst
 zusammengeführt
 zusammengesetzt
 zusammenhängender
+zusammenzufassen
 zusatzangabe
 zusatzdauer
 zusatzdialog
@@ -5693,6 +5817,7 @@ zusätzlich
 zusätzliche
 zusätzlichen
 zusätzlicher
+zutreffen
 zuverlässig
 zuwachs
 zwangsweise
@@ -5730,6 +5855,7 @@ zügig
 ähnliche
 ähnlichem
 ähnlichen
+älter
 ältere
 älteren
 älterer

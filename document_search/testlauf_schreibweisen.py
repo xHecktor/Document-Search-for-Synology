@@ -314,16 +314,27 @@ def headers(window):
 
 
 def filter_counts(window):
-    """Trefferfilter „Schreibweise“: ``{Zeile: Zahl}`` (ohne Gruppenzeilen) oder ``None`` (kein Abschnitt)."""
+    """Trefferfilter „Schreibweise“: ``{Schlüssel: Zahl}`` (ohne Gruppenzeilen) oder ``None`` (kein Abschnitt)."""
     panel = window.filters
     if panel.spelling_section.isHidden():
         return None
-    return panel.spelling_filters.counts_by_label()
+    return panel.spelling_filters.counts_by_key()
 
 
-def set_checks(window, keys):
-    """Haken genau bei diesen Zeilen (Namen wie im Trefferfilter, z. B. „wie gesucht“, „getrennt“)."""
-    window.filters.spelling_filters.set_checked_labels(keys)
+def planned_filter_counts(counts):
+    """``trefferfilter`` eines Plans (deutsche Zeilennamen) als ``{Schlüssel: Zahl}``."""
+    from .ui.spelling_filters import keys_for_labels
+
+    if counts is None:
+        return None
+    return dict(zip(keys_for_labels(list(counts)), counts.values()))
+
+
+def set_checks(window, labels):
+    """Haken genau bei diesen Zeilen (deutsche Namen wie im Plan, z. B. „wie gesucht“, „getrennt“)."""
+    from .ui.spelling_filters import keys_for_labels
+
+    window.filters.spelling_filters.set_checked_keys(keys_for_labels(labels))
     wait_ms(50)
 
 
@@ -386,6 +397,10 @@ def compare(values, step, keys, problems):
         if key == 'trefferfilter_waehrenddessen' and key in step and step[key] == 'wird gesucht …':
             if not values.get('trefferfilter_wartet'):
                 problems.append('Abschnitt Schreibweise zeigt keinen laufenden Abruf.')
+            continue
+        if key == 'trefferfilter' and key in step:
+            if values.get(key) != planned_filter_counts(step[key]):
+                problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
             continue
         if key in step and values.get(key) != step[key]:
             problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
