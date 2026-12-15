@@ -903,6 +903,10 @@ def pdf_audit_texts(*, inspect=None, own=None):
     with TemporaryDirectory() as directory, ExitStack() as stack:
         stack.enter_context(_swap(MessageBox, "question", recorder.question))
         stack.enter_context(_swap(MessageBox, "information", recorder.information))
+        # The storage state of the temporary files depends on the platform (Linux: NAS only,
+        # Windows: unknown); the snapshot shows the same state everywhere.
+        from . import storage_status
+        stack.enter_context(_swap(storage_status, "storage_status", lambda path, hit=None: storage_status.NAS_ONLY))
 
         def capture(name, root):
             app.processEvents()
