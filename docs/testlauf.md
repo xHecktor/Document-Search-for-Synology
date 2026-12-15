@@ -2110,8 +2110,8 @@ folgenden Aktionen benötigt nach der ausdrücklich erteilten Zustimmung keine N
 
 | Aktion | Parameter | Messwerte und Abnahme |
 | --- | --- | --- |
-| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr`, `filterleiste`, `suchbedingungen`, `pdfpruefung`, `netzdialoge` oder `einrichtung` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
-| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, für `suchbedingungen` `tests/fixtures/texte_de/suchbedingungen.json`, für `pdfpruefung` `tests/fixtures/texte_de/pdfpruefung.json`, für `netzdialoge` `tests/fixtures/texte_de/netzdialoge.json`, für `einrichtung` `tests/fixtures/texte_de/einrichtung.json`. |
+| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr`, `filterleiste`, `suchbedingungen`, `pdfpruefung`, `netzdialoge`, `einrichtung` oder `einstellungen` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
+| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, für `suchbedingungen` `tests/fixtures/texte_de/suchbedingungen.json`, für `pdfpruefung` `tests/fixtures/texte_de/pdfpruefung.json`, für `netzdialoge` `tests/fixtures/texte_de/netzdialoge.json`, für `einrichtung` `tests/fixtures/texte_de/einrichtung.json`, für `einstellungen` `tests/fixtures/texte_de/einstellungen.json`. |
 | `sprachneustart` | optional `sprache` mit `en` (Vorgabe), `de` oder `auto` | Startet einen separaten Demo-Prozess mit temporären Einstellungen und deaktiviertem Suchverlauf. Klickt auf „Jetzt neu starten“ und prüft nach dem Prozesswechsel `vorher` und `nachher` mit Fenstergeometrie, eingegebenem Text, ausgeführter Abfrage und Trefferanzahl. Meldet `sprache`, `geladen` und `wiederhergestellt`. |
 
 Für `ocr` baut der Testlauf offscreen mit erfundenen Daten die OCR-Rückfrage
@@ -2230,6 +2230,30 @@ synthetische Fehler erreichen das Diagnoseprotokoll nicht. Modale Fenster werden
 aufgezeichnet statt gezeigt, die übrigen gehören zum Testlauf-Schritt.
 Seiten anderer Teile (Speicherorte, Anmeldefelder) werden in den Folgezuständen
 nicht erneut erfasst. Pfade, Programm- und Produktnamen, Versionen, Datum,
+Uhrzeit und Zahlen der erfundenen Daten bleiben ohne Pseudoklammern.
+
+Für `einstellungen` baut der Testlauf offscreen mit einem Demo-Hauptfenster,
+temporären Einstellungen und erfundenen Werten das Einstellungsfenster auf: die
+Navigation als Seitenliste und als kompakte Auswahl mit allen Einträgen, die
+Seiten Allgemein, Verbindung, Suche, Photos, Dateien und Downloads,
+Dokumentenverarbeitung, Programme und Updates sowie Diagnose und Entwicklung mit
+Vorgabewerten und geänderten Werten. Dazu kommen die Sitzung verbunden, mit
+abgeschaltetem Offenhalten und ohne DSM, die Wörterbücher nicht geladen, bereit,
+aus LibreOffice, veraltet, ladend, in Prüfung und mit Fehler (Suchseite und
+Wörterbuchzeilen der Programmtabelle), jede OCR-Engine und jede Voreinstellung
+für OCR-Aufträge, ein PC mit einem Kern und gemessener Dauer, der Bestand der
+PDF-Prüfungen gefüllt und nicht prüfbar mit der Rückfrage beim Leeren, die
+Programmpfade mit offenem, geprüftem und gescheitertem Entwurf, die Diagnose mit
+leerer und gefüllter Fehlerliste samt geteiltem Bericht und ein ungültiger Wert
+mit Meldung. Titel und Dateifilter der Dateidialoge stehen unter `filedialogs`,
+Meldungsfenster unter `dialog`. Hintergrundaufträge laufen ohne Thread mit
+erfundenen Antworten, Zeitgeber sind angehalten, Prozessor, Arbeitsspeicher,
+Browser und Uhrzeit fest. Die Seiten Konten und Speicherorte sowie NAS-Liste und
+Anmeldung der Verbindungsseite gehören zu einem anderen Teil (D2a) und erscheinen
+nur als Navigationseintrag. Kein Programm, kein Netz und keine NAS werden
+erreicht, synthetische Fehler erreichen das Diagnoseprotokoll nicht. Modale
+Fenster werden aufgezeichnet statt gezeigt, die übrigen gehören zum
+Testlauf-Schritt. Pfade, Programm-, Produkt- und Sprachnamen, Versionen, Datum,
 Uhrzeit und Zahlen der erfundenen Daten bleiben ohne Pseudoklammern.
 
 Die Fensterprobe zur Zustimmung zeigt einen eigenen Dialog. Der Startdialog des Testlaufs
