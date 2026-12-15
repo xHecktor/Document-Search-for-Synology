@@ -104,7 +104,7 @@ def _replacements(root, directory):
     Snapshot keys contain digests of their branch, so every volatile part (the
     temporary folder, elided paths, file sizes, dates) is replaced before collecting.
     """
-    from PySide6.QtCore import Qt
+    from PySide6.QtCore import QModelIndex, Qt
     from PySide6.QtWidgets import QAbstractButton, QAbstractItemView, QComboBox, QLabel, QPlainTextEdit, QTextEdit
     from .ui.kit import PathLabel
 
@@ -124,9 +124,10 @@ def _replacements(root, directory):
             values += [text for action in QWidget.actions(widget) for text in (action.text(), action.toolTip())]
             model = (QAbstractItemView.model(widget) if isinstance(widget, QAbstractItemView)
                      else QComboBox.model(widget) if isinstance(widget, QComboBox) else None)
-            if model is not None and model.rowCount() * model.columnCount() <= 2000:
+            top = QModelIndex()
+            if model is not None and model.rowCount(top) * model.columnCount(top) <= 2000:
                 values += [str(model.index(row, column).data(role) or "")
-                           for row in range(model.rowCount()) for column in range(model.columnCount())
+                           for row in range(model.rowCount(top)) for column in range(model.columnCount(top))
                            for role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole)]
         if isinstance(widget, PathLabel) and widget.full_path:
             # Elision depends on the temporary folder and the label width.
