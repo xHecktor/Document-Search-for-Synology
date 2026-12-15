@@ -2,19 +2,57 @@
 
 
 from pathlib import Path
-from PySide6.QtCore import Qt, Signal, QAbstractTableModel, QModelIndex, QSortFilterProxyModel
+from PySide6.QtCore import Qt, Signal, QAbstractTableModel, QModelIndex, QObject, QSortFilterProxyModel
+from ..pdf_audit.labels import protection_text, reason_text
 from ..pdf_audit.special import hint_labels
 from .kit import CHIPS_ROLE
 from .pdf_audit_marks import AuditMarks, MARK_COLUMN, FILE_COLUMN, FOLDER_COLUMN, STATUS_COLUMN, OCR_PAGES_COLUMN, PROTECTION_COLUMN, TOTAL_PAGES_COLUMN, NO_TEXT_COLUMN, SPARSE_COLUMN, SCAN_COLUMN, SOURCE_COLUMN, NOTE_COLUMN, OCR_RESULT_COLUMN, OCR_OUTPUT_COLUMN
 
-LABELS = {'text': 'Durchsuchbar', 'partial': 'Teilweise durchsuchbar', 'none': 'Kein extrahierbarer Text',
-          'unreadable': 'Text nicht lesbar', 'mismatch': 'Text weicht vom Seitenbild ab', 'uncheckable': 'Nicht prüfbar'}
-UNSUPPORTED = {'xfa': 'Inhalt nicht prüfbar (dynamisches Formular)', 'collection': 'PDF-Mappe: Inhalt in eingebetteten Dateien'}
+
+class AuditModelTexts(QObject):
+    pass
+
+
+def status_labels():
+    """Displayed check results by status key, in the order of the result filter."""
+    return {
+        'text': AuditModelTexts.tr("Searchable"),
+        'partial': AuditModelTexts.tr("Partly searchable"),
+        'none': AuditModelTexts.tr("No extractable text"),
+        'unreadable': AuditModelTexts.tr("Text not readable"),
+        'mismatch': AuditModelTexts.tr("Text differs from the page image"),
+        'uncheckable': AuditModelTexts.tr("Not checkable"),
+    }
+
+
+def unsupported_label(key):
+    return {
+        'xfa': AuditModelTexts.tr("Content not checkable (dynamic form)"),
+        'collection': AuditModelTexts.tr("PDF portfolio: content in embedded files"),
+    }.get(key, '')
+
+
+def status_text(result):
+    """Result column: unsupported content, or the status with the reason of an uncheckable file."""
+    if label := unsupported_label(result.unsupported):
+        return label
+    if result.status == 'uncheckable':
+        return AuditModelTexts.tr("Not checkable: %1").replace('%1', reason_text(result.reason))
+    return status_labels()[result.status]
+
 
 class AuditModel(AuditMarks,QAbstractTableModel):
     marks_changed=Signal()
-    headers=['Markierung','Datei','Ordner','Ergebnis','Seiten für OCR','Schutz',
-             'Seiten','Ohne Text','Wenig Text','Scan-Hinweis','Prüfquelle','Hinweise','OCR-Ergebnis','OCR-Ausgabe']
+
+    @property
+    def headers(self):
+        return [
+            AuditModelTexts.tr("Mark"), AuditModelTexts.tr("File"), AuditModelTexts.tr("Folder"),
+            AuditModelTexts.tr("Result"), AuditModelTexts.tr("Pages for OCR"), AuditModelTexts.tr("Protection"),
+            AuditModelTexts.tr("Pages"), AuditModelTexts.tr("Without text"), AuditModelTexts.tr("Little text"),
+            AuditModelTexts.tr("Scan hint"), AuditModelTexts.tr("Check source"), AuditModelTexts.tr("Hints"),
+            AuditModelTexts.tr("OCR result"), AuditModelTexts.tr("OCR output"),
+        ]
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -62,24 +100,26 @@ class AuditModel(AuditMarks,QAbstractTableModel):
             if index.column() == NOTE_COLUMN:
                 return '\n'.join(hint_labels(result, full=True))
             parts=[result.path]
-            if result.reason:parts.append(result.reason)
-            if result.no_text:parts.append(f'{len(result.no_text)} '+('Seite' if len(result.no_text)==1 else 'Seiten')+' ohne Text')
-            if result.sparse:parts.append(f'{len(result.sparse)} '+('Seite' if len(result.sparse)==1 else 'Seiten')+' mit wenig Text')
-            if result.unreadable:parts.append(f'Text nicht lesbar ({len(result.unreadable)} Seiten)')
+            if result.reason:parts.append(reason_text(result.reason))
+            if result.no_text:parts.append(AuditModelTexts.tr("%n page(s) without text", "", len(result.no_text)))
+            if result.sparse:parts.append(AuditModelTexts.tr("%n page(s) with little text", "", len(result.sparse)))
+            #: The German text keeps the plural "Seiten" for every count.
+            if result.unreadable:parts.append(AuditModelTexts.tr("Text not readable (%n page(s))", "", len(result.unreadable)))
             return '\n'.join(parts)
         if role != Qt.ItemDataRole.DisplayRole:
             return None
         output=self.ocr_results.get(result.path)
-        label=UNSUPPORTED.get(result.unsupported) or LABELS[result.status]+(': '+result.reason if result.status=='uncheckable' else '')
+        label=status_text(result)
         from .pdf_audit_run_results import result_label
         return {
             MARK_COLUMN:'',FILE_COLUMN:Path(result.path).name,FOLDER_COLUMN:self.folder_text(result.path),
-            STATUS_COLUMN:label,OCR_PAGES_COLUMN:str(len(self.pages_for(result)))+' von '+str(result.pages)
-                +(' · angepasst' if self.marks.get(result.path) is not None else ''),
+            STATUS_COLUMN:label,OCR_PAGES_COLUMN:(AuditModelTexts.tr("%1 of %2 · adjusted") if self.marks.get(result.path) is not None
+                                                  else AuditModelTexts.tr("%1 of %2")).replace('%2', str(result.pages)).replace('%1', str(len(self.pages_for(result)))),
             PROTECTION_COLUMN:protection_label(result),TOTAL_PAGES_COLUMN:result.pages,
             NO_TEXT_COLUMN:len(result.no_text),SPARSE_COLUMN:len(result.sparse),
-            SCAN_COLUMN:'Vermutlich Scan ohne OCR' if result.suspected_scan else 'Kein belegter Scan-Hinweis',
-            SOURCE_COLUMN:'Gespeicherter Stand' if self.saved_snapshot else 'Cache' if result.cached else 'Geprüft',
+            SCAN_COLUMN:AuditModelTexts.tr("Probably a scan without OCR") if result.suspected_scan else AuditModelTexts.tr("No confirmed scan hint"),
+            SOURCE_COLUMN:(AuditModelTexts.tr("Saved check") if self.saved_snapshot
+                           else AuditModelTexts.tr("Cache") if result.cached else AuditModelTexts.tr("Checked")),
             NOTE_COLUMN:'',OCR_RESULT_COLUMN:result_label(output) if output else '',
             OCR_OUTPUT_COLUMN:output.output if output else '',
         }[index.column()]
@@ -157,12 +197,11 @@ class AuditProxy(QSortFilterProxyModel):
 
 
 def protection_label(result):
-    from ..pdf_audit.analyzer import PROTECTION_LABELS
-    labels = [PROTECTION_LABELS[result.protection]]
+    labels = [protection_text(result.protection)]
     if result.restricted and result.protection != "permissions":
-        labels.append(PROTECTION_LABELS["permissions"])
+        labels.append(protection_text("permissions"))
     if result.encrypted and result.protection not in {"encrypted", "password", "certificate"}:
-        labels.append("Verschlüsselt")
+        labels.append(AuditModelTexts.tr("Encrypted"))
     if not result.writable:
-        labels.append("Schreibgeschützt")
+        labels.append(AuditModelTexts.tr("Read-only"))
     return " · ".join(labels)

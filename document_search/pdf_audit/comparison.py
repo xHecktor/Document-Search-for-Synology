@@ -9,6 +9,8 @@ from .readability import UNREADABLE_FRACTION
 IMAGE_SUSPICION = 0.30
 CONTROL_SUSPICION = 0.05
 VOWELLESS_SUSPICION = 0.40
+# Status key of a result whose text layer differs from the page image.
+MISMATCH = 'mismatch'
 MIN_SUSPICIOUS_WORDS = 6
 MIN_OCR_WORDS = 5
 MISMATCH_OVERLAP = 0.25
@@ -92,13 +94,13 @@ def compare_results(results, config, cancelled, changed, progress, *, thorough=F
     if not candidates:
         return
     tesseract = find_tool('tesseract', config.tesseract_executable)
-    missing = 'Auffällig, Abgleich nicht möglich (Tesseract fehlt)'
+    missing = 'tesseract_missing'
     if tesseract:
         try:
             available = set(capture([tesseract, '--list-langs'], environment(tesseract, config.ocr_tessdata), cancelled).split())
             if set(config.ocr_languages.split('+')) - available:
                 tesseract = None
-                missing = 'Auffällig, Abgleich nicht möglich (OCR-Sprachpakete fehlen)'
+                missing = 'languages_missing'
         except (ValueError, OSError, TimeoutError):
             tesseract = None
     for number, (index, row, page) in enumerate(candidates, 1):
@@ -136,10 +138,10 @@ def compare_results(results, config, cancelled, changed, progress, *, thorough=F
                 updated = replace(row, compared=True, comparison_note='',
                                   mismatch=(page,) if evidence == 'mismatch' else (),
                                   image_text=(page,) if evidence == 'image_text' else (),
-                                  status='mismatch' if evidence == 'mismatch' and not row.unreadable else row.status)
+                                  status=MISMATCH if evidence == MISMATCH and not row.unreadable else row.status)
             except UserCancelled:
                 raise
             except (OSError, ValueError, ConfigurationError):
-                updated = replace(row, comparison_note='Auffällig, Abgleich konnte nicht abgeschlossen werden.')
+                updated = replace(row, comparison_note='incomplete')
         results[index] = updated
         changed(index, updated)

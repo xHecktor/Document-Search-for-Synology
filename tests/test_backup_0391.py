@@ -30,11 +30,11 @@ class BackupTests(unittest.TestCase):
     with self.assertRaisesRegex(ConfigurationError,'backup could not be confirmed'):replace_original(source,output,source,signature(source.stat()),threading.Event())
    self.assertEqual(source.read_bytes(),b'original')
  def test_empty_and_mixed_descriptions(self):
-  self.assertEqual(backup_description([]),'Sicherung: Papierkorb, sonst Sicherungsdatei neben dem Original')
+  self.assertEqual(backup_description([]),'Backup: recycle bin, otherwise a backup file next to the original')
   with patch('document_search.ui.replacement_policy.availability',side_effect=lambda path:(path=='local','')):
-   self.assertEqual(backup_description(['local','smb']),'Sicherung: 1 in den Papierkorb, 1 als Sicherungsdatei')
-   self.assertEqual(backup_description(['local']),'Sicherung: Papierkorb')
-   self.assertEqual(backup_description(['smb']),'Sicherung: Sicherungsdatei neben dem Original')
+   self.assertEqual(backup_description(['local','smb']),'Backup: 1 to the recycle bin, 1 as a backup file')
+   self.assertEqual(backup_description(['local']),'Backup: recycle bin')
+   self.assertEqual(backup_description(['smb']),'Backup: backup file next to the original')
 
  def test_ui_waits_for_background_probe(self):
   from PySide6.QtTest import QTest
@@ -49,11 +49,11 @@ class BackupTests(unittest.TestCase):
     thread_ids.append(threading.get_ident())
     return True, ''
   show_backup_description(label, ['C:/synthetic.pdf'], Cache())
-  self.assertEqual(label.text(), 'Sicherung: wird geprüft …')
+  self.assertEqual(label.text(), 'Backup: checking …')
   for _ in range(50):
-   if label.text()=='Sicherung: Papierkorb':break
+   if label.text()=='Backup: recycle bin':break
    QTest.qWait(20)
-  self.assertEqual(label.text(), 'Sicherung: Papierkorb')
+  self.assertEqual(label.text(), 'Backup: recycle bin')
   self.assertEqual(len(thread_ids), 1)
   self.assertNotEqual(thread_ids[0], ui_thread)
 

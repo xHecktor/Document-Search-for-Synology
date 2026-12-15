@@ -58,7 +58,7 @@ class PdfAuditUiTests(unittest.TestCase):
                 column_names = [child.text(QAccessible.Text.Name)
                                 for index in range(interface.childCount())
                                 if (child := interface.child(index)).role() == QAccessible.Role.ColumnHeader]
-                self.assertEqual(column_names[:2], ['Markierung', 'Datei'])
+                self.assertEqual(column_names[:2], ['Mark', 'File'])
                 dialog.table.reset_column_widths()
                 check_mark_header(mark_header_data(header))
             finally:

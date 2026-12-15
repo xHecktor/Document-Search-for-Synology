@@ -1,10 +1,16 @@
 """One read-only ABBYY task form reused by programs and external OCR."""
 from datetime import datetime
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QSizePolicy
 from .kit import Form, StatusLine, PathLabel, Hint, Section
+from .settings_storage_accounts import HeightForWidthFloor
 from .theme import set_margins
 from .layout_items import clear_layout
 from ..ocr.abbyy_tasks import task_details, TaskDetail
+
+
+class AbbyyTaskFormTexts(QObject):
+    pass
 
 
 class AbbyyTaskForm(QWidget):
@@ -14,6 +20,8 @@ class AbbyyTaskForm(QWidget):
         self.rows=();self.reserve_control=None;self.other_values=None
         self.grid=QGridLayout();self.layout_box.addLayout(self.grid)
         self.overall=StatusLine();self.overall.word.setWordWrap(True);self.overall.detail.setWordWrap(True)
+        # Wrapped status words keep the height they need at their width (the kit row sizes them one pixel short).
+        self.floors=[HeightForWidthFloor(self.overall.word)]
         self.layout_box.insertWidget(0,self.overall);self._steps=iter(());self._values=[]
 
     def build_steps(self):return self._steps
@@ -27,16 +35,16 @@ class AbbyyTaskForm(QWidget):
 
     def _present(self,task,rows):
         displayed=[row for row in rows if row.key not in {'task','postProcessAction'}]
-        displayed[5]=TaskDetail('Format',displayed[5].value,displayed[5].state)
-        displayed.append(TaskDetail('Gelesen',datetime.now().astimezone().strftime('%d.%m.%Y %H:%M'),'neutral'))
+        displayed[5]=TaskDetail(AbbyyTaskFormTexts.tr("Format"),displayed[5].value,displayed[5].state)
+        displayed.append(TaskDetail(AbbyyTaskFormTexts.tr("Read", "past participle: when the task file was read"),datetime.now().astimezone().strftime('%d.%m.%Y %H:%M'),'neutral'))
         self.visible_rows=tuple(displayed)
-        caption=task.state if task else 'Keine Aufgabe gewählt'
-        self.overall.set_state('warning' if task and task.state_key=='unknown' else 'ready' if task and task.ready else 'error',caption,'; '.join(task.problems if task else ('Keine Hot-Folder-Aufgabe gewählt',)))
+        caption=task.state if task else AbbyyTaskFormTexts.tr("No task selected")
+        self.overall.set_state('warning' if task and task.state_key=='unknown' else 'ready' if task and task.ready else 'error',caption,'; '.join(task.problems if task else (AbbyyTaskFormTexts.tr("No Hot Folder task selected"),)))
         yield
         shape=tuple((row.label,'path' if '/' in row.value or '\\' in row.value else 'status') for row in displayed)
         if shape!=getattr(self,'_shape',None):
             if self.reserve_control is not None:self.reserve_control.setParent(self)
-            clear_layout(self.grid);self._values=[]
+            clear_layout(self.grid);self._values=[];self.floors=self.floors[:1]
             forms=(Form(parent=self),Form(parent=self));self.grid.addWidget(forms[0],0,0);self.grid.addWidget(forms[1],0,1)
             for index,row in enumerate(displayed):
                 text=PathLabel(row.value) if shape[index][1]=='path' else StatusLine(row.state,row.value)
@@ -44,11 +52,12 @@ class AbbyyTaskForm(QWidget):
                 if isinstance(text,StatusLine):
                     text.word.setWordWrap(True)
                     text.word.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+                    self.floors.append(HeightForWidthFloor(text.word))
                     # Reserve readable text width in both forms. Otherwise Qt
                     # can leave one column with only room for the status dot.
                     text.setMinimumWidth(160)
                 forms[index%2].add_row(row.label,text);self._values.append(text)
-                if row.key=='quota' and self.reserve_control is not None:forms[index%2].add_row('Reserve',self.reserve_control)
+                if row.key=='quota' and self.reserve_control is not None:forms[index%2].add_row(AbbyyTaskFormTexts.tr("Reserve"),self.reserve_control)
                 yield
             self.grid.setColumnStretch(0,1);self.grid.setColumnStretch(1,1);self._shape=shape
         else:
@@ -57,7 +66,7 @@ class AbbyyTaskForm(QWidget):
                 else:widget.set_state(row.state,row.value)
                 yield
         if self.other_values is not None:self.other_values.hide();self.other_values.deleteLater()
-        self.other_values=Section('Weitere Werte der Aufgabe',collapsible=True,expanded=False,parent=self)
+        self.other_values=Section(AbbyyTaskFormTexts.tr("Other values of the task"),collapsible=True,expanded=False,parent=self)
         self.layout_box.addWidget(self.other_values)
         form=Form(parent=self.other_values.body);self.other_values.add(form)
         for key,value in (task.fields if task else ()):

@@ -11,7 +11,7 @@ def run_job(job,output):
     job_data = json.loads(Path(job).read_text(encoding='utf-8'))
     path = job_data['path']
     if not limit_memory():
-        result = PdfResult(path,"uncheckable",reason="Der Speichergrenzwert des Prüfprozesses konnte nicht gesetzt werden.")
+        result = PdfResult(path,"uncheckable",reason="memory_limit")
     else:
         payload = sys.stdin.buffer.read(16384)
         password = json.loads(payload).get("password") if payload else None
@@ -34,7 +34,7 @@ def run_job(job,output):
                 with open(target, "xb") as stream:
                     writer.write(stream)
             except Exception:
-                result = PdfResult(path, "uncheckable", reason="Autorisierte PDF-Vorbereitung fehlgeschlagen.")
+                result = PdfResult(path, "uncheckable", reason="preparation_failed")
         password = None
     Path(output).write_text(json.dumps(result.to_dict(),ensure_ascii=False),encoding='utf-8')
     return 0

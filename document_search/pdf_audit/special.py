@@ -3,25 +3,29 @@ from hashlib import sha256
 from pathlib import Path
 
 
-HINTS = {
-    'attachments': ('Anhänge', 'Enthält Anhänge (z. B. E-Rechnung).'),
-    'forms': ('Formularwerte', 'Formularwerte nicht im Seitentext, Suche findet Eingaben nicht.'),
-    'scant_scan': ('Scan mit wenig Text', 'Seiten mit großem Bild und einer kurzen sichtbaren Textebene.'),
-    'graphics': ('Grafikseiten', 'Kein Text, vermutlich Grafik oder Text in Linien umgewandelt.'),
-    'large': ('Große Seiten', 'Mindestens eine sichtbare Seite ist größer als A2.'),
-    'image_text': ('Teile nur als Bild', 'Teile der Seite nur als Bild. Der Abgleich fand zusätzlichen Text im Seitenbild.'),
-}
 A2 = (420 * 72 / 25.4, 594 * 72 / 25.4)
 
 
-def hint_labels(result, *, full=False):
+def hint_keys(result):
+    """Keys of the document hints; a comparison note adds its own key at the end."""
     keys = (
         (result.attachments, 'attachments'), (result.form_pages, 'forms'),
         (result.scant_scan, 'scant_scan'), (result.graphics, 'graphics'),
         (result.large_pages, 'large'), (result.image_text, 'image_text'),
     )
-    labels = tuple(HINTS[key][int(full)] for present, key in keys if present)
-    return (*labels, result.comparison_note if full else 'Auffällig') if result.comparison_note else labels
+    present = tuple(key for found, key in keys if found)
+    return (*present, result.comparison_note) if result.comparison_note else present
+
+
+def hint_labels(result, *, full=False):
+    """Displayed hints, translated in the GUI thread: chips or full sentences."""
+    from .labels import hint_text, note_text
+
+    keys = hint_keys(result)
+    if not result.comparison_note:
+        return tuple(hint_text(key, full=full) for key in keys)
+    note = note_text(result.comparison_note) if full else hint_text('comparison')
+    return (*(hint_text(key, full=full) for key in keys[:-1]), note)
 
 
 def exceeds_a2(page):

@@ -45,7 +45,7 @@ class WindowTests(unittest.TestCase):
             dialog=PdfAuditDialog(Path(folder)/'audit.sqlite',QSettings(str(Path(folder)/'layout.ini'),QSettings.Format.IniFormat),config=Config(ocr_pdfa=True))
             self.addCleanup(dialog.close)
             self.assertEqual([MARK_COLUMN,FILE_COLUMN,FOLDER_COLUMN,STATUS_COLUMN,OCR_PAGES_COLUMN,PROTECTION_COLUMN],list(range(6)))
-            self.assertEqual(dialog.model.headers[:6],['Markierung','Datei','Ordner','Ergebnis','Seiten für OCR','Schutz'])
+            self.assertEqual(dialog.model.headers[:6],['Mark','File','Folder','Result','Pages for OCR','Protection'])
             self.assertEqual(len(dialog.filters.chips),2);self.assertEqual(dialog.proxy.status,'needs_text')
             self.assertFalse(hasattr(dialog,'status_filter'));self.assertFalse(hasattr(dialog,'ocr_selection'));self.assertFalse(hasattr(dialog,'details'))
             self.assertEqual([dialog.ocr_mode.itemData(i) for i in range(dialog.ocr_mode.count())],['auto','redo'])

@@ -18,7 +18,8 @@ from .config.settings import Config, SettingsStore
 from .testlauf_wait import wait_ms
 
 
-WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen")
+WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen",
+           "pdfpruefung")
 LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
@@ -146,7 +147,7 @@ def window_step(runner, step):
 
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
-    if name in {"vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen"}:
+    if name in {"vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen", "pdfpruefung"}:
         if name == "vorschau":
             from .testlauf_preview_texts import german_reference, measured_preview as measure, preview_texts as capture
         elif name == "hauptfenster":
@@ -157,11 +158,14 @@ def window_step(runner, step):
         elif name == "suchbedingungen":
             from .testlauf_search_condition_texts import (
                 german_reference, measured_search_conditions as measure, search_condition_texts as capture)
+        elif name == "pdfpruefung":
+            from .testlauf_pdf_audit_texts import german_reference, measured_pdf_audit as measure, pdf_audit_texts as capture
         else:
             from .testlauf_ocr_texts import german_reference, measured_ocr as measure, ocr_texts as capture
 
-        # The OCR and search-condition snapshots show their own windows; they belong to this step.
-        owned = dict(own=lambda window: own_window(runner, window)) if name in {"ocr", "suchbedingungen"} else {}
+        # The OCR, search-condition and PDF check snapshots show their own windows; they belong to this step.
+        owned = (dict(own=lambda window: own_window(runner, window))
+                 if name in {"ocr", "suchbedingungen", "pdfpruefung"} else {})
         with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
             if pseudo:
                 result = measure(**owned)

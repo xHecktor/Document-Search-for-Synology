@@ -187,8 +187,8 @@ class PdfUsabilityTests(unittest.TestCase):
             self.wait()
         self.assertEqual(self.dialog.model.rowCount(), 1)
         self.assertTrue(self.dialog.model.saved_snapshot)
-        self.assertIn('Gespeicherter Stand vom', self.dialog.status.text())
-        self.assertIn('nicht erneut gelesen', self.dialog.status.text())
+        self.assertIn('Saved state of', self.dialog.status.text())
+        self.assertIn('Files were not read again', self.dialog.status.text())
         self.assertFalse(self.dialog.smb.isChecked())
 
     def test_partial_scan_is_saved_as_incomplete_and_clear_removes_it(self):
@@ -227,7 +227,7 @@ class PdfUsabilityTests(unittest.TestCase):
         process.assert_not_called()
         confirm.assert_not_called()
         self.assertEqual(d.model.ocr_results, {})
-        self.assertIn('Verfügbare OCR-Sprachen', d.status.text())
+        self.assertIn('Available OCR languages', d.status.text())
 
     def test_right_click_after_sort_preserves_selection_and_copies_displayed_paths(self):
         d = self.dialog
@@ -248,15 +248,15 @@ class PdfUsabilityTests(unittest.TestCase):
         event = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, point, d.table.viewport().mapToGlobal(point))
         QApplication.sendEvent(d.table.viewport(), event)
         self.assertEqual(len(opened), 1)
-        self.assertIn('Dateipfade kopieren', opened[0])
+        self.assertIn('Copy file paths', opened[0])
         self.assertEqual(len(d.table.selectionModel().selectedRows()), 2)
         menu = d.result_context_menu()
-        next(action for action in menu.actions() if action.text() == 'Dateipfade kopieren').trigger()
+        next(action for action in menu.actions() if action.text() == 'Copy file paths').trigger()
         self.assertEqual(QApplication.clipboard().text(), str(self.root / 'Alpha.pdf') + '\n' + str(self.root / 'Zulu.pdf'))
-        next(action for action in menu.actions() if action.text()=='Gewählte markieren').trigger()
-        next(action for action in menu.actions() if action.text() == 'Mit Auswahl zu OCR').trigger()
+        next(action for action in menu.actions() if action.text()=='Mark selected').trigger()
+        next(action for action in menu.actions() if action.text() == 'Go to OCR with selection').trigger()
         self.assertTrue(d.sections[2].expanded)
-        self.assertIn('2 PDFs', d.sections[2].title_label.text())
+        self.assertIn('2 PDF(s)', d.sections[2].title_label.text())
 
     def test_separate_workspace_window_and_steps_fit_a_small_screen(self):
         d = self.dialog

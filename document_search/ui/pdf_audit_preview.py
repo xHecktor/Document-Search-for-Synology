@@ -3,7 +3,7 @@ from .kit import TextArea
 from .kit import Splitter,Button,Choice,StatusLine,tokens
 from dataclasses import replace
 from pathlib import Path
-from PySide6.QtCore import QEvent,Qt,QTimer,QThread,Signal,QThreadPool,QSize
+from PySide6.QtCore import QEvent,QObject,Qt,QTimer,QThread,Signal,QThreadPool,QSize
 from PySide6.QtGui import QIcon,QPixmap
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QSizePolicy
@@ -12,6 +12,12 @@ from .preview_pane import DocumentPreview
 from .pdf_text_layer import text_layer
 from .workers import Task
 from ..errors import ConfigurationError,UserCancelled
+from ..pdf_audit.keys import AuditConfigurationError
+from .pdf_audit_messages import AuditMessage, message_text, worker_error
+
+
+class AuditPreviewTexts(QObject):
+    pass
 
 
 class AuditPreview(QWidget):
@@ -87,17 +93,21 @@ class AuditPreview(QWidget):
         yield
         self.trial_engine.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
         yield
-        self.trial_engine.setMinimumWidth(self.fontMetrics().horizontalAdvance('Automatisch'))
+        self.trial_engine.setMinimumWidth(self.fontMetrics().horizontalAdvance(AuditPreviewTexts.tr("Automatic")))
         yield
         trial.addWidget(self.trial_engine,1)
         yield
-        self.trial_button=Button('Probeerkennung dieser Seite');trial.addWidget(self.trial_button)
+        self.trial_button=Button(AuditPreviewTexts.tr("Try OCR on this page"));trial.addWidget(self.trial_button)
         yield
         self.trial_button.clicked.connect(self.try_page)
+        # The viewer keeps room for the whole trial row: longer button captions
+        # (other languages) must not push the button out of the preview.
+        margins=self.preview.layout().contentsMargins()
+        self.preview.setMinimumWidth(max(320,trial.minimumSize().width()+margins.left()+margins.right()));self.update_minimum_width(True)
         yield
         self.trial_text=TextArea();self.trial_text.setReadOnly(True)
         yield
-        self.trial_text.setPlaceholderText('Text der Probeerkennung. Originaldatei bleibt unverändert.')
+        self.trial_text.setPlaceholderText(AuditPreviewTexts.tr("Text of the trial recognition. The original file stays unchanged."))
         yield
         self.trial_text.setMaximumHeight(self.fontMetrics().lineSpacing()*6)
         yield
@@ -216,9 +226,12 @@ class AuditPreview(QWidget):
         self.path=result.path;self.sequence+=1;token=self.sequence
         self.clear();self.trial_text.clear()
         self.heading.setText(Path(result.path).name)
-        self.heading.setToolTip(f'{result.pages} Seiten · '+protection_label(result))
-        if result.status=='uncheckable':self.preview.show_message(result.reason);return
-        self.preview.show_message('Vorschau wird geladen. Keine Bereitstellung von Online-Dateien.', state='laden')
+        #: German keeps "Seiten" for every count; %1 is the protection of the file.
+        self.heading.setToolTip(AuditPreviewTexts.tr("%n page(s) · %1", "", result.pages).replace('%1', protection_label(result)))
+        if result.status=='uncheckable':
+            from ..pdf_audit.labels import reason_text
+            self.preview.show_message(reason_text(result.reason));return
+        self.preview.show_message(AuditPreviewTexts.tr("Loading the preview. Online files are not downloaded."), state='laden')
         def read(cancelled):
             from ..pdf_audit.engine import PLACEHOLDER,network_path
             from ..preview.reader import read_document_bytes
@@ -226,9 +239,9 @@ class AuditPreview(QWidget):
             try:
                 meta = source.stat(follow_symlinks=False)
                 if source.is_symlink() or getattr(meta, 'st_file_attributes', 0) & PLACEHOLDER:
-                    raise ConfigurationError('Online-Platzhalter oder Verknüpfung. Keine Vorschau geladen.')
+                    raise AuditConfigurationError('preview_placeholder')
                 if network_path(source) and not allow_smb:
-                    raise ConfigurationError('SMB-Vorschau wurde nicht freigegeben.')
+                    raise AuditConfigurationError('preview_smb')
                 return read_document_bytes(source, cancelled, allow_missing=True)
             except FileNotFoundError:
                 return None
@@ -243,7 +256,7 @@ class AuditPreview(QWidget):
     def loaded(self,token,kind,data):
         if token!=self.sequence:return
         if data is None:
-            self.preview.show_message('Datei nicht mehr vorhanden')
+            self.preview.show_message(AuditPreviewTexts.tr("File no longer exists"))
             return
         from ..preview.reader import Preview
         from ..search.models import SearchHit
@@ -251,9 +264,11 @@ class AuditPreview(QWidget):
         self.preview.show_preview(Preview('pdf',data),Path(self.path).name)
         from ..pdf_audit.special import hint_labels
         if self.result and (notes := hint_labels(self.result, full=True)):
-            self.preview.info.update_pdf_metadata((('Hinweise', '\n'.join(notes)),))
+            self.preview.info.update_pdf_metadata(((AuditPreviewTexts.tr("Hints"), '\n'.join(notes)),))
     def failed(self,token,kind,message,expired):
-        if token==self.sequence:self.preview.show_message(message)
+        # Refusals of the reading thread arrive as keys and are translated here.
+        from ..pdf_audit.labels import error_text
+        if token==self.sequence:self.preview.show_message(error_text(message))
     def finished(self,token):self.tasks.pop(token,None)
     def clear(self):
         for task in self.tasks.values():task.cancelled.set()
@@ -269,7 +284,7 @@ class AuditPreview(QWidget):
         sizes = self.splitter.sizes()
         self.detached_split_sizes = self.result_splitter.sizes(), sizes
         dialog = WorkspaceDialog(self.dialog)
-        dialog.setWindowTitle('PDF-Vorschau')
+        dialog.setWindowTitle(AuditPreviewTexts.tr("PDF preview"))
         dialog.resize(1050, 900)
         layout = QVBoxLayout(dialog)
         layout.addWidget(self.preview)
@@ -289,7 +304,7 @@ class AuditPreview(QWidget):
     def document_ready(self,status):
         if status != self.document.status():return
         if status==QPdfDocument.Status.Error:
-            QTimer.singleShot(0, self, lambda: self.preview.show_message('PDF-Vorschau nicht möglich. Schutz oder Dateiformat prüfen.') if self.document.status() == QPdfDocument.Status.Error else None)
+            QTimer.singleShot(0, self, lambda: self.preview.show_message(AuditPreviewTexts.tr("PDF preview not possible. Check the protection or the file format.")) if self.document.status() == QPdfDocument.Status.Error else None)
         if status!=QPdfDocument.Status.Ready or self.result is None:return
         self.pages.load(self.result,self.document.pageCount(),self.processed)
         self.refresh_marks()
@@ -317,17 +332,19 @@ class AuditPreview(QWidget):
         state=getattr(getattr(dialog.parentWidget(),'tool_updates',None),'states',{}).get('abbyy')
         task=PageTrial(config,self.path,self.viewer.pageNavigator().currentPage(),dialog,
                        allow_smb=dialog.smb.isChecked(),task_digest=state.task_digest if state else '')
-        dialog.worker=task;task.text_ready.connect(self.trial_text.setPlainText)
-        task.ended.connect(dialog.status.setText);task.finished.connect(dialog.on_worker_finished)
-        set_enabled(self.trial_button,False,'Die Probeerkennung läuft.');task.finished.connect(lambda:set_enabled(self.trial_button,True))
+        dialog.worker=task
+        task.text_ready.connect(lambda text:self.trial_text.setPlainText(text or AuditPreviewTexts.tr("No text recognized.")))
+        task.ended.connect(lambda message:dialog.status.setText(message_text(message)));task.finished.connect(dialog.on_worker_finished)
+        set_enabled(self.trial_button,False,AuditPreviewTexts.tr("The trial recognition is running."));task.finished.connect(lambda:set_enabled(self.trial_button,True))
         dialog.progress.show();dialog.progress.setRange(0,0);dialog.cancel.show();set_enabled(dialog.cancel,True)
         self.trial_text.show()
-        self.trial_text.setPlainText('Eine Seite wird ausschließlich in einer temporären Kopie erkannt.')
+        self.trial_text.setPlainText(AuditPreviewTexts.tr("One page is recognized only in a temporary copy."))
         task.start()
 
 
 class PageTrial(QThread):
-    text_ready=Signal(str);ended=Signal(str)
+    """``text_ready`` sends '' when no text was recognized; ``ended`` carries an AuditMessage."""
+    text_ready=Signal(str);ended=Signal(object)
     def __init__(self,config,path,page,parent,*,allow_smb=False,task_digest=''):
         super().__init__(parent);self.config=config;self.path=path;self.page=page
         self.allow_smb=allow_smb;self.task_digest=task_digest
@@ -344,20 +361,20 @@ class PageTrial(QThread):
         try:
             source=Path(self.path);meta=source.stat(follow_symlinks=False)
             if source.is_symlink() or getattr(meta,'st_file_attributes',0)&PLACEHOLDER:
-                raise ConfigurationError('Online-Platzhalter und Verknüpfungen werden nicht gelesen.')
-            if network_path(source) and not self.allow_smb:raise ConfigurationError('SMB-Verarbeitung nicht bestätigt.')
+                raise AuditConfigurationError('trial_placeholder')
+            if network_path(source) and not self.allow_smb:raise AuditConfigurationError('trial_smb')
             data=read_document_bytes(source,self.cancelled)
             with private_directory(prefix='sds-page-trial-') as folder:
                 root=Path(folder);input_file=root/'page.pdf'
                 document=QPdfDocument();buffer=QBuffer();buffer.setData(QByteArray(data));buffer.open(QIODevice.OpenModeFlag.ReadOnly)
                 document.load(buffer)
                 try:
-                    if document.status()!=QPdfDocument.Status.Ready or not 0<=self.page<document.pageCount():raise ConfigurationError('Seite nicht lesbar.')
+                    if document.status()!=QPdfDocument.Status.Ready or not 0<=self.page<document.pageCount():raise AuditConfigurationError('page_unreadable')
                     size=document.pagePointSize(self.page)
-                    if min(size.width(),size.height())<=0:raise ConfigurationError('Ungültiges Seitenformat.')
+                    if min(size.width(),size.height())<=0:raise AuditConfigurationError('page_format')
                     pixels=QSize(round(size.width()*2),round(size.height()*2)).boundedTo(QSize(2400,3200))
                     image=document.render(self.page,pixels)
-                    if image.isNull():raise ConfigurationError('Seite konnte nicht für die Probeerkennung gerendert werden.')
+                    if image.isNull():raise AuditConfigurationError('page_render')
                     writer=QPdfWriter(str(input_file));writer.setResolution(144)
                     writer.setPageSize(QPageSize(QSizeF(size),QPageSize.Unit.Point))
                     painter=QPainter(writer)
@@ -372,9 +389,9 @@ class PageTrial(QThread):
                 if result.status!='created':raise ConfigurationError(result.message)
                 from pypdf import PdfReader
                 text='\n'.join(page.extract_text() or '' for page in PdfReader(result.output).pages)
-                self.text_ready.emit(text[:1024*1024] or 'Kein Text erkannt.')
-                self.ended.emit('Probeerkennung abgeschlossen. Original unverändert; temporäre Kopien entfernt.')
-        except UserCancelled:self.ended.emit('Probeerkennung abgebrochen. Original unverändert.')
-        except ConfigurationError as error:self.ended.emit(str(error))
+                self.text_ready.emit(text[:1024*1024])
+                self.ended.emit(AuditMessage('trial_done'))
+        except UserCancelled:self.ended.emit(AuditMessage('trial_cancelled'))
+        except ConfigurationError as error:self.ended.emit(worker_error(error))
         except Exception:
-            self.ended.emit('Probeerkennung nicht möglich. Programm, Sprachmodelle und Dateizugriff prüfen.')
+            self.ended.emit(AuditMessage('trial_failed'))

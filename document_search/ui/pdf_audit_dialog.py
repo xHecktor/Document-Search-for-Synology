@@ -23,6 +23,7 @@ from PySide6.QtCore import (Slot,
     QSortFilterProxyModel,
     QTimer,
     QItemSelectionModel,
+    QObject,
 )
 from PySide6.QtWidgets import QDialog, QMenuBar, QMenu, QDialogButtonBox, QWidget, QSizePolicy, QVBoxLayout, QHBoxLayout, QLabel, QFileDialog, QTableView, QApplication, QAbstractItemView, QStackedWidget
 from document_search.ui.message_dialog import MessageBox
@@ -38,7 +39,21 @@ from ..config.settings import Config
 from dataclasses import replace
 
 from .pdf_audit_workers import AuditThread, FileAuditThread, OcrThread, RestoreThread
-from .pdf_audit_model import AuditModel, AuditProxy, protection_label, LABELS
+from .pdf_audit_model import AuditModel, AuditProxy, protection_label, status_labels
+
+
+class AuditDialogTexts(QObject):
+    pass
+
+
+def summary_pdfs(count):
+    #: Count in a title or summary; German always uses the plural "PDFs" here.
+    return AuditDialogTexts.tr("%n PDF(s)", "summary", count)
+
+
+def summary_pages(count):
+    #: Count in a title or summary; German always uses the plural "Seiten" here.
+    return AuditDialogTexts.tr("%n page(s)", "summary", count)
 
 class OcrStack(QStackedWidget):
     """Inactive OCR routes must not reserve their larger form height."""
@@ -69,9 +84,9 @@ class PdfAuditDialog(WorkspaceDialog):
         self.worker=None;self.closing=False
         self.tool_updates=getattr(parent,'tool_updates',None)
         self.setEnabled(False)
-        self.setWindowTitle('PDF-Prüfung und OCR');self.resize(1100,780)
+        self.setWindowTitle(AuditDialogTexts.tr("PDF check and OCR"));self.resize(1100,780)
         from .kit import Hint
-        self._loading=Hint('Wird geprüft …');self._loading.setParent(self);self._loading.move(16,16);self._loading.adjustSize()
+        self._loading=Hint(AuditDialogTexts.tr("Checking …"));self._loading.setParent(self);self._loading.move(16,16);self._loading.adjustSize()
         self._build_steps=self._build(cache_path,settings,parent,config)
         if not defer_build:self.finish_build()
 
@@ -326,8 +341,8 @@ class PdfAuditDialog(WorkspaceDialog):
 
     def clear_cache(self):
         if self.worker:return
-        if MessageBox.question(self,'Gespeicherte Prüfungen löschen',
-                'Prüfstände und OCR-Markierungen löschen? PDF-Dateien, OCR-Ausgaben und Sicherungen bleiben erhalten.',
+        if MessageBox.question(self,AuditDialogTexts.tr("Delete saved checks"),
+                AuditDialogTexts.tr("Delete check states and OCR marks? PDF files, OCR outputs and backups are kept."),
                 MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)==MessageBox.StandardButton.Yes:
             self.begin(clear=True)
 
@@ -354,7 +369,7 @@ class PdfAuditDialog(WorkspaceDialog):
         ready=bool(ghostscript and ghostscript.functional)
         self.ocr_pdfa.blockSignals(True)
         if not ready:self.ocr_pdfa.setChecked(False)
-        set_enabled(self.ocr_pdfa,ready,'PDF/A benötigt funktionsgeprüftes Ghostscript.')
+        set_enabled(self.ocr_pdfa,ready,AuditDialogTexts.tr("PDF/A requires a function-tested Ghostscript."))
         self.ocr_pdfa.blockSignals(False);self.ghostscript_link.setVisible(not ready)
         engine=self.ocr_engine.currentData() or config.ocr_engine
         job=replace(config,ocr_rotate_pages=self.ocr_rotate.isChecked(),ocr_deskew=self.ocr_deskew.isChecked(),ocr_pdfa=self.ocr_pdfa.isChecked())
@@ -380,10 +395,11 @@ class PdfAuditDialog(WorkspaceDialog):
         self.refresh_result_count()
 
     def refresh_result_count(self):
-        self.result_count.setText(f"{self.proxy.rowCount()} angezeigt · {self.model.rowCount()} geprüft / gespeichert")
+        self.result_count.setText(AuditDialogTexts.tr("%1 shown · %2 checked / saved")
+                                  .replace('%2', str(self.model.rowCount())).replace('%1', str(self.proxy.rowCount())))
 
     def choose_root(self):
-        root = QFileDialog.getExistingDirectory(self, "Ordner mit PDFs wählen")
+        root = QFileDialog.getExistingDirectory(self, AuditDialogTexts.tr("Choose a folder with PDFs"))
         if root and root not in [
             self.roots.item(i).text() for i in range(self.roots.count())
         ]:
@@ -425,48 +441,54 @@ class PdfAuditDialog(WorkspaceDialog):
     def show_details(self, *args):
         indices = self.table.selectionModel().selectedRows()
         marked=self.model.marked_results();pages=sum(len(self.model.pages_for(result)) for result in marked)
-        engine={None:'Voreinstellung','auto':'Automatisch','paddleocr':'PaddleOCR','tesseract':'Tesseract','abbyy':'ABBYY'}[self.ocr_engine.currentData()]
-        values=engine+' · '+self.ocr_mode.currentText()+' · '+('Original ersetzen' if self.ocr_destination.currentData() else 'OCR-Kopie')
-        if hasattr(self,'ocr_route') and self.ocr_route.currentData()=='external':values='Extern über Austauschordner'
+        engine={None:AuditDialogTexts.tr("Default"),'auto':AuditDialogTexts.tr("Automatic"),'paddleocr':'PaddleOCR','tesseract':'Tesseract','abbyy':'ABBYY'}[self.ocr_engine.currentData()]
+        values=[engine,self.ocr_mode.currentText(),
+                AuditDialogTexts.tr("Replace original") if self.ocr_destination.currentData() else AuditDialogTexts.tr("OCR copy")]
+        if hasattr(self,'ocr_route') and self.ocr_route.currentData()=='external':values=[AuditDialogTexts.tr("External via exchange folder")]
         if hasattr(self,'exchange'):
             ready=sum(bool(job['ready']) for job in self.exchange.jobs)
-            if ready:values+=f' · {ready} externer Auftrag bereit'
-        self.sections[2].set_title(f"OCR · {len(marked)} PDFs · {pages} Seiten")
-        self.sections[2].toggle.setToolTip(values)
+            #: German keeps the singular "externer Auftrag" for every count.
+            if ready:values.append(AuditDialogTexts.tr("%n external job(s) ready", "", ready))
+        self.sections[2].set_title(AuditDialogTexts.tr("OCR · %1 · %2").replace('%2', summary_pages(pages)).replace('%1', summary_pdfs(len(marked))))
+        self.sections[2].toggle.setToolTip(' · '.join(values))
         roots=[self.roots.item(index).text() for index in range(self.roots.count())]
         folders=', '.join(Path(root).name for root in roots[:2])+(' …' if len(roots)>2 else '')
-        self.sections[0].set_title('PDF-Dateien auswählen und prüfen'+(' · '+folders if folders else '')+
-            (f' · {len(self.model.rows)} PDFs · '+self.last_check_at if self.last_check_at else ''))
+        title=[AuditDialogTexts.tr("Select and check PDF files")]
+        if folders:title.append(folders)
+        if self.last_check_at:title+=[summary_pdfs(len(self.model.rows)),self.last_check_at]
+        self.sections[0].set_title(' · '.join(title))
         whole=(self.ocr_engine.currentData() or self.config.ocr_engine)=='abbyy'
         custom=any(self.model.marks.get(result.path) is not None for result in marked)
         if hasattr(self,'whole_file_hint'):
-            self.whole_file_hint.setText('ABBYY verarbeitet ganze Dateien. Die angepasste Seitenwahl wird dabei nicht angewendet.' if whole and custom else '')
+            self.whole_file_hint.setText(AuditDialogTexts.tr("ABBYY processes whole files. The adjusted page selection is not applied.") if whole and custom else '')
             self.whole_file_hint.setVisible(whole and custom)
-        self.result_count.setText(f"{self.proxy.rowCount()} angezeigt · {len(marked)} PDFs markiert · {pages} Seiten")
+        self.result_count.setText(AuditDialogTexts.tr("%1 shown · %2 marked · %3").replace('%3', summary_pages(pages))
+                                  .replace('%2', summary_pdfs(len(marked))).replace('%1', str(self.proxy.rowCount())))
         self.run_results.update_check_count()
-        if hasattr(self,'mark_all'):self.mark_all.setToolTip(f'Alle {self.proxy.rowCount()} angezeigten PDFs markieren')
-        pdf_count = f'{len(marked)} {"PDF" if len(marked) == 1 else "PDFs"}'
-        page_count = f'{pages} {"Seite" if pages == 1 else "Seiten"}'
-        self.ocr_button.setText(f'OCR starten ({pdf_count}, {page_count})')
+        if hasattr(self,'mark_all'):self.mark_all.setToolTip(AuditDialogTexts.tr("Mark all %n shown PDF(s)", "", self.proxy.rowCount()))
+        pdf_count = AuditDialogTexts.tr("%n PDF(s)", "", len(marked))
+        page_count = AuditDialogTexts.tr("%n page(s)", "", pages)
+        self.ocr_button.setText(AuditDialogTexts.tr("Start OCR (%1, %2)").replace('%2', page_count).replace('%1', pdf_count))
         unreadable = sum(len(set(self.model.pages_for(result)) & (set(result.unreadable) | set(result.mismatch))) for result in marked)
-        note = f'Markiert: {pdf_count} · {page_count}, davon {unreadable} mit unlesbarem Text'
+        note = AuditDialogTexts.tr("Marked: %1 · %2, %3 of them with unreadable text")
         if pages:
             from ..ocr import capacity, timing
             workers = capacity.chosen(self.config)
             seconds = (timing.estimate(pages - unreadable, workers, route='ocr')[0]
                        + timing.estimate(unreadable, workers, route='overlay')[0])
-            note += f' · voraussichtlich {timing.duration_text(seconds)}'
-        self.ocr_start_row.note.setText(note)
+            note = (AuditDialogTexts.tr("Marked: %1 · %2, %3 of them with unreadable text · probably %4")
+                    .replace('%4', timing.duration_text(seconds)))
+        self.ocr_start_row.note.setText(note.replace('%3', str(unreadable)).replace('%2', page_count).replace('%1', pdf_count))
         self.ocr_start_row.note.setVisible(bool(marked))
         if hasattr(self,'placement') and marked and self.placement.source!=Path(marked[0].path):self.placement.set_source(marked[0].path)
         preparing = hasattr(self, 'auditOcr') and self.auditOcr.preparing
         if not marked:
-            reason = 'Zuerst PDFs für diese Aktion markieren.'
+            reason = AuditDialogTexts.tr("First mark PDFs for this action.")
         elif not pages and not any(result.protection in {'password', 'certificate'} for result in marked):
-            reason = ('Alle markierten PDFs sind bereits durchsuchbar' if all(result.status == 'text' for result in marked)
-                      else 'Keine der markierten Seiten ist für dieses OCR-Verfahren ausgewählt.')
+            reason = (AuditDialogTexts.tr("All marked PDFs are already searchable") if all(result.status == 'text' for result in marked)
+                      else AuditDialogTexts.tr("None of the marked pages is selected for this OCR method."))
         elif self.worker or preparing:
-            reason = 'Eine Prüfung oder OCR-Verarbeitung läuft.'
+            reason = AuditDialogTexts.tr("A check or OCR processing is running.")
         else:
             reason = self.placement.error.text() if hasattr(self, 'placement') else ''
         set_enabled(self.ocr_button, not reason, reason)

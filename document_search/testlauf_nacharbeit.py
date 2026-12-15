@@ -497,7 +497,10 @@ def audit_folder_case(runner, root):
         start = len(runner.action_events)
         dialog.open_folder.click()
         menu = dialog.result_context_menu()
-        next(action for action in menu.actions() if action.text() == 'Enthaltenden Ordner öffnen').trigger()
+        from .ui.pdf_audit_results import AuditResultTexts
+        # The menu entry is found by its translated caption, in any interface language.
+        caption = AuditResultTexts.tr("Open containing folder")
+        next(action for action in menu.actions() if action.text() == caption).trigger()
         actions = runner.action_events[start:]
         runner.extra['oeffnungen'] = actions
         expected = sorted(runner.report.clean(paths))
@@ -573,9 +576,12 @@ def abbyy_case(runner, root):
         dialog.exchange.show_rows(rows)
         table = dialog.exchange.table
         states = {table.item(row, 0).text(): table.item(row, 2).text() for row in range(table.rowCount())}
-        runner.extra.update(abbyy_zustaende=states, fortschritt=dialog.exchange.abbyy_progress.format(),
+        # Row states are compared; the displayed words stay in the report only.
+        statuses = {row.name: row.status for row in (*dialog.exchange.completed_rows, *dialog.exchange.rows)}
+        runner.extra.update(abbyy_zustaende=states, abbyy_kennungen=statuses,
+                            fortschritt=dialog.exchange.abbyy_progress.format(),
                             jetzt_pruefen=dialog.exchange.check_now.text())
-        if (set(states.values()) != {'wartet im Eingang', 'in Bearbeitung', 'zurück', 'Fehler'}
+        if (set(statuses.values()) != {'waiting', 'processing', 'ready', 'error'} or len(set(states.values())) != 4
                 or dialog.exchange.abbyy_progress.value() != 1 or dialog.exchange.abbyy_progress.maximum() != 4
                 or not dialog.exchange.check_now.isEnabled()):
             raise AssertionError('ABBYY muss vier Zustände und den Rückgabe-Fortschritt zeigen.')

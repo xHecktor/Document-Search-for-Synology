@@ -328,9 +328,14 @@ class AuditOcr:
         worker.password_required.connect(owner.request_ocr_password)
         if self.controls.tool_updates is not None:
             self.audit_state.worker.component_failed.connect(self.controls.tool_updates.mark_failure)
-        self.audit_state.worker.stage.connect(self.controls.status.setText)
+        from .pdf_audit_messages import message_text
+
+        def show(message):
+            self.controls.status.setText(message_text(message))
+
+        self.audit_state.worker.stage.connect(show)
         self.audit_state.worker.progress.connect(self.controls.entry_receive_ocr)
-        self.audit_state.worker.ended.connect(self.controls.status.setText)
+        self.audit_state.worker.ended.connect(show)
         self.audit_state.worker.finished.connect(self.controls.on_worker_finished)
         self.audit_state.worker.finished.connect(owner.refresh_ocr_recovery)
         for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
@@ -363,7 +368,8 @@ class AuditOcr:
             self.controls.dialog_parent.run_results.collect(result)
             self.controls.proxy.beginFilterChange()
             self.controls.proxy.endFilterChange(self.controls.proxy.Direction.Rows)
-            self.controls.status.setText(AuditOcrTexts.tr("%1: %2").replace('%2', result.message).replace('%1', Path(result.source).name))
+            from .pdf_audit_run_results import ocr_message
+            self.controls.status.setText(AuditOcrTexts.tr("%1: %2").replace('%2', ocr_message(result)).replace('%1', Path(result.source).name))
         self.controls.show_details()
         self.controls.progress.setRange(0, max(total, 1))
         self.controls.progress.setValue(count)

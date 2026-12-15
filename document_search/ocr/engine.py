@@ -103,6 +103,8 @@ class OcrResult:
     account_id: str = ""
     # Stable skip reason for program logic; message is the displayed text.
     reason: str = ""
+    # PaddleOCR failure and the engine used instead ('' if none was ready).
+    fallback: tuple = ()
 
 
 class EngineProcessError(ConfigurationError):
@@ -454,7 +456,9 @@ def pdf_flow(
             if checked.status == "uncheckable":
                 if checked.protection == 'certificate':
                     return OcrResult(str(source), status=SKIPPED, message=skip_message('certificate'), reason='certificate')
-                return OcrResult(str(source), status=SKIPPED, message=checked.reason)
+                from ..pdf_audit.labels import reason_text
+                # The PDF check keeps reason keys; the OCR result holds the displayed text.
+                return OcrResult(str(source), status=SKIPPED, message=reason_text(checked.reason))
             if checked.restricted and not allow_restricted:
                 if request_password is not None:
                     return OcrResult(str(source), status=SKIPPED, message=skip_message('protected'), reason='protected')

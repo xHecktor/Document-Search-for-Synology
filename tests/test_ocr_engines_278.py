@@ -84,8 +84,12 @@ class EngineTests(unittest.TestCase):
                 self.assertEqual(fallback.call_count, int(allowed))
                 if allowed:
                     self.assertEqual(results[0].engine, 'tesseract')
-                    self.assertIn('Synthetischer Engine-Abbruch', results[0].message)
-                    self.assertTrue(any('Rückfall auf Tesseract' in message for message in messages))
+                    from document_search.ui.pdf_audit_run_results import ocr_message
+                    self.assertEqual(results[0].fallback, ('Synthetischer Engine-Abbruch', 'tesseract'))
+                    self.assertIn('Synthetischer Engine-Abbruch', ocr_message(results[0]))
+                    # The fallback is reported inside the progress message of the file.
+                    self.assertIn('paddle_fallback', [getattr(message.values[2], 'key', None) for message in messages
+                                                      if getattr(message, 'key', None) == 'ocr_file'])
                 else:
                     self.assertEqual(results, [failure])
 

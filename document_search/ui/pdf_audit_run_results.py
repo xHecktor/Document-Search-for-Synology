@@ -2,7 +2,7 @@
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QTableWidgetItem
 
 from ..errors import ConfigurationError
@@ -11,45 +11,82 @@ from .kit import Banner, Button, STATE_ROLE, TabStrip, TableWidget
 from .theme import set_enabled
 
 
+# Banner states, not display texts.
+READY, ERROR = 'ready', 'error'
+
+
+class RunResultTexts(QObject):
+    pass
+
+
+def ocr_message(result):
+    """Displayed message of an OCR result; results of the PDF check worker store reason keys."""
+    if result.fallback:
+        failure, used = result.fallback
+        text = (RunResultTexts.tr("PaddleOCR failed: %1 Fallback to Tesseract. %2") if used
+                else RunResultTexts.tr("PaddleOCR failed: %1 %2"))
+        return text.replace('%2', result.message).replace('%1', failure)
+    if result.message:
+        return result.message
+    if result.reason == 'published':
+        return RunResultTexts.tr("Already published OCR result recognized.")
+    if result.reason == 'searchable' and result.mode == 'auto':
+        return RunResultTexts.tr("Skipped: already searchable (fully searchable)")
+    from ..ocr.engine import skip_message
+    return skip_message(result.reason) if result.reason else ''
+
+
 def result_label(result):
     if result.status == 'error':
-        return 'Fehler: ' + result.message
+        return RunResultTexts.tr("Error: %1").replace('%1', ocr_message(result))
     if result.status in {'created', 'replaced'} and result.processed_pages:
         overlay, rebuilt, flattened = len(result.overlay_pages), len(result.rebuilt_pages), len(result.flattened_pages)
         ordinary = len(set(result.processed_pages) - set(result.overlay_pages) - set(result.rebuilt_pages) - set(result.flattened_pages) - set(result.repaired_pages))
         parts = [
-            f'{phrase} ({count} {"Seite" if count == 1 else "Seiten"})'
-            for phrase, count in (('Unlesbaren Text überlagert', overlay), ('Seiten neu aufgebaut', rebuilt),
-                                  ('Text ergänzt', ordinary), ('Formularwerte übernommen', flattened)) if count
+            phrase() for phrase, count in (
+                (lambda: RunResultTexts.tr("Unreadable text overlaid (%n page(s))", "", overlay), overlay),
+                (lambda: RunResultTexts.tr("Pages rebuilt (%n page(s))", "", rebuilt), rebuilt),
+                (lambda: RunResultTexts.tr("Text added (%n page(s))", "", ordinary), ordinary),
+                (lambda: RunResultTexts.tr("Form values taken over (%n page(s))", "", flattened), flattened)) if count
         ]
         if result.repaired_pages:
-            repaired = 'Zeichenzuordnung repariert auf: ' + ', '.join(map(str, result.repaired_pages))
+            repaired = ', '.join(map(str, result.repaired_pages))
             if result.overlay_pages:
-                repaired = 'Gemischt · ' + repaired + ' · Textebene auf: ' + ', '.join(map(str, result.overlay_pages))
+                repaired = (RunResultTexts.tr("Mixed · Character mapping repaired on: %1 · Text layer on: %2")
+                            .replace('%2', ', '.join(map(str, result.overlay_pages))).replace('%1', repaired))
+            else:
+                repaired = RunResultTexts.tr("Character mapping repaired on: %1").replace('%1', repaired)
             parts.insert(0, repaired)
         if result.engine:
             parts.append(result.engine.replace('paddleocr', 'PaddleOCR').replace('tesseract', 'Tesseract'))
         if result.weak_pages:
-            parts.append('Kaum Text auf: ' + ', '.join(map(str, result.weak_pages)))
+            parts.append(RunResultTexts.tr("Hardly any text on: %1").replace('%1', ', '.join(map(str, result.weak_pages))))
         if result.reduced_pages:
-            parts.append('mit verringerter Auflösung')
+            parts.append(RunResultTexts.tr("with reduced resolution"))
         if result.skipped_unreadable:
-            parts.append('Übersprungen: Text nicht lesbar, Tesseract mit Textebene nicht verfügbar')
+            parts.append(RunResultTexts.tr("Skipped: text not readable, Tesseract with text layer not available"))
         return ' · '.join(parts)
+    # Results saved before the reason key existed hold only the German message.
     if result.reason == 'searchable' or result.message.startswith('Übersprungen: bereits durchsuchbar'):
-        return 'Übersprungen: bereits durchsuchbar'
-    return result.message
+        return RunResultTexts.tr("Skipped: already searchable")
+    return ocr_message(result)
 
 
 def placement_label(result):
     if not result.output:
-        return 'keine Datei'
+        return RunResultTexts.tr("no file")
     if result.status == 'replaced':
-        return 'Original ersetzt'
+        return RunResultTexts.tr("Original replaced")
     if result.placement:
-        return {'adjacent': 'neben Original', 'subfolder': 'Unterordner',
-                'folder': 'Eigener Ordner'}.get(result.placement, '')
-    return 'neben Original' if Path(result.output).parent == Path(result.source).parent else 'Unterordner'
+        return {'adjacent': RunResultTexts.tr("next to the original"), 'subfolder': RunResultTexts.tr("Subfolder"),
+                'folder': RunResultTexts.tr("Own folder")}.get(result.placement, '')
+    if Path(result.output).parent == Path(result.source).parent:
+        return RunResultTexts.tr("next to the original")
+    return RunResultTexts.tr("Subfolder")
+
+
+def check_caption(count):
+    return RunResultTexts.tr("Check results (%1)").replace('%1', str(count))
 
 
 class RunResults:
@@ -59,24 +96,24 @@ class RunResults:
         self.rows = ()
         self.show_original = False
         self.check_display = None
-        self.banner = Banner('ready', '', closable=True)
+        self.banner = Banner(READY, '', closable=True)
         self.banner.hide()
         self.banner.closed.connect(dialog.fit_steps)
         self.tabs = TabStrip()
         self.table = TableWidget(0, 3, fill=0, key='pdf-audit-ocr-results')
-        self.table.setHorizontalHeaderLabels(('Ergebnisdatei', 'Ergebnis', 'Ablage'))
+        self.table.setHorizontalHeaderLabels((RunResultTexts.tr("Result file"), RunResultTexts.tr("Result"), RunResultTexts.tr("Filing")))
         self.table.setSelectionBehavior(self.table.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(self.table.SelectionMode.SingleSelection)
         self.table.setEditTriggers(self.table.EditTrigger.NoEditTriggers)
-        self.folder = Button('Im Ordner zeigen')
-        self.open = Button('Öffnen')
-        self.original = Button('Original zeigen')
+        self.folder = Button(RunResultTexts.tr("Show in folder"))
+        self.open = Button(RunResultTexts.tr("Open"))
+        self.original = Button(RunResultTexts.tr("Show original"))
         self.folder.clicked.connect(lambda: self.open_file(folder=True))
         self.open.clicked.connect(self.open_file)
         self.original.clicked.connect(self.toggle_original)
-        self.tabs.add('Prüfergebnisse (0)', dialog.table,
+        self.tabs.add(check_caption(0), dialog.table,
                       (dialog.mark_selected, dialog.unmark, dialog.mark_all))
-        self.tabs.add('OCR-Ergebnisse', self.table, (self.folder, self.open, self.original))
+        self.tabs.add(RunResultTexts.tr("OCR results"), self.table, (self.folder, self.open, self.original))
         self.tabs.setTabEnabled(1, False)
         self.tabs.currentChanged.connect(self.page_changed)
         self.table.itemSelectionChanged.connect(self.select_row)
@@ -85,7 +122,7 @@ class RunResults:
         return self.tabs.currentIndex() == 1
 
     def update_check_count(self):
-        caption = f'Prüfergebnisse ({self.dialog.proxy.rowCount()})'
+        caption = check_caption(self.dialog.proxy.rowCount())
         if self.tabs.tabText(0) != caption:
             self.tabs.setTabText(0, caption)
 
@@ -109,26 +146,31 @@ class RunResults:
             filename = result.output or result.source
             for column, text in enumerate((Path(filename).name, result_label(result), placement_label(result))):
                 item = QTableWidgetItem(text)
-                item.setToolTip(result.message if column == 1 else filename if column == 0 else text)
+                item.setToolTip(ocr_message(result) if column == 1 else filename if column == 0 else text)
                 self.table.setItem(index, column, item)
             if account := accounts.get(result.account_id):
                 name = self.table.item(index, 0)
                 name.setIcon(icons.account_dot(account.color, self.table))
-                name.setToolTip(f'{filename} · {account.name}')
+                name.setToolTip(' · '.join((filename, account.name)))
             if result.status in {'created', 'replaced', 'error'}:
                 self.table.item(index, 1).setData(STATE_ROLE, 'error' if result.status == 'error' else 'ready')
+            # Results saved before the reason key existed hold only the German message.
             if result.reason == 'certificate' or 'Zertifikatsverschlüsselung' in result.message:
                 self.table.item(index, 1).setToolTip(
-                    'Zertifikatsverschlüsselung wird nicht unterstützt. Ein PDF-Drucker erzeugt die Seiten neu.')
-        self.tabs.setTabText(1, f'OCR-Ergebnisse · letzter Lauf ({len(self.rows)})')
+                    RunResultTexts.tr("Certificate encryption is not supported. A PDF printer creates the pages again."))
+        self.tabs.setTabText(1, RunResultTexts.tr("OCR results · last run (%1)").replace('%1', str(len(self.rows))))
         self.tabs.setTabEnabled(1, True)
         success = sum(result.status in {'created', 'replaced'} for result in self.rows)
         skipped = sum(result.status == 'skipped' for result in self.rows)
         errors = len(self.rows) - success - skipped
-        text = f'OCR abgeschlossen: {len(self.rows)} PDFs · {success} bearbeitet · {skipped} übersprungen'
         if errors:
-            text += f' · {errors} Fehler'
-        self.banner.set_text('error' if errors else 'ready', text + '. Zeile wählen, um das Ergebnis in der Vorschau zu prüfen.')
+            #: %1 PDFs, %2 processed, %3 skipped, %4 errors.
+            text = RunResultTexts.tr("OCR complete: %1 PDFs · %2 processed · %3 skipped · %4 errors. Select a row to check the result in the preview.")
+        else:
+            #: %1 PDFs, %2 processed, %3 skipped.
+            text = RunResultTexts.tr("OCR complete: %1 PDFs · %2 processed · %3 skipped. Select a row to check the result in the preview.")
+        text = text.replace('%4', str(errors)).replace('%3', str(skipped)).replace('%2', str(success)).replace('%1', str(len(self.rows)))
+        self.banner.set_text(ERROR if errors else READY, text)
         self.banner.show()
         self.dialog.open_section(1)
         self.tabs.setCurrentIndex(1)
@@ -171,13 +213,13 @@ class RunResults:
         output = result.output if result else ''
         alternative = self.source_path(result) if output else ''
         for button in (self.open, self.folder):
-            set_enabled(button, bool(output), 'Zu dieser Zeile gibt es keine Ergebnisdatei.')
-        set_enabled(self.original, bool(alternative), 'Zu dieser Zeile gibt es keine separate Originaldatei.')
-        self.original.setText('Ergebnis zeigen' if self.show_original else 'Original zeigen')
+            set_enabled(button, bool(output), RunResultTexts.tr("There is no result file for this row."))
+        set_enabled(self.original, bool(alternative), RunResultTexts.tr("There is no separate original file for this row."))
+        self.original.setText(RunResultTexts.tr("Show result") if self.show_original else RunResultTexts.tr("Show original"))
         preview = self.dialog.page_preview
         if not output:
-            # Ohne Ergebnisdatei das Original zeigen, damit sichtbar bleibt,
-            # warum nichts entstanden ist (Windows-Prüfung 0.42.0).
+            # Without a result file show the original, so it stays visible
+            # why nothing was created (Windows check 0.42.0).
             original = next((row for row in self.dialog.model.rows if result and row.path == result.source), None)
             preview.show_result(original)
             return
@@ -203,4 +245,4 @@ class RunResults:
             else:
                 external.open_file(result.output)
         except (ConfigurationError, OSError, AttributeError):
-            self.dialog.status.setText('Die Ergebnisdatei oder ihr Ordner konnte nicht geöffnet werden.')
+            self.dialog.status.setText(RunResultTexts.tr("The result file or its folder could not be opened."))

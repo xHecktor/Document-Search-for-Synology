@@ -112,6 +112,7 @@ def mark_header_data(header):
     from PySide6.QtWidgets import QStyleOptionHeader
     from .testlauf_widgets import rect_data
     from .ui.pdf_audit_marks import MARK_COLUMN
+    from .ui.pdf_audit_model import AuditModelTexts
 
     option = QStyleOptionHeader()
     header.initStyleOptionForIndex(option, MARK_COLUMN)
@@ -120,7 +121,9 @@ def mark_header_data(header):
                     header.sectionSize(MARK_COLUMN), viewport.height())
     indicator = header.indicator_rect(section)
     tooltip = header.model().headerData(MARK_COLUMN, Qt.Orientation.Horizontal, Qt.ItemDataRole.ToolTipRole)
+    # Compared with the translated column name of the model, not with German text.
     return dict(text=option.text, tooltip=tooltip, accessible_name=header.accessibleName(),
+                spaltenname=AuditModelTexts.tr("Mark"),
                 spaltenbreite=section.width(), sollbreite=header.mark_width(), kaestchen=rect_data(indicator),
                 gekuerzt=not (header.isVisible() and indicator.isValid() and section.contains(indicator)
                               and viewport.contains(indicator)))
@@ -128,5 +131,6 @@ def mark_header_data(header):
 
 def check_mark_header(values):
     if (values['text'] or values['gekuerzt'] or values['spaltenbreite'] != values['sollbreite']
-            or values['tooltip'] != 'Markierung' or values['accessible_name'] != 'Markierung'):
-        raise AssertionError('Der Markierungskopf benötigt ein vollständiges Kästchen ohne Text und den Namen „Markierung“.')
+            or not values.get('spaltenname') or values['tooltip'] != values['spaltenname']
+            or values['accessible_name'] != values['spaltenname']):
+        raise AssertionError('Der Markierungskopf benötigt ein vollständiges Kästchen ohne Text und den Namen der Markierungsspalte.')
