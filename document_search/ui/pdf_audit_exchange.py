@@ -16,7 +16,7 @@ from .kit import PathLabel
 from ..ocr.exchange import ExchangeStore
 from ..errors import ConfigurationError,UserCancelled
 from .. import diagnostics
-from ..tool_messages import message_text
+from ..tool_messages import message_text as tool_message_text
 from ..tool_states import has_status
 from ..pdf_audit.keys import AuditConfigurationError
 from .pdf_audit_messages import AuditMessage, message_text, worker_error
@@ -359,7 +359,7 @@ class ExchangePanel(QWidget):
         self.compression_warning.setText(
             ExchangeTexts.tr("The ABBYY task uses MRC compression; images in the result can look weaker than in the original.") if task.mrc
             else ExchangeTexts.tr("The ABBYY task uses lossy JPEG compression; images in the result can look weaker than in the original."))
-        self.task_form.present(task,used=checked_usage(info),reserve=self.dialog.config.abbyy_page_reserve,replacing=bool(self.destination.currentData()),summary_error=message_text(info.message) if info and has_status(info,'error') else '')
+        self.task_form.present(task,used=checked_usage(info),reserve=self.dialog.config.abbyy_page_reserve,replacing=bool(self.destination.currentData()),summary_error=tool_message_text(info.message) if info and has_status(info,'error') else '')
     def choose(self,editor,title):
         value=QFileDialog.getExistingDirectory(self,title,editor.text())
         if value:editor.setText(value)

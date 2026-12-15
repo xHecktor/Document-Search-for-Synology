@@ -3044,6 +3044,7 @@ lesezugriffe
 lesgisch
 less
 lesser
+lets
 lettisch
 letzte
 letzten
@@ -4597,6 +4598,7 @@ slk
 slowakisch
 slowenisch
 slower
+slowly
 slv
 snd
 sobald

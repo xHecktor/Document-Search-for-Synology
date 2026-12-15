@@ -19,6 +19,7 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 import threading
+import time
 from types import SimpleNamespace
 
 from PySide6.QtCore import QRect, QSettings
@@ -350,10 +351,26 @@ def _outside_scope(key):
     return "/StoragePage" not in key and "/LoginFields" not in key
 
 
+def _wait_for_routes(dialog):
+    """Lets the access route check of the storage step finish; Windows reads real bindings more slowly."""
+    deadline = time.monotonic() + 10
+    while dialog.routes_pending is not None and time.monotonic() < deadline:
+        QApplication.processEvents()
+        time.sleep(0.01)
+
+
 def _assistant_states(capture, recorder, window, own):
-    from .ui.setup_assistant import SetupAssistant
+    from .drive import account_bindings
 
     window.layout_settings.setValue("setup/programs", ["ocrmypdf"])
+    # No Drive client or SMB login is detected, on every platform.
+    with _swap(account_bindings, "detect_bindings", lambda config, cancelled: account_bindings.Bindings()):
+        _assistant_steps(capture, recorder, window, own)
+
+
+def _assistant_steps(capture, recorder, window, own):
+    from .ui.setup_assistant import SetupAssistant
+
     for step, name in enumerate(("connection", "login", "storage", "programs", "finish")):
         dialog = SetupAssistant(window, step=step, inspect_only=True)
         with _owned(own, dialog):
@@ -361,6 +378,8 @@ def _assistant_states(capture, recorder, window, own):
             # The guide opens at 1440 × 720; a small virtual screen must not narrow its forms.
             dialog.resize(1440, 720)
             try:
+                if step == 2:
+                    _wait_for_routes(dialog)
                 capture(f"assistant_{name}", dialog)
                 if step == 0:
                     # Connection: running check, success with the portal hint, failure, missing address.

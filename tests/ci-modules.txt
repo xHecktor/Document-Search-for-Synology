@@ -4,3 +4,4 @@
 test_setup_tool_texts test_i18n test_setup_assistant test_translation_guard
 test_runde_a_ausnahmen test_runde_k_ausnahmen test_nacharbeit_0401 test_nachtrag_42_l
 test_optional_office test_component_ui_0340 test_setup_extras
+test_pdf_audit_texts
