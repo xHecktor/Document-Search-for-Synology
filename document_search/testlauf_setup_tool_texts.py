@@ -138,7 +138,8 @@ class _Runner:
         self.answers = answers
 
     def __call__(self, command, event, *, timeout=None, foreign_setup=False):
-        command = tuple(str(part) for part in command)
+        # Windows paths come with backslashes; the invented answers use forward slashes.
+        command = tuple(str(part).replace("\\", "/") for part in command)
         for start, answer in self.answers:
             if command[:len(start)] == start:
                 if isinstance(answer, Exception):
