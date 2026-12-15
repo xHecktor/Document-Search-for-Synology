@@ -263,7 +263,7 @@ def groups_step(runner):
               'Das Fenster zeigt „Spülmaschine“ nicht.')
         values = dict(gruppen=_groups(dialog), zustand=_states(dialog), quellen=dialog.dictionary_note.text())
         expected = ['own', 'form', 'meaning:Geschirrspüler, Geschirrspülmaschine, Abwaschmaschine',
-                    'meaning:Spüle, Spülbecken', 'translation:en:Haushalt', 'translation:en:']
+                    'meaning:Spüle, Spülbecken', 'translation:en:Haushalt', 'unverified:en:']
         if [group['kennung'] for group in values['gruppen']] != expected:
             problems.append(f'Gruppen: {[group["kennung"] for group in values["gruppen"]]}')
         _check_order(dialog, problems)

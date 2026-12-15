@@ -85,7 +85,7 @@ def german_words(fields):
                 for field in fields}
 
     words = in_german(collect, FilterPickerTexts, CriteriaTexts)
-    # Fields under "recently chosen" search like in their own group.
+    # Fields under "recently chosen" or "all" search like in their own group.
     for field, groups in words.items():
         groups['recent'] = tuple(word for values in groups.values() for word in values)
     return words
@@ -204,7 +204,8 @@ class FilterPicker(QFrame):
         recent = tuple(f for f in self.recent if f in valid)
         if recent and not needle:
             groups = [('recent', recent)] + groups
-        headings = dict(group_headings(), recent=FilterPickerTexts.tr('Recently chosen'))
+        headings = dict(group_headings(), recent=FilterPickerTexts.tr('Recently chosen'),
+                        all=FilterPickerTexts.tr('All search filters'))
         names = field_names()
         german = german_words(valid) if needle else {}
         for key, fields in groups:
@@ -212,7 +213,7 @@ class FilterPicker(QFrame):
             matches = []
             for field in fields:
                 words = names[field] + ' ' + group + ' ' + ' '.join(synonyms(field))
-                extra = german.get(field, {}).get(key, ())
+                extra = german.get(field, {}).get(key, german.get(field, {}).get('recent', ()))
                 if not needle or needle in normalized(words) or any(needle in normalized(word) for word in extra):
                     aliases = (*synonyms(field), *(word for word in extra if word != names[field]))
                     alias = next((word for word in aliases if needle and needle in normalized(word)), '')

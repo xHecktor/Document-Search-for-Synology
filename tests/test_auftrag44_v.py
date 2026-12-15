@@ -512,7 +512,7 @@ class TermsWindowTests(unittest.TestCase):
             dialog.select('urlaub')
             self.assertFalse(dialog.reset_word.isHidden())
             self.assertFalse(dialog.reset_word.isEnabled())
-            self.assertEqual(dialog.reset_word.text(), f'„{dialog.display_word()}“ zurücksetzen')
+            self.assertEqual(dialog.reset_word.text(), f'Reset “{dialog.display_word()}”')
             store.add('Urlaub', 'Auszeit')
             dialog.select('urlaub')
             self.assertTrue(dialog.reset_word.isEnabled())
@@ -710,7 +710,7 @@ class TermsWindowTests(unittest.TestCase):
             group = next((group for group in dialog.groups if len(group.terms) >= 2), None)
             self.assertIsNotNone(group, [(g.kind, g.terms) for g in dialog.groups])
             first = group.terms[0]
-            self.assertTrue(_action(dialog, first, 'Nach unten'))
+            self.assertTrue(_action(dialog, first, 'Move down'))
             after = dict(_shown(dialog))
             self.assertEqual(after[group.title][1], first)
             self.assertEqual(dialog.current_word, 'Spülmaschine')

@@ -1224,24 +1224,7 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
-    <name>ConditionLogicTexts</name>
-    <message>
-        <source>%1: %2 and %3 exclude each other. The search returns no hits.</source>
-        <extracomment>%1 is a field, %2 and %3 are its two conditions.</extracomment>
-        <translation>%1: %2 und %3 schließen sich aus. Die Suche liefert keine Treffer.</translation>
-    </message>
-    <message>
-        <source>and</source>
-        <translation>und</translation>
-    </message>
-    <message>
-        <source>The OR group changes nothing: %1 already fulfils it.</source>
-        <extracomment>%1 lists the conditions that already fulfil the OR group.</extracomment>
-        <translation>Die ODER-Gruppe ändert nichts: %1 erfüllt sie bereits.</translation>
-    </message>
-</context>
-<context>
-    <name>ConditionRowTexts</name>
+    <name>ConditionChoiceTexts</name>
     <message>
         <source>between (with time)</source>
         <translation>zwischen (mit Uhrzeit)</translation>
@@ -1320,6 +1303,26 @@ Bekannte Dateigröße: %3
         <extracomment>Comparison offered for diagnosis only; %1 is its name.</extracomment>
         <translation>Technisch: %1</translation>
     </message>
+</context>
+<context>
+    <name>ConditionLogicTexts</name>
+    <message>
+        <source>%1: %2 and %3 exclude each other. The search returns no hits.</source>
+        <extracomment>%1 is a field, %2 and %3 are its two conditions.</extracomment>
+        <translation>%1: %2 und %3 schließen sich aus. Die Suche liefert keine Treffer.</translation>
+    </message>
+    <message>
+        <source>and</source>
+        <translation>und</translation>
+    </message>
+    <message>
+        <source>The OR group changes nothing: %1 already fulfils it.</source>
+        <extracomment>%1 lists the conditions that already fulfil the OR group.</extracomment>
+        <translation>Die ODER-Gruppe ändert nichts: %1 erfüllt sie bereits.</translation>
+    </message>
+</context>
+<context>
+    <name>ConditionRowTexts</name>
     <message>
         <source> days</source>
         <extracomment>Unit after the number of days, with its leading space.</extracomment>
@@ -2256,6 +2259,13 @@ Bekannte Dateigröße: %3
             <numerusform>%n markierte Bedingungen verbinden.</numerusform>
             <numerusform>%n markierte Bedingungen verbinden.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Mark several conditions to combine them into an OR group.
+%1</source>
+        <extracomment>%1 is the reason on the second line, such as &quot;Mark at least two conditions.&quot;.</extracomment>
+        <translation>Mehrere Bedingungen markieren, um sie zu einer ODER-Gruppe zusammenzufassen.
+%1</translation>
     </message>
     <message>
         <source> OR </source>
@@ -3417,6 +3427,10 @@ Bekannte Dateigröße: %3
         <translation>Zuletzt gewählt</translation>
     </message>
     <message>
+        <source>All search filters</source>
+        <translation>Alle Suchfilter</translation>
+    </message>
+    <message>
         <source>No filter found</source>
         <translation>Kein Filter gefunden</translation>
     </message>
@@ -4280,6 +4294,10 @@ Erkennung offen</translation>
         <source>Not valid yet: %1</source>
         <extracomment>%1 is the reason why the search conditions cannot be sent yet.</extracomment>
         <translation>Noch nicht gültig: %1</translation>
+    </message>
+    <message>
+        <source>Check search conditions</source>
+        <translation>Suchbedingungen prüfen</translation>
     </message>
 </context>
 <context>

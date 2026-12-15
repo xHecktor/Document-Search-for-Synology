@@ -7,6 +7,9 @@ from .kit import Section, Form, Button, ButtonRow, Banner, Choice
 from .dialog_kit import dialog_layout
 
 
+NO_TEXT = ''  # the error banner starts empty
+
+
 class FieldDialogTexts(QObject):
     pass
 
@@ -16,7 +19,7 @@ class FieldDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(title);self.editor=editor;self.validator=validator
         layout=dialog_layout(self);section=Section(title);layout.addWidget(section);form=Form();section.add(form);form.add_row(label,editor)
-        self.error_banner=Banner('error','');self.error=self.error_banner.text;layout.addWidget(self.error_banner);self.error_banner.hide()
+        self.error_banner=Banner(kind='error',text=NO_TEXT);self.error=self.error_banner.text;layout.addWidget(self.error_banner);self.error_banner.hide()
         save=Button(FieldDialogTexts.tr('Save'),primary=True);self.save_button=save;cancel=Button(FieldDialogTexts.tr('Cancel'))
         save.clicked.connect(self.accept);cancel.clicked.connect(self.reject)
         layout.addStretch(1);layout.addWidget(ButtonRow([cancel,save]))

@@ -161,9 +161,9 @@ class GroupComplementTests(unittest.TestCase):
     def test_limits_are_checked_after_expansion_including_other_clauses(self):
         excluded = {"group": [PDF]*8, "negated": True}
         self.assertEqual(len(compile_criteria([excluded]*8, prefix=[encode(PDF)]*2)), 66)
-        with self.assertRaisesRegex(ConfigurationError, "66 Suchfilter"):
+        with self.assertRaisesRegex(ConfigurationError, "66 search filters"):
             compile_criteria([excluded]*8, prefix=[encode(PDF)]*3)
-        with self.assertRaisesRegex(ConfigurationError, "66 Suchfilter"):
+        with self.assertRaisesRegex(ConfigurationError, "66 search filters"):
             Filters.from_dict(dict(server_filters=True, kind="files", extra_criteria=[excluded]*8+[PDF]*2))
         DsmClient.validate_query("Urlaub", "all", compile_criteria([excluded]*8))
 
@@ -183,8 +183,8 @@ class NegationPersistenceTests(unittest.TestCase):
             self.assertEqual(hash(restored), hash(query))
             self.assertEqual(store.load()["Ausschlüsse"]["schema"], 2)
         self.assertEqual(unified(query), query)
-        self.assertIn("ODER-Gruppe ausschließen:", query.summary())
-        self.assertIn("ist nicht", query.summary())
+        self.assertIn("Exclude OR group:", query.summary())
+        self.assertIn("is not", query.summary())
 
     def test_old_schema2_group_and_legacy_filters_keep_exact_wire_and_storage(self):
         old = NasQuery(text="Urlaub", extra_criteria=[{"group": [PDF, OWNER]}, condition("SYNOMDCodecs", "mp3", "not")])

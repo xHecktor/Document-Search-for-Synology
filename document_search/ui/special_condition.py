@@ -14,6 +14,18 @@ class SpecialConditionTexts(QObject):
     pass
 
 
+# Stored ids with their labels in the interface language (called when shown).
+KIND_OPERATOR = 'is'
+KIND_VALUES = (
+    ('files', lambda: SpecialConditionTexts.tr('Files')),
+    ('directories', lambda: SpecialConditionTexts.tr('Folders')),
+)
+LABEL_MATCHES = (
+    ('any', lambda: SpecialConditionTexts.tr('one of them (OR)')),
+    ('all', lambda: SpecialConditionTexts.tr('all (AND)')),
+)
+
+
 class SpecialConditionRow(Frame):
     changed = Signal()
     remove_requested = Signal(object)
@@ -58,16 +70,16 @@ class SpecialConditionRow(Frame):
         self.row.addWidget(self.operator)
         if self.special == 'kind':
             #: Comparison of the hit type: "Hit type is Files".
-            self.operator.addItem(SpecialConditionTexts.tr('is'), 'is')
+            self.operator.addItem(SpecialConditionTexts.tr('is'), KIND_OPERATOR)
             self.value = Choice()
-            self.value.addItem(SpecialConditionTexts.tr('Files'), 'files')
-            self.value.addItem(SpecialConditionTexts.tr('Folders'), 'directories')
+            for kind, label in KIND_VALUES:
+                self.value.addItem(label(), kind)
             self.value.setCurrentIndex(max(0, self.value.findData(condition.get('kind', 'files'))))
             self.value.currentIndexChanged.connect(lambda *_: self.changed.emit())
             self.row.addWidget(self.value, 1)
         else:
-            self.operator.addItem(SpecialConditionTexts.tr('one of them (OR)'), 'any')
-            self.operator.addItem(SpecialConditionTexts.tr('all (AND)'), 'all')
+            for match, label in LABEL_MATCHES:
+                self.operator.addItem(label(), match)
             self.operator.setCurrentIndex(self.operator.findData(condition.get('label_match', 'any')))
             self.value = LabelSelection(condition.get('labels', ()))
             self.value.changed.connect(self.changed.emit)

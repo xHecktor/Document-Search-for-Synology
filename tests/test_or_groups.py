@@ -50,7 +50,7 @@ class GroupEncoderTests(unittest.TestCase):
         self.assertEqual(NasQuery.from_dict(json.loads(json.dumps(query.to_dict()))), query)
         hash(query)
         texts = [item.text for item in query.summary_items()]
-        self.assertEqual(texts[0], "eines von: Autor enthält Müller · Titel enthält Müller")
+        self.assertEqual(texts[0], "one of: Author contains Müller · Title contains Müller")
         self.assertEqual(query.criteria()[1], {"field": "SYNOMDExtension", "value": "pdf"})
 
     def test_group_predicate_is_any_of_its_members(self):
@@ -88,7 +88,7 @@ class GroupUiTests(unittest.TestCase):
         self.assertTrue(enabled)
         join()
         texts = [chip.item.text for chip in self.chips()]
-        self.assertEqual(texts, ["eines von: Autor enthält Müller · Titel enthält Müller", "Endung: pdf"])
+        self.assertEqual(texts, ["one of: Author contains Müller · Title contains Müller", "Extension: pdf"])
         self.assertEqual(bar.selected_indices, set())
         self.transport.responses = [page([hit()])]
         self.window.search_input.setText("Rechnung")

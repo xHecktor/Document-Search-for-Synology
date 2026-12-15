@@ -217,9 +217,10 @@ class RepairUiTests(unittest.TestCase):
         picker.search.setText('nichtvorhanden')
         self.assertTrue(picker.empty.isVisibleTo(picker.container))
         picker.search.setText('date')
-        # The synonym "Date" finds every date field (German field names may contain "date" as well).
-        self.assertEqual({b.field for b in picker.options if b.synonym},
-                         {'SYNOMDContentModificationDate', 'SYNOMDFSCreationDate', 'SYNOMDLastUsedDate'})
+        # The synonym "Date" finds every date field. German words are searched as well (task 43 D1, 6b),
+        # and "Dateityp" or "Dateigröße" contain "date" too.
+        self.assertLessEqual({'SYNOMDContentModificationDate', 'SYNOMDFSCreationDate', 'SYNOMDLastUsedDate'},
+                             {b.field for b in picker.options if b.synonym})
 
     def test_picker_font_screen_bounds_and_no_storage_entry(self):
         picker = self.window.chip_bar.field_menu
@@ -280,7 +281,7 @@ class RepairUiTests(unittest.TestCase):
         w = self.window
         w.nas_filters.restore(NasQuery(kind='files'))
         chip = next(c for c in w.chip_bar.chips if c.item.key == 'kind')
-        self.assertEqual(chip.item.text, 'Treffertyp: Dateien')
+        self.assertEqual(chip.item.text, 'Hit type: Files')
         self.assertIsNone(w.findChild(QWidget, 'kindChip'))
         def choose():
             dialog = self.app.activeModalWidget()

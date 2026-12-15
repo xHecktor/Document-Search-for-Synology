@@ -35,8 +35,7 @@ STATE_LABELS = {
 
 
 def description():
- return TermsDialogTexts.tr('Checked: allowed for the search. The order of the groups and within each group decides '
-            'which terms are searched; the others stay in reserve. Move with a right click.')
+ return TermsDialogTexts.tr('Checked: allowed for the search. The order of the groups and within each group decides which terms are searched; the others stay in reserve. Move with a right click.')
 
 
 def own_badge():

@@ -106,8 +106,7 @@ class SearchHelpPopup(QFrame):
             if joining:
                 self.operator_note = self.scroll.add_note(
                     #: %1 is the separator of function arguments, such as a comma.
-                    SearchHelpTexts.tr('The opening parenthesis follows the function name directly. Separate arguments with “%1”. '
-                        'The previous notation with OR, AND, NOT, !word and -word is still understood.').replace('%1', OPERATORS.separator)
+                    SearchHelpTexts.tr('The opening parenthesis follows the function name directly. Separate arguments with “%1”. The previous notation with OR, AND, NOT, !word and -word is still understood.').replace('%1', OPERATORS.separator)
                 )
             else:
                 for pattern,meaning,note in slow_rows():self.add_row(pattern,meaning,note,None,None)
@@ -117,10 +116,7 @@ class SearchHelpPopup(QFrame):
         #: The quoted words are examples that the NAS does not understand; keep “gestern” as an example of a non-English word.
         self.scroll.add_note(SearchHelpTexts.tr('“last week” and non-English words such as “gestern” are not recognised. In quotation marks and in wildcard patterns a date stays search text.'))
         self.scroll.add_section(SearchHelpTexts.tr('Size limits'))
-        self.scroll.add_note(SearchHelpTexts.tr('“Preview without loading up to” distinguishes “On this PC (Drive folder)”, '
-                             '“Network share (SMB)” and “Must be loaded first”. '
-                             '“Open without asking up to” applies to files that are only online or only on the NAS. '
-                             'The values are in Settings → Files and downloads.'))
+        self.scroll.add_note(SearchHelpTexts.tr('“Preview without loading up to” distinguishes “On this PC (Drive folder)”, “Network share (SMB)” and “Must be loaded first”. “Open without asking up to” applies to files that are only online or only on the NAS. The values are in Settings → Files and downloads.'))
         self._anchor=None
         self.window().installEventFilter(self)
         foot=QHBoxLayout();foot.addWidget(Hint(SearchHelpTexts.tr('Esc closes')));foot.addStretch()

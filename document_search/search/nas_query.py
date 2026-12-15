@@ -242,8 +242,7 @@ class NasQuery:
                     "syntax",
                     NasQueryTexts.tr("Older search: AND/OR/NOT translated"),
                     editable=False,
-                    tooltip=NasQueryTexts.tr("This saved search translates AND/OR/NOT itself into "
-                                "&&/||/!. Removing it sends the text unchanged, like new searches."),
+                    tooltip=NasQueryTexts.tr('This saved search translates AND/OR/NOT itself into &&/||/!. Removing it sends the text unchanged, like new searches.'),
                 )
             )
         for key, label in (
@@ -260,8 +259,7 @@ class NasQuery:
                         #: A content condition of an older saved search: %1 its name, %2 its words.
                         NasQueryTexts.tr("%1: %2").replace("%2", getattr(self, key)).replace("%1", label()),
                         editable=False,
-                        tooltip=NasQueryTexts.tr("From an older saved search. New "
-                                    "content conditions belong in the search field."),
+                        tooltip=NasQueryTexts.tr('From an older saved search. New content conditions belong in the search field.'),
                     )
                 )
         for index, frozen in enumerate(self.extra_criteria):

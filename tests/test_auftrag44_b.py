@@ -34,12 +34,12 @@ class TermGroupTests(unittest.TestCase):
             groups = term_groups('Spülmaschine', dictionary, store)
             # Entscheidung 09.12.: eigene Begriffe zuerst (wie bis 0.44.0 immer zuerst gesucht).
             self.assertEqual([(group.kind, group.title) for group in groups], [
-                ('own', 'Eigene Begriffe'),
-                ('form', 'Wortformen'),
+                ('own', 'Own terms'),
+                ('form', 'Word forms'),
                 ('meaning', 'Geschirrspüler, Geschirrspülmaschine, Abwaschmaschine'),
                 ('meaning', 'Spüle, Spülbecken'),
-                ('translation', 'Übersetzung (Englisch) · Haushalt'),
-                ('unverified', 'Übersetzung (Englisch), ohne Bedeutungsangabe'),
+                ('translation', 'Translation (English) · Haushalt'),
+                ('unverified', 'Translation (English), without meaning information'),
             ])
             self.assertEqual(groups[2].number, 1)
             # „dishwasher“ steht schon zugeordnet; ohne Bedeutungsangabe bleibt nur „washer“.
@@ -117,22 +117,24 @@ class WindowTests(unittest.TestCase):
             dialog.select('spülmaschine')
             table = dialog.table
             self.assertEqual([table.horizontalHeaderItem(column).text() for column in range(3)],
-                             ['Begriff', 'Treffer zuletzt', 'Zustand'])
+                             ['Term', 'Last hits', 'State'])
             from document_search.ui.kit import GROUP_DETAIL_ROLE
             heads = [(table.item(row, 0).text(), table.item(row, 0).data(GROUP_DETAIL_ROLE))
                      for row in range(table.rowCount()) if not dialog.term_at(row)[0]]
             # Titel halbfett, Anzahl und „· Bedeutung n“ als gedämpfter Zusatz (Baukasten, Entwurf 0510b).
-            self.assertEqual(heads, [('Eigene Begriffe', '1'), ('Wortformen', '1'),
-                                     ('Geschirrspüler, Geschirrspülmaschine, Abwaschmaschine', '3 · Bedeutung 1'),
-                                     ('Spüle, Spülbecken', '2 · Bedeutung 2'), ('Übersetzung (Englisch) · Haushalt', '2'),
-                                     ('Übersetzung (Englisch), ohne Bedeutungsangabe', '1')])
-            states = {dialog.term_at(row)[0]: table.item(row, 2).text() for row in range(table.rowCount()) if dialog.term_at(row)[0]}
-            self.assertEqual(states['Spülmaschinen'], 'wird gesucht')
-            self.assertEqual(states['dishwashing machine'], 'in Reserve')
-            self.assertEqual(states['washer'], 'in Reserve')
-            self.assertIn('werden gesucht', dialog.state.word.text())
+            self.assertEqual(heads, [('Own terms', '1'), ('Word forms', '1'),
+                                     ('Geschirrspüler, Geschirrspülmaschine, Abwaschmaschine', '3 · Meaning 1'),
+                                     ('Spüle, Spülbecken', '2 · Meaning 2'), ('Translation (English) · Haushalt', '2'),
+                                     ('Translation (English), without meaning information', '1')])
+            from document_search.ui.terms_dialog import STATE_ID_ROLE
+            states = {dialog.term_at(row)[0]: table.item(row, 2).data(STATE_ID_ROLE)
+                      for row in range(table.rowCount()) if dialog.term_at(row)[0]}
+            self.assertEqual(states['Spülmaschinen'], 'searched')
+            self.assertEqual(states['dishwashing machine'], 'reserve')
+            self.assertEqual(states['washer'], 'reserve')
+            self.assertIn(' searched', dialog.state.word.text())
             self.assertEqual(table.item(1, 1).text(), '–')
-            self.assertEqual(dialog.reset_word.text(), '„Spülmaschine“ zurücksetzen')
+            self.assertEqual(dialog.reset_word.text(), 'Reset “Spülmaschine”')
 
     def test_right_click_moves_only_inside_the_group(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -153,11 +155,11 @@ class WindowTests(unittest.TestCase):
             _, dialog = self.dialog(folder)
             model = dialog.model
             self.assertEqual(model.words, ('dishwasher', 'lavavajillas', 'spülicht', 'spülmaschine'))
-            self.assertEqual(model.badges('dishwasher'), ('Englisch',))
-            self.assertEqual(model.badges('spülmaschine'), ('Deutsch',))
+            self.assertEqual(model.badges('dishwasher'), ('English',))
+            self.assertEqual(model.badges('spülmaschine'), ('German',))
             self.assertEqual(model.summary('dishwasher', dialog.store.entry('dishwasher')), 'Spülmaschine, Geschirrspüler')
             labels = [dialog.language.itemText(index) for index in range(dialog.language.count())]
-            self.assertEqual(labels, ['Sprache: Alle', 'Sprache: Deutsch', 'Sprache: Englisch'])
+            self.assertEqual(labels, ['Language: All', 'Language: German', 'Language: English'])
             dialog.filter.setCurrentIndex(0)
             dialog.language.setCurrentIndex(2)
             self.assertEqual(model.rows, ('dishwasher', 'lavavajillas'))
@@ -167,7 +169,7 @@ class WindowTests(unittest.TestCase):
     def test_sources_line_and_manage_link(self):
         with tempfile.TemporaryDirectory() as folder:
             _, dialog = self.dialog(folder)
-            self.assertEqual(dialog.dictionary_note.text(), 'Quellen: OpenThesaurus, Stand 25.11.2026 · WikDict: Deutsch–Englisch')
+            self.assertEqual(dialog.dictionary_note.text(), 'Sources: OpenThesaurus, Stand 25.11.2026 · WikDict: German–English')
             self.assertEqual(source_summary(dialog.dictionary), dialog.dictionary_note.text())
             calls = []
             dialog.manage_dictionaries.connect(lambda: calls.append(True))
@@ -280,7 +282,7 @@ class FindingsTests(unittest.TestCase):
             for term in ('Beleg', 'Berechnung'):
                 menu = dialog.term_actions(next(row for row in range(dialog.table.rowCount())
                                                 if dialog.term_at(row)[0] == term))
-                next(action for action in menu.actions() if action.text() == 'Nach unten').trigger()
+                next(action for action in menu.actions() if action.text() == 'Move down').trigger()
                 # Sofort, ohne auf den Neuaufbau der Wortliste zu warten: Tabelle, Modell und Planer gleich.
                 problems = []
                 planned = _planner_follows(dialog, problems)
@@ -304,7 +306,7 @@ class FindingsTests(unittest.TestCase):
             # Auftrag 44 S, Punkt 3: Hinweis statt leerer Tabelle, Reiter mit Zahl.
             self.assertTrue(dialog.no_word.isVisibleTo(dialog))
             self.assertFalse(dialog.table.isVisibleTo(dialog))
-            self.assertEqual([dialog.filter.itemText(index) for index in range(3)], ['Alle', 'Bearbeitet (0)', 'Eigene (0)'])
+            self.assertEqual([dialog.filter.itemText(index) for index in range(3)], ['All', 'Edited (0)', 'Own (0)'])
             problems = []
             dialog.show_word('Rechnung')
             self.wait(lambda: dialog.groups, 'Rechnung fehlt')
@@ -340,7 +342,7 @@ class FindingsTests(unittest.TestCase):
             self.addCleanup(dialog.close)
             # Vor dem ersten Bild ist die Wortliste noch nicht geladen; die Reiter tragen trotzdem ihre Zahl.
             self.assertEqual(dialog.model.rowCount(), 0)
-            self.assertEqual([dialog.filter.itemText(index) for index in range(3)], ['Alle', 'Bearbeitet (1)', 'Eigene (0)'])
+            self.assertEqual([dialog.filter.itemText(index) for index in range(3)], ['All', 'Edited (1)', 'Own (0)'])
             self.assertTrue(dialog.no_word.isVisibleTo(dialog))
 
     def test_left_list_does_not_wait_for_foreign_words(self):
@@ -432,7 +434,7 @@ class UnverifiedTranslationTests(unittest.TestCase):
             store = TermsStore(root / 'terms.json')
             groups = term_groups('Spülmaschine', dictionary, store)
             self.assertEqual([(group.kind, group.title, group.terms) for group in groups][-1],
-                             ('unverified', 'Übersetzung (Englisch), ohne Bedeutungsangabe', ['dishwasher', 'dish washer']))
+                             ('unverified', 'Translation (English), without meaning information', ['dishwasher', 'dish washer']))
             # Nicht im Menü am Wort und vom Planer nicht von selbst gesucht.
             menu = SearchExpansionPlanner(store=store, dictionary=dictionary, all_suggestions=True).plan(
                 NasQuery(text='Spülmaschine', expand=True))
@@ -443,7 +445,8 @@ class UnverifiedTranslationTests(unittest.TestCase):
             row = next(row for row in range(dialog.table.rowCount()) if dialog.term_at(row)[0] == 'dishwasher')
             self.assertEqual(dialog.term_at(row), ('dishwasher', 'unverified'))
             self.assertEqual(dialog.table.item(row, 0).checkState(), Qt.CheckState.Unchecked)  # nie vorab angehakt
-            self.assertEqual(dialog.table.item(row, 2).text(), 'in Reserve')
+            from document_search.ui.terms_dialog import STATE_ID_ROLE
+            self.assertEqual(dialog.table.item(row, 2).data(STATE_ID_ROLE), 'reserve')
             self.assertEqual(checked_unverified(dialog.groups, 'Spülmaschine', store), [])
             dialog.table.item(row, 0).setCheckState(Qt.CheckState.Checked)
             self.assertIs(store.choice('spülmaschine', 'dishwasher'), True)
@@ -466,7 +469,7 @@ class TestlaufStepTests(unittest.TestCase):
             runner = SimpleNamespace(window=window_runner(self).window, directory=Path(folder))
             values = run_step(runner, 'b_begriffe_gruppen')['begriffe_gruppen']
             self.assertEqual(values['nach_verschieben'], ['Geschirrspüler', 'Abwaschmaschine', 'Geschirrspülmaschine'])
-            self.assertEqual(values['sprachen'], {'Sprache: Deutsch': 2, 'Sprache: Englisch': 2})
+            self.assertEqual(values['sprachen'], {'de': 2, 'en': 2})
             self.assertTrue((Path(folder) / '00-begriffe-gruppen-b.png').exists())
 
 

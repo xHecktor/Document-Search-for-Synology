@@ -109,7 +109,7 @@ class NacharbeitUiTests(unittest.TestCase):
         self.assertNotIn('Synology Drive', w.search_bar.sentence)
         w.drive.available = None
         w.nas_filters.add(dict(field='SYNOMDAuthors', operator='contains', value='synthetisch', end=''))
-        self.assertIn('“Shared with me” omitted: Autor is unavailable in Drive', w.search_bar.sentence)
+        self.assertIn('“Shared with me” omitted: Author is unavailable in Drive', w.search_bar.sentence)
         w.nas_filters.restore(NasQuery(labels=('a',)))
         self.assertIn('only in Synology Drive, because labels are available only there', w.search_bar.sentence)
         self.assertIsNone(w.findChild(QToolButton, 'whereChip'))
@@ -136,7 +136,7 @@ class NacharbeitUiTests(unittest.TestCase):
         self.assertEqual((query.labels, query.label_match), (('a','b'), 'all'))
         self.assertEqual(NasQuery.from_dict(query.to_dict()), query)
         chip = next(c for c in w.chip_bar.chips if c.item.key == 'labels')
-        self.assertIn('Kennzeichnung: Label a und Label b (nur Drive)', chip.label.text())
+        self.assertIn('Label: Label a and Label b (Drive only)', chip.label.text())
         chip.remove.click()
         self.assertFalse(w.prepared_query().labels)
         w.nas_filters.restore(NasQuery(labels=("a",),where="mydrive"))

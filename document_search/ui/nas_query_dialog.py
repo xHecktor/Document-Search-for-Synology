@@ -185,8 +185,7 @@ class NasQueryDialog(CriteriaDialog):
                         else NasQueryDialogTexts.tr('OR')),
                 }
                 values[NasQueryDialogTexts.tr('Note')] = NasQueryDialogTexts.tr(
-                    'With labels only Drive is searched. The Universal Search criteria_list is shown here '
-                    'for comparison and is not sent.')
+                    'With labels only Drive is searched. The Universal Search criteria_list is shown here for comparison and is not sent.')
             self.native_preview.setPlainText(json.dumps(values, ensure_ascii=False, indent=2))
         except SearchError as error:
             #: %1 is the reason why the search conditions cannot be sent yet.
@@ -199,6 +198,6 @@ class NasQueryDialog(CriteriaDialog):
         try:
             self.query().criteria()
         except SearchError as error:
-            MessageBox.warning(self, 'Suchbedingungen prüfen', str(error))
+            MessageBox.warning(self, NasQueryDialogTexts.tr('Check search conditions'), str(error))
             return
         super().validate()

@@ -263,8 +263,9 @@ class FilterEditor:
             reason = CriteriaInteractionTexts.tr("At most eight conditions per OR group.")
         else:
             reason = CriteriaInteractionTexts.tr("Join %n marked conditions.", "", len(selected))
+        #: %1 is the reason on the second line, such as "Mark at least two conditions.".
         self.group_button.setToolTip(
-            CriteriaInteractionTexts.tr("Mark several conditions to combine them into an OR group.") + "\n" + reason
+            CriteriaInteractionTexts.tr("Mark several conditions to combine them into an OR group.\n%1").replace("%1", reason)
         )
         self.group_button.setAccessibleDescription(reason)
 

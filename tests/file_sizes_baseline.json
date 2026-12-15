@@ -1,8 +1,4 @@
 {
-  "document_search/ui/condition_row.py": {
-    "max_lines": 807,
-    "reason": "Bestehende Bedingungszeile; außerhalb der drei Zieldateien von Auftrag 27."
-  },
   "document_search/ui/pdf_viewer.py": {
     "max_lines": 899,
     "reason": "Bestehender PDF-Renderer; eigene spätere Aufteilung, keine Änderung in Auftrag 27."

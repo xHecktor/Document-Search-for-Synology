@@ -171,7 +171,7 @@ class SearchWordsTests(unittest.TestCase):
         values = search_words_step()
         # Teil S-b (0452e): „Rechnung“ steht gemeint im Feld, „rechung“ wird mitgesucht.
         self.assertEqual(values['gesucht'], 'qy zor reifn (Rechnung OR rechung OR Beleg)')
-        self.assertIn('„Rechnung“ (oder rechung, Beleg)', values['gesucht_wird'])
+        self.assertIn('“Rechnung” (or rechung, Beleg)', values['gesucht_wird'])
 
     def test_spelling_notice_uses_word_menu(self):
         from document_search.testlauf_0441 import spelling_notice_step

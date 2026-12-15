@@ -160,14 +160,12 @@ LIVE_CONFIRMED_2026_10_18_PHOTO = (("SYNOMDExposureTimeString", "contains"),)
 # separates number from text order returned the text order (f/11.0 before
 # f/2.8, "1/30 sec." before "1/60 sec."), complete answers, both directions.
 def _TEXT_COMPARISON():
-    return OperatorStatusTexts.tr("refuted: the NAS compares this value as text, not as a number "
-               "(f/11 before f/2.8). Proven live on 18.10.2026")
+    return OperatorStatusTexts.tr('refuted: the NAS compares this value as text, not as a number (f/11 before f/2.8). Proven live on 18.10.2026')
 
 # Own number comparisons send "2.8" against the stored text "f/2.8": "genau"
 # and "zwischen" returned nothing, "mindestens" also returned smaller apertures.
 def _APERTURE_NUMBER():
-    return OperatorStatusTexts.tr("refuted: the aperture is text on the NAS (“f/2.8”); number comparisons "
-               "do not match it. Proven live on 18.10.2026")
+    return OperatorStatusTexts.tr('refuted: the aperture is text on the NAS (“f/2.8”); number comparisons do not match it. Proven live on 18.10.2026')
 
 # Reasons of refuted combinations; called when shown.
 REFUTED_REASONS = {
@@ -240,8 +238,7 @@ def hint(field, operator, table=None):
         return OperatorStatusTexts.tr("Composed of confirmed range comparisons, no new NAS operator. Both limits are excluded; date: whole days or seconds, size: bytes, numbers: whole units.")
     if operator == "is_not":
         return OperatorStatusTexts.tr(
-            "Syntax checked with reference values on 22.10.2026, DSM 90080 / Universal Search 1.9.0-0900. "
-            "No promise of effect for all values or combinations. Missing owner/group IDs are untested."
+            'Syntax checked with reference values on 22.10.2026, DSM 90080 / Universal Search 1.9.0-0900. No promise of effect for all values or combinations. Missing owner/group IDs are untested.'
         )
     value = status(field, operator, table)
     if value == CONFIRMED:
@@ -360,8 +357,7 @@ def active_note():
     if entry.get("stale"):
         #: %1 date of the stored check, %2 the package version at that time.
         return OperatorStatusTexts.tr(
-            "Check status of %1 outdated: Universal Search was "
-            "updated (previously %2). Please run “Check NAS” again."
+            'Check status of %1 outdated: Universal Search was updated (previously %2). Please run “Check NAS” again.'
         ).replace("%1", str(entry.get('date'))).replace("%2", str(entry.get('package_version')))
     #: %1 date of the check, %2 DSM version, %3 Universal Search version.
     return OperatorStatusTexts.tr("Check status of this NAS from %1, DSM %2, Universal Search %3").replace(
