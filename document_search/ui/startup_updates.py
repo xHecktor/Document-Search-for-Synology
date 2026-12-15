@@ -7,14 +7,19 @@ from ..external_tools import NAMES,version
 from ..tool_states import has_status
 
 
+class StartupUpdateTexts(QObject):
+    pass
+
+
+
 class StartupUpdates(QObject):
     def __init__(self,parent,settings,open_programs):
         super().__init__(parent);self.settings=settings;self.shown={};self.closed_versions={};self.signature=None
-        action=Button('Anzeigen');action.clicked.connect(open_programs)
+        action=Button(StartupUpdateTexts.tr("Show"));action.clicked.connect(open_programs)
         self.banner=Banner('info','',parent,action=action,closable=True)
         self.banner.text.setTextFormat(Qt.TextFormat.RichText)
         self.banner.layout().setAlignment(self.banner.symbol,Qt.AlignmentFlag.AlignVCenter)
-        self.never=CheckBox('Nicht wieder anzeigen');self.banner.layout().insertWidget(2,self.never)
+        self.never=CheckBox(StartupUpdateTexts.tr("Don't show again"));self.banner.layout().insertWidget(2,self.never)
         self.banner.closed.connect(self.closed);self.banner.hide()
 
     def closed(self):
@@ -42,9 +47,9 @@ class StartupUpdates(QObject):
         self.signature=signature;self.shown=available;self.never.setChecked(False)
         tools=['<b>'+html.escape(NAMES[key]+' '+available[key])+'</b>' for key in NAMES if key in available]
         extra=len(tools)-3;tools=tools[:3]
-        if extra>0:tools.append(f'und {extra} weitere')
-        text='Updates verfügbar: '+', '.join(tools)
+        if extra>0:tools.append(StartupUpdateTexts.tr("and %n more",'',extra))
+        text=StartupUpdateTexts.tr("Updates available: %1").replace('%1',', '.join(tools))
         if app_version:
-            text='<b>Document Search for Synology '+html.escape(app_version)+'</b> ist verfügbar.'
-            if tools:text+=' Außerdem: '+', '.join(tools)
+            text=StartupUpdateTexts.tr("%1 is available.").replace('%1','<b>Document Search for Synology '+html.escape(app_version)+'</b>')
+            if tools:text+=' '+StartupUpdateTexts.tr("Also: %1").replace('%1',', '.join(tools))
         self.banner.set_text('info',text);self.banner.show()

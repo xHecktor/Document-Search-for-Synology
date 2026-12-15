@@ -1,40 +1,44 @@
 from .kit import Button, CheckBox, Choice, NumberField, TextField
 from .kit import Form
-from .theme import Section, ButtonRow, LinkButton
-from ..tool_states import check_value
+from .theme import Section, ButtonRow
+from ..tool_messages import message_text
+from ..tool_states import check_value, status_text
 
 from .theme import set_margins
 
 from .theme import set_enabled
 from document_search import external
-import json
 from dataclasses import replace
 
-from PySide6.QtCore import Signal, Qt
-from PySide6.QtWidgets import QDialog, QFileDialog, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtCore import QObject, Signal, Qt
+from PySide6.QtWidgets import QDialog, QLabel, QVBoxLayout, QWidget
 from document_search.ui.message_dialog import MessageBox
 
-from .kit import TableWidget, STATE_ROLE, tokens
+
 
 from .geometry import available_geometry
 from ..config.settings import Config
 from ..errors import SearchError
-from .. import __version__
+
+
+class DialogTexts(QObject):
+    pass
+
 
 
 class LoginDialog(QDialog):
     def __init__(self, config, parent=None, *, has_device=False):
         super().__init__(parent)
-        self.setWindowTitle("Bei DSM anmelden")
+        self.setWindowTitle(DialogTexts.tr("Sign in to DSM"))
         from .kit import Section as KitSection, Form as KitForm, Hint, ButtonRow as KitButtonRow
         layout=QVBoxLayout(self);layout.setContentsMargins(16,16,16,16);layout.setSpacing(12)
         layout.setProperty('marginMode','kit');layout.setProperty('spacingMode','inherited')
-        section=KitSection('Anmeldung');layout.addWidget(section);form=KitForm();section.add(form)
+        section=KitSection(DialogTexts.tr("Sign-in"));layout.addWidget(section);form=KitForm();section.add(form)
         from .login_fields import LoginFields
         self.fields=LoginFields(config,has_device=has_device);section.add(self.fields)
         self.password=self.fields.password;self.trust=self.fields.trust;self.remember=self.fields.remember
-        login=Button('Anmelden',primary=True);login.setDefault(True);login.clicked.connect(self.confirm_login)
-        cancel=Button('Abbrechen');cancel.clicked.connect(self.reject)
+        login=Button(DialogTexts.tr("Sign in"),primary=True);login.setDefault(True);login.clicked.connect(self.confirm_login)
+        cancel=Button(DialogTexts.tr("Cancel"));cancel.clicked.connect(self.reject)
         layout.addWidget(KitButtonRow([cancel,login]));self.resize(640,self.sizeHint().height())
 
     def confirm_login(self):
@@ -89,7 +93,7 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         self.path_status={}
         self.synonym_groups = config.synonym_groups
         self.disabled_synonym_groups=config.disabled_synonym_groups
-        self.setWindowTitle("Einstellungen · Document Search for Synology")
+        self.setWindowTitle(DialogTexts.tr("Settings · %1").replace('%1', 'Document Search for Synology'))
         self.setWindowModality(Qt.WindowModality.WindowModal)
         available = available_geometry(self)
         self.resize(min(950, available.width() - 24), min(680, available.height() - 24))
@@ -100,10 +104,10 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         outer.addWidget(self.tabs)
         from .settings_pages import initialize
         initialize(self)
-        self.save_button=Button('Speichern',primary=True);self.save_button.clicked.connect(self.save)
-        self.cancel_button=Button('Abbrechen');self.cancel_button.clicked.connect(self.reject)
+        self.save_button=Button(DialogTexts.tr("Save"),primary=True);self.save_button.clicked.connect(self.save)
+        self.cancel_button=Button(DialogTexts.tr("Cancel"));self.cancel_button.clicked.connect(self.reject)
         from .kit import ButtonRow as KitButtonRow
-        self.footer=KitButtonRow([self.cancel_button,self.save_button],parent=self,note='Keine ungespeicherten Änderungen.')
+        self.footer=KitButtonRow([self.cancel_button,self.save_button],parent=self,note=DialogTexts.tr("No unsaved changes."))
         self.footer.setFixedHeight(44);self.changed_notice=self.footer.note
         outer.addWidget(self.footer)
         from .theme import normalize_primary_buttons
@@ -204,12 +208,13 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         unsaved=storage.unsaved() if storage is not None and dirty else []
         if unsaved:
             # Teil M3 (Entwurf 0451d, Marke 4): ungespeicherte Zuordnungen je Konto.
-            parts=[f'{name} ({count} Zuordnung{"en" if count>1 else ""})' for name,count in unsaved]
-            self.changed_notice.setText('Ungespeichert: '+', '.join(parts))
+            #: %1 is the account name, %n counts its unsaved assignments.
+            parts=[DialogTexts.tr("%1 (%n assignment(s))",'',count).replace('%1',name) for name,count in unsaved]
+            self.changed_notice.setText(DialogTexts.tr("Unsaved: %1").replace('%1',', '.join(parts)))
         else:
-            self.changed_notice.setText('Ungespeicherte Änderungen' if dirty else 'Keine ungespeicherten Änderungen.')
+            self.changed_notice.setText(DialogTexts.tr("Unsaved changes") if dirty else DialogTexts.tr("No unsaved changes."))
         self.changed_notice.setVisible(True)
-        set_enabled(self.save_button,dirty and valid,'Einstellungen prüfen.' if dirty and not valid else 'Keine ungespeicherten Änderungen.')
+        set_enabled(self.save_button,dirty and valid,DialogTexts.tr("Check the settings.") if dirty and not valid else DialogTexts.tr("No unsaved changes."))
         if 'general' in self._built_pages:
             self.restart_language_button.setEnabled(valid and self.ui_language.currentData() != self.started_language_preference)
 
@@ -228,34 +233,20 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         from .settings_structure import refresh_programs
         refresh_programs(self)
 
-    def extras_page(self):
-        layout,form=self.page('Programme')
-        hint=QLabel('Programme für Vorschau und OCR hier prüfen, einrichten und aktualisieren.')
-        hint.setWordWrap(True);layout.addWidget(hint)
-        window=self.parentWidget()
-        if window is not None and hasattr(window,'tool_updates'):
-            from .component_table import ComponentTable
-            self.extra_components=ComponentTable(window,application=True,action_handler=self.setup_extra,management=True)
-            self.extra_components.setProperty('settingsTransient',True)
-            layout.addWidget(self.extra_components,1)
-        else:
-            layout.addWidget(QLabel('Programme im Hauptfenster prüfen und einrichten.'))
-            layout.addStretch()
-
     def setup_extra(self,key):
         owner=self.parentWidget()
         try:dirty=self.collect()!=self.config
         except SearchError:dirty=True
         if dirty:
             from .message_dialog import MessageDialog,StandardButton
-            dialog=MessageDialog(self,'Ungespeicherte Einstellungen','Änderungen vor der Programmaktion speichern oder verwerfen?',StandardButton.Save|StandardButton.Discard|StandardButton.Cancel,StandardButton.Cancel)
-            dialog.buttons[StandardButton.Save].setText('Speichern und fortfahren')
-            dialog.buttons[StandardButton.Discard].setText('Verwerfen und fortfahren')
+            dialog=MessageDialog(self,DialogTexts.tr("Unsaved settings"),DialogTexts.tr("Save or discard the changes before the program action?"),StandardButton.Save|StandardButton.Discard|StandardButton.Cancel,StandardButton.Cancel)
+            dialog.buttons[StandardButton.Save].setText(DialogTexts.tr("Save and continue"))
+            dialog.buttons[StandardButton.Discard].setText(DialogTexts.tr("Discard and continue"))
             dialog.exec()
             if dialog.chosen==StandardButton.Cancel:return
             if dialog.chosen==StandardButton.Save:
                 try:self.config=self.collect()
-                except SearchError as error:MessageBox.warning(self,'Speichern',str(error));return
+                except SearchError as error:MessageBox.warning(self,DialogTexts.tr("Save"),str(error));return
                 self.requested_tool=key;self.accept();return
             elif dialog.chosen==StandardButton.Discard:
                 self.requested_tool=key;self.reject();return
@@ -284,53 +275,9 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         widget.setValue(value)
         return widget
 
-    def connection_page(self):
-        layout, form = self.page("Verbindung")
-        config = self.config
-        self.url = TextField(config.dsm_url)
-        self.username = TextField(config.username)
-        self.keep_connection = self.make_check(
-            "Verbindung während der Programmnutzung aufrechterhalten",
-            config.keep_connection,
-        )
-        form.add_row('', self.keep_connection)
-        self.ca = TextField(config.ca_bundle)
-        for label, widget in (
-            ("DSM-Adresse (HTTPS, einschließlich Port)", self.url),
-            ("Benutzerkonto", self.username),
-            ("Eigene CA-Datei (optional, PEM)", self.ca),
-        ):
-            form.add_row(label, widget)
-        from PySide6.QtCore import QTimer
-        self.connection_timer=QTimer(self);self.connection_timer.setSingleShot(True);self.connection_timer.setInterval(500)
-        self.url.textChanged.connect(lambda:self.connection_timer.start())
-        self.connection_timer.timeout.connect(self.test_connection)
-        self.connection_status = QLabel(
-            "Die Verbindung wird nach einer Änderung der Adresse automatisch geprüft."
-        )
-        self.connection_status.setWordWrap(True)
-        layout.addWidget(self.connection_status)
-        layout.addStretch()
-
     def open_history(self):
         parent=self.parentWidget()
         if parent is not None and hasattr(parent,'manage_saved_searches'):parent.manage_saved_searches('history',parent=self)
-
-    def processing_page(self):
-        from .settings_pages import finish_processing
-        finish_processing(self)
-
-    def refresh_audit_cache_status(self):
-        owner=self.parentWidget();count=size=0
-        if owner is not None and hasattr(owner,'settings_store'):
-            path=owner.settings_store.path.with_name('pdf-audit.sqlite')
-            if path.exists():
-                from ..pdf_audit.cache import AuditCache
-                cache=AuditCache(path)
-                try:count,size=cache.statistics()
-                finally:cache.close()
-        from ..formatting import number,megabytes
-        self.audit_cache_status.setText('Gespeicherte PDF-Prüfungen: '+number(count)+' Dateien, '+megabytes(size))
 
     def refresh_ocr_options(self,*args):
         if 'ocr_fallback' not in self.__dict__:return
@@ -345,38 +292,36 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         redo=self.ocr_default_mode.currentData()=='redo'
         for widget in (self.ocr_rotate_pages,self.ocr_deskew,self.ocr_pdfa):
             allowed=not abbyy and (widget is not self.ocr_pdfa or gs) and (widget is not self.ocr_deskew or not redo)
-            reason='Legt die Hot-Folder-Aufgabe fest.' if abbyy else 'Im Modus „OCR-Textebene erneuern“ wird keine Schräglage korrigiert.' if widget is self.ocr_deskew and redo else 'Funktionsgeprüftes Ghostscript wird für PDF/A benötigt. Unter Programme und Updates einrichten.'
+            #: %1 is the OCR mode "Renew OCR text layer".
+            reason=DialogTexts.tr("Set by the Hot Folder task.") if abbyy else DialogTexts.tr("The mode “%1” corrects no skew.").replace('%1',DialogTexts.tr("Renew OCR text layer")) if widget is self.ocr_deskew and redo else DialogTexts.tr("PDF/A needs a function-checked Ghostscript. Set it up under %1.").replace('%1',DialogTexts.tr("Programs and updates"))
             set_enabled(widget,allowed,reason)
-            widget.setToolTip('Legt die Hot-Folder-Aufgabe fest' if abbyy else (updates.ghostscript_message if updates else 'Ghostscript nicht funktionsgeprüft') if widget is self.ocr_pdfa and not gs else '')
+            widget.setToolTip(DialogTexts.tr("Set by the Hot Folder task") if abbyy else (message_text(updates.ghostscript_message) if updates else DialogTexts.tr("Ghostscript not function-checked")) if widget is self.ocr_pdfa and not gs else '')
         fallback_row=next((form.row_of(self.ocr_fallback) for form in self.findChildren(Form) if form.row_of(self.ocr_fallback) is not None),None)
         if fallback_row is not None:fallback_row.set_visible(engine in {'auto','paddleocr'})
         else:self.ocr_fallback.setVisible(engine in {'auto','paddleocr'})
         if abbyy:
-            self.ocr_option_status.setText('Legt die Hot-Folder-Aufgabe fest')
+            self.ocr_option_status.setText(DialogTexts.tr("Set by the Hot Folder task"))
             if hasattr(self,'ocr_status') and updates:
-                state=updates.states['abbyy'];self.ocr_status.setText(state.status+('. '+state.message if state.message else ''))
+                state=updates.states['abbyy'];message=message_text(state.message)
+                self.ocr_status.setText(status_text(state)+('. '+message if message else ''))
         else:
             info=updates.states.get('tesseract') if updates else None
-            self.ocr_option_status.setText(('Modell für Ausrichtung fehlt. ' if self.ocr_rotate_pages.isChecked() and engine=='tesseract' and (not info or 'osd' not in info.languages) else '')+('PDF/A benötigt funktionsgeprüftes Ghostscript.' if not gs else ''))
+            notes=[]
+            if self.ocr_rotate_pages.isChecked() and engine=='tesseract' and (not info or 'osd' not in info.languages):notes.append(DialogTexts.tr("Model for orientation missing."))
+            if not gs:notes.append(DialogTexts.tr("PDF/A needs a function-checked Ghostscript."))
+            self.ocr_option_status.setText(' '.join(notes))
 
     def manage_ocr_languages(self,key):
         window=self.parentWidget()
         if window is not None and hasattr(window,'tool_updates'):
             window.tool_updates.manage_languages(key,parent=self)
 
-    def open_components(self):
-        self.tabs.set_page('programs')
-
-    def detect_program(self,editor,key):
-        editor.clear()
-        self.check_program(key)
-
     def check_program(self,key):
         window=self.parentWidget()
         if window is not None and hasattr(window,'tool_updates'):
             try:config=self.processing_config()
             except SearchError:
-                self.ocr_status.setText('Einstellungen zuerst prüfen.');return
+                self.ocr_status.setText(DialogTexts.tr("Check the settings first."));return
             window.tool_updates.check_function(key,config)
 
     def refresh_program_paths(self):
@@ -394,11 +339,15 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         from .settings_pages import program_fields
         program_fields(self)
         if key=='tesseract' and hasattr(self,'tessdata_status'):
-            path=check_value(state,'model_folder') or self.ocr_tessdata.text() or 'Noch nicht geprüft'
-            self.tessdata_status.setText(('Benutzerdefiniert: ' if self.ocr_tessdata.text() else 'Automatisch erkannt: ')+path)
+            path=message_text(check_value(state,'model_folder')) or self.ocr_tessdata.text() or DialogTexts.tr("Not checked yet")
+            self.tessdata_status.setText((DialogTexts.tr("Custom: %1") if self.ocr_tessdata.text() else DialogTexts.tr("Detected automatically: %1")).replace('%1',path))
         if key not in self.path_status:
             self.path_status[key] = QLabel(self)
-        self.path_status[key].setText('Gefundener Pfad: '+(state.path or 'Nicht erkannt')+'\nVersion: '+(state.version or 'Unbekannt')+'\nErkennung: '+state.status+'\nFunktionsprüfung: '+('Bestanden' if state.functional else 'Nicht bestätigt'))
+        def line(label,value):return DialogTexts.tr("%1: %2").replace('%1',label).replace('%2',value)
+        self.path_status[key].setText('\n'.join((line(DialogTexts.tr("Path found"),state.path or DialogTexts.tr("Not detected")),
+                                                 line(DialogTexts.tr("Version"),state.version or DialogTexts.tr("Unknown")),
+                                                 line(DialogTexts.tr("Detection"),status_text(state)),
+                                                 line(DialogTexts.tr("Function check"),DialogTexts.tr("Passed") if state.functional else DialogTexts.tr("Not confirmed")))))
         self.program_path_changed.emit(key)
 
     def processing_config(self):return Config.from_settings(self.collect_values())
@@ -412,108 +361,57 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         yield
         layout=QVBoxLayout(self.app_preferences);set_margins(layout,'flat')
         yield
-        self.check_updates_on_start=self.make_check('Beim Start nach Updates suchen',self.config.check_updates_on_start)
+        self.check_updates_on_start=self.make_check(DialogTexts.tr("Check for updates at startup"),self.config.check_updates_on_start)
         yield
         self.check_updates_on_start.toggled.connect(self.update_dirty)
         yield
-        app_form=Form();layout.addWidget(app_form);app_form.add_row('Updates',self.check_updates_on_start)
+        app_form=Form();layout.addWidget(app_form);app_form.add_row(DialogTexts.tr("Updates"),self.check_updates_on_start)
         yield
-        self.update_check_button=Button('Nach Updates suchen')
+        self.update_check_button=Button(DialogTexts.tr("Check for updates"))
         yield
         self.update_check_button.clicked.connect(self.update_requested.emit)
         yield
         self.app_links=QWidget();links=QVBoxLayout(self.app_links);set_margins(links,'flat')
         yield
-        self.release=Button('Release-Seite');self.release.clicked.connect(lambda:self.open_url('https://github.com/xHecktor/Document-Search-for-Synology/releases/latest'))
+        self.release=Button(DialogTexts.tr("Release page"));self.release.clicked.connect(lambda:self.open_url('https://github.com/xHecktor/Document-Search-for-Synology/releases/latest'))
         yield
-        self.desktop_button=Button('Desktop-Verknüpfung');self.desktop_button.clicked.connect(self.shortcut_requested.emit)
+        self.desktop_button=Button(DialogTexts.tr("Desktop shortcut"));self.desktop_button.clicked.connect(self.shortcut_requested.emit)
         yield
         self.repository_link=Button('GitHub');self.repository_link.clicked.connect(lambda:self.open_url('https://github.com/xHecktor/Document-Search-for-Synology'))
         yield
-        self.licenses_link=Button('Lizenzinformationen');self.licenses_link.clicked.connect(self.show_licenses)
+        self.licenses_link=Button(DialogTexts.tr("License information"));self.licenses_link.clicked.connect(self.show_licenses)
         yield
         from .kit import ButtonRow as KitButtonRow
         links.addWidget(KitButtonRow([self.release,self.desktop_button]));links.addWidget(KitButtonRow([self.repository_link,self.licenses_link]))
         yield
-        app_form.add_row('Links',self.app_links)
+        app_form.add_row(DialogTexts.tr("Links"),self.app_links)
         yield
         if getattr(sys,'frozen',False):
-            access=Section('GitHub-Anmeldung',collapsible=True,expanded=False);layout.addWidget(access)
+            access=Section(DialogTexts.tr("GitHub sign-in"),collapsible=True,expanded=False);layout.addWidget(access)
             self.github_token=TextField();self.github_token.setEchoMode(TextField.EchoMode.Password)
-            self.github_token.setPlaceholderText('Optionaler GitHub-Lesetoken für dieses private Repository')
+            self.github_token.setPlaceholderText(DialogTexts.tr("Optional GitHub read token for this private repository"))
             access.content.addWidget(self.github_token)
-            save=Button('Sicher speichern');save.clicked.connect(self.save_access)
-            clear=Button('Zugriff löschen');clear.clicked.connect(lambda:self.github_token_requested.emit(''))
+            save=Button(DialogTexts.tr("Save securely"));save.clicked.connect(self.save_access)
+            clear=Button(DialogTexts.tr("Delete access"));clear.clicked.connect(lambda:self.github_token_requested.emit(''))
             access.content.addWidget(ButtonRow(secondary=(save,clear)))
         yield
-
-    def advanced_page(self):
-        layout, form = self.page("Erweitert")
-        config = self.config
-        self.logging_enabled = self.make_check(
-            "Lokale Diagnose ohne Suchtexte, Pfade oder Anmeldedaten",
-            config.diagnostic_logging,
-        )
-        layout.addWidget(self.logging_enabled)
-        self.logs_button = Button("Protokollordner öffnen")
-        self.logs_button.clicked.connect(self.logs_requested.emit)
-        layout.addWidget(self.logs_button)
-        parent = self.parent()
-        if parent and hasattr(parent, "settings_store"):
-            self.logs_location = QLabel(str(parent.settings_store.path.parent / "logs"))
-            self.logs_location.setWordWrap(True)
-            layout.addWidget(self.logs_location)
-        info = QLabel(
-            "Backend: Finder Search v1 / Auth v6. Kein zusätzlicher Volltextindex. Ähnliche Begriffe: höchstens 1.000 zusätzliche Treffer je Begriff."
-        )
-        info.setWordWrap(True)
-        layout.addWidget(info)
-        layout.addStretch()
 
     def save_access(self):
         value = self.github_token.text()
         self.github_token.clear()
         self.github_token_requested.emit(value)
 
-    def choose_tool(self, key):
-        path, _ = QFileDialog.getOpenFileName(
-            self, "OCR-Programm auswählen", "", "Programme (*.exe);;Alle Dateien (*)"
-        )
-        if path:
-            getattr(self, key).setText(path)
-
-    def probe_ocr(self):
-        try:
-            config = Config.from_settings(
-                dict(
-                    self.config.to_settings(),
-                    ocr_engine=self.ocr_engine.currentData(),
-                    ocr_fallback=self.ocr_fallback.isChecked(),
-                    paddle_runtime=self.paddle_runtime.text(),
-                    abbyy_executable=self.abbyy_executable.text(),
-                    ocr_executable=self.ocr_executable.text(),
-                    tesseract_executable=self.tesseract_executable.text(),
-                    ocr_languages=self.ocr_languages.text(),
-                    ocr_tessdata=self.ocr_tessdata.text(),
-                )
-            )
-            self.ocr_probe_requested.emit(config)
-        except SearchError:
-            self.ocr_status.setText("OCR-Sprachen oder Programmpfade prüfen.")
-
-    def setup_ocr(self):
-        self.open_components()
-
     def refresh_remembered_count(self):
         runtime=getattr(self.parentWidget(),'_runtime',None);store=runtime.related if runtime else None
         count=sum(bool(entry.get('added') or entry.get('excluded')) for entry in store.entries.values()) if store else 0
         own=len(store.own_words) if store else 0
-        self.remembered_count.setText(f'{count} Suchwörter, davon {own} '+('eigenes Wort' if own==1 else 'eigene Wörter'))
+        #: %1 counts the remembered search words, %n the user's own words among them.
+        self.remembered_count.setText(DialogTexts.tr("%1 search words, %n of them own word(s)",'',own).replace('%1',str(count)))
         set_enabled(self.remembered_reset,True)
     def reset_remembered_terms(self):
         runtime=getattr(self.parentWidget(),'_runtime',None)
         if runtime is None or runtime.related is None:return
-        if MessageBox.question(self,'Gemerkte Begriffe zurücksetzen','Alle hinzugefügten Begriffe und gemerkten Auswahlen zurücksetzen? Das lässt sich nicht rückgängig machen.',MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
+        if MessageBox.question(self,DialogTexts.tr("Reset remembered terms"),DialogTexts.tr("Reset all added terms and remembered choices? This cannot be undone."),MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)!=MessageBox.StandardButton.Yes:return
         runtime.related.entries.clear();runtime.related.reset_choices();runtime.related.save();self.refresh_remembered_count()
         flow=getattr(getattr(self.parentWidget(),'search_flow_part',None),'related',None)
         if flow is not None:flow.refresh_related_panel();flow.remembered_changed.emit()
@@ -540,24 +438,6 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         config.require_connection()
         return config
 
-    def choose_office(self):
-        path, _ = QFileDialog.getOpenFileName(
-            self,
-            "LibreOffice-Programm auswählen",
-            "",
-            "LibreOffice (soffice.exe soffice.com soffice libreoffice)",
-        )
-        if path:
-            self.office.setText(path)
-
-    def open_office_download(self):
-        from PySide6.QtGui import QDesktopServices
-        from PySide6.QtCore import QUrl
-
-        external.open_url(
-            QUrl("https://www.libreoffice.org/download/download-libreoffice/")
-        )
-
     def test_connection(self):
         try:
             self.connection_requested.emit(self.collect())
@@ -572,7 +452,7 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
                 candidate.require_connection()
             self.config = candidate
         except SearchError as exc:
-            MessageBox.warning(self, "Einstellungen prüfen", str(exc))
+            MessageBox.warning(self, DialogTexts.tr("Check settings"), str(exc))
             return
         self.restart_language = restart
         self.accept()

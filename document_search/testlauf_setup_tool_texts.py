@@ -25,6 +25,8 @@ from PySide6.QtCore import QRect, QSettings
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QDialog, QWidget
 
+from .tool_messages import message_text, note
+from .tool_states import status_text
 from .testlauf_wait import wait_ms
 from .text_snapshot import normalized as widget_texts_normalized, widget_texts
 from .ui.theme import apply_application_style
@@ -515,7 +517,7 @@ def _table_states(capture, recorder, window, own):
             updates.active["ghostscript"] = 11
             updates.contexts[12] = ("libreoffice", "check", updates.binding("libreoffice"))
             updates.active["libreoffice"] = 12
-            updates.progress(11, "tool_install", "Herunterladen: 12.0 MB von 52.4 MB")
+            updates.progress(11, "tool_install", note("download_progress", "12.0", "52.4"))
             capture("table_running", host)
             updates.contexts.clear()
             updates.active.clear()
@@ -559,7 +561,7 @@ def _management_states(capture, window, own):
             updates.states["ghostscript"] = _probe(_ghostscript(window.config))
             updates.contexts[21] = ("ghostscript", "install", updates.binding("ghostscript"))
             updates.active["ghostscript"] = 21
-            updates.progress(21, "tool_install", "Herunterladen: 12.0 MB von 52.4 MB")
+            updates.progress(21, "tool_install", note("download_progress", "12.0", "52.4"))
             table.table.setCurrentCell(table.keys.index("ghostscript"), 0)
             capture("management_running", host, keep=_program_rows)
             updates.contexts.clear()
@@ -599,9 +601,9 @@ def _update_flow_states(capture, recorder, window, folder):
 
     def record(name, key):
         info = updates.states[key]
-        result[f"{name}.status"] = info.status
+        result[f"{name}.status"] = status_text(info)
         if info.message:
-            result[f"{name}.message"] = info.message
+            result[f"{name}.message"] = message_text(info.message)
 
     def remember(info, config):
         return None
@@ -650,18 +652,18 @@ def _update_flow_states(capture, recorder, window, folder):
                 done(identifier)
             _record_calls(result, "remove", recorder.take())
             for name, info in _removal_results(config):
-                result[f"removal_{name}.status"] = info.status
-                result[f"removal_{name}.message"] = info.message
+                result[f"removal_{name}.status"] = status_text(info)
+                result[f"removal_{name}.message"] = message_text(info.message)
 
             # Office installation outcomes.
             for name, info in _office_results(config):
-                result[f"office_{name}.status"] = info.status
+                result[f"office_{name}.status"] = status_text(info)
                 if info.message:
-                    result[f"office_{name}.message"] = info.message
+                    result[f"office_{name}.message"] = message_text(info.message)
 
             # Ghostscript installation stages that fail.
             for name, text in _ghostscript_failures(config):
-                result[f"ghostscript_{name}"] = text
+                result[f"ghostscript_{name}"] = message_text(text)
 
             # Failed, cancelled and stopped jobs.
             identifier = job("ghostscript", "install")
@@ -722,8 +724,8 @@ def _update_flow_states(capture, recorder, window, folder):
             finally:
                 window.demo = window._runtime.demo = True
             _record_calls(result, "abbyy", recorder.take())
-            result["ghostscript_message"] = ToolUpdates.ghostscript_message.fget(
-                SimpleNamespace(states=dict(ghostscript=ToolInfo("ghostscript"))))
+            result["ghostscript_message"] = message_text(ToolUpdates.ghostscript_message.fget(
+                SimpleNamespace(states=dict(ghostscript=ToolInfo("ghostscript")))))
         finally:
             del updates.submit
             updates.contexts.clear()
@@ -762,12 +764,12 @@ def _function_texts(updates, config):
                 _swap(updates.proofs, "valid_languages", lambda info, config: ()), \
                 _swap(updates, "catalog", catalog):
             outcome = updates.ensure_function("libreoffice", info, threading.Event(), lambda text: None)
-        texts[f"function_{name}.status"] = outcome.status
-        texts[f"function_{name}.message"] = outcome.message
+        texts[f"function_{name}.status"] = status_text(outcome)
+        texts[f"function_{name}.message"] = message_text(outcome.message)
     progress = []
     outcome = updates.function_result(Provider(), info, threading.Event(), progress.append)
-    texts["function_passed.status"] = outcome.status
-    texts["function_passed.progress"] = progress[0]
+    texts["function_passed.status"] = status_text(outcome)
+    texts["function_passed.progress"] = message_text(progress[0])
     return texts
 
 
@@ -876,12 +878,12 @@ def _ghostscript_failures(config):
     texts = []
     for name, latest in (("unreachable", ConfigurationError(ERROR)),):
         texts.append((f"probe_{name}", _probe(_ghostscript(config, latest=latest)).message))
-        texts.append((f"probe_{name}_status", _probe(_ghostscript(config, latest=latest)).status))
+        texts.append((f"probe_{name}_status", status_text(_probe(_ghostscript(config, latest=latest)))))
     broken = _ghostscript(config, runner=_Runner([((GHOSTSCRIPT, "--version"), (1, ""))]))
     info = _probe(broken)
-    texts += [("probe_broken_status", info.status), ("probe_broken", info.message)]
+    texts += [("probe_broken_status", status_text(info)), ("probe_broken", info.message)]
     current = _probe(_ghostscript(config, latest="10.02.1"))
-    texts += [("probe_current_status", current.status), ("probe_current", current.message)]
+    texts += [("probe_current_status", status_text(current)), ("probe_current", current.message)]
     try:
         _ghostscript(config, latest="10.02.1").prepare(threading.Event())
     except ConfigurationError as error:

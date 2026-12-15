@@ -22,8 +22,7 @@ class SetupAssistantTexts(QObject):
 
 
 def step_titles():
-    T = SetupAssistantTexts
-    return (T.tr("Connection"), T.tr("Sign-in"), T.tr("Storage locations"), T.tr("Programs"), T.tr("Done"))
+    return (SetupAssistantTexts.tr("Connection"), SetupAssistantTexts.tr("Sign-in"), SetupAssistantTexts.tr("Storage locations"), SetupAssistantTexts.tr("Programs"), SetupAssistantTexts.tr("Done"))
 
 
 STEP_TONES = {'fertig': 'ready', 'warnung': 'warning', 'offen': 'neutral'}
@@ -34,8 +33,7 @@ class SetupAssistant(WorkspaceDialog):
 
     def __init__(self,window,selected=(),*,step=0,inspect_only=False):
         super().__init__(window);self.window=window;self.inspect_only=inspect_only
-        T = SetupAssistantTexts
-        self.setWindowTitle(T.tr("Setup guide · %1").replace('%1', 'Document Search for Synology'));self.resize(1440,720)
+        self.setWindowTitle(SetupAssistantTexts.tr("Setup guide · %1").replace('%1', 'Document Search for Synology'));self.resize(1440,720)
         self.reached=0;self.pending=None;self.challenge=None;self.closed=False
         self.connection_checked=False;self.logged_in=False
         self.connection_failed=False;self.login_failed=False
@@ -52,7 +50,7 @@ class SetupAssistant(WorkspaceDialog):
             if self.logged_in and self.connection_checked:self.reached=4
         outer=self.create_layout();row=QHBoxLayout();row.setSpacing(tokens.SPACE_L);outer.addLayout(row,1)
         self.navigation = StepList(step_titles())
-        self.navigation.setAccessibleName(T.tr("Setup steps"))
+        self.navigation.setAccessibleName(SetupAssistantTexts.tr("Setup steps"))
         row.addWidget(self.navigation)
         content=QWidget();column=QVBoxLayout(content);column.setContentsMargins(0,0,0,0);column.setSpacing(tokens.SPACE_L)
         row.addWidget(content,1)
@@ -60,8 +58,8 @@ class SetupAssistant(WorkspaceDialog):
         self._connection_page(config);self._login_page(config)
         self.storage_page=StoragePage(window,inspect_only=inspect_only)
         self.storage_page.changed.connect(self.refresh)
-        storage_layout = self._add_page(T.tr("Assign storage locations"),
-                                        T.tr("Assign the matching folder on this PC to each NAS folder. Without an assignment, results stay online only."),
+        storage_layout = self._add_page(SetupAssistantTexts.tr("Assign storage locations"),
+                                        SetupAssistantTexts.tr("Assign the matching folder on this PC to each NAS folder. Without an assignment, results stay online only."),
                                         self.storage_page,fill=True)
         self.account_routes = Hint('')
         self.account_routes.hide()
@@ -69,10 +67,10 @@ class SetupAssistant(WorkspaceDialog):
         self.routes_pending = None
         self._program_page(selected);self._finish_page()
         self.notice=Banner('error','');self.notice.hide();column.addWidget(self.notice)
-        self.close_button=Button(T.tr("Close"));self.close_button.clicked.connect(self.close)
-        self.back_button=Button(T.tr("Back"));self.back_button.clicked.connect(self.back)
-        self.skip_button=Button(T.tr("Skip"));self.skip_button.clicked.connect(self.skip)
-        self.next_button=Button(T.tr("Next"),primary=True);self.next_button.clicked.connect(self.next)
+        self.close_button=Button(SetupAssistantTexts.tr("Close"));self.close_button.clicked.connect(self.close)
+        self.back_button=Button(SetupAssistantTexts.tr("Back"));self.back_button.clicked.connect(self.back)
+        self.skip_button=Button(SetupAssistantTexts.tr("Skip"));self.skip_button.clicked.connect(self.skip)
+        self.next_button=Button(SetupAssistantTexts.tr("Next"),primary=True);self.next_button.clicked.connect(self.next)
         self.footer=ButtonRow([self.close_button,self.back_button,self.skip_button,self.next_button]);column.addWidget(self.footer)
         self.navigation.currentRowChanged.connect(self.go_to)
         self.url.textChanged.connect(self._identity_changed);self.username.textChanged.connect(self._identity_changed)
@@ -95,15 +93,14 @@ class SetupAssistant(WorkspaceDialog):
 
     def _connection_page(self,config):
         content=QWidget();layout=QVBoxLayout(content);layout.setContentsMargins(0,0,0,0);layout.setSpacing(tokens.SPACE_L)
-        T = SetupAssistantTexts
-        section=Section(T.tr("Connection"));layout.addWidget(section);form=Form();section.add(form)
+        section=Section(SetupAssistantTexts.tr("Connection"));layout.addWidget(section);form=Form();section.add(form)
         self.url=TextField(config.dsm_url);self.username=TextField(config.username)
-        form.add_row(T.tr("DSM address"),self.url,
-                     help_text=T.tr("As in the browser, with https:// and port, for example %1.").replace('%1', 'https://192.0.2.10:5001'))
-        form.add_row(T.tr("User account"),self.username)
-        self.check_status=StatusLine('ready' if self.connection_checked else 'neutral',T.tr("Saved") if self.connection_checked else T.tr("Not checked yet"))
-        self.check_button=Button(T.tr("Check connection"));self.check_button.clicked.connect(self.check_connection)
-        form.add_row(T.tr("Check"),self.check_status,self.check_button)
+        form.add_row(SetupAssistantTexts.tr("DSM address"),self.url,
+                     help_text=SetupAssistantTexts.tr("As in the browser, with https:// and port, for example %1.").replace('%1', 'https://192.0.2.10:5001'))
+        form.add_row(SetupAssistantTexts.tr("User account"),self.username)
+        self.check_status=StatusLine('ready' if self.connection_checked else 'neutral',SetupAssistantTexts.tr("Saved") if self.connection_checked else SetupAssistantTexts.tr("Not checked yet"))
+        self.check_button=Button(SetupAssistantTexts.tr("Check connection"));self.check_button.clicked.connect(self.check_connection)
+        form.add_row(SetupAssistantTexts.tr("Check"),self.check_status,self.check_button)
         self.connection_progress=ProgressBar(busy=True);self.connection_progress.hide();layout.addWidget(self.connection_progress)
         self.address_status = Hint('')
         layout.addWidget(self.address_status)
@@ -115,56 +112,53 @@ class SetupAssistant(WorkspaceDialog):
             self.portal_fields[key][1].set_visible(False)
         self.portal_task = None
         self.portal_modes = {}
-        layout.addWidget(Banner('info',T.tr("Universal Search must be installed on the NAS and index the folders you want to search (DSM → Universal Search → Indexed folders).")))
-        self._add_page(T.tr("Connect to the Synology"),
-                       T.tr("The app searches your NAS through Synology Universal Search. For that it needs the DSM address and your user account."),content)
+        layout.addWidget(Banner('info',SetupAssistantTexts.tr("Universal Search must be installed on the NAS and index the folders you want to search (DSM → Universal Search → Indexed folders).")))
+        self._add_page(SetupAssistantTexts.tr("Connect to the Synology"),
+                       SetupAssistantTexts.tr("The app searches your NAS through Synology Universal Search. For that it needs the DSM address and your user account."),content)
 
     def _login_page(self,config):
-        T = SetupAssistantTexts
-        content=Section(T.tr("Sign-in"));has_device=False
+        content=Section(SetupAssistantTexts.tr("Sign-in"));has_device=False
         if hasattr(self.window.service,'vault'):
             try:has_device=bool(self.window.service.vault().device())
             except SearchError:pass
         self.credentials=LoginFields(config,has_device=has_device);content.add(self.credentials)
-        self.login_status=StatusLine('ready' if self.logged_in else 'neutral',T.tr("Signed in") if self.logged_in else T.tr("Not signed in"))
+        self.login_status=StatusLine('ready' if self.logged_in else 'neutral',SetupAssistantTexts.tr("Signed in") if self.logged_in else SetupAssistantTexts.tr("Not signed in"))
         form=Form();content.add(form)
-        self.login_button=Button(T.tr("Sign in"));self.login_button.clicked.connect(self.login)
-        form.add_row(T.tr("State"),self.login_status,self.login_button)
+        self.login_button=Button(SetupAssistantTexts.tr("Sign in"));self.login_button.clicked.connect(self.login)
+        form.add_row(SetupAssistantTexts.tr("State"),self.login_status,self.login_button)
         self.login_progress=ProgressBar(busy=True);self.login_progress.hide();content.add(self.login_progress)
-        self._add_page(T.tr("Sign in"),
-                       T.tr("With your DSM account. The two-factor code is only requested when DSM asks for it and is never saved."),content)
+        self._add_page(SetupAssistantTexts.tr("Sign in"),
+                       SetupAssistantTexts.tr("With your DSM account. The two-factor code is only requested when DSM asks for it and is never saved."),content)
 
     def _program_page(self,selected):
-        T = SetupAssistantTexts
-        content=Section(T.tr("Programs"));self.boxes={};self.program_status={};self.program_names={};self.program_updates={}
+        content=Section(SetupAssistantTexts.tr("Programs"));self.boxes={};self.program_status={};self.program_names={};self.program_updates={}
         saved = self.window.layout_settings.value('setup/programs') or ()
         for key in SETUP_ORDER:
             row=QWidget();layout=QHBoxLayout(row);layout.setContentsMargins(0,0,0,0)
             box=CheckRow(NAMES[key]);box.setChecked(key in (selected or saved));self.boxes[key]=box
-            status=StatusLine('neutral',T.tr("Missing"));self.program_status[key]=status
+            status=StatusLine('neutral',SetupAssistantTexts.tr("Missing"));self.program_status[key]=status
             name = self.program_names[key] = Hint(NAMES[key], wrap=False)
-            updates = self.program_updates[key] = Link(T.tr("Programs and updates"))
+            updates = self.program_updates[key] = Link(SetupAssistantTexts.tr("Programs and updates"))
             updates.clicked.connect(self.open_program_settings)
             layout.addWidget(name, 1);layout.addWidget(box, 1);layout.addWidget(status);layout.addWidget(updates)
             content.add(row)
             content.add(Hint(PURPOSES[key]()));box.toggled.connect(self._selection_changed)
-        layout=self._add_page(T.tr("Additional programs"),
-                              T.tr("Search works without them. They extend the preview and text recognition. Existing programs are detected and left unchanged."),content)
+        layout=self._add_page(SetupAssistantTexts.tr("Additional programs"),
+                              SetupAssistantTexts.tr("Search works without them. They extend the preview and text recognition. Existing programs are detected and left unchanged."),content)
         #: %1 is the "Next" button, %2 the "Start search" button.
-        notice = T.tr("“%1” leads to the summary. “%2” starts the installation of each selected program after its own confirmation. "
+        notice = SetupAssistantTexts.tr("“%1” leads to the summary. “%2” starts the installation of each selected program after its own confirmation. "
                       "Needs internet; LibreOffice and PaddleOCR several hundred MB each. Ghostscript comes from the official Artifex releases.")
-        layout.insertWidget(layout.count()-1,Banner('info',notice.replace('%1', T.tr("Next")).replace('%2', T.tr("Start search"))))
+        layout.insertWidget(layout.count()-1,Banner('info',notice.replace('%1', SetupAssistantTexts.tr("Next")).replace('%2', SetupAssistantTexts.tr("Start search"))))
 
     def _finish_page(self):
-        T = SetupAssistantTexts
-        content=Section(T.tr("Summary"));form=Form();content.add(form);self.summary_lines=[]
+        content=Section(SetupAssistantTexts.tr("Summary"));form=Form();content.add(form);self.summary_lines=[]
         for title in step_titles()[:4]:
-            line=StatusLine('neutral',T.tr("Open"));self.summary_lines.append(line);form.add_row(title,line)
-        layout=self._add_page(T.tr("Setup complete"),
-                              T.tr("You can search now. Everything here can be changed later in the settings."),content)
+            line=StatusLine('neutral',SetupAssistantTexts.tr("Open"));self.summary_lines.append(line);form.add_row(title,line)
+        layout=self._add_page(SetupAssistantTexts.tr("Setup complete"),
+                              SetupAssistantTexts.tr("You can search now. Everything here can be changed later in the settings."),content)
         #: %1 is the Help menu, %2 its "Setup guide …" entry.
-        notice = T.tr("You can open this guide again at any time under %1 → “%2”.")
-        layout.insertWidget(layout.count()-1,Banner('ready',notice.replace('%1', T.tr("Help")).replace('%2', T.tr("Setup guide …"))))
+        notice = SetupAssistantTexts.tr("You can open this guide again at any time under %1 → “%2”.")
+        layout.insertWidget(layout.count()-1,Banner('ready',notice.replace('%1', SetupAssistantTexts.tr("Help")).replace('%2', SetupAssistantTexts.tr("Setup guide …"))))
 
     def go_to(self,index,*,force=False):
         if not 0<=index<5:return
@@ -186,8 +180,7 @@ class SetupAssistant(WorkspaceDialog):
         accounts = config.accounts
         if not accounts or self.routes_pending is not None:
             return
-        T = SetupAssistantTexts
-        self.account_routes.setText(T.tr("Checking the access routes of the NAS accounts …"))
+        self.account_routes.setText(SetupAssistantTexts.tr("Checking the access routes of the NAS accounts …"))
         self.account_routes.show()
 
         def read(cancelled):
@@ -236,11 +229,10 @@ class SetupAssistant(WorkspaceDialog):
     @staticmethod
     def account_route_text(lines):
         """Shown in the GUI thread; the worker only returns states."""
-        T = SetupAssistantTexts
-        words = {'missing': T.tr("not detected"), 'other': T.tr("other account"),
-                 'mapped': T.tr("assigned"), 'unmapped': T.tr("without folder assignment")}
+        words = {'missing': SetupAssistantTexts.tr("not detected"), 'other': SetupAssistantTexts.tr("other account"),
+                 'mapped': SetupAssistantTexts.tr("assigned"), 'unmapped': SetupAssistantTexts.tr("without folder assignment")}
         return '\n'.join(' · '.join((name, *(f'{title} {words[state]}' for title, state in ways),
-                                      T.tr("HTTPS through own account")))
+                                      SetupAssistantTexts.tr("HTTPS through own account")))
                          for name, ways in lines)
 
     def open_program_settings(self):
@@ -272,24 +264,23 @@ class SetupAssistant(WorkspaceDialog):
             enabled = not busy and (number <= self.reached or self.connection_checked and self.logged_in)
             self.navigation.set_step_enabled(number, enabled)
         self.back_button.setVisible(index>0);self.skip_button.setVisible(index in (2,3))
-        T = SetupAssistantTexts
-        running = T.tr("An operation is running.")
-        self.next_button.setText(T.tr("Start search") if index==4 else T.tr("Next"))
+        running = SetupAssistantTexts.tr("An operation is running.")
+        self.next_button.setText(SetupAssistantTexts.tr("Start search") if index==4 else SetupAssistantTexts.tr("Next"))
         allowed=(self.connection_checked if index==0 else self.logged_in if index in (1,4) else True)
-        set_enabled(self.next_button,allowed and not busy,T.tr("Check the connection first.") if index==0 else T.tr("Sign in to DSM first.") if index in (1,4) else running)
+        set_enabled(self.next_button,allowed and not busy,SetupAssistantTexts.tr("Check the connection first.") if index==0 else SetupAssistantTexts.tr("Sign in to DSM first.") if index in (1,4) else running)
         set_enabled(self.check_button,not busy,running)
         set_enabled(self.login_button,(not busy or self.challenge is not None),running)
         set_enabled(self.back_button,not busy,running);set_enabled(self.skip_button,not busy,running)
-        for field in (self.url,self.username):set_enabled(field,not busy and not self.existing_identity,T.tr("Edit the address and user in the account."))
-        self.footer.note.setText(T.tr("Required for search") if index<2 else T.tr("Optional, later under Settings") if index<4 else '')
+        for field in (self.url,self.username):set_enabled(field,not busy and not self.existing_identity,SetupAssistantTexts.tr("Edit the address and user in the account."))
+        self.footer.note.setText(SetupAssistantTexts.tr("Required for search") if index<2 else SetupAssistantTexts.tr("Optional, later under Settings") if index<4 else '')
         lines=self.summary_lines
-        lines[0].set_state('ready' if self.connection_checked else 'neutral',T.tr("Reachable") if self.connection_checked else T.tr("Open"),self.url.text())
-        lines[1].set_state('ready' if self.logged_in else 'neutral',T.tr("Signed in") if self.logged_in else T.tr("Open"),self.username.text())
+        lines[0].set_state('ready' if self.connection_checked else 'neutral',SetupAssistantTexts.tr("Reachable") if self.connection_checked else SetupAssistantTexts.tr("Open"),self.url.text())
+        lines[1].set_state('ready' if self.logged_in else 'neutral',SetupAssistantTexts.tr("Signed in") if self.logged_in else SetupAssistantTexts.tr("Open"),self.username.text())
         count=sum(bool(self.storage_page.mapping_root(i)) for i in range(self.storage_page.mappings.rowCount()))
-        lines[2].set_state(STEP_TONES[states[2]], T.tr("%n folder(s) assigned", '', count))
+        lines[2].set_state(STEP_TONES[states[2]], SetupAssistantTexts.tr("%n folder(s) assigned", '', count))
         selected=[NAMES[k] for k,b in self.boxes.items() if b.isChecked()]
         #: %1 counts the programs present, %2 those selected for installation.
-        summary = T.tr("%1 present · %2 selected for installation").replace('%1', str(installed)).replace('%2', str(len(selected)))
+        summary = SetupAssistantTexts.tr("%1 present · %2 selected for installation").replace('%1', str(installed)).replace('%2', str(len(selected)))
         lines[3].set_state(STEP_TONES[states[3]],summary, ', '.join(selected))
 
     def refresh_programs(self):
@@ -306,10 +297,9 @@ class SetupAssistant(WorkspaceDialog):
                 info.available and info.version and info.available != info.version))
             self.program_updates[key].setVisible(update)
             error = self.program_error(info)
-            T = SetupAssistantTexts
             line.set_state('error' if error else 'ready' if info.installed else 'neutral',
                            status_text(info) if error
-                           else T.tr("Update available") if update else T.tr("Present") if info.installed else T.tr("Missing"),
+                           else SetupAssistantTexts.tr("Update available") if update else SetupAssistantTexts.tr("Present") if info.installed else SetupAssistantTexts.tr("Missing"),
                            info.version)
         self.refresh()
 
@@ -330,8 +320,7 @@ class SetupAssistant(WorkspaceDialog):
             row.set_visible(False)
         self.connection_failed=False;self.login_failed=False
         self.reached=0;self.credentials.clear()
-        T = SetupAssistantTexts
-        self.check_status.set_state('neutral',T.tr("Not checked yet"));self.login_status.set_state('neutral',T.tr("Not signed in"));self.refresh()
+        self.check_status.set_state('neutral',SetupAssistantTexts.tr("Not checked yet"));self.login_status.set_state('neutral',SetupAssistantTexts.tr("Not signed in"));self.refresh()
 
     def candidate(self):
         config=Config.from_settings({**self.window.config.to_settings(),'dsm_url':self.url.text(),'username':self.username.text()});config.require_connection();return config
@@ -422,8 +411,7 @@ class SetupAssistant(WorkspaceDialog):
 
         address = self.url.text().strip()
         config = self.candidate()
-        T = SetupAssistantTexts
-        self.address_status.setText(T.tr("Checking web addresses …"))
+        self.address_status.setText(SetupAssistantTexts.tr("Checking web addresses …"))
 
         def present(values):
             self.portal_task = None
@@ -435,8 +423,8 @@ class SetupAssistant(WorkspaceDialog):
                 entry.setText(value)
                 entry.setReadOnly(bool(value))
                 row.set_visible(True)
-            self.address_status.setText(T.tr("Detected web addresses are filled in. Empty fields are optional.")
-                                        if values else T.tr("No own web address detected. Empty fields use DSM."))
+            self.address_status.setText(SetupAssistantTexts.tr("Detected web addresses are filled in. Empty fields are optional.")
+                                        if values else SetupAssistantTexts.tr("No own web address detected. Empty fields use DSM."))
 
         self.portal_task = submit(self, 'setup_portals',
                                   lambda cancelled: detect_portals(config.dsm_url, {}, ca_bundle=config.ca_bundle,
@@ -458,8 +446,7 @@ class SetupAssistant(WorkspaceDialog):
         else:
             self.logged_in = False
             self.login_failed = True
-        T = SetupAssistantTexts
-        (self.check_status if kind=='setup_connection' else self.login_status).set_state('error',T.tr("Check failed") if kind=='setup_connection' else T.tr("Sign-in failed"),text)
+        (self.check_status if kind=='setup_connection' else self.login_status).set_state('error',SetupAssistantTexts.tr("Check failed") if kind=='setup_connection' else SetupAssistantTexts.tr("Sign-in failed"),text)
         self.refresh()
 
     def next(self):

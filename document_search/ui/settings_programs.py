@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QStackedWidget, QFil
 from .theme import set_margins,set_enabled,role
 from .settings_structure import move_field
 from ..errors import SearchError
+from ..tool_messages import message_text
 from ..tool_states import check_value
 
 
@@ -154,7 +155,7 @@ class ProgramSettings(QWidget):
             for button in self.controls[field]:
                 set_enabled(button,key not in manager.active,'Eine Prüfung oder Einrichtung läuft.')
         self.draft_notes[key].setText(('Entwurf geprüft. Wird erst nach Speichern verwendet.' if state.functional or key=='abbyy' and state.validated else
-            'Entwurf noch nicht einsatzbereit. '+state.message) if changed and proven else
+            'Entwurf noch nicht einsatzbereit. '+message_text(state.message)) if changed and proven else
             'Ungespeicherter Pfad. Die Funktionsprüfung läuft oder ist noch offen.' if changed else
             'Automatisch erkannte Pfade bleiben automatisch, bis du einen eigenen Pfad wählst.')
 

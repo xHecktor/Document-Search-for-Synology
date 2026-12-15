@@ -1,6 +1,7 @@
 """Modeless cache management. File operations run on the existing I/O workers."""
 from datetime import datetime, timedelta
 
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTableWidgetItem
 
 from .. import external
@@ -15,6 +16,11 @@ from .theme import set_enabled
 from .workspace_window import WorkspaceDialog
 
 
+class DownloadHistoryTexts(QObject):
+    pass
+
+
+
 def gigabytes(bytes_):
     digits = 2 if 0 < bytes_ < 1_000_000_000 else 1 if bytes_ else 0
     return f'{number(bytes_ / 1_000_000_000, digits)} GB'
@@ -24,9 +30,9 @@ def usage_date(timestamp, now):
     when = datetime.fromtimestamp(timestamp)
     today = datetime.fromtimestamp(now).date()
     if when.date() == today:
-        return when.strftime('heute %H:%M')
+        return DownloadHistoryTexts.tr("today %1").replace('%1', when.strftime('%H:%M'))
     if when.date() == today - timedelta(days=1):
-        return 'gestern'
+        return DownloadHistoryTexts.tr("yesterday")
     return when.strftime('%d.%m.%Y')
 
 
@@ -44,11 +50,11 @@ class DownloadHistory(WorkspaceDialog):
         self.closed = False
         self.refresh_revision = 0
         self.finished.connect(self.mark_closed)
-        self.setWindowTitle('Zwischenspeicher')
+        self.setWindowTitle(DownloadHistoryTexts.tr("Cache"))
         metrics = self.fontMetrics()
         self.resize(metrics.horizontalAdvance('M') * 85, metrics.lineSpacing() * 26)
         layout = self.create_layout()
-        section = Section('Zwischenspeicher', fill=True)
+        section = Section(DownloadHistoryTexts.tr("Cache"), fill=True)
         layout.addWidget(section, 1)
         self.usage = Hint()
         self.progress = ProgressBar()
@@ -56,23 +62,23 @@ class DownloadHistory(WorkspaceDialog):
         section.add(self.usage)
         section.add(self.progress)
         self.table = TableWidget(0, 4, fill=0, align={2: 'right'}, key='download-history-0410')
-        self.table.setHorizontalHeaderLabels(['Name', 'NAS-Ordner', 'Größe', 'Zuletzt genutzt'])
+        self.table.setHorizontalHeaderLabels([DownloadHistoryTexts.tr("Name"), DownloadHistoryTexts.tr("NAS folder"), DownloadHistoryTexts.tr("Size"), DownloadHistoryTexts.tr("Last used")])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.itemActivated.connect(lambda *_: self.open())
         section.add(self.table, 1)
-        self.empty = EmptyState('Der Zwischenspeicher ist leer.', icon='download')
+        self.empty = EmptyState(DownloadHistoryTexts.tr("The cache is empty."), icon='download')
         section.add(self.empty, 1)
         self.notice = Banner('warning', '')
         self.notice.hide()
         layout.addWidget(self.notice)
-        self.reveal_button = Button('Im Explorer zeigen')
+        self.reveal_button = Button(DownloadHistoryTexts.tr("Show in Explorer"))
         self.reveal_button.clicked.connect(self.reveal)
         self.delete_menu = QMenu(self)
         self.delete_menu.setToolTipsVisible(True)
-        self.delete_button = MenuButton('Löschen', self.delete_menu)
-        self.open_button = Button('Öffnen', primary=True)
+        self.delete_button = MenuButton(DownloadHistoryTexts.tr("Delete"), self.delete_menu)
+        self.open_button = Button(DownloadHistoryTexts.tr("Open"), primary=True)
         self.open_button.clicked.connect(self.open)
         layout.addWidget(ButtonRow([self.reveal_button, self.delete_button, self.open_button]))
         self.table.itemSelectionChanged.connect(self.update_actions)
@@ -126,8 +132,9 @@ class DownloadHistory(WorkspaceDialog):
                 item = QTableWidgetItem(value)
                 item.setToolTip(exact_size(entry['size']) if column == 2 else value)
                 self.table.setItem(index, column, item)
-        count = '1 Datei' if len(rows) == 1 else f'{len(rows)} Dateien'
-        self.usage.setText(f'{gigabytes(used)} von {gigabytes(maximum)} belegt ({count})')
+        #: %1 is the space used, %2 the maximum; %n counts the files.
+        usage = DownloadHistoryTexts.tr("%1 of %2 used (%n file(s))", '', len(rows))
+        self.usage.setText(usage.replace('%1', gigabytes(used)).replace('%2', gigabytes(maximum)))
         self.progress.setValue(min(self.progress.maximum(), round(used * self.progress.maximum() / maximum)))
         self.table.setVisible(bool(rows))
         self.empty.setVisible(not rows)
@@ -140,26 +147,30 @@ class DownloadHistory(WorkspaceDialog):
 
     def update_actions(self):
         selected = self.selected()
-        reason = 'Zuerst Dateien auswählen.'
+        reason = DownloadHistoryTexts.tr("Select files first.")
         set_enabled(self.open_button, bool(selected), reason)
         set_enabled(self.reveal_button, bool(selected), reason)
 
         # QAction closures retain the exact versions advertised in the menu.
         self.delete_menu.clear()
-        choices = [('Ausgewählte', selected, None, reason)]
+        choices = [('selected', DownloadHistoryTexts.tr("Selected"), selected, None, reason)]
         for days in (7, 30, 90):
-            choices.append((f'Nicht genutzt seit {days} Tagen', expired_entries(self.rows, self.now, days),
-                            days, 'Keine passenden Dateien'))
-        choices.append(('Alle', tuple(self.rows), None, 'Der Zwischenspeicher ist leer.'))
-        for name, rows, days, disabled in choices:
+            choices.append(('unused', DownloadHistoryTexts.tr("Not used for %n day(s)", '', days), expired_entries(self.rows, self.now, days),
+                            days, DownloadHistoryTexts.tr("No matching files")))
+        choices.append(('all', DownloadHistoryTexts.tr("All"), tuple(self.rows), None, DownloadHistoryTexts.tr("The cache is empty.")))
+        for kind, name, rows, days, disabled in choices:
             freed = sum(entry['size'] for entry in rows)
             remaining = gigabytes(max(0, self.used - freed))
-            label = f'{name} (danach {remaining})'
-            if name == 'Ausgewählte' and rows:
-                label = f'{name} ({file_size(freed)}, danach {remaining})'
+            #: %1 names the files, %2 is the space used afterwards.
+            label = DownloadHistoryTexts.tr("%1 (afterwards %2)")
+            if kind == 'selected' and rows:
+                #: %1 names the files, %3 is the space freed, %2 the space used afterwards.
+                label = DownloadHistoryTexts.tr("%1 (%3, afterwards %2)").replace('%3', file_size(freed))
             if days and not rows:
-                label = f'{name} (keine Dateien, danach {remaining})'
-            all_rows = name == 'Alle'
+                #: %1 names the files, %2 is the space used afterwards.
+                label = DownloadHistoryTexts.tr("%1 (no files, afterwards %2)")
+            label = label.replace('%1', name).replace('%2', remaining)
+            all_rows = kind == 'all'
             item = self.delete_menu.addAction(
                 label + (' …' if all_rows else ''),
                 lambda checked=False, entries=rows, age=days, all_=all_rows: self.remove(entries, age, all_))
@@ -170,7 +181,7 @@ class DownloadHistory(WorkspaceDialog):
         for entry in rows:
             path = store.validated_entry(entry, event)
             if path is None:
-                raise ConfigurationError('Die Kopie ist nicht mehr gültig. Liste aktualisieren oder erneut laden.')
+                raise ConfigurationError(lambda: DownloadHistoryTexts.tr("The copy is no longer valid. Refresh the list or load it again."))
             yield entry, path
 
     def open(self):
@@ -205,8 +216,8 @@ class DownloadHistory(WorkspaceDialog):
         rows = self.selected() if rows is None else rows
         service = self.runtime.service
         if all_rows and MessageBox.question(
-            self, 'Zwischenspeicher leeren',
-            'Alle Dateien im Zwischenspeicher und den Speicher der Office-Vorschau löschen?',
+            self, DownloadHistoryTexts.tr("Empty cache"),
+            DownloadHistoryTexts.tr("Delete all files in the cache and the storage of the Office preview?"),
             StandardButton.Yes | StandardButton.Cancel, StandardButton.Cancel,
         ) != StandardButton.Yes:
             return
@@ -240,8 +251,7 @@ class DownloadHistory(WorkspaceDialog):
             if self.closed or self.runtime.service is not service:
                 return
             if failed:
-                text = ('1 Datei ist geöffnet und wurde nicht gelöscht.' if failed == 1 else
-                        f'{failed} Dateien sind geöffnet und wurden nicht gelöscht.')
+                text = DownloadHistoryTexts.tr("%n file(s) open and not deleted.", '', failed)
                 self.notice.set_text('warning', text)
             self.notice.setVisible(bool(failed))
             self.refresh()
