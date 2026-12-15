@@ -91,6 +91,63 @@ class PdfAuditTextTests(unittest.TestCase):
         self.assertIn("No saved check available. Choose folders and check PDFs.", values)
         self.assertEqual({text for text in values if re.search("[äöüÄÖÜß„‚]", text)}, set())
 
+    def export(self, language):
+        """CSV report of invented results, translated as the window writes it."""
+        import tempfile
+        from pathlib import Path
+        from document_search.pdf_audit.analyzer import PdfResult
+        from document_search.pdf_audit.engine import export_csv
+        from document_search.pdf_audit.labels import csv_report
+
+        with i18n.using_language(self.app, language):
+            header, rows = csv_report([PdfResult(**values) for values in CSV_RESULTS])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "report.csv"
+            export_csv(path, header, rows)
+            return path.read_bytes()
+
+    def test_german_csv_report_equals_the_report_before_the_conversion(self):
+        from pathlib import Path
+
+        # Written from the same results with the unchanged export of 8642425f (German texts stored).
+        reference = Path(__file__).resolve().parent / "fixtures" / "texte_de" / "pdfpruefung.csv"
+        self.assertEqual(self.export("de").decode("utf-8-sig"), reference.read_bytes().decode("utf-8-sig"))
+        self.assertEqual(self.export("de"), reference.read_bytes())
+
+    def test_english_csv_report_has_no_german_words(self):
+        text = self.export(None).decode("utf-8-sig")
+        self.assertTrue(text.startswith("File path;Result;Pages;"), text[:80])
+        self.assertIn("Online placeholder; it is not downloaded.", text)
+        german = {word for word in re.findall(r"[^\W\d_]+", text)
+                  if re.search("[äöüÄÖÜß]", word) or word in {"Ja", "Nein", "Hinweis", "Seiten", "Ergebnis", "Dateipfad"}}
+        self.assertEqual(german, {"Müller"})  # the invented file name
+
+    def test_pseudo_csv_report_brackets_every_translated_cell(self):
+        import csv
+        import io
+
+        rows = list(csv.reader(io.StringIO(self.export("pseudo").decode("utf-8-sig")), delimiter=";"))
+        self.assertTrue(all(cell.startswith("[") and cell.endswith("]") for cell in rows[0]), rows[0])
+        for row in rows[1:]:
+            self.assertRegex(row[6], r"^\[.*\]$")
+            for cell in filter(None, (row[7], *row[8].split(" · "))):
+                self.assertRegex(cell, r"^\[.*\]$")
+
+
+# Invented results for the CSV report; reasons and notes are keys as the check stores them.
+CSV_RESULTS = (
+    dict(path="/synthetic/Beispiel/Rechnung-2024.pdf", status="text", pages=2),
+    dict(path="/synthetic/Beispiel/Scan-Brief.pdf", status="none", pages=3, no_text=(1, 2, 3), image_pages=(1, 2, 3)),
+    dict(path="/synthetic/Beispiel/Formular.pdf", status="partial", pages=4, no_text=(2,), sparse=(3,), image_pages=(2,),
+         attachments=True, form_pages=(1,), large_pages=(4,)),
+    dict(path="/synthetic/Beispiel/Online.pdf", status="uncheckable", reason="placeholder"),
+    dict(path="=Formel; Müller.pdf", status="uncheckable", reason="password"),
+    dict(path="/synthetic/Beispiel/Abgleich.pdf", status="none", pages=1, no_text=(1,), scant_scan=(1,), graphics=(1,),
+         image_text=(1,), comparison_note="tesseract_missing"),
+    dict(path="/synthetic/Beispiel/Abweichung.pdf", status="mismatch", pages=2, mismatch=(1,), comparison_note="incomplete"),
+    dict(path="/synthetic/Beispiel/Prozess.pdf", status="uncheckable", reason="worker_failed"),
+)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -7368,6 +7368,62 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <source>The page could not be rendered for the trial recognition.</source>
         <translation>Seite konnte nicht für die Probeerkennung gerendert werden.</translation>
     </message>
+    <message>
+        <source>File path</source>
+        <comment>CSV column</comment>
+        <extracomment>Column headers of the CSV report of the PDF check.</extracomment>
+        <translation>Dateipfad</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <comment>CSV column</comment>
+        <translation>Ergebnis</translation>
+    </message>
+    <message>
+        <source>Pages</source>
+        <comment>CSV column</comment>
+        <translation>Seiten</translation>
+    </message>
+    <message>
+        <source>Without text</source>
+        <comment>CSV column</comment>
+        <translation>Ohne Text</translation>
+    </message>
+    <message>
+        <source>Little text</source>
+        <comment>CSV column</comment>
+        <translation>Wenig Text</translation>
+    </message>
+    <message>
+        <source>Image pages</source>
+        <comment>CSV column</comment>
+        <translation>Bildseiten</translation>
+    </message>
+    <message>
+        <source>Probably a scan without OCR</source>
+        <comment>CSV column</comment>
+        <translation>Vermutlich Scan ohne OCR</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <comment>CSV column</comment>
+        <translation>Hinweis</translation>
+    </message>
+    <message>
+        <source>Hints</source>
+        <comment>CSV column</comment>
+        <translation>Hinweise</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <comment>CSV value</comment>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <comment>CSV value</comment>
+        <translation>Nein</translation>
+    </message>
 </context>
 <context>
     <name>PdfViewTexts</name>

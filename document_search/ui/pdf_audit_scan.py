@@ -301,11 +301,13 @@ class AuditScan:
             QTimer.singleShot(0, self.controls.close)
 
     def export(self):
+        from ..pdf_audit.labels import csv_report
+
         if self.audit_state.worker:
             return
         path, _ = QFileDialog.getSaveFileName(self.controls.dialog_parent, AuditScanTexts.tr("Export check results"), AuditScanTexts.tr("PDF check.csv"), AuditScanTexts.tr("CSV (*.csv)"))
         if path:
-            self.audit_state.worker = AuditThread(self.controls.cache_path, [], False, self.controls.dialog_parent, export=(path, tuple(self.controls.model.rows)))
+            self.audit_state.worker = AuditThread(self.controls.cache_path, [], False, self.controls.dialog_parent, export=(path, *csv_report(self.controls.model.rows)))
             self.audit_state.worker.ended.connect(self.show_message)
             self.audit_state.worker.finished.connect(self.controls.entry_on_worker_finished)
             for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):

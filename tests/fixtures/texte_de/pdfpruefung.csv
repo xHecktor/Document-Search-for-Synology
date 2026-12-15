@@ -1,0 +1,9 @@
+﻿Dateipfad;Ergebnis;Seiten;Ohne Text;Wenig Text;Bildseiten;Vermutlich Scan ohne OCR;Hinweis;Hinweise
+/synthetic/Beispiel/Rechnung-2024.pdf;text;2;;;;Nein;;
+/synthetic/Beispiel/Scan-Brief.pdf;none;3;1,2,3;;1,2,3;Ja;;
+/synthetic/Beispiel/Formular.pdf;partial;4;2;3;2;Ja;;Enthält Anhänge (z. B. E-Rechnung). · Formularwerte nicht im Seitentext, Suche findet Eingaben nicht. · Mindestens eine sichtbare Seite ist größer als A2.
+/synthetic/Beispiel/Online.pdf;uncheckable;0;;;;Nein;"Online-Platzhalter; wird nicht heruntergeladen.";
+"'=Formel; Müller.pdf";uncheckable;0;;;;Nein;Öffnungspasswort erforderlich oder Passwort nicht korrekt.;
+/synthetic/Beispiel/Abgleich.pdf;none;1;1;;;Ja;;Seiten mit großem Bild und einer kurzen sichtbaren Textebene. · Kein Text, vermutlich Grafik oder Text in Linien umgewandelt. · Teile der Seite nur als Bild. Der Abgleich fand zusätzlichen Text im Seitenbild. · Auffällig, Abgleich nicht möglich (Tesseract fehlt)
+/synthetic/Beispiel/Abweichung.pdf;mismatch;2;;;;Nein;;Auffällig, Abgleich konnte nicht abgeschlossen werden.
+/synthetic/Beispiel/Prozess.pdf;uncheckable;0;;;;Nein;PDF-Prüfprozess konnte die Datei nicht vollständig prüfen.;

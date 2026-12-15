@@ -1,3 +1,4 @@
+import codecs
 import hashlib
 import io
 import json
@@ -92,13 +93,11 @@ class PdfAuditTests(unittest.TestCase):
             self.assertEqual(stored['reason'], 'placeholder')
             cache.db.close()
 
-    def test_csv_export_writes_keys(self):
+    def test_csv_export_writes_the_rows_it_is_given(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / 'audit.csv'
-            export_csv(target, [PdfResult('/synthetic/Rechnung-Beispiel.pdf', 'uncheckable', reason='placeholder')])
-            text = target.read_text(encoding='utf-8-sig')
-            self.assertIn('placeholder', text)
-            self.assertNotIn('Platzhalter', text)
+            export_csv(target, ['path', 'reason'], [('/synthetic/Rechnung-Beispiel.pdf', 'placeholder')])
+            self.assertEqual(target.read_bytes(), codecs.BOM_UTF8 + b'path;reason\r\n/synthetic/Rechnung-Beispiel.pdf;placeholder\r\n')
 
     def test_network_folders_require_explicit_activation(self):
         with patch('document_search.pdf_audit.engine.network_path',return_value=True):
@@ -123,6 +122,7 @@ class PdfAuditTests(unittest.TestCase):
         self.assertEqual(result.status,'text')
     def test_csv_unicode_and_formula_escape_and_only_metadata(self):
         path=self.root/'results.csv'
-        export_csv(path,[PdfResult('=evil, Müller.pdf','none',1,(1,),(),(1,),reason='Scan-Hinweis')])
+        from document_search.pdf_audit.labels import csv_report
+        export_csv(path,*csv_report([PdfResult('=evil, Müller.pdf','none',1,(1,),(),(1,),reason='Scan-Hinweis')]))
         text=path.read_text(encoding='utf-8-sig'); self.assertIn("'=evil",text); self.assertIn('Müller',text)
         self.assertNotIn('Urlaub',text)

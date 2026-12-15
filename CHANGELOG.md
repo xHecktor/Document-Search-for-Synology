@@ -7,7 +7,8 @@ repository; its history is not published.
 
 - Use English source texts and the German catalog for the PDF check and its exchange folder (task 43 D4). The German interface is unchanged.
 - Compare the PDF check's German text and check pseudo-language layout in Testlauf (window `pdfpruefung`).
-- Store keys instead of display texts for check reasons, comparison notes and the CSV export; results saved by earlier versions with German texts are still read.
+- Store keys instead of display texts for check reasons and comparison notes; results saved by earlier versions with German texts are still read.
+- Write the CSV report of the PDF check in the interface language, translated from the stored keys when the window writes it; in German it is unchanged.
 - Translate messages of the PDF check and OCR workers in the window, not in the worker threads.
 - Keep the whole trial row in the PDF check preview, and give the wrapped ABBYY status words and the backup note of the placement form their full height.
 - Testlauf compares states and keys of the PDF check instead of German captions.

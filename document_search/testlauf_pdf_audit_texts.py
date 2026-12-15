@@ -404,6 +404,7 @@ def _scan_messages(folder, cache):
     from .errors import UserCancelled
     from .pdf_audit import comparison, engine
     from .pdf_audit.analyzer import ALGORITHM, PdfResult
+    from .pdf_audit.labels import csv_report
     from .pdf_audit.cache import AuditCache
     from .ui.pdf_audit_workers import AuditThread, FileAuditThread
     from .config.settings import Config
@@ -470,7 +471,7 @@ def _scan_messages(folder, cache):
         messages["scan.failed"] = _ended(thread())
     messages["scan.cleared"] = _ended(thread(clear=True))
     messages["scan.exported"] = _ended(AuditThread(cache, [], False, None,
-                                                   export=(str(folder / "export.csv"), tuple(rows))))
+                                                   export=(str(folder / "export.csv"), *csv_report(rows))))
 
     missing = folder / "missing.pdf"
     worker = FileAuditThread(cache, [str(missing)], (), None)

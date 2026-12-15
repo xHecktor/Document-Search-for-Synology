@@ -124,16 +124,13 @@ class PdfAudit:
         finally: cache.close()
 
 
-def export_csv(path,results):
-    from .special import hint_keys
+def export_csv(path,header,rows):
+    """Write a CSV report; ``labels.csv_report`` translates header and rows in the GUI thread."""
     def cell(value):
         value=str(value)
         return "'"+value if value.startswith(('=','+','-','@','\t','\r')) else value
     with open(path,'w',encoding='utf-8-sig',newline='') as target:
         writer=csv.writer(target,delimiter=';')
-        # The export keeps keys, like the cache: status, reason and hint keys, no display texts.
-        writer.writerow(['path','status','pages','no_text','sparse','image_pages','suspected_scan','reason','hints'])
-        for result in results:
-            writer.writerow([cell(result.path),result.status,result.pages,','.join(map(str,result.no_text)),','.join(map(str,result.sparse)),
-                             ','.join(map(str,result.image_pages)),'yes' if result.suspected_scan else 'no',cell(result.reason),
-                             cell(','.join(hint_keys(result)))])
+        writer.writerow(header)
+        for row in rows:
+            writer.writerow([cell(value) for value in row])

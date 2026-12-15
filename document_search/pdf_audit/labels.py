@@ -1,7 +1,7 @@
 """Display texts for the keys the PDF check stores: reasons, protection, hints, notes.
 
-Results, the cache, the saved scan and the CSV export keep the keys (see ``keys``).
-The functions here translate them when a window shows them, in the GUI thread.
+Results, the cache and the saved scan keep the keys (see ``keys``). The functions here
+translate them when a window shows them or the CSV report is written, in the GUI thread.
 """
 
 from PySide6.QtCore import QObject
@@ -104,3 +104,22 @@ def error_text(key):
         "page_render": PdfAuditLabelTexts.tr("The page could not be rendered for the trial recognition."),
     }
     return texts.get(key, key)
+
+
+def csv_report(results):
+    """Header and rows of the CSV report in the interface language; the status column keeps its key."""
+    from .special import hint_labels
+
+    #: Column headers of the CSV report of the PDF check.
+    header = [PdfAuditLabelTexts.tr("File path", "CSV column"), PdfAuditLabelTexts.tr("Result", "CSV column"),
+              PdfAuditLabelTexts.tr("Pages", "CSV column"), PdfAuditLabelTexts.tr("Without text", "CSV column"),
+              PdfAuditLabelTexts.tr("Little text", "CSV column"), PdfAuditLabelTexts.tr("Image pages", "CSV column"),
+              PdfAuditLabelTexts.tr("Probably a scan without OCR", "CSV column"),
+              PdfAuditLabelTexts.tr("Note", "CSV column"), PdfAuditLabelTexts.tr("Hints", "CSV column")]
+    yes, no = PdfAuditLabelTexts.tr("Yes", "CSV value"), PdfAuditLabelTexts.tr("No", "CSV value")
+    rows = tuple(
+        (result.path, result.status, result.pages, ','.join(map(str, result.no_text)), ','.join(map(str, result.sparse)),
+         ','.join(map(str, result.image_pages)), yes if result.suspected_scan else no, reason_text(result.reason),
+         ' · '.join(hint_labels(result, full=True)))
+        for result in results)
+    return header, rows
