@@ -36,9 +36,9 @@ class ComponentModelUiTests(unittest.TestCase):
         sizes=view.splitter.sizes();self.assertGreaterEqual(sizes[1]/sum(sizes),.39)
         self.assertTrue(view.details.isVisible());self.assertTrue(view.function.isVisible())
         self.assertIs(view.function.parentWidget(),view.action_area)
-        self.assertTrue(any(button.text()=='Erneut prüfen' for button in view.action_area.findChildren(QPushButton)))
+        self.assertTrue(any(button.text()=='Check again' for button in view.action_area.findChildren(QPushButton)))
         self.assertTrue(view.rect().contains(view.action_area.mapTo(view,view.action_area.rect().center())))
-        self.assertIn('Version:',view.details.text());self.assertIn('Funktionsprüfung:',view.details.text());self.assertTrue(view.table.item(view.keys.index('tesseract'),0).toolTip())
+        self.assertIn('Version:',view.details.text());self.assertIn('Function check:',view.details.text());self.assertTrue(view.table.item(view.keys.index('tesseract'),0).toolTip())
         dialog.close()
     def test_splitter_user_ratio_is_restored_and_invalid_saved_sizes_are_corrected(self):
         dialog=self.settings();view=dialog.extra_components;key=view.splitter.key
@@ -56,8 +56,8 @@ class ComponentModelUiTests(unittest.TestCase):
         state=ToolInfo('paddleocr',True,'3.7.0','C:/'+('SynthetischerLangerOrdner/'*30)+'python.exe',status='Vorhanden',functional=True,languages=('deu','eng'),checks=(('Laufzeitordner','C:/'+('SynthetischerLangerOrdner/'*30)),))
         w.tool_updates.states['paddleocr']=state
         dialog=self.settings();view=dialog.extra_components;view.table.setCurrentCell(view.keys.index('paddleocr'),0);self.app.processEvents()
-        self.assertEqual(view.table.item(view.keys.index('paddleocr'),3).text(),'Bereit')
-        self.assertIn('Funktionsprüfung: Bestanden',view.details.text())
+        self.assertEqual(view.table.item(view.keys.index('paddleocr'),3).text(),'Ready')
+        self.assertIn('Function check: Passed',view.details.text())
         self.assertEqual(dialog.program_settings.views['paddle_runtime'].text(),dict(state.checks)['Laufzeitordner'])
         self.assertEqual(view.information_scroll.horizontalScrollBar().maximum(),0)
         self.assertEqual(view.details.text().count(state.path),1)
@@ -192,7 +192,7 @@ class ComponentModelUiTests(unittest.TestCase):
         w.tool_updates.check('tesseract');self.wait(lambda:not w.tool_updates.busy)
         info=w.tool_updates.states['tesseract']
         self.assertTrue(info.functional);self.assertEqual(info.function_checked_at,old.function_checked_at)
-        self.assertEqual(component_status(info),'Bereit')
+        self.assertEqual(component_status(info),'Ready')
 
         w.config=replace(w.config,ocr_tessdata='/synthetic/other-models')
         w.tool_updates.check('tesseract');self.wait(lambda:not w.tool_updates.busy)

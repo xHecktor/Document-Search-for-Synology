@@ -14091,6 +14091,34 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <source>Missing</source>
         <translation>Fehlt</translation>
     </message>
+    <message>
+        <source>Downloading</source>
+        <translation>Lädt</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Signatur</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>Installiert</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Prüft</translation>
+    </message>
+    <message>
+        <source>Being checked</source>
+        <translation>Wird geprüft</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>Unbekannt</translation>
+    </message>
+    <message>
+        <source>Update available</source>
+        <translation>Update verfügbar</translation>
+    </message>
 </context>
 <context>
     <name>ToolMenuTexts</name>
@@ -14340,6 +14368,138 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Hot Folder program path</source>
         <translation>Hot-Folder-Programmpfad</translation>
+    </message>
+    <message>
+        <source>Missing</source>
+        <translation>Fehlt</translation>
+    </message>
+    <message>
+        <source>Canceled</source>
+        <translation>Abgebrochen</translation>
+    </message>
+    <message>
+        <source>Setup not completed</source>
+        <translation>Einrichtung nicht abgeschlossen</translation>
+    </message>
+    <message>
+        <source>Installed, present</source>
+        <translation>Installiert, Vorhanden</translation>
+    </message>
+    <message>
+        <source>Installed, preview check failed</source>
+        <translation>Installiert, Vorschauprüfung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Not started</source>
+        <translation>Nicht gestartet</translation>
+    </message>
+    <message>
+        <source>Settings changed, check again</source>
+        <translation>Einstellungen geändert, erneut prüfen</translation>
+    </message>
+    <message>
+        <source>Not completed</source>
+        <translation>Nicht abgeschlossen</translation>
+    </message>
+    <message>
+        <source>Check canceled</source>
+        <translation>Prüfung abgebrochen</translation>
+    </message>
+    <message>
+        <source>Function check passed</source>
+        <translation>Funktionsprüfung bestanden</translation>
+    </message>
+    <message>
+        <source>Function check failed</source>
+        <translation>Funktionsprüfung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Check not possible</source>
+        <translation>Prüfung nicht möglich</translation>
+    </message>
+    <message>
+        <source>Language models checked</source>
+        <translation>Sprachmodelle funktionsgeprüft</translation>
+    </message>
+    <message>
+        <source>Model removed, check the function again</source>
+        <translation>Modell entfernt, Funktion erneut prüfen</translation>
+    </message>
+    <message>
+        <source>Demo mode, not checked</source>
+        <translation>Demomodus, nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Program path changed, check again</source>
+        <translation>Programmpfad geändert, erneut prüfen</translation>
+    </message>
+    <message>
+        <source>Uninstallation canceled</source>
+        <translation>Deinstallation abgebrochen</translation>
+    </message>
+    <message>
+        <source>Uninstallation not confirmed</source>
+        <translation>Deinstallation nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>Selected runtime removed, another one detected</source>
+        <translation>Ausgewählte Laufzeit entfernt, weitere erkannt</translation>
+    </message>
+    <message>
+        <source>Uninstalled</source>
+        <translation>Deinstalliert</translation>
+    </message>
+    <message>
+        <source>Check in the OCR setup</source>
+        <translation>Über OCR-Einrichtung prüfen</translation>
+    </message>
+    <message>
+        <source>Installing or updating</source>
+        <translation>Installiere oder aktualisiere</translation>
+    </message>
+    <message>
+        <source>Uninstalling</source>
+        <translation>Deinstalliere</translation>
+    </message>
+    <message>
+        <source>Installing language models</source>
+        <translation>Installiere Sprachmodelle</translation>
+    </message>
+    <message>
+        <source>Removing language model</source>
+        <translation>Entferne Sprachmodell</translation>
+    </message>
+    <message>
+        <source>Checking the release</source>
+        <translation>Release prüfen</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Prüfe</translation>
+    </message>
+    <message>
+        <source>Set up</source>
+        <translation>Einrichten</translation>
+    </message>
+    <message>
+        <source>Local program</source>
+        <translation>Lokales Programm</translation>
+    </message>
+    <message>
+        <source>Registered installation</source>
+        <translation>Registrierte Installation</translation>
+    </message>
+    <message>
+        <source>Official vendor download</source>
+        <translation>Offizieller Herstellerdownload</translation>
+    </message>
+    <message>
+        <source>Task</source>
+        <translation>Aufgabe</translation>
+    </message>
+    <message>
+        <source>Setup</source>
+        <translation>Einrichtung</translation>
     </message>
 </context>
 <context>
@@ -15195,6 +15355,1934 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Action</source>
         <translation>Aktion</translation>
+    </message>
+</context>
+<context>
+    <name>ComponentTableTexts</name>
+    <message>
+        <source>Ready</source>
+        <translation>Bereit</translation>
+    </message>
+    <message>
+        <source>Being checked</source>
+        <translation>Wird geprüft</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>Origin</source>
+        <translation>Herkunft</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation>Pfad</translation>
+    </message>
+    <message>
+        <source>Function check</source>
+        <translation>Funktionsprüfung</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Meldung</translation>
+    </message>
+    <message>
+        <source>Progress</source>
+        <translation>Fortschritt</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>Unbekannt</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Programm</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Installiert</translation>
+    </message>
+    <message>
+        <source>Available</source>
+        <translation>Verfügbar</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Aktion</translation>
+    </message>
+    <message>
+        <source>Change notes</source>
+        <translation>Änderungshinweise</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <comment>word list column</comment>
+        <translation>Stand</translation>
+    </message>
+    <message>
+        <source>Open log</source>
+        <translation>Protokoll öffnen</translation>
+    </message>
+    <message>
+        <source>Open official setup</source>
+        <translation>Offizielle Einrichtung öffnen</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation>Erneut prüfen</translation>
+    </message>
+    <message>
+        <source>Check function</source>
+        <translation>Funktion prüfen</translation>
+    </message>
+    <message>
+        <source>Check synthetic processing. A detected version alone is not enough.</source>
+        <translation>Synthetische Verarbeitung prüfen. Eine erkannte Version allein genügt dafür nicht.</translation>
+    </message>
+    <message>
+        <source>Manage language models</source>
+        <translation>Sprachmodelle verwalten</translation>
+    </message>
+    <message>
+        <source>Uninstall</source>
+        <translation>Deinstallieren</translation>
+    </message>
+    <message>
+        <source>Prepare Hot Folder</source>
+        <translation>Hot Folder vorbereiten</translation>
+    </message>
+    <message>
+        <source>Open Hot Folder</source>
+        <translation>Hot Folder öffnen</translation>
+    </message>
+    <message>
+        <source>Synonyms from LibreOffice</source>
+        <translation>Synonyme aus LibreOffice</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n language(s)</source>
+        <translation>
+            <numerusform>%n Sprache</numerusform>
+            <numerusform>%n Sprachen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>via LibreOffice</source>
+        <translation>über LibreOffice</translation>
+    </message>
+    <message>
+        <source>Remove dictionary</source>
+        <translation>Wörterbuch entfernen</translation>
+    </message>
+    <message>
+        <source>Remove %1?</source>
+        <translation>%1 entfernen?</translation>
+    </message>
+    <message>
+        <source>Programs</source>
+        <translation>Programme</translation>
+    </message>
+    <message>
+        <source>Dictionaries</source>
+        <translation>Wörterbücher</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Ready · task with error</source>
+        <translation>Bereit · Aufgabe mit Fehler</translation>
+    </message>
+    <message>
+        <source>Not installed</source>
+        <translation>Nicht installiert</translation>
+    </message>
+    <message>
+        <source>Stop further steps</source>
+        <translation>Weitere Schritte stoppen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Prüfen</translation>
+    </message>
+    <message>
+        <source>Update %1</source>
+        <translation>%1 aktualisieren</translation>
+    </message>
+    <message>
+        <source>Check program, version and installation source. No installation.</source>
+        <translation>Programm, Version und Installationsquelle prüfen. Keine Installation.</translation>
+    </message>
+    <message>
+        <source>The component is being checked or changed.</source>
+        <translation>Die Komponente wird gerade geprüft oder geändert.</translation>
+    </message>
+    <message>
+        <source>Open Windows program management</source>
+        <translation>Windows-Programmverwaltung öffnen</translation>
+    </message>
+    <message>
+        <source>Not detected</source>
+        <translation>Nicht erkannt</translation>
+    </message>
+    <message>
+        <source>Not confirmed</source>
+        <translation>Nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Use an existing task explicitly or open FineReader manually.</source>
+        <translation>Vorhandene Aufgabe ausdrücklich verwenden oder FineReader manuell öffnen.</translation>
+    </message>
+    <message>
+        <source>Program path</source>
+        <translation>Programmpfad</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>Noch nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Task</source>
+        <translation>Aufgabe</translation>
+    </message>
+    <message>
+        <source>Installation status</source>
+        <translation>Installationsstatus</translation>
+    </message>
+    <message>
+        <source>Installed version</source>
+        <translation>Installierte Version</translation>
+    </message>
+    <message>
+        <source>Available version</source>
+        <translation>Verfügbare Version</translation>
+    </message>
+    <message>
+        <source>Program path found</source>
+        <translation>Gefundener Programmpfad</translation>
+    </message>
+    <message>
+        <source>Origin and installation</source>
+        <translation>Herkunft und Installation</translation>
+    </message>
+    <message>
+        <source>Last function check</source>
+        <translation>Letzte Funktionsprüfung</translation>
+    </message>
+    <message>
+        <source>Passed</source>
+        <translation>Bestanden</translation>
+    </message>
+    <message>
+        <source>Checked at</source>
+        <translation>Prüfzeitpunkt</translation>
+    </message>
+    <message>
+        <source>Supported languages</source>
+        <translation>Unterstützte Sprachen</translation>
+    </message>
+    <message>
+        <source>Installed language models</source>
+        <translation>Installierte Sprachmodelle</translation>
+    </message>
+    <message>
+        <source>Chosen languages with a pending function check</source>
+        <translation>Gewählte Sprachen mit offener Funktionsprüfung</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keine</translation>
+    </message>
+    <message>
+        <source>General information</source>
+        <translation>Allgemeine Informationen</translation>
+    </message>
+    <message>
+        <source>Function status</source>
+        <translation>Funktionsstatus</translation>
+    </message>
+    <message>
+        <source>Time of the function check</source>
+        <translation>Zeitpunkt der Funktionsprüfung</translation>
+    </message>
+    <message>
+        <source>Technical details</source>
+        <translation>Technische Details</translation>
+    </message>
+    <message>
+        <source>Installation source</source>
+        <translation>Installationsquelle</translation>
+    </message>
+    <message>
+        <source>Application started · version %1</source>
+        <translation>Anwendung gestartet · Version %1</translation>
+    </message>
+    <message>
+        <source>Loading change notes from GitHub.</source>
+        <translation>Änderungshinweise werden von GitHub geladen.</translation>
+    </message>
+    <message>
+        <source>Install update and restart</source>
+        <translation>Update installieren und neu starten</translation>
+    </message>
+    <message>
+        <source>No confirmed update available.</source>
+        <translation>Kein bestätigtes Update verfügbar.</translation>
+    </message>
+    <message>
+        <source>Release notes from the vendor</source>
+        <translation>Versionshinweise beim Hersteller</translation>
+    </message>
+    <message>
+        <source>First assign or install the program and wait for running checks.</source>
+        <translation>Zuerst das Programm zuordnen oder installieren und laufende Prüfungen abwarten.</translation>
+    </message>
+    <message>
+        <source>Manage language packs …</source>
+        <translation>Sprachpakete verwalten …</translation>
+    </message>
+    <message>
+        <source>Manage languages …</source>
+        <translation>Sprachen verwalten …</translation>
+    </message>
+    <message>
+        <source>A check or setup is running.</source>
+        <translation>Eine Prüfung oder Einrichtung läuft.</translation>
+    </message>
+    <message>
+        <source>Remove …</source>
+        <translation>Entfernen …</translation>
+    </message>
+    <message>
+        <source>Synonyms</source>
+        <translation>Synonyme</translation>
+    </message>
+    <message>
+        <source>spelling only</source>
+        <translation>nur Rechtschreibung</translation>
+    </message>
+    <message>
+        <source>LibreOffice · licenses per language pack</source>
+        <translation>LibreOffice · Lizenzen je Sprachpaket</translation>
+    </message>
+    <message>
+        <source>Load</source>
+        <translation>Laden</translation>
+    </message>
+    <message>
+        <source>This dictionary is already being processed.</source>
+        <translation>Dieses Wörterbuch wird bereits bearbeitet.</translation>
+    </message>
+    <message>
+        <source>%1 (bundled)</source>
+        <translation>%1 (mitgeliefert)</translation>
+    </message>
+    <message>
+        <source>System (%1)</source>
+        <translation>System (%1)</translation>
+    </message>
+    <message>
+        <source>%1 (full list)</source>
+        <translation>%1 (volle Liste)</translation>
+    </message>
+    <message>
+        <source>loaded</source>
+        <translation>geladen</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+        <source>The build is running.</source>
+        <translation>Der Aufbau läuft.</translation>
+    </message>
+    <message>
+        <source>No confirmed program update available.</source>
+        <translation>Keine bestätigte Aktualisierung verfügbar.</translation>
+    </message>
+</context>
+<context>
+    <name>DialogTexts</name>
+    <message>
+        <source>Sign in to DSM</source>
+        <translation>Bei DSM anmelden</translation>
+    </message>
+    <message>
+        <source>Sign-in</source>
+        <translation>Anmeldung</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Anmelden</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Settings · %1</source>
+        <translation>Einstellungen · %1</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>No unsaved changes.</source>
+        <translation>Keine ungespeicherten Änderungen.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 (%n assignment(s))</source>
+        <extracomment>%1 is the account name, %n counts its unsaved assignments.</extracomment>
+        <translation>
+            <numerusform>%1 (%n Zuordnung)</numerusform>
+            <numerusform>%1 (%n Zuordnungen)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Unsaved: %1</source>
+        <translation>Ungespeichert: %1</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Ungespeicherte Änderungen</translation>
+    </message>
+    <message>
+        <source>Check the settings.</source>
+        <translation>Einstellungen prüfen.</translation>
+    </message>
+    <message>
+        <source>Unsaved settings</source>
+        <translation>Ungespeicherte Einstellungen</translation>
+    </message>
+    <message>
+        <source>Save or discard the changes before the program action?</source>
+        <translation>Änderungen vor der Programmaktion speichern oder verwerfen?</translation>
+    </message>
+    <message>
+        <source>Save and continue</source>
+        <translation>Speichern und fortfahren</translation>
+    </message>
+    <message>
+        <source>Discard and continue</source>
+        <translation>Verwerfen und fortfahren</translation>
+    </message>
+    <message>
+        <source>Set by the Hot Folder task.</source>
+        <extracomment>%1 is the OCR mode &quot;Renew OCR text layer&quot;.</extracomment>
+        <translation>Legt die Hot-Folder-Aufgabe fest.</translation>
+    </message>
+    <message>
+        <source>The mode “%1” corrects no skew.</source>
+        <translation>Im Modus „%1“ wird keine Schräglage korrigiert.</translation>
+    </message>
+    <message>
+        <source>Renew OCR text layer</source>
+        <translation>OCR-Textebene erneuern</translation>
+    </message>
+    <message>
+        <source>PDF/A needs a function-checked Ghostscript. Set it up under %1.</source>
+        <translation>Funktionsgeprüftes Ghostscript wird für PDF/A benötigt. Unter %1 einrichten.</translation>
+    </message>
+    <message>
+        <source>Programs and updates</source>
+        <translation>Programme und Updates</translation>
+    </message>
+    <message>
+        <source>Set by the Hot Folder task</source>
+        <translation>Legt die Hot-Folder-Aufgabe fest</translation>
+    </message>
+    <message>
+        <source>Ghostscript not function-checked</source>
+        <translation>Ghostscript nicht funktionsgeprüft</translation>
+    </message>
+    <message>
+        <source>Model for orientation missing.</source>
+        <translation>Modell für Ausrichtung fehlt.</translation>
+    </message>
+    <message>
+        <source>PDF/A needs a function-checked Ghostscript.</source>
+        <translation>PDF/A benötigt funktionsgeprüftes Ghostscript.</translation>
+    </message>
+    <message>
+        <source>Check the settings first.</source>
+        <translation>Einstellungen zuerst prüfen.</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>Noch nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Custom: %1</source>
+        <translation>Benutzerdefiniert: %1</translation>
+    </message>
+    <message>
+        <source>Detected automatically: %1</source>
+        <translation>Automatisch erkannt: %1</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Path found</source>
+        <translation>Gefundener Pfad</translation>
+    </message>
+    <message>
+        <source>Not detected</source>
+        <translation>Nicht erkannt</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>Unbekannt</translation>
+    </message>
+    <message>
+        <source>Detection</source>
+        <translation>Erkennung</translation>
+    </message>
+    <message>
+        <source>Function check</source>
+        <translation>Funktionsprüfung</translation>
+    </message>
+    <message>
+        <source>Passed</source>
+        <translation>Bestanden</translation>
+    </message>
+    <message>
+        <source>Not confirmed</source>
+        <translation>Nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>Check for updates at startup</source>
+        <translation>Beim Start nach Updates suchen</translation>
+    </message>
+    <message>
+        <source>Updates</source>
+        <translation>Updates</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Nach Updates suchen</translation>
+    </message>
+    <message>
+        <source>Release page</source>
+        <translation>Release-Seite</translation>
+    </message>
+    <message>
+        <source>Desktop shortcut</source>
+        <translation>Desktop-Verknüpfung</translation>
+    </message>
+    <message>
+        <source>License information</source>
+        <translation>Lizenzinformationen</translation>
+    </message>
+    <message>
+        <source>Links</source>
+        <translation>Links</translation>
+    </message>
+    <message>
+        <source>GitHub sign-in</source>
+        <translation>GitHub-Anmeldung</translation>
+    </message>
+    <message>
+        <source>Optional GitHub read token for this private repository</source>
+        <translation>Optionaler GitHub-Lesetoken für dieses private Repository</translation>
+    </message>
+    <message>
+        <source>Save securely</source>
+        <translation>Sicher speichern</translation>
+    </message>
+    <message>
+        <source>Delete access</source>
+        <translation>Zugriff löschen</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 search words, %n of them own word(s)</source>
+        <extracomment>%1 counts the remembered search words, %n the user&apos;s own words among them.</extracomment>
+        <translation>
+            <numerusform>%1 Suchwörter, davon %n eigenes Wort</numerusform>
+            <numerusform>%1 Suchwörter, davon %n eigene Wörter</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Reset remembered terms</source>
+        <translation>Gemerkte Begriffe zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Reset all added terms and remembered choices? This cannot be undone.</source>
+        <translation>Alle hinzugefügten Begriffe und gemerkten Auswahlen zurücksetzen? Das lässt sich nicht rückgängig machen.</translation>
+    </message>
+    <message>
+        <source>Check settings</source>
+        <translation>Einstellungen prüfen</translation>
+    </message>
+</context>
+<context>
+    <name>DownloadHistoryTexts</name>
+    <message>
+        <source>today %1</source>
+        <translation>heute %1</translation>
+    </message>
+    <message>
+        <source>yesterday</source>
+        <translation>gestern</translation>
+    </message>
+    <message>
+        <source>Cache</source>
+        <translation>Zwischenspeicher</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>NAS folder</source>
+        <translation>NAS-Ordner</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Last used</source>
+        <translation>Zuletzt genutzt</translation>
+    </message>
+    <message>
+        <source>The cache is empty.</source>
+        <translation>Der Zwischenspeicher ist leer.</translation>
+    </message>
+    <message>
+        <source>Show in Explorer</source>
+        <translation>Im Explorer zeigen</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 of %2 used (%n file(s))</source>
+        <extracomment>%1 is the space used, %2 the maximum; %n counts the files.</extracomment>
+        <translation>
+            <numerusform>%1 von %2 belegt (%n Datei)</numerusform>
+            <numerusform>%1 von %2 belegt (%n Dateien)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Select files first.</source>
+        <translation>Zuerst Dateien auswählen.</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Ausgewählte</translation>
+    </message>
+    <message numerus="yes">
+        <source>Not used for %n day(s)</source>
+        <translation>
+            <numerusform>Nicht genutzt seit %n Tagen</numerusform>
+            <numerusform>Nicht genutzt seit %n Tagen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No matching files</source>
+        <translation>Keine passenden Dateien</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>%1 (afterwards %2)</source>
+        <extracomment>%1 names the files, %2 is the space used afterwards.</extracomment>
+        <translation>%1 (danach %2)</translation>
+    </message>
+    <message>
+        <source>%1 (%3, afterwards %2)</source>
+        <extracomment>%1 names the files, %3 is the space freed, %2 the space used afterwards.</extracomment>
+        <translation>%1 (%3, danach %2)</translation>
+    </message>
+    <message>
+        <source>%1 (no files, afterwards %2)</source>
+        <extracomment>%1 names the files, %2 is the space used afterwards.</extracomment>
+        <translation>%1 (keine Dateien, danach %2)</translation>
+    </message>
+    <message>
+        <source>The copy is no longer valid. Refresh the list or load it again.</source>
+        <translation>Die Kopie ist nicht mehr gültig. Liste aktualisieren oder erneut laden.</translation>
+    </message>
+    <message>
+        <source>Empty cache</source>
+        <translation>Zwischenspeicher leeren</translation>
+    </message>
+    <message>
+        <source>Delete all files in the cache and the storage of the Office preview?</source>
+        <translation>Alle Dateien im Zwischenspeicher und den Speicher der Office-Vorschau löschen?</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) open and not deleted.</source>
+        <translation>
+            <numerusform>%n Datei ist geöffnet und wurde nicht gelöscht.</numerusform>
+            <numerusform>%n Dateien sind geöffnet und wurden nicht gelöscht.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ExternalToolTexts</name>
+    <message>
+        <source>Office preview</source>
+        <translation>Office-Vorschau</translation>
+    </message>
+    <message>
+        <source>Text recognition</source>
+        <translation>Texterkennung</translation>
+    </message>
+    <message>
+        <source>PDF preparation and text layer</source>
+        <translation>PDF-Aufbereitung und Textebene</translation>
+    </message>
+    <message>
+        <source>Local CPU text recognition</source>
+        <translation>Lokale CPU-Texterkennung</translation>
+    </message>
+    <message>
+        <source>Only needed for output as PDF/A.</source>
+        <translation>Wird nur für die Ausgabe als PDF/A benötigt.</translation>
+    </message>
+    <message>
+        <source>Chosen Hot Folder task or opening manually</source>
+        <translation>Gewählte Hot-Folder-Aufgabe oder manuelles Öffnen</translation>
+    </message>
+</context>
+<context>
+    <name>ProcessingTaskTexts</name>
+    <message>
+        <source>Hot Folder task</source>
+        <translation>Hot-Folder-Aufgabe</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Tasks are created and changed in ABBYY Hot Folder; the app reads them when opened and on every change. Handover to ABBYY is always flat. You choose which task a job uses in the PDF check, step 3.</source>
+        <translation>Aufgaben werden in ABBYY Hot Folder angelegt und geändert; die App liest sie beim Öffnen und bei jeder Änderung. Übergabe an ABBYY ist immer flach. Welche Aufgabe ein Auftrag nutzt, wählst du in der PDF-Prüfung, Schritt 3.</translation>
+    </message>
+    <message>
+        <source>Open ABBYY Hot Folder</source>
+        <translation>ABBYY Hot Folder öffnen</translation>
+    </message>
+    <message>
+        <source>Default task</source>
+        <translation>Standardaufgabe</translation>
+    </message>
+    <message>
+        <source>First readable task saved as the default.</source>
+        <translation>Erste lesbare Aufgabe als Standard gespeichert.</translation>
+    </message>
+    <message>
+        <source>Use as default</source>
+        <translation>Als Standard verwenden</translation>
+    </message>
+</context>
+<context>
+    <name>SetupAssistantTexts</name>
+    <message>
+        <source>Connection</source>
+        <translation>Verbindung</translation>
+    </message>
+    <message>
+        <source>Sign-in</source>
+        <translation>Anmeldung</translation>
+    </message>
+    <message>
+        <source>Storage locations</source>
+        <translation>Speicherorte</translation>
+    </message>
+    <message>
+        <source>Programs</source>
+        <translation>Programme</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Fertig</translation>
+    </message>
+    <message>
+        <source>Setup guide · %1</source>
+        <translation>Einrichtungshilfe · %1</translation>
+    </message>
+    <message>
+        <source>Setup steps</source>
+        <translation>Einrichtungsschritte</translation>
+    </message>
+    <message>
+        <source>Assign storage locations</source>
+        <translation>Speicherorte zuordnen</translation>
+    </message>
+    <message>
+        <source>Assign the matching folder on this PC to each NAS folder. Without an assignment, results stay online only.</source>
+        <translation>Ordne NAS-Ordnern den passenden Ordner auf diesem PC zu. Ohne Zuordnung bleiben Treffer nur online.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Überspringen</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Weiter</translation>
+    </message>
+    <message>
+        <source>DSM address</source>
+        <translation>DSM-Adresse</translation>
+    </message>
+    <message>
+        <source>As in the browser, with https:// and port, for example %1.</source>
+        <translation>Wie im Browser, mit https:// und Port, z. B. %1.</translation>
+    </message>
+    <message>
+        <source>User account</source>
+        <translation>Benutzerkonto</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Gespeichert</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>Noch nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Check connection</source>
+        <translation>Verbindung prüfen</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Prüfung</translation>
+    </message>
+    <message>
+        <source>Universal Search must be installed on the NAS and index the folders you want to search (DSM → Universal Search → Indexed folders).</source>
+        <translation>Universal Search muss auf der NAS installiert sein und die Ordner indexieren, in denen gesucht werden soll (DSM → Universal Search → Indexierte Ordner).</translation>
+    </message>
+    <message>
+        <source>Connect to the Synology</source>
+        <translation>Mit der Synology verbinden</translation>
+    </message>
+    <message>
+        <source>The app searches your NAS through Synology Universal Search. For that it needs the DSM address and your user account.</source>
+        <translation>Die App sucht über Synology Universal Search auf deiner NAS. Dafür braucht sie die Adresse von DSM und dein Benutzerkonto.</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Angemeldet</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Nicht angemeldet</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Anmelden</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>With your DSM account. The two-factor code is only requested when DSM asks for it and is never saved.</source>
+        <translation>Mit deinem DSM-Konto. Der Zwei-Faktor-Code wird nur abgefragt, wenn DSM ihn verlangt, und nie gespeichert.</translation>
+    </message>
+    <message>
+        <source>Missing</source>
+        <translation>Fehlt</translation>
+    </message>
+    <message>
+        <source>Programs and updates</source>
+        <translation>Programme und Updates</translation>
+    </message>
+    <message>
+        <source>Additional programs</source>
+        <translation>Zusätzliche Programme</translation>
+    </message>
+    <message>
+        <source>Search works without them. They extend the preview and text recognition. Existing programs are detected and left unchanged.</source>
+        <translation>Die Suche funktioniert ohne sie. Sie erweitern die Vorschau und die Texterkennung. Vorhandene Programme werden erkannt und nicht verändert.</translation>
+    </message>
+    <message>
+        <source>“%1” leads to the summary. “%2” starts the installation of each selected program after its own confirmation. Needs internet; LibreOffice and PaddleOCR several hundred MB each. Ghostscript comes from the official Artifex releases.</source>
+        <extracomment>%1 is the &quot;Next&quot; button, %2 the &quot;Start search&quot; button.</extracomment>
+        <translation>Mit „%1“ zur Zusammenfassung. „%2“ startet die Installation jedes gewählten Programms nach eigener Bestätigung. Benötigt Internet; LibreOffice und PaddleOCR je mehrere Hundert MB. Ghostscript kommt aus den offiziellen Artifex-Veröffentlichungen.</translation>
+    </message>
+    <message>
+        <source>Start search</source>
+        <translation>Suche starten</translation>
+    </message>
+    <message>
+        <source>Summary</source>
+        <translation>Zusammenfassung</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Offen</translation>
+    </message>
+    <message>
+        <source>Setup complete</source>
+        <translation>Fertig eingerichtet</translation>
+    </message>
+    <message>
+        <source>You can search now. Everything here can be changed later in the settings.</source>
+        <translation>Du kannst jetzt suchen. Alles hier lässt sich später in den Einstellungen ändern.</translation>
+    </message>
+    <message>
+        <source>You can open this guide again at any time under %1 → “%2”.</source>
+        <extracomment>%1 is the Help menu, %2 its &quot;Setup guide …&quot; entry.</extracomment>
+        <translation>Diese Hilfe ist jederzeit wieder erreichbar unter %1 → „%2“.</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Hilfe</translation>
+    </message>
+    <message>
+        <source>Setup guide …</source>
+        <translation>Einrichtungshilfe …</translation>
+    </message>
+    <message>
+        <source>Checking the access routes of the NAS accounts …</source>
+        <translation>Zugangswege der NAS-Konten werden geprüft …</translation>
+    </message>
+    <message>
+        <source>not detected</source>
+        <translation>nicht erkannt</translation>
+    </message>
+    <message>
+        <source>other account</source>
+        <translation>anderes Konto</translation>
+    </message>
+    <message>
+        <source>assigned</source>
+        <translation>zugeordnet</translation>
+    </message>
+    <message>
+        <source>without folder assignment</source>
+        <translation>ohne Ordnerzuordnung</translation>
+    </message>
+    <message>
+        <source>HTTPS through own account</source>
+        <translation>HTTPS über eigenes Konto</translation>
+    </message>
+    <message>
+        <source>An operation is running.</source>
+        <translation>Ein Vorgang läuft.</translation>
+    </message>
+    <message>
+        <source>Check the connection first.</source>
+        <translation>Zuerst Verbindung prüfen.</translation>
+    </message>
+    <message>
+        <source>Sign in to DSM first.</source>
+        <translation>Zuerst bei DSM anmelden.</translation>
+    </message>
+    <message>
+        <source>Edit the address and user in the account.</source>
+        <translation>Adresse und Benutzer im Konto bearbeiten.</translation>
+    </message>
+    <message>
+        <source>Required for search</source>
+        <translation>Nötig für die Suche</translation>
+    </message>
+    <message>
+        <source>Optional, later under Settings</source>
+        <translation>Optional, später unter Einstellungen</translation>
+    </message>
+    <message>
+        <source>Reachable</source>
+        <translation>Erreichbar</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n folder(s) assigned</source>
+        <translation>
+            <numerusform>%n Ordner zugeordnet</numerusform>
+            <numerusform>%n Ordner zugeordnet</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 present · %2 selected for installation</source>
+        <extracomment>%1 counts the programs present, %2 those selected for installation.</extracomment>
+        <translation>%1 vorhanden · %2 zur Installation ausgewählt</translation>
+    </message>
+    <message>
+        <source>Update available</source>
+        <translation>Update verfügbar</translation>
+    </message>
+    <message>
+        <source>Present</source>
+        <translation>Vorhanden</translation>
+    </message>
+    <message>
+        <source>Check failed</source>
+        <translation>Prüfung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Wird geprüft</translation>
+    </message>
+    <message>
+        <source>Enter the six-digit code</source>
+        <translation>Sechsstelligen Code eingeben</translation>
+    </message>
+    <message>
+        <source>Signing in</source>
+        <translation>Anmeldung läuft</translation>
+    </message>
+    <message>
+        <source>Two-factor code required</source>
+        <translation>Zwei-Faktor-Code erforderlich</translation>
+    </message>
+    <message>
+        <source>Universal Search available</source>
+        <translation>Universal Search verfügbar</translation>
+    </message>
+    <message>
+        <source>Checking web addresses …</source>
+        <translation>Webadressen werden geprüft …</translation>
+    </message>
+    <message>
+        <source>Detected web addresses are filled in. Empty fields are optional.</source>
+        <translation>Erkannte Webadressen sind eingetragen. Freie Felder sind optional.</translation>
+    </message>
+    <message>
+        <source>No own web address detected. Empty fields use DSM.</source>
+        <translation>Keine eigene Webadresse erkannt. Leere Felder verwenden DSM.</translation>
+    </message>
+    <message>
+        <source>Drive and SMB assignments could not be detected.</source>
+        <translation>Drive- und SMB-Zuordnung konnten nicht erkannt werden.</translation>
+    </message>
+    <message>
+        <source>Sign-in failed</source>
+        <translation>Anmeldung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>A program setup or check is still running. Please wait.</source>
+        <translation>Eine Programmeinrichtung oder Prüfung läuft noch. Bitte warten.</translation>
+    </message>
+</context>
+<context>
+    <name>SetupOverviewTexts</name>
+    <message>
+        <source>Setup guide · %1</source>
+        <translation>Einrichtungshilfe · %1</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Verbindung</translation>
+    </message>
+    <message>
+        <source>Accounts</source>
+        <translation>Konten</translation>
+    </message>
+    <message>
+        <source>Storage locations</source>
+        <translation>Speicherorte</translation>
+    </message>
+    <message>
+        <source>Programs</source>
+        <translation>Programme</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Übersicht</translation>
+    </message>
+    <message>
+        <source>Setup is complete</source>
+        <translation>Einrichtung ist fertig</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Stand</translation>
+    </message>
+    <message>
+        <source>Check setup</source>
+        <translation>Einrichtung prüfen</translation>
+    </message>
+    <message>
+        <source>Add account …</source>
+        <translation>Konto hinzufügen …</translation>
+    </message>
+    <message>
+        <source>Set up programs …</source>
+        <translation>Programme einrichten …</translation>
+    </message>
+    <message>
+        <source>What would you like to do?</source>
+        <translation>Was möchtest du tun?</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Accounts and sign-in</source>
+        <translation>Konten und Anmeldung</translation>
+    </message>
+    <message>
+        <source>Storage locations per account</source>
+        <translation>Speicherorte je Konto</translation>
+    </message>
+    <message>
+        <source>Reachable</source>
+        <translation>Erreichbar</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Gespeichert</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n account(s)</source>
+        <translation>
+            <numerusform>%n Konten</numerusform>
+            <numerusform>%n Konten</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n assignment(s)</source>
+        <translation>
+            <numerusform>%n Zuordnungen</numerusform>
+            <numerusform>%n Zuordnungen</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n program(s) present</source>
+        <translation>
+            <numerusform>%n Programme vorhanden</numerusform>
+            <numerusform>%n Programme vorhanden</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Checked: %1 NAS reachable, %2 sessions confirmed, %3 paths reachable.</source>
+        <extracomment>%1 counts reachable NAS, %2 confirmed sessions, %3 reachable paths.</extracomment>
+        <translation>Geprüft: %1 NAS erreichbar, %2 Sitzungen bestätigt, %3 Pfade erreichbar.</translation>
+    </message>
+    <message>
+        <source>Checking the setup …</source>
+        <translation>Einrichtung wird geprüft …</translation>
+    </message>
+    <message>
+        <source>The setup could not be checked completely.</source>
+        <translation>Die Einrichtung konnte nicht vollständig geprüft werden.</translation>
+    </message>
+</context>
+<context>
+    <name>SetupProgramTexts</name>
+    <message>
+        <source>Already present: %1</source>
+        <translation>Bereits vorhanden: %1</translation>
+    </message>
+    <message>
+        <source>Set up: %1</source>
+        <translation>Eingerichtet: %1</translation>
+    </message>
+    <message>
+        <source>Open: %1</source>
+        <translation>Offen: %1</translation>
+    </message>
+    <message>
+        <source>Tesseract required</source>
+        <translation>Tesseract erforderlich</translation>
+    </message>
+    <message>
+        <source>OCRmyPDF needs Tesseract with German and English. Add Tesseract to the selection explicitly as well? Without approval, OCRmyPDF stays open.</source>
+        <translation>OCRmyPDF benötigt Tesseract mit Deutsch und Englisch. Tesseract ebenfalls ausdrücklich zur Auswahl hinzufügen? Ohne Freigabe bleibt OCRmyPDF offen.</translation>
+    </message>
+    <message>
+        <source>Open: Tesseract was not approved.</source>
+        <translation>Offen: Tesseract wurde nicht freigegeben.</translation>
+    </message>
+    <message>
+        <source>Open: Tesseract with German and English is not confirmed yet.</source>
+        <translation>Offen: Tesseract mit Deutsch und Englisch ist noch nicht bestätigt.</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Operation running. Progress in the table.</source>
+        <translation>Vorgang läuft. Fortschritt in der Tabelle.</translation>
+    </message>
+    <message>
+        <source>No programs selected. The core application stays usable.</source>
+        <translation>Keine Programme ausgewählt. Die Kernanwendung bleibt nutzbar.</translation>
+    </message>
+    <message>
+        <source>Interim status</source>
+        <translation>Zwischenstand</translation>
+    </message>
+    <message>
+        <source>Final overview</source>
+        <translation>Endübersicht</translation>
+    </message>
+    <message>
+        <source>Open: further steps stopped. Please end or cancel a Windows setup already started there.</source>
+        <translation>Offen: weitere Schritte gestoppt. Ein bereits gestartetes Windows-Setup bitte dort beenden oder abbrechen.</translation>
+    </message>
+    <message>
+        <source>Open: not started.</source>
+        <translation>Offen: nicht gestartet.</translation>
+    </message>
+</context>
+<context>
+    <name>StartupUpdateTexts</name>
+    <message>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <source>Don&apos;t show again</source>
+        <translation>Nicht wieder anzeigen</translation>
+    </message>
+    <message numerus="yes">
+        <source>and %n more</source>
+        <translation>
+            <numerusform>und %n weitere</numerusform>
+            <numerusform>und %n weitere</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Updates available: %1</source>
+        <translation>Updates verfügbar: %1</translation>
+    </message>
+    <message>
+        <source>%1 is available.</source>
+        <translation>%1 ist verfügbar.</translation>
+    </message>
+    <message>
+        <source>Also: %1</source>
+        <translation>Außerdem: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ToolMessageTexts</name>
+    <message>
+        <source>The program version could not be read unambiguously.</source>
+        <translation>Die Programmversion konnte nicht eindeutig gelesen werden.</translation>
+    </message>
+    <message>
+        <source>Unknown package.</source>
+        <translation>Unbekanntes Paket.</translation>
+    </message>
+    <message>
+        <source>The WinGet package source cannot be reached.</source>
+        <translation>Die WinGet-Paketquelle ist nicht erreichbar.</translation>
+    </message>
+    <message>
+        <source>WinGet did not return an unambiguously readable version.</source>
+        <translation>WinGet hat keine eindeutig lesbare Version geliefert.</translation>
+    </message>
+    <message>
+        <source>The version query for %1 via WinGet failed. Check the WinGet package source, the internet connection and App Installer.</source>
+        <extracomment>%1 is a WinGet package id.</extracomment>
+        <translation>Die Versionsabfrage für %1 über WinGet ist fehlgeschlagen. WinGet-Paketquelle, Internetverbindung und App Installer prüfen.</translation>
+    </message>
+    <message>
+        <source>Automatic setup is offered on Windows.</source>
+        <translation>Automatische Einrichtung wird unter Windows angeboten.</translation>
+    </message>
+    <message>
+        <source>The component is checked in the OCR setup.</source>
+        <translation>Die Komponente wird über die OCR-Einrichtung geprüft.</translation>
+    </message>
+    <message>
+        <source>The OCR setup shows existing programs and installation notes.</source>
+        <translation>Die OCR-Einrichtung zeigt vorhandene Programme und Installationshinweise.</translation>
+    </message>
+    <message>
+        <source>LibreOffice is registered. Choose the program path actually in use before another copy is installed.</source>
+        <translation>LibreOffice ist registriert. Den tatsächlich verwendeten Programmpfad auswählen, bevor eine weitere Kopie installiert wird.</translation>
+    </message>
+    <message>
+        <source>WinGet is missing. Use the official LibreOffice setup.</source>
+        <translation>WinGet fehlt. Offizielle LibreOffice-Einrichtung verwenden.</translation>
+    </message>
+    <message>
+        <source>The version of the chosen LibreOffice program cannot be read.</source>
+        <translation>Die Version des gewählten LibreOffice-Programms ist nicht lesbar.</translation>
+    </message>
+    <message>
+        <source>No reliable WinGet mapping to the program in use. Use the official setup.</source>
+        <translation>Keine sichere WinGet-Zuordnung zum verwendeten Programm. Offizielle Einrichtung verwenden.</translation>
+    </message>
+    <message>
+        <source>WinGet does not confirm the installation in use unambiguously.</source>
+        <translation>WinGet bestätigt die verwendete Installation nicht eindeutig.</translation>
+    </message>
+    <message>
+        <source>The program, program path or version source could not be checked reliably.</source>
+        <translation>Programm, Programmpfad oder Versionsquelle konnten nicht sicher geprüft werden.</translation>
+    </message>
+    <message>
+        <source>WinGet is not available.</source>
+        <translation>WinGet ist nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>No confirmed LibreOffice update available.</source>
+        <translation>Keine bestätigte LibreOffice-Aktualisierung verfügbar.</translation>
+    </message>
+    <message>
+        <source>Checking running Office processes</source>
+        <translation>Prüfe laufende Office-Prozesse</translation>
+    </message>
+    <message>
+        <source>LibreOffice is still open or the process check is not possible. Close documents first.</source>
+        <translation>LibreOffice ist noch geöffnet oder die Prozessprüfung ist nicht möglich. Dokumente zuerst schließen.</translation>
+    </message>
+    <message>
+        <source>The installation in use has changed or is no longer confirmed. Check again.</source>
+        <translation>Die verwendete Installation hat sich geändert oder ist nicht mehr bestätigt. Erneut prüfen.</translation>
+    </message>
+    <message>
+        <source>The installation state has changed. Check again before another copy is set up.</source>
+        <translation>Der Installationsstand hat sich geändert. Erneut prüfen, bevor eine weitere Kopie eingerichtet wird.</translation>
+    </message>
+    <message>
+        <source>Installing or updating via WinGet</source>
+        <translation>Installiere oder aktualisiere über WinGet</translation>
+    </message>
+    <message>
+        <source>Checking the result</source>
+        <translation>Prüfe Ergebnis</translation>
+    </message>
+    <message>
+        <source>The Windows permission prompt or the setup was canceled. LibreOffice was not updated; you can try again.</source>
+        <translation>Die Windows-Rechteabfrage oder das Setup wurde abgebrochen. LibreOffice wurde nicht aktualisiert; du kannst es erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>WinGet did not complete the setup (exit code %1). Check the Windows setup, permissions and internet access.</source>
+        <extracomment>%1 is the exit code of WinGet.</extracomment>
+        <translation>WinGet hat das Setup nicht abgeschlossen (Exitcode %1). Windows-Setup, Rechte und Internetzugang prüfen.</translation>
+    </message>
+    <message>
+        <source>Windows restart required.</source>
+        <translation>Windows-Neustart erforderlich.</translation>
+    </message>
+    <message>
+        <source>Check the setup and the version actually in use.</source>
+        <translation>Setup und tatsächlich verwendete Version prüfen.</translation>
+    </message>
+    <message>
+        <source>Further steps canceled. The Windows setup already started was not forced to quit.</source>
+        <translation>Weitere Schritte abgebrochen. Das bereits gestartete Windows-Setup wurde nicht zwangsweise beendet.</translation>
+    </message>
+    <message>
+        <source>Checking the synthetic Office preview</source>
+        <translation>Prüfe synthetische Office-Vorschau</translation>
+    </message>
+    <message>
+        <source>The new version was recognized; the Office function check is still pending.</source>
+        <translation>Die neue Version wurde erkannt; die Office-Funktionsprüfung ist noch offen.</translation>
+    </message>
+    <message>
+        <source>Version and synthetic Office preview checked.</source>
+        <translation>Version und synthetische Office-Vorschau geprüft.</translation>
+    </message>
+    <message>
+        <source>The synthetic Office preview failed.</source>
+        <translation>Die synthetische Office-Vorschau ist fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <source>Only needed for output as PDF/A.</source>
+        <translation>Wird nur für die Ausgabe als PDF/A benötigt.</translation>
+    </message>
+    <message>
+        <source>Official Artifex release, checked publisher signature</source>
+        <translation>Offizielles Artifex-Release, geprüfte Herausgebersignatur</translation>
+    </message>
+    <message>
+        <source>Ghostscript is missing. Install downloads the official Artifex release and checks the signature.</source>
+        <translation>Ghostscript fehlt. Installieren lädt das offizielle Artifex-Release und prüft die Signatur.</translation>
+    </message>
+    <message>
+        <source>The Ghostscript version cannot be read.</source>
+        <translation>Die Ghostscript-Version ist nicht lesbar.</translation>
+    </message>
+    <message>
+        <source>The official release source cannot be reached at the moment.</source>
+        <translation>Offizielle Release-Quelle momentan nicht erreichbar.</translation>
+    </message>
+    <message>
+        <source>Standalone program; AGPL license by Artifex.</source>
+        <translation>Eigenständiges Programm; AGPL-Lizenz von Artifex.</translation>
+    </message>
+    <message>
+        <source>Ghostscript cannot be run successfully at the chosen path.</source>
+        <translation>Ghostscript kann am gewählten Pfad nicht erfolgreich ausgeführt werden.</translation>
+    </message>
+    <message>
+        <source>Ghostscript – %1: %2 Open the log.</source>
+        <extracomment>%1 is the stage (release, download, signature, setup, function check), %2 the reason.</extracomment>
+        <translation>Ghostscript – %1: %2 Protokoll öffnen.</translation>
+    </message>
+    <message>
+        <source>Release</source>
+        <translation>Release</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Download</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Signatur</translation>
+    </message>
+    <message>
+        <source>Setup</source>
+        <translation>Setup</translation>
+    </message>
+    <message>
+        <source>Function check</source>
+        <translation>Funktionsprüfung</translation>
+    </message>
+    <message>
+        <source>No newer Ghostscript version available.</source>
+        <translation>Keine neuere Ghostscript-Version verfügbar.</translation>
+    </message>
+    <message>
+        <source>Ghostscript %1 is installed as a standalone program from the official Artifex releases. License: GNU AGPL. The publisher signature of Artifex Software is checked before the start. The Windows setup runs with /S.</source>
+        <extracomment>%1 is the version.</extracomment>
+        <translation>Ghostscript %1 wird als eigenständiges Programm aus den offiziellen Artifex-Releases installiert. Lizenz: GNU AGPL. Die Herausgebersignatur Artifex Software wird vor dem Start geprüft. Das Windows-Setup läuft mit /S.</translation>
+    </message>
+    <message>
+        <source>Downloading: %1 MB of %2 MB</source>
+        <extracomment>%1 and %2 are megabytes.</extracomment>
+        <translation>Herunterladen: %1 MB von %2 MB</translation>
+    </message>
+    <message>
+        <source>Checking the signature</source>
+        <translation>Signatur prüfen</translation>
+    </message>
+    <message>
+        <source>The Ghostscript installation file was changed after the signature check.</source>
+        <translation>Ghostscript-Installationsdatei wurde nach der Signaturprüfung geändert.</translation>
+    </message>
+    <message>
+        <source>Installing (administrator rights) · Windows asks for administrator rights</source>
+        <translation>Installieren (Administratorrechte) · Windows fragt nach Administratorrechten</translation>
+    </message>
+    <message>
+        <source>Ghostscript setup did not complete successfully.</source>
+        <translation>Ghostscript-Setup nicht erfolgreich abgeschlossen.</translation>
+    </message>
+    <message>
+        <source>The installed Ghostscript version is not confirmed.</source>
+        <translation>Die installierte Ghostscript-Version ist nicht bestätigt.</translation>
+    </message>
+    <message>
+        <source>The official release contains no unambiguously checkable w64 file.</source>
+        <translation>Das offizielle Release enthält keine eindeutig prüfbare w64-Datei.</translation>
+    </message>
+    <message>
+        <source>Unexpected Ghostscript download target.</source>
+        <translation>Unerwartetes Ghostscript-Downloadziel.</translation>
+    </message>
+    <message>
+        <source>Unknown Ghostscript source.</source>
+        <translation>Unbekannte Ghostscript-Quelle.</translation>
+    </message>
+    <message>
+        <source>Downloading: time limit of four minutes reached.</source>
+        <translation>Herunterladen: Zeitlimit von vier Minuten erreicht.</translation>
+    </message>
+    <message>
+        <source>The Ghostscript download exceeds the confirmed size.</source>
+        <translation>Ghostscript-Download überschreitet die bestätigte Größe.</translation>
+    </message>
+    <message>
+        <source>The Ghostscript download is incomplete.</source>
+        <translation>Ghostscript-Download ist unvollständig.</translation>
+    </message>
+    <message>
+        <source>The signature could not be read (PowerShell output unreadable). Open the log.</source>
+        <translation>Signatur konnte nicht gelesen werden (PowerShell-Ausgabe unlesbar). Protokoll öffnen.</translation>
+    </message>
+    <message>
+        <source>The Ghostscript signature is invalid or the publisher is not Artifex Software. Installation blocked.</source>
+        <translation>Ghostscript-Signatur ungültig oder Herausgeber ist nicht Artifex Software. Installation gesperrt.</translation>
+    </message>
+    <message>
+        <source>Application folder not available.</source>
+        <translation>Anwendungsordner nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>No managed PaddleOCR runtime detected.</source>
+        <translation>Keine verwaltete PaddleOCR-Laufzeit erkannt.</translation>
+    </message>
+    <message>
+        <source>Foreign PaddleOCR runtimes are not removed.</source>
+        <translation>Fremde PaddleOCR-Laufzeiten werden nicht entfernt.</translation>
+    </message>
+    <message>
+        <source>The ownership receipt of the runtime is not confirmed.</source>
+        <translation>Der Eigentumsbeleg der Laufzeit ist nicht bestätigt.</translation>
+    </message>
+    <message>
+        <source>Additional foreign files in the runtime. Manual check required.</source>
+        <translation>Zusätzliche fremde Dateien in der Laufzeit. Manuelle Prüfung erforderlich.</translation>
+    </message>
+    <message>
+        <source>This older runtime has no complete file receipt of its own. No automatic removal.</source>
+        <translation>Diese ältere Laufzeit hat keinen vollständigen eigenen Dateibeleg. Keine automatische Entfernung.</translation>
+    </message>
+    <message>
+        <source>Additional foreign files in the runtime. No removal.</source>
+        <translation>Zusätzliche fremde Dateien in der Laufzeit. Keine Entfernung.</translation>
+    </message>
+    <message>
+        <source>Changed files in the runtime. No automatic removal.</source>
+        <translation>Geänderte Dateien in der Laufzeit. Keine automatische Entfernung.</translation>
+    </message>
+    <message>
+        <source>No installed component confirmed.</source>
+        <translation>Keine installierte Komponente bestätigt.</translation>
+    </message>
+    <message>
+        <source>Remove the program usable system-wide through the unambiguously mapped Windows package manager. Other applications may need it as well. Settings and separate language models are kept. Administrator rights may be required; canceling in the Windows setup ends the uninstallation.</source>
+        <translation>Systemweit verwendbares Programm über die eindeutig zugeordnete Windows-Paketverwaltung entfernen. Andere Anwendungen können es ebenfalls benötigen. Einstellungen und separate Sprachmodelle bleiben erhalten. Administratorrechte können erforderlich sein; Abbruch im Windows-Setup beendet die Deinstallation.</translation>
+    </message>
+    <message>
+        <source>Remove only the isolated OCRmyPDF tool environment newly set up by this app. App Python, foreign environments, Tesseract and separate language models are kept. Shared packages are not removed wholesale.</source>
+        <translation>Nur die durch diese App neu eingerichtete isolierte OCRmyPDF-Toolumgebung entfernen. App-Python, fremde Umgebungen, Tesseract und separate Sprachmodelle bleiben erhalten. Keine pauschale Entfernung gemeinsam genutzter Pakete.</translation>
+    </message>
+    <message>
+        <source>Remove this own isolated PaddleOCR runtime including its own packages and models. Foreign Python environments and models are kept. The automatic choice can use Tesseract afterwards.</source>
+        <translation>Diese eigene isolierte PaddleOCR-Laufzeit einschließlich ihrer eigenen Pakete und Modelle entfernen. Fremde Python-Umgebungen und Modelle bleiben erhalten. Die automatische Auswahl kann anschließend Tesseract verwenden.</translation>
+    </message>
+    <message>
+        <source>No safe removal of our own confirmed. Open the Windows program management and manage the vendor installation there yourself.</source>
+        <translation>Keine sichere eigene Entfernung bestätigt. Windows-Programmverwaltung öffnen und die Herstellerinstallation dort selbst verwalten.</translation>
+    </message>
+    <message>
+        <source>Open the Windows program management through the explicit action in the window.</source>
+        <translation>Windows-Programmverwaltung über die ausdrückliche Oberflächenaktion öffnen.</translation>
+    </message>
+    <message>
+        <source>The installation has changed. Check and confirm the uninstallation again.</source>
+        <translation>Die Installation hat sich geändert. Deinstallation erneut prüfen und bestätigen.</translation>
+    </message>
+    <message>
+        <source>Uninstalling the confirmed component</source>
+        <translation>Deinstalliere bestätigte Komponente</translation>
+    </message>
+    <message>
+        <source>Checking the actual installation state</source>
+        <translation>Prüfe tatsächlichen Installationsstatus</translation>
+    </message>
+    <message>
+        <source>Check the actual Windows installation state. Settings and documents are kept.</source>
+        <translation>Tatsächlichen Windows-Installationsstatus prüfen. Einstellungen und Dokumente bleiben erhalten.</translation>
+    </message>
+    <message>
+        <source>The selected own generation was removed. Another active generation is kept; reset the OCR choice to Automatic.</source>
+        <translation>Die ausgewählte eigene Generation wurde entfernt. Eine andere aktive Generation bleibt erhalten; OCR-Auswahl auf Automatisch zurücksetzen.</translation>
+    </message>
+    <message>
+        <source>Removal verified. Settings and separate language models are kept.</source>
+        <translation>Entfernung nachgeprüft. Einstellungen und separate Sprachmodelle bleiben erhalten.</translation>
+    </message>
+    <message>
+        <source>Ghostscript not function-checked yet</source>
+        <translation>Ghostscript noch nicht funktionsgeprüft</translation>
+    </message>
+    <message>
+        <source>The program or models were changed during the check.</source>
+        <translation>Programm oder Modelle wurden während der Prüfung geändert.</translation>
+    </message>
+    <message>
+        <source>The function check is not available for this program detection.</source>
+        <translation>Die Funktionsprüfung ist für diese Programmerkennung nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>The program was recognized; the program path could not be saved.</source>
+        <translation>Das Programm wurde erkannt; der Programmpfad konnte nicht gespeichert werden.</translation>
+    </message>
+    <message>
+        <source>%1 Active OCR engine reset to Automatic.</source>
+        <extracomment>%1 is the message of the removal.</extracomment>
+        <translation>%1 Aktive OCR-Engine auf Automatisch zurückgesetzt.</translation>
+    </message>
+    <message>
+        <source>Component removed. Changed settings could not be saved; check the OCR choice.</source>
+        <translation>Komponente entfernt. Geänderte Einstellungen konnten nicht gespeichert werden; OCR-Auswahl prüfen.</translation>
+    </message>
+    <message>
+        <source>Please end or cancel a Windows setup already started in its own window.</source>
+        <translation>Ein bereits gestartetes Windows-Setup bitte in dessen Fenster beenden oder abbrechen.</translation>
+    </message>
+    <message>
+        <source>Synthetic function check</source>
+        <translation>Synthetische Funktionsprüfung</translation>
+    </message>
+    <message>
+        <source>Check the Tesseract installation first.</source>
+        <translation>Zuerst die Tesseract-Installation prüfen.</translation>
+    </message>
+    <message>
+        <source>Set up and check Tesseract before installing models.</source>
+        <translation>Vor der Modellinstallation Tesseract einrichten und prüfen.</translation>
+    </message>
+    <message>
+        <source>A confirmed download source is missing for custom language codes.</source>
+        <translation>Für eigene Sprachcodes fehlt eine bestätigte Downloadquelle.</translation>
+    </message>
+    <message>
+        <source>New models are not completely readable. The previous setting is kept.</source>
+        <translation>Neue Modelle sind nicht vollständig lesbar. Bisherige Einstellung bleibt erhalten.</translation>
+    </message>
+    <message>
+        <source>The action could not be completed. Check the settings and Windows access.</source>
+        <translation>Die Aktion konnte nicht abgeschlossen werden. Einstellungen und Windows-Zugriff prüfen.</translation>
+    </message>
+</context>
+<context>
+    <name>ToolUpdateTexts</name>
+    <message>
+        <source>Demo mode</source>
+        <translation>Demomodus</translation>
+    </message>
+    <message>
+        <source>Set up programs in the normal application.</source>
+        <translation>Programme in der normalen Anwendung einrichten.</translation>
+    </message>
+    <message>
+        <source>%1
+
+%2
+
+The active OCR engine is reset to Automatic after the removal is verified. Uninstall now?</source>
+        <extracomment>%1 is the program and its version, %2 explains what is removed.</extracomment>
+        <translation>%1
+
+%2
+
+Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurückgesetzt. Jetzt deinstallieren?</translation>
+    </message>
+    <message>
+        <source>(version unknown)</source>
+        <translation>(Version unbekannt)</translation>
+    </message>
+    <message>
+        <source>Confirm uninstallation</source>
+        <translation>Deinstallation bestätigen</translation>
+    </message>
+    <message>
+        <source>%1 is set up through the confirmed package manager in version %2.</source>
+        <extracomment>%1 is the program.</extracomment>
+        <translation>%1 wird über die bestätigte Paketverwaltung auf Version %2 eingerichtet.</translation>
+    </message>
+    <message>
+        <source>LibreOffice is installed under Program Files; Windows may ask for administrator rights.</source>
+        <translation>LibreOffice wird unter Program Files installiert; Windows kann nach Administratorrechten fragen.</translation>
+    </message>
+    <message>
+        <source>%1 %2Internet access and possibly administrator rights are needed. The package and source terms are accepted. Your own documents stay untouched. Please cancel a Windows setup already started there; canceling here stops further steps. Continue now?</source>
+        <extracomment>%1 explains the setup, %2 is an extra note for LibreOffice or empty.</extracomment>
+        <translation>%1 %2Internet und gegebenenfalls Administratorrechte werden benötigt. Dabei werden die Paket- und Quellbedingungen akzeptiert. Eigene Dokumente bleiben unberührt. Ein gestartetes Windows-Setup bitte dort abbrechen; der Abbruch hier stoppt weitere Schritte. Jetzt fortfahren?</translation>
+    </message>
+    <message>
+        <source>Set up %1</source>
+        <extracomment>%1 is the program.</extracomment>
+        <translation>%1 einrichten</translation>
+    </message>
+    <message>
+        <source>Demo mode: no model check or installation.</source>
+        <translation>Demomodus: keine Modellprüfung oder Installation.</translation>
+    </message>
+    <message>
+        <source>Install model families</source>
+        <translation>Modellfamilien installieren</translation>
+    </message>
+    <message>
+        <source>OCR languages before the first installation</source>
+        <translation>OCR-Sprachen vor der Erstinstallation</translation>
+    </message>
+    <message>
+        <source>German and English are preselected. Tesseract languages need their own language files; PaddleOCR uses the released shared model package. OCRmyPDF needs the chosen languages in Tesseract. Deselect unsupported languages before the installation.</source>
+        <translation>Deutsch und Englisch sind vorausgewählt. Tesseract-Sprachen benötigen eigene Sprachdateien; PaddleOCR verwendet das freigegebene gemeinsame Modellpaket. OCRmyPDF benötigt die gewählten Sprachen in Tesseract. Nicht unterstützte Sprachen vor der Installation abwählen.</translation>
+    </message>
+    <message>
+        <source>ABBYY task</source>
+        <translation>ABBYY-Aufgabe</translation>
+    </message>
+    <message>
+        <source>The task name could not be saved.</source>
+        <translation>Aufgabenname konnte nicht gespeichert werden.</translation>
+    </message>
+    <message>
+        <source>Hot Folder</source>
+        <translation>Hot Folder</translation>
+    </message>
+    <message>
+        <source>No Hot Folder program file detected. Choose the path under document processing.</source>
+        <translation>Keine Hot-Folder-Programmdatei erkannt. Pfad unter Dokumentenverarbeitung auswählen.</translation>
+    </message>
+    <message>
+        <source>Hot Folder could not be opened.</source>
+        <translation>Hot Folder konnte nicht geöffnet werden.</translation>
+    </message>
+</context>
+<context>
+    <name>AbbyyTaskPanelTexts</name>
+    <message>
+        <source>Tasks in document processing</source>
+        <translation>Aufgaben in der Dokumentenverarbeitung</translation>
+    </message>
+    <message numerus="yes">
+        <source>Hot Folder tasks: %n task(s), task with error</source>
+        <extracomment>%n counts the Hot Folder tasks.</extracomment>
+        <translation>
+            <numerusform>Hot-Folder-Aufgaben: %n Aufgabe, Aufgabe mit Fehler</numerusform>
+            <numerusform>Hot-Folder-Aufgaben: %n Aufgaben, Aufgabe mit Fehler</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Hot Folder tasks: %n task(s), without errors</source>
+        <translation>
+            <numerusform>Hot-Folder-Aufgaben: %n Aufgabe, ohne Fehler</numerusform>
+            <numerusform>Hot-Folder-Aufgaben: %n Aufgaben, ohne Fehler</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>MessageDialogTexts</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Nein</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Verwerfen</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Ignorieren</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Anwenden</translation>
+    </message>
+    <message>
+        <source>Yes to all</source>
+        <translation>Ja, für alle</translation>
+    </message>
+    <message>
+        <source>No to all</source>
+        <translation>Nein, für alle</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Restore defaults</source>
+        <translation>Standard wiederherstellen</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Hilfe</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Save all</source>
+        <translation>Alle speichern</translation>
+    </message>
+</context>
+<context>
+    <name>ConfigTexts</name>
+    <message>
+        <source>Enter the DSM address and user name in the settings first.</source>
+        <translation>In den Einstellungen zuerst DSM-Adresse und Benutzername eintragen.</translation>
+    </message>
+</context>
+<context>
+    <name>ComponentTexts</name>
+    <message>
+        <source>AGPL or commercial license</source>
+        <translation>AGPL oder kommerzielle Lizenz</translation>
+    </message>
+    <message>
+        <source>proprietary license</source>
+        <translation>proprietäre Lizenz</translation>
+    </message>
+    <message>
+        <source>MPL 1.1, GPL 2 or LGPL 2.1</source>
+        <translation>MPL 1.1, GPL 2 oder LGPL 2.1</translation>
+    </message>
+    <message>
+        <source>Built in the background, once and after a dictionary change; searching continues. Only languages chosen under %1 › %2. License CC BY-SA 4.0 (Hermit Dave, FrequencyWords).</source>
+        <extracomment>%1 is the Search page, %2 its Spelling section.</extracomment>
+        <translation>Aufbau im Hintergrund, einmalig und nach einem Wörterbuchwechsel; Suchen geht weiter. Nur Sprachen, die unter %1 › %2 gewählt sind. Lizenz CC BY-SA 4.0 (Hermit Dave, FrequencyWords).</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Suche</translation>
+    </message>
+    <message>
+        <source>Spelling</source>
+        <translation>Rechtschreibung</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>Bereit</translation>
+    </message>
+    <message>
+        <source>Loaded</source>
+        <translation>Geladen</translation>
+    </message>
+    <message>
+        <source>Update available</source>
+        <translation>Update verfügbar</translation>
+    </message>
+    <message>
+        <source>In progress</source>
+        <translation>Wird bearbeitet</translation>
+    </message>
+    <message>
+        <source>Being checked</source>
+        <translation>Wird geprüft</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <source>Being set up</source>
+        <translation>Wird eingerichtet</translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Nicht gefunden</translation>
+    </message>
+    <message>
+        <source>Not loaded</source>
+        <translation>Nicht geladen</translation>
+    </message>
+    <message>
+        <source>Ready · %1</source>
+        <translation>Bereit · %1</translation>
+    </message>
+    <message>
+        <source>Building … %1</source>
+        <translation>Wird aufgebaut … %1</translation>
+    </message>
+    <message>
+        <source>Loading …</source>
+        <translation>Wird geladen …</translation>
+    </message>
+    <message>
+        <source>No list available</source>
+        <translation>Keine Liste verfügbar</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>Wartet</translation>
+    </message>
+    <message>
+        <source>Spelling (Hunspell, bundled)</source>
+        <translation>Rechtschreibung (Hunspell, mitgeliefert)</translation>
+    </message>
+    <message>
+        <source>Spelling (Hunspell, system)</source>
+        <translation>Rechtschreibung (Hunspell, System)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 of %n language(s)</source>
+        <extracomment>%1 counts the languages ready, %n all languages.</extracomment>
+        <translation>
+            <numerusform>%1 von %n Sprache</numerusform>
+            <numerusform>%1 von %n Sprachen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Word lists (FrequencyWords)</source>
+        <translation>Wortlisten (FrequencyWords)</translation>
+    </message>
+    <message>
+        <source>As of %1</source>
+        <translation>Stand %1</translation>
+    </message>
+    <message>
+        <source>Development branch (updates only for main)</source>
+        <translation>Entwicklungszweig (Updates nur für main)</translation>
     </message>
 </context>
 </TS>

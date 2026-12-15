@@ -65,27 +65,81 @@ def state_label(label, state, text):
     label.setAccessibleName(text)
 
 
+# Steps of a running job by the key of its status or progress message.
+_JOB_STEPS = {
+    'download': ('download_progress',),
+    'signature': ('checking_signature',),
+    'install': ('installing', 'uninstalling', 'installing_models', 'removing_model', 'winget_installing',
+                'installing_admin', 'uninstalling_confirmed', 'checking_installation'),
+    'function': ('function_check', 'synthetic_function_check', 'checking_release'),
+}
+# Progress texts of providers that send translated text: German and English words.
+_JOB_WORDS = {
+    'download': ('herunterladen', 'laden:', 'download'),
+    'signature': ('signatur', 'signature'),
+    'install': ('install', 'einrichten', 'deinstall', 'entferne', 'setting up', 'removing'),
+    'function': ('funktionsprüfung', 'release prüfen', 'function check', 'checking the release'),
+}
+# Steps whose progress text the program details show in their own row.
+_PROGRESS_KEYS = frozenset({'download_progress', 'checking_signature', 'installing_admin', 'function_check',
+                            'synthetic_function_check', 'checking_release'})
+_PROGRESS_WORDS = ('herunterladen', 'signatur', 'installieren', 'funktionsprüfung', 'release prüfen',
+                   'download', 'signature', 'function check', 'checking the release')
+
+
+def _job_key(info):
+    from ..tool_messages import SEPARATOR, is_message
+    from ..tool_states import current_state
+
+    return info.status.partition(SEPARATOR)[0] if is_message(info.status) else current_state(info)
+
+
+def job_step(info):
+    """The step of a running job: download, signature, install, function or check."""
+    key = _job_key(info)
+    status = info.status.casefold()
+    for step in ('download', 'signature', 'install', 'function'):
+        if key in _JOB_STEPS[step] or not key and any(word in status for word in _JOB_WORDS[step]):
+            return step
+    return 'check'
+
+
+def job_progress(info):
+    """Whether the status of a running job is a progress text of its own."""
+    key = _job_key(info)
+    if key:
+        return key in _PROGRESS_KEYS
+    return any(word in info.status.casefold() for word in _PROGRESS_WORDS)
+
+
+def update_available(info):
+    """Whether the program row shows "Update available" (not running, not failed)."""
+    from ..tool_states import failed,has_status
+    from ..external_tools import version
+    if failed(info) or info.identifier=='abbyy' and has_status(info,'mismatch','unknown','ready','error') or info.installed is False:
+        return False
+    if info.available and info.version and version(info.available)>version(info.version):return True
+    return bool(info.functional) and has_status(info,'update_available')
+
+
 def component_state(info, *, active=False):
     """Presentation only; readiness still requires the backend's proof."""
-    from ..tool_states import failed,has_status
-    if failed(info):return 'error','Fehler'
+    from ..tool_states import failed,has_status,status_text
+    if failed(info):return 'error',ThemeTexts.tr("Error")
     if active:
-        # Progress texts carry no key; match German and English words.
-        status=info.status.casefold()
-        caption=('Lädt' if any(word in status for word in ('herunterladen','laden:','download')) else
-                 'Signatur' if any(word in status for word in ('signatur','signature')) else
-                 'Installiert' if any(word in status for word in ('install','einrichten','deinstall','entferne','setting up','removing')) else
-                 'Prüft' if any(word in status for word in ('funktionsprüfung','release prüfen','function check','checking the release')) else 'Wird geprüft')
+        step=job_step(info)
+        caption={'download':ThemeTexts.tr("Downloading"),'signature':ThemeTexts.tr("Signature"),
+                 'install':ThemeTexts.tr("Installing"),'function':ThemeTexts.tr("Checking")}.get(step) or ThemeTexts.tr("Being checked")
         return 'checking',caption
-    if info.identifier=='abbyy' and has_status(info,'mismatch'):return 'error',info.status
-    if info.identifier=='abbyy' and has_status(info,'unknown'):return 'warning','Unbekannt'
-    if info.identifier=='abbyy' and has_status(info,'ready','error'):return ('ready' if has_status(info,'ready') else 'error'),info.status
-    if info.installed is False:return 'error','Fehlt'
+    if info.identifier=='abbyy' and has_status(info,'mismatch'):return 'error',status_text(info)
+    if info.identifier=='abbyy' and has_status(info,'unknown'):return 'warning',ThemeTexts.tr("Unknown")
+    if info.identifier=='abbyy' and has_status(info,'ready','error'):return ('ready' if has_status(info,'ready') else 'error'),status_text(info)
+    if info.installed is False:return 'error',ThemeTexts.tr("Missing")
     from ..external_tools import version
-    if info.available and info.version and version(info.available)>version(info.version):return 'warning','Update verfügbar'
+    if info.available and info.version and version(info.available)>version(info.version):return 'warning',ThemeTexts.tr("Update available")
     if info.functional or info.identifier=='abbyy' and has_status(info,'ready'):
-        return ('warning','Update verfügbar') if has_status(info,'update_available') else ('ready','Bereit')
-    return 'neutral','Nicht geprüft'
+        return ('warning',ThemeTexts.tr("Update available")) if has_status(info,'update_available') else ('ready',ThemeTexts.tr("Ready"))
+    return 'neutral',ThemeTexts.tr("Not checked")
 
 
 class ThemeTexts(QObject):

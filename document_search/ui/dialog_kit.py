@@ -30,7 +30,7 @@ class StandardButtons(QWidget):
         primary=next((key for key in (kind.Apply,kind.Ok,kind.Save) if standards & key),None)
         for key in (kind.Reset,kind.Cancel,kind.Close,kind.No,kind.Yes,kind.Apply,kind.Ok,kind.Save):
             if not standards & key:continue
-            button=Button(CAPTIONS[getattr(MessageStandard,key.name)],primary=key==primary,danger=key==kind.Reset);self._buttons[key]=button
+            button=Button(CAPTIONS[getattr(MessageStandard,key.name)](),primary=key==primary,danger=key==kind.Reset);self._buttons[key]=button
             if key in (kind.Cancel,kind.Close,kind.No):button.clicked.connect(lambda checked=False:self.rejected.emit())
             elif key in (kind.Ok,kind.Yes,kind.Save):button.clicked.connect(lambda checked=False:self.accepted.emit())
         layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0)

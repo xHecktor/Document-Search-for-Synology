@@ -76,9 +76,9 @@ class ErrorCorrectionsTests(unittest.TestCase):
         updates=fixture.window.tool_updates
         updates.states['ghostscript']=ToolInfo('ghostscript',installed=False,status='Nicht abgeschlossen',message=str(raised.exception))
         panel=ComponentTable(fixture.window,identifiers=['ghostscript'],application=False,management=True);self.addCleanup(panel.close)
-        self.assertEqual(panel.table.item(panel.keys.index('ghostscript'),3).text(),'Fehler');self.assertIn('740',panel.details.text());self.assertIsNone(panel.details.form.row_of(panel.details.progress))
+        self.assertEqual(panel.table.item(panel.keys.index('ghostscript'),3).text(),'Error');self.assertIn('740',panel.details.text());self.assertIsNone(panel.details.form.row_of(panel.details.progress))
         updates.active['ghostscript']=88;updates.contexts[88]=('ghostscript','install',())
-        for text,caption in [('Herunterladen: 12.0 MB von 65.0 MB','Lädt'),('Signatur prüfen','Signatur'),('Installieren (Administratorrechte) · Windows fragt nach Administratorrechten','Installiert'),('Funktionsprüfung','Prüft')]:
+        for text,caption in [('Herunterladen: 12.0 MB von 65.0 MB','Downloading'),('Signatur prüfen','Signature'),('Installieren (Administratorrechte) · Windows fragt nach Administratorrechten','Installing'),('Funktionsprüfung','Checking')]:
             updates.progress(88,'tool_install',text);panel.refresh()
             self.assertEqual(panel.table.item(panel.keys.index('ghostscript'),3).text(),caption);self.assertIn(text,panel.details.text())
         self.assertEqual(panel.details.progress.maximum(),0)

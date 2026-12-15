@@ -36,7 +36,7 @@ class OcrSettingsTests(unittest.TestCase):
         w=self.window;dialog=SettingsDialog(w.config,w)
         try:
             dialog.show_program_path('tesseract',ToolInfo('tesseract',checks=(('Modellordner','C:/Synthetisch/tessdata'),)))
-            self.assertIn('Automatisch erkannt',dialog.tessdata_status.text());self.assertIn('C:/Synthetisch/tessdata',dialog.tessdata_status.text())
+            self.assertIn('Detected automatically',dialog.tessdata_status.text());self.assertIn('C:/Synthetisch/tessdata',dialog.tessdata_status.text())
             with patch.object(w.tool_updates,'check_function') as check:
                 dialog.ocr_tessdata.setText('C:/Synthetisch/eigene-modelle');dialog.ocr_tessdata.editingFinished.emit()
                 check.assert_called_once();self.assertEqual(check.call_args.args[1].ocr_tessdata,'C:/Synthetisch/eigene-modelle')

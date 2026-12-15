@@ -10,84 +10,40 @@ from .theme import set_margins
 
 from .theme import set_enabled
 from datetime import datetime
-from PySide6.QtCore import Qt,QTimer
+from PySide6.QtCore import QObject,Qt,QTimer
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QTableWidgetItem, QLabel, QAbstractItemView, QHeaderView, QSizePolicy, QScrollArea
 from PySide6.QtGui import QTextOption,QBrush
 import html
 from pathlib import Path
 from .. import __version__
 from ..external_tools import NAMES,PURPOSES
+from ..tool_messages import message_text
+from ..tool_states import action_text,check_text,source_text,status_text
 
 
-PROGRAM_LICENSES = {
-    'libreoffice': 'MPL 2.0',
-    'tesseract': 'Apache 2.0',
-    'ocrmypdf': 'MPL 2.0',
-    'paddleocr': 'Apache 2.0',
-    'ghostscript': 'AGPL oder kommerzielle Lizenz',
-    'abbyy': 'proprietäre Lizenz',
-}
+class ComponentTableTexts(QObject):
+    pass
 
 
-SPELLING_KEYS = ('hunspell', 'wordlists')
-HUNSPELL_ORIGIN = 'MSYS2 mingw-w64-x86_64-hunspell 1.7.2 (mitgeliefert)'
-HUNSPELL_LICENSE = 'MPL 1.1, GPL 2 oder LGPL 2.1'
-WORDLIST_NOTE = ('Aufbau im Hintergrund, einmalig und nach einem Wörterbuchwechsel; Suchen geht weiter. '
-                 'Nur Sprachen, die unter Suche › Rechtschreibung gewählt sind. '
-                 'Lizenz CC BY-SA 4.0 (Hermit Dave, FrequencyWords).')
+from .component_texts import (  # noqa: F401 - shared names stay importable from here
+    PROGRAM_LICENSES, program_license, SPELLING_KEYS,
+    HUNSPELL_BUILD, hunspell_license, wordlist_note,
+    DICTIONARY_STATES, _THESAURUS_STATES, dictionary_state_text, dictionary_level, wordlist_base_of,
+    wordlist_state_text, spelling_row, component_status,
+    download_fraction, development_branch_text, log_worthy,
+)
 
 
-def wordlist_base_of(dictionary):
-    from .main.spelling_setup import wordlist_base
-    return wordlist_base(dictionary)
-
-
-def wordlist_state_text(state):
-    """Zustand einer Sprache wie im Entwurf 0452e L („Bereit · 94 MB“, „Wird aufgebaut … 60 %“)."""
-    from .settings_dictionaries import size_label
-    kind = state['zustand']
-    if kind == 'bereit':
-        return 'Bereit · ' + size_label(state.get('groesse', 0))
-    if kind == 'baut':
-        return f"Wird aufgebaut … {state.get('prozent', 0):.0f} %"
-    if kind == 'laedt':
-        return 'Wird geladen …'
-    if kind == 'fehler':
-        return 'Fehler'
-    if kind == 'keine_liste':
-        return 'Keine Liste verfügbar'
-    return 'Wartet'
-
-
-def spelling_row(key, dictionary, flow):
-    """Zeilen „Rechtschreibung (Hunspell …)“ und „Wortlisten (FrequencyWords)“ (Entwurf 0452e L)."""
-    import os
-    from ..search import hunspell
-
-    if key == 'hunspell':
-        ready, version, _ = hunspell.library_state()
-        name = 'Rechtschreibung (Hunspell, ' + ('mitgeliefert' if os.name == 'nt' else 'System') + ')'
-        return [name, version or '–', '–', 'Bereit' if ready else 'Nicht gefunden']
-    states = getattr(dictionary, 'wordlist_states', {}) or {}
-    counted = [state for state in states.values() if state['zustand'] != 'keine_liste']
-    done = sum(state['zustand'] == 'bereit' for state in counted)
-    total = len(counted)
-    running = flow is not None and flow.wordlist_setup() is not None and flow.wordlist_setup().running()
-    installed = (f'{done} von {total} Sprachen' if total != 1 else f'{done} von 1 Sprache') if total else '–'
-    if any(state['zustand'] == 'fehler' for state in counted) and not running:
-        status = 'Fehler'
-    elif total and done == total:
-        status = 'Bereit'
-    elif running or any(state['zustand'] in ('baut', 'laedt', 'wartet') for state in counted):
-        status = 'Wird eingerichtet'
-    else:
-        status = 'Nicht geladen'
-    return ['Wortlisten (FrequencyWords)', installed, 'Stand 2018', status]
-
-
-def component_status(info):
-    from .theme import component_state
-    return component_state(info)[1]
+# Rows of the program details: key and label.
+DETAIL_FIELDS = (
+    ('version', lambda: ComponentTableTexts.tr("Version")),
+    ('state', lambda: ComponentTableTexts.tr("State")),
+    ('origin', lambda: ComponentTableTexts.tr("Origin")),
+    ('size', lambda: ComponentTableTexts.tr("Size")),
+    ('path', lambda: ComponentTableTexts.tr("Path")),
+    ('function', lambda: ComponentTableTexts.tr("Function check")),
+    ('message', lambda: ComponentTableTexts.tr("Message")),
+)
 
 
 from .kit import Choice, CheckBox, TextField
@@ -99,29 +55,29 @@ class ComponentDetails(TextView):
 
 class ProgramDetails(QWidget):
     def __init__(self):
-        super().__init__();layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0);self.form=KitForm();layout.addWidget(self.form);self.values={};self.optional_rows={}
-        for key in ('Version','Zustand','Herkunft','Größe','Pfad','Funktionsprüfung','Meldung'):
-            label=StatusDot() if key=='Zustand' else QLabel();label.setWordWrap(True);label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred);label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            self.values[key]=label;self.form.add_row(key,label)
-        self.progress=ProgressBar(text=True);self.form.add_row('Fortschritt',self.progress);self.progress.hide()
+        super().__init__();layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0);self.form=KitForm();layout.addWidget(self.form);self.values={};self.labels={};self.optional_rows={}
+        for key,title in DETAIL_FIELDS:
+            label=StatusDot() if key=='state' else QLabel();label.setWordWrap(True);label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred);label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            self.values[key]=label;self.labels[key]=title();self.form.add_row(self.labels[key],label)
+        self.progress=ProgressBar(text=True);self.form.add_row(ComponentTableTexts.tr("Progress"),self.progress);self.progress.hide()
     def present(self,values):
+        """Values by field key; `progress` is the text of a running step, `fraction` its share when known."""
         for key,label in self.values.items():
-            if isinstance(label,StatusDot):label.set_state(label.property('uiRole') or 'neutral',values.get(key) or 'Unbekannt')
+            if isinstance(label,StatusDot):label.set_state(label.property('uiRole') or 'neutral',values.get(key) or ComponentTableTexts.tr("Unknown"))
             else:label.setText(values.get(key,''))
-            if key in {'Meldung','Größe'}:self.show_optional(label,bool(values.get(key)))
-        progress=values.get('Fortschritt','');self.show_optional(self.progress,bool(progress))
+            if key in {'message','size'}:self.show_optional(label,bool(values.get(key)))
+        progress=values.get('progress','');self.show_optional(self.progress,bool(progress))
         fields=list(self.values.values())+[self.progress]
         if progress:fields=[self.progress]+list(self.values.values())
-        elif values.get('_error'):fields=[self.values['Meldung']]+[label for key,label in self.values.items() if key!='Meldung']+[self.progress]
+        elif values.get('_error'):fields=[self.values['message']]+[label for key,label in self.values.items() if key!='message']+[self.progress]
         fields=[field for field in fields if self.form.row_of(field) is not None]
         for position,field in enumerate(fields):
             row=self.form.row_of(field)
             if row.index!=position:self.form.move_row(row,self.form,position)
         if progress:
-            import re
-            match=re.search(r'([0-9.]+) MB von ([0-9.]+) MB',progress)
-            self.progress.setRange(0,1000 if match else 0)
-            if match:self.progress.setValue(round(float(match[1])/max(.1,float(match[2]))*1000))
+            fraction=values.get('fraction')
+            self.progress.setRange(0,1000 if fraction is not None else 0)
+            if fraction is not None:self.progress.setValue(round(fraction*1000))
             self.progress.setFormat(progress)
     def show_optional(self,field,visible):
         row=self.form.row_of(field)
@@ -130,13 +86,13 @@ class ProgramDetails(QWidget):
         elif row is None and visible:
             label,widget,action,help_text=self.optional_rows[field].parts()
             row=self.form.insert_row(self.form.row_count(),label,widget,action,help_text=help_text);row.set_visible(True)
-    def text(self):return '\n'.join(key+': '+label.text() for key,label in self.values.items())
+    def text(self):return '\n'.join(self.labels[key]+': '+label.text() for key,label in self.values.items())
     def clear(self):self.present({})
 
 
 def application_state(state,checking=False):
-    if checking:return 'checking','Wird geprüft'
-    return 'ready','Bereit'
+    if checking:return 'checking',ComponentTableTexts.tr("Being checked")
+    return 'ready',ComponentTableTexts.tr("Ready")
 
 
 class ComponentTable(QWidget):
@@ -167,7 +123,8 @@ class ComponentTable(QWidget):
         yield
         layout=QVBoxLayout(self);set_margins(layout, 'flat')
         yield
-        self.splitter=Splitter('component_table/ComponentTable/__init__/splitter', orientation=Qt.Orientation.Vertical);self.splitter.setChildrenCollapsible(False)
+        splitter_key='component_table/ComponentTable/__init__/splitter'
+        self.splitter=Splitter(splitter_key, orientation=Qt.Orientation.Vertical);self.splitter.setChildrenCollapsible(False)
         yield
         self.splitter.setProperty('ownState',True)
         yield
@@ -192,7 +149,7 @@ class ComponentTable(QWidget):
         yield
         self.table.setProperty('managedColumns',True)
         yield
-        self.table.setHorizontalHeaderLabels(['Programm','Installiert','Verfügbar','Status']+([] if management else ['Aktion']))
+        self.table.setHorizontalHeaderLabels([ComponentTableTexts.tr("Program"),ComponentTableTexts.tr("Installed"),ComponentTableTexts.tr("Available"),ComponentTableTexts.tr("Status")]+([] if management else [ComponentTableTexts.tr("Action")]))
         yield
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         yield
@@ -223,8 +180,8 @@ class ComponentTable(QWidget):
             self.information_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
             self.information_scroll.setWidget(self.information)
             details_layout.addWidget(self.information_scroll,1)
-            self.details=ProgramDetails();self.detail_state=self.details.values['Zustand']
-            self.change_notes=Section('Änderungshinweise',collapsible=True,expanded=False)
+            self.details=ProgramDetails();self.detail_state=self.details.values['state']
+            self.change_notes=Section(ComponentTableTexts.tr("Change notes"),collapsible=True,expanded=False)
             self.change_text=TextView();self.change_text.setOpenExternalLinks(True);self.change_notes.content.addWidget(self.change_text)
         else:
             self.details=ComponentDetails()
@@ -241,31 +198,31 @@ class ComponentTable(QWidget):
             self.content_layout.addWidget(self.change_notes)
             # Entwurf 0452e L: Zustand der Wortlisten je Sprache.
             self.wordlist_table=TableWidget(0,3,fill=2,key='wordlists')
-            self.wordlist_table.setHorizontalHeaderLabels(['Sprache','Stand','Zustand'])
+            self.wordlist_table.setHorizontalHeaderLabels([ComponentTableTexts.tr("Language"),ComponentTableTexts.tr("Version", "word list column"),ComponentTableTexts.tr("State")])
             self.wordlist_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
             self.wordlist_table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-            self.wordlist_note=Hint(WORDLIST_NOTE)
+            self.wordlist_note=Hint(wordlist_note())
             self.content_layout.addWidget(self.wordlist_table);self.content_layout.addWidget(self.wordlist_note)
             self.wordlist_table.hide();self.wordlist_note.hide()
         yield
         from .abbyy_task_panel import AbbyyTaskPanel
         self.abbyy_tasks=AbbyyTaskPanel(window,self.detail_pane);self.abbyy_tasks.hide();self.content_layout.addWidget(self.abbyy_tasks)
         yield
-        self.log_error=Button('Protokoll öffnen');self.log_error.clicked.connect(window.open_logs);self.log_error.hide()
+        self.log_error=Button(ComponentTableTexts.tr("Open log"));self.log_error.clicked.connect(window.open_logs);self.log_error.hide()
         yield
-        self.manual=Button('Offizielle Einrichtung öffnen');self.manual.clicked.connect(self.open_manual)
+        self.manual=Button(ComponentTableTexts.tr("Open official setup"));self.manual.clicked.connect(self.open_manual)
         yield
-        self.function=Button('Erneut prüfen' if management else 'Funktion prüfen');self.function.clicked.connect(lambda:self.window.tool_updates.check('abbyy') if self.keys[self.table.currentRow()]=='abbyy' else self.selected_action('check_function'))
+        self.function=Button(ComponentTableTexts.tr("Check again") if management else ComponentTableTexts.tr("Check function"));self.function.clicked.connect(lambda:self.window.tool_updates.check('abbyy') if self.keys[self.table.currentRow()]=='abbyy' else self.selected_action('check_function'))
         yield
-        self.function.setToolTip('Synthetische Verarbeitung prüfen. Eine erkannte Version allein genügt dafür nicht.')
+        self.function.setToolTip(ComponentTableTexts.tr("Check synthetic processing. A detected version alone is not enough."))
         yield
-        self.models=Button('Sprachmodelle verwalten');self.models.clicked.connect(lambda:self.selected_action('manage_languages'))
+        self.models=Button(ComponentTableTexts.tr("Manage language models"));self.models.clicked.connect(lambda:self.selected_action('manage_languages'))
         yield
-        self.remove=Button('Deinstallieren',danger=True);self.remove.clicked.connect(lambda:self.selected_action('uninstall'))
+        self.remove=Button(ComponentTableTexts.tr("Uninstall"),danger=True);self.remove.clicked.connect(lambda:self.selected_action('uninstall'))
         yield
-        self.abbyy_prepare=Button('Hot Folder vorbereiten');self.abbyy_prepare.clicked.connect(window.tool_updates.prepare_abbyy)
+        self.abbyy_prepare=Button(ComponentTableTexts.tr("Prepare Hot Folder"));self.abbyy_prepare.clicked.connect(window.tool_updates.prepare_abbyy)
         yield
-        self.abbyy_start=Button('Hot Folder öffnen');self.abbyy_start.clicked.connect(window.tool_updates.start_hotfolder)
+        self.abbyy_start=Button(ComponentTableTexts.tr("Open Hot Folder"));self.abbyy_start.clicked.connect(window.tool_updates.start_hotfolder)
         yield
         self.primary_action=Button();self.primary_action.set_primary(True)
         yield
@@ -315,7 +272,7 @@ class ComponentTable(QWidget):
         if not self.management:
             return self.program_keys
         dictionary = self.window._runtime.dictionary
-        return ['group:Programme', *self.program_keys, 'group:Wörterbücher', 'dictionary', 'office-dictionaries',
+        return ['group:programs', *self.program_keys, 'group:dictionaries', 'dictionary', 'office-dictionaries',
                 *(f'wikdict:{code}' for code in dictionary.translation_languages()), *SPELLING_KEYS]
 
     def current_key(self):
@@ -331,19 +288,18 @@ class ComponentTable(QWidget):
         if key in SPELLING_KEYS:
             return spelling_row(key, dictionary, self.wordlist_flow())
         if key == 'dictionary':
-            status = dictionary.state()
-            if status == 'Bereit' and key in dictionary.dictionary_updates:
-                status = 'Update verfügbar'
+            status = _THESAURUS_STATES.get(dictionary.state(), 'not_loaded')
+            if status == 'ready' and key in dictionary.dictionary_updates:
+                status = 'update'
             return ['OpenThesaurus', dictionary.status(), dictionary.available_status(), status]
         if key == 'office-dictionaries':
             _, synonyms = office_languages(dictionary)
-            count = len(synonyms)
-            return ['Synonyme aus LibreOffice', '1 Sprache' if count == 1 else f'{count} Sprachen', 'über LibreOffice',
-                    'Bereit' if synonyms else 'Nicht gefunden']
+            return [ComponentTableTexts.tr("Synonyms from LibreOffice"), ComponentTableTexts.tr("%n language(s)", '', len(synonyms)), ComponentTableTexts.tr("via LibreOffice"),
+                    'ready' if synonyms else 'not_found']
         code = key.partition(':')[2]
         loaded = code in dictionary.wikdict_status
-        status = ('Wird bearbeitet' if code in dictionary.wikdict_loading else 'Update verfügbar'
-                  if code in dictionary.dictionary_updates else 'Geladen' if loaded else 'Nicht geladen')
+        status = ('busy' if code in dictionary.wikdict_loading else 'update'
+                  if code in dictionary.dictionary_updates else 'loaded' if loaded else 'not_loaded')
         info = dictionary.wikdict_details.get(code)
         installed = max(source_versions(info[2]).values(), default='') if info else ''
         return ['WikDict ' + pair_name(code), date_label(installed),
@@ -363,7 +319,7 @@ class ComponentTable(QWidget):
                 return
             from .message_dialog import MessageBox
             name = self.dictionary_row(key)[0]
-            if MessageBox.question(self, 'Wörterbuch entfernen', name + ' entfernen?',
+            if MessageBox.question(self, ComponentTableTexts.tr("Remove dictionary"), ComponentTableTexts.tr("Remove %1?").replace('%1', name),
                                    MessageBox.StandardButton.Yes | MessageBox.StandardButton.No,
                                    MessageBox.StandardButton.No) != MessageBox.StandardButton.Yes:
                 return
@@ -443,35 +399,32 @@ class ComponentTable(QWidget):
         for row,key in enumerate(self.keys):
             if key.startswith('group:'):
                 if self.table.item(row, 0) is None:
-                    self.table.set_group_row(row, key.partition(':')[2])
+                    self.table.set_group_row(row, ComponentTableTexts.tr("Programs") if key == 'group:programs' else ComponentTableTexts.tr("Dictionaries"))
                 continue
             dictionary_item = key in {'dictionary', 'office-dictionaries', *SPELLING_KEYS} or key.startswith('wikdict:')
             if key=='synology':
-                values=['Document Search for Synology',__version__,'Entwicklungszweig (Updates nur für main)' if w.update_state=='branch' or self.development_branch and not w.available_version else w.available_version or (__version__ if w.update_state=='current' else 'Unbekannt'),
-                    {'available':'Update verfügbar','current':'Aktuell','private':'Zugriff fehlt','offline':'Nicht prüfbar',
-                     'no_release':'Kein Release','incomplete':'Nicht prüfbar','timeout':'Zeitlimit','rate_limited':'Abfragelimit',
-                     'modified':'Lokale Änderungen','branch':'Anderer Zweig','upstream':'Anderer Upstream','locked':'Gesperrt'}.get(w.update_state,'Nicht geprüft')]
+                values=['Document Search for Synology',__version__,development_branch_text() if w.update_state=='branch' or self.development_branch and not w.available_version else w.available_version or (__version__ if w.update_state=='current' else ComponentTableTexts.tr("Unknown")),
+                    '']
                 enabled=w.update_state=='available' and w.update_id is None and not w.tool_updates.installing and not any(t.kind=='installer_download' for t in w.jobs.values())
-                caption='Aktualisieren'
+                caption=ComponentTableTexts.tr("Update")
                 level,values[3]=application_state(w.update_state,w.update_id is not None)
             elif dictionary_item:
                 values = self.dictionary_row(key)
-                level = {'Bereit':'ready','Geladen':'ready','Update verfügbar':'warning',
-                         'Wird bearbeitet':'checking','Wird geprüft':'checking','Fehler':'error',
-                         'Wird eingerichtet':'checking','Nicht gefunden':'error'}.get(values[3], 'neutral')
+                level = dictionary_level(values[3])
+                values[3] = dictionary_state_text(values[3])
             else:
                 state=w.tool_updates.states[key]
                 from .theme import component_state,color
                 level,caption_state=component_state(state,active=key in w.tool_updates.active)
-                if key=='abbyy' and state.installed and state.version and any(not task.valid for task in w.tool_updates.abbyy_tasks):level,caption_state='warning','Bereit · Aufgabe mit Fehler'
-                values=[NAMES[key],state.version or ('Nicht installiert' if state.installed is False else 'Unbekannt'),state.available or 'Unbekannt',caption_state]
+                if key=='abbyy' and state.installed and state.version and any(not task.valid for task in w.tool_updates.abbyy_tasks):level,caption_state='warning',ComponentTableTexts.tr("Ready · task with error")
+                values=[NAMES[key],state.version or (ComponentTableTexts.tr("Not installed") if state.installed is False else ComponentTableTexts.tr("Unknown")),state.available or ComponentTableTexts.tr("Unknown"),caption_state]
                 active=w.tool_updates.active.get(key);context=w.tool_updates.contexts.get(active)
-                caption=('Weitere Schritte stoppen' if context and context[1] in {'install','remove'} else 'Abbrechen') if active else state.action or 'Prüfen'
+                caption=(ComponentTableTexts.tr("Stop further steps") if context and context[1] in {'install','remove'} else ComponentTableTexts.tr("Cancel")) if active else action_text(state) or ComponentTableTexts.tr("Check")
                 enabled=True
             for column,value in enumerate(values):
                 item=self.table.item(row,column)
                 if item is None or item.text()!=value:self.table.setItem(row,column,QTableWidgetItem(value))
-            self.table.item(row,0).setToolTip(PURPOSES.get(key,'Document Search for Synology aktualisieren'))
+            self.table.item(row,0).setToolTip(PURPOSES[key]() if key in PURPOSES else ComponentTableTexts.tr("Update %1").replace('%1', 'Document Search for Synology'))
             if dictionary_item:
                 self.table.item(row,3).setData(STATE_ROLE,level)
                 self.table.item(row,0).setToolTip(values[0])
@@ -479,13 +432,13 @@ class ComponentTable(QWidget):
                 from .theme import STATE_ROLE
                 self.table.item(row,3).setData(STATE_ROLE,level)
                 self.table.item(row,3).setForeground(QBrush(color(self,level)))
-                self.table.item(row,3).setToolTip(state.message or state.status)
+                self.table.item(row,3).setToolTip(message_text(state.message) or status_text(state))
             elif self.management:
                 self.table.item(row,3).setData(STATE_ROLE,level)
                 self.table.item(row,3).setForeground(QBrush(color(self,level)))
                 self.table.item(row,3).setToolTip(w.update_message)
             if not self.management:
-                item=QTableWidgetItem(caption);item.setFlags(Qt.ItemFlag.ItemIsSelectable|(Qt.ItemFlag.ItemIsEnabled if enabled and self.interactive_actions else Qt.ItemFlag.NoItemFlags));item.setToolTip('Programm, Version und Installationsquelle prüfen. Keine Installation.' if caption=='Prüfen' else caption);self.table.setItem(row,4,item)
+                item=QTableWidgetItem(caption);item.setFlags(Qt.ItemFlag.ItemIsSelectable|(Qt.ItemFlag.ItemIsEnabled if enabled and self.interactive_actions else Qt.ItemFlag.NoItemFlags));item.setToolTip(ComponentTableTexts.tr("Check program, version and installation source. No installation.") if caption==ComponentTableTexts.tr("Check") else caption);self.table.setItem(row,4,item)
                 self.table.column_layout().fixed[4]=max(self.table.column_layout().fixed.get(4,0),ActionDelegate.width_for(self.table,caption))
         if selected in self.keys and self.current_key() != selected:
             self.table.setCurrentCell(self.keys.index(selected), 0)
@@ -496,7 +449,7 @@ class ComponentTable(QWidget):
     def refresh_details(self):
         w=self.window
         key=self.current_key()
-        message=getattr(w.tool_updates.states.get(key),'message','');self.log_error.setVisible(key=='ghostscript' and any(word in message for word in ('Signatur','Setup','Download','Ghostscript –')))
+        message=getattr(w.tool_updates.states.get(key),'message','');self.log_error.setVisible(key=='ghostscript' and log_worthy(message))
         for button in (self.function,self.models,self.remove,self.manual):button.setVisible(bool(key and key!='synology'))
         self.abbyy_prepare.hide();self.abbyy_start.setVisible(key=='abbyy');self.abbyy_tasks.setVisible(key=='abbyy')
         if not key:self.details.clear();self.primary_action.hide();return
@@ -509,35 +462,42 @@ class ComponentTable(QWidget):
         if key=='synology':self.details.setText(self.window.update_message);return
         state=self.window.tool_updates.states[key]
         active=key in self.window.tool_updates.active
-        self.function.setVisible(True);set_enabled(self.function, not active, 'Die Komponente wird gerade geprüft oder geändert.')
-        self.models.setVisible(key in {'tesseract','ocrmypdf','paddleocr'});set_enabled(self.models, not active, 'Die Komponente wird gerade geprüft oder geändert.')
-        self.remove.setVisible(state.installed is True);set_enabled(self.remove, not active, 'Die Komponente wird gerade geprüft oder geändert.')
-        self.remove.setText('Windows-Programmverwaltung öffnen' if key=='abbyy' or not has_source(state,'winget_bound','isolated_runtime','uv','uv_pinned') else 'Deinstallieren')
+        self.function.setVisible(True);set_enabled(self.function, not active, ComponentTableTexts.tr("The component is being checked or changed."))
+        self.models.setVisible(key in {'tesseract','ocrmypdf','paddleocr'});set_enabled(self.models, not active, ComponentTableTexts.tr("The component is being checked or changed."))
+        self.remove.setVisible(state.installed is True);set_enabled(self.remove, not active, ComponentTableTexts.tr("The component is being checked or changed."))
+        self.remove.setText(ComponentTableTexts.tr("Open Windows program management") if key=='abbyy' or not has_source(state,'winget_bound','isolated_runtime','uv','uv_pinned') else ComponentTableTexts.tr("Uninstall"))
+        unknown=ComponentTableTexts.tr("Unknown");unrecognized=ComponentTableTexts.tr("Not detected");unconfirmed=ComponentTableTexts.tr("Not confirmed")
+        def line(label,value):return ComponentTableTexts.tr("%1: %2").replace('%1',label).replace('%2',value)
+        message=message_text(state.message)
         if key=='abbyy':
-            self.details.setHtml('<p>'+html.escape(state.message).replace('\n','<br>')+'</p><h3>ABBYY FineReader</h3><p>Vorhandene Aufgabe ausdrücklich verwenden oder FineReader manuell öffnen.</p><p>Version: '+html.escape(state.version or 'Unbekannt')+'<br>Programmpfad: '+html.escape(state.path or 'Nicht erkannt')+'</p>')
+            self.details.setHtml('<p>'+html.escape(message).replace('\n','<br>')+'</p><h3>ABBYY FineReader</h3><p>'
+                                 +html.escape(ComponentTableTexts.tr("Use an existing task explicitly or open FineReader manually."))+'</p><p>'
+                                 +html.escape(line(ComponentTableTexts.tr("Version"),state.version or unknown))+'<br>'
+                                 +html.escape(line(ComponentTableTexts.tr("Program path"),state.path or unrecognized))+'</p>')
             QTimer.singleShot(0,self.ensure_minimums);return
-        checked='Noch nicht geprüft'
+        checked=ComponentTableTexts.tr("Not checked yet")
         if state.checked_at:
             try:checked=datetime.fromisoformat(state.checked_at).astimezone().strftime('%d.%m.%Y %H:%M')
-            except ValueError:checked='Unbekannt'
-        lines=['Aufgabe: '+PURPOSES[key],'Installationsstatus: '+component_status(state),'Installierte Version: '+(state.version or 'Unbekannt'),
-               'Verfügbare Version: '+(state.available or 'Unbekannt'),'Gefundener Programmpfad: '+(state.path or 'Nicht erkannt'),
-               'Herkunft und Installation: '+(state.source or 'Unbekannt'),'Letzte Funktionsprüfung: '+('Bestanden' if state.functional else 'Nicht bestätigt'),
-               'Prüfzeitpunkt: '+checked]
+            except ValueError:checked=unknown
+        source=source_text(state) or unknown
+        lines=[line(ComponentTableTexts.tr("Task"),PURPOSES[key]()),line(ComponentTableTexts.tr("Installation status"),component_status(state)),line(ComponentTableTexts.tr("Installed version"),state.version or unknown),
+               line(ComponentTableTexts.tr("Available version"),state.available or unknown),line(ComponentTableTexts.tr("Program path found"),state.path or unrecognized),
+               line(ComponentTableTexts.tr("Origin and installation"),source),line(ComponentTableTexts.tr("Last function check"),ComponentTableTexts.tr("Passed") if state.functional else unconfirmed),
+               line(ComponentTableTexts.tr("Checked at"),checked)]
         if key in {'tesseract','ocrmypdf','paddleocr'}:
             from ..ocr.languages import languages
             engine='tesseract' if key=='ocrmypdf' else key
             entries=languages(engine,w.tool_updates.states,w.config.ocr_languages)
-            lines+=['Unterstützte Sprachen: '+', '.join(x.name for x in entries if x.supported),
-                    'Installierte Sprachmodelle: '+(', '.join(x.name for x in entries if x.installed) or 'Nicht bestätigt'),
-                    'Gewählte Sprachen mit offener Funktionsprüfung: '+(', '.join(x.name for x in entries if x.code in w.config.ocr_languages.split('+') and not x.ready) or 'Keine')]
-        lines.extend(label+': '+value for label,value in state.checks)
+            lines+=[line(ComponentTableTexts.tr("Supported languages"),', '.join(x.name for x in entries if x.supported)),
+                    line(ComponentTableTexts.tr("Installed language models"),', '.join(x.name for x in entries if x.installed) or unconfirmed),
+                    line(ComponentTableTexts.tr("Chosen languages with a pending function check"),', '.join(x.name for x in entries if x.code in w.config.ocr_languages.split('+') and not x.ready) or ComponentTableTexts.tr("None"))]
+        lines.extend(line(*check_text(label,value)) for label,value in state.checks)
         if state.function_checked_at:
             try:function_time=datetime.fromisoformat(state.function_checked_at).astimezone().strftime('%d.%m.%Y %H:%M')
-            except (ValueError,TypeError):function_time='Unbekannt'
-        else:function_time='Unbekannt'
-        lines.append(state.message)
-        groups=(('Allgemeine Informationen',lines[:4]+[lines[5]]),('Funktionsstatus',[lines[6],'Zeitpunkt der Funktionsprüfung: '+function_time,lines[7],state.message]),('Technische Details',[lines[4],'Installationsquelle: '+(state.source or 'Unbekannt')]+lines[8:-1]))
+            except (ValueError,TypeError):function_time=unknown
+        else:function_time=unknown
+        lines.append(message)
+        groups=((ComponentTableTexts.tr("General information"),lines[:4]+[lines[5]]),(ComponentTableTexts.tr("Function status"),[lines[6],line(ComponentTableTexts.tr("Time of the function check"),function_time),lines[7],message]),(ComponentTableTexts.tr("Technical details"),[lines[4],line(ComponentTableTexts.tr("Installation source"),source)]+lines[8:-1]))
         self.details.setHtml(''.join('<h3>'+title+'</h3>'+'<p>'+ '<br>'.join(html.escape(line) for line in content)+'</p>' for title,content in groups))
         QTimer.singleShot(0,self.ensure_minimums)
 
@@ -557,43 +517,46 @@ class ComponentTable(QWidget):
             from ..updates import ROOT
             state=self.window.update_state
             level,caption=application_state(state,self.window.update_id is not None)
-            self.details.present({'Version':__version__,'Zustand':caption,'Herkunft':'GitHub · MIT','Größe':'–','Pfad':str(ROOT),'Funktionsprüfung':'Anwendung gestartet · Version '+__version__,'Meldung':self.window.update_message or ('Entwicklungszweig (Updates nur für main)' if state=='branch' or self.development_branch else '')})
+            self.details.present({'version':__version__,'state':caption,'origin':'GitHub · MIT','size':'–','path':str(ROOT),'function':ComponentTableTexts.tr("Application started · version %1").replace('%1',__version__),'message':self.window.update_message or (development_branch_text() if state=='branch' or self.development_branch else '')})
             self.detail_state.set_state(level,caption)
-            self.change_text.setPlainText(getattr(self.window,'update_notes','') or 'Änderungshinweise werden von GitHub geladen.')
-            self.primary_action.setText('Update installieren und neu starten')
-            set_enabled(self.primary_action,state=='available' and self.window.update_id is None,'Kein bestätigtes Update verfügbar.')
+            self.change_text.setPlainText(getattr(self.window,'update_notes','') or ComponentTableTexts.tr("Loading change notes from GitHub."))
+            self.primary_action.setText(ComponentTableTexts.tr("Install update and restart"))
+            set_enabled(self.primary_action,state=='available' and self.window.update_id is None,ComponentTableTexts.tr("No confirmed update available."))
             return
         state=self.window.tool_updates.states[key];active=key in self.window.tool_updates.active
         from ..installation_scope import application_scope,scope_text
         scope=state.scope or (application_scope() if state.installed is False else 'user' if key in {'paddleocr','ocrmypdf'} else '')
         level,caption=component_state(state,active=active)
-        if key=='abbyy' and state.installed and state.version and any(not task.valid for task in self.window.tool_updates.abbyy_tasks):level,caption='warning','Bereit · Aufgabe mit Fehler'
+        if key=='abbyy' and state.installed and state.version and any(not task.valid for task in self.window.tool_updates.abbyy_tasks):level,caption='warning',ComponentTableTexts.tr("Ready · task with error")
         state_label(self.detail_state,level,caption)
         checked=state.function_checked_at or state.checked_at
-        try:checked=datetime.fromisoformat(checked).astimezone().strftime('%d.%m.%Y %H:%M') if checked else 'Noch nicht geprüft'
-        except ValueError:checked='Noch nicht geprüft'
-        self.details.present({'Version':state.version or 'Nicht erkannt','Zustand':state.status if active else caption,'Meldung':state.message,'_error':level=='error',
-            'Fortschritt':state.status if active and any(word in state.status.casefold() for word in ('herunterladen','signatur','installieren','funktionsprüfung','release prüfen')) else '',
-            'Herkunft':(state.source or 'Nicht bestätigt') + ' · ' + PROGRAM_LICENSES[key],
-            'Größe':self.file_size_for(key, (state.path,) if state.path else ()),'Pfad':state.path or '–',
-            'Funktionsprüfung':('Bestanden' if state.functional or key=='abbyy' and state.validated else 'Nicht bestätigt')+' · '+checked})
-        self.details.setToolTip(state.message or '')
+        try:checked=datetime.fromisoformat(checked).astimezone().strftime('%d.%m.%Y %H:%M') if checked else ComponentTableTexts.tr("Not checked yet")
+        except ValueError:checked=ComponentTableTexts.tr("Not checked yet")
+        from .theme import job_progress
+        progress=active and job_progress(state)
+        message=message_text(state.message)
+        self.details.present({'version':state.version or ComponentTableTexts.tr("Not detected"),'state':status_text(state) if active else caption,'message':message,'_error':level=='error',
+            'progress':status_text(state) if progress else '','fraction':download_fraction(state.status) if progress else None,
+            'origin':(source_text(state) or ComponentTableTexts.tr("Not confirmed")) + ' · ' + program_license(key),
+            'size':self.file_size_for(key, (state.path,) if state.path else ()),'path':state.path or '–',
+            'function':(ComponentTableTexts.tr("Passed") if state.functional or key=='abbyy' and state.validated else ComponentTableTexts.tr("Not confirmed"))+' · '+checked})
+        self.details.setToolTip(message)
         links={'libreoffice':'https://www.libreoffice.org/download/release-notes/',
             'tesseract':'https://github.com/tesseract-ocr/tesseract/releases','ocrmypdf':'https://github.com/ocrmypdf/OCRmyPDF/releases',
             'paddleocr':'https://github.com/PaddlePaddle/PaddleOCR/releases','ghostscript':'https://ghostscript.com/news.html','abbyy':'https://pdf.abbyy.com/finereader-pdf/'}
         from .theme import rich_text
-        self.change_text.setHtml('<a href="'+links[key]+'">Versionshinweise beim Hersteller</a>')
+        self.change_text.setHtml('<a href="'+links[key]+'">'+html.escape(ComponentTableTexts.tr("Release notes from the vendor"))+'</a>')
         context=self.window.tool_updates.contexts.get(self.window.tool_updates.active.get(key))
         stopping=bool(context and context[1] in {'install','remove'})
-        self.primary_action.setText(('Weitere Schritte stoppen' if stopping else 'Abbrechen') if active else state.action or 'Aktualisieren')
-        set_enabled(self.primary_action,active or bool(state.action),'Keine bestätigte Aktualisierung verfügbar.')
+        self.primary_action.setText((ComponentTableTexts.tr("Stop further steps") if stopping else ComponentTableTexts.tr("Cancel")) if active else action_text(state) or ComponentTableTexts.tr("Update"))
+        set_enabled(self.primary_action,active or bool(state.action),ComponentTableTexts.tr("No confirmed program update available."))
         self.function.setVisible(True)
-        set_enabled(self.function,not active and state.installed is True,'Zuerst das Programm zuordnen oder installieren und laufende Prüfungen abwarten.')
+        set_enabled(self.function,not active and state.installed is True,ComponentTableTexts.tr("First assign or install the program and wait for running checks."))
         self.models.setVisible(key in {'tesseract','paddleocr'})
-        self.models.setText('Sprachpakete verwalten …' if key=='paddleocr' else 'Sprachen verwalten …')
-        set_enabled(self.models,not active,'Eine Prüfung oder Einrichtung läuft.')
-        self.remove.setVisible(state.installed is True);self.remove.setText('Entfernen …')
-        set_enabled(self.remove,not active,'Eine Prüfung oder Einrichtung läuft.')
+        self.models.setText(ComponentTableTexts.tr("Manage language packs …") if key=='paddleocr' else ComponentTableTexts.tr("Manage languages …"))
+        set_enabled(self.models,not active,ComponentTableTexts.tr("A check or setup is running."))
+        self.remove.setVisible(state.installed is True);self.remove.setText(ComponentTableTexts.tr("Remove …"))
+        set_enabled(self.remove,not active,ComponentTableTexts.tr("A check or setup is running."))
         self.manual.setVisible(key!='ghostscript')
         QTimer.singleShot(0,self.ensure_minimums)
 
@@ -640,17 +603,17 @@ class ComponentTable(QWidget):
             self.remove.hide()
             names, synonyms = office_languages(dictionary)
             sections = []
-            for title, codes in (('Synonyme', synonyms), ('nur Rechtschreibung', names.keys() - synonyms)):
+            for title, codes in ((ComponentTableTexts.tr("Synonyms"), synonyms), (ComponentTableTexts.tr("spelling only"), names.keys() - synonyms)):
                 languages = sorted((f'{language_name(code)} ({", ".join(names[code])})' for code in codes))
                 sections.append(title + '\n' + ('\n'.join(languages) or '–'))
             files = tuple(str(path) for item in dictionary.mythes + dictionary.spelling
                           for field in ('data', 'index', 'dictionary', 'affix') if (path := getattr(item, field, None)))
             directories = sorted({str(Path(path).parent) for path in files})
-            self.details.present({'Version': values[1], 'Zustand': values[3],
-                                  'Herkunft': 'LibreOffice · Lizenzen je Sprachpaket',
-                                  'Größe': self.file_size_for(key, files), 'Pfad': '\n'.join(directories) or '–',
-                                  'Meldung': '\n\n'.join((*sections, OFFICE_NOTE))})
-            self.detail_state.set_state('ready' if synonyms else 'neutral', values[3])
+            self.details.present({'version': values[1], 'state': dictionary_state_text(values[3]),
+                                  'origin': ComponentTableTexts.tr("LibreOffice · licenses per language pack"),
+                                  'size': self.file_size_for(key, files), 'path': '\n'.join(directories) or '–',
+                                  'message': '\n\n'.join((*sections, OFFICE_NOTE))})
+            self.detail_state.set_state('ready' if synonyms else 'neutral', dictionary_state_text(values[3]))
             return
         code = key.partition(':')[2]
         if key == 'dictionary':
@@ -663,15 +626,16 @@ class ComponentTable(QWidget):
             path = dictionary.wikdict.path(code)
             _, source, message, size = dictionary.wikdict_details.get(code, ('', LICENSE, '', 0))
         self.primary_action.show()
-        self.primary_action.setText('Aktualisieren' if loaded else 'Laden')
-        set_enabled(self.primary_action, not busy, 'Dieses Wörterbuch wird bereits bearbeitet.')
+        self.primary_action.setText(ComponentTableTexts.tr("Update") if loaded else ComponentTableTexts.tr("Load"))
+        set_enabled(self.primary_action, not busy, ComponentTableTexts.tr("This dictionary is already being processed."))
         self.remove.setVisible(loaded)
-        self.remove.setText('Entfernen …')
-        set_enabled(self.remove, not busy, 'Dieses Wörterbuch wird bereits bearbeitet.')
-        self.details.present({'Version': values[1], 'Zustand': values[3], 'Herkunft': source,
-                              'Größe': size_label(size), 'Pfad': str(path), 'Meldung': message})
-        self.detail_state.set_state('checking' if busy else 'warning' if values[3] == 'Update verfügbar'
-                                    else 'ready' if loaded else 'neutral', values[3])
+        self.remove.setText(ComponentTableTexts.tr("Remove …"))
+        set_enabled(self.remove, not busy, ComponentTableTexts.tr("This dictionary is already being processed."))
+        text = dictionary_state_text(values[3])
+        self.details.present({'version': values[1], 'state': text, 'origin': source,
+                              'size': size_label(size), 'path': str(path), 'message': message})
+        self.detail_state.set_state('checking' if busy else 'warning' if values[3] == 'update'
+                                    else 'ready' if loaded else 'neutral', text)
 
     def wordlist_flow(self):
         part = getattr(self.window, 'search_flow_part', None)
@@ -691,8 +655,8 @@ class ComponentTable(QWidget):
         self.change_notes.hide()
         for button in (self.function, self.models, self.manual, self.remove):
             button.hide()
-        level = {'Bereit': 'ready', 'Wird eingerichtet': 'checking', 'Fehler': 'error',
-                 'Nicht gefunden': 'error'}.get(values[3], 'neutral')
+        level = dictionary_level(values[3])
+        text = dictionary_state_text(values[3])
         if key == 'hunspell':
             ready, version, message = hunspell.library_state()
             import os
@@ -700,20 +664,23 @@ class ComponentTable(QWidget):
             folder = hunspell.bundled_folder() if bundled else ''
             files = tuple(str(folder / name) for name in hunspell.WINDOWS_DLLS) if bundled else ()
             self.primary_action.hide()
-            self.details.present({'Version': version or '–', 'Zustand': values[3],
-                                  'Herkunft': (HUNSPELL_ORIGIN if bundled else 'System (libhunspell 1.7)') + ' · ' + HUNSPELL_LICENSE,
-                                  'Größe': self.file_size_for(key, files) if files else '–',
-                                  'Pfad': str(folder) if bundled else '–', 'Meldung': message, '_error': not ready})
-            self.detail_state.set_state(level, values[3])
+            origin = (ComponentTableTexts.tr("%1 (bundled)").replace('%1', HUNSPELL_BUILD) if bundled
+                      else ComponentTableTexts.tr("System (%1)").replace('%1', 'libhunspell 1.7'))
+            self.details.present({'version': version or '–', 'state': text,
+                                  'origin': origin + ' · ' + hunspell_license(),
+                                  'size': self.file_size_for(key, files) if files else '–',
+                                  'path': str(folder) if bundled else '–', 'message': message, '_error': not ready})
+            self.detail_state.set_state(level, text)
             return
         flow = self.wordlist_flow()
         states = getattr(dictionary, 'wordlist_states', {}) or {}
         table = self.wordlist_table
         table.setRowCount(len(states))
         for row, (code, state) in enumerate(states.items()):
-            name = language_name(state['sprache']) + (' (volle Liste)' if state.get('voll') else '')
+            name = (ComponentTableTexts.tr("%1 (full list)").replace('%1', language_name(state['sprache'])) if state.get('voll')
+                    else language_name(state['sprache']))
             loaded = wordlists.list_ready(wordlist_base_of(dictionary)[0], code) if code in wordlists.SOURCES else False
-            cells = [name, 'geladen' if loaded else '–', wordlist_state_text(state)]
+            cells = [name, ComponentTableTexts.tr("loaded") if loaded else '–', wordlist_state_text(state)]
             for column, text in enumerate(cells):
                 item = table.item(row, column)
                 if item is None or item.text() != text:
@@ -729,13 +696,13 @@ class ComponentTable(QWidget):
         retry = any(state['zustand'] in ('fehler', 'wartet') for state in states.values()) and not (
             flow is not None and flow.wordlist_setup() is not None and flow.wordlist_setup().running())
         self.primary_action.setVisible(retry)
-        self.primary_action.setText('Erneut versuchen')
-        set_enabled(self.primary_action, retry, 'Der Aufbau läuft.')
-        self.details.present({'Version': values[1], 'Zustand': values[3],
-                              'Herkunft': 'FrequencyWords 2018 (Hermit Dave) · ' + wordlists.LICENSE_NAME,
-                              'Größe': size_label(size), 'Pfad': str(base), 'Meldung': '\n'.join(errors),
+        self.primary_action.setText(ComponentTableTexts.tr("Try again"))
+        set_enabled(self.primary_action, retry, ComponentTableTexts.tr("The build is running."))
+        self.details.present({'version': values[1], 'state': text,
+                              'origin': 'FrequencyWords 2018 (Hermit Dave) · ' + wordlists.LICENSE_NAME,
+                              'size': size_label(size), 'path': str(base), 'message': '\n'.join(errors),
                               '_error': level == 'error'})
-        self.detail_state.set_state(level, values[3])
+        self.detail_state.set_state(level, text)
 
     def ensure_minimums(self):
         if not self.isVisible():return

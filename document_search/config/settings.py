@@ -7,6 +7,8 @@ import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError
 from ..drive.paths import PathMapping
 from ..api.transport import normalize_url
@@ -170,6 +172,10 @@ def _cache_rules(settings):
     if 'download_cache_mb' in settings and settings.get('download_cache_unit') != 'MB':
         maximum = round(maximum * 1024**2 / MEGABYTE)
     return {'download_keep_days': 1 if days == 0 else days, 'download_cache_mb': maximum}
+
+
+class ConfigTexts(QObject):
+    pass
 
 
 @dataclass(frozen=True)
@@ -590,7 +596,7 @@ class Config:
     def require_connection(self):
         if not self.dsm_url or not self.username:
             raise ConfigurationError(
-                "In den Einstellungen zuerst DSM-Adresse und Benutzername eintragen."
+                lambda: ConfigTexts.tr("Enter the DSM address and user name in the settings first.")
             )
 
     def to_settings(self):

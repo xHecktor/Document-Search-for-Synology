@@ -1,6 +1,7 @@
 import io,json,tempfile,threading,unittest,zipfile,hashlib
 from pathlib import Path
 from unittest.mock import patch
+from document_search.tool_messages import message_text
 from dataclasses import replace
 from document_search.search.related_terms import Thesaurus
 from document_search.config.settings import Config
@@ -31,7 +32,7 @@ class SignatureTests(unittest.TestCase):
     runner=lambda *args,**kwargs:(0,json.dumps({'Status':status,'Subject':subject}))
     if valid:self.assertEqual(verify_signature(path,threading.Event(),runner),hashlib.sha256(path.read_bytes()).hexdigest())
     else:
-     with self.assertRaisesRegex(ConfigurationError,'Signatur'):verify_signature(path,threading.Event(),runner)
+     with self.assertRaisesRegex(ConfigurationError,'signature'):verify_signature(path,threading.Event(),runner)
  def test_signed_official_setup_runs_silently_and_self_tests(self):
   from document_search.ghostscript_tool import GhostscriptProvider
   from document_search.external_tools import ToolInfo
@@ -42,4 +43,4 @@ class SignatureTests(unittest.TestCase):
   missing=ToolInfo('ghostscript',installed=False,action='Installieren');installed=ToolInfo('ghostscript',installed=True,version='10.6.0',path='gswin64c.exe',validated=True)
   with patch.object(provider,'probe',side_effect=[missing,installed]),patch.object(provider,'self_test') as proof:
    plan=provider.prepare(event);result=provider.execute(plan,event)
-   self.assertIn('AGPL',plan.explanation);self.assertEqual(calls[0][-1],'/S');proof.assert_called_once_with('gswin64c.exe',event);self.assertTrue(result.functional)
+   self.assertIn('AGPL',message_text(plan.explanation));self.assertEqual(calls[0][-1],'/S');proof.assert_called_once_with('gswin64c.exe',event);self.assertTrue(result.functional)

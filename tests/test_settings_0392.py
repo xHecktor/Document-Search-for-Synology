@@ -23,7 +23,7 @@ class SettingsTests(unittest.TestCase):
    dialog.tabs.set_page('processing');tasks=dialog.processing_tasks
    self.assertEqual([row.label for row in tasks.form.visible_rows],['Input','Output','Schedule','Subfolders','Splitting','Format','Output name','OCR languages','Image compression','Quota','Read'])
    self.assertEqual(tasks.table.item(0,2).checkState(),Qt.CheckState.Checked);self.assertEqual(tasks.table.item(1,2).checkState(),Qt.CheckState.Unchecked)
-   self.assertEqual(tasks.table.item(1,2).toolTip(),'Als Standard verwenden')
+   self.assertEqual(tasks.table.item(1,2).toolTip(),'Use as default')
    tasks.clicked(1,2);self.app.processEvents();dialog.abbyy_page_reserve.setValue(4000);tasks.show_task(0);self.app.processEvents()
    self.assertEqual(dialog.abbyy_page_reserve.value(),4000);self.assertTrue(dialog.abbyy_page_reserve.isVisibleTo(dialog))
    self.assertEqual(dialog.external_ocr_result_directory.placeholderText(),'Wie Übergabeordner')

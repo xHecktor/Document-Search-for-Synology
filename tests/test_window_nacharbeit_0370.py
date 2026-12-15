@@ -27,11 +27,11 @@ class WindowTests(unittest.TestCase):
         window,dialog=self.settings()
         for index in range(dialog.tabs.count()):
             dialog.tabs.setCurrentIndex(index);self.app.processEvents()
-            self.assertEqual(dialog.changed_notice.text(),'Keine ungespeicherten Änderungen.')
+            self.assertEqual(dialog.changed_notice.text(),'No unsaved changes.')
             self.assertFalse(dialog.save_button.isEnabled())
         original=dialog.history_limit.value();dialog.history_limit.setValue(original+1)
-        self.assertTrue(dialog.save_button.isEnabled());self.assertEqual(dialog.changed_notice.text(),'Ungespeicherte Änderungen')
-        dialog.history_limit.setValue(original);self.assertFalse(dialog.save_button.isEnabled());self.assertEqual(dialog.changed_notice.text(),'Keine ungespeicherten Änderungen.')
+        self.assertTrue(dialog.save_button.isEnabled());self.assertEqual(dialog.changed_notice.text(),'Unsaved changes')
+        dialog.history_limit.setValue(original);self.assertFalse(dialog.save_button.isEnabled());self.assertEqual(dialog.changed_notice.text(),'No unsaved changes.')
     def test_diagnosis_has_three_sections_and_connection_session_labels(self):
         from document_search.ui.kit import Section
         window,dialog=self.settings();dialog.tabs.set_page('diagnosis');self.app.processEvents()

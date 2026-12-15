@@ -9,6 +9,7 @@ import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock,patch
+from document_search.tool_states import has_status
 
 from document_search.component_lifecycle import prepare_removal,execute_removal,remember_install,owned_uv,owned_paddle
 from document_search.config.settings import Config
@@ -43,7 +44,7 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(plan.method,'winget');self.assertIn('--exact',plan.command)
         self.assertNotIn('UninstallString',plan.command)
         result=execute_removal(self.provider,plan,self.event)
-        self.assertFalse(result.installed);self.assertEqual(result.status,'Deinstalliert')
+        self.assertFalse(result.installed);self.assertTrue(has_status(result,'uninstalled'))
         self.assertTrue(self.calls[0][1]['foreign_setup']);self.assertEqual(len(self.calls),1)
 
     def test_failed_cancelled_or_still_installed_is_never_success(self):
@@ -51,7 +52,7 @@ class LifecycleTests(unittest.TestCase):
             with self.subTest(code=code,abort=abort,remove=remove):
                 self.path.write_bytes(b'synthetic');self.event.clear();self.code=code;self.abort=abort;self.remove=remove
                 result=execute_removal(self.provider,prepare_removal(self.provider,self.event),self.event)
-                self.assertNotEqual(result.status,'Deinstalliert');self.assertFalse(result.functional)
+                self.assertFalse(has_status(result,'uninstalled'));self.assertFalse(result.functional)
 
     def test_changed_identity_and_busy_tool_prevent_uninstaller(self):
         plan=prepare_removal(self.provider,self.event)
@@ -152,5 +153,5 @@ class LifecycleTests(unittest.TestCase):
         active=provider.active_root();self.assertNotEqual(old,active)
         provider.config=replace(provider.config,paddle_runtime=str(old))
         result=execute_removal(provider,prepare_removal(provider,self.event),self.event)
-        self.assertTrue(result.installed);self.assertIn('weitere erkannt',result.status)
+        self.assertTrue(result.installed);self.assertTrue(has_status(result,'runtime_removed_other'))
         self.assertEqual(result.settings,(('paddle_runtime',''),));self.assertFalse(old.exists());self.assertTrue(active.exists())

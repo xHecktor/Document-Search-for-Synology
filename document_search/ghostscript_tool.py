@@ -4,6 +4,8 @@ import re
 
 from .external_tools import ToolInfo,ToolPlan,stamp,version
 from .errors import SearchError, UserCancelled, ConfigurationError
+from .tool_messages import ToolError, note
+from .tool_states import source_only, state_key, step_key
 from .tool_processes import run
 from .tool_usage import using
 
@@ -24,31 +26,31 @@ class GhostscriptProvider:
     def probe(self, event, *, updates=True):
         if event.is_set():
             raise UserCancelled()
-        info = ToolInfo(self.identifier, source='Offizieller Herstellerdownload',
-                        action='Installieren', checked_at=stamp(),
-                        checks=(('Aufgabe', 'Wird nur für die Ausgabe als PDF/A benötigt.'),
-                                ('Einrichtung', 'Offizielles Artifex-Release, geprüfte Herausgebersignatur')))
+        info = ToolInfo(self.identifier, **source_only('vendor_download'),
+                        **step_key('install'), checked_at=stamp(),
+                        checks=(('purpose', note('ghostscript_purpose')),
+                                ('setup', note('ghostscript_setup'))))
         configured = self.config.ghostscript_executable
         path = self.finder('gswin64c', configured) or (None if configured else self.finder('gs'))
         if not path:
-            return replace(info, installed=False, path=configured, status='Fehlt',
-                           message='Ghostscript fehlt. Installieren lädt das offizielle Artifex-Release und prüft die Signatur.')
-        info = replace(info, installed=True, path=str(path),source='Manuell oder benutzerdefiniert')
+            return replace(info, installed=False, path=configured, **state_key('missing'),
+                           message=note('ghostscript_missing'))
+        info = replace(info, installed=True, path=str(path), **source_only('manual'))
         try:
             with using(self.identifier):
                 code, output = self.runner((str(path), '--version'), event, timeout=10)
             match = re.fullmatch(r'\s*(\d+\.\d+(?:\.\d+)?)\s*', output)
             if code or match is None:
-                raise ConfigurationError('Die Ghostscript-Version ist nicht lesbar.')
+                raise ToolError('ghostscript_version_unreadable')
             info=replace(info,version=match[1],validated=True)
             try:available=self.latest(event)['version'] if updates else ''
-            except (SearchError,OSError):return replace(info,status='Update nicht prüfbar',action='',message='Offizielle Release-Quelle momentan nicht erreichbar.')
+            except (SearchError,OSError):return replace(info,**state_key('update_unknown'),**step_key(),message=note('release_unreachable'))
             update=bool(available and version(available)>version(match[1]))
-            return replace(info,version=match[1],available=available,validated=True,status='Update verfügbar' if update else 'Vorhanden',action='Aktualisieren' if update else '',message='Eigenständiges Programm; AGPL-Lizenz von Artifex.')
+            return replace(info,version=match[1],available=available,validated=True,**state_key('update_available' if update else 'present'),**step_key('upgrade' if update else ''),message=note('ghostscript_license'))
         except UserCancelled:
             raise
         except (SearchError, OSError, ValueError):
-            return replace(info, status='Fehler', message='Ghostscript kann am gewählten Pfad nicht erfolgreich ausgeführt werden.')
+            return replace(info, **state_key('error'), message=note('ghostscript_broken'))
 
     def self_test(self, executable, event):
         from .ocr.tools import ghostscript_check
@@ -65,14 +67,14 @@ class GhostscriptProvider:
         except (SearchError,OSError,ValueError) as error:
             from .network_trust import network_details
             details=network_details(error)
-            if isinstance(error,SearchError):details['reason']=str(error)[:300]
+            if isinstance(error,SearchError):details['reason']=(getattr(error,'note','') or str(error))[:300]
             for key in ('cause','http_status','reason','code','winerror'):
                 if hasattr(error,key):details[key]=getattr(error,key)
             diagnostics.event('ghostscript_install',kind='Programme',state=name,**details)
-            labels={'release':'Release','download':'Download','signature':'Signatur','setup':'Setup','probe':'Funktionsprüfung'}
             text=details['reason']
-            failure=ConfigurationError('Ghostscript – '+labels[name]+': '+text+' Protokoll öffnen.')
-            failure.diagnostic_area='Ghostscript';failure.diagnostic_state=labels[name];failure.diagnostic_reason=text
+            failure=ToolError('ghostscript_stage_failed',note('stage_'+name),text)
+            # The diagnostics keep keys and the reason as recorded.
+            failure.diagnostic_area='Ghostscript';failure.diagnostic_state=name;failure.diagnostic_reason=text
             for key,value in details.items():setattr(failure,key,value)
             raise failure from None
         diagnostics.event('ghostscript_install',kind='Programme',state=name,reason='fehlgeschlagen' if name=='setup' and value[0] not in (0,3010) else 'bestätigt',code=value[0] if name=='setup' else 0,target_version=getattr(value,'version',''))
@@ -80,27 +82,27 @@ class GhostscriptProvider:
 
     def prepare(self,event):
         release=self.stage('release',lambda:self.latest(event));info=self.probe(event,updates=False)
-        if info.installed and version(release['version'])<=version(info.version):raise ConfigurationError('Keine neuere Ghostscript-Version verfügbar.')
+        if info.installed and version(release['version'])<=version(info.version):raise ToolError('ghostscript_not_newer')
         return ToolPlan(replace(info,available=release['version']),(),self.config,
-            'Ghostscript '+release['version']+' wird als eigenständiges Programm aus den offiziellen Artifex-Releases installiert. Lizenz: GNU AGPL. Die Herausgebersignatur Artifex Software wird vor dem Start geprüft. Das Windows-Setup läuft mit /S.',release)
+            note('ghostscript_plan',release['version']),release)
     def execute(self,plan,event,progress=lambda text:None):
         import hashlib
         from .ocr.private_temp import private_directory
         from .tool_usage import updating
         with updating(self.identifier),private_directory(prefix='sds-ghostscript-') as folder:
             from pathlib import Path
-            progress('Herunterladen: 0 MB von '+f"{plan.payload['size']/1000000:.1f}"+' MB')
+            progress(note('download_progress','0',f"{plan.payload['size']/1000000:.1f}"))
             installer=Path(folder)/'ghostscript-w64.exe';self.stage('download',lambda:self.downloader(plan.payload,installer,event,progress))
-            progress('Signatur prüfen')
+            progress(note('checking_signature'))
             checked=self.stage('signature',lambda:self.verifier(installer,event,self.runner))
             if event.is_set():raise UserCancelled()
-            if hashlib.sha256(installer.read_bytes()).hexdigest()!=checked:raise ConfigurationError('Ghostscript-Installationsdatei wurde nach der Signaturprüfung geändert.')
-            progress('Installieren (Administratorrechte) · Windows fragt nach Administratorrechten')
+            if hashlib.sha256(installer.read_bytes()).hexdigest()!=checked:raise ToolError('installer_changed')
+            progress(note('installing_admin'))
             code,_=self.stage('setup',lambda:self.runner((str(installer),'/S'),event,timeout=600,foreign_setup=True))
-            if code not in (0,3010):raise ConfigurationError('Ghostscript-Setup nicht erfolgreich abgeschlossen.')
+            if code not in (0,3010):raise ToolError('ghostscript_setup_failed')
             if event.is_set():raise UserCancelled()
-            progress('Funktionsprüfung')
+            progress(note('function_check'))
             info=self.stage('probe',lambda:self.probe(event,updates=False))
-            if not info.validated or version(info.version)!=version(plan.info.available):raise ConfigurationError('Die installierte Ghostscript-Version ist nicht bestätigt.')
+            if not info.validated or version(info.version)!=version(plan.info.available):raise ToolError('ghostscript_unconfirmed')
             self.stage('probe',lambda:self.self_test(info.path,event))
-            return replace(info,functional=True,status='Bereit',settings=(('ghostscript_executable',info.path),))
+            return replace(info,functional=True,**state_key('ready'),settings=(('ghostscript_executable',info.path),))

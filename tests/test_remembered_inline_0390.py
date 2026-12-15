@@ -31,4 +31,4 @@ class InlineTermsTests(unittest.TestCase):
   self.assertIn('SyntheticAdded',store.entry('Synthetic')['added'])
   with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes):dialog.reset_remembered_terms()
   self.assertEqual(store.entries,{});self.assertEqual(TermsStore(store.path).entries,{})
-  self.assertEqual(dialog.remembered_count.text(),'0 Suchwörter, davon 0 eigene Wörter');self.assertFalse(hasattr(dialog,'edit_synonyms'))
+  self.assertEqual(dialog.remembered_count.text(),'0 search words, 0 of them own word(s)');self.assertFalse(hasattr(dialog,'edit_synonyms'))

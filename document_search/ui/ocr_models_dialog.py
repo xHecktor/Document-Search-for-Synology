@@ -13,6 +13,7 @@ from .dialog_kit import dialog_layout,section as content_section
 from shiboken6 import isValid
 from .ocr_model_list import LanguageModel,LanguageProxy
 from ..ocr.model_inventory import action_text
+from ..tool_states import status_text
 
 
 class OcrModelsTexts(QObject):
@@ -187,7 +188,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         self.table.setProperty('modelActionsEnabled',not active and not self._pending)
         self.table.viewport().update()
         set_enabled(self.install, not active and not self._pending, OcrModelsTexts.tr("The model inventory is being loaded or changed."))
-        if active and not self._pending:self.status.setText(OcrModelsTexts.tr("%1 · The task continues after the window is closed.").replace('%1',self.window.tool_updates.states[self.key].status))
+        if active and not self._pending:self.status.setText(OcrModelsTexts.tr("%1 · The task continues after the window is closed.").replace('%1',status_text(self.window.tool_updates.states[self.key])))
         if self._pending or active or self._signature==self.signature():return
         self._pending=True;self.loading.show();self.status.setText(OcrModelsTexts.tr("Checking · Reading language files and their origin."))
         set_enabled(self.install,False,OcrModelsTexts.tr("The model inventory is being loaded."))

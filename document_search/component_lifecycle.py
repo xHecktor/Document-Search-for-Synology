@@ -15,7 +15,8 @@ import threading
 
 from .errors import ConfigurationError,UserCancelled
 from .external_tools import OFFICE_ID,ToolInfo,stamp
-from .tool_states import has_source
+from .tool_messages import ToolError,note
+from .tool_states import has_source,state_key
 from .ocr.tools import TESS_ID
 from .ocr.tool_models import safe_path
 from .tool_usage import updating
@@ -32,7 +33,7 @@ class RemovalPlan:
 
 def receipt_path():
     local=os.environ.get('LOCALAPPDATA') if os.name=='nt' else os.environ.get('XDG_DATA_HOME',str(Path.home()/'.local/share'))
-    if not local:raise ConfigurationError('Anwendungsordner nicht verfügbar.')
+    if not local:raise ToolError('app_folder_missing')
     return Path(local)/'SynologyDocumentSearch/components.json'
 
 
@@ -61,64 +62,64 @@ def file_digest(path):
 
 def owned_paddle(provider,*,require_inventory=True):
     root=provider.active_root()
-    if root is None:raise ConfigurationError('Keine verwaltete PaddleOCR-Laufzeit erkannt.')
+    if root is None:raise ToolError('paddle_unmanaged')
     root=safe_path(root);base=safe_path(provider.base)
     if root.parent.resolve()!=base.resolve() or not re.fullmatch('runtime-[a-f0-9]{32}',root.name):
-        raise ConfigurationError('Fremde PaddleOCR-Laufzeiten werden nicht entfernt.')
+        raise ToolError('paddle_foreign')
     from .ocr.paddle_runtime import json_read,SCHEMA,PINS,specs_from
     receipt=json_read(root/'installed.json')
     if receipt.get('schema')!=SCHEMA or receipt.get('packages')!=PINS:
-        raise ConfigurationError('Der Eigentumsbeleg der Laufzeit ist nicht bestätigt.')
+        raise ToolError('paddle_receipt')
     specs_from(receipt['models'])
     # No traversal through junctions and no unexpected top-level document folders.
     if any(p.name not in {'runtime','models','installed.json','building.json','owned-files.json'} for p in root.iterdir()):
-        raise ConfigurationError('Zusätzliche fremde Dateien in der Laufzeit. Manuelle Prüfung erforderlich.')
+        raise ToolError('paddle_extra_manual')
     for parent,dirs,files in os.walk(root,followlinks=False):
         for name in dirs+files:safe_path(Path(parent)/name)
     if require_inventory:
         inventory=safe_path(root/'owned-files.json')
         if not inventory.is_file() or inventory.stat().st_size>8*1024*1024:
-            raise ConfigurationError('Diese ältere Laufzeit hat keinen vollständigen eigenen Dateibeleg. Keine automatische Entfernung.')
+            raise ToolError('paddle_no_inventory')
         data=json.loads(inventory.read_text(encoding='utf-8'))
         actual={p.relative_to(root).as_posix():p for p in root.rglob('*') if p.is_file() and p not in {inventory,root/'installed.json'}}
         if data.get('schema')!=1 or not isinstance(data.get('files'),dict) or not set(actual)<=set(data['files']):
-            raise ConfigurationError('Zusätzliche fremde Dateien in der Laufzeit. Keine Entfernung.')
+            raise ToolError('paddle_extra')
         if any(file_digest(path)!=data['files'][name] for name,path in actual.items()):
-            raise ConfigurationError('Geänderte Dateien in der Laufzeit. Keine automatische Entfernung.')
+            raise ToolError('paddle_changed')
     return root
 
 
 def prepare_removal(provider,event):
     if event.is_set():raise UserCancelled()
     info=provider.probe(event,updates=False)
-    if not info.installed:raise ConfigurationError('Keine installierte Komponente bestätigt.')
+    if not info.installed:raise ToolError('not_installed_confirmed')
     key=info.identifier
     if key in {'libreoffice','tesseract'} and has_source(info,'winget_bound') and info.validated:
         package=OFFICE_ID if key=='libreoffice' else TESS_ID
         command=('winget','uninstall','--id',package,'--exact','--source','winget','--interactive','--disable-interactivity')
         from .installation_scope import scope_arguments
         command+=scope_arguments(info.scope)
-        return RemovalPlan(info,'winget',command,explanation='Systemweit verwendbares Programm über die eindeutig zugeordnete Windows-Paketverwaltung entfernen. Andere Anwendungen können es ebenfalls benötigen. Einstellungen und separate Sprachmodelle bleiben erhalten. Administratorrechte können erforderlich sein; Abbruch im Windows-Setup beendet die Deinstallation.')
+        return RemovalPlan(info,'winget',command,explanation=note('remove_winget'))
     if key=='ocrmypdf' and owned_uv(info) and has_source(info,'uv','uv_pinned'):
         uv=provider.uv_path(event)
-        if uv:return RemovalPlan(info,'uv',(str(uv),'--no-config','tool','uninstall','ocrmypdf'),explanation='Nur die durch diese App neu eingerichtete isolierte OCRmyPDF-Toolumgebung entfernen. App-Python, fremde Umgebungen, Tesseract und separate Sprachmodelle bleiben erhalten. Keine pauschale Entfernung gemeinsam genutzter Pakete.')
+        if uv:return RemovalPlan(info,'uv',(str(uv),'--no-config','tool','uninstall','ocrmypdf'),explanation=note('remove_uv'))
     if key=='paddleocr':
         try:
             root=owned_paddle(provider)
-            return RemovalPlan(info,'paddle',target=str(root),explanation='Diese eigene isolierte PaddleOCR-Laufzeit einschließlich ihrer eigenen Pakete und Modelle entfernen. Fremde Python-Umgebungen und Modelle bleiben erhalten. Die automatische Auswahl kann anschließend Tesseract verwenden.')
+            return RemovalPlan(info,'paddle',target=str(root),explanation=note('remove_paddle'))
         except (ConfigurationError,OSError,ValueError,KeyError,TypeError):pass
-    return RemovalPlan(info,'windows',explanation='Keine sichere eigene Entfernung bestätigt. Windows-Programmverwaltung öffnen und die Herstellerinstallation dort selbst verwalten.')
+    return RemovalPlan(info,'windows',explanation=note('remove_windows'))
 
 
 def execute_removal(provider,plan,event,progress=lambda text:None):
-    if plan.method=='windows':raise ConfigurationError('Windows-Programmverwaltung über die ausdrückliche Oberflächenaktion öffnen.')
+    if plan.method=='windows':raise ToolError('remove_windows_action')
     tools=('tesseract','ocrmypdf') if plan.info.identifier in {'tesseract','ocrmypdf'} else (plan.info.identifier,)
     with updating(*tools):
         current=prepare_removal(provider,event)
         if (current.method,current.command,current.target,current.info.path,current.info.version)!=(plan.method,plan.command,plan.target,plan.info.path,plan.info.version):
-            raise ConfigurationError('Die Installation hat sich geändert. Deinstallation erneut prüfen und bestätigen.')
+            raise ToolError('removal_changed')
         if event.is_set():raise UserCancelled()
-        progress('Deinstalliere bestätigte Komponente')
+        progress(note('uninstalling_confirmed'))
         if plan.method=='paddle':
             root=owned_paddle(provider)
             shutil.rmtree(root)
@@ -135,7 +136,7 @@ def execute_removal(provider,plan,event,progress=lambda text:None):
         else:
             runner=getattr(provider,'call',None) or provider.runner
             code,_=runner(plan.command,event,timeout=None,foreign_setup=True)
-            progress('Prüfe tatsächlichen Installationsstatus')
+            progress(note('checking_installation'))
             # A removed configured path must not masquerade as a remaining install.
             key={'libreoffice':'office_executable','tesseract':'tesseract_executable','ocrmypdf':'ocr_executable'}[plan.info.identifier]
             old=provider.config
@@ -148,10 +149,10 @@ def execute_removal(provider,plan,event,progress=lambda text:None):
             return replace(remaining if plan.method=='paddle' else plan.info,
                 installed=remaining.installed if plan.method=='paddle' else False if gone else True,
                 settings=(('paddle_runtime',''),) if plan.method=='paddle' and gone else (),
-                functional=False,status='Deinstallation abgebrochen' if event.is_set() else 'Deinstallation nicht bestätigt',
-                message='Tatsächlichen Windows-Installationsstatus prüfen. Einstellungen und Dokumente bleiben erhalten.',checked_at=stamp())
+                functional=False,**state_key('removal_cancelled' if event.is_set() else 'removal_unconfirmed'),
+                message=note('removal_check_windows'),checked_at=stamp())
         if plan.method=='paddle' and remaining is not None and remaining.installed:
-            return replace(remaining,functional=False,status='Ausgewählte Laufzeit entfernt, weitere erkannt',
-                settings=(('paddle_runtime',''),),message='Die ausgewählte eigene Generation wurde entfernt. Eine andere aktive Generation bleibt erhalten; OCR-Auswahl auf Automatisch zurücksetzen.')
-        return ToolInfo(plan.info.identifier,False,status='Deinstalliert',checked_at=stamp(),
-            message='Entfernung nachgeprüft. Einstellungen und separate Sprachmodelle bleiben erhalten.')
+            return replace(remaining,functional=False,**state_key('runtime_removed_other'),
+                settings=(('paddle_runtime',''),),message=note('runtime_removed'))
+        return ToolInfo(plan.info.identifier,False,**state_key('uninstalled'),checked_at=stamp(),
+            message=note('removal_verified'))

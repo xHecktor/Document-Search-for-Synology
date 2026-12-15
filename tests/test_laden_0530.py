@@ -46,7 +46,7 @@ class PlanTests(unittest.TestCase):
                     self.assertFalse(runner.surface_dialogs)
                     self.assertFalse([widget for widget in QApplication.topLevelWidgets()
                                       if isinstance(widget, SettingsDialog)])
-        self.assertTrue(seen and all(title.startswith('Einstellungen') for title in seen))
+        self.assertTrue(seen and all(title.startswith('Settings') for title in seen))
 
     def test_measurement_failure_keeps_output(self):
         """Runde L1, Punkt 4: endet der Messprozess mit Fehler, stehen Rückgabe, stdout und stderr im Bericht."""

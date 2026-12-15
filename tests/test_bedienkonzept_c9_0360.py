@@ -97,7 +97,7 @@ class CredentialPanelTests(unittest.TestCase):
         with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes),patch.object(w.service,'logout') as logout:
             panel.remove(False,'Gerätevertrauen');self.wait(lambda:panel.active is None)
             backend.delete.assert_called_once_with(item);logout.assert_not_called()
-        self.assertEqual(dialog.changed_notice.text(),'Keine ungespeicherten Änderungen.')
+        self.assertEqual(dialog.changed_notice.text(),'No unsaved changes.')
     def test_legacy_offer_is_once_and_decline_never_deletes(self):
         from document_search.ui.credential_panel import offer_legacy_cleanup
         from PySide6.QtWidgets import QMessageBox

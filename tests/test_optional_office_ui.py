@@ -2,6 +2,7 @@
 from dataclasses import replace
 from pathlib import Path
 import threading
+from document_search.tool_states import has_status
 import time
 import unittest
 from unittest.mock import patch
@@ -80,7 +81,7 @@ class OptionalToolUiTests(unittest.TestCase):
         self.release.set()
         self.wait(lambda:not w.tool_updates.busy)
         self.assertEqual(w.tool_updates.states['libreoffice'].version,'1.0.0')
-        self.assertEqual(w.update_dialog.components.keys,['group:Programme','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:Wörterbücher','dictionary','office-dictionaries','hunspell','wordlists'])
+        self.assertEqual(w.update_dialog.components.keys,['group:programs','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:dictionaries','dictionary','office-dictionaries','hunspell','wordlists'])
 
     def test_decline_never_installs_and_confirmed_install_keeps_downloads_and_service(self):
         w=self.window
@@ -121,7 +122,7 @@ class OptionalToolUiTests(unittest.TestCase):
             question.assert_not_called()
         self.assertEqual(self.prepare_calls,0)
         self.assertFalse(self.executed.is_set())
-        self.assertIn('abgebrochen',w.tool_updates.states['libreoffice'].status.casefold())
+        self.assertTrue(has_status(w.tool_updates.states['libreoffice'],'check_cancelled'))
 
     def test_draft_office_probe_does_not_replace_active_catalog_path(self):
         from document_search.ui.dialogs import SettingsDialog
@@ -146,7 +147,7 @@ class OptionalToolUiTests(unittest.TestCase):
         self.app.processEvents()
         self.assertEqual(len(dialog.components.program_keys),7)
         groups = [key for key in dialog.components.keys if key.startswith('group:')]
-        self.assertEqual(groups,['group:Programme','group:Wörterbücher'])
+        self.assertEqual(groups,['group:programs','group:dictionaries'])
         self.assertEqual(dialog.components.table.rowCount(),len(dialog.components.keys))
         self.assertTrue(dialog.isModal())
         self.assertIs(dialog.install,dialog.components.primary_action)

@@ -270,13 +270,15 @@ class ToolsController(QObject):
             if not isinstance(dialog, QWidget) or not isValid(dialog):
                 return
             if 'office_install_button' not in dialog.__dict__:return
+            from ...tool_messages import message_text
+            from ...tool_states import action_text, status_text
             info = self.updates.states['libreoffice']
-            dialog.office_install_button.setText(ToolsTexts.tr("LibreOffice %1").replace("%1", info.action.lower()) if info.action else ToolsTexts.tr("Manage LibreOffice"))
+            dialog.office_install_button.setText(ToolsTexts.tr("LibreOffice %1").replace("%1", action_text(info).lower()) if info.action else ToolsTexts.tr("Manage LibreOffice"))
             set_enabled(dialog.office_install_button, 'libreoffice' not in self.updates.active, ToolsTexts.tr("LibreOffice is being checked or set up."))
             if dialog.office.text() == self.runtime.config.office_executable:
                 dialog.office_status.setText((ToolsTexts.tr("Version %1 · %2 · %3")
-                     .replace("%3", info.message).replace("%2", info.status).replace("%1", info.version)
-                     if info.version else ' · '.join((info.status, info.message))))
+                     .replace("%3", message_text(info.message)).replace("%2", status_text(info)).replace("%1", info.version)
+                     if info.version else ' · '.join((status_text(info), message_text(info.message)))))
 
     def probe_office(self, executable):
         dialog = self.dialogs.settings_dialog

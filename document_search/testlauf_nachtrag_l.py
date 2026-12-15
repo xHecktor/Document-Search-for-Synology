@@ -461,7 +461,10 @@ def storage_switch_step():
         dialog.add_mapping('/music', '\\\\nas.example.invalid\\music', 'SMB')
         dialog.update_dirty()
         footer = dialog.changed_notice.text()
-        if 'Konto B (1 Zuordnung)' not in footer or not footer.startswith('Ungespeichert:'):
+        from .ui.dialogs import DialogTexts
+        entry = DialogTexts.tr('%1 (%n assignment(s))', '', 1).replace('%1', 'Konto B')
+        prefix = DialogTexts.tr('Unsaved: %1').split('%1')[0]
+        if entry not in footer or not footer.startswith(prefix):
             raise AssertionError(f'Die Fußzeile nennt die ungespeicherten Zuordnungen je Konto nicht: {footer}')
         values = dialog.collect_values()
         written = {row.get('account_storage_id'): sorted(item['share_prefix'] for item in row.get('smb_mappings', ()))

@@ -42,7 +42,7 @@ class MainUsabilityTests(unittest.TestCase):
         self.assertTrue(dialog.check.isEnabled())
         self.assertFalse(dialog.install.isEnabled())
         self.assertIn("privat", dialog.status.text())
-        self.assertEqual(dialog.release.text(), "Release-Seite")
+        self.assertEqual(dialog.release.text(), "Release page")
         QTest.mouseClick(dialog.check, Qt.MouseButton.LeftButton)
         self.wait(lambda: self.window.update_id is None)
         self.assertEqual(len(calls), 2)

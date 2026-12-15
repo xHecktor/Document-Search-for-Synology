@@ -21,7 +21,7 @@ class AbbyyUiTests(unittest.TestCase):
         try:
             panel=dialog.components.abbyy_tasks
             self.assertFalse(hasattr(panel,'tasks'))
-            self.assertEqual(panel.open.text(),'Aufgaben in der Dokumentenverarbeitung')
+            self.assertEqual(panel.open.text(),'Tasks in document processing')
             tasks=dialog.processing_tasks
             self.assertEqual(tasks.table.columnCount(),3)
             self.assertEqual(len(tasks.form.rows),12)

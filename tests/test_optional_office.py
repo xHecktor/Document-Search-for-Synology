@@ -5,6 +5,8 @@ from pathlib import Path
 import tempfile
 import threading
 import unittest
+from document_search.tool_messages import message_key
+from document_search.tool_states import has_action, has_source, has_status
 from unittest.mock import patch,Mock
 import zipfile
 
@@ -50,37 +52,37 @@ class OfficeUpdateTests(unittest.TestCase):
         self.provider.latest=Mock(side_effect=AssertionError('Unexpected network'))
         info=self.provider.probe(threading.Event())
         self.assertIs(info.installed,False)
-        self.assertEqual(info.action,'Installieren')
-        self.assertIn('Optional',info.status)
+        self.assertTrue(has_action(info,'install'))
+        self.assertTrue(has_status(info,'not_installed'))
         self.provider.latest.assert_not_called()
         self.assertEqual(self.calls,[])
 
     def test_current_newer_custom_missing_winget_and_offline_are_distinct(self):
         event=threading.Event()
-        self.assertEqual(self.provider.probe(event).action,'Aktualisieren')
+        self.assertTrue(has_action(self.provider.probe(event),'upgrade'))
         self.available=self.actual
-        self.assertEqual(self.provider.probe(event).status,'Aktuell')
+        self.assertTrue(has_status(self.provider.probe(event),'current'))
         self.provider.registry=lambda:[]
         info=self.provider.probe(event)
         self.assertEqual(info.version,self.actual)
-        self.assertIn('benutzerdefiniert',info.source)
-        self.assertEqual(info.status,'Update nicht prüfbar')
+        self.assertTrue(has_source(info,'manual'))
+        self.assertTrue(has_status(info,'update_unknown'))
         self.assertEqual(info.action,'')
         self.provider.registry=self.registry
         self.provider.which=lambda name:None
-        self.assertEqual(self.provider.probe(event).status,'Update nicht prüfbar')
+        self.assertTrue(has_status(self.provider.probe(event),'update_unknown'))
         self.provider.which=lambda name:'winget'
         self.provider.latest=Mock(side_effect=ConfigurationError('Offline'))
         info=self.provider.probe(event)
         self.assertEqual(info.version,self.actual)
         self.assertEqual(info.path,str(self.path))
-        self.assertEqual(info.status,'Update nicht prüfbar')
+        self.assertTrue(has_status(info,'update_unknown'))
 
     def test_invalid_version_is_present_but_not_reported_as_missing(self):
         self.provider.runner=lambda *args,**kwargs:(0,'not a version')
         info=self.provider.probe(threading.Event())
         self.assertIs(info.installed,True)
-        self.assertEqual(info.status,'Fehlerhafte Installation')
+        self.assertTrue(has_status(info,'broken'))
         self.assertEqual(info.action,'')
 
     def test_registered_other_path_or_version_is_never_the_active_installation(self):
@@ -97,7 +99,7 @@ class OfficeUpdateTests(unittest.TestCase):
         info=self.provider.probe(threading.Event())
         self.assertTrue(info.installed)
         self.assertEqual(info.action,'')
-        self.assertIn('Programmpfad nicht gefunden',info.status)
+        self.assertTrue(has_status(info,'path_not_found'))
         with self.assertRaises(ConfigurationError):self.provider.prepare(threading.Event())
 
     def test_exact_winget_source_versions_are_used_without_github_or_setup(self):
@@ -127,7 +129,7 @@ class OfficeUpdateTests(unittest.TestCase):
                     latest_winget(OFFICE_ID,threading.Event(),runner=runner)
                 self.assertEqual(runner.call_count,1)
         runner=Mock(return_value=(0,'12.0.0\n'))
-        with self.assertRaisesRegex(ConfigurationError,'Unbekanntes Paket'):
+        with self.assertRaisesRegex(ConfigurationError,'Unknown package'):
             latest_winget('astral-sh.uv --install',threading.Event(),runner=runner)
         runner.assert_not_called()
         event=threading.Event();event.set()
@@ -147,7 +149,7 @@ class OfficeUpdateTests(unittest.TestCase):
         self.assertEqual(info.version,self.available)
         self.assertTrue(info.functional)
         self.self_test.assert_called_once()
-        self.assertIn('Prüfe Ergebnis',stages)
+        self.assertIn('checking_result',[message_key(stage) for stage in stages])
         installs=[call for call in self.calls if len(call[0])>1 and call[0][1]=='upgrade']
         self.assertEqual(len(installs),1)
         self.assertTrue(installs[0][1]['foreign_setup'])
@@ -157,14 +159,14 @@ class OfficeUpdateTests(unittest.TestCase):
         plan=self.provider.prepare(threading.Event())
         self.assertEqual(plan.command[1],'install')
         self.exists=True
-        with self.assertRaisesRegex(ConfigurationError,'Installationsstand'):
+        with self.assertRaisesRegex(ConfigurationError,'installation state'):
             self.provider.execute(plan,threading.Event())
         self.assertFalse(any(c[0][1]=='install' for c in self.calls if len(c[0])>1))
 
     def test_foreign_office_or_own_conversion_defers_without_forcing_close(self):
         plan=self.provider.prepare(threading.Event())
         self.foreign=True
-        with self.assertRaisesRegex(ConfigurationError,'geöffnet'):
+        with self.assertRaisesRegex(ConfigurationError,'still open'):
             self.provider.execute(plan,threading.Event())
         self.foreign=False
         with using('libreoffice'):
@@ -180,7 +182,7 @@ class OfficeUpdateTests(unittest.TestCase):
         self.assertFalse(info.functional)
         self.assertEqual(info.version,self.actual)
         self.assertIn('1603',info.message)
-        self.assertIn('nicht abgeschlossen',info.status)
+        self.assertTrue(has_status(info,'setup_unfinished'))
         self.self_test.assert_not_called()
 
     def test_layout_failure_keeps_actual_new_version_visible(self):
@@ -190,7 +192,7 @@ class OfficeUpdateTests(unittest.TestCase):
         self.assertEqual(info.version,self.available)
         self.assertTrue(info.installed)
         self.assertFalse(info.functional)
-        self.assertIn('Vorschauprüfung fehlgeschlagen',info.status)
+        self.assertTrue(has_status(info,'preview_check_failed'))
 
     def test_cancelled_foreign_setup_stops_following_steps_without_forced_kill(self):
         event=threading.Event();plan=self.provider.prepare(event)
@@ -204,7 +206,7 @@ class OfficeUpdateTests(unittest.TestCase):
         self.assertEqual(info.version,self.available)
         self.assertFalse(info.functional)
         self.self_test.assert_not_called()
-        self.assertIn('nicht zwangsweise',info.message)
+        self.assertEqual(message_key(info.message),'setup_not_stopped')
 
     def test_synthetic_odt_has_no_macros_or_links_and_pdf_is_actually_parsed(self):
         from tests.test_pdf_viewer import pages_pdf

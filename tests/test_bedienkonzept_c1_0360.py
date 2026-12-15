@@ -46,7 +46,7 @@ class GhostscriptTests(unittest.TestCase):
         info=GhostscriptProvider(self.config,finder=Mock(return_value=None)).probe(self.event)
         self.assertFalse(info.installed);self.assertFalse(info.functional)
         provider=GhostscriptProvider(self.config,finder=Mock(return_value=str(self.program)),runner=lambda *args,**kwargs:(1,''))
-        self.assertEqual(provider.probe(self.event).status,'Fehler')
+        self.assertEqual(provider.probe(self.event).state,'error')
         with self.assertRaises(ConfigurationError):provider.self_test(str(self.program),self.event)
 
     def test_ocr_language_changes_do_not_invalidate_ghostscript_binary_proof(self):
@@ -99,9 +99,9 @@ class ProgramSettingsTests(unittest.TestCase):
         dialog=self.settings();table=dialog.extra_components.table
         self.assertEqual(table.columnCount(),4)
         self.assertEqual([table.horizontalHeaderItem(i).text() for i in range(4)],
-                         ['Programm','Installiert','Verfügbar','Status'])
+                         ['Program','Installed','Available','Status'])
         self.assertEqual(table.findChildren(QPushButton),[])
-        self.assertEqual(dialog.extra_components.keys,['group:Programme','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:Wörterbücher','dictionary','office-dictionaries','hunspell','wordlists'])
+        self.assertEqual(dialog.extra_components.keys,['group:programs','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:dictionaries','dictionary','office-dictionaries','hunspell','wordlists'])
         from document_search.ui.kit import STATE_ROLE
         self.assertTrue(table.item(1,3).data(STATE_ROLE))
         self.assertFalse(table.item(1,3).text().startswith('● '))
@@ -144,7 +144,7 @@ class ProgramSettingsTests(unittest.TestCase):
             self.assertEqual(check.call_args.args[1].ocr_tessdata,'C:/Synthetisch/Eigene Modelle')
         self.assertEqual(dialog.collect().ocr_tessdata,'C:/Synthetisch/Eigene Modelle')
         self.assertEqual(self.window.config.ocr_tessdata,'')
-        self.assertEqual(dialog.changed_notice.text(),'Ungespeicherte Änderungen')
+        self.assertEqual(dialog.changed_notice.text(),'Unsaved changes')
 
     def test_install_action_keeps_the_same_window_and_calls_the_shared_controller(self):
         from document_search.external_tools import ToolInfo

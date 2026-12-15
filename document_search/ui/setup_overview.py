@@ -1,5 +1,5 @@
 """Read-only overview after initial setup has been completed."""
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QObject, QTimer
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from ..errors import SearchError, UserCancelled
@@ -8,50 +8,57 @@ from .kit import Button, ButtonRow, Form, Heading, Hint, Section, StatusLine, St
 from .workspace_window import WorkspaceDialog
 
 
+class SetupOverviewTexts(QObject):
+    pass
+
+
+
 class SetupOverview(WorkspaceDialog):
     def __init__(self, window):
         super().__init__(window)
         self.window = window
         self.closed = False
         self.pending = None
-        self.setWindowTitle('Einrichtungshilfe · Document Search for Synology')
+        self.setWindowTitle(SetupOverviewTexts.tr("Setup guide · %1").replace('%1', 'Document Search for Synology'))
         self.resize(900, 560)
         outer = self.create_layout()
         row = QHBoxLayout()
         outer.addLayout(row, 1)
-        self.navigation = StepList(('Verbindung', 'Konten', 'Speicherorte', 'Programme', 'Übersicht'))
+        self.navigation = StepList((SetupOverviewTexts.tr("Connection"), SetupOverviewTexts.tr("Accounts"), SetupOverviewTexts.tr("Storage locations"), SetupOverviewTexts.tr("Programs"),
+                                    SetupOverviewTexts.tr("Overview")))
         row.addWidget(self.navigation)
         self.navigation.step_chosen.connect(self.select)
         self.navigation.select(4)
         content = QWidget()
         column = QVBoxLayout(content)
         row.addWidget(content, 1)
-        column.addWidget(Heading('Einrichtung ist fertig'))
-        self.section = Section('Stand')
+        column.addWidget(Heading(SetupOverviewTexts.tr("Setup is complete")))
+        self.section = Section(SetupOverviewTexts.tr("Status"))
         column.addWidget(self.section)
         form = self.section.add(Form())
         self.lines = [StatusLine() for _ in range(4)]
-        for label, line in zip(('Verbindung', 'Konten', 'Speicherorte', 'Programme'), self.lines):
+        for label, line in zip((SetupOverviewTexts.tr("Connection"), SetupOverviewTexts.tr("Accounts"), SetupOverviewTexts.tr("Storage locations"), SetupOverviewTexts.tr("Programs")), self.lines):
             form.add_row(label, line)
         self.notice = Hint()
         column.addWidget(self.notice)
-        self.check_button = Button('Einrichtung prüfen')
+        self.check_button = Button(SetupOverviewTexts.tr("Check setup"))
         self.check_button.clicked.connect(self.check)
-        self.add_button = Button('Konto hinzufügen …')
+        self.add_button = Button(SetupOverviewTexts.tr("Add account …"))
         self.add_button.clicked.connect(self.add_account)
-        self.programs = Button('Programme einrichten …')
+        self.programs = Button(SetupOverviewTexts.tr("Set up programs …"))
         self.programs.clicked.connect(self.open_programs)
-        actions = Section('Was möchtest du tun?')
+        actions = Section(SetupOverviewTexts.tr("What would you like to do?"))
         actions.add(ButtonRow([self.check_button, self.add_button, self.programs]))
         column.addWidget(actions)
         column.addStretch(1)
-        close = Button('Schließen', primary=True)
+        close = Button(SetupOverviewTexts.tr("Close"), primary=True)
         close.clicked.connect(self.close)
         outer.addWidget(ButtonRow([close]))
         self.refresh()
 
     def select(self, index):
-        labels = ('Verbindung', 'Konten und Anmeldung', 'Speicherorte je Konto', 'Programme', 'Stand')
+        labels = (SetupOverviewTexts.tr("Connection"), SetupOverviewTexts.tr("Accounts and sign-in"), SetupOverviewTexts.tr("Storage locations per account"), SetupOverviewTexts.tr("Programs"),
+                  SetupOverviewTexts.tr("Status"))
         self.section.title_label.setText(labels[index])
         for row, line in enumerate(self.lines):
             line.setVisible(index == 4 or row == index)
@@ -65,17 +72,19 @@ class SetupOverview(WorkspaceDialog):
         programs = self.window.tool_updates.states
         installed = sum(bool(info.installed) for info in programs.values())
         self.lines[0].set_state('ready' if connected else 'neutral',
-                                'Erreichbar' if connected else 'Gespeichert', config.dsm_url)
-        self.lines[1].set_state('ready' if connected else 'neutral', f'{len(accounts)} Konten', session_text)
-        self.lines[2].set_state('ready' if mappings else 'neutral', f'{mappings} Zuordnungen')
-        self.lines[3].set_state('ready' if installed else 'neutral', f'{installed} Programme vorhanden')
+                                SetupOverviewTexts.tr("Reachable") if connected else SetupOverviewTexts.tr("Saved"), config.dsm_url)
+        self.lines[1].set_state('ready' if connected else 'neutral', SetupOverviewTexts.tr("%n account(s)", '', len(accounts)), session_text)
+        self.lines[2].set_state('ready' if mappings else 'neutral', SetupOverviewTexts.tr("%n assignment(s)", '', mappings))
+        self.lines[3].set_state('ready' if installed else 'neutral', SetupOverviewTexts.tr("%n program(s) present", '', installed))
         for index, available in enumerate((bool(config.dsm_url), bool(accounts), bool(mappings), bool(installed), True)):
             self.navigation.set_state(index, 'fertig' if available else 'offen')
         self.navigation.set_optional(2, True)
         self.navigation.set_optional(3, True)
         if measured is not None:
             count, sessions, paths = measured
-            self.notice.setText(f'Geprüft: {count} NAS erreichbar, {sessions} Sitzungen bestätigt, {paths} Pfade erreichbar.')
+            #: %1 counts reachable NAS, %2 confirmed sessions, %3 reachable paths.
+            text = SetupOverviewTexts.tr("Checked: %1 NAS reachable, %2 sessions confirmed, %3 paths reachable.")
+            self.notice.setText(text.replace('%1', str(count)).replace('%2', str(sessions)).replace('%3', str(paths)))
 
     def check(self):
         if self.pending is not None:
@@ -87,7 +96,7 @@ class SetupOverview(WorkspaceDialog):
         services = tuple((account, runtime.service_for_account(account.id)) for account in config.accounts
                          if not account.account_disabled)
         self.check_button.setEnabled(False)
-        self.notice.setText('Einrichtung wird geprüft …')
+        self.notice.setText(SetupOverviewTexts.tr("Checking the setup …"))
 
         def work(cancelled):
             devices, sessions, paths = set(), 0, 0
@@ -115,7 +124,7 @@ class SetupOverview(WorkspaceDialog):
             self.pending = None
             self.check_button.setEnabled(True)
             if value is None:
-                self.notice.setText('Die Einrichtung konnte nicht vollständig geprüft werden.')
+                self.notice.setText(SetupOverviewTexts.tr("The setup could not be checked completely."))
             else:
                 self.refresh(value)
 
