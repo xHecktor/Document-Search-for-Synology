@@ -104,13 +104,28 @@ def _replacements(root, directory):
     Snapshot keys contain digests of their branch, so every volatile part (the
     temporary folder, elided paths, file sizes, dates) is replaced before collecting.
     """
-    from PySide6.QtWidgets import QAbstractButton, QLabel, QPlainTextEdit, QTextEdit
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QAbstractButton, QAbstractItemView, QComboBox, QLabel, QPlainTextEdit, QTextEdit
     from .ui.kit import PathLabel
 
     pairs = {directory: "[path]"}
     values = []
+    if os.name == "nt":
+        # Every file and folder of the temporary tree, also where only an item view shows it.
+        for parent, folders, names in os.walk(directory):
+            for name in (*folders, *names):
+                path = os.path.join(parent, name)
+                pairs[path] = _clean(path, directory)
+                pairs[path + "\\"] = _clean(path, directory) + "/"
     for widget in (root, *root.findChildren(QWidget)):
         values += [widget.windowTitle(), widget.toolTip(), widget.accessibleName()]
+        if os.name == "nt":
+            values += [text for action in widget.actions() for text in (action.text(), action.toolTip())]
+            model = widget.model() if isinstance(widget, (QAbstractItemView, QComboBox)) else None
+            if model is not None and model.rowCount() * model.columnCount() <= 2000:
+                values += [str(model.index(row, column).data(role) or "")
+                           for row in range(model.rowCount()) for column in range(model.columnCount())
+                           for role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole)]
         if isinstance(widget, PathLabel) and widget.full_path:
             # Elision depends on the temporary folder and the label width.
             pairs[widget.text()] = _clean(widget.full_path, directory)
@@ -728,7 +743,9 @@ def _dialog_states(capture, directory, own, recorder, files):
 
             dialog.model.change_marks([rows[0].path, rows[2].path], True)
             _select(dialog, rows[0].path)
-            _wait_for(lambda: dialog.page_preview.pages.count() == 3, "preview")
+            # The text-layer notice follows the page count once the viewer has read the PDF.
+            _wait_for(lambda: dialog.page_preview.pages.count() == 3
+                      and dialog.page_preview.preview.notice.text(), "preview")
             dialog.page_preview.pages.selectRow(1)
             capture("preview", dialog.page_preview)
             dialog.open_section(2)
