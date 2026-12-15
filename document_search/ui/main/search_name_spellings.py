@@ -409,8 +409,7 @@ class NameSpellings:
         name = {key: value for key, value in counts.items() if key not in content}
         ranks = {art: index for index, art in enumerate(art_order())}
         order = sorted(content, key=lambda key: (-content[key], ranks.get(key[len(CONTENT_PREFIX):], 99), key))
-        return dict(plain=plain, name=name, inhalt=content, order=dict(inhalt=order),
-                    labels={key: key[len(CONTENT_PREFIX):] for key in content})
+        return dict(plain=plain, name=name, inhalt=content, order=dict(inhalt=order))
 
     def spelling_minimum(self):
         """Punkt 9: eine Variantensuche von S-d, A oder B hat 100 Treffer geliefert."""

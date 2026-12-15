@@ -14,7 +14,7 @@ class TermsTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as folder:
    store=TermsStore(Path(folder)/'terms.json');dictionary=Thesaurus(Path(folder)/'dict.txt');dictionary.lookup={'urlaub':['Ferien','Reise','Auszeit','Freizeit','Erholung','Pause']}
    dialog=TermsDialog(store,dictionary);self.addCleanup(dialog.close);dialog.select('urlaub')
-   self.assertIn('in Reserve',dialog.state.detail.text());self.assertEqual(dialog.new_term.width(),320);self.assertGreaterEqual(dialog.minimumWidth(),1000);self.assertTrue(dialog.table.verticalHeader().isHidden())
+   self.assertIn('in reserve',dialog.state.detail.text());self.assertEqual(dialog.new_term.width(),320);self.assertGreaterEqual(dialog.minimumWidth(),1000);self.assertTrue(dialog.table.verticalHeader().isHidden())
    terms=['Pause',*[term for term in dialog.ordered_terms if term!='Pause']];store.reorder('Urlaub',terms)
    restored=TermsStore(store.path);planned=SearchExpansionPlanner(store=restored,dictionary=dictionary).plan(NasQuery(text='Urlaub',expand=True));self.assertEqual(planned[1].related_word,'Pause')
    store.add('Urlaub','Sonderurlaub');store.add('Urlaub','Ruhezeit');self.assertEqual(store.entry('Urlaub')['added'][0],'Ruhezeit')
@@ -29,7 +29,7 @@ class TermsTests(unittest.TestCase):
    for column in range(table.columnCount()):self.assertGreaterEqual(table.columnWidth(column),header.fontMetrics().horizontalAdvance(table.horizontalHeaderItem(column).text())+16)
    # Auftrag 44 B (Entwurf 0510b): Spalten Begriff, Treffer zuletzt, Zustand; „Entfernen“ für eigene Begriffe
    # steht im Rechtsklick, keine Aktionsspalte und keine Zellwidgets mehr.
-   self.assertEqual([table.horizontalHeaderItem(column).text() for column in range(table.columnCount())],['Begriff','Treffer zuletzt','Zustand'])
+   self.assertEqual([table.horizontalHeaderItem(column).text() for column in range(table.columnCount())],['Term','Last hits','State'])
    for row in range(table.rowCount()):
     for column in range(table.columnCount()):self.assertIsNone(table.cellWidget(row,column))
    self.assertEqual([dialog.term_at(row) for row in range(table.rowCount()) if dialog.term_at(row)[0]],[('Reise','own'),('Ferien','meaning'),('Auszeit','meaning')])

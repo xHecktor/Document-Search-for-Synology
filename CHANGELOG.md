@@ -3,7 +3,7 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
-## 0.46.2 (not released yet)
+## 0.46.3 (not released yet)
 
 - Use English source texts and the German catalog for the PDF check and its exchange folder (task 43 D4). The German interface is unchanged.
 - Compare the PDF check's German text and check pseudo-language layout in Testlauf (window `pdfpruefung`).
@@ -12,6 +12,17 @@ repository; its history is not published.
 - Translate messages of the PDF check and OCR workers in the window, not in the worker threads.
 - Keep the whole trial row in the PDF check preview, and give the wrapped ABBYY status words and the backup note of the placement form their full height.
 - Testlauf compares states and keys of the PDF check instead of German captions.
+
+## 0.46.2 (not released yet)
+
+- Use English source texts and the German catalog for the search conditions, similar terms, saved searches and the search help (task 43 D1). The German interface is unchanged.
+- Store ids instead of German display texts for the collapsed history groups of "My searches" and the operator status file; values written by 0.46.1 are still read.
+- Compare the search conditions' German text and check pseudo-language layout in Testlauf (window `suchbedingungen`).
+- Find search filters by their German names and synonyms in every interface language; field names and groups of the filter picker come from the converted field catalog.
+- Date fields of the filter bar and the search conditions, and dates in condition sentences, follow the system region for order and separators; the placeholder letters follow the interface language (German keeps TT.MM.JJJJ). Every date field also takes an ISO date such as 2026-03-05. The tooltip of "Add search filter" takes its shortcut from the key sequence.
+- Use English source texts and the German catalog for the "Spelling" section of the filter bar; its rows show their names, not internal keys, as tooltip. Testlauf compares the section by row keys, and the filter bar snapshot records it in two new states instead of depending on timing.
+- Category check boxes of the filter bar no longer show their internal id as tooltip.
+- Test runs and tests compare term states, language codes, group ids and dictionary keys instead of German captions.
 
 ## 0.46.1 (not released yet)
 

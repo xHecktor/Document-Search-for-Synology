@@ -55,18 +55,18 @@ class OperatorStatusTests(unittest.TestCase):
         self.assertEqual(status.status("SYNOMDFSSize", "synology_greater"), status.CONFIRMED)
         for field in ("SYNOMDAuthors", "SYNOMDTitle", "SYNOMDCodecs", "SYNOMDExposureTimeString"):
             self.assertEqual(status.status(field, "not"), status.CONFIRMED, field)
-        self.assertIn("als Text", status.hint("SYNOMDAperture", "synology_less"))
-        self.assertIn("als Text", status.hint("SYNOMDAperture", "synology_greater"))
+        self.assertIn("as text", status.hint("SYNOMDAperture", "synology_less"))
+        self.assertIn("as text", status.hint("SYNOMDAperture", "synology_greater"))
         self.assertEqual(status.status("SYNOMDAlbum", "contains"), status.CONFIRMED)
         self.assertEqual(status.open_combinations(), ())
 
     def test_hints_mark_without_hiding(self):
         self.assertEqual(status.hint("SYNOMDExtension", "exact"), "")
         old = status.RECONSTRUCTED_2026_10_16
-        self.assertIn("nicht auf deiner NAS", status.hint("SYNOMDAperture", "exact", old))
-        self.assertIn("verdächtig", status.hint("SYNOMDAlbum", "contains", old))
-        self.assertIn("widerlegt", status.hint("SYNOMDAperture", "exact"))
-        self.assertIn("Text", status.hint("SYNOMDAperture", "exact"))
+        self.assertIn("not yet checked on your NAS", status.hint("SYNOMDAperture", "exact", old))
+        self.assertIn("suspicious", status.hint("SYNOMDAlbum", "contains", old))
+        self.assertIn("refuted", status.hint("SYNOMDAperture", "exact"))
+        self.assertIn("text", status.hint("SYNOMDAperture", "exact"))
         self.assertEqual(status.hint("SYNOMDExposureTimeString", "contains"), "")
 
     def test_report_rows_update_status_without_downgrading(self):
@@ -97,7 +97,7 @@ class PresentedOperatorTests(unittest.TestCase):
                         self.assertIn("22.10.2026", status.hint(field, operator))
                     elif operator == "not_between":
                         self.assertEqual(status.status(field, operator), status.CONFIRMED)
-                        self.assertIn("zusammengesetzt", status.hint(field, operator))
+                        self.assertIn("Composed of", status.hint(field, operator))
                     else:
                         self.assertIn(operator, TEST_MATRIX[field])
                     self.assertTrue(label)
@@ -108,11 +108,11 @@ class PresentedOperatorTests(unittest.TestCase):
             ["on", "between", "from", "until", "last_days"],
         )
         size = [label for key, label, op in presented_operators("SYNOMDFSSize")]
-        self.assertEqual(size, ["ungefähr (±5 %)", "zwischen", "nicht zwischen", "mindestens", "höchstens"])
+        self.assertEqual(size, ["about (±5 %)", "between", "not between", "at least", "at most"])
         self.assertNotIn("exact", [op for *_, op in presented_operators("SYNOMDFSSize")])
-        self.assertEqual(presented_operators("SYNOMDRecordingYear")[0][1], "genau")
+        self.assertEqual(presented_operators("SYNOMDRecordingYear")[0][1], "exactly")
         # Text on the NAS: equality and its measured complement, no ordering.
-        photo = (("is", "ist", "synology"), ("is_not", "ist nicht", "is_not"))
+        photo = (("is", "is", "synology"), ("is_not", "is not", "is_not"))
         self.assertEqual(presented_operators("SYNOMDAperture"), photo)
         self.assertEqual(presented_operators("SYNOMDExposureTimeString"), photo)
         self.assertEqual(
@@ -152,7 +152,7 @@ class PresentedOperatorTests(unittest.TestCase):
 
     def test_field_groups_cover_every_field(self):
         names = [name for name, fields in FIELD_GROUPS]
-        self.assertEqual(names, ["Häufig", "Datei", "Dokument", "Foto", "Audio/Video"])
+        self.assertEqual(names, ["frequent", "file", "document", "photo", "audio_video"])
         grouped = [f for name, fields in FIELD_GROUPS[1:] for f in fields]
         self.assertEqual(sorted(grouped), sorted(FIELDS))
         self.assertEqual(len(grouped), len(set(grouped)))
@@ -164,6 +164,14 @@ if __name__ == "__main__":
 
 
 class SummaryItemTests(unittest.TestCase):
+    def setUp(self):
+        from document_search.i18n import using_region
+
+        # Dates in the sentences follow the region; these expectations use a German one.
+        region = using_region("de_DE")
+        region.__enter__()
+        self.addCleanup(region.__exit__, None, None, None)
+
     def test_each_condition_is_its_own_plain_language_item(self):
         from document_search.search.nas_query import NasQuery
 
@@ -183,15 +191,15 @@ class SummaryItemTests(unittest.TestCase):
         self.assertEqual(
             [i.text for i in items],
             [
-                "Treffertyp: Dateien",
-                "Endung: pdf, docx",
-                "Geändert ab 01.01.2024",
-                "Dateigröße ungefähr 10 MiB",
-                "Autor enthält Müller",
-                "Besitzer ist erika",
-                "Dateigröße: Synology: größer (inklusive Grenze) 10 Bytes",
+                "Hit type: Files",
+                "Extension: pdf, docx",
+                "Modified from 01.01.2024",
+                "File size about 10 MiB",
+                "Author contains Müller",
+                "Owner is erika",
+                "File size: Synology: greater (limit included) 10 Bytes",
             ],
         )
         self.assertEqual([i.index for i in items[1:]], list(range(6)))
         self.assertEqual(query.summary({"users": [("erika", 1026)]}), " · ".join(i.text for i in items))
-        self.assertEqual(NasQuery().summary(), "keine weiteren Einschränkungen")
+        self.assertEqual(NasQuery().summary(), "no further restrictions")

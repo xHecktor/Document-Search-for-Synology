@@ -99,20 +99,20 @@ class SearchFieldTests(unittest.TestCase):
         self.window.search_input.setText("Urlaub")
         self.window.search_input.setCursorPosition(6)
         self.window.search_help()
-        button = dict(self.window.search_help_popup().insert_buttons)["ODER(Rechnung; Quittung)"]
+        button = dict(self.window.search_help_popup().insert_buttons)["ODER(invoice; receipt)"]
         QTest.mouseClick(button, Qt.MouseButton.LeftButton)
         field = self.window.search_input
-        self.assertEqual(field.text(), "Urlaub ODER(Rechnung; Quittung)")
-        self.assertEqual(field.selectedText(), "Quittung")
+        self.assertEqual(field.text(), "Urlaub ODER(invoice; receipt)")
+        self.assertEqual(field.selectedText(), "receipt")
         QTest.keyClicks(field, "Beispielland")
-        self.assertEqual(field.text(), "Urlaub ODER(Rechnung; Beispielland)")
+        self.assertEqual(field.text(), "Urlaub ODER(invoice; Beispielland)")
         field.setCursorPosition(0)
         QTest.mouseClick(
-            dict(self.window.search_help_popup().insert_buttons)['"Vertrag Miete"'],
+            dict(self.window.search_help_popup().insert_buttons)['"rental contract"'],
             Qt.MouseButton.LeftButton,
         )
-        self.assertEqual(field.text(), '"genaue Phrase" Urlaub ODER(Rechnung; Beispielland)')
-        self.assertEqual(field.selectedText(), "genaue Phrase")
+        self.assertEqual(field.text(), '"exact phrase" Urlaub ODER(invoice; Beispielland)')
+        self.assertEqual(field.selectedText(), "exact phrase")
         self.assertFalse(self.transport.requests)
 
     def test_operator_help_action_reads_the_displayed_examples(self):
@@ -124,9 +124,11 @@ class SearchFieldTests(unittest.TestCase):
         runner = SimpleNamespace(window=self.window, extra={})
         action(runner, plan['schritte'][0])
         self.assertTrue(runner.extra['sichtbar'])
-        self.assertTrue(set(expected) <= set(runner.extra['muster']))
-        self.assertTrue(set(expected) <= set(runner.extra['einfuegen']))
-        self.assertIn('Die bisherige Schreibweise', runner.extra['hinweis'])
+        # The plan names the German examples; the English help shows the examples of the same rows.
+        shown = ['ODER(invoice; receipt)', 'NICHT(draft)', 'UND(electricity; gas)']
+        self.assertTrue(set(shown) <= set(runner.extra['muster']))
+        self.assertTrue(set(shown) <= set(runner.extra['einfuegen']))
+        self.assertIn('The previous notation', runner.extra['hinweis'])
         self.assertFalse(self.window.search_help_popup().isVisible())
         self.assertFalse(self.transport.requests)
 
@@ -145,7 +147,8 @@ class SearchFieldTests(unittest.TestCase):
         plan = validate_plan([dict(aktion='operatoren_hilfe', muster=expected, platzhalter=[[0, 7]])])
         runner = SimpleNamespace(window=self.window, extra={})
         action(runner, plan['schritte'][0])
-        self.assertEqual((runner.extra['feld'], runner.extra['platzhalter']), ('Begriff', [[0, 7]]))
+        # The plan measures the German placeholder "Begriff"; in English the first row inserts "term".
+        self.assertEqual((runner.extra['feld'], runner.extra['platzhalter']), ('term', [[0, 4]]))
         self.assertEqual(field.text(), 'Urlaub Begriff')
         self.assertFalse(self.window.search_help_popup().isVisible())
         bad = dict(aktion='operatoren_hilfe', muster=expected, platzhalter=[[3, 1]])
@@ -282,7 +285,7 @@ class SearchFieldTests(unittest.TestCase):
             self.assertIn(EXAMPLES[key][0], patterns)
         labels = [w.text() for w in self.window.search_help_popup().findChildren(type(self.window.status))]
         self.assertTrue(any("last week" in text for text in labels))
-        self.assertTrue(any("?echnung" == text for text in labels))
+        self.assertTrue(any("?nvoice" == text for text in labels))
 
     def test_search_button_needs_a_word_even_with_conditions(self):
         self.window.nas_filters.set_conditions(

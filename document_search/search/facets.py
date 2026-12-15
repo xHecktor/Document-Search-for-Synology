@@ -54,7 +54,6 @@ SYNOLOGY_GROUPS = {
     "audio": ("audio",),
     "video": ("video",),
 }
-SYNOLOGY_NAMES = {"document": "Dokument", "image": "Bild", "audio": "Audio", "video": "Video"}
 
 
 def synology_gaps(category):

@@ -2,6 +2,8 @@
 
 from datetime import datetime, time, timedelta, date
 from decimal import Decimal, InvalidOperation
+from PySide6.QtCore import QObject
+
 from .query import literal
 from ..errors import ConfigurationError
 
@@ -9,36 +11,49 @@ from ..errors import ConfigurationError
 from .synology import operators as native_operators, encode_native
 from .negation import FIELDS as NEGATABLE_FIELDS, encode_not, complement
 
+
+class CriteriaTexts(QObject):
+    pass
+
+
+# Field key: (visible name, called when shown; kind). Stored values keep the key.
 FIELDS = {
-    "SYNOMDFSSize": ("Dateigröße", "size"),
-    "SYNOMDExtension": ("Dateityp", "extensions"),
-    "SYNOMDFSCreationDate": ("Erstellungsdatum", "date"),
-    "SYNOMDContentModificationDate": ("Änderungsdatum", "date"),
-    "SYNOMDLastUsedDate": ("Zuletzt verwendet", "date"),
-    "SYNOMDOwnerUserID": ("Besitzer", "identity"),
-    "SYNOMDOwnerGroupID": ("Gruppe", "identity"),
-    "SYNOMDAuthors": ("Autor", "text"),
-    "SYNOMDTitle": ("Titel", "text"),
-    "SYNOMDAlbum": ("Album", "text"),
-    "SYNOMDRecordingYear": ("Jahr der Veröffentlichung", "number"),
-    "SYNOMDCreator": ("Programmname", "text"),
-    "SYNOMDMusicalGenre": ("Genre", "text"),
-    "SYNOMDComposer": ("Komponist", "text"),
-    "SYNOMDDurationSecond": ("Dauer (Min.)", "duration"),
-    "SYNOMDAudioBitRate": ("Audiobitrate", "number"),
-    "SYNOMDAudioSampleRate": ("Audio-Abtastrate", "number"),
-    "SYNOMDVideoBitRate": ("Videobitrate", "number"),
-    "SYNOMDCodecs": ("Video-/Audiocodec", "text"),
-    "SYNOMDDescription": ("Beschreibung", "text"),
-    "SYNOMDStarRating": ("Bewertung", "number"),
-    "SYNOMDISOSpeed": ("ISO", "number"),
-    "SYNOMDAcquisitionMake": ("Kamera", "text"),
-    "SYNOMDAcquisitionModel": ("Kameramodell", "text"),
-    "SYNOMDExposureTimeString": ("Belichtungszeit", "text"),
-    "SYNOMDAperture": ("Blende", "number"),
-    "SYNOMDResolutionWidthDPI": ("Breite (px)", "number"),
-    "SYNOMDResolutionHeightDPI": ("Höhe (px)", "number"),
+    "SYNOMDFSSize": (lambda: CriteriaTexts.tr("File size"), "size"),
+    "SYNOMDExtension": (lambda: CriteriaTexts.tr("File type"), "extensions"),
+    "SYNOMDFSCreationDate": (lambda: CriteriaTexts.tr("Creation date"), "date"),
+    "SYNOMDContentModificationDate": (lambda: CriteriaTexts.tr("Modification date"), "date"),
+    "SYNOMDLastUsedDate": (lambda: CriteriaTexts.tr("Last used"), "date"),
+    "SYNOMDOwnerUserID": (lambda: CriteriaTexts.tr("Owner"), "identity"),
+    #: User group that owns a file on the NAS.
+    "SYNOMDOwnerGroupID": (lambda: CriteriaTexts.tr("Group", "owner group"), "identity"),
+    "SYNOMDAuthors": (lambda: CriteriaTexts.tr("Author"), "text"),
+    "SYNOMDTitle": (lambda: CriteriaTexts.tr("Title"), "text"),
+    "SYNOMDAlbum": (lambda: CriteriaTexts.tr("Album"), "text"),
+    "SYNOMDRecordingYear": (lambda: CriteriaTexts.tr("Release year"), "number"),
+    "SYNOMDCreator": (lambda: CriteriaTexts.tr("Program name"), "text"),
+    "SYNOMDMusicalGenre": (lambda: CriteriaTexts.tr("Genre"), "text"),
+    "SYNOMDComposer": (lambda: CriteriaTexts.tr("Composer"), "text"),
+    "SYNOMDDurationSecond": (lambda: CriteriaTexts.tr("Duration (min)"), "duration"),
+    "SYNOMDAudioBitRate": (lambda: CriteriaTexts.tr("Audio bit rate"), "number"),
+    "SYNOMDAudioSampleRate": (lambda: CriteriaTexts.tr("Audio sample rate"), "number"),
+    "SYNOMDVideoBitRate": (lambda: CriteriaTexts.tr("Video bit rate"), "number"),
+    "SYNOMDCodecs": (lambda: CriteriaTexts.tr("Video/audio codec"), "text"),
+    "SYNOMDDescription": (lambda: CriteriaTexts.tr("Description"), "text"),
+    "SYNOMDStarRating": (lambda: CriteriaTexts.tr("Rating"), "number"),
+    "SYNOMDISOSpeed": (lambda: CriteriaTexts.tr("ISO"), "number"),
+    "SYNOMDAcquisitionMake": (lambda: CriteriaTexts.tr("Camera"), "text"),
+    "SYNOMDAcquisitionModel": (lambda: CriteriaTexts.tr("Camera model"), "text"),
+    "SYNOMDExposureTimeString": (lambda: CriteriaTexts.tr("Exposure time"), "text"),
+    "SYNOMDAperture": (lambda: CriteriaTexts.tr("Aperture"), "number"),
+    "SYNOMDResolutionWidthDPI": (lambda: CriteriaTexts.tr("Width (px)"), "number"),
+    "SYNOMDResolutionHeightDPI": (lambda: CriteriaTexts.tr("Height (px)"), "number"),
 }
+
+
+def field_name(field):
+    """Visible name of a field in the current language."""
+    return FIELDS[field][0]()
+
 
 
 NOT_PREFIX = "* && "
@@ -74,38 +89,38 @@ def operators_for(field):
 # computed when the search is sent.
 PRESENTED_OPERATORS = {
     "date": (
-        ("on", "am", "exact"),
-        ("between", "zwischen", "range"),
-        ("from", "ab", "atleast"),
-        ("until", "bis", "atmost"),
-        ("last_days", "in den letzten N Tagen", "range"),
+        ("on", lambda: CriteriaTexts.tr("on"), "exact"),
+        ("between", lambda: CriteriaTexts.tr("between"), "range"),
+        ("from", lambda: CriteriaTexts.tr("from", "date"), "atleast"),
+        ("until", lambda: CriteriaTexts.tr("until"), "atmost"),
+        ("last_days", lambda: CriteriaTexts.tr("in the last N days"), "range"),
     ),
     "approximate": (
-        ("about", "ungefähr (±5 %)", "synology"),
-        ("between", "zwischen", "range"),
-        ("atleast", "mindestens", "atleast"),
-        ("atmost", "höchstens", "atmost"),
+        ("about", lambda: CriteriaTexts.tr("about (±5 %)"), "synology"),
+        ("between", lambda: CriteriaTexts.tr("between"), "range"),
+        ("atleast", lambda: CriteriaTexts.tr("at least"), "atleast"),
+        ("atmost", lambda: CriteriaTexts.tr("at most"), "atmost"),
     ),
     "integer": (
-        ("exact", "genau", "exact"),
-        ("between", "zwischen", "range"),
-        ("atleast", "mindestens", "atleast"),
-        ("atmost", "höchstens", "atmost"),
+        ("exact", lambda: CriteriaTexts.tr("exactly"), "exact"),
+        ("between", lambda: CriteriaTexts.tr("between"), "range"),
+        ("atleast", lambda: CriteriaTexts.tr("at least"), "atleast"),
+        ("atmost", lambda: CriteriaTexts.tr("at most"), "atmost"),
     ),
     # Aperture and exposure are text on the NAS ("f/2.8", "1/125"); live,
     # "kleiner" compared as text. Only "ist" is offered, the rest under "Erweitert".
-    "choice": (("is", "ist", "synology"),),
+    "choice": (("is", lambda: CriteriaTexts.tr("is"), "synology"),),
     "text": (
-        ("contains", "enthält", "contains"),
-        ("is", "ist genau", "synology"),
-        ("not", "enthält nicht", "not"),
+        ("contains", lambda: CriteriaTexts.tr("contains"), "contains"),
+        ("is", lambda: CriteriaTexts.tr("is exactly"), "synology"),
+        ("not", lambda: CriteriaTexts.tr("does not contain"), "not"),
     ),
     # Like the Synology UI: its categories first, own endings second (round 2, 3.5).
     "extensions": (
-        ("category", "ist (Synology-Kategorie)", "synology"),
-        ("one_of", "Bestimmte Endungen …", "exact"),
+        ("category", lambda: CriteriaTexts.tr("is (Synology category)"), "synology"),
+        ("one_of", lambda: CriteriaTexts.tr("Specific extensions …"), "exact"),
     ),
-    "identity": (("is", "ist", "synology"),),
+    "identity": (("is", lambda: CriteriaTexts.tr("is"), "synology"),),
 }
 # Size, duration and DPI use Synology's rounded ±5 % comparison as "ungefähr".
 _APPROXIMATE = {"SYNOMDFSSize", "SYNOMDDurationSecond"} | {
@@ -127,32 +142,35 @@ def presentation(field):
     return "integer"
 
 
-def presented_operators(field):
+def _presented_entries(field):
     entries = PRESENTED_OPERATORS[presentation(field)]
     if any(operator == "range" for _, _, operator in entries):
         entries = tuple(item for entry in entries for item in
-                        ((entry, ("not_between", "nicht zwischen", "not_between"))
+                        ((entry, ("not_between", lambda: CriteriaTexts.tr("not between"), "not_between"))
                          if entry[0] == "between" else (entry,)))
-    return entries + (
-        (("is_not", "ist nicht", "is_not"),) if field in NEGATABLE_FIELDS else ()
-    )
+    return entries + ((("is_not", lambda: CriteriaTexts.tr("is not"), "is_not"),) if field in NEGATABLE_FIELDS else ())
+
+
+def presented_operators(field):
+    """(key, visible label, encoder operator) in menu order; labels in the current language."""
+    return tuple((key, label(), operator) for key, label, operator in _presented_entries(field))
 
 
 def presented_key(condition):
     """Menu entry of a stored condition, or None when only "Erweitert" has it."""
     if condition.get("relative_days"):
         return "last_days"
-    for key, label, operator in presented_operators(condition["field"]):
+    for key, _label, operator in _presented_entries(condition["field"]):
         if operator == condition["operator"] and key != "last_days":
             return key
     return None
 
 
-# Groups of the "+ Filter" menu (3.3). Every field appears in exactly one group
-# apart from "Häufig".
+# Groups of the "+ Filter" menu (3.3), by key. Every field appears in exactly one
+# group apart from "frequent".
 FIELD_GROUPS = (
     (
-        "Häufig",
+        "frequent",
         (
             "SYNOMDContentModificationDate",
             "SYNOMDFSCreationDate",
@@ -162,7 +180,7 @@ FIELD_GROUPS = (
         ),
     ),
     (
-        "Datei",
+        "file",
         (
             "SYNOMDContentModificationDate",
             "SYNOMDFSCreationDate",
@@ -174,11 +192,11 @@ FIELD_GROUPS = (
         ),
     ),
     (
-        "Dokument",
+        "document",
         ("SYNOMDAuthors", "SYNOMDTitle", "SYNOMDCreator", "SYNOMDDescription"),
     ),
     (
-        "Foto",
+        "photo",
         (
             "SYNOMDAcquisitionMake",
             "SYNOMDAcquisitionModel",
@@ -191,7 +209,7 @@ FIELD_GROUPS = (
         ),
     ),
     (
-        "Audio/Video",
+        "audio_video",
         (
             "SYNOMDAlbum",
             "SYNOMDRecordingYear",
@@ -232,10 +250,10 @@ def validate_group(condition):
         or not isinstance(items, (list, tuple))
         or not 2 <= len(items) <= MAX_GROUP
     ):
-        raise ConfigurationError(f"Eine ODER-Gruppe braucht 2 bis {MAX_GROUP} Bedingungen und ein gültiges Ausschlussflag.")
+        raise ConfigurationError(lambda: CriteriaTexts.tr("An OR group needs 2 to %1 conditions and a valid exclusion flag.").replace("%1", str(MAX_GROUP)))
     members = group_members(condition)
     if any("group" in item for item in members):
-        raise ConfigurationError("ODER-Gruppen lassen sich nicht verschachteln.")
+        raise ConfigurationError(lambda: CriteriaTexts.tr("OR groups cannot be nested."))
     return members
 
 
@@ -257,7 +275,7 @@ def compile_criteria(conditions, *, prefix=()):
             cost += 1 + (sum(dict(member).get("operator") == "not_between" for member in condition["group"])
                          if "group" in condition else condition.get("operator") == "not_between")
     if cost > 66:
-        raise ConfigurationError("Nach dem Auflösen ausgeschlossener ODER-Gruppen sind höchstens 66 Suchfilter möglich. Bitte Bedingungen entfernen.")
+        raise ConfigurationError(lambda: CriteriaTexts.tr("After excluded OR groups are expanded, at most 66 search filters are possible. Remove conditions."))
     return clauses
 
 
@@ -275,20 +293,20 @@ def encode(condition):
     if isinstance(condition, dict) and "group" in condition:
         members = validate_group(condition)
         if condition.get("negated"):
-            raise ConfigurationError("Ausgeschlossene ODER-Gruppen mit dem Kriterienlisten-Compiler auflösen.")
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Expand excluded OR groups with the criteria list compiler."))
         clauses = []
         for item in members:
             if "group" in item:
-                raise ConfigurationError("ODER-Gruppen lassen sich nicht verschachteln.")
+                raise ConfigurationError(lambda: CriteriaTexts.tr("OR groups cannot be nested."))
             clause = encode(item)
             if set(clause) == {"compound"}:
                 clauses.extend(clause["compound"])
                 continue
             if set(clause) != {"field", "value"}:
-                raise ConfigurationError("Ungültige Bedingung in der ODER-Gruppe.")
+                raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid condition in the OR group."))
             clauses.append(clause)
         if len(clauses) > MAX_GROUP:
-            raise ConfigurationError("Nach dem Auflösen von „nicht zwischen“ sind höchstens acht Alternativen je ODER-Gruppe möglich.")
+            raise ConfigurationError(lambda: CriteriaTexts.tr("After “not between” is expanded, at most eight alternatives per OR group are possible."))
         return {"compound": clauses}
     if (
         not isinstance(condition, dict)
@@ -328,13 +346,13 @@ def encode(condition):
             for k in ("value", "end")
         )
     ):
-        raise ConfigurationError("Ungültige NAS-Metadatenbedingung.")
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid NAS metadata condition."))
     field, operator, value, end = (
         condition[k] for k in ("field", "operator", "value", "end")
     )
     kind = FIELDS[field][1]
     if operator not in operators_for(field):
-        raise ConfigurationError("Vergleich für dieses NAS-Feld nicht implementiert.")
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Comparison not implemented for this NAS field."))
     for key, expected, endpoint in (
         ("legacy_lower", "0", value),
         ("legacy_upper", "2147483647", end),
@@ -345,14 +363,14 @@ def encode(condition):
             or endpoint
             or condition[key] != expected
         ):
-            raise ConfigurationError("Ungültige historische Datumsgrenze.")
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid historical date limit."))
     for key in ("display_unit", "display_unit_end"):
         if key in condition and (
             kind != "size"
             or not isinstance(condition[key], str)
             or condition[key] not in {"1", "1024", "1048576", "1073741824"}
         ):
-            raise ConfigurationError("Ungültige Anzeigeeinheit.")
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid display unit."))
     if "relative_days" in condition:
         days = condition["relative_days"]
         if (
@@ -366,7 +384,7 @@ def encode(condition):
             or not 1 <= int(days) <= 36500
             or any(k in condition for k in ("legacy_lower", "legacy_upper"))
         ):
-            raise ConfigurationError("Ungültige Angabe „in den letzten N Tagen“.")
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid “in the last N days” value."))
         value, end = relative_range(int(days))
     if operator == "is_not":
         return encode_not(field, value, end)
@@ -375,14 +393,10 @@ def encode(condition):
         return encode_outside(field, value, end)
     if operator.startswith("synology"):
         if any(k in condition for k in ("legacy_lower", "legacy_upper")):
-            raise ConfigurationError(
-                "Historische Grenzen gehören nur zum gespeicherten Altvergleich."
-            )
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Historical limits belong only to the stored legacy comparison."))
         return encode_native(field, operator, value, end)
     if not value.strip() and not end.strip():
-        raise ConfigurationError(
-            "Mindestens einen Wert für die Suchfilter eingeben."
-        )
+        raise ConfigurationError(lambda: CriteriaTexts.tr("Enter at least one value for the search filters."))
     if kind == "extensions":
         import re
 
@@ -392,13 +406,11 @@ def encode(condition):
             if v.strip()
         ]
         if not values or len(values) > 50 or operator != "exact" or end:
-            raise ConfigurationError(
-                "Dateiendungen als kommagetrennte Mehrfachauswahl eingeben."
-            )
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Enter file extensions as a comma-separated list."))
         encoded = " OR ".join(literal(v) for v in values)
     elif kind == "text":
         if operator not in {"contains", "exact", "not"} or end or not value.strip():
-            raise ConfigurationError("Textbedingungen benötigen einen Suchwert.")
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Text conditions need a search value."))
         encoded = literal(value.strip(), phrase=operator == "exact")
         if operator == "contains" and field in WILDCARD_CONTAINS:
             encoded = "*" + encoded.replace("/", "\\/").strip("*") + "*"
@@ -414,9 +426,7 @@ def encode(condition):
             or operator == "exact"
             and (end or not value.strip())
         ):
-            raise ConfigurationError(
-                "Zahlen und Datum benötigen einen Wert oder einen Bereich."
-            )
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Numbers and dates need a value or a range."))
 
         def bound(text, upper=False):
             if not text.strip():
@@ -437,16 +447,12 @@ def encode(condition):
                     raise ValueError
                 return format(number, "f")
             except (ValueError, InvalidOperation, OverflowError, OSError):
-                raise ConfigurationError(
-                    "Zahl oder Datum ungültig; Datum als JJJJ-MM-TT eingeben."
-                ) from None
+                raise ConfigurationError(lambda: CriteriaTexts.tr("Invalid number or date; enter dates as YYYY-MM-DD.")) from None
 
         if kind == "identity" and (
             operator != "exact" or not value.isascii() or not value.isdigit()
         ):
-            raise ConfigurationError(
-                "Besitzer oder Gruppe aus der DSM-Liste auswählen."
-            )
+            raise ConfigurationError(lambda: CriteriaTexts.tr("Choose the owner or group from the DSM list."))
         low = "*" if operator == "atmost" else bound(value)
         high = (
             bound(end, True)
@@ -456,6 +462,6 @@ def encode(condition):
         low = condition.get("legacy_lower", low)
         high = condition.get("legacy_upper", high)
         if low != "*" and high != "*" and Decimal(low) > Decimal(high):
-            raise ConfigurationError("Der Anfangswert liegt über dem Endwert.")
+            raise ConfigurationError(lambda: CriteriaTexts.tr("The start value is greater than the end value."))
         encoded = f"[{low} TO {high}]"
     return {"field": field, "value": encoded}

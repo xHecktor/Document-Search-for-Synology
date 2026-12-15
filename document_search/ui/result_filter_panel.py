@@ -1,4 +1,5 @@
 """Only local metadata filters; no authentication or NAS query controls."""
+from ..i18n import date_placeholder
 from .kit import Button, Choice, TextField
 from .photo_filters import PHOTO_TERMS, add_local_photos_section
 from .result_filter_labels import SOURCE_KEYS, category_labels, extension_label, fill, filter_labels, source_labels
@@ -17,7 +18,8 @@ from ..search.facets import CATEGORIES
 from .facet_choices import FacetChoices, ExtensionSelection, reserve_count_size
 from .scrolling import scroll_parent
 from PySide6.QtCore import QTimer
-from .kit import DateField,DateTimeField,DecimalField
+from .date_input import DateField
+from .kit import DateTimeField,DecimalField
 from .kit import NumberField, CheckBox, Hint
 
 
@@ -131,7 +133,7 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         self.categories.adopt_requested.connect(
             lambda key: self.adopt_facet("category", "categories", key)
         )
-        self.categories.sync({}, order=list(CATEGORIES))
+        self.categories.sync({}, labels=category_labels(), order=list(CATEGORIES))
         from .kit.file_icons import file_icon
         for key,kind in dict(documents='word',tables='sheet',presentations='slides',images='image',audio='audio',video='video',other='file',directories='folder').items():
             self.categories.checkboxes[key].setIcon(file_icon(kind,self))
@@ -262,11 +264,10 @@ class ResultFilterPanel(QWidget, ResultFacetView):
             (ResultFilterTexts.tr("Created until"), self.created_to)):
             self.extra.form.add_row(label, widget)
         for widget in (self.date_from,self.date_to,self.created_from,self.created_to,self.captured_from,self.captured_to):
-            #: Empty date field; letters of the fixed day.month.year display format.
-            empty=ResultFilterTexts.tr("DD.MM.YYYY")
+            empty=date_placeholder()
             widget.setMinimumDate(QDate(100,1,1));widget.setSpecialValueText(empty);widget.setDate(widget.minimumDate());widget.lineEdit().setPlaceholderText(empty)
             widget.setCalendarPopup(True)
-            widget.setDisplayFormat("dd.MM.yyyy");widget.calendarWidget().setCurrentPage(QDate.currentDate().year(),QDate.currentDate().month())
+            widget.calendarWidget().setCurrentPage(QDate.currentDate().year(),QDate.currentDate().month())
             widget.dateChanged.connect(self.notify)
         self.owner_choices = FacetChoices(staged=True, decorate=self.decorate_owner, search_label=ResultFilterTexts.tr('Owner'))
         self.owner_choices.changed.connect(self.notify)

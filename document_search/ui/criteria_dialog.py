@@ -10,12 +10,12 @@ from .layout_items import delete_layout_item
 
 from .theme import set_margins, set_spacing
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QAbstractSpinBox, QApplication, QHBoxLayout, QLabel, QLayout, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 from document_search.ui.message_dialog import MessageBox
 from .kit import Section, Hint
 from .dialog_kit import StandardButtons,dialog_layout,section as content_section
-from ..search.criteria import FIELDS, MAX_GROUP, compile_criteria
+from ..search.criteria import FIELDS, MAX_GROUP, compile_criteria, field_name
 from ..search import operator_status
 from ..errors import SearchError
 from .condition_row import (  # noqa: F401  (re-exported for callers and tests)
@@ -23,7 +23,7 @@ from .condition_row import (  # noqa: F401  (re-exported for callers and tests)
     LAST_DAYS,
     OWN_LABELS,
     SEPARATOR,
-    TIMED_LABEL,
+    timed_label,
     ConditionRow,
     DaysValue,
     EndValue,
@@ -35,6 +35,10 @@ from .condition_row import (  # noqa: F401  (re-exported for callers and tests)
 from .geometry import available_geometry
 from .flow_layout import FlowLayout
 from ..search.criteria_structure import MAX_ROWS
+
+
+class CriteriaDialogTexts(QObject):
+    pass
 
 
 class HintArea(ScrollPane):
@@ -80,15 +84,15 @@ class CriteriaDialog(QDialog):
         self.ready = False  # no request before the caller connected the signal
         self._entries = []
         self.interaction = None
-        self.setWindowTitle("Suchfilter" if single else "Alle Suchfilter")
+        self.setWindowTitle(CriteriaDialogTexts.tr("Search filter") if single else CriteriaDialogTexts.tr("All search filters"))
         available = available_geometry(self)
         self.compact_filter_summary = available.height() < 500
         outer=dialog_layout(self)
         self.view_selector = Choice()
-        self.view_selector.addItems(["Grafischer Editor", "Technische Synology-Ansicht"])
+        self.view_selector.addItems([CriteriaDialogTexts.tr("Graphical editor"), CriteriaDialogTexts.tr("Technical Synology view")])
         self.native_preview = TextArea()
         self.native_preview.setReadOnly(True)
-        self.native_preview.setAccessibleName("Tatsächlich kodierte criteria_list")
+        self.native_preview.setAccessibleName(CriteriaDialogTexts.tr("Actually encoded criteria_list"))
         self.native_preview.setMaximumHeight(110)
         self.native_preview.hide()
         if not single:
@@ -96,7 +100,7 @@ class CriteriaDialog(QDialog):
         else:
             self.view_selector.hide()
         self.view_selector.currentIndexChanged.connect(self.switch_view)
-        self.title = QLabel("Treffer erfüllen alle folgenden Bedingungen")
+        self.title = QLabel(CriteriaDialogTexts.tr("Hits meet all of the following conditions"))
         self.title.setWordWrap(True)
         self.container = QWidget()
         self.list_layout = QVBoxLayout(self.container)
@@ -105,7 +109,7 @@ class CriteriaDialog(QDialog):
         set_margins(self.list_layout, 'flat')
         self.list_layout.addStretch()
         if single:
-            single_section=Section('Bedingung');single_section.add(self.container);outer.addWidget(single_section)
+            single_section=Section(CriteriaDialogTexts.tr('Condition'));single_section.add(self.container);outer.addWidget(single_section)
             self.scroll = None
         else:
             outer.addWidget(self.title)
@@ -123,11 +127,11 @@ class CriteriaDialog(QDialog):
             outer.addWidget(self.scroll, 1)
         row = FlowLayout(spacing=4)
         self.add_layout = row
-        self.add_button = Button("+ Bedingung")
-        self.add_button.setToolTip("Weitere Bedingung, die zusätzlich gelten muss")
+        self.add_button = Button(CriteriaDialogTexts.tr("+ Condition"))
+        self.add_button.setToolTip(CriteriaDialogTexts.tr("Another condition that must also apply"))
         self.add_button.clicked.connect(lambda: self.add())
-        self.add_group_button = Button("+ ODER-Gruppe")
-        self.add_group_button.setToolTip("Block mit Bedingungen, von denen mindestens eine zutreffen muss")
+        self.add_group_button = Button(CriteriaDialogTexts.tr("+ OR group"))
+        self.add_group_button.setToolTip(CriteriaDialogTexts.tr("Block of conditions, at least one of which must apply"))
         self.add_group_button.clicked.connect(lambda: self.add_group())
         row.addWidget(self.add_button)
         row.addWidget(self.add_group_button)
@@ -145,21 +149,22 @@ class CriteriaDialog(QDialog):
         self.status_scroll.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.status_scroll.setWidget(self.status_hint)
         self.status_scroll.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.status_scroll.setAccessibleName("Vollständigen Filterhinweis lesen")
+        self.status_scroll.setAccessibleName(CriteriaDialogTexts.tr("Read the complete filter hint"))
         self.status_scroll.hide()
         if self.compact_filter_summary and not single:
             self.list_layout.insertWidget(self.list_layout.count() - 1, self.status_scroll)
         else:
             outer.addWidget(self.status_scroll)
-        # "heic, webp und svg zählen bei Synology nicht als Bild." (round 2, 3.5)
+        # "heic, webp and svg do not count as Image at Synology." (round 2, 3.5)
         self.gap_row = QWidget()
         gap_layout = QHBoxLayout(self.gap_row)
         set_margins(gap_layout, 'flat')
         self.gap_hint = QLabel()
         self.gap_hint.setWordWrap(True)
-        self.gap_button = Button("ergänzen")
+        #: Button: add the missing extensions to the Synology category.
+        self.gap_button = Button(CriteriaDialogTexts.tr("add"))
         self.gap_button.setToolTip(
-            "Bildet eine ODER-Gruppe aus der Synology-Kategorie und diesen Endungen."
+            CriteriaDialogTexts.tr("Forms an OR group of the Synology category and these extensions.")
         )
         self.gap_button.clicked.connect(self.supplement_gaps)
         gap_layout.addWidget(self.gap_hint, 1)
@@ -178,12 +183,12 @@ class CriteriaDialog(QDialog):
             | QDialogButtonBox.StandardButton.Cancel
             | QDialogButtonBox.StandardButton.Reset
         )
-        buttons.button(QDialogButtonBox.StandardButton.Reset).setText("Alle entfernen")
-        buttons.button(QDialogButtonBox.StandardButton.Apply).setText("Übernehmen")
+        buttons.button(QDialogButtonBox.StandardButton.Reset).setText(CriteriaDialogTexts.tr("Remove all"))
+        buttons.button(QDialogButtonBox.StandardButton.Apply).setText(CriteriaDialogTexts.tr("Apply"))
         buttons.button(QDialogButtonBox.StandardButton.Apply).setDefault(True)
         buttons.button(QDialogButtonBox.StandardButton.Apply).set_primary(True)
         buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.validate)
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Abbrechen")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(CriteriaDialogTexts.tr("Cancel"))
         buttons.rejected.connect(self.reject)
         buttons.button(QDialogButtonBox.StandardButton.Reset).clicked.connect(self.reset)
         outer.addWidget(buttons)
@@ -250,10 +255,11 @@ class CriteriaDialog(QDialog):
         set_spacing(views_layout, compact=True)
         self.graphical_view = graphical
         views_layout.addWidget(graphical)
-        technical=Section('Synology-Code');technical.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Expanding)
+        technical=Section(CriteriaDialogTexts.tr('Synology code'));technical.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Expanding)
         technical_layout=technical.content
-        explanation = Hint("Metadatenfilter (criteria_list); keine Suchfeld-Syntax. "
-                           "Bearbeiten im grafischen Editor.")
+        explanation = Hint(
+            CriteriaDialogTexts.tr("Metadata filter (criteria_list); no search field syntax. Edit in the graphical editor.")
+        )
         explanation.setWordWrap(True)
         technical_layout.addWidget(explanation)
         self.native_preview.setMaximumHeight(16777215)
@@ -263,7 +269,7 @@ class CriteriaDialog(QDialog):
         self.native_preview.setFont(font)
         self.native_preview.show()
         technical_layout.addWidget(self.native_preview, 1)
-        self.copy_native = Button("Synology-Code kopieren")
+        self.copy_native = Button(CriteriaDialogTexts.tr("Copy Synology code"))
         self.copy_native.clicked.connect(lambda: QApplication.clipboard().setText(self.native_preview.toPlainText()))
         technical.add_action(self.copy_native)
         self.code_view = technical
@@ -272,7 +278,7 @@ class CriteriaDialog(QDialog):
         outer.addWidget(self.view_selector)
         outer.addWidget(self.views, 1)
         outer.addWidget(self.buttons)
-        self.view_selector.setItemText(1, "Synology-Code (Lesansicht)")
+        self.view_selector.setItemText(1, CriteriaDialogTexts.tr("Synology code (read-only view)"))
 
     def become_ready(self):
         self.ready = True
@@ -341,7 +347,7 @@ class CriteriaDialog(QDialog):
 
     def make_row(self, condition=None, removable=True, *, replacement=False):
         if not replacement and len(self.rows()) >= MAX_ROWS:
-            self.show_hint(f"Höchstens {MAX_ROWS} Bedingungen.")
+            self.show_hint(CriteriaDialogTexts.tr("At most %1 conditions.").replace("%1", str(MAX_ROWS)))
             return None
         row = ConditionRow(
             condition,
@@ -387,7 +393,7 @@ class CriteriaDialog(QDialog):
 
     def make_group(self, members):
         if len(self.rows()) + len(members) > MAX_ROWS:
-            self.show_hint(f"Höchstens {MAX_ROWS} Bedingungen.")
+            self.show_hint(CriteriaDialogTexts.tr("At most %1 conditions.").replace("%1", str(MAX_ROWS)))
             return None
         group = OrGroup(members, row_factory=self.make_row)
         group.changed.connect(self.schedule_update)
@@ -396,7 +402,9 @@ class CriteriaDialog(QDialog):
         group.remove_requested.connect(self.remove_entry)
         group.dissolve_requested.connect(self.dissolve)
         group.limit_reached.connect(
-            lambda: self.show_hint(f"Eine ODER-Gruppe hat höchstens {MAX_GROUP} Bedingungen.")
+            lambda: self.show_hint(
+                CriteriaDialogTexts.tr("An OR group has at most %1 conditions.").replace("%1", str(MAX_GROUP))
+            )
         )
         return group
 
@@ -502,7 +510,11 @@ class CriteriaDialog(QDialog):
             return
         tip = operator_status.hint(field, "range" if operator == LAST_DAYS else operator)
         self.show_hint(
-            (FIELDS[field][0] + ": " + tip + ". " + operator_status.active_note()) if tip else ""
+            #: %1 is a property, %2 the status of its comparison, %3 a note about the checks.
+            CriteriaDialogTexts.tr("%1: %2. %3")
+            .replace("%1", field_name(field)).replace("%2", tip).replace("%3", operator_status.active_note())
+            if tip
+            else ""
         )
 
     def category_gaps(self):
@@ -518,19 +530,20 @@ class CriteriaDialog(QDialog):
         return None
 
     def update_gap_hint(self, *args):
-        from ..search.condition_text import _join
-        from ..search.facets import SYNOLOGY_NAMES
+        from ..search.condition_text import gap_sentence
 
         found = self.category_gaps()
         if not found:
             self.gap_row.hide()
             return
         row, value, gaps = found
-        name = SYNOLOGY_NAMES.get(value, value)
-        self.gap_hint.setText(
-            f"{_join(list(gaps))} zählen bei Synology nicht als {name}."
-            + ("" if self.single else " Mit „+ ODER-Gruppe“ und „Bestimmte Endungen …“ ergänzen.")
-        )
+        sentence = gap_sentence(gaps, value)
+        if not self.single:
+            #: %1 names the missing extensions; the quotes name a button and a comparison.
+            sentence = CriteriaDialogTexts.tr("%1 Add them with “+ OR group” and “Specific extensions …”.").replace(
+                "%1", sentence
+            )
+        self.gap_hint.setText(sentence)
         self.gap_button.setVisible(self.single)
         self.gap_row.show()
 
@@ -543,10 +556,13 @@ class CriteriaDialog(QDialog):
     def update_count(self):
         rows = len(self.rows())
         groups = sum(isinstance(e, OrGroup) for e in self._entries)
-        self.count_label.setText(
-            f"{rows} Bedingungen"
-            + (f" · {groups} ODER-Gruppe{'n' if groups != 1 else ''}" if groups else "")
-        )
+        text = CriteriaDialogTexts.tr("%n condition(s)", "", rows)
+        if groups:
+            #: Count of conditions, then count of OR groups.
+            text = CriteriaDialogTexts.tr("%1 · %2").replace("%1", text).replace(
+                "%2", CriteriaDialogTexts.tr("%n OR group(s)", "", groups)
+            )
+        self.count_label.setText(text)
         self.update_gap_hint()
         self.update_native_preview()
         self.update_logic_hint()
@@ -589,7 +605,7 @@ class CriteriaDialog(QDialog):
         try:
             compile_criteria(self.conditions())
         except SearchError as error:
-            MessageBox.warning(self, "Suchbedingungen prüfen", str(error))
+            MessageBox.warning(self, CriteriaDialogTexts.tr("Check search conditions"), str(error))
             return
         self.accept()
 
@@ -618,14 +634,8 @@ class CriteriaDialog(QDialog):
         for index in range(row.field.count()):
             key = row.field.itemData(index)
             if key in FIELDS:
-                row.field.setItemText(index, FIELDS[key][0])
+                row.field.setItemText(index, field_name(key))
         row.field.blockSignals(False)
-        row.operator.blockSignals(True)
-        for index in range(row.operator.count()):
-            key = row.operator.itemData(index)
-            text = row.operator.itemText(index).split(" · Vergleich: ")[0]
-            row.operator.setItemText(index, text)
-        row.operator.blockSignals(False)
 
     def switch_view(self, index):
         # The widgets and undo history survive while the whole view changes.
@@ -645,4 +655,4 @@ class CriteriaDialog(QDialog):
             values = compile_criteria(self.conditions())
             self.native_preview.setPlainText(json.dumps(values, ensure_ascii=False, indent=2))
         except SearchError as error:
-            self.native_preview.setPlainText("Noch nicht gültig: " + str(error))
+            self.native_preview.setPlainText(CriteriaDialogTexts.tr("Not yet valid: %1").replace("%1", str(error)))

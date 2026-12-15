@@ -92,14 +92,14 @@ class ChipTests(unittest.TestCase):
         failures = self.accept_next_dialog(endings)
         self.window.add_filter("SYNOMDExtension")
         self.assertFalse(failures, failures)
-        self.assertEqual([c.item.text for c in self.chips()], ["Endung: pdf, docx"])
+        self.assertEqual([c.item.text for c in self.chips()], ["Extension: pdf, docx"])
         self.assertEqual(self.window.search_button.text(), 'Search again' if self.window.search_bar.compact else 'Update search')
         failures = self.accept_next_dialog(
             lambda d: d.rows()[0].value.editor.setText("odt")
         )
         QTest.mouseClick(self.chips()[0].label, Qt.MouseButton.LeftButton)
         self.assertFalse(failures, failures)
-        self.assertEqual(self.chips()[0].item.text, "Endung: odt")
+        self.assertEqual(self.chips()[0].item.text, "Extension: odt")
         QTest.mouseClick(self.chips()[0].remove, Qt.MouseButton.LeftButton)
         self.assertEqual(self.chips(), [])
         self.assertEqual(self.window.search_button.text(), 'Search')
@@ -121,7 +121,7 @@ class ChipTests(unittest.TestCase):
         self.assertFalse(hasattr(bar, 'kind_button'))
         self.window.nas_filters.set_kind('files')
         self.assertEqual(self.window.prepared_query().kind, 'files')
-        self.assertEqual([c.item.text for c in self.chips()], ['Treffertyp: Dateien'])
+        self.assertEqual([c.item.text for c in self.chips()], ['Hit type: Files'])
         self.assertFalse(hasattr(self.window.filters, 'kind') and self.window.filters.kind.isVisible())
 
     def test_field_picker_groups_and_search(self):
@@ -130,9 +130,12 @@ class ChipTests(unittest.TestCase):
         headings = group_headings()
         names = [headings[key] for key, _ in picker.candidates()]
         self.assertEqual(names, ['General', 'Document', 'Photo', 'Audio/Video', 'Synology Drive', 'Synology Photos'])
-        picker.search.setText('kamera')
+        picker.search.setText('camera')
         visible = [button.caption for button in picker.options]
-        self.assertEqual(visible, ['Kamera', 'Kameramodell'])
+        self.assertEqual(visible, ['Camera', 'Camera model'])
+        # Task 43 D1, 6b: German words find the same fields in every interface language.
+        picker.search.setText('kamera')
+        self.assertEqual([button.caption for button in picker.options], ['Camera', 'Camera model'])
         self.assertEqual(picker.all_button.text(),'Edit all …')
 
     def test_operator_menu_offers_meanings_and_marks_status(self):
@@ -143,7 +146,7 @@ class ChipTests(unittest.TestCase):
         combo = dialog.rows()[0].operator
         labels = [combo.itemText(i) for i in range(combo.count())]
         # Live confirmed on 17.10.2026: no marker.
-        self.assertEqual(labels, ["ungefähr (±5 %)", "zwischen", "nicht zwischen", "mindestens", "höchstens"])
+        self.assertEqual(labels, ["about (±5 %)", "between", "not between", "at least", "at most"])
         self.assertNotIn("synology_greater", [combo.itemData(i) for i in range(combo.count())])
         aperture = CriteriaDialog(
             [dict(field="SYNOMDAperture", operator="atleast", value="2.8", end="")],
@@ -151,8 +154,8 @@ class ChipTests(unittest.TestCase):
         )
         combo = aperture.rows()[0].operator
         marks = [combo.itemText(i) for i in range(combo.count())]
-        self.assertEqual(marks[0], "ist")
-        self.assertIn("Gespeichert: Mindestens · widerlegt", marks)
+        self.assertEqual(marks[0], "is")
+        self.assertIn("Stored: At least · refuted", marks)
         self.assertFalse(aperture.status_hint.isHidden())
         aperture.reject()
         dialog.reject()
@@ -170,8 +173,8 @@ class ChipTests(unittest.TestCase):
         )
         combo = text.rows()[0].operator
         position = combo.findData("synology_less")
-        self.assertIn("· widerlegt", combo.itemText(position))
-        self.assertIn("als Text", combo.itemData(position, Qt.ItemDataRole.ToolTipRole))
+        self.assertIn("· refuted", combo.itemText(position))
+        self.assertIn("as text", combo.itemData(position, Qt.ItemDataRole.ToolTipRole))
         text.reject()
         # Refuted variants are offered only to a condition that already uses them.
         fresh = CriteriaDialog(

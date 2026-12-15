@@ -21,7 +21,7 @@ class MySearchTests(unittest.TestCase):
    headings=lambda table:[table.horizontalHeaderItem(i).text() for i in range(5)]
    self.assertEqual(headings(dialog.table)[2:],headings(dialog.history_page.table)[2:])
    self.assertEqual(dialog.table.item(0,1).text(),'Neu');self.assertEqual(dialog.table.item(1,3).text(),'')
-   self.assertTrue(dialog.table.item(0,0).data(__import__('document_search.ui.searches_page',fromlist=['STAR_ROLE']).STAR_ROLE));self.assertEqual(dialog.table.item(0,0).toolTip(),'Nicht mehr merken');self.assertEqual(dialog.table.item(0,4).text(),'37')
+   self.assertTrue(dialog.table.item(0,0).data(__import__('document_search.ui.searches_page',fromlist=['STAR_ROLE']).STAR_ROLE));self.assertEqual(dialog.table.item(0,0).toolTip(),'Stop remembering');self.assertEqual(dialog.table.item(0,4).text(),'37')
    from unittest.mock import patch
    dialog.table.setCurrentRow(0)
    with patch('document_search.ui.field_dialog.FieldDialog.getText',return_value=('Neuer Name',True)):dialog.rename()

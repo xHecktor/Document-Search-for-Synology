@@ -21,3 +21,10 @@ Trefferfilter leer.
 
 In der englischen Oberfläche heißt die Leiste **Result filters**, der Knopf zum
 Zurücksetzen **Reset** und **Weitere Trefferfilter** heißt **More result filters**.
+
+Datumsfelder in Trefferfiltern und Suchfiltern zeigen Tag, Monat und Jahr in der
+Reihenfolge der Windows-Region, etwa 05.03.2026 bei deutscher Region und
+03/05/2026 bei US-Region. Die Sprache der Oberfläche ändert nur die Buchstaben im
+leeren Feld (TT.MM.JJJJ, englisch DD.MM.YYYY). Ein Datum wie 2026-03-05 nimmt jedes
+Datumsfeld an. Der Abschnitt **Schreibweise** heißt in der englischen Oberfläche
+**Spelling**.

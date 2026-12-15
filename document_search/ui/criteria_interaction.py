@@ -16,11 +16,16 @@ from ..search import criteria_structure as structure
 from ..search.condition_text import condition_sentence
 from ..search.criteria import complement
 from ..errors import ConfigurationError
+from ..i18n import key_text
 from .condition_row import ConditionRow, OrGroup, default_condition
 from .criteria_drag import CriteriaDrag, DragGrip
 from .criteria_summary import CriteriaSummary, StructureHistoryButton
 
 HISTORY_LIMIT = 32
+
+
+class CriteriaInteractionTexts(QObject):
+    pass
 
 
 class FocusGuard(QObject):
@@ -80,15 +85,15 @@ class FilterEditor:
                 self.adopt_row(entry)
         self.undo_button = StructureHistoryButton()
         self.redo_button = StructureHistoryButton(redo=True)
-        self.undo_button.setAccessibleName("Strukturänderung rückgängig machen")
-        self.redo_button.setAccessibleName("Strukturänderung wiederholen")
+        self.undo_button.setAccessibleName(CriteriaInteractionTexts.tr("Undo structure change"))
+        self.redo_button.setAccessibleName(CriteriaInteractionTexts.tr("Redo structure change"))
         self.undo_button.clicked.connect(self.undo)
         self.redo_button.clicked.connect(self.redo)
         dialog.add_layout.addWidget(self.undo_button)
         dialog.add_layout.addWidget(self.redo_button)
-        self.group_button = Button("ODER-Gruppe bilden")
-        self.group_button.setAccessibleName("Markierte Bedingungen als ODER-Gruppe verbinden")
-        self.group_button.setToolTip("Markierte Bedingungen als ODER-Gruppe verbinden")
+        self.group_button = Button(CriteriaInteractionTexts.tr("Form OR group"))
+        self.group_button.setAccessibleName(CriteriaInteractionTexts.tr("Join marked conditions as an OR group"))
+        self.group_button.setToolTip(CriteriaInteractionTexts.tr("Join marked conditions as an OR group"))
         self.group_button.clicked.connect(self.group_selected)
         dialog.add_layout.addWidget(self.group_button)
         self.summary = CriteriaSummary(dialog)
@@ -118,17 +123,20 @@ class FilterEditor:
         if hasattr(row, "status_changed"):
             row.status_changed.connect(lambda *_: row.operator.setToolTip(row.operator.currentText()))
         row.selection = CheckBox()
-        row.selection.setAccessibleName("Bedingung für eine ODER-Gruppe markieren")
-        row.selection.setToolTip("Für gemeinsame ODER-Gruppe markieren.")
-        row.selection.setAccessibleDescription("Mehrere Bedingungen markieren, um sie zu einer ODER-Gruppe zusammenzufassen.")
+        row.selection.setAccessibleName(CriteriaInteractionTexts.tr("Mark condition for an OR group"))
+        row.selection.setToolTip(CriteriaInteractionTexts.tr("Mark for a common OR group."))
+        row.selection.setAccessibleDescription(CriteriaInteractionTexts.tr("Mark several conditions to combine them into an OR group."))
         row.selection.toggled.connect(self.update_controls)
         row.row.insertWidget(0, row.selection)
         row.row.insertWidget(0, row.grip)
         row.selection.setVisible(not row.in_group and getattr(row, "groupable", True))
-        set_enabled(row.selection, getattr(row, "groupable", True), 'Diese Bedingung ist nicht einzeln änderbar.')
+        set_enabled(row.selection, getattr(row, "groupable", True), CriteriaInteractionTexts.tr('This condition cannot be changed on its own.'))
         if not getattr(row,"groupable",True):
             row.selection_placeholder=QWidget(row)
-            row.selection_placeholder.setToolTip("Nicht gruppierbar. "+row.reason)
+            row.selection_placeholder.setToolTip(
+                #: %1 explains why the condition cannot go into an OR group.
+                CriteriaInteractionTexts.tr("Cannot be grouped. %1").replace("%1", row.reason)
+            )
             row.selection_placeholder.setFixedSize(row.selection.sizeHint())
             row.row.insertWidget(1,row.selection_placeholder)
         if not getattr(row, "groupable", True):
@@ -235,18 +243,30 @@ class FilterEditor:
     def update_controls(self, *_):
         if not hasattr(self, "undo_button"):
             return
-        set_enabled(self.undo_button, bool(self.past), 'Es gibt keine Änderung zum Rückgängigmachen.')
-        set_enabled(self.redo_button, bool(self.future), 'Es gibt keine Änderung zum Wiederholen.')
-        undo = "Rückgängig: " + self.past[-1][2] if self.past else "Rückgängig: Keine Strukturänderung"
-        redo = "Wiederholen: " + self.future[-1][2] if self.future else "Wiederholen: Keine Wiederholung"
-        self.undo_button.setToolTip(undo + " (Strg+Z)")
-        self.redo_button.setToolTip(redo + " (Strg+Umschalt+Z / Strg+Y)")
+        set_enabled(self.undo_button, bool(self.past), CriteriaInteractionTexts.tr('There is no change to undo.'))
+        set_enabled(self.redo_button, bool(self.future), CriteriaInteractionTexts.tr('There is no change to redo.'))
+        #: %1 names the structure change that would be undone.
+        undo = CriteriaInteractionTexts.tr("Undo: %1").replace("%1", self.past[-1][2]) if self.past else CriteriaInteractionTexts.tr("Undo: No structure change")
+        #: %1 names the structure change that would be redone.
+        redo = CriteriaInteractionTexts.tr("Redo: %1").replace("%1", self.future[-1][2]) if self.future else CriteriaInteractionTexts.tr("Redo: Nothing to redo")
+        #: %1 is an action, %2 its keyboard shortcut.
+        shortcut = CriteriaInteractionTexts.tr("%1 (%2)")
+        self.undo_button.setToolTip(shortcut.replace("%1", undo).replace("%2", key_text("Ctrl+Z")))
+        self.redo_button.setToolTip(shortcut.replace("%1", redo).replace("%2", key_text("Ctrl+Shift+Z", "Ctrl+Y")))
         self.undo_button.setAccessibleName(self.undo_button.toolTip())
         self.redo_button.setAccessibleName(self.redo_button.toolTip())
         selected = [entry for entry in self.dialog.entries() if isinstance(entry, ConditionRow) and entry.selection.isChecked()]
-        set_enabled(self.group_button, 2 <= len(selected) <= 8, 'Zwei bis acht passende Bedingungen auswählen.')
-        reason = "Mindestens zwei Bedingungen markieren." if len(selected) < 2 else "Höchstens acht Bedingungen je ODER-Gruppe." if len(selected) > 8 else f"{len(selected)} markierte Bedingungen verbinden."
-        self.group_button.setToolTip("Mehrere Bedingungen markieren, um sie zu einer ODER-Gruppe zusammenzufassen.\n" + reason)
+        set_enabled(self.group_button, 2 <= len(selected) <= 8, CriteriaInteractionTexts.tr('Select two to eight suitable conditions.'))
+        if len(selected) < 2:
+            reason = CriteriaInteractionTexts.tr("Mark at least two conditions.")
+        elif len(selected) > 8:
+            reason = CriteriaInteractionTexts.tr("At most eight conditions per OR group.")
+        else:
+            reason = CriteriaInteractionTexts.tr("Join %n marked conditions.", "", len(selected))
+        #: %1 is the reason on the second line, such as "Mark at least two conditions.".
+        self.group_button.setToolTip(
+            CriteriaInteractionTexts.tr("Mark several conditions to combine them into an OR group.\n%1").replace("%1", reason)
+        )
         self.group_button.setAccessibleDescription(reason)
 
     def update_summary(self):
@@ -254,15 +274,21 @@ class FilterEditor:
             parts = []
             for condition in self.dialog.conditions():
                 if "group" in condition:
-                    text = "(" + " ODER ".join(condition_sentence(dict(member), self.dialog.directory) for member in condition["group"]) + ")"
-                    parts.append(("NICHT " if condition.get("negated") else "") + text)
+                    #: Joins the alternatives of an OR group in the search logic; keep the spaces.
+                    either = CriteriaInteractionTexts.tr(" OR ")
+                    text = "(" + either.join(condition_sentence(dict(member), self.dialog.directory) for member in condition["group"]) + ")"
+                    #: An excluded OR group in the search logic; %1 is the group in parentheses.
+                    parts.append(CriteriaInteractionTexts.tr("NOT %1").replace("%1", text) if condition.get("negated") else text)
                 else:
                     parts.append(condition_sentence(condition, self.dialog.directory))
             if hasattr(self.dialog, "summary_suffix"):
                 parts.extend(self.dialog.summary_suffix())
-            text = "Gesucht wird mit: " + (" UND ".join(parts) or "keinen zusätzlichen Suchfilter")
+            #: Joins the conditions in the search logic; keep the spaces.
+            joined = CriteriaInteractionTexts.tr(" AND ").join(parts) or CriteriaInteractionTexts.tr("no additional search filter")
+            #: %1 is the complete search logic.
+            text = CriteriaInteractionTexts.tr("Searching with: %1").replace("%1", joined)
         except (ValueError, TypeError, ArithmeticError, ConfigurationError):
-            text = "Gesucht wird mit: Eingabe noch unvollständig."
+            text = CriteriaInteractionTexts.tr("Searching with: input still incomplete.")
         self.summary.set_text(text)
 
     def attempt(self, operation, label):
@@ -287,20 +313,20 @@ class FilterEditor:
         top, member = structure.locate(self.state(), key)
         source = self.state()[top]
         if member is not None and source.negated and parent != source.key:
-            self.dialog.show_hint("Ausgeschlossene Gruppe zuerst auflösen; dabei bleiben die einzelnen Ausschlüsse erhalten.")
+            self.dialog.show_hint(CriteriaInteractionTexts.tr("Dissolve the excluded group first; the single exclusions are kept."))
             return False
-        return self.attempt(lambda: structure.move(self.state(), key, index, parent), "Bedingung oder Gruppe verschieben")
+        return self.attempt(lambda: structure.move(self.state(), key, index, parent), CriteriaInteractionTexts.tr("Move condition or group"))
 
     def remove(self, widget):
         top, member = structure.locate(self.state(), widget.structure_key)
         group = self.dialog.entries()[top]
         if member is not None and group.negated and len(group.rows()) == 2:
             remaining = next(row for row in group.rows() if row is not widget)
-            return self.expand_exclusion(group, [remaining], "Alternative entfernen und verbleibenden Ausschluss erhalten")
-        return self.attempt(lambda: structure.remove(self.state(), widget.structure_key), "Bedingung oder Gruppe entfernen")
+            return self.expand_exclusion(group, [remaining], CriteriaInteractionTexts.tr("Remove alternative and keep the remaining exclusion"))
+        return self.attempt(lambda: structure.remove(self.state(), widget.structure_key), CriteriaInteractionTexts.tr("Remove condition or group"))
 
     def clear(self):
-        self.commit((), "Alle Bedingungen entfernen")
+        self.commit((), CriteriaInteractionTexts.tr("Remove all conditions"))
 
     def add(self, condition=None):
         if condition and "group" in condition:
@@ -312,30 +338,30 @@ class FilterEditor:
         if row is None:
             return None
         self.adopt_row(row)
-        self.attempt(lambda: structure.insert(self.state(), row.structure_key, len(self.dialog.entries())), "Bedingung hinzufügen")
+        self.attempt(lambda: structure.insert(self.state(), row.structure_key, len(self.dialog.entries())), CriteriaInteractionTexts.tr("Add condition"))
         return row
 
     def add_group(self, members=None):
         members = list(members) if members is not None else [default_condition(), default_condition()]
         if not 2 <= len(members) <= 8 or len(self.dialog.rows()) + len(members) > structure.MAX_ROWS:
-            self.dialog.show_hint("ODER-Gruppen brauchen 2 bis 8 Bedingungen; insgesamt höchstens 64.")
+            self.dialog.show_hint(CriteriaInteractionTexts.tr("OR groups need 2 to 8 conditions; at most 64 in total."))
             return None
         group = self.new_group()
         rows = [self.adopt_row(self.dialog.make_row(dict(member))) for member in members]
         entry = structure.Group(group.structure_key, tuple(row.structure_key for row in rows))
-        self.attempt(lambda: structure.insert(self.state(), entry, len(self.dialog.entries())), "ODER-Gruppe hinzufügen")
+        self.attempt(lambda: structure.insert(self.state(), entry, len(self.dialog.entries())), CriteriaInteractionTexts.tr("Add OR group"))
         return group
 
     def add_alternative(self, group, condition=None):
         if len(group.rows()) >= 8:
-            self.dialog.show_hint("Eine ODER-Gruppe hat höchstens 8 Bedingungen.")
+            self.dialog.show_hint(CriteriaInteractionTexts.tr("An OR group has at most 8 conditions."))
             return None
         last = group.rows()[-1].condition()
         row = self.dialog.make_row(condition or default_condition(last["field"], last["operator"]))
         if row is None:
             return None
         self.adopt_row(row)
-        self.attempt(lambda: structure.insert(self.state(), row.structure_key, len(group.rows()), group.structure_key), "Alternative hinzufügen")
+        self.attempt(lambda: structure.insert(self.state(), row.structure_key, len(group.rows()), group.structure_key), CriteriaInteractionTexts.tr("Add alternative"))
         return row
 
     def convert(self, row):
@@ -351,27 +377,27 @@ class FilterEditor:
             top, _ = structure.locate(self.state(), row.structure_key)
             extended = structure.insert(self.state(), extra.structure_key, top + 1)
             return structure.group(extended, (row.structure_key, extra.structure_key), group.structure_key)
-        self.attempt(operation, "Bedingung in ODER-Gruppe umwandeln")
+        self.attempt(operation, CriteriaInteractionTexts.tr("Convert condition to an OR group"))
 
     def group_selected(self):
         keys = [entry.structure_key for entry in self.dialog.entries() if isinstance(entry, ConditionRow) and entry.selection.isChecked()]
         if not 2 <= len(keys) <= 8:
-            self.dialog.show_hint("Mindestens zwei Bedingungen markieren." if len(keys) < 2 else "Eine ODER-Gruppe hat höchstens acht Bedingungen.")
+            self.dialog.show_hint(CriteriaInteractionTexts.tr("Mark at least two conditions.") if len(keys) < 2 else CriteriaInteractionTexts.tr("An OR group has at most eight conditions."))
             return
         group = self.new_group()
-        self.attempt(lambda: structure.group(self.state(), keys, group.structure_key), "Markierte Bedingungen gruppieren")
+        self.attempt(lambda: structure.group(self.state(), keys, group.structure_key), CriteriaInteractionTexts.tr("Group marked conditions"))
 
     def dissolve(self, group):
         if group.negated:
-            return self.expand_exclusion(group, group.rows(), "Ausgeschlossene Gruppe in einzelne UND-Ausschlüsse auflösen")
-        self.attempt(lambda: structure.dissolve(self.state(), group.structure_key), "ODER-Gruppe auflösen")
+            return self.expand_exclusion(group, group.rows(), CriteriaInteractionTexts.tr("Dissolve excluded group into single AND exclusions"))
+        self.attempt(lambda: structure.dissolve(self.state(), group.structure_key), CriteriaInteractionTexts.tr("Dissolve OR group"))
 
     def set_negated(self, group, value, *, explicit=True):
         before = self.state()
         after = tuple(replace(entry, negated=value, explicit_negated=explicit)
                       if isinstance(entry, structure.Group) and entry.key == group.structure_key else entry
                       for entry in before)
-        self.commit(after, "ODER-Gruppe ausschließen" if value else "Gruppenausschluss entfernen")
+        self.commit(after, CriteriaInteractionTexts.tr("Exclude OR group") if value else CriteriaInteractionTexts.tr("Remove group exclusion"))
 
     def expand_exclusion(self, group, members, label):
         try:
@@ -390,20 +416,23 @@ class FilterEditor:
         top, member = structure.locate(self.state(), widget.structure_key)
         actions = []
         if isinstance(widget, ConditionRow) and member is None:
-            actions.append(("In ODER-Gruppe umwandeln", lambda: self.convert(widget)))
+            actions.append((CriteriaInteractionTexts.tr("Convert to OR group"), lambda: self.convert(widget)))
         parent = self.dialog.entries()[top].structure_key if member is not None else None
         position = member if member is not None else top
         length = len(self.dialog.entries()[top].rows()) if member is not None else len(self.dialog.entries())
         if position:
-            actions.append(("Nach oben verschieben", lambda: self.move(widget.structure_key, parent, position-1)))
+            actions.append((CriteriaInteractionTexts.tr("Move up"), lambda: self.move(widget.structure_key, parent, position-1)))
         if position + 1 < length:
-            actions.append(("Nach unten verschieben", lambda: self.move(widget.structure_key, parent, position+2)))
+            actions.append((CriteriaInteractionTexts.tr("Move down"), lambda: self.move(widget.structure_key, parent, position+2)))
         if isinstance(widget, OrGroup):
-            actions.append(("Gruppe auflösen", lambda: self.dissolve(widget)))
+            actions.append((CriteriaInteractionTexts.tr("Dissolve group"), lambda: self.dissolve(widget)))
         elif getattr(widget, "groupable", True):
             for index, group in enumerate(self.dialog.entries()):
                 if isinstance(group, OrGroup) and group.structure_key != parent:
-                    actions.append((f"In ODER-Gruppe {index+1} verschieben", lambda g=group: self.move(widget.structure_key, g.structure_key, len(g.rows()))))
+                    actions.append((
+                        #: %1 is the number of the OR group in the list.
+                        CriteriaInteractionTexts.tr("Move to OR group %1").replace("%1", str(index + 1)),
+                        lambda g=group: self.move(widget.structure_key, g.structure_key, len(g.rows()))))
             if parent is not None:
-                actions.append(("Aus ODER-Gruppe herauslösen", lambda: self.move(widget.structure_key, None, top+1)))
+                actions.append((CriteriaInteractionTexts.tr("Take out of OR group"), lambda: self.move(widget.structure_key, None, top+1)))
         return actions

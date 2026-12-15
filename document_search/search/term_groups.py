@@ -14,17 +14,24 @@ schreibt das Fenster die Reihenfolge Gruppe für Gruppe neu.
 """
 from dataclasses import dataclass, field
 
+from PySide6.QtCore import QObject
+
+
+class TermGroupTexts(QObject):
+    pass
+
+
 KINDS = ('own', 'form', 'meaning', 'translation', 'unverified')
 # Arten, die das Menü am Wort anbietet; ``unverified`` nur im Fenster (09.12.).
 MENU_KINDS = ('own', 'form', 'meaning', 'translation')
-OWN_TITLE = 'Eigene Begriffe'
-FORMS_TITLE = 'Wortformen'
 
 
 @dataclass
 class TermGroup:
+    """``name`` is the text of a meaning (its first terms); the other kinds name themselves in ``title``."""
+
     kind: str
-    title: str
+    name: str
     terms: list = field(default_factory=list)
     number: int = 0  # Bedeutung 1, 2, … (nur ``meaning`` aus dem Wörterbuch; 0 bei mitgelieferten Vorschlägen)
     language: str = ''
@@ -33,6 +40,19 @@ class TermGroup:
     @property
     def rank(self):
         return KINDS.index(self.kind)
+
+    @property
+    def title(self):
+        """Heading in the interface language; built when shown."""
+        if self.kind == 'own':
+            return TermGroupTexts.tr('Own terms')
+        if self.kind == 'form':
+            return TermGroupTexts.tr('Word forms')
+        if self.kind == 'translation':
+            return translation_title(self.language, self.topic)
+        if self.kind == 'unverified':
+            return unverified_title(self.language)
+        return self.name
 
 
 def _word(term):
@@ -58,14 +78,15 @@ def _language_name(code):
 
 
 def translation_title(language, topic):
-    title = 'Übersetzung'
-    if language:
-        title += f' ({_language_name(language)})'
-    return title + (f' · {topic}' if topic else '')
+    #: Group of translations; %1 is the language.
+    title = TermGroupTexts.tr('Translation (%1)').replace('%1', _language_name(language)) if language else TermGroupTexts.tr('Translation')
+    #: Group of translations: %1 translation and language, %2 subject area from the dictionary.
+    return TermGroupTexts.tr('%1 · %2').replace('%1', title).replace('%2', topic) if topic else title
 
 
 def unverified_title(language):
-    return f'Übersetzung ({_language_name(language)}), ohne Bedeutungsangabe'
+    #: Group of translations without meaning information; %1 is the language.
+    return TermGroupTexts.tr('Translation (%1), without meaning information').replace('%1', _language_name(language))
 
 
 def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', extra_own=()):
@@ -113,10 +134,10 @@ def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', ext
     automatic = {term.casefold() for term in DEFAULT_ADDITIONS.get(word.casefold(), ())} - manual
     suggestions = [term for term in own if term.casefold() in automatic]
     own = [term for term in own if term.casefold() not in automatic]
-    groups = [TermGroup('own', OWN_TITLE, fresh(own, _own))]
+    groups = [TermGroup('own', '', fresh(own, _own))]
     forms = (dictionary.inflections(word, filename=mode == 'name', data=data) if dictionary is not None
              else word_forms(word, filename=mode == 'name'))
-    groups.append(TermGroup('form', FORMS_TITLE, fresh(forms, _own)))
+    groups.append(TermGroup('form', '', fresh(forms, _own)))
     if dictionary is not None:
         # Wie das Menü am Wort (``related_groups``): ein Begriff gehört zur ersten Bedeutung, in der er
         # steht; die Bedeutungen folgen der Häufigkeit ihrer Begriffe, die Begriffe ihrem Rang.
@@ -137,13 +158,13 @@ def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', ext
                 group = translations.get((code, topic))
                 if group is None:
                     group = translations[(code, topic)] = TermGroup(
-                        'translation', translation_title(code, topic), [], language=code, topic=topic)
+                        'translation', '', [], language=code, topic=topic)
                 group.terms.extend(sorted(fresh(sense, _phrase), key=lambda term, code=code: rank(term, code)))
         groups.extend(translations.values())
         unverified = getattr(dictionary, 'unverified_translations', None)
         for code, terms in (unverified(word, data=data) if unverified is not None else ()):
             # Reihenfolge von WikDict (Score); nur der gespeicherte Rang des Fensters geht vor.
-            groups.append(TermGroup('unverified', unverified_title(code), fresh(terms, _phrase), language=code))
+            groups.append(TermGroup('unverified', '', fresh(terms, _phrase), language=code))
     if dictionary is None and (suggestions := fresh(suggestions, _own)):
         groups.append(TermGroup('meaning', ', '.join(suggestions[:3]), suggestions))
     order = {term.casefold(): index for index, term in enumerate(store.entry(word).get('order', ()))} if store else {}
@@ -246,15 +267,21 @@ def source_summary(dictionary):
     try:
         if dictionary.installed():
             status = dictionary.status()
-            parts.append('OpenThesaurus' + (f', {status}' if status and status != '–' else ''))
+            #: Source of similar terms: %1 is the state of the OpenThesaurus dictionary.
+            parts.append(TermGroupTexts.tr('OpenThesaurus, %1').replace('%1', status) if status and status != '–' else 'OpenThesaurus')
     except Exception:
         pass
     disabled = getattr(dictionary, 'disabled_thesauri', ())
     office = sorted({item.language.split('-')[0] for item in getattr(dictionary, 'mythes', ()) or ()
                      if language_selected(item.language, disabled)}, key=_language_name)
     if office:
-        parts.append('LibreOffice: ' + ', '.join(_language_name(code) for code in office))
+        #: Source of similar terms: %1 lists the languages of the LibreOffice thesauri.
+        parts.append(TermGroupTexts.tr('LibreOffice: %1').replace('%1', ', '.join(_language_name(code) for code in office)))
     pairs = sorted(translation_pairs(dictionary), key=_language_name)
     if pairs:
-        parts.append('WikDict: ' + ', '.join(f'Deutsch–{_language_name(code)}' for code in pairs))
-    return 'Quellen: ' + (' · '.join(parts) if parts else 'keine Wörterbücher eingerichtet')
+        #: A WikDict language pair; %1 is the other language.
+        pair = TermGroupTexts.tr('German–%1')
+        #: Source of similar terms: %1 lists the WikDict language pairs.
+        parts.append(TermGroupTexts.tr('WikDict: %1').replace('%1', ', '.join(pair.replace('%1', _language_name(code)) for code in pairs)))
+    #: Line under the similar terms window; %1 lists the dictionaries.
+    return TermGroupTexts.tr('Sources: %1').replace('%1', ' · '.join(parts) if parts else TermGroupTexts.tr('no dictionaries set up'))

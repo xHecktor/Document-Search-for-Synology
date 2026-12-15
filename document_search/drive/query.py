@@ -5,7 +5,7 @@ import json
 import re
 from .api import DriveResult
 from ..errors import ConfigurationError
-from ..search.criteria import FIELDS, encode
+from ..search.criteria import FIELDS, encode, field_name
 from ..search.nas_query import thaw
 from ..search.criteria_migration import unified
 from ..search.expression import Group, Phrase, Word, parse_expression
@@ -91,7 +91,7 @@ def translate(query, directory=None):
             return ("or", *(condition(dict(member)) for member in row["group"]))
         field, operator, value = row["field"], row["operator"], row["value"]
         def unsupported_row():
-            unsupported.append(FIELDS[field][0])
+            unsupported.append(field_name(field))
             return ("leaf", {})
         if field not in SUPPORTED or operator == "not_between":
             return unsupported_row()

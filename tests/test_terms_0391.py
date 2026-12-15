@@ -93,12 +93,12 @@ class TermsTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as folder:
    store=TermsStore(Path(folder)/'terms.json');dictionary=Thesaurus(Path(folder)/'dict.txt');dictionary.lookup={'urlaub':['Ferien','Reise']}
    self.assertEqual(word_summary(store.entry('urlaub'),dictionary,'urlaub'),'Ferien, Reise')
-   store.add('Urlaub','Auszeit');self.assertEqual(word_summary(store.entry('urlaub'),dictionary,'urlaub'),'1 hinzugefügt')
-   store.exclude('Urlaub','Ferien',True);self.assertEqual(word_summary(store.entry('urlaub'),dictionary,'urlaub'),'1 hinzugefügt · 1 ausgeschlossen')
+   store.add('Urlaub','Auszeit');self.assertEqual(word_summary(store.entry('urlaub'),dictionary,'urlaub'),'1 added')
+   store.exclude('Urlaub','Ferien',True);self.assertEqual(word_summary(store.entry('urlaub'),dictionary,'urlaub'),'1 added · 1 excluded')
    dialog=TermsDialog(store,dictionary);self.addCleanup(dialog.close);dialog.select('urlaub');dialog.show();apply_theme(dialog);self.app.processEvents()
    self.assertFalse(dialog.table.showGrid())
-   self.assertGreaterEqual(dialog.table.columnWidth(1),dialog.table.horizontalHeader().fontMetrics().horizontalAdvance('Treffer zuletzt')+16)
+   self.assertGreaterEqual(dialog.table.columnWidth(1),dialog.table.horizontalHeader().fontMetrics().horizontalAdvance('Last hits')+16)
    # Auftrag 44 B: die Gruppe „Eigene Begriffe“ nennt die Herkunft; eigene Begriffe bleiben fett.
    row=next(i for i in range(dialog.table.rowCount()) if dialog.term_at(i)==('Auszeit','own'))
    self.assertTrue(dialog.table.item(row,0).font().bold())
-   self.assertIn('Eigene Begriffe',[dialog.table.item(i,0).text().split('   ')[0] for i in range(dialog.table.rowCount()) if not dialog.term_at(i)[0]])
+   self.assertIn('Own terms',[dialog.table.item(i,0).text().split('   ')[0] for i in range(dialog.table.rowCount()) if not dialog.term_at(i)[0]])

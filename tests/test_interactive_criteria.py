@@ -9,6 +9,7 @@ from PySide6.QtTest import QTest, QSignalSpy
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QLineEdit
 
 from document_search.ui.criteria_dialog import CriteriaDialog
+from document_search.i18n import key_text
 from document_search.ui.condition_row import OrGroup
 from document_search.ui.criteria_interaction import HISTORY_LIMIT
 from document_search.search.criteria import encode
@@ -139,13 +140,13 @@ class InteractiveCriteriaTests(unittest.TestCase):
         pdf, group = dialog.entries()
         original = dialog.conditions()
         gesture(dialog, pdf, group.title.mapToGlobal(group.title.rect().center()), release=False)
-        self.assertIn("höchstens 8", dialog.status_hint.text())
+        self.assertIn("at most 8", dialog.status_hint.text())
         self.assertIsNone(dialog.interaction.drag.target)
         QTest.mouseRelease(dialog.scroll.viewport(), Qt.MouseButton.LeftButton,
                            pos=dialog.scroll.viewport().mapFromGlobal(group.title.mapToGlobal(group.title.rect().center())))
         self.assertEqual(dialog.conditions(), original)
         self.assertFalse(dialog.interaction.past)
-        self.assertIn("höchstens 8", dialog.status_hint.text())
+        self.assertIn("at most 8", dialog.status_hint.text())
         other = self.dialog(({"group":[AUTHOR,TITLE]}, {"group":[PDF,SIZE]}))
         first, second = other.entries()
         gesture(other, first, second.title.mapToGlobal(second.title.rect().center()))
@@ -238,9 +239,9 @@ class InteractiveCriteriaTests(unittest.TestCase):
         dialog.interaction.group_button.click()
         group = dialog.entries()[0]
         self.assertEqual(group.rows(), [pdf, title])
-        self.assertIn(" UND ", dialog.interaction.summary.full_text)
-        self.assertIn(" ODER ", dialog.interaction.summary.full_text)
-        dict(group.menu_actions())["Gruppe auflösen"]()
+        self.assertIn(" AND ", dialog.interaction.summary.full_text)
+        self.assertIn(" OR ", dialog.interaction.summary.full_text)
+        dict(group.menu_actions())["Dissolve group"]()
         self.assertEqual(dialog.rows(), [pdf, title, author])
         dialog.interaction.undo()
         title.value.editor.setText("newest")
@@ -256,23 +257,23 @@ class InteractiveCriteriaTests(unittest.TestCase):
         action = dialog.interaction.group_button
         self.assertTrue(action.isVisible())
         self.assertFalse(action.isEnabled())
-        self.assertIn("Mehrere Bedingungen markieren",action.toolTip())
-        self.assertIn("Rückgängig",dialog.interaction.undo_button.accessibleName())
-        self.assertIn("Wiederholen",dialog.interaction.redo_button.accessibleName())
+        self.assertIn("Mark several conditions",action.toolTip())
+        self.assertIn("Undo",dialog.interaction.undo_button.accessibleName())
+        self.assertIn("Redo",dialog.interaction.redo_button.accessibleName())
         first = dialog.rows()[0]
-        self.assertEqual(first.selection.toolTip(),"Für gemeinsame ODER-Gruppe markieren.")
-        self.assertEqual(first.grip.toolTip(),"Bedingung verschieben")
+        self.assertEqual(first.selection.toolTip(),"Mark for a common OR group.")
+        self.assertEqual(first.grip.toolTip(),"Move condition")
         QTest.mouseClick(first.selection,Qt.MouseButton.LeftButton)
         self.assertTrue(first.selection.isChecked())
         self.assertFalse(action.isEnabled())
-        self.assertIn("Mindestens zwei",action.accessibleDescription())
+        self.assertIn("at least two",action.accessibleDescription())
         for row in dialog.rows()[1:8]: row.selection.setChecked(True)
         self.assertTrue(action.isEnabled())
         dialog.rows()[8].selection.setChecked(True)
         self.assertFalse(action.isEnabled())
         count = len(dialog.interaction.widgets)
         dialog.interaction.group_selected()
-        self.assertIn("höchstens acht",dialog.status_hint.text())
+        self.assertIn("at most eight",dialog.status_hint.text())
         self.assertEqual(len(dialog.interaction.widgets),count)
         dialog.rows()[8].selection.setChecked(False)
         QTest.mouseClick(action,Qt.MouseButton.LeftButton)
@@ -308,11 +309,11 @@ class InteractiveCriteriaTests(unittest.TestCase):
         self.assertEqual(self.app.clipboard().text(),summary.full_text)
         dialog.interaction.move(dialog.rows()[0].structure_key,None,64)
         self.assertTrue(summary.full_text.endswith("Geänderter Wert"))
-        self.assertIn("verschieben",dialog.interaction.undo_button.toolTip())
-        self.assertIn("Strg+Z",dialog.interaction.undo_button.accessibleName())
+        self.assertIn("Move",dialog.interaction.undo_button.toolTip())
+        self.assertIn(key_text("Ctrl+Z"),dialog.interaction.undo_button.accessibleName())
         dialog.interaction.undo()
         self.assertIn("Geänderter Wert",summary.full_text)
-        self.assertIn("Wiederholen",dialog.interaction.redo_button.accessibleName())
+        self.assertIn("Redo",dialog.interaction.redo_button.accessibleName())
 
     def test_expanded_logic_small_window_both_palettes_keeps_footer_and_values(self):
         from PySide6.QtCore import QRect
@@ -379,13 +380,13 @@ class InteractiveCriteriaTests(unittest.TestCase):
             QTest.keyClick(widget.grip, Qt.Key.Key_Space)
             self.assertFalse(errors, errors)
 
-        choose(pdf, "Nach unten verschieben")
+        choose(pdf, "Move down")
         self.assertEqual(dialog.entries(), [author, pdf, group])
-        choose(pdf, "Nach oben verschieben")
+        choose(pdf, "Move up")
         self.assertEqual(dialog.entries(), [pdf, author, group])
-        choose(pdf, "In ODER-Gruppe 3 verschieben")
+        choose(pdf, "Move to OR group 3")
         self.assertEqual(group.rows()[-1], pdf)
-        choose(pdf, "Aus ODER-Gruppe herauslösen")
+        choose(pdf, "Take out of OR group")
         self.assertEqual(dialog.entries(), [author, group, pdf])
 
     def test_repeated_reparenting_does_not_duplicate_value_signal_connections(self):
@@ -531,6 +532,12 @@ class InteractiveCriteriaTests(unittest.TestCase):
             heading.setPixelSize(20)
             heading.setStretch(180)
             dialog.title.setFont(heading)
+            # The heading must be wider than the window in every language and font: lengthen
+            # the set text until it is, instead of relying on the length of a translation.
+            caption = dialog.title.text()
+            while dialog.title.fontMetrics().horizontalAdvance(caption) <= 640:
+                caption += " " + dialog.title.text()
+            dialog.title.setText(caption)
             group = dialog.entries()[1]
             group_heading = QFont(heading)
             group_heading.setStretch(260)

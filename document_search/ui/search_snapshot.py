@@ -1,8 +1,15 @@
 """Shared compact filter, source and timestamp cells for both search tables."""
 from datetime import datetime
+
+from PySide6.QtCore import QObject
+
 from ..search.nas_query import NasQuery
 from ..search.result_filters import ResultFilters
 from ..search.suggestions import history_filter_description
+
+
+class SearchSnapshotTexts(QObject):
+    pass
 
 
 def timestamp(value):
@@ -16,5 +23,7 @@ def snapshot_columns(entry):
     query=NasQuery.from_dict(entry['nas_query']);local=ResultFilters.from_dict(entry['result_filters'])
     filters=[item.text for item in query.summary_items()]
     if local!=ResultFilters():filters.append(history_filter_description(entry['result_filters']))
-    source='Synology Drive' if query.labels or query.where in {'shared','mydrive'} else 'Universal Search + Drive' if entry.get('options',{}).get('include_drive_shared',True) else 'Universal Search'
-    return query.text or 'Suche nur mit Filtern',' · '.join(filters) or '–',source
+    #: Source of a stored search; product names.
+    source=SearchSnapshotTexts.tr('Synology Drive') if query.labels or query.where in {'shared','mydrive'} else SearchSnapshotTexts.tr('Universal Search + Drive') if entry.get('options',{}).get('include_drive_shared',True) else SearchSnapshotTexts.tr('Universal Search')
+    #: A stored search without search text.
+    return query.text or SearchSnapshotTexts.tr('Search with filters only'),' · '.join(filters) or '–',source

@@ -29,7 +29,7 @@ class SearchableChoice(Choice):
     def showPopup(self):
         if self.field_popup is None:
             self.field_popup=FilterPicker(self,show_footer=False)
-            self.field_popup.candidates=lambda:[('Alle Suchfilter',tuple(self.itemData(i) for i in range(self.count())))]
+            self.field_popup.candidates=lambda:[('all',tuple(self.itemData(i) for i in range(self.count())))]
             self.field_popup.field_chosen.connect(self.choose_field)
         self.field_popup.open_at(self)
 

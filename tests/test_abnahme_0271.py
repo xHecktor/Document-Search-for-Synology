@@ -176,7 +176,7 @@ class AcceptanceUiTests(unittest.TestCase):
                 w.model.labels={};w.nas_filters.directory={}
                 query=NasQuery.from_dict(NasQuery(text='Beispiel AND Dokument',labels=tuple(r['label_id'] for r in rows),label_match=match).to_dict())
                 w.search_input.setText(query.text);w.nas_filters.restore(query)
-                self.assertIn('wird geladen',describe_query(query,directory=w.nas_filters.directory))
+                self.assertIn('Loading label',describe_query(query,directory=w.nas_filters.directory))
                 QTimer.singleShot(0,w,lambda rows=rows:w.set_label_catalog(rows))
                 self.wait(lambda:w.nas_filters.directory.get('labels_state')=='loaded')
                 dialog=NasQueryDialog(query,w,labels_connector=lambda widget:widget.set_catalog(rows))

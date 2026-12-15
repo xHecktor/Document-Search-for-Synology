@@ -60,7 +60,7 @@ class MySearchesTests(unittest.TestCase):
         filters=ResultFilters(availability='online')
         identity=w.search_history.add_query(query,filters,include_drive_shared=False);w.search_history.set_count(identity,42)
         dialog=self.dialog();page=dialog.history_page
-        self.assertEqual(dialog.windowTitle(),'Meine Suchen');self.assertEqual(dialog.tabs.count(),2)
+        self.assertEqual(dialog.windowTitle(),'My searches');self.assertEqual(dialog.tabs.count(),2)
         self.assertEqual(dialog.tabs.currentIndex(),1);self.assertEqual(page.table.rowCount(),2)
         self.assertEqual(page.table.item(1,2).text(),'1 ×');self.assertEqual(page.table.item(1,4).text(),'42')
         self.assertIn('PDF',page.table.item(1,1).toolTip().upper())

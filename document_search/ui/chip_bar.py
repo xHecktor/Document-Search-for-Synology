@@ -6,6 +6,7 @@ hinzufügen" adds, a bar under marked chips joins them as an OR group. The
 context menu and Strg+Klick are shortcuts only. The row wraps instead of
 hiding chips, so what is searched stays visible.
 """
+from ..i18n import key_text
 from .kit import Chip as KitChip, IconButton, Hint
 from .kit import ScrollPane
 from .kit import Button
@@ -144,7 +145,8 @@ class ChipBar(QWidget):
         self.add_button = Button()
         self.add_button.setObjectName("addFilterButton")
         self.add_button.setText(ChipBarTexts.tr("+ Search filter"))
-        self.add_button.setToolTip(ChipBarTexts.tr("Add search filter (Ctrl+Shift+N)"))
+        #: %1 is the keyboard shortcut, such as "Ctrl+Shift+N".
+        self.add_button.setToolTip(ChipBarTexts.tr("Add search filter (%1)").replace("%1", key_text("Ctrl+Shift+N")))
         self.add_button.setAccessibleName(ChipBarTexts.tr("Add search filter"))
         from .filter_picker import FilterPicker
         self.field_menu = FilterPicker(self.add_button, settings=settings,

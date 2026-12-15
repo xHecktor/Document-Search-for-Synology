@@ -13,7 +13,7 @@ from document_search.ui.criteria_dialog import CriteriaDialog
 from document_search.ui.main_window import MainWindow
 from document_search.ui.pdf_audit_dialog import PdfAuditDialog
 from document_search.ui.theme import apply_application_style, apply_theme
-from document_search.search.criteria import encode, FIELDS
+from document_search.search.criteria import encode, FIELDS, field_name
 from document_search.search.criteria_structure import MAX_ROWS
 from document_search.pdf_audit.analyzer import PdfResult
 from tests import test_windows_usability as fixtures
@@ -136,7 +136,7 @@ class NaturalFilterWidthTests(unittest.TestCase):
         conditions = [SIZE, dict(TEXT, value='Ein langer vollständig bearbeitbarer Wert ' * 8),
                       dict(field='SYNOMDContentModificationDate', operator='range', value='2026-10-01', end='2026-10-21')]
         d = self.dialog(conditions)
-        longest = max((key for key, (_, kind) in FIELDS.items() if kind == 'text'), key=lambda key: len(FIELDS[key][0]))
+        longest = max((key for key, (_, kind) in FIELDS.items() if kind == 'text'), key=lambda key: len(field_name(key)))
         d.add(dict(TEXT, field=longest))
         d.add(dict(SIZE, value='9007199254740993', end='9007199254740995'))
         self.assertEqual(d.rows()[-2].field.toolTip(), d.rows()[-2].field.currentText() + '\n' + 'not in ‘Shared with me’')
