@@ -532,6 +532,12 @@ class InteractiveCriteriaTests(unittest.TestCase):
             heading.setPixelSize(20)
             heading.setStretch(180)
             dialog.title.setFont(heading)
+            # The heading must be wider than the window in every language and font: lengthen
+            # the set text until it is, instead of relying on the length of a translation.
+            caption = dialog.title.text()
+            while dialog.title.fontMetrics().horizontalAdvance(caption) <= 640:
+                caption += " " + dialog.title.text()
+            dialog.title.setText(caption)
             group = dialog.entries()[1]
             group_heading = QFont(heading)
             group_heading.setStretch(260)
