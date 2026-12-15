@@ -41,7 +41,7 @@ REASONS = {
     1311: lambda: ShareAutoconnectTexts.tr("no logon server"),
 }
 # Key of the reason "no password saved" in a remembered failure.
-NO_PASSWORD = 'kein_kennwort'
+MISSING_LOGIN = 'kein_kennwort'
 
 
 def key_of(remote, local=''):
@@ -50,10 +50,10 @@ def key_of(remote, local=''):
 
 
 def reason_of(error):
-    """Key of the reason: ``NO_PASSWORD``, the Windows error code, or the error's message (translated when shown)."""
+    """Key of the reason: ``MISSING_LOGIN``, the Windows error code, or the error's message (translated when shown)."""
     code = getattr(error, 'code', None)
     if isinstance(error, MissingPassword):
-        return NO_PASSWORD
+        return MISSING_LOGIN
     if isinstance(code, int):
         return code
     return error.args[0] if len(error.args) == 1 else str(error)
@@ -61,7 +61,7 @@ def reason_of(error):
 
 def reason_text(reason):
     """Displayed reason of a remembered failure; call it in the GUI thread."""
-    if reason == NO_PASSWORD:
+    if reason == MISSING_LOGIN:
         return ShareAutoconnectTexts.tr("no password saved")
     if isinstance(reason, int):
         if reason in REASONS:
