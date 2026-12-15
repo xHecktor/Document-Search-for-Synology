@@ -6,6 +6,12 @@ repository; its history is not published.
 ## 0.46.2 (not released yet)
 
 - Use English source texts and the German catalog for the search conditions, similar terms, saved searches and the search help (task 43 D1). The German interface is unchanged.
+- Store ids instead of German display texts for the collapsed history groups of "My searches" and the operator status file; values written by 0.46.1 are still read.
+- Compare the search conditions' German text and check pseudo-language layout in Testlauf (window `suchbedingungen`).
+- Find search filters by their German names and synonyms in every interface language; field names and groups of the filter picker come from the converted field catalog.
+- Take empty date fields and date editors from the date format of the interface language (German keeps TT.MM.JJJJ), and the shortcut in the tooltip of "Add search filter" from the key sequence.
+- Category check boxes of the filter bar no longer show their internal id as tooltip.
+- Test runs and tests compare term states, language codes, group ids and dictionary keys instead of German captions.
 
 ## 0.46.1 (not released yet)
 
