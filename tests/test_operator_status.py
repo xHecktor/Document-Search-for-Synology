@@ -164,6 +164,14 @@ if __name__ == "__main__":
 
 
 class SummaryItemTests(unittest.TestCase):
+    def setUp(self):
+        from document_search.i18n import using_region
+
+        # Dates in the sentences follow the region; these expectations use a German one.
+        region = using_region("de_DE")
+        region.__enter__()
+        self.addCleanup(region.__exit__, None, None, None)
+
     def test_each_condition_is_its_own_plain_language_item(self):
         from document_search.search.nas_query import NasQuery
 

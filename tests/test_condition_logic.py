@@ -17,6 +17,14 @@ def size(operator, value="", end=""):
 
 
 class RedundancyTests(unittest.TestCase):
+    def setUp(self):
+        from document_search.i18n import using_region
+
+        # Dates in the sentences follow the region; these expectations use a German one.
+        region = using_region("de_DE")
+        region.__enter__()
+        self.addCleanup(region.__exit__, None, None, None)
+
     def test_contradiction_on_the_top_level(self):
         self.assertEqual(
             redundancy([day("atleast", "2026-10-18"), day("atmost", "2026-10-10")], TODAY),
