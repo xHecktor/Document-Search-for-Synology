@@ -114,7 +114,7 @@ class PlanStepTests(unittest.TestCase):
         (step,) = [step for step in plan_steps('schreibweisen') if step['fall'] == 'abschnitt']
         values = self.run_step(step)
         self.assertEqual(values['abschnitte'][0], 'schreibweisen')
-        self.assertEqual(values['trefferfilter'], {'wie gesucht': 3, 'zwirbelqusat': 2, 'zwirbelquuast': 1})
+        self.assertEqual(values['trefferfilter'], {'as_searched': 3, 'zwirbelqusat': 2, 'zwirbelquuast': 1})
         self.assertIn('Spellings in filenames', values['zeile'])
         self.assertEqual(values['zaehlung'], 6)
 

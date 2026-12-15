@@ -29,7 +29,7 @@ class FacetChoices(QWidget):
     SEARCH_THRESHOLD = 8
     ROW_BATCH_SIZE = 6
 
-    def __init__(self, parent=None, expandable=False, adoptable=None,show_toggles=True, *, tristate=False, append_rows=False, staged=False, decorate=None, search_label='', group_rows=False):
+    def __init__(self, parent=None, expandable=False, adoptable=None,show_toggles=True, *, tristate=False, append_rows=False, staged=False, decorate=None, search_label='', group_rows=False, label_captions=False):
         super().__init__(parent)
         self.show_toggles=show_toggles;self.numbers={}
         self.tristate = tristate
@@ -44,6 +44,8 @@ class FacetChoices(QWidget):
         # Captions known when a row is built; an expandable row keeps its first caption in the
         # tooltip and the expand button, so it must never start with the internal key (43 D1, 6e).
         self.row_labels = {}
+        # Rows start with their label instead of their key (and so show no key as tooltip).
+        self.label_captions = label_captions
         self.available = set()
         self.order = [] if append_rows else None
         self.expandable = expandable
@@ -111,7 +113,7 @@ class FacetChoices(QWidget):
         layout = QVBoxLayout(row)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        caption = self.row_labels.get(key, key) if self.expandable else key
+        caption = self.row_labels.get(key, key) if self.expandable or self.label_captions else key
         checkrow = CheckRow(str(caption), expandable=self.expandable and self.show_toggles,
                             tristate=self.tristate, group=self.group_rows)
         layout.addWidget(checkrow)

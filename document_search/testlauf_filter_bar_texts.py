@@ -113,6 +113,8 @@ def filter_bar_texts(*, inspect=None):
 
 
 def _capture_filter_bar(app, states, inspect):
+    from .ui.main.search_name_spellings import running_caption
+
     with TemporaryDirectory() as directory:
         folder = Path(directory)
         config = Config(dsm_url="https://nas.example.invalid", username="tester",
@@ -175,7 +177,10 @@ def _capture_filter_bar(app, states, inspect):
         def search(word):
             window.search_input.setText(word)
             window.start_search()
-            _wait_for(lambda: not window.jobs and not window.search_running(), word)
+            # The spelling searches run in their own lane after the first page; until they end the
+            # filter bar shows the section "spelling" for a time that depends on the platform.
+            _wait_for(lambda: not window.jobs and not window.search_running()
+                      and not window.search_flow_part.related.spellings_pending(), word)
             wait_ms(0)
 
         def sections(expanded):
@@ -284,6 +289,15 @@ def _capture_filter_bar(app, states, inspect):
             panel.restore(panel.current.__class__(text="synthetic"))
             search("absent")
             capture("no_results_with_filter", ("pane", "active", "search_filters"))
+
+            # Section "spelling" of the filter bar, as the spelling searches show it.
+            panel.restore(panel.current.__class__())
+            search("synthetic")
+            panel.show_spellings(running_caption(), {})
+            capture("spellings_running", ("pane",))
+            panel.show_spellings("", spelling_counts())
+            capture("spellings_found", ("pane",))
+            panel.show_spellings(None, {})
         finally:
             chip_bar.field_menu.hide()
             window.close()
@@ -291,6 +305,17 @@ def _capture_filter_bar(app, states, inspect):
             window.deleteLater()
             wait_ms(0)
     return states
+
+
+def spelling_counts():
+    """Invented counts as ``spelling_counts`` of the main window reports them after both spelling searches."""
+    from .search.content_spellings import SPLIT, spelled_art
+    from .ui.results_filter_proxy import CONTENT_PREFIX
+    from .ui.spelling_filters import AS_SEARCHED
+
+    content = {CONTENT_PREFIX + SPLIT: 2, CONTENT_PREFIX + spelled_art("ä"): 1}
+    return dict(plain={AS_SEARCHED: 3}, name={"synthetik": 2, "sinthetic": 1}, inhalt=content,
+                order=dict(inhalt=list(content)))
 
 
 def measured_filter_bar():
@@ -302,7 +327,7 @@ def measured_filter_bar():
 # Invented values the snapshot types or receives, and internal keys that the
 # facet rows show as tooltips; none of them is interface text.
 SAMPLE_VALUES = frozenset({
-    "synthetic", "example", "tester", "first", "second", "abc", "ordner", "zzz", "absent",
+    "synthetic", "example", "tester", "synthetik", "sinthetic", "first", "second", "abc", "ordner", "zzz", "absent",
     "2020-01-01", "KB", "MB", "GB",
 })
 _NUMBER = re.compile(r"[\d.,/]+(?: (?:Bytes|KB|MB|GB))?")
@@ -324,6 +349,12 @@ def foreign_texts():
     fields = {field for _, members in GROUPS for field in members}
     texts |= {f" · {word}" for groups in german_words(fields).values()
               for words in groups.values() for word in words if word}
+    # Spelling kinds such as "ae instead of ä" name the letters of the document.
+    from .search import content_spellings as spellings
+    from .ui.spelling_filters import art_label
+
+    texts |= {art_label(f"{written} statt {umlaut}") for umlaut in spellings.SPELLED
+              for written in (spellings.SPELLED[umlaut], spellings.BASE_LETTER[umlaut])}
     # The snapshot writes dates and versions as placeholders; so must the fragments.
     texts = {widget_texts_normalized(text) for text in texts if text}
     return sorted(texts, key=len, reverse=True)

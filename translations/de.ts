@@ -10469,6 +10469,66 @@ Lokale Ergebnisfilter
     </message>
 </context>
 <context>
+    <name>SpellingFilterTexts</name>
+    <message>
+        <source>Spelling</source>
+        <translation>Schreibweise</translation>
+    </message>
+    <message>
+        <source>in filenames</source>
+        <translation>im Dateinamen</translation>
+    </message>
+    <message>
+        <source>in content</source>
+        <translation>im Inhalt</translation>
+    </message>
+    <message>
+        <source>split</source>
+        <translation>getrennt</translation>
+    </message>
+    <message>
+        <source>split at end of line</source>
+        <translation>getrennt am Zeilenende</translation>
+    </message>
+    <message>
+        <source>umlaut stored differently</source>
+        <translation>Umlaut anders gespeichert</translation>
+    </message>
+    <message>
+        <source>ligature</source>
+        <translation>Ligatur</translation>
+    </message>
+    <message>
+        <source>l instead of i</source>
+        <translation>l statt i</translation>
+    </message>
+    <message>
+        <source>i instead of l</source>
+        <translation>i statt l</translation>
+    </message>
+    <message>
+        <source>%1 instead of %2</source>
+        <extracomment>Kind of spelling: %1 is written in place of the umlaut %2, as in &quot;ae instead of ä&quot;.</extracomment>
+        <translation>%1 statt %2</translation>
+    </message>
+    <message>
+        <source>as searched</source>
+        <translation>wie gesucht</translation>
+    </message>
+    <message>
+        <source>Spellings</source>
+        <translation>Schreibweisen</translation>
+    </message>
+    <message>
+        <source>Spellings in filenames</source>
+        <translation>Schreibweisen im Dateinamen</translation>
+    </message>
+    <message>
+        <source>Spellings in content</source>
+        <translation>Schreibweisen im Inhalt</translation>
+    </message>
+</context>
+<context>
     <name>StorageTexts</name>
     <message>
         <source>Online only</source>

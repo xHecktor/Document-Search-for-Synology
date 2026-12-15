@@ -14,14 +14,13 @@ from time import perf_counter
 
 from .search import search_load
 from .testlauf_echter_weg import _picture, _wait
-from .testlauf_schreibweisen import (SpellingSearch, after_actions, filter_counts, headers, search_and_settle,
-                                     set_checks, spelling_session)
+from .testlauf_schreibweisen import (SpellingSearch, after_actions, filter_counts, headers, planned_filter_counts,
+                                     search_and_settle, set_checks, spelling_session)
 from .testlauf_suchwoerter import finish
 from .testlauf_wait import wait_ms
 from .testlauf_wie_getippt import PAGE_SLOT_WAIT_MS, _TimedEvents, page_slot_waits, split_1600
 
 SECTION_TITLE = 'Schreibweisen im Inhalt'
-FILTER_TITLE = 'Schreibweise'
 CONTENT_SECTION = 'schreibweisen_inhalt'
 # Deutsche Wörter des erzeugten Wörterbuchs (Plan 0520: „überweisung“ ist ein Wort, „steür“ nicht;
 # „ein“ und „Ladung“ sind Wörter, damit „ein ladung“ entfällt).
@@ -385,7 +384,7 @@ def content_values(session, step):
         abschnitt_zahl=proxy.filtered_counts.get(CONTENT_SECTION, 0) if CONTENT_SECTION in heads else 0,
         zeile=bar.word_scope_full, zeile_schreibweisen=spelling_scope, trefferfilter=filter_counts(window),
         abschnitt_titel_trefferfilter=window.filters.spelling_section.title_label.text(),
-        unterzeilen=window.filters.spelling_filters.group_labels(), zaehlung=presentation.native_file,
+        unterzeilen=window.filters.spelling_filters.group_keys(), zaehlung=presentation.native_file,
         fusszeile=presentation.summary(), mindestzahl=presentation.native_minimum or presentation.native_lower_bound is not None,
         hinweis=hint.text() if hint.isVisible() else '',
         meinten_sie=bool(getattr(window.meant_notice, 'key', None)),
@@ -396,7 +395,22 @@ def content_values(session, step):
 
 
 def compare(values, step, keys, problems):
+    from .ui.spelling_filters import german_title, group_keys_for_labels, title
+
     for key in keys:
+        if key == 'abschnitt_titel_trefferfilter' and key in step:
+            # Kennung statt Text: der Titel des Abschnitts ist der übersetzte Titel „Schreibweise“.
+            if values.get(key) != title() or step[key] != german_title():
+                problems.append(f'{key}: {values.get(key)!r} statt {step[key]!r}')
+            continue
+        if key == 'unterzeilen' and key in step:
+            if values.get(key) != group_keys_for_labels(step[key]):
+                problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+            continue
+        if key == 'trefferfilter' and key in step:
+            if values.get(key) != planned_filter_counts(step[key]):
+                problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+            continue
         if key in {"abschnitt_titel", "hinweis", "leer_text_waehrenddessen"} and key in step and isinstance(step[key], str):
             actual = values.get(key, "")
             if bool(actual) != bool(step[key]):
