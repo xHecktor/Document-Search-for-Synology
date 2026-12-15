@@ -4,6 +4,7 @@ from html import unescape
 import re
 
 from .search.expression import MAX_TEXT
+from .ui.search_help import operator_note
 
 KEYS = {
     'operatoren_hilfe': {'muster', 'platzhalter'},
@@ -83,6 +84,29 @@ def validate(step, require):
             'operatoren_hilfe: platzhalter sind Zeichenbereiche im Feld nach dem Einfügen.')
 
 
+def shown_patterns(patterns):
+    """The plan names the German examples of the help; the help shows them in the interface language.
+
+    Each German example maps to the example of the same row (task 43 D1); others stay as given.
+    """
+    from .i18n import in_german
+    from .ui.search_help import SearchHelpTexts, rows
+
+    german = [row[0] for row in in_german(rows, SearchHelpTexts)]
+    shown = [row[0] for row in rows()]
+    return [shown[german.index(pattern)] if pattern in german else pattern for pattern in patterns]
+
+
+def shown_spans(spans):
+    """Placeholder spans of the plan measure the German placeholder of the first help row ("Begriff");
+    the same span over the placeholder in the interface language is expected (task 43 D1)."""
+    from .i18n import in_german
+    from .ui.search_help import SearchHelpTexts, rows
+
+    german, shown = len(in_german(rows, SearchHelpTexts)[0][4]), len(rows()[0][4])
+    return [[start, shown if start == 0 and end == german else end] for start, end in spans]
+
+
 def action(runner, step):
     if step['aktion'] in LINE:
         line_step(runner, step)
@@ -103,8 +127,9 @@ def action(runner, step):
         patterns = [row['code'].text() for row in help_popup.help_rows if row['code'].isVisibleTo(help_popup)]
         buttons = [pattern for pattern, button in help_popup.insert_buttons if button.isVisibleTo(help_popup)]
         runner.extra.update(sichtbar=help_popup.isVisible(), muster=patterns, einfuegen=buttons, hinweis=note)
-        if (not help_popup.isVisible() or not all(pattern in buttons for pattern in step['muster'])
-                or 'wird weiter verstanden' not in note):
+        expected = shown_patterns(step['muster'])
+        if (not help_popup.isVisible() or not all(pattern in buttons for pattern in expected)
+                or note != operator_note()):
             raise AssertionError('Die Suchhilfe zeigt die Funktionsmuster oder den Hinweis zur alten Schreibweise nicht.')
     finally:
         if opened:
@@ -129,7 +154,7 @@ def inserted_step(runner, step):
         text, spans = field.text(), [list(span) for span in field.inserted_spans()]
         help_popup.hide()
     runner.extra.update(eingefuegt=pattern, feld=text, platzhalter=spans)
-    if spans != step['platzhalter']:
+    if spans != shown_spans(step['platzhalter']):
         raise AssertionError(f'Nach „+“ bei {pattern} stehen die Platzhalter bei {spans}, '
                              f'erwartet {step["platzhalter"]}.')
 

@@ -4291,7 +4291,7 @@ Erkennung offen</translation>
         <translation>Bei Kennzeichnungen wird nur Drive durchsucht. Die Universal-Search-criteria_list dient hier zum Vergleich und wird nicht gesendet.</translation>
     </message>
     <message>
-        <source>Not valid yet: %1</source>
+        <source>Not yet valid: %1</source>
         <extracomment>%1 is the reason why the search conditions cannot be sent yet.</extracomment>
         <translation>Noch nicht gültig: %1</translation>
     </message>

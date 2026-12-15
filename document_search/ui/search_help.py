@@ -65,6 +65,12 @@ def rows():
     )
 
 
+def operator_note():
+    """Note under the joining words about the function form and the previous notation."""
+    #: %1 is the separator of function arguments, such as a comma.
+    return SearchHelpTexts.tr('The opening parenthesis follows the function name directly. Separate arguments with “%1”. The previous notation with OR, AND, NOT, !word and -word is still understood.').replace('%1', OPERATORS.separator)
+
+
 def slow_rows():
     slow = SearchHelpTexts.tr("very slow, usually without an answer")
     return (
@@ -104,10 +110,7 @@ class SearchHelpPopup(QFrame):
             for pattern,meaning,note,insert,placeholder,slow in section_rows:
                 self.add_row(pattern,meaning,note,insert,placeholder)
             if joining:
-                self.operator_note = self.scroll.add_note(
-                    #: %1 is the separator of function arguments, such as a comma.
-                    SearchHelpTexts.tr('The opening parenthesis follows the function name directly. Separate arguments with “%1”. The previous notation with OR, AND, NOT, !word and -word is still understood.').replace('%1', OPERATORS.separator)
-                )
+                self.operator_note = self.scroll.add_note(operator_note())
             else:
                 for pattern,meaning,note in slow_rows():self.add_row(pattern,meaning,note,None,None)
         dates=date_rows();self.date_patterns=[example for example,label in dates]

@@ -132,7 +132,7 @@ class ExtendedUiTests(unittest.TestCase):
         self.assertEqual(measures[0]['filterdialog']['zeilen'][0]['feldname'],'SYNOMDExtension')
         self.assertEqual(measures[1]['eintraege'][0]['synonym_hinweis'],'Label')
         self.assertTrue(measures[2]['eintraege'])
-        self.assertIn('Gesucht wird mit',measures[3]['klartext'])
+        self.assertIn('Searching with',measures[3]['klartext'])
         self.assertIn('ueberlappung',measures[3]['zeilen'][0])
         self.assertEqual(len(self.window.nas_filters.extra_criteria),1)
 

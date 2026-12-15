@@ -108,7 +108,7 @@ class Round2UiTests(unittest.TestCase):
             self.window.nas_filters.extra_criteria, ({"group": [AUTHOR, TITLE]}, PDF)
         )
         self.assertFalse(bar.selection_bar.isVisible())
-        self.assertIn("oder", self.window.search_bar.sentence)
+        self.assertIn(" or ", self.window.search_bar.sentence)
 
     def test_editor_or_group_builds_a_group_chip_sentence_and_compound(self):
         self.window.nas_filters.set_conditions([AUTHOR])
@@ -116,11 +116,11 @@ class Round2UiTests(unittest.TestCase):
         def join(dialog):
             row = dialog.rows()[0]
             label, convert = row.menu_actions()[0]
-            self.assertEqual(label, "In ODER-Gruppe umwandeln")
+            self.assertEqual(label, "Convert to OR group")
             convert()
             group = dialog.entries()[0]
             self.assertIsInstance(group, OrGroup)
-            self.assertEqual(group.title.text(), "Mindestens eine davon (ODER)")
+            self.assertEqual(group.title.text(), "At least one of them (OR)")
             second = group.rows()[1]
             self.assertEqual(second.field.currentData(), "SYNOMDAuthors")
             second.field.setCurrentIndex(second.field.findData("SYNOMDTitle"))
@@ -130,8 +130,8 @@ class Round2UiTests(unittest.TestCase):
         QTest.mouseClick(self.window.all_filters_button, Qt.MouseButton.LeftButton)
         self.assertFalse(failures, failures)
         self.assertEqual(len(self.chips()), 1)
-        self.assertTrue(self.chips()[0].item.text.startswith("eines von:"))
-        self.assertIn("(Autor enthält Müller oder Titel enthält Müller)",
+        self.assertTrue(self.chips()[0].item.text.startswith("one of:"))
+        self.assertIn("(Author contains Müller or Title contains Müller)",
                       self.window.search_bar.sentence)
         self.transport.responses = [page([hit()])]
         self.window.search_input.setText("Urlaub")
@@ -146,7 +146,7 @@ class Round2UiTests(unittest.TestCase):
         self.assertTrue(group.add_button.isEnabled())
         QTest.mouseClick(group.add_button, Qt.MouseButton.LeftButton)
         self.assertEqual(len(group.rows()), 8)
-        self.assertIn("höchstens 8 Bedingungen", dialog.status_hint.text())
+        self.assertIn("at most 8 conditions", dialog.status_hint.text())
         self.assertEqual(len(dialog.conditions()[0]["group"]), 8)
         dialog.reject()
 
@@ -175,7 +175,7 @@ class Round2UiTests(unittest.TestCase):
         presentation = self.window.count_presentation()
         self.assertEqual((presentation.loaded, presentation.visible), (1, 1))
         self.assertFalse(self.window.results_heading.toolTip())
-        self.assertIn("Endung pdf",self.window.search_bar.sentence)
+        self.assertIn("Extension pdf",self.window.search_bar.sentence)
         self.assertFalse(self.window.total.toolTip())
         self.assertEqual(self.window.filter_button.text(), "Result filters")
 
@@ -191,15 +191,15 @@ class Round2UiTests(unittest.TestCase):
             self.assertEqual(combo.currentData(), "synology")
             value = dialog.rows()[0].value.editor
             value.setCurrentIndex(value.findData("document"))
-            self.assertIn("Dokument (Synology, 670 Endungen)", value.currentText())
+            self.assertIn("Document (Synology, 670 extension(s))", value.currentText())
 
         failures = self.run_dialog(choose)
         picker.choose("SYNOMDExtension")
         self.assertFalse(failures, failures)
         chip = self.chips()[0]
-        self.assertEqual(chip.item.text, "Dateityp: Dokument (Synology, 670 Endungen)")
-        self.assertIn("… weitere", chip.toolTip())
-        self.assertIn("Dateityp Dokument", self.window.search_bar.sentence)
+        self.assertEqual(chip.item.text, "File type: Document (Synology, 670 extension(s))")
+        self.assertIn("… more", chip.toolTip())
+        self.assertIn("File type Document", self.window.search_bar.sentence)
         self.transport.responses = [page([hit()])]
         self.window.search_input.setText("Urlaub")
         QTest.mouseClick(self.window.search_button, Qt.MouseButton.LeftButton)
@@ -214,7 +214,7 @@ class Round2UiTests(unittest.TestCase):
         def supplement(dialog):
             value = dialog.rows()[0].value.editor
             value.setCurrentIndex(value.findData("image"))
-            self.assertIn("heic, svg und webp", dialog.gap_hint.text())
+            self.assertIn("heic, svg and webp", dialog.gap_hint.text())
             QTest.mouseClick(dialog.gap_button, Qt.MouseButton.LeftButton)
 
         failures = []
@@ -261,7 +261,7 @@ class Round2UiTests(unittest.TestCase):
 
         self.window.adopt_nas_filter(facet_equivalent("category", "documents"))
         self.assertEqual(
-            self.chips()[0].item.text, "Endung: doc, docx, epub, md, odt, pdf, rtf, txt"
+            self.chips()[0].item.text, "Extension: doc, docx, epub, md, odt, pdf, rtf, txt"
         )
 
     def test_date_range_with_time_switches_to_minutes(self):

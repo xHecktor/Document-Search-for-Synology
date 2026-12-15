@@ -1,7 +1,8 @@
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication,QWidget,QLineEdit
-from document_search.ui.search_help import SearchHelpPopup,ROWS
+from document_search import i18n
+from document_search.ui.search_help import SearchHelpPopup,rows
 from document_search.ui.kit import HelpList,CodeLabel
 class GeometryRegression(unittest.TestCase):
     @classmethod
@@ -24,8 +25,9 @@ class GeometryRegression(unittest.TestCase):
         window.close()
     def test_notes(self):
         expected={'Rechn*':'','Mai?':'','"Vertrag Miete"':'ein Datum darin bleibt Text'}
-        for pattern,meaning,note,*_ in ROWS:
-            if pattern in expected:self.assertEqual(note,expected[pattern])
+        with i18n.using_language(self.app,'de'):
+            found={pattern:note for pattern,meaning,note,*_ in rows() if pattern in expected}
+        self.assertEqual(found,expected)
 
     def test_diagnostic_fields_survive_sanitizer(self):
         import json

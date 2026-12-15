@@ -189,7 +189,7 @@ class NasQueryDialog(CriteriaDialog):
             self.native_preview.setPlainText(json.dumps(values, ensure_ascii=False, indent=2))
         except SearchError as error:
             #: %1 is the reason why the search conditions cannot be sent yet.
-            self.native_preview.setPlainText(NasQueryDialogTexts.tr('Not valid yet: %1').replace('%1', str(error)))
+            self.native_preview.setPlainText(NasQueryDialogTexts.tr('Not yet valid: %1').replace('%1', str(error)))
 
     def validate(self):
         from ..errors import SearchError
