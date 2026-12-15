@@ -1,7 +1,7 @@
 {
   "version": 1,
   "bei_fehler": "weiter",
-  "zweck": "Auftrag 43 Teil A (dritter Strang): Grundlage der Übersetzung. Schritte 1 und 2 die zwei umgestellten Fenster „Testlauf zulassen?“ und „Über“ in der Pseudosprache ohne Texte ohne Klammern, abgeschnittene Texte ohne Tooltip und Elemente außerhalb; Schritte 3 und 4 dieselben Fenster auf Deutsch mit denselben sichtbaren Texten wie 0.44.0; Schritt 5 „Jetzt neu starten“ in einem eigenen Demo-Prozess stellt Fensterlage, Suchtext, Abfrage und Trefferzahl wieder her. Keine NAS, keine Spuren in den Einstellungen des Prüfrechners. Startzeit über Plan 0500c. Ergänzt 13.12. (Teil B2): Vorschau mit 15 erfundenen Zuständen in Pseudosprache und deutschem Textvergleich. Ergänzt 13.12. (Teil B5): OCR-Fenster und -Meldungen. Ergänzt 14.12. (Teil B3): Hauptfenster mit 14 erfundenen Zuständen. Ergänzt 14.12. (Teil B4): Filterleiste mit 25 erfundenen Zuständen.",
+  "zweck": "Auftrag 43 Teil A (dritter Strang): Grundlage der Übersetzung. Schritte 1 und 2 die zwei umgestellten Fenster „Testlauf zulassen?“ und „Über“ in der Pseudosprache ohne Texte ohne Klammern, abgeschnittene Texte ohne Tooltip und Elemente außerhalb; Schritte 3 und 4 dieselben Fenster auf Deutsch mit denselben sichtbaren Texten wie 0.44.0; Schritt 5 „Jetzt neu starten“ in einem eigenen Demo-Prozess stellt Fensterlage, Suchtext, Abfrage und Trefferzahl wieder her. Keine NAS, keine Spuren in den Einstellungen des Prüfrechners. Startzeit über Plan 0500c. Ergänzt 13.12. (Teil B2): Vorschau mit 15 erfundenen Zuständen in Pseudosprache und deutschem Textvergleich. Ergänzt 13.12. (Teil B5): OCR-Fenster und -Meldungen. Ergänzt 14.12. (Teil B3): Hauptfenster mit 14 erfundenen Zuständen. Ergänzt 14.12. (Teil B4): Filterleiste mit 25 erfundenen Zuständen. Ergänzt 15.12. (Teile D1 und D4): Suchbedingungen und PDF-Prüfung.",
   "schritte": [
     {
       "aktion": "sprachpruefung",
@@ -22,6 +22,14 @@
     {
       "aktion": "sprachpruefung",
       "fenster": "filterleiste"
+    },
+    {
+      "aktion": "sprachpruefung",
+      "fenster": "suchbedingungen"
+    },
+    {
+      "aktion": "sprachpruefung",
+      "fenster": "pdfpruefung"
     },
     {
       "aktion": "sprachpruefung",
@@ -46,6 +54,14 @@
     {
       "aktion": "textvergleich",
       "fenster": "filterleiste"
+    },
+    {
+      "aktion": "textvergleich",
+      "fenster": "suchbedingungen"
+    },
+    {
+      "aktion": "textvergleich",
+      "fenster": "pdfpruefung"
     },
     {
       "aktion": "textvergleich",
