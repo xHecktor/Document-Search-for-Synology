@@ -6,6 +6,11 @@ repository; its history is not published.
 ## 0.46.4 (not released yet)
 
 - Use English source texts and the German catalog for the network share, mapping, NAS folder and NAS check windows (task 43 D3). The German interface is unchanged.
+- Compare the German texts of these windows and check pseudo-language layout in Testlauf (window `netzdialoge`).
+- Translate Windows share, automatic connection and NAS check messages when they are shown, not in worker threads; worker errors reach the window through the GUI thread.
+- Keep keys instead of display texts for occupied drive letters, failed automatic connections and NAS check job errors.
+- Read the chosen NAS address from the list entry's data, not from its shown text.
+- Testlauf compares states, keys or texts in the interface language for these windows instead of German captions.
 
 ## 0.46.3 (not released yet)
 

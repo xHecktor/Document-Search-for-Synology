@@ -111,7 +111,7 @@ class NasCheckDialogTests(unittest.TestCase):
             try:
                 dialog.start()
                 self.assertIsNone(dialog.job)
-                self.assertIn("Sitzungsmessung",dialog.note.text())
+                self.assertIn("session measurement",dialog.note.text())
                 self.assertEqual(service.client(service.vault().session()).transport.requests,[])
             finally:
                 service.sessions().trial_active=False
@@ -139,7 +139,7 @@ class NasCheckDialogTests(unittest.TestCase):
         empty = NasCheckDialog(service, settings, Config())
         empty.start()
         self.assertIsNone(empty.job)
-        self.assertIn("Suchwort", empty.note.text())
+        self.assertIn("search word", empty.note.text())
         empty.close()
 
 

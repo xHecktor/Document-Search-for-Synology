@@ -20,7 +20,7 @@ class Network0401(unittest.TestCase):
             self.assertEqual([c.args[-1] for c in mpr.WNetAddConnection3W.call_args_list],[9,25])
             self.assertEqual([c.kwargs['code'] for c in log.call_args_list],[5,0])
             mpr.WNetAddConnection3W.side_effect=[1223]
-            with self.assertRaisesRegex(WindowsShareError,'abgebrochen'):backend.connect(r'\\nas.invalid\home')
+            with self.assertRaisesRegex(WindowsShareError,'cancelled'):backend.connect(r'\\nas.invalid\home')
     def test_identity_and_longest(self):
         resolved=known_servers('https://nas.invalid',('192.0.2.9',),resolver=lambda *args:[(0,0,0,0,('192.0.2.8',0))])
         self.assertIn('192.0.2.8',resolved)
@@ -35,9 +35,9 @@ class Network0401(unittest.TestCase):
         return settings,backend,dialog
     def test_private_confirmation_and_reserved_letter(self):
         settings,backend,dialog=self.make();dialog.tree.select_path('/home');dialog.ask_address=lambda server:'yes'
-        dialog.present([Connection(r'\\192.0.2.9\home','Z:',remembered=True,connected=False)],occupied={'Z:':'Gemerkte Verbindung'})
+        dialog.present([Connection(r'\\192.0.2.9\home','Z:',remembered=True,connected=False)],occupied={'Z:':('connection',r'\\192.0.2.9\home',True)})
         self.assertIn('192.0.2.9',settings.collect_values()['network_shares']['servers'])
-        self.assertEqual(dialog.letter.currentData(),'Z:');self.assertEqual(dialog.connect_button.text(),'Verbinden')
+        self.assertEqual(dialog.letter.currentData(),'Z:');self.assertEqual(dialog.connect_button.text(),'Connect')
         dialog.connect_share();self.assertEqual(backend.calls[-1][2],'Z:')
     def test_subfolder_without_letter_and_return(self):
         settings,backend,dialog=self.make(return_to_mapping=True);dialog.present([],occupied={})
@@ -49,12 +49,18 @@ class Network0401(unittest.TestCase):
         dialog.present([Connection(r'\\nas.invalid\home','Z:')]);dialog.confirm=lambda *a:(True,False)
         dialog.replace_address('192.0.2.9')
         self.assertEqual(settings.mapping_root(0),r'\\192.0.2.9\home\Drive')
+    def test_address_question_is_marked_for_the_testlauf_dialog_guard(self):
+        # Task 43 D3: the Testlauf recognises the question by a property, not by its German title.
+        settings,backend,dialog=self.make();seen=[]
+        with patch('document_search.ui.network_shares_dialog.MessageDialog.exec',lambda question:seen.append(question.property('question')) or 0):
+            self.assertEqual(dialog.ask_address('192.0.2.9'),'later')
+        self.assertEqual(seen,['nas_address'])
     def test_app_state_link_replaces_checkbox(self):
         # Teil M5 (0451d): kein Kästchen; „In der App“ zeigt den Stand, ohne Zuordnung ein Link.
         settings,backend,dialog=self.make();dialog.update_route()
         self.assertTrue(dialog.use_app.isHidden());self.assertFalse(dialog.zuordnen.isHidden())
         settings.add_mapping('/home/Drive',dialog.remote(),'SMB');dialog.update_route()
-        self.assertTrue(dialog.zuordnen.isHidden());self.assertEqual(dialog.app_state.word.text(),'In der App: zugeordnet (/home/Drive)')
+        self.assertTrue(dialog.zuordnen.isHidden());self.assertEqual(dialog.app_state.word.text(),'In the app: mapped (/home/Drive)')
 
     def test_operations_wait_for_worker_and_stale_result_is_ignored(self):
         settings,backend,dialog=self.make();operations=[]
@@ -100,13 +106,13 @@ class Network0401(unittest.TestCase):
         dialog.confirm=lambda *a:(True,False);dialog.connect_share()
         self.assertEqual(settings.mapping_root(0),r'\\192.0.2.9\home\Drive')
         self.assertEqual(settings.mapping_root(1),r'\\192.0.2.9\home\Documents')
-        self.assertIn('nach Speichern wirksam',dialog.app_state.word.text())
+        self.assertIn('effective after saving',dialog.app_state.word.text())
     def test_inherited_mapping_shows_actual_windows_route(self):
         settings,backend,dialog=self.make();settings.add_mapping('/home',r'\\nas.invalid\home','SMB')
         dialog.present([Connection(r'\\nas.invalid\home','Z:')])
         self.assertEqual(dialog.effective_mapping()[1],r'\\nas.invalid\home\Drive')
         # Runde nach 0460g (5e, Entwurf 0451e B): Zustand nennt den NAS-Ordner, keinen Windows-Pfad.
-        self.assertEqual(dialog.app_state.word.text(),'In der App: zugeordnet (/home)')
+        self.assertEqual(dialog.app_state.word.text(),'In the app: mapped (/home)')
         self.assertIsNone(dialog.current_mapping())
 
     def test_mapping_status_comes_from_native_enumeration(self):

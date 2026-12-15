@@ -40,7 +40,7 @@ class NetworkSharesTests(unittest.TestCase):
 
         values = connect_without_password_step()
         self.assertEqual(values['versuche_ohne_kennwort'], 1)
-        self.assertIn('kein Kennwort gespeichert', values['ohne_kennwort'])
+        self.assertIn('no saved password', values['ohne_kennwort'])
 
     def test_connect_flags(self):
         from document_search.drive.windows_shares import connect_flags

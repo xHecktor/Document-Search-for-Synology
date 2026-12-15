@@ -61,4 +61,4 @@ class WindowsShareTests(unittest.TestCase):
         from document_search.drive.windows_shares import WindowsShares
         for code in (5,53,67,1219,1223):
             backend=WindowsShares();backend._mpr=lambda:SimpleNamespace(WNetAddConnection3W=lambda *args:code)
-            with self.assertRaisesRegex(ConfigurationError,str(code) if code not in ERRORS else ERRORS[code].split('.')[0]):backend.connect(r'\\nas.invalid\music')
+            with self.assertRaisesRegex(ConfigurationError,str(code) if code not in ERRORS else ERRORS[code]().split('.')[0]):backend.connect(r'\\nas.invalid\music')

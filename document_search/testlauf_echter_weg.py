@@ -8,6 +8,7 @@ Fensters oder Menüs in den Testlauf-Ordner.
 from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
 from .ui.main.search_words import word_links
 from time import monotonic, perf_counter
+import re
 
 
 def _wait(predicate, seconds, message):
@@ -651,7 +652,7 @@ def network_step(runner, step):
                     values['adressen'] = [(dialog.address.itemText(i), model.item(i).isEnabled())
                                           for i in range(dialog.address.count())]
                     # Runde nach 0460g (5): echte Verbindungen mit dem neuen Zustandstext (ohne Pfade).
-                    values['verbindungen'] = [dict(laufwerk=row.local or 'ohne Laufwerk', zustand=dialog.windows_text(row)[1],
+                    values['verbindungen'] = [dict(laufwerk=row.local or '', zustand=dialog.windows_text(row)[1],
                                                    beim_start=bool(dialog.connection_mapping(row)) or any(
                                                        tuple(entry) == (row.remote.rstrip('\\'), (row.local or '').upper())
                                                        for entry in dialog.autostart_entries()))
@@ -683,8 +684,8 @@ def network_step(runner, step):
                 # Regel: kein Laufwerk aus einer Verbindung eines anderen Kontos.
                 letters = {row.local.casefold() for row in rows if row.local and server_of(row.remote) in foreign}
                 for path, text in items:
-                    shown = text.removeprefix('über ').split(' ')[0].casefold()
-                    if shown in letters:
+                    # Task 43 D3: drive letters in the text, whatever the interface language.
+                    if any(shown.casefold() in letters for shown in re.findall(r'\b[A-Za-z]:', text)):
                         problems.append(f'{account.name}: {path} zeigt {text} aus einer Verbindung eines anderen Kontos')
                 # Runde R-Abschluss (0460f, sds-test): kein Ordner, der nur aus einer fremden Verbindung stammt.
                 known_paths = getattr(tree, 'known_paths', None)
@@ -699,9 +700,14 @@ def network_step(runner, step):
                 # Regel: Baum und Zustand widersprechen sich nicht (gewählter Ordner).
                 current = tree.currentItem()
                 if current is not None and states:
-                    connected_tree = current.text(1) not in ('–', 'wird geprüft …', '') and not current.text(1).endswith('nicht verbunden')
+                    # Task 43 D3: states instead of German words (tree state role, status line state).
+                    from .ui.nas_folder_tree import NasFolderTreeTexts
+                    connected_tree = (current.text(1) not in ('–', NasFolderTreeTexts.tr("checking …"), '')
+                                      and not current.text(1).endswith(NasFolderTreeTexts.tr("not connected")))
                     word = states[1] if kind is NetworkSharesDialog else states[0]
-                    connected_state = 'verbunden über' in word.casefold() or word.casefold().startswith('in windows: verbunden')
+                    line = dialog.status if kind is NetworkSharesDialog else dialog.connection_state
+                    connected_state = line.state in ('ready', 'warning') and (
+                        kind is NetworkSharesDialog or line.state == 'ready')
                     if connected_tree != connected_state:
                         problems.append(f'{account.name}: Baum „{current.text(1)}“ widerspricht „{word}“')
                 # Regel: kein Text aus ConfigurationError.

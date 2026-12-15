@@ -381,6 +381,8 @@ class NetworkSharesDialog(DeferredContents,QDialog):
     def ask_address(self,server):
         #: %1 server name.
         dialog=MessageDialog(self,NetworkSharesTexts.tr("NAS address"),NetworkSharesTexts.tr("Does %1 belong to this NAS?").replace('%1',server),StandardButton.Yes|StandardButton.No|StandardButton.Cancel,StandardButton.Cancel,captions={StandardButton.Yes:NetworkSharesTexts.tr("Yes"),StandardButton.No:NetworkSharesTexts.tr("No"),StandardButton.Cancel:NetworkSharesTexts.tr("Later")})
+        # Name for the Testlauf dialog guard, independent of the interface language.
+        dialog.setProperty('question', 'nas_address')
         dialog.exec()
         return 'yes' if dialog.chosen==StandardButton.Yes else 'no' if dialog.chosen==StandardButton.No else 'later'
     def persist_addresses(self):

@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import call,patch,Mock
 from PySide6.QtWidgets import QApplication,QWidget
 from types import SimpleNamespace
-from document_search.drive.windows_shares import WindowsShares,Connection,WindowsShareError
+from document_search.drive.windows_shares import WindowsShares,Connection,WindowsShareError,occupied_text
 from document_search.config.settings import Config,SettingsStore
 from document_search.ui.dialogs import SettingsDialog
 from document_search.ui.network_shares_dialog import NetworkSharesDialog
@@ -14,7 +14,8 @@ class NativeInventory0402(unittest.TestCase):
         with patch.object(backend,'connected_connections',return_value=(Connection(r'\\nas.invalid\music','U:'),)),patch.object(backend,'remembered_connections',return_value=(Connection(r'\\nas.invalid\home','Z:',remembered=True,connected=False),)):
             rows=backend.native_connections();self.assertEqual(len(rows),2)
         with patch('document_search.drive.windows_shares.os.name','posix'):occupied=backend.occupied_letters(rows)
-        self.assertIn('(gemerkt)',occupied['Z:']);self.assertIn(r'\\nas.invalid\home',occupied['Z:'])
+        self.assertEqual(occupied['Z:'],('connection',r'\\nas.invalid\home',True))
+        self.assertIn('(remembered)',occupied_text(occupied['Z:']));self.assertIn(r'\\nas.invalid\home',occupied_text(occupied['Z:']))
         native=(Connection(r'\\nas.invalid\music'),Connection(r'\\nas.invalid\home','Z:'))
         with patch.object(backend,'connected_connections',return_value=native) as enumerate_rows,patch('document_search.powershell.run_powershell') as ps:
             first=backend.sessions(threading.Event());backend.sessions(threading.Event());self.assertEqual(enumerate_rows.call_count,1)
@@ -42,7 +43,7 @@ class NativeInventory0402(unittest.TestCase):
         with (patch.object(backend,'_mpr',return_value=mpr),
               patch('document_search.drive.explorer_labels.notify_drive') as notify,
               patch('document_search.diagnostics.event') as log):
-            with self.assertRaisesRegex(WindowsShareError,'Auf U:'):backend.disconnect(row)
+            with self.assertRaisesRegex(WindowsShareError,'still open on U:'):backend.disconnect(row)
             backend.disconnect(row,force=True);self.assertEqual(mpr.WNetCancelConnection2W.call_args.args[-1],True)
             backend.disconnect(row)
             self.assertEqual([c.kwargs['code'] for c in log.call_args_list],[2401,0,2250])
@@ -69,5 +70,5 @@ class Membership0402(unittest.TestCase):
         self.assertEqual(dialog.nas_state.state,'warning');self.assertNotIn('401',dialog.nas_state.word.text());self.assertIn('401',dialog.nas_state.toolTip())
         row=Connection(r'\\nas.invalid\music','U:');dialog.present([row]);dialog.confirm=lambda *args:(True,False)
         backend.disconnect=Mock(side_effect=[WindowsShareError(2401,'U:'),None])
-        dialog.disconnect_selected();self.assertEqual(dialog.private_action.text(),'Trotzdem entfernen …')
+        dialog.disconnect_selected();self.assertEqual(dialog.private_action.text(),'Remove anyway …')
         dialog.private_action.click();self.assertTrue(backend.disconnect.call_args.kwargs['force'])
