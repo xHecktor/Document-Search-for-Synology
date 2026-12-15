@@ -120,8 +120,10 @@ def _replacements(root, directory):
     for widget in (root, *root.findChildren(QWidget)):
         values += [widget.windowTitle(), widget.toolTip(), widget.accessibleName()]
         if os.name == "nt":
-            values += [text for action in widget.actions() for text in (action.text(), action.toolTip())]
-            model = widget.model() if isinstance(widget, (QAbstractItemView, QComboBox)) else None
+            # Base-class calls: some widgets of the window use these names for their own attributes.
+            values += [text for action in QWidget.actions(widget) for text in (action.text(), action.toolTip())]
+            model = (QAbstractItemView.model(widget) if isinstance(widget, QAbstractItemView)
+                     else QComboBox.model(widget) if isinstance(widget, QComboBox) else None)
             if model is not None and model.rowCount() * model.columnCount() <= 2000:
                 values += [str(model.index(row, column).data(role) or "")
                            for row in range(model.rowCount()) for column in range(model.columnCount())
