@@ -2,13 +2,14 @@
 
 from contextlib import contextmanager
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
 import PySide6
-from PySide6.QtCore import QLibraryInfo, QTranslator
+from PySide6.QtCore import QLibraryInfo, QObject, QTranslator
 
 from . import console_process, diagnostics, i18n_language
 from .i18n_language import LANGUAGES, resolve_language
@@ -32,6 +33,97 @@ def key_text(*sequences):
 
     native = QKeySequence.SequenceFormat.NativeText
     return " / ".join(QKeySequence(sequence).toString(native) for sequence in sequences)
+
+
+def interface_language():
+    """The language installed with :func:`install_translations`; None for the English source texts."""
+    from PySide6.QtCore import QCoreApplication
+
+    return getattr(QCoreApplication.instance(), "_sds_language", None)
+
+
+def date_display_format(*, with_time=False):
+    """Qt display format for dates in the interface language: "dd.MM.yyyy" in German.
+
+    Taken from the short date format of the language, with two-digit day and month and a
+    four-digit year, so empty fields and entered dates read the same way (task 43 D1, 6d).
+    """
+    from PySide6.QtCore import QLocale
+
+    language = interface_language()
+    short = QLocale("en" if language in (None, "pseudo") else language).dateFormat(
+        QLocale.FormatType.ShortFormat
+    )
+    parts = re.split(r"(d+|M+|y+)", short)
+    widths = {"d": "dd", "M": "MM", "y": "yyyy"}
+    text = "".join(widths.get(part[:1], part) if part[:1] in widths and part == part[0] * len(part)
+                   else part for part in parts)
+    return text + " HH:mm:ss" if with_time else text
+
+
+class DateTexts(QObject):
+    pass
+
+
+def date_placeholder(display_format=None):
+    """Placeholder for an empty date field, built from the display format: "TT.MM.JJJJ" in German."""
+    display_format = display_format or date_display_format()
+    #: Letters for day, month and year, in this order, that an empty date field shows,
+    #: as in "MM/DD/YYYY". Exactly three letters.
+    letters = DateTexts.tr("DMY")
+    if len(letters) != 3:
+        letters = "DMY"
+    mapping = dict(zip("dMy", letters))
+    text = "".join(mapping.get(character, character) for character in display_format)
+    if interface_language() == "pseudo":
+        from .i18n_pseudo import pseudotext
+
+        return pseudotext(text)
+    return text
+
+
+_GERMAN = {}
+
+
+def german_catalog():
+    """The German catalog as its own translator, independent of the interface language."""
+    if "translator" not in _GERMAN:
+        catalog = TRANSLATIONS / "de.qm"
+        source = catalog.with_suffix(".ts")
+        if not getattr(sys, "frozen", False) and source.is_file():
+            try:
+                compile_catalog(source, catalog)
+            except (OSError, subprocess.SubprocessError) as exc:
+                diagnostics.event("translation_compile_failed", language="de", error=type(exc).__name__)
+        translator = QTranslator()
+        _GERMAN["translator"] = translator if translator.load(str(catalog)) else None
+    return _GERMAN["translator"]
+
+
+def in_german(function, *text_classes):
+    """``function()`` with the ``tr`` of ``text_classes`` answering from the German catalog.
+
+    For search words that should also match in German, whatever the interface language is
+    (task 43 D1, 6b). Only for the GUI thread: the classes are patched while ``function`` runs.
+    """
+    translator = german_catalog()
+    saved = {}
+    for text_class in text_classes:
+        saved[text_class] = text_class.__dict__.get("tr")
+
+        def german(source, disambiguation=None, count=-1, _context=text_class.__name__):
+            text = translator.translate(_context, source, disambiguation, count) if translator else ""
+            return (text or source).replace("%n", str(count)) if count >= 0 else (text or source)
+
+        text_class.tr = staticmethod(german)
+    try:
+        return function()
+    finally:
+        for text_class, original in saved.items():
+            if original is None:
+                del text_class.tr
+            else:
+                text_class.tr = original
 
 
 def compile_catalog(source, target):

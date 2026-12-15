@@ -192,7 +192,14 @@ def search_condition_texts(*, inspect=None, own=None):
             _capture(states, Path(directory), inspect, own)
     finally:
         app.setFont(previous_font)
-    return states
+    # Ranges relative to today ("last 30 days") reach the request as epoch seconds that move
+    # with the date; the snapshot keeps them as a placeholder, like dates in visible texts.
+    return {state: {key: _EPOCH.sub("[epoch]", text) if text.startswith("{") else text
+                    for key, text in texts.items()}
+            for state, texts in states.items()}
+
+
+_EPOCH = re.compile(r"\b1\d{9}\b")
 
 
 def _capture(states, folder, inspect, own):
@@ -580,20 +587,61 @@ SAMPLE_VALUES = frozenset({
     "synthetic", "example", "tester", "demo", "sample", "probe", "spare", "absent", "zzz", "two words",
     "pdf, docx", "tmp", "bak", "f/2.8", "2020", "1026", "101", "Spülmaschine", "Spülmaschinen", "spülmaschine",
     "Abwasch", "Spülicht", "spülicht", "Abwaschwasser",
+    # The invented dictionary of testlauf_44_b and its invented label.
+    "Geschirrspüler", "Geschirrspülmaschine", "Abwaschmaschine", "Spüle", "Spülbecken", "dishwasher",
+    "dishwashing machine", "washer", "Haushalt: Gerät",
+    # Unit symbols are the same in every language.
+    "KiB", "MiB", "GiB",
 })
-_NUMBER = re.compile(r"[\d.,:\s×–-]+(?: ?(?:Bytes|KiB|MiB|GiB|KB|MB|GB|min|%))?")
+_NUMBER = re.compile(r"(?:f/)?[\d.,:/\s×–-]+(?: ?(?:Bytes|KiB|MiB|GiB|KB|MB|GB|min|%))?")
 _BRACKETED = re.compile(r"\[[^\[\]]*\]")
 # File extensions in menus and lists are data, not interface text.
 _EXTENSION = re.compile(r"[a-z0-9]{1,5}")
 
 
 def foreign_texts():
-    """Texts these windows show from modules outside this part, in the current language.
+    """Texts these windows show that are search syntax or data, not interface text.
 
-    Filled while the part is converted; each entry names the module it comes from.
+    The search help shows the syntax of Synology's own time words (native_time) and the
+    operator words of the search line (expression); the snapshot writes times as "[time]".
     """
-    texts = set()
+    from .search.expression import OPERATOR_LANGUAGES
+    from .search.native_time import EXAMPLES
+
+    texts = {"[time]", "[epoch]"} | {example for example, _ in EXAMPLES.values()}
+    texts |= {f"{name}(" for language in OPERATOR_LANGUAGES.values() for name in language.names.values()}
     return sorted({widget_texts_normalized(text) for text in texts if text}, key=len, reverse=True)
+
+
+# Keys of the request itself in the criteria preview; everything else there explains it.
+_REQUEST_KEYS = {"criteria_list", "field", "value", "compound", "labels", "Synology Drive"}
+
+
+def _json_explanations(text):
+    """Explaining keys and texts in the JSON request preview; None if ``text`` is no JSON.
+
+    Field ids, values and request keys are data; the preview's explanations are interface text.
+    """
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
+    found = []
+
+    def walk(node, key=None):
+        if isinstance(node, dict):
+            for name, value in node.items():
+                if name not in _REQUEST_KEYS:
+                    found.append(name)
+                walk(value, name)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value, key)
+        elif isinstance(node, str) and key not in _REQUEST_KEYS:
+            found.append(node)
+
+    walk(data)
+    return found
 
 
 def pseudo_defects(states):
@@ -604,6 +652,12 @@ def pseudo_defects(states):
         for key, text in texts.items():
             if text in SAMPLE_VALUES or _NUMBER.fullmatch(text) or _EXTENSION.fullmatch(text):
                 continue
+            if text.startswith("{"):
+                explanations = _json_explanations(text)
+                if explanations is not None:
+                    if any(not _BRACKETED.fullmatch(part) for part in explanations):
+                        missing[f"{state}/{key}"] = text
+                    continue
             remaining = text
             for fragment in foreign:
                 remaining = remaining.replace(fragment, "")

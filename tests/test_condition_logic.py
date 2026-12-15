@@ -81,9 +81,9 @@ class DialogHintTests(unittest.TestCase):
             [day("atleast", "2026-10-18"),
              {"group": [day("atleast", "2026-10-17"), day("atleast", "2026-10-16")]}]
         )
-        self.assertIn("Die ODER-Gruppe ändert nichts", dialog.status_hint.text())
+        self.assertIn("The OR group changes nothing", dialog.status_hint.text())
         self.assertTrue(dialog.buttons.button(QDialogButtonBox.StandardButton.Apply).isEnabled())
         dialog.entries()[1].remove.click()
         dialog.update_count()
-        self.assertNotIn("ODER-Gruppe ändert nichts", dialog.status_hint.text())
+        self.assertNotIn("OR group changes nothing", dialog.status_hint.text())
         dialog.deleteLater()

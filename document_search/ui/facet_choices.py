@@ -41,6 +41,9 @@ class FacetChoices(QWidget):
         set_margins(self.layout, 'flat')
         self.layout.setSpacing(0)
         self.entries, self.checkboxes, self.bodies, self.toggles = {}, {}, {}, {}
+        # Captions known when a row is built; an expandable row keeps its first caption in the
+        # tooltip and the expand button, so it must never start with the internal key (43 D1, 6e).
+        self.row_labels = {}
         self.available = set()
         self.order = [] if append_rows else None
         self.expandable = expandable
@@ -108,7 +111,8 @@ class FacetChoices(QWidget):
         layout = QVBoxLayout(row)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        checkrow = CheckRow(str(key), expandable=self.expandable and self.show_toggles,
+        caption = self.row_labels.get(key, key) if self.expandable else key
+        checkrow = CheckRow(str(caption), expandable=self.expandable and self.show_toggles,
                             tristate=self.tristate, group=self.group_rows)
         layout.addWidget(checkrow)
         checkbox = checkrow.checkbox
@@ -179,6 +183,8 @@ class FacetChoices(QWidget):
 
     def sync(self, counts, selected=(), labels=None, order=None, *, update_selection=True):
         selected = set(selected)
+        if labels:
+            self.row_labels = dict(labels)
         keys = tuple(order or sorted(set(counts) | selected))
         self.available = (set(counts) | selected) & set(keys)
         if self.staged:

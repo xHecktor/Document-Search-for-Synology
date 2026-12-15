@@ -305,26 +305,25 @@ SAMPLE_VALUES = frozenset({
     "synthetic", "example", "tester", "first", "second", "abc", "ordner", "zzz", "absent",
     "2020-01-01", "KB", "MB", "GB",
 })
-_NUMBER = re.compile(r"[\d.,]+(?: (?:Bytes|KB|MB|GB))?")
+_NUMBER = re.compile(r"[\d.,/]+(?: (?:Bytes|KB|MB|GB))?")
 _BRACKETED = re.compile(r"\[[^\[\]]*\]")
 
 
 def foreign_texts():
     """Texts the filter bar shows from modules outside this part, in the current language.
 
-    The descriptions of search conditions and the field names belong to the search
-    conditions; "Photos" is the title of the photo filters; the folder tree names its
-    toggles itself. They stay German until their own part converts them.
+    "Photos" is the title of the photo filters; the folder tree names its toggles itself.
+    They stay German until their own part converts them. Field names and condition texts
+    come from the catalog since task 43 D1.
     """
-    from .search import operator_status
-    from .search.condition_text import condition_sentence, condition_tooltip, describe
-    from .search.criteria import FIELDS
-
-    texts = {name for name, _ in FIELDS.values()} | {"Photos", SAMPLE_NOTE}
-    for condition in (*MANY_CONDITIONS, WARNING_CONDITION):
-        texts |= {describe(condition), condition_sentence(condition), condition_tooltip(condition)}
-    texts.add(operator_status.hint(WARNING_CONDITION["field"], WARNING_CONDITION["operator"]))
+    texts = {"Photos", SAMPLE_NOTE}
     texts |= {f"Unterordner von {share} aufklappen; setzt keinen Filter" for share in ("synthetic", "example")}
+    # The filter picker also finds fields by their German words and shows the hit after " · ".
+    from .ui.filter_picker import GROUPS, german_words
+
+    fields = {field for _, members in GROUPS for field in members}
+    texts |= {f" · {word}" for groups in german_words(fields).values()
+              for words in groups.values() for word in words if word}
     # The snapshot writes dates and versions as placeholders; so must the fragments.
     texts = {widget_texts_normalized(text) for text in texts if text}
     return sorted(texts, key=len, reverse=True)

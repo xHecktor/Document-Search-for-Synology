@@ -1157,8 +1157,9 @@ Bekannte Dateigröße: %3
         <translation>+ Suchfilter</translation>
     </message>
     <message>
-        <source>Add search filter (Ctrl+Shift+N)</source>
-        <translation>Suchfilter hinzufügen (Strg+Umschalt+N)</translation>
+        <source>Add search filter (%1)</source>
+        <extracomment>%1 is the keyboard shortcut, such as &quot;Ctrl+Shift+N&quot;.</extracomment>
+        <translation>Suchfilter hinzufügen (%1)</translation>
     </message>
     <message>
         <source>Add search filter</source>
@@ -2681,6 +2682,14 @@ Bekannte Dateigröße: %3
     <message>
         <source>The start value is greater than the end value.</source>
         <translation>Der Anfangswert liegt über dem Endwert.</translation>
+    </message>
+</context>
+<context>
+    <name>DateTexts</name>
+    <message>
+        <source>DMY</source>
+        <extracomment>Letters for day, month and year, in this order, that an empty date field shows, as in &quot;MM/DD/YYYY&quot;. Exactly three letters.</extracomment>
+        <translation>TMJ</translation>
     </message>
 </context>
 <context>
@@ -4233,6 +4242,44 @@ Erkennung offen</translation>
         <source>%1, %2</source>
         <extracomment>Dictionary language: %1 language, %2 code such as de.</extracomment>
         <translation>%1, %2</translation>
+    </message>
+</context>
+<context>
+    <name>NasQueryDialogTexts</name>
+    <message>
+        <source>not available in Drive; with a label there are no hits</source>
+        <extracomment>Note under a condition whose field Synology Drive lacks while labels are chosen.</extracomment>
+        <translation>gibt es in Drive nicht, mit Kennzeichnung keine Treffer</translation>
+    </message>
+    <message>
+        <source>Requests (label parameters)</source>
+        <translation>Anfragen (Kennzeichnungsparameter)</translation>
+    </message>
+    <message>
+        <source>Combined in the application</source>
+        <translation>Verknüpfung in der Anwendung</translation>
+    </message>
+    <message>
+        <source>Intersection of the file IDs (AND)</source>
+        <translation>Schnittmenge der Datei-IDs (UND)</translation>
+    </message>
+    <message>
+        <source>OR</source>
+        <extracomment>Labels combined with &quot;or&quot; in the request preview.</extracomment>
+        <translation>ODER</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Hinweis</translation>
+    </message>
+    <message>
+        <source>With labels only Drive is searched. The Universal Search criteria_list is shown here for comparison and is not sent.</source>
+        <translation>Bei Kennzeichnungen wird nur Drive durchsucht. Die Universal-Search-criteria_list dient hier zum Vergleich und wird nicht gesendet.</translation>
+    </message>
+    <message>
+        <source>Not valid yet: %1</source>
+        <extracomment>%1 is the reason why the search conditions cannot be sent yet.</extracomment>
+        <translation>Noch nicht gültig: %1</translation>
     </message>
 </context>
 <context>
@@ -7053,6 +7100,60 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     </message>
 </context>
 <context>
+    <name>OperatorStatusTexts</name>
+    <message>
+        <source>Filter test 16 to 18.10.2026 (1.0.3 to 1.3.0), Universal Search 1.9.0-0900, DSM 90080</source>
+        <translation>Filtertest 16. bis 18.10.2026 (1.0.3 bis 1.3.0), Universal Search 1.9.0-0900, DSM 90080</translation>
+    </message>
+    <message>
+        <source>refuted: the NAS compares this value as text, not as a number (f/11 before f/2.8). Proven live on 18.10.2026</source>
+        <translation>widerlegt: die NAS vergleicht diesen Wert als Text, nicht als Zahl (f/11 vor f/2.8). Live nachgewiesen am 18.10.2026</translation>
+    </message>
+    <message>
+        <source>refuted: the aperture is text on the NAS (“f/2.8”); number comparisons do not match it. Proven live on 18.10.2026</source>
+        <translation>widerlegt: die Blende ist auf der NAS Text („f/2.8“); Zahlenvergleiche treffen ihn nicht. Live nachgewiesen am 18.10.2026</translation>
+    </message>
+    <message>
+        <source>Composed of confirmed range comparisons, no new NAS operator. Both limits are excluded; date: whole days or seconds, size: bytes, numbers: whole units.</source>
+        <translation>Aus bestätigten Bereichsvergleichen zusammengesetzt, kein neuer NAS-Operator. Beide Grenzen werden ausgeschlossen; Datum: ganze Tage oder Sekunden, Größe: Bytes, Zahlen: ganze Einheiten.</translation>
+    </message>
+    <message>
+        <source>Syntax checked with reference values on 22.10.2026, DSM 90080 / Universal Search 1.9.0-0900. No promise of effect for all values or combinations. Missing owner/group IDs are untested.</source>
+        <translation>Syntax mit Referenzwerten am 22.10.2026 geprüft, DSM 90080 / Universal Search 1.9.0-0900. Keine Wirkungszusage für alle Werte oder Kombinationen. Fehlende Besitzer-/Gruppen-IDs sind ungetestet.</translation>
+    </message>
+    <message>
+        <source>refuted: does not deliver live what the comparison promises</source>
+        <translation>widerlegt: liefert live nicht, was der Vergleich verspricht</translation>
+    </message>
+    <message>
+        <source>suspicious: positive probe without anchor hit, not refuted</source>
+        <translation>verdächtig: Positivprobe ohne Ankertreffer, nicht widerlegt</translation>
+    </message>
+    <message>
+        <source>new notation since 0.12.0, not yet checked on your NAS for this field</source>
+        <translation>neue Schreibweise seit 0.12.0, für dieses Feld noch nicht auf deiner NAS geprüft</translation>
+    </message>
+    <message>
+        <source>not yet checked on your NAS</source>
+        <translation>noch nicht auf deiner NAS geprüft</translation>
+    </message>
+    <message>
+        <source>Check status: %1</source>
+        <extracomment>%1 names the checks behind the built-in status table.</extracomment>
+        <translation>Prüfstand: %1</translation>
+    </message>
+    <message>
+        <source>Check status of %1 outdated: Universal Search was updated (previously %2). Please run “Check NAS” again.</source>
+        <extracomment>%1 date of the stored check, %2 the package version at that time.</extracomment>
+        <translation>Prüfstand vom %1 veraltet: Universal Search wurde aktualisiert (vorher %2). Bitte „NAS prüfen“ erneut ausführen.</translation>
+    </message>
+    <message>
+        <source>Check status of this NAS from %1, DSM %2, Universal Search %3</source>
+        <extracomment>%1 date of the check, %2 DSM version, %3 Universal Search version.</extracomment>
+        <translation>Prüfstand dieser NAS vom %1, DSM %2, Universal Search %3</translation>
+    </message>
+</context>
+<context>
     <name>PaddleCheckTexts</name>
     <message>
         <source>Check not possible: %1</source>
@@ -8699,11 +8800,6 @@ Für diese Abfrage geliefert: %2</translation>
     <message>
         <source>Created until</source>
         <translation>Erstellt bis</translation>
-    </message>
-    <message>
-        <source>DD.MM.YYYY</source>
-        <extracomment>Empty date field; letters of the fixed day.month.year display format.</extracomment>
-        <translation>TT.MM.JJJJ</translation>
     </message>
     <message>
         <source>Owner</source>

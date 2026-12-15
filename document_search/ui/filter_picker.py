@@ -6,7 +6,7 @@ from .theme import set_margins, set_spacing
 from PySide6.QtCore import QObject, Qt, Signal, QEvent, QSize, QTimer
 from PySide6.QtGui import QPalette, QPainter
 from PySide6.QtWidgets import QFrame, QVBoxLayout, QWidget, QLabel, QSizePolicy, QStyle, QStyleOptionButton, QMainWindow, QWidgetItem
-from ..search.criteria import FIELDS, FIELD_GROUPS
+from ..search.criteria import FIELDS, FIELD_GROUPS, CriteriaTexts, field_name
 from .geometry import available_geometry
 from .flow_layout import FlowLayout
 
@@ -29,22 +29,22 @@ def normalized(text):
 
 
 def group_headings():
-    """Headings of the picker groups, keyed by the group names of ``FIELD_GROUPS``."""
-    return {'Datei': FilterPickerTexts.tr('General'), 'Dokument': FilterPickerTexts.tr('Document'),
-            'Foto': FilterPickerTexts.tr('Photo'), 'Audio/Video': FilterPickerTexts.tr('Audio/Video'),
+    """Headings of the picker groups, keyed by the group ids of ``FIELD_GROUPS``."""
+    return {'file': FilterPickerTexts.tr('General'), 'document': FilterPickerTexts.tr('Document'),
+            'photo': FilterPickerTexts.tr('Photo'), 'audio_video': FilterPickerTexts.tr('Audio/Video'),
             'drive': FilterPickerTexts.tr('Synology Drive'), 'photos': FilterPickerTexts.tr('Synology Photos')}
 
 
-# (group key, fields); "Häufig" only repeats fields of the other groups.
-GROUPS = tuple((name, ('kind', *fields) if name == 'Datei' else fields)
-               for name, fields in FIELD_GROUPS if name != 'Häufig') + (
+# (group key, fields); "frequent" only repeats fields of the other groups.
+GROUPS = tuple((name, ('kind', *fields) if name == 'file' else fields)
+               for name, fields in FIELD_GROUPS if name != 'frequent') + (
                    ('drive', ('labels',)), ('photos', ('photos',)),
                )
 
 
 def field_names():
     """Visible field names in the current language, keyed by field identifier."""
-    names = {key: value[0] for key, value in FIELDS.items()}
+    names = {key: field_name(key) for key in FIELDS}
     names.update(kind=FilterPickerTexts.tr('Result type'), labels=FilterPickerTexts.tr('Label'),
                  storage=FilterPickerTexts.tr('Storage location'), photos=FilterPickerTexts.tr('Tags, places and people'),
                  SYNOMDExtension=FilterPickerTexts.tr('File extension'))
@@ -64,6 +64,30 @@ def synonyms(field):
     }.get(field, ())
     if field in FIELDS and FIELDS[field][1] == 'date':
         words += (FilterPickerTexts.tr('Date'),)
+    return words
+
+
+def german_words(fields):
+    """German field names, group headings and synonyms, so German words find a field in every language.
+
+    ``{field: {group key: (words, …)}}``; empty in the German interface, where they are the shown words.
+    """
+    from PySide6.QtCore import QCoreApplication
+    from ..i18n import in_german
+
+    if getattr(QCoreApplication.instance(), '_sds_language', None) == 'de':
+        return {}
+
+    def collect():
+        names, headings = field_names(), group_headings()
+        return {field: {key: (names[field], headings.get(key, ''), *synonyms(field))
+                        for key, members in GROUPS if field in members}
+                for field in fields}
+
+    words = in_german(collect, FilterPickerTexts, CriteriaTexts)
+    # Fields under "recently chosen" search like in their own group.
+    for field, groups in words.items():
+        groups['recent'] = tuple(word for values in groups.values() for word in values)
     return words
 
 
@@ -182,13 +206,16 @@ class FilterPicker(QFrame):
             groups = [('recent', recent)] + groups
         headings = dict(group_headings(), recent=FilterPickerTexts.tr('Recently chosen'))
         names = field_names()
+        german = german_words(valid) if needle else {}
         for key, fields in groups:
             group = headings.get(key, key)
             matches = []
             for field in fields:
                 words = names[field] + ' ' + group + ' ' + ' '.join(synonyms(field))
-                if not needle or needle in normalized(words):
-                    alias = next((word for word in synonyms(field) if needle and needle in normalized(word)), '')
+                extra = german.get(field, {}).get(key, ())
+                if not needle or needle in normalized(words) or any(needle in normalized(word) for word in extra):
+                    aliases = (*synonyms(field), *(word for word in extra if word != names[field]))
+                    alias = next((word for word in aliases if needle and needle in normalized(word)), '')
                     matches.append((field, alias))
             if not matches:
                 continue

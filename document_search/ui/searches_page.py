@@ -60,9 +60,9 @@ def filter_chips(entry):
 
 def compact_chip(text):
  import re
- prefix=location_chip('\0').split('\0')[0]
- if prefix and text.startswith(prefix):
-  path=text[len(prefix):];parts=re.split(r'[/\\]',path.strip().rstrip('/\\'));text=location_chip('…/'+'/'.join(parts[-2:]) if len([part for part in parts if part])>2 else path.strip())
+ prefix,suffix=location_chip('\0').split('\0',1)
+ if prefix and text.startswith(prefix) and text.endswith(suffix) and len(text)>=len(prefix)+len(suffix):
+  path=text[len(prefix):len(text)-len(suffix)];parts=re.split(r'[/\\]',path.strip().rstrip('/\\'));text=location_chip('…/'+'/'.join(parts[-2:]) if len([part for part in parts if part])>2 else path.strip())
  return text
 
 class SearchHeader(QHeaderView):

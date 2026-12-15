@@ -333,6 +333,7 @@ anzeige
 anzeigeeinstellung
 anzeigen
 anzeigenamen
+anzeigetext
 anzeigt
 apfel
 appear
@@ -979,6 +980,7 @@ community
 comobject
 compatibility
 compileall
+composed
 compoundmin
 compressed
 con
@@ -1648,6 +1650,7 @@ every
 everyminute
 everywhere
 evil
+exactly
 exakt
 excerpts
 excludes
@@ -1663,6 +1666,7 @@ exist
 existiert
 expansions
 experimentell
+explaining
 explicitly
 explizit
 expliziter
@@ -1931,6 +1935,7 @@ funktionsname
 funktionsnamen
 funktionsprüfung
 funktionsstatus
+further
 fusion
 fuss
 fuß
@@ -3529,6 +3534,7 @@ oberflächen
 oberflächenbereich
 oberflächenfehler
 oberflächenprobe
+oberflächensprache
 obergrenze
 objekt
 objektiv
@@ -4057,6 +4063,7 @@ reliable
 reliably
 relieve
 remain
+remembering
 remotely
 removal
 remus

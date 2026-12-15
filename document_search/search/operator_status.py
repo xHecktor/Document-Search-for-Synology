@@ -12,21 +12,34 @@ operators round robin by position). It reproduces every published total;
 tests/test_operator_status.py checks that. ``from_report`` replaces it with the
 rows of an actual report, for example from "NAS prüfen" on this NAS.
 
-Status values: "bestätigt" (positive and negative probe passed), "offen" (not
-yet decided), "verdächtig" (the positive probe did not return the anchor;
-not refuted) and "widerlegt" (a dedicated live check proved the operator does
-not do what its name says). Stored conditions always stay loadable; the UI
+Status values: "confirmed" (positive and negative probe passed), "open" (not
+yet decided), "suspicious" (the positive probe did not return the anchor;
+not refuted) and "refuted" (a dedicated live check proved the operator does
+not do what its name says). Until 0.46.1 the stored per-NAS file used the German
+words; ``load_local`` still reads them. Stored conditions always stay loadable; the UI
 offers refuted operators only to conditions that already use them.
 """
 
+from PySide6.QtCore import QObject
+
 from .criteria import FIELDS, operators_for
 
-CONFIRMED = "bestätigt"
-OPEN = "offen"
-SUSPICIOUS = "verdächtig"
-REFUTED = "widerlegt"
+CONFIRMED = "confirmed"
+OPEN = "open"
+SUSPICIOUS = "suspicious"
+REFUTED = "refuted"
 STATUSES = (CONFIRMED, OPEN, SUSPICIOUS, REFUTED)
-SOURCE = "Filtertest 16. bis 18.10.2026 (1.0.3 bis 1.3.0), Universal Search 1.9.0-0900, DSM 90080"
+# Stored values of 0.46.1 and older.
+LEGACY_STATUSES = {"bestätigt": CONFIRMED, "offen": OPEN, "verdächtig": SUSPICIOUS, "widerlegt": REFUTED}
+
+
+class OperatorStatusTexts(QObject):
+    pass
+
+
+def source():
+    """The checks behind the built-in status table, in the interface language."""
+    return OperatorStatusTexts.tr("Filter test 16 to 18.10.2026 (1.0.3 to 1.3.0), Universal Search 1.9.0-0900, DSM 90080")
 
 # Not indexed in the "Urlaub" sample.
 NO_METADATA_FIELDS = (
@@ -146,16 +159,17 @@ LIVE_CONFIRMED_2026_10_18_PHOTO = (("SYNOMDExposureTimeString", "contains"),)
 # Same run: order check at public Synology choice bounds. Every bound that
 # separates number from text order returned the text order (f/11.0 before
 # f/2.8, "1/30 sec." before "1/60 sec."), complete answers, both directions.
-_TEXT_COMPARISON = (
-    "widerlegt: die NAS vergleicht diesen Wert als Text, nicht als Zahl "
-    "(f/11 vor f/2.8). Live nachgewiesen am 18.10.2026"
-)
+def _TEXT_COMPARISON():
+    return OperatorStatusTexts.tr("refuted: the NAS compares this value as text, not as a number "
+               "(f/11 before f/2.8). Proven live on 18.10.2026")
+
 # Own number comparisons send "2.8" against the stored text "f/2.8": "genau"
 # and "zwischen" returned nothing, "mindestens" also returned smaller apertures.
-_APERTURE_NUMBER = (
-    "widerlegt: die Blende ist auf der NAS Text („f/2.8“); Zahlenvergleiche "
-    "treffen ihn nicht. Live nachgewiesen am 18.10.2026"
-)
+def _APERTURE_NUMBER():
+    return OperatorStatusTexts.tr("refuted: the aperture is text on the NAS (“f/2.8”); number comparisons "
+               "do not match it. Proven live on 18.10.2026")
+
+# Reasons of refuted combinations; called when shown.
 REFUTED_REASONS = {
     ("SYNOMDExposureTimeString", "synology_less"): _TEXT_COMPARISON,
     ("SYNOMDExposureTimeString", "synology_greater"): _TEXT_COMPARISON,
@@ -166,7 +180,7 @@ REFUTED_REASONS = {
     ("SYNOMDAperture", "atleast"): _APERTURE_NUMBER,
     ("SYNOMDAperture", "atmost"): _APERTURE_NUMBER,
 }
-# Findings with a specific reason; shown as hint, never hidden. Empty since
+# Findings with a specific reason (callables, like REFUTED_REASONS); shown as hint, never hidden. Empty since
 # the 1.3.0 run decided the last suspicious combinations.
 SUSPICIOUS_REASONS = {}
 # "enthält nicht" was sent as "!wert" until 0.12.0 and returned no hits at all
@@ -223,32 +237,30 @@ def open_combinations(table=None):
 
 def hint(field, operator, table=None):
     if operator == "not_between":
-        return "Aus bestätigten Bereichsvergleichen zusammengesetzt, kein neuer NAS-Operator. Beide Grenzen werden ausgeschlossen; Datum: ganze Tage oder Sekunden, Größe: Bytes, Zahlen: ganze Einheiten."
+        return OperatorStatusTexts.tr("Composed of confirmed range comparisons, no new NAS operator. Both limits are excluded; date: whole days or seconds, size: bytes, numbers: whole units.")
     if operator == "is_not":
-        return (
-            "Syntax mit Referenzwerten am 22.10.2026 geprüft, DSM 90080 / Universal Search 1.9.0-0900. "
-            "Keine Wirkungszusage für alle Werte oder Kombinationen. Fehlende Besitzer-/Gruppen-IDs sind ungetestet."
+        return OperatorStatusTexts.tr(
+            "Syntax checked with reference values on 22.10.2026, DSM 90080 / Universal Search 1.9.0-0900. "
+            "No promise of effect for all values or combinations. Missing owner/group IDs are untested."
         )
     value = status(field, operator, table)
     if value == CONFIRMED:
         return ""
     if value == REFUTED:
-        return REFUTED_REASONS.get(
-            (field, operator), "widerlegt: liefert live nicht, was der Vergleich verspricht"
-        )
+        reason = REFUTED_REASONS.get((field, operator))
+        return reason() if reason else OperatorStatusTexts.tr("refuted: does not deliver live what the comparison promises")
     if value == SUSPICIOUS:
-        return SUSPICIOUS_REASONS.get(
-            (field, operator), "verdächtig: Positivprobe ohne Ankertreffer, nicht widerlegt"
-        )
+        reason = SUSPICIOUS_REASONS.get((field, operator))
+        return reason() if reason else OperatorStatusTexts.tr("suspicious: positive probe without anchor hit, not refuted")
     if (field, operator) in NOT_REENCODED:
-        return "neue Schreibweise seit 0.12.0, für dieses Feld noch nicht auf deiner NAS geprüft"
-    return "noch nicht auf deiner NAS geprüft"
+        return OperatorStatusTexts.tr("new notation since 0.12.0, not yet checked on your NAS for this field")
+    return OperatorStatusTexts.tr("not yet checked on your NAS")
 
 
 def from_report(rows, base=None):
     """Merge rows of a filter validation report; never downgrade on missing data.
 
-    A confirmed row sets "bestätigt", a contradictory row "verdächtig". Rows that
+    A confirmed row sets "confirmed", a contradictory row "suspicious". Rows that
     stayed undecided keep the previous status.
     """
     table = dict(base or STATUS)
@@ -285,9 +297,9 @@ def load_local(path, key, package_version=None):
         values = json.loads(Path(path).read_text(encoding="utf-8"))
         entry = dict(values[key])
         table = {
-            tuple(name.split("|", 1)): value
+            tuple(name.split("|", 1)): LEGACY_STATUSES.get(value, value)
             for name, value in entry["status"].items()
-            if value in STATUSES and tuple(name.split("|", 1)) in STATUS
+            if LEGACY_STATUSES.get(value, value) in STATUSES and tuple(name.split("|", 1)) in STATUS
         }
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
@@ -343,13 +355,15 @@ def active_table():
 def active_note():
     entry = _ACTIVE["entry"]
     if not entry:
-        return "Prüfstand: " + SOURCE
+        #: %1 names the checks behind the built-in status table.
+        return OperatorStatusTexts.tr("Check status: %1").replace("%1", source())
     if entry.get("stale"):
-        return (
-            f"Prüfstand vom {entry.get('date')} veraltet: Universal Search wurde "
-            f"aktualisiert (vorher {entry.get('package_version')}). Bitte „NAS prüfen“ erneut ausführen."
-        )
-    return (
-        f"Prüfstand dieser NAS vom {entry.get('date')}, DSM {entry.get('dsm_version')}, "
-        f"Universal Search {entry.get('package_version')}"
-    )
+        #: %1 date of the stored check, %2 the package version at that time.
+        return OperatorStatusTexts.tr(
+            "Check status of %1 outdated: Universal Search was "
+            "updated (previously %2). Please run “Check NAS” again."
+        ).replace("%1", str(entry.get('date'))).replace("%2", str(entry.get('package_version')))
+    #: %1 date of the check, %2 DSM version, %3 Universal Search version.
+    return OperatorStatusTexts.tr("Check status of this NAS from %1, DSM %2, Universal Search %3").replace(
+        "%1", str(entry.get('date'))).replace("%2", str(entry.get('dsm_version'))).replace(
+        "%3", str(entry.get('package_version')))

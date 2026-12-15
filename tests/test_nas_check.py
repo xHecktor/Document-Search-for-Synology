@@ -53,12 +53,12 @@ class NasCheckTests(unittest.TestCase):
         self.assertEqual(entry["table"][("SYNOMDAperture", "exact")], operator_status.CONFIRMED)
         operator_status.activate(entry)
         self.assertEqual(operator_status.status("SYNOMDAperture", "exact"), operator_status.CONFIRMED)
-        self.assertIn("Prüfstand dieser NAS", operator_status.active_note())
+        self.assertIn("Check status of this NAS", operator_status.active_note())
         key = operator_status.nas_key("https://NAS.example.invalid:5001/")
         stale = operator_status.load_local(self.path, key, "1.9.1-0100")
         self.assertTrue(stale["stale"])
         operator_status.activate(stale)
-        self.assertIn("veraltet", operator_status.active_note())
+        self.assertIn("outdated", operator_status.active_note())
         # A stale result never overrides the published state.
         self.assertEqual(
             operator_status.status("SYNOMDAperture", "exact"),
@@ -67,6 +67,26 @@ class NasCheckTests(unittest.TestCase):
         self.assertIsNone(operator_status.load_local(self.path, "other", None))
         self.path.write_text("{broken", encoding="utf-8")
         self.assertIsNone(operator_status.load_local(self.path, key))
+
+    def test_status_file_of_0_46_1_with_german_values_is_still_read(self):
+        # An invented file as 0.46.1 and older wrote it: status values were German words.
+        key = operator_status.nas_key("https://nas.example.invalid:5001")
+        self.path.write_text(json.dumps({key: dict(
+            date="2026-01-02", dsm_version="7.3-90080", package_version="1.9.0-0900",
+            status={"SYNOMDAperture|exact": "bestätigt", "SYNOMDAlbum|contains": "verdächtig",
+                    "SYNOMDTitle|contains": "widerlegt", "SYNOMDTitle|synology": "offen"},
+        )}), encoding="utf-8")
+        entry = operator_status.load_local(self.path, key, "1.9.0-0900")
+        self.assertEqual(entry["table"][("SYNOMDAperture", "exact")], operator_status.CONFIRMED)
+        self.assertEqual(entry["table"][("SYNOMDAlbum", "contains")], operator_status.SUSPICIOUS)
+        self.assertEqual(entry["table"][("SYNOMDTitle", "contains")], operator_status.REFUTED)
+        self.assertEqual(entry["table"][("SYNOMDTitle", "synology")], operator_status.OPEN)
+        # Saving again writes the ids, never the German words.
+        operator_status.save_local(self.path, key, entry["table"], date="2026-01-03",
+                                   dsm_version="7.3-90080", package_version="1.9.0-0900")
+        stored = json.loads(self.path.read_text(encoding="utf-8"))[key]["status"]
+        self.assertEqual(stored["SYNOMDAperture|exact"], "confirmed")
+        self.assertTrue(set(stored.values()) <= set(operator_status.STATUSES))
 
     def test_cancelled_check_reports_grey_areas(self):
         cancelled = threading.Event()

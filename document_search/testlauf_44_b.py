@@ -105,7 +105,16 @@ def _window(runner, name, dictionary=None):
 
 
 def _groups(dialog):
-    return [dict(art=group.kind, titel=group.title, begriffe=list(group.terms)) for group in dialog.groups]
+    """Gruppen mit Kennung statt Überschrift: Art, bei Bedeutungen der Name, bei Übersetzungen Sprache und Thema."""
+    def key(group):
+        if group.kind == 'meaning':
+            return f'meaning:{group.name}'
+        if group.kind in ('translation', 'unverified'):
+            return f'{group.kind}:{group.language}:{group.topic}'
+        return group.kind
+
+    return [dict(art=group.kind, kennung=key(group), titel=group.title, begriffe=list(group.terms))
+            for group in dialog.groups]
 
 
 def _shown(dialog):
@@ -156,14 +165,20 @@ def _without_word(dialog, problems):
                   tabelle=dialog.table.isVisibleTo(dialog), zuruecksetzen=dialog.reset_word.isVisibleTo(dialog))
     if not all(text.endswith(')') for text in values['reiter'][1:]):
         problems.append(f'Reiter ohne Zahl: {values["reiter"]}')
-    if values['hinweis'] != 'Links ein Suchwort wählen' or values['tabelle'] or values['zuruecksetzen']:
+    from .ui.terms_dialog import TermsDialogTexts
+
+    if values['hinweis'] != TermsDialogTexts.tr('Choose a search word on the left') or values['tabelle'] or values['zuruecksetzen']:
         problems.append(f'Ohne Wort: {values}')
     return values
 
 
 def _states(dialog):
+    """Zustand je Begriff als Kennung (searched, reserve, excluded), nicht als Anzeigetext."""
+    from .ui.terms_dialog import STATE_ID_ROLE
+
     table = dialog.table
-    return {dialog.term_at(row)[0]: table.item(row, 2).text() for row in range(table.rowCount()) if dialog.term_at(row)[0]}
+    return {dialog.term_at(row)[0]: table.item(row, 2).data(STATE_ID_ROLE)
+            for row in range(table.rowCount()) if dialog.term_at(row)[0]}
 
 
 def _checked(dialog, term):
@@ -183,7 +198,13 @@ def _check_order(dialog, problems):
 
 
 def _action(dialog, term, label):
-    """Eintrag ``label`` im Rechtsklickmenü der Zeile von ``term`` auslösen (wie von Hand)."""
+    """Eintrag ``label`` im Rechtsklickmenü der Zeile von ``term`` auslösen (wie von Hand).
+
+    ``label`` ist der englische Quelltext; verglichen wird mit dem Text in der Oberflächensprache.
+    """
+    from .ui.terms_dialog import TermsDialogTexts
+
+    label = TermsDialogTexts.tr(label)
     row = next(row for row in range(dialog.table.rowCount()) if dialog.term_at(row)[0] == term)
     menu = dialog.term_actions(row)
     try:
@@ -205,7 +226,7 @@ def _languages(dialog, problems, sample=50):
         code = choice.itemData(index)
         choice.setCurrentIndex(index)
         rows = dialog.model.rows
-        result[choice.itemText(index)] = len(rows)
+        result[code] = len(rows)
         wrong = [word for word in rows[:sample] if code not in dialog.model.word_languages(word)]
         if wrong:
             problems.append(f'{choice.itemText(index)}: Zeilen ohne diese Sprache {wrong[:5]}')
@@ -241,21 +262,20 @@ def groups_step(runner):
         _wait(lambda: dialog.current_word.casefold() == 'spülmaschine' and dialog.groups, 5,
               'Das Fenster zeigt „Spülmaschine“ nicht.')
         values = dict(gruppen=_groups(dialog), zustand=_states(dialog), quellen=dialog.dictionary_note.text())
-        expected = ['Eigene Begriffe', 'Wortformen', 'Geschirrspüler, Geschirrspülmaschine, Abwaschmaschine',
-                    'Spüle, Spülbecken', 'Übersetzung (Englisch) · Haushalt',
-                    'Übersetzung (Englisch), ohne Bedeutungsangabe']
-        if [group['titel'] for group in values['gruppen']] != expected:
-            problems.append(f'Gruppen: {[group["titel"] for group in values["gruppen"]]}')
+        expected = ['own', 'form', 'meaning:Geschirrspüler, Geschirrspülmaschine, Abwaschmaschine',
+                    'meaning:Spüle, Spülbecken', 'translation:en:Haushalt', 'translation:en:']
+        if [group['kennung'] for group in values['gruppen']] != expected:
+            problems.append(f'Gruppen: {[group["kennung"] for group in values["gruppen"]]}')
         _check_order(dialog, problems)
-        if values['zustand'].get('washer') != 'in Reserve' or _checked(dialog, 'washer'):
+        if values['zustand'].get('washer') != 'reserve' or _checked(dialog, 'washer'):
             problems.append('„washer“ (ohne Bedeutungsangabe) ist vorab angehakt oder nicht in Reserve')
         values['ohne_wort'] = _without_word(dialog, problems)
         values['sprachen'] = _languages(dialog, problems)
-        if values['sprachen'] != {'Sprache: Deutsch': 2, 'Sprache: Englisch': 2}:
+        if values['sprachen'] != {'de': 2, 'en': 2}:
             problems.append(f'Filter „Sprache“: {values["sprachen"]}')
         dialog.show_word('Spülmaschine')
-        values['erste_nach_oben'] = _action(dialog, 'Geschirrspüler', 'Nach oben')
-        values['verschoben'] = _action(dialog, 'Abwaschmaschine', 'Nach oben')
+        values['erste_nach_oben'] = _action(dialog, 'Geschirrspüler', 'Move up')
+        values['verschoben'] = _action(dialog, 'Abwaschmaschine', 'Move up')
         values['nach_verschieben'] = next(terms for title, terms in _shown(dialog) if title.startswith('Geschirrspüler'))
         if values['erste_nach_oben'] or not values['verschoben'] or values['nach_verschieben'] != [
                 'Geschirrspüler', 'Abwaschmaschine', 'Geschirrspülmaschine']:
@@ -343,8 +363,8 @@ def real_step(runner, step=None):
         if group is not None:
             before = [terms for _, terms in _shown(dialog)]
             first = group.terms[0]
-            values['erste_nach_oben'] = _action(dialog, first, 'Nach oben')
-            values['verschoben'] = _action(dialog, first, 'Nach unten')
+            values['erste_nach_oben'] = _action(dialog, first, 'Move up')
+            values['verschoben'] = _action(dialog, first, 'Move down')
             after = [terms for _, terms in _shown(dialog)]
             index = next(i for i, terms in enumerate(after) if first in terms)
             values['gruppe'] = group.title

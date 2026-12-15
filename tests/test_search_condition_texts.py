@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
 from document_search.testlauf_search_condition_texts import (
-    foreign_texts, german_reference, measured_search_conditions, search_condition_texts,
+    SAMPLE_VALUES, foreign_texts, german_reference, measured_search_conditions, search_condition_texts,
 )
 
 
@@ -70,7 +70,7 @@ class SearchConditionTextTests(unittest.TestCase):
             self.assertIn(text, " | ".join(values))
         german = set()
         for text in values:
-            for fragment in foreign:
+            for fragment in (*foreign, *sorted(SAMPLE_VALUES, key=len, reverse=True)):
                 text = text.replace(fragment, "")
             if re.search("[äöüÄÖÜß„‚]", text):
                 german.add(text)

@@ -6,9 +6,14 @@ kind/labels/label_match at their existing positions, never in extra_criteria.
 
 from .theme import set_spacing
 from dataclasses import replace
+from PySide6.QtCore import QObject
 import json
 from ..search.nas_query import thaw
 from .criteria_dialog import CriteriaDialog
+
+
+class NasQueryDialogTexts(QObject):
+    pass
 
 
 class NasQueryDialog(CriteriaDialog):
@@ -150,7 +155,8 @@ class NasQueryDialog(CriteriaDialog):
                 continue
             if not hasattr(row,'drive_warning'):
                 from .kit import Hint
-                row.drive_warning=Hint('gibt es in Drive nicht, mit Kennzeichnung keine Treffer',row,tone='warning')
+                #: Note under a condition whose field Synology Drive lacks while labels are chosen.
+                row.drive_warning=Hint(NasQueryDialogTexts.tr('not available in Drive; with a label there are no hits'),row,tone='warning')
                 row.drive_warning.setWordWrap(True)
                 from .theme import role
 
@@ -170,15 +176,21 @@ class NasQueryDialog(CriteriaDialog):
             if query.labels:
                 values = dict(criteria_list=values)
                 requests = [[key] for key in query.labels] if query.label_match == 'all' else [list(query.labels)]
+                # Keys and values of this preview are explanations for the reader, not request fields.
                 values['Synology Drive'] = {
-                    'Anfragen (Kennzeichnungsparameter)': [dict(labels=labels) for labels in requests],
-                    'Verknüpfung in der Anwendung': 'Schnittmenge der Datei-IDs (UND)' if query.label_match == 'all' else 'ODER',
+                    NasQueryDialogTexts.tr('Requests (label parameters)'): [dict(labels=labels) for labels in requests],
+                    NasQueryDialogTexts.tr('Combined in the application'): (
+                        NasQueryDialogTexts.tr('Intersection of the file IDs (AND)') if query.label_match == 'all'
+                        #: Labels combined with "or" in the request preview.
+                        else NasQueryDialogTexts.tr('OR')),
                 }
-                values['Hinweis'] = ('Bei Kennzeichnungen wird nur Drive durchsucht. '
-                                     'Die Universal-Search-criteria_list dient hier zum Vergleich und wird nicht gesendet.')
+                values[NasQueryDialogTexts.tr('Note')] = NasQueryDialogTexts.tr(
+                    'With labels only Drive is searched. The Universal Search criteria_list is shown here '
+                    'for comparison and is not sent.')
             self.native_preview.setPlainText(json.dumps(values, ensure_ascii=False, indent=2))
         except SearchError as error:
-            self.native_preview.setPlainText('Noch nicht gültig: ' + str(error))
+            #: %1 is the reason why the search conditions cannot be sent yet.
+            self.native_preview.setPlainText(NasQueryDialogTexts.tr('Not valid yet: %1').replace('%1', str(error)))
 
     def validate(self):
         from ..errors import SearchError
