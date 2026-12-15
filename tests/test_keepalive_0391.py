@@ -15,7 +15,7 @@ class KeepaliveTests(unittest.TestCase):
  def test_expiry_after_pings_persists_and_version_update_retries(self):
   with tempfile.TemporaryDirectory() as folder:
    manager=self.manager();path=Path(folder)/'policy.json';manager.configure_keepalive(path);manager.state='Verbunden';manager.observe_version('7.3');manager.last_keepalive_at=self.now
-   manager.expired_despite_keepalive();self.assertIsNone(manager.keepalive_interval());self.assertIn('Abgeschaltet',manager.keepalive_status())
+   manager.expired_despite_keepalive();self.assertIsNone(manager.keepalive_interval());self.assertEqual(manager.keepalive_state()[0],'blocked')
    restored=self.manager();restored.configure_keepalive(path);restored.state='Verbunden';restored.observe_version('7.3');self.assertIsNone(restored.keepalive_interval())
    restored.observe_version('7.4');self.assertEqual(restored.keepalive_interval(),300)
  def test_unverified_activity_has_no_confirmation_timestamp(self):

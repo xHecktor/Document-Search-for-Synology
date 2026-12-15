@@ -11,11 +11,17 @@ from tempfile import TemporaryDirectory
 from threading import Lock
 from urllib.request import Request, urlopen
 
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError, UserCancelled
 
 SOURCE = 'https://download.wikdict.com/dictionaries/sqlite/2/'
 LICENSE = 'WikDict / Wiktionary · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/'
 # Bidirectional SQLite exports from wikdict-gen, src/helper.py (supported_langs).
+class WikDictTexts(QObject):
+    pass
+
+
 SUPPORTED = frozenset('bg ca cs da el en es et fi fr ga id it ja ku la lt mg nl no pl pt ru sv tr zh'.split())
 
 
@@ -81,7 +87,7 @@ class WikDict:
 
     def path(self, language):
         if language == 'de' or not re.fullmatch('[a-z]{2,3}', language):
-            raise ConfigurationError('Ungültiges WikDict-Sprachpaar.')
+            raise ConfigurationError(lambda: WikDictTexts.tr("Invalid WikDict language pair."))
         return self.root / f'de-{language}.sqlite3'
 
     def metadata(self, language):
@@ -222,7 +228,7 @@ class WikDict:
                         raise UserCancelled()
                     with opener(url, timeout=30) as response, downloaded.open('wb') as output:
                         if not response.url.startswith('https://download.wikdict.com/'):
-                            raise ConfigurationError('Unerwartetes WikDict-Downloadziel.')
+                            raise ConfigurationError(lambda: WikDictTexts.tr("Unexpected WikDict download destination."))
                         headers = getattr(response, 'headers', {})
                         try:
                             stamp = parsedate_to_datetime(headers.get('Last-Modified', '')).date().isoformat()
@@ -235,7 +241,7 @@ class WikDict:
                                 raise UserCancelled()
                             size += len(chunk)
                             if size > MAX_DOWNLOAD:
-                                raise ConfigurationError('WikDict-Datei überschreitet das Größenlimit.')
+                                raise ConfigurationError(lambda: WikDictTexts.tr("The WikDict file exceeds the size limit."))
                             output.write(chunk)
                     self.import_direction(db, downloaded, source, cancelled)
                     downloaded.unlink()
@@ -252,11 +258,11 @@ class WikDict:
         try:
             with closing(local_db(path)) as incoming:
                 if incoming.execute('PRAGMA quick_check(1)').fetchone() != ('ok',):
-                    raise ConfigurationError('Die WikDict-Datei ist beschädigt.')
+                    raise ConfigurationError(lambda: WikDictTexts.tr("The WikDict file is damaged."))
                 relation = incoming.execute(
                     "SELECT type, sql FROM sqlite_schema WHERE name='translation'").fetchone()
                 if not relation or relation[0] != 'table' or not relation[1].upper().startswith('CREATE TABLE'):
-                    raise ConfigurationError('Die WikDict-Datei enthält keine Übersetzungstabelle.')
+                    raise ConfigurationError(lambda: WikDictTexts.tr("The WikDict file contains no translation table."))
                 columns = {row[1] for row in incoming.execute('PRAGMA table_info(translation)')}
                 fields = ', '.join(field if field in columns else 'NULL'
                                    for field in ('sense_num', 'sense', 'importance', 'is_good'))
@@ -281,6 +287,6 @@ class WikDict:
                         batch.clear()
                 output.executemany('INSERT INTO senses VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', batch)
                 if not count:
-                    raise ConfigurationError('Die WikDict-Datei enthält keine verwendbaren Übersetzungen.')
+                    raise ConfigurationError(lambda: WikDictTexts.tr("The WikDict file contains no usable translations."))
         except sqlite3.Error as error:
-            raise ConfigurationError('Unbekanntes WikDict-Datenformat.') from error
+            raise ConfigurationError(lambda: WikDictTexts.tr("Unknown WikDict data format.")) from error

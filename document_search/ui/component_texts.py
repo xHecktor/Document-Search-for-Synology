@@ -49,8 +49,8 @@ DICTIONARY_STATES = {
     'not_found': (lambda: ComponentTexts.tr("Not found"), 'error'),
     'not_loaded': (lambda: ComponentTexts.tr("Not loaded"), 'neutral'),
 }
-# `RelatedTermDictionary.state()` reports these texts.
-_THESAURUS_STATES = {'Wird geprüft': 'checking', 'Fehler': 'error', 'Bereit': 'ready', 'Nicht geladen': 'not_loaded'}
+# `Thesaurus.state()` reports these keys.
+_THESAURUS_STATES = {'checking': 'checking', 'error': 'error', 'ready': 'ready', 'not_loaded': 'not_loaded'}
 
 
 def dictionary_state_text(key):

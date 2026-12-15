@@ -13,8 +13,38 @@ import sqlite3
 from threading import Lock
 import urllib.request
 import zipfile
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError
 from .interpretation import word_operator
+
+
+class DictionaryTexts(QObject):
+    pass
+
+
+def iso_date(value):
+    """A source date as ISO date (YYYY-MM-DD), or '' when it is missing or unreadable."""
+    try:
+        return datetime.fromisoformat(value).date().isoformat() if value else ''
+    except (ValueError, TypeError):
+        return ''
+
+
+def date_label(value):
+    """A dictionary date as shown in the window; called when shown.
+
+    Dates saved before task 43 D2b as "Stand 05.03.2026" are read as well."""
+    if isinstance(value, str) and value.startswith('Stand '):
+        try:
+            value = datetime.strptime(value, 'Stand %d.%m.%Y').date().isoformat()
+        except ValueError:
+            return value
+    value = iso_date(value)
+    if not value:
+        return '–'
+    #: Date of a dictionary; %1 is the date.
+    return DictionaryTexts.tr("As of %1").replace('%1', datetime.fromisoformat(value).strftime('%d.%m.%Y'))
 
 DOWNLOAD_PAGE='https://www.openthesaurus.de/about/download'
 DOWNLOAD_URL='https://www.openthesaurus.de/export/OpenThesaurus-Textversion.zip'
@@ -294,7 +324,7 @@ class Thesaurus:
         self._vocabulary = {}
         self.vocabulary_generation = 0
         self.sources_ready = False
-        self.program_data = (False, '–', '–')
+        self.program_data = (False, '', '')
         self.wikdict_status = {}
         self.wikdict_details = {}
         self.wikdict_available = {}
@@ -449,18 +479,20 @@ class Thesaurus:
     def path(self):return self._active_path
     @property
     def license_path(self):return self.path.with_name('LICENSE.txt')
-    def state(self):return 'Wird geprüft' if self.downloading else 'Fehler' if self.last_error else 'Bereit' if self.installed() else 'Nicht geladen'
+    def state(self):
+        """State key: ``checking``, ``error``, ``ready`` or ``not_loaded``; the window words it."""
+        return 'checking' if self.downloading else 'error' if self.last_error else 'ready' if self.installed() else 'not_loaded'
     def parse(self, text):
         lookup, self._open_senses = self.parse_open_thesaurus(text)
         return lookup
 
     @staticmethod
     def parse_open_thesaurus(text):
-        if len(text.encode('utf-8'))>MAX_TEXT or '\x00' in text:raise ConfigurationError('Das Wörterbuch überschreitet das Größenlimit oder hat ein ungültiges Format.')
+        if len(text.encode('utf-8'))>MAX_TEXT or '\x00' in text:raise ConfigurationError(lambda: DictionaryTexts.tr("The dictionary exceeds the size limit or has an invalid format."))
         lookup=defaultdict(list);senses=defaultdict(list);groups=0
         for line in text.splitlines():
             if not line.strip() or line.startswith('#'):continue
-            if ';' not in line:raise ConfigurationError('Das Wörterbuch ist keine OpenThesaurus-Textversion.')
+            if ';' not in line:raise ConfigurationError(lambda: DictionaryTexts.tr("The dictionary is not an OpenThesaurus text version."))
             terms=[]
             for raw in line.split(';'):
                 if re.search(r'\([^)]*(?:ugs\.|umgangssprachlich|vulgär|derb|veraltet|archaisch)',raw,re.I):continue
@@ -474,7 +506,7 @@ class Thesaurus:
                 for term in terms:
                     if word.lower()!=term.lower() and term not in lookup[word.lower()]:lookup[word.lower()].append(term)
             groups+=1
-        if not groups:raise ConfigurationError('Das Wörterbuch enthält keine Begriffe.')
+        if not groups:raise ConfigurationError(lambda: DictionaryTexts.tr("The dictionary contains no terms."))
         return dict(lookup), dict(senses)
     def ensure_loaded(self):
         if self.lookup is None:
@@ -710,19 +742,19 @@ class Thesaurus:
         senses = self.synonym_senses(word, data=data)
         return bool(senses and term in senses[0])
     def install_zip(self,raw,*,source_date=None,cancelled=None):
-        if not 100<=len(raw)<=MAX_DOWNLOAD:raise ConfigurationError('Die Wörterbuchdatei hat eine unerwartete Größe.')
+        if not 100<=len(raw)<=MAX_DOWNLOAD:raise ConfigurationError(lambda: DictionaryTexts.tr("The dictionary file has an unexpected size."))
         try:
             with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                 entries=archive.infolist()
                 names=[entry.filename.lower() for entry in entries]
-                if len(entries)!=2 or set(names)!={'openthesaurus.txt','license.txt'} or any(entry.is_dir() for entry in entries):raise ConfigurationError('Unerwartetes Wörterbucharchiv.')
+                if len(entries)!=2 or set(names)!={'openthesaurus.txt','license.txt'} or any(entry.is_dir() for entry in entries):raise ConfigurationError(lambda: DictionaryTexts.tr("Unexpected dictionary archive."))
                 word_entry=entries[names.index('openthesaurus.txt')];license_entry=entries[names.index('license.txt')]
-                if word_entry.file_size>MAX_TEXT or license_entry.file_size>256*1024:raise ConfigurationError('Unerwartetes Wörterbucharchiv.')
+                if word_entry.file_size>MAX_TEXT or license_entry.file_size>256*1024:raise ConfigurationError(lambda: DictionaryTexts.tr("Unexpected dictionary archive."))
                 text=archive.read(word_entry).decode('utf-8-sig');license_text=archive.read(license_entry).decode('utf-8-sig')
-                if not license_text.strip() or '\x00' in license_text:raise ConfigurationError('Ungültige Wörterbuchlizenz.')
+                if not license_text.strip() or '\x00' in license_text:raise ConfigurationError(lambda: DictionaryTexts.tr("Invalid dictionary license."))
             if not self.background:
                 lookup, senses = self.parse_open_thesaurus(text)
-        except (zipfile.BadZipFile,UnicodeError,RuntimeError,ValueError) as error:raise ConfigurationError('Das Wörterbucharchiv ist ungültig.') from error
+        except (zipfile.BadZipFile,UnicodeError,RuntimeError,ValueError) as error:raise ConfigurationError(lambda: DictionaryTexts.tr("The dictionary archive is invalid.")) from error
         import uuid,shutil
         self.versions_path.mkdir(parents=True,exist_ok=True)
         generation=uuid.uuid4().hex;folder=self.versions_path/generation
@@ -740,7 +772,7 @@ class Thesaurus:
                 if cancelled.is_set():
                     return
                 if key not in indexes:
-                    raise ConfigurationError('Das Wörterbuch konnte nicht indiziert werden.')
+                    raise ConfigurationError(lambda: DictionaryTexts.tr("The dictionary could not be indexed."))
                 lookup, senses = OpenThesaurusWords(indexes[key]), {}
             atomic_json(folder/'openthesaurus.json',{'source':DOWNLOAD_URL,'license':'LGPL','updated':datetime.now(timezone.utc).isoformat(),'source_date':source_date})
             # Only this pointer publishes a generation. Failure leaves the old
@@ -748,10 +780,7 @@ class Thesaurus:
             atomic_json(self.pointer_path,{'generation':generation})
             committed = True
             if self.background:
-                try:
-                    available = 'Stand ' + datetime.fromisoformat(source_date).strftime('%d.%m.%Y')
-                except (ValueError, TypeError):
-                    available = '–'
+                available = iso_date(source_date)
                 self.program_data = (True, available, available)
                 self.open_available = ''
                 self.open_size = word_entry.file_size
@@ -763,7 +792,7 @@ class Thesaurus:
         # Only the public dictionary is requested, never the user's search.
         request=urllib.request.Request(DOWNLOAD_URL,headers={'User-Agent':'SynologyDocumentSearch/0.39.1'})
         with urllib.request.urlopen(request,timeout=30) as response:
-            if not response.url.startswith('https://www.openthesaurus.de/'):raise ConfigurationError('Unerwartetes Wörterbuchziel.')
+            if not response.url.startswith('https://www.openthesaurus.de/'):raise ConfigurationError(lambda: DictionaryTexts.tr("Unexpected dictionary destination."))
             raw=response.read(MAX_DOWNLOAD+1)
             from email.utils import parsedate_to_datetime
             try:source_date=parsedate_to_datetime(response.headers.get('Last-Modified','')).date().isoformat()
@@ -776,20 +805,19 @@ class Thesaurus:
         self.base_path.unlink(missing_ok=True);self.base_path.with_name('LICENSE.txt').unlink(missing_ok=True);self.base_path.with_suffix('.json').unlink(missing_ok=True)
         if self.versions_path.is_dir():shutil.rmtree(self.versions_path)
         self._active_path=self.base_path;self.lookup={} if self.background else None;self._open_senses={}
-        self.program_data = (False, '–', '–')
+        self.program_data = (False, '', '')
         self.open_size = 0
         self.dictionary_updates.discard('dictionary')
         self.invalidate_vocabulary()
     def status(self):
+        """Date of the installed dictionary as ISO date, or ''; ``date_label`` words it."""
         if self.background:return self.program_data[1]
         return self.available_status()
-    def search_status(self):
-        return 'Wörterbuch geladen, '+self.status() if self.installed() else 'Wörterbuch nicht geladen'
     def available_status(self):
+        """Date of the offered dictionary as ISO date, or ''."""
         if self.background:return self.open_available or self.program_data[2]
         metadata=self.path.with_suffix('.json')
         try:
-            if metadata.stat().st_size>32768:return '–'
-            value=json.loads(metadata.read_text(encoding='utf-8')).get('source_date')
-            return 'Stand '+datetime.fromisoformat(value).strftime('%d.%m.%Y') if value else '–'
-        except (OSError,ValueError,TypeError,AttributeError):return '–'
+            if metadata.stat().st_size>32768:return ''
+            return iso_date(json.loads(metadata.read_text(encoding='utf-8')).get('source_date'))
+        except (OSError,ValueError,TypeError,AttributeError):return ''

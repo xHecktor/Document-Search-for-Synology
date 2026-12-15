@@ -120,10 +120,10 @@ class _Manager:
     def keepalive_interval(self, enabled=False):
         return None if self.keepalive_blocked else 300
 
-    def keepalive_status(self):
+    def keepalive_state(self):
         from .auth.manager import SessionManager
 
-        return SessionManager.keepalive_status(self)
+        return SessionManager.keepalive_state(self)
 
     def retry_keepalive(self):
         return None
