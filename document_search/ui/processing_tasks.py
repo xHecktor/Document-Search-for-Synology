@@ -8,6 +8,10 @@ from .kit import TableWidget, STATE_ROLE, RadioDelegate, Heading, ButtonRow
 from .abbyy_task_form import AbbyyTaskForm,checked_usage
 
 
+# Product name, the same in every language.
+HOT_FOLDER='ABBYY Hot Folder'
+
+
 class ProcessingTaskTexts(QObject):
     pass
 
@@ -26,7 +30,7 @@ class ProcessingTasks(QWidget):
 
     def _build(self,reserve_control):
         layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0)
-        layout.addWidget(Heading('ABBYY Hot Folder',level=2))
+        layout.addWidget(Heading(HOT_FOLDER,level=2))
         yield
         self.table=TableWidget(0,3,fill=0,key='abbyy-task-default')
         self.table.setHorizontalHeaderLabels([ProcessingTaskTexts.tr("Hot Folder task"),ProcessingTaskTexts.tr("State"),ProcessingTaskTexts.tr("Default")]);layout.addWidget(self.table)
@@ -34,8 +38,7 @@ class ProcessingTasks(QWidget):
         self.form=AbbyyTaskForm(self);self.form.reserve_control=reserve_control;layout.addWidget(self.form)
         self.notice=QLabel();self.notice.setWordWrap(True);layout.addWidget(self.notice)
         yield
-        note=QLabel(ProcessingTaskTexts.tr("Tasks are created and changed in ABBYY Hot Folder; the app reads them when opened and on every change. "
-                         "Handover to ABBYY is always flat. You choose which task a job uses in the PDF check, step 3."))
+        note=QLabel(ProcessingTaskTexts.tr("Tasks are created and changed in ABBYY Hot Folder; the app reads them when opened and on every change. Handover to ABBYY is always flat. You choose which task a job uses in the PDF check, step 3."))
         note.setWordWrap(True);layout.addWidget(note)
         button=Button(ProcessingTaskTexts.tr("Open ABBYY Hot Folder"));button.clicked.connect(lambda:self.owner.open_abbyy() if self.owner and hasattr(self.owner,'open_abbyy') else None)
         layout.addWidget(ButtonRow([button]))

@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
 from document_search.testlauf_setup_tool_texts import (
-    SAMPLE_VALUES, german_reference, measured_setup_tools, setup_tool_texts,
+    SAMPLE_VALUES, foreign_key, german_reference, measured_setup_tools, setup_tool_texts,
 )
 
 
@@ -64,7 +64,8 @@ class SetupToolTextTests(unittest.TestCase):
     def test_setup_tool_source_texts_are_english(self):
         with i18n.using_language(self.app, None):
             states = setup_tool_texts()
-        values = {text for state in states.values() for text in state.values()}
+        # Pages of other parts of task 43 (D2, D3) keep their German texts until those parts.
+        values = {text for state in states.values() for key, text in state.items() if not foreign_key(key)}
         joined = " | ".join(values)
         for text in ("Setup guide", "Check connection", "Programs and updates", "Cache", "Install"):
             self.assertIn(text, joined)

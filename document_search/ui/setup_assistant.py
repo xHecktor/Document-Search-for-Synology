@@ -15,6 +15,8 @@ from ..errors import SearchError
 from ..external_tools import NAMES,PURPOSES
 
 STEP_KEYS = ('connection', 'login', 'storage', 'programs', 'finish')
+# Tones of status lines and banners.
+READY, NEUTRAL, ERROR, INFO = 'ready', 'neutral', 'error', 'info'
 
 
 class SetupAssistantTexts(QObject):
@@ -66,7 +68,7 @@ class SetupAssistant(WorkspaceDialog):
         storage_layout.insertWidget(2, self.account_routes)
         self.routes_pending = None
         self._program_page(selected);self._finish_page()
-        self.notice=Banner('error','');self.notice.hide();column.addWidget(self.notice)
+        self.notice=Banner(ERROR,'');self.notice.hide();column.addWidget(self.notice)
         self.close_button=Button(SetupAssistantTexts.tr("Close"));self.close_button.clicked.connect(self.close)
         self.back_button=Button(SetupAssistantTexts.tr("Back"));self.back_button.clicked.connect(self.back)
         self.skip_button=Button(SetupAssistantTexts.tr("Skip"));self.skip_button.clicked.connect(self.skip)
@@ -98,7 +100,7 @@ class SetupAssistant(WorkspaceDialog):
         form.add_row(SetupAssistantTexts.tr("DSM address"),self.url,
                      help_text=SetupAssistantTexts.tr("As in the browser, with https:// and port, for example %1.").replace('%1', 'https://192.0.2.10:5001'))
         form.add_row(SetupAssistantTexts.tr("User account"),self.username)
-        self.check_status=StatusLine('ready' if self.connection_checked else 'neutral',SetupAssistantTexts.tr("Saved") if self.connection_checked else SetupAssistantTexts.tr("Not checked yet"))
+        self.check_status=StatusLine(READY if self.connection_checked else NEUTRAL,SetupAssistantTexts.tr("Saved") if self.connection_checked else SetupAssistantTexts.tr("Not checked yet"))
         self.check_button=Button(SetupAssistantTexts.tr("Check connection"));self.check_button.clicked.connect(self.check_connection)
         form.add_row(SetupAssistantTexts.tr("Check"),self.check_status,self.check_button)
         self.connection_progress=ProgressBar(busy=True);self.connection_progress.hide();layout.addWidget(self.connection_progress)
@@ -112,7 +114,7 @@ class SetupAssistant(WorkspaceDialog):
             self.portal_fields[key][1].set_visible(False)
         self.portal_task = None
         self.portal_modes = {}
-        layout.addWidget(Banner('info',SetupAssistantTexts.tr("Universal Search must be installed on the NAS and index the folders you want to search (DSM → Universal Search → Indexed folders).")))
+        layout.addWidget(Banner(INFO,SetupAssistantTexts.tr("Universal Search must be installed on the NAS and index the folders you want to search (DSM → Universal Search → Indexed folders).")))
         self._add_page(SetupAssistantTexts.tr("Connect to the Synology"),
                        SetupAssistantTexts.tr("The app searches your NAS through Synology Universal Search. For that it needs the DSM address and your user account."),content)
 
@@ -122,7 +124,7 @@ class SetupAssistant(WorkspaceDialog):
             try:has_device=bool(self.window.service.vault().device())
             except SearchError:pass
         self.credentials=LoginFields(config,has_device=has_device);content.add(self.credentials)
-        self.login_status=StatusLine('ready' if self.logged_in else 'neutral',SetupAssistantTexts.tr("Signed in") if self.logged_in else SetupAssistantTexts.tr("Not signed in"))
+        self.login_status=StatusLine(READY if self.logged_in else NEUTRAL,SetupAssistantTexts.tr("Signed in") if self.logged_in else SetupAssistantTexts.tr("Not signed in"))
         form=Form();content.add(form)
         self.login_button=Button(SetupAssistantTexts.tr("Sign in"));self.login_button.clicked.connect(self.login)
         form.add_row(SetupAssistantTexts.tr("State"),self.login_status,self.login_button)
@@ -136,7 +138,7 @@ class SetupAssistant(WorkspaceDialog):
         for key in SETUP_ORDER:
             row=QWidget();layout=QHBoxLayout(row);layout.setContentsMargins(0,0,0,0)
             box=CheckRow(NAMES[key]);box.setChecked(key in (selected or saved));self.boxes[key]=box
-            status=StatusLine('neutral',SetupAssistantTexts.tr("Missing"));self.program_status[key]=status
+            status=StatusLine(NEUTRAL,SetupAssistantTexts.tr("Missing"));self.program_status[key]=status
             name = self.program_names[key] = Hint(NAMES[key], wrap=False)
             updates = self.program_updates[key] = Link(SetupAssistantTexts.tr("Programs and updates"))
             updates.clicked.connect(self.open_program_settings)
@@ -146,19 +148,18 @@ class SetupAssistant(WorkspaceDialog):
         layout=self._add_page(SetupAssistantTexts.tr("Additional programs"),
                               SetupAssistantTexts.tr("Search works without them. They extend the preview and text recognition. Existing programs are detected and left unchanged."),content)
         #: %1 is the "Next" button, %2 the "Start search" button.
-        notice = SetupAssistantTexts.tr("“%1” leads to the summary. “%2” starts the installation of each selected program after its own confirmation. "
-                      "Needs internet; LibreOffice and PaddleOCR several hundred MB each. Ghostscript comes from the official Artifex releases.")
-        layout.insertWidget(layout.count()-1,Banner('info',notice.replace('%1', SetupAssistantTexts.tr("Next")).replace('%2', SetupAssistantTexts.tr("Start search"))))
+        notice = SetupAssistantTexts.tr("“%1” leads to the summary. “%2” starts the installation of each selected program after its own confirmation. Needs internet; LibreOffice and PaddleOCR several hundred MB each. Ghostscript comes from the official Artifex releases.")
+        layout.insertWidget(layout.count()-1,Banner(INFO,notice.replace('%1', SetupAssistantTexts.tr("Next")).replace('%2', SetupAssistantTexts.tr("Start search"))))
 
     def _finish_page(self):
         content=Section(SetupAssistantTexts.tr("Summary"));form=Form();content.add(form);self.summary_lines=[]
         for title in step_titles()[:4]:
-            line=StatusLine('neutral',SetupAssistantTexts.tr("Open"));self.summary_lines.append(line);form.add_row(title,line)
+            line=StatusLine(NEUTRAL,SetupAssistantTexts.tr("Open"));self.summary_lines.append(line);form.add_row(title,line)
         layout=self._add_page(SetupAssistantTexts.tr("Setup complete"),
                               SetupAssistantTexts.tr("You can search now. Everything here can be changed later in the settings."),content)
         #: %1 is the Help menu, %2 its "Setup guide …" entry.
         notice = SetupAssistantTexts.tr("You can open this guide again at any time under %1 → “%2”.")
-        layout.insertWidget(layout.count()-1,Banner('ready',notice.replace('%1', SetupAssistantTexts.tr("Help")).replace('%2', SetupAssistantTexts.tr("Setup guide …"))))
+        layout.insertWidget(layout.count()-1,Banner(READY,notice.replace('%1', SetupAssistantTexts.tr("Help")).replace('%2', SetupAssistantTexts.tr("Setup guide …"))))
 
     def go_to(self,index,*,force=False):
         if not 0<=index<5:return
@@ -166,7 +167,7 @@ class SetupAssistant(WorkspaceDialog):
             self.navigation.blockSignals(True);self.navigation.setCurrentRow(self.stack.currentIndex());self.navigation.blockSignals(False);return
         if not force and index!=self.stack.currentIndex() and not self.save_current():return
         self.stack.setCurrentIndex(index);self.navigation.blockSignals(True);self.navigation.setCurrentRow(index);self.navigation.blockSignals(False)
-        self.credentials.identity.setText(f'{self.username.text()} · {self.url.text()}')
+        self.credentials.identity.setText(' · '.join((self.username.text(), self.url.text())))
         if index==2 and not self.inspect_only:
             self.storage_page.config=self.window.config
             self.storage_page.url.setText(self.window.config.dsm_url);self.storage_page.username.setText(self.window.config.username)
@@ -341,7 +342,7 @@ class SetupAssistant(WorkspaceDialog):
                     self.window.service.resolver=self.window.service.make_resolver()
             return True
         except (SearchError,OSError) as error:
-            self.notice.set_text('error',str(error));self.notice.show();return False
+            self.notice.set_text(ERROR,str(error));self.notice.show();return False
 
     def save_current(self):
         if self.inspect_only:return True
@@ -459,7 +460,7 @@ class SetupAssistant(WorkspaceDialog):
             runner=getattr(self.window,'setup_programs',None)
             if runner is None:runner=SetupPrograms(self.window);self.window.setup_programs=runner
             if runner.running or self.window.tool_updates.busy:
-                self.notice.set_text('info',SetupAssistantTexts.tr("A program setup or check is still running. Please wait."));self.notice.show();return
+                self.notice.set_text(INFO,SetupAssistantTexts.tr("A program setup or check is still running. Please wait."));self.notice.show();return
             runner.selected={key for key,box in self.boxes.items() if box.isChecked()}
             self.window.layout_settings.setValue('setup/completed', True)
             self.close();self.window.activateWindow();self.window.search_input.setFocus()

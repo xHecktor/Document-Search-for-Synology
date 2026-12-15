@@ -51,8 +51,7 @@ def hunspell_license():
 
 def wordlist_note():
     #: %1 is the Search page, %2 its Spelling section.
-    text = ComponentTableTexts.tr("Built in the background, once and after a dictionary change; searching continues. "
-                "Only languages chosen under %1 › %2. License CC BY-SA 4.0 (Hermit Dave, FrequencyWords).")
+    text = ComponentTableTexts.tr("Built in the background, once and after a dictionary change; searching continues. Only languages chosen under %1 › %2. License CC BY-SA 4.0 (Hermit Dave, FrequencyWords).")
     return text.replace('%1', ComponentTableTexts.tr("Search")).replace('%2', ComponentTableTexts.tr("Spelling"))
 
 
@@ -256,7 +255,8 @@ class ComponentTable(QWidget):
         yield
         layout=QVBoxLayout(self);set_margins(layout, 'flat')
         yield
-        self.splitter=Splitter('component_table/ComponentTable/__init__/splitter', orientation=Qt.Orientation.Vertical);self.splitter.setChildrenCollapsible(False)
+        splitter_key='component_table/ComponentTable/__init__/splitter'
+        self.splitter=Splitter(splitter_key, orientation=Qt.Orientation.Vertical);self.splitter.setChildrenCollapsible(False)
         yield
         self.splitter.setProperty('ownState',True)
         yield

@@ -16064,4 +16064,104 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <translation>Hot Folder konnte nicht geöffnet werden.</translation>
     </message>
 </context>
+<context>
+    <name>AbbyyTaskPanelTexts</name>
+    <message>
+        <source>Tasks in document processing</source>
+        <translation>Aufgaben in der Dokumentenverarbeitung</translation>
+    </message>
+    <message numerus="yes">
+        <source>Hot Folder tasks: %n task(s), task with error</source>
+        <extracomment>%n counts the Hot Folder tasks.</extracomment>
+        <translation>
+            <numerusform>Hot-Folder-Aufgaben: %n Aufgabe, Aufgabe mit Fehler</numerusform>
+            <numerusform>Hot-Folder-Aufgaben: %n Aufgaben, Aufgabe mit Fehler</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Hot Folder tasks: %n task(s), without errors</source>
+        <translation>
+            <numerusform>Hot-Folder-Aufgaben: %n Aufgabe, ohne Fehler</numerusform>
+            <numerusform>Hot-Folder-Aufgaben: %n Aufgaben, ohne Fehler</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>MessageDialogTexts</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Nein</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Verwerfen</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Ignorieren</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Anwenden</translation>
+    </message>
+    <message>
+        <source>Yes to all</source>
+        <translation>Ja, für alle</translation>
+    </message>
+    <message>
+        <source>No to all</source>
+        <translation>Nein, für alle</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Restore defaults</source>
+        <translation>Standard wiederherstellen</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Hilfe</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Save all</source>
+        <translation>Alle speichern</translation>
+    </message>
+</context>
+<context>
+    <name>ConfigTexts</name>
+    <message>
+        <source>Enter the DSM address and user name in the settings first.</source>
+        <translation>In den Einstellungen zuerst DSM-Adresse und Benutzername eintragen.</translation>
+    </message>
+</context>
 </TS>

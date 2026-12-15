@@ -16,6 +16,9 @@ from .theme import set_enabled
 from .workspace_window import WorkspaceDialog
 
 
+WARNING = 'warning'
+
+
 class DownloadHistoryTexts(QObject):
     pass
 
@@ -70,7 +73,7 @@ class DownloadHistory(WorkspaceDialog):
         section.add(self.table, 1)
         self.empty = EmptyState(DownloadHistoryTexts.tr("The cache is empty."), icon='download')
         section.add(self.empty, 1)
-        self.notice = Banner('warning', '')
+        self.notice = Banner(WARNING, '')
         self.notice.hide()
         layout.addWidget(self.notice)
         self.reveal_button = Button(DownloadHistoryTexts.tr("Show in Explorer"))
@@ -252,7 +255,7 @@ class DownloadHistory(WorkspaceDialog):
                 return
             if failed:
                 text = DownloadHistoryTexts.tr("%n file(s) open and not deleted.", '', failed)
-                self.notice.set_text('warning', text)
+                self.notice.set_text(WARNING, text)
             self.notice.setVisible(bool(failed))
             self.refresh()
 

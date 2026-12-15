@@ -72,9 +72,10 @@ def _segment(value):
 class _Recorder:
     """Collect message boxes and modal dialogs instead of showing them; every question is declined."""
 
-    def __init__(self, replacements):
+    def __init__(self, replacements, own=None):
         self.calls = []
         self.replacements = replacements
+        self.own = own
 
     def ask(self, parent, title, text, *args, **kwargs):
         from .ui.message_dialog import MessageBox
@@ -84,10 +85,11 @@ class _Recorder:
 
     def dialog(self, dialog):
         """Record a modal dialog the moment it would run its own event loop."""
-        dialog.show()
-        wait_ms(25)
-        self.calls.append(widget_texts(dialog, replacements=self.replacements))
-        dialog.hide()
+        with _owned(self.own, dialog):
+            dialog.show()
+            wait_ms(25)
+            self.calls.append(widget_texts(dialog, replacements=self.replacements))
+            dialog.hide()
         return QDialog.DialogCode.Rejected
 
     def message_dialog(self, dialog):
@@ -253,13 +255,22 @@ def _capture(states, folder, inspect, own):
     from .updates import ROOT
 
     replacements = ((str(folder), "[path]"), (str(ROOT), "[root]"), *_path_replacements())
-    recorder = _Recorder(replacements)
+    recorder = _Recorder(replacements, own)
 
     def capture(name, root, *, extra=None, keep=None):
         # Widget creation, font matching and wrapped rows settle in queued layout passes.
         wait_ms(25)
         if inspect is not None:
-            inspect(name, root)
+            # Pages of other parts of task 43 are measured with their own windows.
+            foreign = [widget for widget in root.findChildren(QWidget)
+                       if type(widget).__name__ in FOREIGN_WIDGETS and widget.isVisible()]
+            for widget in foreign:
+                widget.hide()
+            try:
+                inspect(name, root)
+            finally:
+                for widget in foreign:
+                    widget.show()
         texts = widget_texts(root, replacements=replacements)
         _cells(root, texts, replacements)
         if keep is not None:
@@ -346,6 +357,8 @@ def _assistant_states(capture, recorder, window, own):
         dialog = SetupAssistant(window, step=step, inspect_only=True)
         with _owned(own, dialog):
             dialog.show()
+            # The guide opens at 1440 × 720; a small virtual screen must not narrow its forms.
+            dialog.resize(1440, 720)
             try:
                 capture(f"assistant_{name}", dialog)
                 if step == 0:
@@ -698,8 +711,7 @@ def _update_flow_states(capture, recorder, window, folder):
             record("marked_failure", "libreoffice")
             # Removal with the settings reset.
             identifier = job("libreoffice", "remove")
-            removed = ToolInfo("libreoffice", False, status="Deinstalliert",
-                               message="Entfernung nachgeprüft. Einstellungen und separate Sprachmodelle bleiben erhalten.")
+            removed = ToolInfo("libreoffice", False, **_keys("uninstalled"), message=note("removal_verified"))
             with _swap(window.settings_store, "save", _raise_os_error):
                 updates.completed(identifier, "tool_remove", removed)
             done(identifier)
@@ -1184,8 +1196,17 @@ SAMPLE_VALUES = frozenset({
     URL, ERROR, "12", *PATHS.values(), "C:/in", "C:/out",
     # Program, product and format names are the same in every language.
     "Document Search for Synology", "LibreOffice", "Tesseract", "OCRmyPDF", "PaddleOCR", "Ghostscript",
-    "ABBYY FineReader", "OpenThesaurus", "GitHub", "WinGet", "Synology Drive",
+    "ABBYY FineReader", "OpenThesaurus", "GitHub", "WinGet", "Synology Drive", "Drive", "ABBYY Hot Folder",
+    # License names.
+    "MIT", "MPL 2.0", "Apache 2.0",
 })
+# Widgets of other parts of task 43 (D2, D3); the German comparison covers them, the pseudo check does not.
+FOREIGN_WIDGETS = frozenset({"StoragePage", "LoginFields"})
+
+
+def foreign_key(key):
+    # Qt translates the standard buttons of QDialogButtonBox with its own catalog.
+    return any(f"/{name}" in key for name in FOREIGN_WIDGETS) or "/QDialogButtonBox/" in key
 _NUMBER = re.compile(r"[\d.,:/\s×–-]+(?: ?(?:Bytes|KB|MB|GB|kB|%))?")
 _BRACKETED = re.compile(r"\[[^\[\]]*\]")
 
@@ -1195,14 +1216,14 @@ def pseudo_defects(states):
     missing = {}
     for state, texts in states.items():
         for key, text in texts.items():
-            if text in SAMPLE_VALUES or _NUMBER.fullmatch(text):
+            if text in SAMPLE_VALUES or _NUMBER.fullmatch(text) or foreign_key(key):
                 continue
             remaining = text
             while _BRACKETED.search(remaining):
                 remaining = _BRACKETED.sub("", remaining)
             for value in sorted(SAMPLE_VALUES, key=len, reverse=True):
                 remaining = remaining.replace(value, "")
-            remaining = remaining.strip(" :.;,·()\n–-→×*„“‚‘\"'/+|")
+            remaining = remaining.strip(" :.;,·()\n–-→×*„“‚‘\"'/+|…")
             if remaining and not _NUMBER.fullmatch(remaining):
                 missing[f"{state}/{key}"] = text
     return missing

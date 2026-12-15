@@ -7,6 +7,9 @@ from ..external_tools import NAMES,version
 from ..tool_states import has_status
 
 
+INFO='info'
+
+
 class StartupUpdateTexts(QObject):
     pass
 
@@ -16,7 +19,7 @@ class StartupUpdates(QObject):
     def __init__(self,parent,settings,open_programs):
         super().__init__(parent);self.settings=settings;self.shown={};self.closed_versions={};self.signature=None
         action=Button(StartupUpdateTexts.tr("Show"));action.clicked.connect(open_programs)
-        self.banner=Banner('info','',parent,action=action,closable=True)
+        self.banner=Banner(INFO,'',parent,action=action,closable=True)
         self.banner.text.setTextFormat(Qt.TextFormat.RichText)
         self.banner.layout().setAlignment(self.banner.symbol,Qt.AlignmentFlag.AlignVCenter)
         self.never=CheckBox(StartupUpdateTexts.tr("Don't show again"));self.banner.layout().insertWidget(2,self.never)
@@ -52,4 +55,4 @@ class StartupUpdates(QObject):
         if app_version:
             text=StartupUpdateTexts.tr("%1 is available.").replace('%1','<b>Document Search for Synology '+html.escape(app_version)+'</b>')
             if tools:text+=' '+StartupUpdateTexts.tr("Also: %1").replace('%1',', '.join(tools))
-        self.banner.set_text('info',text);self.banner.show()
+        self.banner.set_text(INFO,text);self.banner.show()

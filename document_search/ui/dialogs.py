@@ -21,6 +21,9 @@ from ..config.settings import Config
 from ..errors import SearchError
 
 
+GITHUB = 'GitHub'
+
+
 class DialogTexts(QObject):
     pass
 
@@ -377,7 +380,7 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         yield
         self.desktop_button=Button(DialogTexts.tr("Desktop shortcut"));self.desktop_button.clicked.connect(self.shortcut_requested.emit)
         yield
-        self.repository_link=Button('GitHub');self.repository_link.clicked.connect(lambda:self.open_url('https://github.com/xHecktor/Document-Search-for-Synology'))
+        self.repository_link=Button(GITHUB);self.repository_link.clicked.connect(lambda:self.open_url('https://github.com/xHecktor/Document-Search-for-Synology'))
         yield
         self.licenses_link=Button(DialogTexts.tr("License information"));self.licenses_link.clicked.connect(self.show_licenses)
         yield

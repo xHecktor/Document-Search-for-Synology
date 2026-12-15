@@ -1,18 +1,25 @@
 """Synchronous notices and questions using the shared dialog components."""
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QMessageBox as NativeMessageBox
 from .kit import Section, Hint, Button, ButtonRow, tokens
 
 StandardButton = NativeMessageBox.StandardButton
+
+
+class MessageDialogTexts(QObject):
+    pass
+
+
 CAPTIONS = {
-    StandardButton.Ok: 'OK', StandardButton.Yes: 'Ja', StandardButton.No: 'Nein',
-    StandardButton.Cancel: 'Abbrechen', StandardButton.Close: 'Schließen',
-    StandardButton.Save: 'Speichern', StandardButton.Discard: 'Verwerfen',
-    StandardButton.Retry: 'Erneut versuchen', StandardButton.Abort: 'Abbrechen',
-    StandardButton.Ignore: 'Ignorieren', StandardButton.Apply: 'Anwenden',
-    StandardButton.YesToAll: 'Ja, für alle', StandardButton.NoToAll: 'Nein, für alle',
-    StandardButton.Reset: 'Zurücksetzen', StandardButton.RestoreDefaults: 'Standard wiederherstellen',
-    StandardButton.Help: 'Hilfe', StandardButton.Open: 'Öffnen', StandardButton.SaveAll: 'Alle speichern',
+    StandardButton.Ok: lambda: MessageDialogTexts.tr("OK"), StandardButton.Yes: lambda: MessageDialogTexts.tr("Yes"),
+    StandardButton.No: lambda: MessageDialogTexts.tr("No"), StandardButton.Cancel: lambda: MessageDialogTexts.tr("Cancel"),
+    StandardButton.Close: lambda: MessageDialogTexts.tr("Close"), StandardButton.Save: lambda: MessageDialogTexts.tr("Save"),
+    StandardButton.Discard: lambda: MessageDialogTexts.tr("Discard"), StandardButton.Retry: lambda: MessageDialogTexts.tr("Try again"),
+    StandardButton.Abort: lambda: MessageDialogTexts.tr("Cancel"), StandardButton.Ignore: lambda: MessageDialogTexts.tr("Ignore"),
+    StandardButton.Apply: lambda: MessageDialogTexts.tr("Apply"), StandardButton.YesToAll: lambda: MessageDialogTexts.tr("Yes to all"),
+    StandardButton.NoToAll: lambda: MessageDialogTexts.tr("No to all"), StandardButton.Reset: lambda: MessageDialogTexts.tr("Reset"),
+    StandardButton.RestoreDefaults: lambda: MessageDialogTexts.tr("Restore defaults"), StandardButton.Help: lambda: MessageDialogTexts.tr("Help"),
+    StandardButton.Open: lambda: MessageDialogTexts.tr("Open"), StandardButton.SaveAll: lambda: MessageDialogTexts.tr("Save all"),
 }
 
 
@@ -31,7 +38,7 @@ class MessageDialog(QDialog):
         self.checkbox=CheckBox(checkbox_text);self.checkbox.setChecked(checkbox_default);self.checkbox.setVisible(bool(checkbox_text) and checkbox_visible);section.add(self.checkbox)
         self.buttons={}
         for key in choices:
-            button=Button((captions or {}).get(key,CAPTIONS[key]),primary=key==default); self.buttons[key]=button
+            button=Button((captions or {}).get(key) or CAPTIONS[key](),primary=key==default); self.buttons[key]=button
             button.setDefault(key==default); button.clicked.connect(lambda checked=False,key=key:self.choose(key))
         layout.addWidget(ButtonRow(list(self.buttons.values())))
         self.resize(640,max(190,self.sizeHint().height()))
