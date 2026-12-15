@@ -19,7 +19,7 @@ from .testlauf_wait import wait_ms
 
 
 WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen",
-           "pdfpruefung", "netzdialoge", "einrichtung")
+           "pdfpruefung", "netzdialoge", "einrichtung", "einstellungen_konten")
 LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
@@ -63,7 +63,8 @@ def measure_dialog(dialog, *, include_geometry=False):
     outside = []
     scroll_content = 0
     for index, widget in enumerate(dialog.findChildren(QWidget)):
-        if not widget.isVisibleTo(dialog):
+        if not widget.isVisibleTo(dialog) or widget.maximumHeight() == 0:
+            # A widget collapsed to zero height on purpose (e.g. a reason row shown as tooltip) shows no text.
             continue
         key = widget.objectName() or f"{type(widget).__name__}[{index}]"
         area = widget.rect().translated(widget.mapTo(dialog, QPoint()))
@@ -147,7 +148,8 @@ def window_step(runner, step):
 
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
-    if name in {"vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen", "pdfpruefung", "netzdialoge", "einrichtung"}:
+    if name in {"vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen", "pdfpruefung", "netzdialoge", "einrichtung",
+                "einstellungen_konten"}:
         if name == "vorschau":
             from .testlauf_preview_texts import german_reference, measured_preview as measure, preview_texts as capture
         elif name == "hauptfenster":
@@ -165,12 +167,17 @@ def window_step(runner, step):
             from .testlauf_pdf_audit_texts import german_reference, measured_pdf_audit as measure, pdf_audit_texts as capture
         elif name == "einrichtung":
             from .testlauf_setup_tool_texts import german_reference, measured_setup_tools as measure, setup_tool_texts as capture
+        elif name == "einstellungen_konten":
+            from .testlauf_settings_account_texts import (
+                german_reference, measured_settings_accounts as measure, settings_account_texts as capture)
         else:
             from .testlauf_ocr_texts import german_reference, measured_ocr as measure, ocr_texts as capture
 
-        # The OCR, search-condition, PDF check, network and setup snapshots show their own windows; they belong to this step.
+        # The OCR, search-condition, PDF check, network, setup and account settings snapshots show their own
+        # windows; they belong to this step.
         owned = (dict(own=lambda window: own_window(runner, window))
-                 if name in {"ocr", "suchbedingungen", "pdfpruefung", "netzdialoge", "einrichtung"} else {})
+                 if name in {"ocr", "suchbedingungen", "pdfpruefung", "netzdialoge", "einrichtung",
+                             "einstellungen_konten"} else {})
         with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
             if pseudo:
                 result = measure(**owned)

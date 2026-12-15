@@ -2110,8 +2110,8 @@ folgenden Aktionen benötigt nach der ausdrücklich erteilten Zustimmung keine N
 
 | Aktion | Parameter | Messwerte und Abnahme |
 | --- | --- | --- |
-| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr`, `filterleiste`, `suchbedingungen`, `pdfpruefung`, `netzdialoge` oder `einrichtung` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
-| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, für `suchbedingungen` `tests/fixtures/texte_de/suchbedingungen.json`, für `pdfpruefung` `tests/fixtures/texte_de/pdfpruefung.json`, für `netzdialoge` `tests/fixtures/texte_de/netzdialoge.json`, für `einrichtung` `tests/fixtures/texte_de/einrichtung.json`. |
+| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr`, `filterleiste`, `suchbedingungen`, `pdfpruefung`, `netzdialoge`, `einrichtung` oder `einstellungen_konten` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
+| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, für `suchbedingungen` `tests/fixtures/texte_de/suchbedingungen.json`, für `pdfpruefung` `tests/fixtures/texte_de/pdfpruefung.json`, für `netzdialoge` `tests/fixtures/texte_de/netzdialoge.json`, für `einrichtung` `tests/fixtures/texte_de/einrichtung.json`, für `einstellungen_konten` `tests/fixtures/texte_de/einstellungen_konten.json`. |
 | `sprachneustart` | optional `sprache` mit `en` (Vorgabe), `de` oder `auto` | Startet einen separaten Demo-Prozess mit temporären Einstellungen und deaktiviertem Suchverlauf. Klickt auf „Jetzt neu starten“ und prüft nach dem Prozesswechsel `vorher` und `nachher` mit Fenstergeometrie, eingegebenem Text, ausgeführter Abfrage und Trefferanzahl. Meldet `sprache`, `geladen` und `wiederhergestellt`. |
 
 Für `ocr` baut der Testlauf offscreen mit erfundenen Daten die OCR-Rückfrage
@@ -2231,6 +2231,29 @@ aufgezeichnet statt gezeigt, die übrigen gehören zum Testlauf-Schritt.
 Seiten anderer Teile (Speicherorte, Anmeldefelder) werden in den Folgezuständen
 nicht erneut erfasst. Pfade, Programm- und Produktnamen, Versionen, Datum,
 Uhrzeit und Zahlen der erfundenen Daten bleiben ohne Pseudoklammern.
+
+Für `einstellungen_konten` baut der Testlauf offscreen mit einem
+Demo-Hauptfenster, temporären Einstellungen und erfundenen Konten die Seiten
+„Konten“, „Verbindung“ und „Speicherorte“ des Einstellungsfensters auf: die
+Kontenliste leer und mit drei Konten (abgelaufene Sitzung, deaktiviertes Konto,
+Kennwort gespeichert, nicht gespeichert und nicht lesbar, Hinweise bei
+ungespeicherten Einstellungen, gescheiterter Aktion und doppeltem Konto), den
+Assistenten „NAS-Konto hinzufügen“ je Schritt mit gültigen und fehlenden
+Angaben, erkannten und nicht erkannten Webadressen, gescheiterter Anmeldung und
+Zwei-Faktor-Feld, die NAS-Seite (erreichbar, in Prüfung, nicht erreichbar, ohne
+Kontoverwaltung, nur eine NAS), die gespeicherten und verwaisten Anmeldungen
+samt Rückfragen und der Bereinigung alter Laboranmeldungen, die Speicherorte
+mit lokalen und Netz-Zuordnungen, jedem Prüfergebnis, den Schritten beim Lesen
+der NAS-Ordner, Fehlern, Windows-Anmeldungen mit ihren Knöpfen und Rückfragen,
+die Kontozeile mit Menü und die Legende der Speichersymbole. Hintergrundaufgaben
+werden mit erfundenen Antworten im GUI-Thread beantwortet; weder NAS noch Netz,
+Windows-Anmeldeinformationsspeicher oder Windows-Verbindungen werden erreicht,
+synthetische Fehler erreichen das Diagnoseprotokoll nicht. Modale Fenster werden
+aufgezeichnet statt gezeigt, die übrigen gehören zum Testlauf-Schritt. Der
+Abschnitt „Gilt für alle NAS und Konten“ der Verbindungsseite gehört zu Teil D2b
+und wird nicht erfasst; dessen Texte in den erfassten Abschnitten zählen nicht als
+fehlende Übersetzung. Adressen, Konto- und Ordnernamen, Pfade, Datum und Uhrzeit
+der erfundenen Daten bleiben ohne Pseudoklammern.
 
 Die Fensterprobe zur Zustimmung zeigt einen eigenen Dialog. Der Startdialog des Testlaufs
 wird weiterhin persönlich am Bildschirm bestätigt. Für die Startzeit bleibt `echt_start` in
