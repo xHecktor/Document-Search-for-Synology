@@ -232,22 +232,30 @@ class WindowsShares:
         return tuple(rows)
 
     def occupied_letters(self,connections=()):
-        if os.name!='nt':return {row.local:'belegt · '+row.remote+(' (gemerkt)' if not row.connected else '') for row in connections if row.local}
+        if os.name!='nt':return occupied_descriptions(connections)
         mask=ctypes.windll.kernel32.GetLogicalDrives()
-        occupied={chr(value)+':':'belegt · Laufwerk dieses PCs' for value in range(ord('D'),ord('Z')+1) if mask&(1<<(value-ord('A')))}
-        for row in connections or self.native_connections():
-            if row.local:occupied[row.local.upper()]='belegt · '+row.remote+(' (gemerkt)' if not row.connected else '')
+        local=tuple(chr(value)+':' for value in range(ord('D'),ord('Z')+1) if mask&(1<<(value-ord('A'))))
         # QueryDosDevice covers SUBST even when a drive is not a network mapping.
+        subst={}
         for value in range(ord('D'),ord('Z')+1):
             letter=chr(value)+':'
             buffer=ctypes.create_unicode_buffer(32768)
             if ctypes.windll.kernel32.QueryDosDeviceW(ctypes.c_wchar_p(letter),buffer,len(buffer)) and buffer.value.startswith('\\??\\'):
-                occupied[letter]='belegt · '+buffer.value[4:]+' (SUBST)'
-        return occupied
+                subst[letter]=buffer.value[4:]
+        return occupied_descriptions(connections or self.native_connections(),local=local,subst=subst)
 
     def free_letters(self):
         occupied=self.occupied_letters()
         return tuple(chr(value)+':' for value in range(ord('Z'),ord('D')-1,-1) if chr(value)+':' not in occupied)
+
+
+def occupied_descriptions(connections=(),*,local=(),subst=None):
+    """Occupied drive letters: local drives of this PC, connections, then SUBST drives."""
+    occupied={letter:'belegt · Laufwerk dieses PCs' for letter in local}
+    for row in connections:
+        if row.local:occupied[row.local.upper()]='belegt · '+row.remote+(' (gemerkt)' if not row.connected else '')
+    for letter,target in (subst or {}).items():occupied[letter]='belegt · '+target+' (SUBST)'
+    return occupied
 
 
 class WindowsShareError(ConfigurationError):
