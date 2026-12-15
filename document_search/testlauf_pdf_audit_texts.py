@@ -105,7 +105,7 @@ def _replacements(root, directory):
     temporary folder, elided paths, file sizes, dates) is replaced before collecting.
     """
     from PySide6.QtCore import QAbstractListModel, QModelIndex, Qt
-    from PySide6.QtWidgets import QAbstractButton, QAbstractItemView, QComboBox, QLabel, QPlainTextEdit, QTextEdit
+    from PySide6.QtWidgets import QAbstractButton, QAbstractItemView, QComboBox, QLabel, QLineEdit, QPlainTextEdit, QTextEdit
     from .ui.kit import PathLabel
 
     pairs = {directory: "[path]"}
@@ -141,6 +141,8 @@ def _replacements(root, directory):
             values.append(widget.text())
         elif isinstance(widget, (QPlainTextEdit, QTextEdit)):
             values.append(widget.toPlainText())
+        elif isinstance(widget, QLineEdit):
+            values.append(widget.text())
     for value in values:
         for pattern in (_SIZE, _DATE):
             for match in pattern.finditer(value):
