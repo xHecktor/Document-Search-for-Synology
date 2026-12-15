@@ -6536,6 +6536,64 @@ Erkennung offen</translation>
     </message>
 </context>
 <context>
+    <name>NetworkShareStateTexts</name>
+    <message>
+        <source>not reachable (%1)</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>nicht erreichbar (%1)</translation>
+    </message>
+    <message>
+        <source>not reachable</source>
+        <translation>nicht erreichbar</translation>
+    </message>
+    <message>
+        <source>not connected (%1)</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>nicht verbunden (%1)</translation>
+    </message>
+    <message>
+        <source>not connected</source>
+        <extracomment>%1 server name of the NAS.</extracomment>
+        <translation>nicht verbunden</translation>
+    </message>
+    <message>
+        <source>not connected (%1) · sign-in needed</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>nicht verbunden (%1) · Anmeldung nötig</translation>
+    </message>
+    <message>
+        <source>not connected · sign-in needed</source>
+        <translation>nicht verbunden · Anmeldung nötig</translation>
+    </message>
+    <message>
+        <source>saved, not connected since Windows started</source>
+        <translation>gespeichert, seit dem Windows-Start nicht verbunden</translation>
+    </message>
+    <message>
+        <source>connected through %1</source>
+        <extracomment>%1 drive letter.</extracomment>
+        <translation>verbunden über %1</translation>
+    </message>
+    <message>
+        <source>connected without drive</source>
+        <translation>verbunden ohne Laufwerk</translation>
+    </message>
+    <message>
+        <source>to %1 as %2</source>
+        <extracomment>%1 server name, %2 account name.</extracomment>
+        <translation>an %1 als %2</translation>
+    </message>
+    <message>
+        <source>“Connect” uses %1</source>
+        <translation>„Verbinden“ nutzt %1</translation>
+    </message>
+    <message>
+        <source>Used as a storage location (%1) and therefore always connected.</source>
+        <extracomment>%1 NAS folder of the storage location.</extracomment>
+        <translation>Wird als Speicherort genutzt (%1) und deshalb immer verbunden.</translation>
+    </message>
+</context>
+<context>
     <name>NetworkSharesTexts</name>
     <message>
         <source>Network shares</source>
@@ -6656,59 +6714,8 @@ Erkennung offen</translation>
         <translation>diesem Konto</translation>
     </message>
     <message>
-        <source>not reachable (%1)</source>
-        <extracomment>%1 drive letter.</extracomment>
-        <translation>nicht erreichbar (%1)</translation>
-    </message>
-    <message>
-        <source>not reachable</source>
-        <translation>nicht erreichbar</translation>
-    </message>
-    <message>
-        <source>not connected (%1)</source>
-        <extracomment>%1 drive letter.</extracomment>
-        <translation>nicht verbunden (%1)</translation>
-    </message>
-    <message>
         <source>not connected</source>
-        <extracomment>%1 server name of the NAS.</extracomment>
         <translation>nicht verbunden</translation>
-    </message>
-    <message>
-        <source>not connected (%1) · sign-in needed</source>
-        <extracomment>%1 drive letter.</extracomment>
-        <translation>nicht verbunden (%1) · Anmeldung nötig</translation>
-    </message>
-    <message>
-        <source>not connected · sign-in needed</source>
-        <translation>nicht verbunden · Anmeldung nötig</translation>
-    </message>
-    <message>
-        <source>saved, not connected since Windows started</source>
-        <translation>gespeichert, seit dem Windows-Start nicht verbunden</translation>
-    </message>
-    <message>
-        <source>connected through %1</source>
-        <extracomment>%1 drive letter.</extracomment>
-        <translation>verbunden über %1</translation>
-    </message>
-    <message>
-        <source>connected without drive</source>
-        <translation>verbunden ohne Laufwerk</translation>
-    </message>
-    <message>
-        <source>to %1 as %2</source>
-        <extracomment>%1 server name, %2 account name.</extracomment>
-        <translation>an %1 als %2</translation>
-    </message>
-    <message>
-        <source>“Connect” uses %1</source>
-        <translation>„Verbinden“ nutzt %1</translation>
-    </message>
-    <message>
-        <source>Used as a storage location (%1) and therefore always connected.</source>
-        <extracomment>%1 NAS folder of the storage location.</extracomment>
-        <translation>Wird als Speicherort genutzt (%1) und deshalb immer verbunden.</translation>
     </message>
     <message>
         <source>Remove Windows connection</source>

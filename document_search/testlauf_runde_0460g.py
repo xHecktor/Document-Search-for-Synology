@@ -478,12 +478,13 @@ def network_restart_step(runner):
         values['nicht_verbunden'] = before = state()
         # Task 43 D3: expected texts in the interface language.
         from .drive.share_autoconnect import ShareAutoconnectTexts, reason_text
+        from .ui.network_share_state import NetworkShareStateTexts
         from .ui.network_shares_dialog import NetworkSharesTexts
         from .ui.result_filter_labels import fill
 
         def windows(word, *values):
             return fill(NetworkSharesTexts.tr("In Windows: %1"), fill(word, *values))
-        if (before['zustand'] != windows(NetworkSharesTexts.tr("not connected (%1)"), 'W:') or before['knopf'] != NetworkSharesTexts.tr("Connect")
+        if (before['zustand'] != windows(NetworkShareStateTexts.tr("not connected (%1)"), 'W:') or before['knopf'] != NetworkSharesTexts.tr("Connect")
                 or before['meldung'] or before['adresse_aendern'] or before['entfernen'] != fill(NetworkSharesTexts.tr("Remove %1 …"), 'W:')
                 or before['kaestchen'] != (True, False, True)):
             problems.append(f'A „nicht verbunden“: {before}')
@@ -498,7 +499,7 @@ def network_restart_step(runner):
         values['verbinden_gescheitert'] = after = state()
         unreachable = fill(NetworkSharesTexts.tr("Windows cannot reach %1. If the NAS now has another address, “Change address …” reconnects %2; the storage location follows."),
                            'nas.example.invalid', 'W:')
-        if (not after['zustand'].startswith(windows(NetworkSharesTexts.tr("not reachable (%1)"), 'W:'))
+        if (not after['zustand'].startswith(windows(NetworkShareStateTexts.tr("not reachable (%1)"), 'W:'))
                 or not after['detail'].startswith(ShareAutoconnectTexts.tr("Connecting at %1 failed: %2").split('%1')[0])
                 or reason_text(53) not in after['detail']
                 or after['meldung_art'] != 'warning' or after['meldung'] != unreachable
@@ -510,13 +511,13 @@ def network_restart_step(runner):
         QTest.mouseClick(dialog.connect_button, Qt.MouseButton.LeftButton, pos=dialog.connect_button.rect().center())
         wait_ms(50)
         values['anmeldung_noetig'] = login = state()
-        if (login['zustand'] != windows(NetworkSharesTexts.tr("not connected (%1) · sign-in needed"), 'L:') or login['adresse_aendern']
+        if (login['zustand'] != windows(NetworkShareStateTexts.tr("not connected (%1) · sign-in needed"), 'L:') or login['adresse_aendern']
                 or login['meldung_art'] == 'warning'):
             problems.append(f'Anmeldefehler 1326: {login}')
         select('/music')
         values['zugeordnet'] = mapped = state()
         if (mapped['kaestchen'] != (True, True, False) or '(/music)' not in mapped['kaestchen_hinweis']
-                or mapped['zustand'] != windows(NetworkSharesTexts.tr("connected without drive")) or mapped['entfernen'] != NetworkSharesTexts.tr("Remove …")
+                or mapped['zustand'] != windows(NetworkShareStateTexts.tr("connected without drive")) or mapped['entfernen'] != NetworkSharesTexts.tr("Remove …")
                 or mapped['in_der_app'] != fill(NetworkSharesTexts.tr("In the app: mapped (%1)"), '/music')):
             problems.append(f'B „zugeordnet“: {mapped}')
         select('/' + LONG_SHARE)

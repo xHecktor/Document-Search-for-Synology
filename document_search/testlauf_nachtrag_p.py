@@ -128,14 +128,15 @@ def network_shares_accounts_step():
             raise AssertionError('Verbinden muss das Kennwort des gewählten Kontos verwenden.')
         # Runde nach 0460g (5e): Zustand ohne Pfad, der Name steht gedämpft daneben.
         # Task 43 D3: expected texts in the interface language.
+        from .ui.network_share_state import NetworkShareStateTexts
         from .ui.network_shares_dialog import NetworkSharesTexts
         from .ui.result_filter_labels import fill
         state = NetworkSharesTexts.tr("In Windows: %1")
         if first_address != '192.0.2.10' or first_state != (
-                fill(state, NetworkSharesTexts.tr("not connected")), fill(NetworkSharesTexts.tr("“Connect” uses %1"), '192.0.2.10')):
+                fill(state, NetworkSharesTexts.tr("not connected")), fill(NetworkShareStateTexts.tr("“Connect” uses %1"), '192.0.2.10')):
             raise AssertionError(f'Vorauswahl unter dem ersten Konto: {first_address!r}, {first_state!r}')
         if second_address != 'nas.example.invalid' or second_state != (
-                fill(state, fill(NetworkSharesTexts.tr("connected through %1"), 'Z:')), fill(NetworkSharesTexts.tr("to %1 as %2"), 'nas.example.invalid', 'Konto B')):
+                fill(state, fill(NetworkShareStateTexts.tr("connected through %1"), 'Z:')), fill(NetworkShareStateTexts.tr("to %1 as %2"), 'nas.example.invalid', 'Konto B')):
             raise AssertionError(f'Vorauswahl unter Konto B: {second_address!r}, {second_state!r}')
         index = dialog.address.findData('nas.example.invalid')
         dialog.account_choice.setCurrentIndex(dialog.account_choice.findData(first))

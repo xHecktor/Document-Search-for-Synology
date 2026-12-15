@@ -17,7 +17,7 @@ import threading
 from types import SimpleNamespace
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QTableWidget, QTableWidgetItem, QTreeWidget, QWidget
+from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QTableWidgetItem, QTreeWidget, QWidget
 
 from .text_snapshot import normalized, widget_texts
 from .testlauf_wait import wait_ms
@@ -280,7 +280,8 @@ class _Host(QWidget):
         self.local_locations = ()
         if accounts is not None:
             self.storage_accounts = accounts
-        self.mappings = QTableWidget(0, 3, self)
+        from .ui.kit import TableWidget
+        self.mappings = TableWidget(0, 3, self, fill=1)
         self.mappings.hide()
 
     def add_mapping(self, prefix, root, kind):
