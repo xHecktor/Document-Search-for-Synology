@@ -88,7 +88,8 @@ class NetworkDialogTextTests(unittest.TestCase):
         values = {text for state in states.values() for text in state.values()}
         self.assertIn("Network shares", values)
         self.assertIn("Check NAS", values)
-        german = {text for text in values if re.search("[äöüÄÖÜß„]", text)}
+        # "Ältere" is an invented folder name of the snapshot.
+        german = {text for text in values if re.search("[äöüÄÖÜß„]", text.replace("Ältere", ""))}
         self.assertEqual(german, set())
 
 

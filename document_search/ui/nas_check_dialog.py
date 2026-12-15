@@ -55,11 +55,11 @@ class NasCheckDialog(QDialog):
         self.jobs = DiagnosticJobs(self)
         self.jobs.progress.connect(self.update_progress)
         self.jobs.completed.connect(self.completed)
-        self.jobs.failed.connect(lambda key:self.result_banner.set_text('error',error_text(key)))
+        self.jobs.failed.connect(lambda key:self.result_banner.set_text(kind='error',text=error_text(key)))
         self.jobs.settled.connect(self.job_finished)
         self.closing = False
         layout=dialog_layout(self)
-        self.result_banner=Banner("info",operator_status.active_note());self.note=self.result_banner.text
+        self.result_banner=Banner(kind="info",text=operator_status.active_note());self.note=self.result_banner.text
         page = QWidget()
         page_layout = QVBoxLayout(page)
         page_layout.setContentsMargins(0,0,0,0)
@@ -80,7 +80,7 @@ class NasCheckDialog(QDialog):
         self.lights={};self.status_lines={};steps=Section(NasCheckTexts.tr("Check steps"));page_layout.addWidget(steps)
         for key,label,tests in AREAS:
             label=area_label(key,label)
-            line=StatusLine('neutral',label,light_text(GREY));steps.add(line);self.status_lines[key]=line
+            line=StatusLine(state='neutral',word=label,detail=light_text(GREY));steps.add(line);self.status_lines[key]=line
             self.lights[key]=(line.dot,line.detail,label)
             self.set_light(key,GREY)
         self.progress = ProgressBar()
@@ -151,7 +151,7 @@ class NasCheckDialog(QDialog):
             self.note.setText(NasCheckTexts.tr("The result could not be saved locally."))
             return
         operator_status.activate(entry)
-        self.result_banner.set_text('ready' if all(value==GREEN for value in lights.values()) else 'warning','')
+        self.result_banner.set_text(kind='ready' if all(value==GREEN for value in lights.values()) else 'warning',text='')
         self.note.setText(operator_status.active_note())
         from ..api_diagnostics.store import DiagnosticStore
         import sqlite3

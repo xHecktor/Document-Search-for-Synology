@@ -1,18 +1,22 @@
 """Windows connections and explicit app mappings, following templates 0402/0403."""
 from .deferred_dialog import DeferredContents
 import ipaddress,threading,ntpath,time
-from PySide6.QtCore import Qt,QTimer,QSignalBlocker
+from PySide6.QtCore import QObject,Qt,QTimer,QSignalBlocker
 from PySide6.QtWidgets import QDialog,QVBoxLayout,QWidget
 from .kit import Heading,Hint,Section,Form,Choice,CheckBox,Button,ButtonRow,Banner,StatusLine,PathLabel,Splitter
 from .nas_folder_tree import NasFolderTree
 from .message_dialog import MessageDialog,StandardButton
 from .window_state import track_window
-from ..drive.windows_shares import WindowsShares,Connection,nas_server,server_of,share_root,known_servers,private_candidate,matching_connection
+from ..drive.windows_shares import WindowsShares,Connection,nas_server,server_of,share_root,known_servers,private_candidate,matching_connection,occupied_text,text_of
 from ..drive.share_probe import probe_share
 from ..drive import share_autoconnect as autoconnect
 from ..errors import SearchError,UserCancelled,ConfigurationError
 
 from .account_scope import AccountScope  # Teil R1: gemeinsam mit „Speicherort hinzufügen“
+
+
+class NetworkSharesTexts(QObject):
+    pass
 
 
 def main_window_of(widget):
@@ -48,7 +52,7 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         self.result_remote='';self._address_chosen=False;self._disconnect_remove=[];self.access_pending=None;self._force_connection=None
         self._removed=None;self._connect_old=None
         self.load_account()
-        self.setWindowTitle('Netzwerkfreigaben');self.resize(1100,680);track_window(self)
+        self.setWindowTitle(NetworkSharesTexts.tr("Network shares"));self.resize(1100,680);track_window(self)
         QVBoxLayout(self)
         self.start_contents(self._build_contents(settings,prefix=prefix,backend=backend,return_to_mapping=return_to_mapping))
 
@@ -59,7 +63,7 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         outer.setContentsMargins(16, 16, 16, 16)
         outer.setSpacing(12)
         yield
-        outer.addWidget(Heading('Netzwerkfreigaben'))
+        outer.addWidget(Heading(NetworkSharesTexts.tr("Network shares")))
         # Teil M5 (0451d, Fenster 3, Marke 9): Konto wählbar; das Werkzeug ändert
         # keine Einstellungen der App.
         from .kit import icons
@@ -67,28 +71,29 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         accounts=self.all_accounts()
         self.account_choice=Choice()
         for account in accounts:
-            self.account_choice.addItem(icons.account_dot(account.color,self.account_choice),f'{account.name} · {nas_name(account.dsm_url)}',account.id)
+            #: %1 account name, %2 NAS name.
+            self.account_choice.addItem(icons.account_dot(account.color,self.account_choice),NetworkSharesTexts.tr("%1 · %2").replace('%2',nas_name(account.dsm_url)).replace('%1',account.name),account.id)
         current=self.account_choice.findData(self.account_id or self.config.account_id)
         if current>=0:self.account_choice.setCurrentIndex(current)
         account_form=Form(label_width=160)
-        account_form.add_row('Anmelden als',self.account_choice)
+        account_form.add_row(NetworkSharesTexts.tr("Sign in as"),self.account_choice)
         outer.addWidget(account_form)
         account_form.setVisible(bool(accounts))
         self.account_choice.currentIndexChanged.connect(self.choose_account)
-        intro = Hint('Verbindet Ordner der NAS in Windows, z. B. als Laufwerk. Wirkt sofort und gehört zu Windows; Speicherorte der App bleiben davon unberührt.')
+        intro = Hint(NetworkSharesTexts.tr("Connects NAS folders in Windows, e.g. as a drive. Takes effect at once and belongs to Windows; storage locations of the app are not affected."))
         intro.setWordWrap(True)
         yield
         outer.addWidget(intro)
         self.split = Splitter(Qt.Orientation.Horizontal, key='network-shares')
         outer.addWidget(self.split, 1)
         yield
-        left = Section('Ordner auf der NAS', fill=True)
+        left = Section(NetworkSharesTexts.tr("Folders on the NAS"), fill=True)
         self.split.addWidget(left)
         self.tree = NasFolderTree(settings, self.controller, prefix)
         yield
         left.add(self.tree, 1)
         from .kit import ProgressBar
-        self.windows_loading = StatusLine('checking', 'Windows-Verbindungen werden gelesen …')
+        self.windows_loading = StatusLine(state='checking', word=NetworkSharesTexts.tr("Reading Windows connections …"))
         yield
         self.windows_progress = ProgressBar()
         self.windows_progress.setRange(0, 0)
@@ -112,38 +117,38 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         self.right_scroll.setWidgetResizable(True)
         self.split.addWidget(self.right_scroll)
         self.split.setSizes([350, 720])
-        self.folder_title = Heading(prefix.strip('/') or 'Ordner auswählen', level=2)
+        self.folder_title = Heading(prefix.strip('/') or NetworkSharesTexts.tr("Choose a folder"), level=2)
         yield
         column.addWidget(self.folder_title)
         form = Form(label_width=160)
         column.addWidget(form)
         yield
         self.route = PathLabel('', wrap=True)
-        form.add_row('Windows-Pfad', self.route)
+        form.add_row(NetworkSharesTexts.tr("Windows path"), self.route)
         self.address = Choice([self.server], editable=True)
         yield
-        form.add_row('Adresse der NAS', self.address)
-        self.letter = Choice([('Kein Laufwerk', '')] + [(chr(i) + ':', chr(i) + ':') for i in range(ord('Z'), ord('D') - 1, -1)])
+        form.add_row(NetworkSharesTexts.tr("NAS address"), self.address)
+        self.letter = Choice([(NetworkSharesTexts.tr("No drive"), '')] + [(chr(i) + ':', chr(i) + ':') for i in range(ord('Z'), ord('D') - 1, -1)])
         self.letter.setEnabled(False)
         yield
-        self.letter.setToolTip('A und B fehlen absichtlich; C ist das Systemlaufwerk. Angeboten werden D bis Z.')
+        self.letter.setToolTip(NetworkSharesTexts.tr("A and B are left out on purpose; C is the system drive. D to Z are offered."))
         for i in range(1, self.letter.count()):
-            self.letter.set_option_enabled(self.letter.itemData(i), False, 'wird geprüft …')
-        form.add_row('Laufwerksbuchstabe', self.letter, help_text='Optional; ohne Laufwerk erscheint die Freigabe nicht unter „Dieser PC“.')
+            self.letter.set_option_enabled(self.letter.itemData(i), False, NetworkSharesTexts.tr("checking …"))
+        form.add_row(NetworkSharesTexts.tr("Drive letter"), self.letter, help_text=NetworkSharesTexts.tr("Optional; without a drive the share does not appear under “This PC”."))
         yield
         # hidden-adapter: Teil M5 – das Kästchen entfällt; „In der App“ zeigt nur den Stand.
-        self.use_app = CheckBox('Suchergebnisse über diese Verbindung öffnen', self)
+        self.use_app = CheckBox(NetworkSharesTexts.tr("Open search results through this connection"), self)
         self.use_app.hide()
         yield
-        self.address_note = Banner('info', 'SMB nur im Heimnetz oder per VPN verwenden.')
+        self.address_note = Banner(kind='info', text=NetworkSharesTexts.tr("Use SMB only in the home network or through a VPN."))
         column.addWidget(self.address_note)
-        state = Section('Zustand')
+        state = Section(NetworkSharesTexts.tr("State"))
         yield
         column.addWidget(state)
-        self.nas_state = StatusLine('neutral', 'Zugriff auf der NAS: nicht geprüft')
+        self.nas_state = StatusLine(state='neutral', word=NetworkSharesTexts.tr("Access on the NAS: not checked"))
         state.add(self.nas_state)
         yield
-        self.status = StatusLine('neutral', 'In Windows: nicht geprüft')
+        self.status = StatusLine(state='neutral', word=NetworkSharesTexts.tr("In Windows: not checked"))
         state.add(self.status)
         # Runde nach 0460g (5c, Entwurf 0451e A/B): Kästchen unter „In Windows“, je Konto gespeichert.
         from .kit import tokens
@@ -151,9 +156,8 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         box = QVBoxLayout(self.autostart_box)
         box.setContentsMargins(tokens.SPACE_XL, 0, 0, 0)
         box.setSpacing(tokens.SPACE_XS)
-        self.autostart = CheckBox('Beim Programmstart verbinden')
-        self.autostart.setToolTip('Verbindet diese Windows-Verbindung beim Start der App im Hintergrund, ohne Abfrage: '
-                                  'mit dem Kennwort des Kontos, sonst mit den in Windows gespeicherten Anmeldedaten.')
+        self.autostart = CheckBox(NetworkSharesTexts.tr("Connect when the app starts"))
+        self.autostart.setToolTip(NetworkSharesTexts.tr("Connects this Windows connection in the background when the app starts, without asking: with the account's password, otherwise with the credentials saved in Windows."))
         self.autostart.clicked.connect(self.autostart_clicked)
         box.addWidget(self.autostart)
         self.autostart_note = Hint('')
@@ -162,11 +166,11 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         box.addWidget(self.autostart_note)
         self.autostart_box.hide()
         state.add(self.autostart_box)
-        self.app_state = StatusLine('neutral', 'In der App: nicht zugeordnet')
+        self.app_state = StatusLine(state='neutral', word=NetworkSharesTexts.tr("In the app: not mapped"))
         yield
         state.add(self.app_state)
         from .kit import Link
-        self.zuordnen = Link('Als Speicherort zuordnen …')
+        self.zuordnen = Link(NetworkSharesTexts.tr("Map as storage location …"))
         self.zuordnen.clicked.connect(self.assign_mapping)
         self.zuordnen.hide()
         state.add(self.zuordnen)
@@ -177,24 +181,24 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         self._private_address = ''
         self.private_action.clicked.connect(self.notice_action)
         yield
-        self.notice = Banner('info', '', action=self.private_action)
+        self.notice = Banner(kind='info', text='', action=self.private_action)
         self.notice.hide()
         outer.addWidget(self.notice)
         yield
-        self.disconnect_button = Button('Entfernen …', danger=True)
+        self.disconnect_button = Button(NetworkSharesTexts.tr("Remove …"), danger=True)
         self.disconnect_button.clicked.connect(self.disconnect_selected)
-        self.change_button = Button('Adresse ändern …')
+        self.change_button = Button(NetworkSharesTexts.tr("Change address …"))
         yield
         self.change_button.clicked.connect(self.change_address)
-        self.retry = Button('Erneut prüfen …')
+        self.retry = Button(NetworkSharesTexts.tr("Check again …"))
         self.retry.clicked.connect(self.refresh)
         yield
         self.retry.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.retry.customContextMenuRequested.connect(self.address_menu)
-        self.connect_button = Button('Verbinden', primary=True)
+        self.connect_button = Button(NetworkSharesTexts.tr("Connect"), primary=True)
         yield
         self.connect_button.clicked.connect(self.connect_share)
-        close = Button('Schließen')
+        close = Button(NetworkSharesTexts.tr("Close"))
         close.clicked.connect(self.reject)
         yield
         footer = ButtonRow([self.disconnect_button, self.change_button, close, self.connect_button])
@@ -251,11 +255,17 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         # Teil P1: der Ordner des vorigen Kontos gehört nicht in den Baum des neuen.
         self.tree.reload('')
         self.update_route();self.refresh()
+    def address_name(self,index):
+        """Server name of an address entry; the shown text adds „· angemeldet als …“/„· frei“ in the interface language."""
+        data=self.address.itemData(index)
+        return str(data).strip() if data else self.address.itemText(index).split(' · ')[0].strip()
     def address_value(self):
         """Name der NAS ohne Zusatz „· angemeldet als …“/„· frei“."""
-        return self.address.currentText().split(' · ')[0].strip()
+        text=self.address.currentText();index=self.address.currentIndex()
+        if index>=0 and self.address.itemText(index)==text:return self.address_name(index)
+        return text.split(' · ')[0].strip()
     def set_address(self,value):
-        index=next((i for i in range(self.address.count()) if self.address.itemText(i).split(' · ')[0].strip().casefold()==str(value).casefold()),-1)
+        index=next((i for i in range(self.address.count()) if self.address_name(i).casefold()==str(value).casefold()),-1)
         if index>=0:self.address.setCurrentIndex(index)
         else:self.address.setEditText(value)
     def preferred_address(self,connected=()):
@@ -269,27 +279,35 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         return names[0][0] if names else -1
     def account_label(self):
         names=self.account_names()
-        return names.get(self.config.account_id) or self.config.username or 'diesem Konto'
+        return names.get(self.config.account_id) or self.config.username or NetworkSharesTexts.tr("this account")
     def windows_text(self,row):
         """Zeile „In Windows“: (Zustand, Wort, Detail); nie ein Pfad (Runde nach 0460g, 5a/5e).
 
         „nicht verbunden“: Windows hat die Verbindung gespeichert, seit dem Start aber nicht
         hergestellt (rotes X). „nicht erreichbar“ erst nach einem gescheiterten Verbinden.
         """
-        suffix=f' ({row.local})' if row and row.local else ''
+        local=row.local if row else ''
         if row and not row.connected:
             failure=autoconnect.failure_for(row.remote,row.local)
             art=failure.get('art','erreichbarkeit') if failure else ''
+            #: %1 drive letter.
+            unreachable=NetworkSharesTexts.tr("not reachable (%1)").replace('%1',local) if local else NetworkSharesTexts.tr("not reachable")
+            #: %1 drive letter.
+            disconnected=NetworkSharesTexts.tr("not connected (%1)").replace('%1',local) if local else NetworkSharesTexts.tr("not connected")
             # Runde nach 0461b (6b): nur Erreichbarkeitsfehler heißen „nicht erreichbar“.
-            if art=='erreichbarkeit':return 'error','nicht erreichbar'+suffix,autoconnect.failure_text(failure)
-            if art=='anmeldung':return 'error','nicht verbunden'+suffix+' · Anmeldung nötig',autoconnect.failure_text(failure)
-            if failure:return 'error','nicht verbunden'+suffix,autoconnect.failure_text(failure)
-            return 'error','nicht verbunden'+suffix,'gespeichert, seit dem Windows-Start nicht verbunden'
+            if art=='erreichbarkeit':return 'error',unreachable,autoconnect.failure_text(failure)
+            #: %1 drive letter.
+            if art=='anmeldung':return 'error',(NetworkSharesTexts.tr("not connected (%1) · sign-in needed").replace('%1',local) if local else NetworkSharesTexts.tr("not connected · sign-in needed")),autoconnect.failure_text(failure)
+            if failure:return 'error',disconnected,autoconnect.failure_text(failure)
+            return 'error',disconnected,NetworkSharesTexts.tr("saved, not connected since Windows started")
         if row:
-            route='verbunden über '+row.local if row.local else 'verbunden ohne Laufwerk'
-            return 'ready',route,f'an {server_of(row.remote)} als {self.account_label()}'
+            #: %1 drive letter.
+            route=NetworkSharesTexts.tr("connected through %1").replace('%1',row.local) if row.local else NetworkSharesTexts.tr("connected without drive")
+            #: %1 server name, %2 account name.
+            return 'ready',route,NetworkSharesTexts.tr("to %1 as %2").replace('%2',self.account_label()).replace('%1',server_of(row.remote))
         address=self.address_value()
-        return 'neutral','nicht verbunden',(f'„Verbinden“ nutzt {address}' if address and self.prefix() else '')
+        #: %1 server name of the NAS.
+        return 'neutral',NetworkSharesTexts.tr("not connected"),(NetworkSharesTexts.tr("“Connect” uses %1").replace('%1',address) if address and self.prefix() else '')
     def connection_mapping(self,row):
         """NAS-Ordner, der über diese Verbindung als Speicherort genutzt wird, oder ``''``."""
         if not row:return ''
@@ -311,7 +329,8 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         chosen=any(autoconnect.key_of(remote,local)==key for remote,local in self.autostart_entries())
         with QSignalBlocker(self.autostart):self.autostart.setChecked(bool(mapped or chosen))
         self.autostart.setEnabled(not mapped and self.action_pending is None)
-        self.autostart_note.setText(f'Wird als Speicherort genutzt ({mapped}) und deshalb immer verbunden.' if mapped else '')
+        #: %1 NAS folder of the storage location.
+        self.autostart_note.setText(NetworkSharesTexts.tr("Used as a storage location (%1) and therefore always connected.").replace('%1',mapped) if mapped else '')
         self.autostart_note.setVisible(bool(mapped))
     def autostart_clicked(self,checked):
         row=self.selected_connection()
@@ -351,14 +370,17 @@ class NetworkSharesDialog(DeferredContents,QDialog):
     def address_changed(self,*_):
         self._address_chosen=True;self.update_route()
     def confirm(self,title,text,checkbox=''):
-        caption='Entfernen' if 'entfernen' in title.casefold() else 'Ja'
-        dialog=MessageDialog(self,title,text,StandardButton.Yes|StandardButton.Cancel,StandardButton.Cancel,checkbox_text=checkbox,captions={StandardButton.Yes:caption})
+        # Removal questions confirm with “Remove”; the titles come from this module in the same language.
+        remove=title in (NetworkSharesTexts.tr("Remove Windows connection"),NetworkSharesTexts.tr("Remove storage location"))
+        caption=NetworkSharesTexts.tr("Remove") if remove else NetworkSharesTexts.tr("Yes")
+        dialog=MessageDialog(self,title,text,StandardButton.Yes|StandardButton.Cancel,StandardButton.Cancel,checkbox_text=checkbox,captions={StandardButton.Yes:caption,StandardButton.Cancel:NetworkSharesTexts.tr("Cancel")})
         return dialog.exec()==QDialog.DialogCode.Accepted and dialog.chosen==StandardButton.Yes,dialog.checkbox_checked()
     def set_windows_loading(self,loading):
         self.windows_loading.setVisible(loading);self.windows_progress.setVisible(loading)
         self.tree.present_connections(self.rows,loading=loading)
     def ask_address(self,server):
-        dialog=MessageDialog(self,'Adresse der NAS','Gehört '+server+' zu dieser NAS?',StandardButton.Yes|StandardButton.No|StandardButton.Cancel,StandardButton.Cancel,captions={StandardButton.Cancel:'Später'})
+        #: %1 server name.
+        dialog=MessageDialog(self,NetworkSharesTexts.tr("NAS address"),NetworkSharesTexts.tr("Does %1 belong to this NAS?").replace('%1',server),StandardButton.Yes|StandardButton.No|StandardButton.Cancel,StandardButton.Cancel,captions={StandardButton.Yes:NetworkSharesTexts.tr("Yes"),StandardButton.No:NetworkSharesTexts.tr("No"),StandardButton.Cancel:NetworkSharesTexts.tr("Later")})
         dialog.exec()
         return 'yes' if dialog.chosen==StandardButton.Yes else 'no' if dialog.chosen==StandardButton.No else 'later'
     def persist_addresses(self):
@@ -393,11 +415,12 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         self.servers.clear();self.rejected_servers.clear();self.asked_servers.clear();self.persist_addresses();self.refresh()
     def address_menu(self,point):
         from PySide6.QtWidgets import QMenu
-        menu=QMenu(self);menu.addAction('Zuordnung von Adressen vergessen',self.forget_addresses);menu.exec(self.retry.mapToGlobal(point));menu.deleteLater()
+        menu=QMenu(self);menu.addAction(NetworkSharesTexts.tr("Forget address assignments"),self.forget_addresses);menu.exec(self.retry.mapToGlobal(point));menu.deleteLater()
     def notice_action(self):
         if self._force_connection is None:self.set_address(self._private_address);return
         row=self._force_connection
-        accepted,_=self.confirm('Windows-Verbindung entfernen',self.removal_subject(row)+' trotz geöffneter Dateien oder Fenster aus Windows entfernen? Dateien auf der NAS bleiben unverändert.')
+        #: %1 drive letter and network path of the connection.
+        accepted,_=self.confirm(NetworkSharesTexts.tr("Remove Windows connection"),NetworkSharesTexts.tr("Remove %1 from Windows although files or windows are open? Files on the NAS stay unchanged.").replace('%1',self.removal_subject(row)))
         if accepted:self._removed=row;self.action_pending=self.run('share_disconnect',lambda event:self.backend.disconnect(row,force=True));self.update_actions()
 
     def mapping_rows(self):
@@ -436,15 +459,15 @@ class NetworkSharesDialog(DeferredContents,QDialog):
     def update_address_note(self):
         value=self.address_value()
         public=bool(value and not self.is_private(value) and '.' in value and not value.endswith(('.local','.lan')))
-        self.address_note.set_text('warning','Öffentliche Adresse: SMB nur im Heimnetz oder per VPN verwenden.' if public else '');self.address_note.setVisible(public)
+        self.address_note.set_text(kind='warning',text=NetworkSharesTexts.tr("Public address: use SMB only in the home network or through a VPN.") if public else '');self.address_note.setVisible(public)
 
     def update_route(self,*_):
         if self.closed:return
         self.update_address_note()
         if self.access_pending is not None and self.controller:self.controller.cancel_task(self.access_pending);self.access_pending=None
         self.show_access(None)
-        self.checked=False;self.route.set_path(self.remote());self.folder_title.setText(self.prefix().strip('/') or 'Ordner auswählen')
-        self.status.set_state('neutral','In Windows: nicht geprüft')
+        self.checked=False;self.route.set_path(self.remote());self.folder_title.setText(self.prefix().strip('/') or NetworkSharesTexts.tr("Choose a folder"))
+        self.status.set_state('neutral',NetworkSharesTexts.tr("In Windows: not checked"))
         mapping=self.current_mapping()
         with QSignalBlocker(self.use_app):self.use_app.setChecked(bool(mapping and mapping[1].casefold()==self.remote().casefold()))
         effective=self.effective_mapping()
@@ -454,36 +477,43 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         return next((prefix for i,prefix,path in self.mapping_rows() if i==index),'')
     def app_text(self,effective):
         """„In der App: zugeordnet (/music)“ (Entwurf 0451e B); kein Windows-Pfad im Zustand."""
-        return f'In der App: zugeordnet ({self.mapping_prefix(effective[0])})' if effective else 'In der App: nicht zugeordnet'
+        #: %1 NAS folder of the storage location.
+        return NetworkSharesTexts.tr("In the app: mapped (%1)").replace('%1',self.mapping_prefix(effective[0])) if effective else NetworkSharesTexts.tr("In the app: not mapped")
     def update_actions(self,*_):
         busy=self.action_pending is not None
         self.tree.setEnabled(not busy);self.address.setEnabled(not busy)
         row=self.selected_connection();ready=bool(self.prefix() and self.checked and not busy)
         foreign=self.foreign_connection(row)
         # Runde nach 0460g (5a/5e): „W: entfernen …“, ohne Laufwerk „Entfernen …“; nie ein Pfad im Knopf.
-        self.disconnect_button.setText(row.local+' entfernen …' if row and row.local else 'Entfernen …');self.disconnect_button.setEnabled(bool(row) and ready)
+        #: %1 drive letter.
+        self.disconnect_button.setText(NetworkSharesTexts.tr("Remove %1 …").replace('%1',row.local) if row and row.local else NetworkSharesTexts.tr("Remove …"));self.disconnect_button.setEnabled(bool(row) and ready)
         # Teil M5: Trennen auch für ein anderes Konto (mit Rückfrage); verbinden nur über einen eigenen Namen.
         if foreign:row=None
         self.zuordnen.setVisible(bool(self.prefix()) and self.effective_mapping() is None and not self.return_to_mapping)
         # 5b: „Adresse ändern …“ nur nach einem gescheiterten Verbinden dieser Verbindung.
         failed=bool(row and not row.connected and autoconnect.unreachable(row.remote,row.local))
         self.change_button.setVisible(failed);self.change_button.setEnabled(failed and ready)
-        self.connect_button.setText('Verbinden und zurück' if self.return_to_mapping else 'Änderungen übernehmen' if row and row.connected else 'Verbinden')
+        self.connect_button.setText(NetworkSharesTexts.tr("Connect and return") if self.return_to_mapping else NetworkSharesTexts.tr("Apply changes") if row and row.connected else NetworkSharesTexts.tr("Connect"))
         if self.autostart_box.isVisible():self.autostart.setEnabled(not busy and not self.connection_mapping(row))
         changed=not row or not row.connected or self.letter.currentData()!=row.local or self.remote().casefold()!=row.remote.casefold()
         self.connect_button.setEnabled(ready and (changed or self.return_to_mapping))
     def show_error(self,error):
         if isinstance(error,UserCancelled):return
         self.private_action.hide();self._force_connection=None
-        row=self.exact_connection();_,word,_=self.windows_text(row) if row else ('', 'nicht verbunden', '')
-        self.status.set_state('ready' if row and row.connected else 'error','In Windows: '+word,'Fehler '+str(error.code) if hasattr(error,'code') else str(error));self.notice.set_text('error',str(error));self.notice.show()
+        row=self.exact_connection();_,word,_=self.windows_text(row) if row else ('', NetworkSharesTexts.tr("not connected"), '')
+        #: %1 Windows error code.
+        detail=NetworkSharesTexts.tr("Error %1").replace('%1',str(error.code)) if hasattr(error,'code') else str(error)
+        #: %1 state of the connection in Windows.
+        self.status.set_state('ready' if row and row.connected else 'error',NetworkSharesTexts.tr("In Windows: %1").replace('%1',word),detail);self.notice.set_text(kind='error',text=str(error));self.notice.show()
         if getattr(error,'code',None)==2401 and row:
-            self._force_connection=row;self.private_action.setText('Trotzdem entfernen …');self.private_action.show()
+            self._force_connection=row;self.private_action.setText(NetworkSharesTexts.tr("Remove anyway …"));self.private_action.show()
         if getattr(error,'code',None)==53:
             private=next((value for value in self.allowed if self.is_private(value)),None)
             if private:
-                self.notice.set_text('error',str(error)+' Nächster Schritt: '+private+' verwenden.')
-                self.private_action.setText(private+' verwenden');self.private_action.show()
+                #: %1 error message, %2 private address of the NAS.
+                self.notice.set_text(kind='error',text=NetworkSharesTexts.tr("%1 Next step: use %2.").replace('%2',private).replace('%1',str(error)))
+                #: %1 private address of the NAS.
+                self.private_action.setText(NetworkSharesTexts.tr("Use %1").replace('%1',private));self.private_action.show()
                 self._private_address=private
     @staticmethod
     def is_private(value):
@@ -506,7 +536,7 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         row=self.exact_connection()
         if kind=='share_connect' and row and not row.connected and not self.private_action.isVisible():
             # Entwurf 0451e C: nach dem gescheiterten Verbinden Zustand „nicht erreichbar“ und gelbe Meldung.
-            tone,word,detail=self.windows_text(row);self.status.set_state(tone,'In Windows: '+word,detail)
+            tone,word,detail=self.windows_text(row);self.status.set_state(tone,NetworkSharesTexts.tr("In Windows: %1").replace('%1',word),detail)
             if autoconnect.unreachable(row.remote,row.local):self.show_unreachable(row)
         self.update_actions()
     def refresh(self):
@@ -517,7 +547,8 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         def fast(event):
             started=time.perf_counter()
             rows=self.backend.native_connections('',event) if hasattr(self.backend,'native_connections') else self.backend.connections('',event)
-            occupied=self.backend.occupied_letters(rows) if hasattr(self.backend,'occupied_letters') else {chr(i)+':':'belegt · Laufwerk dieses PCs' for i in range(68,91) if chr(i)+':' not in self.backend.free_letters()}
+            # Reasons are data (see ``occupied_text``); the window makes the text.
+            occupied=self.backend.occupied_letters(rows) if hasattr(self.backend,'occupied_letters') else {chr(i)+':':('local',) for i in range(68,91) if chr(i)+':' not in self.backend.free_letters()}
             from ..diagnostics import event as record
             record('share_inventory',phase='letters',elapsed_ms=round((time.perf_counter()-started)*1000,2),count=len(rows))
             return prefix,address,{self.server,*self.servers},rows,occupied,None,None
@@ -540,8 +571,10 @@ class NetworkSharesDialog(DeferredContents,QDialog):
     def show_access(self,access):
         readable=bool(access and access.get('readable'));writable=access.get('writable') if access else None
         state='neutral' if access is None else 'error' if not readable else 'ready' if writable is True else 'warning'
-        word='nicht geprüft' if access is None else 'nicht lesbar' if not readable else 'lesen und schreiben' if writable is True else 'nur lesen' if writable is False else 'lesen, Schreibrecht unbekannt'
-        self.nas_state.set_state(state,'Zugriff auf der NAS: '+word,'geprüft über File Station' if readable else '')
+        text=(NetworkSharesTexts.tr("Access on the NAS: not checked") if access is None else NetworkSharesTexts.tr("Access on the NAS: not readable") if not readable
+              else NetworkSharesTexts.tr("Access on the NAS: read and write") if writable is True else NetworkSharesTexts.tr("Access on the NAS: read only") if writable is False
+              else NetworkSharesTexts.tr("Access on the NAS: read, write permission unknown"))
+        self.nas_state.set_state(state,text,NetworkSharesTexts.tr("checked through File Station") if readable else '')
         detail=access.get('error','') if access else '';self.nas_state.setToolTip(detail);self.nas_state.detail.setToolTip(detail)
         self.nas_state.word.setWordWrap(True);self.nas_state.word.setMinimumWidth(min(360,self.nas_state.word.fontMetrics().horizontalAdvance(self.nas_state.word.text())));self.nas_state.detail.setWordWrap(True)
         from PySide6.QtWidgets import QSizePolicy
@@ -559,7 +592,8 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         for row in self.rows:
             # Teil P1: Ordner einer Verbindung eines anderen Kontos gehören nicht in den Baum.
             if server_of(row.remote) not in foreign_servers:self.tree.add_path('/'+'/'.join(row.remote.strip('\\').split('\\')[1:]),connection=True)
-        self.membership.setText('Zur NAS zählen Verbindungen über '+', '.join(sorted(self.allowed))+'. Pfeil klappt Unterordner auf; von der NAS gelesen.')
+        #: %1 server names of the NAS.
+        self.membership.setText(NetworkSharesTexts.tr("Connections through %1 count for the NAS. The arrow expands subfolders; read from the NAS.").replace('%1',', '.join(sorted(self.allowed))))
         selected=self.address_value()
         with QSignalBlocker(self.address):
             self.address.clear()
@@ -568,8 +602,11 @@ class NetworkSharesDialog(DeferredContents,QDialog):
             names=self.account_names();foreign=self.foreign_users();connected={server_of(row.remote) for row in self.rows}
             for name in dict.fromkeys([server_of(row.remote) for row in self.rows]+[self.server,*sorted(self.servers)]):
                 owner=self.owners.get(name)
-                label=(f'{name} · angemeldet als {names.get(owner,owner)}' if owner else
-                       f'{name} · angemeldet' if name in connected else f'{name} · frei')
+                # The text before " · " is the server name (``address_value``).
+                #: %1 server name, %2 account; keep “%1 · ” at the start.
+                label=(NetworkSharesTexts.tr("%1 · signed in as %2").replace('%2',str(names.get(owner,owner))).replace('%1',name) if owner else
+                       #: Keep “%1 · ” at the start.
+                       NetworkSharesTexts.tr("%1 · signed in").replace('%1',name) if name in connected else NetworkSharesTexts.tr("%1 · free").replace('%1',name))
                 self.address.addItem(label,name)
                 if name in foreign:self.address.set_option_enabled(name,False)
             self.set_address(selected)
@@ -591,20 +628,21 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         own=None if self.foreign_connection(row) else row
         with QSignalBlocker(self.letter):
             for i in range(1,self.letter.count()):
-                value=self.letter.itemData(i);self.letter.set_option_enabled(value,value not in occupied or bool(own and value==own.local),occupied.get(value,''))
+                value=self.letter.itemData(i);self.letter.set_option_enabled(value,value not in occupied or bool(own and value==own.local),occupied_text(occupied.get(value,'')))
             chosen=own.local if own else next((self.letter.itemData(i) for i in range(1,self.letter.count()) if self.letter.itemData(i) not in occupied),'')
             self.letter.setCurrentIndex(self.letter.findData(chosen))
         self.checked=True
         mapping=self.effective_mapping()
         if mapping:
-            self.app_state.set_state('warning' if self._app_pending else 'ready','In der App: nach Speichern wirksam' if self._app_pending else self.app_text(mapping))
-        else:self.app_state.set_state('warning' if self._app_pending else 'neutral','In der App: nach Speichern wirksam' if self._app_pending else 'In der App: nicht zugeordnet','Kein Speicherort' if self._app_pending else '')
+            self.app_state.set_state('warning' if self._app_pending else 'ready',NetworkSharesTexts.tr("In the app: effective after saving") if self._app_pending else self.app_text(mapping))
+        else:self.app_state.set_state('warning' if self._app_pending else 'neutral',NetworkSharesTexts.tr("In the app: effective after saving") if self._app_pending else NetworkSharesTexts.tr("In the app: not mapped"),NetworkSharesTexts.tr("No storage location") if self._app_pending else '')
         if access is not None:self.show_access(access)
         tone,word,detail=self.windows_text(row)
-        self.status.set_state(tone,'In Windows: '+word,probe.reason if probe and not probe.readable else detail)
+        self.status.set_state(tone,NetworkSharesTexts.tr("In Windows: %1").replace('%1',word),probe.reason if probe and not probe.readable else detail)
         if self.foreign_connection(row):
             other=self.foreign_users().get(server_of(row.remote),next(iter(self.foreign_users().values()),''))
-            self.status.set_state('warning','In Windows: verbunden als '+other,'gehört zu einem anderen Konto; „Verbinden“ nutzt einen anderen Namen derselben NAS')
+            #: %1 name of the other account.
+            self.status.set_state('warning',NetworkSharesTexts.tr("In Windows: connected as %1").replace('%1',other),NetworkSharesTexts.tr("belongs to another account; “Connect” uses another name of the same NAS"))
         self.update_autostart(row)
         # 5b: die gelbe Meldung nur nach einem gescheiterten Verbinden dieser Verbindung (Knopf oder Start).
         failed=bool(row and not row.connected and autoconnect.unreachable(row.remote,row.local))
@@ -612,7 +650,9 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         elif not failed and self.notice.kind=='warning':self.notice.hide()
         self.update_actions()
     def show_unreachable(self,row):
-        self.notice.set_text('warning','Windows erreicht '+server_of(row.remote)+' nicht. Liegt die NAS jetzt unter einer anderen Adresse, „Adresse ändern …“ verbindet '+(row.local or 'die Freigabe')+' neu; der Speicherort folgt.');self.notice.show()
+        #: %1 server name, %2 drive letter.
+        text=NetworkSharesTexts.tr("Windows cannot reach %1. If the NAS now has another address, “Change address …” reconnects %2; the storage location follows.") if row.local else NetworkSharesTexts.tr("Windows cannot reach %1. If the NAS now has another address, “Change address …” reconnects the share; the storage location follows.")
+        self.notice.set_text(kind='warning',text=text.replace('%2',row.local).replace('%1',server_of(row.remote)));self.notice.show()
     def completed(self,identifier,kind,value):
         if self.closed:return
         if self.controller:
@@ -649,9 +689,10 @@ class NetworkSharesDialog(DeferredContents,QDialog):
                     key=autoconnect.key_of(removed.remote,removed.local)
                     entries=tuple(entry for entry in self.autostart_entries() if autoconnect.key_of(*entry)!=key)
                     if entries!=self.autostart_entries():self.persist_autostart(entries)
-                self.status.set_state('neutral','In Windows: nicht eingerichtet')
-                self.notice.set_text('ready','Keine Verbindung mit diesem Namen; gemerkte Verbindung entfernt.' if value==2250 else
-                                     (removed.local+' aus Windows entfernt.' if removed is not None and removed.local else 'Verbindung aus Windows entfernt.'));self.notice.show()
+                self.status.set_state('neutral',NetworkSharesTexts.tr("In Windows: not set up"))
+                #: %1 drive letter.
+                self.notice.set_text(kind='ready',text=NetworkSharesTexts.tr("No connection with this name; remembered connection removed.") if value==2250 else
+                                     (NetworkSharesTexts.tr("%1 removed from Windows.").replace('%1',removed.local) if removed is not None and removed.local else NetworkSharesTexts.tr("Connection removed from Windows.")));self.notice.show()
             else:
                 remote,letter,*rest=value;self.result_remote=remote;note=rest[0] if rest else ''
                 if kind=='share_address':
@@ -662,16 +703,18 @@ class NetworkSharesDialog(DeferredContents,QDialog):
                     if hasattr(self.settings,'update_dirty'):self.settings.update_dirty()
                     self.servers.add(server_of(remote));self.persist_addresses()
                     with QSignalBlocker(self.address):self.set_address(server_of(remote))
-                    self.app_state.set_state('warning','In der App: nach Speichern wirksam')
+                    self.app_state.set_state('warning',NetworkSharesTexts.tr("In the app: effective after saving"))
                 self.apply_mapping(remote)
                 autoconnect.clear_failure(remote,letter)
                 if self._connect_old is not None:autoconnect.clear_failure(self._connect_old.remote,self._connect_old.local)
                 # Runde nach 0461b (5): Freigabe wieder erreichbar → Wege der geladenen Treffer neu bestimmen.
                 from .share_autostart import connected
                 connected(self.window_owner if hasattr(self.window_owner,'model') else None)
-                message='Verbunden über '+letter if letter else 'Verbunden ohne Laufwerk: im Explorer unter „Netzwerk“, nicht unter „Dieser PC“.'
-                if note:message+=' '+note
-                self.status.set_state('ready','In Windows: '+message);self.notice.set_text('ready',message);self.notice.show()
+                #: %1 drive letter.
+                message=NetworkSharesTexts.tr("Connected through %1").replace('%1',letter) if letter else NetworkSharesTexts.tr("Connected without drive: in Explorer under “Network”, not under “This PC”.")
+                # The note of the connect task is translated here, in the GUI thread.
+                if note:message+=' '+text_of(note)
+                self.status.set_state('ready',NetworkSharesTexts.tr("In Windows: %1").replace('%1',message));self.notice.set_text(kind='ready',text=message);self.notice.show()
                 if self.return_to_mapping:self.accept();return
             if hasattr(self.settings,'probe_mappings'):self.settings.probe_mappings()
             self.refresh()
@@ -688,12 +731,14 @@ class NetworkSharesDialog(DeferredContents,QDialog):
             return
         same=mapping[1].casefold()==self.remote().casefold()
         if not checked and same:
-            accepted,_=self.confirm('Speicherort entfernen',self.prefix()+' nicht mehr über diese Verbindung öffnen? Die Windows-Verbindung bleibt bestehen.')
-            if accepted:self._app_pending=True;self.settings.remove_mapping_row(mapping[0]);self.settings.update_dirty();self.app_state.set_state('warning','In der App: Entfernung nach Speichern wirksam')
+            #: %1 NAS folder.
+            accepted,_=self.confirm(NetworkSharesTexts.tr("Remove storage location"),NetworkSharesTexts.tr("Stop opening %1 through this connection? The Windows connection stays.").replace('%1',self.prefix()))
+            if accepted:self._app_pending=True;self.settings.remove_mapping_row(mapping[0]);self.settings.update_dirty();self.app_state.set_state('warning',NetworkSharesTexts.tr("In the app: removal effective after saving"))
             else:
                 with QSignalBlocker(self.use_app):self.use_app.setChecked(True)
         elif checked and not same:
-            accepted,_=self.confirm('Speicherort ersetzen','Öffnet heute über '+mapping[1]+'. Durch '+self.remote()+' ersetzen?')
+            #: %1 current Windows path, %2 new Windows path.
+            accepted,_=self.confirm(NetworkSharesTexts.tr("Replace storage location"),NetworkSharesTexts.tr("Opens through %1 today. Replace with %2?").replace('%2',self.remote()).replace('%1',mapping[1]))
             if not accepted:
                 with QSignalBlocker(self.use_app):self.use_app.setChecked(False)
             else:self.apply_mapping(self.remote())
@@ -705,11 +750,11 @@ class NetworkSharesDialog(DeferredContents,QDialog):
             row=next((i for i,p,path in self.mapping_rows() if p==self.prefix()),None)
             if row is None:self.settings.add_mapping(self.prefix(),remote,'SMB')
             else:self.settings.mappings.item(row,1).setText(remote);self.settings.set_mapping_kind(row,'SMB')
-        self._app_pending=True;self.settings.update_dirty();self.app_state.set_state('warning','In der App: nach Speichern wirksam',self.prefix()+' → '+remote)
+        self._app_pending=True;self.settings.update_dirty();self.app_state.set_state('warning',NetworkSharesTexts.tr("In the app: effective after saving"),self.prefix()+' → '+remote)
     def connect_share(self):
         if not self.checked or not self.prefix():return
         address=self.address_value()
-        if not address or any(char in address for char in '/\\:@ '):self.show_error(ConfigurationError('Nur den Namen oder die IP der NAS eingeben.'));return
+        if not address or any(char in address for char in '/\\:@ '):self.show_error(ConfigurationError(NetworkSharesTexts.tr("Enter only the name or the IP address of the NAS.")));return
         remote=self.remote();letter=self.letter.currentData() or '';old=self.selected_connection();owner=int(self.winId())
         if self.foreign_connection(old):old=None
         if old and server_of(old.remote)!=server_of(remote):
@@ -741,9 +786,14 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         if row is None or server_of(row.remote) not in self.allowed:return
         affected=[(i,p,path) for i,p,path in self.mapping_rows() if path.casefold().startswith(row.remote.casefold())]
         other=self.foreign_users().get(server_of(row.remote))
-        loses=(f' {other} verliert {row.local or "die Verbindung"}.' if other else '')
+        #: %1 name of the other account, %2 drive letter.
+        loses=((' '+(NetworkSharesTexts.tr("%1 loses %2.") if row.local else NetworkSharesTexts.tr("%1 loses the connection.")).replace('%2',row.local).replace('%1',other)) if other else '')
+        #: %1 NAS folders of the storage locations.
+        uses=NetworkSharesTexts.tr("Affected storage locations: %1").replace('%1',', '.join(p for i,p,path in affected)) if affected else NetworkSharesTexts.tr("No storage location uses this connection.")
         # Runde nach 0460g (5a): „entfernen“, weil ``disconnect`` die gespeicherte Verbindung löscht (Flag 1).
-        accepted,remove=self.confirm('Windows-Verbindung entfernen',self.removal_subject(row)+' wird aus Windows entfernt und beim nächsten Start nicht wieder verbunden. Dateien auf der NAS bleiben unverändert.'+loses+' '+('Betroffene Speicherorte: '+', '.join(p for i,p,path in affected) if affected else 'Kein Speicherort nutzt diese Verbindung.'), 'Diese Speicherorte auch entfernen' if affected and hasattr(self.settings,'mappings') else '')
+        #: %1 drive letter and network path of the connection.
+        text=NetworkSharesTexts.tr("%1 is removed from Windows and not connected again at the next start. Files on the NAS stay unchanged.").replace('%1',self.removal_subject(row))
+        accepted,remove=self.confirm(NetworkSharesTexts.tr("Remove Windows connection"),text+loses+' '+uses, NetworkSharesTexts.tr("Remove these storage locations as well") if affected and hasattr(self.settings,'mappings') else '')
         if not accepted:return
         self._disconnect_remove=affected if remove else [];self._removed=row
         self.action_pending=self.run('share_disconnect',lambda event:self.backend.disconnect(row));self.update_actions()
@@ -756,7 +806,7 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         if row is None:return
         from .field_dialog import FieldDialog
         from .kit import TextField
-        dialog=FieldDialog(self,'Adresse ändern','Adresse der NAS',TextField(self.address_value()))
+        dialog=FieldDialog(self,NetworkSharesTexts.tr("Change address"),NetworkSharesTexts.tr("NAS address"),TextField(self.address_value()))
         if dialog.exec()!=QDialog.DialogCode.Accepted:return
         self.replace_address(dialog.value())
     def replace_address(self,address):
@@ -764,7 +814,8 @@ class NetworkSharesDialog(DeferredContents,QDialog):
         if row is None or not address or any(c in address for c in '/\\:@ '):return
         oldroot=share_root(row.remote);newroot='\\\\'+address+'\\'+oldroot.strip('\\').split('\\')[1]
         affected=[(i,p,path) for i,p,path in self.mapping_rows() if path.casefold()==oldroot.casefold() or path.casefold().startswith(oldroot.casefold()+'\\')]
-        accepted,_=self.confirm('Adresse ändern','Verbindung '+row.local+' neu verbinden. Folgende Speicherorte folgen nach Speichern: '+(', '.join(p for i,p,path in affected) or 'keine'))
+        #: %1 drive letter, %2 NAS folders of the storage locations or “none”.
+        accepted,_=self.confirm(NetworkSharesTexts.tr("Change address"),NetworkSharesTexts.tr("Reconnect connection %1. These storage locations follow after saving: %2").replace('%2',', '.join(p for i,p,path in affected) or NetworkSharesTexts.tr("none")).replace('%1',row.local))
         if not accepted:return
         owner=int(self.winId());remote=newroot+row.remote[len(oldroot):];username=self.config.username
         def operation(event):

@@ -80,8 +80,8 @@ class MappingDialog(DeferredContents,QDialog):
         from ..config.settings import Config
         config = getattr(self.controller, 'config', None) or getattr(settings, 'config', None) or Config()
         self.account_tag = AccountTag(account.name if account else config.username,
-                                      account.color if account else 'grau',
-                                      nas_name(account.dsm_url if account else config.dsm_url))
+                                      color=account.color if account else 'grau',
+                                      nas=nas_name(account.dsm_url if account else config.dsm_url))
         account_row = QWidget()
         account_layout = QHBoxLayout(account_row)
         account_layout.setContentsMargins(0, 0, 0, 0)
@@ -104,7 +104,7 @@ class MappingDialog(DeferredContents,QDialog):
         yield
         left_layout.addWidget(self.tree, 1)
         from .kit import ProgressBar
-        self.windows_loading = StatusLine('checking', MappingDialogTexts.tr("Reading Windows connections …"))
+        self.windows_loading = StatusLine(state='checking', word=MappingDialogTexts.tr("Reading Windows connections …"))
         yield
         self.windows_progress = ProgressBar()
         self.windows_progress.setRange(0, 0)
@@ -131,11 +131,13 @@ class MappingDialog(DeferredContents,QDialog):
         yield
         self.prefix.setReadOnly(True)
         form.add_row(MappingDialogTexts.tr("NAS folder"), self.prefix)
-        self.kind = Choice([(MappingDialogTexts.tr("Synology Drive"), 'Lokal'), (MappingDialogTexts.tr("Network share"), 'SMB')])
+        # The data values 'Lokal' and 'SMB' are stored keys, not display texts.
+        kinds = [(MappingDialogTexts.tr("Synology Drive"), 'Lokal'), (MappingDialogTexts.tr("Network share"), 'SMB')]
+        self.kind = Choice(kinds)
         yield
         self.kind.setCurrentIndex(1 if kind == 'SMB' else 0)
         form.add_row(MappingDialogTexts.tr("Access type"), self.kind)
-        self.connection_state = StatusLine('neutral', MappingDialogTexts.tr("Not checked"))
+        self.connection_state = StatusLine(state='neutral', word=MappingDialogTexts.tr("Not checked"))
         yield
         self.connect_button = Button(MappingDialogTexts.tr("Connect …"))
         self.connect_button.clicked.connect(lambda: self.connect_direct() if self.kind.currentData() == 'SMB'
@@ -150,9 +152,11 @@ class MappingDialog(DeferredContents,QDialog):
         self.drive_row = form.add_row(MappingDialogTexts.tr("Windows path"), self.root, browse)
         from .kit import Hint as _Hint
         self.derived_note = _Hint('')
+        # Longer translations wrap beside the path instead of being cut off.
+        self.derived_note.setWordWrap(True)
         self.network_row = form.add_row(MappingDialogTexts.tr("Windows path"), self.derived_path, self.derived_note)
         yield
-        self.notice = Banner('info', '')
+        self.notice = Banner(kind='info', text='')
         self.note = self.notice.text
         self.notice.hide()
         yield
@@ -290,7 +294,7 @@ class MappingDialog(DeferredContents,QDialog):
         super().showEvent(event)
 
     def set_note(self,text):
-        self.notice.set_text('info',text);self.notice.setVisible(bool(text));self.fit_content()
+        self.notice.set_text(kind='info', text=text);self.notice.setVisible(bool(text));self.fit_content()
 
     def sync_kind(self):
         network=self.kind.currentData()=='SMB'
@@ -356,7 +360,7 @@ class MappingDialog(DeferredContents,QDialog):
         account=current_account(self.settings)
         self.show_derived()
         #: %1 account name.
-        self.derived_note.setText(MappingDialogTexts.tr("through the sign-in of %1").replace('%1',account.name) if account and self.kind.currentData()=='SMB' else '')
+        self.derived_note.setText(MappingDialogTexts.tr("signed in as %1").replace('%1',account.name) if account and self.kind.currentData()=='SMB' else '')
         self.fit_content()
 
     def refresh_connection(self):

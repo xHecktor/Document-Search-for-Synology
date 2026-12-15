@@ -35,7 +35,7 @@ class NasFolderDialog(QDialog):
         self.tree.currentItemChanged.connect(self.selection_changed)
         section=content_section(layout,NasFolderTexts.tr("NAS folder"),expand=True);section.add(self.tree,1)
         self.empty=EmptyState(NasFolderTexts.tr("No folders yet"),NasFolderTexts.tr("Loading shares …"),icon='folder');section.add(self.empty,1);self.tree.hide()
-        self.status_banner=Banner("info",NasFolderTexts.tr("Loading shares …"));self.status=self.status_banner.text
+        self.status_banner=Banner(kind="info",text=NasFolderTexts.tr("Loading shares …"));self.status=self.status_banner.text
         self.status.setWordWrap(True)
         layout.addWidget(self.status_banner)
         self.retry = Button(NasFolderTexts.tr("Reload"))
@@ -74,7 +74,7 @@ class NasFolderDialog(QDialog):
                 path=self.selected_path();target=self.unc_path(path) if path else ''
                 self.network_path.setText(target)
                 #: %1 Windows path of the existing mapping.
-                self.status_banner.set_text('info',NasFolderTexts.tr("Already mapped: %1").replace('%1',data['mapping']) if data and data.get('mapping') else NasFolderTexts.tr("Checking whether the Windows path is reachable …") if target else NasFolderTexts.tr("Choose a NAS folder."))
+                self.status_banner.set_text(kind='info',text=NasFolderTexts.tr("Already mapped: %1").replace('%1',data['mapping']) if data and data.get('mapping') else NasFolderTexts.tr("Checking whether the Windows path is reachable …") if target else NasFolderTexts.tr("Choose a NAS folder."))
                 if target:QTimer.singleShot(0,self,self.check_network)
             set_enabled(self.buttons.button(QDialogButtonBox.StandardButton.Ok),False,NasFolderTexts.tr("Choose a reachable folder."))
             return
@@ -128,7 +128,7 @@ class NasFolderDialog(QDialog):
             if path!=self.selected_path():return
             self.network_checked=(path,target) if available else None
             notice=self.mapping_notice(path)
-            self.status_banner.set_text('info' if available and notice else 'ready' if available else 'error',notice if available and notice else NasFolderTexts.tr("Windows network share reachable. Add the mapping to use it.") if available else NasFolderTexts.tr("Network share not reachable. Check the share name and Windows access rights."))
+            self.status_banner.set_text(kind='info' if available and notice else 'ready' if available else 'error',text=notice if available and notice else NasFolderTexts.tr("Windows network share reachable. Add the mapping to use it.") if available else NasFolderTexts.tr("Network share not reachable. Check the share name and Windows access rights."))
             set_enabled(self.buttons.button(QDialogButtonBox.StandardButton.Ok),bool(available),NasFolderTexts.tr("Confirm the reachability first."))
             return
         context = self.pending.pop(identifier, None)
@@ -179,7 +179,7 @@ class NasFolderDialog(QDialog):
     def failed(self, identifier, kind, text, expired):
         if kind=='network_share_probe':
             if not self.closed and identifier==self.network_probe:
-                self.network_probe=None;self.network_checked=None;self.status_banner.set_text('error',NasFolderTexts.tr("The network share could not be checked. Check the share and Windows access rights."))
+                self.network_probe=None;self.network_checked=None;self.status_banner.set_text(kind='error',text=NasFolderTexts.tr("The network share could not be checked. Check the share and Windows access rights."))
             return
         self.pending.pop(identifier, None)
         if not self.closed:
@@ -234,7 +234,7 @@ class NasFolderDialog(QDialog):
         path=self.selected_path();target=self.unc_path(path)
         if not target:return
         self.network_checked=None;set_enabled(self.buttons.button(QDialogButtonBox.StandardButton.Ok),False,NasFolderTexts.tr("Checking reachability."))
-        self.status_banner.set_text('info',NasFolderTexts.tr("Checking the Windows network share read-only …"))
+        self.status_banner.set_text(kind='info',text=NasFolderTexts.tr("Checking the Windows network share read-only …"))
         self.network_probe=self.submit('network_share_probe',lambda event:(path,target,path_available(target,event)),self)
 
     def accept(self):

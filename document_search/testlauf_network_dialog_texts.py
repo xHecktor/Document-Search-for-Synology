@@ -942,14 +942,16 @@ def network_dialog_texts(*, inspect=None, own=None):
 
 # Paths, names and values of the synthetic fixtures. Everything else must come
 # from the catalogue: in the pseudo-language it is enclosed in brackets.
+# Path labels may wrap a UNC path onto a second line.
 _FIXTURE_TEXT = re.compile(
-    r"(?:\[[a-z ]+\]|\\\\[\w.\\ -]+|[A-Z]:\\?[\w.\\ -]*|/[\w/ -]+|"
+    r"(?:\[[a-z ]+\]|\\\\[\w.\\ \n-]+|[A-Z]:\\?[\w.\\ -]*|/[\w/ -]+|"
     r"nas(?:-alias)?\.example(?:\.invalid)?|192\.0\.2\.10|203\.0\.113\.20|synthetic(?:-other)?|Erika|Urlaub|"
     r"music|photo|Beispielordner|Ältere|Archiv|Neu|Grenze|Teil|Alben|2024|SMB|DSM|SID|VPN|UNC|"
     r"[\d\s/%,.:·—–×()\[\]+-]+|→|➔|…)"
 )
 _BRACKETED = re.compile(r"\[[^\[\]]*\]")
-_SAMPLE_VALUES = {"synthetic", "Synthetic"}
+# Values typed into fields by the snapshot.
+_SAMPLE_VALUES = {"synthetic", "Synthetic", "Ordner"}
 
 
 def pseudo_defects(states):
