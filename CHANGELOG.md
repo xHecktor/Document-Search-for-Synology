@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.6 (not released yet)
+
+- Use English source texts and the German catalog for the settings window, its navigation and the search, processing, program, dictionary and diagnosis pages (task 43 D2b). The German interface is unchanged.
+
 ## 0.46.5 (not released yet)
 
 - Use English source texts and the German catalog for the setup assistant, the setup overview, the general dialogs, programs and tools with their updates, the download history and the processing tasks (task 43 D5). The German interface is unchanged.
