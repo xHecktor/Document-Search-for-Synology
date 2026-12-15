@@ -16,6 +16,7 @@ from PySide6.QtCore import QPoint, QRect, QSettings
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QMenu
 
+from .i18n import dates_as_in
 from .config.settings import Config, SettingsStore
 from .search.models import SearchHit, SearchPage
 from .search.service import SearchResults
@@ -106,7 +107,9 @@ def filter_bar_texts(*, inspect=None):
     previous_font = app.font()
     app.setFont(QFont("Sans Serif", 10))
     try:
-        _capture_filter_bar(app, states, inspect)
+        # Dates follow the region; the references were recorded with German dates.
+        with dates_as_in("de_DE"):
+            _capture_filter_bar(app, states, inspect)
     finally:
         app.setFont(previous_font)
     return states

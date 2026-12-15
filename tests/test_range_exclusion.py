@@ -65,7 +65,13 @@ class RangeExclusionTests(unittest.TestCase):
             restored = NasQuery.from_dict(store.documents()["Bereich ausschließen"]["nas_query"])
         self.assertEqual(restored, query)
         self.assertEqual(thaw(restored.extra_criteria[0]), condition)
-        self.assertEqual(describe(condition), "Modification date not between 01.01.2024 and 31.12.2024")
+        from document_search.i18n import using_region
+
+        # Dates follow the region, the words the interface language.
+        with using_region("de_DE"):
+            self.assertEqual(describe(condition), "Modification date not between 01.01.2024 and 31.12.2024")
+        with using_region("en_US"):
+            self.assertEqual(describe(condition), "Modification date not between 01/01/2024 and 12/31/2024")
 
     def test_expansion_counts_twice_and_or_groups_stay_flat(self):
         simple = dict(field="SYNOMDTitle", operator="contains", value="Test", end="")

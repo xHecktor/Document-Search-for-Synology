@@ -21,6 +21,7 @@ from PySide6.QtCore import QPoint, QSettings
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QDialog, QMenu, QWidget
 
+from .i18n import dates_as_in
 from .testlauf_wait import wait_ms
 from .text_snapshot import normalized as widget_texts_normalized, widget_texts
 from .ui.theme import apply_application_style
@@ -188,7 +189,8 @@ def search_condition_texts(*, inspect=None, own=None):
     previous_font = app.font()
     app.setFont(QFont("Sans Serif", 10))
     try:
-        with TemporaryDirectory() as directory:
+        # Dates follow the region; the references were recorded with German dates.
+        with TemporaryDirectory() as directory, dates_as_in("de_DE"):
             _capture(states, Path(directory), inspect, own)
     finally:
         app.setFont(previous_font)

@@ -89,6 +89,15 @@ def _size(text, unit=None):
     return format(value, "f").replace(".", ",") + " " + name
 
 
+def _region_date(day):
+    """A date in the order and with the separators of the system region (task 43 D1, 6d)."""
+    from PySide6.QtCore import QDate
+
+    from ..i18n import date_display_format
+
+    return QDate(day.year, day.month, day.day).toString(date_display_format())
+
+
 def _value(condition, text, unit_key):
     field, operator = condition["field"], condition["operator"]
     kind = FIELDS[field][1]
@@ -96,16 +105,17 @@ def _value(condition, text, unit_key):
         return ""
     if kind == "date" and operator != "synology_range" and "T" not in text:
         try:
-            return date.fromisoformat(text).strftime("%d.%m.%Y")
+            return _region_date(date.fromisoformat(text))
         except ValueError:
             return text
     if operator == "synology_range" or kind == "date" and "T" in text:
         from .synology import parse_datetime
 
         try:
-            return parse_datetime(text).strftime("%d.%m.%Y %H:%M")
+            moment = parse_datetime(text)
         except ValueError:
             return text
+        return _region_date(moment) + moment.strftime(" %H:%M")
     if kind == "size":
         return _size(text, condition.get(unit_key))
     if kind == "duration":

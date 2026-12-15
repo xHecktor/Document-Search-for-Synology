@@ -1,5 +1,4 @@
 """Typed condition editors, persisted as the existing field/operator/value schema."""
-from ..i18n import date_display_format
 from .kit import Button, CheckBox, Choice, TextField
 
 from .theme import set_margins, set_spacing
@@ -14,7 +13,8 @@ from PySide6.QtWidgets import QWidget, QHBoxLayout, QSizePolicy, QMenu, QStacked
 
 from .kit import IconButton
 
-from .kit import DateField,DateTimeField,DecimalField
+from .date_input import DateField, DateTimeField
+from .kit import DecimalField
 
 
 class ConditionValueTexts(QObject):
@@ -124,8 +124,6 @@ class ConditionValue(QWidget):
         self.present.setChecked(bool(value))
         if kind == "datetime":
             self.editor = DateTimeField()
-            self.editor.setCalendarPopup(True)
-            self.editor.setDisplayFormat(date_display_format(with_time=True))
             moment = QDateTime.fromString(value, Qt.DateFormat.ISODateWithMs)
             if not moment.isValid():
                 moment = QDateTime.fromString(value, Qt.DateFormat.ISODate)
@@ -142,8 +140,6 @@ class ConditionValue(QWidget):
             self.initial_epoch = self.editor.dateTime().toMSecsSinceEpoch()
         elif kind == "date":
             self.editor = DateField()
-            self.editor.setCalendarPopup(True)
-            self.editor.setDisplayFormat(date_display_format())
             day = QDate.fromString(value, "yyyy-MM-dd")
             self.editor.setDate(day if day.isValid() else QDate.currentDate())
         elif kind in {"number", "size", "duration"}:

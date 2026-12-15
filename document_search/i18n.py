@@ -43,22 +43,56 @@ def interface_language():
 
 
 def date_display_format(*, with_time=False):
-    """Qt display format for dates in the interface language: "dd.MM.yyyy" in German.
+    """Qt display format for dates in the region of the system: "dd.MM.yyyy" for a German region.
 
-    Taken from the short date format of the language, with two-digit day and month and a
-    four-digit year, so empty fields and entered dates read the same way (task 43 D1, 6d).
+    Order and separators come from the short date format of ``QLocale()``, which is
+    ``QLocale.system()`` (the Windows region) unless a test sets a default; the interface
+    language does not change them (docs/ui-regeln.md). Day and month get two digits and the
+    year four, so empty fields and entered dates read the same way (task 43 D1, 6d).
     """
     from PySide6.QtCore import QLocale
 
-    language = interface_language()
-    short = QLocale("en" if language in (None, "pseudo") else language).dateFormat(
-        QLocale.FormatType.ShortFormat
-    )
+    region = QLocale(_DATE_REGION[-1]) if _DATE_REGION else QLocale()
+    short = region.dateFormat(QLocale.FormatType.ShortFormat)
     parts = re.split(r"(d+|M+|y+)", short)
-    widths = {"d": "dd", "M": "MM", "y": "yyyy"}
-    text = "".join(widths.get(part[:1], part) if part[:1] in widths and part == part[0] * len(part)
-                   else part for part in parts)
+    fields = sorted(part[0] for part in parts if part[:1] in "dMy" and part)
+    if fields != ["M", "d", "y"] or any(len(part) > 2 for part in parts if part[:1] in "dM" and part):
+        # A short format that names the weekday or the month: ISO keeps every field numeric.
+        text = "yyyy-MM-dd"
+    else:
+        widths = {"d": "dd", "M": "MM", "y": "yyyy"}
+        text = "".join(widths[part[0]] if part[:1] in widths and part else part for part in parts)
     return text + " HH:mm:ss" if with_time else text
+
+
+_DATE_REGION = []
+
+
+@contextmanager
+def dates_as_in(name):
+    """Date formats of the region ``name`` while the block runs; numbers keep the system region.
+
+    For the text snapshots, whose German references were recorded with a German date order
+    and the number format of the test machine.
+    """
+    _DATE_REGION.append(name)
+    try:
+        yield
+    finally:
+        _DATE_REGION.pop()
+
+
+@contextmanager
+def using_region(name):
+    """Dates and numbers as in the region ``name`` ("de_DE", "en_US") while the block runs (tests)."""
+    from PySide6.QtCore import QLocale
+
+    saved = QLocale()
+    QLocale.setDefault(QLocale(name))
+    try:
+        yield
+    finally:
+        QLocale.setDefault(saved)
 
 
 class DateTexts(QObject):
@@ -66,7 +100,8 @@ class DateTexts(QObject):
 
 
 def date_placeholder(display_format=None):
-    """Placeholder for an empty date field, built from the display format: "TT.MM.JJJJ" in German."""
+    """Placeholder for an empty date field: order and separators of the region, letters of the
+    interface language ("TT.MM.JJJJ" in German, "DD.MM.YYYY" in English with a German region)."""
     display_format = display_format or date_display_format()
     #: Letters for day, month and year, in this order, that an empty date field shows,
     #: as in "MM/DD/YYYY". Exactly three letters.

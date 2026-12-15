@@ -56,8 +56,10 @@ class Filter0398Tests(unittest.TestCase):
   self.assertEqual(panel.extensions.text(),'pdf');self.assertEqual(panel.current.extensions,'pdf')
 
  def test_empty_date_placeholder_and_calendar_survive_application_theme(self):
+  from document_search.i18n import using_region
   from document_search.ui.theme import apply_theme
-  panel=ResultFilterPanel(None);self.addCleanup(panel.close)
+  with using_region('en_US'):
+   panel=ResultFilterPanel(None);self.addCleanup(panel.close)
   self.assertEqual(panel.date_from.lineEdit().text(),'MM/DD/YYYY')
   self.assertEqual(panel.date_from.lineEdit().placeholderText(),'MM/DD/YYYY')
   apply_theme(panel)
