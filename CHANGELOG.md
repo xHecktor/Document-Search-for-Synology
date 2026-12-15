@@ -9,7 +9,8 @@ repository; its history is not published.
 - Store ids instead of German display texts for the collapsed history groups of "My searches" and the operator status file; values written by 0.46.1 are still read.
 - Compare the search conditions' German text and check pseudo-language layout in Testlauf (window `suchbedingungen`).
 - Find search filters by their German names and synonyms in every interface language; field names and groups of the filter picker come from the converted field catalog.
-- Take empty date fields and date editors from the date format of the interface language (German keeps TT.MM.JJJJ), and the shortcut in the tooltip of "Add search filter" from the key sequence.
+- Date fields of the filter bar and the search conditions, and dates in condition sentences, follow the system region for order and separators; the placeholder letters follow the interface language (German keeps TT.MM.JJJJ). Every date field also takes an ISO date such as 2026-03-05. The tooltip of "Add search filter" takes its shortcut from the key sequence.
+- Use English source texts and the German catalog for the "Spelling" section of the filter bar; its rows show their names, not internal keys, as tooltip. Testlauf compares the section by row keys, and the filter bar snapshot records it in two new states instead of depending on timing.
 - Category check boxes of the filter bar no longer show their internal id as tooltip.
 - Test runs and tests compare term states, language codes, group ids and dictionary keys instead of German captions.
 
