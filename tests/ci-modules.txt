@@ -1,7 +1,3 @@
 # Quick CI run on draft pull requests (.github/workflows/test-modules.yml).
 # List test modules here, one or more per line (file names or patterns such as test_ocr*).
 # Diagnosis only; empty this file again before the pull request is ready for review.
-test_network_dialog_texts test_i18n test_translation_guard test_file_sizes test_ui_kit_guard
-test_network_0401 test_network_tree_0402 test_windows_inventory_0402 test_windows_shares_0400 test_network_dialog_0400
-test_mapping_dialog test_mapping_candidates_0402 test_mapping_height_0402 test_nas_check test_nas_folders_ui
-test_nachtrag_42_p test_nachtrag_42_l test_nachtrag_42_0460g test_nachtrag_42_r test_surface_0402 test_runde_0461b test_nacharbeit_20a
