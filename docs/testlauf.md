@@ -2127,7 +2127,7 @@ Abzugsfenster werden dem Testlauf nicht gemeldet, ihre (erfundenen) Fehler ersch
 Programmen und Wörterbüchern liefert so dieselben Texte wie ein leerer CI-Rechner; danach ist alles wie
 vorher. `sprachpruefung` misst erst, wenn sich die Geometrie des Fensters nicht mehr ändert, und nennt
 in `text_geometrie` den Messzweig (`branch`) und die benötigte Größe (`needed_width`, `needed_height`).
-`tests/test_snapshot_isolation.py` (mit `_2`) prüft jeden Abzug mit leerem und mit einem erfundenen
+`tests/test_snapshot_isolation.py` (mit `_2` und `_3`) prüft jeden Abzug mit leerem und mit einem erfundenen
 vollen Profil neben einem benutzten Hauptfenster, den Fall mit vollem Profil wie im Testlauf in einer
 laufenden Ereignisschleife; `tests/test_snapshot_desktop.py` misst Filterleiste, Suchbedingungen und
 Hauptfenster unter Windows mit dem echten Plattform-Plugin.
