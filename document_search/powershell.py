@@ -42,7 +42,10 @@ def run_powershell(script, event=None, *, timeout=20, env=None, runner=None):
                                     timeout=timeout, env=env, **options, purpose='powershell_probe')
             code, stdout, stderr = result.returncode, result.stdout, getattr(result, 'stderr', '')
     except (OSError, subprocess.SubprocessError):
-        raise ConfigurationError('PowerShell konnte nicht ausgeführt werden oder hat das Zeitlimit erreicht.') from None
+        error = ConfigurationError('PowerShell konnte nicht ausgeführt werden oder hat das Zeitlimit erreicht.')
+        # Callers tell this failure from others by the flag, not by the message text.
+        error.timeout = True
+        raise error from None
     if event.is_set():
         raise UserCancelled()
     def decode(value):

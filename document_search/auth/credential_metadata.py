@@ -12,8 +12,10 @@ from .credentials import _CREDENTIALW, legacy_namespace, namespace
 
 # Windows accepts prefix filters only; application namespaces have no common prefix.
 LEGACY='synology-document-search-labor'
-# Letzter Teil des Ziels → Bezeichnung im Fenster (Paare statt Wörterbuch-Literal).
-APP_LABELS=dict((('session','Sitzung'),('device','Gerätevertrauen'),('password','Passwort')))
+# Last part of the target → kind key; ``ui.credential_panel`` translates kinds when it shows them.
+# Keys: session, device, password, legacy_device, legacy_password, legacy_login, github_token,
+# installer_test, app_entry.
+APP_LABELS=dict((('session','session'),('device','device'),('password','password')))
 
 
 def allowed(target):return isinstance(target,str) and (target.startswith('SynologyDocumentSearch/') or LEGACY in target.lower())
@@ -46,11 +48,11 @@ def describe(target,kind,user,comment,changed='',*,current=None):
         for value in (user,target.split('@'+LEGACY,1)[0],target.split(LEGACY+'/',1)[-1]):
             pieces=value.split('|')
             if len(pieces) in {3,4} and endpoint(pieces[0]):nas,account=pieces[:2];break
-        label='Labor-Gerätevertrauen (veraltet)' if '|geraet' in user+'|'+target else 'Laborpasswort (veraltet)' if '|passwort' in user+'|'+target else 'Laboranmeldung (veraltet)'
-    elif target.startswith('SynologyDocumentSearch/GitHub/'):label='GitHub-Lesetoken'
-    elif target.startswith('SynologyDocumentSearch/InstallerTest/'):label='Installer-Selbsttest'
+        label='legacy_device' if '|geraet' in user+'|'+target else 'legacy_password' if '|passwort' in user+'|'+target else 'legacy_login'
+    elif target.startswith('SynologyDocumentSearch/GitHub/'):label='github_token'
+    elif target.startswith('SynologyDocumentSearch/InstallerTest/'):label='installer_test'
     else:
-        label=APP_LABELS.get(target.rsplit('/',1)[-1],'App-Eintrag') if len(target.split('/'))==3 else 'App-Eintrag'
+        label=APP_LABELS.get(target.rsplit('/',1)[-1],'app_entry') if len(target.split('/'))==3 else 'app_entry'
         try:
             data=json.loads(comment) if isinstance(comment,str) and len(comment)<=4096 else None
             if isinstance(data,dict) and set(data)=={'schema','nas','user','created'} and data['schema']==1:
@@ -118,8 +120,8 @@ def remove_entries(entries,store,logout,event):
     for item in entries:
         if event.is_set():break
         if not allowed(item.target):raise CredentialError('Fremde Anmeldungen bleiben erhalten.')
-        if item.kind=='Sitzung' and not item.mapped:failures+=1
-        if item.kind=='Sitzung' and item.mapped and (item.nas,item.user) not in sessions:
+        if item.kind=='session' and not item.mapped:failures+=1
+        if item.kind=='session' and item.mapped and (item.nas,item.user) not in sessions:
             sessions.add((item.nas,item.user))
             try:logout(item.nas,item.user)
             except Exception:failures+=1

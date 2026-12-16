@@ -625,9 +625,9 @@ def storage_logins_step(runner):
         if heights != [tokens.HEIGHT_ROW]:
             problems.append(f'Zeilenhöhe verändert: {heights}')
         values['knoepfe'] = buttons = [accounts.access_buttons_for(row) for row in range(table.rowCount())]
-        manage = 'Netzwerkfreigaben verwalten …'
-        if (buttons[0] != {'Verbinden': False, 'Abmelden …': False, manage: True}
-                or buttons[1] != {'Verbinden': True, 'Abmelden …': True, manage: True}):
+        # Task 43 D2a: buttons as keys, independent of the interface language.
+        if (buttons[0] != {'connect': False, 'logout': False, 'manage': True}
+                or buttons[1] != {'connect': True, 'logout': True, 'manage': True}):
             problems.append(f'Knöpfe unter der Liste: {buttons}')
         if any(button.isDefault() or button.property('primary') for button in
                (accounts.access_connect, accounts.access_logout, accounts.access_manage)):
@@ -722,7 +722,8 @@ def autoconnect_step(runner):
     values = dict(start=None if real is None else dict(
         anzahl=real['anzahl'], ergebnis=real['ergebnis'], verbunden=real.get('verbunden', 0),
         fehlgeschlagen=real.get('fehlgeschlagen', 0), ohne_kennwort=real.get('ohne_kennwort', 0),
-        dauer_ms=real['elapsed_ms'], verbindungen=[dict(verbindung=item['verbindung'], ergebnis=item['ergebnis'],
+        dauer_ms=real['elapsed_ms'], verbindungen=[dict(verbindung=share_autoconnect.connection_label(item['verbindung']),
+                                                         ergebnis=item['ergebnis'],
                                                          code=item['code'], ms=item['elapsed_ms'])
                                                     for item in real['ergebnisse']]),
         wartezeit_ms=round((monotonic() - started) * 1000))

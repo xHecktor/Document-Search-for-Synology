@@ -578,7 +578,7 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
         else:self.app_state.set_state('warning' if self._app_pending else 'neutral',NetworkSharesTexts.tr("In the app: effective after saving") if self._app_pending else NetworkSharesTexts.tr("In the app: not mapped"),NetworkSharesTexts.tr("No storage location") if self._app_pending else '')
         if access is not None:self.show_access(access)
         tone,word,detail=self.windows_text(row)
-        self.status.set_state(tone,NetworkSharesTexts.tr("In Windows: %1").replace('%1',word),probe.reason if probe and not probe.readable else detail)
+        self.status.set_state(tone,NetworkSharesTexts.tr("In Windows: %1").replace('%1',word),probe.reason_text if probe and not probe.readable else detail)
         if self.foreign_connection(row):
             other=self.foreign_users().get(server_of(row.remote),next(iter(self.foreign_users().values()),''))
             #: %1 name of the other account.

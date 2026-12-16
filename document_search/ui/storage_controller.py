@@ -10,6 +10,10 @@ from ..errors import SearchError
 from .workers import Task
 
 
+class StorageControllerTexts(QObject):
+    pass
+
+
 class StorageController(QObject):
     inventory_ready=Signal(object)
     bindings_ready = Signal(object)
@@ -153,9 +157,7 @@ class StorageController(QObject):
 
         if not self.matches_dialog():
             if self.dialog:
-                self.dialog.suggestions_status.setText(
-                    "Verbindungsänderungen zuerst speichern."
-                )
+                self.dialog.suggestions_status.setText(StorageControllerTexts.tr("Save connection changes first."))
             return
         settings = self.dialog
         browser = NasFolderDialog(self.service, self.run, self.cancel_task, settings)
@@ -173,7 +175,7 @@ class StorageController(QObject):
                 break
         else:
             row = None
-        folder = QFileDialog.getExistingDirectory(settings, "Passenden lokalen Drive-Ordner wählen")
+        folder = QFileDialog.getExistingDirectory(settings, StorageControllerTexts.tr("Choose the matching local Drive folder"))
         if not folder:
             return
         if row is None:
@@ -182,17 +184,16 @@ class StorageController(QObject):
         else:
             settings.mappings.item(row, 1).setText(folder)
             settings.set_mapping_kind(row,'Lokal')
-            settings.mappings.item(row, 3).setText("Nicht geprüft")
+            settings.set_mapping_status(row, 'not_checked')
         settings.mappings.setCurrentCell(row, 0)
-        settings.suggestions_status.setText("Zuordnung ausgewählt. Zum Übernehmen Einstellungen speichern.")
+        settings.suggestions_status.setText(StorageControllerTexts.tr("Assignment selected. Save the settings to apply it."))
 
     def refresh(self, *, manual=True):
         window = self.window
         if not self.matches_dialog():
             if self.dialog:
-                self.dialog.suggestions_status.setText(
-                    "Verbindungsänderungen zuerst speichern. Freigaben gelten für die gespeicherte Verbindung."
-                )
+                self.dialog.suggestions_status.setText(StorageControllerTexts.tr(
+                    "Save connection changes first. Shares apply to the saved connection."))
             return
         scope = self.scope()
         if self.pending is not None:
@@ -280,7 +281,7 @@ class StorageController(QObject):
         if kind=='storage_windows':
             dialog=self.dialog
             if dialog and hasattr(dialog,'windows_loading'):
-                dialog.windows_loading.set_state('error','Windows-Verbindungen konnten nicht gelesen werden',text);dialog.windows_progress.hide()
+                dialog.windows_loading.set_state('error',StorageControllerTexts.tr("Could not read the Windows connections"),text);dialog.windows_progress.hide()
             return
         if kind == 'storage_inventory' and identifier != self.pending:
             return
@@ -288,20 +289,18 @@ class StorageController(QObject):
             if kind == 'storage_inventory':
                 self.probe_mappings(self.dialog)
             self.dialog.set_storage_loading(0)
-            self.dialog.storage_error.set_text('error','NAS-Abfrage fehlgeschlagen; Zuordnungen bleiben erhalten.')
+            self.dialog.storage_error.set_text('error',StorageControllerTexts.tr("NAS query failed; assignments are kept."))
             self.dialog.storage_error.show()
             from .kit import STATE_ROLE
             table=self.dialog.mappings
             with QSignalBlocker(table):
                 for row in range(table.rowCount()):
-                    item = table.item(row, 3)
-                    item.setText('NAS-Abfrage fehlgeschlagen')
-                    item.setData(STATE_ROLE, 'error')
+                    self.dialog.set_mapping_status(row, 'query_failed')
+                    table.item(row, 3).setData(STATE_ROLE, 'error')
             self.dialog.suggestions_status.setText(
-                "NAS-Abfrage fehlgeschlagen; Zuordnungen bleiben erhalten."
+                StorageControllerTexts.tr("NAS query failed; assignments are kept.")
                 if kind == "storage_inventory"
-                else "Zuordnung nicht erreichbar oder Prüfung abgebrochen."
-            )
+                else StorageControllerTexts.tr("Assignment not reachable or check cancelled."))
 
     def finished(self, identifier):
         self.owned.discard(identifier)

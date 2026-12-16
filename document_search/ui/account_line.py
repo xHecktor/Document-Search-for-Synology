@@ -1,9 +1,14 @@
-"""Zeile „Konto: <Name> ▾“ für Speicherort- und Netzwerkfreigaben-Dialog (Teil L7)."""
+"""The line "Account: <name> ▾" of the storage location and network share dialogs (part L7)."""
 from urllib.parse import urlsplit
 
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QHBoxLayout, QMenu, QWidget
 
 from .kit import ChoiceLink, Hint, tokens
+
+
+class AccountLineTexts(QObject):
+    pass
 
 
 def storage_accounts(settings):
@@ -27,7 +32,7 @@ class AccountLine(QWidget):
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(tokens.SPACE_S)
-        row.addWidget(Hint('Konto:'))
+        row.addWidget(Hint(AccountLineTexts.tr("Account:")))
         self.link = ChoiceLink('')
         self.menu = QMenu(self.link)
         self.link.set_menu(self.menu)
@@ -43,9 +48,9 @@ class AccountLine(QWidget):
     def refresh(self):
         account = current_account(self.settings)
         config = getattr(self.settings, 'config', None)
-        name = account.name if account is not None else getattr(config, 'username', '') or 'Konto'
+        name = account.name if account is not None else getattr(config, 'username', '') or AccountLineTexts.tr("Account")
         self.link.setText(name)
-        self.link.setAccessibleName(f'Konto: {name}')
+        self.link.setAccessibleName(AccountLineTexts.tr("Account: %1").replace('%1', name))
         self.setVisible(bool(self.accounts()) or account is not None)
 
     def fill_menu(self):
@@ -53,7 +58,8 @@ class AccountLine(QWidget):
         current = current_account(self.settings)
         for account in self.accounts():
             nas = urlsplit(account.dsm_url).hostname or account.dsm_url
-            action = self.menu.addAction(f'{account.name} · {nas}')
+            #: %1 is the account name, %2 the NAS host name.
+            action = self.menu.addAction(AccountLineTexts.tr("%1 · %2").replace('%2', nas).replace('%1', account.name))
             action.setCheckable(True)
             action.setChecked(current is not None and account.id == current.id)
             action.triggered.connect(lambda _checked=False, identifier=account.id: self.choose(identifier))

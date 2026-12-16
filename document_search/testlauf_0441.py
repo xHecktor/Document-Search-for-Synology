@@ -94,12 +94,14 @@ def storage_accounts_step():
         controls.set_windows_bindings(Bindings('synthetic-a', {'nas.example': 'MicrosoftAccount\\x'},
                                                known_servers=frozenset({'nas.example', '192.0.2.5', 'nas-alias'})))
         # Runde nach 0460g (5d): „Abmelden …“ unter der Liste, frei bei gewählter Anmeldung.
+        # Task 43 D2a: the button as key, "free" in the interface language.
+        from .ui.settings_storage_accounts import StorageAccountsTexts
         rows = {table.item(row, 0).text(): (table.item(row, 1).text(), table.item(row, 2).text(),
-                                            'Abmelden …' if controls.access_buttons_for(row).get('Abmelden …') else '')
+                                            'logout' if controls.access_buttons_for(row).get('logout') else '')
                 for row in range(table.rowCount())}
-        if (rows.get('\\\\nas.example') != (primary.accounts[0].name, 'X:', 'Abmelden …')
-                or rows.get('\\\\192.0.2.5') != (peer.name, 'Y:', 'Abmelden …')
-                or rows.get('\\\\nas-alias', ('',))[0] != 'frei'
+        if (rows.get('\\\\nas.example') != (primary.accounts[0].name, 'X:', 'logout')
+                or rows.get('\\\\192.0.2.5') != (peer.name, 'Y:', 'logout')
+                or rows.get('\\\\nas-alias', ('',))[0] != StorageAccountsTexts.tr("free")
                 or rows.get('Synology Drive Client', ('',))[0] != primary.accounts[0].name):
             raise AssertionError(f'Windows-Anmeldungen zeigen Wege und Konten falsch: {rows}')
         from PySide6.QtCore import Qt

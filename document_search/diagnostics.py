@@ -67,7 +67,7 @@ FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "que
           "detached", "location", "attribute", "drafts", "delay_seconds",
           # Teil P3: share_connect.
           "user", "password", "interactive", "letter", "retry_prompt",
-          # Runde nach 0460g (5c): share_autoconnect (Laufwerk oder „ohne Laufwerk“, nie ein Pfad).
+          # Runde nach 0460g (5c): share_autoconnect (drive letter or the key no_drive, never a path).
           "verbindung", "ergebnis", "anzahl", "verbunden", "fehlgeschlagen", "ohne_kennwort",
           # Runde nach 0461b (3): search_batch_ready (Zeiten je Block, Zustand und Grund ohne Pfad).
           "own_ms", "route_ms", "route_max_ms", "route_state", "route_reason", "route_part", "route_part_ms",

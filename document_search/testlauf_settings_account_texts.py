@@ -801,7 +801,7 @@ def _connection_states(context):
                 with _swap(window, "cancel_search", lambda: None), \
                         _swap(window.transfers, "cancel", lambda: None):
                     removal.update(unconfirmed=1, deleted=0)
-                    panel.remove(False, "Passwort")
+                    panel.remove(False, "password")
                     credentials.run()
                     removal.update(unconfirmed=0, deleted=1)
                 capture("credentials_unconfirmed_removal", panel, extra=recorder.take())
@@ -879,12 +879,12 @@ def _storage_states(context):
         rows = {dialog.mappings.item(row, 0).text(): dialog.mapping_root(row) for row in range(dialog.mappings.rowCount())}
         dialog.mapping_checked("/home/Drive", rows["/home/Drive"], ShareProbe("ready", "C:"))
         dialog.mapping_checked("/music", rows["/music"], ShareProbe("ready", "Z:", "synthetic"))
-        dialog.mapping_checked("/photo", rows["/photo"], ShareProbe("disconnected", "Z:", reason="Laufwerk in Windows nicht verbunden"))
+        dialog.mapping_checked("/photo", rows["/photo"], ShareProbe("disconnected", "Z:", reason="drive_disconnected"))
         capture("storage_checked", host)
-        for name, result in (("storage_denied", ShareProbe("denied", reason="Zugriff verweigert")),
-                             ("storage_unreachable", ShareProbe("unreachable", reason="Server nicht erreichbar")),
+        for name, result in (("storage_denied", ShareProbe("denied", reason="access_denied")),
+                             ("storage_unreachable", ShareProbe("unreachable", reason="server_unreachable")),
                              ("storage_without_letter", ShareProbe("ready", "", "synthetic")),
-                             ("storage_disconnected", ShareProbe("disconnected", "", reason="Laufwerk in Windows nicht verbunden")),
+                             ("storage_disconnected", ShareProbe("disconnected", "", reason="drive_disconnected")),
                              ("storage_unchecked", ShareProbe("unchecked"))):
             dialog.mapping_checked("/music", rows["/music"], result)
             capture(name, host)
@@ -892,18 +892,17 @@ def _storage_states(context):
         capture("storage_unreachable_plain", host)
         # Reading the NAS folders: three steps, then found, missing and unchecked folders.
         for step in (1, 2, 3):
-            dialog.apply_inventory(InventorySnapshot((dict(path="/music", status="Wird geprüft …"),), (), False, step=step))
+            dialog.apply_inventory(InventorySnapshot((dict(path="/music", status="checking"),), (), False, step=step))
             capture(f"storage_reading_{step}", host)
-        shares = (dict(path="/music", status="Nicht zugeordnet"), dict(path="/video", status="Neu erkannt"),
-                  dict(path="/home/synthetic", status="Sichtbarkeit nicht geprüft"),
-                  dict(path="/Beispielordner", status="Freigabe nicht mehr sichtbar"),
-                  dict(path="/Teil", status="Nicht zugeordnet", source="Geladener Share-Pfad; aktuelle Sichtbarkeit nicht bestätigt"))
-        note = ("Freigaben und sichtbare Home-Unterordner gelesen. Windows-Ordner werden erst nach ausdrücklicher "
-                "Auswahl zugeordnet. Weitere Home-Ordner über „NAS-Ordner auswählen“ öffnen.")
+        shares = (dict(path="/music", status="not_assigned"), dict(path="/video", status="new"),
+                  dict(path="/home/synthetic", status="visibility_unchecked"),
+                  dict(path="/Beispielordner", status="gone"),
+                  dict(path="/Teil", status="not_assigned", source="observed"))
+        note = "read_home_partial"
         dialog.apply_inventory(InventorySnapshot(shares, (), False, note=note), probe=False)
         capture("storage_inventory", host)
         dialog.apply_inventory(InventorySnapshot(shares, (), True,
-                                                 note="NAS-Abfrage fehlgeschlagen; bestehende Zuordnungen bleiben erhalten."),
+                                                 note="query_failed"),
                                probe=False)
         capture("storage_inventory_failed", host)
         # Failures of the controller: inventory, Windows connections, a mapping check.
@@ -1062,9 +1061,9 @@ def _legend_states(context):
 # Paths, names and values of the synthetic fixtures. Everything else must come
 # from the catalogue: in the pseudo-language it is enclosed in brackets.
 _FIXTURE_TEXT = re.compile(
-    r"(?:\[[a-z ]+\]|https://[\w.:/-]+|\\\\[\w.\\ \n-]+|[A-Z]:\\?[\w.\\… -]*|/[\w/ -]+|"
+    r"(?:Synthetic error 4711\.|nas example|\[[a-z ]+\]|https://[\w.:/-]+|\\\\[\w.\\ \n-]*|[A-Z]:\\?[\w.\\… -]*|/[\w/ -]+|"
     r"nas\d?(?:-alias)?\.example\.invalid|192\.0\.2\.10|203\.0\.113\.20|[Ss]ynthetic(?:-other|-third|-gone| [B-D])?|"
-    r"Synthetic error 4711\.|music|photo|video|home|Beispielordner|Teil|Drive|"
+    r"music|photo|video|home|Beispielordner|Teil|Drive|"
     r"Synology Drive(?: Client)?|Synology Photos|File Station|DSM|SMB|HTTPS|UNC|"
     r"[\d\s/%,.:·—–×()\[\]+-]+|→|…|￼)"
 )

@@ -42,6 +42,17 @@ REASONS = {
 }
 # Key of the reason "no password saved" in a remembered failure.
 MISSING_LOGIN = 'kein_kennwort'
+# Value of ``verbindung`` in the share_autoconnect events for a connection without a drive letter;
+# versions up to 0.46.5 wrote the German display text.
+NO_DRIVE = 'no_drive'
+_OLD_NO_DRIVE = 'ohne Laufwerk'
+
+
+def connection_label(value):
+    """Display text of an event's ``verbindung``: the drive letter, or "without drive letter"."""
+    if value in (NO_DRIVE, _OLD_NO_DRIVE):
+        return ShareAutoconnectTexts.tr("without drive letter")
+    return str(value or '')
 
 
 def key_of(remote, local=''):
@@ -264,7 +275,7 @@ def connect_quietly(backend, connection, username, *, source, record, password=N
             result = 'fehlgeschlagen'
             record_failure(connection.remote, connection.local, error, source=source)
     elapsed = round((time.perf_counter() - started) * 1000, 2)
-    value = dict(verbindung=connection.local or 'ohne Laufwerk', ergebnis=result, code=code, elapsed_ms=elapsed,
+    value = dict(verbindung=connection.local or NO_DRIVE, ergebnis=result, code=code, elapsed_ms=elapsed,
                  weg=route)
     if result == 'fehlgeschlagen':
         value['art'] = (failure_for(connection.remote, connection.local) or {}).get('art', '')

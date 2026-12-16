@@ -18,6 +18,8 @@ import http.client
 from contextlib import contextmanager
 from contextvars import ContextVar
 
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError, ProtocolError, TransportError, UserCancelled
 from ..diagnostics import event
 from ..search.search_load import request_context
@@ -57,6 +59,10 @@ def _not_sent(error):
     if getattr(error, 'winerror', None) in _NOT_SENT_WINERRORS:
         return True
     return isinstance(error, OSError) and error.errno in _NOT_SENT_ERRNOS
+
+
+class TransportTexts(QObject):
+    pass
 
 
 class _AbortWatch:
@@ -502,9 +508,9 @@ def normalize_url(url: str) -> str:
         or (port is not None and not 1 <= port <= 65535)
         or any(part in (".", "..") for part in parsed.path.split("/"))
     ):
-        raise ConfigurationError(
-            "Eine HTTPS-DSM-Adresse ohne Anmeldedaten, Query oder Fragment eingeben."
-        )
+        # Translated when shown (task 43 D2a): the check also runs in worker threads.
+        raise ConfigurationError(lambda: TransportTexts.tr(
+            "Enter an HTTPS DSM address without credentials, query or fragment."))
     host = parsed.hostname.lower()
     if ":" in host:
         host = f"[{host}]"

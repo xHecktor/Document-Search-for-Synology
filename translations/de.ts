@@ -779,6 +779,220 @@
     </message>
 </context>
 <context>
+    <name>AccountLineTexts</name>
+    <message>
+        <source>Account:</source>
+        <translation>Konto:</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Konto</translation>
+    </message>
+    <message>
+        <source>Account: %1</source>
+        <translation>Konto: %1</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <extracomment>%1 is the account name, %2 the NAS host name.</extracomment>
+        <translation>%1 · %2</translation>
+    </message>
+</context>
+<context>
+    <name>AccountSettingsTexts</name>
+    <message>
+        <source>Select a matching entry first or finish the running task.</source>
+        <translation>Zuerst einen passenden Eintrag auswählen oder den laufenden Auftrag beenden.</translation>
+    </message>
+    <message>
+        <source>NAS accounts</source>
+        <translation>NAS-Konten</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>NAS</source>
+        <translation>NAS</translation>
+    </message>
+    <message>
+        <source>User</source>
+        <translation>Benutzer</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Role</source>
+        <translation>Rolle</translation>
+    </message>
+    <message>
+        <source>+ Add account</source>
+        <translation>+ Konto hinzufügen</translation>
+    </message>
+    <message>
+        <source>Activate</source>
+        <translation>Aktivieren</translation>
+    </message>
+    <message>
+        <source>Deactivate</source>
+        <translation>Deaktivieren</translation>
+    </message>
+    <message>
+        <source>Remove …</source>
+        <translation>Entfernen …</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Konto</translation>
+    </message>
+    <message>
+        <source>Main account</source>
+        <translation>Hauptkonto</translation>
+    </message>
+    <message>
+        <source>Edit NAS …</source>
+        <translation>NAS bearbeiten …</translation>
+    </message>
+    <message>
+        <source>The address and web addresses are under “Connection”.</source>
+        <translation>Adresse und Webadressen stehen unter „Verbindung“.</translation>
+    </message>
+    <message>
+        <source>User account</source>
+        <translation>Benutzerkonto</translation>
+    </message>
+    <message>
+        <source>Display name</source>
+        <translation>Anzeigename</translation>
+    </message>
+    <message>
+        <source>Account color</source>
+        <translation>Kontofarbe</translation>
+    </message>
+    <message>
+        <source>Sign-in</source>
+        <translation>Anmeldung</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Nicht angemeldet</translation>
+    </message>
+    <message>
+        <source>Sign in again …</source>
+        <translation>Neu anmelden …</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>Abmelden</translation>
+    </message>
+    <message>
+        <source>Check session</source>
+        <translation>Sitzung prüfen</translation>
+    </message>
+    <message>
+        <source>After a password change you can sign in again here.</source>
+        <translation>Nach einem Kennwortwechsel kannst du dich hier neu anmelden.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Password saved</source>
+        <translation>Passwort gespeichert</translation>
+    </message>
+    <message>
+        <source>This device trusted</source>
+        <translation>Diesem Gerät vertraut</translation>
+    </message>
+    <message>
+        <source>Browser</source>
+        <translation>Browser</translation>
+    </message>
+    <message>
+        <source>Default browser profile</source>
+        <translation>Standardprofil des Browsers</translation>
+    </message>
+    <message>
+        <source>Own profile</source>
+        <translation>Eigenes Profil</translation>
+    </message>
+    <message>
+        <source>Browser profile</source>
+        <translation>Browserprofil</translation>
+    </message>
+    <message>
+        <source>Only one account can use the default profile. Own profiles keep the browser sign-ins apart.</source>
+        <translation>Nur ein Konto kann das Standardprofil nutzen. Eigene Profile halten die Browseranmeldungen getrennt.</translation>
+    </message>
+    <message>
+        <source>Storage locations</source>
+        <translation>Speicherorte</translation>
+    </message>
+    <message>
+        <source>Edit storage locations …</source>
+        <translation>Speicherorte bearbeiten …</translation>
+    </message>
+    <message>
+        <source>Access to files</source>
+        <translation>Zugriff auf Dateien</translation>
+    </message>
+    <message>
+        <source>Use as main account</source>
+        <translation>Als Hauptkonto verwenden</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Gespeichert</translation>
+    </message>
+    <message>
+        <source>Active</source>
+        <translation>Aktiv</translation>
+    </message>
+    <message>
+        <source>Account “%1”</source>
+        <extracomment>%1 is the account&apos;s display name.</extracomment>
+        <translation>Konto „%1“</translation>
+    </message>
+    <message>
+        <source>%1 local · %2 network shares</source>
+        <extracomment>%1 counts the local mappings, %2 the network share mappings.</extracomment>
+        <translation>%1 lokal · %2 Netzwerkfreigaben</translation>
+    </message>
+    <message>
+        <source>No storage locations</source>
+        <translation>Keine Speicherorte</translation>
+    </message>
+    <message>
+        <source>Yes · Windows Credential Manager</source>
+        <translation>Ja · Windows-Anmeldeinformationsspeicher</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Nein</translation>
+    </message>
+    <message>
+        <source>Yes · no two-factor prompt on this device</source>
+        <translation>Ja · Zwei-Faktor-Abfrage auf diesem Gerät entfällt</translation>
+    </message>
+    <message>
+        <source>Last confirmed: %1</source>
+        <extracomment>%1 is a date and time.</extracomment>
+        <translation>Zuletzt bestätigt: %1</translation>
+    </message>
+    <message>
+        <source>Save or discard other settings first.</source>
+        <translation>Andere Einstellungen zuerst speichern oder verwerfen.</translation>
+    </message>
+    <message>
+        <source>This NAS account is already set up.</source>
+        <translation>Dieses NAS-Konto ist bereits eingerichtet.</translation>
+    </message>
+</context>
+<context>
     <name>AccountsTexts</name>
     <message>
         <source>No NAS account</source>
@@ -893,6 +1107,127 @@
     <message>
         <source>A cache entry is in use. Remove the account later.</source>
         <translation>Ein Cache-Eintrag ist in Benutzung. Konto später entfernen.</translation>
+    </message>
+</context>
+<context>
+    <name>AddAccountTexts</name>
+    <message>
+        <source>Add NAS account</source>
+        <translation>NAS-Konto hinzufügen</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Konto</translation>
+    </message>
+    <message>
+        <source>Sign-in</source>
+        <translation>Anmeldung</translation>
+    </message>
+    <message>
+        <source>Storage locations</source>
+        <translation>Speicherorte</translation>
+    </message>
+    <message>
+        <source>Choose a NAS and enter the user name.</source>
+        <translation>Wähle eine NAS und gib den Benutzernamen ein.</translation>
+    </message>
+    <message>
+        <source>Existing NAS</source>
+        <translation>Vorhandene NAS</translation>
+    </message>
+    <message>
+        <source>New NAS</source>
+        <translation>Neue NAS</translation>
+    </message>
+    <message>
+        <source>NAS</source>
+        <translation>NAS</translation>
+    </message>
+    <message>
+        <source>User</source>
+        <translation>Benutzer</translation>
+    </message>
+    <message>
+        <source>Display name</source>
+        <translation>Anzeigename</translation>
+    </message>
+    <message>
+        <source>Account color</source>
+        <translation>Kontofarbe</translation>
+    </message>
+    <message>
+        <source>Detect web addresses automatically</source>
+        <translation>Webadressen automatisch erkennen</translation>
+    </message>
+    <message>
+        <source>A failed sign-in can be repeated later in the account.</source>
+        <translation>Eine fehlgeschlagene Anmeldung lässt sich später im Konto wiederholen.</translation>
+    </message>
+    <message>
+        <source>With “Remember password” this account can sign in in the background when the app starts.</source>
+        <translation>Mit „Passwort speichern“ kann sich dieses Konto beim Programmstart im Hintergrund anmelden.</translation>
+    </message>
+    <message>
+        <source>Assign this account its own Windows paths.</source>
+        <translation>Ordne diesem Konto eigene Windows-Pfade zu.</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Without sign-in</source>
+        <translation>Ohne Anmeldung</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Weiter</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Anmelden</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Fertig</translation>
+    </message>
+    <message>
+        <source>Web addresses detected: %1</source>
+        <extracomment>%1 lists the detected web addresses.</extracomment>
+        <translation>Webadressen erkannt: %1</translation>
+    </message>
+    <message>
+        <source>No separate web address detected. Continue through DSM.</source>
+        <translation>Keine eigenständige Webadresse erkannt. Über DSM fortfahren.</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <extracomment>%1 is the user name, %2 the NAS address.</extracomment>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>Enter the password or continue without sign-in.</source>
+        <translation>Passwort eingeben oder ohne Anmeldung fortfahren.</translation>
+    </message>
+    <message>
+        <source>Signing in …</source>
+        <translation>Anmeldung läuft …</translation>
+    </message>
+    <message>
+        <source>Signed in.</source>
+        <translation>Angemeldet.</translation>
+    </message>
+    <message>
+        <source>Account saved. Sign-in required.</source>
+        <translation>Konto gespeichert. Anmeldung erforderlich.</translation>
+    </message>
+    <message>
+        <source>Another account uses Drive Client or network shares on this NAS. This account opens results over HTTPS.</source>
+        <translation>Ein anderes Konto verwendet Drive Client oder Netzwerkfreigaben auf dieser NAS. Dieses Konto öffnet Treffer über HTTPS.</translation>
     </message>
 </context>
 <context>
@@ -3083,6 +3418,212 @@ Bekannte Dateigröße: %3
     <message>
         <source>%1 hidden by Related terms</source>
         <translation>%1 ausgeblendet durch Ähnliche Begriffe</translation>
+    </message>
+</context>
+<context>
+    <name>CredentialPanelTexts</name>
+    <message>
+        <source>Session</source>
+        <translation>Sitzung</translation>
+    </message>
+    <message>
+        <source>Trust device</source>
+        <translation>Gerät vertrauen</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Passwort</translation>
+    </message>
+    <message>
+        <source>Lab device trust (outdated)</source>
+        <translation>Labor-Gerätevertrauen (veraltet)</translation>
+    </message>
+    <message>
+        <source>Lab password (outdated)</source>
+        <translation>Laborpasswort (veraltet)</translation>
+    </message>
+    <message>
+        <source>Lab sign-in (outdated)</source>
+        <translation>Laboranmeldung (veraltet)</translation>
+    </message>
+    <message>
+        <source>GitHub read token</source>
+        <translation>GitHub-Lesetoken</translation>
+    </message>
+    <message>
+        <source>Installer self-test</source>
+        <translation>Installer-Selbsttest</translation>
+    </message>
+    <message>
+        <source>App entry</source>
+        <translation>App-Eintrag</translation>
+    </message>
+    <message>
+        <source>Remember sign-in</source>
+        <translation>Anmeldung merken</translation>
+    </message>
+    <message>
+        <source>Password saved</source>
+        <translation>Passwort gespeichert</translation>
+    </message>
+    <message>
+        <source>Forget</source>
+        <translation>Vergessen</translation>
+    </message>
+    <message>
+        <source>Trust this device</source>
+        <translation>Diesem Gerät vertrauen</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>Abmelden</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>nein</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>keine</translation>
+    </message>
+    <message>
+        <source>Sign out and remove all …</source>
+        <translation>Alle abmelden und entfernen …</translation>
+    </message>
+    <message>
+        <source>Saved in the Windows Credential Manager of your Windows account. The two-factor code is never saved.</source>
+        <translation>Gespeichert im Windows-Anmeldeinformationsspeicher deines Windows-Kontos. Der Zwei-Faktor-Code wird nie gespeichert.</translation>
+    </message>
+    <message>
+        <source>Orphaned sign-ins</source>
+        <translation>Verwaiste Anmeldungen</translation>
+    </message>
+    <message>
+        <source>Other saved sign-ins</source>
+        <translation>Weitere gespeicherte Anmeldungen</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Adresse</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Konto</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>Art</translation>
+    </message>
+    <message>
+        <source>saved on</source>
+        <translation>gespeichert am</translation>
+    </message>
+    <message>
+        <source>Use</source>
+        <translation>Verwenden</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>A password from an older version is still saved. It is not used.</source>
+        <translation>Ein Passwort aus einer älteren Version ist noch gespeichert. Es wird nicht verwendet.</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>ja</translation>
+    </message>
+    <message>
+        <source>No saved sign-in.</source>
+        <translation>Keine gespeicherte Anmeldung vorhanden.</translation>
+    </message>
+    <message>
+        <source>An action is running.</source>
+        <translation>Eine Aktion läuft.</translation>
+    </message>
+    <message>
+        <source>Windows Credential Manager required.</source>
+        <translation>Windows-Anmeldeinformationsspeicher erforderlich.</translation>
+    </message>
+    <message>
+        <source>No saved sign-ins, or an action is running.</source>
+        <translation>Keine gespeicherten Anmeldungen vorhanden oder eine Aktion läuft.</translation>
+    </message>
+    <message>
+        <source>The Windows Credential Manager is not available on this system.</source>
+        <translation>Der Windows-Anmeldeinformationsspeicher ist auf diesem System nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Wird geprüft</translation>
+    </message>
+    <message>
+        <source>No other sign-ins of this app saved.</source>
+        <translation>Keine weiteren Anmeldungen dieser App gespeichert.</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>Unbekannt</translation>
+    </message>
+    <message>
+        <source>Not assigned</source>
+        <translation>Nicht zugeordnet</translation>
+    </message>
+    <message>
+        <source>Remove sign-in</source>
+        <translation>Anmeldung entfernen</translation>
+    </message>
+    <message>
+        <source>Remove the saved sign-in for this account?</source>
+        <translation>Gespeicherte Anmeldung für dieses Konto entfernen?</translation>
+    </message>
+    <message>
+        <source>Forget sign-in</source>
+        <translation>Anmeldung vergessen</translation>
+    </message>
+    <message>
+        <source>Remove saved sign-ins? Assigned sessions are signed out on the NAS first.</source>
+        <translation>Gespeicherte Anmeldungen entfernen? Zugeordnete Sitzungen werden vorher auf der NAS abgemeldet.</translation>
+    </message>
+    <message>
+        <source>Sign-in removed.</source>
+        <translation>Anmeldung entfernt.</translation>
+    </message>
+    <message>
+        <source>Sign-out or removal not fully confirmed. Check the NAS.</source>
+        <translation>Abmeldung oder Entfernung nicht vollständig bestätigt. NAS prüfen.</translation>
+    </message>
+    <message>
+        <source>The decision about old lab sign-ins could not be saved.</source>
+        <translation>Die Entscheidung zu alten Laboranmeldungenn konnte nicht gespeichert werden.</translation>
+    </message>
+    <message>
+        <source>Outdated lab sign-ins</source>
+        <translation>Veraltete Laboranmeldungen</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n old lab sign-in(s) found. Remove them locally? The lab uses the app session from now on. Also revoke trusted devices in DSM.</source>
+        <translation>
+            <numerusform>%n alte Laboranmeldungen gefunden. Lokal entfernen? Das Labor verwendet künftig die App-Sitzung. Vertrauenswürdige Geräte zusätzlich in DSM widerrufen.</numerusform>
+            <numerusform>%n alte Laboranmeldungen gefunden. Lokal entfernen? Das Labor verwendet künftig die App-Sitzung. Vertrauenswürdige Geräte zusätzlich in DSM widerrufen.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n outdated lab sign-in(s) removed.</source>
+        <translation>
+            <numerusform>%n veraltete Laboranmeldungen entfernt.</numerusform>
+            <numerusform>%n veraltete Laboranmeldungen entfernt.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>active, not confirmed yet</source>
+        <translation>aktiv, noch nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>active, last confirmed %1</source>
+        <extracomment>%1 is a date and time.</extracomment>
+        <translation>aktiv, zuletzt bestätigt %1</translation>
     </message>
 </context>
 <context>
@@ -5319,6 +5860,34 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>LoginFieldsTexts</name>
+    <message>
+        <source>%1 · %2</source>
+        <extracomment>%1 is the user name, %2 the NAS address.</extracomment>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Passwort</translation>
+    </message>
+    <message>
+        <source>Two-factor code</source>
+        <translation>Zwei-Faktor-Code</translation>
+    </message>
+    <message>
+        <source>Trust this device</source>
+        <translation>Diesem Gerät vertrauen</translation>
+    </message>
+    <message>
+        <source>Remember password</source>
+        <translation>Passwort speichern</translation>
+    </message>
+    <message>
+        <source>The app asks for the two-factor code only when DSM requires it. It is never saved.</source>
+        <translation>Den Zwei-Faktor-Code fragt die App nur ab, wenn DSM ihn verlangt. Er wird nie gespeichert.</translation>
+    </message>
+</context>
+<context>
     <name>MainWindowTexts</name>
     <message>
         <source>Document Search for Synology %1 · Demo</source>
@@ -6388,6 +6957,146 @@ Erkennung offen</translation>
     <message>
         <source>no further restrictions</source>
         <translation>keine weiteren Einschränkungen</translation>
+    </message>
+</context>
+<context>
+    <name>NasSettingsTexts</name>
+    <message>
+        <source>Through DSM</source>
+        <translation>Über DSM</translation>
+    </message>
+    <message>
+        <source>Alias</source>
+        <translation>Alias</translation>
+    </message>
+    <message>
+        <source>Own port</source>
+        <translation>Eigener Port</translation>
+    </message>
+    <message>
+        <source>Own domain</source>
+        <translation>Eigene Domain</translation>
+    </message>
+    <message>
+        <source>Reachable</source>
+        <translation>Erreichbar</translation>
+    </message>
+    <message>
+        <source>Not reachable</source>
+        <translation>Nicht erreichbar</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>Nicht geprüft</translation>
+    </message>
+    <message>
+        <source>NAS</source>
+        <translation>NAS</translation>
+    </message>
+    <message>
+        <source>DSM address</source>
+        <translation>DSM-Adresse</translation>
+    </message>
+    <message>
+        <source>Accounts</source>
+        <translation>Konten</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>+ Add NAS …</source>
+        <translation>+ NAS hinzufügen …</translation>
+    </message>
+    <message>
+        <source>Remove NAS …</source>
+        <translation>NAS entfernen …</translation>
+    </message>
+    <message>
+        <source>Account management is not available.</source>
+        <translation>Kontoverwaltung ist nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>Noch nicht geprüft</translation>
+    </message>
+    <message>
+        <source>DSM address (HTTPS)</source>
+        <translation>DSM-Adresse (HTTPS)</translation>
+    </message>
+    <message>
+        <source>Web addresses of the applications</source>
+        <translation>Webadressen der Anwendungen</translation>
+    </message>
+    <message>
+        <source>Reachable via</source>
+        <translation>Erreichbar über</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Adresse</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>Application</source>
+        <translation>Anwendung</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Detect automatically</source>
+        <translation>Automatisch erkennen</translation>
+    </message>
+    <message>
+        <source>Check web addresses</source>
+        <translation>Webadressen prüfen</translation>
+    </message>
+    <message>
+        <source>Checks the entered and the usual alias addresses.</source>
+        <translation>Prüft die eingegebenen und die üblichen Alias-Adressen.</translation>
+    </message>
+    <message>
+        <source>Own ports and domains are checked when they are entered.</source>
+        <translation>Eigene Ports und Domains werden geprüft, wenn sie eingetragen sind.</translation>
+    </message>
+    <message>
+        <source>Save or discard other settings first.</source>
+        <translation>Andere Einstellungen zuerst speichern oder verwerfen.</translation>
+    </message>
+    <message>
+        <source>detected</source>
+        <translation>erkannt</translation>
+    </message>
+    <message>
+        <source>The last NAS cannot be removed.</source>
+        <translation>Die letzte NAS kann nicht entfernt werden.</translation>
+    </message>
+    <message>
+        <source>Select a NAS first.</source>
+        <translation>Zuerst eine NAS auswählen.</translation>
+    </message>
+    <message>
+        <source>NAS “%1”</source>
+        <extracomment>%1 is the NAS host name.</extracomment>
+        <translation>NAS „%1“</translation>
+    </message>
+    <message>
+        <source>Checking</source>
+        <translation>Wird geprüft</translation>
+    </message>
+    <message>
+        <source>Check the address</source>
+        <translation>Adresse prüfen</translation>
+    </message>
+    <message>
+        <source>Check failed</source>
+        <translation>Prüfung fehlgeschlagen</translation>
     </message>
 </context>
 <context>
@@ -13229,6 +13938,84 @@ Lokale Ergebnisfilter
         <extracomment>%1 time of the attempt, %2 reason.</extracomment>
         <translation>Verbinden um %1 fehlgeschlagen: %2</translation>
     </message>
+    <message>
+        <source>without drive letter</source>
+        <translation>ohne Laufwerk</translation>
+    </message>
+</context>
+<context>
+    <name>ShareProbeTexts</name>
+    <message>
+        <source>Drive not connected in Windows</source>
+        <translation>Laufwerk in Windows nicht verbunden</translation>
+    </message>
+    <message>
+        <source>Server not reachable</source>
+        <translation>Server nicht erreichbar</translation>
+    </message>
+    <message>
+        <source>Access denied</source>
+        <translation>Zugriff verweigert</translation>
+    </message>
+    <message>
+        <source>Path not found</source>
+        <translation>Pfad nicht gefunden</translation>
+    </message>
+    <message>
+        <source>Could not read the folder</source>
+        <translation>Ordner konnte nicht gelesen werden</translation>
+    </message>
+    <message>
+        <source>Timeout</source>
+        <translation>Zeitüberschreitung</translation>
+    </message>
+    <message>
+        <source>Timeout or Windows check not available</source>
+        <translation>Zeitüberschreitung oder Windows-Prüfung nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>Could not check the Windows connection</source>
+        <translation>Windows-Verbindung konnte nicht geprüft werden</translation>
+    </message>
+    <message>
+        <source>Path or server not reachable</source>
+        <translation>Pfad oder Server nicht erreichbar</translation>
+    </message>
+    <message>
+        <source>Reachable via %1</source>
+        <extracomment>%1 is a drive letter such as Z:.</extracomment>
+        <translation>Erreichbar über %1</translation>
+    </message>
+    <message>
+        <source>Reachable without drive letter (Windows sign-in as %1)</source>
+        <extracomment>%1 is the Windows user name of the connection.</extracomment>
+        <translation>Erreichbar ohne Laufwerk (Windows-Anmeldung als %1)</translation>
+    </message>
+    <message>
+        <source>Reachable without drive letter</source>
+        <translation>Erreichbar ohne Laufwerk</translation>
+    </message>
+    <message>
+        <source>%1 not connected</source>
+        <extracomment>%1 is a drive letter such as Z:.</extracomment>
+        <translation>%1 nicht verbunden</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Nicht verbunden</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>Nicht geprüft</translation>
+    </message>
+    <message>
+        <source>No access</source>
+        <translation>Kein Zugriff</translation>
+    </message>
+    <message>
+        <source>Not reachable</source>
+        <translation>Nicht erreichbar</translation>
+    </message>
 </context>
 <context>
     <name>SortMenuTexts</name>
@@ -13367,6 +14154,421 @@ Lokale Ergebnisfilter
     <message>
         <source>Spellings in content</source>
         <translation>Schreibweisen im Inhalt</translation>
+    </message>
+</context>
+<context>
+    <name>StorageAccountsTexts</name>
+    <message>
+        <source>free</source>
+        <translation>frei</translation>
+    </message>
+    <message>
+        <source>Folder: %1</source>
+        <extracomment>%1 is the local Synology Drive folder.</extracomment>
+        <translation>Ordner: %1</translation>
+    </message>
+    <message>
+        <source>connected</source>
+        <translation>verbunden</translation>
+    </message>
+    <message>
+        <source>home network only</source>
+        <translation>nur im Heimnetz</translation>
+    </message>
+    <message>
+        <source>Windows sign-ins at %1</source>
+        <extracomment>%1 is the NAS host name.</extracomment>
+        <translation>Windows-Anmeldungen an %1</translation>
+    </message>
+    <message>
+        <source>Assignments of %1</source>
+        <extracomment>%1 is the account&apos;s display name.</extracomment>
+        <translation>Zuordnungen von %1</translation>
+    </message>
+    <message>
+        <source>Storage locations</source>
+        <translation>Speicherorte</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Konto</translation>
+    </message>
+    <message>
+        <source>Assigns a Windows target to NAS folders of this account. Paths apply per account. “/home” is a different folder for every user.</source>
+        <translation>Ordnet NAS-Ordnern dieses Kontos ein Windows-Ziel zu. Pfade gelten je Konto. „/home“ ist bei jedem Benutzer ein anderer Ordner.</translation>
+    </message>
+    <message>
+        <source>Windows sign-ins</source>
+        <translation>Windows-Anmeldungen</translation>
+    </message>
+    <message>
+        <source>applies to all accounts of this NAS</source>
+        <translation>gilt für alle Konten dieser NAS</translation>
+    </message>
+    <message>
+        <source>Route</source>
+        <translation>Weg</translation>
+    </message>
+    <message>
+        <source>Drives</source>
+        <translation>Laufwerke</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Verbinden</translation>
+    </message>
+    <message>
+        <source>Sign out …</source>
+        <translation>Abmelden …</translation>
+    </message>
+    <message>
+        <source>Manage network shares …</source>
+        <translation>Netzwerkfreigaben verwalten …</translation>
+    </message>
+    <message>
+        <source>Windows allows only one sign-in per name; every account needs its own name of the same NAS.</source>
+        <translation>Windows erlaubt je Name nur eine Anmeldung; jedes Konto braucht einen eigenen Namen derselben NAS.</translation>
+    </message>
+    <message>
+        <source>this account</source>
+        <translation>dieses Konto</translation>
+    </message>
+    <message>
+        <source>not detected</source>
+        <translation>nicht erkannt</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>unbekannt</translation>
+    </message>
+    <message>
+        <source>not connected · %1 of %2 at start</source>
+        <extracomment>%1 counts the connections connected at start, %2 all connections of this name.</extracomment>
+        <translation>nicht verbunden · %1 von %2 beim Start</translation>
+    </message>
+    <message>
+        <source>not connected · none at start</source>
+        <translation>nicht verbunden · keine beim Start</translation>
+    </message>
+    <message>
+        <source>The account is unknown until the sign-in is connected.</source>
+        <translation>Das Konto ist unbekannt, bis die Anmeldung verbunden ist.</translation>
+    </message>
+    <message>
+        <source>Network share %1</source>
+        <extracomment>%1 is a server name such as \\nas.example.</extracomment>
+        <translation>Netzwerkfreigabe %1</translation>
+    </message>
+    <message>
+        <source>Connect for %1 …</source>
+        <extracomment>%1 is the display name of the account without a sign-in.</extracomment>
+        <translation>Für %1 verbinden …</translation>
+    </message>
+    <message>
+        <source>Every account of this NAS is already signed in.</source>
+        <translation>Jedes Konto dieser NAS ist schon angemeldet.</translation>
+    </message>
+    <message>
+        <source>Select a sign-in that is not connected first.</source>
+        <translation>Zuerst eine nicht verbundene Anmeldung auswählen.</translation>
+    </message>
+    <message>
+        <source>The Drive Client signs out in its own program.</source>
+        <translation>Der Drive Client wird in seinem eigenen Programm abgemeldet.</translation>
+    </message>
+    <message>
+        <source>Select a sign-in through a network share first.</source>
+        <translation>Zuerst eine Anmeldung über eine Netzwerkfreigabe auswählen.</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <extracomment>%1 is the server name, %2 the reason.</extracomment>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Connecting failed</source>
+        <translation>Verbinden fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>An unknown account</source>
+        <translation>Ein unbekanntes Konto</translation>
+    </message>
+    <message>
+        <source> %1 loses %2.</source>
+        <extracomment>%1 is an account name (or &quot;An unknown account&quot;), %2 its drive letters.</extracomment>
+        <translation> %1 verliert %2.</translation>
+    </message>
+    <message>
+        <source> %1 loses the sign-in.</source>
+        <translation> %1 verliert die Anmeldung.</translation>
+    </message>
+    <message>
+        <source>All connections through \\%1 are removed from Windows and not connected again at the next start. Files on the NAS stay unchanged.</source>
+        <extracomment>%1 is a server name.</extracomment>
+        <translation>Alle Verbindungen über \\%1 werden aus Windows entfernt und beim nächsten Start nicht wieder verbunden. Dateien auf der NAS bleiben unverändert.</translation>
+    </message>
+    <message>
+        <source> Affected: %1.</source>
+        <extracomment>%1 lists the affected drive letters.</extracomment>
+        <translation> Betroffen: %1.</translation>
+    </message>
+    <message>
+        <source>Sign out of Windows sign-in</source>
+        <translation>Windows-Anmeldung abmelden</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>Abmelden</translation>
+    </message>
+</context>
+<context>
+    <name>StorageControllerTexts</name>
+    <message>
+        <source>Save connection changes first.</source>
+        <translation>Verbindungsänderungen zuerst speichern.</translation>
+    </message>
+    <message>
+        <source>Choose the matching local Drive folder</source>
+        <translation>Passenden lokalen Drive-Ordner wählen</translation>
+    </message>
+    <message>
+        <source>Assignment selected. Save the settings to apply it.</source>
+        <translation>Zuordnung ausgewählt. Zum Übernehmen Einstellungen speichern.</translation>
+    </message>
+    <message>
+        <source>Save connection changes first. Shares apply to the saved connection.</source>
+        <translation>Verbindungsänderungen zuerst speichern. Freigaben gelten für die gespeicherte Verbindung.</translation>
+    </message>
+    <message>
+        <source>Could not read the Windows connections</source>
+        <translation>Windows-Verbindungen konnten nicht gelesen werden</translation>
+    </message>
+    <message>
+        <source>NAS query failed; assignments are kept.</source>
+        <translation>NAS-Abfrage fehlgeschlagen; Zuordnungen bleiben erhalten.</translation>
+    </message>
+    <message>
+        <source>Assignment not reachable or check cancelled.</source>
+        <translation>Zuordnung nicht erreichbar oder Prüfung abgebrochen.</translation>
+    </message>
+</context>
+<context>
+    <name>StorageLegendTexts</name>
+    <message>
+        <source>Icons in the result list</source>
+        <translation>Symbole in der Ergebnisliste</translation>
+    </message>
+    <message>
+        <source>Storage status</source>
+        <translation>Speicherstatus</translation>
+    </message>
+    <message>
+        <source>Filters, file information and icons use the same storage states. Origin and labels are separate metadata.</source>
+        <translation>Filter, Dateiinformationen und Symbole verwenden dieselben Speicherzustände. Herkunft und Kennzeichnungen sind separate Metadaten.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
+    <name>StorageMappingsTexts</name>
+    <message>
+        <source>Not checked</source>
+        <extracomment>Role of the status key in the &quot;Check status&quot; column (keys below, ``probe`` for a check result).</extracomment>
+        <translation>Nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>Noch nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Windows target checked</source>
+        <translation>Windows-Ziel geprüft</translation>
+    </message>
+    <message>
+        <source>Not assigned</source>
+        <translation>Nicht zugeordnet</translation>
+    </message>
+    <message>
+        <source>NAS query failed</source>
+        <translation>NAS-Abfrage fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Checking …</source>
+        <translation>Wird geprüft …</translation>
+    </message>
+    <message>
+        <source>Visibility not checked</source>
+        <translation>Sichtbarkeit nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Share no longer visible</source>
+        <translation>Freigabe nicht mehr sichtbar</translation>
+    </message>
+    <message>
+        <source>Newly detected</source>
+        <translation>Neu erkannt</translation>
+    </message>
+    <message>
+        <source>NAS query failed; existing assignments stay unchanged.</source>
+        <translation>NAS-Abfrage fehlgeschlagen; bestehende Zuordnungen bleiben erhalten.</translation>
+    </message>
+    <message>
+        <source>Shares and visible home subfolders read. Windows folders are assigned only after an explicit selection.</source>
+        <translation>Freigaben und sichtbare Home-Unterordner gelesen. Windows-Ordner werden erst nach ausdrücklicher Auswahl zugeordnet.</translation>
+    </message>
+    <message>
+        <source> Open more home folders through “Select NAS folder”.</source>
+        <translation> Weitere Home-Ordner über „NAS-Ordner auswählen“ öffnen.</translation>
+    </message>
+    <message>
+        <source> Home subfolders could not be read; shares stay selectable.</source>
+        <translation> Home-Unterordner konnten nicht gelesen werden; Freigaben bleiben auswählbar.</translation>
+    </message>
+    <message>
+        <source>Loaded share path; current visibility not confirmed</source>
+        <translation>Geladener Share-Pfad; aktuelle Sichtbarkeit nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>Drive could not be resolved to a UNC path yet. Check the Windows connection.</source>
+        <translation>Laufwerk konnte noch nicht in einen UNC-Pfad aufgelöst werden. Windows-Verbindung prüfen.</translation>
+    </message>
+    <message>
+        <source>Windows folders are assigned only when you select them. Without an assignment the app opens files over HTTPS.</source>
+        <translation>Windows-Ordner werden nur zugeordnet, wenn du sie auswählst. Ohne Zuordnung öffnet die App Dateien über HTTPS.</translation>
+    </message>
+    <message>
+        <source>Storage locations</source>
+        <translation>Speicherorte</translation>
+    </message>
+    <message>
+        <source>Defines how the app opens search results: through the Synology Drive folder on this PC or through a network share. You set up Windows connections to the NAS under “Network shares …”.</source>
+        <translation>Legt fest, wie die App Suchergebnisse öffnet: über den Ordner von Synology Drive auf diesem PC oder über eine Netzwerkfreigabe. Windows-Verbindungen zur NAS richtest du unter „Netzwerkfreigaben …“ ein.</translation>
+    </message>
+    <message>
+        <source>NAS folder</source>
+        <translation>NAS-Ordner</translation>
+    </message>
+    <message>
+        <source>Windows path</source>
+        <translation>Windows-Pfad</translation>
+    </message>
+    <message>
+        <source>Access type</source>
+        <translation>Zugriffsart</translation>
+    </message>
+    <message>
+        <source>Check status</source>
+        <translation>Prüfstatus</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Aktion</translation>
+    </message>
+    <message>
+        <source>Reading storage locations …</source>
+        <translation>Speicherorte werden gelesen …</translation>
+    </message>
+    <message>
+        <source>Add …</source>
+        <translation>Hinzufügen …</translation>
+    </message>
+    <message>
+        <source>Edit …</source>
+        <translation>Bearbeiten …</translation>
+    </message>
+    <message>
+        <source>Remove …</source>
+        <translation>Entfernen …</translation>
+    </message>
+    <message>
+        <source>Select a matching entry first or finish the running task.</source>
+        <translation>Zuerst einen passenden Eintrag auswählen oder den laufenden Auftrag beenden.</translation>
+    </message>
+    <message>
+        <source>Select an assignment first.</source>
+        <translation>Zuerst eine Zuordnung auswählen.</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation>Erneut prüfen</translation>
+    </message>
+    <message>
+        <source>Refresh NAS folders</source>
+        <translation>NAS-Ordner aktualisieren</translation>
+    </message>
+    <message>
+        <source>Set up network shares …</source>
+        <translation>Netzwerkfreigaben einrichten …</translation>
+    </message>
+    <message>
+        <source>Remove the assignment for %1? The files stay unchanged.</source>
+        <extracomment>%1 is a NAS folder such as /home/Drive.</extracomment>
+        <translation>Zuordnung für %1 entfernen? Die Dateien bleiben erhalten.</translation>
+    </message>
+    <message>
+        <source>Remove assignment</source>
+        <translation>Zuordnung entfernen</translation>
+    </message>
+    <message>
+        <source>Also remove from Windows</source>
+        <translation>Auch aus Windows entfernen</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Windows connection</source>
+        <translation>Windows-Verbindung</translation>
+    </message>
+    <message>
+        <source>via %1</source>
+        <extracomment>%1 is the assigned parent NAS folder.</extracomment>
+        <translation>über %1</translation>
+    </message>
+    <message>
+        <source>Reading storage locations for %1 …</source>
+        <extracomment>%1 is an account name.</extracomment>
+        <translation>Speicherorte werden für %1 gelesen …</translation>
+    </message>
+    <message>
+        <source>Explicitly select a Windows path first.</source>
+        <translation>Zuerst ausdrücklich einen Windows-Pfad auswählen.</translation>
+    </message>
+    <message>
+        <source>Checking the assignment in the background …</source>
+        <translation>Zuordnung wird im Hintergrund geprüft …</translation>
+    </message>
+    <message>
+        <source>Network share</source>
+        <translation>Netzwerkfreigabe</translation>
+    </message>
+    <message>
+        <source>Reading storage locations</source>
+        <translation>Speicherorte werden gelesen</translation>
+    </message>
+    <message>
+        <source>Shares</source>
+        <translation>Freigaben</translation>
+    </message>
+    <message>
+        <source>Home folders</source>
+        <translation>Home-Ordner</translation>
+    </message>
+    <message>
+        <source>Index</source>
+        <translation>Index</translation>
+    </message>
+    <message>
+        <source>Step %1 of 3: %2</source>
+        <extracomment>%1 is the current step, %2 the step name.</extracomment>
+        <translation>Schritt %1 von 3: %2</translation>
     </message>
 </context>
 <context>
@@ -15093,6 +16295,13 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Open</source>
         <translation>Öffnen</translation>
+    </message>
+</context>
+<context>
+    <name>TransportTexts</name>
+    <message>
+        <source>Enter an HTTPS DSM address without credentials, query or fragment.</source>
+        <translation>Eine HTTPS-DSM-Adresse ohne Anmeldedaten, Query oder Fragment eingeben.</translation>
     </message>
 </context>
 <context>
