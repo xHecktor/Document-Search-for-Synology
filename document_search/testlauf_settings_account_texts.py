@@ -822,14 +822,17 @@ def _connection_states(context):
             credentials.run()
             capture("legacy_cleanup", _Empty(), extra={**recorder.take(),
                                                        **{f"status.{number}": text for number, text in enumerate(shown, 1)}})
-        # NAS page without account management.
-        with _settings(context, config, "connection", controls=False) as (window, dialog):
+        # NAS page without account management. The sign-in overview shows the state of a system
+        # without the Windows credential store on every system: nothing reads the real store.
+        with _swap(credential_panel, "os", SimpleNamespace(name="posix")), \
+                _settings(context, config, "connection", controls=False) as (window, dialog):
             dialog.connection_timer.stop()
             credentials.queue.clear()
             capture("connection_without_accounts", _page(dialog, "connection"))
     # A single NAS: it cannot be removed.
     from .config.settings import Config
-    with _swap(credential_panel, "submit", credentials.submit):
+    with _swap(credential_panel, "submit", credentials.submit), \
+            _swap(credential_panel, "os", SimpleNamespace(name="posix")):
         with _settings(context, Config(dsm_url=NAS, username="synthetic"), "connection") as (window, dialog):
             dialog.connection_timer.stop()
             credentials.queue.clear()
