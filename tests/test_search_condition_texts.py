@@ -37,6 +37,35 @@ class SearchConditionTextTests(unittest.TestCase):
                                if reference.get(key) != observed.get(key)}
                 self.assertEqual(differences, {})
 
+    def test_snapshot_does_not_depend_on_the_date(self):
+        from datetime import date
+        from unittest.mock import patch
+
+        from document_search.search import criteria
+        from document_search.ui.kit import TextArea
+
+        def snapshot(today):
+            class Today(date):
+                @classmethod
+                def today(cls):
+                    return cls(today.year, today.month, today.day)
+
+            requests = []
+
+            def inspect(name, root):
+                if name == "criteria_technical":
+                    requests.extend(area.toPlainText() for area in root.findChildren(TextArea) if area.isVisible())
+
+            with patch.object(criteria, "date", Today), i18n.using_language(self.app, "de"):
+                return search_condition_texts(inspect=inspect), requests
+
+        first, first_requests = snapshot(date(2026, 3, 5))
+        second, second_requests = snapshot(date(2027, 8, 19))
+        # Relative ranges reach the request as different epoch seconds ...
+        self.assertNotEqual(first_requests, second_requests)
+        # ... and the snapshot, keys included, stays the same.
+        self.assertEqual(first, second)
+
     def test_snapshot_writes_no_failure_events(self):
         """Synthetic invalid input must not count as a surface error in a Testlauf step."""
         events = []

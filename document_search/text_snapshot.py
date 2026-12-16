@@ -66,8 +66,11 @@ def _merge(result, branches):
             result.update((key + suffix, value) for suffix, value in texts.items())
 
 
-def widget_texts(root, *, replacements=()):
+def widget_texts(root, *, replacements=(), clean=None):
     """Collect visible text by widget path, with explicit replacements for local paths.
+
+    ``clean`` takes each text after the replacements and returns it with further volatile
+    parts replaced; keys of same-named siblings are formed from the cleaned texts.
 
     Menu entries and combo choices are collected when their control is visible.
     Pass a separate popup as the root to capture its visible controls.
@@ -84,6 +87,8 @@ def widget_texts(root, *, replacements=()):
             value = value.replace(original, replacement)
         for pattern, replacement in _VOLATILE:
             value = pattern.sub(replacement, value)
+        if clean is not None:
+            value = clean(value)
         return value
 
     def add(result, key, value, **options):
