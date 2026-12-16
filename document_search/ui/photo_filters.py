@@ -1,12 +1,21 @@
 """Form fields shared by the NAS and local Photos filters."""
 
+from PySide6.QtCore import QObject
+
 from .kit import Choice, Form, TextField
+
+
+class PhotoFilterTexts(QObject):
+    pass
 
 
 def photo_filter_form(values, *, label_width, place_options=None):
     form = Form(label_width=label_width)
     fields = {}
-    for key, label in (('photo_tag', 'Tag'), ('photo_place', 'Ort'), ('photo_person', 'Person')):
+    #: Photo search fields: tag, place and person of a photo.
+    labels = (('photo_tag', PhotoFilterTexts.tr("Tag")), ('photo_place', PhotoFilterTexts.tr("Place")),
+              ('photo_person', PhotoFilterTexts.tr("Person")))
+    for key, label in labels:
         if key == 'photo_place' and place_options is not None:
             field = Choice(place_options, editable=True)
             field.lineEdit().setMaxLength(512)
@@ -22,9 +31,18 @@ def photo_filter_form(values, *, label_width, place_options=None):
 
 PHOTO_GROUPS = ('photo_places', 'photo_people', 'photo_concepts', 'photo_tags', 'photo_albums')
 CAPTURE = 'photo_capture'
-GROUP_LABELS = {'photo_places': 'Orte', 'photo_people': 'Personen', 'photo_concepts': 'Themen',
-                'photo_tags': 'Tags', 'photo_albums': 'Alben', CAPTURE: 'Aufnahme'}
-# Frühere Suchfelder; gespeicherte Werte werden in Kästchen übersetzt (Teil L2).
+
+
+def group_labels():
+    """Captions of the Photos groups in the interface language."""
+    return {'photo_places': PhotoFilterTexts.tr("Places"), 'photo_people': PhotoFilterTexts.tr("People"),
+            'photo_concepts': PhotoFilterTexts.tr("Topics"), 'photo_tags': PhotoFilterTexts.tr("Tags"),
+            'photo_albums': PhotoFilterTexts.tr("Albums"),
+            #: Photos group of the capture fields (camera, lens, date …).
+            CAPTURE: PhotoFilterTexts.tr("Capture")}
+
+
+# Earlier search fields; saved values are turned into check boxes (part L2).
 PHOTO_TERMS = (('photo_tag', 'photo_tags'), ('photo_place', 'photo_places'), ('photo_person', 'photo_people'))
 
 
@@ -61,13 +79,14 @@ def add_local_photos_section(panel, layout, settings=None):
     from .kit import CheckBox, Section
     from PySide6.QtCore import Qt
 
-    section = Section('Photos', flat=True, collapsible=True, expanded=False, summary_always=True)
+    #: Name of the Synology Photos section of the hit filters.
+    section = Section(PhotoFilterTexts.tr("Photos"), flat=True, collapsible=True, expanded=False, summary_always=True)
     section.summary_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
     if settings is not None:
         path = 'result_filters/photos/root/expanded'
         section.set_expanded(settings.value(path, False, type=bool))
         section.toggled.connect(lambda expanded: settings.setValue(path, expanded))
-    checkbox = CheckBox('Nur Treffer aus Synology Photos')
+    checkbox = CheckBox(PhotoFilterTexts.tr("Only hits from Synology Photos"))
     checkbox.toggled.connect(panel.notify)
     section.add(checkbox)
     panel.photo_facets = {}
@@ -106,7 +125,8 @@ def ensure_photo_groups(panel):
     groups = FacetChoices(expandable=True, tristate=True, group_rows=True)
     capture = FacetChoices(expandable=True, tristate=True, group_rows=True)
     section.add(groups)
-    groups.sync({}, order=(*PHOTO_GROUPS, CAPTURE), labels=GROUP_LABELS)
+    labels = group_labels()
+    groups.sync({}, order=(*PHOTO_GROUPS, CAPTURE), labels=labels)
     capture.sync({}, order=capture_fields(), labels=PHOTO_FACETS)
     groups.bodies[CAPTURE].layout().addWidget(capture)
     facets = {}
@@ -117,7 +137,7 @@ def ensure_photo_groups(panel):
             remember(row, key)
             if key == CAPTURE:
                 continue
-            label = PHOTO_FACETS.get(key, GROUP_LABELS.get(key, key))
+            label = PHOTO_FACETS.get(key, labels.get(key, key))
             choices = PhotoPlaceChoices() if key == 'photo_places' else FacetChoices(staged=True, search_label=label)
             choices.changed.connect(panel.notify)
             owner.bodies[key].layout().addWidget(choices)

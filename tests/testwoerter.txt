@@ -521,6 +521,7 @@ ausgewiesen
 ausgewählt
 ausgewählte
 ausgewählten
+ausgewähltes
 ausklappen
 auskoppeln
 auslesen
@@ -1978,6 +1979,7 @@ fortgesetzt
 fortlaufend
 fortschrittsbalken
 foto
+fotokarte
 fotos
 fotosuche
 fototreffer
@@ -2406,6 +2408,7 @@ grüße
 gswin
 guards
 guess
+guessed
 guidance
 guide
 guj
@@ -2533,6 +2536,7 @@ hindi
 hineinklicken
 hineinzoomen
 hing
+hinspringen
 hinter
 hintergrundaufgaben
 hintergrundauftrag
@@ -5542,6 +5546,7 @@ verarbeiten
 verarbeitet
 verarbeitete
 verarbeitung
+verb
 verbindet
 verbindungsfall
 verbindungsklasse

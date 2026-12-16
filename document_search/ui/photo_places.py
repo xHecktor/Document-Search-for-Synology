@@ -1,11 +1,15 @@
 """Expandable, counted address facets for loaded Photos results."""
-from PySide6.QtCore import QSignalBlocker, QTimer, Qt, Signal
+from PySide6.QtCore import QObject, QSignalBlocker, QTimer, Qt, Signal
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from ..photos.metadata import PLACE_SEPARATOR
 from .kit import CheckRow, TextField
 from .result_load_metrics import measure_load
 from .theme import set_margins
+
+
+class PhotoPlaceTexts(QObject):
+    pass
 
 
 class PhotoPlaceChoices(QWidget):
@@ -29,11 +33,11 @@ class PhotoPlaceChoices(QWidget):
         self._row_timer = QTimer(self)
         self._row_timer.setSingleShot(True)
         self._row_timer.timeout.connect(self.add_rows)
-        # Teil L2: Suchfeld ab mehr als acht Orten wie in FacetChoices.
-        self.search = TextField(placeholder='Orte durchsuchen')
+        # Part L2: search field from more than eight places, as in FacetChoices.
+        self.search = TextField(placeholder=PhotoPlaceTexts.tr("Search places"))
         self.search.setClearButtonEnabled(True)
         self.search.setMaxLength(200)
-        self.search.setAccessibleName('Orte durchsuchen')
+        self.search.setAccessibleName(PhotoPlaceTexts.tr("Search places"))
         self.search.textChanged.connect(lambda _text: self.update_rows())
         self.layout.addWidget(self.search)
         self.search.hide()

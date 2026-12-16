@@ -10,8 +10,31 @@ import sys
 import threading
 from pathlib import Path
 
+from PySide6.QtCore import QObject
+
 PID_TAKT_MS = 200
 KANAL_ZU = '\x04'  # vom Lesethread: Kanal geschlossen
+
+
+# Product name: the same in every language.
+PRODUCT = 'Document Search for Synology'
+
+
+class StartScreenTexts(QObject):
+    pass
+
+
+def step_text(key):
+    """Text of a step or text key of the channel (``startbild.TEXTE``) in the interface language."""
+    texts = {
+        'update': StartScreenTexts.tr("Loading update …"),
+        'laden': StartScreenTexts.tr("Loading program parts …"),
+        'einstellungen': StartScreenTexts.tr("Reading settings …"),
+        #: Start step when the settings of an earlier version are taken over.
+        'uebernehmen': StartScreenTexts.tr("Taking over settings …"),
+        'fenster': StartScreenTexts.tr("Building window …"),
+    }
+    return texts.get(key)
 
 
 def _lesen(signal):
@@ -58,8 +81,10 @@ class Startbild:
         self.beendet = False
         icon = QIcon(str(startbild.ROOT / 'Images' / 'app.png'))
         app.setWindowIcon(icon)
-        self.screen = StartScreen('Document Search for Synology', f'Version {version}', icon=icon,
-                                  steps=3, stall_after=startbild.STILLSTAND_S, hint=startbild.HINWEIS)
+        #: %1 version number.
+        self.screen = StartScreen(PRODUCT, StartScreenTexts.tr("Version %1").replace('%1', version),
+                                  icon=icon, steps=3, stall_after=startbild.STILLSTAND_S,
+                                  hint=StartScreenTexts.tr("Sign-in and checks continue in the background afterwards; you can search as soon as the window is open."))
         self.position()
         self.pid_timer = QTimer(self.screen)
         self.pid_timer.setInterval(PID_TAKT_MS)
@@ -106,13 +131,15 @@ class Startbild:
         elif command == 'version' and rest:
             known = self.zeiten.get('version', '')
             if known and known != rest:
-                self.screen.set_version(f'Version {rest} · neu installiert')
-                self.screen.set_hint(startbild.HINWEIS_UPDATE)
+                #: %1 version number after an update.
+                self.screen.set_version(StartScreenTexts.tr("Version %1 · newly installed").replace('%1', rest))
+                self.screen.set_hint(StartScreenTexts.tr("The first start after an update takes longer once."))
             else:
-                self.screen.set_version(f'Version {rest}')
+                self.screen.set_version(StartScreenTexts.tr("Version %1").replace('%1', rest))
         elif command == 'schritt':
             key, _, text = rest.partition(' ')
-            self.schritt(key, text or startbild.TEXTE.get(key, ''))
+            # A text key is shown in the interface language, any other text unchanged.
+            self.schritt(key, step_text(text or key) or text)
         elif command == 'lebt':
             self.screen.beat()
         elif command == 'fertig':

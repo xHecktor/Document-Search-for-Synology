@@ -1,8 +1,12 @@
 """Flat, independent availability choices; legacy local input expands on load."""
-from PySide6.QtCore import Qt, Signal, QSignalBlocker
+from PySide6.QtCore import QObject, Qt, Signal, QSignalBlocker
 from .facet_choices import FacetChoices
 from ..storage_status import availability_labels, AVAILABILITY_ICONS
 from .storage_icons import status_icon
+
+class AvailabilityTexts(QObject):
+    pass
+
 
 class AvailabilityChoices(FacetChoices):
     currentIndexChanged = Signal(int)
@@ -38,8 +42,7 @@ class AvailabilityChoices(FacetChoices):
                 if box.isChecked():
                     box.setCheckState(Qt.CheckState.PartiallyChecked if count else Qt.CheckState.Checked)
             box.setToolTip(
-                f'{count} Treffer haben ihren Status geändert und bleiben bis zur nächsten Suche sichtbar. '
-                'Klicken, um den Filter neu anzuwenden.' if count else labels[key]
+                AvailabilityTexts.tr("%n hit(s) changed their status and stay visible until the next search. Click to apply the filter again.", "", count) if count else labels[key]
             )
 
     def currentData(self):

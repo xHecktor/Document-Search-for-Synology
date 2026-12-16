@@ -529,7 +529,7 @@ def _photo_filter_states(capture):
 # ----- photo map and closing the main window --------------------------------------------------
 
 
-def _map_and_close_states(capture, own):
+def _map_and_close_states(capture, own, capture_values):
     from .config.settings import Config, SettingsStore
     from .testlauf_main_window_texts import SnapshotService, SnapshotToolCatalog, _wait_for
     from .ui import photo_map
@@ -562,6 +562,16 @@ def _map_and_close_states(capture, own):
                     capture("map_loading", window.tiles.photo_map)
                     raise OSError("synthetic")
 
+            # Texts of the map page (map.js), with sample numbers and a sample photo name.
+            samples = {"place_guessed": ("synthetic.jpg",), "group_guessed": (3, 12), "loading_total": (3, 12)}
+            texts = {}
+            for key, value in photo_map.web_texts().items():
+                if key == "lang":
+                    continue
+                for index, sample in enumerate(samples.get(key, (3,)), 1):
+                    value = value.replace(f"%{index}", str(sample))
+                texts[f"map.{key}"] = normalized(value)
+            capture_values("map_texts", texts)
             # Without WebView2 (every system but Windows): a notice instead of the map.
             with _swap(photo_map, "embedded_map_available", lambda: False):
                 window.set_result_view("map")
@@ -652,19 +662,21 @@ def _single_window_states(capture, own, directory):
         dialog = LicenseInformation(None, dictionary=dictionary)
         with _owned(own, dialog):
             dialog.show()
-            # The texts of license files are not part of the snapshot: show the tab the app writes itself.
+            # The texts of license files are not part of the snapshot: show the tabs the app writes itself,
+            # found by their contents in every language.
+            tabs = {}
             for index in range(dialog.tabs.count()):
-                if dialog.tabs.tabText(index).startswith("Ghostscript"):
-                    dialog.tabs.setCurrentIndex(index)
-            wait_ms(0)
-            capture(name, dialog)
-            if dictionary is not None:
-                for index in range(dialog.tabs.count()):
-                    title = dialog.tabs.tabText(index)
-                    if title.startswith(("WikDict", "LibreOffice")):
-                        dialog.tabs.setCurrentIndex(index)
-                        wait_ms(0)
-                        capture(f"{name}_{title.split()[0].lower()}", dialog)
+                content = dialog.tabs.widget(index).toPlainText()
+                if "ghostpdl-downloads" in content:
+                    tabs[name] = index
+                elif "wikdict.example" in content:
+                    tabs[f"{name}_wikdict"] = index
+                elif dictionary is not None and "de-CH" in dialog.tabs.tabText(index):
+                    tabs[f"{name}_libreoffice"] = index
+            for state, index in sorted(tabs.items()):
+                dialog.tabs.setCurrentIndex(index)
+                wait_ms(0)
+                capture(state, dialog)
             dialog.close()
         dialog.deleteLater()
 
@@ -723,7 +735,7 @@ def _single_window_states(capture, own, directory):
 
 
 def _start_screen_states(capture, own):
-    from . import __version__, startbild
+    from . import __version__
     from .ui.startbild_fenster import Startbild
 
     app = QApplication.instance()
@@ -751,7 +763,7 @@ def _start_screen_states(capture, own):
     screen.screen._now = lambda: 100.0
     with _owned(own, screen.screen):
         screen.screen.show()
-        screen.zeile(f"schritt einstellungen {startbild.TEXTE['uebernehmen']}")
+        screen.zeile("schritt einstellungen uebernehmen")
         capture("start_screen_migration", screen.screen)
         screen.screen.close()
     screen.screen.deleteLater()
@@ -795,7 +807,7 @@ def rest_b_texts(*, inspect=None, own=None):
         _photo_filter_states(capture)
         _single_window_states(capture, own, directory)
         _start_screen_states(capture, own)
-        _map_and_close_states(capture, own)
+        _map_and_close_states(capture, own, states.__setitem__)
         app.processEvents()
     return states
 
@@ -805,9 +817,9 @@ def rest_b_texts(*, inspect=None, own=None):
 _FIXTURE_TEXT = re.compile(
     r"(?:\[[a-z ]+\]|\\\\[\w.\\ -]+|[A-Z]:\\?[\w.\\ -]*|/[\w/ .-]+|[\w-]+\.(?:pdf|txt)|"
     r"nas(?:-alias)?\.example(?:\.invalid)?|wikdict\.example|synthetic|Synthetic|tester|Erika|Urlaub|"
-    r"Beispiel\w*|Muster\w*|Ordner|Document Search for Synology|CC BY-SA 4\.0|Synthetic license|"
+    r"Beispiel\w*|Muster\w*|Ordner|[\w-]+\.jpg|Document Search for Synology|CC BY-SA 4\.0|Synthetic license|"
     r"OpenThesaurus|WikDict|LibreOffice|Ghostscript|Hunspell|FrequencyWords|Photos|Synology|DSM|"
-    r"F\d+|Alt|Return|Enter|Escape|Space|Tab|"
+    r"F\d+|Alt|Return|Enter|Escape|Space|Tab|Down|\b[A-Z]\b|"
     r"https?://\S+|[\d\s/%,.:·—–×()\[\]+=-]+|→|➔|…|›)"
 )
 _BRACKETED = re.compile(r"\[[^\[\]]*\]")
@@ -817,6 +829,8 @@ def pseudo_defects(states):
     missing = {}
     for state, texts in states.items():
         for key, text in texts.items():
+            if "ScrollLeftButton" in key or "ScrollRightButton" in key:
+                continue  # Qt's own tab scroll buttons, translated by the Qt catalog
             remaining = text
             while _BRACKETED.search(remaining):
                 remaining = _BRACKETED.sub("", remaining)

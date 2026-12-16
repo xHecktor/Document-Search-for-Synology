@@ -305,6 +305,27 @@
     "root/Hint.text": "Trefferfilter zurücksetzen oder auf der Karte „Fotos ohne Ort“ wählen.",
     "root/QLabel.text": "Keine Treffer entsprechen den Trefferfiltern"
   },
+  "map_texts": {
+    "map.contact": "Kontakt für Kartenkacheln eintragen …",
+    "map.crop": "Nur Ausschnitt",
+    "map.empty": "Keine Fotos mit Ort für die aktuellen Trefferfilter",
+    "map.empty_without": "Keine Fotos mit Ort für die aktuellen Trefferfilter (3 ohne Ort)",
+    "map.fit": "Alle zeigen",
+    "map.follow": "Folgt Auswahl",
+    "map.group": "3 Fotos",
+    "map.group_guessed": "3 Fotos · davon 12 Ort vermutet",
+    "map.jump": "Hinspringen",
+    "map.loading": "Orte werden geladen · 3",
+    "map.loading_total": "Orte werden geladen · 3 von 12",
+    "map.map": "Karte der Fototreffer",
+    "map.menu": "Kartenmenü",
+    "map.no_place": "Ausgewähltes Foto hat keinen Ort",
+    "map.outside": "Ausgewähltes Foto liegt außerhalb",
+    "map.place_guessed": "synthetic.jpg · Ort vermutet",
+    "map.title": "Fotokarte",
+    "map.without_location": "Fotos ohne Ort ›",
+    "map.without_location_count": "3 Fotos ohne Ort ›"
+  },
   "map_unavailable": {
     "root/Hint.text": "Die Kartenansicht benötigt WebView2 unter Windows.",
     "root/Splitter/Table.column[Dateiname]": "Dateiname",

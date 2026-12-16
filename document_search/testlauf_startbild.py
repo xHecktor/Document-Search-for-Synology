@@ -22,6 +22,7 @@ from time import perf_counter, sleep
 
 from . import console_process, startbild
 from .testlauf_wait import wait_ms
+from .ui.startbild_fenster import step_text
 
 APP_READY_FIELDS = ('imports_ms', 'aufbau_ms', 'elapsed_ms', 'startbild')
 # Nicht mitkopieren: Protokolle, Zwischenspeicher, Browserprofile, Kartenkacheln, Updates.
@@ -219,7 +220,7 @@ def startbild_step(runner, step):
 
 def flow_case(runner, step):
     """Schritte aus main.py bis „fertig“; Bild A beim ersten Schritt; Schließen nach „fertig“."""
-    expected = step.get('schritte', [startbild.TEXTE[key] for key in ('laden', 'einstellungen', 'fenster')])
+    expected = step.get('schritte', [step_text(key) for key in ('laden', 'einstellungen', 'fenster')])
     limit = step.get('schliesst_bei_fertig_ms', 500)
     with _Folder() as folder:
         probe = Probe(folder)
@@ -306,10 +307,10 @@ def stall_case(runner, step):
         probe = Probe(folder)
         beat = None
         try:
-            probe.channel.senden(f'pid {os.getpid()}\nschritt laden {startbild.TEXTE["laden"]}\n')
+            probe.channel.senden(f'pid {os.getpid()}\nschritt laden\n')
             beat = _Takt(startbild.Kanal(os.dup(probe.channel.fd)))
             beat.start()
-            probe.until(lambda state: state['schritt'] == startbild.TEXTE['laden'], 10, 'Startbild ohne ersten Schritt.')
+            probe.until(lambda state: state['schritt'] == step_text('laden'), 10, 'Startbild ohne ersten Schritt.')
             wait_ms(1200)  # Hauptthread bewegt sich: Lebenszeichen gehen raus
             before = probe.ask()
             # Stillstand kurz vor dem nächsten Takt beginnen: der Takt sendet dann noch einmal „lebt“,
@@ -389,7 +390,7 @@ def update_case(runner, step):
     if getattr(sys, 'frozen', False):
         raise AssertionError('update_lang braucht den Bootstrap aus dem Checkout.')
     seconds = step.get('update_dauer_s', 20)
-    expected = step.get('schritte_beginnen_mit', [startbild.TEXTE['update'], startbild.TEXTE['laden']])
+    expected = step.get('schritte_beginnen_mit', [step_text('update'), step_text('laden')])
     environment = {key: value for key, value in os.environ.items()
                    if key not in (startbild.ENV_KANAL, startbild.ENV_PID, startbild.ENV_BOOTSTRAP_MS)}
     # Runde A, Punkt 5: ``main.py --startmessung`` meldet einen Absturz (``faulthandler``) und seine
@@ -434,7 +435,7 @@ def update_case(runner, step):
     states = [line for line in lines if isinstance(line, dict) and 'zaehler' in line]
     result = next((line for line in lines if isinstance(line, dict) and 'fertig_um' in line), {})
     stalled = [state for state in states if state.get('keine_rueckmeldung')]
-    update_states = [state for state in states if state.get('schritt') == startbild.TEXTE['update']]
+    update_states = [state for state in states if state.get('schritt') == step_text('update')]
     history = states[-1].get('schritte', []) if states else []
     setup = next((line['stellung'] for line in lines if isinstance(line, dict) and 'stellung' in line), {})
     # Runde Q-c3 (3): Exitcode, wie ihn der Bootstrap von main.py bekam (vor SystemExit, ungekürzt).

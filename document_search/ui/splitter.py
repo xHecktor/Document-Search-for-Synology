@@ -1,14 +1,18 @@
 """Splitters whose handles can be resized with Tab and arrow keys."""
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QSplitter, QSplitterHandle
+
+
+class SplitterTexts(QObject):
+    pass
 
 
 class KeyboardHandle(QSplitterHandle):
     def __init__(self, orientation, parent):
         super().__init__(orientation, parent)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setAccessibleName("Bereichsgröße ändern; Pfeiltasten verwenden")
+        self.setAccessibleName(SplitterTexts.tr("Resize area; use the arrow keys"))
 
     def keyPressEvent(self, event):
         horizontal = self.orientation() == Qt.Orientation.Horizontal

@@ -21,6 +21,8 @@ class PhotoMapService:
         self.capability = secrets.token_urlsafe(24)
         self.tiles = None
         self.thumbnail = None
+        # Translated texts of the page as a script (``PhotoMap.web_texts``); set in the GUI thread.
+        self.texts = b'window.photoMapTexts = {};'
         service = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -41,7 +43,10 @@ class PhotoMapService:
                 content_type = FILES.get(name)
                 data = None
                 max_age = None
-                if content_type:
+                if name == 'texts.js':
+                    data = service.texts
+                    content_type = 'text/javascript; charset=utf-8'
+                elif content_type:
                     try:
                         data = (ASSETS / name).read_bytes()
                     except OSError:

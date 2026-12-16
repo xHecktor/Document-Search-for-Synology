@@ -321,8 +321,8 @@ def main():
             pass
     error = None
     # Q-c 3: „Einstellungen übernehmen …“ nur, wenn die Übernahme alter Daten noch aussteht.
-    START.schritt('einstellungen', startbild.TEXTE[
-        'uebernehmen' if not args.demo and not (store.path.parent / 'migration-0360.json').exists() else 'einstellungen'])
+    START.schritt('einstellungen',
+                  'uebernehmen' if not args.demo and not (store.path.parent / 'migration-0360.json').exists() else None)
     if not args.demo:
         from document_search.data_migration import migrate
         try:

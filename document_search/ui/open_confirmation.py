@@ -1,8 +1,14 @@
 """One decision for network access and the space required by an app copy."""
+from PySide6.QtCore import QObject
+
 from .message_dialog import MessageDialog, StandardButton
 from ..formatting import file_size
 from ..preview.policy import exceeds, open_limit
 from ..transfers import duration_label
+
+
+class OpenConfirmationTexts(QObject):
+    pass
 
 
 def confirm_remote_open(window, hits, total_bytes, unknown_sizes=0, *, file_station=True,
@@ -19,11 +25,16 @@ def confirm_remote_open(window, hits, total_bytes, unknown_sizes=0, *, file_stat
     if not confirm_size and not full:
         return 'open'
 
-    name = hits[0].name if len(hits) == 1 else f'{len(hits)} gewählte Dateien'
-    size = file_size(total_bytes) if not unknown_sizes else (
-        f'{file_size(total_bytes)} bekannt, {unknown_sizes} Größen unbekannt'
-        if total_bytes else 'Größe unbekannt'
-    )
+    several = len(hits) != 1
+    name = hits[0].name if not several else OpenConfirmationTexts.tr("%n selected file(s)", "", len(hits))
+    if not unknown_sizes:
+        size = file_size(total_bytes)
+    elif total_bytes:
+        #: %1 known size; %n number of files of unknown size.
+        size = OpenConfirmationTexts.tr("%1 known, %n size(s) unknown", "", unknown_sizes).replace(
+            '%1', file_size(total_bytes))
+    else:
+        size = OpenConfirmationTexts.tr("Size unknown")
     manager = getattr(service, 'transfer_manager', None)
     seconds = []
     if manager and not unknown_sizes:
@@ -31,32 +42,44 @@ def confirm_remote_open(window, hits, total_bytes, unknown_sizes=0, *, file_stat
             seconds.append(manager.estimate('nas' if route == 'online' else route, amount))
     duration = ''
     if seconds and all(value is not None for value in seconds):
-        duration = ', ' + ('extern ' if not home else '') + duration_label(sum(seconds))
+        #: Appended to the question: %1 estimated duration.
+        duration = (OpenConfirmationTexts.tr(", %1", "duration") if home
+                    else OpenConfirmationTexts.tr(", external %1", "duration")).replace('%1', duration_label(sum(seconds)))
 
-    verb = 'muss' if len(hits) == 1 else 'müssen'
+    # %1 file name or number of files, %2 size, %3 the optional duration.
     if set(groups) == {'smb'}:
-        text = f'{name} ({size}) {verb} über die Netzwerkfreigabe gelesen werden{duration}.'
+        text = (OpenConfirmationTexts.tr("%1 (%2) must be read over the network share%3.", "several files") if several
+                else OpenConfirmationTexts.tr("%1 (%2) must be read over the network share%3."))
     else:
-        text = f'{name} ({size}) {verb} über das Netz geladen werden{duration}.'
+        text = (OpenConfirmationTexts.tr("%1 (%2) must be loaded over the network%3.", "several files") if several
+                else OpenConfirmationTexts.tr("%1 (%2) must be loaded over the network%3."))
+    text = text.replace('%1', name).replace('%2', size).replace('%3', duration)
     if full:
         if space.incoming is None:
-            text += '\nDie Dateigröße ist unbekannt. Bei Bedarf werden die am längsten nicht genutzten Dateien gelöscht.'
+            text += '\n' + OpenConfirmationTexts.tr(
+                "The file size is unknown. If needed, the least recently used files are deleted.")
         else:
-            text += (f'\nDer Zwischenspeicher ist voll ({file_size(space.used)} von {file_size(space.maximum)}). '
-                     f'Dafür werden die am längsten nicht genutzten Dateien gelöscht ({file_size(space.removable)}).')
+            #: %1 used, %2 maximum size of the app cache, %3 size of the files to delete.
+            text += '\n' + OpenConfirmationTexts.tr(
+                "The cache is full (%1 of %2). The least recently used files are deleted for it (%3).").replace(
+                '%1', file_size(space.used)).replace('%2', file_size(space.maximum)).replace(
+                '%3', file_size(space.removable))
     else:
-        text += ' Öffnen?'
+        text += ' ' + OpenConfirmationTexts.tr("Open?")
 
-    caption = ('Platz schaffen und laden' if full else 'Öffnen' if set(groups) == {'smb'}
-               else 'Herunterladen und öffnen')
+    caption = (OpenConfirmationTexts.tr("Make space and load") if full
+               else OpenConfirmationTexts.tr("Open") if set(groups) == {'smb'}
+               else OpenConfirmationTexts.tr("Download and open"))
     buttons = StandardButton.Yes | StandardButton.Cancel
     if file_station and confirm_size and not full and 'online' in groups:
         buttons |= StandardButton.No
-    title = ('Datei laden' if full else 'Datei öffnen?' if set(groups) == {'smb'}
-             else 'Herunterladen und öffnen?')
+    title = (OpenConfirmationTexts.tr("Load file") if full
+             else OpenConfirmationTexts.tr("Open file?") if set(groups) == {'smb'}
+             else OpenConfirmationTexts.tr("Download and open?"))
     dialog = MessageDialog(window, title, text, buttons, StandardButton.Cancel,
-                           captions={StandardButton.Yes: caption, StandardButton.No: 'In File Station zeigen',
-                                     StandardButton.Cancel: 'Abbrechen'})
+                           captions={StandardButton.Yes: caption,
+                                     StandardButton.No: OpenConfirmationTexts.tr("Show in File Station"),
+                                     StandardButton.Cancel: OpenConfirmationTexts.tr("Cancel")})
     dialog.open_request = dict(dateien=len(hits), bekannte_bytes=total_bytes,
                                unbekannte_groessen=unknown_sizes, grenzen_mb=limits,
                                grenze_mb=next(iter(limits.values()), None), zwischenspeicher_voll=full)

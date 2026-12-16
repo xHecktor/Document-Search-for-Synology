@@ -5,7 +5,7 @@ import math
 import os
 from threading import BoundedSemaphore, Event, Lock
 
-from PySide6.QtCore import QByteArray, QBuffer, QEvent, QIODevice, QItemSelection, QItemSelectionModel, QMetaObject, QObject, QPoint, QTimer, Qt, QUrl, Q_ARG, Slot
+from PySide6.QtCore import QByteArray, QBuffer, QEvent, QIODevice, QItemSelection, QItemSelectionModel, QLocale, QMetaObject, QObject, QPoint, QTimer, Qt, QUrl, Q_ARG, Slot
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from .. import diagnostics
@@ -17,6 +17,52 @@ from .kit import Hint, Splitter, web_css
 from .photo_map_web import ASSETS, PhotoMapService
 from .result_merging import projected_photo_rows
 from .workspace_window import WorkspaceDialog
+
+class PhotoMapTexts(QObject):
+    pass
+
+
+def web_texts():
+    """Texts of the map page in the interface language; the page replaces %1 and %2 (map.js)."""
+    return {
+        'lang': QLocale().name().split('_')[0] or 'en',
+        'title': PhotoMapTexts.tr("Photo map"),
+        'map': PhotoMapTexts.tr("Map of photo hits"),
+        #: Map button: fit the map to all photo points.
+        'fit': PhotoMapTexts.tr("Show all"),
+        #: Map toggle: the map follows the selected hit.
+        'follow': PhotoMapTexts.tr("Follows selection"),
+        #: Map toggle: the hit list shows only photos in the visible map area.
+        'crop': PhotoMapTexts.tr("Visible area only"),
+        'menu': PhotoMapTexts.tr("Map menu"),
+        'contact': PhotoMapTexts.tr("Enter contact for map tiles …"),
+        #: Map button: move the map to the selected photo.
+        'jump': PhotoMapTexts.tr("Jump there"),
+        'outside': PhotoMapTexts.tr("Selected photo is outside"),
+        'no_place': PhotoMapTexts.tr("Selected photo has no place"),
+        #: %1 number of loaded photos.
+        'loading': PhotoMapTexts.tr("Loading places · %1"),
+        #: %1 number of loaded photos, %2 total.
+        'loading_total': PhotoMapTexts.tr("Loading places · %1 of %2"),
+        'empty': PhotoMapTexts.tr("No photos with a place for the current hit filters"),
+        #: %1 number of photos without place.
+        'empty_without': PhotoMapTexts.tr("No photos with a place for the current hit filters (%1 without place)"),
+        'without_location': PhotoMapTexts.tr("Photos without place ›"),
+        #: %1 number of photos without place.
+        'without_location_count': PhotoMapTexts.tr("%1 photos without place ›"),
+        #: Marker title: %1 photo name.
+        'place_guessed': PhotoMapTexts.tr("%1 · place guessed"),
+        #: Marker title of a group: %1 number of photos.
+        'group': PhotoMapTexts.tr("%1 photos"),
+        #: Marker title of a group: %1 number of photos, %2 photos with a guessed place.
+        'group_guessed': PhotoMapTexts.tr("%1 photos · %2 of them place guessed"),
+    }
+
+
+def web_script(texts):
+    """``texts.js`` of the map page: the texts as a JSON object, safe inside a script element."""
+    return ('window.photoMapTexts = ' + json.dumps(texts).replace('</', '<\\/') + ';').encode('utf-8')
+
 
 # Runde K: Datei der Kartenansicht; Tests setzen unter Linux eine QML-Datei ohne WebView ein.
 MAP_QML = ASSETS / 'map.qml'
@@ -64,7 +110,7 @@ class DetachedMapWindow(WorkspaceDialog):
     def __init__(self, owner, photo_map):
         super().__init__(owner)
         self.photo_map = photo_map
-        self.setWindowTitle('Karte der Fototreffer')
+        self.setWindowTitle(PhotoMapTexts.tr("Map of photo hits"))
         self.resize(960, 650)
         geometry = owner.layout_settings.value('photo_map/geometry')
         if geometry:
@@ -118,8 +164,8 @@ class PhotoMap(QWidget):
         outer.addWidget(self.notice)
         self.splitter = Splitter(parent=self, key='photo_map/results', settings=window.layout_settings)
         from .kit import EmptyState
-        self.empty_list = EmptyState('Keine Treffer entsprechen den Trefferfiltern',
-                                     'Trefferfilter zurücksetzen oder auf der Karte „Fotos ohne Ort“ wählen.')
+        self.empty_list = EmptyState(PhotoMapTexts.tr("No hits match the hit filters"),
+                                     PhotoMapTexts.tr("Reset the hit filters or choose “Photos without place” on the map."))
         # hidden-adapter: Teil P8 – Hinweis über der Liste neben der Karte, sichtbar nur bei null Treffern.
         self.empty_list.setParent(self)
         self.empty_list.hide()
@@ -253,15 +299,15 @@ class PhotoMap(QWidget):
             return
         self.start_pending = False
         if not embedded_map_available():
-            self.notice.setText('Die Kartenansicht benötigt WebView2 unter Windows.')
+            self.notice.setText(PhotoMapTexts.tr("The map view needs WebView2 on Windows."))
             self.schedule()
             return
         try:
             from PySide6.QtQuick import QQuickView
         except ImportError:
-            self.notice.setText('WebView2 ist nicht verfügbar.')
+            self.notice.setText(PhotoMapTexts.tr("WebView2 is not available."))
             return
-        self.notice.setText('Karte wird geladen …')
+        self.notice.setText(PhotoMapTexts.tr("Loading map …"))
         self.load_timer.start(10_000)
         diagnostics.event('photo_map_load', state='starting')
         try:
@@ -269,6 +315,7 @@ class PhotoMap(QWidget):
         except OSError:
             self.load_failed('loopback')
             return
+        self.service.texts = web_script(web_texts())
         self.service.tiles = self.tiles()
         self.service.thumbnail = self.thumbnail
         self.bridge = MapBridge(self)
@@ -309,7 +356,7 @@ class PhotoMap(QWidget):
         self.load_timer.stop()
         if self.webview is not None:
             self.container.hide()
-        self.notice.setText('Die Kartenansicht konnte nicht geladen werden.')
+        self.notice.setText(PhotoMapTexts.tr("The map view could not be loaded."))
         self.notice.show()
         self.detach_pending = False
         diagnostics.event('photo_map_load', state=reason)
@@ -548,6 +595,7 @@ class PhotoMap(QWidget):
         elif key == 'labels' and isinstance(value, dict):
             # Testlauf (0460c): Texte von emptyLabel und loadingLabel.
             self.web_labels = {name: str(value.get(name) or '')[:200] for name in ('empty', 'loading')}
+            self.web_labels['empty_shown'] = value.get('empty_shown') is True
         elif key == 'events' and isinstance(value, list):
             for event in value:
                 if not isinstance(event, dict):
