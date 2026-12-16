@@ -37,7 +37,7 @@ def _executable(folder, name, answer):
         path.write_text(f"@echo {answer}\r\n", encoding="ascii")
     else:
         path = folder / name
-        path.write_text(f"#!/bin/sh\necho '{answer}'\n", encoding="ascii")
+        path.write_text("\n".join(("#!/bin/sh", f"echo '{answer}'", "")), encoding="ascii")
         path.chmod(path.stat().st_mode | stat.S_IXUSR)
     return path
 
@@ -135,9 +135,10 @@ def full_profile(layout_values=None):
         extensions = office / "share" / "extensions" / "dict-de"
         (extensions).mkdir(parents=True)
         (extensions / "de_DE_frami.aff").write_text("SET UTF-8\n", encoding="utf-8")
-        (extensions / "de_DE_frami.dic").write_text("1\nsynthetisch\n", encoding="utf-8")
-        (extensions / "th_de_DE_v2.dat").write_text("UTF-8\nsynthetisch|1\n-|künstlich\n", encoding="utf-8")
-        (extensions / "th_de_DE_v2.idx").write_text("UTF-8\n1\nsynthetisch|6\n", encoding="utf-8")
+        lines = {"de_DE_frami.dic": ("1", "synthetisch"), "th_de_DE_v2.dat": ("UTF-8", "synthetisch|1", "-|synthetic"),
+                 "th_de_DE_v2.idx": ("UTF-8", "1", "synthetisch|6")}
+        for name, rows in lines.items():
+            (extensions / name).write_text("\n".join((*rows, "")), encoding="utf-8")
         _sized(programs / "Tesseract-OCR" / "tesseract.exe", 1_048_576)
         # Work data of the application.
         data = local / "SynologyDocumentSearch"
