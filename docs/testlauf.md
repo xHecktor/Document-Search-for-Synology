@@ -2332,9 +2332,16 @@ eine eigene Seite des Kanals offen und fragt darüber den Zustand ab
 Die erste Zeile ist `{"pid": …}` mit der eigenen Prozessnummer (Runde
 Q-c1): Unter Windows startet `python.exe` der virtuellen Umgebung das echte
 Python als eigenen Prozess; der Testlauf vergleicht und beendet diesen.
+Der Kanal trägt Schlüssel (`schritt laden`, `schritt einstellungen uebernehmen`);
+das Startbild zeigt sie in seiner Oberflächensprache und Texte älterer Sender
+unverändert. Sein Zustand meldet neben den Texten (`schritte`) die Schlüssel
+(`schluessel`, `schluessel_verlauf`). Startbild und Testlauf können in
+verschiedenen Sprachen laufen; verglichen werden deshalb die Schlüssel. Die
+deutschen Schritttexte der Prüfpläne (`schritte`, `schritte_beginnen_mit`)
+übersetzt `testlauf_startbild.step_keys` in Schlüssel.
 
 - `startbild`, `fall: ablauf`: Schritte aus `main.py` wie vom Bootstrap
-  (Kanal per Umgebungsvariable). Prüft die Schritttexte `schritte` in
+  (Kanal per Umgebungsvariable). Prüft die Schritte `schritte` in
   Reihenfolge, 460 × 250 px, das Schließen höchstens
   `schliesst_bei_fertig_ms` nach „fertig“; `bild: true` legt Zustand A
   (`NN-startbild-a.png`, nur das Startbild) in den Bericht.
