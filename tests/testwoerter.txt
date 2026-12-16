@@ -1185,6 +1185,7 @@ dedicated
 dee
 deep
 defaultdirname
+defect
 defects
 defekt
 defekte
@@ -1289,6 +1290,7 @@ digitale
 dingue
 directions
 directly
+directwrite
 direkt
 disable
 disableshutdown
@@ -3232,6 +3234,7 @@ magahi
 magazin
 mai
 mail
+maintainer
 maintenance
 maithili
 major
@@ -3777,6 +3780,7 @@ obergrenze
 objekt
 objektiv
 objs
+observes
 obwohl
 occured
 occurred
@@ -4257,6 +4261,7 @@ reale
 realen
 reboot
 rec
+receives
 recently
 rechenleistung
 rechnen
@@ -5121,6 +5126,7 @@ teilweise
 teilzustand
 tel
 telefax
+tells
 telugu
 tempordner
 temporäre
@@ -5212,6 +5218,7 @@ thoroughly
 three
 through
 tibetisch
+ticked
 tierarzt
 tif
 tigrinya
@@ -5877,6 +5884,7 @@ werten
 wertet
 westfriesisch
 wherechip
+whether
 whose
 wichtig
 widerlegt
