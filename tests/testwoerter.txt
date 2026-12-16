@@ -1768,6 +1768,7 @@ exercises
 exist
 existiert
 expansions
+experimentally
 experimentell
 explaining
 explicitly
@@ -4560,6 +4561,7 @@ schritten
 schrittnummer
 schrittparameter
 schritts
+schritttext
 schritttexten
 schrittzustand
 schrumpfen
@@ -5094,6 +5096,7 @@ tabwidget
 tadschikisch
 tage
 tagen
+taking
 takt
 takte
 takten
@@ -5161,6 +5164,7 @@ testdatei
 testdateien
 testdateinamen
 testdaten
+tested
 testen
 tester
 testfeld
@@ -5273,6 +5277,7 @@ traineddata
 trans
 transferdauer
 transitions
+translates
 transparentem
 travel
 treffen
@@ -5483,6 +5488,7 @@ unterverteilung
 unterwegs
 unterüberschrift
 unterüberschriften
+untested
 untrusted
 unverbundener
 unverortete
