@@ -21,10 +21,10 @@ from tempfile import TemporaryDirectory
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-# Display scales of the process and the windows measured with each: 100 % with every window,
-# common laptop settings with the windows of the Hint finding (time limit of a test module).
+# Display scales of the process and the windows measured with each: 100 % with every window, 150 %
+# with the windows of the Hint finding (125 % gave the same 303 and 6 findings before the fix; one
+# scaled probe keeps the module well within its time limit).
 SCALES = {"1": ("hauptfenster", "filterleiste", "suchbedingungen"),
-          "1.25": ("filterleiste", "suchbedingungen"),
           "1.5": ("filterleiste", "suchbedingungen")}
 
 
