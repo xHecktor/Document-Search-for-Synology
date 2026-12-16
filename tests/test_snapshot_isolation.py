@@ -34,6 +34,7 @@ SNAPSHOTS = {
     "einstellungen": ("testlauf_settings_texts", "settings_texts", "measured_settings"),
     "einstellungen_konten": ("testlauf_settings_account_texts", "settings_account_texts", "measured_settings_accounts"),
     "ocr": ("testlauf_ocr_texts", "ocr_texts", "measured_ocr"),
+    "rest_b": ("testlauf_rest_b_texts", "rest_b_texts", "measured_rest_b"),
 }
 PSEUDO_DEFECTS = ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")
 

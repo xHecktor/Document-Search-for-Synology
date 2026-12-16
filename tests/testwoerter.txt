@@ -322,6 +322,7 @@ anonymized
 anonymous
 anordnung
 anpassen
+anpassmodus
 ans
 ansatz
 anschließend
@@ -353,6 +354,7 @@ anzeigename
 anzeigenamen
 anzeigetext
 anzeigt
+anzuwenden
 apache
 apfel
 appdata
@@ -1121,6 +1123,7 @@ dateiaktion
 dateiaktionen
 dateianfang
 dateianzahl
+dateiaufträge
 dateibezogene
 dateidienste
 dateiendung
@@ -1532,6 +1535,7 @@ einzelner
 einzelnes
 einzelprüfung
 einzelprüfungen
+einzelseitenmodus
 einzeltests
 einziger
 einzugrenzen
@@ -1976,6 +1980,7 @@ fortschrittsbalken
 foto
 fotos
 fotosuche
+fototreffer
 foundation
 fpdi
 fra
@@ -2179,6 +2184,7 @@ generiert
 generierte
 genug
 genutzt
+genutzten
 genügt
 geocoding
 geordnete
@@ -2191,6 +2197,7 @@ gepruefte
 geprüft
 geprüfte
 geprüften
+geprüfter
 geprüftes
 gequetscht
 gerade
@@ -2562,6 +2569,7 @@ hresult
 hrv
 https
 huelle
+huge
 huggingface
 human
 hun
@@ -3081,6 +3089,7 @@ layered
 layoutänderung
 lcnet
 leaf
+leaflet
 lease
 least
 leaves
@@ -3166,9 +3175,11 @@ lived
 lives
 lizenz
 lizenzdatei
+lizenzdateien
 lizenzen
 lizenzinformationen
 lizenztext
+lizenztexte
 lnk
 loadcommand
 loadinglabel
@@ -3747,6 +3758,7 @@ nvorhandene
 nwartet
 nwhile
 nwiderlegt
+nwikdict
 nwordline
 nzeile
 nzeitpunkt
@@ -3969,6 +3981,8 @@ pfeile
 pfeilmenü
 pfeiltasten
 pflicht
+photofilters
+photoplaces
 photosmap
 photovoltaikanlage
 phrasen
@@ -4483,6 +4497,7 @@ saving
 scans
 scant
 scenarios
+schaffen
 schalten
 schalter
 schaltet
@@ -4564,7 +4579,9 @@ scripted
 scrollable
 scrollbarer
 scrollbars
+scrollleftbutton
 scrollrichtung
+scrollrightbutton
 scrollt
 sdaten
 sdevice
@@ -6122,6 +6139,7 @@ zugesagtes
 zugriff
 zugriffsprüfung
 zugriffsrechte
+zugriffsweg
 zugänge
 zugänglichen
 zulassen
@@ -6143,6 +6161,7 @@ zurückgesetzt
 zurückgestellt
 zurücknehmen
 zurücksetzen
+zurückübertragen
 zusaetzlicher
 zusammen
 zusammenfassen
