@@ -2,6 +2,6 @@
 # List test modules here, one or more per line (file names or patterns such as test_ocr*).
 # Diagnosis only; empty this file again before the pull request is ready for review.
 test_snapshot_desktop
-test_snapshot_isolation
+test_snapshot_isolation*
 test_i18n
 test_*_texts

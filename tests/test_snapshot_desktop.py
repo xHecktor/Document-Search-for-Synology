@@ -21,18 +21,21 @@ from tempfile import TemporaryDirectory
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-# The display scale of the process (one probe fits the time limit of a test module).
-SCALES = ("1",)
+# Display scales of the process and the windows measured with each: 100 % with every window,
+# common laptop settings with the windows of the Hint finding (time limit of a test module).
+SCALES = {"1": ("hauptfenster", "filterleiste", "suchbedingungen"),
+          "1.25": ("filterleiste", "suchbedingungen"),
+          "1.5": ("filterleiste", "suchbedingungen")}
 
 
-def run_probe(scale, directory):
+def run_probe(scale, windows, directory):
     report = Path(directory) / f"report-{scale}.json"
     environment = dict(os.environ, QT_QPA_PLATFORM="windows", QT_SCALE_FACTOR=scale, PYTHONIOENCODING="utf-8")
     # The fonts of the offscreen runs are not needed; the windows plugin asks the system.
     environment.pop("QT_QPA_FONTDIR", None)
-    completed = subprocess.run([sys.executable, "-m", "tests.snapshot_desktop_probe", str(report)],
+    completed = subprocess.run([sys.executable, "-m", "tests.snapshot_desktop_probe", str(report), *windows],
                                cwd=ROOT, env=environment, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", timeout=270)
+                               encoding="utf-8", errors="replace", timeout=150)
     if completed.returncode or not report.is_file():
         raise AssertionError(f"probe ended with {completed.returncode}:\n{completed.stderr[-3000:]}")
     return json.loads(report.read_text(encoding="utf-8"))
@@ -64,9 +67,9 @@ class DesktopSnapshotTests(unittest.TestCase):
 
     def test_snapshots_in_a_used_application_on_the_windows_desktop(self):
         with TemporaryDirectory() as directory:
-            for scale in SCALES:
+            for scale, windows in SCALES.items():
                 with self.subTest(scale=scale):
-                    report = run_probe(scale, directory)
+                    report = run_probe(scale, windows, directory)
                     found = findings(report)
                     print(json.dumps(dict(platform=report["platform"], region=report["region"], scale=scale,
                                           findings=found), ensure_ascii=False, indent=1), flush=True)

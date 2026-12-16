@@ -9,7 +9,8 @@ stand-in of the Testlauf runner that observes every task like ``Testlauf`` does.
 Then it captures the German snapshots ("textvergleich") and measures the pseudo
 language ("sprachpruefung") of the named windows and writes one JSON report:
 differences from the reference, pseudo defects with their text geometry, and the
-task errors the runner stand-in received. Every value is invented.
+task errors the runner stand-in received. Like the Testlauf step, every snapshot
+runs in a slot of a running event loop. Every value is invented.
 """
 
 import json
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from PySide6.QtCore import QLocale, QObject, QRect, QSettings  # noqa: E402
+from PySide6.QtCore import QEventLoop, QLocale, QObject, QRect, QSettings, QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 # Windows of the Testlauf step: module, capture function, pseudo measurement.
@@ -53,12 +54,36 @@ class RunnerStandIn(QObject):
                     oberflaechenfehler=list(self.report.data.get("oberflaechenfehler", [])))
 
 
-def _bind_runner_slots():
+def bind_runner_slots():
     """The stand-in uses the real slots of ``Testlauf``, so it receives what the runner receives."""
     from document_search.testlauf import Testlauf
 
     for name in ("observe_task", "task_exception", "task_failed", "task_completed"):
         setattr(RunnerStandIn, name, getattr(Testlauf, name))
+
+
+def in_running_loop(function, *args, **kwargs):
+    """Call ``function`` from a slot of a running event loop, as the Testlauf runs its steps.
+
+    Objects released with ``deleteLater()`` inside that slot are only deleted when the slot returns;
+    the wait loops of a snapshot do not delete them (Qt deletes at the loop level of the call).
+    """
+    loop = QEventLoop()
+    result = {}
+
+    def run():
+        try:
+            result["value"] = function(*args, **kwargs)
+        except BaseException as error:  # handed to the caller below
+            result["error"] = error
+        finally:
+            loop.quit()
+
+    QTimer.singleShot(0, run)
+    loop.exec()
+    if "error" in result:
+        raise result["error"]
+    return result["value"]
 
 
 def used_application(folder):
@@ -91,7 +116,8 @@ def used_application(folder):
     window.chip_bar.open_picker()
     wait_ms(50)
     window.chip_bar.field_menu.hide()
-    wait_ms(200)
+    # The load report of the search goes out after a quiet second (search_load.QUIET_S).
+    wait_ms(1300)
     return window
 
 
@@ -119,23 +145,26 @@ def measure(windows=tuple(SNAPSHOTS), *, region=REGION, used=True):
     apply_application_style(app)
     if region:
         QLocale.setDefault(QLocale(region))
-    _bind_runner_slots()
-    runner = RunnerStandIn()
+    bind_runner_slots()
     report = dict(platform=app.platformName(), region=QLocale().name(), scale=os.environ.get("QT_SCALE_FACTOR", "1"),
                   windows={})
     with TemporaryDirectory() as directory:
         window = used_application(Path(directory)) if used else None
-        TASK_EVENTS.created.connect(runner.observe_task)
         try:
             for name in windows:
                 module_name, capture_name, measure_name = SNAPSHOTS[name]
                 module = import_module(f"document_search.{module_name}")
+                # A fresh runner per window: the runner wires each task identifier once, and the small
+                # identifiers of snapshot windows repeat from one snapshot to the next.
+                runner = RunnerStandIn()
+                TASK_EVENTS.created.connect(runner.observe_task)
                 before = runner.errors()
                 with i18n.using_language(app, "de"):
-                    actual = getattr(module, capture_name)()
+                    actual = in_running_loop(getattr(module, capture_name))
                 with i18n.using_language(app, "pseudo"):
-                    pseudo = getattr(module, measure_name)()
+                    pseudo = in_running_loop(getattr(module, measure_name))
                 wait_ms(300)
+                TASK_EVENTS.created.disconnect(runner.observe_task)
                 after = runner.errors()
                 report["windows"][name] = dict(
                     textvergleich=_differences(module.german_reference(), actual),
@@ -145,7 +174,6 @@ def measure(windows=tuple(SNAPSHOTS), *, region=REGION, used=True):
                     oberflaechenfehler=after["oberflaechenfehler"][len(before["oberflaechenfehler"]):],
                 )
         finally:
-            TASK_EVENTS.created.disconnect(runner.observe_task)
             if window is not None:
                 window.close()
                 wait_ms(200)
@@ -156,7 +184,7 @@ def measure(windows=tuple(SNAPSHOTS), *, region=REGION, used=True):
 
 def main(argv):
     target = Path(argv[1])
-    windows = tuple(argv[2:]) or ("filterleiste", "suchbedingungen", "hauptfenster")
+    windows = tuple(argv[2:]) or ("hauptfenster", "filterleiste", "suchbedingungen")
     QApplication.instance() or QApplication([])
     report = measure(windows)
     target.write_text(json.dumps(report, ensure_ascii=False, indent=1, default=str), encoding="utf-8")

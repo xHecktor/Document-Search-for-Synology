@@ -188,6 +188,9 @@ class ChipBar(QWidget):
         markers = markers or {}
         for chip in self.chips:
             self.area_layout.removeWidget(chip)
+            # Hidden at once: inside a nested event loop (a modal window, the Testlauf step) the
+            # deferred deletion waits until that loop ends, and the removed chip stayed visible.
+            chip.hide()
             chip.deleteLater()
         self.chips = []
         present = {i.index for i in items if i.key == "criterion"}

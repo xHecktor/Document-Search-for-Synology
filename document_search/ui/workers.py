@@ -9,7 +9,16 @@ from .. import external
 
 
 class TaskEvents(QObject):
+    """Announces every new task, e.g. to the Testlauf runner that records task errors.
+
+    While ``unobserved`` is above zero (a text snapshot runs, see ``snapshot_isolation``), new tasks are
+    marked ``observed = False`` and not announced: their errors belong to invented windows.
+    """
     created = Signal(object)
+
+    def __init__(self):
+        super().__init__()
+        self.unobserved = 0
 
 
 TASK_EVENTS = TaskEvents()
@@ -52,7 +61,9 @@ class Task(QRunnable):
         self.external_permission = external.capture_permission()
         from .latency import track_task
         track_task(self)
-        TASK_EVENTS.created.emit(self)
+        self.observed = not TASK_EVENTS.unobserved
+        if self.observed:
+            TASK_EVENTS.created.emit(self)
 
     def run(self):
         context = REQUEST.set(self.identifier)

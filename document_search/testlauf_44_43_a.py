@@ -132,6 +132,29 @@ def measure_dialog(dialog, *, include_geometry=False):
     return result
 
 
+def _geometry(root):
+    return [(widget.x(), widget.y(), widget.width(), widget.height())
+            for widget in root.findChildren(QWidget) if widget.isVisibleTo(root)]
+
+
+def settle_layout(root, *, step_ms=25, limit_ms=1000):
+    """Wait until the geometry of ``root`` and its children no longer changes.
+
+    Collapsible sections, wrapped rows and scroll bodies settle in several queued layout
+    passes; a fixed wait measured them half laid out under load (labels 13 px high).
+    """
+    wait_ms(step_ms)
+    before = _geometry(root)
+    waited = step_ms
+    while waited < limit_ms:
+        wait_ms(step_ms)
+        waited += step_ms
+        after = _geometry(root)
+        if after == before:
+            return
+        before = after
+
+
 def measure_snapshot(capture, pseudo_defects):
     clipped = []
     geometry = {}
@@ -141,7 +164,7 @@ def measure_snapshot(capture, pseudo_defects):
     def inspect(state, root):
         nonlocal scroll_content
         # Widget creation, font matching and the metadata reflow use queued layout events.
-        wait_ms(25)
+        settle_layout(root)
         result = measure_dialog(root, include_geometry=True)
         geometry.update((f"{state}/{key}", value) for key, value in result["text_geometrie"].items())
         clipped.extend(f"{state}/{key}" for key in result["abgeschnitten_ohne_tooltip"])
@@ -205,6 +228,10 @@ def window_step(runner, step):
                 result = measure(**owned)
             else:
                 actual = capture(**owned)
+        # Tasks of the running window that started during the snapshot were not announced (isolated());
+        # the stand-in runners of the tests observe no tasks.
+        if hasattr(runner, "wire_tasks"):
+            runner.wire_tasks()
         runner.extra.update(fenster=name, sprache="pseudo" if pseudo else "de")
         if pseudo:
             runner.extra.update(result)

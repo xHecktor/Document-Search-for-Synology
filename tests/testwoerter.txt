@@ -2425,6 +2425,7 @@ haeuser
 haitianisch
 halbfett
 halbfette
+half
 hallo
 halt
 halten
@@ -3033,6 +3034,7 @@ laed
 laedt
 laender
 lager
+laid
 land
 landet
 lange
@@ -3191,6 +3193,7 @@ lokalem
 lokalen
 lokaler
 longer
+loops
 loslassen
 lossily
 lost
@@ -3928,6 +3931,7 @@ passende
 passendem
 passenden
 passender
+passes
 passphrase
 passt
 passwd
@@ -4736,6 +4740,7 @@ software
 sohn
 solange
 soll
+something
 sommer
 sommerreifen
 sommerurlaub
@@ -5922,6 +5927,7 @@ winterrifen
 wir
 wirbelquast
 wird
+wires
 wiring
 wirklich
 wirksam
