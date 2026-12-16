@@ -2248,7 +2248,9 @@ leerer und gefüllter Fehlerliste samt geteiltem Bericht und ein ungültiger Wer
 mit Meldung. Titel und Dateifilter der Dateidialoge stehen unter `filedialogs`,
 Meldungsfenster unter `dialog`. Hintergrundaufträge laufen ohne Thread mit
 erfundenen Antworten, Zeitgeber sind angehalten, Prozessor, Arbeitsspeicher,
-Browser und Uhrzeit fest. Die Seiten Konten und Speicherorte sowie NAS-Liste und
+Browser und Uhrzeit fest. Zahlen stehen im C-Gebietsschema, Pfade ungekürzt mit
+`/`, die Hunspell-Zeile der Wörterbücher (mitgeliefert unter Windows, System unter
+Linux) fehlt im Abzug; so gilt die Referenz auf jedem System. Die Seiten Konten und Speicherorte sowie NAS-Liste und
 Anmeldung der Verbindungsseite gehören zu einem anderen Teil (D2a) und erscheinen
 nur als Navigationseintrag. Kein Programm, kein Netz und keine NAS werden
 erreicht, synthetische Fehler erreichen das Diagnoseprotokoll nicht. Modale
