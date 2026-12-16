@@ -16028,6 +16028,14 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
 <context>
     <name>ThemeTexts</name>
     <message>
+        <source>Reset column widths</source>
+        <translation>Spaltenbreiten zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Step %1</source>
+        <translation>Schritt %1</translation>
+    </message>
+    <message>
         <source>Check not possible</source>
         <translation>Prüfung nicht möglich</translation>
     </message>

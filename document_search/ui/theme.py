@@ -435,7 +435,7 @@ class StepCardHeader(QWidget):
                 painter=QPainter(badge);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
                 painter.setPen(Qt.PenStyle.NoPen);painter.setBrush(color(badge,'selection_line'));painter.drawEllipse(badge.rect())
                 painter.setPen(QColor('white'));painter.drawText(badge.rect(),Qt.AlignmentFlag.AlignCenter,str(number))
-        badge=Number(self);badge.setFixedSize(24,24);badge.setAccessibleName(f'Schritt {number}');row.addWidget(badge,0,Qt.AlignmentFlag.AlignTop)
+        badge=Number(self);badge.setFixedSize(24,24);badge.setAccessibleName(ThemeTexts.tr('Step %1').replace('%1',str(number)));row.addWidget(badge,0,Qt.AlignmentFlag.AlignTop)
         labels=QVBoxLayout();labels.setSpacing(2);self.title=QLabel(title);relative_font(self.title,bold=True);labels.addWidget(self.title)
         self.subtitle=Hint(subtitle);labels.addWidget(self.subtitle);row.addLayout(labels,1)
 
@@ -597,7 +597,7 @@ def table_header_actions(table,*,fill):
     if table.property('ownHeaderMenu') or header.contextMenuPolicy()==Qt.ContextMenuPolicy.CustomContextMenu:return
     header.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
     def menu(position):
-        popup=QMenu(table);popup.addAction('Spaltenbreiten zurücksetzen',reset);popup.exec(header.mapToGlobal(position))
+        popup=QMenu(table);popup.addAction(ThemeTexts.tr('Reset column widths'),reset);popup.exec(header.mapToGlobal(position))
     header.customContextMenuRequested.connect(menu)
 
 

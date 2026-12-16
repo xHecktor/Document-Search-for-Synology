@@ -9,6 +9,7 @@ repository; its history is not published.
 - Views that still read the layout store of earlier versions (registry under Windows) get it from `ui/layout_store.py`; the search-condition snapshot no longer reads or changes the real store.
 - The synthetic search error of the main-window snapshot stays out of the real diagnostics until the snapshot window is closed; a follow-up fetch could report it in the next Testlauf step.
 - The consent and About dialogs of the Testlauf window step have capture functions (`consent_texts`, `about_texts`) like the other snapshots.
+- `ui/theme.py`: the step badge name and the column-width menu use English source texts with the German catalog (guard list 68 → 66).
 - `tests/test_snapshot_isolation.py` captures every snapshot with an empty and an invented full profile (`tests/snapshot_profile.py`).
 
 ## 0.46.8 (not released yet)
