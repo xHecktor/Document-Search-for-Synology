@@ -196,12 +196,16 @@ def search_condition_texts(*, inspect=None, own=None):
         app.setFont(previous_font)
     # Ranges relative to today ("last 30 days") reach the request as epoch seconds that move
     # with the date; the snapshot keeps them as a placeholder, like dates in visible texts.
-    return {state: {key: _EPOCH.sub("[epoch]", text) if text.startswith("{") else text
-                    for key, text in texts.items()}
+    return {state: {key: _without_epochs(text) for key, text in texts.items()}
             for state, texts in states.items()}
 
 
 _EPOCH = re.compile(r"\b1\d{9}\b")
+
+
+def _without_epochs(text):
+    """Epoch seconds in a request (JSON) as a placeholder; keys are formed from this text too."""
+    return _EPOCH.sub("[epoch]", text) if text.startswith("{") else text
 
 
 def _capture(states, folder, inspect, own):
@@ -216,7 +220,7 @@ def _capture(states, folder, inspect, own):
         wait_ms(25)
         if inspect is not None:
             inspect(name, root)
-        texts = widget_texts(root, replacements=replacements)
+        texts = widget_texts(root, replacements=replacements, clean=_without_epochs)
         if not fields:
             texts = {key: value for key, value in texts.items() if "/SearchableChoice.choice[" not in key}
         _cells(root, texts, replacements)
