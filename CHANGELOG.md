@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.10 (not released yet)
+
+- (in progress)
+
 ## 0.46.9 (not released yet)
 
 - Text snapshots of the test run no longer depend on the computer or the user profile: they run in the shared frame `isolated()` (`document_search/snapshot_isolation.py`) with empty profile folders, an empty program search path, unreadable program folders and invented Windows program paths, empty layout stores, no network or registry and a temporary diagnosis log. Before, a used Windows profile added saved layout values, the size of a real LibreOffice installation and its dictionaries to the snapshots.
