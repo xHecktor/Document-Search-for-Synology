@@ -9,7 +9,7 @@ import tempfile
 import threading
 
 from . import __version__
-from .tool_states import check_value
+from .tool_states import check_value, state_key
 
 
 def file_stamp(path):
@@ -133,7 +133,7 @@ class ProofStore:
         info=self.latest().get(key)
         if info is not None:
             from .config.settings import Config
-            self.remember(replace(info,functional=False,status='Fehler',message=reason,ready_languages=()),Config())
+            self.remember(replace(info,functional=False,**state_key('error'),message=reason,ready_languages=()),Config())
 
 
 def type_hint():

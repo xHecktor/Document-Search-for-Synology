@@ -18,7 +18,8 @@ from ..errors import (
     UserCancelled,
 )
 from ..search.criteria import FIELDS, encode
-from .catalog import ALLOWED, methods
+from .catalog import (ALLOWED, DOCUMENTED_TESTED, EXPERIMENTALLY_CONFIRMED, METHOD_FAILED, NOT_SUPPORTED,
+                      methods)
 from .privacy import API_NAME, CGI_PATH
 from .transport import ObservedTransport
 
@@ -989,21 +990,12 @@ class DiagnosticRunner:
                         record["method"],
                     ):
                         method["status"] = (
-                            (
-                                "Dokumentiert und getestet"
-                                if ALLOWED[(method["api"], method["method"])].documented
-                                else "Experimentell bestätigt"
-                            )
+                            (DOCUMENTED_TESTED if ALLOWED[(method["api"], method["method"])].documented
+                             else EXPERIMENTALLY_CONFIRMED)
                             if accepted
-                            else (
-                                "Nicht unterstützt"
-                                if record.get("dsm_code") in (102, 103, 104)
-                                else "Fehlgeschlagen"
-                            )
+                            else NOT_SUPPORTED if record.get("dsm_code") in (102, 103, 104) else METHOD_FAILED
                         )
-                        method["evidence"] = (
-                            "Aufruf akzeptiert; Filterwirksamkeit siehe einzelnen Test"
-                        )
+                        method["evidence"] = "Call accepted; filter effect: see the single test"
             self.progress(index + 1, len(selected), key, status)
             if self.wire.stop_reason:
                 break

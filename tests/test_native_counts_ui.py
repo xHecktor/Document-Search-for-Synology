@@ -339,7 +339,7 @@ class NativeCountUiTests(unittest.TestCase):
         self.assertIn("unknown", self.window.total.text())
         self.assertNotIn("1.527", self.window.total.text())
         self.assertNotIn("unvollständig", self.window.total.text())
-        self.assertEqual(self.service.sessions().state, 'Verbunden')
+        self.assertEqual(self.service.sessions().state, 'connected')
 
     def test_pending_count_does_not_block_pagination_or_independent_search(
         self,
@@ -367,11 +367,11 @@ class NativeCountUiTests(unittest.TestCase):
         # Simulate a successful already-in-flight request from another consumer.
         result = self.service.search("first", "all", 2, threading.Event())
         self.assertEqual(result.page.total, 5267)
-        self.assertEqual(self.service.sessions().state, 'Verbunden')
+        self.assertEqual(self.service.sessions().state, 'connected')
         self.backend.release.set()
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
         self.assertEqual(self.window.model.rowCount(), 2)
-        self.assertEqual(self.service.sessions().state, 'Verbunden')
+        self.assertEqual(self.service.sessions().state, 'connected')
         self.assertIn("Zeitüberschreitung", self.window.result_status.extra)
 
     def test_one_empty_page_does_not_cut_off_later_hits(self):

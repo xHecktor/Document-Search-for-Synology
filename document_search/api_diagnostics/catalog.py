@@ -39,13 +39,17 @@ READ_METHODS = (
     Method("SYNO.Core.Package", "list", 0, CORE_SOURCE + "core_package.py"),
 )
 ALLOWED = {(m.api, m.method): m for m in READ_METHODS}
+# Method states of the developer report (``runner`` sets the tested states).
+DOCUMENTED_UNTESTED, DERIVED_FROM_CODE = "documented_untested", "derived_from_code"
+DOCUMENTED_TESTED, EXPERIMENTALLY_CONFIRMED = "documented_tested", "experimentally_confirmed"
+NOT_SUPPORTED, METHOD_FAILED = "not_supported", "failed"
 AUTH_METHODS = [
     dict(
         api="SYNO.API.Auth",
         method=name,
         version=6,
         source=AUTH_DOC,
-        status="Dokumentiert, nicht getestet",
+        status=DOCUMENTED_UNTESTED,
         mode="separate_auth_confirmation",
     )
     for name in ("login", "logout")
@@ -59,11 +63,7 @@ def methods():
             method=m.method,
             version=m.version,
             source=m.source,
-            status=(
-                "Dokumentiert, nicht getestet"
-                if m.documented
-                else "Aus Programmcode abgeleitet"
-            ),
+            status=DOCUMENTED_UNTESTED if m.documented else DERIVED_FROM_CODE,
             mode="read_only",
         )
         for m in READ_METHODS

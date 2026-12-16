@@ -186,7 +186,7 @@ class CredentialPanel(QWidget):
                 text=CredentialPanelTexts.tr("none")
                 manager=self.owner.service.sessions() if self.owner and hasattr(getattr(self.owner,'service',None),'sessions') else None
                 # The session layer reports its state as the German wire value (see ui.main.connection).
-                if active and manager and manager.state=='Verbunden':
+                if active and manager and manager.state=='connected':
                     text=confirmed_session_text(manager)
             self.states[kind].setText(text)
             set_enabled(button,native and self.active is None and active,

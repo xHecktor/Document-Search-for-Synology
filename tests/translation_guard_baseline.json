@@ -1,14 +1,1 @@
-{
-  "document_search/api_diagnostics/browser_observation.py": 2,
-  "document_search/api_diagnostics/catalog.py": 3,
-  "document_search/api_diagnostics/filter_validation.py": 2,
-  "document_search/api_diagnostics/probe_catalog.py": 2,
-  "document_search/api_diagnostics/reference_package.py": 2,
-  "document_search/api_diagnostics/reports.py": 4,
-  "document_search/api_diagnostics/testpackage.py": 5,
-  "document_search/drive/inventory.py": 6,
-  "document_search/search_benchmark.py": 1,
-  "document_search/self_test.py": 1,
-  "document_search/tool_proofs.py": 1,
-  "main.py": 2
-}
+{}

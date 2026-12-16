@@ -1108,6 +1108,10 @@
         <source>A cache entry is in use. Remove the account later.</source>
         <translation>Ein Cache-Eintrag ist in Benutzung. Konto später entfernen.</translation>
     </message>
+    <message>
+        <source>Password rejected</source>
+        <translation>Kennwort abgelehnt</translation>
+    </message>
 </context>
 <context>
     <name>AddAccountTexts</name>
@@ -19299,6 +19303,30 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <source>Unexpected dictionary destination.</source>
         <translation>Unerwartetes Wörterbuchziel.</translation>
     </message>
+    <message>
+        <source>The remembered terms are too extensive.</source>
+        <translation>Die gemerkten Begriffe sind zu umfangreich.</translation>
+    </message>
+    <message>
+        <source>Invalid own search words.</source>
+        <translation>Ungültige eigene Suchwörter.</translation>
+    </message>
+    <message>
+        <source>Invalid remembered terms.</source>
+        <translation>Ungültige gemerkte Begriffe.</translation>
+    </message>
+    <message>
+        <source>Please enter a single search word.</source>
+        <translation>Bitte ein einzelnes Suchwort eingeben.</translation>
+    </message>
+    <message>
+        <source>Please enter a term with at most 80 characters.</source>
+        <translation>Bitte einen Begriff mit höchstens 80 Zeichen eingeben.</translation>
+    </message>
+    <message>
+        <source>Invalid term order.</source>
+        <translation>Ungültige Begriffsreihenfolge.</translation>
+    </message>
 </context>
 <context>
     <name>MapTileTexts</name>
@@ -20580,6 +20608,17 @@ Installiert am %3</translation>
     <message>
         <source>The first start after an update takes longer once.</source>
         <translation>Der erste Start nach einem Update dauert einmalig länger.</translation>
+    </message>
+</context>
+<context>
+    <name>MigrationTexts</name>
+    <message>
+        <source>Take over old data</source>
+        <translation>Altdaten übernehmen</translation>
+    </message>
+    <message>
+        <source>The old data could not be taken over safely. Old files are kept. Check the working folder and write permissions and start the app again. The app does not start with empty substitute values.</source>
+        <translation>Die Altdaten konnten nicht sicher übernommen werden. Alte Dateien bleiben erhalten. Arbeitsordner und Schreibrechte prüfen und die App erneut starten. Die App startet nicht mit leeren Ersatzwerten.</translation>
     </message>
 </context>
 </TS>

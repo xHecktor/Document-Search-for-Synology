@@ -78,6 +78,10 @@ def compatible(first, second):
             and (application(first),kind(first)) == (application(second),kind(second)))
 
 
+# Result state keys of the exported report.
+CONFIRMED_RESULT, CONTRADICTED, INCOMPLETE, NOT_TESTED = "confirmed", "contradicted", "incomplete", "not_tested"
+
+
 def state(positive, negative):
     if positive is False or negative is False:
         return "contradicted"
@@ -118,7 +122,7 @@ def new_report(*, application_name="universal_search", check_type="catalog_cases
         raise ConfigurationError("Unbekannte Berichtsanwendung oder Prüfart.")
     return dict(diagnostic_schema_version=VERSION, id=uuid.uuid4().hex, timestamp=time.time(),
                 application_version=__version__, tool=tool, tool_version=__version__ if tool == "developer-tools" else "1.0.0", application=application_name, check_type=check_type,
-                dsm_version="unbekannt", package_version="unbekannt", status="not_tested", request_count=0,
+                dsm_version="unbekannt", package_version="unbekannt", status=NOT_TESTED, request_count=0,
                 elapsed_seconds=0, stop_reason=None, error_codes=[], limitations=["bounded_samples"], results=[], scope=scope)
 
 
@@ -185,7 +189,7 @@ def public_report(report):
         output["results"].append(dict(id=_technical_id(row["field"] + ":" + row["operator"]),
             field=row["field"], operator=row["operator"], positive=positive, negative=negative,
             selected=bool(row.get("selected")), attempted=bool(row.get("attempted")), reused=bool(row.get("reused_from")),
-            status=(state(positive, negative) if row.get("selected") and (row.get("attempted") or row.get("positive") or row.get("negative")) else "not_tested"), duration_ms=row.get("duration_ms", 0),
+            status=(state(positive, negative) if row.get("selected") and (row.get("attempted") or row.get("positive") or row.get("negative")) else NOT_TESTED), duration_ms=row.get("duration_ms", 0),
             api_error=next((d.get("api_error") for d in (row.get("positive") or {}, row.get("negative") or {})
                             if type(d.get("api_error")) is int), None),
             native_syntax=row.get("native_syntax") == "Bestätigt",
@@ -196,10 +200,10 @@ def public_report(report):
         for row in report.get("tests", []):
             output["results"].append(dict(id=_technical_id(row["id"]), status={"passed":"confirmed", "failed":"contradicted"}.get(row.get("status"), "incomplete")))
         seen = {r["id"] for r in output["results"]}
-        output["results"].extend(dict(id=_technical_id(key), status="not_tested", reason=output["stop_reason"] or "not_executed") for key in report.get("selected_tests", []) if _technical_id(key) not in seen)
+        output["results"].extend(dict(id=_technical_id(key), status=NOT_TESTED, reason=output["stop_reason"] or "not_executed") for key in report.get("selected_tests", []) if _technical_id(key) not in seen)
     if not output["results"]:
         for row in report.get("cases", []):
-            output["results"].append(dict(id=_technical_id(row.get("id")), status="incomplete", native_syntax=row.get("syntax_comparison") == "matches" and row.get("status") == "native_request_observed"))
+            output["results"].append(dict(id=_technical_id(row.get("id")), status=INCOMPLETE, native_syntax=row.get("syntax_comparison") == "matches" and row.get("status") == "native_request_observed"))
     auxiliary = list(report.get("or_group_validation", [])) + list(report.get("category_checks", []))
     photos = report.get("photo_probes", {})
     auxiliary += list(photos.get("order", [])) + list(photos.get("exposure_contains", [])) + list(report.get("not_variants", []))

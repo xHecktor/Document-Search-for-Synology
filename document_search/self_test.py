@@ -14,6 +14,8 @@ from .ui.demo import DemoService
 from .preview.reader import Preview, image_preview
 from .pdf_audit.engine import isolated_analysis
 
+SAMPLE_WORD = "synthetic"
+
 
 def portable_pdf():
     content = b"BT /F1 18 Tf 72 720 Td (Urlaub Mueller) Tj ET"
@@ -97,7 +99,7 @@ def run(app, report, *, credential_target=None, credential_mode=None):
             )
 
             query = unified(
-                NasQuery(text="synthetic", extensions="pdf", date_from="2025-01-01")
+                NasQuery(text=SAMPLE_WORD, extensions="pdf", date_from="2025-01-01")
             )
             editor = NasQueryDialog(query, window)
             assert editor.rows()[0].field.count() == len(FIELDS)

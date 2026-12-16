@@ -162,13 +162,13 @@ class SessionManagerTests(unittest.TestCase):
         }
         self.assertIsNone(manager.keepalive_interval(proof))
         manager.observed_dsm_version = "7.3-test"
-        manager.state = "Verbunden"
+        manager.state = "connected"
         self.service.config = replace(self.config, dsm_idle_minutes=15)
         self.assertEqual(manager.keepalive_interval(proof), 300)
         self.assertIsNone(manager.keepalive_interval(proof, enabled=False))
-        manager.state = "DSM nicht erreichbar"
+        manager.state = "offline"
         self.assertIsNone(manager.keepalive_interval(proof))
-        manager.state = "Verbunden"
+        manager.state = "connected"
         manager.trial_active = True
         self.assertIsNone(manager.keepalive_interval(proof))
 
@@ -200,9 +200,9 @@ class SessionManagerTests(unittest.TestCase):
 
     def test_server_rejected_sid_updates_menu_state_and_stops_keepalive(self):
         self.service.vault().save_session(Session("old", 1))
-        self.service.sessions().state = "Verbunden"
+        self.service.sessions().state = "connected"
         self.transport.responses = [{"success": False, "error": {"code": 119}}]
         with self.assertRaises(SessionExpired):
             self.service.check_session(self.event)
-        self.assertEqual(self.service.sessions().state, "Sitzung abgelaufen")
+        self.assertEqual(self.service.sessions().state, "expired")
         self.assertIsNone(self.service.vault().session())

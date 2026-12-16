@@ -204,12 +204,12 @@ class TermsStore(QObject):
     def __init__(self,path,config=None):
         super().__init__();self.path=Path(path);self.entries={};self.offered=False;self.scores={};self.choices={};self.own_words={}
         if self.path.exists():
-            if self.path.stat().st_size>2*1024*1024:raise ConfigurationError('Die gemerkten Begriffe sind zu umfangreich.')
+            if self.path.stat().st_size>2*1024*1024:raise ConfigurationError(lambda: DictionaryTexts.tr("The remembered terms are too extensive."))
             raw=json.loads(self.path.read_text(encoding='utf-8'));self.own_words=raw.get('own_words',{});self.entries=raw.get('entries',{});self.offered=bool(raw.get('offered'));self.scores=raw.get('scores',{});self.choices=raw.get('choices',{})
-            if not isinstance(self.own_words,dict) or len(self.own_words)>10000 or any(not valid_word(value) or key!=value.casefold() for key,value in self.own_words.items()):raise ConfigurationError('Ungültige eigene Suchwörter.')
-            if not isinstance(self.entries,dict) or len(self.entries)>10000:raise ConfigurationError('Ungültige gemerkte Begriffe.')
+            if not isinstance(self.own_words,dict) or len(self.own_words)>10000 or any(not valid_word(value) or key!=value.casefold() for key,value in self.own_words.items()):raise ConfigurationError(lambda: DictionaryTexts.tr("Invalid own search words."))
+            if not isinstance(self.entries,dict) or len(self.entries)>10000:raise ConfigurationError(lambda: DictionaryTexts.tr("Invalid remembered terms."))
             for word,entry in self.entries.items():
-                if not isinstance(word,str) or not isinstance(entry,dict) or any(not isinstance(entry.get(k,[]),list) or any(not isinstance(t,str) or len(t)>80 for t in entry.get(k,[])) for k in ('added','excluded','order','manual_added')):raise ConfigurationError('Ungültige gemerkte Begriffe.')
+                if not isinstance(word,str) or not isinstance(entry,dict) or any(not isinstance(entry.get(k,[]),list) or any(not isinstance(t,str) or len(t)>80 for t in entry.get(k,[])) for k in ('added','excluded','order','manual_added')):raise ConfigurationError(lambda: DictionaryTexts.tr("Invalid remembered terms."))
         elif config is not None:
             # Migration only: old groups become ordinary editable additions.
             from .expansion import DEFAULT_ADDITIONS, DEFAULT_GROUPS, builtin_key
@@ -230,7 +230,7 @@ class TermsStore(QObject):
         atomic_json(self.path,{'schema':2,'entries':self.entries,'own_words':self.own_words,'offered':self.offered,'scores':self.scores,'choices':self.choices})
         if notify:self.changed.emit()
     def add_word(self,word):
-        if not valid_word(word):raise ConfigurationError('Bitte ein einzelnes Suchwort eingeben.')
+        if not valid_word(word):raise ConfigurationError(lambda: DictionaryTexts.tr("Please enter a single search word."))
         self.own_words.setdefault(word.casefold(),word);self.save()
     def remove_word(self,word):
         self.own_words.pop(word.casefold(),None);self.entries.pop(word.casefold(),None);self.reset_choices(word);self.save()
@@ -248,7 +248,7 @@ class TermsStore(QObject):
     def entry(self,word):return self.entries.get(word.casefold(),{'word':word,'added':[],'excluded':[]})
     def add(self,word,term,*,save=True,builtin=False):
         # Legacy groups may contain phrases; new additions are single words.
-        if not isinstance(term,str) or not term.strip() or len(term)>80:raise ConfigurationError('Bitte einen Begriff mit höchstens 80 Zeichen eingeben.')
+        if not isinstance(term,str) or not term.strip() or len(term)>80:raise ConfigurationError(lambda: DictionaryTexts.tr("Please enter a term with at most 80 characters."))
         entry=self.entries.setdefault(word.casefold(),{'word':word,'added':[],'excluded':[]})
         if term.casefold() not in {t.casefold() for t in entry['added']}:entry['added'].insert(0,term)
         if not builtin:
@@ -268,7 +268,7 @@ class TermsStore(QObject):
         order={term.casefold():index for index,term in enumerate(self.entry(word).get('order',()))}
         return sorted(terms,key=lambda term:order.get(term.casefold(),len(order)))
     def reorder(self,word,terms):
-        if any(not isinstance(term,str) or len(term)>80 for term in terms):raise ConfigurationError('Ungültige Begriffsreihenfolge.')
+        if any(not isinstance(term,str) or len(term)>80 for term in terms):raise ConfigurationError(lambda: DictionaryTexts.tr("Invalid term order."))
         entry=self.entries.setdefault(word.casefold(),{'word':word,'added':[],'excluded':[]})
         entry['order']=list(dict.fromkeys(terms));self.save()
     @staticmethod

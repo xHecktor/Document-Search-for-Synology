@@ -351,7 +351,7 @@ class DiagnosticTests(unittest.TestCase):
         method = next(
             m for m in report["methods"] if m["api"] == "SYNO.Finder.File.Thumbnail"
         )
-        self.assertEqual(method["status"], "Experimentell bestätigt")
+        self.assertEqual(method["status"], "experimentally_confirmed")
         self.assertTrue(report["tests"][-1]["requests"][-1]["binary_validated"])
         with patch.object(
             self.backend,

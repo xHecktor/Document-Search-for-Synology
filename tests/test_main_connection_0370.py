@@ -17,7 +17,7 @@ class ConnectionTests(unittest.TestCase):
         self.parent=QWidget();self.addCleanup(self.parent.close)
         self.button=StatusButton(parent=self.parent)
         self.information=tuple(QAction(self.parent) for _ in range(3))
-        self.manager=SimpleNamespace(keepalive_evidence=None,last_activity=1,state='Verbunden',keepalive_interval=lambda *a,**k:60)
+        self.manager=SimpleNamespace(keepalive_evidence=None,last_activity=1,state='connected',keepalive_interval=lambda *a,**k:60)
         self.service=Mock();self.service.sessions.return_value=self.manager
         self.runtime=Runtime(Config(dsm_url='https://nas.example.invalid:5001',username='synthetisch'),None,self.service,None)
         self.part=ConnectionController(self.runtime,ConnectionControls(self.button,self.information,self.parent))
@@ -43,14 +43,14 @@ class ConnectionTests(unittest.TestCase):
         requests = []
         self.part.request_started.connect(lambda kind, operation: requests.append(kind))
         self.manager.keepalive_interval = lambda **_: None
-        self.manager.state = 'DSM nicht erreichbar'
+        self.manager.state = 'offline'
         with patch('document_search.ui.main.connection.time.monotonic') as clock:
             for second, expected in ((0, 0), (2, 0), (3, 1), (9, 1),
                                      (10, 2), (29, 2), (30, 3), (31, 3)):
                 clock.return_value = second
                 self.part.poll_session()
                 self.assertEqual(requests, ['session_check'] * expected)
-            self.manager.state = 'Verbunden'
+            self.manager.state = 'connected'
             self.part.poll_session()
         self.assertEqual(self.button.property('connectionState'), 'connected')
 

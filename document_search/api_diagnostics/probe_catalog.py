@@ -9,7 +9,7 @@ from ..errors import ConfigurationError, SearchError, SessionExpired, UserCancel
 from ..search.criteria import FIELDS, encode
 from .filter_validation import FilterValidator, StopValidation, metadata, matches, TEST_MATRIX
 from .privacy import clean
-from .reports import new_report, validate_report, overall, state, IDENTIFIER, REASONS, side_evidence, safe_version
+from .reports import INCOMPLETE, NOT_TESTED, new_report, validate_report, overall, state, IDENTIFIER, REASONS, side_evidence, safe_version
 
 MAX_BYTES = 256 * 1024
 MAX_CASES = 100
@@ -143,7 +143,7 @@ def run_catalog(runner, catalog):
                 except (ValueError, ArithmeticError, OSError, TypeError):
                     continue
             row = dict(id=case["id"], field=field, operator=case["positive"]["operator"],
-                       positive=None, negative=None, status="incomplete", duration_ms=0,
+                       positive=None, negative=None, status=INCOMPLETE, duration_ms=0,
                        api_error=None, native_syntax=False, reason="no_suitable_known_metadata", criteria=clean(dict(zip(("positive", "negative"), clauses))))
             result["results"].append(row)
             if witness is not None:
@@ -173,7 +173,7 @@ def run_catalog(runner, catalog):
     finally:
         # Every selected case remains visible, including those not reached.
         seen = {row["id"] for row in result["results"]}
-        result["results"].extend(dict(id=c["id"], field=c["field"], operator=c["positive"]["operator"], status="not_tested") for c in catalog["cases"] if c["id"] not in seen)
+        result["results"].extend(dict(id=c["id"], field=c["field"], operator=c["positive"]["operator"], status=NOT_TESTED) for c in catalog["cases"] if c["id"] not in seen)
         for key in ("dsm_version", "package_version"):
             result[key] = safe_version(runner.report[key])
         result["request_count"] = len(runner.wire.records)

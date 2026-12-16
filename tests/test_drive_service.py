@@ -76,9 +76,9 @@ class DriveServiceTests(unittest.TestCase):
             self.assertFalse(any("Auth" in c["api"] for c in self.backend.calls))
 
     def test_optional_drive_network_failure_keeps_existing_connection_evidence(self):
-        self.service.sessions().state = "Verbunden"
+        self.service.sessions().state = "connected"
         self.backend.error = TransportError("Zeitüberschreitung", kind="timeout")
         available, result, _ = self.service.drive_search(NasQuery(text="Beispiel"), self.event)
         self.assertTrue(available)
         self.assertFalse(result.complete)
-        self.assertEqual(self.service.sessions().state, "Verbunden")
+        self.assertEqual(self.service.sessions().state, "connected")

@@ -5,6 +5,7 @@ import time
 from urllib.parse import urlsplit
 from PySide6.QtCore import QObject,Signal,QTimer,QEvent
 from PySide6.QtWidgets import QDialog,QWidget
+from ...auth.states import state_code
 from ...errors import SearchError
 from ..dialogs import LoginDialog
 from ..theme import role,set_property
@@ -25,23 +26,9 @@ class ConnectionPresentation:
     code: str
 
 
-# The session layer still exposes its original wire-independent status values.
-# Interpret them once at the UI boundary.
-SESSION_CODES = {
-    'Verbunden': 'connected',
-    'Anmeldung erforderlich': 'signed_out',
-    'Abgemeldet': 'logged_out',
-    'Verbindung wird geprüft': 'checking',
-    'Sitzung wird geprüft': 'checking_session',
-    'Wiederanmeldung läuft': 'reauthenticating',
-    'Sitzung abgelaufen': 'expired',
-    'DSM nicht erreichbar': 'offline',
-    'Kennwort abgelehnt': 'password_rejected',
-}
-
-
 def session_code(session):
-    return SESSION_CODES.get(getattr(session, "state", ""), "signed_out")
+    """Key of the session state; old German states are read too."""
+    return state_code(getattr(session, "state", ""))
 
 
 def connection_presentation(code, *, demo=False, detail=""):
