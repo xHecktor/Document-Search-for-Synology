@@ -3422,6 +3422,33 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>CredentialMetadataTexts</name>
+    <message>
+        <source>The sign-in overview requires the Windows Credential Manager.</source>
+        <translation>Die Anmeldeübersicht benötigt Windows-Anmeldeinformationsverwaltung.</translation>
+    </message>
+    <message>
+        <source>Could not list the Windows sign-ins.</source>
+        <translation>Windows-Anmeldungen konnten nicht aufgelistet werden.</translation>
+    </message>
+    <message>
+        <source>Too many sign-ins for a safe overview.</source>
+        <translation>Zu viele Anmeldungen für eine sichere Übersicht.</translation>
+    </message>
+    <message>
+        <source>This sign-in does not belong to the app or the old lab.</source>
+        <translation>Dieser Anmeldung gehört nicht zur App oder zum alten Labor.</translation>
+    </message>
+    <message>
+        <source>Could not remove the Windows sign-in.</source>
+        <translation>Windows-Anmeldung konnte nicht entfernt werden.</translation>
+    </message>
+    <message>
+        <source>Foreign sign-ins are kept.</source>
+        <translation>Fremde Anmeldungen bleiben erhalten.</translation>
+    </message>
+</context>
+<context>
     <name>CredentialPanelTexts</name>
     <message>
         <source>Session</source>
@@ -3625,6 +3652,53 @@ Bekannte Dateigröße: %3
         <source>active, last confirmed %1</source>
         <extracomment>%1 is a date and time.</extracomment>
         <translation>aktiv, zuletzt bestätigt %1</translation>
+    </message>
+</context>
+<context>
+    <name>CredentialTexts</name>
+    <message>
+        <source>Secure sign-in is only available on Windows.</source>
+        <translation>Sichere Anmeldung ist nur unter Windows verfügbar.</translation>
+    </message>
+    <message>
+        <source>Could not read the Windows credential (code %1).</source>
+        <translation>Windows-Anmeldeinformation kann nicht gelesen werden (Code %1).</translation>
+    </message>
+    <message>
+        <source>The saved Windows credential is invalid.</source>
+        <translation>Die gespeicherte Windows-Anmeldeinformation ist ungültig.</translation>
+    </message>
+    <message>
+        <source>The credential exceeds the Windows size limit.</source>
+        <translation>Die Anmeldeinformation überschreitet das Windows-Größenlimit.</translation>
+    </message>
+    <message>
+        <source>Could not save the Windows credential (code %1).</source>
+        <translation>Windows-Anmeldeinformation kann nicht gespeichert werden (Code %1).</translation>
+    </message>
+    <message>
+        <source>Could not delete the Windows credential (code %1).</source>
+        <translation>Windows-Anmeldeinformation kann nicht gelöscht werden (Code %1).</translation>
+    </message>
+    <message>
+        <source>Could not create the Windows session lock.</source>
+        <translation>Die Windows-Sitzungssperre konnte nicht erstellt werden.</translation>
+    </message>
+    <message>
+        <source>Another sign-in action is already running. Please wait a moment.</source>
+        <translation>Eine andere Anmeldeaktion läuft bereits. Bitte kurz warten.</translation>
+    </message>
+    <message>
+        <source>Could not take over the Windows session lock.</source>
+        <translation>Die Windows-Sitzungssperre konnte nicht übernommen werden.</translation>
+    </message>
+    <message>
+        <source>Could not confirm the new Windows credential.</source>
+        <translation>Die neue Windows-Anmeldeinformation konnte nicht bestätigt werden.</translation>
+    </message>
+    <message>
+        <source>Invalid device trust.</source>
+        <translation>Ungültige Gerätevertrauen.</translation>
     </message>
 </context>
 <context>
@@ -14164,6 +14238,15 @@ Lokale Ergebnisfilter
         <translation>frei</translation>
     </message>
     <message>
+        <source>Assignments of %1</source>
+        <extracomment>%1 is the account&apos;s display name.</extracomment>
+        <translation>Zuordnungen von %1</translation>
+    </message>
+    <message>
+        <source>Manage network shares …</source>
+        <translation>Netzwerkfreigaben verwalten …</translation>
+    </message>
+    <message>
         <source>Folder: %1</source>
         <extracomment>%1 is the local Synology Drive folder.</extracomment>
         <translation>Ordner: %1</translation>
@@ -14182,9 +14265,17 @@ Lokale Ergebnisfilter
         <translation>Windows-Anmeldungen an %1</translation>
     </message>
     <message>
-        <source>Assignments of %1</source>
-        <extracomment>%1 is the account&apos;s display name.</extracomment>
-        <translation>Zuordnungen von %1</translation>
+        <source>unknown</source>
+        <translation>unbekannt</translation>
+    </message>
+    <message>
+        <source>not connected · %1 of %2 at start</source>
+        <extracomment>%1 counts the connections connected at start, %2 all connections of this name.</extracomment>
+        <translation>nicht verbunden · %1 von %2 beim Start</translation>
+    </message>
+    <message>
+        <source>not connected · none at start</source>
+        <translation>nicht verbunden · keine beim Start</translation>
     </message>
     <message>
         <source>Storage locations</source>
@@ -14227,10 +14318,6 @@ Lokale Ergebnisfilter
         <translation>Abmelden …</translation>
     </message>
     <message>
-        <source>Manage network shares …</source>
-        <translation>Netzwerkfreigaben verwalten …</translation>
-    </message>
-    <message>
         <source>Windows allows only one sign-in per name; every account needs its own name of the same NAS.</source>
         <translation>Windows erlaubt je Name nur eine Anmeldung; jedes Konto braucht einen eigenen Namen derselben NAS.</translation>
     </message>
@@ -14246,19 +14333,6 @@ Lokale Ergebnisfilter
     <message>
         <source>not detected</source>
         <translation>nicht erkannt</translation>
-    </message>
-    <message>
-        <source>unknown</source>
-        <translation>unbekannt</translation>
-    </message>
-    <message>
-        <source>not connected · %1 of %2 at start</source>
-        <extracomment>%1 counts the connections connected at start, %2 all connections of this name.</extracomment>
-        <translation>nicht verbunden · %1 von %2 beim Start</translation>
-    </message>
-    <message>
-        <source>not connected · none at start</source>
-        <translation>nicht verbunden · keine beim Start</translation>
     </message>
     <message>
         <source>The account is unknown until the sign-in is connected.</source>
@@ -14384,6 +14458,20 @@ Lokale Ergebnisfilter
 <context>
     <name>StorageMappingsTexts</name>
     <message>
+        <source>Add …</source>
+        <translation>Hinzufügen …</translation>
+    </message>
+    <message>
+        <source>via %1</source>
+        <extracomment>%1 is the assigned parent NAS folder.</extracomment>
+        <translation>über %1</translation>
+    </message>
+    <message>
+        <source>Reading storage locations for %1 …</source>
+        <extracomment>%1 is an account name.</extracomment>
+        <translation>Speicherorte werden für %1 gelesen …</translation>
+    </message>
+    <message>
         <source>Not checked</source>
         <extracomment>Role of the status key in the &quot;Check status&quot; column (keys below, ``probe`` for a check result).</extracomment>
         <translation>Nicht geprüft</translation>
@@ -14481,10 +14569,6 @@ Lokale Ergebnisfilter
         <translation>Speicherorte werden gelesen …</translation>
     </message>
     <message>
-        <source>Add …</source>
-        <translation>Hinzufügen …</translation>
-    </message>
-    <message>
         <source>Edit …</source>
         <translation>Bearbeiten …</translation>
     </message>
@@ -14532,16 +14616,6 @@ Lokale Ergebnisfilter
     <message>
         <source>Windows connection</source>
         <translation>Windows-Verbindung</translation>
-    </message>
-    <message>
-        <source>via %1</source>
-        <extracomment>%1 is the assigned parent NAS folder.</extracomment>
-        <translation>über %1</translation>
-    </message>
-    <message>
-        <source>Reading storage locations for %1 …</source>
-        <extracomment>%1 is an account name.</extracomment>
-        <translation>Speicherorte werden für %1 gelesen …</translation>
     </message>
     <message>
         <source>Explicitly select a Windows path first.</source>

@@ -7,6 +7,9 @@ from datetime import datetime,timezone
 import json
 import os
 from urllib.parse import urlsplit
+
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError, CredentialError
 from .credentials import _CREDENTIALW, legacy_namespace, namespace
 
@@ -16,6 +19,11 @@ LEGACY='synology-document-search-labor'
 # Keys: session, device, password, legacy_device, legacy_password, legacy_login, github_token,
 # installer_test, app_entry.
 APP_LABELS=dict((('session','session'),('device','device'),('password','password')))
+
+
+# Messages are translated when shown (task 43 D2a); credential work runs in worker threads.
+class CredentialMetadataTexts(QObject):
+    pass
 
 
 def allowed(target):return isinstance(target,str) and (target.startswith('SynologyDocumentSearch/') or LEGACY in target.lower())
@@ -69,7 +77,7 @@ def describe(target,kind,user,comment,changed='',*,current=None):
 class WindowsMetadataStore:
     """Bind only enumerate, delete and free. No CredRead or blob dereference."""
     def __init__(self):
-        if os.name!='nt':raise CredentialError('Die Anmeldeübersicht benötigt Windows-Anmeldeinformationsverwaltung.')
+        if os.name!='nt':raise CredentialError(lambda: CredentialMetadataTexts.tr("The sign-in overview requires the Windows Credential Manager."))
         self.api=ctypes.WinDLL('Advapi32.dll',use_last_error=True)
         self.api.CredEnumerateW.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,ctypes.POINTER(wintypes.DWORD),ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(_CREDENTIALW)))]
         self.api.CredEnumerateW.restype=wintypes.BOOL
@@ -89,9 +97,9 @@ class WindowsMetadataStore:
             if ctypes.get_last_error()==1168:
                 yield ()
                 return
-            raise CredentialError('Windows-Anmeldungen konnten nicht aufgelistet werden.')
+            raise CredentialError(lambda: CredentialMetadataTexts.tr("Could not list the Windows sign-ins."))
         try:
-            if count.value>4096:raise CredentialError('Zu viele Anmeldungen für eine sichere Übersicht.')
+            if count.value>4096:raise CredentialError(lambda: CredentialMetadataTexts.tr("Too many sign-ins for a safe overview."))
             yield (pointer[index].contents for index in range(count.value))
         finally:self.api.CredFree(pointer)
 
@@ -109,9 +117,9 @@ class WindowsMetadataStore:
                 if item is not None:found[item.target]=item
         return tuple(sorted(found.values(),key=lambda item:(item.kind,item.nas,item.user)))
     def delete(self,item):
-        if not isinstance(item,CredentialMetadata) or not allowed(item.target):raise CredentialError('Dieser Anmeldung gehört nicht zur App oder zum alten Labor.')
+        if not isinstance(item,CredentialMetadata) or not allowed(item.target):raise CredentialError(lambda: CredentialMetadataTexts.tr("This sign-in does not belong to the app or the old lab."))
         if not self.api.CredDeleteW(item.target,item.credential_type,0) and ctypes.get_last_error()!=1168:
-            raise CredentialError('Windows-Anmeldung konnte nicht entfernt werden.')
+            raise CredentialError(lambda: CredentialMetadataTexts.tr("Could not remove the Windows sign-in."))
 
 
 def remove_entries(entries,store,logout,event):
@@ -119,7 +127,7 @@ def remove_entries(entries,store,logout,event):
     failures=0;deleted=0;sessions=set()
     for item in entries:
         if event.is_set():break
-        if not allowed(item.target):raise CredentialError('Fremde Anmeldungen bleiben erhalten.')
+        if not allowed(item.target):raise CredentialError(lambda: CredentialMetadataTexts.tr("Foreign sign-ins are kept."))
         if item.kind=='session' and not item.mapped:failures+=1
         if item.kind=='session' and item.mapped and (item.nas,item.user) not in sessions:
             sessions.add((item.nas,item.user))

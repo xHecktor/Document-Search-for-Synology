@@ -9,9 +9,16 @@ import time
 from contextlib import contextmanager
 from ctypes import wintypes
 
+from PySide6.QtCore import QObject
+
 from .session import Session
 from ..config.accounts import account_id
 from ..errors import ConfigurationError, CredentialError
+
+
+# Messages are translated when shown (task 43 D2a); credential work runs in worker threads.
+class CredentialTexts(QObject):
+    pass
 
 
 class _CREDENTIALW(ctypes.Structure):
@@ -33,7 +40,7 @@ class _CREDENTIALW(ctypes.Structure):
 
 def _windows():
     if os.name != "nt":
-        raise CredentialError("Sichere Anmeldung ist nur unter Windows verfügbar.")
+        raise CredentialError(lambda: CredentialTexts.tr("Secure sign-in is only available on Windows."))
 
 
 class WindowsCredentialStore:
@@ -66,17 +73,13 @@ class WindowsCredentialStore:
             code = ctypes.get_last_error()
             if code == 1168:  # ERROR_NOT_FOUND
                 return None
-            raise CredentialError(
-                f"Windows-Anmeldeinformation kann nicht gelesen werden (Code {code})."
-            )
+            raise CredentialError(lambda: CredentialTexts.tr("Could not read the Windows credential (code %1).").replace("%1", str(code)))
         try:
             record = pointer.contents
             raw = ctypes.string_at(record.CredentialBlob, record.CredentialBlobSize)
             return raw.decode("utf-16-le")
         except UnicodeError:
-            raise CredentialError(
-                "Die gespeicherte Windows-Anmeldeinformation ist ungültig."
-            ) from None
+            raise CredentialError(lambda: CredentialTexts.tr("The saved Windows credential is invalid.")) from None
         finally:
             self.api.CredFree(pointer)
 
@@ -86,9 +89,7 @@ class WindowsCredentialStore:
     def _write(self,target,value,*,comment=None,user="Synology Document Search"):
         raw = value.encode("utf-16-le")
         if len(raw) > 2560:
-            raise CredentialError(
-                "Die Anmeldeinformation überschreitet das Windows-Größenlimit."
-            )
+            raise CredentialError(lambda: CredentialTexts.tr("The credential exceeds the Windows size limit."))
         blob = (ctypes.c_ubyte * len(raw)).from_buffer_copy(raw)
         record = _CREDENTIALW()
         record.Type, record.TargetName, record.Persist = 1, target, 2
@@ -98,9 +99,7 @@ class WindowsCredentialStore:
         try:
             if not self.api.CredWriteW(ctypes.byref(record), 0):
                 code = ctypes.get_last_error()
-                raise CredentialError(
-                    f"Windows-Anmeldeinformation kann nicht gespeichert werden (Code {code})."
-                )
+                raise CredentialError(lambda: CredentialTexts.tr("Could not save the Windows credential (code %1).").replace("%1", str(code)))
         finally:
             ctypes.memset(blob, 0, len(raw))
 
@@ -122,9 +121,7 @@ class WindowsCredentialStore:
         if not self.api.CredDeleteW(target, 1, 0):
             code = ctypes.get_last_error()
             if code != 1168:
-                raise CredentialError(
-                    f"Windows-Anmeldeinformation kann nicht gelöscht werden (Code {code})."
-                )
+                raise CredentialError(lambda: CredentialTexts.tr("Could not delete the Windows credential (code %1).").replace("%1", str(code)))
 
     @contextmanager
     def lock(self, namespace: str, *, timeout_ms=0):
@@ -148,20 +145,14 @@ class WindowsCredentialStore:
         )
         handle = kernel.CreateMutexW(None, False, name)
         if not handle:
-            raise CredentialError(
-                "Die Windows-Sitzungssperre konnte nicht erstellt werden."
-            )
+            raise CredentialError(lambda: CredentialTexts.tr("Could not create the Windows session lock."))
         acquired = False
         try:
             status = kernel.WaitForSingleObject(handle, timeout_ms)
             if status == 0x102:  # WAIT_TIMEOUT
-                raise CredentialError(
-                    "Eine andere Anmeldeaktion läuft bereits. Bitte kurz warten."
-                )
+                raise CredentialError(lambda: CredentialTexts.tr("Another sign-in action is already running. Please wait a moment."))
             if status not in (0, 0x80):  # WAIT_OBJECT_0 / WAIT_ABANDONED
-                raise CredentialError(
-                    "Die Windows-Sitzungssperre konnte nicht übernommen werden."
-                )
+                raise CredentialError(lambda: CredentialTexts.tr("Could not take over the Windows session lock."))
             acquired = True
             yield
         finally:
@@ -206,7 +197,7 @@ class CredentialVault:
                     if existing is None:
                         self._write(kind, value)
                         if self.store.read(new) != value:
-                            raise CredentialError("Die neue Windows-Anmeldeinformation konnte nicht bestätigt werden.")
+                            raise CredentialError(lambda: CredentialTexts.tr("Could not confirm the new Windows credential."))
                     elif existing != value:
                         continue
                     self.store.delete(old)
@@ -292,7 +283,7 @@ class CredentialVault:
         if any(
             not isinstance(v, str) or not 0 < len(v) <= 512 for v in (name, identifier)
         ):
-            raise CredentialError("Ungültige Gerätevertrauen.")
+            raise CredentialError(lambda: CredentialTexts.tr("Invalid device trust."))
         self._write(
             "device", json.dumps({"name": name, "id": identifier})
         )

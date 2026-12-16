@@ -38,7 +38,7 @@ class Storage0399Tests(unittest.TestCase):
             legacy.setValue('tables/other-credentials',[1500,80,100,120,100,100]);legacy.sync()
             window=composition(self)
             dialog=SettingsDialog(window.config,window);dialog.resize(1100,900)
-            entry=CredentialMetadata(namespace('https://other.example.invalid','synthetic')+'/Passwort',1,'Passwort','https://other.example.invalid','synthetic',created='2026-11-09')
+            entry=CredentialMetadata(namespace('https://other.example.invalid','synthetic')+'/Passwort',1,'password','https://other.example.invalid','synthetic',created='2026-11-09')
             dialog.credentials.show_entries([entry]);dialog.show()
             for _ in range(15):self.app.processEvents()
             self.assertEqual(dialog.credentials.other_table.horizontalScrollBar().maximum(),0)
