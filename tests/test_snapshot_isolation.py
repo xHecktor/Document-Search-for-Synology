@@ -133,7 +133,7 @@ class _ObservedTasks:
 
 
 class SnapshotIsolationCase(unittest.TestCase):
-    """Shared frame; the windows are split over two modules to stay within the time limit of a module."""
+    """Shared frame; the windows are split over three modules (``PARTS``)."""
     maxDiff = None
 
     @classmethod
@@ -282,10 +282,14 @@ class FrameTests(unittest.TestCase):
                     search_load._CURRENT = None
 
 
-# The second half runs in tests/test_snapshot_isolation_2.py.
-FIRST_HALF = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "filterleiste", "pdfpruefung",
-              "suchbedingungen")
-SECOND_HALF = tuple(window for window in SNAPSHOTS if window not in FIRST_HALF)
+# Three modules share the windows to stay within the time limit of a test module:
+# this one, tests/test_snapshot_isolation_2.py and tests/test_snapshot_isolation_3.py.
+PARTS = (
+    ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "filterleiste", "ocr", "netzdialoge"),
+    ("suchbedingungen", "pdfpruefung"),
+    ("einstellungen_konten", "einrichtung", "einstellungen"),
+)
+assert sorted(window for part in PARTS for window in part) == sorted(SNAPSHOTS)
 
 
 def add_window_tests(case, windows):
@@ -298,7 +302,7 @@ def add_window_tests(case, windows):
         setattr(case, test.__name__, test)
 
 
-add_window_tests(SnapshotIsolationTests, FIRST_HALF)
+add_window_tests(SnapshotIsolationTests, PARTS[0])
 
 
 if __name__ == "__main__":

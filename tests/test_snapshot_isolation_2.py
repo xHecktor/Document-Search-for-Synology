@@ -1,4 +1,4 @@
-"""Second half of the text-snapshot isolation tests (see tests/test_snapshot_isolation.py)."""
+"""Part 2 of the text-snapshot isolation tests (see tests/test_snapshot_isolation.py)."""
 
 import unittest
 
@@ -9,7 +9,7 @@ class SnapshotIsolationTests2(frame.SnapshotIsolationCase):
     pass
 
 
-frame.add_window_tests(SnapshotIsolationTests2, frame.SECOND_HALF)
+frame.add_window_tests(SnapshotIsolationTests2, frame.PARTS[1])
 
 
 if __name__ == "__main__":

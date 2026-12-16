@@ -159,23 +159,22 @@ def _geometry(root):
             for widget in root.findChildren(QWidget) if widget.isVisibleTo(root)]
 
 
-def settle_layout(root, *, step_ms=25, limit_ms=1000):
-    """Wait until the geometry of ``root`` and its children no longer changes.
+def settle_layout(root, *, step_ms=25, quiet_steps=2, limit_ms=1000):
+    """Wait until the geometry of ``root`` and its children stays the same for ``quiet_steps`` steps.
 
-    Collapsible sections, wrapped rows and scroll bodies settle in several queued layout
-    passes; a fixed wait measured them half laid out under load (labels 13 px high).
+    Collapsible sections, wrapped rows and scroll bodies settle in several queued layout passes; on a
+    desktop the resize events of the window system arrive on their own. A fixed wait measured them half
+    laid out under load (labels 13 px high instead of 22 px).
     """
     wait_ms(step_ms)
     before = _geometry(root)
-    waited = step_ms
-    while waited < limit_ms:
+    waited, quiet = step_ms, 0
+    while waited < limit_ms and quiet < quiet_steps:
         wait_ms(step_ms)
         waited += step_ms
         after = _geometry(root)
-        if after == before:
-            return
+        quiet = quiet + 1 if after == before else 0
         before = after
-
 
 def measure_snapshot(capture, pseudo_defects):
     clipped = []
@@ -188,6 +187,10 @@ def measure_snapshot(capture, pseudo_defects):
         # Widget creation, font matching and the metadata reflow use queued layout events.
         settle_layout(root)
         result = measure_dialog(root, include_geometry=True)
+        if result["abgeschnitten_ohne_tooltip"] or result["ausserhalb"]:
+            # A finding must survive a longer quiet period; a layout pass still under way is no finding.
+            settle_layout(root, quiet_steps=8, limit_ms=3000)
+            result = measure_dialog(root, include_geometry=True)
         geometry.update((f"{state}/{key}", value) for key, value in result["text_geometrie"].items())
         clipped.extend(f"{state}/{key}" for key in result["abgeschnitten_ohne_tooltip"])
         outside.extend(f"{state}/{key}" for key in result["ausserhalb"])
