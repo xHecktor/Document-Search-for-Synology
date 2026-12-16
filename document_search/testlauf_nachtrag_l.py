@@ -511,35 +511,39 @@ def storage_page_step():
         # Runde nach 0460g (5d, Entwurf 0451e D): Zeile wählen, Knöpfe unter der Liste (keine Knopfspalte).
         rows = [tuple(table.item(row, column).text() for column in range(4)) for row in range(table.rowCount())]
         buttons = [accounts.access_buttons_for(row) for row in range(table.rowCount())]
-        manage = 'Netzwerkfreigaben verwalten …'
-        expected = [('Synology Drive Client', primary.accounts[0].name, '–', 'Ordner: C:\\Users\\…\\SynologyDrive'),
-                    ('\\\\nas.example.invalid', 'Konto B', 'Z:', 'verbunden'),
-                    ('\\\\192.0.2.20', 'frei', '–', 'nur im Heimnetz')]
-        expected_buttons = [{'Verbinden': False, 'Abmelden …': False, manage: True},
-                            {'Verbinden': False, 'Abmelden …': True, manage: True},
-                            {f'Für {primary.accounts[0].name} verbinden …': True, 'Abmelden …': False, manage: True}]
+        # Task 43 D2a: texts in the interface language, buttons as keys.
+        from .ui.settings_storage_accounts import StorageAccountsTexts
+        expected = [('Synology Drive Client', primary.accounts[0].name, '–',
+                     StorageAccountsTexts.tr("Folder: %1").replace('%1', 'C:\\Users\\…\\SynologyDrive')),
+                    ('\\\\nas.example.invalid', 'Konto B', 'Z:', StorageAccountsTexts.tr("connected")),
+                    ('\\\\192.0.2.20', StorageAccountsTexts.tr("free"), '–', StorageAccountsTexts.tr("home network only"))]
+        expected_buttons = [{'connect': False, 'logout': False, 'manage': True},
+                            {'connect': False, 'logout': True, 'manage': True},
+                            {'connect_for': True, 'logout': False, 'manage': True}]
         if rows != expected or buttons != expected_buttons or table.columnCount() != 4:
             raise AssertionError(f'Windows-Anmeldungen weichen von 0451e ab: {rows}, {buttons}')
-        if accounts.access.title_label.text() != 'Windows-Anmeldungen an nas.example.invalid':
+        if accounts.access.title_label.text() != StorageAccountsTexts.tr("Windows sign-ins at %1").replace('%1', 'nas.example.invalid'):
             raise AssertionError('Die Überschrift muss die NAS nennen.')
         banners = [banner for banner in dialog.findChildren(Banner) if banner.isVisibleTo(dialog) and banner.text.text()]
         empties = [state for state in dialog.findChildren(EmptyState) if state.isVisibleTo(dialog)]
         if banners or hasattr(accounts, 'peers') or empties:
             raise AssertionError('Hinweiskasten, „Andere Konten“ und leerer Zustand entfallen.')
-        if accounts.mappings_card.title_label.text() != f'Zuordnungen von {primary.accounts[0].name}':
+        if accounts.mappings_card.title_label.text() != StorageAccountsTexts.tr("Assignments of %1").replace('%1', primary.accounts[0].name):
             raise AssertionError('Die Zuordnungen nennen das Konto nicht.')
-        if not dialog.suggestions_status.text().endswith('Ohne Zuordnung öffnet die App Dateien über HTTPS.'):
+        from .ui.storage_mappings import StorageMappingsTexts, hint_text
+        if dialog.suggestions_status.text() != hint_text():
             raise AssertionError('Der HTTPS-Hinweis fehlt unter den Zuordnungen.')
         dialog.add_mapping('/home/Photos', '', '—')
         dialog.refresh_mapping_columns()
         row = dialog.mappings.rowCount() - 1
-        if dialog.mappings.item(row, 2).text() != 'über /home' or dialog.mapping_root(row):
+        if dialog.mappings.item(row, 2).text() != StorageMappingsTexts.tr("via %1").replace('%1', '/home') or dialog.mapping_root(row):
             raise AssertionError('Ein Unterordner einer Zuordnung muss „über /home“ zeigen.')
         accounts.select_account(peer.id)
         QApplication.processEvents()
         accounts.select_account(primary.account_id)
         dialog.set_account_loading('Konto B')
-        if dialog.mappings.isEnabled() or 'für Konto B gelesen' not in dialog.storage_loading.word.text():
+        reading = StorageMappingsTexts.tr("Reading storage locations for %1 …").replace('%1', 'Konto B')
+        if dialog.mappings.isEnabled() or dialog.storage_loading.word.text() != reading:
             raise AssertionError('Beim Kontowechsel muss die Tabelle grau mit „werden für <Konto> gelesen …“ stehen.')
         if dialog.storage_empty.isVisibleTo(dialog):
             raise AssertionError('Nie gleichzeitig „Speicherorte werden gelesen“ und ein leerer Zustand.')

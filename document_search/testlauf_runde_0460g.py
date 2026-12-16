@@ -612,8 +612,12 @@ def storage_logins_step(runner):
         table = accounts.access_table
         values['zeilen'] = shown = [tuple(table.item(row, column).text() for column in range(table.columnCount()))
                                     for row in range(table.rowCount())]
-        expected = [('\\\\nas.example.invalid', 'unbekannt', 'W:, Z:', 'nicht verbunden · 1 von 2 beim Start'),
-                    ('\\\\192.0.2.20', 'unbekannt', 'P:, Q:, X:, Y:', 'nicht verbunden · keine beim Start')]
+        # Task 43 D2a: texts in the interface language.
+        from .ui.settings_storage_accounts import StorageAccountsTexts
+        unknown = StorageAccountsTexts.tr("unknown")
+        expected = [('\\\\nas.example.invalid', unknown, 'W:, Z:',
+                     StorageAccountsTexts.tr("not connected · %1 of %2 at start").replace('%2', '2').replace('%1', '1')),
+                    ('\\\\192.0.2.20', unknown, 'P:, Q:, X:, Y:', StorageAccountsTexts.tr("not connected · none at start"))]
         if shown[1:] != expected or table.columnCount() != 4:
             problems.append(f'Zeilen weichen von 0451e D ab: {shown}')
         # Runde nach 0461b (10): Konto und Zustand vollständig lesbar (Entwurf 0451e D), nach dem Neumessen.
@@ -625,9 +629,9 @@ def storage_logins_step(runner):
         if heights != [tokens.HEIGHT_ROW]:
             problems.append(f'Zeilenhöhe verändert: {heights}')
         values['knoepfe'] = buttons = [accounts.access_buttons_for(row) for row in range(table.rowCount())]
-        manage = 'Netzwerkfreigaben verwalten …'
-        if (buttons[0] != {'Verbinden': False, 'Abmelden …': False, manage: True}
-                or buttons[1] != {'Verbinden': True, 'Abmelden …': True, manage: True}):
+        # Task 43 D2a: buttons as keys, independent of the interface language.
+        if (buttons[0] != {'connect': False, 'logout': False, 'manage': True}
+                or buttons[1] != {'connect': True, 'logout': True, 'manage': True}):
             problems.append(f'Knöpfe unter der Liste: {buttons}')
         if any(button.isDefault() or button.property('primary') for button in
                (accounts.access_connect, accounts.access_logout, accounts.access_manage)):
@@ -666,7 +670,7 @@ def storage_logins_step(runner):
         probe = probe_share('Z:\\Ordner', threading.Event(), backend=backend,
                             reader=lambda path, event: (_ for _ in ()).throw(OSError('nicht verbunden')))
         values['pruefstatus'] = probe.text
-        if probe.text != 'Z: nicht verbunden':
+        if (probe.state, probe.route) != ('disconnected', 'Z:'):
             problems.append(f'Prüfstatus „{probe.text}“ statt „Z: nicht verbunden“')
         if problems:
             raise AssertionError('; '.join(problems) + f': {values}')
@@ -722,7 +726,8 @@ def autoconnect_step(runner):
     values = dict(start=None if real is None else dict(
         anzahl=real['anzahl'], ergebnis=real['ergebnis'], verbunden=real.get('verbunden', 0),
         fehlgeschlagen=real.get('fehlgeschlagen', 0), ohne_kennwort=real.get('ohne_kennwort', 0),
-        dauer_ms=real['elapsed_ms'], verbindungen=[dict(verbindung=item['verbindung'], ergebnis=item['ergebnis'],
+        dauer_ms=real['elapsed_ms'], verbindungen=[dict(verbindung=share_autoconnect.connection_label(item['verbindung']),
+                                                         ergebnis=item['ergebnis'],
                                                          code=item['code'], ms=item['elapsed_ms'])
                                                     for item in real['ergebnisse']]),
         wartezeit_ms=round((monotonic() - started) * 1000))

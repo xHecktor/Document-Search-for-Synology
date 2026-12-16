@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from PySide6.QtCore import QPoint, Qt, QTimer
+from PySide6 import QtGui
 from PySide6.QtGui import QFontMetrics, QTextDocument
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QAbstractButton, QAbstractScrollArea, QLabel, QWidget
@@ -19,7 +20,7 @@ from .testlauf_wait import wait_ms
 
 
 WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen",
-           "pdfpruefung", "netzdialoge", "einrichtung", "einstellungen")
+           "pdfpruefung", "netzdialoge", "einrichtung", "einstellungen", "einstellungen_konten")
 LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
@@ -63,7 +64,8 @@ def measure_dialog(dialog, *, include_geometry=False):
     outside = []
     scroll_content = 0
     for index, widget in enumerate(dialog.findChildren(QWidget)):
-        if not widget.isVisibleTo(dialog):
+        if not widget.isVisibleTo(dialog) or widget.maximumHeight() == 0:
+            # A widget collapsed to zero height on purpose (e.g. a reason row shown as tooltip) shows no text.
             continue
         key = widget.objectName() or f"{type(widget).__name__}[{index}]"
         area = widget.rect().translated(widget.mapTo(dialog, QPoint()))
@@ -83,6 +85,16 @@ def measure_dialog(dialog, *, include_geometry=False):
             for_word_wrap = int(Qt.TextFlag.TextWordWrap)
             needed = metrics.boundingRect(0, 0, rect.width(), 10000, for_word_wrap, text)
             fits = needed.width() <= rect.width() and needed.height() <= rect.height()
+        elif (isinstance(widget, QLabel) and widget.textFormat() != Qt.TextFormat.PlainText
+              and QtGui.Qt.mightBeRichText(widget.text())):
+            # Rich text (e.g. a kit choice link with its menu mark as image): measure the rendered
+            # document, not the plain text in the base font, whose object replacement character
+            # has a different width on every system.
+            document = QTextDocument()
+            document.setDefaultFont(widget.font())
+            document.setDocumentMargin(0)
+            document.setHtml(widget.text())
+            fits = document.idealWidth() <= rect.width() + 0.5 and metrics.height() <= rect.height()
         elif isinstance(widget, QAbstractButton) and widget.hasHeightForWidth():
             # Kit check boxes wrap long text; their height follows the width.
             fits = widget.heightForWidth(widget.width()) <= widget.height()
@@ -148,7 +160,7 @@ def window_step(runner, step):
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
     if name in {"vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen", "pdfpruefung", "netzdialoge", "einrichtung",
-                "einstellungen"}:
+                "einstellungen", "einstellungen_konten"}:
         if name == "vorschau":
             from .testlauf_preview_texts import german_reference, measured_preview as measure, preview_texts as capture
         elif name == "hauptfenster":
@@ -168,14 +180,17 @@ def window_step(runner, step):
             from .testlauf_setup_tool_texts import german_reference, measured_setup_tools as measure, setup_tool_texts as capture
         elif name == "einstellungen":
             from .testlauf_settings_texts import german_reference, measured_settings as measure, settings_texts as capture
+        elif name == "einstellungen_konten":
+            from .testlauf_settings_account_texts import (
+                german_reference, measured_settings_accounts as measure, settings_account_texts as capture)
         else:
             from .testlauf_ocr_texts import german_reference, measured_ocr as measure, ocr_texts as capture
 
-        # The OCR, search-condition, PDF check, network, setup and settings snapshots show their own windows;
-        # they belong to this step.
+        # The OCR, search-condition, PDF check, network, setup, settings and account settings snapshots show
+        # their own windows; they belong to this step.
         owned = (dict(own=lambda window: own_window(runner, window))
-                 if name in {"ocr", "suchbedingungen", "pdfpruefung", "netzdialoge", "einrichtung", "einstellungen"}
-                 else {})
+                 if name in {"ocr", "suchbedingungen", "pdfpruefung", "netzdialoge", "einrichtung",
+                             "einstellungen", "einstellungen_konten"} else {})
         with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
             if pseudo:
                 result = measure(**owned)

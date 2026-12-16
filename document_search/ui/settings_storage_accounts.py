@@ -10,12 +10,16 @@ from .kit import STATE_ROLE, Button, Choice, Form, Hint, KitDelegate, Section, T
 from .settings_structure import fit_table_rows
 
 
+class StorageAccountsTexts(QObject):
+    pass
+
+
 def nas_name(address):
     return urlsplit(address).hostname or address
 
 
 def short_path(path):
-    """``C:\\Users\\<Benutzer>\\SynologyDrive``, Benutzer als „…“ gekürzt wie im Entwurf 0451d; voller Pfad im Tooltip."""
+    """``C:\\Users\\<user>\\SynologyDrive`` with the user shortened to "…" as in draft 0451d; full path in the tooltip."""
     parts = [part for part in path.replace('/', '\\').split('\\') if part]
     return path if len(parts) <= 3 else '\\'.join((parts[0], parts[1], '…', parts[-1]))
 
@@ -79,20 +83,19 @@ class StorageAccounts:
         self.windows_bindings = {}
         # Teil M1: Servername → Konto-ID (oder None = unbekannt) je NAS-Adresse.
         self.smb_owners = {}
-        section = Section('Speicherorte')
+        section = Section(StorageAccountsTexts.tr("Storage locations"))
         form = section.add(Form())
         self.choice = Choice()
         self.choice.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
-        form.add_row('Konto', self.choice,
-                     help_text='Ordnet NAS-Ordnern dieses Kontos ein Windows-Ziel zu. '
-                               'Pfade gelten je Konto. „/home“ ist bei jedem Benutzer ein anderer Ordner.')
+        form.add_row(StorageAccountsTexts.tr("Account"), self.choice,
+                     help_text=StorageAccountsTexts.tr("Assigns a Windows target to NAS folders of this account. Paths apply per account. “/home” is a different folder for every user."))
         layout.insertWidget(0, section)
         # Teil M2 (Entwurf 0451d, Fenster 1, Marke 2): Windows-Anmeldungen für alle
         # Konten dieser NAS; ersetzt Hinweiskasten und „Andere Konten auf …“.
-        self.access = Section('Windows-Anmeldungen', summary='gilt für alle Konten dieser NAS', summary_always=True)
+        self.access = Section(StorageAccountsTexts.tr("Windows sign-ins"), summary=StorageAccountsTexts.tr("applies to all accounts of this NAS"), summary_always=True)
         # Runde nach 0460g (5d, Entwurf 0451e D): auswählbar wie die Zuordnungen, Knöpfe unter der Liste.
         self.access_table = TableWidget(0, 4, fill=0, key='settings-storage-access', caps={1: 140, 2: 140, 3: 400})  # 0461b (10): Zustand ganz lesbar
-        self.access_table.setHorizontalHeaderLabels(('Weg', 'Konto', 'Laufwerke', 'Zustand'))
+        self.access_table.setHorizontalHeaderLabels((StorageAccountsTexts.tr("Route"), StorageAccountsTexts.tr("Account"), StorageAccountsTexts.tr("Drives"), StorageAccountsTexts.tr("State")))
         self.access_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.access_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.access_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -108,18 +111,17 @@ class StorageAccounts:
         buttons = QWidget()
         row = FlowLayout(buttons, spacing=4)
         # Alle ohne Hervorhebung wie bei den Zuordnungen; Hauptknopf der Seite bleibt „Speichern“.
-        self.access_connect = Button('Verbinden')
+        self.access_connect = Button(StorageAccountsTexts.tr("Connect"))
         self.access_connect.clicked.connect(self.connect_selected)
-        self.access_logout = Button('Abmelden …')
+        self.access_logout = Button(StorageAccountsTexts.tr("Sign out …"))
         self.access_logout.clicked.connect(self.logout_selected)
-        manage = Button('Netzwerkfreigaben verwalten …')
+        manage = Button(StorageAccountsTexts.tr("Manage network shares …"))
         manage.clicked.connect(self.manage_selected)
         self.access_manage = manage
         for button in (self.access_connect, self.access_logout, manage):
             row.addWidget(button)
         self.access.add(buttons)
-        self.access_note = Hint('Windows erlaubt je Name nur eine Anmeldung; jedes Konto braucht einen eigenen '
-                                'Namen derselben NAS.')
+        self.access_note = Hint(StorageAccountsTexts.tr("Windows allows only one sign-in per name; every account needs its own name of the same NAS."))
         self.access_note.setWordWrap(True)
         self.access.add(self.access_note)
         self.access_table.itemSelectionChanged.connect(self.update_access_buttons)
@@ -151,8 +153,9 @@ class StorageAccounts:
             self.choice.clear()
             for account in self.config.accounts:
                 nas = urlsplit(account.dsm_url).hostname or account.dsm_url
-                self.choice.addItem(icons.account_dot(account.color, self.choice),
-                                    f'{account.name} · {nas}', account.id)
+                #: %1 is the account's display name, %2 the NAS host name.
+                label = StorageAccountsTexts.tr("%1 · %2").replace('%2', nas).replace('%1', account.name)
+                self.choice.addItem(icons.account_dot(account.color, self.choice), label, account.id)
             self.choice.setCurrentIndex(self.choice.findData(keep or self.config.account_id))
         self.load(keep or self.config.account_id)
 
@@ -197,8 +200,9 @@ class StorageAccounts:
                 for mapping in values[field]:
                     dialog.add_mapping(mapping['share_prefix'], mapping['windows_root'], kind)
         dialog.storage_error.hide()
-        name = account.name if account else (selected.username or 'dieses Konto')
-        self.mappings_card.set_title(f'Zuordnungen von {name}')
+        name = account.name if account else (selected.username or StorageAccountsTexts.tr("this account"))
+        #: %1 is the account's display name.
+        self.mappings_card.set_title(StorageAccountsTexts.tr("Assignments of %1").replace('%1', name))
         self.update_empty()
         self.present_access(account)
         dialog.update_dirty()
@@ -237,7 +241,8 @@ class StorageAccounts:
         accounts = self.nas_accounts(address)
         bindings = self.windows_bindings.get(address, Bindings())
         by_user = {item.username.casefold(): item for item in accounts}
-        self.access.set_title(f'Windows-Anmeldungen an {nas_name(address)}')
+        #: %1 is the NAS host name.
+        self.access.set_title(StorageAccountsTexts.tr("Windows sign-ins at %1").replace('%1', nas_name(address)))
         config = self.config.for_account(account.id) if account else self.config
         aliases = set(bindings.known_servers) | {nas_name(address).casefold(), *map(str.casefold, config.network_servers)}
         connections = [row for row in getattr(self.dialog, 'windows_connections', ()) or ()
@@ -251,10 +256,12 @@ class StorageAccounts:
         rows = []
         drive_account = by_user.get(bindings.drive_user.casefold()) if bindings.drive_user else None
         folder = next((task.sync_folder for task in bindings.drive_tasks), '')
+        #: %1 is the local Synology Drive folder.
+        folder_text = lambda path: StorageAccountsTexts.tr("Folder: %1").replace('%1', path)
         rows.append(dict(kind='drive', way='Synology Drive Client', owner=drive_account,
                          label=bindings.drive_user or '–', letters='–',
-                         state=(f'Ordner: {short_path(folder)}' if folder else 'nicht erkannt', 'neutral'),
-                         tooltip=f'Ordner: {folder}' if folder else ''))
+                         state=(folder_text(short_path(folder)) if folder else StorageAccountsTexts.tr("not detected"), 'neutral'),
+                         tooltip=folder_text(folder) if folder else ''))
         for server in servers:
             own = [row for row in connections if server_of(row.remote) == server]
             letters = ', '.join(sorted({row.local for row in own if row.local})) or '–'
@@ -263,18 +270,21 @@ class StorageAccounts:
             entry = dict(kind='share', way=f'\\\\{server}', server=server, owner=owner, letters=letters,
                          connections=own, connected=connected, tooltip='')
             if own:
-                entry['label'] = owner.name if owner else 'unbekannt'
+                entry['label'] = owner.name if owner else StorageAccountsTexts.tr("unknown")
+                entry['placeholder'] = owner is None
                 if connected:
-                    entry['state'] = ('verbunden', 'ready')
+                    entry['state'] = (StorageAccountsTexts.tr("connected"), 'ready')
                 else:
-                    # Zählt statt aufzuzählen (Entwurf 0451e D): wie viele Verbindungen beim Start verbunden werden.
+                    # Counts instead of listing (draft 0451e D): how many connections are connected at start.
                     starting = len(autoconnect.targets(self.config, own))
-                    entry['state'] = ('nicht verbunden · ' + (f'{starting} von {len(own)} beim Start' if starting
-                                                               else 'keine beim Start'), 'error')
-                    entry['tooltip'] = 'Das Konto ist unbekannt, bis die Anmeldung verbunden ist.'
+                    #: %1 counts the connections connected at start, %2 all connections of this name.
+                    entry['state'] = (StorageAccountsTexts.tr("not connected · %1 of %2 at start").replace('%2', str(len(own)))
+                                      .replace('%1', str(starting)) if starting
+                                      else StorageAccountsTexts.tr("not connected · none at start"), 'error')
+                    entry['tooltip'] = StorageAccountsTexts.tr("The account is unknown until the sign-in is connected.")
             else:
-                entry.update(kind='free', label='frei',
-                             state=('nur im Heimnetz' if private_name(server) else 'frei', 'neutral'),
+                entry.update(kind='free', label=StorageAccountsTexts.tr("free"), placeholder=True,
+                             state=(StorageAccountsTexts.tr("home network only") if private_name(server) else StorageAccountsTexts.tr("free"), 'neutral'),
                              missing=next((item for item in accounts if item.id not in named), None))
             rows.append(entry)
         table = self.access_table
@@ -284,13 +294,15 @@ class StorageAccounts:
             table.setRowCount(len(rows))
             for index, entry in enumerate(rows):
                 way_item = QTableWidgetItem(entry['way'])
-                way_item.setToolTip('Netzwerkfreigabe ' + entry['way'] if entry['kind'] != 'drive' else entry['way'])
+                #: %1 is a server name such as \\\\nas.example.
+                way_item.setToolTip(StorageAccountsTexts.tr("Network share %1").replace('%1', entry['way']) if entry['kind'] != 'drive'
+                                    else entry['way'])
                 table.setItem(index, 0, way_item)
                 owner = entry['owner']
                 item = QTableWidgetItem(owner.name if owner else entry['label'])
                 if owner is not None:
                     item.setIcon(icons.account_dot(owner.color, table))
-                elif entry['label'] in ('frei', 'unbekannt'):
+                elif entry.get('placeholder'):
                     item.setForeground(table.palette().placeholderText())
                 if entry['tooltip'] and entry['kind'] == 'share':
                     item.setToolTip(entry['tooltip'])
@@ -310,9 +322,9 @@ class StorageAccounts:
             if match >= 0:
                 table.selectRow(match)
         fit_table_rows(table, 6)
-        # Runde nach 0461b (10): Spalten nach dem Füllen neu messen. Der Baukasten misst Nicht-Füllspalten
-        # nur bei Strukturänderungen oder über schedule(); bis 5d rief dies die Knopfspalte auf, danach
-        # blieben „Konto“ und „Zustand“ auf der Breite vor dem Füllen („nicht verbu…“).
+        # Round after 0461b (10): measure the columns again after filling. The kit measures non-fill columns
+        # only on structure changes or through schedule(); until 5d the button column did this, afterwards
+        # "Account" and "State" kept their width from before filling ("not conne…").
         layout = getattr(table, 'column_layout', None)
         if callable(layout) and layout() is not None:
             layout().schedule()
@@ -332,21 +344,28 @@ class StorageAccounts:
         entry = self.selected_access()
         kind = entry['kind'] if entry else ''
         missing = entry.get('missing') if entry else None
-        self.access_connect.setText(f'Für {missing.name} verbinden …' if kind == 'free' and missing else 'Verbinden')
+        #: %1 is the display name of the account without a sign-in.
+        self.access_connect.setText(StorageAccountsTexts.tr("Connect for %1 …").replace('%1', missing.name) if kind == 'free' and missing
+                                    else StorageAccountsTexts.tr("Connect"))
         if kind == 'free':
-            set_enabled(self.access_connect, missing is not None, 'Jedes Konto dieser NAS ist schon angemeldet.')
+            set_enabled(self.access_connect, missing is not None, StorageAccountsTexts.tr("Every account of this NAS is already signed in."))
         else:
             set_enabled(self.access_connect, kind == 'share' and not entry['connected'],
-                        'Zuerst eine nicht verbundene Anmeldung auswählen.')
+                        StorageAccountsTexts.tr("Select a sign-in that is not connected first."))
         set_enabled(self.access_logout, kind == 'share',
-                    'Der Drive Client wird in seinem eigenen Programm abgemeldet.' if kind == 'drive' else
-                    'Zuerst eine Anmeldung über eine Netzwerkfreigabe auswählen.')
+                    StorageAccountsTexts.tr("The Drive Client signs out in its own program.") if kind == 'drive' else
+                    StorageAccountsTexts.tr("Select a sign-in through a network share first."))
 
     def access_buttons_for(self, index):
-        """Zeile ``index`` wählen und die Knöpfe darunter als ``{Text: frei}`` melden (Testlauf)."""
+        """Select row ``index`` and report the buttons below as ``{key: enabled}`` (Testlauf).
+
+        Keys: ``connect``, ``connect_for`` (connect for the account without a sign-in), ``logout``, ``manage``.
+        """
         self.access_table.selectRow(index)
-        return {button.text(): button.isEnabled()
-                for button in (self.access_connect, self.access_logout, self.access_manage)}
+        entry = self.selected_access()
+        connect = 'connect_for' if entry and entry['kind'] == 'free' and entry.get('missing') else 'connect'
+        return {connect: self.access_connect.isEnabled(), 'logout': self.access_logout.isEnabled(),
+                'manage': self.access_manage.isEnabled()}
 
     def connect_selected(self):
         entry = self.selected_access()
@@ -395,10 +414,12 @@ class StorageAccounts:
             elif failed:
                 failure = next((autoconnect.failure_for(row.remote, row.local) for row in connections
                                 if autoconnect.failure_for(row.remote, row.local)), None)
-                text = f'{server}: ' + (autoconnect.failure_text(failure) if failure else 'Verbinden fehlgeschlagen')
+                #: %1 is the server name, %2 the reason.
+                text = StorageAccountsTexts.tr("%1: %2").replace('%2', autoconnect.failure_text(failure) if failure
+                                             else StorageAccountsTexts.tr("Connecting failed")).replace('%1', server)
             else:
                 text = ''
-            self.dialog.storage_error.set_text('error', text)
+            self.dialog.storage_error.set_text(kind='error', text=text)
             self.dialog.storage_error.setVisible(bool(text))
             if any(item['ergebnis'] == 'verbunden' for item in results):
                 from .share_autostart import connected
@@ -406,7 +427,7 @@ class StorageAccounts:
             self.read_windows()
 
         submit(self.dialog, 'share_autoconnect', work, done,
-               lambda text: self.dialog.storage_error.set_text('error', str(text)))
+               lambda text: self.dialog.storage_error.set_text(kind='error', text=str(text)))
         return True
 
     def share_passwords(self):
@@ -450,15 +471,18 @@ class StorageAccounts:
         from PySide6.QtWidgets import QDialog
 
         current = next((item for item in self.config.accounts if item.id == self.identifier), None)
-        target = (owner.name if owner else 'Ein unbekanntes Konto')
-        loses = f' {target} verliert {letters}.' if letters != '–' else f' {target} verliert die Anmeldung.'
-        text = (f'Alle Verbindungen über \\\\{server} werden aus Windows entfernt und beim nächsten Start nicht '
-                'wieder verbunden. Dateien auf der NAS bleiben unverändert.'
+        target = owner.name if owner else StorageAccountsTexts.tr("An unknown account")
+        #: %1 is an account name (or "An unknown account"), %2 its drive letters.
+        loses = (StorageAccountsTexts.tr(" %1 loses %2.").replace('%2', letters) if letters != '–'
+                 else StorageAccountsTexts.tr(" %1 loses the sign-in.")).replace('%1', target)
+        #: %1 is a server name.
+        text = (StorageAccountsTexts.tr("All connections through \\\\%1 are removed from Windows and not connected again at the next start. Files on the NAS stay unchanged.").replace('%1', server)
                 + (loses if owner is None or current is None or owner.id != current.id else
-                   f' Betroffen: {letters}.' if letters != '–' else ''))
-        dialog = MessageDialog(self.dialog, 'Windows-Anmeldung abmelden', text,
+                   #: %1 lists the affected drive letters.
+                   StorageAccountsTexts.tr(" Affected: %1.").replace('%1', letters) if letters != '–' else ''))
+        dialog = MessageDialog(self.dialog, StorageAccountsTexts.tr("Sign out of Windows sign-in"), text,
                                StandardButton.Yes | StandardButton.Cancel, StandardButton.Cancel,
-                               captions={StandardButton.Yes: 'Abmelden'})
+                               captions={StandardButton.Yes: StorageAccountsTexts.tr("Sign out")})
         if dialog.exec() != QDialog.DialogCode.Accepted or dialog.chosen != StandardButton.Yes:
             return False
         backend = self.share_backend()
@@ -472,7 +496,7 @@ class StorageAccounts:
         def done(_):
             self.read_windows()
 
-        submit(self.dialog, 'share_disconnect', work, done, lambda text: self.dialog.storage_error.set_text('error', str(text)))
+        submit(self.dialog, 'share_disconnect', work, done, lambda text: self.dialog.storage_error.set_text(kind='error', text=str(text)))
         return True
 
     def open_shares(self, identifier, server=''):

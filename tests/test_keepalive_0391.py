@@ -19,8 +19,8 @@ class KeepaliveTests(unittest.TestCase):
    restored=self.manager();restored.configure_keepalive(path);restored.state='Verbunden';restored.observe_version('7.3');self.assertIsNone(restored.keepalive_interval())
    restored.observe_version('7.4');self.assertEqual(restored.keepalive_interval(),300)
  def test_unverified_activity_has_no_confirmation_timestamp(self):
-  manager=self.manager();manager.activity(verified=False);self.assertEqual(confirmed_session_text(manager),'aktiv, noch nicht bestätigt')
-  manager.activity();self.assertIn('zuletzt bestätigt',confirmed_session_text(manager))
+  manager=self.manager();manager.activity(verified=False);self.assertEqual(confirmed_session_text(manager),'active, not confirmed yet')
+  manager.activity();self.assertIn('last confirmed',confirmed_session_text(manager))
 
  def test_expected_idle_expiry_does_not_disable_the_next_active_session(self):
   manager=self.manager();manager.state='Verbunden';manager.last_keepalive_at=self.now;self.now+=1800

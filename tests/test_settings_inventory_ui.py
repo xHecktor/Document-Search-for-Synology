@@ -20,7 +20,7 @@ class SettingsInventoryUiTests(unittest.TestCase):
             (
                 dict(
                     path="/photo",
-                    status="Neu erkannt",
+                    status="new",
                     source="synthetic FileStation fixture",
                 ),
             ),
@@ -30,7 +30,7 @@ class SettingsInventoryUiTests(unittest.TestCase):
         dialog.apply_inventory(snapshot)
         self.assertEqual(dialog.mappings.rowCount(), 1)
         self.assertFalse(hasattr(dialog,"drive_banner_host"))
-        self.assertEqual(dialog.mappings.item(0, 3).text(), "Neu erkannt")
+        self.assertEqual(dialog.mappings.item(0, 3).text(), "Newly detected")
         self.assertEqual(dialog.collect().local_mappings, ())
         dialog.mappings.item(0, 1).setText(r"D:\Pictures")
         dialog.set_mapping_kind(0,'Lokal')

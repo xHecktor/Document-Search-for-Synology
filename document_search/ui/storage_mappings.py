@@ -1,5 +1,5 @@
 """Shared storage table and actions for settings and the setup assistant."""
-from PySide6.QtCore import QSignalBlocker, QTimer, Qt, Signal
+from PySide6.QtCore import QObject, QSignalBlocker, QTimer, Qt, Signal
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QHeaderView, QTableWidget, QTableWidgetItem, QDialog, QFileDialog
 from .kit import TableWidget, Button, STATE_ROLE, ProgressBar, TextField
 from .theme import set_enabled
@@ -7,20 +7,71 @@ from .message_dialog import MessageBox
 from ..errors import SearchError
 
 
+class StorageMappingsTexts(QObject):
+    pass
+
+
+#: Role of the status key in the "Check status" column (keys below, ``probe`` for a check result).
+STATUS_KEY_ROLE = Qt.ItemDataRole.UserRole
+
+
+def status_text(key):
+    """Text of a status key of the storage table; inventory states use the same keys (``drive.inventory``)."""
+    return {
+        'not_checked': StorageMappingsTexts.tr("Not checked"),
+        'not_checked_yet': StorageMappingsTexts.tr("Not checked yet"),
+        'target_checked': StorageMappingsTexts.tr("Windows target checked"),
+        'not_assigned': StorageMappingsTexts.tr("Not assigned"),
+        'query_failed': StorageMappingsTexts.tr("NAS query failed"),
+        'checking': StorageMappingsTexts.tr("Checking …"),
+        'visibility_unchecked': StorageMappingsTexts.tr("Visibility not checked"),
+        'gone': StorageMappingsTexts.tr("Share no longer visible"),
+        'new': StorageMappingsTexts.tr("Newly detected"),
+    }.get(key, key)
+
+
+def inventory_note(key):
+    """Text of the inventory note (``drive.inventory``): ``query_failed`` or ``read`` with a home suffix."""
+    if key == 'query_failed':
+        return StorageMappingsTexts.tr("NAS query failed; existing assignments stay unchanged.")
+    if not key.startswith('read'):
+        return key
+    text = StorageMappingsTexts.tr("Shares and visible home subfolders read. Windows folders are assigned only after an explicit selection.")
+    suffix = key[len('read'):]
+    if suffix == '_home_partial':
+        text += StorageMappingsTexts.tr(" Open more home folders through “Select NAS folder”.")
+    elif suffix == '_home_failed':
+        text += StorageMappingsTexts.tr(" Home subfolders could not be read; shares stay selectable.")
+    return text
+
+
+def source_text(key):
+    """Tooltip of a NAS folder from its inventory source key (``observed``)."""
+    return {'observed': StorageMappingsTexts.tr("Loaded share path; current visibility not confirmed")}.get(key, key)
+
+
+def unresolved_drive_text():
+    return StorageMappingsTexts.tr("Drive could not be resolved to a UNC path yet. Check the Windows connection.")
+
+
+def hint_text():
+    return StorageMappingsTexts.tr("Windows folders are assigned only when you select them. Without an assignment the app opens files over HTTPS.")
+
+
 class StorageMappings:
     def paths_page(self, *, intro=True, layout=None):
         if layout is None:
-            layout, _ = self.page("Speicherorte")
+            layout, _ = self.page(StorageMappingsTexts.tr("Storage locations"))
         config = self.config
         if intro:
-            note = QLabel('Legt fest, wie die App Suchergebnisse öffnet: über den Ordner von Synology Drive auf diesem PC oder über eine Netzwerkfreigabe. Windows-Verbindungen zur NAS richtest du unter „Netzwerkfreigaben …“ ein.')
+            note = QLabel(StorageMappingsTexts.tr("Defines how the app opens search results: through the Synology Drive folder on this PC or through a network share. You set up Windows connections to the NAS under “Network shares …”."))
             note.setWordWrap(True)
             layout.addWidget(note)
-        self.mappings = TableWidget(0,5,fill=1,key='storage-mappings',widths={2:self.fontMetrics().horizontalAdvance('Netzwerkfreigabe')+48,3:self.fontMetrics().horizontalAdvance('Sichtbarkeit nicht geprüft')+40});self.mappings.setProperty('fillColumn',1)
+        self.mappings = TableWidget(0,5,fill=1,key='storage-mappings',widths={2:self.fontMetrics().horizontalAdvance(kind_text('SMB'))+48,3:self.fontMetrics().horizontalAdvance(status_text('visibility_unchecked'))+40});self.mappings.setProperty('fillColumn',1)
         self.local_locations = ()
         self.inventory_snapshot = None
         self.mappings.setHorizontalHeaderLabels(
-            ["NAS-Ordner", "Windows-Pfad", "Zugriffsart", "Prüfstatus", "Aktion"]
+            [StorageMappingsTexts.tr("NAS folder"), StorageMappingsTexts.tr("Windows path"), StorageMappingsTexts.tr("Access type"), StorageMappingsTexts.tr("Check status"), StorageMappingsTexts.tr("Action")]
         )
         self.mappings.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Interactive
@@ -33,9 +84,9 @@ class StorageMappings:
         self.mapping_columns_timer.timeout.connect(self.refresh_mapping_columns)
         self.mappings.model().dataChanged.connect(lambda *_: self.mapping_columns_timer.start(0))
         from .kit import StatusLine,EmptyState,Banner
-        self.storage_loading=StatusLine('checking','Speicherorte werden gelesen','Schritt 1 von 3: Freigaben');self.storage_loading.hide();layout.addWidget(self.storage_loading)
-        self.storage_error=Banner('error','');self.storage_error.hide();layout.addWidget(self.storage_error)
-        self.storage_empty=EmptyState('Speicherorte werden gelesen …','',icon='folder');self.storage_empty.hide();layout.addWidget(self.storage_empty)
+        self.storage_loading=StatusLine(state='checking',word=reading_text(),detail=step_text(1));self.storage_loading.hide();layout.addWidget(self.storage_loading)
+        self.storage_error=Banner(kind='error',text='');self.storage_error.hide();layout.addWidget(self.storage_error)
+        self.storage_empty=EmptyState(StorageMappingsTexts.tr("Reading storage locations …"),'',icon='folder');self.storage_empty.hide();layout.addWidget(self.storage_empty)
         layout.addWidget(self.mappings, 1)
         for kind, mappings in (
             ("Lokal", config.local_mappings),
@@ -47,26 +98,26 @@ class StorageMappings:
         actions = QWidget()
         row = FlowLayout(actions, spacing=4)
         self.mapping_actions = []
-        for label, callback in (
-            ("Hinzufügen …", lambda: self.edit_mapping(False)),
-            ("Bearbeiten …", lambda: self.edit_mapping(True)),
-            ("Entfernen …", self.remove_mapping),
+        for key, label, callback in (
+            ("add", StorageMappingsTexts.tr("Add …"), lambda: self.edit_mapping(False)),
+            ("edit", StorageMappingsTexts.tr("Edit …"), lambda: self.edit_mapping(True)),
+            ("remove", StorageMappingsTexts.tr("Remove …"), self.remove_mapping),
         ):
-            button = Button(label,danger=label=="Entfernen …")
+            button = Button(label,danger=key=="remove")
             button.setProperty("primary", False)
             button.clicked.connect(callback)
-            if label != "Hinzufügen …":
+            if key != "add":
                 self.mapping_actions.append(button)
-                set_enabled(button, False)
+                set_enabled(button, False, StorageMappingsTexts.tr("Select a matching entry first or finish the running task."))
             row.addWidget(button)
-        self.mappings.itemSelectionChanged.connect(lambda: [set_enabled(button, self.mappings.currentRow() >= 0, 'Zuerst eine Zuordnung auswählen.') for button in self.mapping_actions])
-        for title, callback in (('Erneut prüfen', self.test_mapping),
-                                ('NAS-Ordner aktualisieren', self.mapping_suggestions_requested.emit)):
+        self.mappings.itemSelectionChanged.connect(lambda: [set_enabled(button, self.mappings.currentRow() >= 0, StorageMappingsTexts.tr("Select an assignment first.")) for button in self.mapping_actions])
+        for title, callback in ((StorageMappingsTexts.tr("Check again"), self.test_mapping),
+                                (StorageMappingsTexts.tr("Refresh NAS folders"), self.mapping_suggestions_requested.emit)):
             button = Button(title)
             button.clicked.connect(callback)
             row.addWidget(button)
-        # Teil M2: „Netzwerkfreigaben verwalten …“ sitzt im Block „Windows-Anmeldungen“.
-        self.network_shares_button = Button('Netzwerkfreigaben einrichten …')
+        # Part M2: "Manage network shares …" sits in the "Windows sign-ins" block.
+        self.network_shares_button = Button(StorageMappingsTexts.tr("Set up network shares …"))
         self.network_shares_button.clicked.connect(self.setup_network_shares)
         row.addWidget(self.network_shares_button)
         self.network_shares_button.setVisible(not hasattr(self,'tabs'))
@@ -78,15 +129,15 @@ class StorageMappings:
         row._button_reason = reason
         layout.addWidget(actions)
         layout.addWidget(reason)
-        # Teil M2: keine Hinweiszeile für gesperrte Knöpfe; der Grund steht im Tooltip.
+        # Part M2: no hint line for disabled buttons; the reason is in the tooltip.
         reason.setMaximumHeight(0)
-        self.suggestions_status = QLabel("Windows-Ordner werden nur zugeordnet, wenn du sie auswählst. Ohne Zuordnung öffnet die App Dateien über HTTPS.")
+        self.suggestions_status = QLabel(hint_text())
         self.suggestions_status.setWordWrap(True)
         layout.addWidget(self.suggestions_status)
 
     def edit_mapping(self, existing=False, *, prefill=None):
-        """Speicherort hinzufügen/bearbeiten; ``prefill=(Ordner, Pfad, Art)`` aus „Als
-        Speicherort zuordnen …“ der Netzwerkfreigaben (Teil M5)."""
+        """Add or edit a storage location; ``prefill=(folder, path, kind)`` from "Assign as
+        storage location …" of the network shares (part M5)."""
         from .mapping_dialog import MappingDialog
         row = self.mappings.currentRow() if existing else -1
         if existing and row < 0:
@@ -112,7 +163,7 @@ class StorageMappings:
             self.mappings.removeCellWidget(row,3);self.mappings.removeCellWidget(row,4)
             self.mappings.item(row, 1).setText(root)
             self.set_mapping_kind(row,kind)
-            self.mappings.item(row, 3).setText("Windows-Ziel geprüft" if getattr(dialog, "accepted_checked", False) else "Noch nicht geprüft")
+            self.set_mapping_status(row, "target_checked" if getattr(dialog, "accepted_checked", False) else "not_checked_yet")
         self.mappings.setCurrentCell(self.mappings.rowCount()-1 if row<0 else row,0);self.test_mapping()
 
     def add_mapping(self, prefix="/home/Drive", root="", kind="Lokal"):
@@ -120,8 +171,9 @@ class StorageMappings:
         self.mappings.insertRow(index)
         self.mappings.setItem(index, 0, QTableWidgetItem(prefix))
         self.mappings.setItem(index, 1, QTableWidgetItem(root))
-        self.mappings.item(index, 1).setToolTip(root+('\nLaufwerk konnte noch nicht in einen UNC-Pfad aufgelöst werden. Windows-Verbindung prüfen.' if kind=='SMB' and root and not root.startswith('\\\\') else ''))
-        state_item=QTableWidgetItem('Nicht geprüft' if root else 'Nicht zugeordnet');state_item.setData(STATE_ROLE,'neutral');self.mappings.setItem(index,3,state_item)
+        self.mappings.item(index, 1).setToolTip(root+('\n'+unresolved_drive_text() if kind=='SMB' and root and not root.startswith('\\\\') else ''))
+        state_item=QTableWidgetItem();state_item.setData(STATE_ROLE,'neutral');self.mappings.setItem(index,3,state_item)
+        self.set_mapping_status(index,'not_checked' if root else 'not_assigned')
         self.set_mapping_kind(index,kind)
         self.update_dirty()
 
@@ -136,13 +188,22 @@ class StorageMappings:
         item=self.mappings.item(row,2)
         return item.data(Qt.ItemDataRole.UserRole) if item else '—'
 
+    def set_mapping_status(self,row,key,text=None):
+        """Status column: ``key`` stays in the item (``STATUS_KEY_ROLE``), the text is translated."""
+        item=self.mappings.item(row,3)
+        item.setData(STATUS_KEY_ROLE,key);item.setText(status_text(key) if text is None else text)
+
+    def mapping_status(self,row):
+        item=self.mappings.item(row,3)
+        return item.data(STATUS_KEY_ROLE) if item else None
+
     def set_mapping_kind(self,row,kind):
-        item=QTableWidgetItem({'Lokal':'Synology Drive','SMB':'Netzwerkfreigabe'}.get(kind,''))
+        item=QTableWidgetItem(kind_text(kind))
         item.setData(Qt.ItemDataRole.UserRole,kind);self.mappings.setItem(row,2,item)
 
     def remove_mapping_row(self,index):
         if self.mappings.item(index,0).data(Qt.ItemDataRole.UserRole)=='detected':
-            self.mappings.item(index,1).setText('');self.mappings.item(index,3).setText('Nicht zugeordnet');self.set_mapping_kind(index,'—')
+            self.mappings.item(index,1).setText('');self.set_mapping_status(index,'not_assigned');self.set_mapping_kind(index,'—')
         else:self.mappings.removeRow(index)
         self.update_dirty()
 
@@ -153,18 +214,20 @@ class StorageMappings:
         from ..drive.windows_shares import WindowsShares,share_root
         backend=getattr(self,'share_backend',None) or WindowsShares();path=self.mapping_root(index);remote=backend.resolve(path) if __import__('os').name=='nt' else path
         root=share_root(remote);others=any(i!=index and (share_root(self.mapping_root(i)).casefold()==root.casefold() or self.mapping_kind(i)=='SMB' and not share_root(self.mapping_root(i))) for i in range(self.mappings.rowCount()))
-        dialog=MessageDialog(self,'Zuordnung entfernen',f'Zuordnung für {self.mappings.item(index,0).text()} entfernen? Die Dateien bleiben erhalten.',StandardButton.Yes|StandardButton.Cancel,StandardButton.Cancel,checkbox_text='Auch aus Windows entfernen' if root and not others else '',captions={StandardButton.Yes:'Entfernen'})
+        #: %1 is a NAS folder such as /home/Drive.
+        text=StorageMappingsTexts.tr("Remove the assignment for %1? The files stay unchanged.").replace('%1',self.mappings.item(index,0).text())
+        dialog=MessageDialog(self,StorageMappingsTexts.tr("Remove assignment"),text,StandardButton.Yes|StandardButton.Cancel,StandardButton.Cancel,checkbox_text=StorageMappingsTexts.tr("Also remove from Windows") if root and not others else '',captions={StandardButton.Yes:StorageMappingsTexts.tr("Remove")})
         if dialog.exec()!=QDialog.DialogCode.Accepted or dialog.chosen!=StandardButton.Yes:return
         if dialog.checkbox_checked():
             try:
                 from ..drive.windows_shares import mapping_connection
                 connection=mapping_connection(backend,path)
                 if connection is not None:backend.disconnect(connection)
-            except SearchError as error:MessageBox.warning(self,'Windows-Verbindung',str(error));return
+            except SearchError as error:MessageBox.warning(self,StorageMappingsTexts.tr("Windows connection"),str(error));return
         self.remove_mapping_row(index)
 
     def mark_inherited(self):
-        """Unterordner einer Zuordnung zeigen „über /home“ (Entwurf 0451d, Marke 3)."""
+        """Subfolders of an assignment show "via /home" (draft 0451d, mark 3)."""
         from .kit import tokens
         mapped=[(self.mappings.item(row,0).text().rstrip('/'),row) for row in range(self.mappings.rowCount())
                 if self.mappings.item(row,0) and self.mapping_kind(row) in ('Lokal','SMB') and self.mapping_root(row).strip()]
@@ -173,7 +236,8 @@ class StorageMappings:
                 item=self.mappings.item(row,2);prefix=self.mappings.item(row,0).text() if self.mappings.item(row,0) else ''
                 if item is None or self.mapping_kind(row) in ('Lokal','SMB'):continue
                 parent=max((p for p,_ in mapped if prefix.startswith(p+'/')),key=len,default='')
-                text=f'über {parent}' if parent else ''
+                #: %1 is the assigned parent NAS folder.
+                text=StorageMappingsTexts.tr("via %1").replace('%1',parent) if parent else ''
                 if item.text()!=text:
                     item.setText(text)
                     item.setData(Qt.ItemDataRole.ForegroundRole,tokens.palette(self.mappings).color('muted') if parent else None)
@@ -199,9 +263,9 @@ class StorageMappings:
         self.inventory_snapshot = snapshot
         if snapshot.failed:
             for row in range(self.mappings.rowCount()):
-                self.mappings.item(row, 3).setText("NAS-Abfrage fehlgeschlagen")
+                self.set_mapping_status(row, "query_failed")
         self.set_storage_loading(snapshot.step)
-        self.storage_error.set_text('error',snapshot.note if snapshot.failed else '');self.storage_error.setVisible(snapshot.failed)
+        self.storage_error.set_text(kind='error',text=inventory_note(snapshot.note) if snapshot.failed else '');self.storage_error.setVisible(snapshot.failed)
         self.local_locations = snapshot.local
         existing = {
             self.mappings.item(row, 0).text(): row
@@ -221,37 +285,38 @@ class StorageMappings:
             index = existing[prefix]
             self.mappings.item(index,0).setData(Qt.ItemDataRole.UserRole,'detected')
             mapped = bool(self.mapping_root(index).strip())
-            self.mappings.item(index, 3).setText(
-                "Nicht geprüft"
+            self.set_mapping_status(index,
+                "not_checked"
                 if mapped
                 and entry["status"]
-                not in {"Freigabe nicht mehr sichtbar", "NAS-Abfrage fehlgeschlagen", "Sichtbarkeit nicht geprüft"}
+                not in {"gone", "query_failed", "visibility_unchecked"}
                 else entry["status"]
             )
-            self.mappings.item(index, 0).setToolTip(entry.get("source", ""))
-        self.suggestions_status.setText("Windows-Ordner werden nur zugeordnet, wenn du sie auswählst. Ohne Zuordnung öffnet die App Dateien über HTTPS.")
+            self.mappings.item(index, 0).setToolTip(source_text(entry.get("source", "")))
+        self.suggestions_status.setText(hint_text())
         if not snapshot.step:
             states={entry['path']:entry['status'] for entry in snapshot.shares}
             for row in range(self.mappings.rowCount()):
                 prefix=self.mappings.item(row,0).text()
                 if prefix in states and self.mapping_root(row).strip():
-                    self.mappings.item(row,3).setText('NAS-Abfrage fehlgeschlagen' if snapshot.failed else 'Nicht geprüft')
-                elif self.mappings.item(row,3).text()=='Wird geprüft …':self.mappings.item(row,3).setText('Sichtbarkeit nicht geprüft')
+                    self.set_mapping_status(row,'query_failed' if snapshot.failed else 'not_checked')
+                elif self.mapping_status(row)=='checking':self.set_mapping_status(row,'visibility_unchecked')
         self.refresh_mapping_columns()
         if not snapshot.step:
             self.order_mapping_rows()
             for row in range(self.mappings.rowCount()):
-                item=self.mappings.item(row,3);text=item.text()
+                item=self.mappings.item(row,3)
                 item.setData(STATE_ROLE,'error' if snapshot.failed else 'neutral')
         if snapshot.step:
             for row in range(self.mappings.rowCount()):
-                item=self.mappings.item(row,3);item.setText("Wird geprüft …");item.setData(STATE_ROLE,"checking")
+                self.set_mapping_status(row,"checking");self.mappings.item(row,3).setData(STATE_ROLE,"checking")
 
     def set_account_loading(self,name=''):
-        """Kontowechsel (Teil M2): Tabelle grau mit „werden für <Konto> gelesen …“ bis zur Antwort."""
+        """Account switch (part M2): table greyed out with "read for <account> …" until the answer."""
         self.mappings.setEnabled(not name)
         if name:
-            self.storage_loading.set_state('checking',f'Speicherorte werden für {name} gelesen …','')
+            #: %1 is an account name.
+            self.storage_loading.set_state('checking',StorageMappingsTexts.tr("Reading storage locations for %1 …").replace('%1',name),'')
             self.storage_loading.show();self.storage_empty.hide()
         elif not getattr(self,'_inventory_step',0):
             self.storage_loading.hide()
@@ -261,13 +326,11 @@ class StorageMappings:
         if not step:self.mappings.setEnabled(True)
         self.storage_loading.setVisible(bool(step))
         if step:
-            names=('Freigaben','Home-Ordner','Index')
-            self.storage_loading.set_state('checking','Speicherorte werden gelesen',f'Schritt {step} von 3: {names[step-1]}')
+            self.storage_loading.set_state('checking',reading_text(),step_text(step))
             with QSignalBlocker(self.mappings):
                 for row in range(self.mappings.rowCount()):
-                    item = self.mappings.item(row, 3)
-                    item.setText('Wird geprüft …')
-                    item.setData(STATE_ROLE, 'checking')
+                    self.set_mapping_status(row, 'checking')
+                    self.mappings.item(row, 3).setData(STATE_ROLE, 'checking')
         self.storage_empty.setVisible(bool(step) and self.mappings.rowCount()==0)
         self.mappings.setVisible(self.mappings.rowCount()>0 or not step)
 
@@ -276,38 +339,6 @@ class StorageMappings:
         if not isinstance(prefix,str):prefix=''
         if not prefix and self.mappings.currentRow()>=0:prefix=self.mappings.item(self.mappings.currentRow(),0).text()
         NetworkSharesDialog(self,prefix=prefix if isinstance(prefix,str) else '').exec()
-
-    def select_location(self):
-        index=self.mappings.currentRow()
-        if index<0:return
-        folder=QFileDialog.getExistingDirectory(self,'Lokalen Drive-Ordner wählen')
-        if folder:
-            self.mappings.item(index,1).setText(folder)
-            self.set_mapping_kind(index,'Lokal')
-            self.mappings.item(index,3).setText('Noch nicht geprüft')
-
-    def choose_smb(self):
-        from .field_dialog import FieldDialog
-
-        index = self.mappings.currentRow()
-        if index < 0:
-            return
-        path, ok = FieldDialog.getText(
-            self, "SMB-Pfad auswählen", "UNC-Pfad oder verbundenes Netzlaufwerk"
-        )
-        if ok and path:
-            from ..drive.paths import PathMapping
-            from .mapping_dialog import drive_root
-
-            path = drive_root(path)  # Teil R2: „W:“ → „W:\\“
-            try:
-                PathMapping(self.mappings.item(index, 0).text(), path)
-            except SearchError as error:
-                MessageBox.warning(self, "Zuordnung", str(error))
-                return
-            self.mappings.item(index, 1).setText(path)
-            self.set_mapping_kind(index,'SMB')
-            self.mappings.item(index, 3).setText("Zugeordnet")
 
     def test_mapping(self):
         index = self.mappings.currentRow()
@@ -318,11 +349,9 @@ class StorageMappings:
             self.mapping_root(index),
         )
         if not path:
-            self.suggestions_status.setText(
-                "Zuerst ausdrücklich einen Windows-Pfad auswählen."
-            )
+            self.suggestions_status.setText(StorageMappingsTexts.tr("Explicitly select a Windows path first."))
             return
-        self.suggestions_status.setText("Zuordnung wird im Hintergrund geprüft …")
+        self.suggestions_status.setText(StorageMappingsTexts.tr("Checking the assignment in the background …"))
         self.mapping_check_requested.emit(prefix, path)
 
     def mapping_modified(self,item):
@@ -332,7 +361,7 @@ class StorageMappings:
         prefix=self.mappings.item(row,0).text();path=self.mapping_root(row);key=(prefix,path,self.mapping_kind(row))
         if getattr(self,'_probe_inputs',{}).get(row)==key:return
         self._probe_inputs[row]=key
-        self.mappings.item(row,3).setText('Nicht geprüft' if path else 'Nicht zugeordnet')
+        self.set_mapping_status(row,'not_checked' if path else 'not_assigned')
         self.mappings.item(row,3).setData(STATE_ROLE,'neutral')
         if path:self.mapping_check_requested.emit(prefix,path)
 
@@ -368,22 +397,11 @@ class StorageMappings:
         for row in range(self.mappings.rowCount()):
             if self.mappings.item(row,0).text()==prefix and self.mapping_root(row)==path:
                 with QSignalBlocker(self.mappings):
-                    item=self.mappings.item(row,3);item.setText(result.text);item.setToolTip(result.reason)
+                    self.set_mapping_status(row,'probe',result.text);item=self.mappings.item(row,3);item.setToolTip(result.reason_text)
                     item.setData(STATE_ROLE,'ready' if result.readable else 'neutral' if result.state=='unchecked' else 'error')
                     target=self.mappings.item(row,1);target.setData(Qt.ItemDataRole.UserRole,path)
                     target.setText(path+(' ('+result.route+')' if path.startswith('\\\\') and result.readable and result.route else ''))
-                    target.setToolTip(path+('\nLaufwerk konnte noch nicht in einen UNC-Pfad aufgelöst werden. Windows-Verbindung prüfen.' if self.mapping_kind(row)=='SMB' and not path.startswith('\\\\') else '')+('\n'+result.reason if result.reason else ''))
-
-    def choose_folder(self):
-        index = self.mappings.currentRow()
-        if index >= 0:
-            folder = QFileDialog.getExistingDirectory(
-                self, "Lokalen Drive-Ordner wählen"
-            )
-            if folder:
-                self.mappings.setItem(index, 1, QTableWidgetItem(folder))
-                self.set_mapping_kind(index,'Lokal')
-                self.mappings.item(index, 3).setText("Zugeordnet")
+                    target.setToolTip(path+('\n'+unresolved_drive_text() if self.mapping_kind(row)=='SMB' and not path.startswith('\\\\') else '')+('\n'+result.reason_text if result.reason else ''))
 
     def storage_values(self):
         values={'local_mappings':[], 'smb_mappings':[]}
@@ -393,6 +411,22 @@ class StorageMappings:
             values['local_mappings' if kind=='Lokal' else 'smb_mappings'].append(dict(share_prefix=self.mappings.item(row,0).text(),windows_root=root))
         values['network_shares']={'servers':list(getattr(self,'network_servers',self.config.network_servers)), 'not_this_nas':list(getattr(self,'network_not_this_nas',self.config.network_not_this_nas))}
         return values
+
+
+def kind_text(kind):
+    """Access type text of a mapping kind key (``Lokal``, ``SMB``; ``—`` is empty)."""
+    return {'Lokal':'Synology Drive','SMB':StorageMappingsTexts.tr("Network share")}.get(kind,'')
+
+
+def reading_text():
+    return StorageMappingsTexts.tr("Reading storage locations")
+
+
+def step_text(step):
+    """Loading step 1 to 3: shares, home folders, index."""
+    names=(StorageMappingsTexts.tr("Shares"),StorageMappingsTexts.tr("Home folders"),StorageMappingsTexts.tr("Index"))
+    #: %1 is the current step, %2 the step name.
+    return StorageMappingsTexts.tr("Step %1 of 3: %2").replace('%2',names[step-1]).replace('%1',str(step))
 
 
 class StoragePage(StorageMappings, QWidget):

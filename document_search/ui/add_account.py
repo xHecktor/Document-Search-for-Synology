@@ -1,5 +1,5 @@
 """Guided addition of a NAS account without switching the active search."""
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
 from ..api.transport import normalize_url
@@ -11,6 +11,13 @@ from .kit import Button, ButtonRow, Choice, ColorChoice, Form, Heading, Hint, Ra
 from .login_fields import LoginFields
 from .settings_nas import detect_portals
 from .workspace_window import WorkspaceDialog
+
+
+#: Example address in the empty NAS field; an address, not a text to translate.
+ADDRESS_EXAMPLE = 'https://nas.example.invalid:5001'
+
+class AddAccountTexts(QObject):
+    pass
 
 
 class AddAccountDialog(WorkspaceDialog):
@@ -25,28 +32,29 @@ class AddAccountDialog(WorkspaceDialog):
         self.detected = {}
         self.detected_address = None
         self.storage = None
-        self.setWindowTitle('NAS-Konto hinzufügen')
+        self.setWindowTitle(AddAccountTexts.tr("Add NAS account"))
         self.resize(860, 590)
 
         outer = self.create_layout()
         split = QHBoxLayout()
         outer.addLayout(split, 1)
-        self.steps = StepList(('Konto', 'Anmeldung', 'Speicherorte'))
+        self.steps = StepList((AddAccountTexts.tr("Account"), AddAccountTexts.tr("Sign-in"), AddAccountTexts.tr("Storage locations")))
         split.addWidget(self.steps)
         self.stack = QStackedWidget()
         split.addWidget(self.stack, 1)
 
         config = controller.runtime.config.with_account_settings()
         self.devices = groups(config)
-        body, form = self.page('Konto', 'Wähle eine NAS und gib den Benutzernamen ein.')
-        options = [('Vorhandene NAS', 'existing'), ('Neue NAS', 'new')] if self.devices else [('Neue NAS', 'new')]
+        body, form = self.page(AddAccountTexts.tr("Account"), AddAccountTexts.tr("Choose a NAS and enter the user name."))
+        options = ([(AddAccountTexts.tr("Existing NAS"), 'existing'), (AddAccountTexts.tr("New NAS"), 'new')] if self.devices
+                   else [(AddAccountTexts.tr("New NAS"), 'new')])
         self.mode = RadioGroup(options)
         self.existing = Choice(tuple(self.devices))
-        self.address = TextField(placeholder='https://nas.example.invalid:5001')
+        self.address = TextField(placeholder=ADDRESS_EXAMPLE)
         if self.devices:
             self.mode.add_detail('existing', self.existing)
         self.mode.add_detail('new', self.address)
-        form.add_row('NAS', self.mode)
+        form.add_row(AddAccountTexts.tr("NAS"), self.mode)
         self.user = TextField()
         self.name = TextField()
         self.user.textChanged.connect(self.suggest_name)
@@ -54,34 +62,34 @@ class AddAccountDialog(WorkspaceDialog):
         self._edited_name = False
         self.color = ColorChoice()
         self.color.set_value(tokens.next_account_color(account.color for account in config.accounts))
-        form.add_row('Benutzer', self.user)
-        form.add_row('Anzeigename', self.name)
-        form.add_row('Kontofarbe', self.color)
-        self.detect = Button('Webadressen automatisch erkennen')
+        form.add_row(AddAccountTexts.tr("User"), self.user)
+        form.add_row(AddAccountTexts.tr("Display name"), self.name)
+        form.add_row(AddAccountTexts.tr("Account color"), self.color)
+        self.detect = Button(AddAccountTexts.tr("Detect web addresses automatically"))
         self.detect.clicked.connect(self.detect_addresses)
         form.add_row('', self.detect)
         self.mode.changed.connect(lambda value: self.detect.setVisible(value == 'new'))
         self.mode.set_value('new' if new_nas or not self.devices else 'existing')
         self.detect.setVisible(self.mode.value() == 'new')
 
-        body, _ = self.page('Anmeldung', 'Eine fehlgeschlagene Anmeldung lässt sich später im Konto wiederholen.')
+        body, _ = self.page(AddAccountTexts.tr("Sign-in"), AddAccountTexts.tr("A failed sign-in can be repeated later in the account."))
         self.credentials = LoginFields(Config())
         body.addWidget(self.credentials)
-        body.addWidget(Hint('Mit „Passwort speichern“ kann sich dieses Konto beim Programmstart im Hintergrund anmelden.'))
+        body.addWidget(Hint(AddAccountTexts.tr("With “Remember password” this account can sign in in the background when the app starts.")))
         self.otp_requested.connect(self.window.connection.prompt_otp)
 
-        self.storage_layout, _ = self.page('Speicherorte', 'Ordne diesem Konto eigene Windows-Pfade zu.')
+        self.storage_layout, _ = self.page(AddAccountTexts.tr("Storage locations"), AddAccountTexts.tr("Assign this account its own Windows paths."))
         self.storage_hint = Hint()
         self.storage_layout.addWidget(self.storage_hint)
         self.notice = Hint()
         outer.addWidget(self.notice)
-        self.back = Button('Zurück')
+        self.back = Button(AddAccountTexts.tr("Back"))
         self.back.clicked.connect(lambda: self.go(0))
-        self.cancel_button = Button('Schließen')
+        self.cancel_button = Button(AddAccountTexts.tr("Close"))
         self.cancel_button.clicked.connect(self.reject)
-        self.skip = Button('Ohne Anmeldung')
+        self.skip = Button(AddAccountTexts.tr("Without sign-in"))
         self.skip.clicked.connect(lambda: self.start_login(False))
-        self.next_button = Button('Weiter', primary=True)
+        self.next_button = Button(AddAccountTexts.tr("Next"), primary=True)
         self.next_button.clicked.connect(self.next)
         outer.addWidget(ButtonRow([self.cancel_button, self.back, self.skip, self.next_button]))
         self.steps.step_chosen.connect(self.go)
@@ -116,7 +124,7 @@ class AddAccountDialog(WorkspaceDialog):
         self.steps.set_step_enabled(2, bool(self.identifier))
         self.back.setVisible(index == 1 and not self.identifier)
         self.skip.setVisible(index == 1 and not self.identifier)
-        self.next_button.setText(('Weiter', 'Anmelden', 'Fertig')[index])
+        self.next_button.setText((AddAccountTexts.tr("Next"), AddAccountTexts.tr("Sign in"), AddAccountTexts.tr("Done"))[index])
 
     def detect_addresses(self):
         try:
@@ -133,8 +141,9 @@ class AddAccountDialog(WorkspaceDialog):
             self.detected_address = address
             self.detected = {key + suffix: value for key, pair in values.items()
                              for suffix, value in zip(('_web_access', '_web_url'), pair)}
-            self.notice.setText('Webadressen erkannt: ' + ', '.join(pair[1] for pair in values.values())
-                                if values else 'Keine eigenständige Webadresse erkannt. Über DSM fortfahren.')
+            #: %1 lists the detected web addresses.
+            self.notice.setText(AddAccountTexts.tr("Web addresses detected: %1").replace('%1', ', '.join(pair[1] for pair in values.values()))
+                                if values else AddAccountTexts.tr("No separate web address detected. Continue through DSM."))
 
         def failed(message):
             self.detect.setEnabled(True)
@@ -155,7 +164,9 @@ class AddAccountDialog(WorkspaceDialog):
                                     keep_connection=config.keep_connection, logout_on_exit=config.logout_on_exit,
                                     **discovered)
                 self.draft.require_connection()
-                self.credentials.identity.setText(f'{self.draft.username} · {self.draft.dsm_url}')
+                #: %1 is the user name, %2 the NAS address.
+                self.credentials.identity.setText(AddAccountTexts.tr("%1 · %2").replace('%2', self.draft.dsm_url)
+                                                  .replace('%1', self.draft.username))
                 self.steps.set_state(0, 'fertig')
                 self.notice.clear()
                 self.go(1)
@@ -172,7 +183,7 @@ class AddAccountDialog(WorkspaceDialog):
             return
         password, _ = self.credentials.take_credentials()
         if login and not password:
-            self.notice.setText('Passwort eingeben oder ohne Anmeldung fortfahren.')
+            self.notice.setText(AddAccountTexts.tr("Enter the password or continue without sign-in."))
             return
         try:
             self.identifier = self.controller.edit('', self.draft, self.name.text(), self.color.value())
@@ -184,7 +195,7 @@ class AddAccountDialog(WorkspaceDialog):
             self.login_finished(False)
             return
         remember, trust = self.credentials.remember.isChecked(), self.credentials.trust.isChecked()
-        self.notice.setText('Anmeldung läuft …')
+        self.notice.setText(AddAccountTexts.tr("Signing in …"))
         self.next_button.setEnabled(False)
         self.skip.setEnabled(False)
         self.back.setEnabled(False)
@@ -199,7 +210,7 @@ class AddAccountDialog(WorkspaceDialog):
             return
         self.next_button.setEnabled(True)
         self.steps.set_state(1, 'fertig' if ok else 'warnung')
-        self.notice.setText('Angemeldet.' if ok else 'Konto gespeichert. Anmeldung erforderlich.')
+        self.notice.setText(AddAccountTexts.tr("Signed in.") if ok else AddAccountTexts.tr("Account saved. Sign-in required."))
         service = self.controller.runtime.service_for_account(self.identifier)
         if ok and service is self.controller.runtime.service:
             self.window.connection.confirm_success()
@@ -208,8 +219,8 @@ class AddAccountDialog(WorkspaceDialog):
         peers = [item for item in config.accounts if item.id != self.identifier and item.dsm_url == account.dsm_url
                  and (item.local_mappings or item.smb_mappings)]
         if peers:
-            self.storage_hint.setText('Ein anderes Konto verwendet Drive Client oder Netzwerkfreigaben auf dieser NAS. '
-                                      'Dieses Konto öffnet Treffer über HTTPS.')
+            self.storage_hint.setText(AddAccountTexts.tr(
+                "Another account uses Drive Client or network shares on this NAS. This account opens results over HTTPS."))
         elif self.storage is None:
             from .storage_mappings import StoragePage
 

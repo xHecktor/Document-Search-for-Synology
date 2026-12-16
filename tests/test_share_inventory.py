@@ -45,7 +45,7 @@ class ShareInventoryTests(unittest.TestCase):
         result = ShareInventory().refresh(service, threading.Event(), local_discover=lambda: ())
         self.assertFalse(result.failed)
         self.assertEqual(result.shares[0]["path"], "/home")
-        self.assertIn("nicht gelesen", result.note)
+        self.assertEqual(result.note, "read_home_failed")
 
     def test_partial_home_scan_does_not_claim_previous_children_disappeared(self):
         service = Service()
@@ -55,7 +55,7 @@ class ShareInventoryTests(unittest.TestCase):
         service.folders = lambda *args: dict(folders=(), next_offset=200)
         snapshot = inventory.refresh(service, threading.Event(), local_discover=lambda: ())
         later = next(row for row in snapshot.shares if row["path"] == "/home/Later")
-        self.assertEqual(later["status"], "Sichtbarkeit nicht geprüft")
+        self.assertEqual(later["status"], "visibility_unchecked")
 
     def test_ttl_offline_and_disappearance_preserve_inventory_without_pairing(self):
         now = [0]
@@ -63,17 +63,17 @@ class ShareInventoryTests(unittest.TestCase):
         service = Service()
         read = lambda: ()
         first = inventory.refresh(service, threading.Event(), local_discover=read)
-        self.assertEqual(first.shares[0]["status"], "Neu erkannt")
+        self.assertEqual(first.shares[0]["status"], "new")
         self.assertFalse(inventory.due(service.config))
         self.assertNotIn("windows_root", first.shares[0])
         service.failed = True
         failed = inventory.refresh(service, threading.Event(), local_discover=read)
         self.assertTrue(failed.failed)
-        self.assertEqual(failed.shares[0]["status"], "NAS-Abfrage fehlgeschlagen")
+        self.assertEqual(failed.shares[0]["status"], "query_failed")
         service.failed = False
         service.entries = ()
         missing = inventory.refresh(service, threading.Event(), local_discover=read)
-        self.assertEqual(missing.shares[0]["status"], "Freigabe nicht mehr sichtbar")
+        self.assertEqual(missing.shares[0]["status"], "gone")
         now[0] = 301
         self.assertTrue(inventory.due(service.config))
         service.config = replace(service.config, username="another-account")

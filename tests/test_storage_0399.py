@@ -38,7 +38,7 @@ class Storage0399Tests(unittest.TestCase):
             legacy.setValue('tables/other-credentials',[1500,80,100,120,100,100]);legacy.sync()
             window=composition(self)
             dialog=SettingsDialog(window.config,window);dialog.resize(1100,900)
-            entry=CredentialMetadata(namespace('https://other.example.invalid','synthetic')+'/Passwort',1,'Passwort','https://other.example.invalid','synthetic',created='2026-11-09')
+            entry=CredentialMetadata(namespace('https://other.example.invalid','synthetic')+'/Passwort',1,'password','https://other.example.invalid','synthetic',created='2026-11-09')
             dialog.credentials.show_entries([entry]);dialog.show()
             for _ in range(15):self.app.processEvents()
             self.assertEqual(dialog.credentials.other_table.horizontalScrollBar().maximum(),0)
@@ -47,7 +47,7 @@ class Storage0399Tests(unittest.TestCase):
     def test_inventory_delayed_read_shows_all_steps_without_discovery(self):
         config=Config(dsm_url='https://nas.example.invalid',username='synthetic',local_mappings=(PathMapping('/home',r'C:\Synthetic'),))
         dialog=SettingsDialog(config);dialog.show();dialog.set_storage_loading(1)
-        self.assertFalse(dialog.storage_loading.isHidden());self.assertEqual(dialog.mappings.item(0,3).text(),'Wird geprüft …')
+        self.assertFalse(dialog.storage_loading.isHidden());self.assertEqual(dialog.mapping_status(0),'checking')
         entered=threading.Event();release=threading.Event()
         def locations(event):entered.set();release.wait(2);return (dict(path='/home'),)
         service=SimpleNamespace(config=config,locations=locations,folders=lambda *args:dict(folders=(),next_offset=None),indexed_folders=lambda event:())
@@ -57,8 +57,8 @@ class Storage0399Tests(unittest.TestCase):
             thread.start();self.assertTrue(entered.wait(1));self.assertEqual(snapshots[0].step,1);release.set();thread.join()
         self.assertEqual([s.step for s in snapshots],[1,2,3])
         for snapshot in snapshots:dialog.apply_inventory(snapshot)
-        self.assertEqual(dialog.mappings.item(0,3).text(),'Wird geprüft …')
-        dialog.apply_inventory(result[0]);self.assertTrue(dialog.storage_loading.isHidden());self.assertEqual(dialog.mappings.item(0,3).text(),'Nicht geprüft');dialog.close()
+        self.assertEqual(dialog.mapping_status(0),'checking')
+        dialog.apply_inventory(result[0]);self.assertTrue(dialog.storage_loading.isHidden());self.assertEqual(dialog.mapping_status(0),'not_checked');dialog.close()
     def test_longest_mapping_wins_then_local_then_smb_for_online_or_missing(self):
         local=PathMapping('/home',r'C:\Synthetic');smb=PathMapping('/home',r'\\nas.example\home');child=PathMapping('/home/Photos',r'\\nas.example\photos')
         resolver=PathResolver((local,),(smb,child),exists=lambda p:True)

@@ -23,8 +23,8 @@ class SettingsTests(unittest.TestCase):
   dialog.tabs.set_page('connection');self.app.processEvents()
   captions=[b.text() for b in dialog.findChildren(QPushButton) if b.isVisible()]
   self.assertNotIn('Verbindung prüfen',captions)
-  self.assertEqual([section.title for section in dialog.credentials.findChildren(Section)],['Anmeldung merken','Verwaiste Anmeldungen'])
-  self.assertEqual(set(dialog.credentials.states),{'Passwort','Gerätevertrauen','Sitzung'})
+  self.assertEqual([section.title for section in dialog.credentials.findChildren(Section)],['Remember sign-in','Orphaned sign-ins'])
+  self.assertEqual(set(dialog.credentials.states),{'password','device','session'})
   probe=Mock()
   with patch.object(w._runtime,'service_factory',probe):
    dialog.url.setText('https://changed.example.invalid')
