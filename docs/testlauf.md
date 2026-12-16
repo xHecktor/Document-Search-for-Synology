@@ -2110,8 +2110,8 @@ folgenden Aktionen benötigt nach der ausdrücklich erteilten Zustimmung keine N
 
 | Aktion | Parameter | Messwerte und Abnahme |
 | --- | --- | --- |
-| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr`, `filterleiste`, `suchbedingungen`, `pdfpruefung`, `netzdialoge`, `einrichtung`, `einstellungen` oder `einstellungen_konten` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
-| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, für `suchbedingungen` `tests/fixtures/texte_de/suchbedingungen.json`, für `pdfpruefung` `tests/fixtures/texte_de/pdfpruefung.json`, für `netzdialoge` `tests/fixtures/texte_de/netzdialoge.json`, für `einrichtung` `tests/fixtures/texte_de/einrichtung.json`, für `einstellungen` `tests/fixtures/texte_de/einstellungen.json`, für `einstellungen_konten` `tests/fixtures/texte_de/einstellungen_konten.json`. |
+| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr`, `filterleiste`, `suchbedingungen`, `pdfpruefung`, `netzdialoge`, `einrichtung`, `einstellungen`, `einstellungen_konten` oder `rest_b` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
+| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, für `suchbedingungen` `tests/fixtures/texte_de/suchbedingungen.json`, für `pdfpruefung` `tests/fixtures/texte_de/pdfpruefung.json`, für `netzdialoge` `tests/fixtures/texte_de/netzdialoge.json`, für `einrichtung` `tests/fixtures/texte_de/einrichtung.json`, für `einstellungen` `tests/fixtures/texte_de/einstellungen.json`, für `einstellungen_konten` `tests/fixtures/texte_de/einstellungen_konten.json`, für `rest_b` `tests/fixtures/texte_de/rest_b.json`. |
 | `sprachneustart` | optional `sprache` mit `en` (Vorgabe), `de` oder `auto` | Startet einen separaten Demo-Prozess mit temporären Einstellungen und deaktiviertem Suchverlauf. Klickt auf „Jetzt neu starten“ und prüft nach dem Prozesswechsel `vorher` und `nachher` mit Fenstergeometrie, eingegebenem Text, ausgeführter Abfrage und Trefferanzahl. Meldet `sprache`, `geladen` und `wiederhergestellt`. |
 
 Alle Textabzüge (`textvergleich` und `sprachpruefung` für jedes Fenster) laufen im
@@ -2290,6 +2290,27 @@ Abschnitt „Gilt für alle NAS und Konten“ der Verbindungsseite gehört zu Te
 und wird nicht erfasst; dessen Texte in den erfassten Abschnitten zählen nicht als
 fehlende Übersetzung. Adressen, Konto- und Ordnernamen, Pfade, Datum und Uhrzeit
 der erfundenen Daten bleiben ohne Pseudoklammern.
+
+Für `rest_b` baut der Testlauf offscreen die übrigen Fenster aus Teil B von
+Auftrag 43 mit erfundenen Werten auf: die Dateiaktionen (nicht lesbarer Treffer,
+Prüfung des Zugriffswegs, doppelter Auftrag, zu viele Aufträge, Rückfragen zum
+Laden über das Netz, über die Netzwerkfreigabe und bei vollem Zwischenspeicher mit
+File Station, Abbruch und Öffnen, Kopie aus dem Zwischenspeicher, Vorschau- und
+Download-Grenze, fehlender Zugriffsweg, Ordner lokal oder in File Station, Download
+mit „Im Ordner zeigen“), die Fotokarte in einem Demo-Hauptfenster (ohne WebView2,
+ohne Qt Quick, Laden, Fehler beim Laden, eigenes Fenster, Liste ohne passende
+Treffer) samt den Hinweisen in der Karte (mit und ohne Orte, Auswahl außerhalb
+oder ohne Ort), die Fotofilter und die Orte mit und ohne Suchfeld, die
+Tastenkürzel, die Lizenzinformationen mit und ohne Wörterbuch, den verzögerten
+Dialog beim Laden und nach einem Fehler, das Startbild je Schritt, nach einem
+Update und bei übernommenen Einstellungen, die Auswahl der Verfügbarkeit mit
+geänderten Treffern und die Statuszeile beim Schließen des Hauptfensters.
+Aufgaben laufen im GUI-Thread mit erfundenen Antworten, Programme werden nicht
+gestartet, Downloads nicht geschrieben, Netz und NAS nicht erreicht; synthetische
+Fehler erreichen das Diagnoseprotokoll nicht. Rückfragen werden aufgezeichnet statt
+gezeigt, die übrigen Fenster gehören zum Testlauf-Schritt. Dateinamen der
+Lizenztexte, Ortsnamen, Pfade, Programm- und Produktnamen, Versionen und Zahlen
+bleiben ohne Pseudoklammern.
 
 Die Fensterprobe zur Zustimmung zeigt einen eigenen Dialog. Der Startdialog des Testlaufs
 wird weiterhin persönlich am Bildschirm bestätigt. Für die Startzeit bleibt `echt_start` in

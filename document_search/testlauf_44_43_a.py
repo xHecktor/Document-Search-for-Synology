@@ -20,7 +20,7 @@ from .testlauf_wait import wait_ms
 
 
 WINDOWS = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen",
-           "pdfpruefung", "netzdialoge", "einrichtung", "einstellungen", "einstellungen_konten")
+           "pdfpruefung", "netzdialoge", "einrichtung", "einstellungen", "einstellungen_konten", "rest_b")
 LANGUAGE_ACTIONS = ("sprachpruefung", "textvergleich", "sprachneustart")
 PREFERENCES = ("auto", *i18n.LANGUAGES)
 
@@ -157,7 +157,7 @@ def window_step(runner, step):
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
     if name in {"vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen", "pdfpruefung", "netzdialoge", "einrichtung",
-                "einstellungen", "einstellungen_konten"}:
+                "einstellungen", "einstellungen_konten", "rest_b"}:
         if name == "vorschau":
             from .testlauf_preview_texts import german_reference, measured_preview as measure, preview_texts as capture
         elif name == "hauptfenster":
@@ -180,14 +180,16 @@ def window_step(runner, step):
         elif name == "einstellungen_konten":
             from .testlauf_settings_account_texts import (
                 german_reference, measured_settings_accounts as measure, settings_account_texts as capture)
+        elif name == "rest_b":
+            from .testlauf_rest_b_texts import german_reference, measured_rest_b as measure, rest_b_texts as capture
         else:
             from .testlauf_ocr_texts import german_reference, measured_ocr as measure, ocr_texts as capture
 
-        # The OCR, search-condition, PDF check, network, setup, settings and account settings snapshots show
-        # their own windows; they belong to this step.
+        # The OCR, search-condition, PDF check, network, setup, settings, account settings and rest_b
+        # snapshots show their own windows; they belong to this step.
         owned = (dict(own=lambda window: own_window(runner, window))
                  if name in {"ocr", "suchbedingungen", "pdfpruefung", "netzdialoge", "einrichtung",
-                             "einstellungen", "einstellungen_konten"} else {})
+                             "einstellungen", "einstellungen_konten", "rest_b"} else {})
         with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
             if pseudo:
                 result = measure(**owned)
