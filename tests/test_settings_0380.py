@@ -37,9 +37,9 @@ class SettingsTests(unittest.TestCase):
   dialog.tabs.set_page('diagnosis');self.app.processEvents()
   page=dialog.tabs.widget(dialog.tabs.currentIndex()).widget()
   sections=page.findChildren(__import__('document_search.ui.kit',fromlist=['Section']).Section)
-  self.assertEqual([s.title_label.text() for s in sections if s.parentWidget() is page],['Zustand','Protokolle','Entwicklung'])
-  logs=next(s for s in sections if s.title_label.text()=='Protokolle')
-  errors=next(s for s in sections if s.title_label.text()=='Letzte Fehler')
+  self.assertEqual([s.title_label.text() for s in sections if s.parentWidget() is page],['State','Logs','Development'])
+  logs=next(s for s in sections if s.title_label.text()=='Logs')
+  errors=next(s for s in sections if s.title_label.text()=='Recent errors')
   from PySide6.QtCore import QPoint
   self.assertTrue(logs.isAncestorOf(errors));self.assertLess(errors.mapTo(logs,QPoint()).y(),dialog.logging_enabled.mapTo(logs,QPoint()).y())
   self.assertFalse(any(b.property('primary') for b in page.findChildren(QPushButton)))
@@ -74,7 +74,7 @@ class SettingsTests(unittest.TestCase):
   table=dialog.extra_components;table.table.setCurrentCell(table.keys.index('dictionary'),0)
   with patch.object(flow.related,'related_task') as start:
    flow.download_dictionary();flow.download_dictionary();start.assert_called_once()
-   table.refresh();self.assertFalse(table.primary_action.isEnabled());self.assertEqual(dictionary.state(),'Wird geprüft')
+   table.refresh();self.assertFalse(table.primary_action.isEnabled());self.assertEqual(dictionary.state(),'checking')
   flow.failed(0,'dictionary_download','Synthetischer Downloadfehler',False)
-  table.refresh();self.assertEqual(dictionary.state(),'Fehler');self.assertTrue(table.primary_action.isEnabled())
+  table.refresh();self.assertEqual(dictionary.state(),'error');self.assertTrue(table.primary_action.isEnabled())
   self.assertIn('Synthetischer Downloadfehler',table.details.text())

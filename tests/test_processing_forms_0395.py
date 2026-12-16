@@ -14,9 +14,9 @@ class ProcessingFormTests(unittest.TestCase):
   self.assertIs(row(dialog.ocr_default_mode).help,dialog.ocr_mode_help)
   self.assertIs(row(dialog.ocr_pdfa).help,dialog.ocr_option_status)
   self.assertIsNot(row(dialog.ocr_max_mb),row(dialog.ocr_timeout_seconds))
-  self.assertEqual(row(dialog.ocr_max_mb).label.text(),'Dateigröße höchstens')
-  self.assertEqual(row(dialog.ocr_timeout_seconds).label.text(),'Zeitlimit je Datei')
-  self.assertEqual(dialog.ocr_max_mb.suffix(),' MB');self.assertEqual(dialog.ocr_timeout_seconds.suffix(),' Sekunden')
+  self.assertEqual(row(dialog.ocr_max_mb).label.text(),'File size at most')
+  self.assertEqual(row(dialog.ocr_timeout_seconds).label.text(),'Time limit per file')
+  self.assertEqual(dialog.ocr_max_mb.suffix(),' MB');self.assertEqual(dialog.ocr_timeout_seconds.suffix(),' seconds')
   for form in forms:
    visible=[entry for entry in form.rows if entry.field.isVisibleTo(page)]
    for i,entry in enumerate(visible):

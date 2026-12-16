@@ -72,7 +72,7 @@ class SyntheticDictionary(Thesaurus):
         return self.FREQUENCY.get(term, 0)
 
     def status(self):
-        return 'Stand 25.11.2026'
+        return '2026-11-25'
 
     def installed(self):
         return True

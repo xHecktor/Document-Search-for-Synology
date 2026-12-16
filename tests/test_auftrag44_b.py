@@ -169,7 +169,7 @@ class WindowTests(unittest.TestCase):
     def test_sources_line_and_manage_link(self):
         with tempfile.TemporaryDirectory() as folder:
             _, dialog = self.dialog(folder)
-            self.assertEqual(dialog.dictionary_note.text(), 'Sources: OpenThesaurus, Stand 25.11.2026 · WikDict: German–English')
+            self.assertEqual(dialog.dictionary_note.text(), 'Sources: OpenThesaurus, As of 25.11.2026 · WikDict: German–English')
             self.assertEqual(source_summary(dialog.dictionary), dialog.dictionary_note.text())
             calls = []
             dialog.manage_dictionaries.connect(lambda: calls.append(True))

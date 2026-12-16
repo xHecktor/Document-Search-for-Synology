@@ -4593,6 +4593,233 @@ Bekannte Dateigröße: %3
         <source>From the log of the last 7 days. Share diagnosis copies state, errors and app version without credentials. File names, paths, search words, host names and user names are replaced unless you choose to share in full.</source>
         <translation>Aus dem Protokoll der letzten 7 Tage. „Diagnose teilen“ kopiert Zustand, Fehler und App-Version ohne Zugangsdaten. Dateinamen, Pfade, Suchwörter, Hostnamen und Benutzer werden ersetzt, außer bei „Vollständig teilen“.</translation>
     </message>
+    <message>
+        <source>Connection</source>
+        <translation>Verbindung</translation>
+    </message>
+    <message>
+        <source>Last search</source>
+        <translation>Letzte Suche</translation>
+    </message>
+    <message>
+        <source>Dictionary</source>
+        <translation>Wörterbuch</translation>
+    </message>
+    <message>
+        <source>Programs</source>
+        <translation>Programme</translation>
+    </message>
+    <message>
+        <source>Updates</source>
+        <translation>Updates</translation>
+    </message>
+    <message>
+        <source>Testlauf interface, laboratory and acceptance folders, NAS check</source>
+        <translation>Testlauf-Schnittstelle, Labor- und Abnahmeordner, NAS-Prüfung</translation>
+    </message>
+    <message>
+        <source>Local diagnosis without search texts, paths or credentials</source>
+        <translation>Lokale Diagnose ohne Suchtexte, Pfade oder Anmeldedaten</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Zustand</translation>
+    </message>
+    <message>
+        <source>Being checked</source>
+        <translation>Wird geprüft</translation>
+    </message>
+    <message>
+        <source>Programs and updates</source>
+        <translation>Programme und Updates</translation>
+    </message>
+    <message>
+        <source>Logs</source>
+        <translation>Protokolle</translation>
+    </message>
+    <message>
+        <source>Recent errors</source>
+        <translation>Letzte Fehler</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Zeit</translation>
+    </message>
+    <message>
+        <source>Area</source>
+        <translation>Bereich</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Meldung</translation>
+    </message>
+    <message>
+        <source>No errors in the last 7 days.</source>
+        <translation>Keine Fehler in den letzten 7 Tagen.</translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation>Ordner öffnen</translation>
+    </message>
+    <message>
+        <source>Development</source>
+        <translation>Entwicklung</translation>
+    </message>
+    <message>
+        <source>Allow the Testlauf interface</source>
+        <translation>Testlauf-Schnittstelle zulassen</translation>
+    </message>
+    <message>
+        <source>Testlauf interface</source>
+        <translation>Testlauf-Schnittstelle</translation>
+    </message>
+    <message>
+        <source>Every Testlauf needs your confirmation on screen within 60 seconds.</source>
+        <translation>Jeder Testlauf benötigt deine Bestätigung am Bildschirm innerhalb von 60 Sekunden.</translation>
+    </message>
+    <message>
+        <source>Rebuild Photos cache</source>
+        <translation>Photos-Zwischenspeicher neu aufbauen</translation>
+    </message>
+    <message>
+        <source>Applies to the currently active account.</source>
+        <translation>Betrifft das aktuell aktive Konto.</translation>
+    </message>
+    <message>
+        <source>Cache cleared. It is rebuilt when needed.</source>
+        <translation>Zwischenspeicher geleert. Er wird bei Bedarf neu aufgebaut.</translation>
+    </message>
+    <message>
+        <source>The Photos cache could not be cleared.</source>
+        <translation>Der Photos-Zwischenspeicher konnte nicht geleert werden.</translation>
+    </message>
+    <message>
+        <source>Check current PDF …</source>
+        <translation>Aktuelle PDF prüfen …</translation>
+    </message>
+    <message>
+        <source>Check preview</source>
+        <translation>Vorschau prüfen</translation>
+    </message>
+    <message>
+        <source>Compares the current PDF with pdfium and opens the result folder.</source>
+        <translation>Vergleicht die aktuelle PDF mit pdfium und öffnet den Ergebnisordner.</translation>
+    </message>
+    <message>
+        <source>Laboratory folder</source>
+        <translation>Laborordner</translation>
+    </message>
+    <message>
+        <source>Acceptance folder</source>
+        <translation>Abnahmeordner</translation>
+    </message>
+    <message>
+        <source>Check NAS …</source>
+        <translation>NAS prüfen …</translation>
+    </message>
+    <message>
+        <source>At most</source>
+        <extracomment>Row "At most [number] requests, [number] seconds" of the NAS check limits.</extracomment>
+        <translation>Höchstens</translation>
+    </message>
+    <message>
+        <source>requests,</source>
+        <translation>Anfragen,</translation>
+    </message>
+    <message>
+        <source>seconds</source>
+        <translation>Sekunden</translation>
+    </message>
+    <message>
+        <source>NAS check</source>
+        <translation>NAS-Prüfung</translation>
+    </message>
+    <message>
+        <source>checked automatically · last %1</source>
+        <extracomment>%1 is the date and time of the last automatic check.</extracomment>
+        <translation>automatisch geprüft · zuletzt %1</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Nicht angemeldet</translation>
+    </message>
+    <message>
+        <source>Successful</source>
+        <translation>Erfolgreich</translation>
+    </message>
+    <message>
+        <source>No successful search yet</source>
+        <translation>Noch keine erfolgreiche Suche</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n error(s)</source>
+        <translation>
+            <numerusform>%n Fehler</numerusform>
+            <numerusform>%n Fehler</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 available</source>
+        <extracomment>%1 counts the available updates.</extracomment>
+        <translation>%1 verfügbar</translation>
+    </message>
+    <message>
+        <source>No confirmed update</source>
+        <translation>Kein bestätigtes Update</translation>
+    </message>
+    <message>
+        <source>App version: %1</source>
+        <extracomment>First line of the shared diagnosis; %1 is the app version.</extracomment>
+        <translation>App-Version: %1</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Suche</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Vorschau</translation>
+    </message>
+    <message>
+        <source>App</source>
+        <translation>App</translation>
+    </message>
+    <message>
+        <source>Program installation failed. Open the log.</source>
+        <translation>Programminstallation fehlgeschlagen. Protokoll öffnen.</translation>
+    </message>
+    <message>
+        <source>Ghostscript installation failed. Check the signature and the log.</source>
+        <translation>Ghostscript-Installation fehlgeschlagen. Signatur und Protokoll prüfen.</translation>
+    </message>
+    <message>
+        <source>The dictionary could not be loaded.</source>
+        <translation>Wörterbuch konnte nicht geladen werden.</translation>
+    </message>
+    <message>
+        <source>Search request failed. Check the connection and the log.</source>
+        <translation>Suchanfrage fehlgeschlagen. Verbindung und Protokoll prüfen.</translation>
+    </message>
+    <message>
+        <source>The PDF preview could not be rendered.</source>
+        <translation>PDF-Vorschau konnte nicht gerendert werden.</translation>
+    </message>
+    <message>
+        <source>The connection could not be confirmed.</source>
+        <translation>Verbindung konnte nicht bestätigt werden.</translation>
+    </message>
+    <message>
+        <source>The session could not be confirmed.</source>
+        <translation>Sitzung konnte nicht bestätigt werden.</translation>
+    </message>
+    <message>
+        <source>Requirement or request failed. Open the log.</source>
+        <translation>Voraussetzung oder Anfrage fehlgeschlagen. Protokoll öffnen.</translation>
+    </message>
+    <message>
+        <source>Unexpected error (open the log)</source>
+        <translation>Unerwarteter Fehler (Protokoll öffnen)</translation>
+    </message>
 </context>
 <context>
     <name>DiagnosticJobTexts</name>
@@ -6505,6 +6732,11 @@ Erkennung offen</translation>
     <message>
         <source>Austria</source>
         <translation>Österreich</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <extracomment>Dictionary language: %1 language, %2 region, as in &quot;German (Switzerland)&quot;.</extracomment>
+        <translation>%1 (%2)</translation>
     </message>
     <message>
         <source>%1 (%2), %3</source>
@@ -13956,6 +14188,448 @@ Lokale Ergebnisfilter
         <source>The change takes effect after a restart.</source>
         <translation>Die Änderung wird nach dem Neustart wirksam.</translation>
     </message>
+    <message>
+        <source>Connection</source>
+        <translation>Verbindung</translation>
+    </message>
+    <message>
+        <source>Accounts</source>
+        <translation>Konten</translation>
+    </message>
+    <message>
+        <source>Storage locations</source>
+        <translation>Speicherorte</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Suche</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <extracomment>Settings page of Synology Photos; the product name may stay.</extracomment>
+        <translation>Photos</translation>
+    </message>
+    <message>
+        <source>Files and downloads</source>
+        <translation>Dateien und Downloads</translation>
+    </message>
+    <message>
+        <source>Document processing</source>
+        <translation>Dokumentenverarbeitung</translation>
+    </message>
+    <message>
+        <source>Programs and updates</source>
+        <translation>Programme und Updates</translation>
+    </message>
+    <message>
+        <source>Diagnosis and development</source>
+        <translation>Diagnose und Entwicklung</translation>
+    </message>
+    <message>
+        <source>This page could not be loaded. Close the settings and open them again.</source>
+        <translation>Diese Seite konnte nicht geladen werden. Einstellungen schließen und erneut öffnen.</translation>
+    </message>
+    <message>
+        <source>Applies to all NAS and accounts</source>
+        <translation>Gilt für alle NAS und Konten</translation>
+    </message>
+    <message>
+        <source>The connection is checked automatically after the address changes.</source>
+        <translation>Die Verbindung wird nach einer Änderung der Adresse automatisch geprüft.</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Nicht angemeldet</translation>
+    </message>
+    <message>
+        <source>Windows default</source>
+        <translation>Windows-Standard</translation>
+    </message>
+    <message>
+        <source>%1 (not installed)</source>
+        <extracomment>%1 is the name of a browser that is no longer installed.</extracomment>
+        <translation>%1 (nicht installiert)</translation>
+    </message>
+    <message>
+        <source>Browser for DSM and File Station</source>
+        <translation>Browser für DSM und File Station</translation>
+    </message>
+    <message>
+        <source>Keep sessions open while in use</source>
+        <translation>Sitzungen während der Nutzung offen halten</translation>
+    </message>
+    <message>
+        <source>Sign out of all NAS on exit</source>
+        <translation>Beim Beenden von allen NAS abmelden</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Sitzung</translation>
+    </message>
+    <message>
+        <source>If a session expires anyway, the app switches keeping it open off and names the reason. New attempt after the next DSM update.</source>
+        <translation>Läuft eine Sitzung trotzdem ab, schaltet die App das Offenhalten ab und nennt den Grund. Neuer Versuch nach dem nächsten DSM-Update.</translation>
+    </message>
+    <message>
+        <source>Not measured yet</source>
+        <translation>Noch nicht gemessen</translation>
+    </message>
+    <message>
+        <source>Measurement</source>
+        <translation>Messung</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Erweitert</translation>
+    </message>
+    <message>
+        <source>CA file and network timeout</source>
+        <translation>CA-Datei und Netzwerk-Timeout</translation>
+    </message>
+    <message>
+        <source>Own CA file (optional, PEM)</source>
+        <translation>Eigene CA-Datei (optional, PEM)</translation>
+    </message>
+    <message>
+        <source>Network timeout</source>
+        <translation>Netzwerk-Timeout</translation>
+    </message>
+    <message>
+        <source>Assignments</source>
+        <translation>Zuordnungen</translation>
+    </message>
+    <message>
+        <source>Reading Windows connections …</source>
+        <translation>Windows-Verbindungen werden gelesen …</translation>
+    </message>
+    <message>
+        <source>Restore default</source>
+        <translation>Standard wiederherstellen</translation>
+    </message>
+    <message>
+        <source>Size limits</source>
+        <translation>Größengrenzen</translation>
+    </message>
+    <message>
+        <source>Home network</source>
+        <translation>Heimnetz</translation>
+    </message>
+    <message>
+        <source>External</source>
+        <translation>Extern</translation>
+    </message>
+    <message>
+        <source>Preview automatically up to</source>
+        <translation>Vorschau automatisch bis</translation>
+    </message>
+    <message>
+        <source>On this PC</source>
+        <extracomment>Second column of a row that has one value for both networks.</extracomment>
+        <translation>Auf diesem PC</translation>
+    </message>
+    <message>
+        <source>(same)</source>
+        <translation>(gleich)</translation>
+    </message>
+    <message>
+        <source>States Local, Always local and Cache. Applies at home and externally.</source>
+        <translation>Status Lokal, Dauerhaft lokal und Zwischenspeicher. Gilt im Heimnetz und extern.</translation>
+    </message>
+    <message>
+        <source>Network share</source>
+        <translation>Netzwerkfreigabe</translation>
+    </message>
+    <message>
+        <source>Online only</source>
+        <translation>Nur online</translation>
+    </message>
+    <message>
+        <source>Not on this PC; loaded when opened.</source>
+        <translation>Nicht auf diesem PC; wird beim Öffnen geladen.</translation>
+    </message>
+    <message>
+        <source>Open without asking up to</source>
+        <translation>Ohne Rückfrage öffnen bis</translation>
+    </message>
+    <message>
+        <source>0 MB: always ask.</source>
+        <translation>0 MB: immer fragen.</translation>
+    </message>
+    <message>
+        <source>Cache</source>
+        <translation>Zwischenspeicher</translation>
+    </message>
+    <message>
+        <source>1 day</source>
+        <extracomment>Choices after "Delete when not used since".</extracomment>
+        <translation>1 Tag</translation>
+    </message>
+    <message>
+        <source>7 days</source>
+        <translation>7 Tagen</translation>
+    </message>
+    <message>
+        <source>30 days</source>
+        <translation>30 Tagen</translation>
+    </message>
+    <message>
+        <source>90 days</source>
+        <translation>90 Tagen</translation>
+    </message>
+    <message>
+        <source>1 year</source>
+        <translation>1 Jahr</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Nie</translation>
+    </message>
+    <message>
+        <source>Show files …</source>
+        <translation>Dateien anzeigen …</translation>
+    </message>
+    <message>
+        <source>The main window is not available.</source>
+        <translation>Das Hauptfenster ist nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>At most</source>
+        <translation>Höchstens</translation>
+    </message>
+    <message>
+        <source>Delete when not used since</source>
+        <translation>Löschen, wenn nicht genutzt seit</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <source>Windows downloads</source>
+        <translation>Windows-Downloads</translation>
+    </message>
+    <message>
+        <source>Fixed folder …</source>
+        <translation>Fester Ordner …</translation>
+    </message>
+    <message>
+        <source>Ask every time</source>
+        <translation>Jedes Mal fragen</translation>
+    </message>
+    <message>
+        <source>Windows download folder</source>
+        <translation>Windows-Download-Ordner</translation>
+    </message>
+    <message>
+        <source>Choose folder …</source>
+        <translation>Ordner wählen …</translation>
+    </message>
+    <message>
+        <source>Download folder</source>
+        <translation>Download-Ordner</translation>
+    </message>
+    <message>
+        <source>Save downloads in</source>
+        <translation>Downloads speichern in</translation>
+    </message>
+    <message>
+        <source>Operation</source>
+        <translation>Bedienung</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>In the browser</source>
+        <translation>Im Browser</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Herunterladen</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Vorschau</translation>
+    </message>
+    <message>
+        <source>Show in the browser</source>
+        <translation>Im Browser anzeigen</translation>
+    </message>
+    <message>
+        <source>Double click</source>
+        <translation>Doppelklick</translation>
+    </message>
+    <message>
+        <source>Information in the preview</source>
+        <translation>Informationen in der Vorschau</translation>
+    </message>
+    <message>
+        <source>A fixed folder is only used with “Fixed folder”.</source>
+        <translation>Ein fester Ordner wird nur mit „Fester Ordner“ verwendet.</translation>
+    </message>
+    <message>
+        <source>Manage programs</source>
+        <translation>Programme verwalten</translation>
+    </message>
+    <message>
+        <source>Manage programs in the main window.</source>
+        <translation>Programme im Hauptfenster verwalten.</translation>
+    </message>
+    <message>
+        <source>Left bar</source>
+        <translation>Linke Leiste</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>Tags</translation>
+    </message>
+    <message>
+        <source>People</source>
+        <translation>Personen</translation>
+    </message>
+    <message>
+        <source>Places</source>
+        <translation>Orte</translation>
+    </message>
+    <message>
+        <source>Topics</source>
+        <translation>Themen</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>Alben</translation>
+    </message>
+    <message>
+        <source>Sections</source>
+        <translation>Abschnitte</translation>
+    </message>
+    <message>
+        <source>People or topic albums switched off in Photos stay hidden.</source>
+        <translation>In Photos abgeschaltete Personen- oder Themenalben bleiben ausgeblendet.</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Anzeige</translation>
+    </message>
+    <message>
+        <source>Show the same shot as one hit</source>
+        <translation>Derselben Aufnahme als einen Treffer zeigen</translation>
+    </message>
+    <message>
+        <source>DNG and JPG</source>
+        <translation>DNG und JPG</translation>
+    </message>
+    <message>
+        <source>WhatsApp pictures</source>
+        <translation>WhatsApp-Bilder</translation>
+    </message>
+    <message>
+        <source>Use the date from the file name</source>
+        <translation>Datum aus dem Dateinamen verwenden</translation>
+    </message>
+    <message>
+        <source>Guess the place from own GPS photos of the same period</source>
+        <translation>Ort aus eigenen GPS-Fotos desselben Zeitraums vermuten</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <source>Only when the date in Photos differs by more than one day. A capture date added in Photos is kept.</source>
+        <translation>Nur wenn das Datum in Photos mehr als einen Tag abweicht. Ein in Photos nachgetragenes Aufnahmedatum bleibt erhalten.</translation>
+    </message>
+    <message>
+        <source>Guessed place</source>
+        <translation>Vermuteter Ort</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>Anteil</translation>
+    </message>
+    <message>
+        <source>% of the photos in one city</source>
+        <translation>% der Fotos in einer Stadt</translation>
+    </message>
+    <message>
+        <source>Days around the date</source>
+        <translation>Tage um das Datum</translation>
+    </message>
+    <message>
+        <source>0 = only the same day</source>
+        <translation>0 = nur derselbe Tag</translation>
+    </message>
+    <message>
+        <source>Map view</source>
+        <translation>Kartenansicht</translation>
+    </message>
+    <message>
+        <source>Open the place in the browser with</source>
+        <translation>Ort im Browser öffnen mit</translation>
+    </message>
+    <message>
+        <source>Applies to “Open in browser” in the file information. The map in the app always uses OpenStreetMap.</source>
+        <translation>Gilt für „Im Browser öffnen“ in den Dateiinformationen. Die Karte in der App nutzt immer OpenStreetMap.</translation>
+    </message>
+    <message>
+        <source>Address of the map tiles</source>
+        <translation>Adresse der Kartenkacheln</translation>
+    </message>
+    <message>
+        <source>Contact for map tiles</source>
+        <translation>Kontakt für Kartenkacheln</translation>
+    </message>
+    <message>
+        <source>E-mail or HTTPS contact address. It is sent as part of the application identifier.</source>
+        <translation>E-Mail- oder HTTPS-Kontaktadresse. Sie wird als Teil der Anwendungskennung gesendet.</translation>
+    </message>
+    <message>
+        <source>Rebuild the cache: Settings › Diagnosis and development › “Rebuild Photos cache”</source>
+        <translation>Zwischenspeicher neu aufbauen: Einstellungen › Diagnose und Entwicklung › „Photos-Zwischenspeicher neu aufbauen“</translation>
+    </message>
+    <message>
+        <source>Areas</source>
+        <translation>Bereiche</translation>
+    </message>
+    <message>
+        <source>%1 (main account)</source>
+        <extracomment>%1 is the account name.</extracomment>
+        <translation>%1 (Hauptkonto)</translation>
+    </message>
+    <message>
+        <source>Personal space</source>
+        <translation>Persönlicher Bereich</translation>
+    </message>
+    <message>
+        <source>Shared space</source>
+        <translation>Freigegebener Bereich</translation>
+    </message>
+    <message>
+        <source>Index not built yet</source>
+        <translation>Verzeichnis noch nicht aufgebaut</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <extracomment>%n counts the photos, %1 is the time of the index.</extracomment>
+        <translation>Bereit</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n photo(s) in the index, %1</source>
+        <translation>
+            <numerusform>%n Foto im Verzeichnis, %1</numerusform>
+            <numerusform>%n Fotos im Verzeichnis, %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>As of %1</source>
+        <extracomment>Time of the Photos index; %1 is date and time.</extracomment>
+        <translation>Stand %1</translation>
+    </message>
+    <message>
+        <source>As of unknown</source>
+        <translation>Stand unbekannt</translation>
+    </message>
 </context>
 <context>
     <name>ShareAutoconnectTexts</name>
@@ -18572,6 +19246,669 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
     <message>
         <source>Development branch (updates only for main)</source>
         <translation>Entwicklungszweig (Updates nur für main)</translation>
+    </message>
+</context>
+<context>
+    <name>DictionaryTexts</name>
+    <message>
+        <source>As of %1</source>
+        <extracomment>Date of a dictionary; %1 is the date.</extracomment>
+        <translation>Stand %1</translation>
+    </message>
+    <message>
+        <source>The dictionary exceeds the size limit or has an invalid format.</source>
+        <translation>Das Wörterbuch überschreitet das Größenlimit oder hat ein ungültiges Format.</translation>
+    </message>
+    <message>
+        <source>The dictionary is not an OpenThesaurus text version.</source>
+        <translation>Das Wörterbuch ist keine OpenThesaurus-Textversion.</translation>
+    </message>
+    <message>
+        <source>The dictionary contains no terms.</source>
+        <translation>Das Wörterbuch enthält keine Begriffe.</translation>
+    </message>
+    <message>
+        <source>The dictionary file has an unexpected size.</source>
+        <translation>Die Wörterbuchdatei hat eine unerwartete Größe.</translation>
+    </message>
+    <message>
+        <source>Unexpected dictionary archive.</source>
+        <translation>Unerwartetes Wörterbucharchiv.</translation>
+    </message>
+    <message>
+        <source>Invalid dictionary license.</source>
+        <translation>Ungültige Wörterbuchlizenz.</translation>
+    </message>
+    <message>
+        <source>The dictionary archive is invalid.</source>
+        <translation>Das Wörterbucharchiv ist ungültig.</translation>
+    </message>
+    <message>
+        <source>The dictionary could not be indexed.</source>
+        <translation>Das Wörterbuch konnte nicht indiziert werden.</translation>
+    </message>
+    <message>
+        <source>Unexpected dictionary destination.</source>
+        <translation>Unerwartetes Wörterbuchziel.</translation>
+    </message>
+</context>
+<context>
+    <name>MapTileTexts</name>
+    <message>
+        <source>Invalid tile address.</source>
+        <translation>Ungültige Kacheladresse.</translation>
+    </message>
+    <message>
+        <source>The tile address needs {z}, {x} and {y}.</source>
+        <translation>Die Kacheladresse benötigt {z}, {x} und {y}.</translation>
+    </message>
+    <message>
+        <source>Enter an HTTPS tile address without credentials.</source>
+        <translation>Eine HTTPS-Kacheladresse ohne Anmeldedaten eingeben.</translation>
+    </message>
+    <message>
+        <source>Invalid contact address for map tiles.</source>
+        <translation>Ungültige Kontaktadresse für Kartenkacheln.</translation>
+    </message>
+    <message>
+        <source>Enter an e-mail or HTTPS contact address for map tiles.</source>
+        <translation>Eine E-Mail- oder HTTPS-Kontaktadresse für Kartenkacheln eingeben.</translation>
+    </message>
+</context>
+<context>
+    <name>ProgramSettingsTexts</name>
+    <message>
+        <source>Program path</source>
+        <translation>Programmpfad</translation>
+    </message>
+    <message>
+        <source>Model folder</source>
+        <translation>Modellordner</translation>
+    </message>
+    <message>
+        <source>Runtime folder</source>
+        <translation>Laufzeitordner</translation>
+    </message>
+    <message>
+        <source>FineReader program path</source>
+        <translation>FineReader-Programmpfad</translation>
+    </message>
+    <message>
+        <source>Hot Folder program path</source>
+        <translation>Hot-Folder-Programmpfad</translation>
+    </message>
+    <message>
+        <source>Show %1</source>
+        <extracomment>Accessible name of a read-only path field; %1 is its caption, such as "Program path".</extracomment>
+        <translation>%1 anzeigen</translation>
+    </message>
+    <message>
+        <source>Select the path and copy it with Ctrl+C</source>
+        <translation>Pfad markieren und mit Strg+C kopieren</translation>
+    </message>
+    <message>
+        <source>Change folder …</source>
+        <translation>Ordner ändern …</translation>
+    </message>
+    <message>
+        <source>Change path …</source>
+        <translation>Pfad ändern …</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe *.com);;All files (*)</source>
+        <extracomment>File dialog filter; keep the patterns in parentheses and the ;; separator.</extracomment>
+        <translation>Programme (*.exe *.com);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <source>Choose model or runtime folder</source>
+        <translation>Modell- oder Laufzeitordner auswählen</translation>
+    </message>
+    <message>
+        <source>Choose program path</source>
+        <translation>Programmpfad auswählen</translation>
+    </message>
+    <message>
+        <source>Not detected yet</source>
+        <translation>Noch nicht erkannt</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Benutzerdefiniert</translation>
+    </message>
+    <message>
+        <source>A check or setup is running.</source>
+        <translation>Eine Prüfung oder Einrichtung läuft.</translation>
+    </message>
+    <message>
+        <source>Draft checked. Used only after saving.</source>
+        <extracomment>%1 is the message of the failed check.</extracomment>
+        <translation>Entwurf geprüft. Wird erst nach Speichern verwendet.</translation>
+    </message>
+    <message>
+        <source>Draft not ready yet. %1</source>
+        <translation>Entwurf noch nicht einsatzbereit. %1</translation>
+    </message>
+    <message>
+        <source>Unsaved path. The function check is running or still open.</source>
+        <translation>Ungespeicherter Pfad. Die Funktionsprüfung läuft oder ist noch offen.</translation>
+    </message>
+    <message>
+        <source>Automatically detected paths stay automatic until you choose your own path.</source>
+        <translation>Automatisch erkannte Pfade bleiben automatisch, bis du einen eigenen Pfad wählst.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDictionaryTexts</name>
+    <message>
+        <source>Languages are installed and managed in LibreOffice.</source>
+        <translation>Sprachen werden in LibreOffice installiert und verwaltet.</translation>
+    </message>
+    <message>
+        <source>German – %1</source>
+        <extracomment>Translation dictionary from German into the language %1.</extracomment>
+        <translation>Deutsch – %1</translation>
+    </message>
+    <message>
+        <source>Being checked</source>
+        <translation>Wird geprüft</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>Bereit</translation>
+    </message>
+    <message>
+        <source>Not loaded</source>
+        <translation>Nicht geladen</translation>
+    </message>
+    <message>
+        <source>Dictionary loaded, %1</source>
+        <extracomment>%1 is the date of the dictionary, as in "As of 05.03.2026".</extracomment>
+        <translation>Wörterbuch geladen, %1</translation>
+    </message>
+    <message>
+        <source>Dictionary not loaded</source>
+        <translation>Wörterbuch nicht geladen</translation>
+    </message>
+    <message>
+        <source>German dictionary</source>
+        <translation>Wörterbuch Deutsch</translation>
+    </message>
+    <message>
+        <source>Languages for synonyms and spelling</source>
+        <translation>Sprachen für Synonyme und Rechtschreibung</translation>
+    </message>
+    <message>
+        <source>WikDict, offline. Load and update under Programs and updates</source>
+        <translation>WikDict, offline. Laden und aktualisieren unter Programme und Updates</translation>
+    </message>
+    <message>
+        <source>Translations</source>
+        <translation>Übersetzungen</translation>
+    </message>
+    <message>
+        <source>OpenThesaurus, %1</source>
+        <extracomment>Source of the German dictionary; %1 is its date, as in "As of 05.03.2026".</extracomment>
+        <translation>OpenThesaurus, %1</translation>
+    </message>
+    <message>
+        <source>LibreOffice, %1</source>
+        <extracomment>Source of the German dictionary; %1 is the language and region of the LibreOffice thesaurus.</extracomment>
+        <translation>LibreOffice, %1</translation>
+    </message>
+    <message>
+        <source>WikDict</source>
+        <translation>WikDict</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsNavigationTexts</name>
+    <message>
+        <source>Settings category</source>
+        <translation>Einstellungskategorie</translation>
+    </message>
+    <message>
+        <source>Settings categories</source>
+        <translation>Einstellungskategorien</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsProcessingTexts</name>
+    <message>
+        <source>Programs and updates</source>
+        <translation>Programme und Updates</translation>
+    </message>
+    <message>
+        <source>Choose folder …</source>
+        <translation>Ordner wählen …</translation>
+    </message>
+    <message>
+        <source>Text recognition</source>
+        <translation>Texterkennung</translation>
+    </message>
+    <message>
+        <source>Scans and rebuilding: PaddleOCR after a passed self-test, otherwise Tesseract. Text layer over unreadable text: Tesseract.</source>
+        <translation>Scans und Neuaufbau: PaddleOCR nach bestandenem Selbsttest, sonst Tesseract. Textebene über unlesbarem Text: Tesseract.</translation>
+    </message>
+    <message>
+        <source>OCR engine</source>
+        <translation>OCR-Engine</translation>
+    </message>
+    <message>
+        <source>OCR languages</source>
+        <translation>OCR-Sprachen</translation>
+    </message>
+    <message>
+        <source>Add to marked pages</source>
+        <translation>Markierte Seiten ergänzen</translation>
+    </message>
+    <message>
+        <source>Recognize existing OCR again</source>
+        <translation>Vorhandene OCR neu erkennen</translation>
+    </message>
+    <message>
+        <source>Default for OCR jobs</source>
+        <translation>Voreinstellung für OCR-Aufträge</translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation>Ausrichtung</translation>
+    </message>
+    <message>
+        <source>Correct page orientation automatically</source>
+        <translation>Seitenausrichtung automatisch korrigieren</translation>
+    </message>
+    <message>
+        <source>Deskew</source>
+        <translation>Entzerren</translation>
+    </message>
+    <message>
+        <source>Correct skew</source>
+        <translation>Schräglage korrigieren</translation>
+    </message>
+    <message>
+        <source>Output as PDF/A</source>
+        <translation>Ausgabe als PDF/A</translation>
+    </message>
+    <message>
+        <source>File size at most</source>
+        <translation>Dateigröße höchstens</translation>
+    </message>
+    <message>
+        <source>Time limit per file</source>
+        <extracomment>Suffix of a number of seconds, with a leading space.</extracomment>
+        <translation>Zeitlimit je Datei</translation>
+    </message>
+    <message>
+        <source> seconds</source>
+        <translation> Sekunden</translation>
+    </message>
+    <message>
+        <source>Fall back visibly to Tesseract when PaddleOCR fails</source>
+        <translation>Bei Ausfall von PaddleOCR sichtbar auf Tesseract zurückfallen</translation>
+    </message>
+    <message>
+        <source>Storage of OCR results</source>
+        <translation>Ablage der OCR-Ergebnisse</translation>
+    </message>
+    <message>
+        <source>Applies to “In this app”, ABBYY and other programs. In the OCR window the storage can be changed per job and reset to this default.</source>
+        <translation>Gilt für „In dieser App“, ABBYY und andere Programme. Im OCR-Fenster lässt sich die Ablage je Auftrag ändern und auf diesen Standard zurücksetzen.</translation>
+    </message>
+    <message>
+        <source>External OCR</source>
+        <translation>Externe OCR</translation>
+    </message>
+    <message>
+        <source>Other programs</source>
+        <translation>Andere Programme</translation>
+    </message>
+    <message>
+        <source>Handoff folder</source>
+        <extracomment>Placeholder: a folder below the user's documents.</extracomment>
+        <translation>Übergabeordner</translation>
+    </message>
+    <message>
+        <source>Documents/SDS-External-OCR</source>
+        <translation>Dokumente/SDS-Externe-OCR</translation>
+    </message>
+    <message>
+        <source>Keep folder structure</source>
+        <translation>Ordnerstruktur beibehalten</translation>
+    </message>
+    <message>
+        <source>All files in one folder</source>
+        <translation>Alle Dateien in einem Ordner</translation>
+    </message>
+    <message>
+        <source>Folder structure</source>
+        <translation>Ordnerstruktur</translation>
+    </message>
+    <message>
+        <source>How the app recognizes finished PDFs</source>
+        <translation>So erkennt die App fertige PDFs</translation>
+    </message>
+    <message>
+        <source>Return folder</source>
+        <translation>Rückgabeordner</translation>
+    </message>
+    <message>
+        <source>Same as handoff folder</source>
+        <translation>Wie Übergabeordner</translation>
+    </message>
+    <message>
+        <source>Result names</source>
+        <extracomment>{name} is a placeholder the user types; keep it unchanged.</extracomment>
+        <translation>Ergebnisnamen</translation>
+    </message>
+    <message>
+        <source>Separate with semicolons; {name} stands for the file name without .pdf.</source>
+        <translation>Mit Semikolon trennen; {name} steht für den Dateinamen ohne .pdf.</translation>
+    </message>
+    <message>
+        <source>Also search subfolders of the return folder</source>
+        <translation>Unterordner der Rückgabe mit durchsuchen</translation>
+    </message>
+    <message>
+        <source>Default for new jobs; can be changed per job in the PDF check, step 3.</source>
+        <translation>Standard für neue Aufträge; in der PDF-Prüfung, Schritt 3, je Auftrag änderbar.</translation>
+    </message>
+    <message>
+        <source>Saved PDF checks</source>
+        <translation>Gespeicherte PDF-Prüfungen</translation>
+    </message>
+    <message>
+        <source>At most files</source>
+        <translation>Höchstens Dateien</translation>
+    </message>
+    <message>
+        <source>Being checked …</source>
+        <translation>Wird geprüft …</translation>
+    </message>
+    <message>
+        <source>Clear …</source>
+        <translation>Leeren …</translation>
+    </message>
+    <message>
+        <source>Stock</source>
+        <translation>Bestand</translation>
+    </message>
+    <message>
+        <source>Delete saved PDF checks</source>
+        <translation>Gespeicherte PDF-Prüfungen löschen</translation>
+    </message>
+    <message>
+        <source>Delete all saved PDF checks?</source>
+        <translation>Alle gespeicherten PDF-Prüfungen löschen?</translation>
+    </message>
+    <message>
+        <source>The stock could not be checked. Check the diagnostics log.</source>
+        <translation>Bestand konnte nicht geprüft werden. Diagnoseprotokoll prüfen.</translation>
+    </message>
+    <message>
+        <source>Saved PDF checks: %1 files, %2</source>
+        <extracomment>%1 counts the saved PDF checks, %2 is their size in MB.</extracomment>
+        <translation>Gespeicherte PDF-Prüfungen: %1 Dateien, %2</translation>
+    </message>
+    <message>
+        <source>Determine again</source>
+        <translation>Neu ermitteln</translation>
+    </message>
+    <message>
+        <source>This PC</source>
+        <translation>Dieser PC</translation>
+    </message>
+    <message>
+        <source>Simultaneous pages</source>
+        <translation>Gleichzeitige Seiten</translation>
+    </message>
+    <message>
+        <source>Expected duration</source>
+        <translation>Voraussichtliche Dauer</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n core(s) · %1 GB memory</source>
+        <extracomment>%n counts the processor cores, %1 is the memory in GB.</extracomment>
+        <translation>
+            <numerusform>%n Kern · %1 GB Arbeitsspeicher</numerusform>
+            <numerusform>%n Kerne · %1 GB Arbeitsspeicher</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Automatic (recommended: %1)</source>
+        <extracomment>%1 is the recommended number of simultaneous pages.</extracomment>
+        <translation>Automatisch (empfohlen: %1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n page(s) at a time, needs about %1 GB memory.</source>
+        <extracomment>%n counts the simultaneous pages, %1 is the memory they need in GB.</extracomment>
+        <translation>
+            <numerusform>%n Seite gleichzeitig, braucht etwa %1 GB Arbeitsspeicher.</numerusform>
+            <numerusform>%n Seiten gleichzeitig, braucht etwa %1 GB Arbeitsspeicher.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>measured on your last runs</source>
+        <translation>gemessen an deinen letzten Läufen</translation>
+    </message>
+    <message>
+        <source>estimated, more precise after the first run</source>
+        <translation>geschätzt, genauer nach dem ersten Lauf</translation>
+    </message>
+    <message>
+        <source>about %1 s per page · 100 pages %2 (%3)</source>
+        <extracomment>%1 is the seconds per page, %2 the duration of 100 pages (as in "about 2.1 h"), %3 how it was found.</extracomment>
+        <translation>etwa %1 s je Seite · 100 Seiten %2 (%3)</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSearchTexts</name>
+    <message>
+        <source>With a number the app loads that many hits and stops; continue with “Next …” or “Load all” in the footer.</source>
+        <translation>Bei einer Zahl lädt die App so viele Treffer und hält an; weiter mit „Nächste …“ oder „Alle laden“ in der Fußzeile.</translation>
+    </message>
+    <message>
+        <source>0 = load all hits in the background</source>
+        <translation>0 = alle Treffer im Hintergrund laden</translation>
+    </message>
+    <message>
+        <source>enough for about %1 hits</source>
+        <extracomment>%1 is a number of hits with thousands separators.</extracomment>
+        <translation>reicht für etwa %1 Treffer</translation>
+    </message>
+    <message>
+        <source>Default: a quarter of the memory (here %1 GB). Loading stops when the limit is reached.</source>
+        <extracomment>%1 is the memory of this PC in GB.</extracomment>
+        <translation>Voreingestellt: ein Viertel des Arbeitsspeichers (hier %1 GB). Ist die Grenze erreicht, hört das Laden auf.</translation>
+    </message>
+    <message>
+        <source>Include files shared with me (Synology Drive)</source>
+        <translation>Für mich freigegebene Dateien (Synology Drive) einbeziehen</translation>
+    </message>
+    <message>
+        <source>Availability is checked at the first search.</source>
+        <translation>Verfügbarkeit wird bei der ersten Suche geprüft.</translation>
+    </message>
+    <message>
+        <source>Use local search history</source>
+        <translation>Lokalen Suchverlauf verwenden</translation>
+    </message>
+    <message>
+        <source>Manage …</source>
+        <translation>Verwalten …</translation>
+    </message>
+    <message>
+        <source>Shared with me</source>
+        <translation>Für mich freigegeben</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>Verlauf</translation>
+    </message>
+    <message>
+        <source>Open my searches …</source>
+        <translation>Meine Suchen öffnen …</translation>
+    </message>
+    <message>
+        <source>Search history</source>
+        <translation>Suchverlauf</translation>
+    </message>
+    <message>
+        <source>At most entries</source>
+        <translation>Höchstens Einträge</translation>
+    </message>
+    <message>
+        <source>Keep (days)</source>
+        <translation>Aufbewahren (Tage)</translation>
+    </message>
+    <message>
+        <source>Spelling and similar terms</source>
+        <translation>Rechtschreibung und ähnliche Begriffe</translation>
+    </message>
+    <message>
+        <source>Mark possible typos</source>
+        <translation>Mögliche Tippfehler markieren</translation>
+    </message>
+    <message>
+        <source>Spelling</source>
+        <translation>Rechtschreibung</translation>
+    </message>
+    <message>
+        <source>Words you exclude with “never mark again” are listed in your own search words.</source>
+        <translation>Wörter, die du mit „nie mehr markieren“ ausnimmst, stehen in den eigenen Suchwörtern.</translation>
+    </message>
+    <message>
+        <source>Also search spellings in the file name</source>
+        <translation>Schreibweisen im Dateinamen mitsuchen</translation>
+    </message>
+    <message>
+        <source>Also search split words and umlauts in the content</source>
+        <translation>Getrennte Wörter und Umlaute im Inhalt mitsuchen</translation>
+    </message>
+    <message>
+        <source>Spellings</source>
+        <extracomment>The examples are German words with a typo, an umlaut written out and a word split at the line end.</extracomment>
+        <translation>Schreibweisen</translation>
+    </message>
+    <message>
+        <source>Also searches file names with typos or umlauts written out (for example “kuendigung” for “kündigung”). Also finds “Rech-nung” at the end of a line or “Ueberweisung” in a bank statement when you search for “Rechnung” or “Überweisung”. These hits come a little later and can be hidden in the hit filter.</source>
+        <translation>Sucht zusätzlich Dateinamen mit Tippfehlern oder umgeschriebenen Umlauten (z. B. „kuendigung“ zu „kündigung“). Findet auch „Rech-nung“ am Zeilenende oder „Ueberweisung“ im Kontoauszug, wenn du „Rechnung“ oder „Überweisung“ suchst. Die Treffer kommen etwas später dazu und lassen sich im Trefferfilter ausblenden.</translation>
+    </message>
+    <message>
+        <source>Remember chosen terms</source>
+        <translation>Ausgewählte Begriffe merken</translation>
+    </message>
+    <message>
+        <source>Choice</source>
+        <translation>Auswahl</translation>
+    </message>
+    <message>
+        <source>Terms you tick are ticked again the next time you search for the same word.</source>
+        <translation>Begriffe, die du anhakst, sind bei der nächsten Suche nach demselben Wort wieder angehakt.</translation>
+    </message>
+    <message>
+        <source>Edited terms</source>
+        <translation>Bearbeitete Begriffe</translation>
+    </message>
+    <message>
+        <source>Reset single or all terms in the window “Manage similar terms”. You edit your own words, also those from “never mark again”, in the same window.</source>
+        <translation>Zurücksetzen einzelner oder aller Begriffe im Fenster „Ähnliche Begriffe verwalten“. Eigene Wörter, auch aus „nie mehr markieren“, bearbeitest du im selben Fenster.</translation>
+    </message>
+    <message>
+        <source>Performance</source>
+        <translation>Leistung</translation>
+    </message>
+    <message>
+        <source>Load step, memory for hits</source>
+        <translation>Ladeschritt, Speicher für Treffer</translation>
+    </message>
+    <message>
+        <source>Hits per load step</source>
+        <translation>Treffer je Ladeschritt</translation>
+    </message>
+    <message>
+        <source>Memory for hits</source>
+        <translation>Speicher für Treffer</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsStructureTexts</name>
+    <message>
+        <source>A check or installation is running.</source>
+        <translation>Prüfung oder Installation läuft.</translation>
+    </message>
+    <message>
+        <source>Searching for updates …</source>
+        <translation>Suche nach Updates …</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>Nicht geprüft</translation>
+    </message>
+    <message>
+        <source>Release notes are loaded from GitHub.</source>
+        <translation>Änderungshinweise werden von GitHub geladen.</translation>
+    </message>
+    <message>
+        <source>Signed in as %1 · last confirmed: %2</source>
+        <extracomment>%1 is the DSM user name, %2 the time of the last confirmation or "not confirmed yet".</extracomment>
+        <translation>Angemeldet als %1 · zuletzt bestätigt: %2</translation>
+    </message>
+    <message>
+        <source>not confirmed yet</source>
+        <translation>noch nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>Switched off: DSM ended the session despite requests (%1). New attempt after the next DSM update.</source>
+        <extracomment>%1 is the date and time DSM ended the session.</extracomment>
+        <translation>Abgeschaltet: DSM hat die Sitzung trotz Anfragen beendet (%1). Neuer Versuch nach dem nächsten DSM-Update.</translation>
+    </message>
+    <message>
+        <source>Active · request every %1 minutes while the app was used in the last 30 minutes</source>
+        <extracomment>%1 is the interval in minutes, possibly with one decimal.</extracomment>
+        <translation>Wirkt · Anfrage alle %1 Minuten, solange die App in den letzten 30 Minuten benutzt wurde</translation>
+    </message>
+    <message>
+        <source>Being checked</source>
+        <translation>Wird geprüft</translation>
+    </message>
+</context>
+<context>
+    <name>WikDictTexts</name>
+    <message>
+        <source>Invalid WikDict language pair.</source>
+        <translation>Ungültiges WikDict-Sprachpaar.</translation>
+    </message>
+    <message>
+        <source>Unexpected WikDict download destination.</source>
+        <translation>Unerwartetes WikDict-Downloadziel.</translation>
+    </message>
+    <message>
+        <source>The WikDict file exceeds the size limit.</source>
+        <translation>WikDict-Datei überschreitet das Größenlimit.</translation>
+    </message>
+    <message>
+        <source>The WikDict file is damaged.</source>
+        <translation>Die WikDict-Datei ist beschädigt.</translation>
+    </message>
+    <message>
+        <source>The WikDict file contains no translation table.</source>
+        <translation>Die WikDict-Datei enthält keine Übersetzungstabelle.</translation>
+    </message>
+    <message>
+        <source>The WikDict file contains no usable translations.</source>
+        <translation>Die WikDict-Datei enthält keine verwendbaren Übersetzungen.</translation>
+    </message>
+    <message>
+        <source>Unknown WikDict data format.</source>
+        <translation>Unbekanntes WikDict-Datenformat.</translation>
     </message>
 </context>
 </TS>

@@ -12,6 +12,27 @@ class DiagnosisShareTexts(QObject):
     pass
 
 
+SYNOLOGY_PHOTOS = 'Synology Photos'
+CHECKING = 'checking'
+# Rows of the state section, in their order.
+STATES = ('connection', 'last_search', 'dictionary', 'programs', 'updates')
+
+
+def state_title(key):
+    titles = {
+        'connection': lambda: DiagnosisShareTexts.tr("Connection"),
+        'last_search': lambda: DiagnosisShareTexts.tr("Last search"),
+        'dictionary': lambda: DiagnosisShareTexts.tr("Dictionary"),
+        'programs': lambda: DiagnosisShareTexts.tr("Programs"),
+        'updates': lambda: DiagnosisShareTexts.tr("Updates"),
+    }
+    return titles[key]()
+
+
+def development_summary():
+    return DiagnosisShareTexts.tr("Testlauf interface, laboratory and acceptance folders, NAS check")
+
+
 def attach(dialog, page):
     for _ in attach_steps(dialog,page):pass
 
@@ -22,14 +43,14 @@ def attach_steps(dialog, page):
     layout.setContentsMargins(16, 16, 16, 16)
     yield
     layout.setSpacing(12)
-    dialog.logging_enabled = CheckBox('Lokale Diagnose ohne Suchtexte, Pfade oder Anmeldedaten', parent=page)
+    dialog.logging_enabled = CheckBox(DiagnosisShareTexts.tr("Local diagnosis without search texts, paths or credentials"), parent=page)
     dialog.logging_enabled.setChecked(dialog.config.diagnostic_logging)
     yield
     logging = dialog.logging_enabled
     path = str(owner.settings_store.path.parent / 'logs') if owner and hasattr(owner, 'settings_store') else ''
     dialog.logs_location = PathLabel(path, parent=page)
     yield
-    status = Section('Zustand')
+    status = Section(DiagnosisShareTexts.tr("State"))
     checked = Hint('')
     checked.setWordWrap(True)
     yield
@@ -39,19 +60,25 @@ def attach_steps(dialog, page):
     yield
     status.add(form)
     dialog.diagnosis_states = {}
-    for title in ('Verbindung', 'Letzte Suche', 'Wörterbuch', 'Programme', 'Updates'):
-        value = StatusLine('checking', 'Wird geprüft')
-        dialog.diagnosis_states[title] = value
-        button = None
-        if title in ('Programme', 'Updates'):
-            button = Button('Programme und Updates')
+    for key in STATES:
+        value = StatusLine(CHECKING, DiagnosisShareTexts.tr("Being checked"))
+        dialog.diagnosis_states[key] = value
+        field = value
+        if key in ('programs', 'updates'):
+            button = Button(DiagnosisShareTexts.tr("Programs and updates"))
             button.clicked.connect(lambda: dialog.tabs.set_page('programs'))
-        form.add_row(title, value, button)
+            # The button shares the field, so rows without one keep the whole width for the state.
+            field = QWidget()
+            row = QHBoxLayout(field)
+            row.setContentsMargins(0, 0, 0, 0)
+            row.addWidget(value, 1)
+            row.addWidget(button)
+        form.add_row(state_title(key), field)
         yield
     yield
-    logs = Section('Protokolle')
+    logs = Section(DiagnosisShareTexts.tr("Logs"))
     layout.addWidget(logs)
-    errors = Section('Letzte Fehler')
+    errors = Section(DiagnosisShareTexts.tr("Recent errors"))
     yield
     copy = Button(DiagnosisShareTexts.tr("Share diagnosis"))
     copy.setObjectName('diagnosisShareButton')
@@ -60,10 +87,10 @@ def attach_steps(dialog, page):
     logs.add(errors)
     yield
     dialog.errors_table = TableWidget(0, 3, fill=2, key='diagnosis-errors')
-    dialog.errors_table.setHorizontalHeaderLabels(['Zeit', 'Bereich', 'Meldung'])
+    dialog.errors_table.setHorizontalHeaderLabels([DiagnosisShareTexts.tr("Time"), DiagnosisShareTexts.tr("Area"), DiagnosisShareTexts.tr("Message")])
     errors.add(dialog.errors_table)
     yield
-    dialog.errors_empty = Hint('Keine Fehler in den letzten 7 Tagen.')
+    dialog.errors_empty = Hint(DiagnosisShareTexts.tr("No errors in the last 7 days."))
     errors.add(dialog.errors_empty)
     dialog.diagnosis_share_full = CheckBox(DiagnosisShareTexts.tr("Share in full (with file names, paths and search words)"), parent=page)
     dialog.diagnosis_share_full.setObjectName('diagnosisShareFull')
@@ -75,28 +102,28 @@ def attach_steps(dialog, page):
     form = Form()
     yield
     logs.add(form)
-    button = Button('Ordner öffnen')
+    button = Button(DiagnosisShareTexts.tr("Open folder"))
     button.clicked.connect(dialog.logs_requested.emit)
     yield
     dialog.logs_button = button
-    form.add_row('Protokolle', dialog.logs_location, button)
-    development = Section('Entwicklung', collapsible=True, expanded=False, summary='Testlauf-Schnittstelle, Labor- und Abnahmeordner, NAS-Prüfung')
+    form.add_row(DiagnosisShareTexts.tr("Logs"), dialog.logs_location, button)
+    development = Section(DiagnosisShareTexts.tr("Development"), collapsible=True, expanded=False, summary=development_summary())
     yield
     layout.addWidget(development)
-    development.add(Hint('Testlauf-Schnittstelle, Labor- und Abnahmeordner, NAS-Prüfung'))
+    development.add(Hint(development_summary()))
     form = Form()
     yield
     development.add(form)
-    dialog.testlauf_enabled = CheckBox('Testlauf-Schnittstelle zulassen')
+    dialog.testlauf_enabled = CheckBox(DiagnosisShareTexts.tr("Allow the Testlauf interface"))
     dialog.testlauf_enabled.setChecked(dialog.config.testlauf_enabled)
     yield
-    form.add_row('Testlauf-Schnittstelle', dialog.testlauf_enabled, help_text='Jeder Testlauf benötigt deine Bestätigung am Bildschirm innerhalb von 60 Sekunden.')
+    form.add_row(DiagnosisShareTexts.tr("Testlauf interface"), dialog.testlauf_enabled, help_text=DiagnosisShareTexts.tr("Every Testlauf needs your confirmation on screen within 60 seconds."))
     if owner is not None and hasattr(owner, '_runtime'):
         from .deferred import submit
 
-        reset_photos = Button('Photos-Zwischenspeicher neu aufbauen')
-        reset_status = Hint('Betrifft das aktuell aktive Konto.')
-        form.add_row('Synology Photos', reset_status, reset_photos)
+        reset_photos = Button(DiagnosisShareTexts.tr("Rebuild Photos cache"))
+        reset_status = Hint(DiagnosisShareTexts.tr("Applies to the currently active account."))
+        form.add_row(SYNOLOGY_PHOTOS, reset_status, reset_photos)
 
         def reset_photo_indexes():
             runtime = owner._runtime
@@ -108,18 +135,18 @@ def attach_steps(dialog, page):
                 reset_status.setText(message)
 
             submit(dialog, 'photos_cache_reset', service.clear_photo_indexes,
-                   lambda _: finish('Zwischenspeicher geleert. Er wird bei Bedarf neu aufgebaut.'),
-                   lambda _: finish('Der Photos-Zwischenspeicher konnte nicht geleert werden.'))
+                   lambda _: finish(DiagnosisShareTexts.tr("Cache cleared. It is rebuilt when needed.")),
+                   lambda _: finish(DiagnosisShareTexts.tr("The Photos cache could not be cleared.")))
 
         reset_photos.clicked.connect(reset_photo_indexes)
         reset_photos.setEnabled(bool(dialog.config.account_id))
         yield
-    probe = Button('Aktuelle PDF prüfen …')
-    form.add_row('Vorschau prüfen', Hint('Vergleicht die aktuelle PDF mit pdfium und öffnet den Ergebnisordner.'), probe)
+    probe = Button(DiagnosisShareTexts.tr("Check current PDF …"))
+    form.add_row(DiagnosisShareTexts.tr("Check preview"), Hint(DiagnosisShareTexts.tr("Compares the current PDF with pdfium and opens the result folder.")), probe)
     yield
     probe.clicked.connect(lambda: __import__('document_search.preview_probe', fromlist=['check_current']).check_current(owner))
-    for title, path in (('Laborordner', laboratory()), ('Abnahmeordner', acceptance())):
-        button = Button('Ordner öffnen')
+    for title, path in ((DiagnosisShareTexts.tr("Laboratory folder"), laboratory()), (DiagnosisShareTexts.tr("Acceptance folder"), acceptance())):
+        button = Button(DiagnosisShareTexts.tr("Open folder"))
 
         def open_folder(checked=False, path=path):
             path.mkdir(parents=True, exist_ok=True)
@@ -130,7 +157,7 @@ def attach_steps(dialog, page):
     dialog.nas_check_requests = NumberField(minimum=20, maximum=1000, value=dialog.config.nas_check_requests)
     yield
     dialog.nas_check_seconds = NumberField(minimum=60, maximum=1800, value=dialog.config.nas_check_seconds)
-    button = Button('NAS prüfen …')
+    button = Button(DiagnosisShareTexts.tr("Check NAS …"))
     button.clicked.connect(lambda: owner.open_nas_check() if owner and hasattr(owner, 'open_nas_check') else None)
     yield
     limits = QWidget()
@@ -138,33 +165,39 @@ def attach_steps(dialog, page):
     row.setContentsMargins(0, 0, 0, 0)
     yield
     row.setSpacing(6)
-    for child in (QLabel('Höchstens'), dialog.nas_check_requests, QLabel('Anfragen,'), dialog.nas_check_seconds, QLabel('Sekunden')):
+    #: Row "At most [number] requests, [number] seconds" of the NAS check limits.
+    for child in (QLabel(DiagnosisShareTexts.tr("At most")), dialog.nas_check_requests, QLabel(DiagnosisShareTexts.tr("requests,")), dialog.nas_check_seconds, QLabel(DiagnosisShareTexts.tr("seconds"))):
         row.addWidget(child)
         yield
     row.addStretch()
     yield
-    form.add_row('NAS-Prüfung', limits, button)
+    form.add_row(DiagnosisShareTexts.tr("NAS check"), limits, button)
     dialog.diagnosis_result = Hint('')
     layout.addStretch()
     yield
     def refresh():
-        checked.setText('automatisch geprüft · zuletzt ' + datetime.now().astimezone().strftime('%d.%m.%Y %H:%M'))
+        #: %1 is the date and time of the last automatic check.
+        checked.setText(DiagnosisShareTexts.tr("checked automatically · last %1").replace('%1', datetime.now().astimezone().strftime('%d.%m.%Y %H:%M')))
         service = getattr(owner, 'service', None)
         manager = service.sessions() if hasattr(service, 'sessions') else None
         values = dialog.diagnosis_states
-        values['Verbindung'].set_state('ready' if manager and manager.state == 'Verbunden' else 'warning', manager.state if manager else 'Nicht angemeldet')
+        from .main.connection import connection_presentation, session_code
+        from .settings_structure import connected
+        values['connection'].set_state('ready' if connected(manager) else 'warning', connection_presentation(session_code(manager)).text if manager else DiagnosisShareTexts.tr("Not signed in"))
         progress = getattr(getattr(owner, 'search_flow_part', None), 'search_progress', None)
         last = getattr(progress, 'last_successful_at', None)
-        values['Letzte Suche'].set_state('ready' if last else 'neutral', 'Erfolgreich' if last else 'Noch keine erfolgreiche Suche', datetime.fromtimestamp(last).strftime('%d.%m.%Y %H:%M') if last else '')
+        values['last_search'].set_state('ready' if last else 'neutral', DiagnosisShareTexts.tr("Successful") if last else DiagnosisShareTexts.tr("No successful search yet"), datetime.fromtimestamp(last).strftime('%d.%m.%Y %H:%M') if last else '')
         dictionary = getattr(getattr(owner, '_runtime', None), 'dictionary', None)
-        values['Wörterbuch'].set_state('ready' if dictionary and dictionary.installed() else 'neutral', 'Bereit' if dictionary and dictionary.installed() else 'Nicht geladen', dictionary.search_status() if dictionary else '')
+        from .settings_dictionaries import search_status, state_text
+        values['dictionary'].set_state('ready' if dictionary and dictionary.installed() else 'neutral', state_text('ready') if dictionary and dictionary.installed() else state_text('not_loaded'), search_status(dictionary) if dictionary else '')
         tools = getattr(getattr(owner, 'tool_updates', None), 'states', {})
         from ..external_tools import NAMES
         from .theme import update_available
         failed = [NAMES.get(key, key.title()) for key, info in tools.items() if info.installed is False or has_status(info, 'error')]
         updates = [key for key, info in tools.items() if update_available(info)]
-        values['Programme'].set_state('error' if failed else 'ready', str(len(failed)) + ' Fehler' if failed else 'Bereit', ', '.join(failed))
-        values['Updates'].set_state('warning' if updates else 'neutral', str(len(updates)) + ' verfügbar' if updates else 'Kein bestätigtes Update')
+        values['programs'].set_state('error' if failed else 'ready', DiagnosisShareTexts.tr("%n error(s)", '', len(failed)) if failed else state_text('ready'), ', '.join(failed))
+        #: %1 counts the available updates.
+        values['updates'].set_state('warning' if updates else 'neutral', DiagnosisShareTexts.tr("%1 available").replace('%1', str(len(updates))) if updates else DiagnosisShareTexts.tr("No confirmed update"))
         rows = [friendly_error(entry) for entry in diagnostics.recent_errors()]
         dialog.errors_table.setRowCount(len(rows))
         for row, entry in enumerate(rows):
@@ -186,7 +219,7 @@ def attach_steps(dialog, page):
 
 
 def share_diagnosis(dialog):
-    """„Diagnose teilen“: bereinigt in die Zwischenablage; vollständig nur nach Wahl, die danach zurückfällt."""
+    """"Share diagnosis": cleaned up to the clipboard; in full only by choice, which is reset afterwards."""
     full = dialog.diagnosis_share_full.isChecked()
     text = share_report(dialog, full)
     QApplication.clipboard().setText(text)
@@ -197,10 +230,11 @@ def share_diagnosis(dialog):
 
 def share_report(dialog, full=False):
     from ..api_diagnostics.privacy import share_text
-    lines = ['App-Version: ' + __import__('document_search').__version__]
-    for title, value in dialog.diagnosis_states.items():
+    #: First line of the shared diagnosis; %1 is the app version.
+    lines = [DiagnosisShareTexts.tr("App version: %1").replace('%1', __import__('document_search').__version__)]
+    for key, value in dialog.diagnosis_states.items():
         detail = value.detail.text()
-        lines.append(title + ': ' + value.word.text() + (' · ' + detail if detail else ''))
+        lines.append(state_title(key) + ': ' + value.word.text() + (' · ' + detail if detail else ''))
     table = dialog.errors_table
     for row in range(table.rowCount()):
         lines.append('\t'.join(table.item(row, col).text() if table.item(row, col) else '' for col in range(3)))
@@ -208,7 +242,7 @@ def share_report(dialog, full=False):
 
 
 def share_context(owner, config=None):
-    """Bekannte Benutzer, Hosts und Suchwörter dieses Geräts für die Bereinigung."""
+    """Known users, hosts and search words of this device for the clean-up."""
     import getpass, os
     from urllib.parse import urlsplit
     config = config or getattr(owner, 'config', None)
@@ -252,24 +286,55 @@ def share_context(owner, config=None):
     return dict(users=users, hosts=hosts, words=words)
 
 
+AREAS = {
+    'programs': lambda: DiagnosisShareTexts.tr("Programs"),
+    'search': lambda: DiagnosisShareTexts.tr("Search"),
+    'connection': lambda: DiagnosisShareTexts.tr("Connection"),
+    'dictionary': lambda: DiagnosisShareTexts.tr("Dictionary"),
+    'preview': lambda: DiagnosisShareTexts.tr("Preview"),
+    'app': lambda: DiagnosisShareTexts.tr("App"),
+}
+# Error kinds of the diagnostics log: area key and message.
+KINDS = {
+    'tool_install': ('programs', lambda: DiagnosisShareTexts.tr("Program installation failed. Open the log.")),
+    'ghostscript_install': ('programs', lambda: DiagnosisShareTexts.tr("Ghostscript installation failed. Check the signature and the log.")),
+    'dictionary_download': ('dictionary', lambda: DiagnosisShareTexts.tr("The dictionary could not be loaded.")),
+    'search': ('search', lambda: DiagnosisShareTexts.tr("Search request failed. Check the connection and the log.")),
+    'pdf_render': ('preview', lambda: DiagnosisShareTexts.tr("The PDF preview could not be rendered.")),
+    'connection': ('connection', lambda: DiagnosisShareTexts.tr("The connection could not be confirmed.")),
+    'session_check': ('connection', lambda: DiagnosisShareTexts.tr("The session could not be confirmed.")),
+}
+# Areas stored in German by earlier versions in the diagnostics log.
+OLD_AREAS = {'Programme': 'programs', 'Suche': 'search', 'Verbindung': 'connection', 'Wörterbuch': 'dictionary',
+             'Vorschau': 'preview'}
+
+
+def area_text(area):
+    """An area key or a stored area name, as shown in the error list."""
+    key = OLD_AREAS.get(area, area)
+    return AREAS[key]() if key in AREAS else area
+
+
 def friendly_error(entry):
- if isinstance(entry,dict):
-  stamp=entry['stamp'];kind=entry.get('kind','App');exception=entry.get('exception','')
-  if entry.get('reason'):
-   area=entry.get('area') or {'tool_install':'Programme','search':'Suche','session_check':'Verbindung'}.get(kind,kind if kind in ('Ghostscript','Programme') else 'App')
-   message=(entry.get('state','')+': ' if entry.get('state') else '')+entry['reason']
-   if entry.get('http_status'):message+=' (HTTP '+str(entry['http_status'])+')'
-   if entry.get('count',1)>1:message+=' · '+str(entry['count'])+' ×'
-   return stamp,area,message
- else:stamp,kind,exception=entry
- mapping={
-  'tool_install':('Programme','Programminstallation fehlgeschlagen. Protokoll öffnen.'),
-  'ghostscript_install':('Programme','Ghostscript-Installation fehlgeschlagen. Signatur und Protokoll prüfen.'),
-  'dictionary_download':('Wörterbuch','Wörterbuch konnte nicht geladen werden.'),
-  'search':('Suche','Suchanfrage fehlgeschlagen. Verbindung und Protokoll prüfen.'),
-  'pdf_render':('Vorschau','PDF-Vorschau konnte nicht gerendert werden.'),
-  'connection':('Verbindung','Verbindung konnte nicht bestätigt werden.'),
-  'session_check':('Verbindung','Sitzung konnte nicht bestätigt werden.'),
- }
- area,message=mapping.get(kind,('App','Voraussetzung oder Anfrage fehlgeschlagen. Protokoll öffnen.' if exception in ('ConfigurationError','TransportError','TimeoutError','ConnectionError') else 'Unerwarteter Fehler (Protokoll öffnen)'))
- return stamp,area,message
+    """(time, area, message) of a diagnostics entry, in the interface language; called when shown."""
+    if isinstance(entry, dict):
+        stamp = entry['stamp']
+        kind = entry.get('kind', 'App')
+        exception = entry.get('exception', '')
+        if entry.get('reason'):
+            area = entry.get('area') or {'tool_install': 'programs', 'search': 'search', 'session_check': 'connection'}.get(
+                kind, kind if kind in ('Ghostscript', 'Programme') else 'app')
+            message = (entry.get('state', '') + ': ' if entry.get('state') else '') + entry['reason']
+            if entry.get('http_status'):
+                message += ' (HTTP ' + str(entry['http_status']) + ')'
+            if entry.get('count', 1) > 1:
+                message += ' · ' + str(entry['count']) + ' ×'
+            return stamp, area_text(area), message
+    else:
+        stamp, kind, exception = entry
+    if kind in KINDS:
+        area, message = KINDS[kind]
+        return stamp, area_text(area), message()
+    if exception in ('ConfigurationError', 'TransportError', 'TimeoutError', 'ConnectionError'):
+        return stamp, area_text('app'), DiagnosisShareTexts.tr("Requirement or request failed. Open the log.")
+    return stamp, area_text('app'), DiagnosisShareTexts.tr("Unexpected error (open the log)")

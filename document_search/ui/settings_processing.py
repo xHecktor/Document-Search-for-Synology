@@ -1,6 +1,19 @@
 """Build processing rows once, in their final sections, yielding between rows."""
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFileDialog, QLabel
 from .kit import Section, Form, Hint, Link, TextField, Button, CheckBox, Heading
+
+
+class SettingsProcessingTexts(QObject):
+    pass
+
+
+def programs_link():
+    return SettingsProcessingTexts.tr("Programs and updates")
+
+
+def choose_folder_caption():
+    return SettingsProcessingTexts.tr("Choose folder …")
 
 
 def build(dialog):
@@ -9,7 +22,7 @@ def build(dialog):
     layout = host.layout()
     layout.setContentsMargins(16, 16, 16, 16)
     layout.setSpacing(12)
-    text = Section('Texterkennung'); layout.addWidget(text)
+    text = Section(SettingsProcessingTexts.tr("Text recognition")); layout.addWidget(text)
     form = Form(); text.add(form)
     from ..ocr.engines import CHOICES
     dialog.ocr_engine = dialog.choice(CHOICES, config.ocr_engine)
@@ -18,18 +31,17 @@ def build(dialog):
     auto_help = Hint()
     def show_engine_rule():
         auto_help.setText(
-            'Scans und Neuaufbau: PaddleOCR nach bestandenem Selbsttest, sonst Tesseract. '
-            'Textebene über unlesbarem Text: Tesseract.'
+            SettingsProcessingTexts.tr("Scans and rebuilding: PaddleOCR after a passed self-test, otherwise Tesseract. Text layer over unreadable text: Tesseract.")
             if dialog.ocr_engine.currentData() == 'auto' else ''
         )
     dialog.ocr_engine.currentIndexChanged.connect(show_engine_rule)
     show_engine_rule()
-    form.add_row('OCR-Engine', dialog.ocr_engine, help_text=auto_help)
+    form.add_row(SettingsProcessingTexts.tr("OCR engine"), dialog.ocr_engine, help_text=auto_help)
     yield
     from .ocr_languages import OcrLanguages
     dialog.ocr_languages = OcrLanguages(config.ocr_languages, parent=form,engine=config.ocr_engine)
     dialog.ocr_languages.manage_requested.connect(dialog.manage_ocr_languages)
-    form.add_row('OCR-Sprachen', dialog.ocr_languages)
+    form.add_row(SettingsProcessingTexts.tr("OCR languages"), dialog.ocr_languages)
     window = dialog.parentWidget()
     def languages():
         if window is not None and getattr(window, 'closing', False): return
@@ -43,9 +55,9 @@ def build(dialog):
         dialog.ocr_languages.proof_requested.connect(lambda code: window.tool_updates.language_selected(dialog.ocr_engine.currentData(), code))
     languages()
     yield
-    dialog.ocr_default_mode = dialog.choice((('Markierte Seiten ergänzen', 'auto'), ('Vorhandene OCR neu erkennen', 'redo')), config.ocr_default_mode)
+    dialog.ocr_default_mode = dialog.choice(((SettingsProcessingTexts.tr("Add to marked pages"), 'auto'), (SettingsProcessingTexts.tr("Recognize existing OCR again"), 'redo')), config.ocr_default_mode)
     dialog.ocr_mode_help = Hint()
-    form.add_row('Voreinstellung für OCR-Aufträge', dialog.ocr_default_mode, help_text=dialog.ocr_mode_help)
+    form.add_row(SettingsProcessingTexts.tr("Default for OCR jobs"), dialog.ocr_default_mode, help_text=dialog.ocr_mode_help)
     from ..ocr.options import mode_help
     def mode_changed():
         help_text = mode_help(dialog.ocr_default_mode.currentData())
@@ -54,42 +66,43 @@ def build(dialog):
     dialog.ocr_default_mode.currentIndexChanged.connect(mode_changed)
     yield
     for name, caption, setting in (
-        ('ocr_rotate_pages', 'Ausrichtung', 'Seitenausrichtung automatisch korrigieren'),
-        ('ocr_deskew', 'Entzerren', 'Schräglage korrigieren'),
-        ('ocr_pdfa', 'PDF/A', 'Ausgabe als PDF/A')):
+        ('ocr_rotate_pages', SettingsProcessingTexts.tr("Orientation"), SettingsProcessingTexts.tr("Correct page orientation automatically")),
+        ('ocr_deskew', SettingsProcessingTexts.tr("Deskew"), SettingsProcessingTexts.tr("Correct skew")),
+        ('ocr_pdfa', 'PDF/A', SettingsProcessingTexts.tr("Output as PDF/A"))):
         control = dialog.make_check(setting, getattr(config, name)); setattr(dialog, name, control)
         if name == 'ocr_pdfa':
             dialog.ocr_option_status = Hint()
-            programs = Link('Programme und Updates'); programs.clicked.connect(lambda: dialog.tabs.set_page('programs'))
+            programs = Link(programs_link()); programs.clicked.connect(lambda: dialog.tabs.set_page('programs'))
             form.add_row(caption, control, programs, help_text=dialog.ocr_option_status)
         else: form.add_row(caption, control)
         yield
     for name, caption, limits, suffix in (
-        ('ocr_max_mb', 'Dateigröße höchstens', (1, 1024), ' MB'),
-        ('ocr_timeout_seconds', 'Zeitlimit je Datei', (30, 3600), ' Sekunden')):
+        ('ocr_max_mb', SettingsProcessingTexts.tr("File size at most"), (1, 1024), ' MB'),
+        #: Suffix of a number of seconds, with a leading space.
+        ('ocr_timeout_seconds', SettingsProcessingTexts.tr("Time limit per file"), (30, 3600), SettingsProcessingTexts.tr(" seconds"))):
         control = dialog.number(getattr(config, name), *limits); control.setFixedWidth(120); control.setSuffix(suffix)
         setattr(dialog, name, control); form.add_row(caption, control)
         yield
     build_capacity(dialog, form, config)
     yield
-    dialog.ocr_fallback = dialog.make_check('Bei Ausfall von PaddleOCR sichtbar auf Tesseract zurückfallen', config.ocr_fallback)
+    dialog.ocr_fallback = dialog.make_check(SettingsProcessingTexts.tr("Fall back visibly to Tesseract when PaddleOCR fails"), config.ocr_fallback)
     form.add_row('', dialog.ocr_fallback)
     dialog.ocr_status = Hint()
-    # hidden-adapter: Bestehende Programmprüfungen schreiben den OCR-Status; sichtbar sind die Statusbausteine der gewählten Programme.
+    # hidden-adapter: existing program checks write the OCR status; the status parts of the chosen programs are visible.
     dialog.ocr_status.setParent(dialog); dialog.ocr_status.hide()
     dialog.ocr_engine.currentIndexChanged.connect(dialog.refresh_ocr_options)
     if window is not None and hasattr(window, 'tool_updates'): window.tool_updates.changed.connect(dialog.refresh_ocr_options)
     mode_changed()
     yield
-    placement = Section('Ablage der OCR-Ergebnisse'); layout.addWidget(placement)
-    placement.add(Hint('Gilt für „In dieser App“, ABBYY und andere Programme. Im OCR-Fenster lässt sich die Ablage je Auftrag ändern und auf diesen Standard zurücksetzen.'))
+    placement = Section(SettingsProcessingTexts.tr("Storage of OCR results")); layout.addWidget(placement)
+    placement.add(Hint(SettingsProcessingTexts.tr("Applies to “In this app”, ABBYY and other programs. In the OCR window the storage can be changed per job and reset to this default.")))
     from .ocr_placement import PlacementForm
     dialog.placement = PlacementForm(config, deferred=True)
     placement.add(dialog.placement)
     for _ in dialog.placement.build_steps(): yield
     dialog.placement.changed.connect(dialog.update_dirty)
     yield
-    external = Section('Externe OCR'); layout.addWidget(external)
+    external = Section(SettingsProcessingTexts.tr("External OCR")); layout.addWidget(external)
     dialog.abbyy_page_reserve = dialog.number(config.abbyy_page_reserve, 1, 5000)
     from .processing_tasks import ProcessingTasks
     yield
@@ -101,35 +114,37 @@ def build(dialog):
     yield
     dialog.processing_tasks.activate()
     yield
-    other = Section('Andere Programme', flat=True); external.add(other)
+    other = Section(SettingsProcessingTexts.tr("Other programs"), flat=True); external.add(other)
     handoff = Form(); other.add(handoff)
     def folder_row(form, name, caption, placeholder=''):
         editor = TextField(getattr(config, name)); editor.setPlaceholderText(placeholder); setattr(dialog, name, editor)
         row = QWidget(); box = QHBoxLayout(row); box.setContentsMargins(0, 0, 0, 0); box.addWidget(editor, 1)
-        choose = Button('Ordner wählen …'); box.addWidget(choose)
+        choose = Button(choose_folder_caption()); box.addWidget(choose)
         choose.clicked.connect(lambda: editor.setText(QFileDialog.getExistingDirectory(dialog, caption, editor.text()) or editor.text()))
         form.add_row(caption, row)
-    folder_row(handoff, 'external_ocr_directory', 'Übergabeordner', 'Dokumente/SDS-Externe-OCR')
+    #: Placeholder: a folder below the user's documents.
+    folder_row(handoff, 'external_ocr_directory', SettingsProcessingTexts.tr("Handoff folder"), SettingsProcessingTexts.tr("Documents/SDS-External-OCR"))
     yield
-    dialog.external_ocr_structure = dialog.choice((('Ordnerstruktur beibehalten', 'preserve'), ('Alle Dateien in einem Ordner', 'flat')), config.external_ocr_structure)
-    handoff.add_row('Ordnerstruktur', dialog.external_ocr_structure)
-    external.add(Heading('So erkennt die App fertige PDFs', level=2)); recognition = Form(); external.add(recognition)
-    folder_row(recognition, 'external_ocr_result_directory', 'Rückgabeordner', 'Wie Übergabeordner')
+    dialog.external_ocr_structure = dialog.choice(((SettingsProcessingTexts.tr("Keep folder structure"), 'preserve'), (SettingsProcessingTexts.tr("All files in one folder"), 'flat')), config.external_ocr_structure)
+    handoff.add_row(SettingsProcessingTexts.tr("Folder structure"), dialog.external_ocr_structure)
+    external.add(Heading(SettingsProcessingTexts.tr("How the app recognizes finished PDFs"), level=2)); recognition = Form(); external.add(recognition)
+    folder_row(recognition, 'external_ocr_result_directory', SettingsProcessingTexts.tr("Return folder"), SettingsProcessingTexts.tr("Same as handoff folder"))
     yield
     dialog.external_ocr_patterns = TextField(config.external_ocr_patterns)
-    recognition.add_row('Ergebnisnamen', dialog.external_ocr_patterns, help_text='Mit Semikolon trennen; {name} steht für den Dateinamen ohne .pdf.')
-    dialog.external_ocr_recursive = CheckBox('Unterordner der Rückgabe mit durchsuchen'); dialog.external_ocr_recursive.setChecked(config.external_ocr_recursive)
-    external.add(dialog.external_ocr_recursive); external.add(Hint('Standard für neue Aufträge; in der PDF-Prüfung, Schritt 3, je Auftrag änderbar.'))
+    #: {name} is a placeholder the user types; keep it unchanged.
+    recognition.add_row(SettingsProcessingTexts.tr("Result names"), dialog.external_ocr_patterns, help_text=SettingsProcessingTexts.tr("Separate with semicolons; {name} stands for the file name without .pdf."))
+    dialog.external_ocr_recursive = CheckBox(SettingsProcessingTexts.tr("Also search subfolders of the return folder")); dialog.external_ocr_recursive.setChecked(config.external_ocr_recursive)
+    external.add(dialog.external_ocr_recursive); external.add(Hint(SettingsProcessingTexts.tr("Default for new jobs; can be changed per job in the PDF check, step 3.")))
     yield
-    cache_section = Section('Gespeicherte PDF-Prüfungen'); layout.addWidget(cache_section)
+    cache_section = Section(SettingsProcessingTexts.tr("Saved PDF checks")); layout.addWidget(cache_section)
     cache_form = Form(); cache_section.add(cache_form)
     dialog.pdf_audit_cache_limit = dialog.number(config.pdf_audit_cache_limit, 100, 100000)
-    cache_form.add_row('Höchstens Dateien', dialog.pdf_audit_cache_limit)
-    dialog.audit_cache_status = Hint('Wird geprüft …')
-    clear = Button('Leeren …'); cache_form.add_row('Bestand', dialog.audit_cache_status, clear)
+    cache_form.add_row(SettingsProcessingTexts.tr("At most files"), dialog.pdf_audit_cache_limit)
+    dialog.audit_cache_status = Hint(SettingsProcessingTexts.tr("Being checked …"))
+    clear = Button(SettingsProcessingTexts.tr("Clear …")); cache_form.add_row(SettingsProcessingTexts.tr("Stock"), dialog.audit_cache_status, clear)
     def empty():
         from .message_dialog import MessageBox
-        if MessageBox.question(dialog, 'Gespeicherte PDF-Prüfungen löschen', 'Alle gespeicherten PDF-Prüfungen löschen?', MessageBox.StandardButton.Yes | MessageBox.StandardButton.No, MessageBox.StandardButton.No) != MessageBox.StandardButton.Yes: return
+        if MessageBox.question(dialog, SettingsProcessingTexts.tr("Delete saved PDF checks"), SettingsProcessingTexts.tr("Delete all saved PDF checks?"), MessageBox.StandardButton.Yes | MessageBox.StandardButton.No, MessageBox.StandardButton.No) != MessageBox.StandardButton.Yes: return
         if window is None or not hasattr(window, 'settings_store'): return
         from ..pdf_audit.cache import AuditCache
         from .deferred import submit
@@ -149,7 +164,7 @@ def build(dialog):
         try: return cache.statistics()
         finally: cache.close()
     submit(dialog, 'audit_cache_statistics', statistics, lambda result: cache_result(dialog, result),
-        lambda text:dialog.audit_cache_status.setText('Bestand konnte nicht geprüft werden. Diagnoseprotokoll prüfen.'))
+        lambda text:dialog.audit_cache_status.setText(SettingsProcessingTexts.tr("The stock could not be checked. Check the diagnostics log.")))
     layout.addStretch()
     yield
 
@@ -157,7 +172,8 @@ def build(dialog):
 def cache_result(dialog, result):
     from ..formatting import number, megabytes
     count, size = result
-    dialog.audit_cache_status.setText('Gespeicherte PDF-Prüfungen: '+number(count)+' Dateien, '+megabytes(size))
+    #: %1 counts the saved PDF checks, %2 is their size in MB.
+    dialog.audit_cache_status.setText(SettingsProcessingTexts.tr("Saved PDF checks: %1 files, %2").replace('%1', number(count)).replace('%2', megabytes(size)))
 
 
 def decimal(value):
@@ -165,27 +181,28 @@ def decimal(value):
 
 
 def build_capacity(dialog, form, config):
-    """Rechenleistung: PC einmal ermittelt, gleichzeitige Seiten, Dauer (24.11.2026)."""
+    """Computing power: PC determined once, simultaneous pages, duration (24.11.2026)."""
     from ..ocr import capacity, timing
 
     dialog.ocr_system = list(capacity.specs())
     dialog.ocr_system_label = Hint()
-    redetect = Button('Neu ermitteln')
-    form.add_row('Dieser PC', dialog.ocr_system_label, redetect)
+    redetect = Button(SettingsProcessingTexts.tr("Determine again"))
+    form.add_row(SettingsProcessingTexts.tr("This PC"), dialog.ocr_system_label, redetect)
     dialog.ocr_parallel = dialog.choice((), 0)
     dialog.ocr_parallel_help = Hint()
-    form.add_row('Gleichzeitige Seiten', dialog.ocr_parallel, help_text=dialog.ocr_parallel_help)
+    form.add_row(SettingsProcessingTexts.tr("Simultaneous pages"), dialog.ocr_parallel, help_text=dialog.ocr_parallel_help)
     dialog.ocr_duration = Hint()
-    form.add_row('Voraussichtliche Dauer', dialog.ocr_duration)
+    form.add_row(SettingsProcessingTexts.tr("Expected duration"), dialog.ocr_duration)
 
     def fill(selected):
         cores, memory = dialog.ocr_system
-        dialog.ocr_system_label.setText(f'{cores} {"Kern" if cores == 1 else "Kerne"} · '
-                                        f'{round(memory / 1024)} GB Arbeitsspeicher')
+        #: %n counts the processor cores, %1 is the memory in GB.
+        dialog.ocr_system_label.setText(SettingsProcessingTexts.tr("%n core(s) · %1 GB memory", '', cores).replace('%1', str(round(memory / 1024))))
         combo = dialog.ocr_parallel
         combo.blockSignals(True)
         combo.clear()
-        combo.addItem(f'Automatisch (empfohlen: {capacity.recommended(cores, memory)})', 0)
+        #: %1 is the recommended number of simultaneous pages.
+        combo.addItem(SettingsProcessingTexts.tr("Automatic (recommended: %1)").replace('%1', str(capacity.recommended(cores, memory))), 0)
         for count in range(1, max(cores, selected, 1) + 1):
             combo.addItem(str(count), count)
         combo.setCurrentIndex(max(0, combo.findData(selected)))
@@ -196,19 +213,20 @@ def build_capacity(dialog, form, config):
         cores, memory = dialog.ocr_system
         workers = dialog.ocr_parallel.currentData() or capacity.recommended(cores, memory)
         need = decimal(capacity.memory_needed_mb(workers) / 1024)
-        pages = 'Seite' if workers == 1 else 'Seiten'
-        dialog.ocr_parallel_help.setText(f'{workers} {pages} gleichzeitig, braucht etwa {need} GB Arbeitsspeicher.')
+        #: %n counts the simultaneous pages, %1 is the memory they need in GB.
+        dialog.ocr_parallel_help.setText(SettingsProcessingTexts.tr("%n page(s) at a time, needs about %1 GB memory.", '', workers).replace('%1', need))
         seconds, measured = timing.per_page(route='ocr')
         total, _ = timing.estimate(100, workers, route='ocr')
-        source = 'gemessen an deinen letzten Läufen' if measured else 'geschätzt, genauer nach dem ersten Lauf'
-        dialog.ocr_duration.setText(f'etwa {decimal(seconds / workers)} s je Seite · 100 Seiten '
-                                    f'{timing.duration_text(total)} ({source})')
+        source = SettingsProcessingTexts.tr("measured on your last runs") if measured else SettingsProcessingTexts.tr("estimated, more precise after the first run")
+        #: %1 is the seconds per page, %2 the duration of 100 pages (as in "about 2.1 h"), %3 how it was found.
+        dialog.ocr_duration.setText(SettingsProcessingTexts.tr("about %1 s per page · 100 pages %2 (%3)").replace('%1', decimal(seconds / workers))
+                                    .replace('%2', timing.duration_text(total)).replace('%3', source))
 
     def again():
         dialog.ocr_system = list(capacity.specs(again=True))
         fill(dialog.ocr_parallel.currentData() or 0)
         if 'result_memory_mb' in dialog.__dict__:
-            # Abnahme L, Punkt 6: ohne eigene Wahl folgt „Speicher für Treffer“ dem neuen Wert.
+            # Acceptance L, item 6: without an own choice "Memory for hits" follows the new value.
             from .settings_search import refresh_memory
             refresh_memory(dialog, dialog.ocr_system[1])
 

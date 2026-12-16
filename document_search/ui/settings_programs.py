@@ -3,7 +3,7 @@ from .kit import Hint
 from .kit import Button, TextField
 from .kit import Form,ButtonRow
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QStackedWidget, QFileDialog, QSizePolicy
 from .theme import set_margins,set_enabled,role
 from .settings_structure import move_field
@@ -12,16 +12,32 @@ from ..tool_messages import message_text
 from ..tool_states import check_value
 
 
+class ProgramSettingsTexts(QObject):
+    pass
+
+
+# Program, settings field, caption key and whether the field holds a folder.
 FIELDS=(
-    ('libreoffice','office','Programmpfad',False),
-    ('tesseract','tesseract_executable','Programmpfad',False),
-    ('tesseract','ocr_tessdata','Modellordner',True),
-    ('ocrmypdf','ocr_executable','Programmpfad',False),
-    ('paddleocr','paddle_runtime','Laufzeitordner',True),
-    ('ghostscript','ghostscript_executable','Programmpfad',False),
-    ('abbyy','abbyy_executable','FineReader-Programmpfad',False),
-    ('abbyy','abbyy_hotfolder_executable','Hot-Folder-Programmpfad',False),
+    ('libreoffice','office','program_path',False),
+    ('tesseract','tesseract_executable','program_path',False),
+    ('tesseract','ocr_tessdata','model_folder',True),
+    ('ocrmypdf','ocr_executable','program_path',False),
+    ('paddleocr','paddle_runtime','runtime_folder',True),
+    ('ghostscript','ghostscript_executable','program_path',False),
+    ('abbyy','abbyy_executable','fine_reader_path',False),
+    ('abbyy','abbyy_hotfolder_executable','hot_folder_path',False),
 )
+
+
+def field_title(key):
+    titles={
+        'program_path':lambda:ProgramSettingsTexts.tr("Program path"),
+        'model_folder':lambda:ProgramSettingsTexts.tr("Model folder"),
+        'runtime_folder':lambda:ProgramSettingsTexts.tr("Runtime folder"),
+        'fine_reader_path':lambda:ProgramSettingsTexts.tr("FineReader program path"),
+        'hot_folder_path':lambda:ProgramSettingsTexts.tr("Hot Folder program path"),
+    }
+    return titles[key]()
 
 
 from .kit import Choice, CheckBox
@@ -63,19 +79,21 @@ class ProgramSettings(QWidget):
             yield
             if mode is not None:self.mode_labels[field]=mode
             yield
-            display=TextField();display.setReadOnly(True);display.setAccessibleName(title+' anzeigen')
+            display=TextField();display.setReadOnly(True)
+            #: Accessible name of a read-only path field; %1 is its caption, such as "Program path".
+            display.setAccessibleName(ProgramSettingsTexts.tr("Show %1").replace('%1',field_title(title)))
             yield
             display.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
             yield
-            display.setToolTip('Pfad markieren und mit Strg+C kopieren')
+            display.setToolTip(ProgramSettingsTexts.tr("Select the path and copy it with Ctrl+C"))
             yield
             self.views[field]=display
             yield
-            choose=Button('Ordner ändern …' if folder else 'Pfad ändern …')
+            choose=Button(ProgramSettingsTexts.tr("Change folder …") if folder else ProgramSettingsTexts.tr("Change path …"))
             yield
             choose.clicked.connect(lambda checked=False,f=field,k=key,d=folder:self.choose(f,k,d))
             yield
-            automatic=Button('Automatisch')
+            automatic=Button(ProgramSettingsTexts.tr("Automatic"))
             yield
             automatic.clicked.connect(lambda checked=False,f=field,k=key:self.automatic(f,k))
             yield
@@ -83,7 +101,7 @@ class ProgramSettings(QWidget):
             yield
             self.controls[field]=(choose,automatic)
             yield
-            form.add_row(title,display,help_text=mode if mode is not None else '')
+            form.add_row(field_title(title),display,help_text=mode if mode is not None else '')
             yield
             form.add_row('',ButtonRow([choose,automatic]))
             yield
@@ -118,9 +136,10 @@ class ProgramSettings(QWidget):
 
     def choose(self,field,key,folder):
         current=getattr(self.dialog,field).text() or self.views[field].text()
-        value=(QFileDialog.getExistingDirectory(self.dialog,'Modell- oder Laufzeitordner auswählen',current)
-               if folder else QFileDialog.getOpenFileName(self.dialog,'Programmpfad auswählen',current,
-                    'Programme (*.exe *.com);;Alle Dateien (*)')[0])
+        #: File dialog filter; keep the patterns in parentheses and the ;; separator.
+        filters=ProgramSettingsTexts.tr("Programs (*.exe *.com);;All files (*)")
+        value=(QFileDialog.getExistingDirectory(self.dialog,ProgramSettingsTexts.tr("Choose model or runtime folder"),current)
+               if folder else QFileDialog.getOpenFileName(self.dialog,ProgramSettingsTexts.tr("Choose program path"),current,filters)[0])
         if value:
             getattr(self.dialog,field).setText(value)
             self.dialog.check_program(key)
@@ -150,20 +169,21 @@ class ProgramSettings(QWidget):
                 check_value(state,'runtime_folder') if field=='paddle_runtime' else
                 check_value(state,'hot_folder_path') if field=='abbyy_hotfolder_executable' else
                 check_value(state,'fine_reader_path',state.path) if field=='abbyy_executable' else state.path)
-            self.views[field].setText(raw or detected or 'Noch nicht erkannt')
-            if field in self.mode_labels:self.mode_labels[field].setText('Benutzerdefiniert' if raw else 'Automatisch')
+            self.views[field].setText(raw or detected or ProgramSettingsTexts.tr("Not detected yet"))
+            if field in self.mode_labels:self.mode_labels[field].setText(ProgramSettingsTexts.tr("Custom") if raw else ProgramSettingsTexts.tr("Automatic"))
             for button in self.controls[field]:
-                set_enabled(button,key not in manager.active,'Eine Prüfung oder Einrichtung läuft.')
-        self.draft_notes[key].setText(('Entwurf geprüft. Wird erst nach Speichern verwendet.' if state.functional or key=='abbyy' and state.validated else
-            'Entwurf noch nicht einsatzbereit. '+message_text(state.message)) if changed and proven else
-            'Ungespeicherter Pfad. Die Funktionsprüfung läuft oder ist noch offen.' if changed else
-            'Automatisch erkannte Pfade bleiben automatisch, bis du einen eigenen Pfad wählst.')
+                set_enabled(button,key not in manager.active,ProgramSettingsTexts.tr("A check or setup is running."))
+        #: %1 is the message of the failed check.
+        self.draft_notes[key].setText((ProgramSettingsTexts.tr("Draft checked. Used only after saving.") if state.functional or key=='abbyy' and state.validated else
+            ProgramSettingsTexts.tr("Draft not ready yet. %1").replace('%1',message_text(state.message))) if changed and proven else
+            ProgramSettingsTexts.tr("Unsaved path. The function check is running or still open.") if changed else
+            ProgramSettingsTexts.tr("Automatically detected paths stay automatic until you choose your own path."))
 
 
 def attach(dialog):
     table=getattr(dialog,'extra_components',None)
     if table is None:return
-    # hidden-adapter: Rohpfade bilden das gemeinsame Entwurfsmodell; das sichtbare Formular zeigt nur das ausgewählte Programm.
+    # hidden-adapter: raw paths form the shared draft model; the visible form shows only the chosen program.
     dialog.program_paths.setParent(dialog);dialog.program_paths.hide()
     dialog.program_settings=ProgramSettings(dialog,table)
     table.content_layout.insertWidget(3,dialog.program_settings)

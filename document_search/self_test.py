@@ -89,7 +89,7 @@ def run(app, report, *, credential_target=None, credential_mode=None):
             from .search.criteria import FIELDS
             from .ui.nas_query_dialog import NasQueryDialog
             from .ui.dialogs import SettingsDialog
-            from .ui.settings_pages import PAGES
+            from .ui.settings_pages import PAGE_KEYS, page_title
             from .api_diagnostics.native import (
                 application_parameters,
                 import_native,
@@ -104,11 +104,11 @@ def run(app, report, *, credential_target=None, credential_mode=None):
             assert editor.query() == query
             editor.close()
             settings = SettingsDialog(config, window)
-            assert settings.tabs.count() == len(PAGES)
-            storage_index = [key for key, _ in PAGES].index("storage")
+            assert settings.tabs.count() == len(PAGE_KEYS)
+            storage_index = PAGE_KEYS.index("storage")
             settings.tabs.set_page("storage")
             assert settings.tabs.currentIndex() == storage_index
-            assert settings.tabs.tabText(storage_index) == PAGES[storage_index][1]
+            assert settings.tabs.tabText(storage_index) == page_title("storage")
             settings.close()
             reference_path = root / "synthetic-native-reference.json"
             reference_path.write_text(

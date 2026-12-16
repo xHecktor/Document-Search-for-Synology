@@ -170,7 +170,7 @@ class DictionaryWordingTests(unittest.TestCase):
   from unittest.mock import patch
   w=composition(self);dialog=SettingsDialog(w.config,w);self.addCleanup(dialog.close);dialog.show()
   table=dialog.extra_components;row=table.keys.index('dictionary')
-  self.assertEqual(dialog.dictionary_status.word.text(),'Nicht geladen')
+  self.assertEqual(dialog.dictionary_status.word.text(),'Not loaded')
   self.assertEqual([table.table.item(row,col).text() for col in (1,2,3)],['–','–','Not loaded'])
   from PySide6.QtCore import Qt,QPoint
   from PySide6.QtTest import QTest
@@ -183,11 +183,11 @@ class DictionaryWordingTests(unittest.TestCase):
    files.writestr('LICENSE.txt','Synthetischer Lizenztext')
   dictionary=w._runtime.dictionary;dictionary.install_zip(archive.getvalue())
   w.search_flow_part.dictionary_changed.emit();table.refresh()
-  self.assertTrue(dialog.dictionary_status.word.text()=='Bereit')
+  self.assertTrue(dialog.dictionary_status.word.text()=='Ready')
   self.assertEqual([table.table.item(row,col).text() for col in (1,2)],['–','–'])
   dictionary.install_zip(archive.getvalue(), source_date='2026-11-26')
   w.search_flow_part.dictionary_changed.emit();table.refresh()
-  self.assertEqual([table.table.item(row,col).text() for col in (1,2)],['Stand 26.11.2026'] * 2)
+  self.assertEqual([table.table.item(row,col).text() for col in (1,2)],['As of 26.11.2026'] * 2)
   self.assertFalse(dialog.dictionary_load.isHidden())
 
 

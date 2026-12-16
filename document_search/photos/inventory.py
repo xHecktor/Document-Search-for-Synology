@@ -27,16 +27,6 @@ def version_seconds(value):
     return seconds if 0 < seconds <= 253402300799 else None
 
 
-def display_inventory_stamp(value):
-    seconds = version_seconds(value)
-    if seconds is not None:
-        try:
-            return 'Stand ' + datetime.fromtimestamp(seconds).strftime('%d.%m. %H:%M')
-        except (OSError, OverflowError, ValueError):
-            pass
-    return 'Stand unbekannt'
-
-
 def inventory_status(db):
     count, = db.execute('SELECT COUNT(*) FROM inventory').fetchone()
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='inventory_status'").fetchone():

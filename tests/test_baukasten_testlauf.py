@@ -36,9 +36,9 @@ class InspectionTests(unittest.TestCase):
         self.assertTrue(report['schritte'][3]['messwerte']['informationen_sichtbar'])
 
     def test_surface_actions_open_cancel_and_measure_controls(self):
-        from document_search.ui.settings_pages import PAGES
+        from document_search.ui.settings_pages import PAGE_KEYS
         steps=[step('oberflaeche',bereich='hauptfenster')]
-        steps += [step('oberflaeche',bereich='einstellungen',seite=key) for key,_ in PAGES]
+        steps += [step('oberflaeche',bereich='einstellungen',seite=key) for key in PAGE_KEYS]
         steps += [step('oberflaeche',bereich='meine_suchen',reiter=tab) for tab in ('gespeichert','verlauf')]
         steps += [step('oberflaeche',bereich='suchbedingungen')]
         with patch.object(self.window.settings_store,'save') as save:

@@ -144,5 +144,5 @@ class SettingsCorrectionsTests(unittest.TestCase):
         self.assertEqual(row.label.width(),tokens.LABEL_COLUMN);self.assertEqual(dialog.pdf_audit_cache_limit.width(),tokens.NUMBER_FIELD)
         self.assertEqual(dialog.pdf_audit_cache_limit.mapTo(row.form,QPoint()).x(),tokens.LABEL_COLUMN+tokens.SPACE_L)
         headings=[widget.text() for widget in dialog.processing_tasks.findChildren(Heading)];self.assertIn('ABBYY Hot Folder',headings)
-        dialog.tabs.set_page('diagnosis');page=dialog.tabs.widget(dialog.tabs.currentIndex()).widget();logs=next(card for card in page.findChildren(Section) if card.title_label.text()=='Protokolle');errors=next(card for card in logs.findChildren(Section) if card.title_label.text()=='Letzte Fehler')
+        dialog.tabs.set_page('diagnosis');page=dialog.tabs.widget(dialog.tabs.currentIndex()).widget();logs=next(card for card in page.findChildren(Section) if card.title_label.text()=='Logs');errors=next(card for card in logs.findChildren(Section) if card.title_label.text()=='Recent errors')
         self.assertIsNotNone(errors)

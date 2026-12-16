@@ -11,7 +11,7 @@ from PySide6.QtTest import QTest
 from document_search.drive.paths import PathMapping
 from document_search.drive.share_probe import ShareProbe
 from document_search.ui.kit import STATE_ROLE
-from document_search.ui.settings_pages import PAGES
+from document_search.ui.settings_pages import PAGE_KEYS
 from tests import test_baukasten_testlauf as scenario
 from tests.waiting import wait_for
 
@@ -24,7 +24,7 @@ class MaintenanceTests(unittest.TestCase):
     run_steps = scenario.InspectionTests.run_steps
 
     def test_settings_geometry_for_every_page(self):
-        for page, _ in PAGES:
+        for page in PAGE_KEYS:
             with self.subTest(page=page):
                 code, report = self.run_steps([dict(aktion='einstellungen_hoehe', seite=page)])
                 self.assertEqual(code, 0, report['schritte'][0].get('fehler'))

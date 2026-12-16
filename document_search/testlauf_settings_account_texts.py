@@ -105,8 +105,9 @@ class _Sessions:
         self.trial_active = False
         self.signed_out = False
 
-    def keepalive_status(self):
-        return ""
+    def keepalive_state(self):
+        # Interface of task 43 D2b: a key and the interval, worded by the settings window.
+        return "active", 300
 
     def retry_keepalive(self):
         pass

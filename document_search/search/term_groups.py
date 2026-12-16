@@ -266,9 +266,11 @@ def source_summary(dictionary):
     parts = []
     try:
         if dictionary.installed():
+            from .related_terms import date_label
+
             status = dictionary.status()
-            #: Source of similar terms: %1 is the state of the OpenThesaurus dictionary.
-            parts.append(TermGroupTexts.tr('OpenThesaurus, %1').replace('%1', status) if status and status != '–' else 'OpenThesaurus')
+            #: Source of similar terms: %1 is the date of the OpenThesaurus dictionary, as in "As of 05.03.2026".
+            parts.append(TermGroupTexts.tr('OpenThesaurus, %1').replace('%1', date_label(status)) if status and status != '–' else 'OpenThesaurus')
     except Exception:
         pass
     disabled = getattr(dictionary, 'disabled_thesauri', ())

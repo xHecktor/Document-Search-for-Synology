@@ -96,8 +96,10 @@ def application_state(state,checking=False):
 
 
 class ComponentTable(QWidget):
-    def __init__(self,window,parent=None,*,application=True,identifiers=None,action_handler=None,management=False, deferred=False):
+    def __init__(self,window,parent=None,*,application=True,identifiers=None,action_handler=None,management=False, deferred=False, reason_line=False):
         super().__init__(parent)
+        # Narrow pages (settings) show the disabled reason on its own line above the buttons.
+        self._reason_line=reason_line
         self._build_steps=self._build(window,parent,application,identifiers,action_handler,management)
         if not deferred:
             for _ in self.build_steps():pass
@@ -235,11 +237,17 @@ class ComponentTable(QWidget):
         for button in (self.function,self.models,self.remove,self.manual,self.abbyy_prepare,self.abbyy_start):
             button.setAutoDefault(False)
         yield
+        secondary=(self.function,self.models,self.remove,self.manual,self.abbyy_prepare,self.abbyy_start,self.log_error)
         self.action_area=ButtonRow(primary=self.primary_action if management else None,
-            secondary=(self.function,self.models,self.remove,self.manual,self.abbyy_prepare,self.abbyy_start,self.log_error))
+            secondary=secondary,reason=not self._reason_line)
+        self.action_reason=None
+        if self._reason_line:
+            from .theme import Reason
+            self.action_reason=Reason((*secondary,*((self.primary_action,) if management else ())),self.detail_pane)
         yield
         if management:self.content_layout.addStretch(1)
         yield
+        if self.action_reason is not None:details_layout.addWidget(self.action_reason)
         details_layout.addWidget(self.action_area)
         yield
         self.detail_scroll=self.details
@@ -291,7 +299,7 @@ class ComponentTable(QWidget):
             status = _THESAURUS_STATES.get(dictionary.state(), 'not_loaded')
             if status == 'ready' and key in dictionary.dictionary_updates:
                 status = 'update'
-            return ['OpenThesaurus', dictionary.status(), dictionary.available_status(), status]
+            return ['OpenThesaurus', date_label(dictionary.status()), date_label(dictionary.available_status()), status]
         if key == 'office-dictionaries':
             _, synonyms = office_languages(dictionary)
             return [ComponentTableTexts.tr("Synonyms from LibreOffice"), ComponentTableTexts.tr("%n language(s)", '', len(synonyms)), ComponentTableTexts.tr("via LibreOffice"),
@@ -303,7 +311,7 @@ class ComponentTable(QWidget):
         info = dictionary.wikdict_details.get(code)
         installed = max(source_versions(info[2]).values(), default='') if info else ''
         return ['WikDict ' + pair_name(code), date_label(installed),
-                dictionary.wikdict_available.get(code, '–'), status]
+                date_label(dictionary.wikdict_available.get(code, '')), status]
 
     def current_action(self):
         key = self.current_key()
@@ -588,7 +596,7 @@ class ComponentTable(QWidget):
         return size_label(self.file_sizes[paths])
 
     def dictionary_details(self, key):
-        from .settings_dictionaries import LICENSE, OFFICE_NOTE, office_languages, size_label
+        from .settings_dictionaries import LICENSE, office_languages, office_note, size_label
         from ..search.mythes import language_name
 
         dictionary = self.window._runtime.dictionary
@@ -612,7 +620,7 @@ class ComponentTable(QWidget):
             self.details.present({'version': values[1], 'state': dictionary_state_text(values[3]),
                                   'origin': ComponentTableTexts.tr("LibreOffice · licenses per language pack"),
                                   'size': self.file_size_for(key, files), 'path': '\n'.join(directories) or '–',
-                                  'message': '\n\n'.join((*sections, OFFICE_NOTE))})
+                                  'message': '\n\n'.join((*sections, office_note()))})
             self.detail_state.set_state('ready' if synonyms else 'neutral', dictionary_state_text(values[3]))
             return
         code = key.partition(':')[2]

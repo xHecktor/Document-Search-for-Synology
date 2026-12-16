@@ -575,7 +575,7 @@ class SpellingLanguagesTests(unittest.TestCase):
         option = settings.thesaurus_languages['es']
         self.assertFalse(option.isChecked())
         self.assertTrue(option.isVisible())
-        self.assertIn('Sprachen für Synonyme und Rechtschreibung',
+        self.assertIn('Languages for synonyms and spelling',
                       [label.text() for label in settings.findChildren(QLabel)])
 
     def test_step_is_red_while_the_map_is_not_loaded(self):

@@ -192,13 +192,11 @@ class SessionManager:
         if not enabled or self.trial_active or self.signed_out or self.state!='Verbunden' or self.keepalive_blocked or self.clock()-self.last_user_activity>=1800:return None
         timeout=self.service.config.dsm_idle_minutes
         return min(300,timeout*60/3) if isinstance(timeout,(int,float)) and timeout>0 else 300
-    def keepalive_status(self):
+    def keepalive_state(self):
+        """('blocked', timestamp) or ('active', interval in seconds); the window words it."""
         if self.keepalive_blocked:
-            from datetime import datetime
-            stamp=datetime.fromtimestamp(self.keepalive_blocked['timestamp']).strftime('%d.%m.%Y %H:%M')
-            return 'Abgeschaltet: DSM hat die Sitzung trotz Anfragen beendet ('+stamp+'). Neuer Versuch nach dem nächsten DSM-Update.'
-        interval=self.keepalive_interval(enabled=True)
-        return 'Wirkt · Anfrage alle '+str(round((interval or 300)/60,1)).replace('.0','')+' Minuten, solange die App in den letzten 30 Minuten benutzt wurde'
+            return 'blocked', self.keepalive_blocked['timestamp']
+        return 'active', self.keepalive_interval(enabled=True) or 300
 
     def successful_response(self, sid=None):
         if sid is None and self.state != "DSM nicht erreichbar":

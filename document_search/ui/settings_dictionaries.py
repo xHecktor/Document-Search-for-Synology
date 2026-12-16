@@ -1,21 +1,48 @@
 """Presentation and background jobs for offline dictionaries."""
 from dataclasses import replace
-from datetime import datetime
 
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QGridLayout, QSizePolicy, QWidget
 
 from .deferred import submit
 from .kit import CheckBox, tokens
 from ..formatting import file_size
 from ..search.mythes import language_name
-from ..search.related_terms import DOWNLOAD_URL
+from ..search.related_terms import DOWNLOAD_URL, date_label, iso_date
 from ..search.wikdict import LICENSE, source_date
 
-OFFICE_NOTE = 'Sprachen werden in LibreOffice installiert und verwaltet.'
+
+
+class SettingsDictionaryTexts(QObject):
+    pass
+
+
+def office_note():
+    return SettingsDictionaryTexts.tr("Languages are installed and managed in LibreOffice.")
 
 
 def pair_name(code):
-    return f'Deutsch – {language_name(code)}'
+    #: Translation dictionary from German into the language %1.
+    return SettingsDictionaryTexts.tr("German – %1").replace('%1', language_name(code))
+
+
+def state_text(key):
+    """Words for a dictionary state key of ``Thesaurus.state()``."""
+    texts = {
+        'checking': lambda: SettingsDictionaryTexts.tr("Being checked"),
+        'error': lambda: SettingsDictionaryTexts.tr("Error"),
+        'ready': lambda: SettingsDictionaryTexts.tr("Ready"),
+        'not_loaded': lambda: SettingsDictionaryTexts.tr("Not loaded"),
+    }
+    return texts[key]() if key in texts else key
+
+
+def search_status(dictionary):
+    """The dictionary line of the diagnosis."""
+    if dictionary.installed():
+        #: %1 is the date of the dictionary, as in "As of 05.03.2026".
+        return SettingsDictionaryTexts.tr("Dictionary loaded, %1").replace('%1', date_label(dictionary.status()))
+    return SettingsDictionaryTexts.tr("Dictionary not loaded")
 
 
 def office_languages(dictionary):
@@ -52,14 +79,14 @@ def choice_grid():
 def search_options(form, dialog, dictionary, flow, *, staged=False):
     from .kit import Link, StatusLine
     status = dialog.dictionary_status = StatusLine()
-    form.add_row('Wörterbuch Deutsch', status)
+    form.add_row(SettingsDictionaryTexts.tr("German dictionary"), status)
     synonyms, synonym_grid = choice_grid()
-    form.add_row('Sprachen für Synonyme und Rechtschreibung', synonyms, help_text=OFFICE_NOTE)
+    form.add_row(SettingsDictionaryTexts.tr("Languages for synonyms and spelling"), synonyms, help_text=office_note())
     translations, translation_grid = choice_grid()
-    link = dialog.dictionary_load = Link('WikDict, offline. Laden und aktualisieren unter Programme und Updates')
+    link = dialog.dictionary_load = Link(SettingsDictionaryTexts.tr("WikDict, offline. Load and update under Programs and updates"))
     link.setWordWrap(True)
     link.clicked.connect(lambda: dialog.tabs.set_page('programs'))
-    form.add_row('Übersetzungen', translations, help_text=link)
+    form.add_row(SettingsDictionaryTexts.tr("Translations"), translations, help_text=link)
     dialog.thesaurus_languages = {}
     dialog.translation_languages = {}
 
@@ -74,18 +101,20 @@ def search_options(form, dialog, dictionary, flow, *, staged=False):
 
     def refresh_steps():
         if dictionary is None:
-            status.set_state('neutral', 'Nicht geladen')
+            status.set_state('neutral', state_text('not_loaded'))
             return
         names, synonym_codes = office_languages(dictionary)
         language_codes = set(names)
         if dictionary.installed():
-            status.set_state('ready', 'Bereit', 'OpenThesaurus, ' + dictionary.status())
+            #: Source of the German dictionary; %1 is its date, as in "As of 05.03.2026".
+            status.set_state('ready', state_text('ready'), SettingsDictionaryTexts.tr("OpenThesaurus, %1").replace('%1', date_label(dictionary.status())))
         elif 'de' in synonym_codes:
             german = next((item.language for item in dictionary.mythes if item.language == 'de-de'),
                           next(item.language for item in dictionary.mythes if item.language.split('-')[0] == 'de'))
-            status.set_state('ready', 'Bereit', 'LibreOffice, ' + language_name(german, detail=True).split(',')[0])
+            #: Source of the German dictionary; %1 is the language and region of the LibreOffice thesaurus.
+            status.set_state('ready', state_text('ready'), SettingsDictionaryTexts.tr("LibreOffice, %1").replace('%1', language_name(german, detail='region')))
         else:
-            status.set_state('neutral', 'Nicht geladen')
+            status.set_state('neutral', state_text('not_loaded'))
         installed_packages = {package for packages in names.values() for package in packages}
         for index, code in enumerate(sorted(language_codes - {'de'}, key=language_name)):
             enabled = code not in dialog.config.disabled_thesauri and any(
@@ -144,10 +173,6 @@ def translation_preference(dialog):
     return tuple(sorted(disabled))
 
 
-def date_label(value):
-    return 'Stand ' + datetime.fromisoformat(value).strftime('%d.%m.%Y') if value else '–'
-
-
 def check_updates(owner, *, request_date=source_date):
     flow = owner.search_flow_part.related
     dictionary = owner._runtime.dictionary
@@ -159,9 +184,9 @@ def check_updates(owner, *, request_date=source_date):
 
     def check(cancelled):
         try:
-            available = date_label(request_date(DOWNLOAD_URL))
+            available = iso_date(request_date(DOWNLOAD_URL))
         except OSError:
-            available = '–'
+            available = ''
         results = {}
         for code, info in pairs.items():
             if cancelled.is_set():
@@ -174,17 +199,17 @@ def check_updates(owner, *, request_date=source_date):
     def publish(data):
         dictionary.checking_updates = False
         available, pairs_found = data
-        if opened == dictionary.status() and available != '–':
+        if opened == dictionary.status() and available:
             dictionary.open_available = available
-            if dictionary.installed() and opened != '–':
-                updated = datetime.strptime(available, 'Stand %d.%m.%Y') > datetime.strptime(opened, 'Stand %d.%m.%Y')
+            if dictionary.installed() and opened:
+                updated = available > opened
                 if updated:
                     dictionary.dictionary_updates.add('dictionary')
                 else:
                     dictionary.dictionary_updates.discard('dictionary')
         for code, (date, update) in pairs_found.items():
             if dictionary.wikdict_details.get(code) == pairs[code]:
-                dictionary.wikdict_available[code] = date_label(date)
+                dictionary.wikdict_available[code] = iso_date(date)
                 if update:
                     dictionary.dictionary_updates.add(code)
                 else:
@@ -256,7 +281,7 @@ def change_pair(owner, code, *, remove=False, repair=False):
             diagnostics.event('wikdict_reimport_failed', name=code)
             return
         from .message_dialog import MessageBox
-        MessageBox.warning(owner, 'WikDict', message)
+        MessageBox.warning(owner, SettingsDictionaryTexts.tr("WikDict"), message)
 
     submit(owner, 'wikdict_change', work, complete, failed)
 

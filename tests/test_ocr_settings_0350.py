@@ -21,7 +21,7 @@ class OcrSettingsTests(unittest.TestCase):
         try:
             from document_search.ui.kit import Section
             groups={x.title_label.text() for x in dialog.findChildren(Section)}
-            self.assertIn('Texterkennung',groups);self.assertNotIn('ABBYY Hot Folder vorbereiten',groups)
+            self.assertIn('Text recognition',groups);self.assertNotIn('ABBYY Hot Folder vorbereiten',groups)
             self.assertEqual(dialog.collect(),cfg);self.assertFalse(dialog.ocr_pdfa.isEnabled())
             dialog.ocr_engine.setCurrentIndex(dialog.ocr_engine.findData('paddleocr'));self.app.processEvents()
             self.assertTrue(dialog.ocr_fallback.isVisible());self.assertEqual(dialog.ocr_languages.text(),cfg.ocr_languages)

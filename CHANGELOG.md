@@ -3,6 +3,18 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.8 (not released yet)
+
+- Use English source texts and the German catalog for the settings window, its navigation and the search, processing, program, dictionary and diagnosis pages (task 43 D2b). The German interface is unchanged.
+- Compare the settings window's German text and check pseudo-language layout in Testlauf (window `einstellungen`).
+- Dictionary dates are kept as ISO dates and shown as "As of …" in the interface language; dates saved as "Stand dd.mm.yyyy" by earlier versions are still read. Dictionary states and the diagnosis states are keys.
+- The diagnosis error list shows areas by key; areas written in German by earlier versions are still read. The shared diagnosis report is written in the interface language.
+- The session keep-alive state is a key with its interval instead of a German text.
+- Dictionary, WikDict and map tile errors are translated when they are shown, not in worker threads.
+- In the diagnosis the "Programs and updates" buttons share the field of their state, so the other states keep the full width; in the settings program table the reason for a disabled action stands on its own line above the buttons.
+- Remove the unused module `ui/settings_0391.py`.
+- Testlauf and tests compare keys, ISO dates and translated texts instead of German captions; the steps of plan 0530 that expect German settings texts run with the German catalog in the tests.
+
 ## 0.46.7 (not released yet)
 
 - Use English source texts and the German catalog for the account, sign-in and storage settings (task 43 D2a). The German interface is unchanged.

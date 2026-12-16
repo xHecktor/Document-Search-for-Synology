@@ -348,9 +348,9 @@ def validate_extended(step):
         cases = {'nacharbeit_36': CASES, 'nacharbeit_37_38': FILE_CASES, 'nacharbeit_41': FOLLOWUP_CASES}[action]
         require(isinstance(step.get('fall'), str) and step['fall'] in cases, 'Unbekannter Nacharbeitsfall.')
     if action == 'einstellungen_hoehe':
-        from .ui.settings_pages import PAGES
+        from .ui.settings_pages import PAGE_KEYS
         page = step.get('seite')
-        require(isinstance(page, str) and page in dict(PAGES), 'Unbekannte Einstellungsseite.')
+        require(isinstance(page, str) and page in PAGE_KEYS, 'Unbekannte Einstellungsseite.')
     if action == 'echt_netzwerk':
         require(step.get('fenster') in ('netzwerkfreigaben', 'speicherort_hinzufuegen'),
                 'echt_netzwerk benötigt fenster netzwerkfreigaben oder speicherort_hinzufuegen.')
@@ -587,8 +587,8 @@ def validate_extended(step):
         if 'maximiert' in step and type(step['maximiert']) is not bool:raise ConfigurationError('maximiert muss wahr oder falsch sein.')
         require(step.get('fenster') in {'hauptfenster','einstellungen','speicherort','netzwerkfreigaben','laufwerkszuordnung','pdf_pruefung','ocr_sprachen','ocr_ablage','abbyy','lizenzen','ocr_sprachmodelle','pdf_freigabe','oeffnen_rueckfrage','nas_pruefung','aehnliche_begriffe','uebertragungen'},'Unbekanntes Größen-Prüffenster.')
         if step['fenster']=='einstellungen':
-            from .ui.settings_pages import PAGES
-            require(step.get('seite') in {key for key,_ in PAGES},'Unbekannte Einstellungsseite.')
+            from .ui.settings_pages import PAGE_KEYS
+            require(step.get('seite') in PAGE_KEYS,'Unbekannte Einstellungsseite.')
         elif 'seite' in step:require(False,'seite gilt nur für Einstellungen.')
         for key in ('breiten','hoehen'):
             values=step.get(key)
@@ -608,8 +608,8 @@ def validate_extended(step):
         if 'ordnerklicks' in step:require(step.get('bereich')=='speicherort' and type(step['ordnerklicks']) is int and 1<=step['ordnerklicks']<=10,'ordnerklicks gilt nur für Speicherort (1 bis 10).')
         require(step.get('bereich') in SURFACES,'Unbekannter Oberflächenbereich.')
         if step['bereich']=='einstellungen':
-            from .ui.settings_pages import PAGES
-            require(step.get('seite') in {key for key,_ in PAGES},'Unbekannte Einstellungsseite.')
+            from .ui.settings_pages import PAGE_KEYS
+            require(step.get('seite') in PAGE_KEYS,'Unbekannte Einstellungsseite.')
         if 'seite' in step:require(step['bereich']=='einstellungen','seite gilt nur für Einstellungen.')
         if step['bereich']=='meine_suchen':require(step.get('reiter') in ('gespeichert','verlauf'),'Unbekannter Reiter in Meine Suchen.')
         if 'reiter' in step:require(step['bereich']=='meine_suchen','reiter gilt nur für Meine Suchen.')

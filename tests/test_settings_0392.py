@@ -16,7 +16,7 @@ class SettingsTests(unittest.TestCase):
   first=synthetic_task();window.tool_updates.abbyy_tasks=(first,replace(first,name='Zweite Aufgabe'))
   with patch('document_search.diagnostics.recent_errors',return_value=()):
    dialog=SettingsDialog(window.config,window);self.addCleanup(dialog.close);dialog.tabs.set_page('diagnosis');dialog.show();apply_theme(dialog);self.app.processEvents();dialog.refresh_diagnosis()
-   self.assertTrue(dialog.errors_table.isHidden());self.assertEqual(dialog.errors_empty.text(),'Keine Fehler in den letzten 7 Tagen.')
+   self.assertTrue(dialog.errors_table.isHidden());self.assertEqual(dialog.errors_empty.text(),'No errors in the last 7 days.')
    # Auftrag 45 P5: „Diagnose teilen“ teilt auch den Zustand und bleibt ohne Fehler bedienbar.
    share=dialog.findChild(QPushButton,'diagnosisShareButton')
    self.assertIsNotNone(share);self.assertTrue(share.isEnabled());self.assertFalse(dialog.diagnosis_share_full.isChecked())
@@ -26,5 +26,5 @@ class SettingsTests(unittest.TestCase):
    self.assertEqual(tasks.table.item(1,2).toolTip(),'Use as default')
    tasks.clicked(1,2);self.app.processEvents();dialog.abbyy_page_reserve.setValue(4000);tasks.show_task(0);self.app.processEvents()
    self.assertEqual(dialog.abbyy_page_reserve.value(),4000);self.assertTrue(dialog.abbyy_page_reserve.isVisibleTo(dialog))
-   self.assertEqual(dialog.external_ocr_result_directory.placeholderText(),'Wie Übergabeordner')
+   self.assertEqual(dialog.external_ocr_result_directory.placeholderText(),'Same as handoff folder')
    nav=dialog.tabs.navigation;self.assertGreaterEqual(nav.sizeHintForRow(0),nav.fontMetrics().lineSpacing()+14)

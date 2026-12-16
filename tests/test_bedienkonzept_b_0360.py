@@ -49,8 +49,8 @@ class NavigationTests(unittest.TestCase):
         dialog = SettingsDialog(self.window.config,self.window)
         self.addCleanup(dialog.close)
         self.assertEqual([dialog.tabs.tabText(i) for i in range(dialog.tabs.count())],
-            ['Verbindung','Konten','Speicherorte','Suche','Photos','Dateien und Downloads',
-             'Dokumentenverarbeitung','Programme und Updates','Diagnose und Entwicklung'])
+            ['Connection','Accounts','Storage locations','Search','Photos','Files and downloads',
+             'Document processing','Programs and updates','Diagnosis and development'])
         self.assertEqual(dialog.collect(),self.window.config)
         for key, control in [('connection',dialog.timeout),('connection',dialog.drive_web_url),
                 ('files',dialog.doubleclick_action),('files',dialog.download_keep_days),
@@ -58,7 +58,7 @@ class NavigationTests(unittest.TestCase):
             dialog.tabs.set_page(key)
             self.assertTrue(dialog.tabs.stack.currentWidget().isAncestorOf(control))
         self.assertTrue(dialog.keep_connection.isEnabled())
-        self.assertIn('Wirkt',dialog.session_measure_status.word.text())
+        self.assertIn('Active',dialog.session_measure_status.word.text())
         self.assertFalse(hasattr(dialog,"dsm_idle_minutes"))
         self.assertFalse(dialog.logout_on_exit.isChecked())
         self.assertEqual(dialog.windowModality(),Qt.WindowModality.WindowModal)

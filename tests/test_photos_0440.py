@@ -8,17 +8,18 @@ from document_search.search.models import SearchHit
 class PhotosFolderTests(unittest.TestCase):
     def test_inventory_stamp_handles_units_and_invalid_values(self):
         from unittest.mock import patch
-        from document_search.photos.inventory import display_inventory_stamp, version_seconds
+        from document_search.photos.inventory import version_seconds
+        from document_search.ui.settings_pages import inventory_stamp as display_inventory_stamp
 
         seconds = 1_790_000_000
         for stamp in (seconds, seconds * 1_000, str(seconds * 1_000_000)):
             self.assertEqual(version_seconds(stamp), seconds)
             self.assertEqual(display_inventory_stamp(stamp), display_inventory_stamp(seconds))
         for stamp in ('Unsinn', -1, 10**24, None):
-            self.assertEqual(display_inventory_stamp(stamp), 'Stand unbekannt')
-        with patch('document_search.photos.inventory.datetime') as clock:
+            self.assertEqual(display_inventory_stamp(stamp), 'As of unknown')
+        with patch('datetime.datetime') as clock:
             clock.fromtimestamp.side_effect = OSError(22, 'synthetic')
-            self.assertEqual(display_inventory_stamp(seconds), 'Stand unbekannt')
+            self.assertEqual(display_inventory_stamp(seconds), 'As of unknown')
 
     def test_folder_index_is_paged_cached_and_separate_per_space(self):
         result = photo_mapping_step()

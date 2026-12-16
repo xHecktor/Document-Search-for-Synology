@@ -22,6 +22,6 @@ class PolishTests(unittest.TestCase):
   ready=ToolInfo('libreoffice',True,'25.2','synthetic.exe',functional=True,status='Bereit',available='25.8')
   self.assertEqual(component_state(ready),('warning','Update available'));self.assertEqual(component_state(replace(ready,installed=False)),('error','Missing'));self.assertEqual(component_state(ToolInfo('ghostscript',True)),('neutral','Not checked'))
  def test_diagnosis_never_exposes_technical_event_or_exception(self):
-  row=friendly_error(('12:00','tool_install','ConfigurationError'));self.assertEqual(row[1],'Programme');self.assertNotIn('ConfigurationError',row[2]);self.assertNotIn('tool_install',row[2]);self.assertEqual(friendly_error(('12:00','unknown_internal','Traceback'))[2],'Unerwarteter Fehler (Protokoll öffnen)')
+  row=friendly_error(('12:00','tool_install','ConfigurationError'));self.assertEqual(row[1],'Programs');self.assertNotIn('ConfigurationError',row[2]);self.assertNotIn('tool_install',row[2]);self.assertEqual(friendly_error(('12:00','unknown_internal','Traceback'))[2],'Unexpected error (open the log)')
 
 if __name__=='__main__':unittest.main()

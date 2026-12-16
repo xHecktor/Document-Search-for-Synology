@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QApplication
 from .drive.paths import Availability, ResolvedPath
 from .search.models import SearchHit
 from .ui.latency import testlauf_work
+from .ui.settings_pages import SettingsLanguageTexts
 
 CASES = frozenset({'verfuegbarkeit', 'groessengrenzen', 'zwischenspeicher', 'pdf_ordner',
                    'ocr_fortsetzen', 'abbyy_zustaende', 'programme'})
@@ -113,14 +114,14 @@ def limits_case(runner, root):
         rules_before = (settings.download_cache_mb.limit(), settings.download_keep_days.currentData(),
                         settings.doubleclick_action.currentData())
         restore = next(button for button in settings.findChildren(Button)
-                       if button.text() == 'Standard wiederherstellen')
+                       if button.text() == SettingsLanguageTexts.tr('Restore default'))
         restore.click()
         rules_after = (settings.download_cache_mb.limit(), settings.download_keep_days.currentData(),
                        settings.doubleclick_action.currentData())
         fields = {key: getattr(settings, key).limit() for key in FILE_LIMIT_DEFAULTS}
         if fields != FILE_LIMIT_DEFAULTS or rules_after != rules_before:
             raise AssertionError('Standard wiederherstellen muss nur die Größengrenzentabelle zurücksetzen.')
-        if settings.download_keep_days.findText('Nie') < 0:
+        if settings.download_keep_days.findText(SettingsLanguageTexts.tr('Never')) < 0:
             raise AssertionError('Die Löschfrist „Nie“ fehlt.')
         runner.extra['groessengrenzen'] = fields
     finally:
@@ -617,6 +618,7 @@ def programs_case(runner, root):
 def capacity_case(runner, root):
     """Einstellungen → Rechenleistung: PC-Werte, Empfehlung, Speicherbedarf, Dauer."""
     from .ocr.capacity import recommended
+    from .ui.settings_processing import SettingsProcessingTexts
     window = runner.window
     settings = window.prepare_settings('processing')
     runner.surface_dialogs.add(settings)
@@ -624,17 +626,21 @@ def capacity_case(runner, root):
         cores, memory = settings.ocr_system
         combo = settings.ocr_parallel
         first = combo.itemText(0)
-        expected = f'Automatisch (empfohlen: {recommended(cores, memory)})'
+        # Texts as the page writes them, in the interface language.
+        expected = SettingsProcessingTexts.tr("Automatic (recommended: %1)").replace('%1', str(recommended(cores, memory)))
+        system = SettingsProcessingTexts.tr("%n core(s) · %1 GB memory", '', cores).replace('%1', str(round(memory / 1024))) if cores and memory else ''
         runner.extra.update(kerne=cores, arbeitsspeicher_mb=memory, empfehlung=first,
                             dauer=settings.ocr_duration.text(), pc=settings.ocr_system_label.text())
-        if not cores or not memory or 'Kern' not in settings.ocr_system_label.text():
+        if not cores or not memory or settings.ocr_system_label.text() != system:
             raise AssertionError('Kerne oder Arbeitsspeicher wurden nicht ermittelt.')
         if first != expected or combo.count() != max(cores, 1) + 1:
             raise AssertionError(f'Auswahl gleichzeitiger Seiten weicht ab: {first}, {combo.count()} Einträge.')
         combo.setCurrentIndex(combo.findData(1))
-        if not settings.ocr_parallel_help.text().startswith('1 Seite gleichzeitig'):
+        one_page = SettingsProcessingTexts.tr("%n page(s) at a time, needs about %1 GB memory.", '', 1).split('%1')[0]
+        if not settings.ocr_parallel_help.text().startswith(one_page):
             raise AssertionError('Der Speicherbedarf folgt der Auswahl nicht.')
-        if 'je Seite' not in settings.ocr_duration.text() or '100 Seiten' not in settings.ocr_duration.text():
+        duration = SettingsProcessingTexts.tr("about %1 s per page · 100 pages %2 (%3)").split('%1')[1].split('%2')[0]
+        if duration not in settings.ocr_duration.text():
             raise AssertionError('Die voraussichtliche Dauer fehlt.')
     finally:
         settings.reject()

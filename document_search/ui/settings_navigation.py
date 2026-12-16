@@ -3,8 +3,12 @@ from .kit import Choice, ListWidget
 from .theme import set_margins
 
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem, QStyle
-from PySide6.QtCore import Qt, Signal,QSize
+from PySide6.QtCore import QObject, Qt, Signal,QSize
 from .theme import color
+
+
+class SettingsNavigationTexts(QObject):
+    pass
 
 
 class PageStack(QStackedWidget):
@@ -35,12 +39,12 @@ class SettingsNavigation(QWidget):
         set_margins(layout, 'flat')
         self.picker = Choice()
         self.picker.hide()
-        self.picker.setAccessibleName("Einstellungskategorie")
+        self.picker.setAccessibleName(SettingsNavigationTexts.tr("Settings category"))
         layout.addWidget(self.picker)
         row = QHBoxLayout()
         layout.addLayout(row, 1)
         self.navigation = ListWidget();self.navigation.setItemDelegate(NavigationDelegate(self.navigation))
-        self.navigation.setAccessibleName("Einstellungskategorien")
+        self.navigation.setAccessibleName(SettingsNavigationTexts.tr("Settings categories"))
         self.navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.stack = PageStack()
         row.addWidget(self.navigation)
