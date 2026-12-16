@@ -101,7 +101,7 @@ class NasSettings:
         layout.insertWidget(1, details)
         self.details = details
         form = details.add(Form())
-        self.status = StatusLine('neutral', NasSettingsTexts.tr("Not checked yet"))
+        self.status = StatusLine(state='neutral', word=NasSettingsTexts.tr("Not checked yet"))
         form.add_row(NasSettingsTexts.tr("DSM address (HTTPS)"), dialog.url, self.status)
         details.add(dialog.connection_status)
         details.add(Heading(NasSettingsTexts.tr("Web addresses of the applications"), level=2))

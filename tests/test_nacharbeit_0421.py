@@ -10,6 +10,7 @@ from PySide6.QtTest import QTest
 
 from document_search.drive.paths import PathMapping
 from document_search.drive.share_probe import ShareProbe
+from document_search.ui.kit import STATE_ROLE
 from document_search.ui.settings_pages import PAGES
 from tests import test_baukasten_testlauf as scenario
 from tests.waiting import wait_for
@@ -114,7 +115,8 @@ class MaintenanceTests(unittest.TestCase):
             self.assertEqual(locations.call_count, 1)
             self.assertEqual(probe.call_count, 1)
             for row in range(2):
-                self.assertIn('Erreichbar', dialog.mappings.item(row, 3).text())
+                self.assertEqual(dialog.mapping_status(row), 'probe')
+                self.assertEqual(dialog.mappings.item(row, 3).data(STATE_ROLE), 'ready')
             collect_values = dialog.collect_values
             calls = []
 

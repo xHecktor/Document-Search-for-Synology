@@ -153,8 +153,9 @@ class StorageAccounts:
             self.choice.clear()
             for account in self.config.accounts:
                 nas = urlsplit(account.dsm_url).hostname or account.dsm_url
-                self.choice.addItem(icons.account_dot(account.color, self.choice),
-                                    f'{account.name} · {nas}', account.id)
+                #: %1 is the account's display name, %2 the NAS host name.
+                label = StorageAccountsTexts.tr("%1 · %2").replace('%2', nas).replace('%1', account.name)
+                self.choice.addItem(icons.account_dot(account.color, self.choice), label, account.id)
             self.choice.setCurrentIndex(self.choice.findData(keep or self.config.account_id))
         self.load(keep or self.config.account_id)
 
@@ -418,7 +419,7 @@ class StorageAccounts:
                                              else StorageAccountsTexts.tr("Connecting failed")).replace('%1', server)
             else:
                 text = ''
-            self.dialog.storage_error.set_text('error', text)
+            self.dialog.storage_error.set_text(kind='error', text=text)
             self.dialog.storage_error.setVisible(bool(text))
             if any(item['ergebnis'] == 'verbunden' for item in results):
                 from .share_autostart import connected
@@ -426,7 +427,7 @@ class StorageAccounts:
             self.read_windows()
 
         submit(self.dialog, 'share_autoconnect', work, done,
-               lambda text: self.dialog.storage_error.set_text('error', str(text)))
+               lambda text: self.dialog.storage_error.set_text(kind='error', text=str(text)))
         return True
 
     def share_passwords(self):
@@ -495,7 +496,7 @@ class StorageAccounts:
         def done(_):
             self.read_windows()
 
-        submit(self.dialog, 'share_disconnect', work, done, lambda text: self.dialog.storage_error.set_text('error', str(text)))
+        submit(self.dialog, 'share_disconnect', work, done, lambda text: self.dialog.storage_error.set_text(kind='error', text=str(text)))
         return True
 
     def open_shares(self, identifier, server=''):

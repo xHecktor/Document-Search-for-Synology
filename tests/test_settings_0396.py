@@ -37,7 +37,7 @@ class SettingsCorrectionsTests(unittest.TestCase):
         store=metadata.WindowsMetadataStore.__new__(metadata.WindowsMetadataStore);store.api=SimpleNamespace(CredEnumerateW=enumerate,CredFree=freed.append)
         with patch.object(metadata.ctypes,'POINTER',return_value=Pointer),patch.object(metadata.ctypes,'byref',side_effect=lambda value:value):result=store.enumerate(only_targets={legacy})
         self.assertEqual(calls,[(None,0)]);self.assertEqual(len(freed),1);self.assertEqual(len(result),1)
-        self.assertEqual(result[0].target,legacy);self.assertEqual(result[0].kind,'Labor-Gerätevertrauen (veraltet)')
+        self.assertEqual(result[0].target,legacy);self.assertEqual(result[0].kind,'legacy_device')
         self.assertNotIn('CredentialBlob',Path(metadata.__file__).read_text(encoding='utf-8').replace('# Copy only public metadata, never CredentialBlob/size/value.',''))
     @unittest.skipUnless(os.name=='nt','Native Metadatenprüfung benötigt Windows; synthetische Ziele werden wieder entfernt.')
     def test_native_windows_enumerates_both_legacy_namespaces_and_cleans_up(self):
@@ -47,7 +47,7 @@ class SettingsCorrectionsTests(unittest.TestCase):
         try:
             for target in targets:credential_store.write(target,'Synthetischer Testinhalt')
             entries={item.target:item for item in metadata.WindowsMetadataStore().enumerate(only_targets=set(targets))}
-            self.assertEqual(entries[targets[0]].kind,'Labor-Gerätevertrauen (veraltet)');self.assertEqual(entries[targets[1]].kind,'Laborpasswort (veraltet)')
+            self.assertEqual(entries[targets[0]].kind,'legacy_device');self.assertEqual(entries[targets[1]].kind,'legacy_password')
         finally:
             for target in targets:credential_store.delete(target)
     def test_global_smb_preference_is_ignored_and_mapping_controls_access(self):
@@ -56,7 +56,7 @@ class SettingsCorrectionsTests(unittest.TestCase):
         self.assertTrue(config.smb_fallback);self.assertNotIn('smb_fallback',config.to_settings());self.assertEqual(config.smb_mappings,(mapping,))
         resolver=PathResolver(smb=(mapping,),smb_fallback=False,exists=lambda path:self.fail('Enumeration must not probe SMB'))
         self.assertEqual(resolver.resolve('/team/folder/file.pdf').path,r'\\nas.example\team\folder\file.pdf');self.assertIsNone(resolver.resolve('/unmapped/file.pdf'))
-        dialog=self.dialog(config);self.assertFalse(hasattr(dialog,'smb'));self.assertEqual(dialog.mappings.item(0,2).text(),'Netzwerkfreigabe')
+        dialog=self.dialog(config);self.assertFalse(hasattr(dialog,'smb'));self.assertEqual(dialog.mappings.item(0,2).text(),'Network share')
     def test_nonempty_unmapped_drive_directory_is_banner_and_dismissal_roundtrips(self):
         from document_search.drive.inventory import InventorySnapshot
         from document_search.drive.discovery import LocalLocation
@@ -106,9 +106,9 @@ class SettingsCorrectionsTests(unittest.TestCase):
                 dialog.tabs.setCurrentIndex(index);self.app.processEvents();page=dialog.tabs.widget(index).widget()
                 if dialog.tabs.widget(index).property('pageKey')=='storage':
                     cards = {card.title_label.text(): card for card in page.findChildren(Section)}
-                    # Teil M2 (Entwurf 0451d): „Zuordnungen von <Konto>“.
-                    mappings = next(card for title, card in cards.items() if title.startswith('Zuordnungen'))
-                    account = cards['Speicherorte']
+                    # Teil M2 (Entwurf 0451d): "Assignments of <account>".
+                    mappings = next(card for title, card in cards.items() if title.startswith('Assignments of'))
+                    account = cards['Storage locations']
                     self.assertLess(account.y(), 80)
                     self.assertLess(account.geometry().bottom(), mappings.y())
                     self.assertLessEqual(mappings.height(),

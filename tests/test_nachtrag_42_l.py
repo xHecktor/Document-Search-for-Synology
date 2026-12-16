@@ -212,7 +212,7 @@ class StorageSwitchTests(unittest.TestCase):
 
     def test_storage_page_after_0451d(self):
         from document_search.testlauf_nachtrag_l import storage_page_step
-        self.assertEqual(storage_page_step()['aktionen'][1], 'Abmelden …, Netzwerkfreigaben verwalten …')
+        self.assertEqual(storage_page_step()['aktionen'][1], 'logout, manage')
 
     def test_drafts_survive_switch_and_reload(self):
         from document_search.testlauf_nachtrag_l import storage_switch_step

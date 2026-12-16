@@ -602,7 +602,11 @@ def network_step(runner, step):
     window = runner.window
     which = step['fenster']
     kind = NetworkSharesDialog if which == 'netzwerkfreigaben' else MappingDialog
-    label = 'Netzwerkfreigaben verwalten …' if which == 'netzwerkfreigaben' else 'Hinzufügen …'
+    # Task 43 D2a: the button caption in the interface language.
+    from .ui.settings_storage_accounts import StorageAccountsTexts
+    from .ui.storage_mappings import StorageMappingsTexts
+    label = (StorageAccountsTexts.tr("Manage network shares …") if which == 'netzwerkfreigaben'
+             else StorageMappingsTexts.tr("Add …"))
     internal = internal_messages()
     accounts = [item for item in window.config.with_account_settings().accounts if not item.account_disabled]
     results, problems = [], []

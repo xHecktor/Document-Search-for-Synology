@@ -1113,6 +1113,7 @@
     <name>AddAccountTexts</name>
     <message>
         <source>Add NAS account</source>
+        <extracomment>Example address in the empty NAS field; an address, not a text to translate.</extracomment>
         <translation>NAS-Konto hinzufügen</translation>
     </message>
     <message>
@@ -14232,6 +14233,11 @@ Lokale Ergebnisfilter
     <message>
         <source>Windows allows only one sign-in per name; every account needs its own name of the same NAS.</source>
         <translation>Windows erlaubt je Name nur eine Anmeldung; jedes Konto braucht einen eigenen Namen derselben NAS.</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <extracomment>%1 is the account&apos;s display name, %2 the NAS host name.</extracomment>
+        <translation>%1 · %2</translation>
     </message>
     <message>
         <source>this account</source>

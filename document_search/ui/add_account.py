@@ -13,6 +13,9 @@ from .settings_nas import detect_portals
 from .workspace_window import WorkspaceDialog
 
 
+#: Example address in the empty NAS field; an address, not a text to translate.
+ADDRESS_EXAMPLE = 'https://nas.example.invalid:5001'
+
 class AddAccountTexts(QObject):
     pass
 
@@ -47,7 +50,7 @@ class AddAccountDialog(WorkspaceDialog):
                    else [(AddAccountTexts.tr("New NAS"), 'new')])
         self.mode = RadioGroup(options)
         self.existing = Choice(tuple(self.devices))
-        self.address = TextField(placeholder='https://nas.example.invalid:5001')
+        self.address = TextField(placeholder=ADDRESS_EXAMPLE)
         if self.devices:
             self.mode.add_detail('existing', self.existing)
         self.mode.add_detail('new', self.address)

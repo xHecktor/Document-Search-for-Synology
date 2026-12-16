@@ -84,8 +84,8 @@ class StorageMappings:
         self.mapping_columns_timer.timeout.connect(self.refresh_mapping_columns)
         self.mappings.model().dataChanged.connect(lambda *_: self.mapping_columns_timer.start(0))
         from .kit import StatusLine,EmptyState,Banner
-        self.storage_loading=StatusLine('checking',reading_text(),step_text(1));self.storage_loading.hide();layout.addWidget(self.storage_loading)
-        self.storage_error=Banner('error','');self.storage_error.hide();layout.addWidget(self.storage_error)
+        self.storage_loading=StatusLine(state='checking',word=reading_text(),detail=step_text(1));self.storage_loading.hide();layout.addWidget(self.storage_loading)
+        self.storage_error=Banner(kind='error',text='');self.storage_error.hide();layout.addWidget(self.storage_error)
         self.storage_empty=EmptyState(StorageMappingsTexts.tr("Reading storage locations …"),'',icon='folder');self.storage_empty.hide();layout.addWidget(self.storage_empty)
         layout.addWidget(self.mappings, 1)
         for kind, mappings in (
@@ -265,7 +265,7 @@ class StorageMappings:
             for row in range(self.mappings.rowCount()):
                 self.set_mapping_status(row, "query_failed")
         self.set_storage_loading(snapshot.step)
-        self.storage_error.set_text('error',inventory_note(snapshot.note) if snapshot.failed else '');self.storage_error.setVisible(snapshot.failed)
+        self.storage_error.set_text(kind='error',text=inventory_note(snapshot.note) if snapshot.failed else '');self.storage_error.setVisible(snapshot.failed)
         self.local_locations = snapshot.local
         existing = {
             self.mappings.item(row, 0).text(): row

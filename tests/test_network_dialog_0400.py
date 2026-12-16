@@ -70,4 +70,4 @@ class NetworkDialogTests(unittest.TestCase):
         self.assertEqual(prompt.call_args.kwargs['checkbox_text'],'');self.assertFalse(backend.calls)
         settings.add_mapping('/photo',r'\\nas.invalid\photo','SMB');row=settings.mappings.rowCount()-1;settings.mappings.item(row,0).setData(Qt.ItemDataRole.UserRole,'detected');settings.mappings.setCurrentCell(row,0)
         with patch('document_search.ui.message_dialog.MessageDialog',return_value=answer):settings.remove_mapping()
-        self.assertEqual(settings.mappings.item(row,3).text(),'Nicht zugeordnet');self.assertEqual(settings.mapping_root(row),'')
+        self.assertEqual(settings.mapping_status(row),'not_assigned');self.assertEqual(settings.mapping_root(row),'')

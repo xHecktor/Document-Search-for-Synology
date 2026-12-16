@@ -530,18 +530,20 @@ def storage_page_step():
             raise AssertionError('Hinweiskasten, „Andere Konten“ und leerer Zustand entfallen.')
         if accounts.mappings_card.title_label.text() != StorageAccountsTexts.tr("Assignments of %1").replace('%1', primary.accounts[0].name):
             raise AssertionError('Die Zuordnungen nennen das Konto nicht.')
-        if not dialog.suggestions_status.text().endswith('Ohne Zuordnung öffnet die App Dateien über HTTPS.'):
+        from .ui.storage_mappings import StorageMappingsTexts, hint_text
+        if dialog.suggestions_status.text() != hint_text():
             raise AssertionError('Der HTTPS-Hinweis fehlt unter den Zuordnungen.')
         dialog.add_mapping('/home/Photos', '', '—')
         dialog.refresh_mapping_columns()
         row = dialog.mappings.rowCount() - 1
-        if dialog.mappings.item(row, 2).text() != 'über /home' or dialog.mapping_root(row):
+        if dialog.mappings.item(row, 2).text() != StorageMappingsTexts.tr("via %1").replace('%1', '/home') or dialog.mapping_root(row):
             raise AssertionError('Ein Unterordner einer Zuordnung muss „über /home“ zeigen.')
         accounts.select_account(peer.id)
         QApplication.processEvents()
         accounts.select_account(primary.account_id)
         dialog.set_account_loading('Konto B')
-        if dialog.mappings.isEnabled() or 'für Konto B gelesen' not in dialog.storage_loading.word.text():
+        reading = StorageMappingsTexts.tr("Reading storage locations for %1 …").replace('%1', 'Konto B')
+        if dialog.mappings.isEnabled() or dialog.storage_loading.word.text() != reading:
             raise AssertionError('Beim Kontowechsel muss die Tabelle grau mit „werden für <Konto> gelesen …“ stehen.')
         if dialog.storage_empty.isVisibleTo(dialog):
             raise AssertionError('Nie gleichzeitig „Speicherorte werden gelesen“ und ein leerer Zustand.')

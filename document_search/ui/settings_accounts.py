@@ -68,7 +68,7 @@ class AccountSettings:
 
         profile.add(Heading(AccountSettingsTexts.tr("Sign-in"), level=2))
         credentials = profile.add(Form())
-        self.session_status = StatusLine('neutral', AccountSettingsTexts.tr("Not signed in"))
+        self.session_status = StatusLine(state='neutral', word=AccountSettingsTexts.tr("Not signed in"))
         self.login = Button(AccountSettingsTexts.tr("Sign in again …"))
         self.login.clicked.connect(lambda: self.controller.login(self.identifier))
         self.logout = Button(AccountSettingsTexts.tr("Sign out"))

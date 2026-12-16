@@ -31,7 +31,7 @@ class Settings0397Tests(unittest.TestCase):
 
     def test_system_folders_not_offered_and_state_column_fits(self):
         dialog=SettingsDialog(Config())
-        dialog.apply_inventory(InventorySnapshot(tuple(dict(path=p,status='Neu erkannt') for p in ('/team','/home/#recycle','/home/@eaDir')),(),False))
+        dialog.apply_inventory(InventorySnapshot(tuple(dict(path=p,status='new') for p in ('/team','/home/#recycle','/home/@eaDir')),(),False))
         dialog.tabs.set_page('storage');dialog.resize(1180,800);dialog.show();self.app.processEvents()
         self.assertEqual(dialog.mappings.rowCount(),1)
         for _ in range(5):self.app.processEvents()

@@ -395,6 +395,7 @@ assamesisch
 assertions
 assigning
 assignment
+assignments
 assistance
 assistant
 assistent
@@ -2726,6 +2727,7 @@ jjjj
 jonas
 jpe
 jpn
+jsonl
 junction
 just
 kaa
@@ -3553,6 +3555,7 @@ neustart
 neuzeichnen
 newari
 newest
+newly
 nexclude
 nextern
 nextra
@@ -3823,6 +3826,7 @@ originalformen
 originalnamen
 originalvorlage
 originalwerte
+orphaned
 ort
 orte
 orthography
@@ -5604,6 +5608,7 @@ veröffentlichte
 veröffentlichtes
 veröffentlichung
 veröffentlichungen
+via
 vid
 videobitrate
 videos

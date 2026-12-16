@@ -149,7 +149,8 @@ def storage_accounts_step():
                 wizard.deleteLater()
         controls.select_account(primary.account_id)
         names = [controls.access_table.item(row, 1).text() for row in range(controls.access_table.rowCount())]
-        if peer.name not in names or controls.mappings_card.title_label.text() != f'Zuordnungen von {primary.accounts[0].name}':
+        if peer.name not in names or controls.mappings_card.title_label.text() != StorageAccountsTexts.tr("Assignments of %1").replace(
+                '%1', primary.accounts[0].name):
             raise AssertionError('Der zweite Servername muss dem zweiten Konto zugeordnet sein.')
         controls.reload(config)
         controls.select_account(peer.id)

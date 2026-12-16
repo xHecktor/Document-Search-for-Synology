@@ -612,8 +612,12 @@ def storage_logins_step(runner):
         table = accounts.access_table
         values['zeilen'] = shown = [tuple(table.item(row, column).text() for column in range(table.columnCount()))
                                     for row in range(table.rowCount())]
-        expected = [('\\\\nas.example.invalid', 'unbekannt', 'W:, Z:', 'nicht verbunden · 1 von 2 beim Start'),
-                    ('\\\\192.0.2.20', 'unbekannt', 'P:, Q:, X:, Y:', 'nicht verbunden · keine beim Start')]
+        # Task 43 D2a: texts in the interface language.
+        from .ui.settings_storage_accounts import StorageAccountsTexts
+        unknown = StorageAccountsTexts.tr("unknown")
+        expected = [('\\\\nas.example.invalid', unknown, 'W:, Z:',
+                     StorageAccountsTexts.tr("not connected · %1 of %2 at start").replace('%2', '2').replace('%1', '1')),
+                    ('\\\\192.0.2.20', unknown, 'P:, Q:, X:, Y:', StorageAccountsTexts.tr("not connected · none at start"))]
         if shown[1:] != expected or table.columnCount() != 4:
             problems.append(f'Zeilen weichen von 0451e D ab: {shown}')
         # Runde nach 0461b (10): Konto und Zustand vollständig lesbar (Entwurf 0451e D), nach dem Neumessen.
@@ -666,7 +670,7 @@ def storage_logins_step(runner):
         probe = probe_share('Z:\\Ordner', threading.Event(), backend=backend,
                             reader=lambda path, event: (_ for _ in ()).throw(OSError('nicht verbunden')))
         values['pruefstatus'] = probe.text
-        if probe.text != 'Z: nicht verbunden':
+        if (probe.state, probe.route) != ('disconnected', 'Z:'):
             problems.append(f'Prüfstatus „{probe.text}“ statt „Z: nicht verbunden“')
         if problems:
             raise AssertionError('; '.join(problems) + f': {values}')

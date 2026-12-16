@@ -18,14 +18,14 @@ class WindowsShareTests(unittest.TestCase):
     def test_probe_routes_denial_empty_and_unreachable(self):
         event=threading.Event();backend=FakeWindows();read=lambda *args:None
         result=probe_share(r'Z:\empty',event,backend=backend,reader=read)
-        self.assertTrue(result);self.assertEqual(result.text,'Erreichbar über Z:')
+        self.assertTrue(result);self.assertEqual((result.state,result.route),('ready','Z:'))
         backend.rows=[Connection(r'\\nas.invalid\music','','synthetic')]
         result=probe_share(r'\\nas.invalid\music',event,backend=backend,reader=read)
-        self.assertEqual(result.text,'Erreichbar ohne Laufwerk (Windows-Anmeldung als synthetic)')
+        self.assertEqual((result.state,result.route,result.username),('ready','','synthetic'))
         for error,state in ((PermissionError(),'denied'),(TimeoutError(),'unreachable'),(FileNotFoundError(),'unreachable')):
             def reader(*args):raise error
             self.assertEqual(probe_share('synthetic',event,backend=backend,reader=reader).state,state)
-        self.assertEqual(ShareProbe().text,'Nicht geprüft')
+        self.assertEqual(ShareProbe().state,'unchecked')
     def test_migration_preserves_unresolved_and_derives_subfolder(self):
         cfg=Config(smb_mappings=(PathMapping('/music',r'Z:\sub'),PathMapping('/docs',r'Y:\docs')))
         migrated,warnings=migrate_mappings(cfg,FakeWindows())

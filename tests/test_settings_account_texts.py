@@ -35,6 +35,31 @@ class SettingsAccountTextTests(unittest.TestCase):
                                if reference.get(key) != observed.get(key)}
                 self.assertEqual(differences, {})
 
+    def test_stored_keys_and_old_german_values_are_shown_in_the_interface_language(self):
+        """Events keep the key ``no_drive``; an invented old event file with "ohne Laufwerk" still reads."""
+        import json
+        import tempfile
+        from pathlib import Path
+        from document_search.drive import share_autoconnect
+        from document_search.drive.share_probe import ShareProbe
+
+        lines = [dict(name="share_autoconnect", verbindung="ohne Laufwerk", ergebnis="verbunden"),
+                 dict(name="share_autoconnect", verbindung=share_autoconnect.NO_DRIVE, ergebnis="verbunden"),
+                 dict(name="share_autoconnect", verbindung="Z:", ergebnis="verbunden")]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "events.jsonl"
+            path.write_text("\n".join(json.dumps(line, ensure_ascii=False) for line in lines), encoding="utf-8")
+            stored = [json.loads(line)["verbindung"] for line in path.read_text(encoding="utf-8").splitlines()]
+        for language, expected in (("de", ["ohne Laufwerk", "ohne Laufwerk", "Z:"]),
+                                   (None, ["without drive letter", "without drive letter", "Z:"])):
+            with self.subTest(language=language), i18n.using_language(self.app, language):
+                self.assertEqual([share_autoconnect.connection_label(value) for value in stored], expected)
+                probe = ShareProbe("disconnected", "Z:", reason="drive_disconnected")
+                self.assertEqual(probe.reason_text, "Laufwerk in Windows nicht verbunden" if language
+                                 else "Drive not connected in Windows")
+                self.assertEqual(probe.text, "Z: nicht verbunden" if language else "Z: not connected")
+        self.assertEqual(share_autoconnect.NO_DRIVE, "no_drive")
+
     def test_snapshot_writes_no_failure_events(self):
         """Synthetic errors must not count as surface errors in a Testlauf step."""
         real = diagnostics.failure, diagnostics.event

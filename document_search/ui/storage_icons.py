@@ -49,7 +49,7 @@ class StorageLegend(QDialog):
             label.setAccessibleName(status.text)
             grid.addWidget(label, row, 0)
             caption=status.text
-            text = Hint(caption + '\n' + status.explanation)
+            text = Hint('\n'.join((caption, status.explanation)))
             text.setWordWrap(True)
             grid.addWidget(text, row, 1)
         section.add_layout(grid)

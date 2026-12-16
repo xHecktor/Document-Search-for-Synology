@@ -289,7 +289,7 @@ class StorageController(QObject):
             if kind == 'storage_inventory':
                 self.probe_mappings(self.dialog)
             self.dialog.set_storage_loading(0)
-            self.dialog.storage_error.set_text('error',StorageControllerTexts.tr("NAS query failed; assignments are kept."))
+            self.dialog.storage_error.set_text(kind='error',text=StorageControllerTexts.tr("NAS query failed; assignments are kept."))
             self.dialog.storage_error.show()
             from .kit import STATE_ROLE
             table=self.dialog.mappings
