@@ -72,6 +72,8 @@ class SettingsTextTests(unittest.TestCase):
         for text in values:
             for fragment in sorted(SAMPLE_VALUES, key=len, reverse=True):
                 text = text.replace(fragment, "")
+            # German search words quoted as examples, such as “kündigung”, stay German.
+            text = re.sub("“[^”]*”", "", text)
             if re.search("[äöüÄÖÜß„‚]", text):
                 german.add(text)
         self.assertEqual(german, set())

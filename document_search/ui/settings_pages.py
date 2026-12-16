@@ -11,6 +11,8 @@ from .layout_items import take_form_widgets
 from ..config.settings import FILE_LIMIT_DEFAULTS, FILE_LIMIT_PAIRS
 from .. import i18n
 
+SYNOLOGY_PHOTOS = 'Synology Photos'
+
 ATTRIBUTE_PAGES={'url': 'connection', 'username': 'connection', 'keep_connection': 'connection', 'ca': 'connection', 'connection_timer': 'connection', 'connection_status': 'connection', 'mappings': 'storage', 'local_locations': 'storage', 'inventory_snapshot': 'storage', 'storage_loading': 'storage', 'storage_error': 'storage', 'storage_empty': 'storage', 'mapping_actions': 'storage', 'suggestions_status': 'storage', 'include_drive_shared': 'search', 'drive_status': 'search', 'drive_web_url': 'connection', 'doubleclick_action': 'files', 'download_keep_days': 'files', 'download_cache_mb': 'files', 'download_directory': 'files', 'history_enabled': 'search', 'history_limit': 'search', 'history_days': 'search', 'dictionary_status': 'search', 'dictionary_load': 'search', '_refresh_dictionary': 'search', 'remembered_count': 'search', 'remembered_reset': 'search', 'ocr_engine': 'processing', 'ocr_languages': 'processing', 'ocr_default_mode': 'processing', 'ocr_mode_help': 'processing', 'ocr_rotate_pages': 'processing', 'ocr_deskew': 'processing', 'ocr_pdfa': 'processing', 'ocr_option_status': 'processing', 'placement': 'processing', 'processing_tasks': 'processing', 'external_ocr_directory': 'processing', 'external_ocr_structure': 'processing', 'external_ocr_result_directory': 'processing', 'external_ocr_patterns': 'processing', 'pdf_audit_cache_limit': 'processing', 'audit_cache_status': 'processing', 'processing_advanced': 'processing', 'processing_advanced_button': 'processing', 'program_paths': 'programs', 'path_status': 'processing', 'draft_program_states': 'processing', 'ocr_tessdata': 'processing', 'tessdata_status': 'processing', 'abbyy_hotfolder_input': 'processing', 'abbyy_hotfolder_output': 'processing', 'office_status': 'processing', 'office_install_button': 'processing', 'ocr_fallback': 'processing', 'abbyy_page_reserve': 'processing', 'ocr_max_mb': 'processing', 'ocr_timeout_seconds': 'processing', 'ocr_parallel': 'processing', 'ocr_system_label': 'processing', 'ocr_parallel_help': 'processing', 'ocr_duration': 'processing', 'ocr_status': 'processing', 'extra_components': 'programs', 'app_preferences': 'programs', 'check_updates_on_start': 'programs', 'update_check_button': 'programs', 'app_links': 'programs', 'release': 'programs', 'desktop_button': 'programs', 'repository_link': 'programs', 'licenses_link': 'programs', 'github_token': 'programs', 'timeout': 'connection', 'load_step': 'search', 'logging_enabled': 'diagnosis', 'logs_button': 'diagnosis', 'logs_location': 'diagnosis', 'download_destination': 'files', 'preview_local_mb': 'files', 'preview_smb_mb': 'files', 'logout_on_exit': 'connection', 'credentials': 'connection', 'login_status': 'connection', 'session_measure_status': 'connection', 'components': 'programs', 'notes': 'programs', 'update_status': 'programs', 'status': 'programs', 'check': 'programs', 'install': 'programs', 'program_settings': 'programs', 'nas_check_requests': 'diagnosis', 'nas_check_seconds': 'diagnosis', 'testlauf_enabled': 'diagnosis', 'diagnosis_states': 'diagnosis', 'errors_table': 'diagnosis', 'refresh_diagnosis': 'diagnosis'}
 
 ATTRIBUTE_PAGES.update({field:'programs' for field in ('office','ocr_executable','tesseract_executable','ghostscript_executable','ocr_tessdata','paddle_runtime','abbyy_executable','abbyy_hotfolder_executable','abbyy_hotfolder_input','abbyy_hotfolder_output')})
@@ -30,17 +32,35 @@ ATTRIBUTE_PAGES.update({field: 'photos' for field in (
     'photos_show_tags', 'photos_show_people', 'photos_show_places', 'photos_show_concepts', 'photos_show_albums',
 )})
 
-PAGES=(('connection','Verbindung'),('accounts','Konten'),('storage','Speicherorte'),('search','Suche'),('photos','Photos'),('files','Dateien und Downloads'),('processing','Dokumentenverarbeitung'),('programs','Programme und Updates'),('diagnosis','Diagnose und Entwicklung'))
+PAGE_KEYS=('connection','accounts','storage','search','photos','files','processing','programs','diagnosis')
 
 
 class SettingsLanguageTexts(QObject):
     pass
 
 
+def page_title(key):
+    titles={
+        'general':lambda:SettingsLanguageTexts.tr("General"),
+        'connection':lambda:SettingsLanguageTexts.tr("Connection"),
+        'accounts':lambda:SettingsLanguageTexts.tr("Accounts"),
+        'storage':lambda:SettingsLanguageTexts.tr("Storage locations"),
+        'search':lambda:SettingsLanguageTexts.tr("Search"),
+        #: Settings page of Synology Photos; the product name may stay.
+        'photos':lambda:SettingsLanguageTexts.tr("Photos"),
+        'files':lambda:SettingsLanguageTexts.tr("Files and downloads"),
+        'processing':lambda:SettingsLanguageTexts.tr("Document processing"),
+        'programs':lambda:SettingsLanguageTexts.tr("Programs and updates"),
+        'diagnosis':lambda:SettingsLanguageTexts.tr("Diagnosis and development"),
+    }
+    return titles[key]()
+
+
 def pages_for(dialog):
+    keys=PAGE_KEYS
     if i18n.LANGUAGE_SETTING_VISIBLE or dialog.language_preview:
-        return (("general", SettingsLanguageTexts.tr("General")), *PAGES)
-    return PAGES
+        keys=('general',*keys)
+    return tuple((key,page_title(key)) for key in keys)
 
 
 def initialize(dialog):
@@ -118,7 +138,7 @@ def advance_page(dialog,key):
         host=dialog._page_hosts[key]
         loading=host.__dict__.get('_loading')
         if loading:
-            loading.setText('Diese Seite konnte nicht geladen werden. Einstellungen schließen und erneut öffnen.')
+            loading.setText(SettingsLanguageTexts.tr("This page could not be loaded. Close the settings and open them again."))
             loading.set_tone('error');loading.show()
         raise
     finally:
@@ -188,11 +208,9 @@ def schedule_page(dialog,key,*,track_opening=True):
 def start_background(dialog):
     dialog._prebuild_requested = True
     if dialog._page_pending:return
-    pages=pages_for(dialog) if dialog._defer_build else (('processing','Dokumentenverarbeitung'),)
-    key=next((key for key,_ in pages if key not in dialog._built_pages and key not in dialog._page_errors),None)
+    keys=[key for key,_ in pages_for(dialog)] if dialog._defer_build else ['processing']
+    key=next((key for key in keys if key not in dialog._built_pages and key not in dialog._page_errors),None)
     if key:schedule_page(dialog,key)
-
-def old_pages(dialog):return {label:dialog._page_hosts[key] for key,label in pages_for(dialog)}
 
 
 def build_general(dialog):
@@ -215,50 +233,50 @@ def build_connection(dialog):
     from .kit import CheckGroup, StatusLine
     from PySide6.QtCore import QTimer
     layout=dialog._page_hosts['connection'].widget().layout()
-    general = Section('Gilt für alle NAS und Konten')
+    general = Section(SettingsLanguageTexts.tr("Applies to all NAS and accounts"))
     layout.addWidget(general)
     form = general.add(Form())
     dialog.url=TextField(dialog.config.dsm_url)
-    dialog.connection_status=Hint('Die Verbindung wird nach einer Änderung der Adresse automatisch geprüft.')
+    dialog.connection_status=Hint(SettingsLanguageTexts.tr("The connection is checked automatically after the address changes."))
     yield
     dialog.connection_timer=QTimer(dialog);dialog.connection_timer.setSingleShot(True);dialog.connection_timer.setInterval(500)
     dialog.url.textChanged.connect(lambda:dialog.connection_timer.start())
     dialog.username=TextField(dialog.config.username)
     dialog.username.hide()
     owner=dialog.parentWidget()
-    dialog.login_status=Hint(owner.connection_button.text() if owner is not None and hasattr(owner,'connection_button') else 'Nicht angemeldet')
+    dialog.login_status=Hint(owner.connection_button.text() if owner is not None and hasattr(owner,'connection_button') else SettingsLanguageTexts.tr("Not signed in"))
     dialog.login_status.hide()
     yield
     from ..drive.browser_profiles import BROWSER_NAMES, installed_browsers
 
     available = installed_browsers()
-    options = [('Windows-Standard', 'windows')]
+    options = [(SettingsLanguageTexts.tr("Windows default"), 'windows')]
     options.extend((name, key) for key, name in BROWSER_NAMES.items() if key in available)
     if dialog.config.dsm_browser not in ('windows', *available):
         key = dialog.config.dsm_browser
-        options.append((BROWSER_NAMES[key] + ' (nicht installiert)', key))
+        #: %1 is the name of a browser that is no longer installed.
+        options.append((SettingsLanguageTexts.tr("%1 (not installed)").replace('%1', BROWSER_NAMES[key]), key))
     dialog.dsm_browser = dialog.choice(options, dialog.config.dsm_browser)
-    form.add_row('Browser für DSM und File Station', dialog.dsm_browser)
+    form.add_row(SettingsLanguageTexts.tr("Browser for DSM and File Station"), dialog.dsm_browser)
     yield
-    dialog.keep_connection = dialog.make_check('Sitzungen während der Nutzung offen halten',
+    dialog.keep_connection = dialog.make_check(SettingsLanguageTexts.tr("Keep sessions open while in use"),
                                                 dialog.config.keep_connection)
-    dialog.logout_on_exit = dialog.make_check('Beim Beenden von allen NAS abmelden',
+    dialog.logout_on_exit = dialog.make_check(SettingsLanguageTexts.tr("Sign out of all NAS on exit"),
                                                dialog.config.logout_on_exit)
-    form.add_row('Sitzung', CheckGroup([dialog.keep_connection, dialog.logout_on_exit]),
-                 help_text='Läuft eine Sitzung trotzdem ab, schaltet die App das Offenhalten ab '
-                           'und nennt den Grund. Neuer Versuch nach dem nächsten DSM-Update.')
+    form.add_row(SettingsLanguageTexts.tr("Session"), CheckGroup([dialog.keep_connection, dialog.logout_on_exit]),
+                 help_text=SettingsLanguageTexts.tr("If a session expires anyway, the app switches keeping it open off and names the reason. New attempt after the next DSM update."))
     manager = owner.service.sessions() if owner is not None and hasattr(getattr(owner, 'service', None), 'sessions') else None
     if manager:
         dialog.keep_connection.toggled.connect(lambda checked: manager.retry_keepalive() if checked else None)
-    dialog.session_measure_status = StatusLine('neutral', 'Noch nicht gemessen')
-    form.add_row('Messung', dialog.session_measure_status)
+    dialog.session_measure_status = StatusLine('neutral', SettingsLanguageTexts.tr("Not measured yet"))
+    form.add_row(SettingsLanguageTexts.tr("Measurement"), dialog.session_measure_status)
     yield
-    advanced=Section('Erweitert',collapsible=True,expanded=False,summary='CA-Datei und Netzwerk-Timeout');advanced_form=Form();advanced.add(advanced_form)
+    advanced=Section(SettingsLanguageTexts.tr("Advanced"),collapsible=True,expanded=False,summary=SettingsLanguageTexts.tr("CA file and network timeout"));advanced_form=Form();advanced.add(advanced_form)
     yield
-    dialog.ca=TextField(dialog.config.ca_bundle);advanced_form.add_row('Eigene CA-Datei (optional, PEM)',dialog.ca)
+    dialog.ca=TextField(dialog.config.ca_bundle);advanced_form.add_row(SettingsLanguageTexts.tr("Own CA file (optional, PEM)"),dialog.ca)
     dialog.drive_web_url=TextField(dialog.config.drive_web_url)
     yield
-    dialog.timeout=dialog.number(dialog.config.timeout_seconds,1,30);advanced_form.add_row('Netzwerk-Timeout',dialog.timeout)
+    dialog.timeout=dialog.number(dialog.config.timeout_seconds,1,30);advanced_form.add_row(SettingsLanguageTexts.tr("Network timeout"),dialog.timeout)
     from .settings_nas import NasSettings
 
     dialog.nas_devices = NasSettings(dialog, layout, advanced)
@@ -285,7 +303,7 @@ def build_accounts(dialog):
 def build_storage(dialog):
     host = dialog._page_hosts['storage'].widget()
     layout = host.layout()
-    card = KitSection('Zuordnungen', parent=host)
+    card = KitSection(SettingsLanguageTexts.tr("Assignments"), parent=host)
     layout.addWidget(card)
     dialog.paths_page(intro=False, layout=card.content)
     yield
@@ -298,11 +316,11 @@ def build_storage(dialog):
 
     from ..drive.account_bindings import Bindings
     from .kit import Hint, StatusLine
-    # hidden-adapter: Erkennungstext bleibt für Diagnose lesbar; Teil M2 zeigt die
-    # Bindungen im Block „Windows-Anmeldungen“ statt in einer eigenen Zeile.
+    # hidden-adapter: the detection text stays readable for diagnosis; part M2 shows the
+    # bindings in the "Windows sign-ins" block instead of a row of their own.
     dialog.account_binding_status = Hint(Bindings().description(), dialog)
     dialog.account_binding_status.hide()
-    dialog.windows_loading=StatusLine('checking','Windows-Verbindungen werden gelesen …');layout.addWidget(dialog.windows_loading)
+    dialog.windows_loading=StatusLine('checking',SettingsLanguageTexts.tr("Reading Windows connections …"));layout.addWidget(dialog.windows_loading)
     dialog.windows_progress=ProgressBar();dialog.windows_progress.setRange(0,0);layout.addWidget(dialog.windows_progress)
     dialog.windows_loading.hide();dialog.windows_progress.hide()
     owner=dialog.parentWidget()
@@ -325,15 +343,15 @@ def set_file_limits(dialog, values):
 
 def build_files(dialog):
     config = dialog.config
-    layout, unused_form = dialog.page('Dateien und Downloads')
+    layout, unused_form = dialog.page(page_title('files'))
     unused_form.hide()
     layout.removeWidget(unused_form)
     unused_form.deleteLater()
     yield
 
-    restore = Button('Standard wiederherstellen')
-    limits = Section('Größengrenzen', actions=[restore])
-    matrix = MatrixForm(('Heimnetz', 'Extern'))
+    restore = Button(SettingsLanguageTexts.tr("Restore default"))
+    limits = Section(SettingsLanguageTexts.tr("Size limits"), actions=[restore])
+    matrix = MatrixForm((SettingsLanguageTexts.tr("Home network"), SettingsLanguageTexts.tr("External")))
     limits.add(matrix)
     layout.addWidget(limits)
     for key in FILE_LIMIT_DEFAULTS:
@@ -342,75 +360,78 @@ def build_files(dialog):
     for preview, opening in FILE_LIMIT_PAIRS:
         getattr(dialog, preview).cap_by(getattr(dialog, opening))
     restore.clicked.connect(lambda: set_file_limits(dialog, FILE_LIMIT_DEFAULTS))
-    matrix.add_group('Vorschau automatisch bis')
-    matrix.add_row('Auf diesem PC', [dialog.preview_local_mb, '(gleich)'],
-                   tip='Status Lokal, Dauerhaft lokal und Zwischenspeicher. Gilt im Heimnetz und extern.')
-    matrix.add_row('Netzwerkfreigabe', [dialog.preview_smb_mb, dialog.preview_smb_external_mb])
-    matrix.add_row('Nur online', [dialog.preview_online_mb, dialog.preview_online_external_mb],
-                   tip='Nicht auf diesem PC; wird beim Öffnen geladen.')
-    matrix.add_group('Ohne Rückfrage öffnen bis')
-    matrix.add_row('Netzwerkfreigabe', [dialog.open_smb_mb, dialog.open_smb_external_mb])
-    matrix.add_row('Nur online', [dialog.open_download_confirm_mb, dialog.open_online_external_mb])
-    matrix.add_note('0 MB: immer fragen.')
+    matrix.add_group(SettingsLanguageTexts.tr("Preview automatically up to"))
+    #: Second column of a row that has one value for both networks.
+    matrix.add_row(SettingsLanguageTexts.tr("On this PC"), [dialog.preview_local_mb, SettingsLanguageTexts.tr("(same)")],
+                   tip=SettingsLanguageTexts.tr("States Local, Always local and Cache. Applies at home and externally."))
+    matrix.add_row(SettingsLanguageTexts.tr("Network share"), [dialog.preview_smb_mb, dialog.preview_smb_external_mb])
+    matrix.add_row(SettingsLanguageTexts.tr("Online only"), [dialog.preview_online_mb, dialog.preview_online_external_mb],
+                   tip=SettingsLanguageTexts.tr("Not on this PC; loaded when opened."))
+    matrix.add_group(SettingsLanguageTexts.tr("Open without asking up to"))
+    matrix.add_row(SettingsLanguageTexts.tr("Network share"), [dialog.open_smb_mb, dialog.open_smb_external_mb])
+    matrix.add_row(SettingsLanguageTexts.tr("Online only"), [dialog.open_download_confirm_mb, dialog.open_online_external_mb])
+    matrix.add_note(SettingsLanguageTexts.tr("0 MB: always ask."))
     yield
 
-    cache = Section('Zwischenspeicher')
+    cache = Section(SettingsLanguageTexts.tr("Cache"))
     cache_form = Form()
     cache.add(cache_form)
     layout.addWidget(cache)
     dialog.download_cache_mb = LimitField(config.download_cache_mb, maximum=17180)
     dialog.download_cache_mb.setMinimum(1)
     dialog.download_keep_days = dialog.choice(
-        (('1 Tag', 1), ('7 Tagen', 7), ('30 Tagen', 30), ('90 Tagen', 90), ('1 Jahr', 365), ('Nie', None)),
+        #: Choices after "Delete when not used since".
+        ((SettingsLanguageTexts.tr("1 day"), 1), (SettingsLanguageTexts.tr("7 days"), 7), (SettingsLanguageTexts.tr("30 days"), 30), (SettingsLanguageTexts.tr("90 days"), 90), (SettingsLanguageTexts.tr("1 year"), 365),
+         (SettingsLanguageTexts.tr("Never"), None)),
         config.download_keep_days,
     )
-    dialog.open_download_cache = Button('Dateien anzeigen …')
+    dialog.open_download_cache = Button(SettingsLanguageTexts.tr("Show files …"))
     owner = dialog.parentWidget()
     if owner is not None and hasattr(owner, 'show_download_history'):
         dialog.open_download_cache.clicked.connect(lambda: owner.show_download_history(parent=dialog))
     else:
-        set_enabled(dialog.open_download_cache, False, 'Das Hauptfenster ist nicht verfügbar.')
-    cache_form.add_row('Höchstens', dialog.download_cache_mb)
-    cache_form.add_row('Löschen, wenn nicht genutzt seit', dialog.download_keep_days)
+        set_enabled(dialog.open_download_cache, False, SettingsLanguageTexts.tr("The main window is not available."))
+    cache_form.add_row(SettingsLanguageTexts.tr("At most"), dialog.download_cache_mb)
+    cache_form.add_row(SettingsLanguageTexts.tr("Delete when not used since"), dialog.download_keep_days)
     cache_form.add_row('', dialog.open_download_cache)
     yield
 
-    downloads = Section('Downloads')
+    downloads = Section(SettingsLanguageTexts.tr("Downloads"))
     downloads_form = Form()
     downloads.add(downloads_form)
     layout.addWidget(downloads)
     dialog.download_destination = dialog.choice(
-        (('Windows-Downloads', 'windows'), ('Fester Ordner …', 'folder'), ('Jedes Mal fragen', 'ask')),
+        ((SettingsLanguageTexts.tr("Windows downloads"), 'windows'), (SettingsLanguageTexts.tr("Fixed folder …"), 'folder'), (SettingsLanguageTexts.tr("Ask every time"), 'ask')),
         config.download_destination,
     )
     dialog.download_directory = TextField(config.download_directory)
-    dialog.download_directory.setPlaceholderText('Windows-Download-Ordner')
-    choose = Button('Ordner wählen …')
+    dialog.download_directory.setPlaceholderText(SettingsLanguageTexts.tr("Windows download folder"))
+    choose = Button(SettingsLanguageTexts.tr("Choose folder …"))
     def choose_folder():
-        folder = QFileDialog.getExistingDirectory(dialog, 'Download-Ordner', dialog.download_directory.text())
+        folder = QFileDialog.getExistingDirectory(dialog, SettingsLanguageTexts.tr("Download folder"), dialog.download_directory.text())
         if folder:
             dialog.download_directory.setText(folder)
     choose.clicked.connect(choose_folder)
-    downloads_form.add_row('Downloads speichern in', dialog.download_destination)
-    downloads_form.add_row('Download-Ordner', dialog.download_directory, choose)
+    downloads_form.add_row(SettingsLanguageTexts.tr("Save downloads in"), dialog.download_destination)
+    downloads_form.add_row(SettingsLanguageTexts.tr("Download folder"), dialog.download_directory, choose)
     dialog.download_folder_action = choose
     dialog.download_destination.currentIndexChanged.connect(lambda: update_download_directory(dialog))
     update_download_directory(dialog)
     yield
 
     from .preview.information import information_options
-    behavior = Section('Bedienung')
+    behavior = Section(SettingsLanguageTexts.tr("Operation"))
     behavior_form = Form()
     behavior.add(behavior_form)
     layout.addWidget(behavior)
     dialog.doubleclick_action = dialog.choice(
-        (('Öffnen', 'open'), ('Im Browser', 'browser'), ('Herunterladen', 'download'),
-         ('Vorschau', 'preview'), ('Im Browser anzeigen', 'local_browser')),
+        ((SettingsLanguageTexts.tr("Open"), 'open'), (SettingsLanguageTexts.tr("In the browser"), 'browser'), (SettingsLanguageTexts.tr("Download"), 'download'),
+         (SettingsLanguageTexts.tr("Preview"), 'preview'), (SettingsLanguageTexts.tr("Show in the browser"), 'local_browser')),
         'browser' if config.doubleclick_browser and config.doubleclick_action == 'open' else config.doubleclick_action,
     )
     dialog.preview_information = dialog.choice(information_options(), config.preview_information)
-    behavior_form.add_row('Doppelklick', dialog.doubleclick_action)
-    behavior_form.add_row('Informationen in der Vorschau', dialog.preview_information)
+    behavior_form.add_row(SettingsLanguageTexts.tr("Double click"), dialog.doubleclick_action)
+    behavior_form.add_row(SettingsLanguageTexts.tr("Information in the preview"), dialog.preview_information)
     layout.addStretch()
     yield
 
@@ -418,7 +439,7 @@ def build_files(dialog):
 def update_download_directory(dialog):
     enabled = dialog.download_destination.currentData() == 'folder'
     for control in (dialog.download_directory, dialog.download_folder_action):
-        set_enabled(control, enabled, 'Ein fester Ordner wird nur mit „Fester Ordner“ verwendet.')
+        set_enabled(control, enabled, SettingsLanguageTexts.tr("A fixed folder is only used with “Fixed folder”."))
 
 
 def build_processing(dialog):
@@ -441,7 +462,7 @@ def program_fields(dialog):
     dialog.tessdata_status=QLabel(dialog.program_paths);dialog.tessdata_status.setWordWrap(True)
     dialog.office_status=QLabel(dialog.program_paths)
     dialog.path_status['libreoffice']=dialog.office_status
-    dialog.office_install_button=Button('Programme verwalten');dialog.office_install_button.setParent(dialog.program_paths)
+    dialog.office_install_button=Button(SettingsLanguageTexts.tr("Manage programs"));dialog.office_install_button.setParent(dialog.program_paths)
     for field in ('abbyy_hotfolder_input','abbyy_hotfolder_output'):
         setattr(dialog,field,TextField(getattr(dialog.config,field),dialog.program_paths))
     for editor in dialog.program_paths.findChildren(TextField):editor.textChanged.connect(dialog.refresh_program_paths)
@@ -449,12 +470,12 @@ def program_fields(dialog):
 
 def build_programs(dialog):
     layout=dialog._page_hosts['programs'].widget().layout()
-    overview=Section('Programme und Updates',fill=True,parent=dialog._page_hosts['programs'].widget())
+    overview=Section(page_title('programs'),fill=True,parent=dialog._page_hosts['programs'].widget())
     layout.addWidget(overview,1)
     owner=dialog.parentWidget();table=None
     if owner is not None and hasattr(owner,'tool_updates'):
         from .component_table import ComponentTable
-        table=ComponentTable(owner,parent=overview.body,application=True,action_handler=dialog.setup_extra,management=True,deferred=True)
+        table=ComponentTable(owner,parent=overview.body,application=True,action_handler=dialog.setup_extra,management=True,deferred=True,reason_tooltip=True)
         for _ in table.build_steps():yield
         dialog.extra_components=table;table.setProperty('settingsTransient',True)
     yield
@@ -474,7 +495,7 @@ def build_programs(dialog):
     overview.add_action(dialog.update_check_button)
     if table:overview.add(table,1)
     dialog.components=table;dialog.notes=table.change_text if table else TextView()
-    dialog.update_status=table.details.values['message'] if table else QLabel('Programme im Hauptfenster verwalten.')
+    dialog.update_status=table.details.values['message'] if table else QLabel(SettingsLanguageTexts.tr("Manage programs in the main window."))
     dialog.status=dialog.update_status;dialog.check=dialog.update_check_button;dialog.install=table.primary_action if table else None
     if table:
         from .settings_programs import ProgramSettings
@@ -492,52 +513,50 @@ def build_photos(dialog):
         layout.addWidget(section)
         return section.add(Form())
 
-    dialog.photos_accounts_form = group('Synology Photos')
+    dialog.photos_accounts_form = group(SYNOLOGY_PHOTOS)
     load_photo_accounts(dialog)
 
-    sidebar = group('Linke Leiste')
-    from ..search.result_filters import PHOTO_FACETS
+    sidebar = group(SettingsLanguageTexts.tr("Left bar"))
     sections = CheckGroup()
-    for key in ('photo_tags', 'photo_people', 'photo_places', 'photo_concepts', 'photo_albums'):
+    facets = (('photo_tags', SettingsLanguageTexts.tr("Tags")), ('photo_people', SettingsLanguageTexts.tr("People")), ('photo_places', SettingsLanguageTexts.tr("Places")),
+              ('photo_concepts', SettingsLanguageTexts.tr("Topics")), ('photo_albums', SettingsLanguageTexts.tr("Albums")))
+    for key, caption in facets:
         field = 'photos_show_' + key.removeprefix('photo_')
-        checkbox = sections.add(dialog.make_check(PHOTO_FACETS[key], getattr(dialog.config, field)))
+        checkbox = sections.add(dialog.make_check(caption, getattr(dialog.config, field)))
         setattr(dialog, field, checkbox)
-    sidebar.add_row('Abschnitte', sections,
-                    help_text='In Photos abgeschaltete Personen- oder Themenalben bleiben ausgeblendet.')
+    sidebar.add_row(SettingsLanguageTexts.tr("Sections"), sections,
+                    help_text=SettingsLanguageTexts.tr("People or topic albums switched off in Photos stay hidden."))
 
-    display = group('Anzeige')
-    dialog.photos_pair_raw = dialog.make_check('Derselben Aufnahme als einen Treffer zeigen',
+    display = group(SettingsLanguageTexts.tr("Display"))
+    dialog.photos_pair_raw = dialog.make_check(SettingsLanguageTexts.tr("Show the same shot as one hit"),
                                                 dialog.config.photos_pair_raw)
-    display.add_row('DNG und JPG', dialog.photos_pair_raw)
+    display.add_row(SettingsLanguageTexts.tr("DNG and JPG"), dialog.photos_pair_raw)
     dialog.photos_map_provider = Choice((('OpenStreetMap', 'osm'), ('Google Maps', 'google')))
     dialog.photos_map_provider.setCurrentIndex(dialog.photos_map_provider.findData(dialog.config.photos_map_provider))
     dialog.photos_map_provider.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
 
-    whatsapp = group('WhatsApp-Bilder')
-    dialog.photos_filename_date = dialog.make_check('Datum aus dem Dateinamen verwenden',
+    whatsapp = group(SettingsLanguageTexts.tr("WhatsApp pictures"))
+    dialog.photos_filename_date = dialog.make_check(SettingsLanguageTexts.tr("Use the date from the file name"),
                                                      dialog.config.photos_filename_date)
-    dialog.photos_infer_place = dialog.make_check('Ort aus eigenen GPS-Fotos desselben Zeitraums vermuten',
+    dialog.photos_infer_place = dialog.make_check(SettingsLanguageTexts.tr("Guess the place from own GPS photos of the same period"),
                                                   dialog.config.photos_infer_place)
-    whatsapp.add_row('Datum', dialog.photos_filename_date,
-                     help_text='Nur wenn das Datum in Photos mehr als einen Tag abweicht. '
-                               'Ein in Photos nachgetragenes Aufnahmedatum bleibt erhalten.')
-    whatsapp.add_row('Vermuteter Ort', dialog.photos_infer_place)
+    whatsapp.add_row(SettingsLanguageTexts.tr("Date"), dialog.photos_filename_date,
+                     help_text=SettingsLanguageTexts.tr("Only when the date in Photos differs by more than one day. A capture date added in Photos is kept."))
+    whatsapp.add_row(SettingsLanguageTexts.tr("Guessed place"), dialog.photos_infer_place)
     dialog.photos_infer_share = NumberField(50, 100, dialog.config.photos_infer_share)
     dialog.photos_infer_days = NumberField(0, 31, dialog.config.photos_infer_days)
-    whatsapp.add_row('Anteil', dialog.photos_infer_share, help_text='% der Fotos in einer Stadt')
-    whatsapp.add_row('Tage um das Datum', dialog.photos_infer_days, help_text='0 = nur derselbe Tag')
+    whatsapp.add_row(SettingsLanguageTexts.tr("Share"), dialog.photos_infer_share, help_text=SettingsLanguageTexts.tr("% of the photos in one city"))
+    whatsapp.add_row(SettingsLanguageTexts.tr("Days around the date"), dialog.photos_infer_days, help_text=SettingsLanguageTexts.tr("0 = only the same day"))
 
-    map_form = group('Kartenansicht')
-    map_form.add_row('Ort im Browser öffnen mit', dialog.photos_map_provider,
-                     help_text='Gilt für „Im Browser öffnen“ in den Dateiinformationen. '
-                               'Die Karte in der App nutzt immer OpenStreetMap.')
+    map_form = group(SettingsLanguageTexts.tr("Map view"))
+    map_form.add_row(SettingsLanguageTexts.tr("Open the place in the browser with"), dialog.photos_map_provider,
+                     help_text=SettingsLanguageTexts.tr("Applies to “Open in browser” in the file information. The map in the app always uses OpenStreetMap."))
     dialog.photos_tile_url = TextField(dialog.config.photos_tile_url)
     dialog.photos_tile_contact = TextField(dialog.config.photos_tile_contact)
-    map_form.add_row('Adresse der Kartenkacheln', dialog.photos_tile_url)
-    map_form.add_row('Kontakt für Kartenkacheln', dialog.photos_tile_contact,
-                     help_text='E-Mail- oder HTTPS-Kontaktadresse. Sie wird als Teil der Anwendungskennung gesendet.')
-    layout.addWidget(Hint('Zwischenspeicher neu aufbauen: Einstellungen › Diagnose und Entwicklung › '
-                          '„Photos-Zwischenspeicher neu aufbauen“'))
+    map_form.add_row(SettingsLanguageTexts.tr("Address of the map tiles"), dialog.photos_tile_url)
+    map_form.add_row(SettingsLanguageTexts.tr("Contact for map tiles"), dialog.photos_tile_contact,
+                     help_text=SettingsLanguageTexts.tr("E-mail or HTTPS contact address. It is sent as part of the application identifier."))
+    layout.addWidget(Hint(SettingsLanguageTexts.tr("Rebuild the cache: Settings › Diagnosis and development › “Rebuild Photos cache”")))
     layout.addStretch(1)
 
 
@@ -545,7 +564,7 @@ def load_photo_accounts(dialog):
     from contextlib import closing
     import sqlite3
 
-    from ..photos.inventory import display_inventory_stamp, inventory_status
+    from ..photos.inventory import inventory_status
     from .deferred import submit
     from .kit import CheckGroup, StatusLine
 
@@ -558,17 +577,18 @@ def load_photo_accounts(dialog):
     runtime = getattr(dialog.parentWidget(), '_runtime', None)
     for account in config.accounts or (config,):
         identifier = account.id if config.accounts else ''
-        name = account.name if config.accounts else 'Bereiche'
+        name = account.name if config.accounts else SettingsLanguageTexts.tr("Areas")
         if identifier and identifier == config.main_account_id:
-            name += ' (Hauptkonto)'
-        personal = dialog.make_check('Persönlicher Bereich', account.photos_personal)
-        shared = dialog.make_check('Freigegebener Bereich', account.photos_shared)
+            #: %1 is the account name.
+            name = SettingsLanguageTexts.tr("%1 (main account)").replace('%1', name)
+        personal = dialog.make_check(SettingsLanguageTexts.tr("Personal space"), account.photos_personal)
+        shared = dialog.make_check(SettingsLanguageTexts.tr("Shared space"), account.photos_shared)
         personal.toggled.connect(dialog.update_dirty)
         shared.toggled.connect(dialog.update_dirty)
         dialog.photo_account_boxes[identifier] = personal, shared
         if identifier == config.account_id or not config.accounts:
             dialog.photos_personal, dialog.photos_shared = personal, shared
-        note = StatusLine('neutral', 'Verzeichnis noch nicht aufgebaut')
+        note = StatusLine('neutral', SettingsLanguageTexts.tr("Index not built yet"))
         form.add_row(name, CheckGroup([personal, shared]), help_text=note)
         if runtime is None or not identifier:
             continue
@@ -587,9 +607,25 @@ def load_photo_accounts(dialog):
             if not isValid(note) or result is None:
                 return
             count, stamp = result
-            note.set_state('ready', 'Bereit', f'{count:n} Fotos im Verzeichnis, {display_inventory_stamp(stamp)}')
+            #: %n counts the photos, %1 is the time of the index.
+            note.set_state('ready', SettingsLanguageTexts.tr("Ready"), SettingsLanguageTexts.tr("%n photo(s) in the index, %1", '', count).replace('%1', inventory_stamp(stamp)))
 
         submit(dialog, 'photos_index_status', inventory, present)
+
+
+def inventory_stamp(value):
+    """Time of a Photos index, as in "As of 05.03. 10:00"."""
+    from datetime import datetime
+    from ..photos.inventory import version_seconds
+
+    seconds = version_seconds(value)
+    if seconds is not None:
+        try:
+            #: Time of the Photos index; %1 is date and time.
+            return SettingsLanguageTexts.tr("As of %1").replace('%1', datetime.fromtimestamp(seconds).strftime('%d.%m. %H:%M'))
+        except (OSError, OverflowError, ValueError):
+            pass
+    return SettingsLanguageTexts.tr("As of unknown")
 
 
 def build_diagnosis(dialog):

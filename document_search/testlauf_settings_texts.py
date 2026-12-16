@@ -366,7 +366,7 @@ def _set_dictionary(dictionary, state):
     dictionary.wikdict_loading = set()
     dictionary.dictionary_updates = set()
     dictionary.open_available = ""
-    dictionary.program_data = (False, "–", "–")
+    dictionary.program_data = (False, "", "")
     if state in ("ready", "outdated", "loading"):
         installed = _stand("2026-02-01")
         dictionary.program_data = (True, installed, installed)
@@ -385,8 +385,8 @@ def _set_dictionary(dictionary, state):
 
 
 def _stand(iso):
-    """A dictionary date as the dictionary records it."""
-    return "Stand " + datetime.fromisoformat(iso).strftime("%d.%m.%Y")
+    """A dictionary date as the dictionary records it: an ISO date."""
+    return iso
 
 
 def _search_states(capture, recorder, files, dialog, window, page, dictionary):
@@ -419,7 +419,7 @@ def _dictionary_rows(capture, window, dictionary):
     host.setObjectName("dictionaries")
     host.resize(1000, 700)
     layout = QVBoxLayout(host)
-    table = ComponentTable(window, host, application=True, management=True)
+    table = ComponentTable(window, host, application=True, management=True, reason_tooltip=True)
     table.development_branch = False
     layout.addWidget(table)
     host.show()
@@ -714,13 +714,19 @@ SAMPLE_VALUES = frozenset({
     "Document Search for Synology", "LibreOffice", "Tesseract", "OCRmyPDF", "PaddleOCR", "Ghostscript",
     "ABBYY FineReader", "OpenThesaurus", "GitHub", "WinGet", "Synology Drive", "Synology Photos", "WikDict",
     "OpenStreetMap", "Google Maps", "Mozilla Firefox", "Google Chrome", "English", "Deutsch", "PDF/A", "DNG", "JPG",
-    "Ghostscript", "App", "pdfium", "MB", "GB", "Release", "HTTP",
+    "App", "pdfium", "MB", "GB", "Release", "(HTTP 403)", "MIT", "MPL 2.0", "Apache 2.0", "LGPL",
+    "openthesaurus.de", "ABBYY Hot Folder", "[path]/logs", "[path]/OpenThesaurus.txt",
+    # Default values of the settings: tile address, contact and result names.
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png", "https://github.com/xHecktor",
+    "{name}_OCR;{name}-OCR;{name} OCR;{name} (2)", "_OCR.pdf", "_OCR", ".pdf",
+    # Region names of dictionary languages come from QLocale.
 })
 
 
 def foreign_key(key):
-    # Qt translates the standard buttons of QDialogButtonBox with its own catalog.
-    return "/QDialogButtonBox/" in key
+    # Qt translates the standard buttons of QDialogButtonBox with its own catalog; the kit's limit
+    # field words "unlimited" itself (kit owned by the lead, reported in the PR).
+    return "/QDialogButtonBox/" in key or "/LimitField" in key
 
 
 _NUMBER = re.compile(r"[\d.,:/\s×–-]+(?: ?(?:Bytes|KB|MB|GB|kB|%|s))?")

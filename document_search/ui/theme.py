@@ -443,9 +443,9 @@ from .kit import Link as LinkButton
 
 class Reason(Hint):
     """The first disabled control's reason, once per explicit action row."""
-    def __init__(self,controls=(),parent=None):
+    def __init__(self,controls=(),parent=None,*,tooltip=False):
         super().__init__(parent=parent)
-        self._controls=[]
+        self._controls=[];self._tooltip=tooltip
         self.setWordWrap(True)
         self.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
         for control in controls:self.register(control)
@@ -473,17 +473,19 @@ class Reason(Hint):
                    if isValid(control) and not control.isEnabled()
                    and not (isinstance(control,QWidget) and control.isHidden())), '')
         self.setText(text)
+        # Rows whose buttons can take the whole width repeat the reason as tooltip.
+        if self._tooltip:self.setToolTip(text)
         self.setVisible(bool(text))
 
 
 class ButtonRow(KitButtonRow):
-    def __init__(self,primary=None,secondary=(),reason=True,parent=None):
+    def __init__(self,primary=None,secondary=(),reason=True,parent=None,*,reason_tooltip=False):
         buttons=[*secondary,*([primary] if primary is not None else [])]
         for button in buttons:
             button.setProperty('primary',button is primary)
             if hasattr(button,'set_primary'):button.set_primary(button is primary)
         super().__init__(buttons,parent);self.primary=primary;self.content=self.row
-        self.reason=Reason(buttons,self) if reason else None
+        self.reason=Reason(buttons,self,tooltip=reason_tooltip) if reason else None
         if self.reason is not None:self.row.insertWidget(0,self.reason,1)
 
 

@@ -112,7 +112,7 @@ def search_options(form, dialog, dictionary, flow, *, staged=False):
             german = next((item.language for item in dictionary.mythes if item.language == 'de-de'),
                           next(item.language for item in dictionary.mythes if item.language.split('-')[0] == 'de'))
             #: Source of the German dictionary; %1 is the language and region of the LibreOffice thesaurus.
-            status.set_state('ready', state_text('ready'), SettingsDictionaryTexts.tr("LibreOffice, %1").replace('%1', language_name(german, detail=True).split(',')[0]))
+            status.set_state('ready', state_text('ready'), SettingsDictionaryTexts.tr("LibreOffice, %1").replace('%1', language_name(german, detail='region')))
         else:
             status.set_state('neutral', state_text('not_loaded'))
         installed_packages = {package for packages in names.values() for package in packages}

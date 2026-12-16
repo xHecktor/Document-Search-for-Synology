@@ -96,8 +96,9 @@ def application_state(state,checking=False):
 
 
 class ComponentTable(QWidget):
-    def __init__(self,window,parent=None,*,application=True,identifiers=None,action_handler=None,management=False, deferred=False):
+    def __init__(self,window,parent=None,*,application=True,identifiers=None,action_handler=None,management=False, deferred=False, reason_tooltip=False):
         super().__init__(parent)
+        self._reason_tooltip=reason_tooltip
         self._build_steps=self._build(window,parent,application,identifiers,action_handler,management)
         if not deferred:
             for _ in self.build_steps():pass
@@ -236,7 +237,8 @@ class ComponentTable(QWidget):
             button.setAutoDefault(False)
         yield
         self.action_area=ButtonRow(primary=self.primary_action if management else None,
-            secondary=(self.function,self.models,self.remove,self.manual,self.abbyy_prepare,self.abbyy_start,self.log_error))
+            secondary=(self.function,self.models,self.remove,self.manual,self.abbyy_prepare,self.abbyy_start,self.log_error),
+            reason_tooltip=self._reason_tooltip)
         yield
         if management:self.content_layout.addStretch(1)
         yield

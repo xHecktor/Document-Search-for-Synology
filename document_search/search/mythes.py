@@ -191,6 +191,7 @@ REGIONS = {
 
 
 def language_name(code, *, detail=False):
+    """Name of a dictionary language; ``detail=True`` adds region and code, ``detail='region'`` only the region."""
     language, _, suffix = code.partition('-')
     from PySide6.QtCore import QLocale
     locale = QLocale(code.replace('-', '_'))
@@ -198,8 +199,11 @@ def language_name(code, *, detail=False):
     name = known() if known else locale.nativeLanguageName() or language
     if not detail:
         return name
-    known = REGIONS.get(suffix.split('-')[0])
+    known = REGIONS.get(suffix.split('-')[0].lower())
     region = known() if known else locale.nativeTerritoryName()
+    if detail == 'region':
+        #: Dictionary language: %1 language, %2 region, as in "German (Switzerland)".
+        return MythesTexts.tr('%1 (%2)').replace('%1', name).replace('%2', region) if suffix and region else name
     if suffix and region:
         #: Dictionary language: %1 language, %2 region, %3 code such as de-CH.
         return MythesTexts.tr('%1 (%2), %3').replace('%1', name).replace('%2', region).replace('%3', code)

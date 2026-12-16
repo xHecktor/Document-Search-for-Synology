@@ -12,7 +12,13 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request
 
+from PySide6.QtCore import QObject
+
 from ..errors import ConfigurationError
+
+
+class MapTileTexts(QObject):
+    pass
 
 DEFAULT_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 DEFAULT_TILE_CONTACT = 'https://github.com/xHecktor'
@@ -23,25 +29,25 @@ MAX_TILE = 1024 * 1024
 
 def tile_template(value):
     if not isinstance(value, str) or len(value) > 2048 or any(character.isspace() for character in value):
-        raise ConfigurationError('Ungültige Kacheladresse.')
+        raise ConfigurationError(lambda: MapTileTexts.tr("Invalid tile address."))
     if sorted(re.findall(r'\{[^{}]*\}', value)) != ['{x}', '{y}', '{z}']:
-        raise ConfigurationError('Die Kacheladresse benötigt {z}, {x} und {y}.')
+        raise ConfigurationError(lambda: MapTileTexts.tr("The tile address needs {z}, {x} and {y}."))
     try:
         url = urlsplit(value.format(x=0, y=0, z=0))
         port = url.port
     except (ValueError, KeyError, IndexError):
-        raise ConfigurationError('Ungültige Kacheladresse.') from None
+        raise ConfigurationError(lambda: MapTileTexts.tr("Invalid tile address.")) from None
     if url.scheme != 'https' or not url.hostname or url.username or url.password or url.fragment or port == 0:
-        raise ConfigurationError('Eine HTTPS-Kacheladresse ohne Anmeldedaten eingeben.')
+        raise ConfigurationError(lambda: MapTileTexts.tr("Enter an HTTPS tile address without credentials."))
     return value
 
 
 def contact_address(value):
     if not isinstance(value, str) or len(value) > 320 or any(c.isspace() or ord(c) < 32 for c in value):
-        raise ConfigurationError('Ungültige Kontaktadresse für Kartenkacheln.')
+        raise ConfigurationError(lambda: MapTileTexts.tr("Invalid contact address for map tiles."))
     if value and not (re.fullmatch(r'[^@()]+@[^@()]+\.[^@()]+', value) or
                       re.fullmatch(r'https://[a-zA-Z0-9.-]+(?:/[^()]*)?', value)):
-        raise ConfigurationError('Eine E-Mail- oder HTTPS-Kontaktadresse für Kartenkacheln eingeben.')
+        raise ConfigurationError(lambda: MapTileTexts.tr("Enter an e-mail or HTTPS contact address for map tiles."))
     return value
 
 
