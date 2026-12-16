@@ -62,7 +62,7 @@ class PhotoMapTests(unittest.TestCase):
     def test_map_qml_error_goes_through_load_failed(self):
         values = probe('karte', BROKEN)
         self.assertEqual(values['zustaende'][-1], 'qml', values)
-        self.assertEqual(values['hinweis'], 'Die Kartenansicht konnte nicht geladen werden.')
+        self.assertEqual(values['hinweis'], 'The map view could not be loaded.')
         self.assertEqual([error['phase'] for error in values['fehler']], ['qml'])
 
 

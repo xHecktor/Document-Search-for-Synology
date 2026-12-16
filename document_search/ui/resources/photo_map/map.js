@@ -1,6 +1,6 @@
 "use strict";
 
-// Texts come translated from the app (texts.js, PhotoMap.web_texts); %1 and %2 are replaced here.
+// Texts come translated from the app (texts.js, photo_map_texts.web_texts); %1 and %2 are replaced here.
 const DEFAULT_TEXTS = {
     title: "Photo map", map: "Map of photo hits", fit: "Show all", follow: "Follows selection",
     crop: "Visible area only", menu: "Map menu", contact: "Enter contact for map tiles …", jump: "Jump there",

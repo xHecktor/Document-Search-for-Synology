@@ -21,7 +21,7 @@ class PhotoMapService:
         self.capability = secrets.token_urlsafe(24)
         self.tiles = None
         self.thumbnail = None
-        # Translated texts of the page as a script (``PhotoMap.web_texts``); set in the GUI thread.
+        # Translated texts of the page as a script (``photo_map_texts.web_texts``); set in the GUI thread.
         self.texts = b'window.photoMapTexts = {};'
         service = self
 

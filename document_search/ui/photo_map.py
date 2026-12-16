@@ -5,7 +5,7 @@ import math
 import os
 from threading import BoundedSemaphore, Event, Lock
 
-from PySide6.QtCore import QByteArray, QBuffer, QEvent, QIODevice, QItemSelection, QItemSelectionModel, QLocale, QMetaObject, QObject, QPoint, QTimer, Qt, QUrl, Q_ARG, Slot
+from PySide6.QtCore import QByteArray, QBuffer, QEvent, QIODevice, QItemSelection, QItemSelectionModel, QMetaObject, QObject, QPoint, QTimer, Qt, QUrl, Q_ARG, Slot
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from .. import diagnostics
@@ -14,54 +14,14 @@ from ..photos.map_tiles import MapTiles
 from ..search.result_filters import map_photo_id, unlocated_photo
 from ..thumbnails.source import load_thumbnail
 from .kit import Hint, Splitter, web_css
+from .photo_map_texts import web_script, web_texts
 from .photo_map_web import ASSETS, PhotoMapService
 from .result_merging import projected_photo_rows
 from .workspace_window import WorkspaceDialog
 
+
 class PhotoMapTexts(QObject):
     pass
-
-
-def web_texts():
-    """Texts of the map page in the interface language; the page replaces %1 and %2 (map.js)."""
-    return {
-        'lang': QLocale().name().split('_')[0] or 'en',
-        'title': PhotoMapTexts.tr("Photo map"),
-        'map': PhotoMapTexts.tr("Map of photo hits"),
-        #: Map button: fit the map to all photo points.
-        'fit': PhotoMapTexts.tr("Show all"),
-        #: Map toggle: the map follows the selected hit.
-        'follow': PhotoMapTexts.tr("Follows selection"),
-        #: Map toggle: the hit list shows only photos in the visible map area.
-        'crop': PhotoMapTexts.tr("Visible area only"),
-        'menu': PhotoMapTexts.tr("Map menu"),
-        'contact': PhotoMapTexts.tr("Enter contact for map tiles …"),
-        #: Map button: move the map to the selected photo.
-        'jump': PhotoMapTexts.tr("Jump there"),
-        'outside': PhotoMapTexts.tr("Selected photo is outside"),
-        'no_place': PhotoMapTexts.tr("Selected photo has no place"),
-        #: %1 number of loaded photos.
-        'loading': PhotoMapTexts.tr("Loading places · %1"),
-        #: %1 number of loaded photos, %2 total.
-        'loading_total': PhotoMapTexts.tr("Loading places · %1 of %2"),
-        'empty': PhotoMapTexts.tr("No photos with a place for the current hit filters"),
-        #: %1 number of photos without place.
-        'empty_without': PhotoMapTexts.tr("No photos with a place for the current hit filters (%1 without place)"),
-        'without_location': PhotoMapTexts.tr("Photos without place ›"),
-        #: %1 number of photos without place.
-        'without_location_count': PhotoMapTexts.tr("%1 photos without place ›"),
-        #: Marker title: %1 photo name.
-        'place_guessed': PhotoMapTexts.tr("%1 · place guessed"),
-        #: Marker title of a group: %1 number of photos.
-        'group': PhotoMapTexts.tr("%1 photos"),
-        #: Marker title of a group: %1 number of photos, %2 photos with a guessed place.
-        'group_guessed': PhotoMapTexts.tr("%1 photos · %2 of them place guessed"),
-    }
-
-
-def web_script(texts):
-    """``texts.js`` of the map page: the texts as a JSON object, safe inside a script element."""
-    return ('window.photoMapTexts = ' + json.dumps(texts).replace('</', '<\\/') + ';').encode('utf-8')
 
 
 # Runde K: Datei der Kartenansicht; Tests setzen unter Linux eine QML-Datei ohne WebView ein.

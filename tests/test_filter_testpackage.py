@@ -77,7 +77,7 @@ class FilterTestPackageTests(unittest.TestCase):
         build = runpy.run_path(str(SCRIPT), run_name="generator")["build"]
         with self.assertRaises(SystemExit) as error:
             build(root)  # no TESTMATRIX.json, e.g. the subfolder 02_text
-        self.assertIn("Hauptordner", str(error.exception))
+        self.assertIn("main folder of the test package", str(error.exception))
         self.assertFalse((root / "08_erweiterung").exists())
         (root / "TESTMATRIX.json").write_text(json.dumps([
             dict(datei="01_dokumente/fehlt.pdf", erwartete_metadaten="", bytes=1, sha256="0" * 64)

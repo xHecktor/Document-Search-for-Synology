@@ -112,7 +112,7 @@ def photo_sidebar_step():
     from .search.models import SearchHit
     from .search.result_filters import ResultFilters
     from .ui.kit import ScrollPane, Section, TextField
-    from .ui.photo_filters import group_row
+    from .ui.photo_filters import CAPTURE, group_labels, group_row
     from .ui.result_filter_panel import ResultFilterPanel
 
     people = ('Erika Beispiel', 'Mara Muster', 'Marek Beispiel', 'Tom Probe', 'Lena Probe', 'Paul Beispiel',
@@ -148,10 +148,13 @@ def photo_sidebar_step():
             if any(isinstance(field, TextField) and field.isVisibleTo(panel) for field in section.body.findChildren(TextField)):
                 raise AssertionError('Vor dem Aufklappen einer Gruppe darf kein Suchfeld sichtbar sein.')
             groups = panel.photo_groups
-            captions = [group_row(groups, key).checkbox.text() for key in groups.entries
-                        if not groups.entries[key].isHidden()]
-            if captions != ['Orte', 'Personen', 'Tags', 'Aufnahme']:
-                raise AssertionError(f'Gruppenzeilen falsch: {captions}')
+            shown_groups = [key for key in groups.entries if not groups.entries[key].isHidden()]
+            captions = [group_row(groups, key).checkbox.text() for key in shown_groups]
+            # Schlüssel statt deutscher Beschriftungen; die Beschriftung muss zur Gruppe gehören.
+            labels = group_labels()
+            if shown_groups != ['photo_places', 'photo_people', 'photo_tags', CAPTURE] \
+                    or captions != [labels[key] for key in shown_groups]:
+                raise AssertionError(f'Gruppenzeilen falsch: {shown_groups} {captions}')
             person_row, person_choices = panel.photo_facets['photo_people']
             if person_row.count.text() != str(len(people)):
                 raise AssertionError('Die Gruppe „Personen“ muss die Anzahl der Einträge zeigen.')
@@ -211,7 +214,7 @@ def photo_sidebar_step():
             shown = sum(not row.isHidden() for row in person_choices.entries.values())
             if shown != 6 or person_choices.hidden_count != 6 or person_choices.more.isChecked():
                 raise AssertionError(f'Ohne Suchwort gelten wieder sechs Einträge und „6 weitere“ ({shown}, {person_choices.more.text()}).')
-            result.update(kein_trennstrich=True, gruppen=captions, einrueckung_px=indent, suchfeld='Personen durchsuchen',
+            result.update(kein_trennstrich=True, gruppen=shown_groups, einrueckung_px=indent, suchfeld='Personen durchsuchen',
                           gekuerzt_auf=len(visible), haken_setzt_filter=True)
             # Gespeicherte Suchwörter: Treffer werden zu Kästchen, sonst bleibt der Chip.
             panel.restore(ResultFilters(photo_tag='urlaub', photo_person='Niemand Bekannt'))

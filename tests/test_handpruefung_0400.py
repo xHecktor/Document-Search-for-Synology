@@ -100,7 +100,7 @@ class OpeningTests(unittest.TestCase):
         self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
         values=report['schritte'][-1]['messwerte']
         self.assertEqual(values['weg'],'file_station')
-        self.assertIn('Ordner ist nicht als Laufwerk verbunden',values['statuszeile'])
+        self.assertIn('Folder is not connected as a drive',values['statuszeile'])
         self.assertFalse(any(e['ausgefuehrt'] for e in report['externe_aktionen']))
 
     def test_large_remote_file_cancels_real_kit_question_before_acquisition(self):
@@ -156,7 +156,7 @@ class OpeningTests(unittest.TestCase):
                 dict(aktion='aktion',name='oeffnen',erwarteter_weg='abbrechen')])
         self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
         text=report['schritte'][-1]['messwerte']['dialoge'][0]['text']
-        self.assertIn('2 gewählte Dateien',text);self.assertIn('62,0 MB',text)
+        self.assertIn('2 selected file(s)',text);self.assertIn('62,0 MB',text)
         self.assertEqual(report['schritte'][-1]['messwerte']['oeffnen_rueckfrage']['bekannte_bytes'],62_000_000)
         acquire.assert_not_called();self.assertFalse(report.get('externe_aktionen'))
 
@@ -225,7 +225,7 @@ class OpeningTests(unittest.TestCase):
         self.assertEqual(code,0,report['schritte'][0].get('fehler'))
         values=report['schritte'][0]['messwerte']
         self.assertEqual(values['weg'],'abbrechen');self.assertEqual(values['fremde_bedienelemente'],0)
-        self.assertEqual(values['rueckfrage_knoepfe'],['Herunterladen und öffnen','In File Station zeigen','Abbrechen'])
+        self.assertEqual(values['rueckfrage_knoepfe'],['Download and open','Show in File Station','Cancel'])
         self.assertEqual(self.backend.calls,before)
         self.window.filters.restore(ResultFilters(name_none='synthetic'))
         code,report=self.run_steps([dict(aktion='trefferfilter',abschnitt='dateityp',werte=[],zuruecksetzen=True,chips_leer=True)])

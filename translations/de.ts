@@ -20291,91 +20291,8 @@ Installiert am %3</translation>
 <context>
     <name>PhotoMapTexts</name>
     <message>
-        <source>Photo map</source>
-        <translation>Fotokarte</translation>
-    </message>
-    <message>
         <source>Map of photo hits</source>
         <translation>Karte der Fototreffer</translation>
-    </message>
-    <message>
-        <source>Show all</source>
-        <extracomment>Map button: fit the map to all photo points.</extracomment>
-        <translation>Alle zeigen</translation>
-    </message>
-    <message>
-        <source>Follows selection</source>
-        <extracomment>Map toggle: the map follows the selected hit.</extracomment>
-        <translation>Folgt Auswahl</translation>
-    </message>
-    <message>
-        <source>Visible area only</source>
-        <extracomment>Map toggle: the hit list shows only photos in the visible map area.</extracomment>
-        <translation>Nur Ausschnitt</translation>
-    </message>
-    <message>
-        <source>Map menu</source>
-        <translation>Kartenmenü</translation>
-    </message>
-    <message>
-        <source>Enter contact for map tiles …</source>
-        <translation>Kontakt für Kartenkacheln eintragen …</translation>
-    </message>
-    <message>
-        <source>Jump there</source>
-        <extracomment>Map button: move the map to the selected photo.</extracomment>
-        <translation>Hinspringen</translation>
-    </message>
-    <message>
-        <source>Selected photo is outside</source>
-        <translation>Ausgewähltes Foto liegt außerhalb</translation>
-    </message>
-    <message>
-        <source>Selected photo has no place</source>
-        <translation>Ausgewähltes Foto hat keinen Ort</translation>
-    </message>
-    <message>
-        <source>Loading places · %1</source>
-        <extracomment>%1 number of loaded photos.</extracomment>
-        <translation>Orte werden geladen · %1</translation>
-    </message>
-    <message>
-        <source>Loading places · %1 of %2</source>
-        <extracomment>%1 number of loaded photos, %2 total.</extracomment>
-        <translation>Orte werden geladen · %1 von %2</translation>
-    </message>
-    <message>
-        <source>No photos with a place for the current hit filters</source>
-        <translation>Keine Fotos mit Ort für die aktuellen Trefferfilter</translation>
-    </message>
-    <message>
-        <source>No photos with a place for the current hit filters (%1 without place)</source>
-        <extracomment>%1 number of photos without place.</extracomment>
-        <translation>Keine Fotos mit Ort für die aktuellen Trefferfilter (%1 ohne Ort)</translation>
-    </message>
-    <message>
-        <source>Photos without place ›</source>
-        <translation>Fotos ohne Ort ›</translation>
-    </message>
-    <message>
-        <source>%1 photos without place ›</source>
-        <extracomment>%1 number of photos without place.</extracomment>
-        <translation>%1 Fotos ohne Ort ›</translation>
-    </message>
-    <message>
-        <source>%1 · place guessed</source>
-        <extracomment>Marker title: %1 photo name.</extracomment>
-        <translation>%1 · Ort vermutet</translation>
-    </message>
-    <message>
-        <source>%1 photos</source>
-        <extracomment>Marker title of a group: %1 number of photos.</extracomment>
-        <translation>%1 Fotos</translation>
-    </message>
-    <message>
-        <source>%1 photos · %2 of them place guessed</source>
-        <extracomment>Marker title of a group: %1 number of photos, %2 photos with a guessed place.</extracomment>
-        <translation>%1 Fotos · davon %2 Ort vermutet</translation>
     </message>
     <message>
         <source>No hits match the hit filters</source>
@@ -20619,6 +20536,96 @@ Installiert am %3</translation>
     <message>
         <source>The old data could not be taken over safely. Old files are kept. Check the working folder and write permissions and start the app again. The app does not start with empty substitute values.</source>
         <translation>Die Altdaten konnten nicht sicher übernommen werden. Alte Dateien bleiben erhalten. Arbeitsordner und Schreibrechte prüfen und die App erneut starten. Die App startet nicht mit leeren Ersatzwerten.</translation>
+    </message>
+</context>
+<context>
+    <name>PhotoMapPageTexts</name>
+    <message>
+        <source>Photo map</source>
+        <translation>Fotokarte</translation>
+    </message>
+    <message>
+        <source>Map of photo hits</source>
+        <translation>Karte der Fototreffer</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <extracomment>Map button: fit the map to all photo points.</extracomment>
+        <translation>Alle zeigen</translation>
+    </message>
+    <message>
+        <source>Follows selection</source>
+        <extracomment>Map toggle: the map follows the selected hit.</extracomment>
+        <translation>Folgt Auswahl</translation>
+    </message>
+    <message>
+        <source>Visible area only</source>
+        <extracomment>Map toggle: the hit list shows only photos in the visible map area.</extracomment>
+        <translation>Nur Ausschnitt</translation>
+    </message>
+    <message>
+        <source>Map menu</source>
+        <translation>Kartenmenü</translation>
+    </message>
+    <message>
+        <source>Enter contact for map tiles …</source>
+        <translation>Kontakt für Kartenkacheln eintragen …</translation>
+    </message>
+    <message>
+        <source>Jump there</source>
+        <extracomment>Map button: move the map to the selected photo.</extracomment>
+        <translation>Hinspringen</translation>
+    </message>
+    <message>
+        <source>Selected photo is outside</source>
+        <translation>Ausgewähltes Foto liegt außerhalb</translation>
+    </message>
+    <message>
+        <source>Selected photo has no place</source>
+        <translation>Ausgewähltes Foto hat keinen Ort</translation>
+    </message>
+    <message>
+        <source>Loading places · %1</source>
+        <extracomment>%1 number of loaded photos.</extracomment>
+        <translation>Orte werden geladen · %1</translation>
+    </message>
+    <message>
+        <source>Loading places · %1 of %2</source>
+        <extracomment>%1 number of loaded photos, %2 total.</extracomment>
+        <translation>Orte werden geladen · %1 von %2</translation>
+    </message>
+    <message>
+        <source>No photos with a place for the current hit filters</source>
+        <translation>Keine Fotos mit Ort für die aktuellen Trefferfilter</translation>
+    </message>
+    <message>
+        <source>No photos with a place for the current hit filters (%1 without place)</source>
+        <extracomment>%1 number of photos without place.</extracomment>
+        <translation>Keine Fotos mit Ort für die aktuellen Trefferfilter (%1 ohne Ort)</translation>
+    </message>
+    <message>
+        <source>Photos without place ›</source>
+        <translation>Fotos ohne Ort ›</translation>
+    </message>
+    <message>
+        <source>%1 photos without place ›</source>
+        <extracomment>%1 number of photos without place.</extracomment>
+        <translation>%1 Fotos ohne Ort ›</translation>
+    </message>
+    <message>
+        <source>%1 · place guessed</source>
+        <extracomment>Marker title: %1 photo name.</extracomment>
+        <translation>%1 · Ort vermutet</translation>
+    </message>
+    <message>
+        <source>%1 photos</source>
+        <extracomment>Marker title of a group: %1 number of photos.</extracomment>
+        <translation>%1 Fotos</translation>
+    </message>
+    <message>
+        <source>%1 photos · %2 of them place guessed</source>
+        <extracomment>Marker title of a group: %1 number of photos, %2 photos with a guessed place.</extracomment>
+        <translation>%1 Fotos · davon %2 Ort vermutet</translation>
     </message>
 </context>
 </TS>

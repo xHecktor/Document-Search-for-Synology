@@ -77,6 +77,7 @@ class Startbild:
         self.mit_update = False
         self.aktuell = None
         self.verlauf = []
+        self.schluessel = []  # Schrittschlüssel: sprachunabhängig für den Testlauf
         self.beobachter = None
         self.beendet = False
         icon = QIcon(str(startbild.ROOT / 'Images' / 'app.png'))
@@ -162,6 +163,7 @@ class Startbild:
             return
         self.aktuell = key
         self.verlauf.append(text)
+        self.schluessel.append(key)
         self.screen.steps = len(active)
         self.screen.set_step(active.index(key) + 1, text, startbild.erwartet(self.zeiten, key))
 
@@ -176,6 +178,7 @@ class Startbild:
                     schritt=screen.status.text(), zaehler=screen.counter.text(), balken=screen.bar.value(),
                     keine_rueckmeldung=screen.stall.isVisibleTo(screen), haenger_text=screen.stall.text(),
                     hinweis=screen.hint.text(), schritte=list(self.verlauf),
+                    schluessel=self.aktuell, schluessel_verlauf=list(self.schluessel),
                     geometrie=[geometry.x(), geometry.y(), geometry.width(), geometry.height()],
                     beobachtet=self.beobachter.pid if self.beobachter else 0)
 

@@ -146,7 +146,7 @@ class SpellingStartTests(unittest.TestCase):
     def test_photo_sidebar_groups_and_group_search(self):
         from document_search.testlauf_nachtrag_l import photo_sidebar_step
         values = photo_sidebar_step()
-        self.assertEqual(values['gruppen'], ['Orte', 'Personen', 'Tags', 'Aufnahme'])
+        self.assertEqual(values['gruppen'], ['photo_places', 'photo_people', 'photo_tags', 'photo_capture'])
         self.assertEqual(values['gekuerzt_auf'], 2)
 
     def test_sidebar_step_with_photo_groups(self):

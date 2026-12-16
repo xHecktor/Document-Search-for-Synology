@@ -22,11 +22,12 @@ from types import SimpleNamespace
 from PySide6.QtCore import QObject, QRect, QSettings, QTimer, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QApplication, QDialog, QLabel, QMainWindow, QPushButton, QTableWidget, QVBoxLayout, QWidget,
+    QApplication, QDialog, QLabel, QMainWindow, QTableWidget, QVBoxLayout, QWidget,
 )
 
 from .text_snapshot import isolated, normalized, widget_texts
 from .testlauf_wait import wait_ms
+from .ui.kit import Button
 from .ui.theme import apply_application_style
 
 
@@ -268,10 +269,10 @@ class _FileHost(QMainWindow):
         layout.addWidget(self.preview)
         layout.addStretch(1)
         self.setCentralWidget(central)
-        self.preview_button = QPushButton(self)
+        self.preview_button = Button('', parent=self)
         self.preview_button.setCheckable(True)
         self.preview_button.hide()
-        self.cancel_button = QPushButton(self)
+        self.cancel_button = Button('', parent=self)
         self.cancel_button.hide()
         self.preview_timer = QTimer(self)
         self.drive = _Drive(self)
