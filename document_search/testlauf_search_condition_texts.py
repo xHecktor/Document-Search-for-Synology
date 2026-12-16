@@ -23,7 +23,8 @@ from PySide6.QtWidgets import QApplication, QDialog, QMenu, QWidget
 
 from .i18n import dates_as_in
 from .testlauf_wait import wait_ms
-from .text_snapshot import normalized as widget_texts_normalized, widget_texts
+from .text_snapshot import isolated, normalized as widget_texts_normalized, widget_texts
+from .ui.layout_store import legacy_layout
 from .ui.theme import apply_application_style
 
 
@@ -181,6 +182,8 @@ def _history(folder):
     return history
 
 
+# The frame keeps saved layout values, installed programs and the network out of the snapshot.
+@isolated()
 def search_condition_texts(*, inspect=None, own=None):
     """Capture the search-condition windows in their main states without a NAS."""
     app = QApplication.instance() or QApplication([])
@@ -475,7 +478,7 @@ def _searches_states(capture, recorder, folder, own):
         return QDialog.DialogCode.Rejected
 
     pending = []
-    layout = QSettings("SynologyDocumentSearch", "Layout")
+    layout = legacy_layout()
     collapsed = {key: layout.value(key) for key in layout.allKeys() if key.startswith("my-searches/")}
     empty = (SavedSearches(folder / "empty-saved.json"), SearchHistory(folder / "empty-history.json"))
     try:

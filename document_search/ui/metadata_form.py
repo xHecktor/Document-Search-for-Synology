@@ -1,6 +1,7 @@
 """Directly selectable metadata in a responsive kit Form, with full paths."""
 from PySide6.QtCore import QObject, Qt,QSettings,QTimer,QEvent
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QMenu,QApplication
+from .layout_store import legacy_layout
 from .kit import Form,Section,PathLabel,Heading
 from .layout_items import clear_layout
 
@@ -63,7 +64,7 @@ class MetadataItem:
 
 class MetadataForm(QWidget):
     def __init__(self,parent=None,*,settings=None):
-        super().__init__(parent=parent);self.settings=settings or QSettings('SynologyDocumentSearch','Layout');self.expanded=self.settings.value('preview/technical',False,type=bool);self.group_row=None;self.cells=[];self.forms=[];self.labels={}
+        super().__init__(parent=parent);self.settings=settings or legacy_layout();self.expanded=self.settings.value('preview/technical',False,type=bool);self.group_row=None;self.cells=[];self.forms=[];self.labels={}
         self.column = QVBoxLayout(self)
         self.column.setContentsMargins(0, 0, 0, 0)
         self.column.setSpacing(12)

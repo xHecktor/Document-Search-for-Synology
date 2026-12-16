@@ -19,7 +19,7 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QDialog, QLabel, QListWidget, QTableView, QWidget
 
-from .text_snapshot import widget_texts
+from .text_snapshot import isolated, widget_texts
 from .testlauf_wait import wait_ms
 from .ui.theme import apply_application_style
 
@@ -1017,6 +1017,8 @@ def _catalog_messages():
     return messages
 
 
+# The frame keeps saved layout values, installed programs and the network out of the snapshot.
+@isolated()
 def ocr_texts(*, inspect=None, own=None):
     """Exercise OCR windows and messages with synthetic values and isolated settings.
 

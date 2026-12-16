@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
     QTreeView, QWidget,
 )
 
+from .snapshot_isolation import isolated  # noqa: F401  (shared frame of every snapshot)
+
 
 _HTML = re.compile(r"</?[A-Za-z][A-Za-z0-9]*(?:\s[^<>]*)?\s*/?>|<!DOCTYPE\s", re.I)
 _VOLATILE = (

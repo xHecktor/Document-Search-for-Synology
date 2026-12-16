@@ -1,4 +1,5 @@
 """Compose independent preview parts; public aliases preserve caller contracts."""
+from .layout_store import legacy_layout
 from .kit import Button, ProgressBar, Tabs, tokens
 from PySide6.QtCore import QObject, Qt,Signal,Slot,QSettings,QTimer
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QStackedWidget, QSizePolicy
@@ -56,7 +57,7 @@ class DocumentPreview(QWidget):
         return self._build_steps
 
     def _build(self, parent,inspector,state_key,settings):
-        self.display_settings=settings or getattr(parent,'layout_settings',None) or QSettings('SynologyDocumentSearch','Layout')
+        self.display_settings=settings or getattr(parent,'layout_settings',None) or legacy_layout()
         yield
         self.display_key=state_key+'/pdf-display';self.inspector=inspector
         self.information_mode=self.display_settings.value('preview_information',getattr(getattr(parent,'config',None),'preview_information','beside'))

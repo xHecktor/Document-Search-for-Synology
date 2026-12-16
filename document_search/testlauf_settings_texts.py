@@ -33,7 +33,7 @@ from .testlauf_setup_tool_texts import (
     _window,
 )
 from .testlauf_wait import wait_ms
-from .text_snapshot import normalized as widget_texts_normalized, widget_texts
+from .text_snapshot import isolated, normalized as widget_texts_normalized, widget_texts
 from .ui.theme import apply_application_style
 
 
@@ -158,6 +158,8 @@ class _CredentialStub(QWidget):
         return None
 
 
+# The frame keeps saved layout values, installed programs and the network out of the snapshot.
+@isolated()
 def settings_texts(*, inspect=None, own=None):
     """Capture the settings window in its main states without a NAS."""
     app = QApplication.instance() or QApplication([])

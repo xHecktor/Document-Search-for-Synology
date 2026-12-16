@@ -22,7 +22,7 @@ from .search.models import SearchHit, SearchPage
 from .search.service import SearchResults
 from .testlauf_main_window_texts import SnapshotToolCatalog, _wait_for
 from .testlauf_wait import wait_ms
-from .text_snapshot import normalized as widget_texts_normalized, widget_texts
+from .text_snapshot import isolated, normalized as widget_texts_normalized, widget_texts
 from .ui.demo import DemoService
 from .ui.main_window import MainWindow
 from .ui.result_paint_metrics import unmeasured_views
@@ -97,6 +97,8 @@ def _menu(actions):
     return menu
 
 
+# The frame keeps saved layout values, installed programs and the network out of the snapshot.
+@isolated()
 def filter_bar_texts(*, inspect=None):
     """Capture the filter bar in its main states using the demo service and no NAS."""
     app = QApplication.instance() or QApplication([])

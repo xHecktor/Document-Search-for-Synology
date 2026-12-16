@@ -20,7 +20,7 @@ from PySide6.QtCore import QObject, QSettings, Qt, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QMenu, QTableView, QWidget
 
-from .text_snapshot import normalized, widget_texts
+from .text_snapshot import isolated, normalized, widget_texts
 from .testlauf_wait import wait_ms
 from .ui.theme import apply_application_style
 
@@ -916,6 +916,8 @@ def _decision_text(dialog):
     return " | ".join(label.text() for label in dialog.findChildren(QLabel) if label.text())
 
 
+# The frame keeps saved layout values, installed programs and the network out of the snapshot.
+@isolated()
 def pdf_audit_texts(*, inspect=None, own=None):
     """Exercise the PDF check windows and messages with synthetic values and isolated settings.
 

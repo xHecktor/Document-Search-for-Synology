@@ -2114,6 +2114,16 @@ folgenden Aktionen benötigt nach der ausdrücklich erteilten Zustimmung keine N
 | `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, für `suchbedingungen` `tests/fixtures/texte_de/suchbedingungen.json`, für `pdfpruefung` `tests/fixtures/texte_de/pdfpruefung.json`, für `netzdialoge` `tests/fixtures/texte_de/netzdialoge.json`, für `einrichtung` `tests/fixtures/texte_de/einrichtung.json`, für `einstellungen` `tests/fixtures/texte_de/einstellungen.json`, für `einstellungen_konten` `tests/fixtures/texte_de/einstellungen_konten.json`. |
 | `sprachneustart` | optional `sprache` mit `en` (Vorgabe), `de` oder `auto` | Startet einen separaten Demo-Prozess mit temporären Einstellungen und deaktiviertem Suchverlauf. Klickt auf „Jetzt neu starten“ und prüft nach dem Prozesswechsel `vorher` und `nachher` mit Fenstergeometrie, eingegebenem Text, ausgeführter Abfrage und Trefferanzahl. Meldet `sprache`, `geladen` und `wiederhergestellt`. |
 
+Alle Textabzüge (`textvergleich` und `sprachpruefung` für jedes Fenster) laufen im
+gemeinsamen Rahmen `isolated()` aus `document_search/snapshot_isolation.py`: Profil- und
+Programmordner sowie `PATH` zeigen auf einen leeren temporären Ordner, Programmordner und die
+erfundenen Windows-Programmpfade der Abzüge sind nicht lesbar, die Ablage für Spaltenbreiten und
+Trennergrößen und die Ablage früherer Versionen (unter Windows die Registrierung) sind leere Dateien,
+Netz und Registrierung sind gesperrt, Diagnoseereignisse gehen in ein temporäres Protokoll. Ein Rechner
+mit gespeicherten Einstellungen, installierten Programmen und Wörterbüchern liefert so dieselben Texte
+wie ein leerer CI-Rechner; danach ist alles wie vorher. `tests/test_snapshot_isolation.py` prüft jeden
+Abzug mit leerem und mit einem erfundenen vollen Profil.
+
 Für `ocr` baut der Testlauf offscreen mit erfundenen Daten die OCR-Rückfrage
 vor dem Start (mit und ohne geschützte, unlesbare und abweichende Dateien,
 Formulare, Anhänge, Passwort), „OCR-Sprachmodelle verwalten“ (installiert,

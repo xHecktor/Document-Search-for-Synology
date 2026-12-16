@@ -3,6 +3,15 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.9 (not released yet)
+
+- Text snapshots of the test run no longer depend on the computer or the user profile: they run in the shared frame `isolated()` (`document_search/snapshot_isolation.py`) with empty profile folders, an empty program search path, unreadable program folders and invented Windows program paths, empty layout stores, no network or registry and a temporary diagnosis log. Before, a used Windows profile added saved layout values, the size of a real LibreOffice installation and its dictionaries to the snapshots.
+- Views that still read the layout store of earlier versions (registry under Windows) get it from `ui/layout_store.py`; the search-condition snapshot no longer reads or changes the real store.
+- The synthetic search error of the main-window snapshot stays out of the real diagnostics until the snapshot window is closed; a follow-up fetch could report it in the next Testlauf step.
+- The consent and About dialogs of the Testlauf window step have capture functions (`consent_texts`, `about_texts`) like the other snapshots.
+- `ui/theme.py`: the step badge name and the column-width menu use English source texts with the German catalog (guard list 68 → 66).
+- `tests/test_snapshot_isolation.py` captures every snapshot with an empty and an invented full profile (`tests/snapshot_profile.py`).
+
 ## 0.46.8 (not released yet)
 
 - Use English source texts and the German catalog for the settings window, its navigation and the search, processing, program, dictionary and diagnosis pages (task 43 D2b). The German interface is unchanged.
