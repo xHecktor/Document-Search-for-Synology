@@ -73,19 +73,30 @@ def shrunk(value):
 
 @contextmanager
 def recorded_layout_values():
-    """Record every value the application saves in any layout store while the block runs."""
+    """Record the layout values the application saves while the block runs.
+
+    Column widths that are only read (a table the snapshot never resizes) are recorded
+    with their column count, so that the full profile can hold small widths for them too.
+    """
+    from document_search.ui.kit.table import ColumnLayout
+
     values = {}
-    original = QSettings.setValue
+    original_set, original_restore = QSettings.setValue, ColumnLayout._restore
 
     def record(settings, key, value):
         values[key] = value
-        return original(settings, key, value)
+        return original_set(settings, key, value)
 
-    QSettings.setValue = record
+    def restore(layout):
+        if layout.key and layout.key not in values:
+            values[layout.key] = [100] * layout.view.horizontalHeader().count()
+        return original_restore(layout)
+
+    QSettings.setValue, ColumnLayout._restore = record, restore
     try:
         yield values
     finally:
-        QSettings.setValue = original
+        QSettings.setValue, ColumnLayout._restore = original_set, original_restore
 
 
 def _layout(path, values):

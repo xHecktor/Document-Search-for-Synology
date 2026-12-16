@@ -1,7 +1,7 @@
 """Synthetic main-window states shared by the test suite and Testlauf."""
 
 import json
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -148,6 +148,9 @@ def main_window_texts(*, inspect=None):
                 _wait_for(lambda: not window.jobs and not window.search_running()
                           and not related.spellings_pending(), word)
 
+        # The synthetic search error stays out of the real diagnostics until the window is closed:
+        # the failed first page schedules a follow-up fetch that can fail after the search seems settled.
+        quiet = ExitStack()
         try:
             window.setFixedSize(1400, 850)
             window.show()
@@ -203,8 +206,8 @@ def main_window_texts(*, inspect=None):
                 raise AssertionError("The empty response was not applied")
             capture("no_results")
 
-            with _quiet_failures():
-                search("error")
+            quiet.enter_context(_quiet_failures())
+            search("error")
             if not window.search_flow_part.search_progress.universal_error:
                 raise AssertionError("The search failure was not presented")
             capture("search_error")
@@ -225,10 +228,11 @@ def main_window_texts(*, inspect=None):
                 menu.hide()
         finally:
             service.release.set()
-            window.close()
-            _wait_for(lambda: getattr(window, "_close_ready", False), "close")
-            window.deleteLater()
-            wait_ms(0)
+            with quiet:
+                window.close()
+                _wait_for(lambda: getattr(window, "_close_ready", False), "close")
+                window.deleteLater()
+                wait_ms(0)
     return states
 
 

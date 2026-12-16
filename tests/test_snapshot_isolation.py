@@ -17,6 +17,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
+from document_search.testlauf_wait import wait_ms
 from tests.snapshot_profile import full_profile, recorded_layout_values
 
 # Window of the Testlauf step: module, capture function, pseudo measurement.
@@ -45,6 +46,9 @@ def _functions(window):
 
 def _differences(expected, actual):
     """Changed, missing and added keys per state, short enough for a failure message."""
+    if not isinstance(expected, dict):
+        # Consent and About dialog: the visible texts, sorted with repetitions.
+        return {} if expected == actual else dict(expected=expected, actual=actual)
     result = {}
     for state in sorted(set(expected) | set(actual)):
         before, after = expected.get(state), actual.get(state)
@@ -69,6 +73,8 @@ class _Events:
         return self
 
     def __exit__(self, *exc):
+        # Follow-up work of a snapshot (queued signals, scheduled fetches) may report late; it belongs here.
+        wait_ms(300)
         diagnostics.remove_listener(self.events.append)
         self.written = [event for event in self.events if event.get("event") in {"failure", "ui_exception"}]
         self.new_errors = list(diagnostics.RECENT_ERRORS)[len(self.recent):]
@@ -107,6 +113,48 @@ class SnapshotIsolationTests(unittest.TestCase):
                 self.assertEqual((events.written, events.new_errors), ([], []))
             with self.subTest("the profile is not written"):
                 self.assertEqual(sorted(profile.rglob("diagnostics.log*")), logs)
+
+class FrameTests(unittest.TestCase):
+    """What ``isolated()`` cuts, and that everything is as before afterwards."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def test_profile_programs_and_network_are_cut_and_restored(self):
+        import shutil
+        import socket
+        from pathlib import Path
+
+        from document_search.data_paths import data_root
+        from document_search.snapshot_isolation import isolated
+        from document_search.ui import layout_store
+        from document_search.ui.kit import style
+
+        with full_profile() as profile:
+            before = (dict(os.environ), style._LAYOUT_SETTINGS, layout_store._REPLACEMENT,
+                      list(diagnostics.LOGGER.handlers))
+            office = profile / "Programs" / "LibreOffice" / "program" / "soffice.exe"
+            self.assertTrue(office.is_file())
+            with isolated() as root:
+                with isolated() as inner:
+                    self.assertIsNone(inner)
+                self.assertTrue(data_root().is_relative_to(root))
+                self.assertIsNone(shutil.which("tesseract"))
+                self.assertFalse(office.is_file())
+                self.assertFalse(Path("C:/Program Files/LibreOffice/program/soffice.exe").exists())
+                with self.assertRaises(FileNotFoundError):
+                    office.stat()
+                with self.assertRaises(OSError):
+                    socket.create_connection(("192.0.2.1", 443), timeout=1)
+                self.assertEqual(layout_store.legacy_layout().allKeys(), [])
+                self.assertEqual(style.layout_settings().allKeys(), [])
+                diagnostics.event("app_start", version="0")
+            self.assertEqual((dict(os.environ), style._LAYOUT_SETTINGS, layout_store._REPLACEMENT,
+                              list(diagnostics.LOGGER.handlers)), before)
+            self.assertTrue(office.is_file())
+            self.assertEqual(sorted(profile.rglob("diagnostics.log*")), [])
+
 
 def _add(window):
     def test(self):
