@@ -5,6 +5,7 @@ import weakref
 from .layout_items import application_layouts,take_widget
 from PySide6.QtGui import QPalette, QColor
 
+from .layout_store import legacy_layout
 from .kit import tokens, Hint
 
 SPACE = tokens.SPACE_M
@@ -628,7 +629,7 @@ class InteractiveColumns(QObject):
         headings=[str(table.model().headerData(c,Qt.Orientation.Horizontal)) for c in range(table.model().columnCount())] if table.model() else []
         identity='/'.join(names)+table.objectName()+'|'.join(headings)
         self.key='tables/'+(key or hashlib.sha256(identity.encode()).hexdigest()[:20])
-        self.settings=settings or QSettings('SynologyDocumentSearch','Layout')
+        self.settings=settings or legacy_layout()
         table.installEventFilter(self)
         table.horizontalHeader().sectionResized.connect(self.changed)
         table.horizontalHeader().sectionMoved.connect(self.save)

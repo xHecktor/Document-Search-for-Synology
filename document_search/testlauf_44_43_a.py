@@ -154,9 +154,6 @@ def own_window(runner, window):
 
 
 def window_step(runner, step):
-    from .ui.navigation import about_dialog
-    from .ui.testlauf_consent import consent_dialog
-
     name = step["fenster"]
     pseudo = step["aktion"] == "sprachpruefung"
     if name in {"vorschau", "hauptfenster", "ocr", "filterleiste", "suchbedingungen", "pdfpruefung", "netzdialoge", "einrichtung",
@@ -209,17 +206,7 @@ def window_step(runner, step):
                 raise AssertionError("Sichtbare Texte weichen vom Referenzabzug ab.")
         return
     with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
-        build = about_dialog if name == "ueber" else consent_dialog
-        dialog = build(runner.window)
-        runner.surface_dialogs.add(dialog)
-        try:
-            dialog.show()
-            wait_ms(0)
-            result = measure_dialog(dialog)
-        finally:
-            dialog.reject()
-            runner.surface_dialogs.discard(dialog)
-            dialog.deleteLater()
+        result = _dialog(name, runner.window, own=lambda dialog: own_window(runner, dialog))
     runner.extra.update(fenster=name, sprache="pseudo" if pseudo else "de")
     if pseudo:
         runner.extra.update(result)
@@ -227,10 +214,52 @@ def window_step(runner, step):
             raise AssertionError("Die Pseudosprache hat Beanstandungen im Fenster.")
     else:
         actual = sorted(result["texte"].values())
-        expected = GERMAN_0440[name]
+        expected = german_reference(name)
         runner.extra.update(texte_0440=expected, texte_aktuell=actual, unveraendert=actual == expected)
         if actual != expected:
             raise AssertionError("Sichtbare Texte weichen von 0.44.0 ab.")
+
+
+def _dialog(name, parent=None, *, own=None):
+    """Measure the consent or About dialog of the Testlauf step."""
+    from .text_snapshot import isolated
+    from .ui.navigation import about_dialog
+    from .ui.testlauf_consent import consent_dialog
+
+    with isolated():
+        build = about_dialog if name == "ueber" else consent_dialog
+        dialog = build(parent)
+        release = own(dialog) if own is not None else None
+        try:
+            dialog.show()
+            wait_ms(0)
+            return measure_dialog(dialog)
+        finally:
+            dialog.reject()
+            if release is not None:
+                release()
+            dialog.deleteLater()
+
+
+def german_reference(name):
+    """Visible texts of the consent or About dialog, sorted with repetitions."""
+    return GERMAN_0440[name]
+
+
+def consent_texts():
+    return sorted(_dialog("testlauf_zustimmung")["texte"].values())
+
+
+def about_texts():
+    return sorted(_dialog("ueber")["texte"].values())
+
+
+def measured_consent():
+    return _dialog("testlauf_zustimmung")
+
+
+def measured_about():
+    return _dialog("ueber")
 
 
 def restart_step(runner, step):

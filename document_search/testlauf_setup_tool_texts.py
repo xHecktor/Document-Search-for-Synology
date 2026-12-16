@@ -29,7 +29,7 @@ from PySide6.QtWidgets import QApplication, QDialog, QWidget
 from .tool_messages import message_text, note
 from .tool_states import status_text
 from .testlauf_wait import wait_ms
-from .text_snapshot import normalized as widget_texts_normalized, widget_texts
+from .text_snapshot import isolated, normalized as widget_texts_normalized, widget_texts
 from .ui.theme import apply_application_style
 
 
@@ -219,6 +219,8 @@ def _states(config):
 # ------------------------------------------------------------------ windows
 
 
+# The frame keeps saved layout values, installed programs and the network out of the snapshot.
+@isolated()
 def setup_tool_texts(*, inspect=None, own=None):
     """Capture the setup and program windows in their main states without a NAS."""
     app = QApplication.instance() or QApplication([])

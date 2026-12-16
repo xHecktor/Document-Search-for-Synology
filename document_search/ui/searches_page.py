@@ -1,4 +1,5 @@
 """Shared saved/history list matching the 0.39.1 search-window templates."""
+from .layout_store import legacy_layout
 from .kit import icons  # Runde S-a1 (3): Gruppenpfeil als Symbol der Zelle
 from .kit import Button, TextField
 from datetime import datetime,timedelta
@@ -86,7 +87,7 @@ class SearchTable(TableWidget):
 class SearchesPage(QWidget):
  load_requested=Signal(object);search_requested=Signal(object);changed=Signal()
  def __init__(self,saved,history,*,is_history=False,parent=None):
-  super().__init__(parent);self.saved=saved;self.history=history;self.is_history=is_history;self.settings=QSettings('SynologyDocumentSearch','Layout');self.group_rows={}
+  super().__init__(parent);self.saved=saved;self.history=history;self.is_history=is_history;self.settings=legacy_layout();self.group_rows={}
   layout=QVBoxLayout(self);self.search=TextField();self.search.setPlaceholderText(SearchesPageTexts.tr('Text, name or filter'));filter_row=QHBoxLayout();filter_row.addWidget(QLabel(SearchesPageTexts.tr('Search in the history') if is_history else SearchesPageTexts.tr('Search in saved searches')));filter_row.addWidget(self.search,1);layout.addLayout(filter_row)
   self.table=SearchTable(0,5,fill=1,align={2:'right',4:'right'},key='my-searches-history' if is_history else 'my-searches-saved');self.table.setShowGrid(False);self.table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter);self.table.setHorizontalHeaderLabels(['',SearchesPageTexts.tr('Search'),SearchesPageTexts.tr('Used'),SearchesPageTexts.tr('Last'),SearchesPageTexts.tr('Hits')]);self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows);self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection);self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
   self.table.column_layout().busy=True

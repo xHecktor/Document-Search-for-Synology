@@ -15,7 +15,7 @@ from .preview.tabular import parse_table
 from .search.models import SearchHit
 from .self_test import portable_pdf
 from .testlauf_wait import wait_ms
-from .text_snapshot import widget_texts
+from .text_snapshot import isolated, widget_texts
 from .ui.document_preview import DocumentPreview
 from .ui.theme import apply_application_style
 
@@ -32,6 +32,8 @@ def _wait_for(check):
     raise AssertionError("Preview state did not settle")
 
 
+# The frame keeps saved layout values, installed programs and the network out of the snapshot.
+@isolated()
 def preview_texts(*, inspect=None):
     """Exercise preview states with synthetic documents and isolated Qt settings."""
     app = QApplication.instance() or QApplication([])

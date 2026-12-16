@@ -19,7 +19,7 @@ from types import SimpleNamespace
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QTableWidgetItem, QTreeWidget, QWidget
 
-from .text_snapshot import normalized, widget_texts
+from .text_snapshot import isolated, normalized, widget_texts
 from .testlauf_wait import wait_ms
 from .ui.theme import apply_application_style
 
@@ -862,6 +862,8 @@ def _folder_choices(capture, own):
     host.deleteLater()
 
 
+# The frame keeps saved layout values, installed programs and the network out of the snapshot.
+@isolated()
 def network_dialog_texts(*, inspect=None, own=None):
     """Exercise the network and NAS windows with synthetic values and isolated settings.
 

@@ -29,7 +29,7 @@ from PySide6.QtCore import QRect, QSettings, Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QDialog, QTableView, QWidget
 
-from .text_snapshot import normalized, widget_texts
+from .text_snapshot import isolated, normalized, widget_texts
 from .testlauf_wait import wait_ms
 from .ui.theme import apply_application_style
 
@@ -361,6 +361,8 @@ def _window(folder, config):
     return window
 
 
+# The frame keeps saved layout values, installed programs and the network out of the snapshot.
+@isolated()
 def settings_account_texts(*, inspect=None, own=None):
     """Capture the account, sign-in and storage settings in their main states without a NAS."""
     app = QApplication.instance() or QApplication([])

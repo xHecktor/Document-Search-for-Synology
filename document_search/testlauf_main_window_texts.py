@@ -17,7 +17,7 @@ from .external_tools import ToolInfo
 from .search.models import SearchHit, SearchPage
 from .search.service import SearchResults
 from .testlauf_wait import wait_ms
-from .text_snapshot import widget_texts
+from .text_snapshot import isolated, widget_texts
 from .ui.demo import DemoService
 from .ui.main_window import MainWindow
 from .ui.result_paint_metrics import unmeasured_views
@@ -99,6 +99,8 @@ def _wait_for(check, state):
         raise AssertionError(f"Main window did not settle: {state}")
 
 
+# The frame keeps saved layout values, installed programs and the network out of the snapshot.
+@isolated()
 def main_window_texts(*, inspect=None):
     """Capture the normal UI using the demo service, temporary settings and no NAS."""
     app = QApplication.instance() or QApplication([])
