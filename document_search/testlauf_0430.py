@@ -2,6 +2,8 @@
 from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
 from .ui.main.search_words import word_links
 from .ui.component_table import ComponentTableTexts, dictionary_state_text
+from .search.related_terms import date_label
+from .ui.settings_search import SettingsSearchTexts
 from dataclasses import replace
 from time import perf_counter
 
@@ -159,7 +161,7 @@ def open_thesaurus_step(runner):
                         verfuegbar=dictionary.available_status())
     if actual != {'Beleg': False, 'Faktura': False, 'Aufstellung': False}:
         raise AssertionError(f'OpenThesaurus-Vorschläge oder Anhakungen weichen ab: {actual}')
-    if dictionary.status() != dictionary.available_status() or dictionary.status() != 'Stand 26.11.2026':
+    if dictionary.status() != dictionary.available_status() or dictionary.status() != '2026-11-26':
         raise AssertionError('Beide Wörterbuchdaten müssen den Stand der Quelle anzeigen.')
 
 
@@ -346,7 +348,7 @@ def dictionary_programs_step(runner):
     dictionary.spelling = spelling
     dictionary.mythes = tuple(MyThes(code, root / code, root / code)
                               for code in ("de-de", "en-gb", "en-us", "es-es", "fr-fr"))
-    dictionary.program_data = (True, 'Stand 01.11.2026', 'Stand 01.11.2026')
+    dictionary.program_data = (True, '2026-11-01', '2026-11-01')
 
     class Fixture(QWidget):
         dictionary_changed = Signal()
@@ -445,7 +447,7 @@ def dictionary_programs_step(runner):
             selection = settings.remember_related_choices
             selection_label = next(row.label.text() for form in settings.findChildren(Form)
                                    for row in form.rows if row.field is selection)
-            if selection_label != 'Auswahl':
+            if selection_label != SettingsSearchTexts.tr('Choice'):
                 raise AssertionError('Die Kästchenzeile muss links „Auswahl“ heißen.')
             runner.extra['auswahl_beschriftung'] = selection_label
             settings.reject()
@@ -473,7 +475,7 @@ def dictionary_programs_step(runner):
                     or fixture._runtime.settings_store.load().disabled_translations):
                 raise AssertionError('Das gerade geladene Sprachpaar muss eingeschaltet sein.')
             installed_row = synthetic_table.keys.index('wikdict:en')
-            if synthetic_table.table.item(installed_row, 1).text() != 'Stand 02.11.2026':
+            if synthetic_table.table.item(installed_row, 1).text() != date_label('2026-11-02'):
                 raise AssertionError('Als installiert gilt der neueste Quellstand der beiden Richtungen.')
             if (synthetic_table.primary_action.text() != ComponentTableTexts.tr('Update')
                     or synthetic_table.remove.isHidden()
@@ -505,15 +507,15 @@ def dictionary_programs_step(runner):
         if stage == 'updates':
             if dictionary.checking_updates:
                 return False
-            if dictionary.dictionary_updates != {'dictionary', 'en'} or dictionary.status() != 'Stand 01.11.2026':
+            if dictionary.dictionary_updates != {'dictionary', 'en'} or dictionary.status() != '2026-11-01':
                 raise AssertionError('Die Prüfung soll neuere Quellstände erkennen und keine Daten installieren.')
             for key in ('dictionary', 'wikdict:en'):
                 row = synthetic_table.keys.index(key)
                 if synthetic_table.table.item(row, 3).text() != dictionary_state_text('update'):
                     raise AssertionError('Die Programmtabelle muss neuere Quellstände anzeigen.')
             statuses = {}
-            for key, expected in (('wikdict:en', ('Stand 02.11.2026', 'Stand 26.11.2026', dictionary_state_text('update'))),
-                                  ('wikdict:fr', ('–', 'Stand 25.11.2026', dictionary_state_text('not_loaded')))):
+            for key, expected in (('wikdict:en', (date_label('2026-11-02'), date_label('2026-11-26'), dictionary_state_text('update'))),
+                                  ('wikdict:fr', ('–', date_label('2026-11-25'), dictionary_state_text('not_loaded')))):
                 row = synthetic_table.keys.index(key)
                 statuses[key] = tuple(synthetic_table.table.item(row, col).text() for col in (1, 2, 3))
                 if statuses[key] != expected:

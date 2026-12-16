@@ -12,7 +12,7 @@ class SearchSettingsTests(unittest.TestCase):
   window=composition(self);dialog=SettingsDialog(window.config,window);self.addCleanup(dialog.close);dialog.tabs.set_page('search');dialog.resize(1200,dialog.height());dialog.show();self.app.processEvents();return dialog
  def test_binding_search_rows_and_disclosure(self):
   dialog=self.dialog();page=dialog.tabs.stack.currentWidget();texts={label.text() for label in page.findChildren(QLabel) if label.isVisibleTo(page)}|{button.text() for button in page.findChildren(QPushButton) if button.isVisibleTo(page)}
-  for expected in ('Suchverlauf','Meine Suchen öffnen …','Höchstens Einträge','Aufbewahren (Tage)','Bearbeitete Begriffe','Verwalten …','Für mich freigegeben','Ladeschritt, Speicher für Treffer'):self.assertIn(expected,texts)
+  for expected in ('Search history','Open my searches …','At most entries','Keep (days)','Edited terms','Manage …','Shared with me','Load step, memory for hits'):self.assertIn(expected,texts)
   for retired in ('Anzahl','Tage','Suchverlauf …'):self.assertNotIn(retired,texts)
   self.assertIsInstance(dialog.dictionary_load,Link);self.assertFalse(dialog.save_button.isEnabled())
   nav=dialog.tabs.navigation;self.assertIs(nav.parentWidget(),dialog.tabs)
@@ -20,7 +20,7 @@ class SearchSettingsTests(unittest.TestCase):
   self.assertGreaterEqual(nav.width(),max(nav.fontMetrics().horizontalAdvance(nav.item(i).text()) for i in range(nav.count()))+24)
   row=next(form.row_of(dialog.remembered_count) for form in page.findChildren(Form) if form.row_of(dialog.remembered_count))
   self.assertTrue(row.field.wordWrap());self.assertFalse(row.field.geometry().intersects(row.action.geometry()))
-  self.assertTrue(page.findChildren(Form));performance=next(section for section in page.findChildren(Section) if section.title_label.text()=='Leistung');self.assertFalse(performance.expanded);self.assertIsInstance(dialog.history_limit,NumberField);self.assertEqual(dialog.history_limit.width(),90)
+  self.assertTrue(page.findChildren(Form));performance=next(section for section in page.findChildren(Section) if section.title_label.text()=='Performance');self.assertFalse(performance.expanded);self.assertIsInstance(dialog.history_limit,NumberField);self.assertEqual(dialog.history_limit.width(),90)
 
  def test_navigation_fits_longest_entry_after_font_change(self):
   from PySide6.QtGui import QFont

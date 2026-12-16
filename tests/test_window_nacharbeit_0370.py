@@ -37,9 +37,9 @@ class WindowTests(unittest.TestCase):
         window,dialog=self.settings();dialog.tabs.set_page('diagnosis');self.app.processEvents()
         page=dialog.tabs.widget(dialog.tabs.currentIndex()).widget()
         titles=[section.title_label.text() for section in page.findChildren(Section) if section.parentWidget() is page]
-        self.assertEqual(titles,['Zustand','Protokolle','Entwicklung'])
-        self.assertEqual(dialog.keep_connection.text(),'Sitzungen während der Nutzung offen halten')
-        self.assertEqual(dialog.logout_on_exit.text(),'Beim Beenden von allen NAS abmelden')
+        self.assertEqual(titles,['State','Logs','Development'])
+        self.assertEqual(dialog.keep_connection.text(),'Keep sessions open while in use')
+        self.assertEqual(dialog.logout_on_exit.text(),'Sign out of all NAS on exit')
     def test_audit_default_chips_actual_columns_modes_and_ghostscript(self):
         with tempfile.TemporaryDirectory() as folder:
             dialog=PdfAuditDialog(Path(folder)/'audit.sqlite',QSettings(str(Path(folder)/'layout.ini'),QSettings.Format.IniFormat),config=Config(ocr_pdfa=True))

@@ -12,6 +12,9 @@ from ..config.settings import FILE_LIMIT_DEFAULTS, FILE_LIMIT_PAIRS
 from .. import i18n
 
 SYNOLOGY_PHOTOS = 'Synology Photos'
+# Status line states and map providers are keys and product names, not translated.
+NEUTRAL, CHECKING = 'neutral', 'checking'
+MAP_PROVIDERS = (('OpenStreetMap', 'osm'), ('Google Maps', 'google'))
 
 ATTRIBUTE_PAGES={'url': 'connection', 'username': 'connection', 'keep_connection': 'connection', 'ca': 'connection', 'connection_timer': 'connection', 'connection_status': 'connection', 'mappings': 'storage', 'local_locations': 'storage', 'inventory_snapshot': 'storage', 'storage_loading': 'storage', 'storage_error': 'storage', 'storage_empty': 'storage', 'mapping_actions': 'storage', 'suggestions_status': 'storage', 'include_drive_shared': 'search', 'drive_status': 'search', 'drive_web_url': 'connection', 'doubleclick_action': 'files', 'download_keep_days': 'files', 'download_cache_mb': 'files', 'download_directory': 'files', 'history_enabled': 'search', 'history_limit': 'search', 'history_days': 'search', 'dictionary_status': 'search', 'dictionary_load': 'search', '_refresh_dictionary': 'search', 'remembered_count': 'search', 'remembered_reset': 'search', 'ocr_engine': 'processing', 'ocr_languages': 'processing', 'ocr_default_mode': 'processing', 'ocr_mode_help': 'processing', 'ocr_rotate_pages': 'processing', 'ocr_deskew': 'processing', 'ocr_pdfa': 'processing', 'ocr_option_status': 'processing', 'placement': 'processing', 'processing_tasks': 'processing', 'external_ocr_directory': 'processing', 'external_ocr_structure': 'processing', 'external_ocr_result_directory': 'processing', 'external_ocr_patterns': 'processing', 'pdf_audit_cache_limit': 'processing', 'audit_cache_status': 'processing', 'processing_advanced': 'processing', 'processing_advanced_button': 'processing', 'program_paths': 'programs', 'path_status': 'processing', 'draft_program_states': 'processing', 'ocr_tessdata': 'processing', 'tessdata_status': 'processing', 'abbyy_hotfolder_input': 'processing', 'abbyy_hotfolder_output': 'processing', 'office_status': 'processing', 'office_install_button': 'processing', 'ocr_fallback': 'processing', 'abbyy_page_reserve': 'processing', 'ocr_max_mb': 'processing', 'ocr_timeout_seconds': 'processing', 'ocr_parallel': 'processing', 'ocr_system_label': 'processing', 'ocr_parallel_help': 'processing', 'ocr_duration': 'processing', 'ocr_status': 'processing', 'extra_components': 'programs', 'app_preferences': 'programs', 'check_updates_on_start': 'programs', 'update_check_button': 'programs', 'app_links': 'programs', 'release': 'programs', 'desktop_button': 'programs', 'repository_link': 'programs', 'licenses_link': 'programs', 'github_token': 'programs', 'timeout': 'connection', 'load_step': 'search', 'logging_enabled': 'diagnosis', 'logs_button': 'diagnosis', 'logs_location': 'diagnosis', 'download_destination': 'files', 'preview_local_mb': 'files', 'preview_smb_mb': 'files', 'logout_on_exit': 'connection', 'credentials': 'connection', 'login_status': 'connection', 'session_measure_status': 'connection', 'components': 'programs', 'notes': 'programs', 'update_status': 'programs', 'status': 'programs', 'check': 'programs', 'install': 'programs', 'program_settings': 'programs', 'nas_check_requests': 'diagnosis', 'nas_check_seconds': 'diagnosis', 'testlauf_enabled': 'diagnosis', 'diagnosis_states': 'diagnosis', 'errors_table': 'diagnosis', 'refresh_diagnosis': 'diagnosis'}
 
@@ -268,7 +271,7 @@ def build_connection(dialog):
     manager = owner.service.sessions() if owner is not None and hasattr(getattr(owner, 'service', None), 'sessions') else None
     if manager:
         dialog.keep_connection.toggled.connect(lambda checked: manager.retry_keepalive() if checked else None)
-    dialog.session_measure_status = StatusLine('neutral', SettingsLanguageTexts.tr("Not measured yet"))
+    dialog.session_measure_status = StatusLine(NEUTRAL, SettingsLanguageTexts.tr("Not measured yet"))
     form.add_row(SettingsLanguageTexts.tr("Measurement"), dialog.session_measure_status)
     yield
     advanced=Section(SettingsLanguageTexts.tr("Advanced"),collapsible=True,expanded=False,summary=SettingsLanguageTexts.tr("CA file and network timeout"));advanced_form=Form();advanced.add(advanced_form)
@@ -320,7 +323,7 @@ def build_storage(dialog):
     # bindings in the "Windows sign-ins" block instead of a row of their own.
     dialog.account_binding_status = Hint(Bindings().description(), dialog)
     dialog.account_binding_status.hide()
-    dialog.windows_loading=StatusLine('checking',SettingsLanguageTexts.tr("Reading Windows connections …"));layout.addWidget(dialog.windows_loading)
+    dialog.windows_loading=StatusLine(CHECKING,SettingsLanguageTexts.tr("Reading Windows connections …"));layout.addWidget(dialog.windows_loading)
     dialog.windows_progress=ProgressBar();dialog.windows_progress.setRange(0,0);layout.addWidget(dialog.windows_progress)
     dialog.windows_loading.hide();dialog.windows_progress.hide()
     owner=dialog.parentWidget()
@@ -531,7 +534,7 @@ def build_photos(dialog):
     dialog.photos_pair_raw = dialog.make_check(SettingsLanguageTexts.tr("Show the same shot as one hit"),
                                                 dialog.config.photos_pair_raw)
     display.add_row(SettingsLanguageTexts.tr("DNG and JPG"), dialog.photos_pair_raw)
-    dialog.photos_map_provider = Choice((('OpenStreetMap', 'osm'), ('Google Maps', 'google')))
+    dialog.photos_map_provider = Choice(MAP_PROVIDERS)
     dialog.photos_map_provider.setCurrentIndex(dialog.photos_map_provider.findData(dialog.config.photos_map_provider))
     dialog.photos_map_provider.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
 
@@ -588,7 +591,7 @@ def load_photo_accounts(dialog):
         dialog.photo_account_boxes[identifier] = personal, shared
         if identifier == config.account_id or not config.accounts:
             dialog.photos_personal, dialog.photos_shared = personal, shared
-        note = StatusLine('neutral', SettingsLanguageTexts.tr("Index not built yet"))
+        note = StatusLine(NEUTRAL, SettingsLanguageTexts.tr("Index not built yet"))
         form.add_row(name, CheckGroup([personal, shared]), help_text=note)
         if runtime is None or not identifier:
             continue

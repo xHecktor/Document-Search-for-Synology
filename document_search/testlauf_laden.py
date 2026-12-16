@@ -410,7 +410,9 @@ def setting_case(runner, step):
     window = runner.window
     compare(problems, values, 'ladeschritt_standard', Config().load_step, step.get('ladeschritt_standard', 0))
     with _settings_dialog(runner, window.config) as dialog:
-        section, rows = _form_rows(dialog, 'Leistung')
+        from .ui.settings_search import SettingsSearchTexts
+
+        section, rows = _form_rows(dialog, SettingsSearchTexts.tr('Performance'))
         if 'zeilen_leistung' in step:
             compare(problems, values, 'zeilen_leistung', rows, step['zeilen_leistung'])
         texts = {label.text() for label in dialog.findChildren(QLabel)}

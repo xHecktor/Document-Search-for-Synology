@@ -143,10 +143,10 @@ class NacharbeitTests(unittest.TestCase):
     def test_every_settings_page_has_at_most_24_pixels_empty_top(self):
         from tests.main_parts_fixture import composition
         from document_search.ui.dialogs import SettingsDialog
-        from document_search.ui.settings_pages import PAGES
+        from document_search.ui.settings_pages import PAGE_KEYS
         w=composition(self);dialog=SettingsDialog(w.config,w);self.addCleanup(dialog.close)
         dialog.resize(1200,800);dialog.show()
-        for key,_ in PAGES:
+        for key in PAGE_KEYS:
             dialog.tabs.set_page(key);self.settle()
             with self.subTest(page=key,size='1200x800'):
                 self.assertLessEqual(upper_space(dialog),24)

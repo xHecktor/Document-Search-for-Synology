@@ -108,7 +108,7 @@ class SettingsTests(GermanLocale, unittest.TestCase):
         while not isinstance(form, Form):
             form = form.parentWidget()
         row = form.row_of(group)
-        self.assertEqual(row.label.text(), 'Schreibweisen')
+        self.assertEqual(row.label.text(), 'Spellings')
         self.assertIn('kuendigung', row.help.text())
         self.assertIn('Rech-nung', row.help.text())
         self.assertIs(form.row_of(dialog.content_spellings), row)

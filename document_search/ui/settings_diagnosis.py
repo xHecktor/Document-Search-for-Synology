@@ -13,6 +13,7 @@ class DiagnosisShareTexts(QObject):
 
 
 SYNOLOGY_PHOTOS = 'Synology Photos'
+CHECKING = 'checking'
 # Rows of the state section, in their order.
 STATES = ('connection', 'last_search', 'dictionary', 'programs', 'updates')
 
@@ -60,7 +61,7 @@ def attach_steps(dialog, page):
     status.add(form)
     dialog.diagnosis_states = {}
     for key in STATES:
-        value = StatusLine('checking', DiagnosisShareTexts.tr("Being checked"))
+        value = StatusLine(CHECKING, DiagnosisShareTexts.tr("Being checked"))
         dialog.diagnosis_states[key] = value
         button = None
         if key in ('programs', 'updates'):

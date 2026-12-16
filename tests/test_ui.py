@@ -1080,15 +1080,15 @@ class UiTests(unittest.TestCase):
         self.assertEqual(
             [dialog.tabs.tabText(i) for i in range(dialog.tabs.count())],
             [
-                "Verbindung",
-                "Konten",
-                "Speicherorte",
-                "Suche",
+                "Connection",
+                "Accounts",
+                "Storage locations",
+                "Search",
                 "Photos",
-                "Dateien und Downloads",
-                "Dokumentenverarbeitung",
-                "Programme und Updates",
-                "Diagnose und Entwicklung",
+                "Files and downloads",
+                "Document processing",
+                "Programs and updates",
+                "Diagnosis and development",
             ],
         )
         dialog.history_enabled.setChecked(False)

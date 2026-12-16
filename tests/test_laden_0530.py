@@ -5,6 +5,16 @@ from pathlib import Path
 from types import SimpleNamespace
 
 PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0530-laden-speicher.json'
+# The plan expects the German settings texts (rows, "reicht für etwa … Treffer"), as the app shows them in German.
+GERMAN_CASES = ('ladeschritt_einstellung', 'speicher_einstellung')
+
+
+def in_plan_language(step):
+    from PySide6.QtWidgets import QApplication
+
+    from document_search import i18n
+
+    return i18n.using_language(QApplication.instance(), 'de' if step['fall'] in GERMAN_CASES else None)
 
 
 def plan_0530(action=None):
@@ -40,13 +50,13 @@ class PlanTests(unittest.TestCase):
 
         runner.surface_dialogs = Known()
         for step in plan_0530('laden'):
-            if step['fall'] in ('ladeschritt_einstellung', 'speicher_einstellung'):
-                with self.subTest(fall=step['fall']):
+            if step['fall'] in GERMAN_CASES:
+                with self.subTest(fall=step['fall']), in_plan_language(step):
                     load_step(runner, step)
                     self.assertFalse(runner.surface_dialogs)
                     self.assertFalse([widget for widget in QApplication.topLevelWidgets()
                                       if isinstance(widget, SettingsDialog)])
-        self.assertTrue(seen and all(title.startswith('Settings') for title in seen))
+        self.assertTrue(seen and all(title.startswith('Einstellungen') for title in seen))
 
     def test_measurement_failure_keeps_output(self):
         """Runde L1, Punkt 4: endet der Messprozess mit Fehler, stehen Rückgabe, stdout und stderr im Bericht."""
@@ -100,7 +110,7 @@ class PlanTests(unittest.TestCase):
         runner = self.runner()
         for number, step in enumerate(plan_0530('laden'), 1):
             runner.report.step_number = number
-            with self.subTest(number=number, fall=step['fall']):
+            with self.subTest(number=number, fall=step['fall']), in_plan_language(step):
                 values = load_step(runner, step)
                 self.assertEqual(values['fall'], step['fall'])
 

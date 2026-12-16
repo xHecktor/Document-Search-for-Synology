@@ -31,7 +31,7 @@ class ComponentUiTests(unittest.TestCase):
         w=self.window
         config=replace(w.config,ocr_languages='deu+eng+fra',ocr_max_mb=321,ocr_timeout_seconds=456,ocr_fallback=True,ocr_default_mode='redo',ocr_tessdata='synthetic-model-directory',abbyy_hotfolder_input='synthetic-input',abbyy_hotfolder_output='synthetic-output')
         dialog=SettingsDialog(config,w);dialog.tabs.set_page('processing');dialog.show();self.app.processEvents()
-        self.assertEqual(dialog.tabs.tabText(dialog.tabs.currentIndex()), 'Dokumentenverarbeitung')
+        self.assertEqual(dialog.tabs.tabText(dialog.tabs.currentIndex()), 'Document processing')
         self.assertTrue(dialog.ocr_engine.isVisible());self.assertTrue(dialog.ocr_languages.isVisible())
         self.assertFalse(dialog.tesseract_executable.isVisible());self.assertTrue(dialog.ocr_max_mb.isVisible())
         self.assertEqual(dialog.collect(),config)

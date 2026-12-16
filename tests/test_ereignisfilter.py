@@ -119,7 +119,7 @@ class EventFilterTests(unittest.TestCase):
             owner.finish_settings(current, current.result())
 
     def test_settings_are_built_when_requested_and_keep_equal_margins(self):
-        from document_search.ui.settings_pages import PAGES, ensure_page
+        from document_search.ui.settings_pages import PAGE_KEYS, ensure_page
 
         owner = composition(self)
         wait_for(lambda: not owner.jobs)
@@ -127,7 +127,7 @@ class EventFilterTests(unittest.TestCase):
         dialog = owner.prepare_settings('programs')
         self.assertEqual(dialog._built_pages, {'programs'})
         self.assertFalse(dialog.isVisible())
-        for key, _ in PAGES:
+        for key in PAGE_KEYS:
             ensure_page(dialog, key)
             dialog.tabs.set_page(key)
             self.assertFalse(dialog._page_hosts[key].widget().isHidden())

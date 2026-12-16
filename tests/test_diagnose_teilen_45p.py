@@ -51,7 +51,7 @@ class ShareButtonTests(unittest.TestCase):
         dialog = QDialog()
         self.addCleanup(dialog.deleteLater)
         dialog.config = type("Config", (), {"username": "erika", "dsm_url": "https://nas-test.example:5001", "accounts": ()})()
-        dialog.diagnosis_states = {"Verbindung": StatusLine("ready", "Verbunden", "nas-test.example")}
+        dialog.diagnosis_states = {"connection": StatusLine("ready", "Connected", "nas-test.example")}
         dialog.errors_table = TableWidget(0, 3, fill=2)
         rows = [friendly_error(dict(entry, stamp="11.12. 10:00", count=1)) for entry in invented_errors("erika")]
         dialog.errors_table.setRowCount(len(rows))
@@ -68,7 +68,7 @@ class ShareButtonTests(unittest.TestCase):
         with patch.dict(os.environ, {"USERNAME": "erika"}):
             cleaned = share_diagnosis(dialog)
         self.assertEqual(clipboard.text(), cleaned)
-        self.assertTrue(cleaned.startswith("App-Version: "))
+        self.assertTrue(cleaned.startswith("App version: "))
         for value in (*INVENTED.values(), "erika"):
             self.assertNotIn(value.casefold(), cleaned.casefold())
         for mark in PLACEHOLDERS:

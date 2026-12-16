@@ -202,7 +202,7 @@ class DiagnosisTests(unittest.TestCase):
         dialog.testlauf_enabled.setChecked(True);dialog.nas_check_requests.setValue(123);dialog.nas_check_seconds.setValue(456)
         saved=dialog.collect();self.assertTrue(saved.testlauf_enabled)
         self.assertEqual((saved.nas_check_requests,saved.nas_check_seconds),(123,456))
-        self.assertEqual(set(dialog.diagnosis_states),{'Verbindung','Letzte Suche','Wörterbuch','Programme','Updates'})
+        self.assertEqual(set(dialog.diagnosis_states),{'connection','last_search','dictionary','programs','updates'})
         self.assertFalse(any(button.text().startswith('Messen') for button in dialog.findChildren(__import__('PySide6.QtWidgets',fromlist=['QPushButton']).QPushButton)))
     def test_failed_startup_migration_does_not_open_or_save_default_settings(self):
         import main

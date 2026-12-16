@@ -7,6 +7,9 @@ from ..search.result_memory import (MAX_LOAD_STEP, MAX_MEMORY_MB, default_memory
 
 
 
+SYNOLOGY_DRIVE = 'Synology Drive'
+
+
 class SettingsSearchTexts(QObject):
     pass
 
@@ -94,7 +97,7 @@ def attach_steps(dialog):
     if flow is not None:
         flow.related.remembered_changed.connect(dialog.refresh_remembered_count)
     yield
-    drive = Section('Synology Drive')
+    drive = Section(SYNOLOGY_DRIVE)
     yield
     layout.addWidget(drive)
     form = Form()

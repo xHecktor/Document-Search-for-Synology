@@ -99,6 +99,29 @@ class SettingsTextTests(unittest.TestCase):
         self.assertTrue(runner.extra["unveraendert"])
         self.assertEqual(runner.extra["texte_ohne_klammern"], {})
 
+    def test_values_stored_by_earlier_versions_are_read(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from document_search.search.related_terms import date_label
+        from document_search.ui.settings_diagnosis import friendly_error
+
+        # Invented old diagnostics file: areas were stored as German display names.
+        old = [{"stamp": "05.03.2026 12:00", "kind": "Synthetisch", "area": "Wörterbuch", "reason": "Synthetic reason"},
+               {"stamp": "05.03.2026 12:01", "kind": "Synthetisch", "area": "Verbindung", "reason": "Synthetic reason"}]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "diagnostics.json"
+            path.write_text(json.dumps(old, ensure_ascii=False), encoding="utf-8")
+            entries = json.loads(path.read_text(encoding="utf-8"))
+        for language, expected in ((None, ("Dictionary", "Connection", "As of 05.03.2026")),
+                                   ("de", ("Wörterbuch", "Verbindung", "Stand 05.03.2026"))):
+            with self.subTest(language=language), i18n.using_language(self.app, language):
+                self.assertEqual([friendly_error(entry)[1] for entry in entries], list(expected[:2]))
+                # Dictionary dates were stored as "Stand dd.mm.yyyy", now as ISO dates.
+                self.assertEqual(date_label("Stand 05.03.2026"), expected[2])
+                self.assertEqual(date_label("2026-03-05"), expected[2])
+                self.assertEqual(date_label(""), "–")
+
 
 if __name__ == "__main__":
     unittest.main()

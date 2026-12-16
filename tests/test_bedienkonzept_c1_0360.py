@@ -136,7 +136,7 @@ class ProgramSettingsTests(unittest.TestCase):
         view.table.setCurrentCell(view.keys.index('tesseract'),0);self.app.processEvents()
         form=dialog.program_settings
         self.assertEqual(form.views['ocr_tessdata'].text(),'C:/Synthetisch/Modelle')
-        self.assertEqual(form.mode_labels['ocr_tessdata'].text(),'Automatisch')
+        self.assertEqual(form.mode_labels['ocr_tessdata'].text(),'Automatic')
         with patch.object(QFileDialog,'getExistingDirectory',return_value='C:/Synthetisch/Eigene Modelle'), \
                 patch.object(self.window.tool_updates,'check_function') as check:
             form.controls['ocr_tessdata'][0].click()

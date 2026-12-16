@@ -52,7 +52,7 @@ class SetupEntryUiTests(unittest.TestCase):
 
     def test_settings_rubric_includes_app_and_readonly_refresh_is_not_an_edit(self):
         w=self.window;dialog=SettingsDialog(w.config,w)
-        self.assertIn('Programme und Updates',[dialog.tabs.tabText(i) for i in range(dialog.tabs.count())])
+        self.assertIn('Programs and updates',[dialog.tabs.tabText(i) for i in range(dialog.tabs.count())])
         self.assertEqual(dialog.extra_components.keys,['group:programs','synology','libreoffice','tesseract','ocrmypdf','paddleocr','ghostscript','abbyy','group:dictionaries','dictionary','office-dictionaries','hunspell','wordlists'])
         self.assertEqual(dialog.changed_notice.text(),'No unsaved changes.')
         w.tool_updates.states['libreoffice']=ToolInfo('libreoffice',True,'25.2.0',source='WinGet-Zuordnung',status='Aktuell',validated=True)
