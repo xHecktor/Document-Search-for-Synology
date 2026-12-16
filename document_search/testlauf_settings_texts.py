@@ -15,6 +15,7 @@ instead of shown; non-modal windows are registered with the current Testlauf
 step through ``own``.
 """
 
+import os
 from contextlib import ExitStack, contextmanager
 from datetime import datetime
 import json
@@ -179,10 +180,14 @@ def _capture(states, folder, inspect, own):
     from .ocr import capacity, timing
     from .ui import credential_panel, deferred, message_dialog, settings_diagnosis, settings_dictionaries
     from .ui import settings_nas
+    from .ui.kit import widgets as kit_widgets
     from .updates import ROOT
 
-    replacements = ((str(laboratory()), "[labor]"), (str(acceptance()), "[abnahme]"), (str(folder), "[path]"),
-                    (str(ROOT), "[root]"), *_path_replacements())
+    # Paths below the snapshot folder read the same on every system ("[path]/logs").
+    replacements = ((str(laboratory()), "[labor]"), (str(acceptance()), "[abnahme]"),
+                    *(((str(folder) + "\\" + name, "[path]/" + name) for name in ("logs", "OpenThesaurus.txt"))
+                      if os.sep == "\\" else ()),
+                    (str(folder), "[path]"), (str(ROOT), "[root]"), *_path_replacements())
     recorder = _Recorder(replacements, own)
     files = _FileDialogs()
 
@@ -222,6 +227,8 @@ def _capture(states, folder, inspect, own):
         stack.enter_context(_swap(credential_panel, "CredentialPanel", _CredentialStub))
         # Numbers and dates follow the region; the reference uses the C locale on every system.
         stack.enter_context(_default_locale(QLocale.c()))
+        # Long temporary folders (Windows) would be shortened in the middle; paths are shown whole.
+        stack.enter_context(_swap(kit_widgets, "middle_path", lambda value, metrics, width: value))
         try:
             with _owned(own, window):
                 window.setFixedSize(1200, 800)
@@ -446,7 +453,10 @@ def _dictionary_rows(capture, window, dictionary):
                     texts[f"{key}.state"] = _state_text(table, key)
             capture(f"dictionary_rows_{state}", _Empty(), extra=texts)
         table.table.setCurrentCell(table.keys.index("dictionary"), 0)
-        capture("dictionary_details", host, keep=lambda key: "/TableWidget" not in key)
+        # The Hunspell row names the bundled (Windows) or the system library; it differs by platform.
+        hunspell_row = f"TableWidget.cell[{table.keys.index('hunspell')}]"
+        capture("dictionary_details", host,
+                keep=lambda key: "/TableWidget" not in key and not key.startswith(hunspell_row))
     finally:
         _set_dictionary(dictionary, "not_loaded")
         host.close()
