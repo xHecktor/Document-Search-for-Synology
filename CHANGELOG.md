@@ -3,6 +3,19 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.7 (not released yet)
+
+- Use English source texts and the German catalog for the account, sign-in and storage settings (task 43 D2a). The German interface is unchanged.
+- Compare the German texts of the NAS, account, sign-in and storage settings and check pseudo-language layout in Testlauf (window `einstellungen_konten`).
+- Keep keys instead of German display texts for share check reasons, share inventory states, notes and sources, saved sign-in kinds and the check status of storage mappings; the storage page translates them when it shows them.
+- The automatic connection events store `no_drive` for a connection without a drive letter; events written by earlier versions with "ohne Laufwerk" are still read and shown in the interface language.
+- Translate Windows Credential Manager messages and the DSM address check when they are shown, not in worker threads.
+- `access_buttons_for` reports the Windows sign-in buttons as keys (`connect`, `connect_for`, `logout`, `manage`).
+- Remove unused methods of the storage table (`select_location`, `choose_smb`, `choose_folder`).
+- Testlauf and tests compare states, keys and translated texts instead of German captions for these pages.
+- The Testlauf text snapshots measure rich-text labels such as choice links by their rendered text, and the snapshot of the account pages no longer runs the delayed address check.
+- `test_sortierung_34` collects its tables in the GUI thread, so a later garbage collection in a worker thread no longer destroys them (Windows access violation from the second run on).
+
 ## 0.46.6 (not released yet)
 
 - The search-condition text snapshot no longer depends on the date: keys of the technical view are formed after epoch seconds become `[epoch]`; a test compares the snapshot on two dates.

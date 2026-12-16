@@ -220,8 +220,8 @@ class NetworkRestartTests(unittest.TestCase):
         from document_search.testlauf_runde_0460g import storage_logins_step
 
         values = storage_logins_step(None)
-        self.assertEqual(values['zeilen'][1][3], 'nicht verbunden · 1 von 2 beim Start')
-        self.assertEqual(values['pruefstatus'], 'Z: nicht verbunden')
+        self.assertEqual(values['zeilen'][1][3], 'not connected · 1 of 2 at start')
+        self.assertEqual(values['pruefstatus'], 'Z: not connected')
 
     def test_autoconnect_rules(self):
         from document_search.testlauf_runde_0460g import autoconnect_step

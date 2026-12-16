@@ -22,7 +22,7 @@ class MetadataTests(unittest.TestCase):
     def test_metadata_binding_and_legacy_mapping_never_require_a_value(self):
         comment=json.dumps(dict(schema=1,nas=self.config.dsm_url,user=self.config.username,created='2026-01-01T12:00:00+00:00'))
         item=describe(self.target,1,'',comment)
-        self.assertEqual((item.kind,item.nas,item.user),('Sitzung',self.config.dsm_url,self.config.username))
+        self.assertEqual((item.kind,item.nas,item.user),('session',self.config.dsm_url,self.config.username))
         self.assertTrue(item.mapped);self.assertNotIn(self.target,repr(item))
         bad=describe(self.target,1,'',comment.replace('nas.example.invalid','other.example.invalid'))
         self.assertFalse(bad.mapped)
@@ -63,8 +63,8 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(store._write.call_count,3)
     def test_remove_logs_out_each_known_session_and_reports_unknown_or_failed_logout(self):
         session=describe(self.target,1,'','',current=self.config)
-        device=replace(session,target=self.target.rsplit('/',1)[0]+'/device',kind='Gerätevertrauen')
-        unknown=CredentialMetadata('SynologyDocumentSearch/synthetic-unmapped/session',1,'Sitzung')
+        device=replace(session,target=self.target.rsplit('/',1)[0]+'/device',kind='device')
+        unknown=CredentialMetadata('SynologyDocumentSearch/synthetic-unmapped/session',1,'session')
         store=Mock();logout=Mock(side_effect=CredentialError('Synthetisch nicht erreichbar'))
         result=remove_entries((session,device,unknown),store,logout,threading.Event())
         logout.assert_called_once_with(self.config.dsm_url,self.config.username)
@@ -91,11 +91,11 @@ class CredentialPanelTests(unittest.TestCase):
         self.addCleanup(dialog.close)
         panel=dialog.credentials;panel.factory=lambda:backend;dialog.show()
         self.wait(lambda:panel.loaded and panel.active is None)
-        self.assertEqual(panel.states['Gerätevertrauen'].text(),'ja')
-        with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.No):panel.remove(False,'Gerätevertrauen')
+        self.assertEqual(panel.states['device'].text(),'yes')
+        with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.No):panel.remove(False,'device')
         backend.delete.assert_not_called()
         with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes),patch.object(w.service,'logout') as logout:
-            panel.remove(False,'Gerätevertrauen');self.wait(lambda:panel.active is None)
+            panel.remove(False,'device');self.wait(lambda:panel.active is None)
             backend.delete.assert_called_once_with(item);logout.assert_not_called()
         self.assertEqual(dialog.changed_notice.text(),'No unsaved changes.')
     def test_legacy_offer_is_once_and_decline_never_deletes(self):

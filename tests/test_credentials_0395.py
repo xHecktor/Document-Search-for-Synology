@@ -15,7 +15,7 @@ class CredentialOverviewTests(unittest.TestCase):
   self.assertIsNone(describe('ForeignProgram/token',1,'','','',current=cfg))
   dialog=SettingsDialog(cfg);self.addCleanup(dialog.close);panel=dialog.credentials;panel.show_entries(entries)
   self.assertEqual(panel.other_table.rowCount(),2);self.assertFalse(panel.other_section.isHidden());self.assertFalse(panel.legacy_notice.isHidden())
-  self.assertEqual([panel.other_table.item(row,3).text() for row in range(2)],['Unbekannt']*2)
+  self.assertEqual([panel.other_table.item(row,3).text() for row in range(2)],['Unknown']*2)
   self.assertEqual({items[0].target for key,items in panel.other_groups},{target for target,user in targets[2:]})
   self.assertIsInstance(panel.other_table.itemDelegateForColumn(5),ActionDelegate);self.assertTrue(panel.other_table.itemDelegateForColumn(5).danger)
   panel.show_entries([]);self.assertFalse(panel.other_section.isHidden());self.assertFalse(panel.empty.isHidden());self.assertTrue(panel.other_table.isHidden())

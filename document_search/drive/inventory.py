@@ -1,4 +1,11 @@
-"""Account-scoped in-memory share inventory; discovery never creates mappings."""
+"""Account-scoped in-memory share inventory; discovery never creates mappings.
+
+Share states, the note and the source of an observed prefix are keys; the storage
+page translates them when it shows them (``ui.storage_mappings``):
+states ``checking``, ``new``, ``not_assigned``, ``query_failed``,
+``visibility_unchecked``, ``gone``; notes ``query_failed``, ``read``,
+``read_home_partial``, ``read_home_failed``; source ``observed``.
+"""
 
 from dataclasses import dataclass
 import time
@@ -55,7 +62,7 @@ class ShareInventory:
                 }:
                     local.append(
                         LocalLocation(
-                            mapping.windows_root, kind, "Bereits bestätigte Zuordnung",share_prefix=mapping.share_prefix
+                            mapping.windows_root, kind, "confirmed",share_prefix=mapping.share_prefix
                         )
                     )
         local = tuple(local)
@@ -68,7 +75,7 @@ class ShareInventory:
         home_state = "complete"
         def publish(step):
             if updated is not None and not cancelled.is_set():
-                updated(InventorySnapshot(tuple(dict(item,status='Wird geprüft …') for item in shares),local,failed,step=step))
+                updated(InventorySnapshot(tuple(dict(item,status='checking') for item in shares),local,failed,step=step))
         publish(1)
         begin=time.perf_counter()
         try:
@@ -85,10 +92,10 @@ class ShareInventory:
                 shares.extend(page["folders"])
                 if page["next_offset"] is not None:
                     home_state = "partial"
-                    home_note = " Weitere Home-Ordner über „NAS-Ordner auswählen“ öffnen."
+                    home_note = "_home_partial"
             except SearchError:
                 home_state = "failed"
-                home_note = " Home-Unterordner konnten nicht gelesen werden; Freigaben bleiben auswählbar."
+                home_note = "_home_failed"
         measured('home',begin,len(shares));publish(3);begin=time.perf_counter()
         try:
             for item in service.indexed_folders(cancelled):
@@ -109,7 +116,7 @@ class ShareInventory:
                     shares.append(
                         dict(
                             path=prefix,
-                            source="Geladener Share-Pfad; aktuelle Sichtbarkeit nicht bestätigt",
+                            source="observed",
                             observed=True,
                         )
                     )
@@ -131,7 +138,7 @@ class ShareInventory:
                 dict(
                     item,
                     status=(
-                        "Neu erkannt" if path not in self.seen else "Nicht zugeordnet"
+                        "new" if path not in self.seen else "not_assigned"
                     ),
                 )
             )
@@ -144,11 +151,11 @@ class ShareInventory:
                         dict(
                             item,
                             status=(
-                                "NAS-Abfrage fehlgeschlagen"
+                                "query_failed"
                                 if failed or (home_child and home_state == "failed")
-                                else "Sichtbarkeit nicht geprüft"
+                                else "visibility_unchecked"
                                 if home_child and home_state == "partial"
-                                else "Freigabe nicht mehr sichtbar"
+                                else "gone"
                             ),
                         )
                     )
@@ -161,11 +168,7 @@ class ShareInventory:
             local,
             failed,
             tuple(physical),
-            (
-                "NAS-Abfrage fehlgeschlagen; bestehende Zuordnungen bleiben erhalten."
-                if failed
-                else "Freigaben und sichtbare Home-Unterordner gelesen. Windows-Ordner werden erst nach ausdrücklicher Auswahl zugeordnet." + home_note
-            ),
+            "query_failed" if failed else "read" + home_note,
         )
         measured('status',begin,len(rows));measured('total',started,len(rows))
         return self.snapshot

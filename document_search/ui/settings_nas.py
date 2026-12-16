@@ -3,7 +3,7 @@ from urllib.parse import urlsplit, urlunsplit
 from urllib.request import HTTPSHandler, Request, build_opener
 import ssl
 
-from PySide6.QtCore import QSignalBlocker, QTimer, Qt
+from PySide6.QtCore import QObject, QSignalBlocker, QTimer, Qt
 from PySide6.QtWidgets import QAbstractItemView, QTableWidgetItem
 
 from ..api.transport import normalize_url
@@ -17,9 +17,25 @@ from .theme import set_enabled
 from .kit.table import CHIPS_ROLE
 
 
+class NasSettingsTexts(QObject):
+    pass
+
+
 APPLICATIONS = {'drive': ('Synology Drive', 'drive'), 'photos': ('Synology Photos', 'photo'),
                 'file_station': ('File Station', 'file')}
-PORTALS = (('Über DSM', 'dsm'), ('Alias', 'alias'), ('Eigener Port', 'port'), ('Eigene Domain', 'domain'))
+
+
+def portals():
+    return ((NasSettingsTexts.tr("Through DSM"), 'dsm'), (NasSettingsTexts.tr("Alias"), 'alias'),
+            (NasSettingsTexts.tr("Own port"), 'port'), (NasSettingsTexts.tr("Own domain"), 'domain'))
+
+
+# Reachability of a NAS as the list and the status line show it.
+REACHABILITY = {
+    'reachable': lambda: NasSettingsTexts.tr("Reachable"),
+    'unreachable': lambda: NasSettingsTexts.tr("Not reachable"),
+    'unchecked': lambda: NasSettingsTexts.tr("Not checked"),
+}
 
 
 def detect_portals(address, current, *, ca_bundle='', timeout=8, cancelled, opener=None):
@@ -65,38 +81,38 @@ class NasSettings:
         self.reachability = {}
         self.auto_probed = set()
         self.detected = {}
-        section = Section('NAS')
+        section = Section(NasSettingsTexts.tr("NAS"))
         layout.insertWidget(0, section)
         self.table = TableWidget(0, 4, fill=1, key='settings-nas')
-        self.table.setHorizontalHeaderLabels(('NAS', 'DSM-Adresse', 'Konten', 'Status'))
+        self.table.setHorizontalHeaderLabels((NasSettingsTexts.tr("NAS"), NasSettingsTexts.tr("DSM address"), NasSettingsTexts.tr("Accounts"), NasSettingsTexts.tr("Status")))
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setItemDelegateForColumn(3, ChipDelegate(self.table))
         section.add(self.table)
         self.controller = getattr(dialog.parentWidget(), 'account_controls', None)
-        self.add_button = Button('+ NAS hinzufügen …')
-        self.remove_button = Button('NAS entfernen …', danger=True)
+        self.add_button = Button(NasSettingsTexts.tr("+ Add NAS …"))
+        self.remove_button = Button(NasSettingsTexts.tr("Remove NAS …"), danger=True)
         self.add_button.clicked.connect(self.add_nas)
         self.remove_button.clicked.connect(self.remove_nas)
-        set_enabled(self.add_button, self.controller is not None, 'Kontoverwaltung ist nicht verfügbar.')
+        set_enabled(self.add_button, self.controller is not None, NasSettingsTexts.tr("Account management is not available."))
         section.add(ButtonRow([self.add_button, self.remove_button]))
         self.table.currentCellChanged.connect(self.select_row)
         self.table.horizontalScrollBar().rangeChanged.connect(lambda *_: fit_table_rows(self.table, 4))
-        details = Section('NAS')
+        details = Section(NasSettingsTexts.tr("NAS"))
         layout.insertWidget(1, details)
         self.details = details
         form = details.add(Form())
-        self.status = StatusLine('neutral', 'Noch nicht geprüft')
-        form.add_row('DSM-Adresse (HTTPS)', dialog.url, self.status)
+        self.status = StatusLine(state='neutral', word=NasSettingsTexts.tr("Not checked yet"))
+        form.add_row(NasSettingsTexts.tr("DSM address (HTTPS)"), dialog.url, self.status)
         details.add(dialog.connection_status)
-        details.add(Heading('Webadressen der Anwendungen', level=2))
-        matrix = MatrixForm(('Erreichbar über', 'Adresse', 'Zustand'))
-        matrix.grid.addWidget(Hint('Anwendung'), 0, 0, Qt.AlignmentFlag.AlignBottom)
+        details.add(Heading(NasSettingsTexts.tr("Web addresses of the applications"), level=2))
+        matrix = MatrixForm((NasSettingsTexts.tr("Reachable via"), NasSettingsTexts.tr("Address"), NasSettingsTexts.tr("State")))
+        matrix.grid.addWidget(Hint(NasSettingsTexts.tr("Application")), 0, 0, Qt.AlignmentFlag.AlignBottom)
         self.web = {}
         for key, (label, _) in APPLICATIONS.items():
-            choice = Choice(PORTALS)
+            choice = Choice(portals())
             url = dialog.drive_web_url if key == 'drive' else TextField()
             url.setMinimumWidth(300)
-            status = Chip('Standard', removable=False)
+            status = Chip(NasSettingsTexts.tr("Default"), removable=False)
             self.web[key] = choice, url, status
             choices = (choice, url, status)
             matrix.add_row(label, choices)
@@ -105,12 +121,12 @@ class NasSettings:
             choice.currentIndexChanged.connect(dialog.update_dirty)
             url.textChanged.connect(dialog.update_dirty)
         details.add(matrix)
-        self.detect = Button('Automatisch erkennen')
+        self.detect = Button(NasSettingsTexts.tr("Detect automatically"))
         self.detect.clicked.connect(self.probe)
         detection = Form()
-        detection.add_row('Webadressen prüfen', Hint('Prüft die eingegebenen und die üblichen Alias-Adressen.'),
+        detection.add_row(NasSettingsTexts.tr("Check web addresses"), Hint(NasSettingsTexts.tr("Checks the entered and the usual alias addresses.")),
                           self.detect,
-                          help_text='Eigene Ports und Domains werden geprüft, wenn sie eingetragen sind.')
+                          help_text=NasSettingsTexts.tr("Own ports and domains are checked when they are entered."))
         details.add(detection)
         details.add(advanced)
         self.reload(dialog.config)
@@ -123,7 +139,7 @@ class NasSettings:
         if self.controller is None:
             return False
         if self.dialog.save_button.isEnabled():
-            self.status.set_state('warning', 'Andere Einstellungen zuerst speichern oder verwerfen.')
+            self.status.set_state('warning', NasSettingsTexts.tr("Save or discard other settings first."))
             return False
         return True
 
@@ -190,7 +206,7 @@ class NasSettings:
 
     @staticmethod
     def portal_status(chip, recognized):
-        text = 'erkannt' if recognized else 'Standard'
+        text = NasSettingsTexts.tr("detected") if recognized else NasSettingsTexts.tr("Default")
         chip.label.setText(text)
         chip.setAccessibleName(text)
         chip.set_selected(recognized)
@@ -198,8 +214,9 @@ class NasSettings:
     def load(self, address):
         self.current = address
         set_enabled(self.remove_button, self.controller is not None and len(self.devices) > 1 and address in self.devices,
-                    'Die letzte NAS kann nicht entfernt werden.' if len(self.devices) <= 1 else 'Zuerst eine NAS auswählen.')
-        self.details.set_title(f'NAS „{self.name(address)}“' if address else 'NAS')
+                    NasSettingsTexts.tr("The last NAS cannot be removed.") if len(self.devices) <= 1 else NasSettingsTexts.tr("Select a NAS first."))
+        #: %1 is the NAS host name.
+        self.details.set_title(NasSettingsTexts.tr("NAS “%1”").replace('%1', self.name(address)) if address else NasSettingsTexts.tr("NAS"))
         values = self.drafts.get(address) or self.baseline(address)
         for widget, value in ((self.dialog.url, values['dsm_url']), (self.dialog.ca, values['ca_bundle']),
                               (self.dialog.timeout, values['timeout_seconds'])):
@@ -216,8 +233,9 @@ class NasSettings:
                 entry.setText(stored or (values['dsm_url'] if address in self.devices and choice.currentData() == 'dsm' else ''))
             recognized = (address, key) in self.detected
             self.portal_status(status, recognized)
+        state = self.reachability_state(address)
         text, tone = self.reachability_chip(address)
-        self.status.set_state('ready' if text == 'Erreichbar' else 'error' if tone == 'warning' else 'neutral', text)
+        self.status.set_state('ready' if state == 'reachable' else 'error' if state == 'unreachable' else 'neutral', text)
 
     def update_derived_addresses(self, address):
         previous = self.displayed_address
@@ -231,14 +249,19 @@ class NasSettings:
         if choice.currentData() == 'dsm' and not self.loading:
             entry.setText(self.dialog.url.text().strip())
 
-    def reachability_chip(self, address):
+    def reachability_state(self, address):
+        """``reachable``, ``unreachable`` or ``unchecked``."""
         if address not in self.reachability:
             controls = getattr(self.dialog.parentWidget(), 'account_controls', None)
             if controls is not None and any(controls.account_connection(account).connected
                                             for account in self.devices.get(address, ())):
-                return 'Erreichbar', 'default'
-            return 'Nicht geprüft', 'default'
-        return ('Erreichbar', 'default') if self.reachability[address] else ('Nicht erreichbar', 'warning')
+                return 'reachable'
+            return 'unchecked'
+        return 'reachable' if self.reachability[address] else 'unreachable'
+
+    def reachability_chip(self, address):
+        state = self.reachability_state(address)
+        return REACHABILITY[state](), 'warning' if state == 'unreachable' else 'default'
 
     def schedule_probe(self):
         address = self.current
@@ -317,7 +340,7 @@ class NasSettings:
                 return
             if draft['dsm_url'] == self.current:
                 self.reachability[self.current] = ok
-            state, text = ('ready', 'Erreichbar') if ok else ('error', 'Nicht erreichbar')
+            state, text = ('ready', REACHABILITY['reachable']()) if ok else ('error', REACHABILITY['unreachable']())
             self.status.set_state(state, text)
             status = self.table.item(self.table.currentRow(), 3)
             if status is not None:
@@ -334,7 +357,7 @@ class NasSettings:
                 if closer is not None:
                     closer()
 
-        self.status.set_state('checking', 'Wird geprüft')
+        self.status.set_state('checking', NasSettingsTexts.tr("Checking"))
         submit(self.dialog, 'nas_address_check', probe, present, lambda _: present(False))
 
     def probe(self):
@@ -342,7 +365,7 @@ class NasSettings:
         try:
             draft = self.validated(self.read())
         except ConfigurationError as error:
-            self.status.set_state('error', 'Adresse prüfen', str(error))
+            self.status.set_state('error', NasSettingsTexts.tr("Check the address"), str(error))
             return
         self.detect.setEnabled(False)
         expected = self.read()
@@ -366,6 +389,6 @@ class NasSettings:
 
         def failed(_):
             self.detect.setEnabled(True)
-            self.status.set_state('error', 'Prüfung fehlgeschlagen')
+            self.status.set_state('error', NasSettingsTexts.tr("Check failed"))
 
         submit(self.dialog, 'nas_portals', measure, present, failed)

@@ -38,7 +38,7 @@ class Review0390Tests(unittest.TestCase):
   from datetime import datetime
   manager=SimpleNamespace(expires_at=datetime(2026,11,2,8,51).timestamp(),last_verified_at=datetime(2026,11,3,8,2).timestamp())
   text=confirmed_session_text(manager)
-  self.assertIn('zuletzt bestätigt 03.11.2026 08:02',text);self.assertNotIn('02.11.2026',text);self.assertNotIn('aktiv bis',text)
+  self.assertIn('last confirmed 03.11.2026 08:02',text);self.assertNotIn('02.11.2026',text);self.assertNotIn('aktiv bis',text)
  def test_pdf_and_image_angle_wheels_use_system_lines_and_pixel_deltas_are_exact(self):
   from document_search.ui.pdf_viewer import PdfViewer
   from document_search.ui.image_preview import ImagePreview

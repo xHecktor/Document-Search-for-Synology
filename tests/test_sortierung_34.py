@@ -1,4 +1,5 @@
 """Auftrag 34 regressions with generated result pages and a synthetic credential store."""
+import gc
 import time
 from threading import Event
 import unittest
@@ -23,6 +24,12 @@ class AppendSortedTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
+
+    def tearDown(self):
+        # The tables above are Python-owned and end up in reference cycles. Collect them
+        # here, in the GUI thread: otherwise a garbage collection in a worker thread of a
+        # later test may destroy them there (Windows access violation, task 43 D2a).
+        gc.collect()
 
     def test_3000_interleaved_hits_without_model_resets(self):
         for grouped in (False, True):
@@ -232,7 +239,7 @@ class WorkspaceTests(unittest.TestCase):
         self.assertTrue(response)
         self.assertFalse(dialog.credentials.loaded)
         self.assertTrue(dialog.isVisible())
-        self.assertEqual(dialog.credentials.status.text(), 'Wird geprüft')
+        self.assertEqual(dialog.credentials.status.text(), 'Checking')
         self.assertIsNotNone(frames.painted_at)
         self.assertLessEqual(frames.painted_at - started, .4)
 
@@ -241,11 +248,11 @@ class WorkspaceTests(unittest.TestCase):
         scroll_range = page.verticalScrollBar().maximum()
         nas = 'https://other.example.invalid'
         entries = [CredentialMetadata(namespace(nas, f'account-{n}') + '/password', 1,
-                                      'Passwort', nas, f'account-{n}') for n in range(8)]
+                                      'password', nas, f'account-{n}') for n in range(8)]
         entries.append(CredentialMetadata('synology-document-search-labor', 1,
-                                          'Laborpasswort (veraltet)', legacy=True))
+                                          'legacy_password', legacy=True))
         current = namespace(w.config.dsm_url, w.config.username)
-        response['completed']([*entries, CredentialMetadata(current + '/session', 1, 'Sitzung')])
+        response['completed']([*entries, CredentialMetadata(current + '/session', 1, 'session')])
         response['finished']()
         wait_for(lambda: dialog.credentials.loaded and frames.measure() is not None)
         measured = frames.measure()

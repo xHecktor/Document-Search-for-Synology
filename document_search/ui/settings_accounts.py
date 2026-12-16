@@ -1,7 +1,7 @@
 """Account list, credentials and links to the associated NAS and storage views."""
 from dataclasses import replace
 
-from PySide6.QtCore import QSignalBlocker, Qt
+from PySide6.QtCore import QObject, QSignalBlocker, Qt
 from PySide6.QtWidgets import QAbstractItemView, QTableWidgetItem
 
 from ..errors import SearchError
@@ -13,6 +13,14 @@ from .theme import set_enabled
 from .settings_structure import fit_table_rows
 
 
+class AccountSettingsTexts(QObject):
+    pass
+
+
+def select_first():
+    return AccountSettingsTexts.tr("Select a matching entry first or finish the running task.")
+
+
 class AccountSettings:
     def __init__(self, dialog, layout):
         self.dialog = dialog
@@ -21,80 +29,79 @@ class AccountSettings:
         self.refreshing = False
         self.drafts = {}
         self.standard_profile = None
-        section = Section('NAS-Konten')
+        section = Section(AccountSettingsTexts.tr("NAS accounts"))
         layout.addWidget(section)
         self.table = TableWidget(0, 5, fill=1, key='settings-accounts')
-        self.table.setHorizontalHeaderLabels(('Name', 'NAS', 'Benutzer', 'Status', 'Rolle'))
+        self.table.setHorizontalHeaderLabels((AccountSettingsTexts.tr("Name"), AccountSettingsTexts.tr("NAS"), AccountSettingsTexts.tr("User"), AccountSettingsTexts.tr("Status"), AccountSettingsTexts.tr("Role")))
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setItemDelegateForColumn(3, ChipDelegate(self.table))
         self.table.setItemDelegateForColumn(4, ChipDelegate(self.table))
         self.table.horizontalScrollBar().rangeChanged.connect(lambda *_: self.fit_table())
         section.add(self.table)
-        self.add_button = Button('+ Konto hinzufügen')
+        self.add_button = Button(AccountSettingsTexts.tr("+ Add account"))
         self.add_button.clicked.connect(self.add)
-        self.activate_button = Button('Aktivieren')
+        self.activate_button = Button(AccountSettingsTexts.tr("Activate"))
         self.activate_button.clicked.connect(lambda: self.apply(lambda: self.controller.activate(self.identifier)))
-        self.disable_button = Button('Deaktivieren')
+        self.disable_button = Button(AccountSettingsTexts.tr("Deactivate"))
         self.disable_button.clicked.connect(lambda: self.apply(lambda: self.controller.set_disabled(self.identifier)))
-        self.remove_button = Button('Entfernen …', danger=True)
+        self.remove_button = Button(AccountSettingsTexts.tr("Remove …"), danger=True)
         self.remove_button.clicked.connect(lambda: self.apply(lambda: self.controller.remove(self.identifier)))
         section.add(ButtonRow([self.add_button, self.activate_button, self.disable_button, self.remove_button]))
 
-        profile = Section('Konto')
+        profile = Section(AccountSettingsTexts.tr("Account"))
         self.profile = profile
         layout.addWidget(profile)
-        self.main_badge = Chip('Hauptkonto', removable=False)
+        self.main_badge = Chip(AccountSettingsTexts.tr("Main account"), removable=False)
         profile.add_action(self.main_badge)
         form = profile.add(Form())
         self.address = Choice(editable=True)
         self.username = TextField()
         self.name = TextField()
         self.color = ColorChoice()
-        self.edit_nas = Button('NAS bearbeiten …')
+        self.edit_nas = Button(AccountSettingsTexts.tr("Edit NAS …"))
         self.edit_nas.clicked.connect(self.open_nas)
-        form.add_row('NAS', self.address, self.edit_nas,
-                     help_text='Adresse und Webadressen stehen unter „Verbindung“.')
-        form.add_row('Benutzerkonto', self.username)
-        form.add_row('Anzeigename', self.name)
-        form.add_row('Kontofarbe', self.color)
+        form.add_row(AccountSettingsTexts.tr("NAS"), self.address, self.edit_nas,
+                     help_text=AccountSettingsTexts.tr("The address and web addresses are under “Connection”."))
+        form.add_row(AccountSettingsTexts.tr("User account"), self.username)
+        form.add_row(AccountSettingsTexts.tr("Display name"), self.name)
+        form.add_row(AccountSettingsTexts.tr("Account color"), self.color)
 
-        profile.add(Heading('Anmeldung', level=2))
+        profile.add(Heading(AccountSettingsTexts.tr("Sign-in"), level=2))
         credentials = profile.add(Form())
-        self.session_status = StatusLine('neutral', 'Nicht angemeldet')
-        self.login = Button('Neu anmelden …')
+        self.session_status = StatusLine(state='neutral', word=AccountSettingsTexts.tr("Not signed in"))
+        self.login = Button(AccountSettingsTexts.tr("Sign in again …"))
         self.login.clicked.connect(lambda: self.controller.login(self.identifier))
-        self.logout = Button('Abmelden')
+        self.logout = Button(AccountSettingsTexts.tr("Sign out"))
         self.logout.clicked.connect(lambda: self.controller.logout(self.identifier))
-        self.check = Button('Sitzung prüfen')
+        self.check = Button(AccountSettingsTexts.tr("Check session"))
         self.check.clicked.connect(lambda: self.controller.check_session(self.identifier, lambda _: self.select()))
-        credentials.add_row('Status', self.session_status, [self.login, self.logout, self.check],
-                            help_text='Nach einem Kennwortwechsel kannst du dich hier neu anmelden.')
+        credentials.add_row(AccountSettingsTexts.tr("Status"), self.session_status, [self.login, self.logout, self.check],
+                            help_text=AccountSettingsTexts.tr("After a password change you can sign in again here."))
         self.password = Hint()
         self.device = Hint()
-        self.password_remove = Button('Entfernen')
-        self.device_remove = Button('Entfernen')
+        self.password_remove = Button(AccountSettingsTexts.tr("Remove"))
+        self.device_remove = Button(AccountSettingsTexts.tr("Remove"))
         self.password_remove.clicked.connect(lambda: self.forget('password'))
         self.device_remove.clicked.connect(lambda: self.forget('device'))
-        credentials.add_row('Passwort gespeichert', self.password, self.password_remove)
-        credentials.add_row('Diesem Gerät vertraut', self.device, self.device_remove)
+        credentials.add_row(AccountSettingsTexts.tr("Password saved"), self.password, self.password_remove)
+        credentials.add_row(AccountSettingsTexts.tr("This device trusted"), self.device, self.device_remove)
         self.notice = profile.add(Hint())
         self.notice.setVisible(False)
 
-        profile.add(Heading('Browser', level=2))
+        profile.add(Heading(AccountSettingsTexts.tr("Browser"), level=2))
         browser = profile.add(Form())
-        self.browser = Choice((('Standardprofil des Browsers', True), ('Eigenes Profil', False)))
+        self.browser = Choice(((AccountSettingsTexts.tr("Default browser profile"), True), (AccountSettingsTexts.tr("Own profile"), False)))
         self.browser.activated.connect(self.draft_profile)
-        browser.add_row('Browserprofil', self.browser,
-                        help_text='Nur ein Konto kann das Standardprofil nutzen. '
-                                  'Eigene Profile halten die Browseranmeldungen getrennt.')
+        browser.add_row(AccountSettingsTexts.tr("Browser profile"), self.browser,
+                        help_text=AccountSettingsTexts.tr("Only one account can use the default profile. Own profiles keep the browser sign-ins apart."))
 
-        profile.add(Heading('Speicherorte', level=2))
+        profile.add(Heading(AccountSettingsTexts.tr("Storage locations"), level=2))
         storage = profile.add(Form())
         self.storage_summary = Hint()
-        self.storage_button = Button('Speicherorte bearbeiten …')
+        self.storage_button = Button(AccountSettingsTexts.tr("Edit storage locations …"))
         self.storage_button.clicked.connect(self.open_storage)
-        storage.add_row('Zugriff auf Dateien', self.storage_summary, self.storage_button)
-        self.main_button = Button('Als Hauptkonto verwenden')
+        storage.add_row(AccountSettingsTexts.tr("Access to files"), self.storage_summary, self.storage_button)
+        self.main_button = Button(AccountSettingsTexts.tr("Use as main account"))
         self.main_button.clicked.connect(lambda: self.apply(lambda: self.controller.make_main(self.identifier)))
         profile.add(ButtonRow([self.main_button]))
         layout.addStretch()
@@ -117,10 +124,10 @@ class AccountSettings:
         with QSignalBlocker(self.table):
             self.table.setRowCount(len(self.accounts))
             for index, account in enumerate(self.accounts):
-                state = self.controller.account_connection(account).text if self.controller else 'Gespeichert'
-                role = ['Hauptkonto'] if account.id == config.main_account_id else []
+                state = self.controller.account_connection(account).text if self.controller else AccountSettingsTexts.tr("Saved")
+                role = [AccountSettingsTexts.tr("Main account")] if account.id == config.main_account_id else []
                 if account.id == config.account_id and not account.account_disabled:
-                    role.append('Aktiv')
+                    role.append(AccountSettingsTexts.tr("Active"))
                 for column, value in enumerate((account.name, account.dsm_url, account.username, '', '')):
                     self.table.setItem(index, column, QTableWidgetItem(value))
                 self.table.item(index, 0).setIcon(icons.account_dot(account.color, self.table))
@@ -161,10 +168,13 @@ class AccountSettings:
             self.username.setText(username)
             self.name.setText(name)
             self.color.set_value(color)
-        self.profile.set_title(f'Konto „{name}“' if account else 'Konto')
+        #: %1 is the account's display name.
+        self.profile.set_title(AccountSettingsTexts.tr("Account “%1”").replace('%1', name) if account else AccountSettingsTexts.tr("Account"))
         self.main_badge.setVisible(bool(account and account.id == config.main_account_id))
-        self.storage_summary.setText(f'{len(account.local_mappings)} lokal · {len(account.smb_mappings)} Netzwerkfreigaben'
-                                     if account else 'Keine Speicherorte')
+        #: %1 counts the local mappings, %2 the network share mappings.
+        self.storage_summary.setText(AccountSettingsTexts.tr("%1 local · %2 network shares").replace('%2', str(len(account.smb_mappings)))
+                                     .replace('%1', str(len(account.local_mappings)))
+                                     if account else AccountSettingsTexts.tr("No storage locations"))
         managed = bool(self.controller)
         enabled = bool(managed and account and not account.account_disabled)
         for button, condition in (
@@ -175,9 +185,10 @@ class AccountSettings:
             (self.login, enabled), (self.logout, enabled), (self.check, enabled),
             (self.edit_nas, bool(account)), (self.storage_button, bool(account)),
         ):
-            set_enabled(button, bool(condition))
+            set_enabled(button, bool(condition), select_first())
         self.session_status.set_state('warning' if account and account.account_disabled else 'neutral',
-                                      self.controller.account_connection(account).text if managed and account else 'Nicht angemeldet')
+                                      self.controller.account_connection(account).text if managed and account
+                                      else AccountSettingsTexts.tr("Not signed in"))
         self.password_remove.setEnabled(False)
         self.device_remove.setEnabled(False)
         self.password.setText('–')
@@ -203,12 +214,14 @@ class AccountSettings:
             if self.identifier != identifier or result is None:
                 return
             password, device, verified = result
-            self.password.setText('Ja · Windows-Anmeldeinformationsspeicher' if password else 'Nein')
-            self.device.setText('Ja · Zwei-Faktor-Abfrage auf diesem Gerät entfällt' if device else 'Nein')
+            self.password.setText(AccountSettingsTexts.tr("Yes · Windows Credential Manager") if password else AccountSettingsTexts.tr("No"))
+            self.device.setText(AccountSettingsTexts.tr("Yes · no two-factor prompt on this device") if device else AccountSettingsTexts.tr("No"))
             self.password_remove.setEnabled(password)
             self.device_remove.setEnabled(device)
             self.session_status.set_state('ready' if verified else 'neutral', self.controller.account_connection(account).text,
-                                          datetime.fromtimestamp(verified).strftime('Zuletzt bestätigt: %d.%m.%Y %H:%M')
+                                          #: %1 is a date and time.
+                                          AccountSettingsTexts.tr("Last confirmed: %1").replace(
+                                              '%1', datetime.fromtimestamp(verified).strftime('%d.%m.%Y %H:%M'))
                                           if verified else '')
 
         submit(self.dialog, 'account_credentials_state', work, present, lambda _: None)
@@ -232,7 +245,7 @@ class AccountSettings:
 
     def apply(self, operation):
         if self.dialog.save_button.isEnabled():
-            self.show_notice('Andere Einstellungen zuerst speichern oder verwerfen.')
+            self.show_notice(AccountSettingsTexts.tr("Save or discard other settings first."))
             return
         try:
             identifier = operation()
@@ -275,7 +288,7 @@ class AccountSettings:
                 account = Account.from_config(draft, name=name, color=color)
             records.append(account)
         if len({account_id(item.dsm_url, item.username) for item in records}) != len(records):
-            raise ConfigurationError('Dieses NAS-Konto ist bereits eingerichtet.')
+            raise ConfigurationError(lambda: AccountSettingsTexts.tr("This NAS account is already set up."))
         active = next(item for item in records if item.id == config.account_id)
         profile = self.standard_profile if self.standard_profile is not None else config.browser_default_account_id
         return replace(config, accounts=tuple(records), browser_default_account_id=profile, **active.settings())
@@ -284,7 +297,7 @@ class AccountSettings:
         from .add_account import AddAccountDialog
 
         if self.dialog.save_button.isEnabled():
-            self.show_notice('Andere Einstellungen zuerst speichern oder verwerfen.')
+            self.show_notice(AccountSettingsTexts.tr("Save or discard other settings first."))
             return
         wizard = AddAccountDialog(self.controller, self.dialog)
         wizard.exec()
