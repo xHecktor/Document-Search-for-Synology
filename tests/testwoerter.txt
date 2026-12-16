@@ -1083,6 +1083,7 @@ currentversion
 cursorstelle
 curstepchanged
 customization
+cuts
 cycle
 cyii
 cym
@@ -4374,6 +4375,7 @@ reproductions
 requires
 resettable
 resetting
+resizes
 resizing
 respect
 responsiveness
