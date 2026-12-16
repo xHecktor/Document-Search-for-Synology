@@ -57,6 +57,36 @@ def _inside_scroll_viewport(widget, root):
     return False
 
 
+def text_fits(widget, text, rect, metrics):
+    """Whether ``text`` fits into ``rect`` of ``widget``; also the branch and the needed size.
+
+    The branch names the measurement (``word_wrap``, ``rich_text``, ``height_for_width``, ``lines``) so a
+    report tells a platform font effect from a clipped text.
+    """
+    if isinstance(widget, QLabel) and widget.wordWrap():
+        for_word_wrap = int(Qt.TextFlag.TextWordWrap)
+        needed = metrics.boundingRect(0, 0, rect.width(), 10000, for_word_wrap, text)
+        size = (needed.width(), needed.height())
+        return size[0] <= rect.width() and size[1] <= rect.height(), "word_wrap", size
+    if (isinstance(widget, QLabel) and widget.textFormat() != Qt.TextFormat.PlainText
+            and QtGui.Qt.mightBeRichText(widget.text())):
+        # Rich text (e.g. a kit choice link with its menu mark as image): measure the rendered
+        # document, not the plain text in the base font, whose object replacement character
+        # has a different width on every system.
+        document = QTextDocument()
+        document.setDefaultFont(widget.font())
+        document.setDocumentMargin(0)
+        document.setHtml(widget.text())
+        size = (document.idealWidth(), metrics.height())
+        return size[0] <= rect.width() + 0.5 and size[1] <= rect.height(), "rich_text", size
+    if isinstance(widget, QAbstractButton) and widget.hasHeightForWidth():
+        # Kit check boxes wrap long text; their height follows the width.
+        size = (widget.width(), widget.heightForWidth(widget.width()))
+        return size[1] <= widget.height(), "height_for_width", size
+    size = (max((metrics.horizontalAdvance(line) for line in text.splitlines()), default=0), metrics.height())
+    return size[0] <= rect.width() and size[1] <= rect.height(), "lines", size
+
+
 def measure_dialog(dialog, *, include_geometry=False):
     texts = {"fenstertitel": dialog.windowTitle()}
     clipped = []
@@ -81,32 +111,14 @@ def measure_dialog(dialog, *, include_geometry=False):
             continue
         rect = widget.contentsRect()
         metrics = QFontMetrics(widget.font())
-        if isinstance(widget, QLabel) and widget.wordWrap():
-            for_word_wrap = int(Qt.TextFlag.TextWordWrap)
-            needed = metrics.boundingRect(0, 0, rect.width(), 10000, for_word_wrap, text)
-            fits = needed.width() <= rect.width() and needed.height() <= rect.height()
-        elif (isinstance(widget, QLabel) and widget.textFormat() != Qt.TextFormat.PlainText
-              and QtGui.Qt.mightBeRichText(widget.text())):
-            # Rich text (e.g. a kit choice link with its menu mark as image): measure the rendered
-            # document, not the plain text in the base font, whose object replacement character
-            # has a different width on every system.
-            document = QTextDocument()
-            document.setDefaultFont(widget.font())
-            document.setDocumentMargin(0)
-            document.setHtml(widget.text())
-            fits = document.idealWidth() <= rect.width() + 0.5 and metrics.height() <= rect.height()
-        elif isinstance(widget, QAbstractButton) and widget.hasHeightForWidth():
-            # Kit check boxes wrap long text; their height follows the width.
-            fits = widget.heightForWidth(widget.width()) <= widget.height()
-        else:
-            fits = all(metrics.horizontalAdvance(line) <= rect.width() for line in text.splitlines())
-            fits = fits and metrics.height() <= rect.height()
+        fits, branch, needed = text_fits(widget, text, rect, metrics)
         if not fits:
             clipped.append(key)
             if include_geometry:
                 geometry[key] = dict(text=text, width=rect.width(), height=rect.height(),
                                      advance=metrics.horizontalAdvance(text), font_height=metrics.height(),
-                                     font_spacing=metrics.lineSpacing())
+                                     font_spacing=metrics.lineSpacing(), branch=branch,
+                                     needed_width=needed[0], needed_height=needed[1])
     result = {
         "texte": texts,
         "texte_ohne_klammern": [key for key, text in texts.items()
