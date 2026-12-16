@@ -92,7 +92,7 @@ class SnapshotIsolationTests(unittest.TestCase):
 
     def check_window(self, window):
         module, capture, measure = _functions(window)
-        expected = module.german_reference(window) if window in {"testlauf_zustimmung", "ueber"} \
+        expected = module.dialog_reference(window) if window in {"testlauf_zustimmung", "ueber"} \
             else module.german_reference()
         with self.subTest(profile="empty"):
             with _Events() as events, recorded_layout_values() as saved, i18n.using_language(self.app, "de"):

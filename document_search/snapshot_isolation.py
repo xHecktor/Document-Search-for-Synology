@@ -10,9 +10,11 @@ empty CI computer:
 
 - the profile folders (``HOME``, ``LOCALAPPDATA``, ``APPDATA``, XDG folders),
   the program folders and ``PATH`` point to an empty temporary folder;
-- reading below the real profile and program folders is refused, as are the
-  invented Windows program paths of the snapshots on other systems (a real
-  installation at the same place must not show its size or its dictionaries);
+- reading below the program folders is refused, as are the invented Windows
+  program paths of the snapshots on other systems (a real installation at the
+  same place must not show its size or its dictionaries). The profile folders
+  stay readable: the snapshot no longer finds them, and the running application
+  may go on reading its own data in other threads;
 - the layout store of the kit and the store of earlier versions (registry under
   Windows) are empty files of the snapshot;
 - network connections and the Windows registry are refused;
@@ -59,8 +61,7 @@ class _Guard:
     """Decide which paths a snapshot may read: the longest matching folder wins."""
 
     def __init__(self, root):
-        denied = [os.environ.get(name) for name in (*PROFILE_VARIABLES, *PROGRAM_VARIABLES)]
-        denied.append(str(Path.home()))
+        denied = [os.environ.get(name) for name in PROGRAM_VARIABLES]
         denied.extend(WINDOWS_FOLDERS if os.name == "nt" else SYSTEM_FOLDERS)
         allowed = [str(root), tempfile.gettempdir(), str(Path(__file__).resolve().parents[1]),
                    sys.prefix, sys.base_prefix, sys.exec_prefix, *site.getsitepackages()]

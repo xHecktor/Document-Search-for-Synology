@@ -214,7 +214,7 @@ def window_step(runner, step):
             raise AssertionError("Die Pseudosprache hat Beanstandungen im Fenster.")
     else:
         actual = sorted(result["texte"].values())
-        expected = german_reference(name)
+        expected = dialog_reference(name)
         runner.extra.update(texte_0440=expected, texte_aktuell=actual, unveraendert=actual == expected)
         if actual != expected:
             raise AssertionError("Sichtbare Texte weichen von 0.44.0 ab.")
@@ -241,7 +241,7 @@ def _dialog(name, parent=None, *, own=None):
             dialog.deleteLater()
 
 
-def german_reference(name):
+def dialog_reference(name):
     """Visible texts of the consent or About dialog, sorted with repetitions."""
     return GERMAN_0440[name]
 
