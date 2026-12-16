@@ -618,7 +618,7 @@ def programs_case(runner, root):
 def capacity_case(runner, root):
     """Einstellungen → Rechenleistung: PC-Werte, Empfehlung, Speicherbedarf, Dauer."""
     from .ocr.capacity import recommended
-    from .ui.settings_processing import SettingsProcessingTexts as Texts
+    from .ui.settings_processing import SettingsProcessingTexts
     window = runner.window
     settings = window.prepare_settings('processing')
     runner.surface_dialogs.add(settings)
@@ -627,8 +627,8 @@ def capacity_case(runner, root):
         combo = settings.ocr_parallel
         first = combo.itemText(0)
         # Texts as the page writes them, in the interface language.
-        expected = Texts.tr("Automatic (recommended: %1)").replace('%1', str(recommended(cores, memory)))
-        system = Texts.tr("%n core(s) · %1 GB memory", '', cores).replace('%1', str(round(memory / 1024))) if cores and memory else ''
+        expected = SettingsProcessingTexts.tr("Automatic (recommended: %1)").replace('%1', str(recommended(cores, memory)))
+        system = SettingsProcessingTexts.tr("%n core(s) · %1 GB memory", '', cores).replace('%1', str(round(memory / 1024))) if cores and memory else ''
         runner.extra.update(kerne=cores, arbeitsspeicher_mb=memory, empfehlung=first,
                             dauer=settings.ocr_duration.text(), pc=settings.ocr_system_label.text())
         if not cores or not memory or settings.ocr_system_label.text() != system:
@@ -636,10 +636,10 @@ def capacity_case(runner, root):
         if first != expected or combo.count() != max(cores, 1) + 1:
             raise AssertionError(f'Auswahl gleichzeitiger Seiten weicht ab: {first}, {combo.count()} Einträge.')
         combo.setCurrentIndex(combo.findData(1))
-        one_page = Texts.tr("%n page(s) at a time, needs about %1 GB memory.", '', 1).split('%1')[0]
+        one_page = SettingsProcessingTexts.tr("%n page(s) at a time, needs about %1 GB memory.", '', 1).split('%1')[0]
         if not settings.ocr_parallel_help.text().startswith(one_page):
             raise AssertionError('Der Speicherbedarf folgt der Auswahl nicht.')
-        duration = Texts.tr("about %1 s per page · 100 pages %2 (%3)").split('%1')[1].split('%2')[0]
+        duration = SettingsProcessingTexts.tr("about %1 s per page · 100 pages %2 (%3)").split('%1')[1].split('%2')[0]
         if duration not in settings.ocr_duration.text():
             raise AssertionError('Die voraussichtliche Dauer fehlt.')
     finally:
