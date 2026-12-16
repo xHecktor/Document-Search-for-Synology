@@ -3,6 +3,14 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.10 (not released yet)
+
+- Text snapshots of the Testlauf no longer depend on the running application:
+  - The search-filter bar hides removed chips at once. Inside a Testlauf step (a slot of the running event loop) their deferred deletion waited until the step ended, and the snapshot captured the chips of earlier states again.
+  - `isolated()` writes numbers in the region of the references ("C") instead of the computer's region ("1,02 KB" on a German Windows), keeps the load report of the running search apart from the searches of a snapshot, and does not announce snapshot tasks to the Testlauf runner, so the synthetic search error of the main-window snapshot no longer reaches `ausnahmen`.
+  - The pseudo-language measurement waits until the layout is stable and reports the measuring branch and the needed size in `text_geometrie`.
+- `tests/test_snapshot_desktop.py` measures the filter bar, search-condition and main-window snapshots on the real Windows desktop (`windows` platform plugin) in a used application; `tests/test_snapshot_isolation.py` runs every snapshot next to a used main window with a runner stand-in and is split into three modules (`_2`, `_3`).
+
 ## 0.46.9 (not released yet)
 
 - Text snapshots of the test run no longer depend on the computer or the user profile: they run in the shared frame `isolated()` (`document_search/snapshot_isolation.py`) with empty profile folders, an empty program search path, unreadable program folders and invented Windows program paths, empty layout stores, no network or registry and a temporary diagnosis log. Before, a used Windows profile added saved layout values, the size of a real LibreOffice installation and its dictionaries to the snapshots.
