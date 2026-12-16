@@ -13,6 +13,7 @@ repository; its history is not published.
 - `access_buttons_for` reports the Windows sign-in buttons as keys (`connect`, `connect_for`, `logout`, `manage`).
 - Remove unused methods of the storage table (`select_location`, `choose_smb`, `choose_folder`).
 - Testlauf and tests compare states, keys and translated texts instead of German captions for these pages.
+- The Testlauf text snapshots measure rich-text labels such as choice links by their rendered text; the snapshot of the account pages no longer runs the delayed address check, and the search-condition snapshot no longer depends on the date.
 
 ## 0.46.5 (not released yet)
 

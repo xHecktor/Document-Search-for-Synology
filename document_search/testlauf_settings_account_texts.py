@@ -443,6 +443,10 @@ def _settings(context, config, page, *, controls=True):
             with _owned(context.own, dialog):
                 dialog.resize(950, 680)
                 dialog.tabs.set_page(page)
+                if page == "connection":
+                    # The address check starts 500 ms after the address changes. On a slow machine it
+                    # would run during a capture ("Wird geprüft"); the snapshot starts it explicitly.
+                    dialog.connection_timer.setInterval(24 * 3600 * 1000)
                 dialog.show()
                 wait_ms(25)
                 try:

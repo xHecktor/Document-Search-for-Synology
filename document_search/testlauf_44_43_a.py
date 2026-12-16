@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from PySide6.QtCore import QPoint, Qt, QTimer
+from PySide6 import QtGui
 from PySide6.QtGui import QFontMetrics, QTextDocument
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QAbstractButton, QAbstractScrollArea, QLabel, QWidget
@@ -84,6 +85,16 @@ def measure_dialog(dialog, *, include_geometry=False):
             for_word_wrap = int(Qt.TextFlag.TextWordWrap)
             needed = metrics.boundingRect(0, 0, rect.width(), 10000, for_word_wrap, text)
             fits = needed.width() <= rect.width() and needed.height() <= rect.height()
+        elif (isinstance(widget, QLabel) and widget.textFormat() != Qt.TextFormat.PlainText
+              and QtGui.Qt.mightBeRichText(widget.text())):
+            # Rich text (e.g. a kit choice link with its menu mark as image): measure the rendered
+            # document, not the plain text in the base font, whose object replacement character
+            # has a different width on every system.
+            document = QTextDocument()
+            document.setDefaultFont(widget.font())
+            document.setDocumentMargin(0)
+            document.setHtml(widget.text())
+            fits = document.idealWidth() <= rect.width() + 0.5 and metrics.height() <= rect.height()
         elif isinstance(widget, QAbstractButton) and widget.hasHeightForWidth():
             # Kit check boxes wrap long text; their height follows the width.
             fits = widget.heightForWidth(widget.width()) <= widget.height()
