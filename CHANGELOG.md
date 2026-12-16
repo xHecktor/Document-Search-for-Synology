@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.9 (not released yet)
+
+- Text snapshots of the test run no longer depend on the computer or the user profile (work in progress).
+
 ## 0.46.8 (not released yet)
 
 - Use English source texts and the German catalog for the settings window, its navigation and the search, processing, program, dictionary and diagnosis pages (task 43 D2b). The German interface is unchanged.
