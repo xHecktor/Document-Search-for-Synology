@@ -216,7 +216,12 @@ def _capture(states, folder, inspect, own):
         wait_ms(25)
         if inspect is not None:
             inspect(name, root)
-        texts = widget_texts(root, replacements=replacements)
+        # Epoch seconds of relative ranges move with the date; replace them before the widget
+        # paths are hashed, so the keys of the technical view do not depend on the day either.
+        from PySide6.QtWidgets import QPlainTextEdit, QTextEdit
+        editors = [*root.findChildren(QPlainTextEdit), *root.findChildren(QTextEdit)]
+        epochs = sorted({value for editor in editors for value in _EPOCH.findall(editor.toPlainText())})
+        texts = widget_texts(root, replacements=replacements + tuple((value, "[epoch]") for value in epochs))
         if not fields:
             texts = {key: value for key, value in texts.items() if "/SearchableChoice.choice[" not in key}
         _cells(root, texts, replacements)
