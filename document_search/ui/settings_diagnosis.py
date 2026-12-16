@@ -63,11 +63,17 @@ def attach_steps(dialog, page):
     for key in STATES:
         value = StatusLine(CHECKING, DiagnosisShareTexts.tr("Being checked"))
         dialog.diagnosis_states[key] = value
-        button = None
+        field = value
         if key in ('programs', 'updates'):
             button = Button(DiagnosisShareTexts.tr("Programs and updates"))
             button.clicked.connect(lambda: dialog.tabs.set_page('programs'))
-        form.add_row(state_title(key), value, button)
+            # The button shares the field, so rows without one keep the whole width for the state.
+            field = QWidget()
+            row = QHBoxLayout(field)
+            row.setContentsMargins(0, 0, 0, 0)
+            row.addWidget(value, 1)
+            row.addWidget(button)
+        form.add_row(state_title(key), field)
         yield
     yield
     logs = Section(DiagnosisShareTexts.tr("Logs"))
@@ -192,9 +198,6 @@ def attach_steps(dialog, page):
         values['programs'].set_state('error' if failed else 'ready', DiagnosisShareTexts.tr("%n error(s)", '', len(failed)) if failed else state_text('ready'), ', '.join(failed))
         #: %1 counts the available updates.
         values['updates'].set_state('warning' if updates else 'neutral', DiagnosisShareTexts.tr("%1 available").replace('%1', str(len(updates))) if updates else DiagnosisShareTexts.tr("No confirmed update"))
-        for value in values.values():
-            # Long state words in narrow windows stay readable.
-            value.word.setToolTip(value.word.text())
         rows = [friendly_error(entry) for entry in diagnostics.recent_errors()]
         dialog.errors_table.setRowCount(len(rows))
         for row, entry in enumerate(rows):

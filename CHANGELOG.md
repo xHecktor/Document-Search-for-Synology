@@ -11,7 +11,7 @@ repository; its history is not published.
 - The diagnosis error list shows areas by key; areas written in German by earlier versions are still read. The shared diagnosis report is written in the interface language.
 - The session keep-alive state is a key with its interval instead of a German text.
 - Dictionary, WikDict and map tile errors are translated when they are shown, not in worker threads.
-- Status words in the diagnosis and the reason beside the program actions repeat their text as tooltip, so a narrow window keeps them readable.
+- In the diagnosis the "Programs and updates" buttons share the field of their state, so the other states keep the full width; in the settings program table the reason for a disabled action stands on its own line above the buttons.
 - Remove the unused module `ui/settings_0391.py`.
 - Testlauf and tests compare keys, ISO dates and translated texts instead of German captions; the steps of plan 0530 that expect German settings texts run with the German catalog in the tests.
 

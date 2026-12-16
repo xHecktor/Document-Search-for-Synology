@@ -96,9 +96,10 @@ def application_state(state,checking=False):
 
 
 class ComponentTable(QWidget):
-    def __init__(self,window,parent=None,*,application=True,identifiers=None,action_handler=None,management=False, deferred=False, reason_tooltip=False):
+    def __init__(self,window,parent=None,*,application=True,identifiers=None,action_handler=None,management=False, deferred=False, reason_line=False):
         super().__init__(parent)
-        self._reason_tooltip=reason_tooltip
+        # Narrow pages (settings) show the disabled reason on its own line above the buttons.
+        self._reason_line=reason_line
         self._build_steps=self._build(window,parent,application,identifiers,action_handler,management)
         if not deferred:
             for _ in self.build_steps():pass
@@ -236,12 +237,17 @@ class ComponentTable(QWidget):
         for button in (self.function,self.models,self.remove,self.manual,self.abbyy_prepare,self.abbyy_start):
             button.setAutoDefault(False)
         yield
+        secondary=(self.function,self.models,self.remove,self.manual,self.abbyy_prepare,self.abbyy_start,self.log_error)
         self.action_area=ButtonRow(primary=self.primary_action if management else None,
-            secondary=(self.function,self.models,self.remove,self.manual,self.abbyy_prepare,self.abbyy_start,self.log_error),
-            reason_tooltip=self._reason_tooltip)
+            secondary=secondary,reason=not self._reason_line)
+        self.action_reason=None
+        if self._reason_line:
+            from .theme import Reason
+            self.action_reason=Reason((*secondary,*((self.primary_action,) if management else ())),self.detail_pane)
         yield
         if management:self.content_layout.addStretch(1)
         yield
+        if self.action_reason is not None:details_layout.addWidget(self.action_reason)
         details_layout.addWidget(self.action_area)
         yield
         self.detail_scroll=self.details

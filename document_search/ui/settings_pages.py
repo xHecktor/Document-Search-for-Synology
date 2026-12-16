@@ -478,7 +478,7 @@ def build_programs(dialog):
     owner=dialog.parentWidget();table=None
     if owner is not None and hasattr(owner,'tool_updates'):
         from .component_table import ComponentTable
-        table=ComponentTable(owner,parent=overview.body,application=True,action_handler=dialog.setup_extra,management=True,deferred=True,reason_tooltip=True)
+        table=ComponentTable(owner,parent=overview.body,application=True,action_handler=dialog.setup_extra,management=True,deferred=True,reason_line=True)
         for _ in table.build_steps():yield
         dialog.extra_components=table;table.setProperty('settingsTransient',True)
     yield

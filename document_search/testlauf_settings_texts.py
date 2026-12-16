@@ -438,7 +438,7 @@ def _dictionary_rows(capture, window, dictionary):
     host.setObjectName("dictionaries")
     host.resize(1000, 700)
     layout = QVBoxLayout(host)
-    table = ComponentTable(window, host, application=True, management=True, reason_tooltip=True)
+    table = ComponentTable(window, host, application=True, management=True, reason_line=True)
     table.development_branch = False
     layout.addWidget(table)
     host.show()
