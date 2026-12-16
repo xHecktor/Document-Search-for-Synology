@@ -14,6 +14,7 @@ repository; its history is not published.
 - Remove unused methods of the storage table (`select_location`, `choose_smb`, `choose_folder`).
 - Testlauf and tests compare states, keys and translated texts instead of German captions for these pages.
 - The Testlauf text snapshots measure rich-text labels such as choice links by their rendered text; the snapshot of the account pages no longer runs the delayed address check, and the search-condition snapshot no longer depends on the date.
+- `test_sortierung_34` collects its tables in the GUI thread, so a later garbage collection in a worker thread no longer destroys them (Windows access violation from the second run on).
 
 ## 0.46.5 (not released yet)
 
