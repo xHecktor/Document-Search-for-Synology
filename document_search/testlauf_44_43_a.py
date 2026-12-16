@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from PySide6.QtCore import QPoint, Qt, QTimer
+from PySide6.QtCore import QPoint, QRectF, Qt, QTimer
 from PySide6 import QtGui
 from PySide6.QtGui import QFontMetrics, QFontMetricsF, QTextDocument
 from PySide6.QtTest import QTest
@@ -57,17 +57,32 @@ def _inside_scroll_viewport(widget, root):
     return False
 
 
-def text_fits(widget, text, rect, metrics):
+# Fractional text sizes count as fitting when they exceed the space by less than half a pixel: the
+# same rounding as ``QFontMetrics.height()``, which the single-line branch compares.
+ROUNDING = 0.5
+
+
+def text_fits(widget, text, rect, metrics, exact=None):
     """Whether ``text`` fits into ``rect`` of ``widget``; also the branch and the needed size.
 
     The branch names the measurement (``word_wrap``, ``rich_text``, ``height_for_width``, ``lines``) so a
-    report tells a platform font effect from a clipped text.
+    report tells a platform font effect from a clipped text. ``exact`` are the fractional metrics of the
+    font (``QFontMetricsF``); by default those of the widget.
     """
     if isinstance(widget, QLabel) and widget.wordWrap():
         for_word_wrap = int(Qt.TextFlag.TextWordWrap)
         needed = metrics.boundingRect(0, 0, rect.width(), 10000, for_word_wrap, text)
         size = (needed.width(), needed.height())
-        return size[0] <= rect.width() and size[1] <= rect.height(), "word_wrap", size
+        if size[0] <= rect.width() and size[1] <= rect.height():
+            return True, "word_wrap", size
+        # The integer rectangle rounds the fractional line height up: with fractional font metrics
+        # (Windows, DirectWrite, display scale 125 % or 150 %) a line of 14.3 px needs 15 px there,
+        # while QFontMetrics.height() and the label layout use 14 px. Compare the fractional size.
+        exact = exact if exact is not None else QFontMetricsF(widget.font())
+        fractional = exact.boundingRect(QRectF(0, 0, rect.width(), 10000), for_word_wrap, text)
+        fits = (fractional.width() <= rect.width() + ROUNDING
+                and fractional.height() <= rect.height() + ROUNDING)
+        return fits, "word_wrap", size
     if (isinstance(widget, QLabel) and widget.textFormat() != Qt.TextFormat.PlainText
             and QtGui.Qt.mightBeRichText(widget.text())):
         # Rich text (e.g. a kit choice link with its menu mark as image): measure the rendered
@@ -116,12 +131,15 @@ def measure_dialog(dialog, *, include_geometry=False):
             clipped.append(key)
             if include_geometry:
                 exact = QFontMetricsF(widget.font())
+                fractional = exact.boundingRect(QRectF(0, 0, rect.width(), 10000),
+                                                int(Qt.TextFlag.TextWordWrap), text)
                 geometry[key] = dict(text=text, width=rect.width(), height=rect.height(),
                                      advance=metrics.horizontalAdvance(text), font_height=metrics.height(),
                                      font_spacing=metrics.lineSpacing(), branch=branch,
                                      needed_width=needed[0], needed_height=needed[1],
                                      font_height_exact=round(exact.height(), 3),
                                      font_spacing_exact=round(exact.lineSpacing(), 3),
+                                     needed_height_exact=round(fractional.height(), 3),
                                      size_hint_height=widget.sizeHint().height())
     result = {
         "texte": texts,

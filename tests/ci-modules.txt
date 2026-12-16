@@ -5,3 +5,4 @@ test_snapshot_desktop
 test_snapshot_isolation*
 test_i18n
 test_*_texts
+test_snapshot_text_fit
