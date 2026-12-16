@@ -10,7 +10,7 @@ from time import monotonic
 
 from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6 import QtGui
-from PySide6.QtGui import QFontMetrics, QTextDocument
+from PySide6.QtGui import QFontMetrics, QFontMetricsF, QTextDocument
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QAbstractButton, QAbstractScrollArea, QLabel, QWidget
 
@@ -115,10 +115,14 @@ def measure_dialog(dialog, *, include_geometry=False):
         if not fits:
             clipped.append(key)
             if include_geometry:
+                exact = QFontMetricsF(widget.font())
                 geometry[key] = dict(text=text, width=rect.width(), height=rect.height(),
                                      advance=metrics.horizontalAdvance(text), font_height=metrics.height(),
                                      font_spacing=metrics.lineSpacing(), branch=branch,
-                                     needed_width=needed[0], needed_height=needed[1])
+                                     needed_width=needed[0], needed_height=needed[1],
+                                     font_height_exact=round(exact.height(), 3),
+                                     font_spacing_exact=round(exact.lineSpacing(), 3),
+                                     size_hint_height=widget.sizeHint().height())
     result = {
         "texte": texts,
         "texte_ohne_klammern": [key for key, text in texts.items()

@@ -146,8 +146,10 @@ def measure(windows=tuple(SNAPSHOTS), *, region=REGION, used=True):
     if region:
         QLocale.setDefault(QLocale(region))
     bind_runner_slots()
+    screen = app.primaryScreen()
+    area = screen.availableGeometry()
     report = dict(platform=app.platformName(), region=QLocale().name(), scale=os.environ.get("QT_SCALE_FACTOR", "1"),
-                  windows={})
+                  screen=[area.width(), area.height()], device_pixel_ratio=screen.devicePixelRatio(), windows={})
     with TemporaryDirectory() as directory:
         window = used_application(Path(directory)) if used else None
         try:

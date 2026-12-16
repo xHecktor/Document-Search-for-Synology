@@ -41,17 +41,37 @@ def run_probe(scale, windows, directory):
     return json.loads(report.read_text(encoding="utf-8"))
 
 
+# The snapshot windows are up to 1400 x 850 logical pixels. On a smaller logical screen (the runner has
+# 1024 x 768 physical pixels, so 819 x 614 at 125 %) Qt shrinks them to the screen: parts lie outside the
+# window and wrapped texts change. Those results say nothing about the computer of the findings.
+LARGE_SCREEN = (1400, 900)
+
+
+def _summary(geometry):
+    """How many clipped texts share the same measurement, with one example each."""
+    groups = {}
+    for key, value in geometry.items():
+        shape = (value["branch"], value["height"], value["needed_height"], value["font_height"],
+                 value.get("font_height_exact"), value.get("size_hint_height"))
+        entry = groups.setdefault(shape, dict(count=0, example=key, geometry=value))
+        entry["count"] += 1
+    return list(groups.values())
+
+
 def findings(report):
     """Differences, pseudo defects with their geometry and task errors, per window."""
+    large = all(have >= need for have, need in zip(report["screen"], LARGE_SCREEN))
     result = {}
     for name, window in report["windows"].items():
         found = {}
-        if window["textvergleich"]:
+        if window["textvergleich"] and large:
             found["textvergleich"] = window["textvergleich"]
-        if window["sprachpruefung"]:
-            clipped = window["sprachpruefung"].get("abgeschnitten_ohne_tooltip", [])
-            found["sprachpruefung"] = dict(window["sprachpruefung"], text_geometrie={
-                key: window["text_geometrie"].get(key) for key in clipped[:12]})
+        defects = {key: value for key, value in window["sprachpruefung"].items()
+                   if large or key != "ausserhalb"}
+        if defects:
+            clipped = defects.get("abgeschnitten_ohne_tooltip", [])
+            found["sprachpruefung"] = dict(defects, text_geometrie=_summary(
+                {key: window["text_geometrie"][key] for key in clipped if key in window["text_geometrie"]}))
         for key in ("ausnahmen", "oberflaechenfehler"):
             if window[key]:
                 found[key] = [{field: value for field, value in error.items() if field != "traceback"}
@@ -72,6 +92,7 @@ class DesktopSnapshotTests(unittest.TestCase):
                     report = run_probe(scale, windows, directory)
                     found = findings(report)
                     print(json.dumps(dict(platform=report["platform"], region=report["region"], scale=scale,
+                                          screen=report["screen"], ratio=report["device_pixel_ratio"],
                                           findings=found), ensure_ascii=False, indent=1), flush=True)
                     self.assertEqual(report["platform"], "windows")
                     self.assertEqual(found, {})

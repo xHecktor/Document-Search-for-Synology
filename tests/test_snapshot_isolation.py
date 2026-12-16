@@ -283,7 +283,8 @@ class FrameTests(unittest.TestCase):
 
 
 # The second half runs in tests/test_snapshot_isolation_2.py.
-FIRST_HALF = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "filterleiste", "pdfpruefung")
+FIRST_HALF = ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "filterleiste", "pdfpruefung",
+              "suchbedingungen")
 SECOND_HALF = tuple(window for window in SNAPSHOTS if window not in FIRST_HALF)
 
 
