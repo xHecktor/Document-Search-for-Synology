@@ -128,6 +128,16 @@ def _file_guard(guard):
             setattr(owner, name, value)
 
 
+def _library_folders():
+    import PySide6
+    import shiboken6
+
+    folders = [Path(PySide6.__file__).parent, Path(shiboken6.__file__).parent]
+    for prefix in dict.fromkeys((sys.prefix, sys.base_prefix, sys.exec_prefix)):
+        folders.extend((Path(prefix), Path(prefix) / "DLLs", Path(prefix) / "Library" / "bin"))
+    return [str(folder) for folder in dict.fromkeys(folders) if folder.is_dir()]
+
+
 @contextmanager
 def _environment(root):
     names = (*PROFILE_VARIABLES, *PROGRAM_VARIABLES, "PATH")
@@ -142,6 +152,9 @@ def _environment(root):
     try:
         for name, folder in folders.items():
             os.environ[name] = str(folder)
+        # Qt loads plugins such as the SVG icon engine later and finds their libraries through PATH
+        # (Windows); the folders of Python and Qt hold no external programs.
+        os.environ["PATH"] = os.pathsep.join((str(folders["PATH"]), *_library_folders()))
         yield
     finally:
         for name, value in saved.items():
