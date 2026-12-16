@@ -281,6 +281,8 @@ def _search_load():
         saved = search_load._CURRENT
     search_load.begin = begin
     try:
+        # Requests of the snapshot before its first search start must not count for the running search.
+        begin()
         yield
     finally:
         search_load.begin = original

@@ -190,7 +190,8 @@ class SnapshotIsolationCase(unittest.TestCase):
                 self.assertEqual((events.written, events.new_errors), ([], []))
                 self.assertEqual(tasks.errors, {})
             with self.subTest("the profile is not written"):
-                self.assertEqual(sorted(profile.rglob("diagnostics.log*")), logs)
+                written = sorted(profile.rglob("diagnostics.log*"))
+                self.assertEqual(written, logs, [path.read_text(encoding="utf-8")[-2000:] for path in written])
 
 class SnapshotIsolationTests(SnapshotIsolationCase):
     def test_the_used_application_reports_task_errors_to_the_runner(self):
@@ -257,6 +258,9 @@ class FrameTests(unittest.TestCase):
             with _region(REGION):
                 with isolated():
                     self.assertEqual(QLocale().toString(1.02, "f", 2), "1.02")
+                    self.assertIsNot(search_load.current(), running)
+                    with search_load.request("Seite"):
+                        pass
                     inside = Task(-91, "synthetic_check", lambda cancelled: None)
                     snapshot = search_load.begin()
                     with search_load.request("Seite", snapshot):
@@ -268,6 +272,7 @@ class FrameTests(unittest.TestCase):
             self.assertEqual([task.identifier for task in announced], [-92])
             self.assertEqual((inside.observed, outside.observed), (False, True))
             self.assertIs(search_load.current(), running)
+            self.assertEqual(running.kinds["Seite"][0], 1)
             self.assertTrue(snapshot.closed)
             self.assertFalse(running.closed)
             self.assertEqual([event for event in events if event.get("event") == "suchlast"], [])
