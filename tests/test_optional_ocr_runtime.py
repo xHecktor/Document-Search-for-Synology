@@ -88,7 +88,7 @@ class OcrRuntimeTests(unittest.TestCase):
         thread=threading.Thread(target=writer);thread.start();self.assertTrue(ready.wait(1))
         try:
             result=process_pdf('synthetic-unread-file','synthetic-target',self.config,self.tools,self.event)
-            self.assertEqual(result.status,'skipped');self.assertIn('aktualisiert',result.message)
+            self.assertEqual(result.status,'skipped');self.assertIn('being updated',result.message)
             self.assertEqual(probe(self.config,self.event).status,'busy')
         finally:release.set();thread.join(2)
 

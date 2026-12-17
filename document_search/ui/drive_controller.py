@@ -12,7 +12,8 @@ from .workers import Task
 from .results_model import SECTION_ROLE
 
 
-UNIVERSAL_1600 = '(Code 1600)'
+# Compared with the casefolded error text: "(Code 1600)" in German, "(code 1600)" in English.
+UNIVERSAL_1600 = '(code 1600)'
 
 
 
@@ -255,7 +256,7 @@ class DriveController(QObject):
         photos_status = getattr(getattr(w, '_search_progress', None), 'photos_status', '')
         universal = view.universal_state if view.universal_applicable else ''
         error = getattr(getattr(w, '_search_progress', None), 'universal_error', '')
-        if universal and UNIVERSAL_1600 in error:
+        if universal and UNIVERSAL_1600 in str(error).casefold():
             # Teil N4: vorübergehender Fehler der Universal Search, Wiederholen über „Erneut versuchen“.
             universal = DriveControllerTexts.tr("Universal Search reported error 1600")
         statuses = {'universal': universal,
@@ -266,7 +267,7 @@ class DriveController(QObject):
         drive_title = DriveControllerTexts.tr("Synology Drive") if query.labels else DriveControllerTexts.tr("Shared with me")
         from .result_sections import section_visible
         open_sections = set()
-        if universal and (view.universal_open or UNIVERSAL_1600 in error):
+        if universal and (view.universal_open or UNIVERSAL_1600 in str(error).casefold()):
             open_sections.add("universal")
         if self.enabled and self.available is not False and section_visible(0, self.outcome):
             open_sections.add("drive")

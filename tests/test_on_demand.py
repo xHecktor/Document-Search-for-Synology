@@ -160,8 +160,8 @@ class OnDemandTests(unittest.TestCase):
         self.assertTrue(all(process.poll() is not None for process in processes))
 
     def test_missing_and_denied_reads_have_no_private_exception_text(self):
-        for error, message in ((FileNotFoundError("private filename"), "nicht gefunden"),
-                               (PermissionError("private filename"), "Berechtigung"),
+        for error, message in ((FileNotFoundError("private filename"), "not found"),
+                               (PermissionError("private filename"), "permission"),
                                (OSError("private filename"), "Synology Drive")):
             with patch("builtins.open", side_effect=error):
                 with self.assertRaises(ConfigurationError) as caught:

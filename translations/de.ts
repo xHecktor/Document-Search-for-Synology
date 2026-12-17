@@ -17137,6 +17137,18 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <source>Invalid download length.</source>
         <translation>Ungültige Download-Längenangabe.</translation>
     </message>
+    <message>
+        <source>Timeout of the DSM request (timeout: %1 seconds).</source>
+        <translation>Zeitüberschreitung bei der DSM-Abfrage (Timeout: %1 Sekunden).</translation>
+    </message>
+    <message>
+        <source>The TLS certificate or the secure DSM connection is invalid.</source>
+        <translation>Das TLS-Zertifikat oder die sichere DSM-Verbindung ist ungültig.</translation>
+    </message>
+    <message>
+        <source>The DSM connection was interrupted or could not be established.</source>
+        <translation>Die DSM-Verbindung wurde unterbrochen oder konnte nicht hergestellt werden.</translation>
+    </message>
 </context>
 <context>
     <name>ViewTexts</name>
@@ -21253,6 +21265,14 @@ Installiert am %3</translation>
         <source>Windows could not select the file in the folder.</source>
         <translation>Windows konnte die Datei im Ordner nicht markieren.</translation>
     </message>
+    <message>
+        <source>No local mapping for this share. Assign the NAS share to a Windows folder under Settings → Storage locations.</source>
+        <translation>Für diese Freigabe fehlt eine lokale Zuordnung. Unter Einstellungen → Speicherorte die NAS-Freigabe einem Windows-Ordner zuordnen.</translation>
+    </message>
+    <message>
+        <source>No local mapping for the share “%1”. Assign the NAS share to a Windows folder under Settings → Storage locations.</source>
+        <translation>Für die Freigabe „%1“ fehlt eine lokale Zuordnung. Unter Einstellungen → Speicherorte die NAS-Freigabe einem Windows-Ordner zuordnen.</translation>
+    </message>
 </context>
 <context>
     <name>WindowsFilesTexts</name>
@@ -21947,6 +21967,14 @@ Installiert am %3</translation>
     <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>Die Desktop-Verknüpfung konnte nicht erstellt werden.</translation>
+    </message>
+    <message>
+        <source>The update restart could not be started.</source>
+        <translation>Der Update-Neustart konnte nicht gestartet werden.</translation>
+    </message>
+    <message>
+        <source>The restart could not be started.</source>
+        <translation>Der Neustart konnte nicht gestartet werden.</translation>
     </message>
 </context>
 <context>

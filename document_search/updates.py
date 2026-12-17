@@ -183,7 +183,8 @@ def restart_for_update(root=ROOT, *, settings_path=None, update=True, applicatio
     try:
         console_process.popen(args, cwd=root, **options, purpose='application_restart')
     except OSError:
-        message = "Der Update-Neustart konnte nicht gestartet werden." if update else "Der Neustart konnte nicht gestartet werden."
+        message = (lambda: UpdatesTexts.tr("The update restart could not be started.")) if update else (
+            lambda: UpdatesTexts.tr("The restart could not be started."))
         raise SearchError(message) from None
 
 

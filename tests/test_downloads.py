@@ -73,7 +73,7 @@ class DownloadTests(unittest.TestCase):
         self.transport.code=None
         with self.assertRaises(ConfigurationError):self.api.download('/Freigabe/A.txt',self.root/'A.txt',max_bytes=1)
         self.transport.failure=TransportError('Serverfehler',status=502)
-        with self.assertRaisesRegex(TransportError,'gerade nicht liefern'):
+        with self.assertRaisesRegex(TransportError,'right now'):
             self.api.download('/Freigabe/A.txt',self.root/'A.txt',max_bytes=100)
         self.assertEqual(sum(c['method']=='download' for c in self.transport.calls),2)
         self.assertFalse((self.root/'A.txt').exists())

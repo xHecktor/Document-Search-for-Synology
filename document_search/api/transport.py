@@ -729,9 +729,11 @@ class HttpsTransport:
             timeout_seconds=timeout,
         )
         message = {
-            "timeout": f"Zeitüberschreitung bei der DSM-Abfrage (Timeout: {timeout:g} Sekunden).",
-            "tls": "Das TLS-Zertifikat oder die sichere DSM-Verbindung ist ungültig.",
-            "network": "Die DSM-Verbindung wurde unterbrochen oder konnte nicht hergestellt werden.",
+            #: %1: timeout in seconds
+            "timeout": deferred(lambda: TransportTexts.tr("Timeout of the DSM request (timeout: %1 seconds)."),
+                                format(timeout, "g")),
+            "tls": lambda: TransportTexts.tr("The TLS certificate or the secure DSM connection is invalid."),
+            "network": lambda: TransportTexts.tr("The DSM connection was interrupted or could not be established."),
         }[kind]
         raise TransportError(message, retryable=kind != "tls", kind=kind) from None
 

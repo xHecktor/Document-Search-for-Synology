@@ -332,5 +332,12 @@
   "document_search/updates:create_desktop_shortcut #2": "Zuerst start.cmd ausführen, um die Python-Umgebung einzurichten.",
   "document_search/updates:create_desktop_shortcut #3": "Die Desktop-Verknüpfung konnte nicht erstellt werden.",
   "document_search/updates:create_desktop_shortcut #4": "Desktop-Verknüpfung nicht erstellt. Eine vorhandene gleichnamige Verknüpfung entfernen oder Desktop-Schreibrechte prüfen.",
-  "document_search/windows_setup:run_elevated": "Installation: Zeitlimit erreicht; das Windows-Setup gegebenenfalls in seinem Fenster beenden."
+  "document_search/windows_setup:run_elevated": "Installation: Zeitlimit erreicht; das Windows-Setup gegebenenfalls in seinem Fenster beenden.",
+  "document_search/api/transport:HttpsTransport._connection_failure": "Zeitüberschreitung bei der DSM-Abfrage (Timeout: 7 Sekunden).",
+  "document_search/api/transport:HttpsTransport._connection_failure #2": "Das TLS-Zertifikat oder die sichere DSM-Verbindung ist ungültig.",
+  "document_search/api/transport:HttpsTransport._connection_failure #3": "Die DSM-Verbindung wurde unterbrochen oder konnte nicht hergestellt werden.",
+  "document_search/updates:restart_for_update": "Der Update-Neustart konnte nicht gestartet werden.",
+  "document_search/updates:restart_for_update #2": "Der Neustart konnte nicht gestartet werden.",
+  "document_search/drive/paths:missing_mapping_text": "Für diese Freigabe fehlt eine lokale Zuordnung. Unter Einstellungen → Speicherorte die NAS-Freigabe einem Windows-Ordner zuordnen.",
+  "document_search/drive/paths:missing_mapping_text #2": "Für die Freigabe „Muster Rechnung.pdf“ fehlt eine lokale Zuordnung. Unter Einstellungen → Speicherorte die NAS-Freigabe einem Windows-Ordner zuordnen."
 }

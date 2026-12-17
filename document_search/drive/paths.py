@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import PureWindowsPath
 
-from ..errors import ConfigurationError
+from ..errors import ConfigurationError, deferred
 from .metadata import ONLINE_ATTRIBUTES, FILE_ATTRIBUTE_PINNED, FILE_ATTRIBUTE_UNPINNED, metadata_realpath
 from PySide6.QtCore import QObject
 
@@ -106,11 +106,15 @@ class ResolvedPath:
 
 
 def missing_mapping_text(share_path):
-    """Hinweis, wenn eine NAS-Freigabe keinem Windows-Ordner zugeordnet ist (Auftrag 44 K3)."""
+    """Message when a NAS share has no Windows folder (task 44 K3); translated when it is shown."""
     parts = [part for part in str(share_path).replace("\\", "/").split("/") if part]
-    share = f"die Freigabe „{parts[0]}“" if parts else "diese Freigabe"
-    return (f"Für {share} fehlt eine lokale Zuordnung. Unter Einstellungen → Speicherorte die "
-            "NAS-Freigabe einem Windows-Ordner zuordnen.")
+    if not parts:
+        return lambda: PathsTexts.tr(
+            "No local mapping for this share. Assign the NAS share to a Windows folder under Settings → Storage locations.")
+    #: %1: name of the NAS share
+    return deferred(lambda: PathsTexts.tr(
+        "No local mapping for the share “%1”. Assign the NAS share to a Windows folder under Settings → Storage locations."),
+        parts[0])
 
 
 class PathResolver:

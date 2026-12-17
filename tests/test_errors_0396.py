@@ -47,7 +47,7 @@ class ErrorCorrectionsTests(unittest.TestCase):
         with self.assertRaisesRegex(ConfigurationError,'Administratorrechte abgelehnt, Ghostscript wurde nicht installiert.'):
             run_elevated(['ghostscript-w64.exe'],threading.Event(),api=SetupApi(error))
         api=SetupApi()
-        with patch('document_search.windows_setup.time.monotonic',side_effect=[0,2]),self.assertRaisesRegex(ConfigurationError,'Zeitlimit'):
+        with patch('document_search.windows_setup.time.monotonic',side_effect=[0,2]),self.assertRaisesRegex(ConfigurationError,'time limit'):
             run_elevated(['setup.exe'],threading.Event(),timeout=1,api=api)
         self.assertEqual(api.closed,[123])
 
