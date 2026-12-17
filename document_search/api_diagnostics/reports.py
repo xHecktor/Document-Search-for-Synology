@@ -16,6 +16,7 @@ from pathlib import Path
 from .. import __version__
 from ..errors import ConfigurationError
 from .privacy import clean, schema
+from .values import CONFIRMED, CONTRADICTORY, UNKNOWN_VERSION
 
 VERSION = 1
 MAX_BYTES = 2 * 1024 * 1024
@@ -46,11 +47,11 @@ RESULT_REASONS = set(FILTER_REASONS) | REASONS | {"paired_metadata_identity", "c
 LIMITATIONS = {"bounded_samples", "native_syntax_not_confirmed", "no_live_nas_test", "legacy_scope",
                "unknown_methods_blocked", "response_not_observed", "identity_tokens_per_run", "schema_truncated"}
 IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_:-]{0,119}\Z")
-VERSION_TEXT = re.compile(r"(?:unbekannt|\d[\d.\-+]{0,48}(?: (?:Update|update|Beta|beta|RC|rc) ?\d{0,4})?)\Z")
+VERSION_TEXT = re.compile(r"(?:" + UNKNOWN_VERSION + r"|\d[\d.\-+]{0,48}(?: (?:Update|update|Beta|beta|RC|rc) ?\d{0,4})?)\Z")
 
 
 def safe_version(value):
-    return value if isinstance(value, str) and VERSION_TEXT.fullmatch(value) else "unbekannt"
+    return value if isinstance(value, str) and VERSION_TEXT.fullmatch(value) else UNKNOWN_VERSION
 
 
 def application(report):
@@ -119,10 +120,10 @@ def side_evidence(value):
 
 def new_report(*, application_name="universal_search", check_type="catalog_cases", tool="nas-probe", scope=None):
     if application_name not in APPLICATIONS or check_type not in KINDS:
-        raise ConfigurationError("Unbekannte Berichtsanwendung oder Prüfart.")
+        raise ConfigurationError("Unknown report application or check type.")
     return dict(diagnostic_schema_version=VERSION, id=uuid.uuid4().hex, timestamp=time.time(),
                 application_version=__version__, tool=tool, tool_version=__version__ if tool == "developer-tools" else "1.0.0", application=application_name, check_type=check_type,
-                dsm_version="unbekannt", package_version="unbekannt", status=NOT_TESTED, request_count=0,
+                dsm_version=UNKNOWN_VERSION, package_version=UNKNOWN_VERSION, status=NOT_TESTED, request_count=0,
                 elapsed_seconds=0, stop_reason=None, error_codes=[], limitations=["bounded_samples"], results=[], scope=scope)
 
 
@@ -192,7 +193,7 @@ def public_report(report):
             status=(state(positive, negative) if row.get("selected") and (row.get("attempted") or row.get("positive") or row.get("negative")) else NOT_TESTED), duration_ms=row.get("duration_ms", 0),
             api_error=next((d.get("api_error") for d in (row.get("positive") or {}, row.get("negative") or {})
                             if type(d.get("api_error")) is int), None),
-            native_syntax=row.get("native_syntax") == "Bestätigt",
+            native_syntax=row.get("native_syntax") == CONFIRMED,
             reason=reason if reason in RESULT_REASONS else "incomplete_pair",
             evidence=evidence,
             criteria=clean(row.get("criteria", {}))))
@@ -214,8 +215,8 @@ def public_report(report):
             identifier = "auxiliary-" + str(index)
         existing.add(identifier)
         reason = row.get("reason")
-        output["results"].append(dict(id=identifier, status={"Bestätigt":"confirmed", "Widersprüchlich":"contradicted"}.get(row.get("status"), "incomplete"),
-            reason=reason if reason in RESULT_REASONS else "paired_metadata_identity" if row.get("status") == "Bestätigt" else "contradictory_metadata_identity" if row.get("status") == "Widersprüchlich" else "incomplete_pair",
+        output["results"].append(dict(id=identifier, status={CONFIRMED:"confirmed", CONTRADICTORY:"contradicted"}.get(row.get("status"), "incomplete"),
+            reason=reason if reason in RESULT_REASONS else "paired_metadata_identity" if row.get("status") == CONFIRMED else "contradictory_metadata_identity" if row.get("status") == CONTRADICTORY else "incomplete_pair",
             evidence={side:side_evidence(row[side]) for side in EVIDENCE_SIDES if isinstance(row.get(side),dict)} or {"positive":side_evidence(row)}))
     for name in ("pagination", "pagination_controls"):
         if name in report:
@@ -266,7 +267,7 @@ def write_report(report, path, kind="json"):
     else:
         text = json.dumps(value, ensure_ascii=False, indent=2)
         if kind == "html":
-            text = '<!doctype html><meta charset="utf-8"><title>Prüfbericht</title><pre>' + html.escape(text) + "</pre>"
+            text = '<!doctype html><meta charset="utf-8"><title>Check report</title><pre>' + html.escape(text) + "</pre>"
         temporary = path.with_name(path.name + ".tmp")
         temporary.write_text(text, encoding="utf-8")
         temporary.replace(path)
@@ -304,7 +305,7 @@ def validate_report(value):
     try:
         return _validate_report(value)
     except (TypeError, KeyError, ValueError, OverflowError, RecursionError):
-        raise ConfigurationError("Prüfbericht enthält ungültige Daten; kein Import.") from None
+        raise ConfigurationError("Check report contains invalid data; no import.") from None
 
 
 def _validate_report(value):
@@ -312,24 +313,24 @@ def _validate_report(value):
     from ..search.criteria import FIELDS, operators_for
     from .privacy import API_NAME
     if not isinstance(value, dict) or not ROOT_KEYS <= set(value) or set(value) - (ROOT_KEYS | OPTIONAL_ROOT_KEYS) or type(value["diagnostic_schema_version"]) is not int or value["diagnostic_schema_version"] != VERSION:
-        raise ConfigurationError("Berichtsschema unbekannt oder Felder nicht zugelassen.")
+        raise ConfigurationError("Report schema unknown or fields not allowed.")
     if value["application"] not in APPLICATIONS or value["check_type"] not in KINDS or value["status"] not in STATES or value["stop_reason"] not in REASONS:
-        raise ConfigurationError("Berichtstyp oder Prüfstatus ungültig.")
+        raise ConfigurationError("Report type or check status invalid.")
     if not isinstance(value["id"], str) or not re.fullmatch(r"[a-f0-9]{32}", value["id"]):
-        raise ConfigurationError("Berichtskennung ungültig.")
+        raise ConfigurationError("Report ID invalid.")
     for name in ("application_version", "dsm_version", "package_version", "tool_version"):
         if not isinstance(value[name], str) or not VERSION_TEXT.fullmatch(value[name]):
-            raise ConfigurationError("Versionsangabe ungültig.")
+            raise ConfigurationError("Version invalid.")
     if not isinstance(value["tool"], str) or value["tool"] not in {"nas-probe", "developer-tools", "native-browser-audit", "drive-observer"}:
-        raise ConfigurationError("Werkzeugkennung ungültig.")
+        raise ConfigurationError("Tool ID invalid.")
     if value["scope"] is not None and (not isinstance(value["scope"], str) or not re.fullmatch(r"[a-f0-9]{64}", value["scope"])):
-        raise ConfigurationError("Berichtsumfang ungültig.")
+        raise ConfigurationError("Report scope invalid.")
     if not _number(value["timestamp"], time.time()+86400) or type(value["request_count"]) is not int or not 0 <= value["request_count"] <= 100000 or not _number(value["elapsed_seconds"], 86400):
-        raise ConfigurationError("Berichtszähler ungültig.")
+        raise ConfigurationError("Report counters invalid.")
     if not isinstance(value["limitations"], list) or any(v not in LIMITATIONS for v in value["limitations"]) or not isinstance(value["error_codes"], list) or len(value["error_codes"]) > 1000 or any(type(v) is not int or not 0 <= v <= 999999 for v in value["error_codes"]):
-        raise ConfigurationError("Berichtsnachweise ungültig.")
+        raise ConfigurationError("Report evidence invalid.")
     if not isinstance(value["results"], list) or len(value["results"]) > 2000:
-        raise ConfigurationError("Zu viele Prüfergebnisse.")
+        raise ConfigurationError("Too many check results.")
     if "reference_evidence" in value:
         reference = value["reference_evidence"]
         if (not isinstance(reference,dict) or set(reference) - {"matrix_files", "identified_files", "complete", "metadata_availability"}
@@ -337,45 +338,45 @@ def _validate_report(value):
             or ("complete" in reference and type(reference["complete"]) is not bool)
             or not isinstance(reference.get("metadata_availability",{}),dict)
             or any(field not in FIELDS or type(n) is not int or not 0 <= n <= 100 for field,n in reference.get("metadata_availability",{}).items())):
-            raise ConfigurationError("Ungültige Referenzpaketnachweise.")
+            raise ConfigurationError("Invalid reference package evidence.")
     if "running" in value and type(value["running"]) is not bool:
-        raise ConfigurationError("Ungültiger Laufzustand.")
+        raise ConfigurationError("Invalid run state.")
     for name in ("pagination", "pagination_controls"):
         if name in value and (not isinstance(value[name], list) or len(value[name]) > 200 or any(not isinstance(row, dict) or pagination_evidence(row) != row for row in value[name])):
-            raise ConfigurationError("Ungültige Paginierungsnachweise.")
+            raise ConfigurationError("Invalid pagination evidence.")
     if "run_evidence" in value and (not isinstance(value["run_evidence"], dict) or set(value["run_evidence"]) - (RUN_COUNTERS | RUN_FLAGS) or any(not (type(n) is bool if k in RUN_FLAGS else _number(n, 10**9)) for k,n in value["run_evidence"].items())):
-        raise ConfigurationError("Ungültige Laufkennzahlen.")
+        raise ConfigurationError("Invalid run figures.")
     result = copy.deepcopy(value)
     seen = set()
     for row in result["results"]:
         if not isinstance(row, dict) or set(row) - RESULT_KEYS or not {"id", "status"} <= row.keys() or not isinstance(row["id"], str) or not IDENTIFIER.fullmatch(row["id"]) or row["id"] in seen or row["status"] not in STATES:
-            raise ConfigurationError("Prüfergebnis ungültig oder doppelt.")
+            raise ConfigurationError("Check result invalid or duplicate.")
         seen.add(row["id"])
         if "field" in row and row["field"] not in FIELDS or "operator" in row and row["operator"] not in operators_for(row.get("field")):
-            raise ConfigurationError("Unbekanntes Prüffeld oder Operator.")
+            raise ConfigurationError("Unknown check field or operator.")
         for side in ("positive", "negative", "native_syntax", "selected", "attempted", "reused"):
             if side in row and row[side] is not None and type(row[side]) is not bool:
-                raise ConfigurationError("Gegenprobe ungültig.")
+                raise ConfigurationError("Counter-check invalid.")
         if "duration_ms" in row and not _number(row["duration_ms"], 86400000) or "identity_count" in row and (type(row["identity_count"]) is not int or not 0 <= row["identity_count"] <= 100000):
-            raise ConfigurationError("Ergebniszähler ungültig.")
+            raise ConfigurationError("Result counter invalid.")
         if row.get("api_error") is not None and (type(row["api_error"]) is not int or not 0 <= row["api_error"] <= 999999):
-            raise ConfigurationError("API-Fehlercode ungültig.")
+            raise ConfigurationError("API error code invalid.")
         if "api" in row and (not isinstance(row["api"], str) or not API_NAME.fullmatch(row["api"])) or "method" in row and (not isinstance(row["method"], str) or not re.fullmatch(r"[A-Za-z_]{1,40}", row["method"])):
-            raise ConfigurationError("API-Bezeichnung ungültig.")
+            raise ConfigurationError("API name invalid.")
         for key in ("parameter_schema", "response_schema"):
             if key in row and not _schema_safe(row[key]):
-                raise ConfigurationError("Antwortschema ungültig.")
+                raise ConfigurationError("Response schema invalid.")
         if "criteria" in row:
             row["criteria"] = clean(row["criteria"])
         if "reason" in row and row["reason"] not in RESULT_REASONS:
             raise ConfigurationError("Unbekannter Ergebnisgrund.")
         if "evidence" in row:
             if not isinstance(row["evidence"], dict) or set(row["evidence"]) - EVIDENCE_SIDES or any(not isinstance(val, dict) or side_evidence(val) != val for val in row["evidence"].values()):
-                raise ConfigurationError("Nicht freigegebene Nachweisfelder.")
+                raise ConfigurationError("Evidence fields not allowed.")
         if "explanation" in row and (not isinstance(row["explanation"], str) or row["explanation"] != explain_result(row)):
-            raise ConfigurationError("Nicht freigegebener Erklärungstext.")
+            raise ConfigurationError("Explanation text not allowed.")
     if len(json.dumps(result, ensure_ascii=False).encode()) > MAX_BYTES:
-        raise ConfigurationError("Bericht größer als 2 MiB.")
+        raise ConfigurationError("Report larger than 2 MiB.")
     return result
 
 
@@ -384,34 +385,34 @@ def load_report(path):
         with Path(path).open("rb") as stream:
             raw = stream.read(MAX_BYTES+1)
         if len(raw) > MAX_BYTES:
-            raise ConfigurationError("Bericht größer als 2 MiB.")
+            raise ConfigurationError("Report larger than 2 MiB.")
         return validate_report(json.loads(raw.decode("utf-8-sig")))
     except (ValueError, UnicodeError, TypeError, KeyError, RecursionError):
-        raise ConfigurationError("Bericht beschädigt oder ungültig; keine Daten importiert.") from None
+        raise ConfigurationError("Report damaged or invalid; no data imported.") from None
 
 
 
 def explain_result(row):
     """Human explanation from the same closed, value-free export evidence."""
-    states = {"confirmed":"Bestätigt", "contradicted":"Widersprüchlich", "incomplete":"Nicht überprüfbar", "not_tested":"Nicht geprüft"}
-    parts = [FILTER_REASONS.get(row.get("reason"), states.get(row.get("status"), "Nicht überprüfbar"))]
-    for side, label in (("positive", "Positivprobe"), ("negative", "Gegenprobe")):
+    states = {"confirmed":"Confirmed", "contradicted":"Contradictory", "incomplete":"Not verifiable", "not_tested":"Not tested"}
+    parts = [FILTER_REASONS.get(row.get("reason"), states.get(row.get("status"), "Not verifiable"))]
+    for side, label in (("positive", "Positive check"), ("negative", "Counter-check")):
         evidence = row.get("evidence", {}).get(side, {})
         if not evidence:
             continue
-        text = label + (" nicht vollständig" if evidence.get("response_complete") is False else "")
+        text = label + (" not complete" if evidence.get("response_complete") is False else "")
         values = []
-        for key, title in (("hits", "Treffer geliefert"), ("total", "technische Gesamtzahl"), ("native_file_count", "natives Zählergebnis"), ("pages", "Seiten")):
+        for key, title in (("hits", "hits returned"), ("total", "technical total"), ("native_file_count", "native count result"), ("pages", "pages")):
             if key in evidence:
                 values.append(f"{title}: {evidence[key]}")
         if values:
             text += ": " + ", ".join(values) + "."
         if evidence.get("observed_end") is False:
-            text += " Das Ende der Trefferliste wurde nicht nachgewiesen."
+            text += " The end of the hit list was not proven."
         if evidence.get("totals_changed"):
-            text += " Die technische Gesamtzahl hat sich zwischen den Seiten geändert."
+            text += " The technical total changed between pages."
         if evidence.get("reason"):
-            text += " Grund: " + FILTER_REASONS.get(evidence["reason"], evidence["reason"]) + "."
+            text += " Reason: " + FILTER_REASONS.get(evidence["reason"], evidence["reason"]) + "."
         parts.append(text)
     return "\n".join(parts)
 

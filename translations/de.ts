@@ -16103,6 +16103,124 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <source>Update available</source>
         <translation>Update verfügbar</translation>
     </message>
+    <message>
+        <source>only for</source>
+        <comment>disabled hint</comment>
+        <translation>nur für</translation>
+    </message>
+    <message>
+        <source>missing</source>
+        <comment>disabled hint</comment>
+        <translation>fehlt</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <comment>disabled hint</comment>
+        <translation>nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>first</source>
+        <comment>disabled hint</comment>
+        <translation>zuerst</translation>
+    </message>
+    <message>
+        <source>not confirmed</source>
+        <comment>disabled hint</comment>
+        <translation>nicht bestätigt</translation>
+    </message>
+    <message>
+        <source>running</source>
+        <comment>disabled hint</comment>
+        <translation>läuft</translation>
+    </message>
+    <message>
+        <source>no </source>
+        <comment>disabled hint</comment>
+        <translation>keine </translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <comment>button</comment>
+        <translation>Suchen</translation>
+    </message>
+    <message>
+        <source>Update search</source>
+        <comment>button</comment>
+        <translation>Suche aktualisieren</translation>
+    </message>
+    <message>
+        <source>Enter a search term or a matching positive filter.</source>
+        <translation>Suchbegriff oder einen passenden positiven Filter eingeben.</translation>
+    </message>
+    <message>
+        <source>A function-checked Ghostscript is needed.</source>
+        <translation>Funktionsgeprüftes Ghostscript wird benötigt.</translation>
+    </message>
+    <message>
+        <source>process</source>
+        <comment>button word</comment>
+        <translation>verarbeiten</translation>
+    </message>
+    <message>
+        <source>start</source>
+        <comment>button word</comment>
+        <translation>starten</translation>
+    </message>
+    <message>
+        <source>First mark locally available PDFs for OCR.</source>
+        <translation>Zuerst lokal verfügbare PDFs für OCR markieren.</translation>
+    </message>
+    <message>
+        <source>update</source>
+        <comment>button word</comment>
+        <translation>aktualisieren</translation>
+    </message>
+    <message>
+        <source>No confirmed update available, or a job is running.</source>
+        <translation>Kein bestätigtes Update verfügbar oder ein Auftrag läuft.</translation>
+    </message>
+    <message>
+        <source>cancel</source>
+        <comment>button word</comment>
+        <translation>abbrechen</translation>
+    </message>
+    <message>
+        <source>No job that can be cancelled is running.</source>
+        <translation>Es läuft kein abbrechbarer Auftrag.</translation>
+    </message>
+    <message>
+        <source>stay signed in</source>
+        <comment>button word</comment>
+        <translation>angemeldet bleiben</translation>
+    </message>
+    <message>
+        <source>keep alive</source>
+        <comment>button word</comment>
+        <translation>aufrechterhalten</translation>
+    </message>
+    <message>
+        <source>Not proven yet. Measure it under Diagnosis and development.</source>
+        <translation>Noch nicht nachgewiesen. Unter Diagnose und Entwicklung messen.</translation>
+    </message>
+    <message>
+        <source>First select a matching entry or end the running job.</source>
+        <translation>Zuerst einen passenden Eintrag auswählen oder den laufenden Auftrag beenden.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <comment>button</comment>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Process marked PDFs with OCR …</source>
+        <comment>button</comment>
+        <translation>Markierte PDFs mit OCR verarbeiten …</translation>
+    </message>
+    <message>
+        <source>Apply …</source>
+        <comment>button</comment>
+        <translation>Übernehmen …</translation>
+    </message>
 </context>
 <context>
     <name>ToolMenuTexts</name>

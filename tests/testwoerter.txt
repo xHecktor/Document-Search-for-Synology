@@ -148,6 +148,7 @@ additions
 addmetamethod
 addresse
 adj
+administrator
 administratorrechte
 administratorrechten
 adobe

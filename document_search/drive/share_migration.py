@@ -19,6 +19,6 @@ def share_target(prefix,remote):
     """The first NAS path component names the share; retain every subfolder."""
     from .windows_shares import share_root
     root=share_root(remote)
-    if not root:raise ValueError('UNC-Freigabe fehlt')
+    if not root:raise ValueError("UNC share missing")
     parts=prefix.strip('/').split('/')
     return root+('\\'+'\\'.join(parts[1:]) if len(parts)>1 else '')

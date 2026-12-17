@@ -86,7 +86,7 @@ def run_elevated(command, event, *, timeout=600, api=None):
     info.nShow = 1  # SW_SHOWNORMAL
     try:
         handle = api.launch(info)
-        if not handle: raise OSError('Kein Prozesshandle vom Windows-Setup.')
+        if not handle: raise OSError("No process handle from the Windows setup.")
     except OSError as error:
         raise start_failure(error, ghostscript='ghostscript' in str(command[0]).casefold()) from None
     try:

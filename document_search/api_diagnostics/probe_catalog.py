@@ -41,43 +41,43 @@ def json_schema():
 
 def _keys(value, required):
     if not isinstance(value, dict) or set(value) != set(required):
-        raise ConfigurationError("Prüfkatalog enthält fehlende oder unbekannte Felder.")
+        raise ConfigurationError("Probe catalog contains missing or unknown fields.")
 
 
 def validate_catalog(value):
     _keys(value, {"schema_version", "application", "capability", "budget", "cases"})
     if type(value["schema_version"]) is not int or value["schema_version"] != 1:
-        raise ConfigurationError("Prüfkatalog-Version nicht unterstützt.")
+        raise ConfigurationError("Probe catalog version not supported.")
     if value["application"] != "universal_search" or value["capability"] != CAPABILITY:
-        raise ConfigurationError("Diese Anwendung oder API-Fähigkeit ist nicht freigegeben.")
+        raise ConfigurationError("This application or API capability is not allowed.")
     _keys(value["budget"], {"requests", "seconds"})
     for key, maximum in (("requests", 1000), ("seconds", 1800)):
         if type(value["budget"][key]) is not int or not 1 <= value["budget"][key] <= maximum:
-            raise ConfigurationError("Prüfkatalog-Budget außerhalb der zulässigen Grenzen.")
+            raise ConfigurationError("Probe catalog budget outside the allowed limits.")
     cases = value["cases"]
     if not isinstance(cases, list) or not 1 <= len(cases) <= MAX_CASES:
-        raise ConfigurationError("Ein Prüfkatalog benötigt 1 bis 100 Prüffälle.")
+        raise ConfigurationError("A probe catalog needs 1 to 100 probe cases.")
     ids = set()
     for case in cases:
         _keys(case, {"id", "description", "test_type", "field", "positive", "negative", "expected", "reference", "estimated_requests", "experimental"})
         if not isinstance(case["id"], str) or not IDENTIFIER.fullmatch(case["id"]) or case["id"] in ids:
-            raise ConfigurationError("Prüf-ID ungültig oder doppelt.")
+            raise ConfigurationError("Probe ID invalid or duplicate.")
         ids.add(case["id"])
         if not isinstance(case["description"], str) or not 1 <= len(case["description"]) <= 240 or any(ord(c) < 32 for c in case["description"]):
-            raise ConfigurationError("Prüfbeschreibung ungültig.")
+            raise ConfigurationError("Probe description invalid.")
         if case["test_type"] != "metadata_pair" or case["reference"] != "known_returned_metadata":
-            raise ConfigurationError("Prüftyp oder Referenztyp nicht unterstützt.")
+            raise ConfigurationError("Probe type or reference type not supported.")
         if not isinstance(case["field"], str) or case["field"] not in FIELDS:
-            raise ConfigurationError("NAS-Feld nicht freigegeben.")
+            raise ConfigurationError("NAS field not allowed.")
         if type(case["experimental"]) is not bool or type(case["estimated_requests"]) is not int or case["estimated_requests"] != 4:
-            raise ConfigurationError("Experimentkennzeichnung oder Anfrageabschätzung ungültig.")
+            raise ConfigurationError("Experiment marker or request estimate invalid.")
         if case["expected"] != {"positive": "includes_known_witness", "negative": "excludes_known_witness"}:
-            raise ConfigurationError("Erwartete Wirkung nicht unterstützt.")
+            raise ConfigurationError("Expected effect not supported.")
         for side in ("positive", "negative"):
             condition = case[side]
             _keys(condition, {"operator", "value", "end"})
             if not isinstance(condition["operator"], str) or condition["operator"] not in TEST_MATRIX[case["field"]]:
-                raise ConfigurationError("Operator für dieses Feld nicht unterstützt.")
+                raise ConfigurationError("Operator not supported for this field.")
             encode(dict(condition, field=case["field"]))
     return copy.deepcopy(value)
 
@@ -87,18 +87,18 @@ def load_catalog(path):
         with Path(path).open("rb") as stream:
             raw = stream.read(MAX_BYTES+1)
         if len(raw) > MAX_BYTES:
-            raise ConfigurationError("Prüfkatalog größer als 256 KiB.")
+            raise ConfigurationError("Probe catalog larger than 256 KiB.")
         # Duplicate object keys must not shadow an earlier security declaration.
         def unique(pairs):
             result = {}
             for key, val in pairs:
                 if key in result:
-                    raise ConfigurationError("Doppeltes JSON-Feld im Prüfkatalog.")
+                    raise ConfigurationError("Duplicate JSON field in the probe catalog.")
                 result[key] = val
             return result
         return validate_catalog(json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique))
     except (ValueError, UnicodeError, TypeError, RecursionError):
-        raise ConfigurationError("Prüfkatalog ungültig; keine Ausführung.") from None
+        raise ConfigurationError("Probe catalog invalid; nothing run.") from None
 
 
 def summary(catalog):

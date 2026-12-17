@@ -92,7 +92,7 @@ class SavedSearches:
                     filters.keyword(entry["keyword"])
             if changed:
                 if self.path.read_bytes() != original:
-                    raise OSError('Die gespeicherten Suchen wurden während der Übernahme geändert.')
+                    raise OSError("The saved searches were changed during the takeover.")
                 try:
                     backup_expression_file(self.path, original)
                 except OSError:

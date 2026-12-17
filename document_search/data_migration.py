@@ -13,12 +13,12 @@ from .data_paths import data_root
 def local_path(path):
     path=Path(path).absolute()
     if str(path).startswith(('\\\\','//')):
-        raise OSError('Übernahme benötigt einen lokalen Ordner.')
+        raise OSError("Takeover needs a local folder.")
     for part in (path,*path.parents):
         if not part.exists() and not part.is_symlink():continue
         info=part.lstat()
         if stat.S_ISLNK(info.st_mode) or getattr(info,'st_file_attributes',0)&(0x400|0x1000|0x40000|0x400000):
-            raise OSError('Verknüpfungen und Platzhalter werden nicht übernommen.')
+            raise OSError("Links and placeholders are not taken over.")
     return path
 
 
@@ -36,7 +36,7 @@ def snapshot(root):
     for base,folders,files in os.walk(root,followlinks=False):
         for name in sorted(folders+files):
             path=local_path(Path(base)/name)
-            if len(result)>=100000:raise OSError('Zu viele Dateien für die automatische Übernahme.')
+            if len(result)>=100000:raise OSError("Too many files for the automatic takeover.")
             if path.is_dir():result[path.relative_to(root).as_posix()]=None
             elif path.is_file():result[path.relative_to(root).as_posix()]=(path.stat().st_size,digest(path))
             else:raise OSError('Unbekannter Dateityp im alten Arbeitsordner.')
@@ -47,13 +47,13 @@ def copy_verified(source,target):
     """Never overwrite a different target; on failure the old folder stays intact."""
     source,target=local_path(source),local_path(target)
     if not source.exists():return None
-    if not source.is_dir():raise OSError('Der alte Arbeitsordner ist kein Ordner.')
+    if not source.is_dir():raise OSError("The old working folder is not a folder.")
     before=snapshot(source)
     existing=snapshot(target) if target.exists() else {}
     for name,value in before.items():
         if name in existing and existing[name]!=value:
-            raise OSError('Arbeitsordner enthalten unterschiedliche gleichnamige Dateien. '
-                          'Der alte Ordner bleibt unverändert; beide Ordner manuell prüfen.')
+            raise OSError('The working folders contain different files with the same name. '
+                          'The old folder stays unchanged; check both folders manually.')
     target.mkdir(parents=True,exist_ok=True)
     for name,value in before.items():
         destination=local_path(target/name)
@@ -69,7 +69,7 @@ def copy_verified(source,target):
             shutil.copystat(source/name,destination,follow_symlinks=False)
     copied=snapshot(target)
     if any(copied.get(name)!=value for name,value in before.items()) or snapshot(source)!=before:
-        raise OSError('Übernahme konnte nicht bestätigt werden. Der alte Ordner bleibt erhalten.')
+        raise OSError("Takeover could not be confirmed. The old folder is kept.")
     old=source.with_name(source.name+'_alt-'+date.today().isoformat())
     suffix=1
     while old.exists():

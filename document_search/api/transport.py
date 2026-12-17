@@ -250,7 +250,7 @@ def _sliced(sock, call, watch):
         try:
             while True:
                 if watch.aborted:
-                    raise ConnectionAbortedError('Anfrage abgebrochen')
+                    raise ConnectionAbortedError("Request cancelled")
                 rest = None if deadline is None else deadline - perf_counter()
                 if rest is not None and rest <= 0:
                     raise socket.timeout('timed out')

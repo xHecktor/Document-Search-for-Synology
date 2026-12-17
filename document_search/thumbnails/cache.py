@@ -91,7 +91,7 @@ class ThumbnailCache:
         if not self.ready:
             self.root.mkdir(parents=True,exist_ok=True)
             if self.root.is_symlink():
-                raise OSError('Miniaturordner ist eine Verknüpfung')
+                raise OSError("Thumbnail folder is a link")
             protect_directory(self.root)
             self.ready = True
             self.trim()
@@ -107,7 +107,7 @@ class ThumbnailCache:
         with self.lock:
             folder = self.root / identifier
             if self.root.is_symlink() or folder.is_symlink():
-                raise OSError('Miniaturordner ist eine Verknüpfung')
+                raise OSError("Thumbnail folder is a link")
             if folder.is_dir():
                 shutil.rmtree(folder)
             self.removed_accounts.add(identifier)
@@ -155,7 +155,7 @@ class ThumbnailCache:
                 return
             path = self.path(key)
             if path.parent.is_symlink():
-                raise OSError('Miniaturordner ist eine Verknüpfung')
+                raise OSError("Thumbnail folder is a link")
             path.parent.mkdir(exist_ok=True)
             fd,name = tempfile.mkstemp(prefix='.miniatur-',dir=path.parent)
             try:

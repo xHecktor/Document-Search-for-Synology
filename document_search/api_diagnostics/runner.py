@@ -21,21 +21,22 @@ from ..search.criteria import FIELDS, encode
 from .catalog import (ALLOWED, DOCUMENTED_TESTED, EXPERIMENTALLY_CONFIRMED, METHOD_FAILED, NOT_SUPPORTED,
                       methods)
 from .privacy import API_NAME, CGI_PATH
+from .values import UNKNOWN_VERSION
 from .transport import ObservedTransport
 
 BASIC = {
-    "dns": "DNS-Auflösung",
+    "dns": "DNS resolution",
     "catalog": "API-Katalog / Auth-Versionen",
     "versions": "DSM-/Paketversion",
     "session": "Aktuelle SID / Neustart-Wiederverwendung",
-    "device": "Gespeicherte Gerätevertrauen (keine Registrierung)",
-    "keyword": "Schlüsselwort / Ergebnis-Metadaten",
-    "indicate": "Native Trefferzählung / technischer Search-Zähler",
-    "name": "Nur Dateiname",
-    "content": "Nur Dokumentinhalt",
+    "device": "Saved device trust (no registration)",
+    "keyword": "Keyword / result metadata",
+    "indicate": "Native hit count / technical Search counter",
+    "name": "File name only",
+    "content": "Document content only",
     "files": "Dateien statt Ordnern",
     "syntax": "AND / OR / NOT",
-    "exclusion": "Textausschlüsse",
+    "exclusion": "Text exclusions",
     "phrase": "Exakte Phrase",
     "wildcard": "Platzhalter",
     "combined": "Kombinierte Suchfilter",
@@ -43,10 +44,10 @@ BASIC = {
     "shares": "FileStation-Freigaben",
     "directory": "Benutzer / Gruppen",
     "folders": "Indizierte Ordner",
-    "metadata": "Zusätzliche Datei-Metadaten",
+    "metadata": "Additional file metadata",
     "highlight": "Highlight / Fundstellen",
     "thumbnail": "Bildvorschau / Thumbnail",
-    "index_status": "Suchindexstatus (nur katalogisieren)",
+    "index_status": "Search index status (catalog only)",
     "pagination": "Paginierung (separater, begrenzter Lasttest)",
     "pagination_deep": "Tiefen-Paginierung (separater Lasttest)",
 }
@@ -64,14 +65,14 @@ FULL = tuple(key for key in TESTS if key not in {"pagination", "pagination_deep"
 
 def version_text(value, depth=0):
     if depth > 3:
-        return "unbekannt"
+        return UNKNOWN_VERSION
     if isinstance(value, str) and re.fullmatch(r"[0-9][0-9A-Za-z. _+-]{0,60}", value):
         return value
     if isinstance(value, dict):
         for key in ("version_string", "version", "productversion"):
             if isinstance(value.get(key), (str, dict)):
                 candidate = version_text(value[key], depth + 1)
-                if candidate != "unbekannt":
+                if candidate != UNKNOWN_VERSION:
                     return candidate
         parts = [
             str(value[k])
@@ -80,7 +81,7 @@ def version_text(value, depth=0):
         ]
         if parts:
             return ".".join(parts)
-    return "unbekannt"
+    return UNKNOWN_VERSION
 
 
 class DiagnosticRunner:
@@ -101,7 +102,7 @@ class DiagnosticRunner:
             or not 1 <= request_budget <= 1000
             or not 1 <= seconds <= 1800
         ):
-            raise ConfigurationError("Diagnosebudget ungültig.")
+            raise ConfigurationError("Invalid diagnosis budget.")
         self.service, self.cancelled = service, cancelled
         self.keyword = keyword.strip()[:1024]
         self.progress = progress or (lambda *args: None)
@@ -139,8 +140,8 @@ class DiagnosticRunner:
             "scope": hashlib.sha256(
                 (service.config.dsm_url + "\0" + service.config.username).encode()
             ).hexdigest(),
-            "dsm_version": "unbekannt",
-            "package_version": "unbekannt",
+            "dsm_version": UNKNOWN_VERSION,
+            "package_version": UNKNOWN_VERSION,
             "catalog": {},
             "methods": methods(),
             "tests": [],
@@ -160,13 +161,13 @@ class DiagnosticRunner:
     def call(self, api, method, values=None):
         spec = ALLOWED.get((api, method))
         if spec is None:
-            raise ConfigurationError("Methode ist nicht lesend freigegeben.")
+            raise ConfigurationError("Method not allowed for reading.")
         info = self.catalog.get(api)
         if info is None:
-            raise ConfigurationError("API nicht im aktuellen Katalog verfügbar.")
+            raise ConfigurationError("API not available in the current catalog.")
         version = spec.version or info["maxVersion"]
         if not info["minVersion"] <= version <= info["maxVersion"]:
-            raise ConfigurationError("Benötigte API-Version nicht unterstützt.")
+            raise ConfigurationError("Required API version not supported.")
         values = values or {}
         parameters = {
             k: (
@@ -189,7 +190,7 @@ class DiagnosticRunner:
         )
         if len(data) > 10000:
             raise ConfigurationError(
-                "API-Katalog zu groß; kein vollständiger Nachweis."
+                "API catalog too large; no complete evidence."
             )
         for name, info in data.items():
             if not API_NAME.fullmatch(name) or not isinstance(info, dict):
@@ -216,11 +217,11 @@ class DiagnosticRunner:
                 "requestFormat": (
                     info.get("requestFormat")
                     if info.get("requestFormat") in ("JSON", "FORM")
-                    else "unbekannt"
+                    else UNKNOWN_VERSION
                 ),
                 "available": True,
-                "authentication": "ungeprüft",
-                "permission": "ungeprüft",
+                "authentication": "unchecked",
+                "permission": "unchecked",
             }
         # Only same-origin validated CGI paths; no arbitrary URL or redirect.
         if hasattr(self.wire.inner, "base_url"):
@@ -237,7 +238,7 @@ class DiagnosticRunner:
         )
         return (
             "passed",
-            "Katalog erfasst. API.Info meldet keine Methoden oder Parameter.",
+            "Catalog recorded. API.Info reports no methods or parameters.",
         )
 
     def search(
@@ -253,7 +254,7 @@ class DiagnosticRunner:
     ):
         if not self.keyword and not criteria:
             raise ConfigurationError(
-                "Für Suchprüfungen einen bekannten Suchbegriff eingeben."
+                "Enter a known search term for search checks."
             )
         page = self.client.search(
             self.keyword,
@@ -287,7 +288,7 @@ class DiagnosticRunner:
         if row is None:
             return (
                 "inconclusive",
-                "Nicht aussagekräftig geprüft: keine geeigneten Basismetadaten.",
+                "Not checked conclusively: no suitable base metadata.",
             )
         value = row[name]
         if isinstance(value, list):
@@ -365,7 +366,7 @@ class DiagnosticRunner:
         except (ValueError, TypeError, OverflowError, OSError, SearchError):
             return (
                 "inconclusive",
-                "Basismetadaten passen nicht zu den bekannten Einheiten/Datentypen.",
+                "Base metadata do not match the known units or data types.",
             )
         pos_page, pos = self.search(criteria=[encoded_positive])
         neg_page, neg = self.search(criteria=[encoded_negative])
@@ -373,29 +374,29 @@ class DiagnosticRunner:
             if any(name not in hit for hit in pos + neg):
                 return (
                     "inconclusive",
-                    "Antwortmetadaten fehlen; success=true belegt keine Filterwirkung.",
+                    "Response metadata missing; success=true does not prove a filter effect.",
                 )
             if any(not pos_match(hit[name]) for hit in pos) or any(
                 not neg_match(hit[name]) for hit in neg
             ):
                 return (
                     "failed",
-                    "Zurückgelieferte Metadaten widersprechen der übertragenen Suchfilter.",
+                    "Returned metadata contradict the transmitted search filter.",
                 )
         except (ValueError, TypeError, OverflowError):
             return (
                 "inconclusive",
-                "Antwort enthält nicht vergleichbare Metadateneinheiten.",
+                "Response contains metadata units that cannot be compared.",
             )
         identity = lambda hit: (hit.get("SYNOMDPath"), hit.get("SYNOMDSharePath"))
         valid_identity = lambda hit: any(isinstance(hit.get(key), str) and hit[key].startswith("/") for key in ("SYNOMDPath", "SYNOMDSharePath"))
         if not valid_identity(row) or any(not valid_identity(hit) for hit in neg):
-            return "inconclusive", "Belastbare Referenz- oder Gegenprobenidentität fehlt."
+            return "inconclusive", "Reliable reference or counter-check identity missing."
         witnessed = any(identity(h) == identity(row) for h in pos)
         if any(identity(h) == identity(row) for h in neg):
             return (
                 "failed",
-                "Der bekannte positive Treffer wurde trotz ausschließender Gegenbedingung geliefert.",
+                "The known positive hit was returned despite an excluding counter-condition.",
             )
         if (
             not witnessed
@@ -409,11 +410,11 @@ class DiagnosticRunner:
         ):
             return (
                 "inconclusive",
-                "Bekannter positiver Treffer oder fehlerfreie Vergleichsbasis fehlt.",
+                "Known positive hit or error-free comparison base missing.",
             )
         return (
             "passed",
-            "Positiver Treffer und ausschließender Gegenversuch anhand gelieferter Metadaten stichprobenartig bestätigt; keine Vollständigkeitsgarantie.",
+            "Positive hit and excluding counter-attempt confirmed by sample from returned metadata; no completeness guarantee.",
         )
 
     def validate_filters(
@@ -496,16 +497,16 @@ class DiagnosticRunner:
         if any(row["has_error"] or row["unavailable"] for row in observations):
             return (
                 "inconclusive",
-                "DSM meldete Teilergebnisse; keine Vollständigkeit behauptet.",
+                "DSM reported partial results; no completeness claimed.",
             )
         if any(row["empty_before_reported_end"] for row in observations):
             return (
                 "observed",
-                "Leere Schlussgruppe bei abweichender DSM-Gesamtzahl beobachtet; Originalzahl unverändert gespeichert.",
+                "Empty final group observed with a different DSM total; original number saved unchanged.",
             )
         return (
             "observed",
-            "Begrenzte Seiten-/Offset-/Query-Kontext-Vergleiche durchgeführt; kein allgemeiner Vollständigkeitsnachweis.",
+            "Bounded page, offset and query context comparisons done; no general proof of completeness.",
         )
 
     def pagination_deep(self):
@@ -514,7 +515,7 @@ class DiagnosticRunner:
         self.report["pagination_deep_summary"] = dict(
             first_short_page=None,
             first_empty_page=None,
-            completeness="unbestätigt",
+            completeness="unconfirmed",
             maximum_offset=1600,
         )
         summary = self.report["pagination_deep_summary"]
@@ -561,7 +562,7 @@ class DiagnosticRunner:
                 break
         return (
             "observed",
-            "Begrenzte Tiefenprüfung abgeschlossen; Gesamtzahl unverändert, Vollständigkeit nicht behauptet.",
+            "Bounded depth check finished; total unchanged, completeness not claimed.",
         )
 
     def test(self, key):
@@ -574,10 +575,10 @@ class DiagnosticRunner:
             return (
                 (
                     "passed",
-                    "Lokale Namensauflösung erfolgreich; Adressen werden nicht gespeichert.",
+                    "Local name resolution successful; addresses are not saved.",
                 )
                 if addresses
-                else ("failed", "Keine lokale DNS-Antwort.")
+                else ("failed", "No local DNS response.")
             )
         if key == "versions":
             # Either permission may be denied independently of the other.
@@ -610,22 +611,22 @@ class DiagnosticRunner:
                             )
             return (
                 "observed",
-                "Versionen nur aus lesbaren Feldern übernommen; unbekannte Angaben bleiben unbekannt.",
+                "Versions taken only from readable fields; unknown values stay unknown.",
             )
         if key == "session":
             self.call("SYNO.FileStation.List", "list_share", {"offset": 0, "limit": 1})
             return (
                 "passed",
-                "Gespeicherte SID wird vom bekannten lesenden FileStation-Aufruf akzeptiert; keine garantierte Ablaufzeit.",
+                "Saved SID is accepted by the known reading FileStation call; no guaranteed expiry time.",
             )
         if key == "device":
             self.report["last_explicit_authentication"] = (
                 self.service.sessions().last_auth_result
             )
             return "observed", (
-                "Gerätevertrauen vorhanden; Gültigkeit erfordert separate bestätigte Anmeldung."
+                "Device trust present; validity needs a separate confirmed sign-in."
                 if self.service.vault().device()
-                else "Keine Gerätevertrauen gespeichert."
+                else "No device trust saved."
             )
         if key.startswith("field:"):
             return self.field(key[6:])
@@ -641,18 +642,18 @@ class DiagnosticRunner:
             }[key]()
             return (
                 "passed",
-                "Bekannter lesender API-Aufruf erfolgreich; keine weitergehenden Rechte abgeleitet.",
+                "Known reading API call successful; no further permissions derived.",
             )
         if key == "index_status":
             return (
                 "inconclusive",
-                "Keine belegte lesende Statusmethode in der Positivliste; gemeldete API-Namen allein sind kein Nachweis.",
+                "No proven reading status method in the allow list; reported API names alone are no evidence.",
             )
         page, raw = self.baseline()
         if not raw:
             return (
                 "inconclusive",
-                "Keine geeigneten Suchtreffer für positive und negative Vergleichsfälle.",
+                "No suitable search hits for positive and negative comparison cases.",
             )
         if key == "indicate":
             from ..api.client import INDICATE_API
@@ -660,7 +661,7 @@ class DiagnosticRunner:
             if INDICATE_API not in self.catalog:
                 return (
                     "inconclusive",
-                    "Indicate nicht im aktuellen API-Katalog verfügbar.",
+                    "Indicate not available in the current API catalog.",
                 )
             counts = self.client.indicate(self.keyword)
             self.report["native_counts"] = dict(
@@ -670,18 +671,18 @@ class DiagnosticRunner:
             )
             return (
                 "observed",
-                "Native Kategorien und technischer Search.total getrennt erfasst; keine Vollständigkeit aus dem Zähler abgeleitet.",
+                "Native categories and technical Search.total recorded separately; no completeness derived from the counter.",
             )
         if key == "keyword":
             return (
                 "observed",
-                "Schlüsselwortsuche und Antwortschema erfasst; Trefferinhalt nicht automatisch verifiziert.",
+                "Keyword search and response schema recorded; hit content not verified automatically.",
             )
         if key == "name":
             original = self.keyword
             witness = next((h for h in page.hits if not h.is_dir and h.name), None)
             if witness is None:
-                return "inconclusive", "Kein Dateiname als positiver Zeuge."
+                return "inconclusive", "No file name as positive witness."
             from ..search.query import literal
 
             try:
@@ -698,36 +699,36 @@ class DiagnosticRunner:
             if negative.hits:
                 return (
                     "failed",
-                    "Widersprüchliche Dateinamenbedingung lieferte Treffer.",
+                    "Contradicting file name condition returned hits.",
                 )
             if any(h.name.casefold() != witness.name.casefold() for h in positive.hits):
                 return (
                     "inconclusive",
-                    "Dateinamen können tokenisiert werden; exakte Semantik nicht belegt.",
+                    "File names can be tokenized; exact semantics not proven.",
                 )
             if negative.total != 0 or negative.server_has_error or negative.unavailable_count:
-                return "inconclusive", "Leere Gegenprobe ohne Vollständigkeitsnachweis."
+                return "inconclusive", "Empty counter-check without proof of completeness."
             found = any(h.share_path == witness.share_path for h in positive.hits)
             return (
                 (
                     "passed",
-                    "Bekannter Dateiname wiedergefunden; widersprüchlicher Gegenversuch leer.",
+                    "Known file name found again; contradicting counter-attempt empty.",
                 )
                 if found
                 else (
                     "inconclusive",
-                    "Bekannter Dateinamenzeuge fehlt in begrenzter Stichprobe.",
+                    "Known file name witness missing in bounded sample.",
                 )
             )
         if key == "content":
             found, _ = self.search(mode="content")
             witness = next((h for h in found.hits if h.doc_id and not h.is_dir), None)
             if witness is None:
-                return "inconclusive", "Kein Inhaltszeuge für Highlight-Gegenprüfung."
+                return "inconclusive", "No content witness for the highlight counter-check."
             fragments = self.client.highlight(witness, self.keyword)
             return (
                 "observed",
-                "Inhaltssuche und Highlight-Antwort erfasst; ohne unabhängig bekannten Dokumentinhalt kein Wirksamkeitsnachweis.",
+                "Content search and highlight response recorded; without independently known document content no proof of effect.",
             )
         if key == "files":
             result, _ = self.search(criteria=[{"field": "SYNOMDIsDir", "value": "n"}])
@@ -735,9 +736,9 @@ class DiagnosticRunner:
                 ("failed", "Ordner trotz Dateibedingung geliefert.")
                 if any(h.is_dir for h in result.hits)
                 else (
-                    ("passed", "Stichprobe enthält nur Dateien.")
+                    ("passed", "Sample contains only files.")
                     if result.hits
-                    else ("inconclusive", "Keine positive Datei-Stichprobe.")
+                    else ("inconclusive", "No positive file sample.")
                 )
             )
         if key in ("phrase", "wildcard", "syntax", "exclusion"):
@@ -765,7 +766,7 @@ class DiagnosticRunner:
                 self.keyword = original
             return (
                 "inconclusive",
-                "Syntax akzeptiert oder abgelehnt erfasst; ohne bekannte positive/negative Inhaltszeugen kein semantischer Nachweis.",
+                "Syntax accepted or rejected recorded; without known positive and negative content witnesses no semantic proof.",
             )
         if key == "combined":
             witness = next(
@@ -779,7 +780,7 @@ class DiagnosticRunner:
             if witness is None:
                 return (
                     "inconclusive",
-                    "Kein Datei-/Größen-/Endungszeuge für kombinierte Kriterien.",
+                    "No file, size or extension witness for combined criteria.",
                 )
             conditions = [
                 {"field": "SYNOMDIsDir", "value": "n"},
@@ -812,18 +813,18 @@ class DiagnosticRunner:
             ):
                 return (
                     "failed",
-                    "Kombinierte Kriterien oder widersprüchlicher Gegenversuch wurden nicht eingehalten.",
+                    "Combined criteria or contradicting counter-attempt were not met.",
                 )
             if negative.total != 0 or negative.server_has_error or negative.unavailable_count:
-                return "inconclusive", "Leere kombinierte Gegenprobe ohne Vollständigkeitsnachweis."
+                return "inconclusive", "Empty combined counter-check without proof of completeness."
             if not any(h.share_path == witness.share_path for h in positive.hits):
                 return (
                     "inconclusive",
-                    "Bekannter positiver Zeuge fehlt in begrenzter kombinierter Abfrage.",
+                    "Known positive witness missing in bounded combined query.",
                 )
             return (
                 "passed",
-                "Datei, Byte-Größe und Endung gemeinsam anhand Metadaten bestätigt; widersprüchlicher Gegenversuch leer.",
+                "File, byte size and extension confirmed together from metadata; contradicting counter-attempt empty.",
             )
         if key == "sort":
             a, _ = self.search(sort_direction="asc")
@@ -838,14 +839,14 @@ class DiagnosticRunner:
             ):
                 return (
                     "inconclusive",
-                    "Keine vergleichbaren variierenden Relevanzwerte für Sortiernachweis.",
+                    "No comparable varying relevance values for proof of sorting.",
                 )
             ok = scores_a == sorted(scores_a) and scores_b == sorted(
                 scores_b, reverse=True
             )
             return (
                 "passed" if ok else "failed",
-                "Sortierung anhand der gelieferten numerischen Relevanzwerte verglichen.",
+                "Sorting compared by the returned numeric relevance values.",
             )
         hit = page.hits[0]
         if key == "metadata":
@@ -865,12 +866,12 @@ class DiagnosticRunner:
             if not hit:
                 return (
                     "inconclusive",
-                    "Kein lesbarer Dokumenttreffer mit physischem Pfad und doc_id.",
+                    "No readable document hit with physical path and doc_id.",
                 )
             fragments = self.client.highlight(hit, self.keyword)
             return (
                 "observed",
-                "Highlight-Antwort gelesen; Inhalt wird nicht gespeichert.",
+                "Highlight response read; content is not saved.",
             )
         if key == "thumbnail":
             hit = next(
@@ -883,21 +884,21 @@ class DiagnosticRunner:
                 None,
             )
             if not hit:
-                return "inconclusive", "Kein Bildtreffer als Vorschau-Testfall."
+                return "inconclusive", "No image hit as preview test case."
             from ..preview.reader import image_preview
 
             image_preview(self.client.thumbnail(hit), self.cancelled)
             self.wire.records[-1]["binary_validated"] = True
             return (
                 "observed",
-                "Thumbnail als Bild decodiert; Bilddaten werden nicht gespeichert.",
+                "Thumbnail decoded as image; image data are not saved.",
             )
-        return "inconclusive", "Keine freigegebene Prüfung."
+        return "inconclusive", "No allowed check."
 
     def run(self, selected):
         selected = tuple(dict.fromkeys(selected))
         if any(key not in TESTS for key in selected):
-            raise ConfigurationError("Unbekannte Diagnose-Test-ID.")
+            raise ConfigurationError("Unknown diagnosis test ID.")
         if "pagination_deep" in selected:
             self.report["pagination_deep"] = []
         if "pagination" in selected:
@@ -921,28 +922,28 @@ class DiagnosticRunner:
                     break
                 status, message = (
                     "inconclusive",
-                    "Paginierung abgebrochen; bisherige Beobachtungen bleiben erhalten, Vollständigkeit nicht bestätigt.",
+                    "Pagination cancelled; observations so far are kept, completeness not confirmed.",
                 )
             except SessionExpired:
                 self.wire.stop_reason = "session_expired"
                 status, message = (
                     "failed",
-                    "DSM hat die Sitzung abgelehnt; keine Anmeldung durch Diagnose ausgelöst.",
+                    "DSM rejected the session; no sign-in triggered by the diagnosis.",
                 )
             except ApiError as error:
                 status, message = (
                     "failed",
-                    f"DSM-Fehlercode {error.code}; keine Wirkung behauptet.",
+                    f"DSM error code {error.code}; no effect claimed.",
                 )
             except SearchError:
                 status, message = (
                     "inconclusive",
-                    "Voraussetzung fehlt, Budget erreicht oder API nicht verfügbar; keine Wirkung behauptet.",
+                    "Precondition missing, budget reached or API not available; no effect claimed.",
                 )
             except (OSError, ValueError, TypeError, KeyError, IndexError):
                 status, message = (
                     "inconclusive",
-                    "Antwort oder lokaler Testfall nicht vergleichbar; keine Wirkung behauptet.",
+                    "Response or local test case not comparable; no effect claimed.",
                 )
             records = self.wire.records[before:]
             self.report["tests"].append(
@@ -973,9 +974,9 @@ class DiagnosticRunner:
                     record.get("dsm_success") is not None or accepted
                 ):
                     info["authentication"] = (
-                        "mit SID geprüft (Quelle siehe Methodenkatalog)"
+                        "checked with SID (source: see method catalog)"
                         if record.get("authenticated_request")
-                        else "ohne SID geprüft"
+                        else "checked without SID"
                     )
                     info["permission"] = (
                         "allowed"

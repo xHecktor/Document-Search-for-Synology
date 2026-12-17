@@ -143,11 +143,11 @@ def wait_for_exit(pid):
         if handle:
             try:
                 if kernel.WaitForSingleObject(handle, 120000) != 0:
-                    raise RuntimeError("Das laufende Programm wurde nicht beendet.")
+                    raise RuntimeError("The running program was not ended.")
             finally:
                 kernel.CloseHandle(handle)
         elif ctypes.get_last_error() != 87:
-            raise RuntimeError("Das Ende des laufenden Programms konnte nicht geprüft werden.")
+            raise RuntimeError("The end of the running program could not be checked.")
     else:
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
@@ -156,7 +156,7 @@ def wait_for_exit(pid):
             except ProcessLookupError:
                 return
             time.sleep(0.2)
-        raise RuntimeError("Das laufende Programm wurde nicht beendet.")
+        raise RuntimeError("The running program was not ended.")
 
 
 def restart_for_update(root=ROOT, *, settings_path=None, update=True, application_args=()):

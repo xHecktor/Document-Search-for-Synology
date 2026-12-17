@@ -15,7 +15,7 @@ def process_api():
 class WindowsExitTimer:
     def __init__(self):
         if ctypes.sizeof(ctypes.c_void_p) != 8:
-            raise OSError('Der native Schließwächter benötigt 64 Bit.')
+            raise OSError("The native close guard needs 64 bit.")
         kernel = self.kernel = process_api()
         kernel.CreateTimerQueueTimer.argtypes = (
             ctypes.POINTER(wintypes.HANDLE), wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p,

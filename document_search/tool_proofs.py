@@ -14,7 +14,7 @@ from .tool_states import check_value, state_key
 
 def file_stamp(path):
     path=Path(path)
-    if path.is_symlink():raise ValueError('Verknüpfung ist kein Dateinachweis')
+    if path.is_symlink():raise ValueError("A link is no file proof")
     stat=path.stat()
     return str(path.resolve()),stat.st_size,stat.st_mtime_ns
 

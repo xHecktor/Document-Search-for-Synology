@@ -131,7 +131,7 @@ class PhotosApi:
     def request(self, space, suffix, method, parameters, *, version=2, binary=False):
         api = f'{space}.{suffix}'
         if (api, method) not in PHOTO_READS:
-            raise ValueError('Synology-Photos-Aufruf ist nicht zum Lesen freigegeben.')
+            raise ValueError("Synology Photos call is not allowed for reading.")
         for attempt in range(2):
             self.check_cancelled()
             try:

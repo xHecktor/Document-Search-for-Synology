@@ -29,59 +29,57 @@ from ..search.local_match import metadata, matches
 # Historical validator: new equality complements have independent Spyder
 # evidence, not this legacy pair()/matches() implementation's semantics.
 TEST_MATRIX = {field: tuple(op for op in operators_for(field) if op not in {"is_not", "not_between"}) for field in FIELDS}
-CONFIRMED = "Bestätigt"
-CONFLICT = "Widersprüchlich"
-UNKNOWN = "Nicht überprüfbar"
+from .values import CONFIRMED, CONTRADICTORY as CONFLICT, NOT_CONFIRMED, NOT_VERIFIABLE as UNKNOWN, UNKNOWN_VERSION
 # Result proof without a reference comparison (key of the developer report).
 NOT_VERIFIED = "not_verified"
 REASONS = {
-    "matching_anchor_returned": "Passender positiver Referenztreffer gefunden",
-    "anchor_not_in_bounded_page": "Positiver Referenztreffer in begrenzter Antwort nicht gefunden",
-    "known_anchor_excluded_complete_page": "Referenztreffer bei vollständiger Gegenprobe ausgeschlossen",
-    "negative_page_not_proven_complete": "Gegenprobe nicht nachweislich vollständig",
-    "metadata_or_identity_counterexample": "Gelieferte Metadaten oder Identität widersprechen der Bedingung",
-    "missing_metadata_or_partial_response": "Metadaten fehlen, haben sich geändert oder die Antwort ist unvollständig",
-    "transient_error": "Vorübergehender DSM- oder Netzwerkfehler",
-    "api_or_protocol_error": "API-Fehler oder nicht auswertbare Protokollantwort",
-    "not_started": "Prüfung noch nicht gestartet",
+    "matching_anchor_returned": "Matching positive reference hit found",
+    "anchor_not_in_bounded_page": "Positive reference hit not found in bounded response",
+    "known_anchor_excluded_complete_page": "Reference hit excluded in complete counter-check",
+    "negative_page_not_proven_complete": "Counter-check not provably complete",
+    "metadata_or_identity_counterexample": "Returned metadata or identity contradict the condition",
+    "missing_metadata_or_partial_response": "Metadata missing, changed, or the response is incomplete",
+    "transient_error": "Temporary DSM or network error",
+    "api_or_protocol_error": "API error or protocol response that cannot be evaluated",
+    "not_started": "Check not started yet",
 
-    "no_reference_files_identified": "Keine Referenzdateien eindeutig anhand des NAS-Pfads identifiziert",
-    "reference_identification_error": "Dateizuordnung wegen API-/Verbindungsfehler abgebrochen",
-    "paired_metadata_identity_evidence": "Positiv-/Negativnachweis anhand Metadaten und Identitäten",
+    "no_reference_files_identified": "No reference files clearly identified by NAS path",
+    "reference_identification_error": "File assignment cancelled because of an API or connection error",
+    "paired_metadata_identity_evidence": "Positive and negative evidence from metadata and identities",
     "see_side_evidence": "Siehe Einzelwerte im Nachweis",
-    "no_suitable_known_metadata": "Keine geeigneten vorhandenen Metadaten",
-    "group_deselected": "Testgruppe abgewählt",
-    "no_selected_fields": "Keine Testgruppe ausgewählt",
+    "no_suitable_known_metadata": "No suitable existing metadata",
+    "group_deselected": "Test group deselected",
+    "no_selected_fields": "No test group selected",
     "request_budget": "Anfragelimit erreicht",
     "time_budget": "Zeitlimit erreicht",
-    "cancelled": "Abgebrochen",
+    "cancelled": "Cancelled",
     "paused_repeated_transient_errors": "Pausiert: wiederholte DSM-/Netzwerkfehler",
-    "session_expired": "Sitzung abgelaufen; keine automatische Anmeldung",
-    "no_existing_session": "Keine vorhandene DSM-Sitzung",
-    "baseline_unavailable": "Ausgangssuche nicht lesbar",
+    "session_expired": "Session expired; no automatic sign-in",
+    "no_existing_session": "No existing DSM session",
+    "baseline_unavailable": "Base search not readable",
     "baseline_timeout": "Ausgangssuche ohne Antwort im Zeitlimit",
-    "baseline_partial": "Ausgangssuche unvollständig",
-    "catalog_unavailable": "API-Katalog nicht lesbar",
-    "not_executed": "Nicht ausgeführt",
-    "interrupted_pair": "Prüfpaar unterbrochen",
-    "not_in_open_list": "Nicht in der Liste offener Kombinationen",
-    "or_group_confirmed": "ODER liefert beide Anker, UND keinen",
-    "or_group_anchor_missing": "ODER-Ergebnis vollständig, aber ohne einen Anker",
-    "or_group_and_contains_anchor": "UND-ähnlicher Begriff liefert einen Anker",
-    "or_group_incomplete": "Ergebnis nicht nachweislich vollständig",
-    "no_discriminating_anchor_pair": "Kein Ankerpaar, das nur A oder nur B erfüllt",
-    "or_group_single_condition_failed": "Einzelbedingung liefert ihren Anker schon allein nicht",
-    "matching_anchor_missing_complete_response": "Vollständige Antwort ohne den passenden Anker",
-    "photo_order_numeric": "Grenzwerte trennen numerisch, nicht als Text",
-    "photo_order_text": "Grenzwerte trennen als Text, nicht numerisch",
-    "photo_order_ambiguous": "Kein Ergebnis passt eindeutig zu Zahl oder Text",
-    "no_discriminating_bound": "Kein Grenzwert, an dem Zahl und Text verschieden trennen",
-    "photo_probe_incomplete": "Ergebnis nicht nachweislich vollständig",
-    "category_confirmed": "Kategorie liefert die passende Datei, nicht die fremde",
-    "category_anchor_missing": "Vollständige Antwort ohne die passende Datei",
-    "category_foreign_returned": "Datei außerhalb der Kategorie geliefert",
-    "category_incomplete": "Ergebnis nicht nachweislich vollständig",
-    "no_category_anchor": "Keine Datei dieser Kategorie mit bekannter Endung",
+    "baseline_partial": "Base search incomplete",
+    "catalog_unavailable": "API catalog not readable",
+    "not_executed": "Not run",
+    "interrupted_pair": "Check pair interrupted",
+    "not_in_open_list": "Not in the list of open combinations",
+    "or_group_confirmed": "OR returns both anchors, AND none",
+    "or_group_anchor_missing": "OR result complete but without an anchor",
+    "or_group_and_contains_anchor": "AND-like term returns an anchor",
+    "or_group_incomplete": "Result not provably complete",
+    "no_discriminating_anchor_pair": "No anchor pair that meets only A or only B",
+    "or_group_single_condition_failed": "A single condition does not return its own anchor",
+    "matching_anchor_missing_complete_response": "Complete response without the matching anchor",
+    "photo_order_numeric": "Limits separate numerically, not as text",
+    "photo_order_text": "Limits separate as text, not numerically",
+    "photo_order_ambiguous": "No result clearly matches number or text",
+    "no_discriminating_bound": "No limit where number and text separate differently",
+    "photo_probe_incomplete": "Result not provably complete",
+    "category_confirmed": "Category returns the matching file, not the other one",
+    "category_anchor_missing": "Complete response without the matching file",
+    "category_foreign_returned": "File outside the category returned",
+    "category_incomplete": "Result not provably complete",
+    "no_category_anchor": "No file of this category with a known extension",
 }
 
 # Candidate encodings for "enthält nicht" (1.2.0). A field clause holding only
@@ -277,7 +275,7 @@ class FilterValidator:
         or_groups=False,
     ):
         if type(pagination_pages) is not int or not 1 <= pagination_pages <= 20:
-            raise ConfigurationError("Ungültiges Seitenlimit.")
+            raise ConfigurationError("Invalid page limit.")
         self.mode = "all"
         self.pagination_pages = pagination_pages
         self.query_evidence = {}
@@ -296,9 +294,9 @@ class FilterValidator:
             len(c) != 2 or c[1] not in TEST_MATRIX.get(c[0], ())
             for c in self.combinations
         ):
-            raise ConfigurationError("Unbekannte Feld-/Operator-Kombination.")
+            raise ConfigurationError("Unknown field and operator combination.")
         if type(or_groups) is not bool:
-            raise ConfigurationError("Ungültige ODER-Gruppen-Auswahl.")
+            raise ConfigurationError("Invalid OR group selection.")
         self.or_groups = or_groups
         self.references = tuple(native_references)
         self.native_source_confirmed = native_source_confirmed
@@ -340,7 +338,7 @@ class FilterValidator:
                             negative=None,
                             test_file=None,
                             criteria={},
-                            native_syntax="Nicht bestätigt",
+                            native_syntax=NOT_CONFIRMED,
                             native_evidence={},
                             syntax_status=syntax_evidence(
                                 operators[index], field=field
@@ -544,10 +542,10 @@ class FilterValidator:
 
     def sanitized_clause(self, clause):
         value = clause["value"]
-        marker = "<WERT:" + self.token(value) + ">"
+        marker = "<VALUE:" + self.token(value) + ">"
         if value.startswith("["):
             low, high = value[1:-1].split(" TO ")
-            expression = f"[{'*' if low == '*' else marker+'-VON'} TO {'*' if high == '*' else marker+'-BIS'}]"
+            expression = f"[{'*' if low == '*' else marker+'-FROM'} TO {'*' if high == '*' else marker+'-TO'}]"
         else:
             negation = value.startswith("!") or value.startswith("* && !")
             wildcard = not negation and value.startswith("*") and value.endswith("*")
@@ -577,7 +575,7 @@ class FilterValidator:
                     continue
                 if any(
                     not versions.get(key)
-                    or versions[key] == "unbekannt"
+                    or versions[key] == UNKNOWN_VERSION
                     or ref.reference.get(key) != versions[key]
                     for key in ("dsm_version", "package_version")
                 ):

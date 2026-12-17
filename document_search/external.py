@@ -20,7 +20,7 @@ def install(recorder, permission_source=None):
     global _recorder, _permission_source
     with _lock:
         if _recorder is not None:
-            raise RuntimeError('Ein Öffnungsrekorder ist bereits aktiv.')
+            raise RuntimeError("An open recorder is already active.")
         _recorder = recorder
         _permission_source = permission_source
 

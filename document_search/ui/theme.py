@@ -76,16 +76,16 @@ _JOB_STEPS = {
 }
 # Progress texts of providers that send translated text: German and English words.
 _JOB_WORDS = {
-    'download': ('herunterladen', 'laden:', 'download'),
-    'signature': ('signatur', 'signature'),
-    'install': ('install', 'einrichten', 'deinstall', 'entferne', 'setting up', 'removing'),
-    'function': ('funktionsprüfung', 'release prüfen', 'function check', 'checking the release'),
+    'download': ('download',),
+    'signature': ('signature',),
+    'install': ('install', 'setting up', 'removing'),
+    'function': ('function check', 'checking the release'),
 }
 # Steps whose progress text the program details show in their own row.
 _PROGRESS_KEYS = frozenset({'download_progress', 'checking_signature', 'installing_admin', 'function_check',
                             'synthetic_function_check', 'checking_release'})
-_PROGRESS_WORDS = ('herunterladen', 'signatur', 'installieren', 'funktionsprüfung', 'release prüfen',
-                   'download', 'signature', 'function check', 'checking the release')
+# Fallback for a status without a state key; steps of earlier German releases carry a key.
+_PROGRESS_WORDS = ('download', 'signature', 'function check', 'checking the release')
 
 
 def _job_key(info):
@@ -150,7 +150,8 @@ class ThemeTexts(QObject):
 def language_state(model):
     if getattr(model,'error',''):
         # Older inventories marked an impossible check only by its German text.
-        if getattr(model,'unchecked',False) or model.error.startswith('Prüfung nicht möglich'):
+        from ..tool_states import LEGACY_STATUS
+        if getattr(model,'unchecked',False) or model.error.startswith(LEGACY_STATUS['check_impossible']):
             return 'warning',ThemeTexts.tr("Check not possible")
         return 'error',ThemeTexts.tr("Error")
     if model.ready:return 'ready',ThemeTexts.tr("Ready")
@@ -219,14 +220,23 @@ def disabled_reason(widget):
     text=widget.text() if callable(getattr(widget,'text',None)) else widget.accessibleName()
     text=text.replace('&','').casefold()
     tip=widget.toolTip() if callable(getattr(widget,'toolTip',None)) else ''
-    if any(word in tip.casefold() for word in ('nur für','fehlt','nicht verfügbar','zuerst','nicht bestätigt','läuft','keine ')):return tip
-    if 'suchen'==text or 'suche aktualisieren'==text:return 'Suchbegriff oder einen passenden positiven Filter eingeben.'
-    if 'pdf/a' in text:return 'Funktionsgeprüftes Ghostscript wird benötigt.'
-    if 'ocr' in text and ('verarbeiten' in text or 'starten' in text):return 'Zuerst lokal verfügbare PDFs für OCR markieren.'
-    if 'aktualisieren' in text or 'update' in text:return 'Kein bestätigtes Update verfügbar oder ein Auftrag läuft.'
-    if 'abbrechen' in text:return 'Es läuft kein abbrechbarer Auftrag.'
-    if 'angemeldet bleiben' in text or 'aufrechterhalten' in text:return 'Noch nicht nachgewiesen. Unter Diagnose und Entwicklung messen.'
-    return 'Zuerst einen passenden Eintrag auswählen oder den laufenden Auftrag beenden.'
+    # Captions and hints are compared in the interface language.
+    hints=(ThemeTexts.tr("only for","disabled hint"),ThemeTexts.tr("missing","disabled hint"),
+           ThemeTexts.tr("not available","disabled hint"),ThemeTexts.tr("first","disabled hint"),
+           ThemeTexts.tr("not confirmed","disabled hint"),ThemeTexts.tr("running","disabled hint"),
+           ThemeTexts.tr("no ","disabled hint"))
+    if any(word.casefold() in tip.casefold() for word in hints):return tip
+    def has(*words):return any(word.casefold() in text for word in words)
+    if text in (ThemeTexts.tr("Search","button").casefold(),ThemeTexts.tr("Update search","button").casefold()):
+        return ThemeTexts.tr("Enter a search term or a matching positive filter.")
+    if 'pdf/a' in text:return ThemeTexts.tr("A function-checked Ghostscript is needed.")
+    if 'ocr' in text and has(ThemeTexts.tr("process","button word"),ThemeTexts.tr("start","button word")):
+        return ThemeTexts.tr("First mark locally available PDFs for OCR.")
+    if has(ThemeTexts.tr("update","button word"),'update'):return ThemeTexts.tr("No confirmed update available, or a job is running.")
+    if has(ThemeTexts.tr("cancel","button word")):return ThemeTexts.tr("No job that can be cancelled is running.")
+    if has(ThemeTexts.tr("stay signed in","button word"),ThemeTexts.tr("keep alive","button word")):
+        return ThemeTexts.tr("Not proven yet. Measure it under Diagnosis and development.")
+    return ThemeTexts.tr("First select a matching entry or end the running job.")
 
 
 def set_enabled(widget,enabled,reason=None):
@@ -414,7 +424,8 @@ from .kit import StatusLine as KitStatusLine,Section as KitSection,ButtonRow as 
 
 class StatusDot(KitStatusLine):
     """Compatibility vocabulary; all drawing belongs to the kit StatusLine."""
-    def __init__(self,state='neutral',text='Nicht geprüft',parent=None):super().__init__(state,text,parent=parent)
+    def __init__(self,state='neutral',text=None,parent=None):
+        super().__init__(state,ThemeTexts.tr("Not checked") if text is None else text,parent=parent)
     def setText(self,text):self.set_state(self.property('uiRole') or 'neutral',text)
     def text(self):return self.word.text()+(' · '+self.detail.text() if self.detail.text() else '')
     def clear(self):self.setText('')
@@ -574,7 +585,8 @@ def normalize_primary_buttons(window):
     for button in buttons:
         if button.property('workflowPrimary'):set_property(button,'primary',True)
     requested=[b for b in buttons if not b.property('workflowPrimary') and (b.property('primary') or b.objectName()=='searchButton')]
-    priority=('Speichern','Suchen','Markierte PDFs mit OCR verarbeiten …','Übernehmen …')
+    priority=(ThemeTexts.tr("Save","button"),ThemeTexts.tr("Search","button"),
+              ThemeTexts.tr("Process marked PDFs with OCR …","button"),ThemeTexts.tr("Apply …","button"))
     enabled=[b for b in requested if b.isEnabled()]
     chosen=next((b for title in priority for b in enabled if b.text()==title),enabled[-1] if enabled else None)
     for button in requested:
