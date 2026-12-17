@@ -393,6 +393,7 @@ armed
 armenisch
 around
 arrive
+artifact
 artifex
 artifexsoftware
 arw
@@ -4755,6 +4756,7 @@ sized
 skalierbare
 skalieren
 skipifsilent
+skips
 skizze
 slack
 slides
@@ -5290,6 +5292,7 @@ too
 tooldivider
 tooltips
 topf
+touched
 touchpad
 tounicode
 tpl

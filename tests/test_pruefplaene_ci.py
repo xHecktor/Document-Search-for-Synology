@@ -62,7 +62,7 @@ def run_probe(plan, scale):
                            cwd=ROOT, env=environment, stdout=log, stderr=subprocess.STDOUT,
                            timeout=PROCESS_TIMEOUT_S)
         except subprocess.TimeoutExpired:
-            log.write(f"\nprobe stopped after {PROCESS_TIMEOUT_S} s\n".encode())
+            log.write(b"\n" + f"probe stopped after {PROCESS_TIMEOUT_S} s".encode() + b"\n")
     return folder
 
 
