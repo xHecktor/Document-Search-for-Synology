@@ -96,8 +96,7 @@ jobs:
   testlauf-windows:
     # Testlauf plans without NAS (tests/fixtures/pruefplaene/ci-plaene.txt) on the Windows desktop with the
     # windows platform plugin at the display scales 1, 1.25 and 1.5 (task 48, docs/testlauf.md).
-    # TEMPORARY (task 48, draft): also on draft pull requests to check the job; restored before "Part done".
-    if: true
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     timeout-minutes: 40
     runs-on: windows-latest
     steps:
