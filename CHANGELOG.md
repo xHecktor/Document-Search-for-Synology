@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes are listed here, newest first. Earlier development happened in a private
-repository; its history is not published.
+repository; its history is not published. Changes not yet collected for a release are in `changes/`.
 
 ## 0.46.11 (not released yet)
 
