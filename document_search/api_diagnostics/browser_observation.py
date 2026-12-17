@@ -44,7 +44,7 @@ class BrowserObservation:
         self.approvals = {}
         for approval in approvals:
             if not isinstance(approval, ReviewedRead) or not isinstance(approval.api, str) or not API_NAME.fullmatch(approval.api) or not isinstance(approval.method, str) or not re.fullmatch(r"[A-Za-z_]{1,40}", approval.method) or not isinstance(approval.evidence, str) or not approval.evidence:
-                raise ConfigurationError("Lesefreigabe ohne belegte Semantik abgewiesen.")
+                raise ConfigurationError("Read permission without proven semantics refused.")
             if approval.items_path and (not approval.identity_field or not re.fullmatch(r"[a-z_]{1,50}", approval.identity_namespace)):
                 raise ConfigurationError("Identity comparison needs a checked shared namespace.")
             self.approvals[(approval.api, approval.method)] = approval

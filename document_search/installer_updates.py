@@ -225,7 +225,7 @@ def download(cancelled,directory,*,expected_version=None):
                 else:os.link(temporary,target)
                 return target
             except FileExistsError:continue
-        raise SearchError('Zu viele gleichnamige Installer im Updateordner.')
+        raise SearchError(lambda: InstallerUpdatesTexts.tr("Too many installers with the same name in the update folder."))
     except SearchError:raise
     except (OSError,ValueError,KeyError,StopIteration,AttributeError,TypeError,http.client.HTTPException):
         raise SearchError(lambda: InstallerUpdatesTexts.tr("The installer could not be downloaded safely.")) from None

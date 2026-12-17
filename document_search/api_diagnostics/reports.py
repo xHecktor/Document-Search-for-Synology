@@ -369,7 +369,7 @@ def _validate_report(value):
         if "criteria" in row:
             row["criteria"] = clean(row["criteria"])
         if "reason" in row and row["reason"] not in RESULT_REASONS:
-            raise ConfigurationError("Unbekannter Ergebnisgrund.")
+            raise ConfigurationError("Unknown result reason.")
         if "evidence" in row:
             if not isinstance(row["evidence"], dict) or set(row["evidence"]) - EVIDENCE_SIDES or any(not isinstance(val, dict) or side_evidence(val) != val for val in row["evidence"].values()):
                 raise ConfigurationError("Evidence fields not allowed.")

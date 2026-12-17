@@ -46,14 +46,14 @@ REASONS = {
     "no_reference_files_identified": "No reference files clearly identified by NAS path",
     "reference_identification_error": "File assignment cancelled because of an API or connection error",
     "paired_metadata_identity_evidence": "Positive and negative evidence from metadata and identities",
-    "see_side_evidence": "Siehe Einzelwerte im Nachweis",
+    "see_side_evidence": "See single values in the evidence",
     "no_suitable_known_metadata": "No suitable existing metadata",
     "group_deselected": "Test group deselected",
     "no_selected_fields": "No test group selected",
-    "request_budget": "Anfragelimit erreicht",
-    "time_budget": "Zeitlimit erreicht",
+    "request_budget": "Request limit reached",
+    "time_budget": "Time limit reached",
     "cancelled": "Cancelled",
-    "paused_repeated_transient_errors": "Pausiert: wiederholte DSM-/Netzwerkfehler",
+    "paused_repeated_transient_errors": "Paused: repeated DSM or network errors",
     "session_expired": "Session expired; no automatic sign-in",
     "no_existing_session": "No existing DSM session",
     "baseline_unavailable": "Base search not readable",
@@ -285,7 +285,7 @@ class FilterValidator:
         runner.wire.before_request = self.gate
         self.fields = tuple(FIELDS if fields is None else dict.fromkeys(fields))
         if any(field not in FIELDS for field in self.fields):
-            raise ConfigurationError("Unbekanntes NAS-Testfeld.")
+            raise ConfigurationError("Unknown NAS test field.")
         # Optional: only these (field, operator) pairs, e.g. the open ones.
         self.combinations = (
             None if combinations is None else {tuple(c) for c in combinations}
@@ -1296,7 +1296,7 @@ class FilterValidator:
                     else "see_side_evidence"
                 )
                 row["syntax_status"] = (
-                    "Original-Synology-Syntax nachgewiesen"
+                    ORIGINAL
                     if all(evidence.values())
                     else syntax_evidence(
                         operator, row["status"] == CONFIRMED, field=field

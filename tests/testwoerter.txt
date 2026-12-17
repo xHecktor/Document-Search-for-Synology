@@ -693,6 +693,7 @@ beginnt
 begrenzen
 begrenzte
 begrenzten
+begrenzter
 begrenzung
 begri
 begriff
@@ -786,6 +787,7 @@ bereichsgröße
 bereichsklasse
 bereifung
 bereinigen
+bereinigt
 bereinigten
 bereit
 bereitgestellt
@@ -1164,6 +1166,7 @@ dateiaufträge
 dateibereitstellung
 dateibezogene
 dateidienste
+dateien
 dateiendung
 dateigröße
 dateigrößenlimit
@@ -2445,10 +2448,12 @@ gru
 gruen
 gruendliche
 gruenzwirbel
+grund
 grundbausteine
 grundlage
 grundschule
 grunzwirbel
+gruppen
 gruppenausschluss
 gruppenfolge
 gruppenklick
@@ -3212,6 +3217,7 @@ leqvr
 lernen
 les
 lesansicht
+lesbar
 lesbare
 lesbarem
 lesbares
@@ -3964,6 +3970,7 @@ ordnername
 ordnerpfad
 ordners
 ordnerscan
+ordnerseite
 ordnerstruktur
 ordnerteil
 ordnerzugriff
@@ -4728,6 +4735,7 @@ seiner
 seines
 seintr
 seit
+seiten
 seitenansicht
 seitenausrichtung
 seitenbild
@@ -5421,6 +5429,7 @@ translates
 transparentem
 travel
 treffen
+treffer
 trefferaktion
 trefferanzahl
 trefferfilterabschnitt

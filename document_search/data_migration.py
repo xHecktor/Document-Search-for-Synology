@@ -39,7 +39,7 @@ def snapshot(root):
             if len(result)>=100000:raise OSError("Too many files for the automatic takeover.")
             if path.is_dir():result[path.relative_to(root).as_posix()]=None
             elif path.is_file():result[path.relative_to(root).as_posix()]=(path.stat().st_size,digest(path))
-            else:raise OSError('Unbekannter Dateityp im alten Arbeitsordner.')
+            else:raise OSError('Unknown file type in the old working folder.')
     return result
 
 

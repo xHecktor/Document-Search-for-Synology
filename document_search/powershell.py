@@ -48,7 +48,7 @@ def run_powershell(script, event=None, *, timeout=20, env=None, runner=None):
                                     timeout=timeout, env=env, **options, purpose='powershell_probe')
             code, stdout, stderr = result.returncode, result.stdout, getattr(result, 'stderr', '')
     except (OSError, subprocess.SubprocessError):
-        error = ConfigurationError('PowerShell konnte nicht ausgeführt werden oder hat das Zeitlimit erreicht.')
+        error = ConfigurationError(lambda: PowershellTexts.tr("PowerShell could not be run or reached its time limit."))
         # Callers tell this failure from others by the flag, not by the message text.
         error.timeout = True
         raise error from None
@@ -68,5 +68,5 @@ def run_powershell(script, event=None, *, timeout=20, env=None, runner=None):
 def json_result(stdout):
     lines = [line.lstrip('\ufeff').strip() for line in stdout.splitlines() if line.strip().lstrip('\ufeff')]
     if not lines:
-        raise ValueError('Leere PowerShell-Ausgabe')
+        raise ValueError('Empty PowerShell output')
     return json.loads(lines[-1])

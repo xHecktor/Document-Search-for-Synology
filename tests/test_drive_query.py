@@ -114,6 +114,6 @@ class DriveQueryTests(unittest.TestCase):
         self.assertEqual(drive.request_count, 2)
         self.assertEqual(len(drive.client.transport.calls), 2)
         self.assertFalse(result.complete)
-        self.assertIn("Anfragegrenze", result.reason)
+        self.assertIn("Request limit", result.reason)
         self.assertEqual({h.doc_id for h in result.hits}, {"drive:1", "drive:2"})
         self.assertIsNone(drive._request_limit)

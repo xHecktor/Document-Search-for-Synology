@@ -119,7 +119,7 @@ def download_list(base, code, cancelled, *, opener=None):
     if code not in SOURCES:
         raise OSError(f'There is no word list for {code}')
     if os.environ.get('SDS_WORDLISTS_OFFLINE') == '1' and opener is None:
-        raise OSError('Herunterladen in dieser Umgebung abgeschaltet (Unittests)')
+        raise OSError('Downloading switched off in this environment (unit tests)')
     name, expected = SOURCES[code]
     target = list_path(base, code)
     if target.is_file() and digest(target) == expected and list_ready(base, code):

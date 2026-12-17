@@ -127,7 +127,7 @@ class DriveApi:
 
     def _consume_request(self):
         if self._request_limit is not None and self.request_count >= self._request_limit:
-            raise ConfigurationError("Anfragegrenze erreicht")
+            raise ConfigurationError(lambda: ApiTexts.tr("Request limit reached"))
         self.request_count += 1
 
     def check_cancelled(self):
@@ -204,7 +204,7 @@ class DriveApi:
                 if attempt: raise
             self.check_cancelled()
             if self._request_limit is not None and self.request_count>=self._request_limit:
-                raise ConfigurationError('Anfragegrenze erreicht')
+                raise ConfigurationError(lambda: ApiTexts.tr("Request limit reached"))
             if self.client.renew_session is None: raise SessionExpired()
             self.client.session=self.client.renew_session()
             self.check_cancelled()

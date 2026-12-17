@@ -28,9 +28,15 @@ EXCLUDED = {
 # German literals: an umlaut or ß, or one of these words (each listed in tests/testwoerter.txt).
 UMLAUT = re.compile(r"[äöüÄÖÜß]")
 GERMAN_WORDS = frozenset("""
-    aber abgebrochen alle als anmeldung auf aus bei bitte das dem den der des die eine einem einen
-    einer eines erneut fehlgeschlagen fehlt gefunden ist kann kein keine keinen konnte mit nach nicht
-    noch nur oder sind und ungültig unbekannt unbekannte von vom werden wird wurde wurden zum zur
+    aber abgebrochen abbrechen abgeschaltet abgewiesen aktualisieren aktuelle alle als alten angemeldet
+    anmeldung auf aus begrenzter belegte bei benutzer bereinigt bitte bleiben das dateien dateityp dem den
+    der des die dieselbe dieser eine einem einen einer eines einrichten erneut erreicht fehlercode
+    fehlgeschlagen fehlt freigaben fundstellen gefunden gegenprobe geliefert gesamtzahl gleichnamige grund
+    gruppen herunterladen installieren ist kann kein keine keinen kombinierte konnte leere lesbar
+    mit nach nachgewiesen neue neustart nicht noch nur oder ordnern paginierung pausiert seiten separater
+    siehe signatur sind speichern statt suchen suchfilter technische treffer trotz umgebung und ungültig
+    unbekannt unbekannte unbekannter unbekanntes verarbeiten viele von vom werden wiederholt wiederholte
+    wird wortliste wurde wurden zuerst zum zur
 """.split())
 WORD = re.compile(r"[A-Za-zÄÖÜäöüß]+")
 # Every string counts here, not only those in raise: report and developer modules.

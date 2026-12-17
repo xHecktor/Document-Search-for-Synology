@@ -421,7 +421,7 @@ def internal_failure(error):
     location = f"{where.filename.replace(chr(92), '/').rsplit('document_search/', 1)[-1]}:{where.lineno}" if where else ''
     detail = str(error).split("'")[-2] if isinstance(error, AttributeError) and str(error).count("'") >= 4 else ''
     diagnostics.event('photos_account_error', kind=type(error).__name__, location=location, attribute=detail)
-    failure = ConfigurationError('Photos-Suche für ein Konto intern fehlgeschlagen; die übrigen Konten wurden gesucht.')
+    failure = ConfigurationError(lambda: SearchTexts.tr("The Photos search failed internally for one account; the other accounts were searched."))
     failure.internal = (type(error).__name__, location, detail)
     return failure
 

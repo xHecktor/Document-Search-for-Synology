@@ -222,7 +222,7 @@ class PhotosApi:
             }, version=7), limit=FOLDER_PAGE_SIZE)
             signature = tuple(item.get('id') for item in items)
             if items and signature == previous:
-                raise ProtocolError('Synology Photos wiederholt dieselbe Ordnerseite.')
+                raise ProtocolError(lambda: ApiErrorTexts.tr("Synology Photos repeats the same folder page."))
             for item in items:
                 item_id, name = item.get('id'), item.get('filename')
                 if type(item_id) is int and item_id >= 0 and isinstance(name, str) and name:

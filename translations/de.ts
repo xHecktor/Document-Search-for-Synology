@@ -21302,6 +21302,10 @@ Installiert am %3</translation>
         <source>The file size does not match the NAS metadata. Refresh the search and load again.</source>
         <translation>Die Dateigröße stimmt nicht mit den NAS-Metadaten überein. Suche aktualisieren und erneut laden.</translation>
     </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>Anfragegrenze erreicht</translation>
+    </message>
 </context>
 <context>
     <name>BrowserProfilesTexts</name>
@@ -21489,6 +21493,10 @@ Installiert am %3</translation>
         <source>Installer exceeds the size limit.</source>
         <translation>Installer überschreitet das Größenlimit.</translation>
     </message>
+    <message>
+        <source>Too many installers with the same name in the update folder.</source>
+        <translation>Zu viele gleichnamige Installer im Updateordner.</translation>
+    </message>
 </context>
 <context>
     <name>AlbumsTexts</name>
@@ -21522,6 +21530,10 @@ Installiert am %3</translation>
     <message>
         <source>Photos returns no image data.</source>
         <translation>Photos liefert keine Bilddaten.</translation>
+    </message>
+    <message>
+        <source>Synology Photos repeats the same folder page.</source>
+        <translation>Synology Photos wiederholt dieselbe Ordnerseite.</translation>
     </message>
 </context>
 <context>
@@ -21572,12 +21584,20 @@ Installiert am %3</translation>
         <source>Synology Photos returns duplicate or invalid file identifiers.</source>
         <translation>Synology Photos liefert doppelte oder ungültige Dateikennungen.</translation>
     </message>
+    <message>
+        <source>The Photos search failed internally for one account; the other accounts were searched.</source>
+        <translation>Photos-Suche für ein Konto intern fehlgeschlagen; die übrigen Konten wurden gesucht.</translation>
+    </message>
 </context>
 <context>
     <name>PowershellTexts</name>
     <message>
         <source>The PowerShell output is too large.</source>
         <translation>Die PowerShell-Ausgabe ist zu groß.</translation>
+    </message>
+    <message>
+        <source>PowerShell could not be run or reached its time limit.</source>
+        <translation>PowerShell konnte nicht ausgeführt werden oder hat das Zeitlimit erreicht.</translation>
     </message>
 </context>
 <context>

@@ -26,36 +26,36 @@ from .transport import ObservedTransport
 
 BASIC = {
     "dns": "DNS resolution",
-    "catalog": "API-Katalog / Auth-Versionen",
-    "versions": "DSM-/Paketversion",
-    "session": "Aktuelle SID / Neustart-Wiederverwendung",
+    "catalog": "API catalog / auth versions",
+    "versions": "DSM and package version",
+    "session": "Current SID / reuse after restart",
     "device": "Saved device trust (no registration)",
     "keyword": "Keyword / result metadata",
     "indicate": "Native hit count / technical Search counter",
     "name": "File name only",
     "content": "Document content only",
-    "files": "Dateien statt Ordnern",
+    "files": "Files instead of folders",
     "syntax": "AND / OR / NOT",
     "exclusion": "Text exclusions",
-    "phrase": "Exakte Phrase",
-    "wildcard": "Platzhalter",
-    "combined": "Kombinierte Suchfilter",
-    "sort": "Relevanzsortierung",
-    "shares": "FileStation-Freigaben",
-    "directory": "Benutzer / Gruppen",
-    "folders": "Indizierte Ordner",
+    "phrase": "Exact phrase",
+    "wildcard": "Wildcard",
+    "combined": "Combined search filters",
+    "sort": "Relevance sorting",
+    "shares": "FileStation shared folders",
+    "directory": "Users / groups",
+    "folders": "Indexed folders",
     "metadata": "Additional file metadata",
-    "highlight": "Highlight / Fundstellen",
-    "thumbnail": "Bildvorschau / Thumbnail",
+    "highlight": "Highlight / match locations",
+    "thumbnail": "Image preview / thumbnail",
     "index_status": "Search index status (catalog only)",
-    "pagination": "Paginierung (separater, begrenzter Lasttest)",
-    "pagination_deep": "Tiefen-Paginierung (separater Lasttest)",
+    "pagination": "Pagination (separate, bounded load test)",
+    "pagination_deep": "Deep pagination (separate load test)",
 }
 TESTS = {
     **BASIC,
     **{
         # Reports keep the field id, never a translated field name.
-        "field:" + field: "Suchfilter: " + field
+        "field:" + field: "Search filter: " + field
         for field in FIELDS
     },
 }
@@ -550,11 +550,11 @@ class DiagnosticRunner:
                 summary["first_empty_page"] = offset
                 break
             if duplicates == len(page.hits):
-                summary["stopped_reason"] = "Wiederholte Seite ohne neue Treffer"
+                summary["stopped_reason"] = "Repeated page without new hits"
                 break
             offset += len(page.hits)
             if offset > 1600:
-                summary["stopped_reason"] = "Trefferbudget erreicht"
+                summary["stopped_reason"] = "Hit budget reached"
                 break
             # A short page with a remaining reported total must be probed once
             # more. Never replace the server total with the number received.
@@ -733,7 +733,7 @@ class DiagnosticRunner:
         if key == "files":
             result, _ = self.search(criteria=[{"field": "SYNOMDIsDir", "value": "n"}])
             return (
-                ("failed", "Ordner trotz Dateibedingung geliefert.")
+                ("failed", "Folder returned despite the file condition.")
                 if any(h.is_dir for h in result.hits)
                 else (
                     ("passed", "Sample contains only files.")
@@ -858,7 +858,7 @@ class DiagnosticRunner:
                     "additional": ["size", "owner", "time", "type"],
                 },
             )
-            return "observed", "Datei-Metadaten lesbar; Schema bereinigt erfasst."
+            return "observed", "File metadata readable; schema recorded cleaned."
         if key == "highlight":
             hit = next(
                 (h for h in page.hits if h.doc_id and h.nas_path and not h.is_dir), None
