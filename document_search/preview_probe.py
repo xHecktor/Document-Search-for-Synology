@@ -3,6 +3,12 @@ from datetime import datetime
 from pathlib import Path
 import sys
 from .errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class PreviewProbeTexts(QObject):
+    pass
+
 
 
 def check_current(owner):
@@ -25,6 +31,6 @@ def check_current(owner):
             if not getattr(sys,'frozen',False):command.append(str(Path(__file__).resolve().parents[1]/'main.py'))
             command+=['--preview-probe',str(source),'--seite',str(page),'--ausgabe',str(output)]
             code,_=run(command,cancelled,timeout=120)
-            if code:raise ConfigurationError('Vorschauprüfung fehlgeschlagen. Protokoll öffnen.')
+            if code:raise ConfigurationError(lambda: PreviewProbeTexts.tr("Preview check failed. Open the log."))
         return output
     owner.drive.action('preview_probe',operation,lambda path:external.open_url(QUrl.fromLocalFile(str(path))))

@@ -9,6 +9,12 @@ from dataclasses import dataclass
 from ..api.client import _data
 from ..errors import ConfigurationError, SessionExpired, UserCancelled, SearchError, ProtocolError, TransportError
 from ..search.models import SearchHit
+from PySide6.QtCore import QObject
+
+
+class ApiTexts(QObject):
+    pass
+
 
 FILES_API = "SYNO.SynologyDrive.Files"
 LABELS_API = "SYNO.SynologyDrive.Labels"
@@ -28,7 +34,7 @@ def drive_data(response):
 def encode_search(query):
     allowed = FILTERS | {"keyword", "location", "enable_content_search", "sort_by", "sort_direction", "limit", "offset", "content_snippet", "filter"}
     if set(query) - allowed or not isinstance(query.get("filter", {}), dict) or set(query.get("filter", {})) - {"include_transient"}:
-        raise ConfigurationError("Nicht unterstützte Drive-Suchparameter.")
+        raise ConfigurationError(lambda: ApiTexts.tr("Unsupported Drive search parameters."))
     values = dict(keyword="", location="shared_with_me", enable_content_search=False,
                   sort_by="score", sort_direction="asc", limit=500, offset=0,
                   content_snippet=False, filter={"include_transient": True})
@@ -38,13 +44,13 @@ def encode_search(query):
     if values["location"] is None:
         del values["location"]
     if type(values["limit"]) is not int or not 1 <= values["limit"] <= 500 or type(values["offset"]) is not int or values["offset"] < 0:
-        raise ConfigurationError("Ungültige Drive-Seitengröße oder Position.")
+        raise ConfigurationError(lambda: ApiTexts.tr("Invalid Drive page size or position."))
     return values
 
 
 def to_hit(item):
     if not isinstance(item, dict) or any(not isinstance(item.get(k), str) or not item[k] for k in ("file_id", "name", "display_path")) or item.get("type") not in {"file", "dir"}:
-        raise ProtocolError("Drive liefert einen ungültigen Treffer.")
+        raise ProtocolError(lambda: ApiTexts.tr("Drive returns an invalid hit."))
     directory = item["type"] == "dir"
     size = item.get("size")
     owner = item.get("owner", "")
@@ -90,7 +96,7 @@ MEMORY_REASON = "Speichergrenze erreicht, Suche eingrenzen"
 def items(data):
     result = data.get("items", data.get("files", []))
     if not isinstance(result, list):
-        raise ProtocolError("Ungültige Drive-Ergebnisseite.")
+        raise ProtocolError(lambda: ApiTexts.tr("Invalid Drive result page."))
     return result
 
 
@@ -110,7 +116,7 @@ class DriveApi:
         the prior limit without replacing methods or resetting nested budgets.
         """
         if type(maximum) is not int or maximum < 1:
-            raise ConfigurationError("Ungültige Drive-Anfragegrenze.")
+            raise ConfigurationError(lambda: ApiTexts.tr("Invalid Drive request limit."))
         previous = self._request_limit
         limit = self.request_count + maximum
         self._request_limit = min(previous, limit) if previous is not None else limit
@@ -130,13 +136,13 @@ class DriveApi:
 
     def request(self, method, values, *, api=FILES_API, version=2):
         if (api, method) not in READS or method in {"download","get_thumbnail"}:
-            raise ConfigurationError("Drive-Aufruf nicht als lesende JSON-Methode freigegeben.")
+            raise ConfigurationError(lambda: ApiTexts.tr("Drive call not allowed as a reading JSON method."))
         if version not in ({1, 2} if api == LABELS_API else {2}):
-            raise ConfigurationError("Drive-API-Version nicht unterstützt.")
+            raise ConfigurationError(lambda: ApiTexts.tr("Drive API version not supported."))
         try:
             encoded = {key: json.dumps(value, ensure_ascii=False, allow_nan=False) for key, value in values.items()}
         except (ValueError, TypeError):
-            raise ConfigurationError("Ungültige Drive-Anfrage.") from None
+            raise ConfigurationError(lambda: ApiTexts.tr("Invalid Drive request.")) from None
         encoded.update(api=api, method=method, version=str(version))
         for attempt in range(2):
             self.check_cancelled()
@@ -170,7 +176,7 @@ class DriveApi:
             self.check_cancelled()
             # success=true without a normal search schema is not session evidence.
             if not isinstance(data.get('items',data.get('files')),list):
-                raise ProtocolError('Die Drive-Sitzungskontrolle ist nicht aussagekräftig.')
+                raise ProtocolError(lambda: ApiTexts.tr("The Drive session check is not conclusive."))
         finally:
             if bounded: transport.timeout=timeout
 
@@ -206,7 +212,7 @@ class DriveApi:
 
     def thumbnail(self, file_id):
         if not isinstance(file_id,str) or not file_id or len(file_id)>512:
-            raise ConfigurationError('Ungültige Drive-Dateikennung.')
+            raise ConfigurationError(lambda: ApiTexts.tr("Invalid Drive file ID."))
         def read(session):
             values=dict(api=FILES_API,version='2',method='get_thumbnail',_sid=session.sid,
                         path=json.dumps('id:'+file_id),size=json.dumps('medium'))
@@ -214,9 +220,9 @@ class DriveApi:
             self.check_cancelled()
             if raw.lstrip().startswith(b'{'):
                 try: response=json.loads(raw)
-                except (ValueError,UnicodeError): raise ProtocolError('Drive liefert keine Bilddaten.') from None
+                except (ValueError,UnicodeError): raise ProtocolError(lambda: ApiTexts.tr("Drive returns no image data.")) from None
                 drive_data(response)
-                raise ProtocolError('Drive liefert keine Bilddaten.')
+                raise ProtocolError(lambda: ApiTexts.tr("Drive returns no image data."))
             return raw
         return self._binary(read)
 
@@ -239,7 +245,7 @@ class DriveApi:
         """Seiten bis zum Ende. Abnahme L, Punkt 6: keine feste Treffergrenze mehr; ``stop(treffer)``
         prüft nach jeder Seite die Speichergrenze (``ResultMemory.drive_stop``)."""
         if max_hits is not None and (type(max_hits) is not int or not 1 <= max_hits <= 50000):
-            raise ConfigurationError("Ungültige Drive-Treffergrenze.")
+            raise ConfigurationError(lambda: ApiTexts.tr("Invalid Drive hit limit."))
         values = encode_search(query) if method == "search" else dict(query)
         limit = values.get("limit", 500)
         found, seen, offset = [], set(), 0
@@ -250,7 +256,7 @@ class DriveApi:
                 data = self.request(method, dict(values, offset=offset, limit=size))
                 page = items(data)
                 if len(page) > size:
-                    raise ProtocolError("Drive liefert mehr Treffer als angefordert.")
+                    raise ProtocolError(lambda: ApiTexts.tr("Drive returns more hits than requested."))
                 accepted = []
                 for item in page:
                     hit = to_hit(item)
@@ -284,19 +290,19 @@ class DriveApi:
         import re
         for row in items(data):
             if not isinstance(row, dict) or not isinstance(row.get("label_id"), str) or not isinstance(row.get("name"), str):
-                raise ProtocolError("Ungültige Kennzeichnung.")
+                raise ProtocolError(lambda: ApiTexts.tr("Invalid label."))
             result.append(dict(label_id=row["label_id"], name=row["name"], color=row.get("color", "") if re.fullmatch(r"#[0-9A-Fa-f]{6}", str(row.get("color", ""))) else "#808080", position=row.get("position", 0)))
         return tuple(sorted(result, key=lambda row: (row["position"] if type(row["position"]) is int else 0, row["name"])))
 
     def download(self,file_id,target,*,max_bytes,expected_size=None):
         if type(max_bytes) is not int or max_bytes<1:
-            raise ConfigurationError('Ungültiges Download-Limit.')
+            raise ConfigurationError(lambda: ApiTexts.tr("Invalid download limit."))
         if expected_size is not None and (type(expected_size) is not int or expected_size<0):
-            raise ConfigurationError('Ungültige erwartete Dateigröße.')
+            raise ConfigurationError(lambda: ApiTexts.tr("Invalid expected file size."))
         if expected_size is not None and expected_size>max_bytes:
-            raise ConfigurationError('Die Datei überschreitet das Download-Limit.')
+            raise ConfigurationError(lambda: ApiTexts.tr("The file exceeds the download limit."))
         if not isinstance(file_id,str) or not file_id or len(file_id)>512:
-            raise ConfigurationError('Ungültige Drive-Dateikennung.')
+            raise ConfigurationError(lambda: ApiTexts.tr("Invalid Drive file ID."))
         target=Path(target)
         partial=target.with_name(target.name+'.part')
         def read(session):
@@ -311,7 +317,7 @@ class DriveApi:
                     for block in self.client.transport.stream(values,max_bytes=max_bytes,cancelled=self.cancelled):
                         self.check_cancelled()
                         count+=len(block)
-                        if count>max_bytes: raise ConfigurationError('Die Datei überschreitet das Download-Limit.')
+                        if count>max_bytes: raise ConfigurationError(lambda: ApiTexts.tr("The file exceeds the download limit."))
                         output.write(block)
                 self.check_cancelled()
                 if count<=65536 and not getattr(self.client.transport,'download_has_filename',False):
@@ -320,7 +326,7 @@ class DriveApi:
                     if isinstance(payload,dict) and payload.get('success') is False:
                         drive_data(payload)
                 if expected_size is not None and count!=expected_size:
-                    raise ProtocolError('Die Dateigröße stimmt nicht mit den NAS-Metadaten überein. Suche aktualisieren und erneut laden.')
+                    raise ProtocolError(lambda: ApiTexts.tr("The file size does not match the NAS metadata. Refresh the search and load again."))
                 os.replace(partial,target)
                 return target
             finally:

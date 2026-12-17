@@ -14,6 +14,13 @@ import time
 
 from .errors import ConfigurationError, SearchError, SessionExpired, UserCancelled
 from .transfer_progress import observe
+from PySide6.QtCore import QObject
+from .errors import deferred
+
+
+class TransfersErrorTexts(QObject):
+    pass
+
 
 _current_manager = ContextVar('current_transfer_manager', default=None)
 
@@ -120,14 +127,15 @@ class TransferManager:
         """Atomically enqueue (key, name, source, operation) entries, deduplicated."""
         with self.lock:
             if self.closed:
-                raise ConfigurationError('Die Downloadverwaltung wird geschlossen.')
+                raise ConfigurationError(lambda: TransfersErrorTexts.tr("The download manager is closing."))
             existing = {r.key: r.identifier for r in self.rows.values() if r.state not in TERMINAL}
             unique = {}
             for entry in entries:
                 unique.setdefault(entry[0], entry)
             new = [entry for key, entry in unique.items() if key not in existing]
             if len(new) + len(self.pending) + len(self.running) > self.maximum:
-                raise ConfigurationError(f'Höchstens {self.maximum} Dateien gleichzeitig beauftragen.')
+                #: %1: self.maximum
+                raise ConfigurationError(deferred(lambda: TransfersErrorTexts.tr("Order at most %1 files at the same time."), self.maximum))
             excess = len(self.rows) + len(new) - self.maximum
             if excess > 0:
                 retired = [row.identifier for row in self.rows.values()
@@ -135,7 +143,7 @@ class TransferManager:
                            and row.identifier not in self.waiters]
                 self.forget(retired[:excess])
                 if len(self.rows) + len(new) > self.maximum:
-                    raise ConfigurationError('Die Downloadliste ist noch belegt. Kurz warten und erneut versuchen.')
+                    raise ConfigurationError(lambda: TransfersErrorTexts.tr("The download list is still in use. Wait a moment and try again."))
             identifiers = []
             for entry in new:
                 key, name, source, operation = entry[:4]
@@ -283,7 +291,7 @@ class TransferManager:
                 with self.lock:
                     row = self.rows.get(identifier)
                     if row is None:
-                        raise ConfigurationError('Der Übertragungsauftrag ist nicht mehr verfügbar.')
+                        raise ConfigurationError(lambda: TransfersErrorTexts.tr("The transfer job is no longer available."))
                     if row.state == 'completed':
                         return row.result
                     if row.state == 'cancelled':

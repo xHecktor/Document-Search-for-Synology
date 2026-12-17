@@ -8,6 +8,12 @@ import re
 import subprocess
 import threading
 from .errors import ConfigurationError, UserCancelled
+from PySide6.QtCore import QObject
+
+
+class PowershellTexts(QObject):
+    pass
+
 
 MAX_OUTPUT = 1024 * 1024
 
@@ -52,7 +58,7 @@ def run_powershell(script, event=None, *, timeout=20, env=None, runner=None):
         return value.decode('utf-8-sig', errors='replace') if isinstance(value, bytes) else str(value or '').lstrip('\ufeff')
     stdout, stderr = decode(stdout), decode(stderr)
     if len(stdout) > MAX_OUTPUT or len(stderr) > MAX_OUTPUT:
-        raise ConfigurationError('Die PowerShell-Ausgabe ist zu groß.')
+        raise ConfigurationError(lambda: PowershellTexts.tr("The PowerShell output is too large."))
     if stderr.strip():
         from . import diagnostics
         diagnostics.event('powershell_stderr', reason=redact_error(stderr), code=code)

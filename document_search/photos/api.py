@@ -12,6 +12,12 @@ import unicodedata
 
 from ..api.client import _data
 from ..errors import ApiError, ProtocolError, SearchError, SessionExpired, TransportError, UserCancelled
+from PySide6.QtCore import QObject
+
+
+class ApiErrorTexts(QObject):
+    pass
+
 
 PERSONAL = 'SYNO.Foto'
 SHARED = 'SYNO.FotoTeam'
@@ -86,7 +92,7 @@ def photo_location(hit, username):
 def item_list(data, *, limit=PAGE_SIZE):
     items = data.get('list')
     if not isinstance(items, list) or len(items) > limit or any(not isinstance(item, dict) for item in items):
-        raise ProtocolError('Synology Photos liefert keine gültige Dateiliste.')
+        raise ProtocolError(lambda: ApiErrorTexts.tr("Synology Photos returns no valid file list."))
     return items
 
 
@@ -133,11 +139,11 @@ class PhotosApi:
                 metadata = self.catalog.get(self.client, api)
                 if not isinstance(metadata, dict) or any(type(metadata.get(key)) is not int
                                                         for key in ('minVersion', 'maxVersion')):
-                    raise PhotosUnavailable('Synology Photos ist für dieses Konto nicht verfügbar.')
+                    raise PhotosUnavailable(lambda: ApiErrorTexts.tr("Synology Photos is not available for this account."))
                 supported = version if isinstance(version, tuple) else (version,)
                 selected = next((v for v in supported if metadata['minVersion'] <= v <= metadata['maxVersion']), None)
                 if selected is None:
-                    raise PhotosUnavailable('Die Photos-Version unterstützt diese Abfrage nicht.')
+                    raise PhotosUnavailable(lambda: ApiErrorTexts.tr("This Photos version does not support this query."))
                 paths = dict(getattr(self.client.transport, 'api_paths', {}))
                 paths[api] = metadata.get('path', 'entry.cgi')
                 self.client.transport.api_paths = paths
@@ -150,9 +156,9 @@ class PhotosApi:
                         try:
                             value = json.loads(data)
                         except (ValueError, UnicodeError):
-                            raise ProtocolError('Photos liefert keine Bilddaten.') from None
+                            raise ProtocolError(lambda: ApiErrorTexts.tr("Photos returns no image data.")) from None
                         _data(value)
-                        raise ProtocolError('Photos liefert keine Bilddaten.')
+                        raise ProtocolError(lambda: ApiErrorTexts.tr("Photos returns no image data."))
                 else:
                     data = _data(self.client.transport.post(request))
             except SessionExpired:
@@ -198,7 +204,7 @@ class PhotosApi:
         details = data.get('folder')
         identifier = details.get('id') if isinstance(details, dict) else None
         if type(identifier) is not int or identifier < 0:
-            raise ProtocolError('Synology Photos liefert keine gültige Ordnerkennung.')
+            raise ProtocolError(lambda: ApiErrorTexts.tr("Synology Photos returns no valid folder ID."))
         return identifier
 
     def folder_listing(self, space, folder):
@@ -225,7 +231,7 @@ class PhotosApi:
             if len(items) < FOLDER_PAGE_SIZE:
                 return identifier, entries
             previous = signature
-        raise ProtocolError('Der Ordner überschreitet die Photos-Abrufgrenze.')
+        raise ProtocolError(lambda: ApiErrorTexts.tr("The folder exceeds the Photos retrieval limit."))
 
     def thumbnail(self, entry, size):
         items = item_list(self.request(entry.space, 'Browse.Item', 'get',

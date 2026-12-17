@@ -13920,6 +13920,10 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
         <source>“%1” finds files, “%2” finds none.</source>
         <translation>„%1“ findet Dateien, „%2“ keine.</translation>
     </message>
+    <message>
+        <source>Probe failed for at least one account.</source>
+        <translation>Probe für mindestens ein Konto fehlgeschlagen.</translation>
+    </message>
 </context>
 <context>
     <name>SearchWordsTexts</name>
@@ -16028,6 +16032,18 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <comment>verb</comment>
         <translation>Abbrechen</translation>
     </message>
+    <message>
+        <source>Test run cancelled: the Qt platform “%1” (QT_QPA_PLATFORM) shows no window, the confirmation would be invisible. Start in a new PowerShell window without QT_QPA_PLATFORM.</source>
+        <translation>Testlauf abgebrochen: Die Qt-Plattform „%1“ (QT_QPA_PLATFORM) zeigt kein Fenster, die Bestätigung wäre unsichtbar. In einem neuen PowerShell-Fenster ohne QT_QPA_PLATFORM starten.</translation>
+    </message>
+    <message>
+        <source>The test run interface is locked. Allow it explicitly under Settings → Diagnosis and development.</source>
+        <translation>Testlauf-Schnittstelle ist gesperrt. Unter Einstellungen → Diagnose und Entwicklung ausdrücklich zulassen.</translation>
+    </message>
+    <message>
+        <source>The test run was not confirmed or the confirmation period has expired.</source>
+        <translation>Testlauf wurde nicht bestätigt oder die Bestätigungsfrist ist abgelaufen.</translation>
+    </message>
 </context>
 <context>
     <name>ThemeTexts</name>
@@ -17068,6 +17084,58 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Enter an HTTPS DSM address without credentials, query or fragment.</source>
         <translation>Eine HTTPS-DSM-Adresse ohne Anmeldedaten, Query oder Fragment eingeben.</translation>
+    </message>
+    <message>
+        <source>DSM redirects the request. Configure the direct HTTPS address.</source>
+        <translation>DSM leitet die Anfrage um. Bitte die direkte HTTPS-Adresse konfigurieren.</translation>
+    </message>
+    <message>
+        <source>The DSM address is invalid.</source>
+        <translation>Die DSM-Adresse ist ungültig.</translation>
+    </message>
+    <message>
+        <source>The network timeout must be between 1 and 30 seconds.</source>
+        <translation>Das Netzwerk-Timeout muss zwischen 1 und 30 Sekunden liegen.</translation>
+    </message>
+    <message>
+        <source>The count timeout must be between 1 and 120 seconds.</source>
+        <translation>Das Zähl-Timeout muss zwischen 1 und 120 Sekunden liegen.</translation>
+    </message>
+    <message>
+        <source>Invalid API endpoint.</source>
+        <translation>Ungültiger API-Endpunkt.</translation>
+    </message>
+    <message>
+        <source>The DSM response exceeds the size limit.</source>
+        <translation>Die DSM-Antwort überschreitet das Größenlimit.</translation>
+    </message>
+    <message>
+        <source>The DSM response must be a JSON object.</source>
+        <translation>Die DSM-Antwort muss ein JSON-Objekt sein.</translation>
+    </message>
+    <message>
+        <source>The configured CA certificate file cannot be loaded.</source>
+        <translation>Die konfigurierte CA-Zertifikatsdatei kann nicht geladen werden.</translation>
+    </message>
+    <message>
+        <source>DSM answers with HTTP %1.</source>
+        <translation>DSM antwortet mit HTTP %1.</translation>
+    </message>
+    <message>
+        <source>The file exceeds the download limit.</source>
+        <translation>Die Datei überschreitet das Download-Limit.</translation>
+    </message>
+    <message>
+        <source>The file was not transferred completely.</source>
+        <translation>Die Datei wurde nicht vollständig übertragen.</translation>
+    </message>
+    <message>
+        <source>DSM did not return a valid UTF-8 JSON response.</source>
+        <translation>DSM hat keine gültige UTF-8-JSON-Antwort geliefert.</translation>
+    </message>
+    <message>
+        <source>Invalid download length.</source>
+        <translation>Ungültige Download-Längenangabe.</translation>
     </message>
 </context>
 <context>
@@ -19147,6 +19215,130 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <source>Enter the DSM address and user name in the settings first.</source>
         <translation>In den Einstellungen zuerst DSM-Adresse und Benutzername eintragen.</translation>
     </message>
+    <message>
+        <source>The setting %1 must be true or false.</source>
+        <translation>Die Einstellung %1 muss true oder false sein.</translation>
+    </message>
+    <message>
+        <source>The setting %1 must contain text.</source>
+        <translation>Die Einstellung %1 muss Text enthalten.</translation>
+    </message>
+    <message>
+        <source>The setting %1 must be between %2 and %3.</source>
+        <translation>Die Einstellung %1 muss zwischen %2 und %3 liegen.</translation>
+    </message>
+    <message>
+        <source>The path mappings are too extensive.</source>
+        <translation>Die Pfadzuordnungen sind zu umfangreich.</translation>
+    </message>
+    <message>
+        <source>Path mappings must be a JSON list with at most 100 entries.</source>
+        <translation>Pfadzuordnungen müssen eine JSON-Liste mit höchstens 100 Einträgen sein.</translation>
+    </message>
+    <message>
+        <source>The confirmed NAS addresses are invalid.</source>
+        <translation>Die bestätigten NAS-Adressen sind ungültig.</translation>
+    </message>
+    <message>
+        <source>The connections for program start are invalid.</source>
+        <translation>Die Verbindungen für den Programmstart sind ungültig.</translation>
+    </message>
+    <message>
+        <source>Invalid retention for cached files.</source>
+        <translation>Ungültige Aufbewahrung für zwischengespeicherte Dateien.</translation>
+    </message>
+    <message>
+        <source>The setting %1 must be a whole number.</source>
+        <translation>Die Einstellung %1 muss eine ganze Zahl sein.</translation>
+    </message>
+    <message>
+        <source>The setting %1 contains no valid JSON.</source>
+        <translation>Die Einstellung %1 enthält kein gültiges JSON.</translation>
+    </message>
+    <message>
+        <source>Every mapping needs share_prefix and windows_root.</source>
+        <translation>Jede Zuordnung braucht share_prefix und windows_root.</translation>
+    </message>
+    <message>
+        <source>Local Drive folders need a local drive; UNC paths belong to SMB.</source>
+        <translation>Lokale Drive-Ordner brauchen ein lokales Laufwerk; UNC-Pfade gehören zu SMB.</translation>
+    </message>
+    <message>
+        <source>The NAS account is not set up.</source>
+        <translation>Das NAS-Konto ist nicht eingerichtet.</translation>
+    </message>
+    <message>
+        <source>This NAS account is already set up.</source>
+        <translation>Dieses NAS-Konto ist bereits eingerichtet.</translation>
+    </message>
+    <message>
+        <source>The application settings are invalid.</source>
+        <translation>Die Anwendungseinstellungen sind ungültig.</translation>
+    </message>
+    <message>
+        <source>The NAS accounts must be saved as a list.</source>
+        <translation>Die NAS-Konten müssen als Liste gespeichert sein.</translation>
+    </message>
+    <message>
+        <source>A NAS account is set up more than once.</source>
+        <translation>Ein NAS-Konto ist mehrfach eingerichtet.</translation>
+    </message>
+    <message>
+        <source>The main account or the active NAS account is missing.</source>
+        <translation>Das Hauptkonto oder aktive NAS-Konto fehlt.</translation>
+    </message>
+    <message>
+        <source>The default search mode is invalid.</source>
+        <translation>Der Standardsuchmodus ist ungültig.</translation>
+    </message>
+    <message>
+        <source>The DSM user name is too long.</source>
+        <translation>Der DSM-Benutzername ist zu lang.</translation>
+    </message>
+    <message>
+        <source>The download folder must be an absolute path.</source>
+        <translation>Der Download-Ordner muss ein absoluter Pfad sein.</translation>
+    </message>
+    <message>
+        <source>Invalid double-click action.</source>
+        <translation>Ungültige Doppelklick-Aktion.</translation>
+    </message>
+    <message>
+        <source>Invalid download destination.</source>
+        <translation>Ungültiges Download-Ziel.</translation>
+    </message>
+    <message>
+        <source>First choose a fixed download folder.</source>
+        <translation>Zuerst einen festen Download-Ordner auswählen.</translation>
+    </message>
+    <message>
+        <source>The exchange folder must be an absolute path.</source>
+        <translation>Der Austauschordner muss ein absoluter Pfad sein.</translation>
+    </message>
+    <message>
+        <source>Give OCR languages as language codes, for example deu+eng.</source>
+        <translation>OCR-Sprachen als Sprachcodes angeben, beispielsweise deu+eng.</translation>
+    </message>
+    <message>
+        <source>Invalid language selection for LibreOffice thesauri.</source>
+        <translation>Ungültige Sprachauswahl für LibreOffice-Thesauri.</translation>
+    </message>
+    <message>
+        <source>Invalid selection of WikDict language pairs.</source>
+        <translation>Ungültige Auswahl der WikDict-Sprachpaare.</translation>
+    </message>
+    <message>
+        <source>Invalid display setting.</source>
+        <translation>Ungültige Darstellungseinstellung.</translation>
+    </message>
+    <message>
+        <source>Invalid access route for the NAS application.</source>
+        <translation>Ungültiger Zugriffsweg für die NAS-Anwendung.</translation>
+    </message>
+    <message>
+        <source>The local settings file cannot be read.</source>
+        <translation>Die lokale Einstellungsdatei kann nicht gelesen werden.</translation>
+    </message>
 </context>
 <context>
     <name>ComponentTexts</name>
@@ -20626,6 +20818,1196 @@ Installiert am %3</translation>
         <source>%1 photos · %2 of them place guessed</source>
         <extracomment>Marker title of a group: %1 number of photos, %2 photos with a guessed place.</extracomment>
         <translation>%1 Fotos · davon %2 Ort vermutet</translation>
+    </message>
+</context>
+<context>
+    <name>ClientTexts</name>
+    <message>
+        <source>The DSM response has no valid status.</source>
+        <translation>Die DSM-Antwort enthält keinen gültigen Status.</translation>
+    </message>
+    <message>
+        <source>The data part of the DSM response is invalid.</source>
+        <translation>Der Datenbereich der DSM-Antwort ist ungültig.</translation>
+    </message>
+    <message>
+        <source>The DSM error response has no error code.</source>
+        <translation>Die DSM-Fehlerantwort enthält keinen Fehlercode.</translation>
+    </message>
+    <message>
+        <source>DSM did not return a valid session.</source>
+        <translation>DSM hat keine gültige Sitzung geliefert.</translation>
+    </message>
+    <message>
+        <source>DSM did not return a valid hit list or total.</source>
+        <translation>DSM hat keine gültige Trefferliste oder Gesamtzahl geliefert.</translation>
+    </message>
+    <message>
+        <source>DSM returned invalid information about partial results.</source>
+        <translation>DSM hat ungültige Informationen über Teilergebnisse geliefert.</translation>
+    </message>
+    <message>
+        <source>DSM does not support this preview API.</source>
+        <translation>DSM unterstützt diese Vorschau-API nicht.</translation>
+    </message>
+    <message>
+        <source>DSM returns no valid list of shared folders.</source>
+        <translation>DSM liefert keine gültige Freigabenliste.</translation>
+    </message>
+    <message>
+        <source>DSM returns no valid list of indexed folders.</source>
+        <translation>DSM liefert keine gültige Liste indizierter Ordner.</translation>
+    </message>
+    <message>
+        <source>Invalid NAS folder for the folder selection.</source>
+        <translation>Ungültiger NAS-Ordner für die Ordnerauswahl.</translation>
+    </message>
+    <message>
+        <source>DSM returns no valid folder list.</source>
+        <translation>DSM liefert keine gültige Ordnerliste.</translation>
+    </message>
+    <message>
+        <source>DSM returns no image data.</source>
+        <translation>DSM liefert keine Bilddaten.</translation>
+    </message>
+    <message>
+        <source>DSM returns no valid match location.</source>
+        <translation>DSM liefert keine gültige Fundstelle.</translation>
+    </message>
+    <message>
+        <source>FileStation v2 session check not available.</source>
+        <translation>FileStation v2-Sitzungsprüfung nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>DSM returns no matching API information.</source>
+        <translation>DSM liefert keine passenden API-Informationen.</translation>
+    </message>
+    <message>
+        <source>DSM does not support the required API version.</source>
+        <translation>DSM unterstützt die benötigte API-Version nicht.</translation>
+    </message>
+    <message>
+        <source>DSM returns no valid user or group list.</source>
+        <translation>DSM liefert keine gültige Benutzer-/Gruppenliste.</translation>
+    </message>
+    <message>
+        <source>DSM returns no valid image preview.</source>
+        <translation>DSM liefert keine gültige Bildvorschau.</translation>
+    </message>
+</context>
+<context>
+    <name>FileStationTexts</name>
+    <message>
+        <source>Invalid NAS file path.</source>
+        <translation>Ungültiger NAS-Dateipfad.</translation>
+    </message>
+    <message>
+        <source>Invalid download limit.</source>
+        <translation>Ungültiges Download-Limit.</translation>
+    </message>
+    <message>
+        <source>The file exceeds the download limit.</source>
+        <translation>Die Datei überschreitet das Download-Limit.</translation>
+    </message>
+    <message>
+        <source>File Station returns no unique file information.</source>
+        <translation>File Station liefert keine eindeutige Dateiinformation.</translation>
+    </message>
+    <message>
+        <source>This file cannot be loaded.</source>
+        <translation>Diese Datei kann nicht geladen werden.</translation>
+    </message>
+    <message>
+        <source>File Station returns no valid size or modification time.</source>
+        <translation>File Station liefert keine gültige Größe oder Änderungszeit.</translation>
+    </message>
+    <message>
+        <source>The file was not delivered completely or changed while loading.</source>
+        <translation>Die Datei wurde nicht vollständig geliefert oder während des Ladens geändert.</translation>
+    </message>
+    <message>
+        <source>DSM could not deliver the file right now.</source>
+        <translation>DSM konnte die Datei gerade nicht liefern.</translation>
+    </message>
+</context>
+<context>
+    <name>MetadataCacheTexts</name>
+    <message>
+        <source>DSM does not support this preview API.</source>
+        <translation>DSM unterstützt diese Vorschau-API nicht.</translation>
+    </message>
+</context>
+<context>
+    <name>AuthenticodeTexts</name>
+    <message>
+        <source>Signature check not available (Windows trust check required).</source>
+        <translation>Signaturprüfung nicht verfügbar (Windows-Vertrauensprüfung erforderlich).</translation>
+    </message>
+    <message>
+        <source>Ghostscript signature invalid (Windows trust check). Installation blocked.</source>
+        <translation>Ghostscript-Signatur ungültig (Windows-Vertrauensprüfung). Installation gesperrt.</translation>
+    </message>
+    <message>
+        <source>The signature publisher could not be read (Windows certificate). Installation blocked.</source>
+        <translation>Signatur-Herausgeber konnte nicht gelesen werden (Windows-Zertifikat). Installation gesperrt.</translation>
+    </message>
+</context>
+<context>
+    <name>AccountsErrorTexts</name>
+    <message>
+        <source>A NAS account needs a user name.</source>
+        <translation>Ein NAS-Konto benötigt einen Benutzernamen.</translation>
+    </message>
+    <message>
+        <source>Invalid storage ID for the NAS account.</source>
+        <translation>Ungültige Ablagekennung für NAS-Konto.</translation>
+    </message>
+    <message>
+        <source>The display name of the NAS account is invalid.</source>
+        <translation>Der Anzeigename des NAS-Kontos ist ungültig.</translation>
+    </message>
+    <message>
+        <source>The color of the NAS account is invalid.</source>
+        <translation>Die Farbe des NAS-Kontos ist ungültig.</translation>
+    </message>
+</context>
+<context>
+    <name>NasDevicesTexts</name>
+    <message>
+        <source>An account with this user name already exists on the same NAS.</source>
+        <translation>An derselben NAS existiert bereits ein Konto mit diesem Benutzernamen.</translation>
+    </message>
+</context>
+<context>
+    <name>SavedSearchesTexts</name>
+    <message>
+        <source>The saved searches exceed the size limit.</source>
+        <translation>Die gespeicherten Suchen überschreiten das Größenlimit.</translation>
+    </message>
+    <message>
+        <source>Search name and search text must be filled in.</source>
+        <translation>Suchname und Suchtext müssen ausgefüllt sein.</translation>
+    </message>
+    <message>
+        <source>This search name already exists.</source>
+        <translation>Dieser Suchname ist bereits vorhanden.</translation>
+    </message>
+    <message>
+        <source>At most 100 saved searches are possible.</source>
+        <translation>Höchstens 100 gespeicherte Suchen sind möglich.</translation>
+    </message>
+    <message>
+        <source>The new search name is empty or already taken.</source>
+        <translation>Der neue Suchname ist leer oder bereits vergeben.</translation>
+    </message>
+    <message>
+        <source>Enter a search name and a search text or search filter.</source>
+        <translation>Suchname und Suchtext oder Suchfilter eingeben.</translation>
+    </message>
+    <message>
+        <source>Saved searches cannot be read.</source>
+        <translation>Gespeicherte Suchanfragen können nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>Invalid additional search source.</source>
+        <translation>Ungültige zusätzliche Suchquelle.</translation>
+    </message>
+</context>
+<context>
+    <name>DownloadLockTexts</name>
+    <message>
+        <source>The cache must not be a link.</source>
+        <translation>Der Zwischenspeicher darf keine Verknüpfung sein.</translation>
+    </message>
+    <message>
+        <source>Invalid cache lock.</source>
+        <translation>Ungültige Zwischenspeichersperre.</translation>
+    </message>
+    <message>
+        <source>The cache is in use by another instance.</source>
+        <translation>Der Zwischenspeicher wird gerade von einer anderen Instanz verwendet.</translation>
+    </message>
+</context>
+<context>
+    <name>DownloadsTexts</name>
+    <message>
+        <source>First choose the download folder.</source>
+        <translation>Zuerst den Download-Ordner auswählen.</translation>
+    </message>
+    <message>
+        <source>The cache path is too long. Use a shorter cache location.</source>
+        <translation>Der Zwischenspeicherpfad ist zu lang. Einen kürzeren Zwischenspeicherort verwenden.</translation>
+    </message>
+    <message>
+        <source>First choose a fixed download folder.</source>
+        <translation>Zuerst einen festen Download-Ordner auswählen.</translation>
+    </message>
+    <message>
+        <source>The cache needs a unique account context.</source>
+        <translation>Der Zwischenspeicher benötigt einen eindeutigen Kontokontext.</translation>
+    </message>
+    <message>
+        <source>The cache must not be a link.</source>
+        <translation>Der Zwischenspeicher darf keine Verknüpfung sein.</translation>
+    </message>
+    <message>
+        <source>Not enough space could be freed in the cache.</source>
+        <translation>Im Zwischenspeicher konnte nicht genügend Platz geschaffen werden.</translation>
+    </message>
+    <message>
+        <source>The old copy was changed. Load the file again.</source>
+        <translation>Die Altkopie wurde verändert. Datei erneut laden.</translation>
+    </message>
+    <message>
+        <source>Invalid cache link.</source>
+        <translation>Ungültige Zwischenspeicherverknüpfung.</translation>
+    </message>
+    <message>
+        <source>The source file was changed while copying.</source>
+        <translation>Die Quelldatei wurde während des Kopierens verändert.</translation>
+    </message>
+    <message>
+        <source>The file was not loaded completely.</source>
+        <translation>Die Datei wurde nicht vollständig geladen.</translation>
+    </message>
+    <message>
+        <source>The file size does not match the NAS metadata.</source>
+        <translation>Die Dateigröße stimmt nicht mit den NAS-Metadaten überein.</translation>
+    </message>
+    <message>
+        <source>The cached copy was changed during the check. Load the file again.</source>
+        <translation>Die Zwischengespeicherte Kopie wurde während der Prüfung verändert. Datei erneut laden.</translation>
+    </message>
+</context>
+<context>
+    <name>AccountWritesTexts</name>
+    <message>
+        <source>The NAS destination folder is not clearly assigned to the hit&apos;s account.</source>
+        <translation>Der NAS-Zielordner ist dem Trefferkonto nicht eindeutig zugeordnet.</translation>
+    </message>
+    <message>
+        <source>The Windows access route is not confirmed for the hit&apos;s account.</source>
+        <translation>Der Windows-Zugriffsweg ist für das Trefferkonto nicht bestätigt.</translation>
+    </message>
+    <message>
+        <source>The account for the OCR destination folder is not available.</source>
+        <translation>Das Konto für den OCR-Zielordner ist nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>Write permission in the NAS destination folder could not be checked with the hit&apos;s account.</source>
+        <translation>Schreibrecht im NAS-Zielordner konnte mit dem Trefferkonto nicht geprüft werden.</translation>
+    </message>
+</context>
+<context>
+    <name>ApiTexts</name>
+    <message>
+        <source>Unsupported Drive search parameters.</source>
+        <translation>Nicht unterstützte Drive-Suchparameter.</translation>
+    </message>
+    <message>
+        <source>Invalid Drive page size or position.</source>
+        <translation>Ungültige Drive-Seitengröße oder Position.</translation>
+    </message>
+    <message>
+        <source>Drive returns an invalid hit.</source>
+        <translation>Drive liefert einen ungültigen Treffer.</translation>
+    </message>
+    <message>
+        <source>Invalid Drive result page.</source>
+        <translation>Ungültige Drive-Ergebnisseite.</translation>
+    </message>
+    <message>
+        <source>Invalid Drive request limit.</source>
+        <translation>Ungültige Drive-Anfragegrenze.</translation>
+    </message>
+    <message>
+        <source>Drive call not allowed as a reading JSON method.</source>
+        <translation>Drive-Aufruf nicht als lesende JSON-Methode freigegeben.</translation>
+    </message>
+    <message>
+        <source>Drive API version not supported.</source>
+        <translation>Drive-API-Version nicht unterstützt.</translation>
+    </message>
+    <message>
+        <source>Invalid Drive file ID.</source>
+        <translation>Ungültige Drive-Dateikennung.</translation>
+    </message>
+    <message>
+        <source>Invalid Drive hit limit.</source>
+        <translation>Ungültige Drive-Treffergrenze.</translation>
+    </message>
+    <message>
+        <source>Invalid download limit.</source>
+        <translation>Ungültiges Download-Limit.</translation>
+    </message>
+    <message>
+        <source>Invalid expected file size.</source>
+        <translation>Ungültige erwartete Dateigröße.</translation>
+    </message>
+    <message>
+        <source>The file exceeds the download limit.</source>
+        <translation>Die Datei überschreitet das Download-Limit.</translation>
+    </message>
+    <message>
+        <source>Invalid Drive request.</source>
+        <translation>Ungültige Drive-Anfrage.</translation>
+    </message>
+    <message>
+        <source>The Drive session check is not conclusive.</source>
+        <translation>Die Drive-Sitzungskontrolle ist nicht aussagekräftig.</translation>
+    </message>
+    <message>
+        <source>Drive returns no image data.</source>
+        <translation>Drive liefert keine Bilddaten.</translation>
+    </message>
+    <message>
+        <source>Invalid label.</source>
+        <translation>Ungültige Kennzeichnung.</translation>
+    </message>
+    <message>
+        <source>Drive returns more hits than requested.</source>
+        <translation>Drive liefert mehr Treffer als angefordert.</translation>
+    </message>
+    <message>
+        <source>The file size does not match the NAS metadata. Refresh the search and load again.</source>
+        <translation>Die Dateigröße stimmt nicht mit den NAS-Metadaten überein. Suche aktualisieren und erneut laden.</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserProfilesTexts</name>
+    <message>
+        <source>Invalid mapping for the browser profile.</source>
+        <translation>Ungültige Zuordnung für das Browserprofil.</translation>
+    </message>
+    <message>
+        <source>The destination folder of the browser profile is already in use.</source>
+        <translation>Der Zielordner des Browserprofils ist bereits belegt.</translation>
+    </message>
+    <message>
+        <source>Firefox could not create the profile for this account.</source>
+        <translation>Firefox konnte das Profil für dieses Konto nicht anlegen.</translation>
+    </message>
+</context>
+<context>
+    <name>ExplorerTexts</name>
+    <message>
+        <source>Files can only be selected on Windows.</source>
+        <translation>Dateien können nur unter Windows markiert werden.</translation>
+    </message>
+    <message>
+        <source>Windows could not start the Explorer selection.</source>
+        <translation>Windows konnte die Explorer-Auswahl nicht starten.</translation>
+    </message>
+    <message>
+        <source>Windows could not select the chosen files.</source>
+        <translation>Windows konnte die ausgewählten Dateien nicht markieren.</translation>
+    </message>
+    <message>
+        <source>Windows could not select the chosen path.</source>
+        <translation>Windows konnte den ausgewählten Pfad nicht markieren.</translation>
+    </message>
+</context>
+<context>
+    <name>PathsTexts</name>
+    <message>
+        <source>Share paths must be absolute NAS paths with /.</source>
+        <translation>Freigabepfade müssen absolute NAS-Pfade mit / sein.</translation>
+    </message>
+    <message>
+        <source>The NAS path contains path parts that are not allowed on Windows.</source>
+        <translation>Der NAS-Pfad enthält unter Windows unzulässige Pfadbestandteile.</translation>
+    </message>
+    <message>
+        <source>The Windows destination must be an absolute path.</source>
+        <translation>Das Windows-Ziel muss ein absoluter Pfad sein.</translation>
+    </message>
+    <message>
+        <source>The Windows destination must be an absolute drive or UNC path.</source>
+        <translation>Das Windows-Ziel muss ein absoluter Laufwerks- oder UNC-Pfad sein.</translation>
+    </message>
+    <message>
+        <source>Invalid strategy for the storage status.</source>
+        <translation>Ungültige Strategie für den Speicherstatus.</translation>
+    </message>
+    <message>
+        <source>The Windows mapping entered cannot be used for this file. Check the destination folder and the NAS share under Settings → Storage locations. The file may be missing, or the safe path check may deny access.</source>
+        <translation>Die eingetragene Windows-Zuordnung ist für diese Datei nicht verwendbar. Unter Einstellungen → Speicherorte den Zielordner und die NAS-Freigabe prüfen. Die Datei kann fehlen oder die sichere Pfadprüfung kann den Zugriff ablehnen.</translation>
+    </message>
+    <message>
+        <source>The file is missing or lies outside the intended mapping.</source>
+        <translation>Die Datei fehlt oder liegt außerhalb der vorgesehenen Zuordnung.</translation>
+    </message>
+    <message>
+        <source>The containing folder lies outside the intended mapping.</source>
+        <translation>Der enthaltende Ordner liegt außerhalb der vorgesehenen Zuordnung.</translation>
+    </message>
+    <message>
+        <source>Files can only be opened on Windows.</source>
+        <translation>Dateien können nur unter Windows geöffnet werden.</translation>
+    </message>
+    <message>
+        <source>Windows could not open the file or folder. Check Synology Drive, the connection, permissions and the file mapping.</source>
+        <translation>Windows konnte die Datei oder den Ordner nicht öffnen. Synology Drive, Verbindung, Berechtigungen und Dateizuordnung prüfen.</translation>
+    </message>
+    <message>
+        <source>Windows could not select the file in the folder.</source>
+        <translation>Windows konnte die Datei im Ordner nicht markieren.</translation>
+    </message>
+</context>
+<context>
+    <name>WindowsFilesTexts</name>
+    <message>
+        <source>The Windows download folder could not be determined.</source>
+        <translation>Der Windows-Download-Ordner konnte nicht ermittelt werden.</translation>
+    </message>
+    <message>
+        <source>Opening in the browser is only available on Windows.</source>
+        <translation>Die Browseröffnung ist nur unter Windows verfügbar.</translation>
+    </message>
+    <message>
+        <source>The default browser for HTTP could not be determined.</source>
+        <translation>Der Standardbrowser für HTTP konnte nicht ermittelt werden.</translation>
+    </message>
+</context>
+<context>
+    <name>InstallerUpdatesTexts</name>
+    <message>
+        <source>Use a valid GitHub token with read access to this repository.</source>
+        <translation>Einen gültigen GitHub-Token mit lesendem Zugriff auf dieses Repository verwenden.</translation>
+    </message>
+    <message>
+        <source>Unsupported update address.</source>
+        <translation>Nicht unterstützte Update-Adresse.</translation>
+    </message>
+    <message>
+        <source>Update access is limited to this repository.</source>
+        <translation>Update-Zugriff ist auf dieses Repository begrenzt.</translation>
+    </message>
+    <message>
+        <source>No regular release available.</source>
+        <translation>Kein reguläres Release verfügbar.</translation>
+    </message>
+    <message>
+        <source>Invalid release version.</source>
+        <translation>Ungültige Release-Version.</translation>
+    </message>
+    <message>
+        <source>Invalid release assets.</source>
+        <translation>Ungültige Release-Anhänge.</translation>
+    </message>
+    <message>
+        <source>No unique checksum for this installer version.</source>
+        <translation>Keine eindeutige Prüfsumme für diese Installer-Version.</translation>
+    </message>
+    <message>
+        <source>Invalid release asset.</source>
+        <translation>Ungültiger Release-Anhang.</translation>
+    </message>
+    <message>
+        <source>Update download cancelled.</source>
+        <translation>Update-Download abgebrochen.</translation>
+    </message>
+    <message>
+        <source>Update response exceeds the size limit.</source>
+        <translation>Update-Antwort überschreitet das Größenlimit.</translation>
+    </message>
+    <message>
+        <source>Installer or unique checksum missing in the release.</source>
+        <translation>Installer oder eindeutige Prüfsumme fehlt im Release.</translation>
+    </message>
+    <message>
+        <source>Invalid size of a release asset.</source>
+        <translation>Ungültige Größe eines Release-Anhangs.</translation>
+    </message>
+    <message>
+        <source>The offered release has changed. Check for updates again.</source>
+        <translation>Das angebotene Release hat sich geändert. Erneut nach Updates suchen.</translation>
+    </message>
+    <message>
+        <source>No newer installer release available.</source>
+        <translation>Kein neueres Installer-Release verfügbar.</translation>
+    </message>
+    <message>
+        <source>Invalid update folder.</source>
+        <translation>Ungültiger Updateordner.</translation>
+    </message>
+    <message>
+        <source>The installer is empty.</source>
+        <translation>Der Installer ist leer.</translation>
+    </message>
+    <message>
+        <source>Installer checksum does not match. The file is not run.</source>
+        <translation>Installer-Prüfsumme stimmt nicht. Die Datei wird nicht ausgeführt.</translation>
+    </message>
+    <message>
+        <source>The installer could not be downloaded safely.</source>
+        <translation>Installer konnte nicht sicher heruntergeladen werden.</translation>
+    </message>
+    <message>
+        <source>Unsupported update redirect.</source>
+        <translation>Nicht unterstützte Update-Weiterleitung.</translation>
+    </message>
+    <message>
+        <source>Installer exceeds the size limit.</source>
+        <translation>Installer überschreitet das Größenlimit.</translation>
+    </message>
+</context>
+<context>
+    <name>AlbumsTexts</name>
+    <message>
+        <source>Synology Photos exceeds the limit of album pages.</source>
+        <translation>Synology Photos überschreitet das Limit der Albumseiten.</translation>
+    </message>
+</context>
+<context>
+    <name>ApiErrorTexts</name>
+    <message>
+        <source>Synology Photos returns no valid file list.</source>
+        <translation>Synology Photos liefert keine gültige Dateiliste.</translation>
+    </message>
+    <message>
+        <source>The folder exceeds the Photos retrieval limit.</source>
+        <translation>Der Ordner überschreitet die Photos-Abrufgrenze.</translation>
+    </message>
+    <message>
+        <source>Synology Photos returns no valid folder ID.</source>
+        <translation>Synology Photos liefert keine gültige Ordnerkennung.</translation>
+    </message>
+    <message>
+        <source>Synology Photos is not available for this account.</source>
+        <translation>Synology Photos ist für dieses Konto nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>This Photos version does not support this query.</source>
+        <translation>Die Photos-Version unterstützt diese Abfrage nicht.</translation>
+    </message>
+    <message>
+        <source>Photos returns no image data.</source>
+        <translation>Photos liefert keine Bilddaten.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderCacheTexts</name>
+    <message>
+        <source>Synology Photos exceeds the limit of change pages.</source>
+        <translation>Synology Photos überschreitet das Limit der Änderungsseiten.</translation>
+    </message>
+    <message>
+        <source>Synology Photos returns no valid file changes.</source>
+        <translation>Synology Photos liefert keine gültigen Dateiänderungen.</translation>
+    </message>
+    <message>
+        <source>Synology Photos returns no valid change state.</source>
+        <translation>Synology Photos liefert keinen gültigen Änderungsstand.</translation>
+    </message>
+</context>
+<context>
+    <name>InventoryTexts</name>
+    <message>
+        <source>Synology Photos exceeds the limit of the photo directory.</source>
+        <translation>Synology Photos überschreitet die Grenze des Fotoverzeichnisses.</translation>
+    </message>
+    <message>
+        <source>Synology Photos exceeds the limit of change pages.</source>
+        <translation>Synology Photos überschreitet die Grenze der Änderungsseiten.</translation>
+    </message>
+    <message>
+        <source>Synology Photos returns no valid change state.</source>
+        <translation>Synology Photos liefert keinen gültigen Änderungsstand.</translation>
+    </message>
+    <message>
+        <source>Synology Photos returns no valid file changes.</source>
+        <translation>Synology Photos liefert keine gültigen Dateiänderungen.</translation>
+    </message>
+    <message>
+        <source>Synology Photos returns duplicate or invalid file IDs.</source>
+        <translation>Synology Photos liefert doppelte oder ungültige Datei-IDs.</translation>
+    </message>
+</context>
+<context>
+    <name>SearchTexts</name>
+    <message>
+        <source>Synology Photos returns no valid folder path.</source>
+        <translation>Synology Photos liefert keinen gültigen Ordnerpfad.</translation>
+    </message>
+    <message>
+        <source>Synology Photos returns duplicate or invalid file identifiers.</source>
+        <translation>Synology Photos liefert doppelte oder ungültige Dateikennungen.</translation>
+    </message>
+</context>
+<context>
+    <name>PowershellTexts</name>
+    <message>
+        <source>The PowerShell output is too large.</source>
+        <translation>Die PowerShell-Ausgabe ist zu groß.</translation>
+    </message>
+</context>
+<context>
+    <name>AccessTexts</name>
+    <message>
+        <source>No full preview is available for this file.</source>
+        <translation>Für diese Datei ist keine vollständige Vorschau verfügbar.</translation>
+    </message>
+    <message>
+        <source>The preview approval applies only to the selected file.</source>
+        <translation>Die Vorschaufreigabe gilt nur für die ausgewählte Datei.</translation>
+    </message>
+    <message>
+        <source>The file no longer lies within the approved path mapping.</source>
+        <translation>Die Datei liegt nicht mehr innerhalb der freigegebenen Pfadzuordnung.</translation>
+    </message>
+    <message>
+        <source>The file was changed. Select it again and request the preview again.</source>
+        <translation>Die Datei wurde verändert. Bitte erneut auswählen und die Vorschau neu anfordern.</translation>
+    </message>
+    <message>
+        <source>The preview approval is invalid.</source>
+        <translation>Die Vorschaufreigabe ist ungültig.</translation>
+    </message>
+    <message>
+        <source>This preview approval has already been used.</source>
+        <translation>Diese Vorschaufreigabe wurde bereits verwendet.</translation>
+    </message>
+</context>
+<context>
+    <name>OfficeTexts</name>
+    <message>
+        <source>Choose an absolute path to the LibreOffice program soffice.</source>
+        <translation>Einen absoluten Pfad zum LibreOffice-Programm soffice auswählen.</translation>
+    </message>
+    <message>
+        <source>The selected LibreOffice program was not found.</source>
+        <translation>Das ausgewählte LibreOffice-Programm wurde nicht gefunden.</translation>
+    </message>
+    <message>
+        <source>The Office operation exceeded the time limit.</source>
+        <translation>Der Office-Vorgang hat das Zeitlimit überschritten.</translation>
+    </message>
+    <message>
+        <source>The Office file could not be shown as a PDF preview.</source>
+        <translation>Die Office-Datei konnte nicht als PDF-Vorschau dargestellt werden.</translation>
+    </message>
+    <message>
+        <source>LibreOffice did not return a valid, bounded PDF preview.</source>
+        <translation>LibreOffice hat keine gültige, begrenzte PDF-Vorschau geliefert.</translation>
+    </message>
+</context>
+<context>
+    <name>OfficeServiceTexts</name>
+    <message>
+        <source>The Office service could not convert.</source>
+        <translation>Der Office-Dienst konnte nicht umwandeln.</translation>
+    </message>
+</context>
+<context>
+    <name>OnDemandTexts</name>
+    <message>
+        <source>The file exceeds the download limit (Settings → Files and downloads).</source>
+        <translation>Die Datei überschreitet das Download-Limit (Einstellungen → Dateien und Downloads).</translation>
+    </message>
+    <message>
+        <source>Providing the file did not finish. Check Synology Drive and try again.</source>
+        <translation>Die Dateibereitstellung wurde nicht abgeschlossen. Synology Drive prüfen und erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>Providing the file failed.</source>
+        <translation>Die Dateibereitstellung ist fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <source>Synology Drive did not provide the file in time. Check the connection and synchronization; Windows may continue to provide it.</source>
+        <translation>Synology Drive hat die Datei nicht rechtzeitig bereitgestellt. Verbindung und Synchronisierung prüfen; die Bereitstellung durch Windows kann weiterlaufen.</translation>
+    </message>
+</context>
+<context>
+    <name>ReaderTexts</name>
+    <message>
+        <source>No preview is available for this file type. The file can be opened externally.</source>
+        <translation>Für diesen Dateityp ist keine Vorschau verfügbar. Die Datei kann extern geöffnet werden.</translation>
+    </message>
+    <message>
+        <source>The image file is too large for the preview.</source>
+        <translation>Die Bilddatei ist für die Vorschau zu groß.</translation>
+    </message>
+    <message>
+        <source>The image dimensions are invalid or exceed the safe limit of 200 megapixels.</source>
+        <translation>Die Bildabmessungen sind ungültig oder überschreiten die sichere Grenze von 200 Megapixeln.</translation>
+    </message>
+    <message>
+        <source>The image format could not be read.</source>
+        <translation>Das Bildformat konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>The file contains binary data and cannot be shown as text.</source>
+        <translation>Die Datei enthält Binärdaten und kann nicht als Text angezeigt werden.</translation>
+    </message>
+    <message>
+        <source>Online file: request the full preview explicitly.</source>
+        <translation>Online-Datei: vollständige Vorschau ausdrücklich anfordern.</translation>
+    </message>
+    <message>
+        <source>The file exceeds the technical preview limit of 500 MB.</source>
+        <translation>Die Datei überschreitet die technische Vorschau-Obergrenze von 500 MB.</translation>
+    </message>
+    <message>
+        <source>The file was changed while it was provided. Select it again.</source>
+        <translation>Die Datei wurde während der Bereitstellung verändert. Bitte erneut auswählen.</translation>
+    </message>
+    <message>
+        <source>The file was not found. Check the Synology Drive synchronization.</source>
+        <translation>Die Datei wurde nicht gefunden. Synology-Drive-Synchronisierung prüfen.</translation>
+    </message>
+    <message>
+        <source>No permission to read the file. Check Windows and Synology Drive access.</source>
+        <translation>Keine Berechtigung zum Lesen der Datei. Windows- und Synology-Drive-Zugriff prüfen.</translation>
+    </message>
+    <message>
+        <source>The file could not be provided. Check that Synology Drive is running, the NAS is reachable and synchronization works.</source>
+        <translation>Die Datei konnte nicht bereitgestellt werden. Prüfen, ob Synology Drive läuft, die NAS erreichbar ist und die Synchronisierung funktioniert.</translation>
+    </message>
+    <message>
+        <source>The file cannot be read, is encrypted or contains no supported document.</source>
+        <translation>Die Datei kann nicht gelesen werden, ist verschlüsselt oder enthält kein unterstütztes Dokument.</translation>
+    </message>
+    <message>
+        <source>The file is now only available online. Request the preview explicitly.</source>
+        <translation>Die Datei ist inzwischen nur online verfügbar. Bitte die Vorschau ausdrücklich anfordern.</translation>
+    </message>
+    <message>
+        <source>The file was changed. Request the preview again.</source>
+        <translation>Die Datei wurde verändert. Bitte die Vorschau erneut anfordern.</translation>
+    </message>
+    <message>
+        <source>The file contains no valid PDF document.</source>
+        <translation>Die Datei enthält kein gültiges PDF-Dokument.</translation>
+    </message>
+    <message>
+        <source>For the Office layout preview, install LibreOffice under Settings → Program and updates.</source>
+        <translation>Für die Office-Layoutvorschau LibreOffice unter Einstellungen → Programm und Updates installieren.</translation>
+    </message>
+    <message>
+        <source>The file is too large for the preview.</source>
+        <translation>Die Datei ist für die Vorschau zu groß.</translation>
+    </message>
+    <message>
+        <source>The document text is too large or encrypted.</source>
+        <translation>Der Dokumenttext ist zu groß oder verschlüsselt.</translation>
+    </message>
+    <message>
+        <source>The document text cannot be shown safely.</source>
+        <translation>Der Dokumenttext kann nicht sicher dargestellt werden.</translation>
+    </message>
+</context>
+<context>
+    <name>PreviewProbeTexts</name>
+    <message>
+        <source>Preview check failed. Open the log.</source>
+        <translation>Vorschauprüfung fehlgeschlagen. Protokoll öffnen.</translation>
+    </message>
+</context>
+<context>
+    <name>AccountSearchTexts</name>
+    <message>
+        <source>Search failed for all accounts involved. Check the sign-in in the account list.</source>
+        <translation>Suche für alle beteiligten Konten fehlgeschlagen. Anmeldung in der Kontoliste prüfen.</translation>
+    </message>
+    <message>
+        <source>A confirmed hit count is missing for at least one account.</source>
+        <translation>Für mindestens ein Konto fehlt eine bestätigte Trefferzahl.</translation>
+    </message>
+</context>
+<context>
+    <name>CountsTexts</name>
+    <message>
+        <source>DSM returns no confirmed native hit count.</source>
+        <translation>DSM liefert keine bestätigte native Trefferzählung.</translation>
+    </message>
+</context>
+<context>
+    <name>ExpansionTexts</name>
+    <message>
+        <source>Invalid switched-off related terms.</source>
+        <translation>Ungültige ausgeschaltete Ähnliche Begriffe.</translation>
+    </message>
+    <message>
+        <source>Use at most 100 related terms.</source>
+        <translation>Höchstens 100 Ähnliche Begriffe verwenden.</translation>
+    </message>
+    <message>
+        <source>Related terms need 2–20 words or terms, without search operators.</source>
+        <translation>Ähnliche Begriffe brauchen 2–20 Wörter oder Begriffe, ohne Suchoperatoren.</translation>
+    </message>
+    <message>
+        <source>Search operators are not related terms.</source>
+        <translation>Suchoperatoren sind keine Ähnliche Begriffe.</translation>
+    </message>
+    <message>
+        <source>Terms may belong to only one set of related terms.</source>
+        <translation>Begriffe dürfen nur einer Ähnliche Begriffe angehören.</translation>
+    </message>
+</context>
+<context>
+    <name>FiltersErrorTexts</name>
+    <message>
+        <source>Invalid search filters.</source>
+        <translation>Ungültige Suchfilter.</translation>
+    </message>
+    <message>
+        <source>Invalid hit type.</source>
+        <translation>Ungültiger Treffertyp.</translation>
+    </message>
+    <message>
+        <source>Invalid size filters.</source>
+        <translation>Ungültige Größenfilter.</translation>
+    </message>
+    <message>
+        <source>Invalid search syntax.</source>
+        <translation>Ungültige Suchsyntax.</translation>
+    </message>
+    <message>
+        <source>Invalid hit source.</source>
+        <translation>Ungültige Trefferquelle.</translation>
+    </message>
+    <message>
+        <source>Use at most 64 additional search filters.</source>
+        <translation>Höchstens 64 zusätzliche Suchfilter verwenden.</translation>
+    </message>
+    <message>
+        <source>Invalid file type categories.</source>
+        <translation>Ungültige Dateitypkategorien.</translation>
+    </message>
+    <message>
+        <source>Invalid text in search filters.</source>
+        <translation>Ungültiger Text in Suchfiltern.</translation>
+    </message>
+    <message>
+        <source>Invalid date filter.</source>
+        <translation>Ungültiger Datumsfilter.</translation>
+    </message>
+    <message>
+        <source>The minimum file size is above the maximum.</source>
+        <translation>Die minimale Dateigröße liegt über der maximalen.</translation>
+    </message>
+    <message>
+        <source>The start date is after the end date.</source>
+        <translation>Das Anfangsdatum liegt nach dem Enddatum.</translation>
+    </message>
+</context>
+<context>
+    <name>ModelsTexts</name>
+    <message>
+        <source>A DSM search hit is invalid.</source>
+        <translation>Ein DSM-Suchtreffer ist ungültig.</translation>
+    </message>
+    <message>
+        <source>A search hit has no valid name or share path.</source>
+        <translation>Ein Suchtreffer enthält keinen gültigen Namen oder Freigabepfad.</translation>
+    </message>
+    <message>
+        <source>The directory type of a search hit is invalid.</source>
+        <translation>Der Verzeichnistyp eines Suchtreffers ist ungültig.</translation>
+    </message>
+</context>
+<context>
+    <name>ResultFiltersTexts</name>
+    <message>
+        <source>Invalid recycle bin filter.</source>
+        <translation>Ungültiger Papierkorbfilter.</translation>
+    </message>
+    <message>
+        <source>Invalid availability.</source>
+        <translation>Ungültige Verfügbarkeit.</translation>
+    </message>
+    <message>
+        <source>Invalid local folder filter.</source>
+        <translation>Ungültiger lokaler Ordnerfilter.</translation>
+    </message>
+    <message>
+        <source>Invalid account filter.</source>
+        <translation>Ungültiger Kontofilter.</translation>
+    </message>
+    <message>
+        <source>Invalid result filter.</source>
+        <translation>Ungültiger Ergebnisfilter.</translation>
+    </message>
+    <message>
+        <source>Invalid map group.</source>
+        <translation>Ungültige Kartengruppe.</translation>
+    </message>
+    <message>
+        <source>Invalid result filters.</source>
+        <translation>Ungültige Ergebnisfilter.</translation>
+    </message>
+    <message>
+        <source>Invalid size filter.</source>
+        <translation>Ungültiger Größenfilter.</translation>
+    </message>
+    <message>
+        <source>Invalid capture date.</source>
+        <translation>Ungültiges Aufnahmedatum.</translation>
+    </message>
+    <message>
+        <source>Invalid hit source.</source>
+        <translation>Ungültige Trefferquelle.</translation>
+    </message>
+    <message>
+        <source>Invalid map area.</source>
+        <translation>Ungültiger Kartenausschnitt.</translation>
+    </message>
+    <message>
+        <source>Invalid hit filter.</source>
+        <translation>Ungültiger Trefferfilter.</translation>
+    </message>
+</context>
+<context>
+    <name>ServiceTexts</name>
+    <message>
+        <source>No Windows access available for the hit&apos;s account.</source>
+        <translation>Kein Windows-Zugriff für das Trefferkonto verfügbar.</translation>
+    </message>
+    <message>
+        <source>The file belongs to another NAS account.</source>
+        <translation>Die Datei gehört zu einem anderen NAS-Konto.</translation>
+    </message>
+    <message>
+        <source>This hit cannot be loaded as a file.</source>
+        <translation>Dieser Treffer kann nicht als Datei geladen werden.</translation>
+    </message>
+    <message>
+        <source>Choose a readable file.</source>
+        <translation>Eine lesbare Datei auswählen.</translation>
+    </message>
+    <message>
+        <source>The access route has changed. Request the file again.</source>
+        <translation>Der Zugriffsweg hat sich geändert. Datei erneut anfordern.</translation>
+    </message>
+    <message>
+        <source>DSM marked this hit as not readable.</source>
+        <translation>DSM hat diesen Treffer als nicht lesbar markiert.</translation>
+    </message>
+    <message>
+        <source>The hit&apos;s account has no confirmed write permission in the destination folder.</source>
+        <translation>Das Trefferkonto hat kein bestätigtes Schreibrecht im Zielordner.</translation>
+    </message>
+    <message>
+        <source>No preview is available for folders or unreadable hits.</source>
+        <translation>Für Ordner oder nicht lesbare Treffer ist keine Vorschau verfügbar.</translation>
+    </message>
+    <message>
+        <source>No full preview is available for this hit.</source>
+        <translation>Für diesen Treffer ist keine vollständige Vorschau verfügbar.</translation>
+    </message>
+    <message>
+        <source>The full online preview needs a valid Windows mapping to Synology Drive.</source>
+        <translation>Die vollständige Online-Vorschau benötigt eine gültige Windows-Zuordnung zu Synology Drive.</translation>
+    </message>
+    <message>
+        <source>The file exceeds the technical preview limit.</source>
+        <translation>Die Datei überschreitet die technische Vorschau-Obergrenze.</translation>
+    </message>
+    <message>
+        <source>The file or path mapping was changed. Request the preview again.</source>
+        <translation>Die Datei oder Pfadzuordnung wurde verändert. Bitte die Vorschau neu anfordern.</translation>
+    </message>
+    <message>
+        <source>DSM returns no retrievable match location ID for this hit.</source>
+        <translation>Für diesen Treffer liefert DSM keine abrufbare Fundstellenkennung.</translation>
+    </message>
+    <message>
+        <source>Invalid Drive file ID.</source>
+        <translation>Ungültige Drive-Dateikennung.</translation>
+    </message>
+    <message>
+        <source>The file exceeds the download limit.</source>
+        <translation>Die Datei überschreitet das Download-Limit.</translation>
+    </message>
+    <message>
+        <source>The file could not be read through the chosen access route.</source>
+        <translation>Die Datei konnte über den gewählten Zugriffsweg nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>No NAS thumbnail is available for this file.</source>
+        <translation>Für diese Datei ist keine NAS-Miniaturansicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>Not enough free space in the cache.</source>
+        <translation>Nicht genügend freier Speicherplatz im Zwischenspeicher.</translation>
+    </message>
+    <message>
+        <source>The file size has changed. Request the file again.</source>
+        <translation>Die Dateigröße hat sich geändert. Datei erneut anfordern.</translation>
+    </message>
+    <message>
+        <source>The file no longer exists.</source>
+        <translation>Die Datei ist nicht mehr vorhanden.</translation>
+    </message>
+</context>
+<context>
+    <name>CacheTexts</name>
+    <message>
+        <source>No valid thumbnail received.</source>
+        <translation>Keine gültige Miniatur erhalten.</translation>
+    </message>
+    <message>
+        <source>No supported image data received for the thumbnail.</source>
+        <translation>Keine unterstützten Bilddaten für die Miniatur erhalten.</translation>
+    </message>
+    <message>
+        <source>The thumbnail is too large or invalid.</source>
+        <translation>Die Miniatur ist zu groß oder ungültig.</translation>
+    </message>
+    <message>
+        <source>The thumbnail could not be read.</source>
+        <translation>Die Miniatur konnte nicht gelesen werden.</translation>
+    </message>
+</context>
+<context>
+    <name>PdfTexts</name>
+    <message>
+        <source>No valid PDF thumbnail available.</source>
+        <translation>Keine gültige PDF-Miniatur verfügbar.</translation>
+    </message>
+    <message>
+        <source>No PDF thumbnail available.</source>
+        <translation>Keine PDF-Miniatur verfügbar.</translation>
+    </message>
+</context>
+<context>
+    <name>SourceTexts</name>
+    <message>
+        <source>Invalid Drive file ID.</source>
+        <translation>Ungültige Drive-Dateikennung.</translation>
+    </message>
+</context>
+<context>
+    <name>ToolProcessesTexts</name>
+    <message>
+        <source>The isolated tool process could not confirm the result.</source>
+        <translation>Der isolierte Werkzeugprozess konnte das Ergebnis nicht bestätigen.</translation>
+    </message>
+    <message>
+        <source>The program output is too large.</source>
+        <translation>Die Programmausgabe ist zu groß.</translation>
+    </message>
+    <message>
+        <source>The program check reached its time limit.</source>
+        <translation>Die Programmprüfung hat ihr Zeitlimit erreicht.</translation>
+    </message>
+</context>
+<context>
+    <name>ToolUsageTexts</name>
+    <message>
+        <source>The program is being updated. Try again afterwards.</source>
+        <translation>Das Programm wird gerade aktualisiert. Danach erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>An own processing job is still running. Request the update again afterwards.</source>
+        <translation>Eine eigene Verarbeitung läuft noch. Aktualisierung danach erneut anfordern.</translation>
+    </message>
+</context>
+<context>
+    <name>TransfersErrorTexts</name>
+    <message>
+        <source>The download manager is closing.</source>
+        <translation>Die Downloadverwaltung wird geschlossen.</translation>
+    </message>
+    <message>
+        <source>Order at most %1 files at the same time.</source>
+        <translation>Höchstens %1 Dateien gleichzeitig beauftragen.</translation>
+    </message>
+    <message>
+        <source>The download list is still in use. Wait a moment and try again.</source>
+        <translation>Die Downloadliste ist noch belegt. Kurz warten und erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>The transfer job is no longer available.</source>
+        <translation>Der Übertragungsauftrag ist nicht mehr verfügbar.</translation>
+    </message>
+</context>
+<context>
+    <name>DemoTexts</name>
+    <message>
+        <source>Demo hits are synthetic and cannot be opened.</source>
+        <translation>Demo-Treffer sind synthetisch und können nicht geöffnet werden.</translation>
+    </message>
+</context>
+<context>
+    <name>UpdatesTexts</name>
+    <message>
+        <source>Desktop shortcuts are created on Windows.</source>
+        <translation>Desktop-Verknüpfungen werden unter Windows erstellt.</translation>
+    </message>
+    <message>
+        <source>First run start.cmd to set up the Python environment.</source>
+        <translation>Zuerst start.cmd ausführen, um die Python-Umgebung einzurichten.</translation>
+    </message>
+    <message>
+        <source>Desktop shortcut not created. Remove an existing shortcut with the same name or check desktop write permissions.</source>
+        <translation>Desktop-Verknüpfung nicht erstellt. Eine vorhandene gleichnamige Verknüpfung entfernen oder Desktop-Schreibrechte prüfen.</translation>
+    </message>
+    <message>
+        <source>The desktop shortcut could not be created.</source>
+        <translation>Die Desktop-Verknüpfung konnte nicht erstellt werden.</translation>
+    </message>
+</context>
+<context>
+    <name>WindowsSetupTexts</name>
+    <message>
+        <source>Installation: time limit reached; end the Windows setup in its window if needed.</source>
+        <translation>Installation: Zeitlimit erreicht; das Windows-Setup gegebenenfalls in seinem Fenster beenden.</translation>
+    </message>
+</context>
+<context>
+    <name>QueryTexts</name>
+    <message>
+        <source>The search condition is too extensive</source>
+        <translation>Die Suchbedingung ist zu umfangreich</translation>
+    </message>
+</context>
+<context>
+    <name>ErrorTexts</name>
+    <message>
+        <source>User name or password is invalid.</source>
+        <translation>Benutzername oder Passwort ist ungültig.</translation>
+    </message>
+    <message>
+        <source>The DSM account is disabled.</source>
+        <translation>Das DSM-Konto ist deaktiviert.</translation>
+    </message>
+    <message>
+        <source>DSM refuses the sign-in for this application session (code 402). Check the application permissions.</source>
+        <translation>DSM verweigert die Anmeldung für diese Anwendungssitzung (Code 402). Bitte die Anwendungsberechtigungen prüfen.</translation>
+    </message>
+    <message>
+        <source>A two-factor code is required.</source>
+        <translation>Ein Zwei-Faktor-Code ist erforderlich.</translation>
+    </message>
+    <message>
+        <source>The two-factor code is invalid. Enter a new code.</source>
+        <translation>Der Zwei-Faktor-Code ist ungültig. Bitte einen neuen Code eingeben.</translation>
+    </message>
+    <message>
+        <source>The two-factor sign-in could not be completed.</source>
+        <translation>Die Zwei-Faktor-Anmeldung konnte nicht abgeschlossen werden.</translation>
+    </message>
+    <message>
+        <source>The DSM sign-in was blocked. Check DSM.</source>
+        <translation>Die DSM-Anmeldung wurde blockiert. Bitte DSM prüfen.</translation>
+    </message>
+    <message>
+        <source>DSM sign-in failed (code %1).</source>
+        <translation>DSM-Anmeldung fehlgeschlagen (Code %1).</translation>
+    </message>
+    <message>
+        <source>The DSM session has expired. Sign in again.</source>
+        <translation>Die DSM-Sitzung ist abgelaufen. Bitte erneut anmelden.</translation>
+    </message>
+    <message>
+        <source>DSM search request failed (code %1).</source>
+        <translation>DSM-Suchanfrage fehlgeschlagen (Code %1).</translation>
+    </message>
+    <message>
+        <source>Sign-in cancelled.</source>
+        <translation>Anmeldung abgebrochen.</translation>
     </message>
 </context>
 </TS>

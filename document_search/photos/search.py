@@ -12,6 +12,12 @@ from ..search.models import SearchHit
 from .api import DETAIL_FIELDS, MEDIA_EXTENSIONS, PAGE_SIZE, PERSONAL, SHARED, SPACES, item_list, photo_notice
 from .metadata import address_facets, filename_capture_date, from_item, PLACE_SEPARATOR
 from .query import applicable_to  # Re-export for code checking Photos search eligibility.
+from PySide6.QtCore import QObject
+
+
+class SearchTexts(QObject):
+    pass
+
 
 FILTERS = {'photo_tag': 'general_tag', 'photo_place': 'geocoding', 'photo_person': 'person'}
 MAX_RESULTS = 5000
@@ -83,7 +89,7 @@ def paged_items(api, space, suffix, method, values, limit, *, version):
         for item in page:
             identifier = item.get('id')
             if type(identifier) is not int or identifier < 0 or identifier in entries:
-                raise ProtocolError('Synology Photos liefert doppelte oder ungültige Dateikennungen.')
+                raise ProtocolError(lambda: SearchTexts.tr("Synology Photos returns duplicate or invalid file identifiers."))
             entries[identifier] = item
         if len(entries) - before < size:
             return entries, True
@@ -97,7 +103,7 @@ def folder_path(api, space, identifier, folders):
         payload = api.request(space, 'Browse.Folder', 'get', {'id': identifier}).get('folder')
         path = payload.get('name') if isinstance(payload, dict) else None
         if not isinstance(path, str) or not path.startswith('/') or any(part in {'.', '..'} for part in path.split('/')):
-            raise ProtocolError('Synology Photos liefert keinen gültigen Ordnerpfad.')
+            raise ProtocolError(lambda: SearchTexts.tr("Synology Photos returns no valid folder path."))
         folders[identifier] = path.rstrip('/')
     return folders[identifier]
 

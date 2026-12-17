@@ -7,6 +7,12 @@ import subprocess
 import time
 
 from .errors import ConfigurationError, UserCancelled
+from PySide6.QtCore import QObject
+
+
+class WindowsSetupTexts(QObject):
+    pass
+
 
 owner_hwnd = ContextVar('setup_owner_hwnd', default=0)
 
@@ -89,7 +95,7 @@ def run_elevated(command, event, *, timeout=600, api=None):
             # The foreign installer owns its cancellation; never terminate it.
             if event.is_set(): raise UserCancelled()
             if time.monotonic() >= deadline:
-                raise ConfigurationError('Installation: Zeitlimit erreicht; das Windows-Setup gegebenenfalls in seinem Fenster beenden.')
+                raise ConfigurationError(lambda: WindowsSetupTexts.tr("Installation: time limit reached; end the Windows setup in its window if needed."))
         code = api.exit_code(handle)
         if event.is_set(): raise UserCancelled()
         return code, ''

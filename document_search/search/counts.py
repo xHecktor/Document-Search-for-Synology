@@ -2,6 +2,12 @@
 
 from dataclasses import dataclass
 from ..errors import ProtocolError
+from PySide6.QtCore import QObject
+
+
+class CountsTexts(QObject):
+    pass
+
 
 CATEGORIES = ("file", "document", "audio", "image", "video")
 
@@ -19,7 +25,7 @@ class NativeCounts:
         if not isinstance(data, dict) or any(
             type(data.get(key)) is not int or data[key] < 0 for key in CATEGORIES
         ):
-            raise ProtocolError("DSM liefert keine bestätigte native Trefferzählung.")
+            raise ProtocolError(lambda: CountsTexts.tr("DSM returns no confirmed native hit count."))
         return cls(**{key: data[key] for key in CATEGORIES})
 
     def to_dict(self):

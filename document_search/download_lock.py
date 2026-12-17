@@ -6,6 +6,12 @@ import stat
 import threading
 import time
 from .errors import ConfigurationError, UserCancelled
+from PySide6.QtCore import QObject
+
+
+class DownloadLockTexts(QObject):
+    pass
+
 
 
 def unsafe(path):
@@ -22,20 +28,20 @@ def unsafe(path):
 @contextmanager
 def entry_lock(root,key,cancelled=None,*,timeout=30):
     if unsafe(root):
-        raise ConfigurationError('Der Zwischenspeicher darf keine Verknüpfung sein.')
+        raise ConfigurationError(lambda: DownloadLockTexts.tr("The cache must not be a link."))
     directory=Path(root)/'.locks'
     directory.mkdir(exist_ok=True)
     if unsafe(directory):
-        raise ConfigurationError('Ungültige Zwischenspeichersperre.')
+        raise ConfigurationError(lambda: DownloadLockTexts.tr("Invalid cache lock."))
     path=directory/(key+'.lock')
     if unsafe(path):
-        raise ConfigurationError('Ungültige Zwischenspeichersperre.')
+        raise ConfigurationError(lambda: DownloadLockTexts.tr("Invalid cache lock."))
     fd=os.open(path,os.O_CREAT|os.O_RDWR|getattr(os,'O_NOFOLLOW',0),0o600)
     locked=False
     started=time.monotonic()
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
-            raise ConfigurationError('Ungültige Zwischenspeichersperre.')
+            raise ConfigurationError(lambda: DownloadLockTexts.tr("Invalid cache lock."))
         if os.fstat(fd).st_size==0:
             os.write(fd,b'0')
         while True:
@@ -52,7 +58,7 @@ def entry_lock(root,key,cancelled=None,*,timeout=30):
                 break
             except OSError:
                 if time.monotonic()-started>=timeout:
-                    raise ConfigurationError('Der Zwischenspeicher wird gerade von einer anderen Instanz verwendet.') from None
+                    raise ConfigurationError(lambda: DownloadLockTexts.tr("The cache is in use by another instance.")) from None
                 if cancelled is not None:
                     if cancelled.wait(.02): raise UserCancelled()
                 else: time.sleep(.02)

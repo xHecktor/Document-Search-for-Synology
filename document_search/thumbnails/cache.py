@@ -14,6 +14,12 @@ from ..downloads import application_data
 from ..ocr.private_temp import protect_directory
 from ..errors import ProtocolError
 from ..observations import count
+from PySide6.QtCore import QObject
+
+
+class CacheTexts(QObject):
+    pass
+
 
 
 def cache_key(scope, hit, stage):
@@ -27,22 +33,22 @@ def cache_key(scope, hit, stage):
 
 def decode_image(raw):
     if not raw or len(raw) > 8*1024*1024:
-        raise ProtocolError('Keine gültige Miniatur erhalten.')
+        raise ProtocolError(lambda: CacheTexts.tr("No valid thumbnail received."))
     buffer = QBuffer()
     buffer.setData(QByteArray(raw))
     buffer.open(QIODevice.OpenModeFlag.ReadOnly)
     reader = QImageReader(buffer)
     # Do not let a remote SVG resolve external files or resources.
     if bytes(reader.format()).lower() not in {b'jpeg',b'jpg',b'png',b'webp',b'bmp',b'gif',b'tiff'}:
-        raise ProtocolError('Keine unterstützten Bilddaten für die Miniatur erhalten.')
+        raise ProtocolError(lambda: CacheTexts.tr("No supported image data received for the thumbnail."))
     size = reader.size()
     if not size.isValid() or size.width()*size.height() > 40_000_000:
-        raise ProtocolError('Die Miniatur ist zu groß oder ungültig.')
+        raise ProtocolError(lambda: CacheTexts.tr("The thumbnail is too large or invalid."))
     if max(size.width(),size.height()) > 1024:
         reader.setScaledSize(size.scaled(QSize(1024,1024),Qt.AspectRatioMode.KeepAspectRatio))
     image = reader.read()
     if image.isNull():
-        raise ProtocolError('Die Miniatur konnte nicht gelesen werden.')
+        raise ProtocolError(lambda: CacheTexts.tr("The thumbnail could not be read."))
     return image
 
 

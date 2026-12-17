@@ -8,6 +8,12 @@ from pathlib import Path
 from ..errors import ConfigurationError
 from ..search.expression_migration import EXPRESSION_VERSION, backup_expression_file, migrate_query
 from ..search.filters import Filters
+from PySide6.QtCore import QObject
+
+
+class SavedSearchesTexts(QObject):
+    pass
+
 
 
 class SavedSearches:
@@ -97,14 +103,14 @@ class SavedSearches:
             return values, original
         except (ValueError, TypeError, OSError, ConfigurationError):
             raise ConfigurationError(
-                "Gespeicherte Suchanfragen können nicht gelesen werden."
+                lambda: SavedSearchesTexts.tr("Saved searches cannot be read.")
             ) from None
 
     def write(self, values):
         encoded = json.dumps(dict(expression_version=EXPRESSION_VERSION, searches=values), ensure_ascii=False, indent=2)
         if len(encoded.encode("utf-8")) > self.MAX_BYTES:
             raise ConfigurationError(
-                "Die gespeicherten Suchen überschreiten das Größenlimit."
+                lambda: SavedSearchesTexts.tr("The saved searches exceed the size limit.")
             )
         self.path.parent.mkdir(parents=True, exist_ok=True)
         fd, temporary = tempfile.mkstemp(
@@ -126,13 +132,13 @@ class SavedSearches:
             or not (keyword or filters.criteria())
             or mode not in {"all", "name", "content"}
         ):
-            raise ConfigurationError("Suchname und Suchtext müssen ausgefüllt sein.")
+            raise ConfigurationError(lambda: SavedSearchesTexts.tr("Search name and search text must be filled in."))
         filters.keyword(keyword)
         values, _ = self._load(for_write=True)
         if name in values and not replace:
-            raise ConfigurationError("Dieser Suchname ist bereits vorhanden.")
+            raise ConfigurationError(lambda: SavedSearchesTexts.tr("This search name already exists."))
         if name not in values and len(values) >= 100:
-            raise ConfigurationError("Höchstens 100 gespeicherte Suchen sind möglich.")
+            raise ConfigurationError(lambda: SavedSearchesTexts.tr("At most 100 saved searches are possible."))
         values[name] = {
             "keyword": keyword,
             "mode": mode,
@@ -150,7 +156,7 @@ class SavedSearches:
         new_name = new_name.strip()
         if not 1 <= len(new_name) <= 100 or new_name in values or name not in values:
             raise ConfigurationError(
-                "Der neue Suchname ist leer oder bereits vergeben."
+                lambda: SavedSearchesTexts.tr("The new search name is empty or already taken.")
             )
         values[new_name] = values.pop(name)
         self.write(values)
@@ -199,13 +205,13 @@ class SavedSearches:
         name = name.strip()
         if not 1 <= len(name) <= 100 or not (query.text.strip() or query.criteria() or query.labels or query.has_photo_filters):
             raise ConfigurationError(
-                "Suchname und Suchtext oder Suchfilter eingeben."
+                lambda: SavedSearchesTexts.tr("Enter a search name and a search text or search filter.")
             )
         values = self.documents(for_write=True)
         if name in values and not replace:
-            raise ConfigurationError("Dieser Suchname ist bereits vorhanden.")
+            raise ConfigurationError(lambda: SavedSearchesTexts.tr("This search name already exists."))
         if name not in values and len(values) >= 100:
-            raise ConfigurationError("Höchstens 100 gespeicherte Suchen sind möglich.")
+            raise ConfigurationError(lambda: SavedSearchesTexts.tr("At most 100 saved searches are possible."))
         previous=values.get(name,{})
         values[name] = {
             "schema": 2,
@@ -213,7 +219,7 @@ class SavedSearches:
             "result_filters": filters.to_dict(save=True),
         }
         if include_drive_shared is not None:
-            if type(include_drive_shared)is not bool:raise ConfigurationError('Ungültige zusätzliche Suchquelle.')
+            if type(include_drive_shared)is not bool:raise ConfigurationError(lambda: SavedSearchesTexts.tr("Invalid additional search source."))
             values[name]['options']={'include_drive_shared':include_drive_shared}
         elif 'options' in previous:values[name]['options']=previous['options']
         if 'metadata' in previous:values[name]['metadata']=previous['metadata']
