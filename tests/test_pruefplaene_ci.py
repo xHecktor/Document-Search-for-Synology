@@ -96,6 +96,36 @@ def findings(plan, scale, steps, report):
     return found
 
 
+def _first(values, count=6):
+    items = list(values.items() if isinstance(values, dict) else values)
+    return items[:count] + ([f"... {len(items) - count} more"] if len(items) > count else [])
+
+
+def step_details(step):
+    """What a failed step measured, short enough for the CI log (all values are invented)."""
+    values = step.get("messwerte", {})
+    if step.get("aktion") == "sprachpruefung":
+        clipped = values.get("abgeschnitten_ohne_tooltip", [])
+        geometry = values.get("text_geometrie", {})
+        return dict(texte_ohne_klammern=_first(values.get("texte_ohne_klammern", {})),
+                    abgeschnitten_ohne_tooltip=_first(clipped), ausserhalb=_first(values.get("ausserhalb", [])),
+                    text_geometrie=_first({key: geometry[key] for key in clipped if key in geometry}, 3))
+    if step.get("aktion") == "textvergleich":
+        reference, current = values.get("texte_referenz", {}), values.get("texte_aktuell", {})
+        keys = sorted(set(reference) | set(current), key=str)
+        return dict(abweichungen=_first({key: dict(referenz=reference.get(key), aktuell=current.get(key))
+                                         for key in keys if reference.get(key) != current.get(key)}))
+    return {key: values.get(key) for key in ("sprache", "geladen", "vorher", "nachher", "wiederhergestellt", "fehler")
+            if key in values}
+
+
+def print_details(plan, scale, report):
+    for step in (report or {}).get("schritte", []):
+        if step.get("fehler"):
+            text = json.dumps(step_details(step), ensure_ascii=False, default=str)
+            print(f"{plan} scale {scale} step {step.get('nummer')} {step.get('aktion')}: {text[:6000]}", flush=True)
+
+
 def read_report(folder):
     path = folder / "bericht.json"
     if not path.is_file():
@@ -151,6 +181,7 @@ class WindowsPlanTests(unittest.TestCase):
                 folder = run_probe(plan, scale)
                 report = read_report(folder)
                 found.extend(findings(plan, scale, steps, report))
+                print_details(plan, scale, report)
                 print(f"{plan} scale {scale}: {time.monotonic() - started:.0f} s, "
                       f"passed={None if report is None else report.get('bestanden')}", flush=True)
         self.assertEqual(found, [], "\n" + "\n".join(found))
