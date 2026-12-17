@@ -5556,6 +5556,7 @@ unbestätigt
 uncertainty
 uncheckable
 uncommitted
+unconnected
 und
 under
 unerwartet

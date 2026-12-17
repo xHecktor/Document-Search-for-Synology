@@ -185,7 +185,7 @@ class ToolUpdates(QObject):
 
     def mark_failure(self,key,reason):
         if key not in self.states:return
-        self.states[key]=replace(self.states[key],functional=False,ready_languages=(),**state_key('error'),message=reason)
+        self.states[key]=replace(self.states[key],functional=False,ready_languages=(),**state_key('error'),message=str(reason))
         self.proofs.remember(self.states[key],self.window.config)
         self.function_bindings.pop(key,None)
         self.changed.emit()
