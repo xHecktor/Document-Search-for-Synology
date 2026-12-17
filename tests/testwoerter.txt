@@ -970,6 +970,7 @@ calculation
 calendar
 calender
 california
+calling
 camping
 can
 canceled
@@ -2685,6 +2686,7 @@ innerhalb
 innerste
 inno
 ino
+inprocess
 ins
 insbesondere
 insertions
@@ -3168,6 +3170,7 @@ lieferte
 lieferung
 liegen
 liegt
+lies
 liest
 ließ
 ließe
@@ -4334,6 +4337,7 @@ referenzwerten
 refit
 refresher
 refreshtoken
+refuses
 regel
 regeln
 registereintrag
