@@ -48,4 +48,4 @@ class DeepPaginationTests(unittest.TestCase):
         )
         self.assertEqual(observations[-1]["distinct_seen"], 1202)
         self.assertLessEqual(len(observations), 18)
-        self.assertEqual(summary["completeness"], "unbestätigt")
+        self.assertEqual(summary["completeness"], "unconfirmed")

@@ -165,12 +165,12 @@ class WindowsJob:
                 milliseconds = max(0, int((deadline - monotonic()) * 1000))
                 outcome = api.WaitForSingleObject(handle, milliseconds)
                 if outcome == 258:  # WAIT_TIMEOUT
-                    raise TimeoutError("Der Windows-Prozessbaum ist noch aktiv.")
+                    raise TimeoutError("The Windows process tree is still active.")
                 if outcome != 0:  # WAIT_OBJECT_0
                     raise ctypes.WinError(ctypes.get_last_error())
             while self.accounting().ActiveProcesses:
                 if monotonic() >= deadline:
-                    raise TimeoutError("Der Windows-Prozessbaum ist noch aktiv.")
+                    raise TimeoutError("The Windows process tree is still active.")
                 sleep(.02)
         finally:
             for handle in handles:

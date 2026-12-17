@@ -187,13 +187,13 @@ class TransportTests(unittest.TestCase):
         transport = HttpsTransport("https://nas.example.invalid")
         transport._opener = Mock()
         for error, kind, text in (
-            (TimeoutError("private"), "timeout", "Zeitüberschreitung"),
+            (TimeoutError("private"), "timeout", "Timeout of the DSM request"),
             (
                 urllib.error.URLError(TimeoutError("private")),
                 "timeout",
-                "Zeitüberschreitung",
+                "Timeout of the DSM request",
             ),
-            (ConnectionResetError("private"), "network", "unterbrochen"),
+            (ConnectionResetError("private"), "network", "interrupted"),
             (urllib.error.URLError(ssl.SSLError("private")), "tls", "TLS"),
         ):
             transport._opener.open.side_effect = error

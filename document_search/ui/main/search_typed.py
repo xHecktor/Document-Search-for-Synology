@@ -80,7 +80,7 @@ def run_probe(service, query, cancelled, gate=None):
         results = [value for _, value in parallel(accounts, cancelled, one)]
         delivered = any(not isinstance(value, SearchError) and value.page.hits for value in results)
         if not delivered and any(isinstance(value, SearchError) for value in results):
-            raise SearchError('Probe für mindestens ein Konto fehlgeschlagen.')
+            raise SearchError(lambda: SearchTypedTexts.tr("Probe failed for at least one account."))
     else:
         delivered = bool(one(None, service).page.hits)
     return dict(query_id=query_id, liefert=delivered, dauer_ms=round((perf_counter() - started) * 1000, 1))

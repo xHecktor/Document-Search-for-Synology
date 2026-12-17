@@ -15,6 +15,12 @@ from ..errors import ConfigurationError, SearchError, UserCancelled
 from .access import PreviewRequest, ReadPermission
 from .policy import preview_acquisition_limit
 from .reader import is_prefix_preview, read_document_bytes, read_preview
+from PySide6.QtCore import QObject
+
+
+class OnDemandTexts(QObject):
+    pass
+
 
 READ_TIMEOUT = 60
 
@@ -34,7 +40,7 @@ def load_preview(request, cancelled, *, office_executable="", timeout=READ_TIMEO
         raise UserCancelled()
     request.check(request.path)
     if request.size > (max_bytes if max_bytes is not None else preview_acquisition_limit(request.path)):
-        raise ConfigurationError("Die Datei überschreitet das Download-Limit (Einstellungen → Dateien und Downloads).")
+        raise ConfigurationError(lambda: OnDemandTexts.tr("The file exceeds the download limit (Settings → Files and downloads)."))
     with tempfile.TemporaryDirectory(prefix="sds-online-preview-") as directory:
         root = Path(directory)
         job, report = root / "job.json", root / "result.json"
@@ -52,14 +58,14 @@ def load_preview(request, cancelled, *, office_executable="", timeout=READ_TIMEO
                 if cancelled.wait(0.05):
                     raise UserCancelled()
                 if time.monotonic() >= deadline:
-                    raise ConfigurationError("Synology Drive hat die Datei nicht rechtzeitig bereitgestellt. Verbindung und Synchronisierung prüfen; die Bereitstellung durch Windows kann weiterlaufen.")
+                    raise ConfigurationError(lambda: OnDemandTexts.tr("Synology Drive did not provide the file in time. Check the connection and synchronization; Windows may continue to provide it."))
             if cancelled.is_set():
                 raise UserCancelled()
             if not report.is_file() or report.stat().st_size > 8192:
-                raise ConfigurationError("Die Dateibereitstellung wurde nicht abgeschlossen. Synology Drive prüfen und erneut versuchen.")
+                raise ConfigurationError(lambda: OnDemandTexts.tr("Providing the file did not finish. Check Synology Drive and try again."))
             result = json.loads(report.read_text(encoding="utf-8"))
             if process.returncode or result.get("ok") is not True:
-                raise ConfigurationError(result.get("error", "Die Dateibereitstellung ist fehlgeschlagen."))
+                raise ConfigurationError(result.get("error", lambda: OnDemandTexts.tr("Providing the file failed.")))
             # Decode only the bounded private temporary copy, never reread the
             # original or pass it directly to an Office/PDF component.
             options = {'original_size': request.size} if is_prefix_preview(request.path) else {}

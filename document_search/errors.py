@@ -1,5 +1,34 @@
 """Errors contain safe messages, never request bodies or server-provided text."""
 
+import re
+
+from PySide6.QtCore import QObject
+
+
+class ErrorTexts(QObject):
+    pass
+
+
+_PLACEHOLDER = re.compile(r"%(\d+)")
+
+
+def deferred(source, *values):
+    """Message translated when it is shown: ``source()`` returns the translated text.
+
+    ``%1``, ``%2`` … in it are replaced by ``values`` afterwards, in one pass, so a value
+    that contains ``%2`` stays as it is. Values are kept as objects and turned into text
+    when the message is shown, so a nested error is translated then as well.
+    """
+
+    def text():
+        def value(match):
+            index = int(match.group(1))
+            return str(values[index - 1]) if 0 < index <= len(values) else match.group(0)
+
+        return _PLACEHOLDER.sub(value, source())
+
+    return text
+
 
 class SearchError(Exception):
     """A message may be a callable that returns the text in the current language.
@@ -33,29 +62,31 @@ class AuthenticationError(SearchError):
     def __init__(self, code: int):
         self.code = code
         messages = {
-            400: "Benutzername oder Passwort ist ungültig.",
-            401: "Das DSM-Konto ist deaktiviert.",
-            402: "DSM verweigert die Anmeldung für diese Anwendungssitzung (Code 402). Bitte die Anwendungsberechtigungen prüfen.",
-            403: "Ein Zwei-Faktor-Code ist erforderlich.",
-            404: "Der Zwei-Faktor-Code ist ungültig. Bitte einen neuen Code eingeben.",
-            406: "Die Zwei-Faktor-Anmeldung konnte nicht abgeschlossen werden.",
-            407: "Die DSM-Anmeldung wurde blockiert. Bitte DSM prüfen.",
+            400: lambda: ErrorTexts.tr("User name or password is invalid."),
+            401: lambda: ErrorTexts.tr("The DSM account is disabled."),
+            402: lambda: ErrorTexts.tr("DSM refuses the sign-in for this application session (code 402). Check the application permissions."),
+            403: lambda: ErrorTexts.tr("A two-factor code is required."),
+            404: lambda: ErrorTexts.tr("The two-factor code is invalid. Enter a new code."),
+            406: lambda: ErrorTexts.tr("The two-factor sign-in could not be completed."),
+            407: lambda: ErrorTexts.tr("The DSM sign-in was blocked. Check DSM."),
         }
         super().__init__(
-            messages.get(code, f"DSM-Anmeldung fehlgeschlagen (Code {code}).")
+            #: %1: DSM error code
+            messages.get(code, deferred(lambda: ErrorTexts.tr("DSM sign-in failed (code %1)."), code))
         )
 
 
 class SessionExpired(SearchError):
     def __init__(self, code=None):
         self.code = code
-        super().__init__("Die DSM-Sitzung ist abgelaufen. Bitte erneut anmelden.")
+        super().__init__(lambda: ErrorTexts.tr("The DSM session has expired. Sign in again."))
 
 
 class ApiError(SearchError):
     def __init__(self, code: int):
         self.code = code
-        super().__init__(f"DSM-Suchanfrage fehlgeschlagen (Code {code}).")
+        #: %1: DSM error code
+        super().__init__(deferred(lambda: ErrorTexts.tr("DSM search request failed (code %1)."), code))
 
 
 class CredentialError(SearchError):
@@ -64,4 +95,4 @@ class CredentialError(SearchError):
 
 class UserCancelled(SearchError):
     def __init__(self):
-        super().__init__("Anmeldung abgebrochen.")
+        super().__init__(lambda: ErrorTexts.tr("Sign-in cancelled."))

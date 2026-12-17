@@ -218,13 +218,13 @@ class SearchHistory:
             original = self.path.read_bytes() if self.path.exists() else None
             schema, _, migrated, cleaned = self._document()
         except (ValueError,OSError,TypeError,KeyError,ConfigurationError):
-            raise OSError('Suchverlauf ist nicht lesbar.') from None
+            raise OSError("Search history is not readable.") from None
         migrated=migrated or datetime.now(timezone.utc).isoformat()
         encoded=json.dumps({'schema':HISTORY_SCHEMA,'migrated_at':migrated,'entries':values},ensure_ascii=False)
-        if len(values)>self.MAX_ENTRIES or len(encoded.encode('utf-8'))>self.MAX_BYTES:raise OSError('Suchverlauf überschreitet das Größenlimit.')
+        if len(values)>self.MAX_ENTRIES or len(encoded.encode('utf-8'))>self.MAX_BYTES:raise OSError("Search history exceeds the size limit.")
         if original is not None and cleaned:
             if self.path.read_bytes() != original:
-                raise OSError('Der Suchverlauf wurde während der Übernahme geändert.')
+                raise OSError("The search history was changed during the takeover.")
             backup_expression_file(self.path, original)
         if schema<3 and original is not None:
             backup=self.path.with_name(self.path.name+'.v0351.bak')
