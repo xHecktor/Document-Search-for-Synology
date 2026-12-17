@@ -101,6 +101,16 @@ def _first(values, count=6):
     return items[:count] + ([f"... {len(items) - count} more"] if len(items) > count else [])
 
 
+def _differences(reference, current, prefix=""):
+    """Leaves that differ between two nested text snapshots, as {path: [reference, current]}."""
+    if isinstance(reference, dict) and isinstance(current, dict):
+        found = {}
+        for key in sorted(set(reference) | set(current), key=str):
+            found.update(_differences(reference.get(key), current.get(key), f"{prefix}{key} | "))
+        return found
+    return {} if reference == current else {prefix.rstrip(" |"): [reference, current]}
+
+
 def step_details(step):
     """What a failed step measured, short enough for the CI log (all values are invented)."""
     values = step.get("messwerte", {})
@@ -112,9 +122,7 @@ def step_details(step):
                     text_geometrie=_first({key: geometry[key] for key in clipped if key in geometry}, 3))
     if step.get("aktion") == "textvergleich":
         reference, current = values.get("texte_referenz", {}), values.get("texte_aktuell", {})
-        keys = sorted(set(reference) | set(current), key=str)
-        return dict(abweichungen=_first({key: dict(referenz=reference.get(key), aktuell=current.get(key))
-                                         for key in keys if reference.get(key) != current.get(key)}))
+        return dict(abweichungen=_first(_differences(reference, current), 8))
     return {key: values.get(key) for key in ("sprache", "geladen", "vorher", "nachher", "wiederhergestellt", "fehler")
             if key in values}
 
@@ -182,8 +190,10 @@ class WindowsPlanTests(unittest.TestCase):
                 report = read_report(folder)
                 found.extend(findings(plan, scale, steps, report))
                 print_details(plan, scale, report)
+                screen = folder / "bildschirm.json"
                 print(f"{plan} scale {scale}: {time.monotonic() - started:.0f} s, "
-                      f"passed={None if report is None else report.get('bestanden')}", flush=True)
+                      f"passed={None if report is None else report.get('bestanden')}, "
+                      f"screen={screen.read_text(encoding='utf-8') if screen.is_file() else None}", flush=True)
         self.assertEqual(found, [], "\n" + "\n".join(found))
 
 

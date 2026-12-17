@@ -16,9 +16,22 @@ if str(ROOT) not in sys.path:
 
 def main(argv):
     plan, report, scale = argv
+    import json
+
     from document_search.testlauf_inprocess import run_plan
 
-    return run_plan(plan, report, scale=scale)
+    code = run_plan(plan, report, scale=scale)
+    from PySide6.QtGui import QGuiApplication
+
+    screen = QGuiApplication.primaryScreen()
+    if screen is not None:
+        area = screen.availableGeometry()
+        size = screen.size()
+        (Path(report) / "bildschirm.json").write_text(json.dumps(dict(
+            plattform=QGuiApplication.platformName(), logisch=[size.width(), size.height()],
+            verfuegbar=[area.x(), area.y(), area.width(), area.height()],
+            pixelverhaeltnis=screen.devicePixelRatio())), encoding="utf-8")
+    return code
 
 
 if __name__ == "__main__":
