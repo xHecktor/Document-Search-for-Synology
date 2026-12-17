@@ -1,4 +1,10 @@
-"""CI release discipline: application changes require a higher semantic version."""
+"""CI release discipline for application changes.
+
+A pull request (or a squash commit on ``main``) that changes the application either adds a change
+note ``changes/<part>.md`` (normal case: the version stays, so parallel parts do not conflict) or
+raises the version in ``document_search/__init__.py`` with a ``CHANGELOG.md`` entry (release,
+prepared with ``scripts/collect_changes.py``).
+"""
 
 import ast
 import os
@@ -42,8 +48,14 @@ def main():
     } for path in changes)
     current = parse_version((ROOT / VERSION_FILE).read_text(encoding="utf-8"))
     previous = parse_version(old.stdout)
-    if current < previous or application_changed and current <= previous:
-        print("Application changes require a higher version in document_search/__init__.py and a CHANGELOG entry.")
+    if current < previous:
+        print("The version in document_search/__init__.py must not decrease.")
+        return 1
+    if application_changed and current == previous:
+        if any(change_note(path) for path in changes):
+            print("Version check passed: change note in changes/, version", ".".join(map(str, current)))
+            return 0
+        print("Application changes require a change note changes/<part>.md (see changes/README.md).")
         return 1
     if application_changed:
         version = ".".join(map(str, current))
@@ -52,6 +64,10 @@ def main():
             return 1
     print("Version check passed:", ".".join(map(str, current)))
     return 0
+
+
+def change_note(path):
+    return path.startswith("changes/") and path.endswith(".md") and path != "changes/README.md" and (ROOT / path).is_file()
 
 
 if __name__ == "__main__":

@@ -138,6 +138,53 @@ class GitUpdateTests(unittest.TestCase):
                 self.git(self.checkout, "commit", "-m", "Bump release version")
                 self.assertEqual(check_version.main(), 0)
 
+    def test_ci_accepts_program_changes_with_a_change_note_and_no_version_bump(self):
+        package = self.checkout / "document_search"
+        package.mkdir()
+        (package / "__init__.py").write_text('__version__ = "1.0.0"\n', encoding='utf-8')
+        (self.checkout / "main.py").write_text('print("first")\n', encoding='utf-8')
+        self.git(self.checkout, "add", "document_search", "main.py")
+        self.git(self.checkout, "commit", "-m", "Version fixture")
+        base = self.git(self.checkout, "rev-parse", "HEAD")
+        (self.checkout / "main.py").write_text('print("changed")\n', encoding='utf-8')
+        notes = self.checkout / "changes"
+        notes.mkdir()
+        (notes / "README.md").write_text("How to write notes\n", encoding='utf-8')
+        self.git(self.checkout, "add", "main.py", "changes/README.md")
+        self.git(self.checkout, "commit", "-m", "Changed with the readme only")
+        env = {"SDS_BASE_SHA": base, "GITHUB_REF": "refs/pull/2/merge", "GITHUB_BASE_REF": "main"}
+        with patch.object(check_version, "ROOT", self.checkout), patch.dict(os.environ, env), redirect_stdout(io.StringIO()):
+            self.assertEqual(check_version.main(), 1)
+            (notes / "48-example.md").write_text("- Example change.\n", encoding='utf-8')
+            self.git(self.checkout, "add", "changes")
+            self.git(self.checkout, "commit", "-m", "Add change note")
+            self.assertEqual(check_version.main(), 0)
+            (package / "__init__.py").write_text('__version__ = "0.9.0"\n', encoding='utf-8')
+            self.git(self.checkout, "add", "document_search")
+            self.git(self.checkout, "commit", "-m", "Lower version")
+            self.assertEqual(check_version.main(), 1)
+
+    def test_collect_changes_moves_notes_into_the_changelog(self):
+        from scripts import collect_changes
+
+        package = self.checkout / "document_search"
+        package.mkdir()
+        (package / "__init__.py").write_text('"""App."""\n\n__version__ = "1.0.0"\n', encoding='utf-8')
+        (self.checkout / "CHANGELOG.md").write_text("\n".join(["# Changelog", "", "Intro.", "", "## 1.0.0", "", "- Old.", ""]), encoding='utf-8')
+        notes = self.checkout / "changes"
+        notes.mkdir()
+        (notes / "README.md").write_text("How to write notes\n", encoding='utf-8')
+        (notes / "b.md").write_text("- Second.\n", encoding='utf-8')
+        (notes / "a.md").write_text("- First.\n", encoding='utf-8')
+        self.assertEqual(collect_changes.collect("1.1.0", self.checkout), 2)
+        self.assertEqual((self.checkout / "CHANGELOG.md").read_text(encoding='utf-8'),
+                         "\n".join(["# Changelog", "", "Intro.", "", "## 1.1.0 (not released yet)", "", "- First.",
+                                    "- Second.", "", "## 1.0.0", "", "- Old.", ""]))
+        self.assertIn('__version__ = "1.1.0"', (package / "__init__.py").read_text(encoding='utf-8'))
+        self.assertEqual(sorted(path.name for path in notes.iterdir()), ["README.md"])
+        with self.assertRaises(ValueError):
+            collect_changes.collect("1.2.0", self.checkout)
+
     def test_feature_pr_can_share_its_unreleased_base_version(self):
         package = self.checkout / "document_search"
         package.mkdir()
