@@ -265,3 +265,29 @@ class TestModuleRunner(unittest.TestCase):
         names = runner.serial_names(root)
         self.assertIn("test_nacharbeit_0421.py", names)
         self.assertLessEqual(names, {path.name for path in (root / "tests").glob("test*.py")})
+
+
+class ShardTests(unittest.TestCase):
+    def test_parts_cover_every_module_once_and_balance_known_durations(self):
+        modules = [Path(f"test_{number:03d}.py") for number in range(40)]
+        durations = {"test_000.py": 200.0, "test_001.py": 190.0, "test_002.py": 180.0, "test_003.py": 170.0}
+        parts = [runner.shard_modules(modules, index, 4, durations) for index in range(1, 5)]
+        names = [module.name for part in parts for module in part]
+        self.assertEqual(sorted(names), sorted(module.name for module in modules))
+        self.assertEqual(len(names), len(set(names)))
+        for long_module in durations:
+            self.assertEqual(sum(long_module in {module.name for module in part} for part in parts), 1)
+        self.assertEqual([len([m for m in part if m.name in durations]) for part in parts], [1, 1, 1, 1])
+        self.assertEqual(parts, [runner.shard_modules(modules, index, 4, durations) for index in range(1, 5)])
+
+    def test_shard_argument_and_duration_file(self):
+        self.assertEqual(runner.shard_value("2/4"), (2, 4))
+        for wrong in ("0/4", "5/4", "x", "1-4"):
+            with self.assertRaises(Exception):
+                runner.shard_value(wrong)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "tests").mkdir()
+            (root / "tests/ci-dauer.txt").write_text("\n".join(["# note", "test_a.py 12.5", "test_b.py x", "broken", ""]), encoding="utf-8")
+            self.assertEqual(runner.known_durations(root), {"test_a.py": 12.5})
+        self.assertTrue(runner.known_durations(Path(runner.ROOT)))

@@ -4,6 +4,10 @@ Teil O (Auftrag 42): Auswahl über Argumente (Dateiname, Pfad oder Muster),
 ``--jobs N|auto`` für parallele Prozesse, zeitkritische Module aus
 ``tests/seriell.txt`` danach einzeln, ``--slowest N`` für die langsamsten
 Module. Ohne Argumente laufen alle Module wie bisher nacheinander.
+
+``--shard K/N`` runs only part K of N. Modules are spread by the durations in
+``tests/ci-dauer.txt`` (longest first onto the lightest part), so the CI can run
+the parts as parallel jobs; together the N parts run every module exactly once.
 """
 
 import argparse
@@ -20,6 +24,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_TIMEOUT = 300
 MAX_AUTO_JOBS = 4
+DEFAULT_DURATION = 5.0
 
 
 def output_text(value):
@@ -102,7 +107,43 @@ def parse_arguments(argv):
     parser.add_argument("modules", nargs="*", help="Dateiname, Pfad oder Muster (z. B. test_ui_kit*); ohne Angabe alle")
     parser.add_argument("--jobs", type=jobs_value, default=1, help="parallele Prozesse oder „auto“ (Kerne, höchstens 4)")
     parser.add_argument("--slowest", type=int, default=0, metavar="N", help="die N langsamsten Module mit Sekunden auflisten")
+    parser.add_argument("--shard", type=shard_value, default=None, metavar="K/N", help="only part K of N (CI jobs)")
     return parser.parse_args(argv)
+
+
+def shard_value(value):
+    match = re.fullmatch(r"(\d+)/(\d+)", value.strip())
+    if not match or not 1 <= int(match.group(1)) <= int(match.group(2)):
+        raise argparse.ArgumentTypeError("--shard expects K/N with 1 <= K <= N.")
+    return int(match.group(1)), int(match.group(2))
+
+
+def known_durations(root):
+    """Seconds per module name from ``tests/ci-dauer.txt`` (``name seconds``, ``#`` comment)."""
+    durations = {}
+    try:
+        lines = (root / "tests/ci-dauer.txt").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return durations
+    for line in lines:
+        fields = line.split("#", 1)[0].split()
+        if len(fields) == 2:
+            try:
+                durations[fields[0]] = float(fields[1])
+            except ValueError:
+                continue
+    return durations
+
+
+def shard_modules(modules, index, count, durations):
+    """Part ``index`` (1-based) of ``count``: longest module first onto the lightest part."""
+    loads = [[0.0, number, []] for number in range(count)]
+    for module in sorted(modules, key=lambda item: (-durations.get(item.name, DEFAULT_DURATION), item.name)):
+        lightest = min(loads, key=lambda load: (load[0], load[1]))
+        lightest[0] += durations.get(module.name, DEFAULT_DURATION)
+        lightest[2].append(module.name)
+    chosen = set(loads[index - 1][2])
+    return [module for module in modules if module.name in chosen]
 
 
 def select_modules(available, requested):
@@ -192,6 +233,10 @@ def main(argv=None):
     except ValueError as error:
         print(error, file=sys.stderr, flush=True)
         return 2
+    if arguments.shard:
+        index, count = arguments.shard
+        modules = shard_modules(modules, index, count, known_durations(ROOT))
+        print(f"Part {index}/{count}: {len(modules)} modules", flush=True)
     with TemporaryDirectory(prefix="sds-tests-") as temporary:
         return run_modules(arguments, modules, started, test_environment(Path(temporary)))
 
@@ -219,6 +264,9 @@ def run_modules(arguments, modules, started, environment):
         report(module, result, elapsed, verbose, False, failed)
     if failed and os.environ.get("GITHUB_ACTIONS") == "true":
         failed = retry_failed(failed, modules, verbose, environment)
+    if os.environ.get("SDS_DURATIONS_FILE"):
+        Path(os.environ["SDS_DURATIONS_FILE"]).write_text(
+            "".join(f"{name} {seconds:.1f}\n" for name, seconds in sorted(durations.items())), encoding="utf-8")
     if arguments.slowest > 0:
         print(f"Langsamste Module ({min(arguments.slowest, len(durations))}):", flush=True)
         for name, seconds in sorted(durations.items(), key=lambda item: item[1], reverse=True)[:arguments.slowest]:
