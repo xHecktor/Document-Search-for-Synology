@@ -99,7 +99,7 @@ def _segment(value):
 
 
 class _Sessions:
-    def __init__(self, state="Verbunden", verified=None):
+    def __init__(self, state="connected", verified=None):
         self.state = state
         self.last_verified_at = verified
         self.trial_active = False
@@ -139,7 +139,7 @@ class _NasService:
     ROOTS = ({"path": "/music", "name": "music"}, {"path": "/photo", "name": "photo"},
              {"path": "/home", "name": "home"}, {"path": "/Beispielordner", "name": "Beispielordner"})
 
-    def __init__(self, config, *, state="Verbunden", verified=VERIFIED, password=True, device=False):
+    def __init__(self, config, *, state="connected", verified=VERIFIED, password=True, device=False):
         self.config = config
         self.session_manager = _Sessions(state, verified)
         self.credentials = _Vault(password=password, device=device)
@@ -346,8 +346,8 @@ def _window(folder, config):
     def factory(account_config):
         key = (account_config.dsm_url, account_config.username)
         if key not in services:
-            services[key] = _NasService(account_config, state="Sitzung abgelaufen" if key[1] == "synthetic-other"
-                                        else "Verbunden", password=key[1] != "synthetic-other")
+            services[key] = _NasService(account_config, state="expired" if key[1] == "synthetic-other"
+                                        else "connected", password=key[1] != "synthetic-other")
         return services[key]
 
     window._runtime.service_factory = factory

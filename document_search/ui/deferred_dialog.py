@@ -1,6 +1,10 @@
 """Reuse a dialog's kit layout, showing its shell before incremental contents."""
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QObject, QTimer
 from .kit import Hint
+
+
+class DeferredTexts(QObject):
+    pass
 
 
 class DeferredContents:
@@ -10,7 +14,7 @@ class DeferredContents:
         self._content_steps=iter(steps);self._build_complete=False
         self._building_contents=False;self._contents_scheduled=False
         self._contents_error=None
-        self._contents_hint=Hint('Wird geprüft …',parent=self)
+        self._contents_hint=Hint(DeferredTexts.tr("Checking …"),parent=self)
         self.layout().addWidget(self._contents_hint)
         self.setEnabled(False)
 
@@ -36,7 +40,7 @@ class DeferredContents:
             self._contents_error=error
             from ..diagnostics import failure
             failure('dialog_contents',error)
-            self._contents_hint.setText('Das Fenster konnte nicht geladen werden. Diagnoseprotokoll prüfen.')
+            self._contents_hint.setText(DeferredTexts.tr("The window could not be loaded. Check the diagnostic log."))
             self._contents_hint.set_tone('error');self.setEnabled(True)
             raise
         finally:self._building_contents=False

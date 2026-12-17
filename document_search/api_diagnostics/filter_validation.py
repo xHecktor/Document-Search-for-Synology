@@ -22,6 +22,7 @@ from ..search.criteria import FIELDS, encode, operators_for
 from ..search.synology import evidence as syntax_evidence, ORIGINAL
 from ..search.synology_data import CHOICES, SOURCE_SHA256, SELECTORS
 from .native import decode, has_redacted
+
 # Shared with the UI's local fast path (brief 0.12.0, 3.6).
 from ..search.local_match import metadata, matches
 
@@ -31,6 +32,8 @@ TEST_MATRIX = {field: tuple(op for op in operators_for(field) if op not in {"is_
 CONFIRMED = "Bestätigt"
 CONFLICT = "Widersprüchlich"
 UNKNOWN = "Nicht überprüfbar"
+# Result proof without a reference comparison (key of the developer report).
+NOT_VERIFIED = "not_verified"
 REASONS = {
     "matching_anchor_returned": "Passender positiver Referenztreffer gefunden",
     "anchor_not_in_bounded_page": "Positiver Referenztreffer in begrenzter Antwort nicht gefunden",
@@ -1351,7 +1354,7 @@ class FilterValidator:
                     ),
                 )
                 row.setdefault("effect_proof", dict(status=row["status"]))
-                row.setdefault("result_proof", dict(status="not_verified"))
+                row.setdefault("result_proof", dict(status=NOT_VERIFIED))
                 if not row.get("reused_from"):
                     row["duration_ms"] = sum((row.get(side) or {}).get("duration_ms", 0) for side in ("positive", "negative"))
                 row["explanation"] = REASONS.get(row["reason"], row["reason"])
@@ -1359,7 +1362,7 @@ class FilterValidator:
                     runner.report["tests"].append(
                         dict(
                             id="filter:" + row["field"] + ":" + row["operator"],
-                            label=row["label"] + " / " + row["operator"],
+                            label=" / ".join((row["label"], row["operator"])),
                             status={
                                 CONFIRMED: "passed",
                                 CONFLICT: "failed",

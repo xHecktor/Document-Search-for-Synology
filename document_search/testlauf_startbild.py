@@ -183,7 +183,7 @@ class Probe:
         _wait(ready, seconds, lambda: f'{message} Zuletzt: {self.state_summary()}')
 
     def state_summary(self):
-        keys = ('schritt', 'zaehler', 'keine_rueckmeldung', 'schritte', 'beobachtet')
+        keys = ('schritt', 'schluessel', 'zaehler', 'keine_rueckmeldung', 'schritte', 'beobachtet')
         return {key: self.last.get(key) for key in keys}
 
     def close(self):
@@ -217,9 +217,25 @@ def startbild_step(runner, step):
      'dialog_vorher': dialog_case, 'update_lang': update_case}[case](runner, step)
 
 
+# Prüfpläne nennen die Schritte mit ihren deutschen Texten (Stand 0500c); verglichen werden Schlüssel,
+# weil Startbild und Testlauf in verschiedenen Sprachen laufen können.
+STEP_KEYS = {
+    'Update laden …': 'update', 'Programmteile laden …': 'laden', 'Einstellungen lesen …': 'einstellungen',
+    'Einstellungen übernehmen …': 'einstellungen', 'Fenster aufbauen …': 'fenster',
+    **{text: ('einstellungen' if key == 'uebernehmen' else key) for key, text in startbild.TEXTE.items()},
+}
+
+
+def step_keys(texts):
+    """Schrittschlüssel zu Texten oder Schlüsseln eines Prüfplans; ``None`` ohne Angabe."""
+    if texts is None:
+        return None
+    return [STEP_KEYS.get(text, text) for text in texts]
+
+
 def flow_case(runner, step):
     """Schritte aus main.py bis „fertig“; Bild A beim ersten Schritt; Schließen nach „fertig“."""
-    expected = step.get('schritte', [startbild.TEXTE[key] for key in ('laden', 'einstellungen', 'fenster')])
+    expected = step_keys(step.get('schritte')) or ['laden', 'einstellungen', 'fenster']
     limit = step.get('schliesst_bei_fertig_ms', 500)
     with _Folder() as folder:
         probe = Probe(folder)
@@ -227,7 +243,7 @@ def flow_case(runner, step):
         try:
             started = perf_counter()
             main = start_main(folder, channel=probe.channel)
-            probe.until(lambda state: state['schritt'] == expected[0] and main.real_pid is not None
+            probe.until(lambda state: state.get('schluessel') == expected[0] and main.real_pid is not None
                         and state['beobachtet'] == main.real_pid,
                         30, 'Das Startbild zeigt den ersten Schritt aus main.py nicht.')
             first = dict(probe.last)
@@ -239,8 +255,8 @@ def flow_case(runner, step):
             result = main.next(30, 'main.py meldet kein sichtbares Fenster.')
             _wait(lambda: probe.ended_at is not None, 5, 'Das Startbild schließt nach „fertig“ nicht.')
             closed_ms = round((probe.ended_at - result['fertig_um']) * 1000)
-            seen = probe.last.get('schritte', [])
-            runner.extra.update(schritte=seen, erster_zustand=_public(first), schliesst_nach_fertig_ms=closed_ms,
+            seen = probe.last.get('schluessel_verlauf', [])
+            runner.extra.update(schritte=probe.last.get('schritte', []), schluessel=seen, erster_zustand=_public(first), schliesst_nach_fertig_ms=closed_ms,
                                 grenze_ms=limit, schrittdauer_s=result.get('schritte'), app_ready=result.get('app_ready'))
             if seen != expected:
                 raise AssertionError(f'Schritte im Startbild: {seen}, erwartet {expected}.')
@@ -306,10 +322,10 @@ def stall_case(runner, step):
         probe = Probe(folder)
         beat = None
         try:
-            probe.channel.senden(f'pid {os.getpid()}\nschritt laden {startbild.TEXTE["laden"]}\n')
+            probe.channel.senden(f'pid {os.getpid()}\nschritt laden\n')
             beat = _Takt(startbild.Kanal(os.dup(probe.channel.fd)))
             beat.start()
-            probe.until(lambda state: state['schritt'] == startbild.TEXTE['laden'], 10, 'Startbild ohne ersten Schritt.')
+            probe.until(lambda state: state.get('schluessel') == 'laden', 10, 'Startbild ohne ersten Schritt.')
             wait_ms(1200)  # Hauptthread bewegt sich: Lebenszeichen gehen raus
             before = probe.ask()
             # Stillstand kurz vor dem nächsten Takt beginnen: der Takt sendet dann noch einmal „lebt“,
@@ -389,7 +405,7 @@ def update_case(runner, step):
     if getattr(sys, 'frozen', False):
         raise AssertionError('update_lang braucht den Bootstrap aus dem Checkout.')
     seconds = step.get('update_dauer_s', 20)
-    expected = step.get('schritte_beginnen_mit', [startbild.TEXTE['update'], startbild.TEXTE['laden']])
+    expected = step_keys(step.get('schritte_beginnen_mit')) or ['update', 'laden']
     environment = {key: value for key, value in os.environ.items()
                    if key not in (startbild.ENV_KANAL, startbild.ENV_PID, startbild.ENV_BOOTSTRAP_MS)}
     # Runde A, Punkt 5: ``main.py --startmessung`` meldet einen Absturz (``faulthandler``) und seine
@@ -434,8 +450,8 @@ def update_case(runner, step):
     states = [line for line in lines if isinstance(line, dict) and 'zaehler' in line]
     result = next((line for line in lines if isinstance(line, dict) and 'fertig_um' in line), {})
     stalled = [state for state in states if state.get('keine_rueckmeldung')]
-    update_states = [state for state in states if state.get('schritt') == startbild.TEXTE['update']]
-    history = states[-1].get('schritte', []) if states else []
+    update_states = [state for state in states if state.get('schluessel') == 'update']
+    history = states[-1].get('schluessel_verlauf', []) if states else []
     setup = next((line['stellung'] for line in lines if isinstance(line, dict) and 'stellung' in line), {})
     # Runde Q-c3 (3): Exitcode, wie ihn der Bootstrap von main.py bekam (vor SystemExit, ungekürzt).
     raw = next((line['bootstrap_ende'].get('exitcode') for line in lines
@@ -444,7 +460,7 @@ def update_case(runner, step):
                         update_zaehler_zuletzt=update_states[-1].get('zaehler') if update_states else '',
                         keine_rueckmeldung=bool(stalled),
                         haenger_text=stalled[0].get('haenger_text', '') if stalled else '',
-                        schritte=history, app_ready=result.get('app_ready'),
+                        schritte=states[-1].get('schritte', []) if states else [], schluessel=history, app_ready=result.get('app_ready'),
                         bootstrap_ms=(result.get('app_ready') or {}).get('bootstrap_ms'),
                         exitcode_main=raw)
     if not states:

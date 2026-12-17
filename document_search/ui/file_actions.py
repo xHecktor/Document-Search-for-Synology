@@ -12,8 +12,11 @@ from PySide6.QtCore import QObject, Qt, QThreadPool, Signal
 from document_search.ui.message_dialog import MessageBox
 from ..errors import ConfigurationError, SearchError
 from ..drive.paths import Availability, ResolvedPath
-from ..downloads import COPY_NOTICE
 from ..preview.policy import MAX_DOWNLOAD_BYTES, needs_cache, open_limit, smb_size, storage_route
+
+class FileActionTexts(QObject):
+    pass
+
 
 BROWSER_TYPES = {'pdf','jpg','jpeg','png','gif','webp','svg','bmp'}
 
@@ -33,7 +36,7 @@ class FileActions(QObject):
         self.pending_actions = {}
         self.pool = QThreadPool(self)
         self.pool.setMaxThreadCount(4)
-        self.show_folder = Button('Im Ordner zeigen', window)
+        self.show_folder = Button(FileActionTexts.tr("Show in folder"), window)
         self.show_folder.hide()
         self.show_folder.clicked.connect(self.reveal_download)
         window.statusBar().addPermanentWidget(self.show_folder)
@@ -75,7 +78,7 @@ class FileActions(QObject):
             else:
                 route, _ = service.resolver.validated(hit.share_path)
                 if hit.source == 'drive' and not route.is_local:
-                    raise ConfigurationError('Keine lokale Drive-Zuordnung.')
+                    raise ConfigurationError(lambda: FileActionTexts.tr("No local Drive mapping."))
             size = hit.size if route.is_local else smb_size(route, hit.size)
             return route, size, route.is_local and not route.content_available
         except ConfigurationError:
@@ -105,7 +108,7 @@ class FileActions(QObject):
             return
         if not hit:return
         if not hit.readable:
-            w.drive.show_error('DSM hat diesen Treffer als nicht lesbar markiert.');return
+            w.drive.show_error(FileActionTexts.tr("DSM marked this hit as not readable."));return
         if w.demo and not hasattr(w.service,'resolver'):
             if operation == 'preview':
                 w.preview_button.setChecked(True)
@@ -121,11 +124,11 @@ class FileActions(QObject):
             operation = 'open'
         key = (id(service), hit.source, hit.doc_id, hit.share_path, hit.modified, hit.size, operation)
         if key in self.pending_actions:
-            w.status.setText('Diese Datei wird bereits für die gewählte Aktion vorbereitet oder geladen.')
+            w.status.setText(FileActionTexts.tr("This file is already being prepared or loaded for the chosen action."))
             w.status.show()
             return
         if len(self.pending_actions) >= w.transfers.manager.maximum:
-            w.drive.show_error('Zu viele Dateiaufträge. Zuerst laufende Übertragungen abschließen oder abbrechen.')
+            w.drive.show_error(FileActionTexts.tr("Too many file tasks. Finish or cancel running transfers first."))
             return
         token = object()
         self.pending_actions[key] = token
@@ -146,7 +149,7 @@ class FileActions(QObject):
             w.preview.set_state('laden')
             w.activity.record('preview_acquire',row_key=row_key(hit),source=hit.source,state='checking_route')
         set_enabled(w.cancel_button, True)
-        w.status.setText('Datei und Zugriffsweg werden geprüft …')
+        w.status.setText(FileActionTexts.tr("Checking file and access path …"))
         w.status.show()
         def prepared(value):
             # completed can enter a modal loop before the worker's finished signal.
@@ -171,7 +174,7 @@ class FileActions(QObject):
                     try:
                         limit = preview_acquisition_limit(hit.name)
                         if size is not None and size > limit:
-                            self.reject_preview('Die Datei überschreitet die technische Vorschau-Obergrenze.', operation)
+                            self.reject_preview(FileActionTexts.tr("The file exceeds the technical preview limit."), operation)
                             return
                     except ConfigurationError as error:
                         self.reject_preview(str(error),operation)
@@ -181,7 +184,7 @@ class FileActions(QObject):
                         import posixpath
                         parent=posixpath.dirname(hit.share_path)
                         w.drive.file_station(replace(hit,share_path=parent,name=posixpath.basename(parent),is_dir=True))
-                        w.statusBar().clearMessage();w.status.setText('Ordner ist nicht als Laufwerk verbunden, in File Station geöffnet.');w.status.show()
+                        w.statusBar().clearMessage();w.status.setText(FileActionTexts.tr("Folder is not connected as a drive; opened in File Station."));w.status.show()
                         return
                     needs_loading = False
                 access = storage_route(route)
@@ -204,21 +207,21 @@ class FileActions(QObject):
                         return
                     if choice == 'file_station':
                         w.drive.file_station(hit)
-                        w.status.setText('Datei in File Station geöffnet.')
+                        w.status.setText(FileActionTexts.tr("File opened in File Station."))
                         w.status.show()
                         return
                     if choice == 'cancel':
-                        w.status.setText('Dateiaktion abgebrochen.')
+                        w.status.setText(FileActionTexts.tr("File action canceled."))
                         w.status.show()
                         if operation == 'preview':
-                            w.preview.show_message('Vorschau nicht geladen.')
+                            w.preview.show_message(FileActionTexts.tr("Preview not loaded."))
                             w.preview.set_online(True)
                         return
                 if needs_loading and size is not None and size > MAX_DOWNLOAD_BYTES:
-                    self.reject_preview('Die Datei überschreitet das Download-Limit.', operation)
+                    self.reject_preview(FileActionTexts.tr("The file exceeds the download limit."), operation)
                     return
                 if needs_loading and not self.confirm(hit, size):
-                    self.reject_preview('Vorschau oder Bereitstellung abgebrochen.', operation)
+                    self.reject_preview(FileActionTexts.tr("Preview or provisioning canceled."), operation)
                     return
                 if w.closing or task.cancelled.is_set() or self.service_for(hit) is not service:
                     return
@@ -266,11 +269,11 @@ class FileActions(QObject):
         def ready(local):
             if self.service_for(hit) is not service:return
             if local:
-                w.status.setText('Ordner geöffnet.');w.status.show();return
+                w.status.setText(FileActionTexts.tr("Folder opened."));w.status.show();return
             try:
                 w.drive.file_station(hit)
                 w.statusBar().clearMessage()
-                w.status.setText('Ordner ist nicht als Laufwerk verbunden, in File Station geöffnet.');w.status.show()
+                w.status.setText(FileActionTexts.tr("Folder is not connected as a drive; opened in File Station."));w.status.show()
             except (SearchError,OSError) as error:w.drive.show_error(str(error))
         w.drive.action('file_folder_open',run,ready,pool=self.pool)
 
@@ -302,7 +305,7 @@ class FileActions(QObject):
                     options['max_bytes'] = max_bytes
                 route = service.obtain_file(hit, cancelled, **options)
             if route is None:
-                raise ConfigurationError('Kein geprüfter Zugriffsweg verfügbar.')
+                raise ConfigurationError(lambda: FileActionTexts.tr("No checked access path available."))
             if cancelled.is_set() or self.service_for(hit) is not service:
                 from ..errors import UserCancelled
                 raise UserCancelled()
@@ -342,7 +345,7 @@ class FileActions(QObject):
                                 raise UserCancelled()
                             count += len(block)
                             if count > limit:
-                                raise ConfigurationError('Die Datei überschreitet das Download-Limit.')
+                                raise ConfigurationError(lambda: FileActionTexts.tr("The file exceeds the download limit."))
                 from ..drive.windows_files import open_in_browser
                 open_in_browser(route.path)
             else:
@@ -372,12 +375,16 @@ class FileActions(QObject):
                     w.preview.set_online(False)
             elif operation == 'download':
                 self.last_download = Path(result)
-                w.status.setText('Gespeichert in Downloads: '+self.last_download.name)
+                #: %1 file name.
+                w.status.setText(FileActionTexts.tr("Saved in Downloads: %1").replace('%1', self.last_download.name))
                 self.show_folder.show()
             else:
                 if operation == 'open' and route.availability != Availability.CACHED:
                     w.open_preview.opened(task.identifier)
-                w.status.setText('Datei geöffnet. '+(COPY_NOTICE if route.availability == Availability.CACHED else ''))
+                notice = (FileActionTexts.tr("Copy from the NAS. Changes are not transferred back.")
+                          if route.availability == Availability.CACHED else '')
+                #: %1 an optional note on the opened copy (may be empty).
+                w.status.setText(FileActionTexts.tr("File opened. %1").replace('%1', notice))
                 if operation!='folder' and (operation!='open' or w.open_preview.hit is None):
                     self.refresh_route(hit,service=service)
         task = w.drive.action('file_'+operation,run,ready,pool=self.pool,finished=finished)

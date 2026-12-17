@@ -39,6 +39,8 @@ class CancelSignal:
 # Abnahme L, Punkt 6: die App hat keine feste Treffergrenze mehr. Vergleichswerkzeuge behalten ihre eigene
 # Obergrenze (bisheriger Standard 50.000), ein gestellter Dienst darf sie weiter über ``cache_limit`` setzen.
 TOOL_HIT_LIMIT = 50000
+# Developer measurement file: English, not translated.
+FAILURE_HINT = "Check the existing sign-in and the local test file; do not export sign-in data."
 
 
 def hit_limit(service):
@@ -384,7 +386,7 @@ def run(
         result.update(
             passed=False,
             error=safe_error(error),
-            hint="Bestehende Anmeldung und lokale Testdatei prüfen; keine Anmeldedaten exportieren.",
+            hint=FAILURE_HINT,
         )
     save(result)
     return 0 if result["passed"] else 1

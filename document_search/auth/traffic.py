@@ -38,7 +38,7 @@ class TrafficTransport:
             # Counting can be slow while Search remains healthy. Preserve the
             # last connection evidence for this optional, isolated read.
             if parameters.get("api") not in {"SYNO.Finder.FileIndexing.Indicate", "SYNO.SynologyDrive.Files", "SYNO.SynologyDrive.Labels"} and not (parameters.get("api") == "SYNO.API.Info" and parameters.get("query") == "SYNO.SynologyDrive.Files"):
-                self.manager.state = "DSM nicht erreichbar"
+                self.manager.state = "offline"
             raise
         if (
             "_sid" in parameters
@@ -49,7 +49,7 @@ class TrafficTransport:
             if isinstance(error, dict) and error.get("code") in (106, 107, 119):
                 current = self.manager.service.vault().session()
                 if current and current.sid == parameters["_sid"]:
-                    self.manager.state = "Sitzung abgelaufen"
+                    self.manager.state = "expired"
         if isinstance(result, dict) and result.get("success") is True:
             self.manager.successful_response(parameters.get("_sid"))
         return result

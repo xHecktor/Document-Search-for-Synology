@@ -830,7 +830,7 @@ class DocumentService:
                     event("search_retry", offset=offset, kind="timeout", timeout_seconds=20)
                     serial = None if serial is None else serial + 1
                     continue
-                self.sessions().state = "DSM nicht erreichbar"
+                self.sessions().state = "offline"
                 if attempt or not exc.retryable or client.session is None:
                     raise
                 if cancelled.wait(0.25):
@@ -1197,37 +1197,37 @@ class DocumentService:
         vault = self.vault()
         password = vault.password()
         if not password:
-            manager.state = 'Anmeldung erforderlich'
+            manager.state = 'signed_out'
             return False
         try:
             result = self.login(password, None, cancelled, trust=bool(vault.device()), remember=True)
             event('account_login', name=account_abbreviation(self.account_id), state='ready')
             return result
         except AuthenticationError as error:
-            manager.state = 'Kennwort abgelehnt' if error.code == 400 else 'Anmeldung erforderlich'
+            manager.state = 'password_rejected' if error.code == 400 else 'signed_out'
             manager.login_failed = error.code == 400 or manager.login_failed
             manager.auto_blocked = True
             event('account_login', name=account_abbreviation(self.account_id), state='error', code=error.code)
             return False
         except SessionExpired:
-            manager.state = 'Anmeldung erforderlich'
+            manager.state = 'signed_out'
             return False
 
     def check_session(self, cancelled):
         session = self.vault().session()
         if session is None:
-            self.sessions().state = "Sitzung abgelaufen"
+            self.sessions().state = "expired"
             raise SessionExpired()
-        self.sessions().state = "Sitzung wird geprüft"
+        self.sessions().state = "checking_session"
         try:
             self.client(session).probe_session()
         except SessionExpired:
             self.sessions().expired_despite_keepalive()
             self.vault().invalidate_session(session)
-            self.sessions().state = "Sitzung abgelaufen"
+            self.sessions().state = "expired"
             raise
         except TransportError:
-            self.sessions().state = "DSM nicht erreichbar"
+            self.sessions().state = "offline"
             raise
         self.sessions().activity(session=session)
         return True

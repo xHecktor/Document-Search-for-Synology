@@ -3,6 +3,16 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.11 (not released yet)
+
+- Use English source texts and the German catalog for the last places of the guard list (task 43 B6): file actions and the open confirmation, the photo map with its web page (`texts.js` from the app instead of German texts in `map.js`), photo filters and places, keyboard help, license information, close and deferred dialogs, availability choices, splitter, start screen and the migration error. The German interface is unchanged; the guard list is empty.
+- Compare the German texts of these windows and check pseudo-language layout in Testlauf (window `rest_b`).
+- The start screen channel carries step and text keys; the start screen shows them in the interface language and still shows texts sent by earlier versions unchanged. Its state reports the step keys, which Testlauf compares instead of German step texts.
+- Session states of the sign-in manager are keys; German states of earlier versions are still read. Share inventory states, API diagnosis states and the error state of tool proofs are keys as well.
+- Error texts of the remembered terms (TermsStore) and the rejected password are translated when they are shown, not in worker threads.
+- The developer tools for API diagnosis, the filter test package and the search benchmark write English messages.
+- Testlauf and tests compare keys and translated texts instead of German captions (photo groups, start screen steps, map notice).
+
 ## 0.46.10 (not released yet)
 
 - Text snapshots of the Testlauf no longer depend on the running application:

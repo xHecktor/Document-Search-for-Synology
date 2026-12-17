@@ -58,18 +58,20 @@ class StartbildProzessTests(unittest.TestCase):
 
     def test_steps_version_and_finish(self):
         bild = self.bild()
-        bild.send(f'pid {os.getpid()}', 'version 0.44.0', 'schritt laden Programmteile laden …')
+        bild.send(f'pid {os.getpid()}', 'version 0.44.0', 'schritt laden')
         state = bild.zustand()
         self.assertTrue(state['sichtbar'])
         self.assertEqual(state['titel'], 'Document Search for Synology wird gestartet')
         self.assertEqual(state['version'], 'Version 0.44.0')
         self.assertEqual(state['schritt'], 'Programmteile laden …')
         self.assertIn('Schritt 1 von 3', state['zaehler'])
-        self.assertEqual(state['hinweis'], startbild.HINWEIS)
+        self.assertEqual(state['hinweis'], 'Anmeldung und Prüfungen laufen danach im Hintergrund weiter; '
+                                            'suchen kannst du, sobald das Fenster offen ist.')
         self.assertEqual(state['geometrie'][2:], [460, 250])
-        # Wiederholte oder frühere Schritte ändern nichts.
-        bild.send('schritt einstellungen Einstellungen lesen …', 'schritt laden Programmteile laden …',
-                  'schritt fenster Fenster aufbauen …')
+        # Wiederholte oder frühere Schritte ändern nichts. Texte älterer Sender (kein Textschlüssel)
+        # erscheinen unverändert.
+        bild.send('schritt einstellungen Einstellungen lesen …', 'schritt laden',
+                  'schritt fenster fenster')
         state = bild.zustand()
         self.assertEqual(state['schritte'], ['Programmteile laden …', 'Einstellungen lesen …', 'Fenster aufbauen …'])
         self.assertIn('Schritt 3 von 3', state['zaehler'])
@@ -82,19 +84,19 @@ class StartbildProzessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             startbild.zeiten_schreiben(folder, '0.43.9', {'laden': 2.0})
             bild = self.bild(folder)
-            bild.send('schritt update Update laden …', 'version 0.44.0')
+            bild.send('schritt update', 'version 0.44.0')
             state = bild.zustand()
             self.assertIn('Schritt 1 von 4', state['zaehler'])
             self.assertEqual(state['version'], 'Version 0.44.0 · neu installiert')
-            self.assertEqual(state['hinweis'], startbild.HINWEIS_UPDATE)
-            bild.send('schritt einstellungen Einstellungen übernehmen …')
+            self.assertEqual(state['hinweis'], 'Der erste Start nach einem Update dauert einmalig länger.')
+            bild.send('schritt einstellungen uebernehmen')
             self.assertIn('Schritt 3 von 4', bild.zustand()['zaehler'])
             bild.send('fertig')
             self.assertEqual(bild.ende(), 0)
 
     def test_ends_when_channel_closes(self):
         bild = self.bild()
-        bild.send('schritt laden Programmteile laden …')
+        bild.send('schritt laden')
         bild.zustand()
         bild.process.stdin.close()
         self.assertEqual(bild.ende(), 0)
@@ -103,7 +105,7 @@ class StartbildProzessTests(unittest.TestCase):
         sleeper = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])
         self.addCleanup(lambda: sleeper.poll() is None and sleeper.kill())
         bild = self.bild()
-        bild.send(f'pid {sleeper.pid}', 'schritt laden Programmteile laden …')
+        bild.send(f'pid {sleeper.pid}', 'schritt laden')
         self.assertEqual(bild.zustand()['beobachtet'], sleeper.pid)
         sleeper.kill()
         sleeper.wait()
@@ -114,7 +116,7 @@ class StartbildProzessTests(unittest.TestCase):
     def test_picture_is_saved_on_request(self):
         with tempfile.TemporaryDirectory() as folder:
             bild = self.bild()
-            bild.send('schritt laden Programmteile laden …')
+            bild.send('schritt laden')
             target = Path(folder) / 'a.png'
             bild.send(f'bild {target}')
             self.assertEqual(json.loads(bild.process.stdout.readline())['bild'], 'a.png')
@@ -148,7 +150,7 @@ from document_search import startbild
 kanal = startbild.aus_umgebung()
 assert startbild.ENV_KANAL not in os.environ and startbild.ENV_PID not in os.environ
 assert kanal is not None and kanal.bild_pid == int(sys.argv[2])
-kanal.senden(f'pid {os.getpid()}\\nversion 0.44.0\\nschritt laden {startbild.TEXTE["laden"]}\\n')
+kanal.senden(f'pid {os.getpid()}\\nversion 0.44.0\\nschritt laden laden\\n')
 kanal.schritt('fenster')
 sys.stdin.readline()
 kanal.vor_dialog()
@@ -402,14 +404,15 @@ class HauptprozessSchritteTests(unittest.TestCase):
                 if line != 'fertig' and not line.startswith('pid '):
                     kanal.senden(raw.decode('utf-8'))
         main.communicate(timeout=120)
-        steps = [line.split(' ', 2)[2] for line in lines if line.startswith('schritt ')]
-        self.assertEqual(steps, ['Programmteile laden …', 'Einstellungen lesen …', 'Fenster aufbauen …'])
+        # Der Kanal trägt Schlüssel; das Startbild zeigt sie in der Oberflächensprache.
+        steps = [line.split(' ')[1:] for line in lines if line.startswith('schritt ')]
+        self.assertEqual(steps, [['laden'], ['einstellungen', 'einstellungen'], ['fenster', 'fenster']])
         self.assertEqual(lines[0], f'pid {main.pid}')
         self.assertEqual(lines[1], 'version ' + __import__('document_search').__version__)
         self.assertEqual(lines[-1], 'fertig')
         kanal.senden('zustand\n')
         state = json.loads(bild.stdout.readline())
-        self.assertEqual(state['schritte'], steps)
+        self.assertEqual(state['schritte'], ['Programmteile laden …', 'Einstellungen lesen …', 'Fenster aufbauen …'])
 
     def test_migration_dialog_comes_after_the_start_screen_closed(self):
         kanal, bild = self.bild()

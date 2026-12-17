@@ -910,9 +910,10 @@ def _map_case(runner, view, panel, box, name, position, problems):
         if values['hinweise_karte'] is None:
             problems.append(f'{label}: Die Karte meldet die Texte ihrer Hinweise nicht')
         if name == 'ohne_ort':
-            shown = (values['hinweise_karte'] or {}).get('empty', '')
+            # The map reports whether its hint is shown; its text follows the interface language.
+            shown = (values['hinweise_karte'] or {}).get('empty_shown') is True
             if view.points or not values['hinweis_keine_fotos_mit_ort'] or not view.without_location \
-                    or not shown.startswith('Keine Fotos mit Ort'):
+                    or not shown:
                 problems.append(f'{label}: erwartet 0 Punkte und den Hinweis „Keine Fotos mit Ort …“')
             return values
         if not view.points:

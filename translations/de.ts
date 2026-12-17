@@ -1108,6 +1108,10 @@
         <source>A cache entry is in use. Remove the account later.</source>
         <translation>Ein Cache-Eintrag ist in Benutzung. Konto später entfernen.</translation>
     </message>
+    <message>
+        <source>Password rejected</source>
+        <translation>Kennwort abgelehnt</translation>
+    </message>
 </context>
 <context>
     <name>AddAccountTexts</name>
@@ -19299,6 +19303,30 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <source>Unexpected dictionary destination.</source>
         <translation>Unerwartetes Wörterbuchziel.</translation>
     </message>
+    <message>
+        <source>The remembered terms are too extensive.</source>
+        <translation>Die gemerkten Begriffe sind zu umfangreich.</translation>
+    </message>
+    <message>
+        <source>Invalid own search words.</source>
+        <translation>Ungültige eigene Suchwörter.</translation>
+    </message>
+    <message>
+        <source>Invalid remembered terms.</source>
+        <translation>Ungültige gemerkte Begriffe.</translation>
+    </message>
+    <message>
+        <source>Please enter a single search word.</source>
+        <translation>Bitte ein einzelnes Suchwort eingeben.</translation>
+    </message>
+    <message>
+        <source>Please enter a term with at most 80 characters.</source>
+        <translation>Bitte einen Begriff mit höchstens 80 Zeichen eingeben.</translation>
+    </message>
+    <message>
+        <source>Invalid term order.</source>
+        <translation>Ungültige Begriffsreihenfolge.</translation>
+    </message>
 </context>
 <context>
     <name>MapTileTexts</name>
@@ -19917,6 +19945,687 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
     <message>
         <source>Unknown WikDict data format.</source>
         <translation>Unbekanntes WikDict-Datenformat.</translation>
+    </message>
+</context>
+<context>
+    <name>AvailabilityTexts</name>
+    <message numerus="yes">
+        <source>%n hit(s) changed their status and stay visible until the next search. Click to apply the filter again.</source>
+        <translation>
+            <numerusform>%n Treffer haben ihren Status geändert und bleiben bis zur nächsten Suche sichtbar. Klicken, um den Filter neu anzuwenden.</numerusform>
+            <numerusform>%n Treffer haben ihren Status geändert und bleiben bis zur nächsten Suche sichtbar. Klicken, um den Filter neu anzuwenden.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>CloseTexts</name>
+    <message>
+        <source>Closing …</source>
+        <translation>Wird beendet …</translation>
+    </message>
+</context>
+<context>
+    <name>DeferredTexts</name>
+    <message>
+        <source>Checking …</source>
+        <translation>Wird geprüft …</translation>
+    </message>
+    <message>
+        <source>The window could not be loaded. Check the diagnostic log.</source>
+        <translation>Das Fenster konnte nicht geladen werden. Diagnoseprotokoll prüfen.</translation>
+    </message>
+</context>
+<context>
+    <name>FileActionTexts</name>
+    <message>
+        <source>Show in folder</source>
+        <translation>Im Ordner zeigen</translation>
+    </message>
+    <message>
+        <source>No local Drive mapping.</source>
+        <translation>Keine lokale Drive-Zuordnung.</translation>
+    </message>
+    <message>
+        <source>DSM marked this hit as not readable.</source>
+        <translation>DSM hat diesen Treffer als nicht lesbar markiert.</translation>
+    </message>
+    <message>
+        <source>This file is already being prepared or loaded for the chosen action.</source>
+        <translation>Diese Datei wird bereits für die gewählte Aktion vorbereitet oder geladen.</translation>
+    </message>
+    <message>
+        <source>Too many file tasks. Finish or cancel running transfers first.</source>
+        <translation>Zu viele Dateiaufträge. Zuerst laufende Übertragungen abschließen oder abbrechen.</translation>
+    </message>
+    <message>
+        <source>Checking file and access path …</source>
+        <translation>Datei und Zugriffsweg werden geprüft …</translation>
+    </message>
+    <message>
+        <source>The file exceeds the technical preview limit.</source>
+        <translation>Die Datei überschreitet die technische Vorschau-Obergrenze.</translation>
+    </message>
+    <message>
+        <source>Folder is not connected as a drive; opened in File Station.</source>
+        <translation>Ordner ist nicht als Laufwerk verbunden, in File Station geöffnet.</translation>
+    </message>
+    <message>
+        <source>File opened in File Station.</source>
+        <translation>Datei in File Station geöffnet.</translation>
+    </message>
+    <message>
+        <source>File action canceled.</source>
+        <translation>Dateiaktion abgebrochen.</translation>
+    </message>
+    <message>
+        <source>Preview not loaded.</source>
+        <translation>Vorschau nicht geladen.</translation>
+    </message>
+    <message>
+        <source>The file exceeds the download limit.</source>
+        <translation>Die Datei überschreitet das Download-Limit.</translation>
+    </message>
+    <message>
+        <source>Preview or provisioning canceled.</source>
+        <translation>Vorschau oder Bereitstellung abgebrochen.</translation>
+    </message>
+    <message>
+        <source>Folder opened.</source>
+        <translation>Ordner geöffnet.</translation>
+    </message>
+    <message>
+        <source>No checked access path available.</source>
+        <translation>Kein geprüfter Zugriffsweg verfügbar.</translation>
+    </message>
+    <message>
+        <source>Saved in Downloads: %1</source>
+        <extracomment>%1 file name.</extracomment>
+        <translation>Gespeichert in Downloads: %1</translation>
+    </message>
+    <message>
+        <source>Copy from the NAS. Changes are not transferred back.</source>
+        <translation>Kopie aus der NAS. Änderungen werden nicht zurückübertragen.</translation>
+    </message>
+    <message>
+        <source>File opened. %1</source>
+        <extracomment>%1 an optional note on the opened copy (may be empty).</extracomment>
+        <translation>Datei geöffnet. %1</translation>
+    </message>
+</context>
+<context>
+    <name>KeyboardHelpTexts</name>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Tastenkürzel</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <extracomment>Column headers of the shortcut window.</extracomment>
+        <translation>Tasten</translation>
+    </message>
+    <message>
+        <source>Effect</source>
+        <translation>Wirkung</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
+<context>
+    <name>LicenseTexts</name>
+    <message>
+        <source>License information</source>
+        <translation>Lizenzinformationen</translation>
+    </message>
+    <message>
+        <source>License texts</source>
+        <translation>Lizenztexte</translation>
+    </message>
+    <message>
+        <source>Hunspell (spelling)</source>
+        <translation>Hunspell (Rechtschreibung)</translation>
+    </message>
+    <message>
+        <source>Word lists (FrequencyWords)</source>
+        <translation>Wortlisten (FrequencyWords)</translation>
+    </message>
+    <message>
+        <source>WikDict German – %1</source>
+        <extracomment>Tab title: %1 target language of the German WikDict dictionary.</extracomment>
+        <translation>WikDict Deutsch – %1</translation>
+    </message>
+    <message>
+        <source>%1
+%2
+Installed on %3</source>
+        <extracomment>%1 license, %2 origin, %3 installation date.</extracomment>
+        <translation>%1
+%2
+Installiert am %3</translation>
+    </message>
+    <message>
+        <source>No separate license file found in the installed language pack.</source>
+        <translation>Keine separate Lizenzdatei im installierten Sprachpaket gefunden.</translation>
+    </message>
+    <message>
+        <source>Ghostscript (separate program)</source>
+        <translation>Ghostscript (eigenständiges Programm)</translation>
+    </message>
+    <message>
+        <source>Ghostscript by Artifex Software is licensed under the GNU AGPL. The app runs it as a separate program. Sources and license: %1 and %2</source>
+        <extracomment>%1 and %2 are web addresses.</extracomment>
+        <translation>Ghostscript von Artifex Software steht unter GNU AGPL. Die App ruft es als eigenständiges Programm auf. Quellen und Lizenz: %1 und %2</translation>
+    </message>
+    <message>
+        <source>Sources and license files</source>
+        <translation>Quellen und Lizenzdateien</translation>
+    </message>
+    <message>
+        <source>This app</source>
+        <translation>Diese App</translation>
+    </message>
+    <message>
+        <source>Licenses</source>
+        <translation>Lizenzen</translation>
+    </message>
+    <message>
+        <source>License texts are in the licenses subfolder of the app.</source>
+        <translation>Lizenztexte im Unterordner licenses der App.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Open all license files</source>
+        <translation>Alle Lizenzdateien öffnen</translation>
+    </message>
+</context>
+<context>
+    <name>OpenConfirmationTexts</name>
+    <message numerus="yes">
+        <source>%n selected file(s)</source>
+        <translation>
+            <numerusform>%n gewählte Datei</numerusform>
+            <numerusform>%n gewählte Dateien</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 known, %n size(s) unknown</source>
+        <extracomment>%1 known size; %n number of files of unknown size.</extracomment>
+        <translation>
+            <numerusform>%1 bekannt, %n Größen unbekannt</numerusform>
+            <numerusform>%1 bekannt, %n Größen unbekannt</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Size unknown</source>
+        <translation>Größe unbekannt</translation>
+    </message>
+    <message>
+        <source>, %1</source>
+        <comment>duration</comment>
+        <extracomment>Appended to the question: %1 estimated duration.</extracomment>
+        <translation>, %1</translation>
+    </message>
+    <message>
+        <source>, external %1</source>
+        <comment>duration</comment>
+        <translation>, extern %1</translation>
+    </message>
+    <message>
+        <source>%1 (%2) must be read over the network share%3.</source>
+        <comment>several files</comment>
+        <translation>%1 (%2) müssen über die Netzwerkfreigabe gelesen werden%3.</translation>
+    </message>
+    <message>
+        <source>%1 (%2) must be read over the network share%3.</source>
+        <translation>%1 (%2) muss über die Netzwerkfreigabe gelesen werden%3.</translation>
+    </message>
+    <message>
+        <source>%1 (%2) must be loaded over the network%3.</source>
+        <comment>several files</comment>
+        <translation>%1 (%2) müssen über das Netz geladen werden%3.</translation>
+    </message>
+    <message>
+        <source>%1 (%2) must be loaded over the network%3.</source>
+        <translation>%1 (%2) muss über das Netz geladen werden%3.</translation>
+    </message>
+    <message>
+        <source>The file size is unknown. If needed, the least recently used files are deleted.</source>
+        <translation>Die Dateigröße ist unbekannt. Bei Bedarf werden die am längsten nicht genutzten Dateien gelöscht.</translation>
+    </message>
+    <message>
+        <source>The cache is full (%1 of %2). The least recently used files are deleted for it (%3).</source>
+        <extracomment>%1 used, %2 maximum size of the app cache, %3 size of the files to delete.</extracomment>
+        <translation>Der Zwischenspeicher ist voll (%1 von %2). Dafür werden die am längsten nicht genutzten Dateien gelöscht (%3).</translation>
+    </message>
+    <message>
+        <source>Open?</source>
+        <translation>Öffnen?</translation>
+    </message>
+    <message>
+        <source>Make space and load</source>
+        <translation>Platz schaffen und laden</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Download and open</source>
+        <translation>Herunterladen und öffnen</translation>
+    </message>
+    <message>
+        <source>Load file</source>
+        <translation>Datei laden</translation>
+    </message>
+    <message>
+        <source>Open file?</source>
+        <translation>Datei öffnen?</translation>
+    </message>
+    <message>
+        <source>Download and open?</source>
+        <translation>Herunterladen und öffnen?</translation>
+    </message>
+    <message>
+        <source>Show in File Station</source>
+        <translation>In File Station zeigen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+</context>
+<context>
+    <name>PhotoFilterTexts</name>
+    <message>
+        <source>Tag</source>
+        <extracomment>Photo search fields: tag, place and person of a photo.</extracomment>
+        <translation>Tag</translation>
+    </message>
+    <message>
+        <source>Place</source>
+        <translation>Ort</translation>
+    </message>
+    <message>
+        <source>Person</source>
+        <translation>Person</translation>
+    </message>
+    <message>
+        <source>Places</source>
+        <translation>Orte</translation>
+    </message>
+    <message>
+        <source>People</source>
+        <translation>Personen</translation>
+    </message>
+    <message>
+        <source>Topics</source>
+        <translation>Themen</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>Tags</translation>
+    </message>
+    <message>
+        <source>Albums</source>
+        <translation>Alben</translation>
+    </message>
+    <message>
+        <source>Capture</source>
+        <extracomment>Photos group of the capture fields (camera, lens, date …).</extracomment>
+        <translation>Aufnahme</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <extracomment>Name of the Synology Photos section of the hit filters.</extracomment>
+        <translation>Photos</translation>
+    </message>
+    <message>
+        <source>Only hits from Synology Photos</source>
+        <translation>Nur Treffer aus Synology Photos</translation>
+    </message>
+</context>
+<context>
+    <name>PhotoMapTexts</name>
+    <message>
+        <source>Map of photo hits</source>
+        <translation>Karte der Fototreffer</translation>
+    </message>
+    <message>
+        <source>No hits match the hit filters</source>
+        <translation>Keine Treffer entsprechen den Trefferfiltern</translation>
+    </message>
+    <message>
+        <source>Reset the hit filters or choose “Photos without place” on the map.</source>
+        <translation>Trefferfilter zurücksetzen oder auf der Karte „Fotos ohne Ort“ wählen.</translation>
+    </message>
+    <message>
+        <source>The map view needs WebView2 on Windows.</source>
+        <translation>Die Kartenansicht benötigt WebView2 unter Windows.</translation>
+    </message>
+    <message>
+        <source>WebView2 is not available.</source>
+        <translation>WebView2 ist nicht verfügbar.</translation>
+    </message>
+    <message>
+        <source>Loading map …</source>
+        <translation>Karte wird geladen …</translation>
+    </message>
+    <message>
+        <source>The map view could not be loaded.</source>
+        <translation>Die Kartenansicht konnte nicht geladen werden.</translation>
+    </message>
+</context>
+<context>
+    <name>PhotoPlaceTexts</name>
+    <message>
+        <source>Search places</source>
+        <translation>Orte durchsuchen</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutTexts</name>
+    <message>
+        <source>Search</source>
+        <translation>Suche</translation>
+    </message>
+    <message>
+        <source>Hits</source>
+        <translation>Treffer</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Vorschau</translation>
+    </message>
+    <message>
+        <source>PDF check</source>
+        <translation>PDF-Prüfung</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Allgemein</translation>
+    </message>
+    <message>
+        <source>Ctrl</source>
+        <comment>key</comment>
+        <extracomment>Key names on the keyboard, as printed on German keyboards in the German catalog.</extracomment>
+        <translation>Strg</translation>
+    </message>
+    <message>
+        <source>Shift</source>
+        <comment>key</comment>
+        <translation>Umschalt</translation>
+    </message>
+    <message>
+        <source>PgUp</source>
+        <comment>key</comment>
+        <translation>Bild auf</translation>
+    </message>
+    <message>
+        <source>PgDown</source>
+        <comment>key</comment>
+        <translation>Bild ab</translation>
+    </message>
+    <message>
+        <source>Search help</source>
+        <translation>Suchhilfe</translation>
+    </message>
+    <message>
+        <source>Focus the search field</source>
+        <translation>Suchfeld fokussieren</translation>
+    </message>
+    <message>
+        <source>Search / refresh search</source>
+        <translation>Suchen / Suche aktualisieren</translation>
+    </message>
+    <message>
+        <source>Save the current search</source>
+        <translation>Aktuelle Suche speichern</translation>
+    </message>
+    <message>
+        <source>Show/hide hit filters</source>
+        <translation>Trefferfilter ein-/ausblenden</translation>
+    </message>
+    <message>
+        <source>Add search filter</source>
+        <translation>Suchfilter hinzufügen</translation>
+    </message>
+    <message>
+        <source>Recent searches</source>
+        <translation>Letzte Suchen</translation>
+    </message>
+    <message>
+        <source>Open file</source>
+        <translation>Datei öffnen</translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation>Ordner öffnen</translation>
+    </message>
+    <message>
+        <source>Copy full path or selected text</source>
+        <translation>Vollständigen Pfad oder markierten Text kopieren</translation>
+    </message>
+    <message>
+        <source>Select all hits</source>
+        <translation>Alle Treffer auswählen</translation>
+    </message>
+    <message>
+        <source>Show/hide preview</source>
+        <translation>Vorschau ein-/ausblenden</translation>
+    </message>
+    <message>
+        <source>Preview in its own window</source>
+        <translation>Vorschau im eigenen Fenster</translation>
+    </message>
+    <message>
+        <source>Find in document (focus in the preview)</source>
+        <translation>Im Dokument suchen (Fokus in der Vorschau)</translation>
+    </message>
+    <message>
+        <source>Next match</source>
+        <translation>Nächste Fundstelle</translation>
+    </message>
+    <message>
+        <source>Previous match</source>
+        <translation>Vorherige Fundstelle</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Vergrößern</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Verkleinern</translation>
+    </message>
+    <message>
+        <source>Fit whole page / image</source>
+        <translation>Ganze Seite / Bild einpassen</translation>
+    </message>
+    <message>
+        <source>Previous PDF page (single page mode)</source>
+        <translation>Vorherige PDF-Seite (Einzelseitenmodus)</translation>
+    </message>
+    <message>
+        <source>Next PDF page (single page mode)</source>
+        <translation>Nächste PDF-Seite (Einzelseitenmodus)</translation>
+    </message>
+    <message>
+        <source>Open PDF check and OCR</source>
+        <translation>PDF-Prüfung und OCR öffnen</translation>
+    </message>
+    <message>
+        <source>Mark selected PDFs for OCR</source>
+        <translation>Gewählte PDFs für OCR markieren</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Switch area</source>
+        <translation>Bereich wechseln</translation>
+    </message>
+    <message>
+        <source>Close search help / adjust mode, otherwise cancel search</source>
+        <translation>Suchhilfe / Anpassmodus schließen, sonst Suche abbrechen</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Fenster schließen</translation>
+    </message>
+</context>
+<context>
+    <name>SplitterTexts</name>
+    <message>
+        <source>Resize area; use the arrow keys</source>
+        <translation>Bereichsgröße ändern; Pfeiltasten verwenden</translation>
+    </message>
+</context>
+<context>
+    <name>StartScreenTexts</name>
+    <message>
+        <source>Loading update …</source>
+        <translation>Update laden …</translation>
+    </message>
+    <message>
+        <source>Loading program parts …</source>
+        <translation>Programmteile laden …</translation>
+    </message>
+    <message>
+        <source>Reading settings …</source>
+        <translation>Einstellungen lesen …</translation>
+    </message>
+    <message>
+        <source>Taking over settings …</source>
+        <extracomment>Start step when the settings of an earlier version are taken over.</extracomment>
+        <translation>Einstellungen übernehmen …</translation>
+    </message>
+    <message>
+        <source>Building window …</source>
+        <translation>Fenster aufbauen …</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>%1 version number.</extracomment>
+        <translation>Version %1</translation>
+    </message>
+    <message>
+        <source>Sign-in and checks continue in the background afterwards; you can search as soon as the window is open.</source>
+        <translation>Anmeldung und Prüfungen laufen danach im Hintergrund weiter; suchen kannst du, sobald das Fenster offen ist.</translation>
+    </message>
+    <message>
+        <source>Version %1 · newly installed</source>
+        <extracomment>%1 version number after an update.</extracomment>
+        <translation>Version %1 · neu installiert</translation>
+    </message>
+    <message>
+        <source>The first start after an update takes longer once.</source>
+        <translation>Der erste Start nach einem Update dauert einmalig länger.</translation>
+    </message>
+</context>
+<context>
+    <name>MigrationTexts</name>
+    <message>
+        <source>Take over old data</source>
+        <translation>Altdaten übernehmen</translation>
+    </message>
+    <message>
+        <source>The old data could not be taken over safely. Old files are kept. Check the working folder and write permissions and start the app again. The app does not start with empty substitute values.</source>
+        <translation>Die Altdaten konnten nicht sicher übernommen werden. Alte Dateien bleiben erhalten. Arbeitsordner und Schreibrechte prüfen und die App erneut starten. Die App startet nicht mit leeren Ersatzwerten.</translation>
+    </message>
+</context>
+<context>
+    <name>PhotoMapPageTexts</name>
+    <message>
+        <source>Photo map</source>
+        <translation>Fotokarte</translation>
+    </message>
+    <message>
+        <source>Map of photo hits</source>
+        <translation>Karte der Fototreffer</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <extracomment>Map button: fit the map to all photo points.</extracomment>
+        <translation>Alle zeigen</translation>
+    </message>
+    <message>
+        <source>Follows selection</source>
+        <extracomment>Map toggle: the map follows the selected hit.</extracomment>
+        <translation>Folgt Auswahl</translation>
+    </message>
+    <message>
+        <source>Visible area only</source>
+        <extracomment>Map toggle: the hit list shows only photos in the visible map area.</extracomment>
+        <translation>Nur Ausschnitt</translation>
+    </message>
+    <message>
+        <source>Map menu</source>
+        <translation>Kartenmenü</translation>
+    </message>
+    <message>
+        <source>Enter contact for map tiles …</source>
+        <translation>Kontakt für Kartenkacheln eintragen …</translation>
+    </message>
+    <message>
+        <source>Jump there</source>
+        <extracomment>Map button: move the map to the selected photo.</extracomment>
+        <translation>Hinspringen</translation>
+    </message>
+    <message>
+        <source>Selected photo is outside</source>
+        <translation>Ausgewähltes Foto liegt außerhalb</translation>
+    </message>
+    <message>
+        <source>Selected photo has no place</source>
+        <translation>Ausgewähltes Foto hat keinen Ort</translation>
+    </message>
+    <message>
+        <source>Loading places · %1</source>
+        <extracomment>%1 number of loaded photos.</extracomment>
+        <translation>Orte werden geladen · %1</translation>
+    </message>
+    <message>
+        <source>Loading places · %1 of %2</source>
+        <extracomment>%1 number of loaded photos, %2 total.</extracomment>
+        <translation>Orte werden geladen · %1 von %2</translation>
+    </message>
+    <message>
+        <source>No photos with a place for the current hit filters</source>
+        <translation>Keine Fotos mit Ort für die aktuellen Trefferfilter</translation>
+    </message>
+    <message>
+        <source>No photos with a place for the current hit filters (%1 without place)</source>
+        <extracomment>%1 number of photos without place.</extracomment>
+        <translation>Keine Fotos mit Ort für die aktuellen Trefferfilter (%1 ohne Ort)</translation>
+    </message>
+    <message>
+        <source>Photos without place ›</source>
+        <translation>Fotos ohne Ort ›</translation>
+    </message>
+    <message>
+        <source>%1 photos without place ›</source>
+        <extracomment>%1 number of photos without place.</extracomment>
+        <translation>%1 Fotos ohne Ort ›</translation>
+    </message>
+    <message>
+        <source>%1 · place guessed</source>
+        <extracomment>Marker title: %1 photo name.</extracomment>
+        <translation>%1 · Ort vermutet</translation>
+    </message>
+    <message>
+        <source>%1 photos</source>
+        <extracomment>Marker title of a group: %1 number of photos.</extracomment>
+        <translation>%1 Fotos</translation>
+    </message>
+    <message>
+        <source>%1 photos · %2 of them place guessed</source>
+        <extracomment>Marker title of a group: %1 number of photos, %2 photos with a guessed place.</extracomment>
+        <translation>%1 Fotos · davon %2 Ort vermutet</translation>
     </message>
 </context>
 </TS>

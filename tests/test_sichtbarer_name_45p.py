@@ -31,7 +31,7 @@ class VisibleNameTests(unittest.TestCase):
             ("document_search/ui/setup_assistant.py", f"Setup guide · %1\").replace('%1', '{NEW}')"),
             ("document_search/ui/setup_overview.py", f"Setup guide · %1\").replace('%1', '{NEW}')"),
             ("document_search/ui/navigation.py", f'AboutTexts.tr("About {NEW}")'),
-            ("document_search/ui/startbild_fenster.py", f"StartScreen('{NEW}'"),
+            ("document_search/ui/startbild_fenster.py", f"PRODUCT = '{NEW}'"),
             ("document_search/updates.py", f"'{NEW}.lnk'"),
             ("scripts/build_windows.py", f"StringStruct('ProductName','{NEW}')"),
         ):

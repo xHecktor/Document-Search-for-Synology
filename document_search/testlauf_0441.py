@@ -193,9 +193,9 @@ def startup_accounts_step():
         raise AssertionError('Ein aktives Konto mit Kennwort muss sich im Hintergrund anmelden.')
     rejected.startup_session(cancelled)
     rejected.startup_session(cancelled)
-    if rejected.login.call_count != 1 or rejected.sessions().state != 'Kennwort abgelehnt':
+    if rejected.login.call_count != 1 or rejected.sessions().state != 'password_rejected':
         raise AssertionError('Ein abgelehntes Kennwort muss ohne automatischen Wiederholversuch sichtbar sein.')
-    if unset.startup_session(cancelled) or unset.login.called or unset.sessions().state != 'Anmeldung erforderlich':
+    if unset.startup_session(cancelled) or unset.login.called or unset.sessions().state != 'signed_out':
         raise AssertionError('Ohne Kennwort soll kein automatischer Anmeldeversuch stattfinden.')
     if disabled.startup_session(cancelled) or disabled.check_session.called:
         raise AssertionError('Deaktivierte Konten müssen beim Start ruhen.')

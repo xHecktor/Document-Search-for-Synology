@@ -19,9 +19,6 @@ from .errors import ConfigurationError, UserCancelled, ProtocolError
 from .download_lock import entry_lock, unsafe
 from .ocr.private_temp import protect_directory
 
-COPY_NOTICE = 'Kopie aus der NAS. Änderungen werden nicht zurückübertragen.'
-
-
 def destination_folder(config, selected=None):
     """Resolve the explicit destination before reading or downloading content."""
     if selected is not None:

@@ -123,7 +123,7 @@ class AccountControls(QObject):
                     return main.check_session(cancelled)
                 if not check(cancelled):
                     if session_code(main.sessions()) == 'password_rejected':
-                        raise SearchError('Kennwort abgelehnt')
+                        raise SearchError(lambda: AccountsTexts.tr("Password rejected"))
                     raise SessionExpired()
                 return True
             window.start('session_check', primary)

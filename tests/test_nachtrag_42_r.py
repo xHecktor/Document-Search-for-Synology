@@ -373,12 +373,12 @@ class MapWayTests(unittest.TestCase):
                 lats = [point['lat'] for point in view.points]
                 lons = [point['lon'] for point in view.points]
                 view.set_bounds([min(lats), min(lons), max(lats), max(lons)])
-            elif source == 'photoMap.labels()':  # wie map.js: emptyLabel/loadingLabel
+            elif source == 'photoMap.labels()':  # wie map.js: emptyLabel/loadingLabel, empty_shown
                 state = view.web_state_values()
                 empty = bool(state['empty']) and not state['loading']
-                text = 'Keine Fotos mit Ort für die aktuellen Trefferfilter' + (
-                    f" ({state['withoutLocation']} ohne Ort)" if state['withoutLocation'] else '')
-                view.reply('labels', {'empty': text if empty else '', 'loading': ''})
+                text = 'No photos with a place for the current hit filters' + (
+                    f" ({state['withoutLocation']} without place)" if state['withoutLocation'] else '')
+                view.reply('labels', {'empty': text if empty else '', 'loading': '', 'empty_shown': empty})
         with patch.object(window.service, 'photos_search', return_value=(tuple((hit, None) for hit in hits), True, ())), \
                 patch.object(PhotoMap, 'start', loaded), patch.object(PhotoMap, 'run', run):
             if before is not None:
@@ -407,8 +407,9 @@ class MapWayTests(unittest.TestCase):
         self.assertEqual(located['ausserhalb_nach_alle_zeigen'], 0)
         self.assertEqual((unlocated['kartenpunkte'], unlocated['ohne_ort']), (0, 4))
         self.assertTrue(unlocated['hinweis_keine_fotos_mit_ort'])
-        self.assertEqual(unlocated['hinweise_karte']['empty'], 'Keine Fotos mit Ort für die aktuellen Trefferfilter (4 ohne Ort)')
-        self.assertEqual(located['hinweise_karte'], {'empty': '', 'loading': ''})
+        self.assertEqual(unlocated['hinweise_karte']['empty'], 'No photos with a place for the current hit filters (4 without place)')
+        self.assertIs(unlocated['hinweise_karte']['empty_shown'], True)
+        self.assertEqual(located['hinweise_karte'], {'empty': '', 'loading': '', 'empty_shown': False})
         self.assertIn(located['bild_quelle'], ('bildschirm', 'widget'))
         self.assertTrue(located['bild_karte'].endswith('echt-karte-mit_ort.png'))
         self.assertNotIn('2009', repr(values))

@@ -6,7 +6,11 @@ from PySide6.QtCore import QObject,Signal
 from .. import diagnostics
 from .windows_shutdown_timer import WindowsExitTimer, process_api
 
-READ_GRACE_S = 1.0  # Punkt 8a: so lange warten lesende Aufträge nach dem Schließen ihrer Verbindung
+READ_GRACE_S = 1.0  # Point 8a: how long reading tasks wait after their connection was closed
+
+
+class CloseTexts(QObject):
+    pass
 
 
 def flush():
@@ -43,7 +47,7 @@ def handle_window_close(window, event):
         return
     event.ignore()
     if getattr(window, '_close_coordinator', None) is not None:
-        window.status.setText('Wird beendet …')
+        window.status.setText(CloseTexts.tr("Closing …"))
         window.status.show()
         return
     window.closing = True
@@ -59,7 +63,7 @@ def handle_window_close(window, event):
             step('testlauf', lambda: runner.window_close_requested(event))
     window.search_flow_part.related.cancel_source_reads()
     window.search_flow_part.paging.cancel_native_count()
-    window.status.setText('Wird beendet …')
+    window.status.setText(CloseTexts.tr("Closing …"))
     window.status.show()
     step('save_settings', window.save_close_settings)
     window.network_location.stop()

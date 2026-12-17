@@ -14,7 +14,7 @@ import time
 import urllib.parse
 
 from .privacy import API_NAME, SECRET, schema
-from .reports import new_report, validate_report
+from .reports import INCOMPLETE, NOT_TESTED, new_report, validate_report
 from ..errors import ConfigurationError
 
 SOURCES = {"drive_shared", "drive_owned", "universal_search"}
@@ -168,7 +168,7 @@ class BrowserObservation:
         if len(self.report["results"]) >= self.maximum or not isinstance(api, str) or not API_NAME.fullmatch(api) or not isinstance(method, str) or not re.fullmatch(r"[A-Za-z_]{1,40}", method):
             return None
         row = dict(id=self.source + "-" + str(len(self.report["results"])+1), api=api, method=method,
-                   status="not_tested", reason="unknown_method", parameter_schema=self.bounded_schema({k:v for k,v in values.items() if not SECRET.search(k)}))
+                   status=NOT_TESTED, reason="unknown_method", parameter_schema=self.bounded_schema({k:v for k,v in values.items() if not SECRET.search(k)}))
         self.report["results"].append(row)
         return row
 
@@ -231,6 +231,6 @@ class BrowserObservation:
         for first, second in (("drive_shared", "drive_owned"), ("drive_shared", "universal_search")):
             namespaces = {ns for ns, token in self.tokens[first]} & {ns for ns, token in self.tokens[second]}
             if namespaces and len(self.report["results"]) < 2000:
-                self.report["results"].append(dict(id="overlap-" + first + "-" + second, status="incomplete", identity_count=len(self.tokens[first] & self.tokens[second])))
+                self.report["results"].append(dict(id="overlap-" + first + "-" + second, status=INCOMPLETE, identity_count=len(self.tokens[first] & self.tokens[second])))
         self.tokens.clear()
         return validate_report(self.report)

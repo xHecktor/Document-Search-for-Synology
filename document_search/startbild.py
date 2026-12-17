@@ -8,7 +8,9 @@ Zeilen an das Startbild:
 
 - ``pid <n>``: Prozess, dessen Ende das Startbild beendet (zuletzt genannter gilt);
 - ``version <text>``: Version der startenden Anwendung (Zustand C nach Update);
-- ``schritt <schluessel> <text>``: Schritt beginnt (``SCHRITTE``);
+- ``schritt <schluessel> [<textschluessel>]``: Schritt beginnt (``SCHRITTE``); das Startbild zeigt den
+  Text zu ``textschluessel`` (Vorgabe: der Schritt) in seiner Oberflächensprache, einen unbekannten
+  Text unverändert;
 - ``lebt``: Lebenszeichen des Hauptthreads;
 - ``fertig``: Hauptfenster steht oder ein Dialog folgt; das Startbild endet;
 - nur Testlauf: ``zustand`` und ``bild <pfad>``; Antwort als JSON-Zeile auf
@@ -32,16 +34,15 @@ STANDARD_DAUER_S = 3.0
 STILLSTAND_S = 15.0
 # Schlüssel in Reihenfolge; „update“ zählt nur mit, wenn der Bootstrap ihn meldet.
 SCHRITTE = ('update', 'laden', 'einstellungen', 'fenster')
+# Text keys of the steps with their English source texts; the start screen process translates them
+# (``ui.startbild_fenster.step_text``). This module loads no Qt and sends only keys.
 TEXTE = {
-    'update': 'Update laden …',
-    'laden': 'Programmteile laden …',
-    'einstellungen': 'Einstellungen lesen …',
-    'uebernehmen': 'Einstellungen übernehmen …',
-    'fenster': 'Fenster aufbauen …',
+    'update': 'Loading update …',
+    'laden': 'Loading program parts …',
+    'einstellungen': 'Reading settings …',
+    'uebernehmen': 'Taking over settings …',
+    'fenster': 'Building window …',
 }
-HINWEIS = ('Anmeldung und Prüfungen laufen danach im Hintergrund weiter; '
-           'suchen kannst du, sobald das Fenster offen ist.')
-HINWEIS_UPDATE = 'Der erste Start nach einem Update dauert einmalig länger.'
 # Ohne Hauptfenster (Prüfaufträge) oder ausdrücklich abgeschaltet: kein Startbild.
 OHNE = ('--testlauf', '--ohne-startbild', '--self-test', '--verify-dsm-cases', '--benchmark-dsm-cases',
         '--prepare-only', '--help', '-h')
@@ -277,7 +278,7 @@ class Kanal:
             return self.offen
 
     def schritt(self, schluessel, text=None):
-        return self.senden(f'schritt {schluessel} {text or TEXTE[schluessel]}\n')
+        return self.senden(f'schritt {schluessel} {text or schluessel}\n')
 
     def fertig(self):
         """„fertig“ senden; der Kanal wird danach nicht weiter bedient."""
@@ -464,7 +465,7 @@ def verbinden(argv, *, version):
         kanal = starten(einstellungsordner(argv))
     if kanal is not None:
         # Eine Schreibung für pid, Version und ersten Schritt („Programmteile laden …“).
-        kanal.senden(f'pid {os.getpid()}\nversion {version}\nschritt laden {TEXTE["laden"]}\n')
+        kanal.senden(f'pid {os.getpid()}\nversion {version}\nschritt laden\n')
         Lebenszeichen(kanal).start()
     return kanal
 

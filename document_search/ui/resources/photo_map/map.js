@@ -1,4 +1,27 @@
 "use strict";
+
+// Texts come translated from the app (texts.js, photo_map_texts.web_texts); %1 and %2 are replaced here.
+const DEFAULT_TEXTS = {
+    title: "Photo map", map: "Map of photo hits", fit: "Show all", follow: "Follows selection",
+    crop: "Visible area only", menu: "Map menu", contact: "Enter contact for map tiles …", jump: "Jump there",
+    outside: "Selected photo is outside", no_place: "Selected photo has no place",
+    loading: "Loading places · %1", loading_total: "Loading places · %1 of %2",
+    empty: "No photos with a place for the current hit filters",
+    empty_without: "No photos with a place for the current hit filters (%1 without place)",
+    without_location: "Photos without place ›", without_location_count: "%1 photos without place ›",
+    place_guessed: "%1 · place guessed", group: "%1 photos", group_guessed: "%1 photos · %2 of them place guessed"
+};
+const TEXTS = Object.assign({}, DEFAULT_TEXTS, window.photoMapTexts || {});
+
+function text(key, ...values) {
+    let value = TEXTS[key];
+    values.forEach((item, index) => { value = value.split("%" + (index + 1)).join(String(item)); });
+    return value;
+}
+
+if (TEXTS.lang) document.documentElement.lang = TEXTS.lang;
+document.title = text("title");
+document.getElementById("map")?.setAttribute("aria-label", text("map"));
 window.photoMapErrors = [];
 window.addEventListener("error", event => {
     if (event instanceof ErrorEvent) window.photoMapErrors.push({type: "error", kind: "script"});
@@ -56,17 +79,17 @@ function button(label, callback) {
     return node;
 }
 
-const fitButton = button("Alle zeigen", () => emit("fit"));
+const fitButton = button(text("fit"), () => emit("fit"));
 map.zoomControl.getContainer().append(fitButton);
 const tools = element("div", "map-tools");
-const followButton = button("Folgt Auswahl", () => emit("follow", {enabled: !controlState.follow}));
-const cropButton = button("Nur Ausschnitt", () => emit("crop", {enabled: !controlState.crop}));
+const followButton = button(text("follow"), () => emit("follow", {enabled: !controlState.follow}));
+const cropButton = button(text("crop"), () => emit("crop", {enabled: !controlState.crop}));
 // Teil L10: ⋯ öffnet das native Menü „Ansicht › Karte“ (kein HTML-Menü am WebView-Rand).
 const moreButton = button("⋯", () => {
     const box = moreButton.getBoundingClientRect();
     emit("menu", {right: box.right, bottom: box.bottom});
 });
-moreButton.setAttribute("aria-label", "Kartenmenü");
+moreButton.setAttribute("aria-label", text("menu"));
 moreButton.setAttribute("aria-haspopup", "menu");
 tools.append(followButton, cropButton, moreButton);
 control("topright", tools);
@@ -75,7 +98,7 @@ const mapInfo = element("div", "map-info");
 const loadingLabel = element("span");
 const progressBar = element("progress");
 const noLocation = button("", () => emit("without_location"));
-const contact = button("Kontakt für Kartenkacheln eintragen …", () => emit("tile_settings"));
+const contact = button(text("contact"), () => emit("tile_settings"));
 // Teil P8: keine Fotos mit Ort für die aktuellen Trefferfilter – die Karte bleibt bedienbar.
 const emptyLabel = element("span", "map-empty");
 mapInfo.append(emptyLabel, loadingLabel, progressBar, noLocation, contact);
@@ -84,7 +107,7 @@ L.control.scale({imperial: false}).addTo(map);
 
 const selectionBand = element("div", "map-selection");
 const selectionLabel = element("span");
-const jump = button("Hinspringen", () => {
+const jump = button(text("jump"), () => {
     if (selectedCoordinates) window.photoMap.focusCoordinates(selectedCoordinates);
     updateSelectionBand();
 });
@@ -101,7 +124,8 @@ function updateSelectionBand() {
     const outside = Boolean(selectedCoordinates && !map.getBounds().contains(selectedCoordinates));
     jump.hidden = !outside;
     selectionBand.hidden = !hasSelection || (selectedCoordinates && (controlState.follow || !outside));
-    selectionLabel.textContent = outside ? "Ausgewähltes Foto liegt außerhalb" : "Ausgewähltes Foto hat keinen Ort";
+    selectionLabel.textContent = outside ? text("outside") : text("no_place");
+    selectionBand.dataset.state = outside ? "outside" : "no_place";
 }
 
 function updateControls(state) {
@@ -113,7 +137,7 @@ function updateControls(state) {
     pressed(cropButton, state.crop);
     const [loaded, total] = state.progress;
     // Teil R4: ohne bekannte Gesamtzahl kein „von …“, Fortschritt unbestimmt.
-    loadingLabel.textContent = "Orte werden geladen · " + loaded + (total ? " von " + total : "");
+    loadingLabel.textContent = total ? text("loading_total", loaded, total) : text("loading", loaded);
     loadingLabel.hidden = progressBar.hidden = !state.loading;
     if (total) {
         progressBar.max = Math.max(total, 1);
@@ -122,10 +146,9 @@ function updateControls(state) {
         progressBar.removeAttribute("value");
     }
     const empty = Boolean(state.empty) && !state.loading;
-    emptyLabel.textContent = "Keine Fotos mit Ort für die aktuellen Trefferfilter"
-        + (state.withoutLocation ? " (" + state.withoutLocation + " ohne Ort)" : "");
+    emptyLabel.textContent = state.withoutLocation ? text("empty_without", state.withoutLocation) : text("empty");
     emptyLabel.hidden = !empty;
-    noLocation.textContent = empty ? "Fotos ohne Ort ›" : state.withoutLocation + " Fotos ohne Ort ›";
+    noLocation.textContent = empty ? text("without_location") : text("without_location_count", state.withoutLocation);
     noLocation.hidden = state.loading || !state.withoutLocation;
     contact.hidden = state.tileContact;
     mapInfo.hidden = emptyLabel.hidden && loadingLabel.hidden && noLocation.hidden && contact.hidden;
@@ -184,8 +207,8 @@ function render() {
     for (const bucket of groups.values()) {
         const point = bucket.find(candidate => candidate.id === primary) || bucket[0];
         const inferred = bucket.filter(candidate => candidate.inferred).length;
-        const title = bucket.length === 1 ? point.name + (inferred ? " · Ort vermutet" : "")
-            : bucket.length + " Fotos" + (inferred ? " · davon " + inferred + " Ort vermutet" : "");
+        const title = bucket.length === 1 ? (inferred ? text("place_guessed", point.name) : point.name)
+            : inferred ? text("group_guessed", bucket.length, inferred) : text("group", bucket.length);
         const marker = L.marker([point.lat, point.lon], {
             icon: pointIcon(point, bucket.length, point.id === primary, bucket.some(item => groupIds.has(item.id)), size),
             title,
@@ -363,7 +386,8 @@ window.photoMap = {
     // Testlauf (0460c): sichtbare Texte der Kartenhinweise.
     labels() {
         return {empty: emptyLabel.hidden ? "" : emptyLabel.textContent,
-                loading: loadingLabel.hidden ? "" : loadingLabel.textContent};
+                loading: loadingLabel.hidden ? "" : loadingLabel.textContent,
+                empty_shown: !emptyLabel.hidden};
     },
     reloadTiles() { tiles.redraw(); },
     exercise() {
@@ -402,7 +426,7 @@ window.photoMap = {
         const status = this.status();
         const mapControls = status.controls && !status.follow && status.crop && status.detached
             && status.group.length === 2;
-        const outsideBand = status.band.includes("liegt außerhalb");
+        const outsideBand = status.bandState === "outside";
         updateControls(savedControls);
         [selectedCoordinates, hasSelection] = savedSelection;
         points = [{id: "left", lat: 50, lon: 8}];
@@ -427,6 +451,7 @@ window.photoMap = {
             crop: cropButton.getAttribute("aria-pressed") === "true",
             group: [...groupIds], listMode: controlState.listMode, detached: controlState.detached,
             band: selectionBand.hidden ? "" : selectionLabel.textContent,
+            bandState: selectionBand.hidden ? "" : selectionBand.dataset.state || "",
             tilesLoaded: map.getContainer().querySelectorAll(".leaflet-tile-loaded").length,
             markers: markers.getLayers().length,
             controls: [fitButton, followButton, cropButton, moreButton].every(node => node.isConnected)};

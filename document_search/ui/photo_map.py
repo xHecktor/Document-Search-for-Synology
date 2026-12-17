@@ -14,9 +14,15 @@ from ..photos.map_tiles import MapTiles
 from ..search.result_filters import map_photo_id, unlocated_photo
 from ..thumbnails.source import load_thumbnail
 from .kit import Hint, Splitter, web_css
+from .photo_map_texts import web_script, web_texts
 from .photo_map_web import ASSETS, PhotoMapService
 from .result_merging import projected_photo_rows
 from .workspace_window import WorkspaceDialog
+
+
+class PhotoMapTexts(QObject):
+    pass
+
 
 # Runde K: Datei der Kartenansicht; Tests setzen unter Linux eine QML-Datei ohne WebView ein.
 MAP_QML = ASSETS / 'map.qml'
@@ -64,7 +70,7 @@ class DetachedMapWindow(WorkspaceDialog):
     def __init__(self, owner, photo_map):
         super().__init__(owner)
         self.photo_map = photo_map
-        self.setWindowTitle('Karte der Fototreffer')
+        self.setWindowTitle(PhotoMapTexts.tr("Map of photo hits"))
         self.resize(960, 650)
         geometry = owner.layout_settings.value('photo_map/geometry')
         if geometry:
@@ -118,8 +124,8 @@ class PhotoMap(QWidget):
         outer.addWidget(self.notice)
         self.splitter = Splitter(parent=self, key='photo_map/results', settings=window.layout_settings)
         from .kit import EmptyState
-        self.empty_list = EmptyState('Keine Treffer entsprechen den Trefferfiltern',
-                                     'Trefferfilter zurücksetzen oder auf der Karte „Fotos ohne Ort“ wählen.')
+        self.empty_list = EmptyState(PhotoMapTexts.tr("No hits match the hit filters"),
+                                     PhotoMapTexts.tr("Reset the hit filters or choose “Photos without place” on the map."))
         # hidden-adapter: Teil P8 – Hinweis über der Liste neben der Karte, sichtbar nur bei null Treffern.
         self.empty_list.setParent(self)
         self.empty_list.hide()
@@ -253,15 +259,15 @@ class PhotoMap(QWidget):
             return
         self.start_pending = False
         if not embedded_map_available():
-            self.notice.setText('Die Kartenansicht benötigt WebView2 unter Windows.')
+            self.notice.setText(PhotoMapTexts.tr("The map view needs WebView2 on Windows."))
             self.schedule()
             return
         try:
             from PySide6.QtQuick import QQuickView
         except ImportError:
-            self.notice.setText('WebView2 ist nicht verfügbar.')
+            self.notice.setText(PhotoMapTexts.tr("WebView2 is not available."))
             return
-        self.notice.setText('Karte wird geladen …')
+        self.notice.setText(PhotoMapTexts.tr("Loading map …"))
         self.load_timer.start(10_000)
         diagnostics.event('photo_map_load', state='starting')
         try:
@@ -269,6 +275,7 @@ class PhotoMap(QWidget):
         except OSError:
             self.load_failed('loopback')
             return
+        self.service.texts = web_script(web_texts())
         self.service.tiles = self.tiles()
         self.service.thumbnail = self.thumbnail
         self.bridge = MapBridge(self)
@@ -309,7 +316,7 @@ class PhotoMap(QWidget):
         self.load_timer.stop()
         if self.webview is not None:
             self.container.hide()
-        self.notice.setText('Die Kartenansicht konnte nicht geladen werden.')
+        self.notice.setText(PhotoMapTexts.tr("The map view could not be loaded."))
         self.notice.show()
         self.detach_pending = False
         diagnostics.event('photo_map_load', state=reason)
@@ -548,6 +555,7 @@ class PhotoMap(QWidget):
         elif key == 'labels' and isinstance(value, dict):
             # Testlauf (0460c): Texte von emptyLabel und loadingLabel.
             self.web_labels = {name: str(value.get(name) or '')[:200] for name in ('empty', 'loading')}
+            self.web_labels['empty_shown'] = value.get('empty_shown') is True
         elif key == 'events' and isinstance(value, list):
             for event in value:
                 if not isinstance(event, dict):

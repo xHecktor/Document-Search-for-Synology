@@ -89,7 +89,7 @@ STARTBILD = (startbild.verbinden(sys.argv[1:], version=STARTBILD_VERSION)
              if __name__ == "__main__" else None)  # Import in Tests startet kein Startbild
 START = startbild.Startschritte(STARTBILD, STARTED_AT)
 
-from PySide6.QtCore import QStandardPaths
+from PySide6.QtCore import QObject, QStandardPaths
 from PySide6.QtGui import QIcon
 from document_search.ui.splitter_metrics import MeasuredApplication as QApplication
 from document_search.ui.splitter_metrics import QtEventApplication, TestlaufApplication
@@ -105,6 +105,10 @@ IMPORTS_FINISHED_AT = perf_counter()
 from document_search import startup_clock
 
 startup_clock.STARTED_AT = STARTED_AT
+
+
+class MigrationTexts(QObject):
+    pass
 
 
 def __getattr__(name):
@@ -321,8 +325,8 @@ def main():
             pass
     error = None
     # Q-c 3: „Einstellungen übernehmen …“ nur, wenn die Übernahme alter Daten noch aussteht.
-    START.schritt('einstellungen', startbild.TEXTE[
-        'uebernehmen' if not args.demo and not (store.path.parent / 'migration-0360.json').exists() else 'einstellungen'])
+    START.schritt('einstellungen',
+                  'uebernehmen' if not args.demo and not (store.path.parent / 'migration-0360.json').exists() else None)
     if not args.demo:
         from document_search.data_migration import migrate
         try:
@@ -333,10 +337,8 @@ def main():
             if args.startmessung:
                 startmessung_ausgeben(dialog='Altdaten übernehmen', dialog_um=perf_counter(), startbild_zu=closed)
             from document_search.ui.message_dialog import MessageBox as QMessageBox
-            QMessageBox.critical(None,'Altdaten übernehmen',
-                'Die Altdaten konnten nicht sicher übernommen werden. Alte Dateien bleiben erhalten. '
-                'Arbeitsordner und Schreibrechte prüfen und die App erneut starten. '
-                'Die App startet nicht mit leeren Ersatzwerten.')
+            QMessageBox.critical(None, MigrationTexts.tr("Take over old data"),
+                MigrationTexts.tr("The old data could not be taken over safely. Old files are kept. Check the working folder and write permissions and start the app again. The app does not start with empty substitute values."))
             return 1
     try:
         config = store.load() if not args.demo or args.restore_language_session or args.sprachneustart_probe else Config()

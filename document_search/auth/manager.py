@@ -11,7 +11,7 @@ class SessionManager:
     def __init__(self, service, *, clock=time.time):
         self.service, self.clock = service, clock
         self.lock = threading.RLock()
-        self.state = "Sitzung wird geprüft"
+        self.state = "checking_session"
         self.last_activity = None
         self.last_verified_at = None
         self.expires_at = None
@@ -38,7 +38,7 @@ class SessionManager:
                 return
         if session is not None:self.expires_at=session.expires_at
         self.last_activity = self.clock()
-        self.state = "Verbunden"
+        self.state = "connected"
         if not verified:self.last_verified_at=None
         if verified:
             self.last_verified_at=self.last_activity
@@ -71,10 +71,10 @@ class SessionManager:
                     self.auto_blocked = True
                 if options.get("device_id") and error.code in (403, 404, 406):
                     vault.forget_device()
-                    self.state = "Sitzung abgelaufen"
+                    self.state = "expired"
                     if error.code==403:raise AuthenticationError(403) from None
                     raise SessionExpired() from None
-                self.state = "Kennwort abgelehnt" if error.code == 400 else "Sitzung abgelaufen"
+                self.state = "password_rejected" if error.code == 400 else "expired"
                 raise
             if cancelled.is_set():
                 client.logout()
@@ -115,7 +115,7 @@ class SessionManager:
             if expected:
                 vault.invalidate_session(expected)
             self.expired_despite_keepalive()
-            self.state = "Sitzung abgelaufen"
+            self.state = "expired"
             marker = expected.sid if expected else "missing"
             if self.signed_out or self.auto_blocked or self.login_failed or self.failed_sid == marker:
                 raise SessionExpired()
@@ -124,7 +124,7 @@ class SessionManager:
             if not device or not password:
                 raise SessionExpired()
             self.auto_blocked = True
-            self.state = "Wiederanmeldung läuft"
+            self.state = "reauthenticating"
             self.auth_generation += 1
             client = self.service.client()
             try:
@@ -139,10 +139,10 @@ class SessionManager:
                 self.auto_blocked = True
                 if error.code in (403, 404, 406):
                     vault.forget_device()
-                self.state = "Sitzung abgelaufen"
+                self.state = "expired"
                 raise SessionExpired() from None
             except Exception:
-                self.state = "DSM nicht erreichbar"
+                self.state = "offline"
                 raise
             finally:
                 password = None
@@ -156,7 +156,7 @@ class SessionManager:
     def logout(self):
         with self.lock:
             self.signed_out = self.auto_blocked = True
-            self.state = "Abgemeldet"
+            self.state = "logged_out"
             self.keepalive_evidence = None
             self.service.vault().remember_password(None)
 
@@ -189,7 +189,7 @@ class SessionManager:
         if not self.signed_out and self.last_keepalive_at is not None and self.clock()-self.last_keepalive_at<=interval*2+60 and self.clock()-self.last_user_activity<1800:
             self.keepalive_blocked={'version':self.observed_dsm_version,'timestamp':self.clock()};self.save_keepalive()
     def keepalive_interval(self,evidence=None,*,enabled=True):
-        if not enabled or self.trial_active or self.signed_out or self.state!='Verbunden' or self.keepalive_blocked or self.clock()-self.last_user_activity>=1800:return None
+        if not enabled or self.trial_active or self.signed_out or self.state!='connected' or self.keepalive_blocked or self.clock()-self.last_user_activity>=1800:return None
         timeout=self.service.config.dsm_idle_minutes
         return min(300,timeout*60/3) if isinstance(timeout,(int,float)) and timeout>0 else 300
     def keepalive_state(self):
@@ -199,7 +199,7 @@ class SessionManager:
         return 'active', self.keepalive_interval(enabled=True) or 300
 
     def successful_response(self, sid=None):
-        if sid is None and self.state != "DSM nicht erreichbar":
+        if sid is None and self.state != "offline":
             return
         current = self.service.vault().session()
         if current and (sid is None or current.sid == sid):

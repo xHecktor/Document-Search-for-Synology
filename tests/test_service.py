@@ -132,7 +132,7 @@ class ServiceTests(unittest.TestCase):
         self.transport.timeout = 8
         observed = []
         manager = self.service.sessions()
-        manager.state = 'Verbunden'
+        manager.state = 'connected'
 
         def post(parameters):
             observed.append((self.transport.timeout, manager.state))
@@ -142,8 +142,8 @@ class ServiceTests(unittest.TestCase):
 
         with patch.object(self.transport, 'post', side_effect=post):
             self.service.search('rechnung', 'all', 0, self.event)
-        self.assertEqual(observed, [(8, 'Verbunden'), (20, 'Verbunden')])
-        self.assertEqual(manager.state, 'Verbunden')
+        self.assertEqual(observed, [(8, 'connected'), (20, 'connected')])
+        self.assertEqual(manager.state, 'connected')
 
     def test_finder_1600_retries_same_page_and_context_without_login(self):
         from unittest.mock import patch
@@ -181,7 +181,7 @@ class ServiceTests(unittest.TestCase):
     def test_finder_retries_are_bounded_and_other_api_errors_are_not_retried(self):
         from document_search.errors import ApiError
 
-        self.service.sessions().state = "Verbunden"
+        self.service.sessions().state = "connected"
         from unittest.mock import patch
 
         for code, attempts in ((1600, 4), (105, 1), (120, 1)):
@@ -197,7 +197,7 @@ class ServiceTests(unittest.TestCase):
             # Teil N4: 1600 dreimal wiederholt nach 2, 5 und 10 s, dann Fehler.
             self.assertEqual(waits, [2, 5, 10] if code == 1600 else [])
             self.assertEqual(len(self.transport.requests), attempts)
-            self.assertEqual(self.service.sessions().state, "Verbunden")
+            self.assertEqual(self.service.sessions().state, "connected")
 
     def test_cancellation_during_finder_backoff_stops_before_another_request(self):
         from unittest.mock import patch
@@ -424,7 +424,7 @@ class ServiceTests(unittest.TestCase):
         from document_search.search.nas_query import NasQuery
 
         self.logged_in()
-        self.service.sessions().state = "Verbunden"
+        self.service.sessions().state = "connected"
         for succeeds, retryable, expected_calls in (
             (True, True, 2),
             (False, True, 2),
@@ -452,7 +452,7 @@ class ServiceTests(unittest.TestCase):
                 with self.assertRaises(TransportError):
                     self.service.indicate(NasQuery(text="other"), self.event)
             self.assertEqual(len(calls), expected_calls)
-            self.assertEqual(self.service.sessions().state, "Verbunden")
+            self.assertEqual(self.service.sessions().state, "connected")
             self.assertIsNotNone(self.service.vault().session())
 
     def test_pdf_filter_and_other_keyword_are_identical_for_search_and_count_retry(

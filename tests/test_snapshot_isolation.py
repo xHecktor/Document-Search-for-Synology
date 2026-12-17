@@ -45,6 +45,7 @@ SNAPSHOTS = {
     "einstellungen": ("testlauf_settings_texts", "settings_texts", "measured_settings"),
     "einstellungen_konten": ("testlauf_settings_account_texts", "settings_account_texts", "measured_settings_accounts"),
     "ocr": ("testlauf_ocr_texts", "ocr_texts", "measured_ocr"),
+    "rest_b": ("testlauf_rest_b_texts", "rest_b_texts", "measured_rest_b"),
 }
 PSEUDO_DEFECTS = ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")
 
@@ -291,7 +292,7 @@ class FrameTests(unittest.TestCase):
 # this one, tests/test_snapshot_isolation_2.py and tests/test_snapshot_isolation_3.py.
 PARTS = (
     ("testlauf_zustimmung", "ueber", "vorschau", "hauptfenster", "filterleiste", "ocr", "netzdialoge"),
-    ("suchbedingungen", "pdfpruefung"),
+    ("suchbedingungen", "pdfpruefung", "rest_b"),
     ("einstellungen_konten", "einrichtung", "einstellungen"),
 )
 assert sorted(window for part in PARTS for window in part) == sorted(SNAPSHOTS)

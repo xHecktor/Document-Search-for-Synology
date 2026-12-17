@@ -63,23 +63,24 @@ PHOTOS = (
          iso=1600, fnumber=(110, 10), exposure=(1, 1000), dpi=300, rating=5,
          description="Synotest Beschreibung Waldweg", date="2021-05-03 11:00:00"),
 )
+# Metadata written into the test files: invented values, unchanged in every language.
 DOCUMENTS = (
-    dict(name="dokument_autor_kappa.docx", title="Synotest Jahresbericht Kappa",
-         author="Synotest Autorin Kappa", description="Synotest Beschreibung Finanzen",
-         keywords="Synotest, Bericht", date="2022-06-04 12:00:00"),
-    dict(name="dokument_autor_lambda.docx", title="Synotest Protokoll Lambda",
-         author="Synotest Autor Lambda", description="Synotest Beschreibung Technik",
-         keywords="Synotest, Protokoll", date="2023-09-06 13:00:00"),
+    {"name": "dokument_autor_kappa.docx", "title": "Synotest Jahresbericht Kappa",
+         "author": "Synotest Autorin Kappa", "description": "Synotest Beschreibung Finanzen",
+         "keywords": "Synotest, Bericht", "date": "2022-06-04 12:00:00"},
+    {"name": "dokument_autor_lambda.docx", "title": "Synotest Protokoll Lambda",
+         "author": "Synotest Autor Lambda", "description": "Synotest Beschreibung Technik",
+         "keywords": "Synotest, Protokoll", "date": "2023-09-06 13:00:00"},
 )
 SONGS = (
-    dict(name="musik_sommer_3s.mp3", title="Synotest Lied Sommer", artist="Synotest Band Sonne",
-         album="Synotest Album Sommer", genre="Jazz", composer="Synotest Komponist Nord",
-         year="2018", comment="Synotest Beschreibung Musik Sommer", seconds=3,
-         date="2022-08-05 14:00:00"),
-    dict(name="musik_winter_5s.mp3", title="Synotest Lied Winter", artist="Synotest Band Mond",
-         album="Synotest Album Winter", genre="Blues", composer="Synotest Komponist Sued",
-         year="2017", comment="Synotest Beschreibung Musik Winter", seconds=5,
-         date="2023-10-07 15:00:00"),
+    {"name": "musik_sommer_3s.mp3", "title": "Synotest Lied Sommer", "artist": "Synotest Band Sonne",
+         "album": "Synotest Album Sommer", "genre": "Jazz", "composer": "Synotest Komponist Nord",
+         "year": "2018", "comment": "Synotest Beschreibung Musik Sommer", "seconds": 3,
+         "date": "2022-08-05 14:00:00"},
+    {"name": "musik_winter_5s.mp3", "title": "Synotest Lied Winter", "artist": "Synotest Band Mond",
+         "album": "Synotest Album Winter", "genre": "Blues", "composer": "Synotest Komponist Sued",
+         "year": "2017", "comment": "Synotest Beschreibung Musik Winter", "seconds": 5,
+         "date": "2023-10-07 15:00:00"},
 )
 
 
@@ -316,17 +317,17 @@ def build(root, *, set_existing_mtimes=True, create=False):
             matrix_path.write_text("[]\n", encoding="utf-8")
         elif create:
             raise SystemExit(
-                f"{root} ist nicht leer und enthält keine TESTMATRIX.json. Einen leeren "
-                "Ordner wählen oder den Hauptordner eines vorhandenen Testpakets."
+                f"{root} is not empty and holds no TESTMATRIX.json. Choose an empty folder "
+                "or the main folder of an existing test package."
             )
         else:
             raise SystemExit(
-                f"In {root} liegt keine TESTMATRIX.json. Den Hauptordner des Testpakets "
-                "wählen (der Ordner, in dem TESTMATRIX.json und 01_dokumente liegen)."
+                f"There is no TESTMATRIX.json in {root}. Choose the main folder of the test package "
+                "(the folder that holds TESTMATRIX.json and 01_dokumente)."
             )
     rows = json.loads(matrix_path.read_text(encoding="utf-8"))
     if not isinstance(rows, list):
-        raise SystemExit("TESTMATRIX.json ist keine Liste.")
+        raise SystemExit("TESTMATRIX.json is not a list.")
     original = [
         row for row in rows
         if isinstance(row, dict) and not str(row.get("datei", "")).startswith(FOLDER + "/")
@@ -334,8 +335,8 @@ def build(root, *, set_existing_mtimes=True, create=False):
     present = sum((root / row["datei"]).is_file() for row in original if row.get("datei"))
     if original and present * 2 < len(original):
         raise SystemExit(
-            f"Nur {present} von {len(original)} Dateien der Matrix liegen unter {root}. "
-            "Falscher Ordner? Den Hauptordner des Testpakets wählen."
+            f"Only {present} of {len(original)} files of the matrix are below {root}. "
+            "Wrong folder? Choose the main folder of the test package."
         )
     new = matrix_rows()
     names = {row["datei"] for row in new}
@@ -363,10 +364,14 @@ def build(root, *, set_existing_mtimes=True, create=False):
     return len(new), len(rows), restored
 
 
+# Developer tool (not part of the app window): English only.
+PICKER_TITLE = "Folder of the test package (with TESTMATRIX.json)"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("paket", nargs="?", help="Ordner mit TESTMATRIX.json")
-    parser.add_argument("--keep-mtimes", action="store_true", help="Datum vorhandener Dateien nicht setzen")
+    parser.add_argument("paket", nargs="?", help="folder with TESTMATRIX.json")
+    parser.add_argument("--keep-mtimes", action="store_true", help="do not set the date of existing files")
     args = parser.parse_args(argv)
     folder = args.paket
     if not folder:
@@ -375,16 +380,16 @@ def main(argv=None):
 
             window = Tk()
             window.withdraw()
-            folder = filedialog.askdirectory(title="Ordner des Testpakets (mit TESTMATRIX.json)")
+            folder = filedialog.askdirectory(title=PICKER_TITLE)
             window.destroy()
         except Exception:
             folder = ""
     if not folder:
-        print("Kein Ordner gewählt.")
+        print("No folder chosen.")
         return 1
     added, total, restored = build(folder, set_existing_mtimes=not args.keep_mtimes)
-    print(f"{added} Dateien in {FOLDER} geschrieben, Matrix jetzt {total} Zeilen, "
-          f"Datum bei {restored} Dateien gesetzt. Sicherung: TESTMATRIX.vor-1.2.0.json")
+    print(f"{added} files written to {FOLDER}, matrix now {total} rows, "
+          f"date set on {restored} files. Backup: TESTMATRIX.vor-1.2.0.json")
     return 0
 
 

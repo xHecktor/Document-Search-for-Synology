@@ -15,6 +15,7 @@ import re
 from ..errors import ConfigurationError, SearchError, SessionExpired, UserCancelled
 from ..search.criteria import FIELDS
 from ..search.query import literal
+from .reports import CONFIRMED_RESULT
 from .filter_validation import (
     FilterValidator,
     StopValidation,
@@ -22,6 +23,7 @@ from .filter_validation import (
     identity,
     CONFIRMED,
     UNKNOWN,
+    NOT_VERIFIED,
     matches,
 )
 
@@ -483,11 +485,11 @@ class ReferenceValidator(FilterValidator):
             outside_package_hits=len(returned_ids - known_ids),
             count_scope="filename_query_including_other_nas_roots",
             status=(
-                "confirmed"
+                CONFIRMED_RESULT
                 if not unknown
                 and result.get("response_complete")
                 and returned_ids & known_ids == expected_ids
-                else "not_verified"
+                else NOT_VERIFIED
             ),
         )
         return result

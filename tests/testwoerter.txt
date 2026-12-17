@@ -322,6 +322,7 @@ anonymized
 anonymous
 anordnung
 anpassen
+anpassmodus
 ans
 ansatz
 anschließend
@@ -353,6 +354,7 @@ anzeigename
 anzeigenamen
 anzeigetext
 anzeigt
+anzuwenden
 apache
 apfel
 appdata
@@ -520,6 +522,7 @@ ausgewiesen
 ausgewählt
 ausgewählte
 ausgewählten
+ausgewähltes
 ausklappen
 auskoppeln
 auslesen
@@ -1122,6 +1125,7 @@ dateiaktion
 dateiaktionen
 dateianfang
 dateianzahl
+dateiaufträge
 dateibezogene
 dateidienste
 dateiendung
@@ -1535,6 +1539,7 @@ einzelner
 einzelnes
 einzelprüfung
 einzelprüfungen
+einzelseitenmodus
 einzeltests
 einziger
 einzugrenzen
@@ -1766,6 +1771,7 @@ exercises
 exist
 existiert
 expansions
+experimentally
 experimentell
 explaining
 explicitly
@@ -1977,8 +1983,10 @@ fortgesetzt
 fortlaufend
 fortschrittsbalken
 foto
+fotokarte
 fotos
 fotosuche
+fototreffer
 foundation
 fpdi
 fra
@@ -2180,8 +2188,10 @@ generations
 generator
 generiert
 generierte
+genre
 genug
 genutzt
+genutzten
 genügt
 geocoding
 geordnete
@@ -2194,6 +2204,7 @@ gepruefte
 geprüft
 geprüfte
 geprüften
+geprüfter
 geprüftes
 gequetscht
 gerade
@@ -2402,6 +2413,7 @@ grüße
 gswin
 guards
 guess
+guessed
 guidance
 guide
 guj
@@ -2530,6 +2542,7 @@ hindi
 hineinklicken
 hineinzoomen
 hing
+hinspringen
 hinter
 hintergrundaufgaben
 hintergrundauftrag
@@ -2567,6 +2580,7 @@ hresult
 hrv
 https
 huelle
+huge
 huggingface
 human
 hun
@@ -3087,6 +3101,7 @@ layered
 layoutänderung
 lcnet
 leaf
+leaflet
 lease
 least
 leaves
@@ -3172,9 +3187,11 @@ lived
 lives
 lizenz
 lizenzdatei
+lizenzdateien
 lizenzen
 lizenzinformationen
 lizenztext
+lizenztexte
 lnk
 loadcommand
 loadinglabel
@@ -3755,6 +3772,7 @@ nvorhandene
 nwartet
 nwhile
 nwiderlegt
+nwikdict
 nwordline
 nzeile
 nzeitpunkt
@@ -3979,6 +3997,8 @@ pfeile
 pfeilmenü
 pfeiltasten
 pflicht
+photofilters
+photoplaces
 photosmap
 photovoltaikanlage
 phrasen
@@ -4147,6 +4167,7 @@ prüfmeldungen
 prüfmethode
 prüfnachweis
 prüfplan
+prüfplans
 prüfprozess
 prüfquelle
 prüfrechners
@@ -4495,6 +4516,7 @@ saving
 scans
 scant
 scenarios
+schaffen
 schalten
 schalter
 schaltet
@@ -4553,6 +4575,8 @@ schritten
 schrittnummer
 schrittparameter
 schritts
+schrittschlüssel
+schritttext
 schritttexten
 schrittzustand
 schrumpfen
@@ -4576,7 +4600,9 @@ scripted
 scrollable
 scrollbarer
 scrollbars
+scrollleftbutton
 scrollrichtung
+scrollrightbutton
 scrollt
 sdaten
 sdevice
@@ -5086,6 +5112,7 @@ tabwidget
 tadschikisch
 tage
 tagen
+taking
 takt
 takte
 takten
@@ -5154,6 +5181,7 @@ testdatei
 testdateien
 testdateinamen
 testdaten
+tested
 testen
 tester
 testfeld
@@ -5269,6 +5297,7 @@ traineddata
 trans
 transferdauer
 transitions
+translates
 transparentem
 travel
 treffen
@@ -5479,6 +5508,7 @@ unterverteilung
 unterwegs
 unterüberschrift
 unterüberschriften
+untested
 untrusted
 unverbundener
 unverortete
@@ -5542,6 +5572,7 @@ verarbeiten
 verarbeitet
 verarbeitete
 verarbeitung
+verb
 verbindet
 verbindungsfall
 verbindungsklasse
@@ -6141,6 +6172,7 @@ zugesagtes
 zugriff
 zugriffsprüfung
 zugriffsrechte
+zugriffsweg
 zugänge
 zugänglichen
 zulassen
@@ -6162,6 +6194,7 @@ zurückgesetzt
 zurückgestellt
 zurücknehmen
 zurücksetzen
+zurückübertragen
 zusaetzlicher
 zusammen
 zusammenfassen

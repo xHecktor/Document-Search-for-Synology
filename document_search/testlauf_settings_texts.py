@@ -350,9 +350,9 @@ def _connection_states(capture, recorder, files, dialog, window, page, dictionar
         section.set_expanded(True)
     _page(capture, "connection_advanced", page)
     service = window.service
-    for name, manager in (("connection_connected", _Manager("Verbunden")),
-                          ("connection_blocked", _Manager("Verbunden", blocked=True)),
-                          ("connection_offline", _Manager("DSM nicht erreichbar"))):
+    for name, manager in (("connection_connected", _Manager("connected")),
+                          ("connection_blocked", _Manager("connected", blocked=True)),
+                          ("connection_offline", _Manager("offline"))):
         with _swap(window, "service", SimpleNamespace(sessions=lambda manager=manager: manager)):
             refresh_connection(dialog)
             _page(capture, name, page, keep=lambda key: "session" in key.lower() or "StatusLine" in key,
@@ -674,7 +674,7 @@ def _diagnosis_states(capture, recorder, files, dialog, window, page, dictionary
         if type(section).__name__ == "Section" and getattr(section, "collapsible", False):
             section.set_expanded(True)
     _set_dictionary(dictionary, "ready")
-    with _swap(window, "service", SimpleNamespace(sessions=lambda: _Manager("Verbunden"))), \
+    with _swap(window, "service", SimpleNamespace(sessions=lambda: _Manager("connected"))), \
             _swap(diagnostics, "recent_errors", lambda: tuple(dict(entry, count=entry.get("count", 1))
                                                               for entry in ERRORS)), \
             _swap(progress, "last_successful_at", LAST_SEARCH) if progress is not None else _nothing():
@@ -684,7 +684,7 @@ def _diagnosis_states(capture, recorder, files, dialog, window, page, dictionary
         texts = _report(dialog, "report")
     _set_dictionary(dictionary, "not_loaded")
     window.tool_updates.states.update(failed)
-    with _swap(window, "service", SimpleNamespace(sessions=lambda: _Manager("Sitzung abgelaufen"))):
+    with _swap(window, "service", SimpleNamespace(sessions=lambda: _Manager("expired"))):
         dialog.refresh_diagnosis()
         _page(capture, "diagnosis_expired", page, keep=lambda key: "StatusLine" in key)
     dialog.refresh_diagnosis()

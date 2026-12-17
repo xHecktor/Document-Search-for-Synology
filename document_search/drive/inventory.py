@@ -11,6 +11,10 @@ from dataclasses import dataclass
 import time
 from ..errors import SearchError, UserCancelled
 
+# Share state keys (see the module text); the storage page translates them.
+CHECKING, NEW, NOT_ASSIGNED = "checking", "new", "not_assigned"
+QUERY_FAILED, VISIBILITY_UNCHECKED, GONE = "query_failed", "visibility_unchecked", "gone"
+
 
 @dataclass(frozen=True)
 class InventorySnapshot:
@@ -75,7 +79,7 @@ class ShareInventory:
         home_state = "complete"
         def publish(step):
             if updated is not None and not cancelled.is_set():
-                updated(InventorySnapshot(tuple(dict(item,status='checking') for item in shares),local,failed,step=step))
+                updated(InventorySnapshot(tuple(dict(item,status=CHECKING) for item in shares),local,failed,step=step))
         publish(1)
         begin=time.perf_counter()
         try:
@@ -138,7 +142,7 @@ class ShareInventory:
                 dict(
                     item,
                     status=(
-                        "new" if path not in self.seen else "not_assigned"
+                        NEW if path not in self.seen else NOT_ASSIGNED
                     ),
                 )
             )
@@ -151,11 +155,11 @@ class ShareInventory:
                         dict(
                             item,
                             status=(
-                                "query_failed"
+                                QUERY_FAILED
                                 if failed or (home_child and home_state == "failed")
-                                else "visibility_unchecked"
+                                else VISIBILITY_UNCHECKED
                                 if home_child and home_state == "partial"
-                                else "gone"
+                                else GONE
                             ),
                         )
                     )

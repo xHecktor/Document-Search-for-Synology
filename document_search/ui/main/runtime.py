@@ -2,6 +2,8 @@
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from ...auth.states import state_code
+
 
 @dataclass
 class Runtime:
@@ -77,7 +79,7 @@ class Runtime:
             if account.id == self.config.account_id or account.account_disabled:
                 continue
             service = self.account_services.get(account.id)
-            if service is not None and getattr(service.sessions(), 'state', '') == 'Verbunden':
+            if service is not None and state_code(getattr(service.sessions(), 'state', '')) == 'connected':
                 yield service
 
     def expansion_planner(self, *, selections=None):
