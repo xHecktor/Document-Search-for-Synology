@@ -3,11 +3,6 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published. Changes not yet collected for a release are in `changes/`.
 
-## 0.46.12 (not released yet)
-
-- Testlauf plans without NAS run on Windows in CI (task 48): `document_search/testlauf_inprocess.py` (`run_plan`) runs a plan with `DemoService` through the same runner as `start.cmd --testlauf`, in an isolated temporary profile, and writes `bericht.json` and `diagnostics.log`. It is for tests only; the consent of `run_cli` is unchanged.
-- `tests/test_pruefplaene_ci.py` runs every plan of `tests/fixtures/pruefplaene/ci-plaene.txt` at the display scales 1, 1.25 and 1.5 with the `windows` platform plugin and fails on any step with an error; the new CI job `testlauf-windows` keeps the reports as artifact `testlauf-berichte`.
-
 ## 0.46.11 (not released yet)
 
 - Use English source texts and the German catalog for the last places of the guard list (task 43 B6): file actions and the open confirmation, the photo map with its web page (`texts.js` from the app instead of German texts in `map.js`), photo filters and places, keyboard help, license information, close and deferred dialogs, availability choices, splitter, start screen and the migration error. The German interface is unchanged; the guard list is empty.
