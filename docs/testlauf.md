@@ -2119,10 +2119,18 @@ gemeinsamen Rahmen `isolated()` aus `document_search/snapshot_isolation.py`: Pro
 Programmordner sowie `PATH` zeigen auf einen leeren temporären Ordner, Programmordner und die
 erfundenen Windows-Programmpfade der Abzüge sind nicht lesbar, die Ablage für Spaltenbreiten und
 Trennergrößen und die Ablage früherer Versionen (unter Windows die Registrierung) sind leere Dateien,
-Netz und Registrierung sind gesperrt, Diagnoseereignisse gehen in ein temporäres Protokoll. Ein Rechner
-mit gespeicherten Einstellungen, installierten Programmen und Wörterbüchern liefert so dieselben Texte
-wie ein leerer CI-Rechner; danach ist alles wie vorher. `tests/test_snapshot_isolation.py` prüft jeden
-Abzug mit leerem und mit einem erfundenen vollen Profil.
+Netz und Registrierung sind gesperrt, Diagnoseereignisse gehen in ein temporäres Protokoll. Zahlen
+stehen im Format der Referenzen („C“), nicht im Format der Region des Rechners. Neue Aufträge der
+Abzugsfenster werden dem Testlauf nicht gemeldet, ihre (erfundenen) Fehler erscheinen also nicht unter
+`ausnahmen` oder `oberflaechenfehler`; die Suchen eines Abzugs haben einen eigenen Lastbericht
+(`suchlast`), der nirgends geschrieben wird. Ein Rechner mit gespeicherten Einstellungen, installierten
+Programmen und Wörterbüchern liefert so dieselben Texte wie ein leerer CI-Rechner; danach ist alles wie
+vorher. `sprachpruefung` misst erst, wenn sich die Geometrie des Fensters nicht mehr ändert, und nennt
+in `text_geometrie` den Messzweig (`branch`) und die benötigte Größe (`needed_width`, `needed_height`).
+`tests/test_snapshot_isolation.py` (mit `_2` und `_3`) prüft jeden Abzug mit leerem und mit einem erfundenen
+vollen Profil neben einem benutzten Hauptfenster, den Fall mit vollem Profil wie im Testlauf in einer
+laufenden Ereignisschleife; `tests/test_snapshot_desktop.py` misst Filterleiste, Suchbedingungen und
+Hauptfenster unter Windows mit dem echten Plattform-Plugin.
 
 Für `ocr` baut der Testlauf offscreen mit erfundenen Daten die OCR-Rückfrage
 vor dem Start (mit und ohne geschützte, unlesbare und abweichende Dateien,

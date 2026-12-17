@@ -18,7 +18,14 @@ empty CI computer:
 - the layout store of the kit and the store of earlier versions (registry under
   Windows) are empty files of the snapshot;
 - network connections and the Windows registry are refused;
-- diagnosis events go to a temporary log, the real log is not written.
+- diagnosis events go to a temporary log, the real log is not written;
+- new tasks are not announced to task observers such as the Testlauf runner
+  (``TASK_EVENTS``), so the errors of invented windows do not reach its report;
+- numbers are written as in the region of the references ("C"), not as in the
+  region of the computer (a German Windows writes "1,02 KB");
+- the searches of a snapshot keep their own load reports (``search_load``): the
+  report of the running application's search stays current and open, and the
+  reports of the snapshot are written nowhere, also when they end later.
 
 Afterwards everything is as before. The frame can be nested; only the outer
 one acts.
@@ -240,6 +247,65 @@ def _diagnosis_log(root):
 
 
 @contextmanager
+def _unobserved_tasks():
+    from .ui.workers import TASK_EVENTS
+
+    TASK_EVENTS.unobserved += 1
+    try:
+        yield
+    finally:
+        TASK_EVENTS.unobserved -= 1
+
+
+def _discard(*args, **values):
+    return None
+
+
+@contextmanager
+def _search_load():
+    from .search import search_load
+
+    created = []
+    original = search_load.begin
+
+    def begin(emit=None, quiet_s=search_load.QUIET_S):
+        load = search_load.SearchLoad(_discard, quiet_s)
+        with search_load._LOCK:
+            previous, search_load._CURRENT = search_load._CURRENT, load
+        if any(previous is earlier for earlier in created):
+            previous.close()
+        created.append(load)
+        return load
+
+    with search_load._LOCK:
+        saved = search_load._CURRENT
+    search_load.begin = begin
+    try:
+        # Requests of the snapshot before its first search start must not count for the running search.
+        begin()
+        yield
+    finally:
+        search_load.begin = original
+        with search_load._LOCK:
+            if any(search_load._CURRENT is load for load in created):
+                search_load._CURRENT = saved
+        for load in created:
+            load.close()
+
+
+@contextmanager
+def _number_region():
+    from PySide6.QtCore import QLocale
+
+    saved = QLocale()
+    QLocale.setDefault(QLocale.c())
+    try:
+        yield
+    finally:
+        QLocale.setDefault(saved)
+
+
+@contextmanager
 def isolated():
     """Run the block without influence of the computer and the user profile (see the module text)."""
     global _DEPTH
@@ -258,6 +324,9 @@ def isolated():
             stack.enter_context(_diagnosis_log(root))
             stack.enter_context(_no_network())
             stack.enter_context(_no_registry())
+            stack.enter_context(_unobserved_tasks())
+            stack.enter_context(_number_region())
+            stack.enter_context(_search_load())
             stack.enter_context(_file_guard(guard))
             yield root
     finally:

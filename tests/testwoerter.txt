@@ -392,6 +392,7 @@ arithmetischen
 armed
 armenisch
 around
+arrive
 artifex
 artifexsoftware
 arw
@@ -1189,6 +1190,7 @@ dedicated
 dee
 deep
 defaultdirname
+defect
 defects
 defekt
 defekte
@@ -1293,6 +1295,7 @@ digitale
 dingue
 directions
 directly
+directwrite
 direkt
 disable
 disableshutdown
@@ -2435,6 +2438,7 @@ haeuser
 haitianisch
 halbfett
 halbfette
+half
 hallo
 halt
 halten
@@ -2570,6 +2574,7 @@ horizontaler
 hostnamen
 hotfolder
 hours
+how
 href
 hresult
 hrv
@@ -3045,6 +3050,7 @@ laed
 laedt
 laender
 lager
+laid
 land
 landet
 lange
@@ -3206,6 +3212,7 @@ lokalem
 lokalen
 lokaler
 longer
+loops
 loslassen
 lossily
 lost
@@ -3249,6 +3256,7 @@ magahi
 magazin
 mai
 mail
+maintainer
 maintenance
 maithili
 major
@@ -3795,6 +3803,7 @@ obergrenze
 objekt
 objektiv
 objs
+observes
 obwohl
 occured
 occurred
@@ -3942,6 +3951,7 @@ passende
 passendem
 passenden
 passender
+passes
 passphrase
 passt
 passwd
@@ -4276,8 +4286,10 @@ reaktion
 reaktionsfähig
 reale
 realen
+really
 reboot
 rec
+receives
 recently
 rechenleistung
 rechnen
@@ -4757,6 +4769,7 @@ software
 sohn
 solange
 soll
+something
 sommer
 sommerreifen
 sommerurlaub
@@ -5148,6 +5161,7 @@ teilweise
 teilzustand
 tel
 telefax
+tells
 telugu
 tempordner
 temporäre
@@ -5219,6 +5233,7 @@ tfinds
 tgk
 tha
 thailändisch
+than
 that
 the
 thedocumentfoundation
@@ -5237,9 +5252,11 @@ these
 they
 this
 thoroughly
+those
 three
 through
 tibetisch
+ticked
 tierarzt
 tif
 tigrinya
@@ -5908,6 +5925,7 @@ werten
 wertet
 westfriesisch
 wherechip
+whether
 whose
 wichtig
 widerlegt
@@ -5945,6 +5963,7 @@ winterrifen
 wir
 wirbelquast
 wird
+wires
 wiring
 wirklich
 wirksam

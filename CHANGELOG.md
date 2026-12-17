@@ -3,7 +3,7 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
-## 0.46.10 (not released yet)
+## 0.46.11 (not released yet)
 
 - Use English source texts and the German catalog for the last places of the guard list (task 43 B6): file actions and the open confirmation, the photo map with its web page (`texts.js` from the app instead of German texts in `map.js`), photo filters and places, keyboard help, license information, close and deferred dialogs, availability choices, splitter, start screen and the migration error. The German interface is unchanged; the guard list is empty.
 - Compare the German texts of these windows and check pseudo-language layout in Testlauf (window `rest_b`).
@@ -12,6 +12,14 @@ repository; its history is not published.
 - Error texts of the remembered terms (TermsStore) and the rejected password are translated when they are shown, not in worker threads.
 - The developer tools for API diagnosis, the filter test package and the search benchmark write English messages.
 - Testlauf and tests compare keys and translated texts instead of German captions (photo groups, start screen steps, map notice).
+
+## 0.46.10 (not released yet)
+
+- Text snapshots of the Testlauf no longer depend on the running application:
+  - The search-filter bar hides removed chips at once. Inside a Testlauf step (a slot of the running event loop) their deferred deletion waited until the step ended, and the snapshot captured the chips of earlier states again.
+  - `isolated()` writes numbers in the region of the references ("C") instead of the computer's region ("1,02 KB" on a German Windows), keeps the load report of the running search apart from the searches of a snapshot, and does not announce snapshot tasks to the Testlauf runner, so the synthetic search error of the main-window snapshot no longer reaches `ausnahmen`.
+  - The pseudo-language measurement waits until the layout is stable and reports the measuring branch and the needed size in `text_geometrie`.
+- `tests/test_snapshot_desktop.py` measures the filter bar, search-condition and main-window snapshots on the real Windows desktop (`windows` platform plugin) in a used application; `tests/test_snapshot_isolation.py` runs every snapshot next to a used main window with a runner stand-in and is split into three modules (`_2`, `_3`).
 
 ## 0.46.9 (not released yet)
 
