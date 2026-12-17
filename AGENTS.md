@@ -63,6 +63,10 @@ This repository is public. Every push is visible at once, including work-in-prog
 - **Status lives in the PR description**, updated with every push: done items (file, line), the item
   in progress with its next step, open questions. Another session must be able to continue without
   asking. If your tool cannot edit the description, post the status as a PR comment instead.
+- **Version and changelog:** do not change `__version__` or `CHANGELOG.md`. A part that changes the
+  application adds one change note `changes/<task>-<part>.md` with its changelog bullets
+  (`changes/README.md`); CI accepts the part only with it. The version is set for a release with
+  `scripts/collect_changes.py`. Parallel parts therefore do not conflict over these files.
 - Commits, PR texts and new code comments in English.
 - `git fetch` before every push. Never rewrite pushed history of a shared branch.
 - Builders do not change `document_search/ui/kit/`, `tests/fixtures/pruefplaene/`, `.github/` or
