@@ -1,0 +1,160 @@
+"""Task 48: Testlauf plans without NAS on the Windows desktop, at three display scales.
+
+Every plan listed in ``tests/fixtures/pruefplaene/ci-plaene.txt`` runs through
+``document_search.testlauf_inprocess.run_plan`` (the runner of ``start.cmd --testlauf``
+with ``DemoService``) in its own process per scale, with ``QT_QPA_PLATFORM=windows``
+and ``QT_SCALE_FACTOR`` 1, 1.25 and 1.5. The test fails when a step of a report has a
+non-empty ``fehler``, when a step is missing or when the run could not start; the
+message names plan, scale, step and error.
+
+The reports (``bericht.json``, ``diagnostics.log``, ``probe.log``) stay in
+``build/testlauf-berichte/<plan>/skalierung-<scale>``; the CI job ``testlauf-windows``
+keeps them as artifact ``testlauf-berichte``.
+
+Runs only on Windows with the ``windows`` platform plugin (``QT_QPA_PLATFORM=windows``
+in the environment of the test, as the job sets it). The full test job runs offscreen
+and skips it, so its time limit per module is not touched.
+"""
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PLANS = ROOT / "tests" / "fixtures" / "pruefplaene"
+PLAN_LIST = PLANS / "ci-plaene.txt"
+REPORTS = ROOT / "build" / "testlauf-berichte"
+SCALES = ("1", "1.25", "1.5")
+PROCESS_TIMEOUT_S = 12 * 60
+
+# Steps that behave differently in CI than on a desktop of the maintainer, with the reason.
+# Key: (plan file, scale or "*", step number). Do not loosen the check instead; see docs/testlauf.md.
+EXCEPTIONS = {}
+
+
+def listed_plans(text=None):
+    """Plan file names of ``ci-plaene.txt``: one per line, ``#`` starts a comment."""
+    text = PLAN_LIST.read_text(encoding="utf-8") if text is None else text
+    names = (line.split("#", 1)[0].strip() for line in text.splitlines())
+    return [name for name in names if name]
+
+
+def report_folder(plan, scale):
+    return REPORTS / Path(plan).stem / f"skalierung-{scale}"
+
+
+def run_probe(plan, scale):
+    """Run one plan at one scale in its own process; return the report folder."""
+    folder = report_folder(plan, scale)
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    environment = dict(os.environ, QT_QPA_PLATFORM="windows", QT_SCALE_FACTOR=scale, PYTHONIOENCODING="utf-8")
+    # The fonts of the offscreen runs are not needed; the windows plugin asks the system.
+    environment.pop("QT_QPA_FONTDIR", None)
+    with (folder / "probe.log").open("wb") as log:
+        try:
+            subprocess.run([sys.executable, "-m", "tests.pruefplaene_ci_probe", str(PLANS / plan), str(folder), scale],
+                           cwd=ROOT, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                           timeout=PROCESS_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            log.write(f"\nprobe stopped after {PROCESS_TIMEOUT_S} s\n".encode())
+    return folder
+
+
+def _short(error):
+    if not isinstance(error, dict):
+        return str(error)
+    return f"{error.get('typ', '')}: {error.get('meldung', '')}".strip(": ")
+
+
+def findings(plan, scale, steps, report):
+    """Readable findings of one report: errors of steps, missing steps, a run that did not start."""
+    if report is None:
+        return [f"{plan} at scale {scale}: no bericht.json (see probe.log)"]
+    found = []
+    if report.get("fehler"):
+        found.append(f"{plan} at scale {scale}: run did not start: {_short(report['fehler'])}")
+    done = {step.get("nummer"): step for step in report.get("schritte", [])}
+    for number, planned in enumerate(steps, start=1):
+        name = " ".join(str(planned[key]) for key in ("aktion", "fenster") if planned.get(key))
+        if (plan, scale, number) in EXCEPTIONS or (plan, "*", number) in EXCEPTIONS:
+            continue
+        step = done.get(number)
+        if step is None:
+            found.append(f"{plan} at scale {scale}, step {number} ({name}): missing in the report")
+        elif step.get("fehler"):
+            found.append(f"{plan} at scale {scale}, step {number} ({name}): {_short(step['fehler'])}")
+    # Errors outside the planned steps (e.g. the runner itself, "aktion": "testlauf").
+    for number, step in done.items():
+        if (not isinstance(number, int) or number > len(steps)) and step.get("fehler"):
+            found.append(f"{plan} at scale {scale}, step {number} ({step.get('aktion')}): {_short(step['fehler'])}")
+    return found
+
+
+def read_report(folder):
+    path = folder / "bericht.json"
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def windows_desktop():
+    return sys.platform == "win32" and os.environ.get("QT_QPA_PLATFORM", "").split(":", 1)[0] == "windows"
+
+
+class PlanListTests(unittest.TestCase):
+    """Checks of the plan list that run everywhere."""
+
+    def test_list_reads_names_and_skips_comments(self):
+        self.assertEqual(listed_plans("# head\n\n0650-sprache.json  # language\n  a.json\n"), ["0650-sprache.json", "a.json"])
+
+    def test_listed_plans_exist_and_need_no_nas(self):
+        from document_search.testlauf import load_plan
+        from document_search.testlauf_inprocess import nas_actions
+
+        self.assertIn("0650-sprache.json", listed_plans())
+        for plan in listed_plans():
+            with self.subTest(plan=plan):
+                self.assertEqual(nas_actions(load_plan(PLANS / plan)), [])
+
+    def test_exceptions_name_listed_plans_and_give_a_reason(self):
+        for (plan, scale, number), reason in EXCEPTIONS.items():
+            self.assertIn(plan, listed_plans())
+            self.assertIn(scale, (*SCALES, "*"))
+            self.assertIsInstance(number, int)
+            self.assertTrue(reason.strip())
+
+    def test_findings_name_plan_scale_step_and_error(self):
+        steps = [dict(aktion="textvergleich", fenster="ueber"), dict(aktion="sprachneustart", sprache="en")]
+        report = dict(schritte=[dict(nummer=1, aktion="textvergleich", fehler=dict(typ="AssertionError", meldung="x"))])
+        self.assertEqual(findings("p.json", "1.25", steps, report), [
+            "p.json at scale 1.25, step 1 (textvergleich ueber): AssertionError: x",
+            "p.json at scale 1.25, step 2 (sprachneustart): missing in the report"])
+        self.assertEqual(findings("p.json", "1", steps[:1], dict(schritte=[dict(nummer=1, fehler={})])), [])
+
+
+@unittest.skipUnless(windows_desktop(), "needs Windows with QT_QPA_PLATFORM=windows (CI job testlauf-windows)")
+class WindowsPlanTests(unittest.TestCase):
+    def test_listed_plans_at_every_scale(self):
+        from document_search.testlauf import load_plan
+
+        found = []
+        for plan in listed_plans():
+            steps = load_plan(PLANS / plan)["schritte"]
+            for scale in SCALES:
+                started = time.monotonic()
+                folder = run_probe(plan, scale)
+                report = read_report(folder)
+                found.extend(findings(plan, scale, steps, report))
+                print(f"{plan} scale {scale}: {time.monotonic() - started:.0f} s, "
+                      f"passed={None if report is None else report.get('bestanden')}", flush=True)
+        self.assertEqual(found, [], "\n" + "\n".join(found))
+
+
+if __name__ == "__main__":
+    unittest.main()
