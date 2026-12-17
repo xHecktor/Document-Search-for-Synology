@@ -3,14 +3,6 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published. Changes not yet collected for a release are in `changes/`.
 
-## 0.46.12 (not released yet)
-
-- Error messages use English source texts and the German catalog (task 43 B7): errors of `SearchError` and its subclasses (settings, downloads, cache, DSM, Drive, Photos, preview, updates and installer, search filters, sign-in) are translated when they are shown, not when they are raised; placeholders `%1`, `%2` are filled in afterwards (`errors.deferred`). Connection failures, the restart message and the missing share mapping as well. The German interface is unchanged (`tests/fixtures/texte_de/fehlertexte.json`, `tests/test_fehlertexte_texts.py`).
-- Developer texts are English only: reasons, states and errors of the API diagnosis report, internal exceptions and the file proof of tool checks. Stored values of saved diagnosis reports stay readable (`api_diagnostics/values.py`).
-- Disabled reasons of controls (`ui/theme.py`) compare captions and hints in the interface language and use the German catalog.
-- The error code 1600 of the Universal Search is recognized in German and English messages.
-- The translation guard also counts German literals in `raise` arguments and in the report and developer modules (`tests/translation_guard_german_baseline.json`); the list is empty.
-
 ## 0.46.11 (not released yet)
 
 - Use English source texts and the German catalog for the last places of the guard list (task 43 B6): file actions and the open confirmation, the photo map with its web page (`texts.js` from the app instead of German texts in `map.js`), photo filters and places, keyboard help, license information, close and deferred dialogs, availability choices, splitter, start screen and the migration error. The German interface is unchanged; the guard list is empty.
