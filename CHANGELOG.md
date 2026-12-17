@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published.
 
+## 0.46.12 (not released yet)
+
+- The translation guard also counts German literals in `raise` arguments and in the report and developer modules (`tests/translation_guard_german_baseline.json`, task 43 B7).
+
 ## 0.46.11 (not released yet)
 
 - Use English source texts and the German catalog for the last places of the guard list (task 43 B6): file actions and the open confirmation, the photo map with its web page (`texts.js` from the app instead of German texts in `map.js`), photo filters and places, keyboard help, license information, close and deferred dialogs, availability choices, splitter, start screen and the migration error. The German interface is unchanged; the guard list is empty.
