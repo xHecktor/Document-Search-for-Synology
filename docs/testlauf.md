@@ -2366,7 +2366,16 @@ Job diese Ordner immer, auch bei Erfolg, als Artefakt `testlauf-berichte` hoch
 **Abweichungen im CI:** Läuft ein Schritt im CI anders als am Rechner (fehlende Schriften,
 anderer Desktop), wird die Prüfung nicht gelockert. Der Schritt kommt mit Begründung in
 `EXCEPTIONS` in `tests/test_pruefplaene_ci.py` (Plan, Skalierung oder `*`, Schrittnummer),
-die Ursache in die PR-Beschreibung.
+die Ursache in die PR-Beschreibung. Schritte einer Ausnahme, die wieder bestehen, nennt der
+Test im Log („remove them from EXCEPTIONS“).
+
+Stand Auftrag 48: Der Windows-Runner hat einen Bildschirm von 1024 × 768 Pixeln (bei 125 %
+logisch 819 × 576 verfügbar, bei 150 % 683 × 480), `Set-DisplayResolution` ändert das nicht. Die
+Fenster der Textabzüge sind bis zu 1400 × 850 groß; Qt verkleinert sie auf den Bildschirm. Darum
+stehen für Plan 0650 bei 125 % und 150 % die Fenster mit schmalem Layout, umbrochenen oder
+abgekürzten Texten in der Ausnahmeliste, bei allen Skalierungen `sprachneustart` (das
+wiederhergestellte Fenster passt nicht in die verfügbare Höhe und rückt nach oben). Bei 100 %
+bestehen alle Fensterschritte.
 
 ## Startbild und Startmessung (Plan 0500c, Auftrag 42 Q-c)
 

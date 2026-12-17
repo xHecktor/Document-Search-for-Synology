@@ -24,6 +24,7 @@ import subprocess
 import sys
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PLANS = ROOT / "tests" / "fixtures" / "pruefplaene"
@@ -34,7 +35,34 @@ PROCESS_TIMEOUT_S = 12 * 60
 
 # Steps that behave differently in CI than on a desktop of the maintainer, with the reason.
 # Key: (plan file, scale or "*", step number). Do not loosen the check instead; see docs/testlauf.md.
-EXCEPTIONS = {}
+# The GitHub Windows runner has a 1024 x 768 desktop (available 1024 x 720; logical 819 x 576 at 125 %,
+# 683 x 480 at 150 %), and Set-DisplayResolution does not change it. The snapshot windows are up to
+# 1400 x 850 logical pixels; Qt shrinks them to the screen, so wrapped and elided texts, responsive layouts
+# and the placement of a restored window change (same finding as LARGE_SCREEN in test_snapshot_desktop.py).
+_SMALL = ("CI desktop too small at {scale}: the window is shrunk to {screen} logical pixels, {effect}")
+_SPRACHE = "0650-sprache.json"
+EXCEPTIONS = {
+    (_SPRACHE, "*", 27): "CI desktop too small: the restored main window (680 high) does not fit the 720 "
+                         "available pixels with its frame; Windows moves it up (y 63 -> 39 at 100 %), "
+                         "draft, search and hits are restored",
+    **{(_SPRACHE, "1.25", number): _SMALL.format(scale="125 %", screen="819 x 576", effect=effect)
+       for number, effect in (
+           (6, "search conditions: related-terms rows lie outside the window"),
+           (8, "network dialogs: share paths in ElidedLabel are clipped"),
+           (12, "OCR: placement forms lie outside the window"),
+           (20, "PDF check: the step card header switches to its narrow layout (same texts, other widget path)"),
+           (21, "network dialogs: PathLabel wraps the share path after the backslash"))},
+    **{(_SPRACHE, "1.5", number): _SMALL.format(scale="150 %", screen="683 x 480", effect=effect)
+       for number, effect in (
+           (6, "search conditions: related-terms rows lie outside the window"),
+           (8, "network dialogs: share paths in ElidedLabel are clipped"),
+           (10, "settings: the link 'Programs and updates' is clipped"),
+           (12, "OCR: placement forms lie outside the window, model texts are clipped"),
+           (19, "search conditions: the button row switches to its narrow layout (same texts, other widget path)"),
+           (20, "PDF check: the step card header switches to its narrow layout (same texts, other widget path)"),
+           (21, "network dialogs: PathLabel wraps the share path after the backslash"),
+           (25, "OCR: the model section switches to its narrow layout and PathLabel wraps"))},
+}
 
 
 def listed_plans(text=None):
@@ -129,9 +157,17 @@ def step_details(step):
 
 def print_details(plan, scale, report):
     for step in (report or {}).get("schritte", []):
-        if step.get("fehler"):
+        excepted = (plan, scale, step.get("nummer")) in EXCEPTIONS or (plan, "*", step.get("nummer")) in EXCEPTIONS
+        if step.get("fehler") and not excepted:
             text = json.dumps(step_details(step), ensure_ascii=False, default=str)
             print(f"{plan} scale {scale} step {step.get('nummer')} {step.get('aktion')}: {text[:6000]}", flush=True)
+
+
+def passing_exceptions(plan, scale, report):
+    """Excepted steps of this plan and scale that passed: candidates to remove from ``EXCEPTIONS``."""
+    done = {step.get("nummer"): step for step in (report or {}).get("schritte", [])}
+    return [number for (name, excepted, number) in EXCEPTIONS
+            if name == plan and excepted in (scale, "*") and number in done and not done[number].get("fehler")]
 
 
 def read_report(folder):
@@ -175,6 +211,16 @@ class PlanListTests(unittest.TestCase):
             "p.json at scale 1.25, step 2 (sprachneustart): missing in the report"])
         self.assertEqual(findings("p.json", "1", steps[:1], dict(schritte=[dict(nummer=1, fehler={})])), [])
 
+    def test_excepted_steps_are_skipped_and_reported_when_they_pass(self):
+        steps = [dict(aktion="textvergleich", fenster="ueber"), dict(aktion="sprachneustart")]
+        report = dict(schritte=[dict(nummer=1, fehler=dict(typ="AssertionError", meldung="x")), dict(nummer=2)])
+        excepted = {("p.json", "1.5", 1): "invented reason", ("p.json", "*", 2): "invented reason"}
+        with patch.dict(EXCEPTIONS, excepted):
+            self.assertEqual(findings("p.json", "1.5", steps, report), [])
+            self.assertEqual(passing_exceptions("p.json", "1.5", report), [2])
+            self.assertEqual(findings("p.json", "1", steps, report),
+                             ["p.json at scale 1, step 1 (textvergleich ueber): AssertionError: x"])
+
 
 @unittest.skipUnless(windows_desktop(), "needs Windows with QT_QPA_PLATFORM=windows (CI job testlauf-windows)")
 class WindowsPlanTests(unittest.TestCase):
@@ -190,6 +236,9 @@ class WindowsPlanTests(unittest.TestCase):
                 report = read_report(folder)
                 found.extend(findings(plan, scale, steps, report))
                 print_details(plan, scale, report)
+                if passing := passing_exceptions(plan, scale, report):
+                    print(f"{plan} scale {scale}: excepted steps passed, remove them from EXCEPTIONS: {passing}",
+                          flush=True)
                 screen = folder / "bildschirm.json"
                 print(f"{plan} scale {scale}: {time.monotonic() - started:.0f} s, "
                       f"passed={None if report is None else report.get('bestanden')}, "
