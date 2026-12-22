@@ -5,11 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 import re
+from typing import Callable
+
+from PySide6.QtCore import QObject
 
 from ..formatting import date_text
 from .expression import parse_expression, word_operator
 from .native_time import search_rewrite
-from ..errors import ConfigurationError
+from ..errors import ConfigurationError, deferred
 from .query_warnings import slow_query_kinds, LEADING_QUESTION, FUZZY
 
 TERM = "term"
@@ -20,12 +23,12 @@ DATE = "date"
 WARNING = "warning"
 ERROR = "error"
 
-WORDS = {"and": "und", "or": "oder", "not": "ohne", "required": ""}
+class InterpretationTexts(QObject):
+    pass
 
 
 # "E-Mail", "Rechnung-2024": a hyphen inside a word joins like a phrase.
 HYPHENATED = re.compile(r"[^\W_]+(?:-[^\W_]+)+")
-DATE_FIELDS_TEXT = "Änderung, Erstellung, Nutzung oder Dateiname"
 
 
 @dataclass(frozen=True)
@@ -34,10 +37,18 @@ class Segment:
     text: str = ""
     start: int = 0
     end: int = 0
-    meaning: str = ""
-    detail: str = ""
+    meaning_text: str | Callable[[], str] = ""
+    detail_text: str | Callable[[], str] = ""
     blocking: bool = False
     extra: dict = field(default_factory=dict, compare=False)
+
+    @property
+    def meaning(self):
+        return self.meaning_text() if callable(self.meaning_text) else self.meaning_text
+
+    @property
+    def detail(self):
+        return self.detail_text() if callable(self.detail_text) else self.detail_text
 
 
 def has_operators(text):
@@ -56,12 +67,10 @@ def interpret(text, *, syntax="simple", now=None, legacy=False):
         first, last = date_text(date.first), date_text(date.last)
         segments.append(Segment(
             DATE, date.value, date.span.start, date.span.end,
-            meaning=f"Datumsfilter ({DATE_FIELDS_TEXT})",
-            detail=(
-                f"„{date.value}“ wird wie in Universal Search aus dem Suchtext "
-                f"genommen und als eigene Bedingung gesendet: Änderungs-, Erstellungs- "
-                f"oder Nutzungsdatum zwischen {first} und {last}, oder der Dateiname "
-                f"enthält „{date.value}“."
+            meaning_text=lambda: InterpretationTexts.tr("Date filter (modification, creation, access or filename)"),
+            detail_text=deferred(
+                lambda: InterpretationTexts.tr("“%1” is taken out of the search text as in Universal Search and sent as a separate condition: modification, creation or access date between %2 and %3, or the filename contains “%1”."),
+                date.value, first, last,
             ),
             extra=dict(first=first, last=last, start_timestamp=date.first.timestamp(),
                        end_timestamp=date.last.timestamp(), quoted=False),
@@ -83,7 +92,7 @@ def interpret(text, *, syntax="simple", now=None, legacy=False):
     segments.sort(key=lambda segment: segment.start)
     problems = [Segment(ERROR if diagnostic.blocking else WARNING,
                         text[diagnostic.span.start:diagnostic.span.end],
-                        diagnostic.span.start, diagnostic.span.end, meaning=diagnostic.message,
+                        diagnostic.span.start, diagnostic.span.end, meaning_text=diagnostic.text,
                         blocking=diagnostic.blocking, extra=dict(kind=diagnostic.code))
                 for diagnostic in expression.diagnostics]
     return segments + problems + _hints(text, segments, syntax, now or datetime.now())
@@ -97,8 +106,9 @@ def _hints(text, segments, syntax, now):
             continue
         kind = "lowercase_operator"
         replacement = segment.text.upper()
-        meaning = f"Als Verknüpfung {replacement} schreiben"
-        detail = f"„{segment.text}“ wird als Wort gesucht. {meaning}."
+        meaning = deferred(lambda: InterpretationTexts.tr("Write %1 as an operator"), replacement)
+        detail = deferred(lambda: InterpretationTexts.tr("“%1” is searched as a word. Write %2 as an operator."),
+                          segment.text, replacement)
         corrected = text[: segment.start] + replacement + text[segment.end :]
         hints.append(
             Segment(
@@ -106,8 +116,8 @@ def _hints(text, segments, syntax, now):
                 segment.text,
                 segment.start,
                 segment.end,
-                meaning=meaning,
-                detail=detail,
+                meaning_text=meaning,
+                detail_text=detail,
                 extra=dict(corrected=corrected, kind=kind, replacement=replacement),
             )
         )
@@ -122,8 +132,8 @@ def _hints(text, segments, syntax, now):
         hints.append(
             Segment(
                 WARNING,
-                meaning="Langsame Suche",
-                detail=slow_query_warning(keyword),
+                meaning_text=lambda: InterpretationTexts.tr("Slow search"),
+                detail_text=lambda: slow_query_warning(keyword),
                 extra=dict(
                     kind="slow",
                     leading_question=LEADING_QUESTION in kinds,
@@ -138,12 +148,16 @@ def blocking_errors(segments):
     return [s for s in segments if s.kind == ERROR and s.blocking]
 
 
-def describe(segments, *, words=WORDS, joined_term=None):
+def describe(segments, *, words=None, joined_term=None):
     """Parts ``(text, role)`` for the plain-language line, in text order.
 
     Roles: "term", "operator", "group", "date". An implicit AND (space) is shown
     as "und", as the NAS reads it.
     """
+    from .condition_text import reading_words
+
+    if words is None:
+        words = reading_words()
     parts = []
     previous_operand = False
     from_date = any(s.kind == DATE and s.extra.get("quoted") for s in segments)
@@ -173,7 +187,7 @@ def describe(segments, *, words=WORDS, joined_term=None):
         if segment.kind == TERM and HYPHENATED.fullmatch(segment.text):
             # Live: "E-Mail" gave the total of '"E-Mail"', not of "E Mail".
             caption = (joined_term(segment.text) if joined_term is not None
-                       else segment.text + " (als zusammenhängender Begriff)")
+                       else InterpretationTexts.tr("%1 (as one term)").replace("%1", segment.text))
             parts.append((caption, "term"))
         else:
             parts.append((segment.text, "term"))

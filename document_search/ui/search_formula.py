@@ -78,9 +78,9 @@ def formula_text(items, separator=None):
 
 def completion_notices(expression):
     """Nacharbeit (4): „Klammer ergänzt“ und „Anführungszeichen ergänzt“ als ``notice`` hinter der Formel."""
-    messages = dict.fromkeys(diagnostic.message for diagnostic in expression.diagnostics
-                             if diagnostic.code in ('paren_completed', 'quote_completed'))
-    return [{'text': message, 'kind': 'notice'} for message in messages]
+    notices = {diagnostic.code: diagnostic for diagnostic in expression.diagnostics
+               if diagnostic.code in ('paren_completed', 'quote_completed')}
+    return [{'text': diagnostic.message, 'kind': 'notice'} for diagnostic in notices.values()]
 
 
 def typed_words(matches):

@@ -284,15 +284,18 @@ def describe_conditions(conditions, directory=None):
     return _join([condition_sentence(dict(c), directory) for c in conditions])
 
 
+def reading_words():
+    return {"and": ConditionTexts.tr("and"), "or": ConditionTexts.tr("or"),
+            "not": ConditionTexts.tr("without"), "required": ""}
+
+
 def describe_text(segments):
     """Search words as quoted terms with "und", "oder", "ohne"; dates separately."""
     from .interpretation import describe as reading
 
-    words = {"and": ConditionTexts.tr("and"), "or": ConditionTexts.tr("or"),
-             "not": ConditionTexts.tr("without"), "required": ""}
     joined = lambda term: ConditionTexts.tr("%1 (as one term)").replace("%1", term)
     parts, dates = [], []
-    for value, role in reading(segments, words=words, joined_term=joined):
+    for value, role in reading(segments, joined_term=joined):
         if role == "term":
             parts.append(value if value.startswith('"') else ConditionTexts.tr("“%1”").replace("%1", value))
         elif role == "date":

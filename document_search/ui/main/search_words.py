@@ -14,7 +14,8 @@ import re
 from PySide6.QtCore import QTimer, QObject
 from PySide6.QtWidgets import QWidget
 
-from ...search.interpretation import WORDS, has_operators, word_operator
+from ...search.condition_text import reading_words
+from ...search.interpretation import has_operators, word_operator
 
 # Teil R7: Wörter wie kit.SearchField (Phrasen in Anführungszeichen als ein Wort, Klammern trennen).
 
@@ -183,10 +184,11 @@ class SearchWords:
             return items
         bar.word_formula = None
         items = []
+        words = reading_words()
         for match in typed_words(TOKEN.finditer(text)):
             operator = word_operator(match[0])
             if operator:
-                items.append(dict(text=WORDS[operator.lower()], key=f'op:w:{match.start()}:{match.end()}',
+                items.append(dict(text=words[operator.lower()], key=f'op:w:{match.start()}:{match.end()}',
                                   kind='plain', tooltip=match[0]))
                 continue
             items.append(self.word_item(text, match, *context))
@@ -202,7 +204,7 @@ class SearchWords:
         if not eligible(match[0]):
             return dict(text=match[0], key=key, kind='plain', tooltip=match[0])
         shown, kind, extra, checked, _, typed, _ = self.word_state(text, match, corrections, terms, info, auto)
-        tooltip = ' oder '.join(checked)
+        tooltip = SearchWordsTexts.tr(" or ").join(checked)
         offer = self.typed_offer(typed) if kind == 'choice' and hasattr(self, 'typed_offer') else None
         if offer is not None:
             # Teil S-c (4): ersetztes Wort mit Angebot „Wie getippt nehmen“ in Warnfarbe, Wellenlinie,

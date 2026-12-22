@@ -1,16 +1,20 @@
 """Both operator vocabularies work independently of the interface language."""
 
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication
 
 from document_search.i18n import using_language
 from document_search.search.expansion import expanded_text
 from document_search.search.expression import (
-    Function, Group, interface_operators, operator_names, parse_expression, word_operator,
+    ExpressionError, Function, Group, interface_operators, operator_names, parse_expression, word_operator,
 )
+from document_search.search.interpretation import interpret
 from document_search.search.nas_query import NasQuery
+from document_search.search.query import compile_query
 from document_search.search.result_filters import ResultFilters
 from document_search.search.native_time import native_request
 from document_search.ui.search_bar import SearchInput
@@ -126,6 +130,70 @@ class OperatorLanguageTests(unittest.TestCase):
             with self.subTest(language=language), using_language(self.app, language):
                 self.assertEqual(tuple(interface_operators().names.values()), ('OR', 'AND', 'NOT'))
                 self.assertEqual(interface_operators().separator, ';')
+
+    def test_parser_diagnostics_render_after_worker_parsing(self):
+        cases = (
+            ('""', 'empty_phrase', 'Eine Suchphrase ist leer', 'A search phrase is empty'),
+            ('"a', 'quote_completed', 'Anführungszeichen ergänzt', 'Closing quotation mark added'),
+            ('(a; b)', 'separator_outside_call', '„;“ ist nur als Argumenttrenner in einer Funktion erlaubt',
+             '“;” can only separate arguments in a function'),
+            ('OR (a; b)', 'separator_outside_call',
+             'Für die Funktion die Klammer direkt nach OR schreiben: ODER(…; …)',
+             'Put the opening parenthesis immediately after OR to call the function: OR(…; …)'),
+            ('a\\', 'escape', 'Ein Escape-Zeichen benötigt ein folgendes Zeichen',
+             'An escape character must be followed by another character'),
+            ('(' * 25 + 'a', 'depth', 'Die Suchbedingung ist zu tief verschachtelt',
+             'The search condition is nested too deeply'),
+            ('ODER()', 'empty_argument', 'ODER erwartet ein Suchwort als Argument',
+             'ODER expects a search term as an argument'),
+            ('OR(a;)', 'empty_argument', 'OR erwartet ein Suchwort als Argument',
+             'OR expects a search term as an argument'),
+            ('NICHT(a; b)', 'not_arity', 'NICHT erwartet ein Argument. Für „weder noch“: NICHT(ODER(…; …))',
+             'NICHT expects one argument. For “neither nor”: NOT(OR(…; …))'),
+            ('OR(a; b', 'paren_completed', 'Klammer ergänzt', 'Closing parenthesis added'),
+            ('OR(a, b)', 'separator', 'Argumente mit ; trennen', 'Separate arguments with ;'),
+            ('a)', 'unexpected_close', 'Schließende Klammer ohne öffnende Suchbedingung',
+             'Closing parenthesis without an opening search condition'),
+            ('a UND', 'missing_operand', '„UND“ ohne passenden Suchbegriff', '“UND” without a matching search term'),
+            ('(', 'missing_operand', 'Suchoperator ohne passenden Suchbegriff',
+             'Search operator without a matching search term'),
+            ('a' * 1025, 'text_limit', 'Suchtext darf höchstens 1024 Zeichen enthalten',
+             'Search text may contain at most 1024 characters'),
+            ('[Word2]', 'placeholder', 'Platzhalter durch Suchwörter ersetzen', 'Replace placeholders with search terms'),
+        )
+        with using_language(self.app, None), ThreadPoolExecutor() as worker:
+            parsed = list(worker.map(parse_expression, (text for text, *_ in cases)))
+            segments = list(worker.map(interpret, ('a OR', '?a', 'a not b', 'a 2024')))
+
+        for result, (text, code, de, en) in zip(parsed, cases, strict=True):
+            with self.subTest(text=text):
+                diagnostic, = result.diagnostics
+                self.assertEqual(diagnostic.code, code)
+                for language, message in (('de', de), ('en', en)):
+                    with using_language(self.app, language):
+                        self.assertEqual(diagnostic.message, message)
+                        if diagnostic.blocking:
+                            with self.assertRaises(ExpressionError) as raised:
+                                result.require_valid()
+                            self.assertEqual(str(raised.exception), message)
+        for language, messages in (
+            ('de', ('„OR“ ohne passenden Suchbegriff', 'Langsame Suche', 'Als Verknüpfung NOT schreiben',
+                    'Datumsfilter (Änderung, Erstellung, Nutzung oder Dateiname)')),
+            ('en', ('“OR” without a matching search term', 'Slow search', 'Write NOT as an operator',
+                    'Date filter (modification, creation, access or filename)')),
+        ):
+            with using_language(self.app, language):
+                self.assertEqual(tuple(result[-1].meaning for result in segments), messages)
+
+    def test_request_limit_error_uses_the_current_language(self):
+        with patch('document_search.search.query.MAX_REQUEST', 1):
+            with self.assertRaises(ExpressionError) as raised:
+                compile_query('a b')
+        self.assertEqual(raised.exception.diagnostic.code, 'request_limit')
+        for language, message in (('de', 'Die Suchbedingung ist zu umfangreich'),
+                                  ('en', 'The search condition is too extensive')):
+            with using_language(self.app, language):
+                self.assertEqual(str(raised.exception), message)
 
     def test_word_operators_require_uppercase_and_calls_require_adjacency(self):
         for language in ('de', 'en', 'pseudo'):

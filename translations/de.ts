@@ -13923,6 +13923,10 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
 <context>
     <name>SearchWordsTexts</name>
     <message>
+        <source> or </source>
+        <translation> oder </translation>
+    </message>
+    <message>
         <source>%1 → date filter: %2</source>
         <translation>%1 → Datumsfilter: %2</translation>
     </message>
@@ -22192,6 +22196,96 @@ Installiert am %3</translation>
     <message>
         <source>Sign-in cancelled.</source>
         <translation>Anmeldung abgebrochen.</translation>
+    </message>
+</context>
+<context>
+    <name>ExpressionTexts</name>
+    <message>
+        <source>A search phrase is empty</source>
+        <translation>Eine Suchphrase ist leer</translation>
+    </message>
+    <message>
+        <source>Closing quotation mark added</source>
+        <translation>Anführungszeichen ergänzt</translation>
+    </message>
+    <message>
+        <source>An escape character must be followed by another character</source>
+        <translation>Ein Escape-Zeichen benötigt ein folgendes Zeichen</translation>
+    </message>
+    <message>
+        <source>The search condition is nested too deeply</source>
+        <translation>Die Suchbedingung ist zu tief verschachtelt</translation>
+    </message>
+    <message>
+        <source>Closing parenthesis added</source>
+        <translation>Klammer ergänzt</translation>
+    </message>
+    <message>
+        <source>Closing parenthesis without an opening search condition</source>
+        <translation>Schließende Klammer ohne öffnende Suchbedingung</translation>
+    </message>
+    <message>
+        <source>Replace placeholders with search terms</source>
+        <translation>Platzhalter durch Suchwörter ersetzen</translation>
+    </message>
+    <message>
+        <source>“%1” can only separate arguments in a function</source>
+        <translation>„%1“ ist nur als Argumenttrenner in einer Funktion erlaubt</translation>
+    </message>
+    <message>
+        <source>Put the opening parenthesis immediately after %1 to call the function: %2</source>
+        <translation>Für die Funktion die Klammer direkt nach %1 schreiben: %2</translation>
+    </message>
+    <message>
+        <source>%1 expects one argument. For “neither nor”: %2</source>
+        <translation>%1 erwartet ein Argument. Für „weder noch“: %2</translation>
+    </message>
+    <message>
+        <source>%1 expects a search term as an argument</source>
+        <translation>%1 erwartet ein Suchwort als Argument</translation>
+    </message>
+    <message>
+        <source>Separate arguments with %1</source>
+        <translation>Argumente mit %1 trennen</translation>
+    </message>
+    <message>
+        <source>“%1” without a matching search term</source>
+        <translation>„%1“ ohne passenden Suchbegriff</translation>
+    </message>
+    <message>
+        <source>Search operator without a matching search term</source>
+        <translation>Suchoperator ohne passenden Suchbegriff</translation>
+    </message>
+    <message>
+        <source>Search text may contain at most %1 characters</source>
+        <translation>Suchtext darf höchstens %1 Zeichen enthalten</translation>
+    </message>
+</context>
+<context>
+    <name>InterpretationTexts</name>
+    <message>
+        <source>Date filter (modification, creation, access or filename)</source>
+        <translation>Datumsfilter (Änderung, Erstellung, Nutzung oder Dateiname)</translation>
+    </message>
+    <message>
+        <source>“%1” is taken out of the search text as in Universal Search and sent as a separate condition: modification, creation or access date between %2 and %3, or the filename contains “%1”.</source>
+        <translation>„%1“ wird wie in Universal Search aus dem Suchtext genommen und als eigene Bedingung gesendet: Änderungs-, Erstellungs- oder Nutzungsdatum zwischen %2 und %3, oder der Dateiname enthält „%1“.</translation>
+    </message>
+    <message>
+        <source>Write %1 as an operator</source>
+        <translation>Als Verknüpfung %1 schreiben</translation>
+    </message>
+    <message>
+        <source>“%1” is searched as a word. Write %2 as an operator.</source>
+        <translation>„%1“ wird als Wort gesucht. Als Verknüpfung %2 schreiben.</translation>
+    </message>
+    <message>
+        <source>Slow search</source>
+        <translation>Langsame Suche</translation>
+    </message>
+    <message>
+        <source>%1 (as one term)</source>
+        <translation>%1 (als zusammenhängender Begriff)</translation>
     </message>
 </context>
 </TS>

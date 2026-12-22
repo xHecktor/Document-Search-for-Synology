@@ -405,8 +405,10 @@ archiv
 are
 arger
 argumente
+argumenttrenner
 arithmetic
 arithmetischen
+arity
 armed
 armenisch
 around
@@ -1243,6 +1245,7 @@ decompressed
 dedicated
 dee
 deep
+deeply
 defaultdirname
 defect
 defects
@@ -1835,6 +1838,7 @@ exist
 existiert
 existinginstallation
 expansions
+expects
 experimentally
 experimentell
 explaining
@@ -1845,6 +1849,7 @@ exportieren
 exportiert
 exportoptions
 expose
+extensive
 externally
 externe
 externeaktionen
@@ -2027,8 +2032,10 @@ folgen
 folgende
 folgenden
 folgender
+folgendes
 folgeseiten
 folgt
+followed
 follows
 fontbbox
 fontdir
@@ -4068,6 +4075,7 @@ papierkorbfilter
 parallele
 parallelen
 paren
+parenthesis
 park
 parsing
 party
@@ -4391,6 +4399,7 @@ quotanonpagedpoolusage
 quotapagedpoolusage
 quotapeaknonpagedpoolusage
 quotapeakpagedpoolusage
+quotation
 qwindowicon
 qzurlaubqz
 radbewegung
@@ -5166,6 +5175,7 @@ suchleiste
 suchlogik
 suchmodus
 suchname
+suchoperator
 suchoperatoren
 suchparameter
 suchphrase
@@ -5420,6 +5430,7 @@ three
 through
 tibetisch
 ticked
+tief
 tierarzt
 tif
 tigrinya
@@ -5818,6 +5829,7 @@ verorteten
 verringerter
 versand
 versatz
+verschachtelt
 verschachtelte
 verschieben
 verschiebt
