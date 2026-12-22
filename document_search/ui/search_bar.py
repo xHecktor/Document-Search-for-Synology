@@ -5,8 +5,6 @@ Menus and the help only edit that text; nothing here sends requests.
 """
 from .kit import Button, Hint, IconButton, Link, MenuButton, SearchField, TextField, WordLine
 from .shortcut_catalog import matches
-
-
 from .theme import set_enabled, set_margins, set_spacing
 from .. import observations
 
@@ -180,7 +178,6 @@ class SearchInput(SearchField):
 
         found = self.word_range()
         actions = []
-        # Auftrag 44 Nacharbeit (5, Entwurf 0500d Bild 14): Funktionsform; „Begriff“ ist eingefügter Platzhalter.
         language = interface_operators()
         term = SearchBarTexts.tr("term", "placeholder for an alternative word")
         for key, label, build in (

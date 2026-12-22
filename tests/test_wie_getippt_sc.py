@@ -207,8 +207,8 @@ class PlanStepTests(unittest.TestCase):
         # Auftrag 44 Nacharbeit (5): Funktionsform, Platzhalter „Begriff“ (ohne Übersetzung „term“).
         from document_search.ui.search_bar import SearchBarTexts
         term = SearchBarTexts.tr('term', 'placeholder for an alternative word')
-        self.assertEqual(after, {'Ausschließen (NOT)': 'angebot NICHT(rechnung)',
-                                 'Alternative hinzufügen (OR)': f'angebot ODER(rechnung; {term})',
+        self.assertEqual(after, {'Ausschließen (NOT)': 'angebot NOT(rechnung)',
+                                 'Alternative hinzufügen (OR)': f'angebot OR(rechnung; {term})',
                                  'Als Phrase': 'angebot "rechnung"', 'Wortanfang (*)': 'angebot rechnung*'})
         for entry in values['befehle']:
             self.assertEqual((entry['strg_z'], entry['strg_y']), ('angebot rechnung', entry['danach']), entry)
