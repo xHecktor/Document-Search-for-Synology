@@ -1324,6 +1324,7 @@ docstring
 doctype
 documentonfile
 does
+doku
 dokument
 dokumente
 dokumentensammlung
@@ -1605,6 +1606,7 @@ enthaltene
 enthält
 entirely
 entity
+entrypoints
 entscheidung
 entsperrt
 entsprechen
