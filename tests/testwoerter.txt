@@ -1350,6 +1350,7 @@ downloadziel
 downloadziele
 downloadübersicht
 dprofiler
+draft
 draw
 drehen
 drehung
@@ -2569,6 +2570,7 @@ hochladen
 hocr
 holding
 holen
+holiday
 hooks
 hookspath
 horizontaler
@@ -2732,6 +2734,8 @@ invariants
 inventur
 invioce
 invisible
+invoic
+invoice
 invoices
 irgendein
 irisch
@@ -4291,6 +4295,7 @@ realen
 really
 reboot
 rec
+receipt
 receives
 recently
 rechenleistung

@@ -1,0 +1,65 @@
+# Searching
+
+Enter a search term and select **Search** (or press Enter or F5). The results are
+grouped by source: **Your files** (Universal Search), **Shared with me** (Synology
+Drive), and **Recycle bin** when enabled.
+
+The result list is headed **Search results**.
+
+Under **Search → Search in**, choose **Name or content**, **name only**, or
+**content only**. The line below the search box describes the current search.
+
+To cancel a running search, use the same button or press Escape.
+
+When you select **Search** or press F5, spelling checks started while typing get
+up to 400 ms to finish. Enter completes the input and also waits up to 400 ms.
+The app can apply unambiguous corrections before starting the search. Later
+suggestions appear in the word's menu.
+
+If you keep typing during the wait, the app searches for the current text once
+the wait ends. Press Escape to cancel the pending search.
+
+## Query syntax
+
+| Input | Meaning |
+|---|---|
+| `invoice electricity` | Both words |
+| `invoice OR receipt` | Either word (also `\\|\\|`) |
+| `NOT draft` | Exclude this word (also `!draft`, `-draft`) |
+| `holiday (march OR may)` | Group terms |
+| `"lease contract"` | Match this exact phrase |
+| `invoic*` | Match the beginning of a word |
+| `ma?` | Match any single character at the end |
+
+Leading wildcards (`?nvoice`) and fuzzy searches (`invoice~`) are very slow on the
+NAS and usually return no results. The app warns about them. Press F1 to open
+**Search help**, which includes all examples, including date searches.
+
+## Related terms
+
+**Related terms** expands your search with word forms such as “invoices” and,
+optionally, terms from a dictionary. Each term shows its hit count and can be
+toggled separately. Manage your own terms and exclusions under
+**Tools → Manage related terms …**.
+
+## Search filters
+
+**+ Search filter** narrows the query sent to the NAS by file type, extension,
+folder, date, size, author and more. **Edit all …** shows all conditions. You can
+combine several in an OR group. Search filters take effect the next time you
+select **Search**.
+
+Ctrl+click selects search filters for an OR group. If you have selected fewer
+than two or more than eight eligible conditions, the bar next to
+**Join as OR group** explains why the action is unavailable.
+
+[Result filters](trefferfilter.md) narrow down the results already loaded.
+Search filters apply to the next query sent to the NAS.
+
+## My searches and history
+
+- **Ctrl+S** saves the current search and its filters under a name.
+- Use **My searches** to load a saved search. Select **Search** to send it to the NAS.
+- The down arrow in the search box (or F4) shows recent searches. Enter searches
+  for the text you typed unless you select an entry with the arrow keys or
+  mouse. The app loads filters only from an entry you explicitly select.

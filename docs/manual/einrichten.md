@@ -1,0 +1,46 @@
+# Setup
+
+## Requirements
+
+- Windows 11, 64-bit
+- A Synology NAS with the **Universal Search** package. The app searches folders
+  listed under **Indexed folders** in Universal Search.
+- A DSM user account with read access to those folders.
+
+## Installation
+
+Download and run the installer from the
+[Releases](https://github.com/xHecktor/Document-Search-for-Synology/releases/latest).
+The release's `SHA256SUMS` file contains the checksum. The app tells you when
+an update is available. You can also check anytime under
+**Help → Check for updates …**. Uninstalling leaves your settings and saved
+searches in your Windows user profile.
+
+## Setup guide
+
+The setup guide opens when you first start the app. You can reopen it from
+**Help → Setup guide …**.
+
+![Setup guide at the Connection step](../bilder/einrichtungshilfe.png)
+
+1. Under **Connection**, enter your DSM address as it appears in the browser,
+   including `https://` and the port, for example `https://192.0.2.10:5001`.
+   Enter your user account, then select **Check connection** to check both.
+2. Under **Sign-in**, enter your password and, if enabled, your two-factor
+   authentication code. The app stores the password in Windows Credential Manager.
+3. Under **Storage locations** (optional), map NAS folders to Windows folders.
+   For example, map `/home/Drive` to the Synology Drive folder on your PC or
+   `/photo` to a network share. The app can then open files directly from those
+   locations.
+4. Under **Programs** (optional), you can set up LibreOffice for Office previews,
+   Tesseract and OCRmyPDF for OCR, and Ghostscript. The app downloads selected
+   programs from their official sources and checks their origin and signature.
+5. The **Done** step summarizes your setup. The check marks on the left show
+   which steps are complete.
+
+You can change these options later under **Tools → Settings …**.
+
+Under **Tools → Settings … → Storage locations**, the last checked shares and
+Windows paths remain visible for up to five minutes when you reopen the page.
+The app checks them again in the background when needed. **Refresh NAS folders**
+starts the check immediately. **Check again** checks the selected Windows path.
