@@ -20,9 +20,10 @@ class OperatorLanguage:
     separator: str
 
 
+ARGUMENT_SEPARATOR = ';'
 OPERATOR_LANGUAGES = {
-    'de': OperatorLanguage({'OR': 'ODER', 'AND': 'UND', 'NOT': 'NICHT'}, ';'),
-    'en': OperatorLanguage({'OR': 'OR', 'AND': 'AND', 'NOT': 'NOT'}, ';'),
+    'de': OperatorLanguage({'OR': 'ODER', 'AND': 'UND', 'NOT': 'NICHT'}, ARGUMENT_SEPARATOR),
+    'en': OperatorLanguage({'OR': 'OR', 'AND': 'AND', 'NOT': 'NOT'}, ARGUMENT_SEPARATOR),
 }
 DEFAULT_LANGUAGE = 'de'
 SYMBOLS = {'&&': 'AND', '||': 'OR', '!': 'NOT', '-': 'NOT', '+': 'REQUIRED'}
@@ -36,14 +37,14 @@ def is_placeholder(raw):
     return bool(PLACEHOLDER.fullmatch(raw))
 
 
-def operator_names(language=DEFAULT_LANGUAGE):
-    return {name: meaning for code in ('en', language)
-            for meaning, name in OPERATOR_LANGUAGES[code].names.items()}
+def operator_names():
+    return {name: meaning for language in OPERATOR_LANGUAGES.values()
+            for meaning, name in language.names.items()}
 
 
-def word_operator(text, language=DEFAULT_LANGUAGE):
-    """The legacy operator words require exact uppercase spelling."""
-    return operator_names(language).get(text)
+def word_operator(text):
+    """The operator words require exact uppercase spelling in every language."""
+    return operator_names().get(text)
 
 
 @dataclass(frozen=True)
@@ -203,10 +204,9 @@ def _fail(code, message, span):
     raise ExpressionError(Diagnostic(code, message, span))
 
 
-def _scan(text, language, tokens, diagnostics, *, native, legacy):
-    names = operator_names(language)
+def _scan(text, names, tokens, diagnostics, *, native, legacy):
     functions = not (native or legacy)
-    separator = OPERATOR_LANGUAGES[language].separator if functions else None
+    separator = ARGUMENT_SEPARATOR if functions else None
     quotes = {'"': '"'} if legacy else QUOTES
     groups = []
     calls = 0
@@ -424,15 +424,19 @@ def _without_placeholders(node):
 
 def parse_expression(text, *, language=DEFAULT_LANGUAGE, dates=False, now=None, native=False, legacy=False,
                      _masked=False):
-    """Parse user input or an already compiled NAS keyword."""
+    """Parse user input or an already compiled NAS keyword.
+
+    The language option applies only to the pre-0.45 English-only reading.
+    """
     limit = MAX_REQUEST if native else MAX_TEXT
     if not isinstance(text, str) or len(text) > limit:
         span = Span(limit, len(text)) if isinstance(text, str) else Span(0, 0)
         return Expression(None, (), (Diagnostic('text_limit', f'Suchtext darf höchstens {limit} Zeichen enthalten', span),))
     tokens, diagnostics = [], []
     try:
-        _scan(text, language, tokens, diagnostics, native=native, legacy=legacy)
-        root = _Parser(tokens, len(text), language, diagnostics).parse()
+        names = OPERATOR_LANGUAGES['en'].names if legacy and language == 'en' else operator_names()
+        _scan(text, names, tokens, diagnostics, native=native, legacy=legacy)
+        root = _Parser(tokens, len(text), DEFAULT_LANGUAGE, diagnostics).parse()
         if not native and root is not None:
             pruned = _without_placeholders(root)
             if pruned is None and not _masked:
