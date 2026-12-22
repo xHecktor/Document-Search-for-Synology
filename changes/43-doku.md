@@ -1,0 +1,2 @@
+- Add an English manual alongside the German manual, link matching pages, and open the manual in the active interface language.
+- Offer the Windows installer in English and German, select the language from Windows, and use English as the fallback.
