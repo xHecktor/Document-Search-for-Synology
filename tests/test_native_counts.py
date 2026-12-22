@@ -5,6 +5,7 @@ import threading
 import time
 import unittest
 from PySide6.QtWidgets import QApplication
+from document_search.i18n import using_region
 from document_search.api.client import DsmClient, Session, INDICATE_API
 from document_search.search.counts import NativeCounts
 from document_search.search.nas_query import NasQuery
@@ -70,6 +71,7 @@ class NativeCountTests(unittest.TestCase):
                 NativeCounts.parse(values)
 
     def test_confirmed_native_totals_match_the_two_user_provided_acceptance_cases(self):
+        self.enterContext(using_region("de_DE"))
         app = QApplication.instance() or QApplication([])
         for technical, native, categories in [
             (5267, 1202, (467, 669, 0, 7)),

@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 import unittest
 from PySide6.QtWidgets import QApplication
+from document_search.i18n import using_region
 from document_search.config.settings import Config
 from document_search.drive.paths import PathMapping, ResolvedPath, Availability
 from document_search.errors import ConfigurationError
@@ -104,6 +105,7 @@ class OpeningTests(unittest.TestCase):
         self.assertFalse(any(e['ausgefuehrt'] for e in report['externe_aktionen']))
 
     def test_large_remote_file_cancels_real_kit_question_before_acquisition(self):
+        self.enterContext(using_region("de_DE"))
         hit=self.hit();self.add_hits(hit)
         metadata=SimpleNamespace(size=hit.size,modified=hit.modified)
         with patch.object(self.service,'file_station',return_value=Mock(info=Mock(return_value=metadata))), \
@@ -149,6 +151,7 @@ class OpeningTests(unittest.TestCase):
         self.assertEqual(self.window.status.text(),'Synthetischer Browserfehler')
 
     def test_remote_batch_confirms_sum_and_cancel_opens_nothing(self):
+        self.enterContext(using_region("de_DE"))
         a=self.hit('synthetic-a.txt',31_000_000);b=self.hit('synthetic-b.txt',31_000_000)
         self.add_hits(a,b)
         with patch.object(self.service,'drive_download') as acquire:

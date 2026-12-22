@@ -6,6 +6,7 @@ from unittest.mock import patch
 from PySide6.QtCore import QPoint,QPointF,Qt,QEvent
 from PySide6.QtGui import QWheelEvent,QFont
 from PySide6.QtWidgets import QApplication
+from document_search.i18n import using_region
 from document_search.search.related_terms import Thesaurus
 from document_search.errors import ConfigurationError
 
@@ -34,6 +35,7 @@ class Review0390Tests(unittest.TestCase):
      with self.assertRaises(ConfigurationError):dictionary.install_zip(self.archive(files))
      self.assertFalse(dictionary.path.exists());self.assertFalse(dictionary.license_path.exists())
  def test_server_confirmation_never_displays_the_locally_estimated_expiry(self):
+  self.enterContext(using_region("de_DE"))
   from document_search.ui.credential_panel import confirmed_session_text
   from datetime import datetime
   manager=SimpleNamespace(expires_at=datetime(2026,11,2,8,51).timestamp(),last_verified_at=datetime(2026,11,3,8,2).timestamp())

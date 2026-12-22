@@ -2,6 +2,7 @@
 from dataclasses import replace
 from types import SimpleNamespace
 import threading
+from document_search.i18n import using_region
 from document_search.search.result_filters import ResultFilters
 import unittest
 
@@ -16,6 +17,7 @@ from tests import test_ui as fixture
 
 class CountPresentationTests(unittest.TestCase):
     def test_sources_files_folders_and_local_subset_are_distinct(self):
+        self.enterContext(using_region("de_DE"))
         view = CountPresentation(200,10,3,2,visible=190,native_file=1000,drive_enabled=True)
         text = view.heading()
         for fragment in ('1.000 NAS files found','200 files, 10 folders',

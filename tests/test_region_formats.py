@@ -2,8 +2,10 @@
 
 import ast
 from collections import Counter
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -11,7 +13,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from document_search.i18n import dates_as_in, using_region
+from document_search import formatting
+from document_search.i18n import dates_as_in, using_language, using_region
 from document_search.search.condition_text import describe
 from document_search.search.criteria import encode
 from document_search.ui.condition_value import ConditionValue
@@ -162,6 +165,95 @@ class RegionPerformanceTests(unittest.TestCase):
                     self.assertEqual(proxy.index(0, 4).data(), "05.03.2024 13:14")
                 self.assertEqual(model.index(0, 4).data(SORT_ROLE), date_sort)
             self.assertEqual(proxy.index(0, 3).data(), "1,3 MB")
+
+
+class RegionDisplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def test_formatters_in_four_regions(self):
+        moment = datetime(2024, 3, 5, 13, 14, 15)
+        cases = (
+            ("de_DE", "1.234", ",", "05.03.2024", "05.03."),
+            ("en_US", "1,234", ".", "03/05/2024", "03/05"),
+            ("fr_FR", "1 234", ",", "05/03/2024", "05/03"),
+            ("C", "1234", ".", "2024-03-05", "03-05"),
+        )
+        with using_language(self.app, None):
+            for region, grouped, point, day, short_day in cases:
+                with self.subTest(region=region), using_region(region):
+                    self.assertEqual(formatting.number(1234), grouped)
+                    self.assertEqual(formatting.number(Decimal("1234.45"), 1), f"{grouped}{point}5")
+                    self.assertEqual(formatting.number(Decimal("-1234.45"), 1), f"-{grouped}{point}5")
+                    self.assertEqual(formatting.number(2024, 2, grouping=False), f"2024{point}00")
+                    self.assertEqual(formatting.file_size(830), "830 bytes")
+                    self.assertEqual(formatting.file_size(1500), "2 KB")
+                    self.assertEqual(formatting.file_size(1_250_000), f"1{point}3 MB")
+                    self.assertEqual(formatting.exact_size(1234), f"{grouped} bytes")
+                    self.assertEqual(formatting.file_size(None), "Size unknown")
+                    self.assertEqual(formatting.exact_size(None), "Size unknown")
+                    self.assertEqual(formatting.megabytes(1_250_000), f"1{point}3 MB")
+                    self.assertEqual(formatting.date_text(moment), day)
+                    self.assertEqual(formatting.datetime_text(moment), f"{day} 13:14")
+                    self.assertEqual(formatting.datetime_text(moment, seconds=True), f"{day} 13:14:15")
+                    self.assertEqual(formatting.datetime_text(moment, with_year=False), f"{short_day} 13:14")
+                    self.assertEqual(formatting.day_month(moment), short_day)
+                    self.assertEqual(formatting.time_text(moment), "13:14")
+                    self.assertEqual(formatting.time_text(moment, seconds=True), "13:14:15")
+
+    def test_results_footer_history_and_settings_with_language_and_region_crossed(self):
+        from document_search.search.models import SearchHit
+        from document_search.ui.history_presentation import history_time
+        from document_search.ui.kit import Hint
+        from document_search.ui.results_model import ResultsModel
+        from document_search.ui.results_status import SearchResultsStatus
+        from document_search.ui.settings_processing import cache_result
+        from document_search.ui.settings_structure import keepalive_text
+
+        moment = datetime(2024, 3, 5, 13, 14)
+        cases = (
+            (None, "de_DE", "Modified", "05.03.2024 13:14", "1.234", "1,3 MB",
+             "Displayed", "Saved PDF checks", "Switched off"),
+            ("de", "en_US", "Geändert", "03/05/2024 13:14", "1,234", "1.3 MB",
+             "Angezeigt", "Gespeicherte PDF-Prüfungen", "Abgeschaltet"),
+        )
+        for language, region, heading, stamp, count, size, footer, cache, switched_off in cases:
+            with self.subTest(language=language, region=region), using_language(self.app, language), using_region(region):
+                model = ResultsModel()
+                hit = SearchHit("example.pdf", "/synthetic/example.pdf", "", False,
+                                size=1_250_000, modified=moment.isoformat())
+                model.append_rows([(hit, None)])
+                self.assertEqual(model.headerData(4, Qt.Orientation.Horizontal), heading)
+                self.assertEqual(model.index(0, 3).data(), size)
+                self.assertEqual(model.index(0, 4).data(), stamp)
+                status = SearchResultsStatus(Hint())
+                self.addCleanup(status.close)
+                status.present(files=1234, folders=0, visible=1234, total=1234,
+                               loading=False, incomplete=False, mismatch=False)
+                self.assertIn(f"{footer}: {count}", status.summary.text())
+                self.assertEqual(history_time({"created_at": moment.astimezone().isoformat()}), stamp)
+                label = Hint()
+                cache_result(SimpleNamespace(audit_cache_status=label), (1234, hit.size))
+                self.assertIn(f"{cache}: {count}", label.text())
+                self.assertTrue(label.text().endswith(size))
+                manager = SimpleNamespace(keepalive_state=lambda: ("blocked", moment.timestamp()))
+                self.assertIn(stamp, keepalive_text(manager))
+                self.assertTrue(keepalive_text(manager).startswith(switched_off))
+
+    def test_progress_values_are_stored_with_a_point_and_localized_when_shown(self):
+        from document_search.tool_messages import message_text, note, SEPARATOR
+        from document_search.ui.component_texts import download_fraction
+
+        status = note("download_progress", "12.0", "52.4")
+        self.assertEqual(status.split(SEPARATOR)[1:], ["12.0", "52.4"])
+        with using_language(self.app, None):
+            with using_region("de_DE"):
+                self.assertEqual(message_text(status), "Downloading: 12,0 MB of 52,4 MB")
+                self.assertAlmostEqual(download_fraction(status), 12 / 52.4)
+            with using_region("en_US"):
+                self.assertEqual(message_text(status), "Downloading: 12.0 MB of 52.4 MB")
+                self.assertAlmostEqual(download_fraction(status), 12 / 52.4)
 
 
 if __name__ == "__main__":

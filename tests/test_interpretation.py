@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 import unittest
 
+from document_search.i18n import using_region
 from document_search.search.interpretation import (
     DATE,
     ERROR,
@@ -77,6 +78,7 @@ class InterpretationTests(unittest.TestCase):
             )
 
     def test_year_is_a_visible_date_filter(self):
+        self.enterContext(using_region("de_DE"))
         segments = interpret("Urlaub 2024", now=NOW)
         dates = [s for s in segments if s.kind == DATE]
         self.assertEqual(len(dates), 1)
