@@ -17,10 +17,7 @@ EXCEPTIONS = {
     ("search/synology.py", "comma to point"): (1, "NAS condition input"),
     ("ui/result_cell_formatting.py", "comma to point"): (1, "Camera metadata parsing"),
 }
-INVENTORY = {('diagnostics.py', 'German date'): 1,
- ('search/condition_text.py', 'point to comma'): 1,
- ('ui/main/tools.py', 'German date'): 1,
- ('ui/pdf_audit_scan.py', 'German date'): 2}
+INVENTORY = {('search/condition_text.py', 'point to comma'): 1}
 
 
 def fixed_formats(source=SOURCE):

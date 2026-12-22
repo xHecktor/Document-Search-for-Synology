@@ -5,7 +5,6 @@ from dataclasses import replace
 from pathlib import Path
 import threading
 from PySide6.QtCore import QThread, Signal
-from ..formatting import datetime_text
 from ..pdf_audit.engine import PdfAudit, export_csv
 from ..pdf_audit.cache import AuditCache, signature
 from ..errors import UserCancelled, ConfigurationError
@@ -74,7 +73,7 @@ class AuditThread(QThread):
                 else:
                     from datetime import datetime
                     from ..pdf_audit.analyzer import ALGORITHM
-                    date = datetime_text(datetime.fromtimestamp(snapshot['saved_at']))
+                    date = datetime.fromtimestamp(snapshot['saved_at'])
                     state = AuditMessage("state_complete" if snapshot['complete'] else "state_incomplete")
                     self.ended.emit(AuditMessage("loaded" if snapshot['algorithm'] == ALGORITHM else "loaded_outdated",
                                                  (date, state, len(snapshot['results']), snapshot['total'])))

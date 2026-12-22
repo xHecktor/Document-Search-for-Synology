@@ -133,7 +133,7 @@ class AuditScan:
             if self.controls.model.saved_snapshot:
                 self.controls.model.clear()
                 self.controls.model.roots = ()
-                self.audit_state.last_check_at = ''
+                self.audit_state.last_check_at = None
                 self.controls.result_count.setToolTip('')
                 self.controls.refresh_result_count()
             return
@@ -147,7 +147,7 @@ class AuditScan:
             cache.close()
         self.controls.model.saved_snapshot = True
         from datetime import datetime
-        self.audit_state.last_check_at = datetime.fromtimestamp(snapshot['saved_at']).strftime('%d.%m.%Y %H:%M')
+        self.audit_state.last_check_at = datetime.fromtimestamp(snapshot['saved_at'])
         self.controls.model.endResetModel()
         self.controls.open_section(1)
         self.controls.present_results()
@@ -271,7 +271,7 @@ class AuditScan:
         worker = self.audit_state.worker
         if isinstance(worker, AuditThread) and (not worker.load) and (not worker.clear) and (not worker.export):
             from datetime import datetime
-            self.audit_state.last_check_at = datetime.now().strftime('%d.%m.%Y %H:%M')
+            self.audit_state.last_check_at = datetime.now()
         self.audit_state.worker = None
         self.controls.progress.hide()
         from .workers import retire_thread

@@ -2,7 +2,7 @@
 from datetime import datetime
 from PySide6.QtCore import QObject,QTimer,QUrl
 from PySide6.QtWidgets import QLabel,QTableWidgetItem,QApplication,QWidget,QHBoxLayout
-from ..formatting import datetime_text
+from ..formatting import datetime_text, number
 from ..data_paths import laboratory,acceptance
 from .. import external,diagnostics
 from ..tool_states import has_status
@@ -320,6 +320,8 @@ def friendly_error(entry):
     """(time, area, message) of a diagnostics entry, in the interface language; called when shown."""
     if isinstance(entry, dict):
         stamp = entry['stamp']
+        if isinstance(stamp, datetime):
+            stamp = datetime_text(stamp, with_year=False)
         kind = entry.get('kind', 'App')
         exception = entry.get('exception', '')
         if entry.get('reason'):
@@ -329,7 +331,7 @@ def friendly_error(entry):
             if entry.get('http_status'):
                 message += ' (HTTP ' + str(entry['http_status']) + ')'
             if entry.get('count', 1) > 1:
-                message += ' · ' + str(entry['count']) + ' ×'
+                message += ' · ' + number(entry['count']) + ' ×'
             return stamp, area_text(area), message
     else:
         stamp, kind, exception = entry

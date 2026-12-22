@@ -15,6 +15,7 @@ from datetime import datetime
 from PySide6.QtCore import QObject
 
 from ..errors import SearchError, UserCancelled
+from ..formatting import time_text
 from .windows_shares import MissingPassword, share_root, text_of
 
 
@@ -99,7 +100,7 @@ def kind_of(error):
 def record_failure(remote, local, error, *, source, now=None):
     """Gescheitertes Verbinden merken (Quelle ``start`` oder ``knopf``) mit Art des Fehlers."""
     moment = now or datetime.now()
-    value = dict(zeit=moment.strftime('%H:%M'), grund=reason_of(error), code=getattr(error, 'code', None),
+    value = dict(zeit=moment, grund=reason_of(error), code=getattr(error, 'code', None),
                  quelle=source, art=kind_of(error))
     with _lock:
         _failures[key_of(remote, local)] = value
@@ -125,9 +126,11 @@ def unreachable(remote, local=''):
 
 
 def failure_text(failure):
+    stamp = failure["zeit"]
+    shown_time = time_text(stamp) if isinstance(stamp, datetime) else stamp
     #: %1 time of the attempt, %2 reason.
     return ShareAutoconnectTexts.tr("Connecting at %1 failed: %2").replace('%2', reason_text(failure["grund"])).replace(
-        '%1', failure["zeit"])
+        '%1', shown_time)
 
 
 def last_run():

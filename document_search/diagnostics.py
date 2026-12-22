@@ -53,7 +53,7 @@ def recent_errors():
         group=next((g for g in reversed(groups) if g['_key']==key and (stamp-g['_first']).total_seconds()<=60),None)
         if group is None:
             group={**record,'_key':key,'_first':stamp,'count':0};groups.append(group)
-        group['count']+=1;group['stamp']=stamp.strftime('%d.%m. %H:%M')
+        group['count']+=1;group['stamp']=stamp
     return tuple({key:value for key,value in group.items() if not key.startswith('_')} for group in reversed(groups[-10:]))
 
 REQUEST = ContextVar("diagnostic_request", default=None)

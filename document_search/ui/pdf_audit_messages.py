@@ -5,8 +5,11 @@ displayed text when a window shows them. Plain strings (from the OCR package or 
 ``ConfigurationError``) pass through unchanged.
 """
 from dataclasses import dataclass
+from datetime import datetime
 
 from PySide6.QtCore import QObject
+
+from ..formatting import datetime_text, number
 
 
 class AuditMessageTexts(QObject):
@@ -89,11 +92,15 @@ def _text(message):
 
 def message_text(message):
     """Displayed text of a worker message; call it in the GUI thread."""
+    if isinstance(message, datetime):
+        return datetime_text(message)
+    if type(message) is int:
+        return number(message)
     if not isinstance(message, AuditMessage):
         return '' if message is None else str(message)
     text = _text(message)
     if message.key in {'check_refused', 'ocr_file'}:
         return text
-    for number in range(len(message.values), 0, -1):
-        text = text.replace(f'%{number}', message_text(message.values[number - 1]))
+    for index in range(len(message.values), 0, -1):
+        text = text.replace(f'%{index}', message_text(message.values[index - 1]))
     return text

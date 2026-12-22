@@ -9,6 +9,7 @@ from .theme import set_margins
 
 from .theme import set_enabled
 
+from datetime import datetime
 import os
 from pathlib import Path
 import threading
@@ -27,6 +28,7 @@ from PySide6.QtCore import (Slot,
 )
 from PySide6.QtWidgets import QDialog, QMenuBar, QMenu, QDialogButtonBox, QWidget, QSizePolicy, QVBoxLayout, QHBoxLayout, QLabel, QFileDialog, QTableView, QApplication, QAbstractItemView, QStackedWidget
 from document_search.ui.message_dialog import MessageBox
+from ..formatting import datetime_text
 from ..pdf_audit.engine import PdfAudit, export_csv
 from ..pdf_audit.cache import AuditCache
 from ..errors import UserCancelled, ConfigurationError
@@ -455,7 +457,10 @@ class PdfAuditDialog(WorkspaceDialog):
         folders=', '.join(Path(root).name for root in roots[:2])+(' …' if len(roots)>2 else '')
         title=[AuditDialogTexts.tr("Select and check PDF files")]
         if folders:title.append(folders)
-        if self.last_check_at:title+=[summary_pdfs(len(self.model.rows)),self.last_check_at]
+        if self.last_check_at:
+            stamp = self.last_check_at
+            shown = datetime_text(stamp) if isinstance(stamp, datetime) else stamp
+            title += [summary_pdfs(len(self.model.rows)), shown]
         self.sections[0].set_title(' · '.join(title))
         whole=(self.ocr_engine.currentData() or self.config.ocr_engine)=='abbyy'
         custom=any(self.model.marks.get(result.path) is not None for result in marked)
