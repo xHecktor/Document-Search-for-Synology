@@ -4470,6 +4470,7 @@ refreshtoken
 refuses
 regel
 regeln
+regional
 registereintrag
 registers
 registriert
@@ -4989,6 +4990,7 @@ sprachpruefung
 sprachprüfung
 sprachspalten
 spread
+spreadsheet
 spreadsheets
 springen
 springt
