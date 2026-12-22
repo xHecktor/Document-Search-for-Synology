@@ -66,13 +66,13 @@ app detects where you are.
 ## Ready in three steps
 
 1. **Install:** once there is a release, get the installer from the
-   [releases](../../releases/latest) and run it; Python or Git are not needed. Until then:
+   [releases](https://github.com/xHecktor/Document-Search-for-Synology/releases/latest) and run it; Python or Git are not needed. Until then:
    install Python 3.12 (64-bit) from python.org, download this repository (green **Code**
    button → **Download ZIP**, or `git clone`) and run `start.cmd`. The first start sets up
    everything else.
 2. **Connect to the NAS:** the setup assistant asks for the DSM address and user account.
    The password is stored in the Windows Credential Manager.
-3. **Search.** Everything else is in the [manual](docs/handbuch/README.md) (German).
+3. **Search.** Everything else is in the [manual](docs/manual/README.md).
 
 ![Setup assistant on first start](docs/bilder/einrichtungshilfe.png)
 
@@ -106,7 +106,7 @@ removes file names, paths, search words, host names and user names unless you ch
 
 ## More
 
-- [Manual](docs/handbuch/README.md) (German): setup, searching, preview, size limits, OCR, shortcuts
+- [Manual](docs/manual/README.md): setup, searching, preview, size limits, OCR, shortcuts
 - [Changes per version](CHANGELOG.md)
 
 License: [MIT](LICENSE). Synology, DSM and Universal Search are trademarks of Synology Inc.

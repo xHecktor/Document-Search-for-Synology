@@ -1,5 +1,7 @@
 # Mehrere Konten
 
+[English](../manual/mehrere-konten.md)
+
 Unter **Einstellungen → Konten** lassen sich mehrere NAS-Konten einrichten.
 Jeder Eintrag erhält einen Anzeigenamen und eine Farbe. Die App verwendet
 beim Start das Hauptkonto. Aus der Kontoliste in der Statusleiste oder über

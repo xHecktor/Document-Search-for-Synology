@@ -156,16 +156,24 @@ class MaintenanceTests(unittest.TestCase):
         self.assertIsNone(window.settings_dialog)
 
     def test_grouped_filter_and_handbook_acceptance(self):
-        from document_search import external
+        from PySide6.QtGui import QDesktopServices
+        from document_search import i18n
 
-        with patch.object(external, 'open_url') as browser:
-            code, report = self.run_steps([dict(aktion='trefferfilter_5000'), dict(aktion='handbuch')])
-            self.assertEqual(code, 0, [record.get('fehler') for record in report['schritte']])
-            browser.assert_not_called()
-            self.window.application_menus[-1].actions()[0].trigger()
-            browser.assert_called_once_with(
-                'https://github.com/xHecktor/Document-Search-for-Synology/blob/main/docs/handbuch/README.md')
+        code, report = self.run_steps([dict(aktion='trefferfilter_5000')])
+        self.assertEqual(code, 0, report['schritte'][0].get('fehler'))
         self.assertEqual(report['schritte'][0]['messwerte']['treffer'], [2500, 5000])
+
+        docs = 'https://github.com/xHecktor/Document-Search-for-Synology/blob/main/docs'
+        for language, folder in (('de', 'handbuch'), ('en', 'manual')):
+            with self.subTest(language=language), \
+                    patch.object(i18n, 'interface_language', return_value=language), \
+                    patch.object(QDesktopServices, 'openUrl') as browser:
+                code, report = self.run_steps([dict(aktion='handbuch')])
+                step = report['schritte'][0]
+                self.assertEqual(code, 0, step.get('fehler'))
+                self.assertEqual(step['messwerte']['ziel_url'], f'{docs}/{folder}/README.md')
+                self.assertFalse(report['externe_aktionen'][0]['ausgefuehrt'])
+                browser.assert_not_called()
 
     def test_startup_is_measured_to_first_paint(self):
         from document_search.testlauf_report import RunReport

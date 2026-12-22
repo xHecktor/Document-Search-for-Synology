@@ -1,5 +1,7 @@
 # Tastenkürzel
 
+[English](../manual/tastenkuerzel.md)
+
 Auch in der App unter **Hilfe → Tastenkürzel**.
 
 ## Suche

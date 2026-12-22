@@ -1,5 +1,7 @@
 # PDF-Prüfung und OCR
 
+[English](../manual/pdf-pruefung.md)
+
 Gescannte PDFs haben oft keinen Text, Universal Search findet sie dann nicht. Die
 PDF-Prüfung (**Werkzeuge → PDF-Prüfung und OCR …**, Strg+Umschalt+O) findet sie und
 macht sie durchsuchbar.

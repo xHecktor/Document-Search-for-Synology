@@ -1,5 +1,7 @@
 # Handbuch
 
+[English](../manual/README.md)
+
 Document Search for Synology durchsucht den Index von Synology Universal Search und
 zeigt Treffer, Vorschau und Speicherort auf dem Windows-Desktop. In der App öffnet
 **Hilfe → Handbuch** diese Seite im Browser.

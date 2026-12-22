@@ -14,7 +14,11 @@ class VisibleNameTests(unittest.TestCase):
         self.assertIn(f"AppName={NEW}\n", text)
         self.assertIn(f"Name: {{autoprograms}}\\{NEW};", text)
         self.assertIn(f"Name: {{autodesktop}}\\{NEW};", text)
-        self.assertIn(f"Description: {NEW} starten", text)
+        runs = text.split("[Run]", 1)[1].split("[Code]", 1)[0]
+        self.assertIn("Description: {cm:LaunchApplication};", runs)
+        messages = text.split("[CustomMessages]", 1)[1].split("[Tasks]", 1)[0].splitlines()
+        self.assertIn(f"german.LaunchApplication={NEW} starten", messages)
+        self.assertIn(f"english.LaunchApplication=Launch {NEW}", messages)
         # Interne Kennungen: AppId, Installationsordner, Programmdatei, Setup-Sperre.
         self.assertIn("AppId={{C370682C-27CD-4B9F-A625-BC0FB6EE7C72}", text)
         self.assertIn(f"DefaultDirName={{autopf}}\\{OLD}", text)

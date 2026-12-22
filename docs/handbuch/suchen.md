@@ -1,5 +1,7 @@
 # Suchen
 
+[English](../manual/suchen.md)
+
 Suchwort eingeben und **Suchen** (oder Enter, F5). Die Treffer erscheinen nach
 Quelle gegliedert: „Deine Dateien“ (Universal Search), „Für mich freigegeben“
 (Synology Drive) und, falls eingeblendet, „Papierkorb“.
@@ -7,9 +9,8 @@ Quelle gegliedert: „Deine Dateien“ (Universal Search), „Für mich freigege
 In der englischen Oberfläche heißt der Knopf **Search** und die Trefferliste
 **Search results**.
 
-Neben dem Suchfeld wählst du, worin gesucht wird: **Dateiname + Dokumentinhalt**,
-nur **Dateiname** oder nur **Inhalt**. Unter dem Suchfeld steht in einem Satz, was
-gerade gesucht wird.
+Unter **Suche → Suchen in** wählst du **Name oder Inhalt**, **nur Name** oder
+**nur Inhalt**. Unter dem Suchfeld steht in einem Satz, was gerade gesucht wird.
 
 Eine laufende Suche bricht derselbe Knopf oder Escape ab.
 

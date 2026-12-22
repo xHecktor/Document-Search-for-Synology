@@ -30,7 +30,10 @@ class InstallerWiringTests(unittest.TestCase):
             self.assertNotIn(name,source)
         runs=source.split('[Run]',1)[1].split('[Code]',1)[0]
         self.assertEqual(runs.count('Filename:'),1)
-        self.assertIn('Description: Document Search for Synology starten',runs)
+        self.assertIn('Description: {cm:LaunchApplication};',runs)
+        messages = source.split('[CustomMessages]', 1)[1].split('[Tasks]', 1)[0].splitlines()
+        self.assertIn('german.LaunchApplication=Document Search for Synology starten', messages)
+        self.assertIn('english.LaunchApplication=Launch Document Search for Synology', messages)
         self.assertIn('nowait postinstall skipifsilent',runs)
         self.assertNotIn('winget.exe',source);self.assertNotIn('uv.exe',source)
         self.assertNotIn('[UninstallRun]',source)

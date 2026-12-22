@@ -25,12 +25,30 @@ CloseApplications=yes
 RestartApplications=no
 SetupMutex=SynologyDocumentSearchSetup
 UsePreviousTasks=no
+UsePreviousLanguage=no
+LanguageDetectionMethod=uilanguage
+ShowLanguageDialog=auto
 
 [Languages]
+Name: english; MessagesFile: compiler:Default.isl
 Name: german; MessagesFile: compiler:Languages\German.isl
 
+[CustomMessages]
+english.CreateDesktopIcon=Create a desktop shortcut
+german.CreateDesktopIcon=Desktop-Verknüpfung erstellen
+english.Shortcuts=Shortcuts
+german.Shortcuts=Verknüpfungen
+english.LaunchApplication=Launch Document Search for Synology
+german.LaunchApplication=Document Search for Synology starten
+english.ExistingInstallation=Existing installation
+german.ExistingInstallation=Vorhandene Installation
+english.OtherInstallMode=Document Search for Synology is already installed in the other installation mode. First uninstall that installation through Windows, then run Setup again. Your settings and data in your user profile are kept. Setup will not create a second installation.
+german.OtherInstallMode=Document Search for Synology ist bereits im anderen Installationsmodus vorhanden. Diese Installation zuerst über Windows deinstallieren und danach das Setup erneut starten. Persönliche Einstellungen und Daten im Benutzerprofil bleiben erhalten. Es wird keine zweite Installation angelegt.
+english.SaveInstallScopeFailed=Could not save the installation scope.
+german.SaveInstallScopeFailed=Der Installationsbereich konnte nicht gespeichert werden.
+
 [Tasks]
-Name: desktopicon; Description: Desktop-Verknüpfung erstellen; GroupDescription: Verknüpfungen; Flags: unchecked
+Name: desktopicon; Description: {cm:CreateDesktopIcon}; GroupDescription: {cm:Shortcuts}; Flags: unchecked
 
 [Files]
 Source: ..\dist\SynologyDocumentSearch\*; DestDir: {app}; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -59,7 +77,7 @@ Name: {autodesktop}\Document Search for Synology; Filename: {app}\SynologyDocume
 Type: files; Name: "{app}\installation.json"
 
 [Run]
-Filename: {app}\SynologyDocumentSearch.exe; Description: Document Search for Synology starten; Flags: nowait postinstall skipifsilent
+Filename: {app}\SynologyDocumentSearch.exe; Description: {cm:LaunchApplication}; Flags: nowait postinstall skipifsilent
 
 [Code]
 function OppositeInstallation: String;
@@ -71,7 +89,7 @@ begin
   if IsAdminInstallMode then OtherRoot := HKCU64 else OtherRoot := HKLM64;
   if RegKeyExists(OtherRoot,
     'Software\Microsoft\Windows\CurrentVersion\Uninstall\{C370682C-27CD-4B9F-A625-BC0FB6EE7C72}_is1') then begin
-    Result := 'Vorhandene Installation';
+    Result := CustomMessage('ExistingInstallation');
     if RegQueryStringValue(OtherRoot,
     'Software\Microsoft\Windows\CurrentVersion\Uninstall\{C370682C-27CD-4B9F-A625-BC0FB6EE7C72}_is1',
     'InstallLocation', OtherPath) then Result := OtherPath;
@@ -82,10 +100,7 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
   if OppositeInstallation <> '' then
-    Result := 'Document Search for Synology ist bereits im anderen Installationsmodus vorhanden. ' +
-      'Diese Installation zuerst über Windows deinstallieren und danach das Setup erneut starten. ' +
-      'Persönliche Einstellungen und Daten im Benutzerprofil bleiben erhalten. ' +
-      'Es wird keine zweite Installation angelegt.';
+    Result := CustomMessage('OtherInstallMode');
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -96,6 +111,6 @@ begin
     if IsAdminInstallMode then Scope := 'machine' else Scope := 'user';
     if not SaveStringToFile(ExpandConstant('{app}\installation.json'),
       '{"schema":1,"scope":"' + Scope + '"}' + #13#10, False) then
-      RaiseException('Der Installationsbereich konnte nicht gespeichert werden.');
+      RaiseException(CustomMessage('SaveInstallScopeFailed'));
   end;
 end;
