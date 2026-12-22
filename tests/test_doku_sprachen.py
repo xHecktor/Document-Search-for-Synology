@@ -99,12 +99,21 @@ class ManualTests(unittest.TestCase):
             self.assertEqual(manual_links, [(manual / 'README.md').relative_to(ROOT).as_posix()] * 2)
 
 
+def installer_sections(raw):
+    source = raw.decode('utf-8-sig').replace('\r\n', '\n')
+    parts = re.split(r'^\[([^\]\n]+)\][ \t]*$', source, flags=re.MULTILINE)
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
 class InstallerLanguageTests(unittest.TestCase):
     def setUp(self):
         self.raw_installer = (ROOT / 'packaging' / 'installer.iss').read_bytes()
-        parts = re.split(r'^\[([^\]\n]+)\][ \t]*$', self.raw_installer.decode('utf-8-sig'),
-                         flags=re.MULTILINE)
-        self.sections = dict(zip(parts[1::2], parts[2::2]))
+        self.sections = installer_sections(self.raw_installer)
+
+    def test_installer_sections_match_for_lf_and_crlf(self):
+        lf = self.raw_installer.replace(b'\r\n', b'\n')
+        crlf = lf.replace(b'\n', b'\r\n')
+        self.assertEqual(installer_sections(lf), installer_sections(crlf))
 
     def test_windows_language_detection_with_english_fallback(self):
         self.assertTrue(self.raw_installer.startswith(BOM_UTF8))
