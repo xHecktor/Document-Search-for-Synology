@@ -2,6 +2,14 @@
 
 [English](../manual/einrichten.md)
 
+## Sprache
+
+Mit **Automatisch** folgt die Oberfläche der Windows-Anzeigesprache. Unter
+**Werkzeuge → Einstellungen … → Allgemein → Sprache** kannst du **Deutsch** oder
+**English** wählen. Die Änderung gilt nach dem Neustart der App. Datum, Zahlen
+und Größen werden unabhängig davon nach der in Windows eingestellten Region
+formatiert.
+
 ## Voraussetzungen
 
 - Windows 11, 64 Bit

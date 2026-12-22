@@ -2,6 +2,13 @@
 
 [Deutsch](../handbuch/einrichten.md)
 
+## Language
+
+With **Automatic** selected, the interface follows the Windows display language.
+Under **Tools → Settings … → General → Language**, choose **English** or
+**Deutsch**. The change takes effect after you restart the app. Dates, numbers
+and file sizes use the Windows regional format independently of this setting.
+
 ## Requirements
 
 - Windows 11, 64-bit
