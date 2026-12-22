@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication
 
+from document_search import language_session
 from document_search.i18n import using_language
 from document_search.search.expansion import expanded_text
 from document_search.search.expression import (
@@ -248,8 +249,18 @@ class StoredOperatorLanguageTests(unittest.TestCase):
             self.assertEqual(query.text, text)
             window.saved_store.save_query('synthetic', query, ResultFilters())
             window.search_history.add_query(query, ResultFilters())
+            settings_path = window.settings_store.path
+            exchange = language_session.write_session(settings_path, language_session.capture(window))
 
         keyword = native_request(text, query.keyword)
+        with using_language(self.app, 'en'):
+            field.clear()
+            state = language_session.consume(settings_path, exchange.name)
+            language_session.restore(window, state)
+            controller.update_interpretation()
+            self.assertEqual(field.text(), text)
+            self.assertEqual(window.search_bar.word_line.full_text(), 'OR(a; NOT(b)) · c')
+
         for language, formula in (('en', 'OR(a; NOT(b)) · c'), ('de', 'ODER(a; NICHT(b)) · c')):
             with self.subTest(language=language), using_language(self.app, language):
                 saved = window.saved_store.documents()['synthetic']
