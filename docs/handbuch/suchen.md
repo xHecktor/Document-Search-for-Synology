@@ -1,5 +1,7 @@
 # Suchen
 
+[English](../manual/suchen.md)
+
 Suchwort eingeben und **Suchen** (oder Enter, F5). Die Treffer erscheinen nach
 Quelle gegliedert: „Deine Dateien“ (Universal Search), „Für mich freigegeben“
 (Synology Drive) und, falls eingeblendet, „Papierkorb“.

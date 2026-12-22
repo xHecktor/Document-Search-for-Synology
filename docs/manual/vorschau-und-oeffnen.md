@@ -1,5 +1,7 @@
 # Preview and opening files
 
+[Deutsch](../handbuch/vorschau-und-oeffnen.md)
+
 ![Main window with search results and preview](../bilder/hauptfenster.png)
 
 ## Preview

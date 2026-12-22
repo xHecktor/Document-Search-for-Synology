@@ -1,5 +1,7 @@
 # Wenn etwas nicht klappt
 
+[English](../manual/fehlerbehebung.md)
+
 **Eine Datei wird nicht gefunden.** Liegt sie in einem Ordner, den Universal Search
 indexiert (DSM → Universal Search → Indexierte Ordner)? Neue Dateien erscheinen
 erst nach der Indexierung auf der NAS. Bei gescannten PDFs hilft die

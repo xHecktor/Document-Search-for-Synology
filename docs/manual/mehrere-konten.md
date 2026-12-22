@@ -1,5 +1,7 @@
 # Multiple accounts
 
+[Deutsch](../handbuch/mehrere-konten.md)
+
 You can set up multiple NAS accounts under **Settings → Accounts**. Each entry
 has a display name and a color. The app starts with the main account. Use the
 account list in the status bar or **File → NAS accounts** to activate another

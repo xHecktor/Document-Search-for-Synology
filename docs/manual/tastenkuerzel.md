@@ -1,5 +1,7 @@
 # Keyboard shortcuts
 
+[Deutsch](../handbuch/tastenkuerzel.md)
+
 Also available in the app under **Help → Keyboard shortcuts**.
 
 ## Search

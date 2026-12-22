@@ -1,5 +1,7 @@
 # Searching
 
+[Deutsch](../handbuch/suchen.md)
+
 Enter a search term and select **Search** (or press Enter or F5). The results are
 grouped by source: **Your files** (Universal Search), **Shared with me** (Synology
 Drive), and **Recycle bin** when enabled.

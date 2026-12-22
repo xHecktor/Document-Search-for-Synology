@@ -1,5 +1,7 @@
 # Troubleshooting
 
+[Deutsch](../handbuch/fehlerbehebung.md)
+
 **A file is missing.** Check whether the file is in a folder indexed by Universal
 Search (DSM → Universal Search → Indexed folders). New files appear once the NAS
 indexes them. For scanned PDFs, see [PDF audit](pdf-pruefung.md).

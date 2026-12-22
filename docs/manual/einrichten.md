@@ -1,5 +1,7 @@
 # Setup
 
+[Deutsch](../handbuch/einrichten.md)
+
 ## Requirements
 
 - Windows 11, 64-bit

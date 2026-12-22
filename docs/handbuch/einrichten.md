@@ -1,5 +1,7 @@
 # Einrichten
 
+[English](../manual/einrichten.md)
+
 ## Voraussetzungen
 
 - Windows 11, 64 Bit

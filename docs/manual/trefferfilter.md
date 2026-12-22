@@ -1,5 +1,7 @@
 # Result filters
 
+[Deutsch](../handbuch/trefferfilter.md)
+
 The left sidebar filters loaded results. Filtering is immediate and does not
 query the NAS again. Press Ctrl+Shift+F to show or hide the sidebar.
 

@@ -1,5 +1,7 @@
 # Size limits and cache
 
+[Deutsch](../handbuch/groessengrenzen.md)
+
 The app asks before transferring large amounts of data over the network. Set the
 thresholds under **Settings → Files and downloads**.
 

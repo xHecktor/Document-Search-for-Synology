@@ -1,5 +1,7 @@
 # Vorschau und Öffnen
 
+[English](../manual/vorschau-und-oeffnen.md)
+
 ![Hauptfenster mit Trefferliste und Vorschau](../bilder/hauptfenster.png)
 
 ## Vorschau
