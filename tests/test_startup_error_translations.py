@@ -67,6 +67,18 @@ class StartupErrorTranslationTests(unittest.TestCase):
             "The program check reached its time limit.",
         )
 
+    def test_ocr_overlay_reports_key_and_page_without_rendering_error(self):
+        from document_search.ocr import text_overlay, worker
+
+        with patch.object(text_overlay, "overlay_message", wraps=text_overlay.overlay_message) as message:
+            error = text_overlay.OverlayError("no_layer", 1)
+            with patch.object(worker, "write_overlay", side_effect=error):
+                result = worker.overlay_report(self.folder, {})
+            message.assert_not_called()
+            self.assertEqual(result, {"code": -1, "message_key": "no_layer", "message_page": 1})
+            self.assertEqual(str(error), "Page 1: Tesseract did not deliver a PDF text layer.")
+            message.assert_called_once_with("no_layer", 1)
+
     def test_corrupt_settings_error_is_shown_in_german(self):
         import main
         from PySide6.QtWidgets import QApplication
