@@ -70,7 +70,7 @@ unterwegs. Die App erkennt selbst, wo du gerade bist.
 ## In drei Schritten startklar
 
 1. **Installieren:** Sobald es ein Release gibt, den Installer aus den
-   [Releases](../../releases/latest) laden und starten; Python oder Git sind nicht nötig.
+   [Releases](https://github.com/xHecktor/Document-Search-for-Synology/releases/latest) laden und starten; Python oder Git sind nicht nötig.
    Bis dahin: Python 3.12 (64 Bit) von python.org installieren, dieses Repository laden
    (grüner Knopf **Code** → **Download ZIP** oder `git clone`) und `start.cmd` starten. Der
    erste Start richtet alles Weitere ein.
