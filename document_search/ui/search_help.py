@@ -12,9 +12,7 @@ class SearchHelpTexts(QObject):
 
 
 def _function_row(operator, arguments, meaning, note=''):
-    language = interface_operators()
-    joined = (language.separator + ' ').join(arguments)
-    pattern = f'{language.names[operator]}({joined})'
+    pattern = interface_operators().call(operator, arguments)
     return pattern, meaning, note, pattern, arguments[-1], False
 
 

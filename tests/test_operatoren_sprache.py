@@ -1,10 +1,12 @@
 """Both operator vocabularies work independently of the interface language."""
 
+from types import SimpleNamespace
 import unittest
 
 from PySide6.QtWidgets import QApplication
 
 from document_search.i18n import using_language
+from document_search.search.expansion import expanded_text
 from document_search.search.expression import (
     Function, Group, interface_operators, operator_names, parse_expression, word_operator,
 )
@@ -75,6 +77,22 @@ class OperatorLanguageTests(unittest.TestCase):
                 actions = {action.data(): action for action in field.operator_actions()}
                 actions['alternative'].trigger()
                 self.assertEqual(field.text(), alternative)
+
+    def test_insertions_keep_existing_functions_in_either_language(self):
+        for language, text, either, negated in (
+            ('de', 'OR(a; b)', 'ODER', 'NICHT'),
+            ('en', 'ODER(a; b)', 'OR', 'NOT'),
+        ):
+            with self.subTest(language=language), using_language(self.app, language):
+                field = SearchInput()
+                field.setText(text)
+                field.setCursorPosition(text.index('a'))
+                action = next(action for action in field.operator_actions() if action.data() == 'exclude')
+                action.trigger()
+                original_name = text.split('(', 1)[0]
+                self.assertEqual(field.text(), f'{original_name}({negated}(a); b)')
+                variants = (None, SimpleNamespace(source_word='a', related_word='c', excluded=False))
+                self.assertEqual(expanded_text(text, variants), f'{original_name}({either}(a; c); b)')
 
     def test_operator_display_falls_back_to_english(self):
         for language in (None, 'pseudo', 'unknown'):

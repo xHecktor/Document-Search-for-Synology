@@ -20,6 +20,10 @@ class OperatorLanguage:
     separator: str
     hint_word: str
 
+    def call(self, operator, arguments):
+        joined = (self.separator + ' ').join(arguments)
+        return f'{self.names[operator]}({joined})'
+
 
 ARGUMENT_SEPARATOR = ';'
 OPERATOR_LANGUAGES = {

@@ -3,6 +3,7 @@
 import re
 from threading import Event
 
+from .search.expansion import expanded_text
 from .search.expression import MAX_TEXT
 
 SYNTHETIC = 'operatoren_begriffe'
@@ -98,30 +99,6 @@ def plan_terms(text, groups):
         if not variant.excluded:
             found.setdefault(variant.source_word, []).append(variant.related_word)
     return found, len(variants[0].omitted), variants
-
-
-def expanded_text(text, variants):
-    """Suchtext mit ``ODER(Wort; Begriff …)`` je erweitertem Wort, wie die Varianten zusammen suchen."""
-    from .search.expansion import expansion_slots
-    from .search.expression import interface_operators, parse_expression
-    from .search.query import literal
-
-    language = interface_operators()
-    terms = {}
-    for variant in variants[1:]:
-        if not variant.excluded:
-            terms.setdefault(variant.source_word, []).append(variant.related_word)
-    slots, _ = expansion_slots(text)
-    if not slots:
-        return text
-    words = {piece for _, piece in slots}
-    result = text
-    for token in reversed(parse_expression(text).tokens):
-        if token.kind == 'WORD' and token.raw in words and terms.get(token.raw):
-            parts = [token.raw, *(literal(term, phrase=' ' in term) for term in terms[token.raw])]
-            replacement = language.names['OR'] + '(' + (language.separator + ' ').join(parts) + ')'
-            result = result[:token.span.start] + replacement + result[token.span.end:]
-    return result
 
 
 def synthetic_step(runner, step):

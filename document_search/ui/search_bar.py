@@ -163,13 +163,16 @@ class SearchInput(SearchField):
 
     def word_range(self):
         """Selection, or the word under the cursor, as (start, end)."""
+        from ..search.expression import parse_expression
+
         if self.hasSelectedText():
-            start = self.selectionStart()
-            return start, start + len(self.selectedText())
-        text, position = self.text(), self.cursorPosition()
-        for match in re.finditer(r'"[^"]*"|[^\s()]+', text):
-            if match.start() <= position <= match.end():
-                return match.start(), match.end()
+            return self.selectionStart(), self.selectionEnd()
+        text = self.text()
+        position = self._python(self.cursorPosition())
+        for token in parse_expression(text).tokens:
+            if token.kind in {'WORD', 'PHRASE'} and token.span.start <= position <= token.span.end:
+                return tuple(len(text[:offset].encode('utf-16-le')) // 2
+                             for offset in (token.span.start, token.span.end))
         return None
 
     def operator_actions(self):
@@ -179,11 +182,10 @@ class SearchInput(SearchField):
         actions = []
         # Auftrag 44 Nacharbeit (5, Entwurf 0500d Bild 14): Funktionsform; „Begriff“ ist eingefügter Platzhalter.
         language = interface_operators()
-        names, separator = language.names, language.separator
         term = SearchBarTexts.tr("term", "placeholder for an alternative word")
         for key, label, build in (
-            ("exclude", SearchBarTexts.tr("Exclude"), lambda w: (f"{names['NOT']}({w})", None)),
-            ("alternative", SearchBarTexts.tr("Add alternative"), lambda w: (f"{names['OR']}({w}{separator} {term})", term)),
+            ("exclude", SearchBarTexts.tr("Exclude"), lambda w: (language.call('NOT', (w,)), None)),
+            ("alternative", SearchBarTexts.tr("Add alternative"), lambda w: (language.call('OR', (w, term)), term)),
             ("phrase", SearchBarTexts.tr("As a phrase"), lambda w: ('"' + w.strip('"') + '"', None)),
             ("prefix", SearchBarTexts.tr("Word prefix (*)"), lambda w: (w.rstrip("*") + "*", None)),
         ):
@@ -199,7 +201,7 @@ class SearchInput(SearchField):
 
     def rewrite_word(self, span, build):
         start, end = span
-        word = self.text()[start:end]
+        word = self.text()[self._python(start):self._python(end)]
         replacement, placeholder = build(word)
         self.replace_range(start, end, replacement, placeholder, track=True)
 

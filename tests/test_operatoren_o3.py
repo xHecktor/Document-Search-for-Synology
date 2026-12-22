@@ -277,7 +277,7 @@ class TestlaufTests(unittest.TestCase):
     def test_expanded_text_uses_or_per_word(self):
         _, _, variants = plan_terms('ODER(Vertrag; Angebot)', GROUPS)
         self.assertEqual(expanded_text('ODER(Vertrag; Angebot)', variants),
-                         'ODER(ODER(Vertrag; Kontrakt); ODER(Angebot; Offerte))')
+                         'ODER(OR(Vertrag; Kontrakt); OR(Angebot; Offerte))')
         self.assertEqual(compile_query(expanded_text('ODER(Vertrag; Angebot)', variants)),
                          '((Vertrag || Kontrakt) || (Angebot || Offerte))')
 
