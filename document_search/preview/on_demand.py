@@ -97,6 +97,9 @@ def run_job(job_path, report_path):
         result, code = {"ok": False, "error": worker_error_text(language, lambda: str(error))}, 1
     except Exception:
         # Never serialize exception text that can contain a private filename.
-        result, code = {"ok": False, "error": "Die Dateibereitstellung konnte nicht abgeschlossen werden. Synology Drive und Windows-Zugriff prüfen."}, 1
+        message = worker_error_text(language, lambda: OnDemandTexts.tr(
+            "The file could not be provided. Check Synology Drive and Windows access."
+        ))
+        result, code = {"ok": False, "error": message}, 1
     Path(report_path).write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
     return code

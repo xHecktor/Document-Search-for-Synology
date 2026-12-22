@@ -21672,6 +21672,10 @@ Installiert am %3</translation>
         <translation>Die Dateibereitstellung ist fehlgeschlagen.</translation>
     </message>
     <message>
+        <source>The file could not be provided. Check Synology Drive and Windows access.</source>
+        <translation>Die Dateibereitstellung konnte nicht abgeschlossen werden. Synology Drive und Windows-Zugriff prüfen.</translation>
+    </message>
+    <message>
         <source>Synology Drive did not provide the file in time. Check the connection and synchronization; Windows may continue to provide it.</source>
         <translation>Synology Drive hat die Datei nicht rechtzeitig bereitgestellt. Verbindung und Synchronisierung prüfen; die Bereitstellung durch Windows kann weiterlaufen.</translation>
     </message>
@@ -22041,6 +22045,10 @@ Installiert am %3</translation>
     <message>
         <source>The isolated tool process could not confirm the result.</source>
         <translation>Der isolierte Werkzeugprozess konnte das Ergebnis nicht bestätigen.</translation>
+    </message>
+    <message>
+        <source>The isolated tool process failed.</source>
+        <translation>Der isolierte Werkzeugprozess ist fehlgeschlagen.</translation>
     </message>
     <message>
         <source>The program output is too large.</source>

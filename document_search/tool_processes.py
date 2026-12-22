@@ -91,7 +91,6 @@ def run_job(job_file,result_file):
     from .ocr.discovery import prepare_external_loader
     from .tool_registry import refreshed_environment
     prepare_external_loader()
-    value={'error':'Der isolierte Werkzeugprozess ist fehlgeschlagen.'}
     language = None
     try:
         raw=Path(job_file).read_bytes()
@@ -109,6 +108,10 @@ def run_job(job_file,result_file):
         value={'code':code,'text':text}
     except ConfigurationError as error:
         value = {"error": worker_error_text(language, lambda: str(error)), "error_code": getattr(error, "code", -1)}
-    except Exception:pass
+    except Exception:
+        # An unexpected error can include private paths or process details.
+        value = {"error": worker_error_text(
+            language, lambda: ToolProcessesTexts.tr("The isolated tool process failed.")
+        )}
     Path(result_file).write_text(json.dumps(value),encoding='utf-8')
     return 0
