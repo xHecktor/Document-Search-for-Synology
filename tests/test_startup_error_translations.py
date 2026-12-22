@@ -67,6 +67,25 @@ class StartupErrorTranslationTests(unittest.TestCase):
             "The program check reached its time limit.",
         )
 
+    def test_preview_worker_translates_generic_failure(self):
+        source = self.folder / "synthetic.txt"
+        source.write_bytes(b"123")
+        # A directory at the copy destination makes the final write fail.
+        (self.folder / "document.txt").mkdir()
+        job = PreviewRequest.capture(str(source), str(self.folder)).to_dict()
+        self.assert_worker_languages(
+            "--preview-worker", job, 1,
+            "Die Dateibereitstellung konnte nicht abgeschlossen werden. Synology Drive und Windows-Zugriff prüfen.",
+            "The file could not be provided. Check Synology Drive and Windows access.",
+        )
+
+    def test_tool_process_translates_generic_failure(self):
+        self.assert_worker_languages(
+            "--tool-process", {"foreign_setup": False}, 0,
+            "Der isolierte Werkzeugprozess ist fehlgeschlagen.",
+            "The isolated tool process failed.",
+        )
+
     def test_ocr_overlay_reports_key_and_page_without_rendering_error(self):
         from document_search.ocr import text_overlay, worker
 

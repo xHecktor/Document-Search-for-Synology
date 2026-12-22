@@ -5,6 +5,7 @@ No test here claims that a Synology Drive provider hydrated a Windows file.
 
 from dataclasses import replace
 import io
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -126,10 +127,13 @@ class OnDemandTests(unittest.TestCase):
         popen = subprocess.Popen
 
         def launch(command, **options):
-            jobs.append(Path(command[-2]).parent)
+            job = Path(command[-2])
+            self.assertEqual(json.loads(job.read_text(encoding="utf-8"))["language"], "de")
+            jobs.append(job.parent)
             return popen(command, **options)
 
-        with patch.object(on_demand.subprocess, "Popen", side_effect=launch):
+        with patch("document_search.i18n.interface_language", return_value="de"), \
+             patch.object(on_demand.subprocess, "Popen", side_effect=launch):
             result = load_preview(self.request, self.event)
         self.assertEqual(result.kind, "text")
         self.assertEqual(result.content, "Büro Müller")

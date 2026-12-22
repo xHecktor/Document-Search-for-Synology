@@ -106,9 +106,11 @@ class OcrRuntimeTests(unittest.TestCase):
         def helper(command,event,**options):
             job=json.loads(Path(command[-2]).read_text(encoding='utf-8'))
             self.assertEqual(job['environment'],{'PATH':'synthetic-path'})
+            self.assertEqual(job['language'], 'pseudo')
             Path(command[-1]).write_text(json.dumps({'code':0,'text':'1.0.0'}), encoding='utf-8')
             return 0,''
-        with patch.object(tool_processes,'native_run',side_effect=helper):
+        with patch('document_search.i18n.interface_language', return_value='pseudo'), \
+             patch.object(tool_processes,'native_run',side_effect=helper):
             result=tool_processes.isolated(['synthetic-tool'],self.event,timeout=10,foreign_setup=False,
                 env={'PATH':'synthetic-path','SYNTHETIC_ACCESS_SECRET':'synthetic-placeholder'})
         self.assertEqual(result,(0,'1.0.0'))
