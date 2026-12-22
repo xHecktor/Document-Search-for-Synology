@@ -21,8 +21,7 @@ empty CI computer:
 - diagnosis events go to a temporary log, the real log is not written;
 - new tasks are not announced to task observers such as the Testlauf runner
   (``TASK_EVENTS``), so the errors of invented windows do not reach its report;
-- numbers are written as in the region of the references ("C"), not as in the
-  region of the computer (a German Windows writes "1,02 KB");
+- dates and numbers use the German region of the references;
 - the searches of a snapshot keep their own load reports (``search_load``): the
   report of the running application's search stays current and open, and the
   reports of the snapshot are written nowhere, also when they end later.
@@ -294,18 +293,6 @@ def _search_load():
 
 
 @contextmanager
-def _number_region():
-    from PySide6.QtCore import QLocale
-
-    saved = QLocale()
-    QLocale.setDefault(QLocale.c())
-    try:
-        yield
-    finally:
-        QLocale.setDefault(saved)
-
-
-@contextmanager
 def isolated():
     """Run the block without influence of the computer and the user profile (see the module text)."""
     global _DEPTH
@@ -325,7 +312,9 @@ def isolated():
             stack.enter_context(_no_network())
             stack.enter_context(_no_registry())
             stack.enter_context(_unobserved_tasks())
-            stack.enter_context(_number_region())
+            from .i18n import using_region
+
+            stack.enter_context(using_region("de_DE"))
             stack.enter_context(_search_load())
             stack.enter_context(_file_guard(guard))
             yield root

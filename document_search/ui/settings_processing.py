@@ -208,14 +208,15 @@ def build_capacity(dialog, form, config):
     def explain():
         cores, memory = dialog.ocr_system
         workers = dialog.ocr_parallel.currentData() or capacity.recommended(cores, memory)
-        need = number(capacity.memory_needed_mb(workers) / 1024, 1, trim=True)
+        # Keep the existing estimate rounding before applying regional notation.
+        need = number(round(capacity.memory_needed_mb(workers) / 1024, 1), 1, trim=True)
         #: %n counts the simultaneous pages, %1 is the memory they need in GB.
         dialog.ocr_parallel_help.setText(SettingsProcessingTexts.tr("%n page(s) at a time, needs about %1 GB memory.", '', workers).replace('%1', need))
         seconds, measured = timing.per_page(route='ocr')
         total, _ = timing.estimate(100, workers, route='ocr')
         source = SettingsProcessingTexts.tr("measured on your last runs") if measured else SettingsProcessingTexts.tr("estimated, more precise after the first run")
         #: %1 is the seconds per page, %2 the duration of 100 pages (as in "about 2.1 h"), %3 how it was found.
-        dialog.ocr_duration.setText(SettingsProcessingTexts.tr("about %1 s per page · 100 pages %2 (%3)").replace('%1', number(seconds / workers, 1, trim=True))
+        dialog.ocr_duration.setText(SettingsProcessingTexts.tr("about %1 s per page · 100 pages %2 (%3)").replace('%1', number(round(seconds / workers, 1), 1, trim=True))
                                     .replace('%2', timing.duration_text(total)).replace('%3', source))
 
     def again():
