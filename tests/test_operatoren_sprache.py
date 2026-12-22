@@ -221,6 +221,22 @@ class StoredOperatorLanguageTests(unittest.TestCase):
     tearDown = test_ui.UiTests.tearDown
     wait = test_ui.UiTests.wait
 
+    def test_a_previously_migrated_search_keeps_protected_words(self):
+        store = self.window.saved_store
+        text = r'a \ODER b \UND c \NICHT d'
+        source = 'a ODER b UND c NICHT d'
+        query = NasQuery(text=text, legacy_text=source)
+        store.save_query('synthetic', query, ResultFilters())
+        before = store.path.read_bytes()
+        for language in ('de', 'en', 'pseudo'):
+            with self.subTest(language=language), using_language(self.app, language):
+                restored = NasQuery.from_dict(store.documents()['synthetic']['nas_query'])
+                self.assertEqual(restored.text, text)
+                expression = parse_expression(restored.text)
+                self.assertEqual([node.value for node, _ in expression.terms()], source.split())
+                self.assertEqual(native_request(restored.search_text, restored.keyword, legacy=True), (source, []))
+        self.assertEqual(store.path.read_bytes(), before)
+
     def test_saved_search_and_history_restore_the_mixed_input_in_either_language(self):
         window = self.window
         field = window.search_input
