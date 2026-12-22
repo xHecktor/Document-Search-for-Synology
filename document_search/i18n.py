@@ -71,6 +71,8 @@ def _numeric_date_format(region):
 
 _DATE_REGION = []
 _REGIONS = []
+# Cached presentation can detect test overrides without building a QLocale.
+region_revision = 0
 
 
 @lru_cache(maxsize=1)
@@ -97,25 +99,31 @@ def dates_as_in(name):
 
     This lets a caller set a date format independently of the numeric format.
     """
+    global region_revision
     _DATE_REGION.append(name)
+    region_revision += 1
     try:
         yield
     finally:
         _DATE_REGION.pop()
+        region_revision += 1
 
 
 @contextmanager
 def using_region(name):
     """Dates and numbers as in the region ``name`` ("de_DE", "en_US") while the block runs (tests)."""
+    global region_revision
     saved = QLocale()
     region = _named_region(name) if isinstance(name, str) else name
     _REGIONS.append(region)
     QLocale.setDefault(region)
+    region_revision += 1
     try:
         yield
     finally:
         QLocale.setDefault(saved)
         _REGIONS.pop()
+        region_revision += 1
         if not _REGIONS:
             _default_region.cache_clear()
 

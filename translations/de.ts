@@ -2853,14 +2853,6 @@ Bekannte Dateigröße: %3
 <context>
     <name>ConditionTexts</name>
     <message>
-        <source>%1 %2</source>
-        <translation>%1 %2</translation>
-    </message>
-    <message>
-        <source>%1 min</source>
-        <translation>%1 min</translation>
-    </message>
-    <message>
         <source>Modified</source>
         <translation>Geändert</translation>
     </message>
@@ -5788,14 +5780,6 @@ Bekannte Dateigröße: %3
 <context>
     <name>FormattingTexts</name>
     <message>
-        <source>%1 %2</source>
-        <translation>%1 %2</translation>
-    </message>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
-    <message>
         <source>%1 bytes</source>
         <translation>%1 Bytes</translation>
     </message>
@@ -7514,10 +7498,6 @@ Erkennung offen</translation>
 </context>
 <context>
     <name>NetworkLocationTexts</name>
-    <message>
-        <source>%1 MB</source>
-        <translation>%1 MB</translation>
-    </message>
     <message>
         <source>Network location unknown</source>
         <translation>Netzlage unbekannt</translation>
@@ -17082,10 +17062,6 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>%1 of %2</source>
         <translation>%1 von %2</translation>
-    </message>
-    <message>
-        <source>%1 · %2</source>
-        <translation>%1 · %2</translation>
     </message>
     <message>
         <source>Waiting</source>

@@ -76,12 +76,12 @@ def file_size(value):
         amount /= 1000
         if amount < 1000 or unit == "PB":
             # A rounded 1000 stays in its original unit and keeps the familiar four digits.
-            return FormattingTexts.tr("%1 %2").replace("%2", unit).replace(
-                "%1", number(amount, 0 if unit == "KB" else 1, grouping=False))
+            shown = number(amount, 0 if unit == "KB" else 1, grouping=False)
+            return f"{shown} {unit}"
 
 
 def megabytes(value):
-    return FormattingTexts.tr("%1 MB").replace("%1", number(Decimal(value) / 1000000, 1))
+    return f"{number(Decimal(value) / 1000000, 1)} MB"
 
 
 def _date(value, pattern):
@@ -94,15 +94,18 @@ def date_text(value):
 
 def datetime_text(value, *, seconds=False, with_year=True):
     day = date_text(value) if with_year else day_month(value)
-    return FormattingTexts.tr("%1 %2").replace("%2", time_text(value, seconds=seconds)).replace("%1", day)
+    return f"{day} {time_text(value, seconds=seconds)}"
 
 
 @lru_cache(maxsize=32)
 def _day_month_format(pattern):
-    first, separator, last = re.search(r"(dd|MM)(.*?)(dd|MM)", pattern).groups()
+    first, separator, last, tail = re.search(r"(dd|MM)(.*?)(dd|MM)(.*)$", pattern).groups()
     if "yyyy" in separator:
         separator = separator.split("yyyy", 1)[0]
-    suffix = "." if first == "dd" and separator == "." else ""
+    if "yyyy" in tail:
+        suffix = "." if first == "dd" and separator == "." else ""
+    else:
+        suffix = tail
     return first + separator + last + suffix
 
 

@@ -330,8 +330,7 @@ class Downloads(QObject):
             if row.total is not None:
                 amount = TransfersTexts.tr("%1 of %2").replace("%2", file_size(row.total)).replace("%1", amount.removesuffix(" MB"))
             seconds = row.remaining_seconds
-            return (TransfersTexts.tr("%1 · %2").replace("%2", duration_label(seconds)).replace("%1", amount)
-                    if seconds is not None else amount)
+            return " · ".join((amount, duration_label(seconds))) if seconds is not None else amount
         return transfer_label(row.state)
 
     def show(self):

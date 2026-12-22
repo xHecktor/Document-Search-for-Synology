@@ -87,8 +87,7 @@ def _size(text, unit=None):
     value = amount / power
     #: Unit of a file size; the other units are GiB, MiB and KiB in every language.
     name = ConditionTexts.tr("Bytes") if name == "Bytes" else name
-    return ConditionTexts.tr("%1 %2").replace("%2", name).replace(
-        "%1", number(value, None, grouping=False, trim=True))
+    return f"{number(value, None, grouping=False, trim=True)} {name}"
 
 
 def _value(condition, text, unit_key):
@@ -116,8 +115,7 @@ def _value(condition, text, unit_key):
         if amount is None:
             return text
         if kind == "duration":
-            return ConditionTexts.tr("%1 min").replace(
-                "%1", number(amount / 60, None, grouping=False, trim=True))
+            return f"{number(amount / 60, None, grouping=False, trim=True)} min"
         return number(amount, None, grouping=False, trim=True)
     return text
 

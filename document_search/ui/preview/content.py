@@ -136,7 +136,7 @@ class PreviewContent(QObject):
             self.stack.setCurrentWidget(self.csv_table)
             self.table_requested.emit(preview.content)
             self.text_requested.emit(preview.content.text,name)
-            self.set_notice(preview.content.notice or notice)
+            self.set_notice(preview.content.notice)
             self.mark_requested.emit()
             self.toolbar_changed.emit()
         elif preview.kind == "text":

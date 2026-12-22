@@ -146,9 +146,8 @@ class NetworkLocation(QObject):
             preview = config.preview_online_mb if home else config.preview_online_external_mb
             opening = config.open_download_confirm_mb if home else config.open_online_external_mb
             unlimited = NetworkLocationTexts.tr("unlimited")
-            size = NetworkLocationTexts.tr("%1 MB")
-            preview_text = unlimited if preview is None else size.replace("%1", number(preview, None, grouping=False, trim=True))
-            opening_text = unlimited if opening is None else size.replace("%1", number(opening, None, grouping=False, trim=True))
+            preview_text = unlimited if preview is None else f"{number(preview, None, grouping=False, trim=True)} MB"
+            opening_text = unlimited if opening is None else f"{number(opening, None, grouping=False, trim=True)} MB"
             limits = NetworkLocationTexts.tr("%1: online preview up to %2, open without confirmation up to %3")
             menu_row(self.menu, Hint(limits.replace("%3", opening_text).replace("%2", preview_text).replace("%1", label)))
             self.menu.addSeparator()

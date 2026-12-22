@@ -5,12 +5,13 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from document_search.i18n import using_region
+from document_search.i18n import dates_as_in, using_region
 from document_search.search.condition_text import describe
 from document_search.search.criteria import encode
 from document_search.ui.condition_value import ConditionValue
@@ -121,6 +122,46 @@ class RegionConditionTests(unittest.TestCase):
                     self.assertEqual(value.text(), "2024-03-05")
                     self.assertEqual(editor.lineEdit().text(), shown)
                     self.assertIn(shown, describe(dict(condition, value=value.text())))
+
+
+class RegionPerformanceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def test_result_rows_reuse_region_and_refresh_cached_display_values(self):
+        from document_search import i18n
+        from document_search.search.models import SearchHit
+        from document_search.ui.results_model import ResultsModel, ResultsProxy, SORT_ROLE
+
+        with using_region("de_DE"):
+            model = ResultsModel()
+            proxy = ResultsProxy()
+            proxy.setSourceModel(model)
+            hit = SearchHit("example.pdf", "/synthetic/example.pdf", "", False,
+                            size=1_250_000, modified="2024-03-05T13:14:00")
+            # Populate the regional caches before denying further locale allocations.
+            model.append_rows([(hit, None)])
+            self.assertEqual(model.index(0, 3).data(), "1,3 MB")
+            self.assertEqual(model.index(0, 4).data(), "05.03.2024 13:14")
+            date_sort = model.index(0, 4).data(SORT_ROLE)
+            rows = [(SearchHit(f"example-{index}.pdf", f"/synthetic/example-{index}.pdf", "", False,
+                               size=hit.size, modified=hit.modified), None) for index in range(1, 5000)]
+            with patch.object(i18n, "QLocale", side_effect=AssertionError("Locale allocated while formatting")):
+                model.append_rows(rows)
+                for row in range(model.rowCount()):
+                    self.assertEqual(model.index(row, 3).data(), "1,3 MB")
+                    self.assertEqual(model.index(row, 4).data(), "05.03.2024 13:14")
+            proxy.begin_splitter_cache()
+            self.assertEqual(proxy.index(0, 3).data(), "1,3 MB")
+            with using_region("en_US"):
+                self.assertEqual(proxy.index(0, 3).data(), "1.3 MB")
+                self.assertEqual(proxy.index(0, 4).data(), "03/05/2024 13:14")
+                with dates_as_in("de_DE"):
+                    self.assertEqual(proxy.index(0, 3).data(), "1.3 MB")
+                    self.assertEqual(proxy.index(0, 4).data(), "05.03.2024 13:14")
+                self.assertEqual(model.index(0, 4).data(SORT_ROLE), date_sort)
+            self.assertEqual(proxy.index(0, 3).data(), "1,3 MB")
 
 
 if __name__ == "__main__":
