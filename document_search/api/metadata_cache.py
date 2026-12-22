@@ -2,6 +2,12 @@
 from collections import OrderedDict
 import threading
 from ..errors import ProtocolError
+from PySide6.QtCore import QObject
+
+
+class MetadataCacheTexts(QObject):
+    pass
+
 
 
 class ApiMetadata:
@@ -18,7 +24,7 @@ class ApiMetadata:
             if (not isinstance(value,dict) or type(value.get('minVersion')) is not int
                     or type(value.get('maxVersion')) is not int
                     or not 1 <= value['minVersion'] <= value['maxVersion']):
-                raise ProtocolError('DSM unterstützt diese Vorschau-API nicht.')
+                raise ProtocolError(lambda: MetadataCacheTexts.tr("DSM does not support this preview API."))
             metadata={k:value[k] for k in ('minVersion','maxVersion','requestFormat') if k in value}
             self.entries[api]=metadata
             while len(self.entries)>64:self.entries.popitem(last=False)

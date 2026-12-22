@@ -7,6 +7,12 @@ from .criteria import compile_criteria
 from .facets import CATEGORIES, category
 
 from ..errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class FiltersErrorTexts(QObject):
+    pass
+
 
 
 def modified_datetime(value):
@@ -55,14 +61,14 @@ class Filters:
     @classmethod
     def from_dict(cls, values):
         if not isinstance(values, dict) or set(values) - set(cls.__dataclass_fields__):
-            raise ConfigurationError("Ungültige Suchfilter.")
+            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid search filters."))
         result = cls(**values)
         if not isinstance(result.kind, str) or result.kind not in {
             "all",
             "files",
             "directories",
         }:
-            raise ConfigurationError("Ungültiger Treffertyp.")
+            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid hit type."))
         for key in (
             "extensions",
             "share_prefix",
@@ -83,7 +89,7 @@ class Filters:
                 not isinstance(getattr(result, key), str)
                 or len(getattr(result, key)) > 1024
             ):
-                raise ConfigurationError("Ungültiger Text in Suchfiltern.")
+                raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid text in search filters."))
         if (
             any(
                 type(getattr(result, key)) is not int
@@ -93,7 +99,7 @@ class Filters:
             or type(result.local_only) is not bool
             or type(result.server_filters) is not bool
         ):
-            raise ConfigurationError("Ungültige Größenfilter.")
+            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid size filters."))
         try:
             for value in (
                 result.date_from,
@@ -104,23 +110,23 @@ class Filters:
                 if value:
                     date.fromisoformat(value)
         except ValueError:
-            raise ConfigurationError("Ungültiger Datumsfilter.") from None
+            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid date filter.")) from None
         if result.syntax not in {"simple", "boolean"}:
-            raise ConfigurationError("Ungültige Suchsyntax.")
+            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid search syntax."))
         if result.match_source not in {"all", "name", "content", "both", "unknown"}:
-            raise ConfigurationError("Ungültige Trefferquelle.")
+            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid hit source."))
         if (
             not isinstance(result.extra_criteria, (tuple, list))
             or len(result.extra_criteria) > 64
         ):
             raise ConfigurationError(
-                "Höchstens 64 zusätzliche Suchfilter verwenden."
+                lambda: FiltersErrorTexts.tr("Use at most 64 additional search filters.")
             )
         if not isinstance(result.categories, (list, tuple)) or any(
             not isinstance(key, str) or key not in CATEGORIES
             for key in result.categories
         ):
-            raise ConfigurationError("Ungültige Dateitypkategorien.")
+            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid file type categories."))
         result.criteria()
         return result
 
@@ -164,7 +170,7 @@ class Filters:
             if self.min_kb or self.max_kb:
                 if self.max_kb and self.min_kb > self.max_kb:
                     raise ConfigurationError(
-                        "Die minimale Dateigröße liegt über der maximalen."
+                        lambda: FiltersErrorTexts.tr("The minimum file size is above the maximum.")
                     )
                 clauses.append(
                     {
@@ -175,7 +181,7 @@ class Filters:
             if self.date_from or self.date_to:
                 if self.date_from and self.date_to and self.date_from > self.date_to:
                     raise ConfigurationError(
-                        "Das Anfangsdatum liegt nach dem Enddatum."
+                        lambda: FiltersErrorTexts.tr("The start date is after the end date.")
                     )
                 start = (
                     int(

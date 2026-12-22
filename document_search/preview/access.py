@@ -9,6 +9,12 @@ import threading
 
 from ..drive.metadata import metadata_realpath
 from ..errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class AccessTexts(QObject):
+    pass
+
 
 
 def canonical(path):
@@ -35,7 +41,7 @@ class PreviewRequest:
         target, root = canonical(path), canonical(root)
         info = os.lstat(target)
         if not stat.S_ISREG(info.st_mode):
-            raise ConfigurationError("Für diese Datei ist keine vollständige Vorschau verfügbar.")
+            raise ConfigurationError(lambda: AccessTexts.tr("No full preview is available for this file."))
         request = cls(str(path), root, target, identity(info))
         request.check(path)
         return request
@@ -43,7 +49,7 @@ class PreviewRequest:
     def check(self, path):
         paths = ntpath if os.name == "nt" else os.path
         if paths.normcase(str(path)) != paths.normcase(self.path):
-            raise ConfigurationError("Die Vorschaufreigabe gilt nur für die ausgewählte Datei.")
+            raise ConfigurationError(lambda: AccessTexts.tr("The preview approval applies only to the selected file."))
         root, target = canonical(self.root), canonical(path)
         try:
             inside = paths.commonpath([root, target]) == paths.normpath(root)
@@ -51,10 +57,10 @@ class PreviewRequest:
             inside = False
         if (not inside or paths.normcase(root) != paths.normcase(self.root)
                 or paths.normcase(target) != paths.normcase(self.canonical_path)):
-            raise ConfigurationError("Die Datei liegt nicht mehr innerhalb der freigegebenen Pfadzuordnung.")
+            raise ConfigurationError(lambda: AccessTexts.tr("The file no longer lies within the approved path mapping."))
         info = os.lstat(target)
         if not stat.S_ISREG(info.st_mode) or identity(info) != self.fingerprint:
-            raise ConfigurationError("Die Datei wurde verändert. Bitte erneut auswählen und die Vorschau neu anfordern.")
+            raise ConfigurationError(lambda: AccessTexts.tr("The file was changed. Select it again and request the preview again."))
         return info
 
     def to_dict(self):
@@ -69,7 +75,7 @@ class PreviewRequest:
                 or len(value["fingerprint"]) != 4
                 or not all(type(number) is int for number in value["fingerprint"])
                 or value["fingerprint"][0] < 0):
-            raise ConfigurationError("Die Vorschaufreigabe ist ungültig.")
+            raise ConfigurationError(lambda: AccessTexts.tr("The preview approval is invalid."))
         return cls(value["path"], value["root"], value["canonical_path"], tuple(value["fingerprint"]))
 
 
@@ -84,6 +90,6 @@ class ReadPermission:
     def consume(self, path):
         with self._lock:
             if self._used:
-                raise ConfigurationError("Diese Vorschaufreigabe wurde bereits verwendet.")
+                raise ConfigurationError(lambda: AccessTexts.tr("This preview approval has already been used."))
             self._used = True
         return self.request.check(path)

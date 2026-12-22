@@ -2,6 +2,7 @@
 from PySide6.QtCore import QObject, QTimer
 from .message_dialog import MessageDialog, StandardButton
 from ..errors import ConfigurationError
+from ..errors import deferred
 
 
 class TestRunConsentTexts(QObject):
@@ -42,9 +43,8 @@ def invisible_platform():
 def ask_permission(parent=None):
     platform=invisible_platform()
     if platform:
-        raise ConfigurationError(f'Testlauf abgebrochen: Die Qt-Plattform „{platform}“ (QT_QPA_PLATFORM) zeigt '
-                                 'kein Fenster, die Bestätigung wäre unsichtbar. In einem neuen PowerShell-Fenster '
-                                 'ohne QT_QPA_PLATFORM starten.')
+        #: %1: platform
+        raise ConfigurationError(deferred(lambda: TestRunConsentTexts.tr("Test run cancelled: the Qt platform “%1” (QT_QPA_PLATFORM) shows no window, the confirmation would be invisible. Start in a new PowerShell window without QT_QPA_PLATFORM."), platform))
     box=consent_dialog(parent)
     timer=QTimer(box);timer.setSingleShot(True);timer.timeout.connect(box.reject)
     timer.start(60000)
@@ -57,7 +57,6 @@ def ask_permission(parent=None):
 
 def require_permission(config):
     if not config.testlauf_enabled:
-        raise ConfigurationError('Testlauf-Schnittstelle ist gesperrt. Unter Einstellungen → '
-                                 'Diagnose und Entwicklung ausdrücklich zulassen.')
+        raise ConfigurationError(lambda: TestRunConsentTexts.tr("The test run interface is locked. Allow it explicitly under Settings → Diagnosis and development."))
     if not ask_permission():
-        raise ConfigurationError('Testlauf wurde nicht bestätigt oder die Bestätigungsfrist ist abgelaufen.')
+        raise ConfigurationError(lambda: TestRunConsentTexts.tr("The test run was not confirmed or the confirmation period has expired."))

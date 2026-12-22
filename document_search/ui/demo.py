@@ -3,6 +3,12 @@
 from ..errors import ConfigurationError
 from ..search.models import SearchHit, SearchPage
 from ..search.service import SearchResults
+from PySide6.QtCore import QObject
+
+
+class DemoTexts(QObject):
+    pass
+
 
 
 class DemoService:
@@ -23,7 +29,7 @@ class DemoService:
         return self.resolver.resolve(hit.share_path) if hasattr(self, 'resolver') else None
 
     def open(self, hit, *, containing_folder=False):
-        raise ConfigurationError("Demo-Treffer sind synthetisch und können nicht geöffnet werden.")
+        raise ConfigurationError(lambda: DemoTexts.tr("Demo hits are synthetic and cannot be opened."))
 
     def preview(self, hit, cancelled):
         from ..preview.reader import Preview

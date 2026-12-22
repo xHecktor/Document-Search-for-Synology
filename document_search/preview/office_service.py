@@ -4,6 +4,12 @@ from pathlib import Path
 from functools import lru_cache
 from .. import console_process
 from ..errors import ConfigurationError,UserCancelled
+from PySide6.QtCore import QObject
+
+
+class OfficeServiceTexts(QObject):
+    pass
+
 
 @lru_cache(maxsize=8)
 def uno_python(executable):
@@ -95,7 +101,7 @@ class OfficeService:
             try:
                 self.start(executable,root,cancelled)
                 code=run_controlled([str(python),str(Path(__file__).with_name('office_uno.py')),self.pipe,str(document),str(output),extension],cancelled,timeout=60,cwd=document.parent)
-                if code or not output.is_file():raise ConfigurationError('Der Office-Dienst konnte nicht umwandeln.')
+                if code or not output.is_file():raise ConfigurationError(lambda: OfficeServiceTexts.tr("The Office service could not convert."))
                 return True
             except UserCancelled:
                 self.stop();raise

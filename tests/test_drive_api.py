@@ -105,7 +105,7 @@ class DriveApiTests(unittest.TestCase):
                 result = drive.search_pages(dict(limit=1))
                 self.assertEqual(len(result.hits), 1)
                 self.assertFalse(result.complete)
-                self.assertIn("Anfragegrenze", result.reason)
+                self.assertIn("Request limit", result.reason)
             self.assertTrue(drive.search_pages({}).complete)
             self.assertFalse(drive.search_pages({}).complete)
         self.assertTrue(drive.search_pages({}).complete)
@@ -124,6 +124,6 @@ class DriveApiTests(unittest.TestCase):
         with drive.request_budget(1):
             result = drive.search_pages({})
         self.assertFalse(result.complete)
-        self.assertIn("Anfragegrenze", result.reason)
+        self.assertIn("Request limit", result.reason)
         self.assertEqual(len(drive.client.transport.calls), 1)
         self.assertEqual(drive.request_count, 1)

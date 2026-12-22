@@ -42,7 +42,7 @@ class OverlayError(ConfigurationError):
     """Overlay failure with a stable key, so isolated workers need no translation."""
 
     def __init__(self, key, page=0):
-        super().__init__(overlay_message(key, page))
+        super().__init__(lambda: overlay_message(key, page))
         self.key = key
         self.page = page
 

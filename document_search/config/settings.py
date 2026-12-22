@@ -14,12 +14,14 @@ from ..drive.paths import PathMapping
 from ..api.transport import normalize_url
 from ..photos.map_tiles import DEFAULT_TILE_CONTACT, DEFAULT_TILE_URL, contact_address, tile_template
 from .accounts import ACCOUNT_FIELDS, WEB_ACCESS, Account, account_id, storage_id
+from ..errors import deferred
 
 
 def _text(settings, key, default=""):
     value = settings.get(key, default)
     if not isinstance(value, str):
-        raise ConfigurationError(f"Die Einstellung {key} muss Text enthalten.")
+        #: %1: key
+        raise ConfigurationError(deferred(lambda: ConfigTexts.tr("The setting %1 must contain text."), key))
     return value.strip()
 
 
@@ -31,11 +33,13 @@ def _number(settings, key, default, lower, upper):
         result = int(value)
     except (ValueError, TypeError):
         raise ConfigurationError(
-            f"Die Einstellung {key} muss eine ganze Zahl sein."
+            #: %1: key
+            deferred(lambda: ConfigTexts.tr("The setting %1 must be a whole number."), key)
         ) from None
     if not lower <= result <= upper:
         raise ConfigurationError(
-            f"Die Einstellung {key} muss zwischen {lower} und {upper} liegen."
+            #: %1: key, %2: lower, %3: upper
+            deferred(lambda: ConfigTexts.tr("The setting %1 must be between %2 and %3."), key, lower, upper)
         )
     return result
 
@@ -66,22 +70,24 @@ def _boolean(settings, key, default):
         return value
     if isinstance(value, str) and value.lower() in ("true", "false"):
         return value.lower() == "true"
-    raise ConfigurationError(f"Die Einstellung {key} muss true oder false sein.")
+    #: %1: key
+    raise ConfigurationError(deferred(lambda: ConfigTexts.tr("The setting %1 must be true or false."), key))
 
 
 def _mappings(settings, key):
     value = settings.get(key, [])
     if len(json.dumps(value)) > 12000:
-        raise ConfigurationError("Die Pfadzuordnungen sind zu umfangreich.")
+        raise ConfigurationError(lambda: ConfigTexts.tr("The path mappings are too extensive."))
     try:
         values = json.loads(value or "[]") if isinstance(value, str) else value
     except (ValueError, TypeError):
         raise ConfigurationError(
-            f"Die Einstellung {key} enthält kein gültiges JSON."
+            #: %1: key
+            deferred(lambda: ConfigTexts.tr("The setting %1 contains no valid JSON."), key)
         ) from None
     if not isinstance(values, list) or len(values) > 100:
         raise ConfigurationError(
-            "Pfadzuordnungen müssen eine JSON-Liste mit höchstens 100 Einträgen sein."
+            lambda: ConfigTexts.tr("Path mappings must be a JSON list with at most 100 entries.")
         )
     result = []
     for value in values:
@@ -90,12 +96,12 @@ def _mappings(settings, key):
             "windows_root",
         }:
             raise ConfigurationError(
-                "Jede Zuordnung braucht share_prefix und windows_root."
+                lambda: ConfigTexts.tr("Every mapping needs share_prefix and windows_root.")
             )
         mapping = PathMapping(value["share_prefix"], value["windows_root"])
         if key == "local_mappings" and mapping.windows_root.startswith("\\\\"):
             raise ConfigurationError(
-                "Lokale Drive-Ordner brauchen ein lokales Laufwerk; UNC-Pfade gehören zu SMB."
+                lambda: ConfigTexts.tr("Local Drive folders need a local drive; UNC paths belong to SMB.")
             )
         result.append(mapping)
     return tuple(result)
@@ -105,7 +111,7 @@ def _network_servers(settings,key="servers"):
     section=settings.get('network_shares',{})
     values=section.get(key,[]) if isinstance(section,dict) else None
     if not isinstance(values,(list,tuple)) or len(values)>100 or any(not isinstance(v,str) or not v or len(v)>253 or any(c in v for c in '/\\:@ ') for v in values):
-        raise ConfigurationError('Die bestätigten NAS-Adressen sind ungültig.')
+        raise ConfigurationError(lambda: ConfigTexts.tr("The confirmed NAS addresses are invalid."))
     return tuple(dict.fromkeys(v.casefold() for v in values))
 
 
@@ -113,14 +119,14 @@ def _share_autoconnect(settings):
     """Runde nach 0460g (5c): ``[{remote: '\\\\nas.example\\share', local: 'W:' | ''}]`` je Konto."""
     values = settings.get('share_autoconnect', [])
     if not isinstance(values, (list, tuple)) or len(values) > 200:
-        raise ConfigurationError('Die Verbindungen für den Programmstart sind ungültig.')
+        raise ConfigurationError(lambda: ConfigTexts.tr("The connections for program start are invalid."))
     result = []
     for value in values:
         remote = value.get('remote') if isinstance(value, dict) else None
         local = value.get('local', '') if isinstance(value, dict) else None
         if (not isinstance(remote, str) or not remote.startswith('\\\\') or len(remote) > 1024
                 or not isinstance(local, str) or local and not re.fullmatch('[A-Za-z]:', local)):
-            raise ConfigurationError('Die Verbindungen für den Programmstart sind ungültig.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("The connections for program start are invalid."))
         entry = (remote, local.upper())
         if entry not in result:
             result.append(entry)
@@ -167,7 +173,7 @@ def _file_limits(settings):
 def _cache_rules(settings):
     days = settings.get('download_keep_days', 30)
     if days is not None and (type(days) is not int or days not in (0, *DOWNLOAD_KEEP_DAYS)):
-        raise ConfigurationError('Ungültige Aufbewahrung für zwischengespeicherte Dateien.')
+        raise ConfigurationError(lambda: ConfigTexts.tr("Invalid retention for cached files."))
     maximum = _number(settings, 'download_cache_mb', 2048, 1, 17180)
     if 'download_cache_mb' in settings and settings.get('download_cache_unit') != 'MB':
         maximum = round(maximum * 1024**2 / MEGABYTE)
@@ -325,7 +331,7 @@ class Config:
         accounts, main = self._account_settings()
         account = next((item for item in accounts if item.id == identifier), None)
         if account is None:
-            raise ConfigurationError('Das NAS-Konto ist nicht eingerichtet.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("The NAS account is not set up."))
         settings = account.settings()
         settings.update(keep_connection=self.keep_connection, logout_on_exit=self.logout_on_exit)
         return replace(self, accounts=accounts, main_account_id=main,
@@ -364,7 +370,7 @@ class Config:
         )
         if any((item.id == current.id or (item.dsm_url, item.username) == (current.dsm_url, current.username))
                and item.id != active for item in self.accounts):
-            raise ConfigurationError('Dieses NAS-Konto ist bereits eingerichtet.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("This NAS account is already set up."))
         accounts = tuple(current if item.id == active else item for item in self.accounts)
         if previous is None:
             accounts += (current,)
@@ -375,21 +381,21 @@ class Config:
     def from_settings(cls, settings):
         settings = {} if settings is None else settings
         if not isinstance(settings, dict):
-            raise ConfigurationError("Die Anwendungseinstellungen sind ungültig.")
+            raise ConfigurationError(lambda: ConfigTexts.tr("The application settings are invalid."))
         rows = settings.get('accounts', [])
         if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
-            raise ConfigurationError('Die NAS-Konten müssen als Liste gespeichert sein.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("The NAS accounts must be saved as a list."))
         accounts = []
         for row in rows:
             accounts.append(Account.from_config(cls._from_flat(row), name=row.get('name', ''),
                                                 color=row.get('color', ''), used=(item.color for item in accounts)))
         identifiers = {item.id for item in accounts}
         if len(identifiers) != len(accounts):
-            raise ConfigurationError('Ein NAS-Konto ist mehrfach eingerichtet.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("A NAS account is set up more than once."))
         main = _text(settings, 'main_account_id')
         active = _text(settings, 'active_account_id', main)
         if accounts and (main not in identifiers or active not in identifiers) or not accounts and (main or active):
-            raise ConfigurationError('Das Hauptkonto oder aktive NAS-Konto fehlt.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("The main account or the active NAS account is missing."))
         selected = next((item for item in accounts if item.id == active), None)
         if selected:
             settings = dict(selected.to_settings(), **settings)
@@ -405,15 +411,15 @@ class Config:
         if settings is None:
             settings = {}
         if not isinstance(settings, dict):
-            raise ConfigurationError("Die Anwendungseinstellungen sind ungültig.")
+            raise ConfigurationError(lambda: ConfigTexts.tr("The application settings are invalid."))
         _number(settings, "schema_version", 1, 1, 2)
         url = _text(settings, "dsm_url")
         username = _text(settings, "username")
         mode = _text(settings, "default_mode", "all")
         if mode not in {"all", "name", "content"}:
-            raise ConfigurationError("Der Standardsuchmodus ist ungültig.")
+            raise ConfigurationError(lambda: ConfigTexts.tr("The default search mode is invalid."))
         if len(username) > 512:
-            raise ConfigurationError("Der DSM-Benutzername ist zu lang.")
+            raise ConfigurationError(lambda: ConfigTexts.tr("The DSM user name is too long."))
         from ..search.expansion import validate_groups,validate_disabled
 
         groups = validate_groups(settings.get("synonym_groups", ()))
@@ -432,47 +438,47 @@ class Config:
         }
         for key, allowed in choices.items():
             if settings.get(key, getattr(cls, key)) not in allowed:
-                raise ConfigurationError("Ungültige Darstellungseinstellung.")
+                raise ConfigurationError(lambda: ConfigTexts.tr("Invalid display setting."))
         directory = _text(settings,'download_directory')
         from pathlib import PureWindowsPath
         if directory and not (Path(directory).is_absolute() or PureWindowsPath(directory).is_absolute()):
-            raise ConfigurationError('Der Download-Ordner muss ein absoluter Pfad sein.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("The download folder must be an absolute path."))
         action = settings.get('doubleclick_action', 'browser' if _boolean(settings, 'doubleclick_browser', False) else 'open')
         if action not in {'open','browser','download','preview','local_browser'}:
-            raise ConfigurationError('Ungültige Doppelklick-Aktion.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid double-click action."))
         destination = settings.get('download_destination', 'folder' if directory else 'windows')
         if destination not in {'windows', 'folder', 'ask'}:
-            raise ConfigurationError('Ungültiges Download-Ziel.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid download destination."))
         if destination == 'folder' and not directory:
-            raise ConfigurationError('Zuerst einen festen Download-Ordner auswählen.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("First choose a fixed download folder."))
         external_directory=_text(settings,'external_ocr_directory')
         if external_directory and not (Path(external_directory).is_absolute() or PureWindowsPath(external_directory).is_absolute()):
-            raise ConfigurationError('Der Austauschordner muss ein absoluter Pfad sein.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("The exchange folder must be an absolute path."))
         import re
 
         languages = _text(settings, "ocr_languages", "deu+eng")
         if not re.fullmatch(r"[A-Za-z_]{2,20}(?:\+[A-Za-z_]{2,20}){0,5}", languages):
             raise ConfigurationError(
-                "OCR-Sprachen als Sprachcodes angeben, beispielsweise deu+eng."
+                lambda: ConfigTexts.tr("Give OCR languages as language codes, for example deu+eng.")
             )
         disabled_thesauri = settings.get('disabled_thesauri', ())
         if not isinstance(disabled_thesauri, (list, tuple)) or any(
             not isinstance(code, str) or not re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]+)*', code)
             for code in disabled_thesauri
         ):
-            raise ConfigurationError('Ungültige Sprachauswahl für LibreOffice-Thesauri.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid language selection for LibreOffice thesauri."))
         disabled_translations = settings.get('disabled_translations', ())
         if not isinstance(disabled_translations, (tuple, list)) or any(
             not isinstance(code, str) or not re.fullmatch('[a-z]{2,3}', code) or code == 'de'
             for code in disabled_translations
         ):
-            raise ConfigurationError('Ungültige Auswahl der WikDict-Sprachpaare.')
+            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid selection of WikDict language pairs."))
         def web_access(service):
             key = service + '_web_access'
             url_key = service + '_web_url'
             value = _text(settings, key, 'alias' if _text(settings, url_key) else 'dsm')
             if value not in WEB_ACCESS:
-                raise ConfigurationError('Ungültiger Zugriffsweg für die NAS-Anwendung.')
+                raise ConfigurationError(lambda: ConfigTexts.tr("Invalid access route for the NAS application."))
             return value
 
         return cls(
@@ -730,7 +736,7 @@ class SettingsStore:
             return config
         except (ValueError, OSError):
             raise ConfigurationError(
-                "Die lokale Einstellungsdatei kann nicht gelesen werden."
+                lambda: ConfigTexts.tr("The local settings file cannot be read.")
             ) from None
 
     def save(self, config: Config):

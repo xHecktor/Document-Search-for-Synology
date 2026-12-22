@@ -4,11 +4,17 @@ import json
 from ctypes import wintypes as w
 import os
 from .errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class AuthenticodeTexts(QObject):
+    pass
+
 
 
 def verify(path):
     if os.name != 'nt':
-        raise ConfigurationError('Signaturprüfung nicht verfügbar (Windows-Vertrauensprüfung erforderlich).')
+        raise ConfigurationError(lambda: AuthenticodeTexts.tr("Signature check not available (Windows trust check required)."))
     class GUID(ctypes.Structure):
         _fields_ = [('a', w.DWORD), ('b', w.WORD), ('c', w.WORD), ('d', ctypes.c_ubyte * 8)]
     class FileInfo(ctypes.Structure):
@@ -28,7 +34,7 @@ def verify(path):
     try:
         code = trust.WinVerifyTrust(None, ctypes.byref(action), ctypes.byref(data))
         if code != 0:
-            raise ConfigurationError('Ghostscript-Signatur ungültig (Windows-Vertrauensprüfung). Installation gesperrt.')
+            raise ConfigurationError(lambda: AuthenticodeTexts.tr("Ghostscript signature invalid (Windows trust check). Installation blocked."))
         store = w.HANDLE();message = w.HANDLE();encoding = w.DWORD();content = w.DWORD();format = w.DWORD()
         crypto.CryptQueryObject.argtypes = [w.DWORD, ctypes.c_void_p, w.DWORD, w.DWORD, w.DWORD,
                                            ctypes.POINTER(w.DWORD), ctypes.POINTER(w.DWORD), ctypes.POINTER(w.DWORD),
@@ -71,7 +77,7 @@ def verify(path):
                 names.append(label + '=' + json.dumps(buffer.value,ensure_ascii=False))
             return {'Status': 'Valid', 'Subject': ', '.join(names)}
         except (OSError, ValueError, ctypes.ArgumentError):
-            raise ConfigurationError('Signatur-Herausgeber konnte nicht gelesen werden (Windows-Zertifikat). Installation gesperrt.') from None
+            raise ConfigurationError(lambda: AuthenticodeTexts.tr("The signature publisher could not be read (Windows certificate). Installation blocked.")) from None
         finally:
             if cert:crypto.CertFreeCertificateContext(cert)
             if message:crypto.CryptMsgClose(message)

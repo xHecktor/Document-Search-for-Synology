@@ -9,6 +9,12 @@ from .nas_query import NasQuery
 from .query import literal
 from .term_groups import KINDS, checked_unverified, positions, term_groups
 from ..errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class ExpansionTexts(QObject):
+    pass
+
 
 # Application-authored, deliberately small German vocabulary under this project's MIT license.
 DEFAULT_GROUPS = (
@@ -69,13 +75,13 @@ def builtin_key(group):return group[0].casefold()
 def validate_disabled(values):
     known={builtin_key(group) for group in DEFAULT_GROUPS}
     if not isinstance(values,(list,tuple)) or any(not isinstance(value,str) or value not in known for value in values):
-        raise ConfigurationError('Ungültige ausgeschaltete Ähnliche Begriffe.')
+        raise ConfigurationError(lambda: ExpansionTexts.tr("Invalid switched-off related terms."))
     return tuple(dict.fromkeys(values))
 
 
 def validate_groups(groups):
     if not isinstance(groups, (list, tuple)) or len(groups) > 100:
-        raise ConfigurationError("Höchstens 100 Ähnliche Begriffe verwenden.")
+        raise ConfigurationError(lambda: ExpansionTexts.tr("Use at most 100 related terms."))
     result = []
     seen = set()
     for group in groups:
@@ -90,14 +96,14 @@ def validate_groups(groups):
             )
         ):
             raise ConfigurationError(
-                "Ähnliche Begriffe brauchen 2–20 Wörter oder Begriffe, ohne Suchoperatoren."
+                lambda: ExpansionTexts.tr("Related terms need 2–20 words or terms, without search operators.")
             )
         cleaned = tuple(dict.fromkeys(term.strip() for term in group))
         if any(word_operator(term) for term in cleaned):
-            raise ConfigurationError("Suchoperatoren sind keine Ähnliche Begriffe.")
+            raise ConfigurationError(lambda: ExpansionTexts.tr("Search operators are not related terms."))
         if len(cleaned) < 2 or any(term.casefold() in seen for term in cleaned):
             raise ConfigurationError(
-                "Begriffe dürfen nur einer Ähnliche Begriffe angehören."
+                lambda: ExpansionTexts.tr("Terms may belong to only one set of related terms.")
             )
         seen.update(term.casefold() for term in cleaned)
         result.append(cleaned)

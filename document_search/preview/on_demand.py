@@ -11,10 +11,16 @@ import tempfile
 import threading
 import time
 
-from ..errors import ConfigurationError, SearchError, UserCancelled
+from ..errors import ConfigurationError, SearchError, UserCancelled, worker_error_text
 from .access import PreviewRequest, ReadPermission
 from .policy import preview_acquisition_limit
 from .reader import is_prefix_preview, read_document_bytes, read_preview
+from PySide6.QtCore import QObject
+
+
+class OnDemandTexts(QObject):
+    pass
+
 
 READ_TIMEOUT = 60
 
@@ -30,15 +36,17 @@ def _stop(process):
 
 
 def load_preview(request, cancelled, *, office_executable="", timeout=READ_TIMEOUT, max_bytes=None):
+    from ..i18n import interface_language
+
     if cancelled.is_set():
         raise UserCancelled()
     request.check(request.path)
     if request.size > (max_bytes if max_bytes is not None else preview_acquisition_limit(request.path)):
-        raise ConfigurationError("Die Datei überschreitet das Download-Limit (Einstellungen → Dateien und Downloads).")
+        raise ConfigurationError(lambda: OnDemandTexts.tr("The file exceeds the download limit (Settings → Files and downloads)."))
     with tempfile.TemporaryDirectory(prefix="sds-online-preview-") as directory:
         root = Path(directory)
         job, report = root / "job.json", root / "result.json"
-        job.write_text(json.dumps(request.to_dict()), encoding="utf-8")
+        job.write_text(json.dumps({**request.to_dict(), "language": interface_language()}), encoding="utf-8")
         command = [sys.executable]
         if not getattr(sys, "frozen", False):
             command.append(str(Path(__file__).resolve().parents[2] / "main.py"))
@@ -52,14 +60,14 @@ def load_preview(request, cancelled, *, office_executable="", timeout=READ_TIMEO
                 if cancelled.wait(0.05):
                     raise UserCancelled()
                 if time.monotonic() >= deadline:
-                    raise ConfigurationError("Synology Drive hat die Datei nicht rechtzeitig bereitgestellt. Verbindung und Synchronisierung prüfen; die Bereitstellung durch Windows kann weiterlaufen.")
+                    raise ConfigurationError(lambda: OnDemandTexts.tr("Synology Drive did not provide the file in time. Check the connection and synchronization; Windows may continue to provide it."))
             if cancelled.is_set():
                 raise UserCancelled()
             if not report.is_file() or report.stat().st_size > 8192:
-                raise ConfigurationError("Die Dateibereitstellung wurde nicht abgeschlossen. Synology Drive prüfen und erneut versuchen.")
+                raise ConfigurationError(lambda: OnDemandTexts.tr("Providing the file did not finish. Check Synology Drive and try again."))
             result = json.loads(report.read_text(encoding="utf-8"))
             if process.returncode or result.get("ok") is not True:
-                raise ConfigurationError(result.get("error", "Die Dateibereitstellung ist fehlgeschlagen."))
+                raise ConfigurationError(result.get("error", lambda: OnDemandTexts.tr("Providing the file failed.")))
             # Decode only the bounded private temporary copy, never reread the
             # original or pass it directly to an Office/PDF component.
             options = {'original_size': request.size} if is_prefix_preview(request.path) else {}
@@ -71,8 +79,12 @@ def load_preview(request, cancelled, *, office_executable="", timeout=READ_TIMEO
 
 def run_job(job_path, report_path):
     """Invoked before GUI initialization, also in a frozen Windows executable."""
+    language = None
     try:
-        request = PreviewRequest.from_dict(json.loads(Path(job_path).read_text(encoding="utf-8")))
+        job = json.loads(Path(job_path).read_text(encoding="utf-8"))
+        if isinstance(job, dict):
+            language = job.pop("language", None)
+        request = PreviewRequest.from_dict(job)
         prefix = is_prefix_preview(request.path)
         data = read_document_bytes(request.path, threading.Event(), online_permission=ReadPermission(request),
                                    max_bytes=request.size, prefix=prefix)
@@ -82,9 +94,12 @@ def run_job(job_path, report_path):
         output.write_bytes(data)
         result, code = {"ok": True}, 0
     except SearchError as error:
-        result, code = {"ok": False, "error": str(error)}, 1
+        result, code = {"ok": False, "error": worker_error_text(language, lambda: str(error))}, 1
     except Exception:
         # Never serialize exception text that can contain a private filename.
-        result, code = {"ok": False, "error": "Die Dateibereitstellung konnte nicht abgeschlossen werden. Synology Drive und Windows-Zugriff prüfen."}, 1
+        message = worker_error_text(language, lambda: OnDemandTexts.tr(
+            "The file could not be provided. Check Synology Drive and Windows access."
+        ))
+        result, code = {"ok": False, "error": message}, 1
     Path(report_path).write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
     return code

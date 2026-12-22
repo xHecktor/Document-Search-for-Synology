@@ -132,13 +132,15 @@ def third_click_step(runner):
 
 def mapping_hint_step(runner):
     """K3: Hinweis ohne lokale Zuordnung für die Freigabe „photo“ (Pfadprüfung, synthetischer Pfad)."""
-    from .drive.paths import PathResolver
+    from .drive.paths import PathResolver, PathsTexts
     from .errors import ConfigurationError
+    from .i18n import in_german
 
     try:
         PathResolver([], exists=lambda _path: False).validated('/photo/Synthetisch/k44_bild.jpg')
     except ConfigurationError as error:
-        text = str(error)
+        # The plan compares the German text, whatever the interface language is.
+        text = in_german(lambda: str(error), PathsTexts)
     else:
         raise AssertionError('Ohne Zuordnung muss die Pfadprüfung einen Hinweis melden.')
     if 'Freigabe „photo“' not in text or 'Speicherorte' not in text or 'Synology-Drive' in text:

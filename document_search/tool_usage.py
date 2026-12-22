@@ -2,6 +2,12 @@
 from contextlib import contextmanager
 import threading
 from .errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class ToolUsageTexts(QObject):
+    pass
+
 
 _lock=threading.RLock()
 _readers={}
@@ -13,7 +19,7 @@ def using(*tools):
     owner=threading.get_ident()
     with _lock:
         if any(_writers.get(tool) not in (None,owner) for tool in tools):
-            raise ConfigurationError('Das Programm wird gerade aktualisiert. Danach erneut versuchen.')
+            raise ConfigurationError(lambda: ToolUsageTexts.tr("The program is being updated. Try again afterwards."))
         for tool in tools:_readers[tool]=_readers.get(tool,0)+1
     try:yield
     finally:
@@ -26,7 +32,7 @@ def updating(*tools):
     owner=threading.get_ident()
     with _lock:
         if any(_readers.get(tool,0) or _writers.get(tool) is not None for tool in tools):
-            raise ConfigurationError('Eine eigene Verarbeitung läuft noch. Aktualisierung danach erneut anfordern.')
+            raise ConfigurationError(lambda: ToolUsageTexts.tr("An own processing job is still running. Request the update again afterwards."))
         for tool in tools:_writers[tool]=owner
     try:yield
     finally:

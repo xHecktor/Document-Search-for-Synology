@@ -6,6 +6,12 @@ import ntpath
 import os
 import subprocess
 from ..errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class ExplorerTexts(QObject):
+    pass
+
 
 
 class ShellSelectionError(ConfigurationError):
@@ -25,7 +31,7 @@ def reveal_files(paths):
 
 def _reveal_files(paths):
     if os.name != 'nt':
-        raise ConfigurationError('Dateien können nur unter Windows markiert werden.')
+        raise ConfigurationError(lambda: ExplorerTexts.tr("Files can only be selected on Windows."))
     groups={}
     for path in dict.fromkeys(absolute_path(path) for path in paths):
         groups.setdefault(ntpath.normcase(ntpath.dirname(path)),[]).append(path)
@@ -67,20 +73,20 @@ def _select_in_folder(paths):
     allocated=[]
     try:
         if initialized < 0 and initialized != -2147417850:  # Existing COM apartment is usable.
-            raise ShellSelectionError('Windows konnte die Explorer-Auswahl nicht starten.')
+            raise ShellSelectionError(lambda: ExplorerTexts.tr("Windows could not start the Explorer selection."))
         def parse(path):
             value=pointer()
             if shell.SHParseDisplayName(path,None,ctypes.byref(value),0,None)<0:
                 if value:
                     ole.CoTaskMemFree(value)
-                raise ShellSelectionError('Windows konnte den ausgewählten Pfad nicht markieren.')
+                raise ShellSelectionError(lambda: ExplorerTexts.tr("Windows could not select the chosen path."))
             allocated.append(value)
             return value
         parent=parse(ntpath.dirname(paths[0]))
         children=[shell.ILFindLastID(parse(path)) for path in paths]
         array=(pointer*len(children))(*children)
         if shell.SHOpenFolderAndSelectItems(parent,len(children),array,0)<0:
-            raise ShellSelectionError('Windows konnte die ausgewählten Dateien nicht markieren.')
+            raise ShellSelectionError(lambda: ExplorerTexts.tr("Windows could not select the chosen files."))
     finally:
         for value in allocated:
             ole.CoTaskMemFree(value)

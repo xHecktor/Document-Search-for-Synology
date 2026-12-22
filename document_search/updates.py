@@ -13,6 +13,12 @@ import time
 
 from scripts.bootstrap import _git, setup_lock, SetupError
 from .errors import SearchError
+from PySide6.QtCore import QObject
+
+
+class UpdatesTexts(QObject):
+    pass
+
 
 ROOT = Path(__file__).resolve().parents[1]
 MESSAGES = {
@@ -86,13 +92,13 @@ def check_update_details(root=ROOT):
 
 def create_desktop_shortcut(root=ROOT, *, desktop=None):
     if os.name != "nt":
-        raise SearchError("Desktop-Verknüpfungen werden unter Windows erstellt.")
+        raise SearchError(lambda: UpdatesTexts.tr("Desktop shortcuts are created on Windows."))
     root = Path(root).resolve()
     installed=getattr(sys,"frozen",False)
     if installed: root=Path(sys.executable).resolve().parent
     python = Path(sys.executable) if installed else root / ".venv/Scripts/pythonw.exe"
     if not python.exists():
-        raise SearchError("Zuerst start.cmd ausführen, um die Python-Umgebung einzurichten.")
+        raise SearchError(lambda: UpdatesTexts.tr("First run start.cmd to set up the Python environment."))
     # Static PowerShell code: paths are data via environment, never interpolated code.
     script = """
 $ErrorActionPreference = 'Stop'
@@ -117,9 +123,9 @@ $link.Save()
         from .powershell import run_powershell
         code,_,_=run_powershell(script,env=environment,timeout=20)
     except (OSError, subprocess.SubprocessError):
-        raise SearchError("Die Desktop-Verknüpfung konnte nicht erstellt werden.") from None
+        raise SearchError(lambda: UpdatesTexts.tr("The desktop shortcut could not be created.")) from None
     if code:
-        raise SearchError("Desktop-Verknüpfung nicht erstellt. Eine vorhandene gleichnamige Verknüpfung entfernen oder Desktop-Schreibrechte prüfen.")
+        raise SearchError(lambda: UpdatesTexts.tr("Desktop shortcut not created. Remove an existing shortcut with the same name or check desktop write permissions."))
     return True
 
 
@@ -137,11 +143,11 @@ def wait_for_exit(pid):
         if handle:
             try:
                 if kernel.WaitForSingleObject(handle, 120000) != 0:
-                    raise RuntimeError("Das laufende Programm wurde nicht beendet.")
+                    raise RuntimeError("The running program was not ended.")
             finally:
                 kernel.CloseHandle(handle)
         elif ctypes.get_last_error() != 87:
-            raise RuntimeError("Das Ende des laufenden Programms konnte nicht geprüft werden.")
+            raise RuntimeError("The end of the running program could not be checked.")
     else:
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
@@ -150,7 +156,7 @@ def wait_for_exit(pid):
             except ProcessLookupError:
                 return
             time.sleep(0.2)
-        raise RuntimeError("Das laufende Programm wurde nicht beendet.")
+        raise RuntimeError("The running program was not ended.")
 
 
 def restart_for_update(root=ROOT, *, settings_path=None, update=True, application_args=()):
@@ -177,7 +183,8 @@ def restart_for_update(root=ROOT, *, settings_path=None, update=True, applicatio
     try:
         console_process.popen(args, cwd=root, **options, purpose='application_restart')
     except OSError:
-        message = "Der Update-Neustart konnte nicht gestartet werden." if update else "Der Neustart konnte nicht gestartet werden."
+        message = (lambda: UpdatesTexts.tr("The update restart could not be started.")) if update else (
+            lambda: UpdatesTexts.tr("The restart could not be started."))
         raise SearchError(message) from None
 
 

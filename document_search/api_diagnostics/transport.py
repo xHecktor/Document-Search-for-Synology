@@ -33,7 +33,7 @@ class ObservedTransport:
             guard()
         if (values.get("api"), values.get("method")) not in ALLOWED:
             raise ConfigurationError(
-                "Diagnose verweigert eine nicht freigegebene Methode."
+                "Diagnosis refuses a method that is not allowed."
             )
         if self.catalog is not None:
             info = self.catalog.get(values["api"])
@@ -46,7 +46,7 @@ class ObservedTransport:
                 <= info["maxVersion"]
             ):
                 raise ConfigurationError(
-                    "API, Pfad oder Version im aktuellen Katalog nicht verfügbar."
+                    "API, path or version not available in the current catalog."
                 )
         if self.cancelled.is_set():
             self.stop_reason = "cancelled"
@@ -59,7 +59,7 @@ class ObservedTransport:
             self.stop_reason = "time_budget"
         if self.stop_reason:
             raise ConfigurationError(
-                "Diagnosebudget erreicht; übrige Prüfungen nicht ausgeführt."
+                "Diagnosis budget reached; remaining checks not run."
             )
         start = time.monotonic()
         record = {

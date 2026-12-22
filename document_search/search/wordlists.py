@@ -117,9 +117,9 @@ def download_list(base, code, cancelled, *, opener=None):
     import urllib.request
 
     if code not in SOURCES:
-        raise OSError(f'Für {code} gibt es keine Wortliste')
+        raise OSError(f'There is no word list for {code}')
     if os.environ.get('SDS_WORDLISTS_OFFLINE') == '1' and opener is None:
-        raise OSError('Herunterladen in dieser Umgebung abgeschaltet (Unittests)')
+        raise OSError('Downloading switched off in this environment (unit tests)')
     name, expected = SOURCES[code]
     target = list_path(base, code)
     if target.is_file() and digest(target) == expected and list_ready(base, code):
@@ -146,7 +146,7 @@ def download_list(base, code, cancelled, *, opener=None):
         staged.unlink(missing_ok=True)
         if cancelled.is_set():
             return None
-        raise OSError(f'Wortliste {name}: unerwartete Größe oder Prüfsumme')
+        raise OSError(f'Word list {name}: unexpected size or checksum')
     os.replace(staged, target)
     target.with_name(target.stem + '.LICENSE.txt').write_text(LICENSE_TEXT.format(
         name=name, url=url, project=PROJECT_URL, license=LICENSE_URL,
@@ -377,7 +377,7 @@ def run_build(job, cancelled, report=lambda phase, percent: None, *, command=Non
         except (OSError, ValueError):
             result = {'ok': False, 'error': f'Aufbauprozess endete mit Code {worker.returncode}'}
     if not result.get('ok') or not target.is_file():
-        raise OSError(result.get('error') or 'Aufbau fehlgeschlagen')
+        raise OSError(result.get('error') or "Build failed")
     return result
 
 
@@ -421,7 +421,7 @@ class Engine:
     def db(self):
         with self.lock:
             if self.retired:
-                raise sqlite3.ProgrammingError('Vorschlagssuche wurde freigegeben')
+                raise sqlite3.ProgrammingError("Suggestion search was released")
             held = getattr(self.local, 'db', None)
             if held is None or held[0] != self.generation:
                 uri = self.path.resolve().as_uri() + '?mode=ro&immutable=1'

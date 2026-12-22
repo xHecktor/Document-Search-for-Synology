@@ -10,6 +10,12 @@ from urllib.parse import urlsplit, urlunsplit
 from ..api.transport import normalize_url
 from ..drive.paths import PathMapping
 from ..errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class AccountsErrorTexts(QObject):
+    pass
+
 
 
 def account_id(url, username):
@@ -21,7 +27,7 @@ def account_id(url, username):
         host += ':' + str(endpoint.port)
     user = unicodedata.normalize('NFC', username.strip())
     if not user:
-        raise ConfigurationError('Ein NAS-Konto benötigt einen Benutzernamen.')
+        raise ConfigurationError(lambda: AccountsErrorTexts.tr("A NAS account needs a user name."))
     address = urlunsplit(('https', host, endpoint.path, '', ''))
     return hashlib.sha256(json.dumps([address, user], ensure_ascii=False).encode()).hexdigest()
 
@@ -37,7 +43,7 @@ WEB_ACCESS = ('dsm', 'alias', 'port', 'domain')
 
 def storage_id(value):
     if value and not re.fullmatch('[0-9a-f]{64}', value):
-        raise ConfigurationError('Ungültige Ablagekennung für NAS-Konto.')
+        raise ConfigurationError(lambda: AccountsErrorTexts.tr("Invalid storage ID for the NAS account."))
     return value
 
 
@@ -100,9 +106,9 @@ class Account:
 
         config.require_connection()
         if not isinstance(name, str) or len(name) > 512:
-            raise ConfigurationError('Der Anzeigename des NAS-Kontos ist ungültig.')
+            raise ConfigurationError(lambda: AccountsErrorTexts.tr("The display name of the NAS account is invalid."))
         if not isinstance(color, str) or color and color not in ACCOUNT_COLOR_KEYS:
-            raise ConfigurationError('Die Farbe des NAS-Kontos ist ungültig.')
+            raise ConfigurationError(lambda: AccountsErrorTexts.tr("The color of the NAS account is invalid."))
         values = {key: getattr(config, key) for key in ACCOUNT_FIELDS}
         values['account_storage_id'] = config.account_id
         return cls(name=name.strip() or config.username, color=color or next_account_color(used), **values)

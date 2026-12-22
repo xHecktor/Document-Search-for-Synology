@@ -7,6 +7,12 @@ import os
 from pathlib import Path
 import subprocess
 from ..errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class WindowsFilesTexts(QObject):
+    pass
+
 
 
 def downloads_directory():
@@ -22,7 +28,7 @@ def downloads_directory():
     ole.CoTaskMemFree.argtypes = (ctypes.c_void_p,)
     pointer = ctypes.c_void_p()
     if shell.SHGetKnownFolderPath(ctypes.byref(folder),0,None,ctypes.byref(pointer)) < 0:
-        raise ConfigurationError('Der Windows-Download-Ordner konnte nicht ermittelt werden.')
+        raise ConfigurationError(lambda: WindowsFilesTexts.tr("The Windows download folder could not be determined."))
     try:
         return Path(ctypes.wstring_at(pointer))
     finally:
@@ -31,7 +37,7 @@ def downloads_directory():
 
 def browser_executable():
     if os.name != 'nt':
-        raise ConfigurationError('Die Browseröffnung ist nur unter Windows verfügbar.')
+        raise ConfigurationError(lambda: WindowsFilesTexts.tr("Opening in the browser is only available on Windows."))
     from ctypes import wintypes
     shlwapi = ctypes.WinDLL('shlwapi')
     query = shlwapi.AssocQueryStringW
@@ -40,7 +46,7 @@ def browser_executable():
     length = wintypes.DWORD(32768)
     buffer = ctypes.create_unicode_buffer(length.value)
     if query(0,2,'http','open',buffer,ctypes.byref(length)) < 0 or not buffer.value:
-        raise ConfigurationError('Der Standardbrowser für HTTP konnte nicht ermittelt werden.')
+        raise ConfigurationError(lambda: WindowsFilesTexts.tr("The default browser for HTTP could not be determined."))
     return buffer.value
 
 
