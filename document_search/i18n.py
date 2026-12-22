@@ -1,6 +1,7 @@
 """Load Qt and application translations independently of regional formats."""
 
 from contextlib import contextmanager
+from functools import lru_cache
 import os
 import re
 from pathlib import Path
@@ -9,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 import PySide6
-from PySide6.QtCore import QLibraryInfo, QObject, QTranslator
+from PySide6.QtCore import QLibraryInfo, QLocale, QObject, QTranslator
 
 from . import console_process, diagnostics, i18n_language
 from .i18n_language import LANGUAGES, resolve_language
@@ -50,9 +51,12 @@ def date_display_format(*, with_time=False):
     language does not change them (docs/ui-regeln.md). Day and month get two digits and the
     year four, so empty fields and entered dates read the same way (task 43 D1, 6d).
     """
-    from PySide6.QtCore import QLocale
+    text = _numeric_date_format(date_region())
+    return text + " HH:mm:ss" if with_time else text
 
-    region = QLocale(_DATE_REGION[-1]) if _DATE_REGION else QLocale()
+
+@lru_cache(maxsize=32)
+def _numeric_date_format(region):
     short = region.dateFormat(QLocale.FormatType.ShortFormat)
     parts = re.split(r"(d+|M+|y+)", short)
     fields = sorted(part[0] for part in parts if part[:1] in "dMy" and part)
@@ -62,18 +66,36 @@ def date_display_format(*, with_time=False):
     else:
         widths = {"d": "dd", "M": "MM", "y": "yyyy"}
         text = "".join(widths[part[0]] if part[:1] in widths and part else part for part in parts)
-    return text + " HH:mm:ss" if with_time else text
+    return text
 
 
 _DATE_REGION = []
+_REGIONS = []
+
+
+@lru_cache(maxsize=1)
+def _default_region():
+    return QLocale()
+
+
+@lru_cache(maxsize=32)
+def _named_region(name):
+    return QLocale(name)
+
+
+def number_region():
+    return _REGIONS[-1] if _REGIONS else _default_region()
+
+
+def date_region():
+    return _named_region(_DATE_REGION[-1]) if _DATE_REGION else number_region()
 
 
 @contextmanager
 def dates_as_in(name):
     """Date formats of the region ``name`` while the block runs; numbers keep the system region.
 
-    For the text snapshots, whose German references were recorded with a German date order
-    and the number format of the test machine.
+    This lets a caller set a date format independently of the numeric format.
     """
     _DATE_REGION.append(name)
     try:
@@ -85,14 +107,17 @@ def dates_as_in(name):
 @contextmanager
 def using_region(name):
     """Dates and numbers as in the region ``name`` ("de_DE", "en_US") while the block runs (tests)."""
-    from PySide6.QtCore import QLocale
-
     saved = QLocale()
-    QLocale.setDefault(QLocale(name))
+    region = _named_region(name) if isinstance(name, str) else name
+    _REGIONS.append(region)
+    QLocale.setDefault(region)
     try:
         yield
     finally:
         QLocale.setDefault(saved)
+        _REGIONS.pop()
+        if not _REGIONS:
+            _default_region.cache_clear()
 
 
 class DateTexts(QObject):
