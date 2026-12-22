@@ -243,15 +243,20 @@ def measured_main_window():
 
 
 # User input, names and the symbols embedded in the word line are data.
-_SAMPLE_VALUES = {"tester", "hold", "error", "Rechnung", "Rechnung +1  ￼",
-                  "Rechnung oder Rechung", "?"}
+_SAMPLE_VALUES = {"tester", "hold", "error", "Rechnung", "Rechnung +1  ￼", "?"}
 
 
 def pseudo_defects(states):
     from .testlauf_preview_texts import pseudo_defects as check_brackets
 
+    def text_to_check(state, key, text):
+        if state == "spelling_correction" and key.endswith("/_WordLink.tooltip"):
+            # The words are test input. The connector between them is interface text.
+            return text.removeprefix("Rechnung").removesuffix("Rechung")
+        return text.removeprefix("Rechung\t")
+
     return check_brackets({
-        state: {key: text.removeprefix("Rechung\t") for key, text in values.items()
+        state: {key: text_to_check(state, key, text) for key, text in values.items()
                 if text not in _SAMPLE_VALUES}
         for state, values in states.items()
     })
