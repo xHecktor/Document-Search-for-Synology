@@ -13267,6 +13267,11 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
 <context>
     <name>SearchHelpTexts</name>
     <message>
+        <source>Function names in both languages work (%1).</source>
+        <extracomment>%1 lists the accepted operator names in each language.</extracomment>
+        <translation>Die Funktionsnamen beider Sprachen werden verstanden (%1).</translation>
+    </message>
+    <message>
         <source>term</source>
         <extracomment>Placeholder that the search help inserts for a word to type.</extracomment>
         <translation>Begriff</translation>

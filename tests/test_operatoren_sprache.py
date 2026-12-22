@@ -20,7 +20,7 @@ from document_search.search.native_time import native_request
 from document_search.ui.search_bar import SearchInput
 from document_search.ui.search_bar_marks import SubmittedMarks
 from document_search.ui.search_formula import typed_items
-from document_search.ui.search_help import rows
+from document_search.ui.search_help import operator_languages_note, operator_note, rows
 from document_search.ui.search_operator_hint import completion_at, operator_hint_at
 from tests import test_ui
 
@@ -124,6 +124,13 @@ class OperatorLanguageTests(unittest.TestCase):
                         self.assertNotIn(placeholder, request)
                         self.assertNotIn('*', request)
                         self.assertIn('a', request)
+
+    def test_search_help_explains_both_function_vocabularies_and_previous_forms(self):
+        for language, legacy in (('de', ('!Wort', '-Wort')), ('en', ('!word', '-word'))):
+            with self.subTest(language=language), using_language(self.app, language):
+                for name in ('OR', 'AND', 'NOT', *legacy):
+                    self.assertIn(name, operator_note())
+                self.assertIn('ODER, UND, NICHT / OR, AND, NOT', operator_languages_note())
 
     def test_operator_display_falls_back_to_english(self):
         for language in (None, 'pseudo', 'unknown'):

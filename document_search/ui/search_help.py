@@ -3,7 +3,7 @@
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
 
-from ..search.expression import interface_operators
+from ..search.expression import OPERATOR_LANGUAGES, interface_operators
 from ..search.native_time import EXAMPLES, SUPPORTED
 
 
@@ -11,13 +11,15 @@ class SearchHelpTexts(QObject):
     pass
 
 
-def _function_row(operator, arguments, meaning, note=''):
-    pattern = interface_operators().call(operator, arguments)
+def _function_row(operators, operator, arguments, meaning, note=''):
+    pattern = operators.call(operator, arguments)
     return pattern, meaning, note, pattern, arguments[-1], False
 
 
-def rows():
+def rows(operators=None):
     """(pattern shown, meaning, note, insert text, placeholder, slow) in the interface language."""
+    if operators is None:
+        operators = interface_operators()
     #: Placeholder that the search help inserts for a word to type.
     term = SearchHelpTexts.tr("term")
     #: Placeholder for two words joined with a hyphen; keep the hyphen.
@@ -32,10 +34,10 @@ def rows():
         #: Example of two search words; use typical words of your language.
         (SearchHelpTexts.tr("invoice electricity"), SearchHelpTexts.tr("both words"), SearchHelpTexts.tr("space means “and”"), term, term, False),
         #: Two example words for OR; separate them with a comma.
-        _function_row('OR', tuple(SearchHelpTexts.tr("invoice, receipt").split(", ")), SearchHelpTexts.tr("one of both")),
-        _function_row('NOT', (SearchHelpTexts.tr("draft"),), SearchHelpTexts.tr("without this word")),
+        _function_row(operators, 'OR', tuple(SearchHelpTexts.tr("invoice, receipt").split(", ")), SearchHelpTexts.tr("one of both")),
+        _function_row(operators, 'NOT', (SearchHelpTexts.tr("draft"),), SearchHelpTexts.tr("without this word")),
         #: Two example words for AND; separate them with a comma.
-        _function_row('AND', tuple(SearchHelpTexts.tr("electricity, gas").split(", ")), SearchHelpTexts.tr("all of them"), SearchHelpTexts.tr("like space")),
+        _function_row(operators, 'AND', tuple(SearchHelpTexts.tr("electricity, gas").split(", ")), SearchHelpTexts.tr("all of them"), SearchHelpTexts.tr("like space")),
         (
             #: Example of an exact phrase; keep the quotation marks.
             SearchHelpTexts.tr('"rental contract"'),
@@ -65,6 +67,12 @@ def operator_note():
     """Note under the joining words about the function form and the previous notation."""
     #: %1 is the separator of function arguments, such as a comma.
     return SearchHelpTexts.tr('The opening parenthesis follows the function name directly. Separate arguments with “%1”. The previous notation with OR, AND, NOT, !word and -word is still understood.').replace('%1', interface_operators().separator)
+
+
+def operator_languages_note():
+    names = ' / '.join(', '.join(language.names.values()) for language in OPERATOR_LANGUAGES.values())
+    #: %1 lists the accepted operator names in each language.
+    return SearchHelpTexts.tr("Function names in both languages work (%1).").replace('%1', names)
 
 
 def slow_rows():
@@ -107,6 +115,8 @@ class SearchHelpPopup(QFrame):
                 self.add_row(pattern,meaning,note,insert,placeholder)
             if joining:
                 self.operator_note = self.scroll.add_note(operator_note())
+                self.operator_languages_note = self.scroll.add_note(operator_languages_note())
+                self.operator_languages_note.setObjectName('operatorLanguages')
             else:
                 for pattern,meaning,note in slow_rows():self.add_row(pattern,meaning,note,None,None)
         dates=date_rows();self.date_patterns=[example for example,label in dates]

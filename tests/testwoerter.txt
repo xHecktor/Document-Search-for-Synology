@@ -3972,6 +3972,7 @@ openstreetmap
 openthesaurus
 operatoren
 operatorentest
+operatorlanguages
 operatorwörter
 oppositeinstallation
 optimize

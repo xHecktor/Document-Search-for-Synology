@@ -4,7 +4,7 @@ from html import unescape
 import re
 
 from .search.expression import MAX_TEXT
-from .ui.search_help import operator_note
+from .ui.search_help import operator_languages_note, operator_note
 
 KEYS = {
     'operatoren_hilfe': {'muster', 'platzhalter'},
@@ -90,9 +90,10 @@ def shown_patterns(patterns):
     Each German example maps to the example of the same row (task 43 D1); others stay as given.
     """
     from .i18n import in_german
+    from .search.expression import OPERATOR_LANGUAGES
     from .ui.search_help import SearchHelpTexts, rows
 
-    german = [row[0] for row in in_german(rows, SearchHelpTexts)]
+    german = [row[0] for row in in_german(lambda: rows(OPERATOR_LANGUAGES['de']), SearchHelpTexts)]
     shown = [row[0] for row in rows()]
     return [shown[german.index(pattern)] if pattern in german else pattern for pattern in patterns]
 
@@ -124,12 +125,13 @@ def action(runner, step):
         window.search_help()
     try:
         note = help_popup.operator_note.text()
+        languages = help_popup.operator_languages_note.text()
         patterns = [row['code'].text() for row in help_popup.help_rows if row['code'].isVisibleTo(help_popup)]
         buttons = [pattern for pattern, button in help_popup.insert_buttons if button.isVisibleTo(help_popup)]
-        runner.extra.update(sichtbar=help_popup.isVisible(), muster=patterns, einfuegen=buttons, hinweis=note)
+        runner.extra.update(sichtbar=help_popup.isVisible(), muster=patterns, einfuegen=buttons, hinweis=note, funktionssprachen=languages)
         expected = shown_patterns(step['muster'])
         if (not help_popup.isVisible() or not all(pattern in buttons for pattern in expected)
-                or note != operator_note()):
+                or note != operator_note() or languages != operator_languages_note()):
             raise AssertionError('Die Suchhilfe zeigt die Funktionsmuster oder den Hinweis zur alten Schreibweise nicht.')
     finally:
         if opened:
