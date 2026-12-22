@@ -57,7 +57,21 @@ class ScopeTests(unittest.TestCase):
         self.assertIn('if IsAdminInstallMode then OtherRoot := HKCU64 else OtherRoot := HKLM64',source)
         guard=source.split('function PrepareToInstall',1)[1].split('procedure CurStepChanged',1)[0]
         self.assertIn("OppositeInstallation <> ''",guard)
-        self.assertIn('keine zweite Installation',guard)
+        self.assertIn("Result := CustomMessage('OtherInstallMode');", guard)
+        messages = source.split('[CustomMessages]', 1)[1].split('[Tasks]', 1)[0].splitlines()
+        self.assertIn(
+            'german.OtherInstallMode=Document Search for Synology ist bereits im anderen Installationsmodus vorhanden. '
+            'Diese Installation zuerst über Windows deinstallieren und danach das Setup erneut starten. '
+            'Persönliche Einstellungen und Daten im Benutzerprofil bleiben erhalten. '
+            'Es wird keine zweite Installation angelegt.',
+            messages,
+        )
+        self.assertIn(
+            'english.OtherInstallMode=Document Search for Synology is already installed in the other installation mode. '
+            'First uninstall that installation through Windows, then run Setup again. '
+            'Your settings and data in your user profile are kept. Setup will not create a second installation.',
+            messages,
+        )
         self.assertIn('installation.json',source)
         for private in ('settings.json','search-history.json','saved-searches.json','pdf-audit.sqlite'):
             self.assertNotIn(private,source)
