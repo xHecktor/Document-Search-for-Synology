@@ -12,6 +12,23 @@ class ErrorTexts(QObject):
 _PLACEHOLDER = re.compile(r"%(\d+)")
 
 
+def worker_error_text(language, message):
+    """Render a worker error in the interface language carried by its job."""
+    from PySide6.QtCore import QCoreApplication
+
+    from .i18n import LANGUAGES, using_language
+
+    if language not in (*LANGUAGES, "pseudo"):
+        language = None
+    app = QCoreApplication.instance()
+    if app is None:
+        if language is None:
+            return message()
+        app = QCoreApplication([])
+    with using_language(app, language):
+        return message()
+
+
 def deferred(source, *values):
     """Message translated when it is shown: ``source()`` returns the translated text.
 

@@ -11,7 +11,7 @@ import tempfile
 import threading
 import time
 
-from ..errors import ConfigurationError, SearchError, UserCancelled
+from ..errors import ConfigurationError, SearchError, UserCancelled, worker_error_text
 from .access import PreviewRequest, ReadPermission
 from .policy import preview_acquisition_limit
 from .reader import is_prefix_preview, read_document_bytes, read_preview
@@ -36,6 +36,8 @@ def _stop(process):
 
 
 def load_preview(request, cancelled, *, office_executable="", timeout=READ_TIMEOUT, max_bytes=None):
+    from ..i18n import interface_language
+
     if cancelled.is_set():
         raise UserCancelled()
     request.check(request.path)
@@ -44,7 +46,7 @@ def load_preview(request, cancelled, *, office_executable="", timeout=READ_TIMEO
     with tempfile.TemporaryDirectory(prefix="sds-online-preview-") as directory:
         root = Path(directory)
         job, report = root / "job.json", root / "result.json"
-        job.write_text(json.dumps(request.to_dict()), encoding="utf-8")
+        job.write_text(json.dumps({**request.to_dict(), "language": interface_language()}), encoding="utf-8")
         command = [sys.executable]
         if not getattr(sys, "frozen", False):
             command.append(str(Path(__file__).resolve().parents[2] / "main.py"))
@@ -77,8 +79,12 @@ def load_preview(request, cancelled, *, office_executable="", timeout=READ_TIMEO
 
 def run_job(job_path, report_path):
     """Invoked before GUI initialization, also in a frozen Windows executable."""
+    language = None
     try:
-        request = PreviewRequest.from_dict(json.loads(Path(job_path).read_text(encoding="utf-8")))
+        job = json.loads(Path(job_path).read_text(encoding="utf-8"))
+        if isinstance(job, dict):
+            language = job.pop("language", None)
+        request = PreviewRequest.from_dict(job)
         prefix = is_prefix_preview(request.path)
         data = read_document_bytes(request.path, threading.Event(), online_permission=ReadPermission(request),
                                    max_bytes=request.size, prefix=prefix)
@@ -88,7 +94,7 @@ def run_job(job_path, report_path):
         output.write_bytes(data)
         result, code = {"ok": True}, 0
     except SearchError as error:
-        result, code = {"ok": False, "error": str(error)}, 1
+        result, code = {"ok": False, "error": worker_error_text(language, lambda: str(error))}, 1
     except Exception:
         # Never serialize exception text that can contain a private filename.
         result, code = {"ok": False, "error": "Die Dateibereitstellung konnte nicht abgeschlossen werden. Synology Drive und Windows-Zugriff prüfen."}, 1

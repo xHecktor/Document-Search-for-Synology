@@ -8,7 +8,7 @@ import time
 import sys
 import json
 from pathlib import Path
-from .errors import ConfigurationError, UserCancelled
+from .errors import ConfigurationError, UserCancelled, worker_error_text
 from PySide6.QtCore import QObject
 
 
@@ -67,11 +67,13 @@ def native_run(command,event,*,timeout=15,foreign_setup=False,env=None):
 
 
 def isolated(command,event,*,timeout,foreign_setup,env):
+    from .i18n import interface_language
     from .ocr.private_temp import private_directory
     selectors={'PATH','TESSDATA_PREFIX','UV_TOOL_DIR','UV_TOOL_BIN_DIR','NO_COLOR','UV_NO_PROGRESS'}
     with private_directory(prefix='sds-tool-process-') as folder:
         root=Path(folder);job=root/'job.json';result=root/'result.json'
         job.write_text(json.dumps({'command':list(map(str,command)),'timeout':timeout,'foreign_setup':foreign_setup,
+            'language':interface_language(),
             'environment':{key:value for key,value in (env or {}).items() if key in selectors}}),encoding='utf-8')
         code,_=native_run([sys.executable,'--tool-process',str(job),str(result)],event,
             timeout=None if foreign_setup else (timeout or 15)+5,foreign_setup=foreign_setup)
@@ -90,10 +92,12 @@ def run_job(job_file,result_file):
     from .tool_registry import refreshed_environment
     prepare_external_loader()
     value={'error':'Der isolierte Werkzeugprozess ist fehlgeschlagen.'}
+    language = None
     try:
         raw=Path(job_file).read_bytes()
         if len(raw)>65536:raise ValueError()
         job=json.loads(raw)
+        language = job.get("language")
         if not job['foreign_setup']:
             from .pdf_audit.resource_limit import limit_memory
             if not limit_memory(memory_bytes=1024**3,kill_children=True):raise ValueError()
@@ -103,7 +107,8 @@ def run_job(job_file,result_file):
         env.update(job['environment'])
         code,text=native_run(job['command'],threading.Event(),timeout=job['timeout'],foreign_setup=job['foreign_setup'],env=env)
         value={'code':code,'text':text}
-    except ConfigurationError as error:value={'error':str(error),'error_code':getattr(error,'code',-1)}
+    except ConfigurationError as error:
+        value = {"error": worker_error_text(language, lambda: str(error)), "error_code": getattr(error, "code", -1)}
     except Exception:pass
     Path(result_file).write_text(json.dumps(value),encoding='utf-8')
     return 0
