@@ -13,6 +13,12 @@ from ..drive.metadata import ONLINE_ATTRIBUTES
 from ..transfer_progress import report
 from .access import identity
 from .office import find_office, convert_pdf
+from PySide6.QtCore import QObject
+
+
+class ReaderTexts(QObject):
+    pass
+
 
 MAX_FILE = 500 * 1024 * 1024
 MAX_TEXT = 2_000_000
@@ -48,7 +54,7 @@ def text_prefix_preview(data, total, path):
         encoding = 'utf-16'
     else:
         if extension in TEXT_TYPES and b'\0' in data:
-            raise ConfigurationError("Die Datei enthält Binärdaten und kann nicht als Text angezeigt werden.")
+            raise ConfigurationError(lambda: ReaderTexts.tr("The file contains binary data and cannot be shown as text."))
         sample = data[:TEXT_PROBE_BYTES]
         encoding = text_encoding(sample, truncated=total > len(sample))
     if encoding is None:
@@ -64,7 +70,7 @@ def text_prefix_preview(data, total, path):
             return Preview('message', 'Keine Vorschau für diesen Dateityp')
     if '\0' in text:
         if extension in TEXT_TYPES:
-            raise ConfigurationError("Die Datei enthält Binärdaten und kann nicht als Text angezeigt werden.")
+            raise ConfigurationError(lambda: ReaderTexts.tr("The file contains binary data and cannot be shown as text."))
         return Preview('message', 'Keine Vorschau für diesen Dateityp')
     from ..formatting import file_size
     notice = f'Anfang der Datei (2 MB von {file_size(total)})' if truncated else ''
@@ -90,7 +96,7 @@ class Preview:
 def preview_limit(path):
     extension = Path(path).suffix.casefold()
     if extension in VIDEO_TYPES:
-        raise ConfigurationError("Für diesen Dateityp ist keine Vorschau verfügbar. Die Datei kann extern geöffnet werden.")
+        raise ConfigurationError(lambda: ReaderTexts.tr("No preview is available for this file type. The file can be opened externally."))
     return MAX_FILE
 
 
@@ -103,17 +109,17 @@ def read_document_bytes(path, cancelled, *, online_permission=None, max_bytes=No
     try:
         info = online_permission.consume(path) if online_permission else os.stat(path)
         if not online_permission and getattr(info, "st_file_attributes", 0) & ONLINE_ATTRIBUTES:
-            raise ConfigurationError("Online-Datei: vollständige Vorschau ausdrücklich anfordern.")
+            raise ConfigurationError(lambda: ReaderTexts.tr("Online file: request the full preview explicitly."))
         if not prefix and info.st_size > limit:
-            raise ConfigurationError("Die Datei überschreitet die technische Vorschau-Obergrenze von 500 MB.")
+            raise ConfigurationError(lambda: ReaderTexts.tr("The file exceeds the technical preview limit of 500 MB."))
         if cancelled.is_set():
             raise UserCancelled()
         with open(path, "rb") as source:
             before = os.fstat(source.fileno())
             if not online_permission and getattr(before, "st_file_attributes", 0) & ONLINE_ATTRIBUTES:
-                raise ConfigurationError("Die Datei ist inzwischen nur online verfügbar. Bitte die Vorschau ausdrücklich anfordern.")
+                raise ConfigurationError(lambda: ReaderTexts.tr("The file is now only available online. Request the preview explicitly."))
             if identity(before) != identity(info):
-                raise ConfigurationError("Die Datei wurde verändert. Bitte die Vorschau erneut anfordern.")
+                raise ConfigurationError(lambda: ReaderTexts.tr("The file was changed. Request the preview again."))
             chunks, size = [], 0
             wanted = min(MAX_TEXT, before.st_size) if prefix else before.st_size
             report('reading', 0, wanted)
@@ -134,10 +140,10 @@ def read_document_bytes(path, cancelled, *, online_permission=None, max_bytes=No
                     wanted = size
                     break
                 if not prefix and size > limit:
-                    raise ConfigurationError("Die Datei ist für die Vorschau zu groß.")
+                    raise ConfigurationError(lambda: ReaderTexts.tr("The file is too large for the preview."))
             after = os.fstat(source.fileno())
         if identity(after) != identity(before) or size != wanted:
-            raise ConfigurationError("Die Datei wurde während der Bereitstellung verändert. Bitte erneut auswählen.")
+            raise ConfigurationError(lambda: ReaderTexts.tr("The file was changed while it was provided. Select it again."))
         if online_permission:
             online_permission.request.check(path)
         if cancelled.is_set():
@@ -147,11 +153,11 @@ def read_document_bytes(path, cancelled, *, online_permission=None, max_bytes=No
     except FileNotFoundError:
         if allow_missing:
             raise
-        raise ConfigurationError("Die Datei wurde nicht gefunden. Synology-Drive-Synchronisierung prüfen.") from None
+        raise ConfigurationError(lambda: ReaderTexts.tr("The file was not found. Check the Synology Drive synchronization.")) from None
     except PermissionError:
-        raise ConfigurationError("Keine Berechtigung zum Lesen der Datei. Windows- und Synology-Drive-Zugriff prüfen.") from None
+        raise ConfigurationError(lambda: ReaderTexts.tr("No permission to read the file. Check Windows and Synology Drive access.")) from None
     except OSError:
-        raise ConfigurationError("Die Datei konnte nicht bereitgestellt werden. Prüfen, ob Synology Drive läuft, die NAS erreichbar ist und die Synchronisierung funktioniert.") from None
+        raise ConfigurationError(lambda: ReaderTexts.tr("The file could not be provided. Check that Synology Drive is running, the NAS is reachable and synchronization works.")) from None
 
 
 def office_text(data,extension):
@@ -187,7 +193,7 @@ def read_preview(path, cancelled, *, office_executable="", online_permission=Non
             return image_preview(data, cancelled)
         if extension == ".pdf":
             if not data.startswith(b"%PDF-"):
-                raise ConfigurationError("Die Datei enthält kein gültiges PDF-Dokument.")
+                raise ConfigurationError(lambda: ReaderTexts.tr("The file contains no valid PDF document."))
             return Preview("pdf", data)
         if extension in OFFICE_TYPES:
             if text_ready is not None:
@@ -197,24 +203,24 @@ def read_preview(path, cancelled, *, office_executable="", online_permission=Non
             if executable:
                 return Preview("pdf", convert_pdf(data, extension, executable, cancelled))
             if extension not in {".docx", ".odt"}:
-                raise ConfigurationError("Für die Office-Layoutvorschau LibreOffice unter Einstellungen → Programm und Updates installieren.")
+                raise ConfigurationError(lambda: ReaderTexts.tr("For the Office layout preview, install LibreOffice under Settings → Program and updates."))
         if extension in {".docx", ".odt"}:
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
                 member = archive.getinfo("word/document.xml" if extension == ".docx" else "content.xml")
                 if member.file_size > MAX_TEXT or member.flag_bits & 1:
-                    raise ConfigurationError("Der Dokumenttext ist zu groß oder verschlüsselt.")
+                    raise ConfigurationError(lambda: ReaderTexts.tr("The document text is too large or encrypted."))
                 with archive.open(member) as source:
                     xml = source.read(MAX_TEXT + 1)
                 xml = xml.decode("utf-8-sig")
                 if len(xml) > MAX_TEXT or "<!DOCTYPE" in xml.upper() or "<!ENTITY" in xml.upper():
-                    raise ConfigurationError("Der Dokumenttext kann nicht sicher dargestellt werden.")
+                    raise ConfigurationError(lambda: ReaderTexts.tr("The document text cannot be shown safely."))
                 document = ET.fromstring(xml)
                 paragraphs = ["".join(element.itertext()) for element in document.iter()
                               if element.tag.rsplit("}", 1)[-1] in {"p", "h"}]
                 return Preview("text", "\n\n".join(paragraphs)[:MAX_TEXT],
                                "Textvorschau · Für das vollständige Office-Layout LibreOffice in den Einstellungen installieren.")
     except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, KeyError, ET.ParseError, RuntimeError):
-        raise ConfigurationError("Die Datei kann nicht gelesen werden, ist verschlüsselt oder enthält kein unterstütztes Dokument.") from None
+        raise ConfigurationError(lambda: ReaderTexts.tr("The file cannot be read, is encrypted or contains no supported document.")) from None
 
 
 def image_preview(data, cancelled, *, notice=""):
@@ -223,20 +229,20 @@ def image_preview(data, cancelled, *, notice=""):
     if cancelled.is_set():
         raise UserCancelled()
     if len(data) > MAX_FILE:
-        raise ConfigurationError("Die Bilddatei ist für die Vorschau zu groß.")
+        raise ConfigurationError(lambda: ReaderTexts.tr("The image file is too large for the preview."))
     buffer = QBuffer(); buffer.setData(QByteArray(data)); buffer.open(QIODevice.OpenModeFlag.ReadOnly)
     reader = QImageReader(buffer)
     reader.setAutoTransform(True)
     reader.setAllocationLimit(128)
     size = reader.size()
     if not size.isValid() or size.width() * size.height() > 200_000_000:
-        raise ConfigurationError("Die Bildabmessungen sind ungültig oder überschreiten die sichere Grenze von 200 Megapixeln.")
+        raise ConfigurationError(lambda: ReaderTexts.tr("The image dimensions are invalid or exceed the safe limit of 200 megapixels."))
     if size.width() > 2048 or size.height() > 2048:
         reader.setScaledSize(size.scaled(QSize(2048, 2048), Qt.AspectRatioMode.KeepAspectRatio))
     image = reader.read()
     buffer.close()
     if image.isNull():
-        raise ConfigurationError("Das Bildformat konnte nicht gelesen werden.")
+        raise ConfigurationError(lambda: ReaderTexts.tr("The image format could not be read."))
     if cancelled.is_set():
         raise UserCancelled()
     return Preview("image", image, notice)

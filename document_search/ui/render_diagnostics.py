@@ -39,8 +39,8 @@ def save_visible(view,directory):
   cache_key=tuple(key['key']);image=view.cache.get((*cache_key[:4],-2,-2) if view.whole_page_render else cache_key)
   if image is not None:
    path=directory/f'render-kachel-{index:03}.png'
-   if not image.save(str(path)):raise OSError('Kachelbild konnte nicht gespeichert werden.')
+   if not image.save(str(path)):raise OSError("Tile image could not be saved.")
    paths.append(path)
  path=directory/'render-vorschau.png'
- if not view.viewport().grab().save(str(path)):raise OSError('Vorschaubild konnte nicht gespeichert werden.')
+ if not view.viewport().grab().save(str(path)):raise OSError("Preview image could not be saved.")
  paths.append(path);(directory/'renderdiagnose.json').write_text(json.dumps(snapshot(view),indent=2)+'\n', encoding='utf-8');return paths

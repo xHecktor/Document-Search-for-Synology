@@ -7,6 +7,12 @@ import json
 from ..errors import ApiError, ProtocolError
 from .api import item_list
 from .metadata import filename_capture_date, from_item
+from PySide6.QtCore import QObject
+
+
+class InventoryTexts(QObject):
+    pass
+
 
 PAGE = 5000
 FIELDS = ['gps', 'geocoding_id', 'address']
@@ -50,7 +56,7 @@ class PhotoInventory:
             data = api.request(space, 'Browse.Diff', 'get_version', {}, version=7)
             latest = data.get('diff_version'), data.get('version_time')
             if type(latest[0]) is not int or type(latest[1]) not in (str, int):
-                raise ProtocolError('Synology Photos liefert keinen gültigen Änderungsstand.')
+                raise ProtocolError(lambda: InventoryTexts.tr("Synology Photos returns no valid change state."))
             if prior == latest:
                 with db:
                     self.store_status(db, space, latest)
@@ -98,12 +104,12 @@ class PhotoInventory:
             for row in page:
                 identifier = row.get('id')
                 if type(identifier) is not int or identifier in seen:
-                    raise ProtocolError('Synology Photos liefert doppelte oder ungültige Datei-IDs.')
+                    raise ProtocolError(lambda: InventoryTexts.tr("Synology Photos returns duplicate or invalid file IDs."))
                 seen.add(identifier)
             rows.extend(page)
             if len(page) < PAGE:
                 return rows
-        raise ProtocolError('Synology Photos überschreitet die Grenze des Fotoverzeichnisses.')
+        raise ProtocolError(lambda: InventoryTexts.tr("Synology Photos exceeds the limit of the photo directory."))
 
     @staticmethod
     def changed(api, space, prior):
@@ -114,14 +120,14 @@ class PhotoInventory:
             }, version=7)
             items = page.get('item')
             if not isinstance(items, dict):
-                raise ProtocolError('Synology Photos liefert keine gültigen Dateiänderungen.')
+                raise ProtocolError(lambda: InventoryTexts.tr("Synology Photos returns no valid file changes."))
             for action in ('modify', 'merge', 'move'):
                 changed.update(row['id'] for row in items.get(action, ())
                                if isinstance(row, dict) and type(row.get('id')) is int)
             deleted.update(item for item in items.get('delete', ()) if type(item) is int)
             if not page.get('has_next'):
                 return changed, deleted
-        raise ProtocolError('Synology Photos überschreitet die Grenze der Änderungsseiten.')
+        raise ProtocolError(lambda: InventoryTexts.tr("Synology Photos exceeds the limit of change pages."))
 
     @staticmethod
     def fetch_items(api, space, identifiers):

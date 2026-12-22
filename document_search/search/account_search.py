@@ -14,6 +14,12 @@ from ..diagnostics import ACCOUNT
 from ..errors import SearchError, UserCancelled
 from .counts import CATEGORIES, NativeCounts
 from .models import SearchPage
+from PySide6.QtCore import QObject
+
+
+class AccountSearchTexts(QObject):
+    pass
+
 
 
 def merge_path(hit):
@@ -119,7 +125,7 @@ class AccountSearch:
                     hits.append(scoped)
                     paths.append(path)
         if len(cursor.failed) == len(self.accounts) and not hits and not offset:
-            raise SearchError('Suche für alle beteiligten Konten fehlgeschlagen. Anmeldung in der Kontoliste prüfen.')
+            raise SearchError(lambda: AccountSearchTexts.tr("Search failed for all accounts involved. Check the sign-in in the account list."))
         total = max(offset + len(hits), sum(cursor.totals.values())) if pending else offset
         result = SearchResults(SearchPage(tuple(hits), total, offset, size), tuple(paths), keyword, mode,
                                tuple(cursor.failed.values()))
@@ -132,7 +138,7 @@ class AccountSearch:
                   lambda _account, service: service.indicate(query, cancelled))
                   if not isinstance(result, SearchError)]
         if len(counts) != len(self.accounts):
-            raise SearchError('Für mindestens ein Konto fehlt eine bestätigte Trefferzahl.')
+            raise SearchError(lambda: AccountSearchTexts.tr("A confirmed hit count is missing for at least one account."))
         return NativeCounts(**{name: sum(getattr(result, name) for result in counts) for name in CATEGORIES})
 
     def drive_search(self, query, cancelled, directory, stop=None):

@@ -35,7 +35,7 @@ class ReviewedRead:
 class BrowserObservation:
     def __init__(self, core, origin, cancelled, *, approvals=(), requests=100, seconds=600):
         if type(requests) is not int or not 1 <= requests <= 1000 or type(seconds) is not int or not 1 <= seconds <= 1800:
-            raise ConfigurationError("Beobachtungsbudget ungültig.")
+            raise ConfigurationError("Invalid observation budget.")
         self.core, self.origin, self.cancelled = core, origin, cancelled
         self.maximum, self.deadline = requests, time.monotonic() + seconds
         self.started = time.monotonic()
@@ -44,9 +44,9 @@ class BrowserObservation:
         self.approvals = {}
         for approval in approvals:
             if not isinstance(approval, ReviewedRead) or not isinstance(approval.api, str) or not API_NAME.fullmatch(approval.api) or not isinstance(approval.method, str) or not re.fullmatch(r"[A-Za-z_]{1,40}", approval.method) or not isinstance(approval.evidence, str) or not approval.evidence:
-                raise ConfigurationError("Lesefreigabe ohne belegte Semantik abgewiesen.")
+                raise ConfigurationError("Read permission without proven semantics refused.")
             if approval.items_path and (not approval.identity_field or not re.fullmatch(r"[a-z_]{1,50}", approval.identity_namespace)):
-                raise ConfigurationError("Identitätsvergleich benötigt einen geprüften gemeinsamen Namensraum.")
+                raise ConfigurationError("Identity comparison needs a checked shared namespace.")
             self.approvals[(approval.api, approval.method)] = approval
         self.pending = {}
         self.tokens = {source: set() for source in SOURCES}

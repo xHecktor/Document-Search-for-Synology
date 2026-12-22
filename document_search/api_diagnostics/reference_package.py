@@ -56,7 +56,7 @@ class ReferencePackage:
     def load(cls, path, root):
         path = Path(path)
         if path.stat().st_size > 2 * 1024 * 1024:
-            raise ConfigurationError("Prüfmatrix zu groß (maximal 2 MiB).")
+            raise ConfigurationError("Check matrix too large (at most 2 MiB).")
         try:
             text = path.read_text(encoding="utf-8-sig")
             if path.suffix.lower() == ".csv":
@@ -127,7 +127,7 @@ class ReferencePackage:
             return cls(tuple(cleaned), root)
         except (ValueError, TypeError, KeyError, csv.Error, UnicodeError):
             raise ConfigurationError(
-                "Prüfmatrix ungültig. Erwartet: Liste mit datei, erwartete_metadaten, bytes, sha256 und optional dateisystem_mtime; NAS-Stammordner als /Freigabe/Ordner."
+                "Check matrix invalid. Expected: list with datei, erwartete_metadaten, bytes, sha256 and optionally dateisystem_mtime; NAS root folder as /share/folder."
             ) from None
 
     def path(self, row):
@@ -401,7 +401,7 @@ class ReferenceValidator(FilterValidator):
         )
         if len(self.runner.keyword) > 8192:
             raise ConfigurationError(
-                "Dateinamen-Ausdruck überschreitet das sichere Anfragelimit."
+                "File name expression exceeds the safe request limit."
             )
         context = dict(
             application=self.runner.report["application_version"],

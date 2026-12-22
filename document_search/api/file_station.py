@@ -5,6 +5,12 @@ from pathlib import Path
 from dataclasses import dataclass
 from .client import _data
 from ..errors import ConfigurationError, ProtocolError, SessionExpired, TransportError, UserCancelled
+from PySide6.QtCore import QObject
+
+
+class FileStationTexts(QObject):
+    pass
+
 
 
 class NotFound(ConfigurationError):
@@ -28,7 +34,7 @@ class FileStation:
 
     def parameters(self, api, method, path, **values):
         if not isinstance(path, str) or not path.startswith('/') or any(p in {'.','..'} for p in path.split('/')) or '\x00' in path:
-            raise ConfigurationError('Ungültiger NAS-Dateipfad.')
+            raise ConfigurationError(lambda: FileStationTexts.tr("Invalid NAS file path."))
         self.check()
         return dict(api=api, version='2', method=method, _sid=self.client._session().sid,
                     **{key:json.dumps(value,ensure_ascii=False) for key,value in dict(path=[path],**values).items()})
@@ -49,17 +55,17 @@ class FileStation:
             self.check()
             rows = data.get('files')
             if not isinstance(rows,list) or len(rows) != 1 or not isinstance(rows[0],dict):
-                raise ProtocolError('File Station liefert keine eindeutige Dateiinformation.')
+                raise ProtocolError(lambda: FileStationTexts.tr("File Station returns no unique file information."))
             row = rows[0]
             if row.get('code') == 408:
                 raise NotFound()
             if row.get('code') or row.get('isdir'):
-                raise ConfigurationError('Diese Datei kann nicht geladen werden.')
+                raise ConfigurationError(lambda: FileStationTexts.tr("This file cannot be loaded."))
             additional = row.get('additional',{})
             size = additional.get('size',row.get('size'))
             modified = additional.get('time',{}).get('mtime')
             if type(size) is not int or size < 0 or type(modified) not in (str,int,float):
-                raise ProtocolError('File Station liefert keine gültige Größe oder Änderungszeit.')
+                raise ProtocolError(lambda: FileStationTexts.tr("File Station returns no valid size or modification time."))
             return FileInfo(size,str(modified))
         return self.renewed(read)
 
@@ -76,10 +82,10 @@ class FileStation:
 
     def download(self, path, target, *, max_bytes, cancelled=None, info=None):
         if type(max_bytes) is not int or max_bytes < 1:
-            raise ConfigurationError('Ungültiges Download-Limit.')
+            raise ConfigurationError(lambda: FileStationTexts.tr("Invalid download limit."))
         info = info or self.info(path)
         if info.size > max_bytes:
-            raise ConfigurationError('Die Datei überschreitet das Download-Limit.')
+            raise ConfigurationError(lambda: FileStationTexts.tr("The file exceeds the download limit."))
         target = Path(target)
         partial = target.with_name(target.name+'.part')
         def transfer():
@@ -94,7 +100,7 @@ class FileStation:
                             self.check()
                             count += len(block)
                             if count > max_bytes:
-                                raise ConfigurationError('Die Datei überschreitet das Download-Limit.')
+                                raise ConfigurationError(lambda: FileStationTexts.tr("The file exceeds the download limit."))
                             output.write(block)
                     self.check()
                     if count <= 65536 and not getattr(self.client.transport,'download_has_filename',False):
@@ -105,14 +111,14 @@ class FileStation:
                         if isinstance(payload,dict) and payload.get('success') is False:
                             _data(payload)
                     if count != info.size:
-                        raise ProtocolError('Die Datei wurde nicht vollständig geliefert oder während des Ladens geändert.')
+                        raise ProtocolError(lambda: FileStationTexts.tr("The file was not delivered completely or changed while loading."))
                     os.replace(partial,target)
                     return target
                 except TransportError as error:
                     if error.status != 502:
                         raise
                     if attempt:
-                        raise TransportError('DSM konnte die Datei gerade nicht liefern.',status=502) from None
+                        raise TransportError(lambda: FileStationTexts.tr("DSM could not deliver the file right now."),status=502) from None
                 finally:
                     if created:
                         partial.unlink(missing_ok=True)

@@ -343,7 +343,7 @@ def main():
     try:
         config = store.load() if not args.demo or args.restore_language_session or args.sprachneustart_probe else Config()
     except SearchError as exc:
-        config, error = Config(), str(exc)
+        config, error = Config(), exc
     diagnostics.configure(store.path.parent / "logs", config.diagnostic_logging)
     language = resolve_language(config.ui_language) if args.sprachneustart_probe else application_language(config.ui_language)
     install_translations(app, language)
@@ -411,8 +411,9 @@ def main():
             auto_check_tools=not args.demo and not args.startmessung,
             check_session_on_start=not args.demo and not args.setup_extras and not args.startmessung,
         )
-        if error:
-            window.status.setText(error)
+        if error is not None:
+            window.status.setText(str(error))
+            window.status.show()
         if language_session is not None:
             session_restore.restore(window, language_session)
         window.show()

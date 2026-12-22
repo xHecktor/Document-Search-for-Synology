@@ -220,9 +220,9 @@ class MissingMappingHintTests(unittest.TestCase):
             with self.subTest(share=share), self.assertRaises(ConfigurationError) as caught:
                 PathResolver([], exists=lambda p: False).validated(f'/{share}/Synthetisch/bild.jpg')
             text = str(caught.exception)
-            self.assertIn(f'Freigabe „{share}“', text)
-            self.assertIn('lokale Zuordnung', text)
-            self.assertIn('Einstellungen → Speicherorte', text)
+            self.assertIn(f'share “{share}”', text)
+            self.assertIn('local mapping', text)
+            self.assertIn('Settings → Storage locations', text)
             self.assertNotIn('Synology-Drive', text)
             self.assertNotIn('bild.jpg', text)
 

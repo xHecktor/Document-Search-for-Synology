@@ -7,6 +7,12 @@ from ..drive.metadata import ONLINE_ATTRIBUTES
 from .cache import decode_image
 from .windows import shell_thumbnail
 from ..observations import count
+from PySide6.QtCore import QObject
+
+
+class SourceTexts(QObject):
+    pass
+
 
 
 def local_thumbnail(service,hit,path,cancelled):
@@ -50,7 +56,7 @@ def load_thumbnail(service,hit,path,stage,cancelled):
         return None
     if hit.source=='drive':
         if not hit.doc_id.startswith('drive:'):
-            raise ConfigurationError('Ungültige Drive-Dateikennung.')
+            raise ConfigurationError(lambda: SourceTexts.tr("Invalid Drive file ID."))
         count('drive_get_thumbnail')
         raw=service.drive_api(cancelled).thumbnail(hit.doc_id[6:])
     else:

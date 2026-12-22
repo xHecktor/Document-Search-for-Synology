@@ -7,6 +7,12 @@ import re
 from threading import Lock
 
 from ..errors import ConfigurationError, UserCancelled
+from PySide6.QtCore import QObject
+
+
+class BrowserProfilesTexts(QObject):
+    pass
+
 
 BROWSER_NAMES = {'chrome': 'Google Chrome', 'edge': 'Microsoft Edge', 'firefox': 'Mozilla Firefox'}
 EXECUTABLES = {'chrome.exe': 'chrome', 'msedge.exe': 'edge', 'firefox.exe': 'firefox'}
@@ -127,7 +133,7 @@ def launch_browser(plan, cancelled):
             marker = directory / '.sds-profile'
             if not marker.is_file():
                 if directory.exists():
-                    raise ConfigurationError('Der Zielordner des Browserprofils ist bereits belegt.')
+                    raise ConfigurationError(lambda: BrowserProfilesTexts.tr("The destination folder of the browser profile is already in use."))
                 directory.parent.mkdir(parents=True, exist_ok=True)
                 if plan.create:
                     import subprocess
@@ -135,7 +141,7 @@ def launch_browser(plan, cancelled):
                     result = console_process.run(plan.create, purpose='browser_profile', timeout=30,
                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     if result.returncode or not directory.is_dir():
-                        raise ConfigurationError('Firefox konnte das Profil für dieses Konto nicht anlegen.')
+                        raise ConfigurationError(lambda: BrowserProfilesTexts.tr("Firefox could not create the profile for this account."))
                 else:
                     directory.mkdir()
                 marker.touch()
@@ -149,7 +155,7 @@ def delete_profiles(root, account):
     from ..data_migration import local_path
 
     if not re.fullmatch('[0-9a-f]{64}', account):
-        raise ConfigurationError('Ungültige Zuordnung für das Browserprofil.')
+        raise ConfigurationError(lambda: BrowserProfilesTexts.tr("Invalid mapping for the browser profile."))
     for kind in BROWSER_NAMES:
         directory = local_path(Path(root) / account / kind)
         if (directory / '.sds-profile').is_file():

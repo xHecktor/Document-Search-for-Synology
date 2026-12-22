@@ -160,7 +160,7 @@ class SearchActions:
             text = SearchActionsTexts.tr("Open the log folder using the path shown.")
         if kind=='fetch':self.observe_connection_error(text)
         self.controls.status.setText(text)
-        if kind == 'fetch' and '(Code 1600)' in text:
+        if kind == 'fetch' and '(code 1600)' in str(text).casefold():
             # Teil N4: vorübergehender Fehler der Universal Search (Wissenssammlung).
             self.controls.status.setText(SearchActionsTexts.tr("Universal Search reported error 1600. Loaded results are retained; “Retry” repeats the request from the same position."))
         if kind in {'office_probe', 'office_install'} and self.dialogs.settings_dialog:

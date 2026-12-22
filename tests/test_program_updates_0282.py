@@ -86,7 +86,7 @@ class ReleaseSafetyTests(unittest.TestCase):
 
     def test_changed_offered_version_is_not_silently_replaced(self):
         with tempfile.TemporaryDirectory() as directory,patch.object(updates,'_open') as request:
-            with self.assertRaisesRegex(SearchError,'geändert'):
+            with self.assertRaisesRegex(SearchError,'changed'):
                 updates.download(threading.Event(),directory,expected_version='8.0.0')
             request.assert_not_called()
             self.assertEqual(list(Path(directory).iterdir()),[])

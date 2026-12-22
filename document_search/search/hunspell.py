@@ -195,7 +195,7 @@ def native_paths(affix, dictionary, *, copy_folder=None):
         try:
             copies.append(text.encode('mbcs', 'strict'))
         except (UnicodeEncodeError, LookupError):
-            raise OSError('Kein Pfad ohne Sonderzeichen für Hunspell verfügbar') from None
+            raise OSError("No path without special characters available for Hunspell") from None
     return tuple(copies)
 
 
@@ -208,14 +208,14 @@ class Speller:
         self.handle = None
         self.lib = library()
         if self.lib is None:
-            raise OSError('libhunspell fehlt')
+            raise OSError("libhunspell missing")
         for path in (affix, dictionary):
             if not Path(path).is_file():
-                raise OSError(f'{Path(path).name} fehlt')
+                raise OSError(f'{Path(path).name} missing')
         paths = native_paths(affix, dictionary, copy_folder=copy_folder)
         handle = self.lib.Hunspell_create(*paths)
         if not handle:
-            raise OSError('Hunspell konnte das Wörterbuch nicht laden')
+            raise OSError("Hunspell could not load the dictionary")
         self.handle = handle
         self.encoding = codec(self.lib.Hunspell_get_dic_encoding(handle))
 

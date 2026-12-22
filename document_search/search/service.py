@@ -27,6 +27,12 @@ from ..errors import (
 from .models import SearchHit, SearchPage
 from ..diagnostics import event
 from .route_diagnostics import summarized_routes
+from PySide6.QtCore import QObject
+
+
+class ServiceTexts(QObject):
+    pass
+
 
 
 @dataclass(frozen=True)
@@ -177,7 +183,7 @@ class DocumentService:
 
     def own_hit(self, hit):
         if hit.account_id and hit.account_id != self.account_id:
-            raise ConfigurationError('Die Datei gehört zu einem anderen NAS-Konto.')
+            raise ConfigurationError(lambda: ServiceTexts.tr("The file belongs to another NAS account."))
         if hit.account_id or not self.account_id:
             return hit
         return replace(hit, account_id=self.account_id, account_username=self.config.username)
@@ -192,7 +198,7 @@ class DocumentService:
             route = self.resolver.best_readable(hit.share_path, allow_smb=hit.source != 'drive')
             if route is not None:
                 return route
-        raise ConfigurationError('Kein Windows-Zugriff für das Trefferkonto verfügbar.')
+        raise ConfigurationError(lambda: ServiceTexts.tr("No Windows access available for the hit's account."))
 
     def vault(self):
         self.config.require_connection()
@@ -564,17 +570,17 @@ class DocumentService:
     def remote_file(self, hit, cancelled, *, max_bytes=None, make_space=False):
         self.own_hit(hit)
         if hit.is_dir or not hit.readable:
-            raise ConfigurationError('Dieser Treffer kann nicht als Datei geladen werden.')
+            raise ConfigurationError(lambda: ServiceTexts.tr("This hit cannot be loaded as a file."))
         from ..preview.policy import MAX_DOWNLOAD_BYTES
         limit = MAX_DOWNLOAD_BYTES
         if max_bytes is not None:
             limit = min(limit, max_bytes)
         if hit.source == 'drive':
             if not hit.doc_id.startswith('drive:'):
-                raise ConfigurationError('Ungültige Drive-Dateikennung.')
+                raise ConfigurationError(lambda: ServiceTexts.tr("Invalid Drive file ID."))
             size, modified, identity = hit.size, hit.modified, hit.doc_id
             if size is not None and size > limit:
-                raise ConfigurationError('Die Datei überschreitet das Download-Limit.')
+                raise ConfigurationError(lambda: ServiceTexts.tr("The file exceeds the download limit."))
             def loader(target):
                 api = self.drive_api(cancelled)
                 return api.download(hit.doc_id[6:],target,max_bytes=limit,expected_size=size)
@@ -583,7 +589,7 @@ class DocumentService:
             info = api.info(hit.share_path)
             size, modified, identity = info.size, info.modified, hit.file_identity
             if size is not None and size > limit:
-                raise ConfigurationError('Die Datei überschreitet das Download-Limit.')
+                raise ConfigurationError(lambda: ServiceTexts.tr("The file exceeds the download limit."))
             loader = lambda target: api.download(hit.share_path,target,max_bytes=limit,info=info)
         store = self.storage()
         from ..transfers import measure_speed
@@ -591,7 +597,7 @@ class DocumentService:
             if size is not None:
                 import shutil
                 if shutil.disk_usage(store.root).free < size:
-                    raise ConfigurationError('Nicht genügend freier Speicherplatz im Zwischenspeicher.')
+                    raise ConfigurationError(lambda: ServiceTexts.tr("Not enough free space in the cache."))
             with measure_speed(self.transfer_manager, 'nas'):
                 return loader(target)
         options = {'make_space': True} if make_space else {}
@@ -645,7 +651,7 @@ class DocumentService:
         Metadata-only route/preview/thumbnail paths never call this method.
         """
         if not hit.readable or hit.is_dir:
-            raise ConfigurationError('Eine lesbare Datei auswählen.')
+            raise ConfigurationError(lambda: ServiceTexts.tr("Choose a readable file."))
         if cancelled.is_set():
             raise UserCancelled()
         route = self.route(hit, cancelled)
@@ -660,7 +666,7 @@ class DocumentService:
             resolved = None
         access = storage_route(resolved)
         if expected_access is not None and access != 'local' and access != expected_access:
-            raise ConfigurationError('Der Zugriffsweg hat sich geändert. Datei erneut anfordern.')
+            raise ConfigurationError(lambda: ServiceTexts.tr("The access route has changed. Request the file again."))
         if resolved and (resolved.content_available or not resolved.is_local
                          or provider and resolved.availability == Availability.ONLINE):
             if max_bytes is not None and access != 'local':
@@ -670,9 +676,9 @@ class DocumentService:
                     try:
                         size = os.stat(resolved.path).st_size
                     except FileNotFoundError:
-                        raise ConfigurationError('Die Datei ist nicht mehr vorhanden.') from None
+                        raise ConfigurationError(lambda: ServiceTexts.tr("The file no longer exists.")) from None
                 if size > max_bytes:
-                    raise ConfigurationError('Die Dateigröße hat sich geändert. Datei erneut anfordern.')
+                    raise ConfigurationError(lambda: ServiceTexts.tr("The file size has changed. Request the file again."))
             return resolved
         options = {} if max_bytes is None else {'max_bytes': max_bytes}
         if make_space:
@@ -914,7 +920,7 @@ class DocumentService:
     def open(self, hit: SearchHit, *, containing_folder=False, expected_access=None, max_bytes=None):
         self.own_hit(hit)
         if not hit.readable:
-            raise ConfigurationError('DSM hat diesen Treffer als nicht lesbar markiert.')
+            raise ConfigurationError(lambda: ServiceTexts.tr("DSM marked this hit as not readable."))
         if hit.is_dir or containing_folder:
             # Revealing an existing folder is not permission to fetch file data.
             return self.resolver.open(hit.share_path,
@@ -931,7 +937,7 @@ class DocumentService:
         paths = []
         for hit in hits:
             if not hit.readable:
-                raise ConfigurationError("DSM hat diesen Treffer als nicht lesbar markiert.")
+                raise ConfigurationError(lambda: ServiceTexts.tr("DSM marked this hit as not readable."))
             resolved = self.route(hit)
             if resolved is None or resolved.availability != Availability.CACHED:
                 resolved, _ = self.resolver.validated(hit.share_path)
@@ -958,7 +964,7 @@ class DocumentService:
 
     def require_write_folder(self, path, cancelled):
         if self.folder_access(path, cancelled).get('writable') is not True:
-            raise ConfigurationError('Das Trefferkonto hat kein bestätigtes Schreibrecht im Zielordner.')
+            raise ConfigurationError(lambda: ServiceTexts.tr("The hit's account has no confirmed write permission in the destination folder."))
 
     def indexed_folders(self, cancelled):
         return self._metadata("indexed_folders", cancelled)
@@ -993,7 +999,7 @@ class DocumentService:
 
         if hit.is_dir or not hit.readable:
             raise ConfigurationError(
-                "Für Ordner oder nicht lesbare Treffer ist keine Vorschau verfügbar."
+                lambda: ServiceTexts.tr("No preview is available for folders or unreadable hits.")
             )
         try:
             resolved, _ = self.resolver.validated(hit.share_path)
@@ -1085,7 +1091,7 @@ class DocumentService:
         except OSError:
             if not resolved.is_local:
                 return Preview('message', large_notice(None), online=True, requires_download=True, transfer_route='smb')
-            raise ConfigurationError('Die Datei konnte über den gewählten Zugriffsweg nicht gelesen werden.') from None
+            raise ConfigurationError(lambda: ServiceTexts.tr("The file could not be read through the chosen access route.")) from None
         if not prefix and (limit == 0 or size > limit):
             return Preview('message', large_notice(size), online=True, requires_download=True, size=size,
                            transfer_route=None if resolved.is_local else 'smb')
@@ -1107,7 +1113,7 @@ class DocumentService:
         key = (session, hit.file_identity)
         with self._thumbnail_lock:
             if key in self._thumbnail_failures:
-                raise ConfigurationError("Für diese Datei ist keine NAS-Miniaturansicht verfügbar.")
+                raise ConfigurationError(lambda: ServiceTexts.tr("No NAS thumbnail is available for this file."))
             try:
                 raw = self.client(session).thumbnail(hit)
                 return image_preview(raw, cancelled, notice="Bildvorschau vom NAS · Originaldatei wird nicht heruntergeladen.")
@@ -1129,15 +1135,15 @@ class DocumentService:
         if cancelled.is_set():
             raise UserCancelled()
         if hit.is_dir or not hit.readable:
-            raise ConfigurationError("Für diesen Treffer ist keine vollständige Vorschau verfügbar.")
+            raise ConfigurationError(lambda: ServiceTexts.tr("No full preview is available for this hit."))
         limit = preview_acquisition_limit(hit.name)
         resolved, mapping = self.resolver.validated(hit.share_path)
         if not resolved.is_local:
-            raise ConfigurationError("Die vollständige Online-Vorschau benötigt eine gültige Windows-Zuordnung zu Synology Drive.")
+            raise ConfigurationError(lambda: ServiceTexts.tr("The full online preview needs a valid Windows mapping to Synology Drive."))
         preview_acquisition_limit(resolved.path)
         request = PreviewRequest.capture(resolved.path, mapping.windows_root)
         if request.size > limit:
-            raise ConfigurationError("Die Datei überschreitet die technische Vorschau-Obergrenze.")
+            raise ConfigurationError(lambda: ServiceTexts.tr("The file exceeds the technical preview limit."))
         if cancelled.is_set():
             raise UserCancelled()
         return request
@@ -1149,13 +1155,13 @@ class DocumentService:
         # Recheck the mapping, file identity and size after the confirmation.
         # A status change from online to local is harmless, a changed file is not.
         if self.prepare_full_preview(hit, cancelled) != request:
-            raise ConfigurationError("Die Datei oder Pfadzuordnung wurde verändert. Bitte die Vorschau neu anfordern.")
+            raise ConfigurationError(lambda: ServiceTexts.tr("The file or path mapping was changed. Request the preview again."))
         return load_preview(request, cancelled, office_executable=self.config.office_executable, max_bytes=preview_acquisition_limit(hit.name))
 
     def highlight(self, hit, keyword, offset, cancelled):
         if not hit.readable or hit.is_dir or not hit.nas_path or not hit.doc_id:
             raise ConfigurationError(
-                "Für diesen Treffer liefert DSM keine abrufbare Fundstellenkennung."
+                lambda: ServiceTexts.tr("DSM returns no retrievable match location ID for this hit.")
             )
         if cancelled.is_set():
             raise UserCancelled()

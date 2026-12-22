@@ -19,4 +19,4 @@ class RequestTests(unittest.TestCase):
         self.assertIs(caught.exception,error)
     def test_an_unconnected_request_fails_explicitly(self):
         port=Port()
-        with self.assertRaisesRegex(RuntimeError,'Unverbundener Signalweg'):invoke(port.requested)
+        with self.assertRaisesRegex(RuntimeError,'Unconnected signal path'):invoke(port.requested)

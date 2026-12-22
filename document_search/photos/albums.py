@@ -7,6 +7,12 @@ from time import monotonic
 from .. import diagnostics
 from ..errors import ApiError, ProtocolError, SearchError, UserCancelled
 from .api import PERSONAL, SHARED, item_list
+from PySide6.QtCore import QObject
+
+
+class AlbumsTexts(QObject):
+    pass
+
 
 PAGE = 5000
 
@@ -18,7 +24,7 @@ def album_pages(api, suffix, method, version, **parameters):
         yield from rows
         if len(rows) < PAGE:
             return
-    raise ProtocolError('Synology Photos überschreitet das Limit der Albumseiten.')
+    raise ProtocolError(lambda: AlbumsTexts.tr("Synology Photos exceeds the limit of album pages."))
 
 
 class AlbumIndex:

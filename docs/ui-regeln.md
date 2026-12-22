@@ -60,6 +60,13 @@ Auftrag gelöscht oder ein Baustein fehlt; dann „Fehlende Bausteine“).
 - `tests/test_translation_guard.py` prüft die Aufrufform und erfasst unübersetzte
   Literale in UI-Aufrufen. Nach dem Umstellen eines Bereichs senkt
   `python -m tests.test_translation_guard --update` die zugehörigen Zahlen.
+  Eine zweite Zählung (`tests/translation_guard_german_baseline.json`) erfasst deutsche Literale
+  in Argumenten von `raise` und in allen Zeichenketten der Berichtsmodule (`GERMAN_MODULES`).
+- Fehlertexte, die Nutzer sehen, werden erst beim Anzeigen übersetzt:
+  `ConfigurationError(lambda: XTexts.tr("English text."))`, mit Platzhaltern
+  `ConfigurationError(deferred(lambda: XTexts.tr("Setting %1 …"), key))` aus `errors.py`;
+  die Werte werden beim Auslösen festgehalten, `#:` davor benennt jeden Platzhalter.
+  Interne Ausnahmen und Entwicklerwerkzeuge schreiben nur Englisch.
   `tests/test_i18n.py` prüft den deutschen Katalog gegen die Qt-Extraktion.
 
 ## Vorlagen

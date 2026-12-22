@@ -2,7 +2,13 @@
 
 import re
 
+from PySide6.QtCore import QObject
+
 from .expression import MAX_REQUEST, Diagnostic, ExpressionError, Group, Phrase, Word, parse_expression
+
+
+class QueryTexts(QObject):
+    pass
 
 
 def literal(value, *, phrase=False):
@@ -40,7 +46,7 @@ def compile_expression(expression, *, preserve_groups=False):
     root = expression.require_valid().root
     result = _compile(root, preserve_groups) if root is not None else ''
     if len(result) > MAX_REQUEST:
-        raise ExpressionError(Diagnostic('request_limit', 'Die Suchbedingung ist zu umfangreich', root.span))
+        raise ExpressionError(Diagnostic('request_limit', lambda: QueryTexts.tr("The search condition is too extensive"), root.span))
     return result
 
 

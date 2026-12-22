@@ -2,7 +2,7 @@
 from PySide6.QtCore import QObject, QEvent
 from PySide6.QtGui import QWindow
 from PySide6.QtWidgets import QApplication
-from shiboken6 import isValid, getCppPointer
+from shiboken6 import isValid
 
 
 def application_filters(app=None):
@@ -25,7 +25,6 @@ class WindowInput(QObject):
         super().__init__(parent)
         self.callback = callback
         self.window = window
-        self.handles = set()
         self.stopped = False
         self.app = QApplication.instance()
         application_filters(self.app)
@@ -41,13 +40,9 @@ class WindowInput(QObject):
             if not isValid(widget): continue
             if self.window is not None and widget is not self.window and not self.window.isAncestorOf(widget):continue
             handle = widget.windowHandle()
-            identity = getCppPointer(handle)[0] if handle is not None else None
-            if handle is not None and identity not in self.handles:
-                self.handles.add(identity)
+            if handle is not None:
+                # Qt keeps a single registration when the same filter is installed again.
                 handle.installEventFilter(self)
-                # Qt owns the native handle. Retaining its Python wrapper here
-                # extends it into QApplication teardown and can reenter deletion.
-                handle.destroyed.connect(lambda _=None, key=identity: self.handles.discard(key))
 
     def eventFilter(self, watched, event):
         if watched is self.window:
@@ -69,4 +64,3 @@ class WindowInput(QObject):
         if self.window is not None and isValid(self.window): self.window.removeEventFilter(self)
         for handle in self.app.allWindows():
             if isValid(handle): handle.removeEventFilter(self)
-        self.handles.clear()
