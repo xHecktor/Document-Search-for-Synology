@@ -256,9 +256,9 @@ class FrameTests(unittest.TestCase):
         try:
             with search_load.request("Seite", running):
                 pass
-            with _region(REGION):
+            with i18n.using_region("en_US"):
                 with isolated():
-                    self.assertEqual(QLocale().toString(1.02, "f", 2), "1.02")
+                    self.assertEqual(QLocale().toString(1.02, "f", 2), "1,02")
                     self.assertIsNot(search_load.current(), running)
                     with search_load.request("Seite"):
                         pass
@@ -268,7 +268,7 @@ class FrameTests(unittest.TestCase):
                         pass
                     self.assertIs(search_load.current(), snapshot)
                     self.assertFalse(running.closed)
-                self.assertEqual(QLocale().toString(1.02, "f", 2), "1,02")
+                self.assertEqual(QLocale().toString(1.02, "f", 2), "1.02")
             outside = Task(-92, "synthetic_check", lambda cancelled: None)
             self.assertEqual([task.identifier for task in announced], [-92])
             self.assertEqual((inside.observed, outside.observed), (False, True))

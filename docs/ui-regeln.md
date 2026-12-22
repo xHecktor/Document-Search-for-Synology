@@ -57,6 +57,9 @@ Auftrag gelöscht oder ein Baustein fehlt; dann „Fehlende Bausteine“).
   und die Sprachen der Dokumente werden unabhängig davon gewählt.
   Datumsfelder kommen aus `ui/date_input.py` (Reihenfolge und Trennzeichen der Region,
   Platzhalterbuchstaben der Oberflächensprache, ISO-Datum immer angenommen).
+  Datumswerte, Uhrzeiten, Zahlen und Größen werden für die Anzeige ausschließlich
+  über `document_search/formatting.py` formatiert. Gespeicherte Werte, Protokolle,
+  Exporte, Suchanfragen und Sortierschlüssel behalten ihre Datenformate.
 - `tests/test_translation_guard.py` prüft die Aufrufform und erfasst unübersetzte
   Literale in UI-Aufrufen. Nach dem Umstellen eines Bereichs senkt
   `python -m tests.test_translation_guard --update` die zugehörigen Zahlen.
