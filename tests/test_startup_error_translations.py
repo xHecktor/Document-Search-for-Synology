@@ -90,3 +90,4 @@ class StartupErrorTranslationTests(unittest.TestCase):
         window.status.setText.assert_called_once_with(
             "Die lokale Einstellungsdatei kann nicht gelesen werden."
         )
+        window.status.show.assert_called_once_with()
