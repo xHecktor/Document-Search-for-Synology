@@ -48,6 +48,11 @@ def text_encoding(data, *, truncated=False):
     return None
 
 
+def text_prefix_notice(total):
+    return (ReaderTexts.tr("Start of the file (%1 MB of %2)").replace("%2", file_size(total))
+            .replace("%1", number(MAX_TEXT // 1_000_000)))
+
+
 def text_prefix_preview(data, total, path):
     extension = Path(path).suffix.casefold()
     truncated = len(data) < total
@@ -73,8 +78,7 @@ def text_prefix_preview(data, total, path):
         if extension in TEXT_TYPES:
             raise ConfigurationError(lambda: ReaderTexts.tr("The file contains binary data and cannot be shown as text."))
         return Preview('message', 'Keine Vorschau für diesen Dateityp')
-    notice = (ReaderTexts.tr("Start of the file (%1 MB of %2)").replace("%2", file_size(total))
-              .replace("%1", number(MAX_TEXT // 1_000_000)) if truncated else "")
+    notice = text_prefix_notice(total) if truncated else ""
     if extension in {'.csv', '.tsv'}:
         from .tabular import parse_table
         return Preview('table', parse_table(data, delimiter='\t' if extension == '.tsv' else None), notice)

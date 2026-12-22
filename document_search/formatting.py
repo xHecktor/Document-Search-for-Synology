@@ -39,9 +39,12 @@ def _whole_digits(whole, region, grouping):
     return whole.translate(digits)
 
 
-def number(value, decimals=0, *, grouping=True, trim=False):
-    """Render a number with half-up rounding; None keeps the available decimal places."""
-    region = number_region()
+def number(value, decimals=0, *, grouping=True, trim=False, locale=None):
+    """Render with half-up rounding. None keeps the available decimal places.
+
+    A widget may supply its own locale. Other displays use the system region.
+    """
+    region = number_region() if locale is None else locale
     if type(value) is int and decimals in (0, None) and grouping and -(2**63) <= value < 2**63:
         return region.toString(value)
 

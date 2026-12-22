@@ -51,7 +51,7 @@ class CompactNumber(DecimalField):
                     editor.setCursorPosition(cursor)
 
     def textFromValue(self, value):
-        return number(value, self.decimals(), grouping=False, trim=True)
+        return number(value, self.decimals(), grouping=False, trim=True, locale=self.locale())
 
     def _decimal_input(self, text):
         # A dot or comma in a condition is always a decimal point.

@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QApplication,QToolTip
 from PySide6.QtTest import QTest
 from tests import test_ui as fixture
 from tests.test_client import hit,page
+from document_search.i18n import using_region
 
 
 class FollowupUiTests(unittest.TestCase):
@@ -52,6 +53,7 @@ class FollowupUiTests(unittest.TestCase):
         QToolTip.hideText()
 
     def test_preview_metadata_and_title_do_not_expose_long_hover(self):
+        self.enterContext(using_region("de_DE"))
         from document_search.search.models import SearchHit
         pane=self.window.preview;self.window.preview_button.setChecked(True)
         hit=SearchHit('Synthetisch '+('Beispiel '*80)+'.pdf','/Synthetisch/Beispiel.pdf','',False,size=1024)
@@ -66,6 +68,7 @@ class FollowupUiTests(unittest.TestCase):
                 self.assertFalse(QToolTip.isVisible())
 
     def test_late_dynamic_tooltips_are_blocked_but_exact_bytes_remain_visible(self):
+        self.enterContext(using_region("de_DE"))
         from document_search.search.models import SearchHit
         w=self.window;w.preview_button.setChecked(False)
         w.model.append_rows([(SearchHit('Beispiel.pdf','/Synthetisch/Beispiel.pdf','',False,size=1024),None)])

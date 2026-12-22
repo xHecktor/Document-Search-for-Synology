@@ -300,7 +300,7 @@ def history_case(runner, root):
 
 def text_preview_case(runner, root):
     from .config.settings import Config
-    from .preview.reader import MAX_TEXT
+    from .preview.reader import MAX_TEXT, text_prefix_notice
     from .search.service import DocumentService
 
     path = root / 'Synthetischer Text ohne Endung'
@@ -312,7 +312,7 @@ def text_preview_case(runner, root):
         route = ResolvedPath(str(path), local, Availability.LOCAL if local else Availability.REMOTE)
         service.resolver = SimpleNamespace(validated=lambda _: (route, None))
         preview = service.preview(hit, Event())
-        if preview.kind != 'text' or len(preview.content) != MAX_TEXT or 'Anfang der Datei' not in preview.notice:
+        if preview.kind != 'text' or len(preview.content) != MAX_TEXT or preview.notice != text_prefix_notice(hit.size):
             raise AssertionError('Der Dateianfang fehlt in der lokalen oder SMB-Vorschau.')
         data['lokal' if local else 'smb'] = preview.notice
     path.write_bytes(b'\0' + b'Binaer')

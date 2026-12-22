@@ -5,6 +5,7 @@ import threading
 import unittest
 from PySide6.QtCore import QPoint, QTimer
 from PySide6.QtWidgets import QApplication, QLabel, QScrollArea
+from document_search.i18n import using_region
 from document_search.drive.api import DriveResult
 from document_search.search.counts import NativeCounts
 from document_search.search.count_presentation import CountPresentation
@@ -110,6 +111,7 @@ class ResultStatusUiTests(unittest.TestCase):
         self.assertIn('expired',w.account_controls.button.toolTip())
         self.assertGreater(pos(w.account_controls.button),pos(w.transfers.button))
     def test_progress_visibility_and_total_text_keep_footer_layout(self):
+        self.enterContext(using_region("de_DE"))
         from PySide6.QtCore import QEvent, QObject
         from PySide6.QtWidgets import QVBoxLayout, QWidget
         from document_search.search.count_presentation import CountPresentation

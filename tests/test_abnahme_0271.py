@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt, QBuffer, QIODevice, QItemSelectionModel
 from PySide6.QtGui import QImage, QColor
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QSignalSpy
+from document_search.i18n import using_region
 from document_search.preview.reader import image_preview
 from document_search.errors import ConfigurationError
 from document_search.search.models import SearchHit
@@ -150,6 +151,7 @@ class AcceptanceUiTests(unittest.TestCase):
         menu.deleteLater()
 
     def test_name_status_and_header_no_long_tooltips_but_bytes_remain(self):
+        self.enterContext(using_region("de_DE"))
         w=self.window;hit=SearchHit('Beispiel.pdf','/Beispiele/Beispiel.pdf','',False,size=1024)
         w.model.append_rows([(hit,ResolvedPath(r'X:\Beispiel.pdf',True))])
         for col in (0,1,2,6):self.assertIsNone(w.model.index(0,col).data(Qt.ItemDataRole.ToolTipRole))
@@ -189,6 +191,7 @@ class AcceptanceUiTests(unittest.TestCase):
                 dialog.close();dialog.deleteLater()
 
     def test_headers_and_tooltip_hover_at_four_font_scales(self):
+        self.enterContext(using_region("de_DE"))
         from PySide6.QtCore import QEvent,QPoint
         from PySide6.QtGui import QHelpEvent,QFont
         from PySide6.QtWidgets import QToolTip

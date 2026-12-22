@@ -11,8 +11,6 @@ class RelatedFlowTexts(QObject):
     pass
 
 
-from ...formatting import number
-
 if TYPE_CHECKING:
     from ...search.expansion import SearchVariant
     from ...search.service import SearchResults
@@ -28,6 +26,7 @@ from .search_name_spellings import NameSpellings
 from .search_content_spellings import ContentSpellings
 from .tasks import TaskBus
 from .state import SearchProgress
+from ...formatting import number
 from ...search.nas_query import NasQuery
 from ...search.expansion import variant_counts, variant_language_labels
 

@@ -15,6 +15,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
+from document_search.i18n import using_region
 from document_search.api.client import DsmClient, Session
 from document_search.config.settings import Config, SettingsStore
 from document_search.drive.paths import PathMapping, PathResolver
@@ -146,6 +147,7 @@ class UiTests(unittest.TestCase):
         )
 
     def test_search_populates_unicode_table_and_total_from_worker_thread(self):
+        self.enterContext(using_region("de_DE"))
         payload = hit()
         payload.update(
             SYNOMDExtension="pdf",
@@ -300,6 +302,7 @@ class UiTests(unittest.TestCase):
         self.assertIn("Loading incomplete", self.window.total.text())
 
     def test_raw_total_is_preserved_and_reported_end_is_distinct_from_full_cache(self):
+        self.enterContext(using_region("de_DE"))
         total = 5267
         self.transport.responses = [page([hit("First.pdf"), hit("Second.pdf")], total)]
         self.transport.responses += [
