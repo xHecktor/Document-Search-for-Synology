@@ -9,11 +9,13 @@ from document_search.search.expression import (
     Function, Group, interface_operators, operator_names, parse_expression, word_operator,
 )
 from document_search.search.nas_query import NasQuery
+from document_search.search.result_filters import ResultFilters
 from document_search.search.native_time import native_request
 from document_search.ui.search_bar import SearchInput
 from document_search.ui.search_formula import typed_items
 from document_search.ui.search_help import rows
 from document_search.ui.search_operator_hint import completion_at, operator_hint_at
+from tests import test_ui
 
 
 def tree_shape(node):
@@ -91,6 +93,42 @@ class OperatorLanguageTests(unittest.TestCase):
                 self.assertEqual(parse_expression('a OR(b; c)').root.form, 'implicit')
                 self.assertEqual(parse_expression('NICHT(b)', legacy=True).root.form, 'prefix')
                 self.assertEqual(parse_expression('NOT(b)', native=True).root.form, 'prefix')
+
+
+class StoredOperatorLanguageTests(unittest.TestCase):
+    setUpClass = classmethod(test_ui.UiTests.setUpClass.__func__)
+    setUp = test_ui.UiTests.setUp
+    tearDown = test_ui.UiTests.tearDown
+    wait = test_ui.UiTests.wait
+
+    def test_saved_search_and_history_restore_the_mixed_input_in_either_language(self):
+        window = self.window
+        field = window.search_input
+        controller = window.query_bar_part
+        text = 'ODER(a;  NOT(b)) UND c'
+        with using_language(self.app, 'de'):
+            field.setText(text)
+            query = window.prepared_query()
+            self.assertEqual(query.text, text)
+            window.saved_store.save_query('synthetic', query, ResultFilters())
+            window.search_history.add_query(query, ResultFilters())
+
+        keyword = native_request(text, query.keyword)
+        for language, formula in (('en', 'OR(a; NOT(b)) · c'), ('de', 'ODER(a; NICHT(b)) · c')):
+            with self.subTest(language=language), using_language(self.app, language):
+                saved = window.saved_store.documents()['synthetic']
+                history = window.search_history.entries()[0]
+                for entry, load in ((saved, controller.load_saved_search),
+                                    (history, controller.load_history_entry)):
+                    self.assertEqual(entry['nas_query']['text'], text)
+                    field.clear()
+                    load(entry)
+                    controller.update_interpretation()
+                    self.assertEqual(field.text(), text)
+                    self.assertEqual(window.search_bar.word_line.full_text(), formula)
+                    restored = window.prepared_query()
+                    self.assertEqual(native_request(restored.text, restored.keyword), keyword)
+        self.assertFalse(self.transport.requests)
 
 
 if __name__ == '__main__':
