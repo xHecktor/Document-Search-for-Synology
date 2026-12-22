@@ -7,8 +7,10 @@ from .theme import set_enabled
 
 from decimal import Decimal
 from datetime import datetime
+from ..formatting import number
 from ..search.synology import parse_datetime
 from PySide6.QtCore import QDate, QDateTime, QObject, QTime, Qt, Signal, QSignalBlocker
+from PySide6.QtGui import QValidator
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QSizePolicy, QMenu, QStackedWidget, QStyle, QStyleOptionButton, QStylePainter
 
 from .kit import IconButton
@@ -49,18 +51,24 @@ class CompactNumber(DecimalField):
                     editor.setCursorPosition(cursor)
 
     def textFromValue(self, value):
-        from PySide6.QtCore import QLocale
+        return number(value, self.decimals(), grouping=False, trim=True)
 
-        locale = QLocale(self.locale())
-        if not self.isGroupSeparatorShown():
-            locale.setNumberOptions(
-                locale.numberOptions() | QLocale.NumberOption.OmitGroupSeparator
-            )
-        text = locale.toString(value, "f", self.decimals())
-        point = locale.decimalPoint()
-        if point in text:
-            text = text.rstrip("0").rstrip(point)
-        return text
+    def _decimal_input(self, text):
+        # A dot or comma in a condition is always a decimal point.
+        point = self.locale().decimalPoint()
+        return text.replace(".", point).replace(",", point)
+
+    def validate(self, text, pos):
+        normalized = self._decimal_input(text)
+        locale = self.locale()
+        group = locale.groupSeparator()
+        if group and group != locale.decimalPoint() and group in normalized.removeprefix(self.prefix()).removesuffix(self.suffix()):
+            return QValidator.State.Invalid, text, pos
+        state, _, _ = super().validate(normalized, pos)
+        return state, text, pos
+
+    def valueFromText(self, text):
+        return super().valueFromText(self._decimal_input(text))
 
     def minimumSizeHint(self):
         # The maximum 1e18 plus twelve decimals must not force two range

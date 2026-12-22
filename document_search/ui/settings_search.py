@@ -2,8 +2,8 @@
 from PySide6.QtCore import QObject
 
 from .kit import Section, Form, Button, CheckGroup, Hint, LimitField, NumberField
-from ..search.result_memory import (MAX_LOAD_STEP, MAX_MEMORY_MB, default_memory_mb, hits_for_memory,
-                                    number)
+from ..formatting import number
+from ..search.result_memory import MAX_LOAD_STEP, MAX_MEMORY_MB, default_memory_mb, hits_for_memory
 
 
 
