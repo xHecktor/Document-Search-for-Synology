@@ -82,13 +82,21 @@ def result_filter_step(runner):
 
 
 def handbook_step(runner):
-    from .ui.navigation import HANDBOOK_URL
+    from .ui.navigation import handbook_url
 
     help_menu = runner.window.application_menus[-1]
     actions = help_menu.actions()
     first = actions[0] if actions else None
-    runner.extra.update(eintrag=first.text() if first else '', ziel_url=first.data() if first else '')
-    if first is None or first.data() != HANDBOOK_URL:
+    runner.extra.update(eintrag=first.text() if first else '', ziel_url='')
+    if first is None or first.data() != 'manual':
+        raise AssertionError('Das Handbuch fehlt am Anfang des Hilfemenüs.')
+
+    start = len(runner.action_events)
+    first.trigger()
+    events = runner.action_events[start:]
+    if len(events) == 1 and events[0]['art'] == 'browser':
+        runner.extra['ziel_url'] = events[0]['ziel']
+    if runner.extra['ziel_url'] != runner.report.clean(handbook_url()):
         raise AssertionError('Das Handbuch fehlt am Anfang des Hilfemenüs oder hat eine andere Zieladresse.')
 
 

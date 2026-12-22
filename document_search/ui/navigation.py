@@ -2,7 +2,7 @@ from .shortcut_catalog import key as shortcut_key
 """Application menus sharing the same operations as buttons and result menus."""
 
 from .theme import set_enabled
-from document_search import __version__, external
+from document_search import __version__, external, i18n
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QMenu
 
@@ -11,7 +11,16 @@ from PySide6.QtCore import QObject, QPoint
 
 
 
-HANDBOOK_URL = 'https://github.com/xHecktor/Document-Search-for-Synology/blob/main/docs/handbuch/README.md'
+HANDBOOK_URL = 'https://github.com/xHecktor/Document-Search-for-Synology/blob/main/docs/{folder}/README.md'
+
+
+def handbook_url():
+    folder = 'handbuch' if i18n.interface_language() == 'de' else 'manual'
+    return HANDBOOK_URL.format(folder=folder)
+
+
+def open_handbook():
+    external.open_url(handbook_url())
 
 
 class AboutTexts(QObject):
@@ -244,8 +253,8 @@ def build_menus(w):
                   shares=lambda: open_network_shares(w))
     w.main_tools_menu = tools
 
-    handbook = action(help, AboutTexts.tr("Manual"), lambda: external.open_url(HANDBOOK_URL))
-    handbook.setData(HANDBOOK_URL)
+    handbook = action(help, AboutTexts.tr("Manual"), open_handbook)
+    handbook.setData("manual")
     action(help, AboutTexts.tr("Setup guide …"), w.open_setup_assistant)
     w.help_action = action(help, AboutTexts.tr("Search help"), w.search_help, "help")
     action(help, AboutTexts.tr("Keyboard shortcuts"), w.keyboard_help)
