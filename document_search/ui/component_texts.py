@@ -1,6 +1,7 @@
 """Texts and states of the program and dictionary rows, shared by the component table and its details."""
 from PySide6.QtCore import QObject
 
+from ..formatting import number
 from ..tool_messages import SEPARATOR, message_key
 
 
@@ -73,7 +74,7 @@ def wordlist_state_text(state):
     if kind == 'bereit':
         return ComponentTexts.tr("Ready · %1").replace('%1', size_label(state.get('groesse', 0)))
     if kind == 'baut':
-        return ComponentTexts.tr("Building … %1").replace('%1', f"{state.get('prozent', 0):.0f} %")
+        return ComponentTexts.tr("Building … %1 %").replace('%1', number(state.get('prozent', 0)))
     if kind == 'laedt':
         return ComponentTexts.tr("Loading …")
     if kind == 'fehler':
@@ -98,7 +99,7 @@ def spelling_row(key, dictionary, flow):
     total = len(counted)
     running = flow is not None and flow.wordlist_setup() is not None and flow.wordlist_setup().running()
     #: %1 counts the languages ready, %n all languages.
-    installed = ComponentTexts.tr("%1 of %n language(s)", '', total).replace('%1', str(done)) if total else '–'
+    installed = ComponentTexts.tr("%1 of %n language(s)", '', total).replace('%1', number(done)) if total else '–'
     if any(state['zustand'] == 'fehler' for state in counted) and not running:
         status = 'error'
     elif total and done == total:

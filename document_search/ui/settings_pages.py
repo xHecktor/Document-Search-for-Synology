@@ -1,4 +1,5 @@
 """Lazy settings pages; unvisited values remain in the configuration model."""
+from ..formatting import datetime_text
 from .kit import ScrollPane
 from .kit import CheckBox, ProgressBar, TextView
 from PySide6.QtCore import QObject, Qt
@@ -625,7 +626,7 @@ def inventory_stamp(value):
     if seconds is not None:
         try:
             #: Time of the Photos index; %1 is date and time.
-            return SettingsLanguageTexts.tr("As of %1").replace('%1', datetime.fromtimestamp(seconds).strftime('%d.%m. %H:%M'))
+            return SettingsLanguageTexts.tr("As of %1").replace('%1', datetime_text(datetime.fromtimestamp(seconds), with_year=False))
         except (OSError, OverflowError, ValueError):
             pass
     return SettingsLanguageTexts.tr("As of unknown")

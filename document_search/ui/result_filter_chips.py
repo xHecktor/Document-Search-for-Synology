@@ -1,9 +1,11 @@
 """Render active local filters and keep the header reset count in sync."""
 
 from dataclasses import replace
+from datetime import date
 
 from PySide6.QtCore import QObject, Qt
 
+from ..formatting import date_text
 from ..search.facets import CATEGORIES
 from ..search.result_filters import PHOTO_FACETS, ResultFilters
 from ..storage_status import availability_text
@@ -35,6 +37,7 @@ def map_labels():
 
 
 SPECIAL = {'extensions', 'categories', 'shares', 'folders', 'excluded_folders', 'availability'}
+DATE_KEYS = frozenset({'date_from', 'date_to', 'created_from', 'created_to', 'captured_from', 'captured_to'})
 MAP_KEYS = frozenset({'map_bounds', 'photo_without_location'})
 
 
@@ -128,6 +131,11 @@ def update_chips(panel):
             display = values.get(str(member), str(member))
             if key in {'min_bytes', 'max_bytes'}:
                 display = getattr(panel, key).text()
+            elif key in DATE_KEYS:
+                try:
+                    display = date_text(date.fromisoformat(member))
+                except (TypeError, ValueError):
+                    pass
             elif key == 'account_id':
                 account = panel.accounts.get(member)
                 display = account.name if account is not None else ResultFilterChipTexts.tr('Unknown account')

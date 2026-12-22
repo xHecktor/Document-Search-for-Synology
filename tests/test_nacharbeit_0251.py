@@ -14,6 +14,7 @@ from PySide6.QtCore import Qt,QRect,QRectF,QPoint,QPointF,QTimer
 from PySide6.QtGui import QFont,QImage,QColor,QPainter
 from PySide6.QtWidgets import QApplication,QHeaderView,QCheckBox,QWidget,QDialog
 from PySide6.QtTest import QTest
+from document_search.i18n import using_region
 from document_search.formatting import file_size,exact_size
 from document_search.search.models import SearchHit,SearchPage
 from document_search.search.service import DocumentService,SearchResults
@@ -47,6 +48,7 @@ class RepairCoreTests(unittest.TestCase):
         return service
 
     def test_decimal_sizes_and_exact_bytes(self):
+        self.enterContext(using_region("de_DE"))
         for value,expected in [(0,'0 bytes'),(830,'830 bytes'),(312000,'312 KB'),(1200000,'1,2 MB'),(2400000000,'2,4 GB'),(1200000000000,'1,2 TB')]:
             self.assertEqual(file_size(value),expected)
         self.assertEqual(exact_size(1234567),'1.234.567 bytes')
@@ -308,6 +310,7 @@ class RepairUiTests(unittest.TestCase):
         self.assertGreaterEqual(w.table.columnWidth(2)+w.table.columnWidth(0),w.table.viewport().width()-2)
 
     def test_sizes_in_table_tooltip_sort_details_and_history(self):
+        self.enterContext(using_region("de_DE"))
         w=self.window
         a=replace(file_hit(),size=1200000,doc_id='synthetic-a')
         b=replace(file_hit(),size=830,doc_id='synthetic-b')
@@ -352,6 +355,7 @@ class RepairUiTests(unittest.TestCase):
         self.assertEqual(w.proxy.visible_hits,3)
 
     def test_unmapped_preview_uses_metadata_load_button_and_disabled_pdf_toolbar(self):
+        self.enterContext(using_region("de_DE"))
         w=self.window
         self.service.config = w.config = replace(w.config, preview_online_external_mb=1)
         w.preview_button.setChecked(True)

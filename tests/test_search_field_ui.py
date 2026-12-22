@@ -12,6 +12,7 @@ from PySide6.QtCore import Qt, QPoint
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QPushButton, QWidget
 
+from document_search.i18n import using_region
 from document_search.search.nas_query import NasQuery
 from document_search.ui.search_bar import SearchBarTexts
 from tests.test_client import hit, page
@@ -60,6 +61,7 @@ class SearchFieldTests(unittest.TestCase):
         )
 
     def test_year_is_shown_as_date_filter_with_explanation(self):
+        self.enterContext(using_region("de_DE"))
         self.type("Urlaub 2024")
         QTest.qWait(320)
         line = self.window.search_bar.interpretation

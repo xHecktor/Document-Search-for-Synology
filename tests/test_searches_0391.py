@@ -1,6 +1,7 @@
 import tempfile,unittest
 from pathlib import Path
 from PySide6.QtWidgets import QApplication
+from document_search.i18n import using_region
 from document_search.search.suggestions import SearchHistory
 from document_search.search.nas_query import NasQuery
 from document_search.search.result_filters import ResultFilters
@@ -23,6 +24,7 @@ class SearchesTests(unittest.TestCase):
   self.assertEqual(compact_chip('Location: /sehr/langer/privater/Pfad/Steuer/2025'),'Location: …/Steuer/2025')
 
  def test_recent_dates_year_boundary_and_star_accessibility(self):
+  self.enterContext(using_region("de_DE"))
   from datetime import datetime,timedelta
   from PySide6.QtCore import Qt
   from document_search.ui.history_presentation import recent_time

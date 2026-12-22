@@ -1,4 +1,5 @@
 """Metadata-only credential overview on the Connection settings page."""
+from ..formatting import datetime_text
 from .kit import ActionDelegate, Button, ElidedLabel, Form, Hint, TableWidget, tokens
 from dataclasses import replace
 from datetime import datetime
@@ -334,4 +335,4 @@ def confirmed_session_text(manager):
 
 def stamp_text(moment):
     """Date and time as the other settings pages show them."""
-    return moment.strftime('%d.%m.%Y %H:%M')
+    return datetime_text(moment)

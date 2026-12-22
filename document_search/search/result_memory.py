@@ -75,10 +75,6 @@ def hits_for_memory(memory_mb) -> int:
     return hits // scale * scale
 
 
-def number(value) -> str:
-    return f'{int(value):,}'.replace(',', '.')
-
-
 class ResultMemory:
     """Geschätzter Speicher der geladenen Treffer eines Suchstarts, je Quelle."""
 

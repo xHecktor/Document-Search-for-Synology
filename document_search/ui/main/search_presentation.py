@@ -3,8 +3,9 @@ from dataclasses import replace
 from ..result_merging import projected_photo_rows
 from ..result_filter_labels import fill
 from ..theme import set_enabled
-from PySide6.QtCore import QLocale, QObject
+from PySide6.QtCore import QObject
 from ...errors import SearchError
+from ...formatting import number
 from ... import diagnostics
 from dataclasses import dataclass
 from ...search.result_filters import ResultFilters
@@ -172,7 +173,7 @@ class SearchPresentation:
             names.append(SearchPresentationTexts.tr("changed search filters on loaded results"))
         return replace(presentation, completed=bool((only_drive or self.search_progress.end_state == 'observed') and (not presentation.loading) and (not presentation.incomplete) and (not self.search_progress.expansion_waiting) and (not self.search_progress.expansion_limited)), drive_enabled=bool(drive and drive.enabled), drive_complete=bool(drive and drive.complete and (not drive.running)), universal_state=universal_state, universal_open=universal_open, drive_state=drive.outcome_caption() if drive else '', local_filters=tuple(names), related_hidden=(sum(hit.source=='universal' and set(hit.variant_matches or (hit.variant_index,))<=self.controls.proxy.inner.excluded_variants for hit,_ in self.controls.model.rows) if self.controls.proxy.inner.excluded_variants else 0))
 
-    def update_results_heading(self, locale=None):
+    def update_results_heading(self):
         self.controls.results_heading.setText(SearchPresentationTexts.tr("Search results"))
         header=getattr(self.controls.results_heading,'pane_header',None)
         if header:
@@ -197,18 +198,17 @@ class SearchPresentation:
         if selection=='all':return SearchPresentationTexts.tr("Applies to loaded results.")
         hidden=max(0,self.controls.model.logical_count-self.controls.proxy.visible_hits)
         return (SearchPresentationTexts.tr("Availability: %1. %2 loaded entries hidden by active result filters.")
-                .replace("%2", str(hidden)).replace("%1", availability_text(selection)))
+                .replace("%2", number(hidden)).replace("%1", availability_text(selection)))
 
     # Abnahme L, Punkt 2, 3, 6, 7 und 9 (Entwurf laden-speicher-0530 A, B, D) ---------------------------
     def end_text(self):
         """Ende durch Speicher oder NAS; dann keine Knöpfe."""
-        from ...search.result_memory import number
 
         progress = self.search_progress
         if progress.memory_full:
             return SearchPresentationTexts.tr("incomplete: memory limit reached, narrow the search")
         if progress.nas_end is not None:
-            return SearchPresentationTexts.tr("incomplete: the NAS returns no more results after %1, narrow the search").replace("%1", str(number(progress.nas_end)))
+            return SearchPresentationTexts.tr("incomplete: the NAS returns no more results after %1, narrow the search").replace("%1", number(progress.nas_end))
         drive = optional(self.services, 'drive', None)
         return drive.end_message if drive else ""
 
@@ -252,7 +252,6 @@ class SearchPresentation:
         return state, visible, visible_key
 
     def present_load_buttons(self, more, visible_state, visible_key):
-        from ...search.result_memory import number
 
         progress = self.search_progress
         running = progress.loading or progress.prefetch_pending
@@ -265,7 +264,7 @@ class SearchPresentation:
         retry = offer and self.retry_needed()
         step = self.related.load_step()
         next_button = self.controls.next_button
-        caption = SearchPresentationTexts.tr("Next %1").replace("%1", str(number(step)))
+        caption = SearchPresentationTexts.tr("Next %1").replace("%1", number(step))
         if next_button.text() != caption:
             next_button.setText(caption)
         next_button.setProperty("loadCommand", "next")
@@ -295,7 +294,6 @@ class SearchPresentation:
                     SearchPresentationTexts.tr("No cancellable job is running."))
         state, visible_state, visible_key = self.load_state_text(more, counting)
         self.present_load_buttons(more, visible_state, visible_key)
-        locale = QLocale(QLocale.Language.German, QLocale.Country.Germany)
         count = sum((hit.source == 'universal' for hit, path in self.controls.model.rows))
         total = self.search_progress.last_results.page.total if self.search_progress.last_results else 0
         total,more=self.related.summary_total(count,total,more)
@@ -335,10 +333,10 @@ class SearchPresentation:
         scope = None
         if active_filters and overall>presentation.loaded:
             scope = ('filtered', presentation.loaded, overall)
-            notice = SearchPresentationTexts.tr("Result filters apply to %1 of %2 results.").replace("%2", str(locale.toString(overall))).replace("%1", str(locale.toString(presentation.loaded)))
+            notice = SearchPresentationTexts.tr("Result filters apply to %1 of %2 results.").replace("%2", number(overall)).replace("%1", number(presentation.loaded))
         elif sorted_partial and overall>presentation.loaded:
             scope = ('sorted', presentation.loaded, overall)
-            notice = SearchPresentationTexts.tr("%1 of %2 results are sorted.").replace("%2", str(locale.toString(overall))).replace("%1", str(locale.toString(presentation.loaded)))
+            notice = SearchPresentationTexts.tr("%1 of %2 results are sorted.").replace("%2", number(overall)).replace("%1", number(presentation.loaded))
         self.controls.filter_scope_notice.setProperty("scopeState", scope)
         if notice:
             from ..theme import rich_text
@@ -351,7 +349,7 @@ class SearchPresentation:
         total_text = presentation.heading() + ' · ' + state
         if self.controls.total.text() != total_text:
             self.controls.total.setText(total_text)
-        self.entry_update_results_heading(locale)
+        self.entry_update_results_heading()
         spelling_wait = (self.search_progress.last_results is not None and not presentation.loaded
                          and self.related.spellings_pending())
         aborted = (self.search_progress.search_aborted and self.search_progress.end_state != 'observed'
@@ -426,8 +424,8 @@ class SearchPresentation:
                 self.controls.result_status.extra+=SearchPresentationTexts.tr("\nEnd of results observed from an empty page; native result count is evaluated independently.")
         hidden=presentation.related_hidden
         if hidden:
-            self.controls.status.setText(SearchPresentationTexts.tr("%1 results, including %2 hidden by Related terms").replace("%2", str(hidden)).replace("%1", str(self.controls.model.logical_count)))
-        self.controls.result_status.extra+=self.related.status_details(locale,presentation.universal_applicable)
+            self.controls.status.setText(SearchPresentationTexts.tr("%1 results, including %2 hidden by Related terms").replace("%2", number(hidden)).replace("%1", number(self.controls.model.logical_count)))
+        self.controls.result_status.extra+=self.related.status_details(presentation.universal_applicable)
         self.controls.empty_notice.setVisible(bool(self.controls.empty_notice.text()))
         self.controls.connection_notice.present(
             self.controls.empty_notice.text(),

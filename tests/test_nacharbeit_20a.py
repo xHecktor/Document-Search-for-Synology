@@ -4,6 +4,7 @@ import unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QFont
 from tests import test_auftrag14_ergebnisstatus as status_fixture
+from document_search.i18n import using_region
 
 
 class FooterRegressionTests(unittest.TestCase):
@@ -165,6 +166,7 @@ class DictionaryWordingTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
  def test_optional_dictionary_has_neutral_state_unknown_dates_and_direct_load_link(self):
+  self.enterContext(using_region("de_DE"))
   from tests.main_parts_fixture import composition
   from document_search.ui.dialogs import SettingsDialog
   from unittest.mock import patch

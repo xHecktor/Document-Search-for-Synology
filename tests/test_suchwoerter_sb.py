@@ -10,6 +10,7 @@ import unittest
 from tests.vocabulary_fixture import VocabularyDirectory
 
 from tests.test_nachtrag_42_r import window_runner
+from document_search.i18n import using_region
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / 'tests/fixtures/pruefplaene/0480-suchwoerter-bedienung.json'
@@ -210,6 +211,7 @@ class CountTextTests(unittest.TestCase):
     """Runde S-b3 (4): „file count unknown“ nur nach Fehler oder Zeitüberschreitung."""
 
     def test_footer_text_follows_the_count_state(self):
+        self.enterContext(using_region("de_DE"))
         from document_search.search.count_presentation import CountPresentation
 
         def text(state, loading=True, native=None):

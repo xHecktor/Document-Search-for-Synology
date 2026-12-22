@@ -3,6 +3,7 @@ from datetime import datetime
 
 from PySide6.QtCore import QObject
 
+from ..formatting import datetime_text
 from ..search.nas_query import NasQuery
 from ..search.result_filters import ResultFilters
 from ..search.suggestions import history_filter_description
@@ -14,7 +15,7 @@ class SearchSnapshotTexts(QObject):
 
 def timestamp(value):
     try:
-        stamp=datetime.fromisoformat(value).astimezone();return stamp.strftime('%d.%m.%Y %H:%M'),stamp.timestamp()
+        stamp=datetime.fromisoformat(value).astimezone();return datetime_text(stamp),stamp.timestamp()
     except (ValueError,TypeError):return '–',0.0
 
 

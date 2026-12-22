@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 
 from PySide6.QtCore import QObject
 
+from ..formatting import date_text, datetime_text, number
 from .criteria import FIELDS, field_name, presented_key, presented_operators
 from .synology import label as native_label
 
@@ -72,30 +73,21 @@ def _number(text):
 
 
 def _size(text, unit=None):
-    number = _number(text)
-    if number is None:
+    amount = _number(text)
+    if amount is None:
         return text
     power, name = next(
         (
             (p, n)
             for p, n in UNITS
-            if (unit and p == int(unit)) or (not unit and number >= p)
+            if (unit and p == int(unit)) or (not unit and amount >= p)
         ),
         (1, "Bytes"),
     )
-    value = (number / power).normalize()
+    value = amount / power
     #: Unit of a file size; the other units are GiB, MiB and KiB in every language.
     name = ConditionTexts.tr("Bytes") if name == "Bytes" else name
-    return format(value, "f").replace(".", ",") + " " + name
-
-
-def _region_date(day):
-    """A date in the order and with the separators of the system region (task 43 D1, 6d)."""
-    from PySide6.QtCore import QDate
-
-    from ..i18n import date_display_format
-
-    return QDate(day.year, day.month, day.day).toString(date_display_format())
+    return f"{number(value, None, grouping=False, trim=True)} {name}"
 
 
 def _value(condition, text, unit_key):
@@ -105,7 +97,7 @@ def _value(condition, text, unit_key):
         return ""
     if kind == "date" and operator != "synology_range" and "T" not in text:
         try:
-            return _region_date(date.fromisoformat(text))
+            return date_text(date.fromisoformat(text))
         except ValueError:
             return text
     if operator == "synology_range" or kind == "date" and "T" in text:
@@ -115,12 +107,16 @@ def _value(condition, text, unit_key):
             moment = parse_datetime(text)
         except ValueError:
             return text
-        return _region_date(moment) + moment.strftime(" %H:%M")
+        return datetime_text(moment)
     if kind == "size":
         return _size(text, condition.get(unit_key))
-    if kind == "duration":
-        number = _number(text)
-        return text if number is None else format((number / 60).normalize(), "f") + " min"
+    if kind in {"number", "duration"}:
+        amount = _number(text)
+        if amount is None:
+            return text
+        if kind == "duration":
+            return f"{number(amount / 60, None, grouping=False, trim=True)} min"
+        return number(amount, None, grouping=False, trim=True)
     return text
 
 

@@ -100,6 +100,7 @@ class SettingsTextTests(unittest.TestCase):
         self.assertEqual(runner.extra["texte_ohne_klammern"], {})
 
     def test_values_stored_by_earlier_versions_are_read(self):
+        self.enterContext(i18n.using_region("de_DE"))
         import json
         import tempfile
         from pathlib import Path

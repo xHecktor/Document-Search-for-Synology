@@ -604,6 +604,9 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             if construction > 3000:
                 raise AssertionError(f'Aufbau des Hauptfensters {construction} ms, höchstens 3000 ms.')
         if 'vorschau_laden_sichtbar' in step or step.get('vorschau_laden_oder_textanfang'):
+            from .preview.reader import ReaderTexts
+
+            notice_prefix = ReaderTexts.tr("Start of the file (%1 MB of %2)").partition("%1")[0]
             w = self.window
             def ready():
                 if w.preview_timer.isActive() or w.preview_id is not None:
@@ -611,7 +614,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 button = w.preview.full_preview_button
                 available = button.isVisible() and button.isEnabled()
                 self.extra.update(vorschau_laden_sichtbar=available, vorschau_knopf=button.text())
-                prefix = w.preview.notice.isVisible() and 'Anfang der Datei' in w.preview.notice.text()
+                prefix = w.preview.notice.isVisible() and w.preview.notice.text().startswith(notice_prefix)
                 self.extra['textanfang'] = prefix
                 expected = (available or prefix) if step.get('vorschau_laden_oder_textanfang') else (
                     available == step['vorschau_laden_sichtbar'])

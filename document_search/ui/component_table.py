@@ -1,4 +1,5 @@
 """Shared component state: a four-column manager and read-only setup summary."""
+from ..formatting import datetime_text
 from .kit import ScrollPane
 from .kit import Button, ProgressBar, TextArea, TextView
 from .kit import Form
@@ -485,7 +486,7 @@ class ComponentTable(QWidget):
             QTimer.singleShot(0,self.ensure_minimums);return
         checked=ComponentTableTexts.tr("Not checked yet")
         if state.checked_at:
-            try:checked=datetime.fromisoformat(state.checked_at).astimezone().strftime('%d.%m.%Y %H:%M')
+            try:checked=datetime_text(datetime.fromisoformat(state.checked_at).astimezone())
             except ValueError:checked=unknown
         source=source_text(state) or unknown
         lines=[line(ComponentTableTexts.tr("Task"),PURPOSES[key]()),line(ComponentTableTexts.tr("Installation status"),component_status(state)),line(ComponentTableTexts.tr("Installed version"),state.version or unknown),
@@ -501,7 +502,7 @@ class ComponentTable(QWidget):
                     line(ComponentTableTexts.tr("Chosen languages with a pending function check"),', '.join(x.name for x in entries if x.code in w.config.ocr_languages.split('+') and not x.ready) or ComponentTableTexts.tr("None"))]
         lines.extend(line(*check_text(label,value)) for label,value in state.checks)
         if state.function_checked_at:
-            try:function_time=datetime.fromisoformat(state.function_checked_at).astimezone().strftime('%d.%m.%Y %H:%M')
+            try:function_time=datetime_text(datetime.fromisoformat(state.function_checked_at).astimezone())
             except (ValueError,TypeError):function_time=unknown
         else:function_time=unknown
         lines.append(message)
@@ -538,7 +539,7 @@ class ComponentTable(QWidget):
         if key=='abbyy' and state.installed and state.version and any(not task.valid for task in self.window.tool_updates.abbyy_tasks):level,caption='warning',ComponentTableTexts.tr("Ready · task with error")
         state_label(self.detail_state,level,caption)
         checked=state.function_checked_at or state.checked_at
-        try:checked=datetime.fromisoformat(checked).astimezone().strftime('%d.%m.%Y %H:%M') if checked else ComponentTableTexts.tr("Not checked yet")
+        try:checked=datetime_text(datetime.fromisoformat(checked).astimezone()) if checked else ComponentTableTexts.tr("Not checked yet")
         except ValueError:checked=ComponentTableTexts.tr("Not checked yet")
         from .theme import job_progress
         progress=active and job_progress(state)

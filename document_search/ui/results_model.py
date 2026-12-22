@@ -7,8 +7,9 @@ from .icons import result_icon_spec, section_icon
 from .result_paint_metrics import measure
 from .result_load_metrics import measure_load
 
-from PySide6.QtCore import QObject, Signal, QSize, QAbstractTableModel, QModelIndex, Qt, QLocale, QAbstractProxyModel
+from PySide6.QtCore import QObject, Signal, QSize, QAbstractTableModel, QModelIndex, Qt, QAbstractProxyModel
 from PySide6.QtGui import QFont, QIcon
+from .. import i18n
 from ..search.result_filters import ResultFilters, is_recycle
 from ..search.models import META_FIELDS
 from .result_sections import section_visible
@@ -492,6 +493,7 @@ class ResultsProxy(QAbstractProxyModel):
 
     def begin_splitter_cache(self):
         self._splitter_data_cache={}
+        self._splitter_region_revision = i18n.region_revision
 
     def end_splitter_cache(self):
         self._splitter_data_cache=None
@@ -508,6 +510,9 @@ class ResultsProxy(QAbstractProxyModel):
     def paint_role_data(self, index, role):
         cache=self._splitter_data_cache
         if cache is None:return self.cell_data(index,role)
+        if self._splitter_region_revision != i18n.region_revision:
+            cache.clear()
+            self._splitter_region_revision = i18n.region_revision
         key=(index.row(),index.column(),role)
         if key not in cache:cache[key]=self.cell_data(index,role)
         return cache[key]
@@ -577,6 +582,7 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         self.pair_photos = True
         self.icon_cache = {}
         self._cell_values = {}
+        self._cell_region_revision = i18n.region_revision
         self._file_specs = {}
         self._labels = {}
         self._label_colors = {}
@@ -593,7 +599,6 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         self.columnsAboutToBeMoved.connect(self.clear_cell_values)
         self._common_folders = {}
         self._names_with_multiple_folders = set()
-        self.locale = QLocale(QLocale.Language.German, QLocale.Country.Germany)
 
     @property
     def logical_count(self):
@@ -741,6 +746,9 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
     def row_data(self, row, column, role):
         if not 0 <= row < len(self.rows) or not 0 <= column < len(self.COLUMNS):
             return None
+        if self._cell_region_revision != i18n.region_revision:
+            self._cell_values.clear()
+            self._cell_region_revision = i18n.region_revision
         if role == DISPLAY_ROLE and column < self.VARIANT_COLUMN:
             cells = self._cell_values.get(row)
             if cells is not None:

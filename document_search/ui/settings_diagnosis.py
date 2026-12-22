@@ -2,6 +2,7 @@
 from datetime import datetime
 from PySide6.QtCore import QObject,QTimer,QUrl
 from PySide6.QtWidgets import QLabel,QTableWidgetItem,QApplication,QWidget,QHBoxLayout
+from ..formatting import datetime_text, number
 from ..data_paths import laboratory,acceptance
 from .. import external,diagnostics
 from ..tool_states import has_status
@@ -177,7 +178,7 @@ def attach_steps(dialog, page):
     yield
     def refresh():
         #: %1 is the date and time of the last automatic check.
-        checked.setText(DiagnosisShareTexts.tr("checked automatically · last %1").replace('%1', datetime.now().astimezone().strftime('%d.%m.%Y %H:%M')))
+        checked.setText(DiagnosisShareTexts.tr("checked automatically · last %1").replace('%1', datetime_text(datetime.now().astimezone())))
         service = getattr(owner, 'service', None)
         manager = service.sessions() if hasattr(service, 'sessions') else None
         values = dialog.diagnosis_states
@@ -186,7 +187,7 @@ def attach_steps(dialog, page):
         values['connection'].set_state('ready' if connected(manager) else 'warning', connection_presentation(session_code(manager)).text if manager else DiagnosisShareTexts.tr("Not signed in"))
         progress = getattr(getattr(owner, 'search_flow_part', None), 'search_progress', None)
         last = getattr(progress, 'last_successful_at', None)
-        values['last_search'].set_state('ready' if last else 'neutral', DiagnosisShareTexts.tr("Successful") if last else DiagnosisShareTexts.tr("No successful search yet"), datetime.fromtimestamp(last).strftime('%d.%m.%Y %H:%M') if last else '')
+        values['last_search'].set_state('ready' if last else 'neutral', DiagnosisShareTexts.tr("Successful") if last else DiagnosisShareTexts.tr("No successful search yet"), datetime_text(datetime.fromtimestamp(last)) if last else '')
         dictionary = getattr(getattr(owner, '_runtime', None), 'dictionary', None)
         from .settings_dictionaries import search_status, state_text
         values['dictionary'].set_state('ready' if dictionary and dictionary.installed() else 'neutral', state_text('ready') if dictionary and dictionary.installed() else state_text('not_loaded'), search_status(dictionary) if dictionary else '')
@@ -319,6 +320,8 @@ def friendly_error(entry):
     """(time, area, message) of a diagnostics entry, in the interface language; called when shown."""
     if isinstance(entry, dict):
         stamp = entry['stamp']
+        if isinstance(stamp, datetime):
+            stamp = datetime_text(stamp, with_year=False)
         kind = entry.get('kind', 'App')
         exception = entry.get('exception', '')
         if entry.get('reason'):
@@ -328,7 +331,7 @@ def friendly_error(entry):
             if entry.get('http_status'):
                 message += ' (HTTP ' + str(entry['http_status']) + ')'
             if entry.get('count', 1) > 1:
-                message += ' · ' + str(entry['count']) + ' ×'
+                message += ' · ' + number(entry['count']) + ' ×'
             return stamp, area_text(area), message
     else:
         stamp, kind, exception = entry

@@ -15,6 +15,7 @@ import urllib.request
 import zipfile
 from PySide6.QtCore import QObject
 
+from ..formatting import date_text
 from ..errors import ConfigurationError
 from .interpretation import word_operator
 
@@ -44,7 +45,7 @@ def date_label(value):
     if not value:
         return '–'
     #: Date of a dictionary; %1 is the date.
-    return DictionaryTexts.tr("As of %1").replace('%1', datetime.fromisoformat(value).strftime('%d.%m.%Y'))
+    return DictionaryTexts.tr("As of %1").replace('%1', date_text(datetime.fromisoformat(value)))
 
 DOWNLOAD_PAGE='https://www.openthesaurus.de/about/download'
 DOWNLOAD_URL='https://www.openthesaurus.de/export/OpenThesaurus-Textversion.zip'

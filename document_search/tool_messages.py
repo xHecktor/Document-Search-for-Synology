@@ -5,9 +5,12 @@ Providers run in worker threads. They store a message key with its values in
 `ToolError`. Windows translate with `message_text` in the GUI thread. The check
 file keeps the keys; messages saved by earlier releases are shown as stored.
 """
+from decimal import InvalidOperation
+
 from PySide6.QtCore import QObject
 
 from .errors import ConfigurationError
+from .formatting import number
 
 
 class ToolMessageTexts(QObject):
@@ -149,9 +152,14 @@ def message_text(value):
         return value or ''
     key, *values = value.split(SEPARATOR)
     text = MESSAGES[key]()
-    for number in range(len(values), 0, -1):
-        part = values[number - 1].replace(NESTED, SEPARATOR)
-        text = text.replace(f'%{number}', message_text(part) if is_message(part) else part)
+    for index in range(len(values), 0, -1):
+        part = values[index - 1].replace(NESTED, SEPARATOR)
+        if key == 'download_progress':
+            try:
+                part = number(part, None)
+            except InvalidOperation:
+                pass
+        text = text.replace(f'%{index}', message_text(part) if is_message(part) else part)
     return text
 
 

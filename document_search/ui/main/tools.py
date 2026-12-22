@@ -33,7 +33,7 @@ class ToolState:
     available_version: str = ''
     update_message: str = ''
     update_notes: str = ''
-    program_update_checked_at: str = ''
+    program_update_checked_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -172,8 +172,7 @@ class ToolsController(QObject):
         self.tasks.pool.start(task)
 
     def show_update_state(self, state, version=None):
-        from datetime import datetime, timezone
-        self.state.program_update_checked_at = datetime.now(timezone.utc).astimezone().strftime('%d.%m.%Y %H:%M')
+        self.state.program_update_checked_at = datetime.now(timezone.utc)
         self.state.update_state = state
         if version is not None:
             self.state.available_version = version

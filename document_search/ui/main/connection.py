@@ -5,6 +5,7 @@ import time
 from urllib.parse import urlsplit
 from PySide6.QtCore import QObject,Signal,QTimer,QEvent
 from PySide6.QtWidgets import QDialog,QWidget
+from ...formatting import datetime_text
 from ...auth.states import state_code
 from ...errors import SearchError
 from ..dialogs import LoginDialog
@@ -193,7 +194,7 @@ class ConnectionController(QObject):
         if parts.port:server+=f':{parts.port}'
         information=self.controls.information
         information[0].setText(self.controls.button.text());information[1].setText(ConnectionTexts.tr("NAS: ")+server)
-        checked=datetime.fromtimestamp(self.last_connection_check).strftime('%d.%m.%Y %H:%M:%S') if self.last_connection_check is not None else ConnectionTexts.tr("Not yet checked")
+        checked=datetime_text(datetime.fromtimestamp(self.last_connection_check), seconds=True) if self.last_connection_check is not None else ConnectionTexts.tr("Not yet checked")
         information[2].setText(ConnectionTexts.tr("Last successful check: ")+checked)
 
     def login(self):

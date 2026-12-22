@@ -11,6 +11,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QApplication
 
+from document_search.i18n import using_region
 from document_search.search.expansion import SearchExpansionPlanner
 from document_search.search.nas_query import NasQuery
 from document_search.search.related_terms import TermsStore
@@ -167,6 +168,7 @@ class WindowTests(unittest.TestCase):
             self.assertEqual(model.rows, ('spülicht', 'spülmaschine'))
 
     def test_sources_line_and_manage_link(self):
+        self.enterContext(using_region("de_DE"))
         with tempfile.TemporaryDirectory() as folder:
             _, dialog = self.dialog(folder)
             self.assertEqual(dialog.dictionary_note.text(), 'Sources: OpenThesaurus, As of 25.11.2026 · WikDict: German–English')

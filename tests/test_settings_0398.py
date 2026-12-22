@@ -2,6 +2,7 @@
 import threading,unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
+from document_search.i18n import using_region
 from document_search.config.settings import Config
 from document_search.ui.dialogs import SettingsDialog
 from document_search.auth.credential_metadata import CredentialMetadata,namespace
@@ -12,6 +13,7 @@ class Settings0398Tests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
  def test_metadata_dates_and_all_rows_in_fixed_scrollable_table(self):
+  self.enterContext(using_region("de_DE"))
   cfg=Config(dsm_url='https://nas.example.invalid',username='synthetic');d=SettingsDialog(cfg);self.addCleanup(d.close)
   scope=namespace('https://other.example.invalid','example')
   entries=[CredentialMetadata(scope+'/'+str(n),1,'password','https://other.example.invalid','account-'+str(n),created='2026-11-08T12:00:00+00:00') for n in range(8)]

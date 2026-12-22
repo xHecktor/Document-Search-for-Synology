@@ -24,7 +24,7 @@ import re
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-from PySide6.QtCore import QLocale, QObject
+from PySide6.QtCore import QObject
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QWidget
 
@@ -227,8 +227,6 @@ def _capture(states, folder, inspect, own):
         stack.enter_context(_swap(diagnostics, "recent_errors", lambda: ()))
         stack.enter_context(_swap(settings_nas, "NasSettings", _NasStub))
         stack.enter_context(_swap(credential_panel, "CredentialPanel", _CredentialStub))
-        # Numbers and dates follow the region; the reference uses the C locale on every system.
-        stack.enter_context(_default_locale(QLocale.c()))
         # Long temporary folders (Windows) would be shortened in the middle; paths are shown whole.
         stack.enter_context(_swap(kit_widgets, "middle_path", lambda value, metrics, width: value))
         try:
@@ -247,16 +245,6 @@ def _capture(states, folder, inspect, own):
                 deadline -= 1
             window.deleteLater()
             wait_ms(0)
-
-
-@contextmanager
-def _default_locale(locale):
-    previous = QLocale()
-    QLocale.setDefault(locale)
-    try:
-        yield
-    finally:
-        QLocale.setDefault(previous)
 
 
 @contextmanager

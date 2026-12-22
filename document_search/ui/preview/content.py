@@ -136,15 +136,7 @@ class PreviewContent(QObject):
             self.stack.setCurrentWidget(self.csv_table)
             self.table_requested.emit(preview.content)
             self.text_requested.emit(preview.content.text,name)
-            from ...formatting import number
-            from ...preview.tabular import MAX_ROWS
-
-            if preview.content.total > MAX_ROWS:
-                self.set_notice(ContentTexts.tr("First %1 of %2 rows")
-                                .replace("%1", number(MAX_ROWS))
-                                .replace("%2", number(preview.content.total)))
-            else:
-                self.set_notice("")
+            self.set_notice(preview.content.notice)
             self.mark_requested.emit()
             self.toolbar_changed.emit()
         elif preview.kind == "text":

@@ -4,7 +4,15 @@ from dataclasses import dataclass
 import io
 from itertools import islice,chain
 
+from PySide6.QtCore import QObject
+
+from ..formatting import number
+
 MAX_ROWS = 10_000
+
+
+class TabularTexts(QObject):
+    pass
 
 
 @dataclass(frozen=True)
@@ -17,7 +25,9 @@ class TabularData:
 
     @property
     def notice(self):
-        return f'Erste 10.000 von {self.total:,} Zeilen'.replace(',', '.') if self.total > MAX_ROWS else ''
+        if self.total <= MAX_ROWS:
+            return ""
+        return TabularTexts.tr("First %1 of %2 rows").replace("%2", number(self.total)).replace("%1", number(MAX_ROWS))
 
 
 def parse_table(data, *, delimiter=None):

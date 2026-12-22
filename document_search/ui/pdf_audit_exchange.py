@@ -1,4 +1,5 @@
 """External OCR lives inside audit step 3, using the same job lifecycle."""
+from ..formatting import datetime_text
 from .kit import Hint
 from .kit import Button, CheckBox, Choice, TextField
 from PySide6.QtGui import QBrush
@@ -494,7 +495,7 @@ class ExchangePanel(QWidget):
             if self.method.currentData() != 'other' or getattr(row, 'abbyy', False):
                 label = {'ready': ExchangeTexts.tr("returned"), 'imported': ExchangeTexts.tr("returned"), 'error': ExchangeTexts.tr("Error"),
                          'conflict': ExchangeTexts.tr("Error")}.get(row.status, label)
-            try:date=datetime.fromisoformat(row.exported_at).astimezone().strftime('%d.%m. %H:%M')
+            try:date=datetime_text(datetime.fromisoformat(row.exported_at).astimezone(), with_year=False)
             except ValueError:date='–'
             filing=row.result or row.message if row.status=='imported' else ExchangeTexts.tr("waiting for “File results”") if row.status=='ready' else row.message if row.status in {'error','conflict'} else ''
             for column,value in enumerate((row.name,date,label,filing)):

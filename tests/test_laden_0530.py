@@ -1,20 +1,26 @@
 """Abnahme L „Laden und Speicher“ (Plan 0530): jeder Schritt außer ``echt_*`` läuft grün."""
+from contextlib import contextmanager, nullcontext
 import json
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from document_search.i18n import using_region
 
 PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0530-laden-speicher.json'
-# The plan expects the German settings texts (rows, "reicht für etwa … Treffer"), as the app shows them in German.
+# The plan expects German settings texts and German numeric grouping.
 GERMAN_CASES = ('ladeschritt_einstellung', 'speicher_einstellung')
 
 
+@contextmanager
 def in_plan_language(step):
     from PySide6.QtWidgets import QApplication
 
     from document_search import i18n
 
-    return i18n.using_language(QApplication.instance(), 'de' if step['fall'] in GERMAN_CASES else None)
+    german = step['fall'] in GERMAN_CASES
+    region = using_region('de_DE') if german else nullcontext()
+    with i18n.using_language(QApplication.instance(), 'de' if german else None), region:
+        yield
 
 
 def plan_0530(action=None):
@@ -239,9 +245,11 @@ class TransportAbortTests(unittest.TestCase):
 
 class ResultMemoryTests(unittest.TestCase):
     def test_estimate_pages_and_display(self):
+        self.enterContext(using_region("de_DE"))
+        from document_search.formatting import number
         from document_search.search.models import SearchHit
         from document_search.search.result_memory import (FIXED_BYTES, ResultMemory, default_memory_mb,
-                                                          estimate_hit, hits_for_memory, number, page_size)
+                                                          estimate_hit, hits_for_memory, page_size)
 
         hit = SearchHit('a.pdf', '/a/a.pdf', '', False, snippets=('xyz',))
         self.assertEqual(estimate_hit(hit), FIXED_BYTES + 2 * (len('a.pdf') + len('/a/a.pdf') + 3))

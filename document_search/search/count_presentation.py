@@ -3,13 +3,11 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QObject
 
+from ..formatting import number
+
 
 class CountTexts(QObject):
     pass
-
-
-def number(value):
-    return f'{value:,}'.replace(',', '.')
 
 
 @dataclass(frozen=True)

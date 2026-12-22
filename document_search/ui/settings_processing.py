@@ -1,6 +1,7 @@
 """Build processing rows once, in their final sections, yielding between rows."""
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFileDialog, QLabel
+from ..formatting import megabytes, number
 from .kit import Section, Form, Hint, Link, TextField, Button, CheckBox, Heading
 
 
@@ -170,14 +171,9 @@ def build(dialog):
 
 
 def cache_result(dialog, result):
-    from ..formatting import number, megabytes
     count, size = result
     #: %1 counts the saved PDF checks, %2 is their size in MB.
     dialog.audit_cache_status.setText(SettingsProcessingTexts.tr("Saved PDF checks: %1 files, %2").replace('%1', number(count)).replace('%2', megabytes(size)))
-
-
-def decimal(value):
-    return f'{value:.1f}'.replace('.', ',').removesuffix(',0')
 
 
 def build_capacity(dialog, form, config):
@@ -197,14 +193,14 @@ def build_capacity(dialog, form, config):
     def fill(selected):
         cores, memory = dialog.ocr_system
         #: %n counts the processor cores, %1 is the memory in GB.
-        dialog.ocr_system_label.setText(SettingsProcessingTexts.tr("%n core(s) · %1 GB memory", '', cores).replace('%1', str(round(memory / 1024))))
+        dialog.ocr_system_label.setText(SettingsProcessingTexts.tr("%n core(s) · %1 GB memory", '', cores).replace('%1', number(memory / 1024)))
         combo = dialog.ocr_parallel
         combo.blockSignals(True)
         combo.clear()
         #: %1 is the recommended number of simultaneous pages.
-        combo.addItem(SettingsProcessingTexts.tr("Automatic (recommended: %1)").replace('%1', str(capacity.recommended(cores, memory))), 0)
+        combo.addItem(SettingsProcessingTexts.tr("Automatic (recommended: %1)").replace('%1', number(capacity.recommended(cores, memory))), 0)
         for count in range(1, max(cores, selected, 1) + 1):
-            combo.addItem(str(count), count)
+            combo.addItem(number(count), count)
         combo.setCurrentIndex(max(0, combo.findData(selected)))
         combo.blockSignals(False)
         explain()
@@ -212,14 +208,15 @@ def build_capacity(dialog, form, config):
     def explain():
         cores, memory = dialog.ocr_system
         workers = dialog.ocr_parallel.currentData() or capacity.recommended(cores, memory)
-        need = decimal(capacity.memory_needed_mb(workers) / 1024)
+        # Keep the existing estimate rounding before applying regional notation.
+        need = number(round(capacity.memory_needed_mb(workers) / 1024, 1), 1, trim=True)
         #: %n counts the simultaneous pages, %1 is the memory they need in GB.
         dialog.ocr_parallel_help.setText(SettingsProcessingTexts.tr("%n page(s) at a time, needs about %1 GB memory.", '', workers).replace('%1', need))
         seconds, measured = timing.per_page(route='ocr')
         total, _ = timing.estimate(100, workers, route='ocr')
         source = SettingsProcessingTexts.tr("measured on your last runs") if measured else SettingsProcessingTexts.tr("estimated, more precise after the first run")
         #: %1 is the seconds per page, %2 the duration of 100 pages (as in "about 2.1 h"), %3 how it was found.
-        dialog.ocr_duration.setText(SettingsProcessingTexts.tr("about %1 s per page · 100 pages %2 (%3)").replace('%1', decimal(seconds / workers))
+        dialog.ocr_duration.setText(SettingsProcessingTexts.tr("about %1 s per page · 100 pages %2 (%3)").replace('%1', number(round(seconds / workers, 1), 1, trim=True))
                                     .replace('%2', timing.duration_text(total)).replace('%3', source))
 
     def again():

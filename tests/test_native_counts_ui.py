@@ -8,6 +8,7 @@ from unittest.mock import patch
 from PySide6.QtCore import QTimer, Qt, QCoreApplication, QEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
+from document_search.i18n import using_region
 from document_search.api.client import DsmClient, Session, INDICATE_API
 from document_search.config.settings import Config, SettingsStore
 from document_search.search.service import DocumentService
@@ -255,6 +256,7 @@ class NativeCountUiTests(unittest.TestCase):
         )
 
     def test_5279_technical_total_1214_rows_and_two_empty_probes(self):
+        self.enterContext(using_region("de_DE"))
         from dataclasses import replace
 
         self.window.config = replace(self.config, page_size=20)
