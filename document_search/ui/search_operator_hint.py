@@ -2,7 +2,7 @@
 
 from html import escape
 
-from ..search.expression import DEFAULT_LANGUAGE, OPERATOR_LANGUAGES
+from ..search.expression import interface_operators
 
 
 def operator_hint_at(tokens, cursor):
@@ -28,10 +28,13 @@ def operator_hint_at(tokens, cursor):
         return '', None
     name, argument = current
     # Auftrag 44 O2 (6): dieselben Platzhalter erkennt das Suchfeld (``expression.PLACEHOLDER``).
-    arguments = ['Wort1'] if name.value == 'NOT' else ['Wort1', '[Wort2]', '…']
+    language = interface_operators()
+    arguments = [f'{language.hint_word}1']
+    if name.value != 'NOT':
+        arguments.extend((f'[{language.hint_word}2]', '…'))
     active = min(argument, len(arguments) - 1)
     arguments[active] = f'<b>{arguments[active]}</b>'
-    separator = OPERATOR_LANGUAGES[DEFAULT_LANGUAGE].separator
+    separator = language.separator
     return f'{escape(name.raw)}({(separator + " ").join(arguments)})', name.span.start
 
 
@@ -39,12 +42,12 @@ def operator_hint(tokens, cursor):
     return operator_hint_at(tokens, cursor)[0]
 
 
-def function_names(language=DEFAULT_LANGUAGE):
+def function_names():
     """Function names of the app language in menu order (``ODER``, ``UND``, ``NICHT``)."""
-    return tuple(OPERATOR_LANGUAGES[language].names.values())
+    return tuple(interface_operators().names.values())
 
 
-def completion_at(text, cursor, tokens, language=DEFAULT_LANGUAGE):
+def completion_at(text, cursor, tokens):
     """Nacharbeit 2: ``(names, start, end)`` for the word being typed at ``cursor``.
 
     Only a started name (uppercase letters outside quotation marks) gets a list; a complete name
@@ -67,7 +70,7 @@ def completion_at(text, cursor, tokens, language=DEFAULT_LANGUAGE):
            for token in tokens):
         return (), start, end
     # Runde 2 (3): ein schon vollständiger Name bekommt keine Liste; Enter sucht dann.
-    names = function_names(language)
+    names = function_names()
     if word in names:
         return (), start, end
     return tuple(name for name in names if name.startswith(word)), start, end

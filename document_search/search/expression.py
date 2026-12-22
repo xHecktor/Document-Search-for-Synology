@@ -18,14 +18,14 @@ MAX_DEPTH = 24
 class OperatorLanguage:
     names: dict[str, str]
     separator: str
+    hint_word: str
 
 
 ARGUMENT_SEPARATOR = ';'
 OPERATOR_LANGUAGES = {
-    'de': OperatorLanguage({'OR': 'ODER', 'AND': 'UND', 'NOT': 'NICHT'}, ARGUMENT_SEPARATOR),
-    'en': OperatorLanguage({'OR': 'OR', 'AND': 'AND', 'NOT': 'NOT'}, ARGUMENT_SEPARATOR),
+    'de': OperatorLanguage({'OR': 'ODER', 'AND': 'UND', 'NOT': 'NICHT'}, ARGUMENT_SEPARATOR, 'Wort'),
+    'en': OperatorLanguage({'OR': 'OR', 'AND': 'AND', 'NOT': 'NOT'}, ARGUMENT_SEPARATOR, 'Word'),
 }
-DEFAULT_LANGUAGE = 'de'
 SYMBOLS = {'&&': 'AND', '||': 'OR', '!': 'NOT', '-': 'NOT', '+': 'REQUIRED'}
 QUOTES = {'"': '"', '„': '“', '“': '”'}
 ESCAPED = re.compile(r'\\(.)', re.DOTALL)
@@ -35,6 +35,13 @@ PLACEHOLDER = re.compile(r'\[[^\[\]\s]+\]|…|(?:Wort|Word)\d+')
 
 def is_placeholder(raw):
     return bool(PLACEHOLDER.fullmatch(raw))
+
+
+def interface_operators():
+    """Names and separator to display and insert in the current interface language."""
+    from ..i18n import interface_language
+
+    return OPERATOR_LANGUAGES.get(interface_language(), OPERATOR_LANGUAGES['en'])
 
 
 def operator_names():
@@ -422,7 +429,7 @@ def _without_placeholders(node):
     return replace(node, arguments=arguments) if arguments != node.arguments else node
 
 
-def parse_expression(text, *, language=DEFAULT_LANGUAGE, dates=False, now=None, native=False, legacy=False,
+def parse_expression(text, *, language=None, dates=False, now=None, native=False, legacy=False,
                      _masked=False):
     """Parse user input or an already compiled NAS keyword.
 
@@ -436,7 +443,7 @@ def parse_expression(text, *, language=DEFAULT_LANGUAGE, dates=False, now=None, 
     try:
         names = OPERATOR_LANGUAGES['en'].names if legacy and language == 'en' else operator_names()
         _scan(text, names, tokens, diagnostics, native=native, legacy=legacy)
-        root = _Parser(tokens, len(text), DEFAULT_LANGUAGE, diagnostics).parse()
+        root = _Parser(tokens, len(text), 'de', diagnostics).parse()
         if not native and root is not None:
             pruned = _without_placeholders(root)
             if pruned is None and not _masked:

@@ -3,11 +3,8 @@
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
 
-from ..search.expression import DEFAULT_LANGUAGE, OPERATOR_LANGUAGES
+from ..search.expression import interface_operators
 from ..search.native_time import EXAMPLES, SUPPORTED
-
-
-OPERATORS = OPERATOR_LANGUAGES[DEFAULT_LANGUAGE]
 
 
 class SearchHelpTexts(QObject):
@@ -15,8 +12,9 @@ class SearchHelpTexts(QObject):
 
 
 def _function_row(operator, arguments, meaning, note=''):
-    joined = (OPERATORS.separator + ' ').join(arguments)
-    pattern = f'{OPERATORS.names[operator]}({joined})'
+    language = interface_operators()
+    joined = (language.separator + ' ').join(arguments)
+    pattern = f'{language.names[operator]}({joined})'
     return pattern, meaning, note, pattern, arguments[-1], False
 
 
@@ -68,7 +66,7 @@ def rows():
 def operator_note():
     """Note under the joining words about the function form and the previous notation."""
     #: %1 is the separator of function arguments, such as a comma.
-    return SearchHelpTexts.tr('The opening parenthesis follows the function name directly. Separate arguments with “%1”. The previous notation with OR, AND, NOT, !word and -word is still understood.').replace('%1', OPERATORS.separator)
+    return SearchHelpTexts.tr('The opening parenthesis follows the function name directly. Separate arguments with “%1”. The previous notation with OR, AND, NOT, !word and -word is still understood.').replace('%1', interface_operators().separator)
 
 
 def slow_rows():

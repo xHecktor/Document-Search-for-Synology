@@ -6,7 +6,7 @@ Words and phrases come from ``word_item`` so they keep their menus; the
 function names, brackets and separators are ``syntax`` pieces of ``kit.WordLine``.
 """
 
-from ..search.expression import (DEFAULT_LANGUAGE, OPERATOR_LANGUAGES, Date, Function, Group, Phrase, Word)
+from ..search.expression import Date, Function, Group, Phrase, Word, interface_operators
 
 TOP = '·'
 
@@ -29,10 +29,10 @@ def _top_level(nodes):
             yield node
 
 
-def formula_items(expression, word_item, *, language=DEFAULT_LANGUAGE):
+def formula_items(expression, word_item):
     """Items for ``WordLine.set_words`` (separator ``None``) and the plain formula text."""
-    names = OPERATOR_LANGUAGES[language].names
-    separator = OPERATOR_LANGUAGES[language].separator
+    language = interface_operators()
+    names, separator = language.names, language.separator
     items = []
 
     def syntax(text):
@@ -62,8 +62,10 @@ def formula_items(expression, word_item, *, language=DEFAULT_LANGUAGE):
     return items, formula_text(items, separator)
 
 
-def formula_text(items, separator=OPERATOR_LANGUAGES[DEFAULT_LANGUAGE].separator):
+def formula_text(items, separator=None):
     """The formula as one line, spaced like the line (tooltip of a shortened line)."""
+    if separator is None:
+        separator = interface_operators().separator
     text, previous = '', None
     for item in items:
         part = item['text']

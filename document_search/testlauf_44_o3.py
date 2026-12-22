@@ -103,10 +103,10 @@ def plan_terms(text, groups):
 def expanded_text(text, variants):
     """Suchtext mit ``ODER(Wort; Begriff …)`` je erweitertem Wort, wie die Varianten zusammen suchen."""
     from .search.expansion import expansion_slots
-    from .search.expression import OPERATOR_LANGUAGES, DEFAULT_LANGUAGE, parse_expression
+    from .search.expression import interface_operators, parse_expression
     from .search.query import literal
 
-    language = OPERATOR_LANGUAGES[DEFAULT_LANGUAGE]
+    language = interface_operators()
     terms = {}
     for variant in variants[1:]:
         if not variant.excluded:

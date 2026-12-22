@@ -173,12 +173,12 @@ class SearchInput(SearchField):
         return None
 
     def operator_actions(self):
-        from ..search.expression import DEFAULT_LANGUAGE, OPERATOR_LANGUAGES
+        from ..search.expression import interface_operators
 
         found = self.word_range()
         actions = []
         # Auftrag 44 Nacharbeit (5, Entwurf 0500d Bild 14): Funktionsform; „Begriff“ ist eingefügter Platzhalter.
-        language = OPERATOR_LANGUAGES[DEFAULT_LANGUAGE]
+        language = interface_operators()
         names, separator = language.names, language.separator
         term = SearchBarTexts.tr("term", "placeholder for an alternative word")
         for key, label, build in (

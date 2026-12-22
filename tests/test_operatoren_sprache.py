@@ -5,9 +5,15 @@ import unittest
 from PySide6.QtWidgets import QApplication
 
 from document_search.i18n import using_language
-from document_search.search.expression import Function, Group, operator_names, parse_expression, word_operator
+from document_search.search.expression import (
+    Function, Group, interface_operators, operator_names, parse_expression, word_operator,
+)
 from document_search.search.nas_query import NasQuery
 from document_search.search.native_time import native_request
+from document_search.ui.search_bar import SearchInput
+from document_search.ui.search_formula import typed_items
+from document_search.ui.search_help import rows
+from document_search.ui.search_operator_hint import completion_at, operator_hint_at
 
 
 def tree_shape(node):
@@ -43,6 +49,36 @@ class OperatorLanguageTests(unittest.TestCase):
                             self.assertEqual(native_request(text, NasQuery(syntax='boolean').keyword), (keyword, []))
                             native = (text if text == 'a AND NOT b OR c' else keyword)
                             self.assertEqual(native_request(text, NasQuery().keyword), (native, []))
+
+    def test_display_uses_operator_names_from_the_current_interface(self):
+        for language, names, word, help_pattern, alternative in (
+            ('de', ('ODER', 'UND', 'NICHT'), 'Wort', 'ODER(Rechnung; Quittung)', 'ODER(a; Begriff)'),
+            ('en', ('OR', 'AND', 'NOT'), 'Word', 'OR(invoice; receipt)', 'OR(a; term)'),
+        ):
+            with self.subTest(language=language), using_language(self.app, language):
+                either, both, negated = names
+                self.assertEqual(typed_items('ODER(a; AND(b; NOT(c)))')[1],
+                                 f'{either}(a; {both}(b; {negated}(c)))')
+                self.assertEqual(rows()[1][0], help_pattern)
+                text = 'ODER(a; '
+                tokens = parse_expression(text).tokens
+                self.assertEqual(operator_hint_at(tokens, len(text)),
+                                 (f'ODER({word}1; <b>[{word}2]</b>; …)', 0))
+                self.assertEqual(completion_at('O', 1, ()), ((either,), 0, 1))
+                self.assertEqual(completion_at('OD', 2, ())[0], (either,) if language == 'de' else ())
+
+                field = SearchInput()
+                field.setText('a')
+                field.setCursorPosition(0)
+                actions = {action.data(): action for action in field.operator_actions()}
+                actions['alternative'].trigger()
+                self.assertEqual(field.text(), alternative)
+
+    def test_operator_display_falls_back_to_english(self):
+        for language in (None, 'pseudo', 'unknown'):
+            with self.subTest(language=language), using_language(self.app, language):
+                self.assertEqual(tuple(interface_operators().names.values()), ('OR', 'AND', 'NOT'))
+                self.assertEqual(interface_operators().separator, ';')
 
     def test_word_operators_require_uppercase_and_calls_require_adjacency(self):
         for language in ('de', 'en', 'pseudo'):
