@@ -1072,6 +1072,7 @@ could
 countingsearch
 covers
 crash
+createdesktopicon
 createfolder
 createprofile
 createshortcut
@@ -1088,6 +1089,8 @@ currentversion
 cursorstelle
 curstepchanged
 customization
+custommessage
+custommessages
 cuts
 cycle
 cyii
@@ -1772,6 +1775,7 @@ exercised
 exercises
 exist
 existiert
+existinginstallation
 expansions
 experimentally
 experimentell
@@ -1843,6 +1847,7 @@ fehlende
 fehlender
 fehlendes
 fehlerbehandlung
+fehlerbehebung
 fehlerbereich
 fehlereinträge
 fehlerfaelle
@@ -2373,6 +2378,7 @@ groessenzuwachs
 groesste
 gross
 groupclick
+groupdescription
 groß
 großbuchstaben
 große
@@ -3068,6 +3074,7 @@ langsame
 langsamen
 langsamer
 langsamste
+languagedetectionmethod
 lao
 laotisch
 laptop
@@ -3098,6 +3105,7 @@ laufwerksbuchstaben
 laufwerkszuordnung
 laufzeiteinrichtung
 laufzeitordner
+launchapplication
 launches
 laut
 lav
@@ -3275,6 +3283,7 @@ manifests
 mannschaft
 mannschaften
 mantel
+manuals
 manuell
 manuelle
 manuelles
@@ -3359,6 +3368,7 @@ merk
 merken
 merkt
 mess
+messagesfile
 messbar
 messereignisse
 messfehler
@@ -3913,6 +3923,7 @@ oss
 ossetisch
 ostslawische
 otherapp
+otherinstallmode
 otherroot
 otherwise
 otpcode
@@ -4518,6 +4529,7 @@ sanskrit
 sat
 sauber
 sauberem
+saveinstallscopefailed
 savesearch
 savestepscollection
 saving
@@ -4699,6 +4711,7 @@ ships
 shorter
 should
 showing
+showlanguagedialog
 sich
 sicher
 sichere
@@ -4916,6 +4929,7 @@ statistik
 statt
 stattdessen
 stattfinden
+statusmsg
 statuszeile
 stay
 stays
@@ -5138,6 +5152,7 @@ tastendruck
 tastendrücke
 tasteneingabe
 tastenereignis
+tastenkuerzel
 tastenkürzel
 tat
 tatarisch
@@ -5389,6 +5404,7 @@ ugs
 uhrzeit
 uig
 uigurisch
+uilanguage
 uilanguagechoice
 uireason
 uirole
@@ -5552,6 +5568,7 @@ usability
 usbekisch
 usemrc
 usemrcish
+usepreviouslanguage
 useprevioustasks
 usergrp
 uses

@@ -26,7 +26,7 @@ the wait ends. Press Escape to cancel the pending search.
 | Input | Meaning |
 |---|---|
 | `invoice electricity` | Both words |
-| `invoice OR receipt` | Either word (also `\\|\\|`) |
+| `invoice OR receipt` | Either word (also `\|\|`) |
 | `NOT draft` | Exclude this word (also `!draft`, `-draft`) |
 | `holiday (march OR may)` | Group terms |
 | `"lease contract"` | Match this exact phrase |
