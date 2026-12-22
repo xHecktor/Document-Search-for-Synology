@@ -238,6 +238,22 @@ class StoredOperatorLanguageTests(unittest.TestCase):
                 self.assertEqual(native_request(restored.search_text, restored.keyword, legacy=True), (source, []))
         self.assertEqual(store.path.read_bytes(), before)
 
+    def test_language_restart_keeps_an_inserted_placeholder_out_of_the_request(self):
+        window = self.window
+        field = window.search_input
+        settings = window.settings_store.path
+        with using_language(self.app, 'de'):
+            field.setText('a')
+            action = next(action for action in field.operator_actions() if action.data() == 'alternative')
+            action.trigger()
+            exchange = language_session.write_session(settings, language_session.capture(window))
+        with using_language(self.app, 'en'):
+            field.clear()
+            language_session.restore(window, language_session.consume(settings, exchange.name))
+            self.assertEqual(field.text(), 'ODER(a; Begriff)')
+            query = window.prepared_query()
+            self.assertEqual(native_request(query.text, query.keyword), ('a', []))
+
     def test_saved_search_and_history_restore_the_mixed_input_in_either_language(self):
         window = self.window
         field = window.search_input
