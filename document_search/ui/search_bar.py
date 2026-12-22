@@ -220,14 +220,14 @@ class SearchInput(SearchField):
         self.setSelection(start, end - start)
         self.insert(replacement)
         if placeholder and placeholder in replacement:
-            offset = start + replacement.index(placeholder)
-            self.setSelection(offset, len(placeholder))
+            offset = start + len(replacement[:replacement.rindex(placeholder)].encode('utf-16-le')) // 2
+            self.setSelection(offset, len(placeholder.encode('utf-16-le')) // 2)
             if track:
                 # Auftrag 44 Runde 3 (5): eingefügte Platzhalter führt ``kit.SearchField`` (``mark_inserted``).
                 first = self._python(offset)
                 self.mark_inserted(first, first + len(placeholder))
         else:
-            self.setCursorPosition(start + len(replacement))
+            self.setCursorPosition(start + len(replacement.encode('utf-16-le')) // 2)
         self.setFocus()
 
     def insert_pattern(self, pattern, placeholder=None):
@@ -235,12 +235,13 @@ class SearchInput(SearchField):
         inserted placeholder like the context menu's (Auftrag 44, Runde 2, Punkt 4)."""
         if self.hasSelectedText():
             start = self.selectionStart()
-            end = start + len(self.selectedText())
+            end = self.selectionEnd()
         else:
             start = end = self.cursorPosition()
         text = self.text()
-        before = " " if start and not text[start - 1].isspace() else ""
-        after = " " if end < len(text) and not text[end].isspace() else ""
+        first, last = self._python(start), self._python(end)
+        before = " " if first and not text[first - 1].isspace() else ""
+        after = " " if last < len(text) and not text[last].isspace() else ""
         replacement = before + pattern + after
         self.replace_range(start, end, replacement, placeholder, track=True)
 

@@ -14,6 +14,7 @@ from document_search.search.nas_query import NasQuery
 from document_search.search.result_filters import ResultFilters
 from document_search.search.native_time import native_request
 from document_search.ui.search_bar import SearchInput
+from document_search.ui.search_bar_marks import SubmittedMarks
 from document_search.ui.search_formula import typed_items
 from document_search.ui.search_help import rows
 from document_search.ui.search_operator_hint import completion_at, operator_hint_at
@@ -93,6 +94,32 @@ class OperatorLanguageTests(unittest.TestCase):
                 self.assertEqual(field.text(), f'{original_name}({negated}(a); b)')
                 variants = (None, SimpleNamespace(source_word='a', related_word='c', excluded=False))
                 self.assertEqual(expanded_text(text, variants), f'{original_name}({either}(a; c); b)')
+
+    def test_placeholders_in_both_languages_are_left_out_of_the_request(self):
+        for language in ('de', 'en'):
+            with self.subTest(language=language), using_language(self.app, language):
+                for text in ('a Wort1 [Wort2] …', 'OR(a; Word1; [Word2]; …)'):
+                    self.assertEqual(native_request(text, NasQuery().keyword), ('a', []))
+
+                field = SearchInput()
+                bar = SubmittedMarks()
+                bar.search_input = field
+                term = 'Begriff' if language == 'de' else 'term'
+                field.setText(term)
+                action = next(action for action in field.operator_actions() if action.data() == 'alternative')
+                action.trigger()
+                self.assertEqual(field.selectionStart(), field.text().rindex(term))
+                self.assertEqual(native_request(bar.search_text(), NasQuery().keyword), (term, []))
+
+                for pattern, _, _, insertion, placeholder, _ in rows():
+                    with self.subTest(pattern=pattern):
+                        field.setText('a')
+                        field.setCursorPosition(1)
+                        field.insert_pattern(insertion, placeholder)
+                        request = native_request(bar.search_text(), NasQuery().keyword)[0]
+                        self.assertNotIn(placeholder, request)
+                        self.assertNotIn('*', request)
+                        self.assertIn('a', request)
 
     def test_operator_display_falls_back_to_english(self):
         for language in (None, 'pseudo', 'unknown'):

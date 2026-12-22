@@ -152,7 +152,7 @@ class Expression:
 
     @property
     def requires_translation(self):
-        return bool(self.diagnostics) or any(
+        return bool(self.diagnostics or self.placeholders) or any(
             token.kind == 'CALL'
             or token.kind in {'AND', 'OR', 'NOT'} and token.raw.isalpha() and token.raw != token.kind
             or token.kind == 'PHRASE' and token.raw[0] != '"'
