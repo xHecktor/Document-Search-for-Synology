@@ -1,6 +1,7 @@
 """Topic-based settings pages; move existing controls without losing values."""
 from PySide6.QtCore import QObject
 
+from ..formatting import datetime_text
 from .kit import Form, tokens
 from .theme import set_enabled
 
@@ -48,7 +49,7 @@ def keepalive_text(manager):
 
     state = manager.keepalive_state()
     if state[0] == 'blocked':
-        stamp = datetime.fromtimestamp(state[1]).strftime('%d.%m.%Y %H:%M')
+        stamp = datetime_text(datetime.fromtimestamp(state[1]))
         #: %1 is the date and time DSM ended the session.
         return SettingsStructureTexts.tr("Switched off: DSM ended the session despite requests (%1). New attempt after the next DSM update.").replace('%1', stamp)
     minutes = str(round(state[1] / 60, 1)).replace('.0', '')
@@ -81,7 +82,7 @@ def refresh_connection(dialog):
     manager=service.sessions() if hasattr(service,'sessions') else None
     if connected(manager):
         from datetime import datetime
-        confirmed=datetime.fromtimestamp(manager.last_verified_at).strftime('%d.%m.%Y %H:%M') if manager.last_verified_at else unconfirmed()
+        confirmed=datetime_text(datetime.fromtimestamp(manager.last_verified_at)) if manager.last_verified_at else unconfirmed()
         dialog.login_status.setText(login_description(owner.config.username, confirmed))
     elif hasattr(owner,'connection_button'):
         dialog.login_status.setText(owner.connection_button.text())

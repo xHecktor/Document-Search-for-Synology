@@ -7,6 +7,7 @@ from unittest.mock import patch
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
+from document_search.i18n import using_language, using_region
 from document_search.config.settings import Config
 from document_search.preview.reader import read_preview, MAX_TEXT
 from document_search.preview.tabular import parse_table
@@ -73,6 +74,9 @@ class Preview0399Tests(unittest.TestCase):
         self.assertTrue(classify(19.9, False))
 
     def test_prefix_reads_two_megabytes_and_binary_stops_after_probe(self):
+        self.enterContext(using_region("de_DE"))
+        app = QApplication.instance() or QApplication([])
+        self.enterContext(using_language(app, "de"))
         from document_search.preview.reader import read_document_bytes, TEXT_PROBE_BYTES
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'ohne-endung'
@@ -110,6 +114,9 @@ class Preview0399Tests(unittest.TestCase):
         self.assertIn('„Vorschau laden“', result.notice)
 
     def test_service_limits_use_actual_route_and_explicit_smb_loads_full_preview(self):
+        self.enterContext(using_region("de_DE"))
+        app = QApplication.instance() or QApplication([])
+        self.enterContext(using_language(app, "de"))
         from dataclasses import replace
         from unittest.mock import Mock
         from document_search.search.service import DocumentService
@@ -154,6 +161,9 @@ class Preview0399Tests(unittest.TestCase):
             self.assertIn('Anfang der Datei',window.preview.notice.text());self.assertEqual(len(window.preview.text.toPlainText()),MAX_TEXT)
 
     def test_csv_encodings_delimiters_quotes_empty_and_row_limit(self):
+        self.enterContext(using_region("de_DE"))
+        app = QApplication.instance() or QApplication([])
+        self.enterContext(using_language(app, "de"))
         for encoding in ('utf-8','utf-8-sig','cp1252'):
             data=parse_table('Name;Betrag\nBüro;12\nKüche;24\n'.encode(encoding))
             self.assertEqual(data.headers,('Name','Betrag'));self.assertEqual(data.rows[0],('Büro','12'))

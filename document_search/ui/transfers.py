@@ -16,7 +16,7 @@ from document_search.ui.message_dialog import MessageBox
 
 from .. import external
 from ..errors import ConfigurationError
-from ..formatting import file_size
+from ..formatting import file_size, number
 from ..transfers import TransferManager, TERMINAL, duration_label
 from ..preview.policy import MAX_DOWNLOAD_BYTES, needs_cache
 from .workers import Task
@@ -138,7 +138,7 @@ class Downloads(QObject):
             return
         if len(hits) > self.manager.maximum or self.preparations:
             MessageBox.information(self.window, TransfersTexts.tr("Downloads"),
-                TransfersTexts.tr("At most %1 files per selection. Complete or cancel the current precheck first.").replace("%1", str(self.manager.maximum)))
+                TransfersTexts.tr("At most %1 files per selection. Complete or cancel the current precheck first.").replace("%1", number(self.manager.maximum)))
             return
         self.preparation_error = ''
         files = self.window.files
@@ -328,9 +328,10 @@ class Downloads(QObject):
         if row.state in {'downloading', 'copying'}:
             amount = file_size(row.transferred)
             if row.total is not None:
-                amount = f'{amount.removesuffix(" MB")} von {file_size(row.total)}'
+                amount = TransfersTexts.tr("%1 of %2").replace("%2", file_size(row.total)).replace("%1", amount.removesuffix(" MB"))
             seconds = row.remaining_seconds
-            return amount + (f' · {duration_label(seconds)}' if seconds is not None else '')
+            return (TransfersTexts.tr("%1 · %2").replace("%2", duration_label(seconds)).replace("%1", amount)
+                    if seconds is not None else amount)
         return transfer_label(row.state)
 
     def show(self):
@@ -385,12 +386,12 @@ class Downloads(QObject):
         errors = [row for row in rows if row.state == 'failed']
         waiting = sum(row.state == 'waiting' for row in active)
         running = len(active) - waiting
-        self.button.setText(TransfersTexts.tr("Downloads: %1").replace("%1", str(len(active))))
-        self.button.setToolTip(TransfersTexts.tr("%1 active · %2 failed").replace("%2", str(len(errors))).replace("%1", str(len(active))))
+        self.button.setText(TransfersTexts.tr("Downloads: %1").replace("%1", number(len(active))))
+        self.button.setToolTip(TransfersTexts.tr("%1 active · %2 failed").replace("%2", number(len(errors))).replace("%1", number(len(active))))
         self.cancel_all.setVisible(bool(active))
-        self.progress_status.setText(TransfersTexts.tr("%1 running, %2 waiting").replace("%2", str(waiting)).replace("%1", str(running)))
+        self.progress_status.setText(TransfersTexts.tr("%1 running, %2 waiting").replace("%2", number(waiting)).replace("%1", number(running)))
         if errors or self.preparation_error:
-            self.summary.setText(self.preparation_error or TransfersTexts.tr("%1 transfers failed.").replace("%1", str(len(errors))))
+            self.summary.setText(self.preparation_error or TransfersTexts.tr("%1 transfers failed.").replace("%1", number(len(errors))))
         self.summary_banner.setVisible(bool(errors or self.preparation_error))
         homogeneous = bool(active) and len({row.state for row in active}) == 1
         known = active if homogeneous and all(row.state in {'downloading', 'copying'} and row.total is not None

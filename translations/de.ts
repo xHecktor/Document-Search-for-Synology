@@ -3270,10 +3270,6 @@ Bekannte Dateigröße: %3
         <translation>Seitenansicht wird erstellt …</translation>
     </message>
     <message>
-        <source>First %1 of %2 rows</source>
-        <translation>Erste %1 von %2 Zeilen</translation>
-    </message>
-    <message>
         <source>The file contains no text that can be displayed.</source>
         <translation>Die Datei enthält keinen darstellbaren Text.</translation>
     </message>
@@ -7511,6 +7507,10 @@ Erkennung offen</translation>
 <context>
     <name>NetworkLocationTexts</name>
     <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
         <source>Network location unknown</source>
         <translation>Netzlage unbekannt</translation>
     </message>
@@ -10167,9 +10167,8 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>etwa %1 min</translation>
     </message>
     <message>
-        <source>about %1.%2 h</source>
-        <extracomment>%1.%2 is a number with one decimal place, e.g. 2.5 hours.</extracomment>
-        <translation>etwa %1,%2 h</translation>
+        <source>about %1 h</source>
+        <translation>etwa %1 h</translation>
     </message>
 </context>
 <context>
@@ -17073,6 +17072,14 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
 <context>
     <name>TransfersTexts</name>
     <message>
+        <source>%1 of %2</source>
+        <translation>%1 von %2</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
         <source>Waiting</source>
         <translation>Wartet</translation>
     </message>
@@ -18787,6 +18794,13 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     </message>
 </context>
 <context>
+    <name>TabularTexts</name>
+    <message>
+        <source>First %1 of %2 rows</source>
+        <translation>Erste %1 von %2 Zeilen</translation>
+    </message>
+</context>
+<context>
     <name>ToolMessageTexts</name>
     <message>
         <source>The program version could not be read unambiguously.</source>
@@ -19546,8 +19560,8 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <translation>Bereit · %1</translation>
     </message>
     <message>
-        <source>Building … %1</source>
-        <translation>Wird aufgebaut … %1</translation>
+        <source>Building … %1 %</source>
+        <translation>Wird aufgebaut … %1 %</translation>
     </message>
     <message>
         <source>Loading …</source>
@@ -21690,6 +21704,10 @@ Installiert am %3</translation>
 </context>
 <context>
     <name>ReaderTexts</name>
+    <message>
+        <source>Start of the file (%1 MB of %2)</source>
+        <translation>Anfang der Datei (%1 MB von %2)</translation>
+    </message>
     <message>
         <source>No preview is available for this file type. The file can be opened externally.</source>
         <translation>Für diesen Dateityp ist keine Vorschau verfügbar. Die Datei kann extern geöffnet werden.</translation>

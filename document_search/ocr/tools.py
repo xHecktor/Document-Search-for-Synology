@@ -10,6 +10,7 @@ import urllib.request
 
 from PySide6.QtCore import QObject
 
+from ..formatting import number
 from ..errors import ConfigurationError,SearchError,UserCancelled
 from ..external_tools import ToolInfo,ToolPlan,stamp,version,latest_winget
 from ..tool_states import action,check_label,has_action,source,status
@@ -298,7 +299,7 @@ class TesseractProvider(NativeProvider):
             payload=prepare(self,event)
             #: %1 counts the languages; %2 is a size in bytes.
             explanation+=(OcrToolTexts.tr("Complete app model folder: copy %1 languages reachable so far, space required %2 bytes, then add confirmed new models. Switch only after a complete recognition check.")
-                          .replace('%1',str(len(payload.files))).replace('%2',f'{payload.size:,}'))
+                          .replace('%1',number(len(payload.files))).replace('%2',number(payload.size)))
         else:
             explanation+=OcrToolTexts.tr("A necessary transfer of the system languages available afterwards is offered separately with its actual space requirement.")
         return ToolPlan(info,command,self.config,explanation,payload=payload)

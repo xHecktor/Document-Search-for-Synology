@@ -7,7 +7,7 @@ from .icons import result_icon_spec, section_icon
 from .result_paint_metrics import measure
 from .result_load_metrics import measure_load
 
-from PySide6.QtCore import QObject, Signal, QSize, QAbstractTableModel, QModelIndex, Qt, QLocale, QAbstractProxyModel
+from PySide6.QtCore import QObject, Signal, QSize, QAbstractTableModel, QModelIndex, Qt, QAbstractProxyModel
 from PySide6.QtGui import QFont, QIcon
 from ..search.result_filters import ResultFilters, is_recycle
 from ..search.models import META_FIELDS
@@ -593,7 +593,6 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         self.columnsAboutToBeMoved.connect(self.clear_cell_values)
         self._common_folders = {}
         self._names_with_multiple_folders = set()
-        self.locale = QLocale(QLocale.Language.German, QLocale.Country.Germany)
 
     @property
     def logical_count(self):

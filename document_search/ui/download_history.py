@@ -8,7 +8,7 @@ from .. import external
 from ..config.settings import MEGABYTE
 from ..downloads import entry_version, expired_entries, last_used
 from ..errors import ConfigurationError
-from ..formatting import exact_size, file_size, number
+from ..formatting import date_text, exact_size, file_size, number, time_text
 from ..search.route_diagnostics import summarized_routes
 from .kit import Banner, Button, ButtonRow, EmptyState, Hint, MenuButton, ProgressBar, Section, TableWidget
 from .message_dialog import MessageBox, StandardButton
@@ -33,10 +33,10 @@ def usage_date(timestamp, now):
     when = datetime.fromtimestamp(timestamp)
     today = datetime.fromtimestamp(now).date()
     if when.date() == today:
-        return DownloadHistoryTexts.tr("today %1").replace('%1', when.strftime('%H:%M'))
+        return DownloadHistoryTexts.tr("today %1").replace('%1', time_text(when))
     if when.date() == today - timedelta(days=1):
         return DownloadHistoryTexts.tr("yesterday")
-    return when.strftime('%d.%m.%Y')
+    return date_text(when)
 
 
 class DownloadHistory(WorkspaceDialog):

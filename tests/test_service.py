@@ -5,6 +5,9 @@ import unittest
 import tempfile
 from pathlib import Path
 
+from PySide6.QtWidgets import QApplication
+
+from document_search.i18n import using_language, using_region
 from document_search.downloads import DownloadStore
 
 from document_search.api.client import DsmClient, Session
@@ -302,6 +305,9 @@ class ServiceTests(unittest.TestCase):
                 with self.subTest(candidate=candidate),self.assertRaises(ConfigurationError):self.service.preview(candidate,self.event)
 
     def test_online_text_range_does_not_cache_and_missing_range_offers_manual_preview(self):
+        self.enterContext(using_region("de_DE"))
+        app = QApplication.instance() or QApplication([])
+        self.enterContext(using_language(app, "de"))
         hit = SearchHit('ohne-endung', '/Synthetisch/ohne-endung', '', False, size=59_500_000)
         from document_search.preview.reader import MAX_TEXT
         from unittest.mock import Mock, patch

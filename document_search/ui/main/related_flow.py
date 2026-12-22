@@ -11,6 +11,8 @@ class RelatedFlowTexts(QObject):
     pass
 
 
+from ...formatting import number
+
 if TYPE_CHECKING:
     from ...search.expansion import SearchVariant
     from ...search.service import SearchResults
@@ -348,10 +350,10 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             if self.search_progress.expansion_limited and self.search_progress.variant_index==len(self.search_progress.search_variants)-1:more=False
         return total,more
 
-    def status_details(self,locale,universal_applicable):
+    def status_details(self, universal_applicable):
         if not self.search_progress.variant_index or not universal_applicable:return ''
-        total=locale.toString(self.search_progress.last_results.page.total) if self.search_progress.last_results else 'unbekannt'
-        return RelatedFlowTexts.tr("\nTechnical Search.total for this query: %1\nReturned for this query: %2").replace("%2", str(locale.toString(self.search_progress.variant_count))).replace("%1", str(total))
+        total=number(self.search_progress.last_results.page.total) if self.search_progress.last_results else 'unbekannt'
+        return RelatedFlowTexts.tr("\nTechnical Search.total for this query: %1\nReturned for this query: %2").replace("%2", number(self.search_progress.variant_count)).replace("%1", total)
 
     def request_page(self,offset,load_all=False):
         from ...search.result_memory import page_size

@@ -7,6 +7,9 @@ from unittest.mock import patch
 from types import SimpleNamespace
 import zipfile
 
+from PySide6.QtWidgets import QApplication
+
+from document_search.i18n import using_language, using_region
 from document_search.preview.reader import read_preview, MAX_TEXT
 from document_search.errors import ConfigurationError, UserCancelled
 
@@ -47,6 +50,9 @@ class PreviewTests(unittest.TestCase):
         self.assertFalse((self.root.parent / "should-not-exist.txt").exists())
 
     def test_limits_binary_xml_entities_and_cancellation(self):
+        self.enterContext(using_region("de_DE"))
+        app = QApplication.instance() or QApplication([])
+        self.enterContext(using_language(app, "de"))
         large=read_preview(self.write("large.txt", b"x" * (MAX_TEXT+1)),self.event)
         self.assertEqual(len(large.content),MAX_TEXT)
         self.assertIn("Anfang der Datei (2 MB von", large.notice)

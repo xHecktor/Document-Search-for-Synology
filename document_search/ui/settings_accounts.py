@@ -4,6 +4,7 @@ from dataclasses import replace
 from PySide6.QtCore import QObject, QSignalBlocker, Qt
 from PySide6.QtWidgets import QAbstractItemView, QTableWidgetItem
 
+from ..formatting import datetime_text
 from ..errors import SearchError
 from .deferred import submit
 from .kit import (Button, ButtonRow, Chip, ChipDelegate, Choice, ColorChoice, Form, Heading, Hint, Section,
@@ -221,7 +222,7 @@ class AccountSettings:
             self.session_status.set_state('ready' if verified else 'neutral', self.controller.account_connection(account).text,
                                           #: %1 is a date and time.
                                           AccountSettingsTexts.tr("Last confirmed: %1").replace(
-                                              '%1', datetime.fromtimestamp(verified).strftime('%d.%m.%Y %H:%M'))
+                                              '%1', datetime_text(datetime.fromtimestamp(verified)))
                                           if verified else '')
 
         submit(self.dialog, 'account_credentials_state', work, present, lambda _: None)

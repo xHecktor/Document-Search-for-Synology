@@ -191,7 +191,7 @@ class DriveController(QObject):
         if self.end_reason == "memory":
             self.end_message = DriveControllerTexts.tr("incomplete: memory limit reached, narrow the search")
         elif self.end_reason == "nas_end":
-            from ..search.result_memory import number
+            from ..formatting import number
             self.end_message = DriveControllerTexts.tr("incomplete: the NAS returns no more results after %1, narrow the search").replace("%1", number(len(result.hits)))
         else:
             self.end_message = ""

@@ -9,6 +9,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 from ..errors import ConfigurationError, UserCancelled
+from ..formatting import file_size, number
 from ..drive.metadata import ONLINE_ATTRIBUTES
 from ..transfer_progress import report
 from .access import identity
@@ -72,8 +73,8 @@ def text_prefix_preview(data, total, path):
         if extension in TEXT_TYPES:
             raise ConfigurationError(lambda: ReaderTexts.tr("The file contains binary data and cannot be shown as text."))
         return Preview('message', 'Keine Vorschau für diesen Dateityp')
-    from ..formatting import file_size
-    notice = f'Anfang der Datei (2 MB von {file_size(total)})' if truncated else ''
+    notice = (ReaderTexts.tr("Start of the file (%1 MB of %2)").replace("%2", file_size(total))
+              .replace("%1", number(MAX_TEXT // 1_000_000)) if truncated else "")
     if extension in {'.csv', '.tsv'}:
         from .tabular import parse_table
         return Preview('table', parse_table(data, delimiter='\t' if extension == '.tsv' else None), notice)

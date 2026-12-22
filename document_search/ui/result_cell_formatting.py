@@ -6,7 +6,7 @@ import posixpath
 
 from PySide6.QtCore import QObject, Qt
 
-from ..formatting import exact_size, file_size
+from ..formatting import datetime_text, exact_size, file_size, number
 from ..search.filters import modified_datetime
 from ..search.models import META_FIELDS
 from .results_filter_proxy import SORT_ROLE
@@ -117,9 +117,9 @@ class ResultCellFormatting:
             return (hit.size if hit.size is not None else -1) if sorting else file_size(hit.size)
         if column == 4:
             modified = modified_datetime(hit.modified)
-            return (modified.timestamp() if modified else -1) if sorting else (modified.strftime("%d.%m.%Y %H:%M") if modified else hit.modified or "—")
+            return (modified.timestamp() if modified else -1) if sorting else (datetime_text(modified) if modified else hit.modified or "—")
         if column == 5:
-            return (hit.relevance if hit.relevance is not None else -1) if sorting else (str(hit.relevance) if hit.relevance is not None else "—")
+            return (hit.relevance if hit.relevance is not None else -1) if sorting else (number(hit.relevance, None) if hit.relevance is not None else "—")
         if column == 6:
             from ..storage_status import status_text
             return ResultCellTexts.tr("Not readable") if not hit.readable else ResultCellTexts.tr("NAS recycle bin") if "#recycle" in hit.share_path.split("/") else status_text(path,hit=hit)
@@ -132,7 +132,7 @@ class ResultCellFormatting:
         metadata = dict(hit.metadata)
         if column == 8:
             created = modified_datetime(metadata.get("Erstellt", ""))
-            return (created.timestamp() if created else -1) if sorting else (created.strftime("%d.%m.%Y %H:%M") if created else "—")
+            return (created.timestamp() if created else -1) if sorting else (datetime_text(created) if created else "—")
         if column == 9:
             return metadata.get("Besitzer", metadata.get("Besitzer-ID", "—"))
         if column == 10:
@@ -143,7 +143,7 @@ class ResultCellFormatting:
             return self.metadata_sort(name, value)
         if name in {"Zuletzt verwendet", "Aufgenommen"}:
             date = modified_datetime(value)
-            return date.strftime("%d.%m.%Y %H:%M") if date else value or "—"
+            return datetime_text(date) if date else value or "—"
         return (value+" px" if value and name in {"Breite", "Höhe"} else value) or "—"
 
     def account_value(self, hit, role):

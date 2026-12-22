@@ -18,33 +18,9 @@ EXCEPTIONS = {
     ("ui/result_cell_formatting.py", "comma to point"): (1, "Camera metadata parsing"),
 }
 INVENTORY = {('diagnostics.py', 'German date'): 1,
- ('preview/tabular.py', 'comma to point'): 1,
  ('search/condition_text.py', 'point to comma'): 1,
- ('search/count_presentation.py', 'comma to point'): 1,
- ('search/interpretation.py', 'German date'): 2,
- ('search/related_terms.py', 'German date'): 1,
- ('search/result_memory.py', 'comma to point'): 1,
- ('ui/abbyy_task_form.py', 'German date'): 1,
- ('ui/component_table.py', 'German date'): 3,
- ('ui/credential_panel.py', 'German date'): 1,
- ('ui/download_history.py', 'German date'): 1,
- ('ui/history_presentation.py', 'German date'): 2,
- ('ui/main/connection.py', 'German date'): 1,
- ('ui/main/search_presentation.py', 'German locale'): 1,
  ('ui/main/tools.py', 'German date'): 1,
- ('ui/pdf_audit_exchange.py', 'German date'): 1,
- ('ui/pdf_audit_scan.py', 'German date'): 2,
- ('ui/pdf_audit_workers.py', 'German date'): 1,
- ('ui/preview/details.py', 'German date'): 2,
- ('ui/result_cell_formatting.py', 'German date'): 3,
- ('ui/results_model.py', 'German locale'): 1,
- ('ui/results_status.py', 'German locale'): 1,
- ('ui/search_snapshot.py', 'German date'): 1,
- ('ui/settings_accounts.py', 'German date'): 1,
- ('ui/settings_diagnosis.py', 'German date'): 2,
- ('ui/settings_pages.py', 'German date'): 1,
- ('ui/settings_processing.py', 'point to comma'): 1,
- ('ui/settings_structure.py', 'German date'): 2}
+ ('ui/pdf_audit_scan.py', 'German date'): 2}
 
 
 def fixed_formats(source=SOURCE):

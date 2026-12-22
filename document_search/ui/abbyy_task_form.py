@@ -2,6 +2,7 @@
 from datetime import datetime
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QSizePolicy
+from ..formatting import datetime_text
 from .kit import Form, StatusLine, PathLabel, Hint, Section
 from .settings_storage_accounts import HeightForWidthFloor
 from .theme import set_margins
@@ -36,7 +37,7 @@ class AbbyyTaskForm(QWidget):
     def _present(self,task,rows):
         displayed=[row for row in rows if row.key not in {'task','postProcessAction'}]
         displayed[5]=TaskDetail(AbbyyTaskFormTexts.tr("Format"),displayed[5].value,displayed[5].state)
-        displayed.append(TaskDetail(AbbyyTaskFormTexts.tr("Read", "past participle: when the task file was read"),datetime.now().astimezone().strftime('%d.%m.%Y %H:%M'),'neutral'))
+        displayed.append(TaskDetail(AbbyyTaskFormTexts.tr("Read", "past participle: when the task file was read"),datetime_text(datetime.now().astimezone()),'neutral'))
         self.visible_rows=tuple(displayed)
         caption=task.state if task else AbbyyTaskFormTexts.tr("No task selected")
         self.overall.set_state('warning' if task and task.state_key=='unknown' else 'ready' if task and task.ready else 'error',caption,'; '.join(task.problems if task else (AbbyyTaskFormTexts.tr("No Hot Folder task selected"),)))

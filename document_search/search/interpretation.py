@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 import re
 
+from ..formatting import date_text
 from .expression import parse_expression, word_operator
 from .native_time import search_rewrite
 from ..errors import ConfigurationError
@@ -52,7 +53,7 @@ def interpret(text, *, syntax="simple", now=None, legacy=False):
     expression = parse_expression(text, dates=True, now=now, language=language, legacy=legacy)
     segments = []
     for date in expression.dates:
-        first, last = date.first.strftime("%d.%m.%Y"), date.last.strftime("%d.%m.%Y")
+        first, last = date_text(date.first), date_text(date.last)
         segments.append(Segment(
             DATE, date.value, date.span.start, date.span.end,
             meaning=f"Datumsfilter ({DATE_FIELDS_TEXT})",

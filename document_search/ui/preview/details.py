@@ -1,5 +1,6 @@
 from PySide6.QtCore import QObject,Signal,Qt
 from PySide6.QtWidgets import QWidget, QLayout, QSizePolicy, QVBoxLayout, QLabel, QTableWidgetItem
+from ...formatting import datetime_text
 from ..theme import set_enabled
 from ..kit import Button, ElidedLabel, Heading, Hint, ScrollPane, Section, TextView, tokens
 from ..metadata_form import MetadataForm, metadata_label
@@ -229,7 +230,7 @@ class PreviewDetails(QObject):
             (
                 DetailsTexts.tr("Modified"),
                 (
-                    modified.strftime("%d.%m.%Y %H:%M")
+                    datetime_text(modified)
                     if modified
                     else hit.modified or "—"
                 ),
@@ -254,7 +255,7 @@ class PreviewDetails(QObject):
                 else None
             )
             from ...preview.pdf_metadata import decode_text
-            rows.append((metadata_label(label), date.strftime("%d.%m.%Y %H:%M") if date else decode_text(value)+(" px" if label in {"Breite", "Höhe"} else "")))
+            rows.append((metadata_label(label), datetime_text(date) if date else decode_text(value)+(" px" if label in {"Breite", "Höhe"} else "")))
         captured=next((row for row in rows if row[0]==metadata_label('Aufgenommen')),None)
         if captured:rows.remove(captured);rows.insert(4,captured)
         self.metadata.full_paths={DetailsTexts.tr("NAS folder"):hit.share_path,DetailsTexts.tr("Windows folder"):path.path if path else ""}

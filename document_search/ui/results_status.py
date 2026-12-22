@@ -3,10 +3,11 @@ from .kit import Button, ButtonRow, ScrollPane
 
 from .theme import set_margins, set_spacing
 
-from PySide6.QtCore import QEvent, Qt, QLocale, QSize, Signal, QObject
+from PySide6.QtCore import QEvent, Qt, QSize, Signal, QObject
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel, QDialog, QVBoxLayout, QSizePolicy
 
 
+from ..formatting import number
 from .kit import tokens, ElidedLabel
 
 
@@ -163,7 +164,6 @@ class SearchResultsStatus(QWidget):
         presentation=None,
     ):
         from ..search.count_presentation import CountPresentation
-        locale = QLocale(QLocale.Language.German)
         presentation = presentation or CountPresentation(files, folders, visible=visible,
             native_file=native_counts.file if native_counts else None, count_state=count_state,
             count_error=count_error, variants=variants, loading=loading, incomplete=incomplete)
@@ -171,7 +171,7 @@ class SearchResultsStatus(QWidget):
         self.extra = presentation.heading()
         if presentation.universal_applicable:
             self.extra += (
-                ResultsStatusTexts.tr("\nTechnical Search.total: %1 (without checking permissions, not the result count)\nEnd of results: ").replace("%1", str(locale.toString(total)))
+                ResultsStatusTexts.tr("\nTechnical Search.total: %1 (without checking permissions, not the result count)\nEnd of results: ").replace("%1", number(total))
                 + (ResultsStatusTexts.tr("observed") if end_state == "observed" else
                    ResultsStatusTexts.tr("checking") if end_state == "checking" else ResultsStatusTexts.tr("not confirmed"))
                 + ResultsStatusTexts.tr("\nNative counting and the end of results are checked independently.")
@@ -183,10 +183,10 @@ class SearchResultsStatus(QWidget):
                 self.extra += ResultsStatusTexts.tr("\nReason the Indicate count is missing: %1").replace("%1", count_error)
             if native_counts is not None:
                 self.extra += ResultsStatusTexts.tr("\nNative Indicate counters: %1").replace("%1", ", ".join(
-                    f"{key}={locale.toString(value)}" for key, value in native_counts.to_dict().items()
+                    f"{key}={number(value)}" for key, value in native_counts.to_dict().items()
                 ))
             if variants > 1:
-                self.extra += ResultsStatusTexts.tr("\nThe DSM counter applies to the original search. Search variants run: %1.").replace("%1", str(variants))
+                self.extra += ResultsStatusTexts.tr("\nThe DSM counter applies to the original search. Search variants run: %1.").replace("%1", number(variants))
 
     def open_details(self):
         trace=getattr(self.window(),'activity',None)
