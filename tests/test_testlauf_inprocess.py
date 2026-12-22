@@ -40,7 +40,7 @@ class ConsentOfRunCliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             plan = write_plan(root, OFFLINE_PLAN)
-            for enabled, approved, message in ((False, True, "gesperrt"), (True, False, "nicht bestätigt")):
+            for enabled, approved, message in ((False, True, "interface is locked"), (True, False, "was not confirmed")):
                 with self.subTest(enabled=enabled, approved=approved), \
                         patch("document_search.ui.testlauf_consent.ask_permission", return_value=approved) as ask, \
                         patch("document_search.ui.main_window.MainWindow") as window:
