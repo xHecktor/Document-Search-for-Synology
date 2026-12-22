@@ -2324,6 +2324,59 @@ Die Fensterprobe zur Zustimmung zeigt einen eigenen Dialog. Der Startdialog des 
 wird weiterhin persönlich am Bildschirm bestätigt. Für die Startzeit bleibt `echt_start` in
 Plan 0500c zuständig.
 
+## Pläne ohne NAS im CI (Auftrag 48)
+
+Pläne, deren Schritte keine NAS brauchen (`sprachpruefung`, `textvergleich`,
+`sprachneustart`, `zeichnen`), laufen bei jedem Pull Request im CI-Job
+`testlauf-windows` auf einem Windows-Rechner. Fehler fallen so im CI auf und nicht
+erst am Rechner des Eigentümers.
+
+**Plan aufnehmen:** den Dateinamen des Plans aus `tests/fixtures/pruefplaene/` als
+eigene Zeile in `tests/fixtures/pruefplaene/ci-plaene.txt` eintragen; `#` leitet einen
+Kommentar ein. Ein Plan mit einem NAS-Schritt wird abgewiesen, bevor etwas startet
+(`tests/test_pruefplaene_ci.py` prüft die Liste auch unter Linux). Die Liste gehört wie
+die Pläne dem Lead.
+
+**Ablauf:** `tests/test_pruefplaene_ci.py` startet je Plan und Skalierung einen eigenen
+Prozess mit `QT_QPA_PLATFORM=windows` und `QT_SCALE_FACTOR` 1, 1.25 und 1.5. Darin führt
+`run_plan` aus `document_search/testlauf_inprocess.py` den Plan über denselben Läufer aus
+wie `start.cmd --testlauf`, mit `DemoService`. Profil, Einstellungen und Layout-Speicher
+liegen in einem temporären Ordner wie bei `isolated()`; Netz und Registrierung sind
+gesperrt. `run_plan` gibt es nur für Tests: kein Schalter, keine Umgebungsvariable. Die
+Zustimmung von `--testlauf` gilt unverändert.
+
+Der Test scheitert, wenn ein Schritt ein nicht leeres Feld `fehler` hat, ein Schritt im
+Bericht fehlt oder der Lauf nicht startet. Die Meldung nennt Plan, Skalierung, Schritt und
+Fehler. Unter Linux und ohne `QT_QPA_PLATFORM=windows` (etwa im Job `test`, der offscreen
+läuft) wird er übersprungen. Lokal unter Windows:
+
+```powershell
+$env:QT_QPA_PLATFORM = 'windows'; $env:SDS_TEST_PATTERN = 'test_pruefplaene_ci.py'
+python scripts/run_tests.py
+```
+
+Danach ein neues PowerShell-Fenster nehmen oder beide Variablen löschen, sonst gelten sie
+für spätere Starts weiter.
+
+**Bericht:** je Lauf `build/testlauf-berichte/<plan>/skalierung-<skalierung>/` mit
+`bericht.json`, `diagnostics.log` und `probe.log` (Ausgabe des Prozesses). Im CI lädt der
+Job diese Ordner immer, auch bei Erfolg, als Artefakt `testlauf-berichte` hoch
+(Aufbewahrung 14 Tage; Actions-Lauf → „Artifacts“). Alle Werte darin sind erfunden.
+
+**Abweichungen im CI:** Läuft ein Schritt im CI anders als am Rechner (fehlende Schriften,
+anderer Desktop), wird die Prüfung nicht gelockert. Der Schritt kommt mit Begründung in
+`EXCEPTIONS` in `tests/test_pruefplaene_ci.py` (Plan, Skalierung oder `*`, Schrittnummer),
+die Ursache in die PR-Beschreibung. Schritte einer Ausnahme, die wieder bestehen, nennt der
+Test im Log („remove them from EXCEPTIONS“).
+
+Stand Auftrag 48: Der Windows-Runner hat einen Bildschirm von 1024 × 768 Pixeln (bei 125 %
+logisch 819 × 576 verfügbar, bei 150 % 683 × 480), `Set-DisplayResolution` ändert das nicht. Die
+Fenster der Textabzüge sind bis zu 1400 × 850 groß; Qt verkleinert sie auf den Bildschirm. Darum
+stehen für Plan 0650 bei 125 % und 150 % die Fenster mit schmalem Layout, umbrochenen oder
+abgekürzten Texten in der Ausnahmeliste, bei allen Skalierungen `sprachneustart` (das
+wiederhergestellte Fenster passt nicht in die verfügbare Höhe und rückt nach oben). Bei 100 %
+bestehen alle Fensterschritte.
+
 ## Startbild und Startmessung (Plan 0500c, Auftrag 42 Q-c)
 
 Das Startbild ist ein eigener Prozess (`main.py --startbild -`) mit

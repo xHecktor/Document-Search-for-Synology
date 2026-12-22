@@ -612,6 +612,7 @@ avi
 aze
 bach
 backends
+backslash
 badezimmer
 badsanierung
 bae
@@ -1007,6 +1008,7 @@ calculation
 calendar
 calender
 california
+calling
 camping
 can
 canceled
@@ -2771,6 +2773,7 @@ innerhalb
 innerste
 inno
 ino
+inprocess
 ins
 insbesondere
 insertions
@@ -3261,6 +3264,7 @@ lgpl
 liberation
 libhunspell
 libreoffice
+lie
 lief
 liefen
 liefern
@@ -3270,6 +3274,7 @@ lieferte
 lieferung
 liegen
 liegt
+lies
 liest
 ließ
 ließe
@@ -4462,6 +4467,7 @@ refit
 refresher
 refreshes
 refreshtoken
+refuses
 regel
 regeln
 registereintrag
@@ -4887,6 +4893,7 @@ sized
 skalierbare
 skalieren
 skipifsilent
+skips
 skizze
 slack
 slides
@@ -5439,6 +5446,7 @@ too
 tooldivider
 tooltips
 topf
+touched
 touchpad
 tounicode
 tpl

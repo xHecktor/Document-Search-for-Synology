@@ -1,0 +1,4 @@
+# Testlauf plans without NAS that CI runs on Windows (tests/test_pruefplaene_ci.py, job testlauf-windows).
+# One plan file name from this folder per line; # starts a comment. Only plans whose steps need no NAS
+# (sprachpruefung, textvergleich, sprachneustart, zeichnen) are allowed.
+0650-sprache.json

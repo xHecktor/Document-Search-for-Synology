@@ -93,6 +93,31 @@ jobs:
             dist/*.zip
             dist/prototype-demo.png
 
+  testlauf-windows:
+    # Testlauf plans without NAS (tests/fixtures/pruefplaene/ci-plaene.txt) on the Windows desktop with the
+    # windows platform plugin at the display scales 1, 1.25 and 1.5 (task 48, docs/testlauf.md).
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    timeout-minutes: 40
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - name: NAS-free Testlauf plans at three scales
+        run: python scripts/run_tests.py
+        env:
+          SDS_TEST_PATTERN: test_pruefplaene_ci.py
+          QT_QPA_PLATFORM: windows
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testlauf-berichte
+          path: build/testlauf-berichte/
+          retention-days: 14
+          if-no-files-found: warn
+
   ocr-integration:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ${{ matrix.os }}
