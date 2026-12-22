@@ -7,10 +7,11 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch, Mock
-from PySide6.QtCore import QObject, QEvent, QPoint, QPointF, QSettings, Qt
+from PySide6.QtCore import QObject, QEvent, QPoint, QPointF, QSettings, Qt, SIGNAL
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
+from shiboken6 import delete, isValid
 from document_search.config.settings import Config
 from document_search.ui.document_preview import DocumentPreview
 from document_search.ui.window_input import application_filters
@@ -76,13 +77,41 @@ class EventFilterTests(unittest.TestCase):
         callback=Mock(return_value=False)
         watch=WindowInput(owner,callback,owner)
         wheel=WheelRouting(self.app)
-        self.assertTrue(watch.handles);self.assertTrue(wheel.widgets)
+        watch.attach_windows()
+        watch.attach_windows()
+        QTest.keyClick(owner.windowHandle(), Qt.Key.Key_F20)
+        callback.assert_called_once()
+        callback.reset_mock()
+        self.assertTrue(wheel.widgets)
         watch.stop();watch.stop();wheel.stop();wheel.stop()
-        self.assertFalse(watch.handles);self.assertFalse(wheel.widgets)
+        self.assertFalse(wheel.widgets)
+        watch.attach_windows()
         wheel.register_tree(owner)
         self.assertFalse(wheel.widgets)
         QTest.keyClick(owner.windowHandle(),Qt.Key.Key_F20)
         callback.assert_not_called()
+
+    def test_native_windows_are_reobserved_without_destroyed_receivers(self):
+        from document_search.ui.window_input import WindowInput
+
+        callback = Mock(return_value=False)
+        watch = WindowInput(self.app, callback)
+        self.addCleanup(delete, watch)
+        self.addCleanup(watch.stop)
+        for _ in range(20):
+            window = QWidget()
+            try:
+                window.show()
+                handle = window.windowHandle()
+                watch.attach_windows()
+                self.assertEqual(handle.receivers(SIGNAL("destroyed(QObject*)")), 0)
+                self.assertEqual(handle.receivers(SIGNAL("destroyed()")), 0)
+                callback.reset_mock()
+                QTest.keyClick(handle, Qt.Key.Key_F20)
+                callback.assert_called_once()
+            finally:
+                delete(window)
+            self.assertFalse(isValid(handle))
 
     def test_retained_settings_discard_draft_and_reload_current_configuration(self):
         owner=composition(self)

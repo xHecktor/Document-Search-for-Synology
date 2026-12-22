@@ -2,6 +2,9 @@
 
 [Deutsch](../handbuch/fehlerbehebung.md)
 
+**The local settings file cannot be read.** The app shows this message at startup
+and uses default settings for this session.
+
 **A file is missing.** Check whether the file is in a folder indexed by Universal
 Search (DSM → Universal Search → Indexed folders). New files appear once the NAS
 indexes them. For scanned PDFs, see [PDF audit](pdf-pruefung.md).
@@ -18,6 +21,8 @@ stricter limits for external connections apply.
 
 **The preview shows “Load preview”.** The file exceeds the configured
 [size limit](groessengrenzen.md). Select **Load preview** to load it.
+
+**The file was changed.** Select the result again and request the preview again.
 
 **Office files have no preview.** Set up LibreOffice in the **Programs** step of
 the **Setup guide …**.

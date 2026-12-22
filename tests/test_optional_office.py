@@ -170,7 +170,7 @@ class OfficeUpdateTests(unittest.TestCase):
             self.provider.execute(plan,threading.Event())
         self.foreign=False
         with using('libreoffice'):
-            with self.assertRaisesRegex(ConfigurationError,'Verarbeitung'):
+            with self.assertRaisesRegex(ConfigurationError,'processing'):
                 self.provider.execute(plan,threading.Event())
         self.assertFalse(any(c[0][1]=='upgrade' for c in self.calls if len(c[0])>1))
         self.assertFalse(any(c[0][0]=='taskkill' for c in self.calls))
@@ -230,7 +230,7 @@ class ToolProcessTests(unittest.TestCase):
         code,text=run([sys.executable,'-c',"print('synthetic 1.0')"],threading.Event())
         self.assertEqual(code,0)
         self.assertIn('synthetic 1.0',text)
-        with self.assertRaisesRegex(ConfigurationError,'zu groß'):
+        with self.assertRaisesRegex(ConfigurationError,'too large'):
             run([sys.executable,'-c',"print('x'*2000000)"],threading.Event())
 
     def test_probe_cancel_and_timeout_terminate_only_the_owned_child(self):
@@ -240,7 +240,7 @@ class ToolProcessTests(unittest.TestCase):
         with patch('subprocess.Popen') as start:
             with self.assertRaises(UserCancelled):run(['synthetic'],event)
             start.assert_not_called()
-        with self.assertRaisesRegex(ConfigurationError,'Zeitlimit'):
+        with self.assertRaisesRegex(ConfigurationError,'time limit'):
             run([sys.executable,'-c','import time;time.sleep(5)'],threading.Event(),timeout=.1)
 
     def test_foreign_setup_cancel_does_not_terminate_the_child(self):

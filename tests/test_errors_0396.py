@@ -47,7 +47,7 @@ class ErrorCorrectionsTests(unittest.TestCase):
         with self.assertRaisesRegex(ConfigurationError,'Administratorrechte abgelehnt, Ghostscript wurde nicht installiert.'):
             run_elevated(['ghostscript-w64.exe'],threading.Event(),api=SetupApi(error))
         api=SetupApi()
-        with patch('document_search.windows_setup.time.monotonic',side_effect=[0,2]),self.assertRaisesRegex(ConfigurationError,'Zeitlimit'):
+        with patch('document_search.windows_setup.time.monotonic',side_effect=[0,2]),self.assertRaisesRegex(ConfigurationError,'time limit'):
             run_elevated(['setup.exe'],threading.Event(),timeout=1,api=api)
         self.assertEqual(api.closed,[123])
 
@@ -78,7 +78,7 @@ class ErrorCorrectionsTests(unittest.TestCase):
         panel=ComponentTable(fixture.window,identifiers=['ghostscript'],application=False,management=True);self.addCleanup(panel.close)
         self.assertEqual(panel.table.item(panel.keys.index('ghostscript'),3).text(),'Error');self.assertIn('740',panel.details.text());self.assertIsNone(panel.details.form.row_of(panel.details.progress))
         updates.active['ghostscript']=88;updates.contexts[88]=('ghostscript','install',())
-        for text,caption in [('Herunterladen: 12.0 MB von 65.0 MB','Downloading'),('Signatur prüfen','Signature'),('Installieren (Administratorrechte) · Windows fragt nach Administratorrechten','Installing'),('Funktionsprüfung','Checking')]:
+        for text,caption in [('Downloading: 12.0 MB of 65.0 MB','Downloading'),('Checking signature','Signature'),('Installing (administrator rights) · Windows asks for administrator rights','Installing'),('Function check','Checking')]:
             updates.progress(88,'tool_install',text);panel.refresh()
             self.assertEqual(panel.table.item(panel.keys.index('ghostscript'),3).text(),caption);self.assertIn(text,panel.details.text())
         self.assertEqual(panel.details.progress.maximum(),0)

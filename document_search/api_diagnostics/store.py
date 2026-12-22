@@ -105,7 +105,7 @@ class DiagnosticStore:
 def compare(first, second):
     from .reports import compatible, public_report
     if not compatible(first, second):
-        raise ValueError("Berichte verschiedener Anwendungen/Prüfarten oder verschiedener/unbekannter NAS-Kontexte sind nicht vergleichbar.")
+        raise ValueError("Reports of different applications or check types or of different or unknown NAS contexts cannot be compared.")
     a, b = first.get("catalog", {}), second.get("catalog", {})
     public_a, public_b = public_report(first), public_report(second)
     schemas_a = {row["id"]: row.get("schemas", []) for row in first.get("tests", [])}

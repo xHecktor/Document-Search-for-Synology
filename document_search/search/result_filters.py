@@ -4,6 +4,12 @@ from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 from .filters import Filters
 from ..errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class ResultFiltersTexts(QObject):
+    pass
+
 
 
 OWNER_UNKNOWN = "\0"
@@ -75,18 +81,18 @@ class ResultFilters:
     def __post_init__(self):
         for prefix in ('min','max'):
             value=getattr(self,prefix+'_bytes') or getattr(self,prefix+'_kb')*1024
-            if type(value) is not int or not 0<=value<=10**15:raise ConfigurationError('Ungültiger Größenfilter.')
+            if type(value) is not int or not 0<=value<=10**15:raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid size filter."))
             object.__setattr__(self,prefix+'_bytes',value)
             object.__setattr__(self,prefix+'_kb',0)
         from datetime import date
         try:
             for value in (self.captured_from,self.captured_to):
                 if value:date.fromisoformat(value)
-        except (TypeError,ValueError):raise ConfigurationError('Ungültiges Aufnahmedatum.') from None
+        except (TypeError,ValueError):raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid capture date.")) from None
         if type(self.exclude_recycle) is not bool:
-            raise ConfigurationError("Ungültiger Papierkorbfilter.")
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid recycle bin filter."))
         if type(self.local_only) is not bool:
-            raise ConfigurationError("Ungültige Verfügbarkeit.")
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid availability."))
         from ..storage_status import normalize_availability
         object.__setattr__(self,'availability',normalize_availability(self.availability,self.local_only))
         object.__setattr__(self,'local_only',False)
@@ -98,12 +104,12 @@ class ResultFilters:
             not isinstance(path, str) or not path.startswith("/") or len(path) > 2048
             for path in (*self.folders,*self.excluded_folders)
         ):
-            raise ConfigurationError("Ungültiger lokaler Ordnerfilter.")
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid local folder filter."))
         accounts = (self.account_id,) if isinstance(self.account_id, str) and self.account_id else (
             () if self.account_id == '' else self.account_id)
         if not isinstance(accounts, (tuple, list)) or len(accounts) > 100 or any(
                 not isinstance(value, str) or not value or len(value) > 128 for value in accounts):
-            raise ConfigurationError('Ungültiger Kontofilter.')
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid account filter."))
         accounts = tuple(dict.fromkeys(accounts))
         object.__setattr__(self, '_account_ids', frozenset(accounts))
         object.__setattr__(self, 'account_id', accounts if len(accounts) > 1 else next(iter(accounts), ''))
@@ -117,12 +123,12 @@ class ResultFilters:
             or any(not isinstance(value, str) or len(value) > 512
                    for value in (self.photo_tag, self.photo_place, self.photo_person))
         ):
-            raise ConfigurationError("Ungültiger Ergebnisfilter.")
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid result filter."))
         sources = self.match_source
         if isinstance(sources, (list, tuple)):
             if any(not isinstance(value, str) or value not in {'name', 'content', 'both', 'unknown'}
                    for value in sources):
-                raise ConfigurationError('Ungültige Trefferquelle.')
+                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid hit source."))
             sources = tuple(dict.fromkeys(sources))
             object.__setattr__(self, 'match_source', sources if len(sources) > 1 else next(iter(sources), 'all'))
         object.__setattr__(
@@ -142,7 +148,7 @@ class ResultFilters:
         if not isinstance(self.map_group, (list, tuple)) or len(self.map_group) > 100_000 or any(
                 not isinstance(key, str) or len(key) != 24 or any(char not in hexdigits for char in key)
                 for key in self.map_group):
-            raise ConfigurationError('Ungültige Kartengruppe.')
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid map group."))
         object.__setattr__(self, 'map_group', tuple(dict.fromkeys(self.map_group)))
         object.__setattr__(self, '_map_group', frozenset(self.map_group))
         bounds = self.map_bounds
@@ -150,10 +156,10 @@ class ResultFilters:
             from math import isfinite
             if not isinstance(bounds, (list, tuple)) or len(bounds) != 4 or any(
                     type(value) not in (int, float) or not isfinite(value) for value in bounds):
-                raise ConfigurationError('Ungültiger Kartenausschnitt.')
+                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid map area."))
             south, west, north, east = bounds
             if not -90 <= south <= north <= 90 or west > east:
-                raise ConfigurationError('Ungültiger Kartenausschnitt.')
+                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid map area."))
             object.__setattr__(self, 'map_bounds', tuple(bounds))
 
         for field in (*PHOTO_FACETS, "owners", "drive_labels"):
@@ -161,7 +167,7 @@ class ResultFilters:
             maximum = 100_000 if field in PHOTO_FACETS else 100
             if not isinstance(values, (list, tuple)) or len(values) > maximum or any(
                     not isinstance(value, str) or not value or len(value) > 512 for value in values):
-                raise ConfigurationError('Ungültiger Trefferfilter.')
+                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid hit filter."))
             object.__setattr__(self, field, tuple(dict.fromkeys(values)))
         object.__setattr__(self, '_owners', frozenset(self.owners))
         object.__setattr__(self, '_drive_labels', frozenset(self.drive_labels))
@@ -287,11 +293,11 @@ class ResultFilters:
     @classmethod
     def from_dict(cls, values):
         if not isinstance(values, dict) or set(values) - set(cls.__dataclass_fields__):
-            raise ConfigurationError("Ungültige Ergebnisfilter.")
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid result filters."))
         try:
             return cls(**values)
         except (TypeError, ValueError):
-            raise ConfigurationError("Ungültige Ergebnisfilter.") from None
+            raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid result filters.")) from None
 
 
 def is_recycle(hit):

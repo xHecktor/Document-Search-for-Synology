@@ -13,6 +13,12 @@ from ..search.highlights import START
 
 from ..errors import ApiError, AuthenticationError, ProtocolError, SessionExpired
 from ..diagnostics import event
+from PySide6.QtCore import QObject
+
+
+class ClientTexts(QObject):
+    pass
+
 
 SEARCH_API = "SYNO.Finder.FileIndexing.Search"
 INDICATE_API = "SYNO.Finder.FileIndexing.Indicate"
@@ -47,12 +53,12 @@ WEIGHTS = {
 
 def _data(response: dict, *, authentication: bool = False) -> dict:
     if not isinstance(response, dict) or not isinstance(response.get("success"), bool):
-        raise ProtocolError("Die DSM-Antwort enthält keinen gültigen Status.")
+        raise ProtocolError(lambda: ClientTexts.tr("The DSM response has no valid status."))
     if not response["success"]:
         error = response.get("error")
         code = error.get("code") if isinstance(error, dict) else None
         if type(code) is not int:
-            raise ProtocolError("Die DSM-Fehlerantwort enthält keinen Fehlercode.")
+            raise ProtocolError(lambda: ClientTexts.tr("The DSM error response has no error code."))
         event(
             "api_error", code=code, kind="authentication" if authentication else "api"
         )
@@ -63,7 +69,7 @@ def _data(response: dict, *, authentication: bool = False) -> dict:
         raise ApiError(code)
     data = response.get("data")
     if not isinstance(data, dict):
-        raise ProtocolError("Der Datenbereich der DSM-Antwort ist ungültig.")
+        raise ProtocolError(lambda: ClientTexts.tr("The data part of the DSM response is invalid."))
     return data
 
 
@@ -148,7 +154,7 @@ class DsmClient:
         data = _data(self.transport.post(parameters), authentication=True)
         sid = data.get("sid")
         if not isinstance(sid, str) or not sid:
-            raise ProtocolError("DSM hat keine gültige Sitzung geliefert.")
+            raise ProtocolError(lambda: ClientTexts.tr("DSM did not return a valid session."))
         did = data.get("did")
         if register_device and isinstance(did, str) and 0 < len(did) <= 512:
             self.device_token = did
@@ -173,9 +179,9 @@ class DsmClient:
                 or not isinstance(info.get("minVersion"), int)
                 or not isinstance(info.get("maxVersion"), int)
             ):
-                raise ProtocolError("DSM liefert keine passenden API-Informationen.")
+                raise ProtocolError(lambda: ClientTexts.tr("DSM returns no matching API information."))
             if not info["minVersion"] <= version <= info["maxVersion"]:
-                raise ProtocolError("DSM unterstützt die benötigte API-Version nicht.")
+                raise ProtocolError(lambda: ClientTexts.tr("DSM does not support the required API version."))
         return data
 
     def _session(self) -> Session:
@@ -339,12 +345,12 @@ class DsmClient:
             or len(hits) > size
         ):
             raise ProtocolError(
-                "DSM hat keine gültige Trefferliste oder Gesamtzahl geliefert."
+                lambda: ClientTexts.tr("DSM did not return a valid hit list or total.")
             )
         has_error, unavailable = data.get("has_error", False), data.get("unavail", [])
         if type(has_error) is not bool or not isinstance(unavailable, list):
             raise ProtocolError(
-                "DSM hat ungültige Informationen über Teilergebnisse geliefert."
+                lambda: ClientTexts.tr("DSM returned invalid information about partial results.")
             )
         event(
             "search_response",
@@ -381,7 +387,7 @@ class DsmClient:
             or type(metadata.get("minVersion")) is not int
             or type(metadata.get("maxVersion")) is not int
         ):
-            raise ProtocolError("DSM unterstützt diese Vorschau-API nicht.")
+            raise ProtocolError(lambda: ClientTexts.tr("DSM does not support this preview API."))
         # Negotiate only implemented versions, never an unverified advertised max.
         implemented = version if isinstance(version, tuple) else (version,)
         version = next(
@@ -393,7 +399,7 @@ class DsmClient:
             None,
         )
         if version is None:
-            raise ProtocolError("DSM unterstützt diese Vorschau-API nicht.")
+            raise ProtocolError(lambda: ClientTexts.tr("DSM does not support this preview API."))
         is_json = metadata.get("requestFormat") == "JSON"
         parameters = {
             key: (
@@ -420,7 +426,7 @@ class DsmClient:
             parameters = self._preview_parameters("SYNO.Finder.UserGrp", method, values)
             rows = _data(self.transport.post(parameters)).get(root)
             if not isinstance(rows, list) or len(rows) > 10000:
-                raise ProtocolError("DSM liefert keine gültige Benutzer-/Gruppenliste.")
+                raise ProtocolError(lambda: ClientTexts.tr("DSM returns no valid user or group list."))
             entries = []
             for row in rows:
                 if not isinstance(row, dict):
@@ -448,7 +454,7 @@ class DsmClient:
         )
         rows = _data(self.transport.post(parameters)).get("shares")
         if not isinstance(rows, list) or len(rows) > 1000:
-            raise ProtocolError("DSM liefert keine gültige Freigabenliste.")
+            raise ProtocolError(lambda: ClientTexts.tr("DSM returns no valid list of shared folders."))
         return tuple(
             {
                 "path": "/" + row["name"],
@@ -490,7 +496,7 @@ class DsmClient:
         )
         rows = _data(self.transport.post(parameters)).get("folder")
         if not isinstance(rows, list) or len(rows) > 1000:
-            raise ProtocolError("DSM liefert keine gültige Liste indizierter Ordner.")
+            raise ProtocolError(lambda: ClientTexts.tr("DSM returns no valid list of indexed folders."))
         return tuple(
             {"path": row["path"], "source": "Indizierter NAS-Ordner (physischer Pfad)"}
             for row in rows
@@ -505,7 +511,7 @@ class DsmClient:
             or any(part in {"", ".", ".."} for part in path[1:].split("/"))
             or type(offset) is not int or not 0 <= offset <= 100000
         ):
-            raise ProtocolError("Ungültiger NAS-Ordner für die Ordnerauswahl.")
+            raise ProtocolError(lambda: ClientTexts.tr("Invalid NAS folder for the folder selection."))
         parameters = self._preview_parameters(
             "SYNO.FileStation.List", "list",
             dict(folder_path=path, filetype="dir", offset=offset, limit=200,
@@ -516,7 +522,7 @@ class DsmClient:
         total = data.get("total")
         if (not isinstance(rows, list) or len(rows) > 200
                 or type(total) is not int or total < 0):
-            raise ProtocolError("DSM liefert keine gültige Ordnerliste.")
+            raise ProtocolError(lambda: ClientTexts.tr("DSM returns no valid folder list."))
         folders = []
         for row in rows:
             if not isinstance(row, dict) or row.get("isdir") is not True:
@@ -549,9 +555,9 @@ class DsmClient:
             try:
                 response = json.loads(raw.decode("utf-8"))
             except (ValueError, UnicodeError):
-                raise ProtocolError("DSM liefert keine gültige Bildvorschau.") from None
+                raise ProtocolError(lambda: ClientTexts.tr("DSM returns no valid image preview.")) from None
             _data(response)
-            raise ProtocolError("DSM liefert keine Bilddaten.")
+            raise ProtocolError(lambda: ClientTexts.tr("DSM returns no image data."))
         return raw
 
     def highlight(self, hit, keyword, offset=0):
@@ -580,7 +586,7 @@ class DsmClient:
             or len(text) > 20000
             or type(data.get("total", 0)) is not int
         ):
-            raise ProtocolError("DSM liefert keine gültige Fundstelle.")
+            raise ProtocolError(lambda: ClientTexts.tr("DSM returns no valid match location."))
         return {
             "text": text,
             "total": max(0, min(data.get("total", 0), 1000)),
@@ -640,7 +646,7 @@ class DsmClient:
             and type(item.get("maxVersion")) is int
             and item["minVersion"] <= 2 <= item["maxVersion"]
         ):
-            raise ProtocolError("FileStation v2-Sitzungsprüfung nicht verfügbar.")
+            raise ProtocolError(lambda: ClientTexts.tr("FileStation v2 session check not available."))
         values = {"offset": 0, "limit": 1}
         parameters = {
             k: json.dumps(v) if item.get("requestFormat") == "JSON" else str(v)

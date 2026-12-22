@@ -8,7 +8,7 @@ ORDER=('libreoffice','tesseract','ocrmypdf','paddleocr')
 def parse_selection(value):
     values=value.split(',')
     if not values or any(item not in ORDER for item in values) or len(set(values))!=len(values):
-        raise argparse.ArgumentTypeError('Programme als eindeutige Liste aus libreoffice,tesseract,ocrmypdf,paddleocr angeben.')
+        raise argparse.ArgumentTypeError("Give programs as a unique list of libreoffice,tesseract,ocrmypdf,paddleocr.")
     return tuple(key for key in ORDER if key in values)
 
 

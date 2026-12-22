@@ -18,6 +18,12 @@ import tempfile
 import time
 
 from ..errors import ConfigurationError, UserCancelled
+from PySide6.QtCore import QObject
+
+
+class OfficeTexts(QObject):
+    pass
+
 
 MAX_PDF = 500 * 1024 * 1024
 PROFILE = '''<?xml version="1.0" encoding="UTF-8"?>
@@ -42,9 +48,9 @@ def find_office(executable=""):
     if executable:
         path = Path(executable)
         if not path.is_absolute() or path.name.lower() not in {"soffice.exe", "soffice.com", "soffice", "libreoffice", "libreoffice.exe"}:
-            raise ConfigurationError("Einen absoluten Pfad zum LibreOffice-Programm soffice auswählen.")
+            raise ConfigurationError(lambda: OfficeTexts.tr("Choose an absolute path to the LibreOffice program soffice."))
         if not path.is_file():
-            raise ConfigurationError("Das ausgewählte LibreOffice-Programm wurde nicht gefunden.")
+            raise ConfigurationError(lambda: OfficeTexts.tr("The selected LibreOffice program was not found."))
         return path
     for name in ("soffice.com", "libreoffice", "soffice"):
         found = shutil.which(name)
@@ -89,7 +95,7 @@ def run_controlled(command, cancelled, *, timeout, cwd=None):
             if cancelled.wait(0.1):
                 raise UserCancelled()
             if time.monotonic() >= deadline:
-                raise ConfigurationError("Der Office-Vorgang hat das Zeitlimit überschritten.")
+                raise ConfigurationError(lambda: OfficeTexts.tr("The Office operation exceeded the time limit."))
         return process.returncode
     finally:
         _stop(process)
@@ -196,10 +202,10 @@ def _convert_pdf(data, extension, executable, cancelled, *, reuse_profile=True, 
                     cancelled,timeout=60,cwd=work)
                 timings['convert_ms']=round((time.perf_counter()-started)*1000,2)
                 if result or not output.is_file() or output.stat().st_size>MAX_PDF:
-                    raise ConfigurationError('Die Office-Datei konnte nicht als PDF-Vorschau dargestellt werden.')
+                    raise ConfigurationError(lambda: OfficeTexts.tr("The Office file could not be shown as a PDF preview."))
                 pdf=output.read_bytes()
                 if not pdf.startswith(b'%PDF-'):
-                    raise ConfigurationError('LibreOffice hat keine gültige, begrenzte PDF-Vorschau geliefert.')
+                    raise ConfigurationError(lambda: OfficeTexts.tr("LibreOffice did not return a valid, bounded PDF preview."))
         if use_cache and len(pdf)<=CACHE_LIMIT:
             with entry_lock(root,'office-cache',cancelled):
                 temporary=cache/(key+'.tmp');temporary.write_bytes(pdf);temporary.replace(cache/(key+'.pdf'));prune_cache(cache)

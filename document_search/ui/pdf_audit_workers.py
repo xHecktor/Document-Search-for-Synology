@@ -175,7 +175,8 @@ class OcrThread(QThread):
     progress = Signal(int, int, object)
     ended = Signal(object)
     stage = Signal(object)
-    component_failed = Signal(str,str)
+    # The reason may be an error; the receiver turns it into text in the GUI thread.
+    component_failed = Signal(str,object)
 
     password_required = Signal(str)
 
@@ -323,7 +324,7 @@ class OcrThread(QThread):
         except UserCancelled:
             self.ended.emit(AuditMessage('ocr_cancelled'))
         except ConfigurationError as error:
-            if running_engine:self.component_failed.emit('ocrmypdf' if running_engine=='tesseract' else running_engine,str(error))
+            if running_engine:self.component_failed.emit('ocrmypdf' if running_engine=='tesseract' else running_engine,error)
             self.ended.emit(worker_error(error))
         except Exception as error:
             diagnostics.failure('ocr',error);self.ended.emit(AuditMessage('ocr_failed'))

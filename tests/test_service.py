@@ -339,7 +339,7 @@ class ServiceTests(unittest.TestCase):
         ):
             result = self.service.preview(image, self.event)
             self.assertEqual(result.content, "decoded")
-            self.assertIn("Zuordnung", result.mapping_notice)
+            self.assertIn("mapping", result.mapping_notice)
         self.assertEqual(requests[0]["full_path"], "/photo/Urlaub.jpg")
         self.transport.responses = [
             {"success": True, "data": {api: {"minVersion": 1, "maxVersion": 1}}}

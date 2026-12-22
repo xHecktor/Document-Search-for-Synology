@@ -2,6 +2,9 @@
 
 [English](../manual/fehlerbehebung.md)
 
+**Die lokale Einstellungsdatei kann nicht gelesen werden.** Die App zeigt den
+Hinweis beim Start und verwendet Standardeinstellungen für diese Sitzung.
+
 **Eine Datei wird nicht gefunden.** Liegt sie in einem Ordner, den Universal Search
 indexiert (DSM → Universal Search → Indexierte Ordner)? Neue Dateien erscheinen
 erst nach der Indexierung auf der NAS. Bei gescannten PDFs hilft die
@@ -19,6 +22,9 @@ greifen die strengeren Grenzen für extern.
 
 **Vorschau zeigt „Vorschau laden“.** Die Datei liegt über der eingestellten
 [Größengrenze](groessengrenzen.md). Klick lädt sie.
+
+**Die Datei wurde verändert.** Wähle den Treffer erneut aus und fordere die
+Vorschau neu an.
 
 **Office-Dateien ohne Vorschau.** LibreOffice ist nicht eingerichtet: Einrichtungshilfe,
 Schritt Programme.

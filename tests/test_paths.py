@@ -92,7 +92,7 @@ class PathTests(unittest.TestCase):
                     resolver = PathResolver(mappings, exists=lambda p: False)
                     with self.assertRaises(ConfigurationError) as caught:
                         resolver.validated("/home/Drive/private-document.pdf")
-                    self.assertIn("Speicherorte", str(caught.exception))
+                    self.assertIn("Storage locations", str(caught.exception))
                     for handler in diagnostics.LOGGER.handlers:
                         handler.flush()
                     self.assertIn(state, log.read_text(encoding="utf-8"))

@@ -4,6 +4,12 @@ from dataclasses import replace
 from .accounts import NAS_FIELDS
 from ..api.transport import normalize_url
 from ..errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+
+class NasDevicesTexts(QObject):
+    pass
+
 
 
 def groups(config):
@@ -28,7 +34,7 @@ def apply_device_settings(config, changes):
                                    **{key: values[key] for key in NAS_FIELDS}))
     addresses = {(account.dsm_url, account.username) for account in records}
     if len(addresses) != len(records):
-        raise ConfigurationError('An derselben NAS existiert bereits ein Konto mit diesem Benutzernamen.')
+        raise ConfigurationError(lambda: NasDevicesTexts.tr("An account with this user name already exists on the same NAS."))
     current = next((account for account in records if account.id == active), None)
     if current is None:
         return config

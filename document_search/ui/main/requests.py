@@ -22,5 +22,5 @@ class Request:
 def invoke(signal,*args,**kwargs):
     request=Request(args,kwargs);signal.emit(request)
     if request.error is not None:raise request.error
-    if request.result is UNRESOLVED:raise RuntimeError('Unverbundener Signalweg eines Hauptfensterteils')
+    if request.result is UNRESOLVED:raise RuntimeError("Unconnected signal path of a main window part")
     return request.result

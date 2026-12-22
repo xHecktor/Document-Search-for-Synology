@@ -65,7 +65,7 @@ def import_native(path):
     file = Path(path)
     try:
         if file.stat().st_size > 8 * 1024 * 1024:
-            raise ConfigurationError("Import auf 8 MiB begrenzt.")
+            raise ConfigurationError("Import limited to 8 MiB.")
         raw = file.read_bytes()
         payload = json.loads(raw.decode("utf-8-sig"))
         if not isinstance(payload, dict):
@@ -107,7 +107,7 @@ def import_native(path):
                     matches.append(values)
             if len(matches) != 1:
                 raise ConfigurationError(
-                    "HAR muss genau eine Finder-Suchanfrage enthalten. Vorher lokal auf die gewünschte Anfrage reduzieren."
+                    "The HAR must contain exactly one Finder search request. Reduce it locally to the wanted request first."
                 )
             values = matches[0]
             reference = {}
@@ -185,7 +185,7 @@ def import_native(path):
         UnicodeError,
     ):
         raise ConfigurationError(
-            "Keine gültige lokale Finder-JSON-/HAR-Referenz. Keine importierten Inhalte ausgeführt."
+            "No valid local Finder JSON or HAR reference. No imported content was run."
         ) from None
 
 
@@ -209,7 +209,7 @@ def application_parameters(
 
     if not query.text.strip() and not query.criteria():
         raise ConfigurationError(
-            "Zum Vergleich einen Suchbegriff oder Suchfilter vorbereiten."
+            "Prepare a search term or search filter for the comparison."
         )
     capture = Capture()
     client = DsmClient(capture, session=Session("not-a-real-session", time.time() + 60))

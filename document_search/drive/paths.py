@@ -8,13 +8,19 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import PureWindowsPath
 
-from ..errors import ConfigurationError
+from ..errors import ConfigurationError, deferred
 from .metadata import ONLINE_ATTRIBUTES, FILE_ATTRIBUTE_PINNED, FILE_ATTRIBUTE_UNPINNED, metadata_realpath
+from PySide6.QtCore import QObject
+
+
+class PathsTexts(QObject):
+    pass
+
 
 
 def _parts(path: str) -> tuple[str, ...]:
     if not isinstance(path, str) or not path.startswith("/") or "\\" in path:
-        raise ConfigurationError("Freigabepfade müssen absolute NAS-Pfade mit / sein.")
+        raise ConfigurationError(lambda: PathsTexts.tr("Share paths must be absolute NAS paths with /."))
     parts = tuple(p for p in path.split("/") if p)
     for part in parts:
         stem = part.split(".", 1)[0].upper()
@@ -24,7 +30,7 @@ def _parts(path: str) -> tuple[str, ...]:
             or stem in {"CON", "PRN", "AUX", "NUL"}
             or stem in {f"{base}{n}" for base in ("COM", "LPT") for n in range(1, 10)}
         ):
-            raise ConfigurationError("Der NAS-Pfad enthält unter Windows unzulässige Pfadbestandteile.")
+            raise ConfigurationError(lambda: PathsTexts.tr("The NAS path contains path parts that are not allowed on Windows."))
     return parts
 
 
@@ -36,13 +42,13 @@ class PathMapping:
     def __post_init__(self):
         _parts(self.share_prefix)
         if not isinstance(self.windows_root, str):
-            raise ConfigurationError("Das Windows-Ziel muss ein absoluter Pfad sein.")
+            raise ConfigurationError(lambda: PathsTexts.tr("The Windows destination must be an absolute path."))
         root = PureWindowsPath(self.windows_root)
         if (
             not root.is_absolute() or str(root).startswith(("\\\\?\\", "\\\\.\\"))
             or ".." in root.parts or any(ord(c) < 32 for c in self.windows_root)
         ):
-            raise ConfigurationError("Das Windows-Ziel muss ein absoluter Laufwerks- oder UNC-Pfad sein.")
+            raise ConfigurationError(lambda: PathsTexts.tr("The Windows destination must be an absolute drive or UNC path."))
 
     def candidate(self, share_path: str) -> str | None:
         parts, prefix = _parts(share_path), _parts(self.share_prefix)
@@ -100,11 +106,15 @@ class ResolvedPath:
 
 
 def missing_mapping_text(share_path):
-    """Hinweis, wenn eine NAS-Freigabe keinem Windows-Ordner zugeordnet ist (Auftrag 44 K3)."""
+    """Message when a NAS share has no Windows folder (task 44 K3); translated when it is shown."""
     parts = [part for part in str(share_path).replace("\\", "/").split("/") if part]
-    share = f"die Freigabe „{parts[0]}“" if parts else "diese Freigabe"
-    return (f"Für {share} fehlt eine lokale Zuordnung. Unter Einstellungen → Speicherorte die "
-            "NAS-Freigabe einem Windows-Ordner zuordnen.")
+    if not parts:
+        return lambda: PathsTexts.tr(
+            "No local mapping for this share. Assign the NAS share to a Windows folder under Settings → Storage locations.")
+    #: %1: name of the NAS share
+    return deferred(lambda: PathsTexts.tr(
+        "No local mapping for the share “%1”. Assign the NAS share to a Windows folder under Settings → Storage locations."),
+        parts[0])
 
 
 class PathResolver:
@@ -116,7 +126,7 @@ class PathResolver:
         self.allow_mapping = allow_mapping
         from ..storage_status import PIN_STRATEGIES
         if pin_strategy not in PIN_STRATEGIES:
-            raise ConfigurationError("Ungültige Strategie für den Speicherstatus.")
+            raise ConfigurationError(lambda: PathsTexts.tr("Invalid strategy for the storage status."))
         self.pin_strategy = pin_strategy
         self.stat = stat
         self.native_reader=native_reader
@@ -294,14 +304,14 @@ class PathResolver:
                 # Auftrag 44 K3: gilt für jede Freigabe (auch „photo“), nicht nur für Synology Drive.
                 raise ConfigurationError(missing_mapping_text(share_path))
             raise ConfigurationError(
-                "Die eingetragene Windows-Zuordnung ist für diese Datei nicht verwendbar. Unter Einstellungen → Speicherorte den Zielordner und die NAS-Freigabe prüfen. Die Datei kann fehlen oder die sichere Pfadprüfung kann den Zugriff ablehnen."
+                lambda: PathsTexts.tr("The Windows mapping entered cannot be used for this file. Check the destination folder and the NAS share under Settings → Storage locations. The file may be missing, or the safe path check may deny access.")
             )
         mappings = self.local if resolved.is_local else self.smb
         mapping = next((m for m in mappings if m.candidate(share_path) == resolved.path), None)
         exists = (self._local_evidence(resolved.path)[0] != Availability.UNAVAILABLE
                   if resolved.is_local else self.exists(resolved.path))
         if mapping is None or not exists or not self._within(mapping, resolved.path):
-            raise ConfigurationError("Die Datei fehlt oder liegt außerhalb der vorgesehenen Zuordnung.")
+            raise ConfigurationError(lambda: PathsTexts.tr("The file is missing or lies outside the intended mapping."))
         if not resolved.is_local:
             from dataclasses import replace
             resolved = replace(resolved, smb_verified=True)
@@ -311,17 +321,17 @@ class PathResolver:
         resolved, mapping = self.validated(share_path)
         path = ntpath.dirname(resolved.path) if containing_folder else resolved.path
         if not self._within(mapping, path):
-            raise ConfigurationError("Der enthaltende Ordner liegt außerhalb der vorgesehenen Zuordnung.")
+            raise ConfigurationError(lambda: PathsTexts.tr("The containing folder lies outside the intended mapping."))
         if containing_folder and (reveal is not None or startfile is None):
             from .explorer import reveal_files
             try:
                 external.reveal((resolved.path,), reveal)
             except OSError:
-                raise ConfigurationError("Windows konnte die Datei im Ordner nicht markieren.") from None
+                raise ConfigurationError(lambda: PathsTexts.tr("Windows could not select the file in the folder.")) from None
             return resolved
         if startfile is None and not external.recording():
             if os.name != "nt":
-                raise ConfigurationError("Dateien können nur unter Windows geöffnet werden.")
+                raise ConfigurationError(lambda: PathsTexts.tr("Files can only be opened on Windows."))
             startfile = None
         # Only an explicit user action reaches the shell. Windows/Drive may
         # hydrate the selected file; opening its parent never reads that file.
@@ -329,7 +339,7 @@ class PathResolver:
             external.open_file(path, startfile)
         except OSError:
             raise ConfigurationError(
-                "Windows konnte die Datei oder den Ordner nicht öffnen. Synology Drive, Verbindung, Berechtigungen und Dateizuordnung prüfen."
+                lambda: PathsTexts.tr("Windows could not open the file or folder. Check Synology Drive, the connection, permissions and the file mapping.")
             ) from None
         return resolved
 

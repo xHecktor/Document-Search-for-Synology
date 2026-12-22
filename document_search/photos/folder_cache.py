@@ -5,6 +5,12 @@ from pathlib import Path
 import sqlite3
 
 from ..errors import ApiError, ProtocolError
+from PySide6.QtCore import QObject
+
+
+class FolderCacheTexts(QObject):
+    pass
+
 
 
 class FolderCache:
@@ -59,7 +65,7 @@ class FolderCache:
             latest = api.request(space, 'Browse.Diff', 'get_version', {}, version=7)
             version, stamp = latest.get('diff_version'), latest.get('version_time')
             if type(version) is not int or type(stamp) not in (str, int):
-                raise ProtocolError('Synology Photos liefert keinen gültigen Änderungsstand.')
+                raise ProtocolError(lambda: FolderCacheTexts.tr("Synology Photos returns no valid change state."))
             if current == (version, stamp):
                 return False
             reset = current is None
@@ -91,7 +97,7 @@ def changed_items(api, space, version, stamp):
         }, version=7)
         items = page.get('item', {})
         if not isinstance(items, dict):
-            raise ProtocolError('Synology Photos liefert keine gültigen Dateiänderungen.')
+            raise ProtocolError(lambda: FolderCacheTexts.tr("Synology Photos returns no valid file changes."))
         for kind in ('modify', 'merge', 'move'):
             for entry in items.get(kind, []):
                 if isinstance(entry, dict) and type(entry.get('folder_id')) is int:
@@ -101,4 +107,4 @@ def changed_items(api, space, version, stamp):
         deleted.update(identifier for identifier in items.get('delete', []) if type(identifier) is int)
         if not page.get('has_next'):
             return folders, deleted
-    raise ProtocolError('Synology Photos überschreitet das Limit der Änderungsseiten.')
+    raise ProtocolError(lambda: FolderCacheTexts.tr("Synology Photos exceeds the limit of change pages."))

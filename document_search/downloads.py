@@ -18,6 +18,12 @@ from .config.settings import MEGABYTE
 from .errors import ConfigurationError, UserCancelled, ProtocolError
 from .download_lock import entry_lock, unsafe
 from .ocr.private_temp import protect_directory
+from PySide6.QtCore import QObject
+
+
+class DownloadsTexts(QObject):
+    pass
+
 
 def destination_folder(config, selected=None):
     """Resolve the explicit destination before reading or downloading content."""
@@ -25,10 +31,10 @@ def destination_folder(config, selected=None):
         return Path(selected)
     mode = getattr(config, 'download_destination', 'folder' if config.download_directory else 'windows')
     if mode == 'ask':
-        raise ConfigurationError('Zuerst den Download-Ordner auswählen.')
+        raise ConfigurationError(lambda: DownloadsTexts.tr("First choose the download folder."))
     if mode == 'folder':
         if not config.download_directory:
-            raise ConfigurationError('Zuerst einen festen Download-Ordner auswählen.')
+            raise ConfigurationError(lambda: DownloadsTexts.tr("First choose a fixed download folder."))
         return Path(config.download_directory)
     from .drive.windows_files import downloads_directory
     return Path(downloads_directory())
@@ -59,7 +65,7 @@ def safe_name(name, directory, *, internal=False):
     while len(str(Path(directory)/(stem+suffix)).encode('utf-16-le'))//2 >= 240 and stem:
         stem = stem[:-1]
     if not stem:
-        raise ConfigurationError('Der Zwischenspeicherpfad ist zu lang. Einen kürzeren Zwischenspeicherort verwenden.')
+        raise ConfigurationError(lambda: DownloadsTexts.tr("The cache path is too long. Use a shorter cache location."))
     return stem+suffix
 
 
@@ -108,14 +114,14 @@ class DownloadStore:
         self.root = Path(root) if root else cache_directory()
         self.scope='standalone' if scope is None else scope
         if not isinstance(self.scope,str) or not self.scope.strip():
-            raise ConfigurationError('Der Zwischenspeicher benötigt einen eindeutigen Kontokontext.')
+            raise ConfigurationError(lambda: DownloadsTexts.tr("The cache needs a unique account context."))
         self.legacy_scopes={self.scope,*legacy_scopes}
         self.days,self.max_bytes,self.clock=days,max_mb*MEGABYTE,clock
         self.lock=threading.RLock()
         self.capacity_lock = threading.Lock()
         self.reservations = {}
         self.root.mkdir(parents=True,exist_ok=True)
-        if unsafe(self.root): raise ConfigurationError('Der Zwischenspeicher darf keine Verknüpfung sein.')
+        if unsafe(self.root): raise ConfigurationError(lambda: DownloadsTexts.tr("The cache must not be a link."))
         protect_directory(self.root)
         self._index={}
         self.cleanup()
@@ -217,7 +223,7 @@ class DownloadStore:
             return None
         if current['legacy']:
             def no_download(path):
-                raise ConfigurationError('Die Altkopie wurde verändert. Datei erneut laden.')
+                raise ConfigurationError(lambda: DownloadsTexts.tr("The old copy was changed. Load the file again."))
             return self.fetch(current['source'],current['identity'],current.get('nas_name',current['name']),
                               current['nas_size'],current['modified'],no_download,cancelled,
                               nas_folder=current.get('nas_folder',''))
@@ -342,7 +348,7 @@ class DownloadStore:
             if entry['key'] not in protected:
                 self.remove(entry['key'], expected_generation=entry_version(entry), verify_legacy=False)
         if used() > target:
-            raise ConfigurationError('Im Zwischenspeicher konnte nicht genügend Platz geschaffen werden.')
+            raise ConfigurationError(lambda: DownloadsTexts.tr("Not enough space could be freed in the cache."))
 
     def fetch(self, source, identity, name, size, modified, loader, cancelled, *, nas_folder='', make_space=False, legacy_identity=None):
         key=self.key(source,identity)
@@ -367,7 +373,7 @@ class DownloadStore:
                 protected.add(legacy['key'])
             replacement_bytes = previous['size'] if previous else 0
             folder.mkdir(exist_ok=True)
-            if unsafe(folder): raise ConfigurationError('Ungültige Zwischenspeicherverknüpfung.')
+            if unsafe(folder): raise ConfigurationError(lambda: DownloadsTexts.tr("Invalid cache link."))
             protect_directory(folder)
             generation='v-'+secrets.token_hex(8)
             location=folder/generation
@@ -389,12 +395,12 @@ class DownloadStore:
                 if old: shutil.copyfile(old,staging)
                 else: loader(staging)
                 if cancelled.is_set(): raise UserCancelled()
-                if unsafe(staging) or not staging.is_file(): raise ConfigurationError('Die Datei wurde nicht vollständig geladen.')
+                if unsafe(staging) or not staging.is_file(): raise ConfigurationError(lambda: DownloadsTexts.tr("The file was not loaded completely."))
                 actual=staging.stat().st_size
-                if size is not None and actual!=size: raise ProtocolError('Die Dateigröße stimmt nicht mit den NAS-Metadaten überein.')
+                if size is not None and actual!=size: raise ProtocolError(lambda: DownloadsTexts.tr("The file size does not match the NAS metadata."))
                 digest=file_digest(staging,cancelled)
                 if old and digest!=reusable['sha256']:
-                    raise ProtocolError('Die Zwischengespeicherte Kopie wurde während der Prüfung verändert. Datei erneut laden.')
+                    raise ProtocolError(lambda: DownloadsTexts.tr("The cached copy was changed during the check. Load the file again."))
                 with self._capacity_guard(cancelled):
                     if old is None:
                         self._make_space(key, actual, cancelled, approved=make_space, protected=protected,
@@ -549,7 +555,7 @@ def copy_to_downloads(source, directory, name, cancelled):
                 count += len(block)
                 report('copying', count, total)
             if count != total:
-                raise ProtocolError('Die Quelldatei wurde während des Kopierens verändert.')
+                raise ProtocolError(lambda: DownloadsTexts.tr("The source file was changed while copying."))
         if cancelled.is_set():
             raise UserCancelled()
         index = 1

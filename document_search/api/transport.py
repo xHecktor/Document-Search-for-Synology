@@ -23,6 +23,7 @@ from PySide6.QtCore import QObject
 from ..errors import ConfigurationError, ProtocolError, TransportError, UserCancelled
 from ..diagnostics import event
 from ..search.search_load import request_context
+from ..errors import deferred
 
 
 _nas_slots = WeakValueDictionary()
@@ -249,7 +250,7 @@ def _sliced(sock, call, watch):
         try:
             while True:
                 if watch.aborted:
-                    raise ConnectionAbortedError('Anfrage abgebrochen')
+                    raise ConnectionAbortedError("Request cancelled")
                 rest = None if deadline is None else deadline - perf_counter()
                 if rest is not None and rest <= 0:
                     raise socket.timeout('timed out')
@@ -495,7 +496,7 @@ def normalize_url(url: str) -> str:
         parsed = urllib.parse.urlsplit(url.strip())
         port = parsed.port
     except (ValueError, AttributeError):
-        raise ConfigurationError("Die DSM-Adresse ist ungültig.") from None
+        raise ConfigurationError(lambda: TransportTexts.tr("The DSM address is invalid.")) from None
     if (
         parsed.scheme != "https"
         or not parsed.hostname
@@ -520,7 +521,7 @@ def normalize_url(url: str) -> str:
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise TransportError(
-            "DSM leitet die Anfrage um. Bitte die direkte HTTPS-Adresse konfigurieren."
+            lambda: TransportTexts.tr("DSM redirects the request. Configure the direct HTTPS address.")
         )
 
 
@@ -540,11 +541,11 @@ class HttpsTransport:
         self._request_slots = nas_request_slots(self.base_url)
         if not 1 <= timeout <= 30:
             raise ConfigurationError(
-                "Das Netzwerk-Timeout muss zwischen 1 und 30 Sekunden liegen."
+                lambda: TransportTexts.tr("The network timeout must be between 1 and 30 seconds.")
             )
         if not 1 <= count_timeout <= 120:
             raise ConfigurationError(
-                "Das Zähl-Timeout muss zwischen 1 und 120 Sekunden liegen."
+                lambda: TransportTexts.tr("The count timeout must be between 1 and 120 seconds.")
             )
         self.count_timeout = count_timeout
         self.timeout = timeout
@@ -552,7 +553,7 @@ class HttpsTransport:
             context = _tls_context(ca_bundle)
         except (OSError, ssl.SSLError):
             raise ConfigurationError(
-                "Die konfigurierte CA-Zertifikatsdatei kann nicht geladen werden."
+                lambda: TransportTexts.tr("The configured CA certificate file cannot be loaded.")
             ) from None
         # Auftrag 44 N: gehaltene Verbindungen je Konto, über alle Transporte (``service.client()`` baut je
         # Vorgang einen neuen) hinweg.
@@ -594,7 +595,7 @@ class HttpsTransport:
             or path.startswith("/")
             or ".." in path
         ):
-            raise ConfigurationError("Ungültiger API-Endpunkt.")
+            raise ConfigurationError(lambda: TransportTexts.tr("Invalid API endpoint."))
         request = urllib.request.Request(
             self.base_url + "/webapi/" + path,
             data=body,
@@ -627,7 +628,8 @@ class HttpsTransport:
             event("http_error", code=code)
             exc.close()
             raise TransportError(
-                f"DSM antwortet mit HTTP {code}.",
+                #: %1: code
+                deferred(lambda: TransportTexts.tr("DSM answers with HTTP %1."), code),
                 retryable=code in (502, 503, 504),
                 kind="http",
                 status=code,
@@ -653,7 +655,7 @@ class HttpsTransport:
         with self.response(parameters, accept) as response:
             raw = response.read(limit + 1)
         if len(raw) > limit:
-            raise ProtocolError("Die DSM-Antwort überschreitet das Größenlimit.")
+            raise ProtocolError(lambda: TransportTexts.tr("The DSM response exceeds the size limit."))
         return raw
 
     def read_prefix(self, parameters, *, max_bytes, cancelled):
@@ -687,9 +689,9 @@ class HttpsTransport:
             try:
                 declared = int(declared) if declared is not None else None
             except (ValueError, TypeError):
-                raise ProtocolError("Ungültige Download-Längenangabe.") from None
+                raise ProtocolError(lambda: TransportTexts.tr("Invalid download length.")) from None
             if declared is not None and (declared < 0 or declared > max_bytes):
-                raise ConfigurationError("Die Datei überschreitet das Download-Limit.")
+                raise ConfigurationError(lambda: TransportTexts.tr("The file exceeds the download limit."))
             count = 0
             report("downloading", 0, declared)
             # HTTPResponse.read(n) can wait for n bytes while a slow peer keeps
@@ -704,13 +706,13 @@ class HttpsTransport:
                     break
                 count += len(block)
                 if count > max_bytes:
-                    raise ConfigurationError("Die Datei überschreitet das Download-Limit.")
+                    raise ConfigurationError(lambda: TransportTexts.tr("The file exceeds the download limit."))
                 report("downloading", count, declared)
                 yield block
             if cancelled.is_set():
                 raise UserCancelled()
             if declared is not None and count != declared:
-                raise ProtocolError("Die Datei wurde nicht vollständig übertragen.")
+                raise ProtocolError(lambda: TransportTexts.tr("The file was not transferred completely."))
 
     @staticmethod
     def _connection_failure(reason, timeout):
@@ -727,9 +729,11 @@ class HttpsTransport:
             timeout_seconds=timeout,
         )
         message = {
-            "timeout": f"Zeitüberschreitung bei der DSM-Abfrage (Timeout: {timeout:g} Sekunden).",
-            "tls": "Das TLS-Zertifikat oder die sichere DSM-Verbindung ist ungültig.",
-            "network": "Die DSM-Verbindung wurde unterbrochen oder konnte nicht hergestellt werden.",
+            #: %1: timeout in seconds
+            "timeout": deferred(lambda: TransportTexts.tr("Timeout of the DSM request (timeout: %1 seconds)."),
+                                format(timeout, "g")),
+            "tls": lambda: TransportTexts.tr("The TLS certificate or the secure DSM connection is invalid."),
+            "network": lambda: TransportTexts.tr("The DSM connection was interrupted or could not be established."),
         }[kind]
         raise TransportError(message, retryable=kind != "tls", kind=kind) from None
 
@@ -742,8 +746,8 @@ class HttpsTransport:
             result = json.loads(raw.decode("utf-8"))
         except (UnicodeError, ValueError):
             raise ProtocolError(
-                "DSM hat keine gültige UTF-8-JSON-Antwort geliefert."
+                lambda: TransportTexts.tr("DSM did not return a valid UTF-8 JSON response.")
             ) from None
         if not isinstance(result, dict):
-            raise ProtocolError("Die DSM-Antwort muss ein JSON-Objekt sein.")
+            raise ProtocolError(lambda: TransportTexts.tr("The DSM response must be a JSON object."))
         return result
