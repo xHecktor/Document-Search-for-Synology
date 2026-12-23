@@ -16,11 +16,24 @@ from .search.result_filters import ResultFilters
 SESSION_NAME = re.compile(r"language-session-[a-zA-Z0-9_]+\.json\Z")
 
 
+def _inserted_placeholders(window):
+    bar = getattr(window, "search_bar", None)
+    return bar.inserted_placeholders() if bar is not None else ()
+
+
+def _restore_text(field, text, placeholders):
+    field.setText(text)
+    for start, end in placeholders:
+        field.mark_inserted(start, end)
+
+
 def capture(window):
     config = window.config
     account = config.account_id
     connection = account_id(config.dsm_url, config.username) if config.dsm_url and config.username else ""
     state = {"account": account, "text": window.search_input.text(), "search": None}
+    if spans := _inserted_placeholders(window):
+        state["inserted_placeholders"] = spans
     scope = window.search_flow_part.last_search_scope
     active = window.search_state.active
     if active is not None and scope is not None and scope[:2] == (account, connection):
@@ -56,6 +69,12 @@ def consume(settings_path, name):
         state = json.loads(raw)
         if not isinstance(state["text"], str) or not isinstance(state["account"], str):
             return None
+        spans = state.get("inserted_placeholders", [])
+        if not isinstance(spans, list) or not all(
+            isinstance(span, list) and len(span) == 2 and all(type(offset) is int for offset in span)
+            and 0 <= span[0] < span[1] <= len(state["text"]) for span in spans
+        ):
+            return None
         search = state["search"]
         if search is not None:
             NasQuery.from_dict(search["nas_query"]).criteria()
@@ -74,7 +93,7 @@ def account_config(config, state):
 
 
 def restore(window, state):
-    window.search_input.setText(state["text"])
+    _restore_text(window.search_input, state["text"], state.get("inserted_placeholders", ()))
     search = state["search"]
     if search is None or state["account"] != window.config.account_id or window.config.account_disabled:
         return
@@ -92,11 +111,12 @@ def restore(window, state):
         if connection != search["connection"]:
             return
         text = window.search_input.text()
+        placeholders = _inserted_placeholders(window)
         window._runtime.search_all_accounts = search["all_accounts"]
         window.query_bar_part.restore_history_query(search)
         flow.execute_query(NasQuery.from_dict(search["nas_query"]), record_history=False)
         if window.search_input.text() != text:
-            window.search_input.setText(text)
+            _restore_text(window.search_input, text, placeholders)
             window.prepare_query()
 
     if window.demo:

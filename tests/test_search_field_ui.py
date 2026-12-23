@@ -51,7 +51,7 @@ class SearchFieldTests(unittest.TestCase):
         self.assertTrue(line.isVisible())
         # Auftrag 44 O2 (1): Formel, oberste Ebene mit „·“, alte Schreibweise in Funktionsform.
         self.assertEqual([link.text_value() for link in line.links()], ['Urlaub', 'Musterstadt', 'Musterhausen', 'Entwurf'])
-        self.assertEqual(line.full_text(), 'Urlaub · ODER(Musterstadt; Musterhausen) · NICHT(Entwurf)')
+        self.assertEqual(line.full_text(), 'Urlaub · OR(Musterstadt; Musterhausen) · NOT(Entwurf)')
         plain = self.window.search_bar.sentence
         self.assertIn(
             "Searching for: files and folders with “Urlaub” and (“Musterstadt” or "
@@ -74,7 +74,7 @@ class SearchFieldTests(unittest.TestCase):
         notice = self.window.slow_query_notice
         self.assertTrue(notice.isVisible())
         self.assertIn("01.01.2024", notice.text())
-        self.assertIn("Dateiname", notice.text())
+        self.assertIn("filename", notice.text())
 
     def test_f1_and_question_button_open_the_same_non_modal_help(self):
         popup = self.window.search_help_popup()
@@ -101,19 +101,19 @@ class SearchFieldTests(unittest.TestCase):
         self.window.search_input.setText("Urlaub")
         self.window.search_input.setCursorPosition(6)
         self.window.search_help()
-        button = dict(self.window.search_help_popup().insert_buttons)["ODER(invoice; receipt)"]
+        button = dict(self.window.search_help_popup().insert_buttons)["OR(invoice; receipt)"]
         QTest.mouseClick(button, Qt.MouseButton.LeftButton)
         field = self.window.search_input
-        self.assertEqual(field.text(), "Urlaub ODER(invoice; receipt)")
+        self.assertEqual(field.text(), "Urlaub OR(invoice; receipt)")
         self.assertEqual(field.selectedText(), "receipt")
         QTest.keyClicks(field, "Beispielland")
-        self.assertEqual(field.text(), "Urlaub ODER(invoice; Beispielland)")
+        self.assertEqual(field.text(), "Urlaub OR(invoice; Beispielland)")
         field.setCursorPosition(0)
         QTest.mouseClick(
             dict(self.window.search_help_popup().insert_buttons)['"rental contract"'],
             Qt.MouseButton.LeftButton,
         )
-        self.assertEqual(field.text(), '"exact phrase" Urlaub ODER(invoice; Beispielland)')
+        self.assertEqual(field.text(), '"exact phrase" Urlaub OR(invoice; Beispielland)')
         self.assertEqual(field.selectedText(), "exact phrase")
         self.assertFalse(self.transport.requests)
 
@@ -127,7 +127,7 @@ class SearchFieldTests(unittest.TestCase):
         action(runner, plan['schritte'][0])
         self.assertTrue(runner.extra['sichtbar'])
         # The plan names the German examples; the English help shows the examples of the same rows.
-        shown = ['ODER(invoice; receipt)', 'NICHT(draft)', 'UND(electricity; gas)']
+        shown = ['OR(invoice; receipt)', 'NOT(draft)', 'AND(electricity; gas)']
         self.assertTrue(set(shown) <= set(runner.extra['muster']))
         self.assertTrue(set(shown) <= set(runner.extra['einfuegen']))
         self.assertIn('The previous notation', runner.extra['hinweis'])
@@ -166,10 +166,10 @@ class SearchFieldTests(unittest.TestCase):
         QTest.qWaitForWindowActive(self.window)
         runner = SimpleNamespace(window=self.window, extra={})
         for prefix, suffix, function, bold in (
-            ('ODER(Rechnung; ', '', 'ODER', '[Wort2]'),
-            ('ODER(Rechnung; NICHT(', '', 'NICHT', 'Wort1'),
-            ('💡 ODER("A; ', 'B"; Angebot)', 'ODER', 'Wort1'),
-            ('ODER(Rechnung; NICHT(Entwurf)', ')', 'ODER', '[Wort2]'),
+            ('ODER(Rechnung; ', '', 'ODER', '[Word2]'),
+            ('ODER(Rechnung; NICHT(', '', 'NICHT', 'Word1'),
+            ('💡 ODER("A; ', 'B"; Angebot)', 'ODER', 'Word1'),
+            ('ODER(Rechnung; NICHT(Entwurf)', ')', 'ODER', '[Word2]'),
             ('UND(a; b; ', 'c)', 'UND', '…'),
             ('A ODER (', 'B C)', '', ''),
             ('OR(Rechnung; Angebot)', '', '', ''),
@@ -188,7 +188,7 @@ class SearchFieldTests(unittest.TestCase):
         from document_search.testlauf_44_o2 import action
 
         step = validate_plan([dict(aktion='operatoren_argument', suchtext='ODER(a; ', cursor=8,
-                                   funktion='ODER', fett='[Wort2]')])['schritte'][0]
+                                   funktion='ODER', fett='[Word2]')])['schritte'][0]
         other = QWidget()
         other.show()
         other.activateWindow()
@@ -218,12 +218,12 @@ class SearchFieldTests(unittest.TestCase):
 
     def test_formula_line_keeps_words_clickable(self):
         values = self.run_line_step(aktion='operatoren_formel', suchtext='Strom (Rechnung OR Angebot) -Entwurf 2024',
-                                    formel='Strom · ODER(Rechnung; Angebot) · NICHT(Entwurf) · 2024',
+                                    formel='Strom · OR(Rechnung; Angebot) · NOT(Entwurf) · 2024',
                                     woerter=['Strom', 'Rechnung', 'Angebot', 'Entwurf', '2024'])
         # Auftrag 44 Nacharbeit (6): Funktionsname als ``function``, „(“ als eigenes Stück.
-        self.assertEqual(values['sichtbar'][:4], ['Strom', '·', 'ODER', '('])
+        self.assertEqual(values['sichtbar'][:4], ['Strom', '·', 'OR', '('])
         nested = self.run_line_step(aktion='operatoren_formel', suchtext='ODER(Rechnung Strom; NICHT(Entwurf))',
-                                    formel='ODER(UND(Rechnung; Strom); NICHT(Entwurf))')
+                                    formel='OR(AND(Rechnung; Strom); NOT(Entwurf))')
         self.assertEqual(nested['woerter'], ['Rechnung', 'Strom', 'Entwurf'])
         self.assertFalse(nested['gekuerzt'])
         self.assertEqual(self.window.search_input.text(), '')
@@ -233,7 +233,7 @@ class SearchFieldTests(unittest.TestCase):
         text = ' '.join(f'ODER(Rechnung{i}; Angebot{i})' for i in range(14))
         values = self.run_line_step(aktion='operatoren_umbruch', suchtext=text, gekuerzt=True)
         self.assertEqual(values['zeilen'], 2)
-        self.assertTrue(values['tooltip'].startswith('ODER(Rechnung0; Angebot0) · ODER(Rechnung1'))
+        self.assertTrue(values['tooltip'].startswith('OR(Rechnung0; Angebot0) · OR(Rechnung1'))
         self.assertLess(len(values['woerter']), 28)
         short = self.run_line_step(aktion='operatoren_umbruch', suchtext='ODER(a; b)', gekuerzt=False)
         self.assertEqual((short['zeilen'], short['tooltip']), (1, ''))
@@ -250,12 +250,12 @@ class SearchFieldTests(unittest.TestCase):
 
     def test_placeholders_are_marked_and_never_searched(self):
         values = self.run_line_step(aktion='operatoren_platzhalter', suchtext='ODER(Rechnung; [Wort2]; …) Wort1',
-                                    platzhalter=[[15, 22], [24, 25], [27, 32]], formel='ODER(Rechnung)',
+                                    platzhalter=[[15, 22], [24, 25], [27, 32]], formel='OR(Rechnung)',
                                     woerter=['Rechnung'])
         self.assertEqual((values['anfrage'], values['gesucht']), ('Rechnung', ['Rechnung']))
         only = self.run_line_step(aktion='operatoren_platzhalter', suchtext='ODER(Wort1; [Wort2])',
                                   platzhalter=[[5, 10], [12, 19]], formel='')
-        self.assertEqual(only['fehler'], 'Platzhalter durch Suchwörter ersetzen')
+        self.assertEqual(only['fehler'], 'Replace placeholders with search terms')
         self.assertFalse(self.transport.requests)
 
     def test_operator_error_action_reads_mark_and_result_heading(self):
@@ -264,9 +264,9 @@ class SearchFieldTests(unittest.TestCase):
 
         runner = SimpleNamespace(window=self.window, extra={})
         for text, message, marker in (
-            ('NICHT(Entwurf; Kopie)', 'NICHT erwartet ein Argument', ';'),
-            ('ODER(Rechnung, Angebot)', 'Argumente mit ; trennen', ','),
-            ('Strom ODER (Rechnung; Angebot)', 'Klammer direkt nach ODER', ';'),
+            ('NICHT(Entwurf; Kopie)', 'NICHT expects one argument', ';'),
+            ('ODER(Rechnung, Angebot)', 'Separate arguments with ;', ','),
+            ('Strom ODER (Rechnung; Angebot)', 'opening parenthesis immediately after ODER', ';'),
         ):
             with self.subTest(text=text):
                 start = text.index(marker)
@@ -320,8 +320,8 @@ class SearchFieldTests(unittest.TestCase):
 
     def test_missing_closing_punctuation_keeps_search_available(self):
         for text, expected, message in (
-            ('ODER(Urlaub; Beispielland', '(Urlaub || Beispielland)', 'Klammer ergänzt'),
-            ('"offen', '"offen"', 'Anführungszeichen ergänzt'),
+            ('ODER(Urlaub; Beispielland', '(Urlaub || Beispielland)', 'Closing parenthesis added'),
+            ('"offen', '"offen"', 'Closing quotation mark added'),
         ):
             with self.subTest(text=text):
                 from document_search.testlauf_44_o2 import show_text
@@ -375,7 +375,7 @@ class SearchFieldTests(unittest.TestCase):
         QTest.keyClicks(field, "Urlaub Entwurf")
         # Auftrag 44 Nacharbeit (5): Beschriftung ohne „(NOT)“, Funktionsform.
         {a.text(): a for a in field.operator_actions()}[SearchBarTexts.tr("Exclude")].trigger()
-        self.assertEqual(field.text(), "Urlaub NICHT(Entwurf)")
+        self.assertEqual(field.text(), "Urlaub NOT(Entwurf)")
         QTest.keyClick(field, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
         self.assertEqual(field.text(), "Urlaub Entwurf")
 
@@ -386,11 +386,11 @@ class SearchFieldTests(unittest.TestCase):
         actions = {a.text(): a for a in field.operator_actions()}
         # Auftrag 44 Nacharbeit (5): Beschriftungen ohne „(NOT)“/„(OR)“, Funktionsform, Platzhalter „Begriff“.
         actions[SearchBarTexts.tr("Exclude")].trigger()
-        self.assertEqual(field.text(), "Urlaub NICHT(Entwurf)")
+        self.assertEqual(field.text(), "Urlaub NOT(Entwurf)")
         field.setCursorPosition(2)
         {a.text(): a for a in field.operator_actions()}[SearchBarTexts.tr("Add alternative")].trigger()
         term = SearchBarTexts.tr("term", "placeholder for an alternative word")
-        self.assertEqual(field.text(), f"ODER(Urlaub; {term}) NICHT(Entwurf)")
+        self.assertEqual(field.text(), f"OR(Urlaub; {term}) NOT(Entwurf)")
         self.assertEqual(field.selectedText(), term)
         field.setText("Urlaub")
         field.setCursorPosition(3)

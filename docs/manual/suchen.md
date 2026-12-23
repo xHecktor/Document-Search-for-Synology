@@ -26,12 +26,17 @@ the wait ends. Press Escape to cancel the pending search.
 | Input | Meaning |
 |---|---|
 | `invoice electricity` | Both words |
-| `invoice OR receipt` | Either word (also `\|\|`) |
-| `NOT draft` | Exclude this word (also `!draft`, `-draft`) |
-| `holiday (march OR may)` | Group terms |
+| `OR(invoice; receipt)` | Either word (also `invoice OR receipt`, `\|\|`) |
+| `NOT(draft)` | Exclude this word (also `NOT draft`, `!draft`, `-draft`) |
+| `holiday OR(march; may)` | Group terms |
 | `"lease contract"` | Match this exact phrase |
 | `invoic*` | Match the beginning of a word |
 | `ma?` | Match any single character at the end |
+
+Put the opening parenthesis directly after the function name and separate arguments
+with `;`. The names of both languages always work: `OR`, `AND`, `NOT` and `ODER`,
+`UND`, `NICHT`. Your search text stays as you type it; the **Searching for:** line
+shows the names in the interface language.
 
 Leading wildcards (`?nvoice`) and fuzzy searches (`invoice~`) are very slow on the
 NAS and usually return no results. The app warns about them. Press F1 to open

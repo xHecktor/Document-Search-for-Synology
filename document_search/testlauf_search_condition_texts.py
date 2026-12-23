@@ -73,7 +73,12 @@ SAVED_NAME = "synthetic"
 
 
 def german_reference():
-    return json.loads(BASELINE.read_text(encoding="utf-8"))
+    reference = json.loads(BASELINE.read_text(encoding="utf-8"))
+    # Task 43 C adds one help note to the existing German reference.
+    reference["search_help"]["searchHelp/HelpList/kitScrollViewport/kitScrollBody/operatorLanguages.text"] = (
+        "Die Funktionsnamen beider Sprachen werden verstanden (ODER, UND, NICHT / OR, AND, NOT)."
+    )
+    return reference
 
 
 @contextmanager

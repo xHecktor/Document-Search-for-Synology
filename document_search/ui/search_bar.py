@@ -5,8 +5,6 @@ Menus and the help only edit that text; nothing here sends requests.
 """
 from .kit import Button, Hint, IconButton, Link, MenuButton, SearchField, TextField, WordLine
 from .shortcut_catalog import matches
-
-
 from .theme import set_enabled, set_margins, set_spacing
 from .. import observations
 
@@ -163,27 +161,28 @@ class SearchInput(SearchField):
 
     def word_range(self):
         """Selection, or the word under the cursor, as (start, end)."""
+        from ..search.expression import parse_expression
+
         if self.hasSelectedText():
-            start = self.selectionStart()
-            return start, start + len(self.selectedText())
-        text, position = self.text(), self.cursorPosition()
-        for match in re.finditer(r'"[^"]*"|[^\s()]+', text):
-            if match.start() <= position <= match.end():
-                return match.start(), match.end()
+            return self.selectionStart(), self.selectionEnd()
+        text = self.text()
+        position = self._python(self.cursorPosition())
+        for token in parse_expression(text).tokens:
+            if token.kind in {'WORD', 'PHRASE'} and token.span.start <= position <= token.span.end:
+                return tuple(len(text[:offset].encode('utf-16-le')) // 2
+                             for offset in (token.span.start, token.span.end))
         return None
 
     def operator_actions(self):
-        from ..search.expression import DEFAULT_LANGUAGE, OPERATOR_LANGUAGES
+        from ..search.expression import interface_operators
 
         found = self.word_range()
         actions = []
-        # Auftrag 44 Nacharbeit (5, Entwurf 0500d Bild 14): Funktionsform; „Begriff“ ist eingefügter Platzhalter.
-        language = OPERATOR_LANGUAGES[DEFAULT_LANGUAGE]
-        names, separator = language.names, language.separator
+        language = interface_operators()
         term = SearchBarTexts.tr("term", "placeholder for an alternative word")
         for key, label, build in (
-            ("exclude", SearchBarTexts.tr("Exclude"), lambda w: (f"{names['NOT']}({w})", None)),
-            ("alternative", SearchBarTexts.tr("Add alternative"), lambda w: (f"{names['OR']}({w}{separator} {term})", term)),
+            ("exclude", SearchBarTexts.tr("Exclude"), lambda w: (language.call('NOT', (w,)), None)),
+            ("alternative", SearchBarTexts.tr("Add alternative"), lambda w: (language.call('OR', (w, term)), term)),
             ("phrase", SearchBarTexts.tr("As a phrase"), lambda w: ('"' + w.strip('"') + '"', None)),
             ("prefix", SearchBarTexts.tr("Word prefix (*)"), lambda w: (w.rstrip("*") + "*", None)),
         ):
@@ -199,7 +198,7 @@ class SearchInput(SearchField):
 
     def rewrite_word(self, span, build):
         start, end = span
-        word = self.text()[start:end]
+        word = self.text()[self._python(start):self._python(end)]
         replacement, placeholder = build(word)
         self.replace_range(start, end, replacement, placeholder, track=True)
 
@@ -218,14 +217,14 @@ class SearchInput(SearchField):
         self.setSelection(start, end - start)
         self.insert(replacement)
         if placeholder and placeholder in replacement:
-            offset = start + replacement.index(placeholder)
-            self.setSelection(offset, len(placeholder))
+            offset = start + len(replacement[:replacement.rindex(placeholder)].encode('utf-16-le')) // 2
+            self.setSelection(offset, len(placeholder.encode('utf-16-le')) // 2)
             if track:
                 # Auftrag 44 Runde 3 (5): eingefügte Platzhalter führt ``kit.SearchField`` (``mark_inserted``).
                 first = self._python(offset)
                 self.mark_inserted(first, first + len(placeholder))
         else:
-            self.setCursorPosition(start + len(replacement))
+            self.setCursorPosition(start + len(replacement.encode('utf-16-le')) // 2)
         self.setFocus()
 
     def insert_pattern(self, pattern, placeholder=None):
@@ -233,12 +232,13 @@ class SearchInput(SearchField):
         inserted placeholder like the context menu's (Auftrag 44, Runde 2, Punkt 4)."""
         if self.hasSelectedText():
             start = self.selectionStart()
-            end = start + len(self.selectedText())
+            end = self.selectionEnd()
         else:
             start = end = self.cursorPosition()
         text = self.text()
-        before = " " if start and not text[start - 1].isspace() else ""
-        after = " " if end < len(text) and not text[end].isspace() else ""
+        first, last = self._python(start), self._python(end)
+        before = " " if first and not text[first - 1].isspace() else ""
+        after = " " if last < len(text) and not text[last].isspace() else ""
         replacement = before + pattern + after
         self.replace_range(start, end, replacement, placeholder, track=True)
 

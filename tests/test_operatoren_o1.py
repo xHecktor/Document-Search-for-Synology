@@ -5,6 +5,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+from PySide6.QtWidgets import QApplication
+
+from document_search.i18n import using_language
 from document_search.search.content_spellings import content_words
 from document_search.search.expansion import expansion_words
 from document_search.search.expression import ExpressionError, Function, Span, parse_expression
@@ -35,6 +38,13 @@ EXAMPLES = (
 
 
 class OperatorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.enterContext(using_language(self.app, 'de'))
+
     def test_examples_from_the_design(self):
         runner = SimpleNamespace(extra={})
         for text, query, words in EXAMPLES:
@@ -80,7 +90,7 @@ class OperatorTests(unittest.TestCase):
             ('NICHT (Entwurf ; Kopie)', 'NICHT', 'NICHT(…)'),  # Bild 7
             ('Urlaub ODER (Beispielland; Musterland) NICHT (Camping)', 'ODER', 'ODER(…; …)'),  # Bild 13
             ('UND (Rechnung; Abrechnung)', 'UND', 'UND(…; …)'),
-            ('ODER(a; OR (b; c))', 'OR', 'OR(…; …)'),
+            ('ODER(a; OR (b; c))', 'OR', 'ODER(…; …)'),
         ):
             with self.subTest(text=text):
                 message = f'Für die Funktion die Klammer direkt nach {name} schreiben: {example}'

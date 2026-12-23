@@ -11,11 +11,19 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 import tests.test_ui as ui_tests
+from document_search.i18n import using_language
 from document_search.search.expression import parse_expression
 from document_search.ui.search_operator_hint import completion_at, operator_hint_at
 
 
 class CompletionRuleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.enterContext(using_language(self.app, 'de'))
+
     def names(self, text, cursor=None):
         cursor = len(text) if cursor is None else cursor
         return completion_at(text, cursor, parse_expression(text).tokens)[0]
@@ -80,11 +88,11 @@ class SearchBarPopupTests(unittest.TestCase):
         self.app.processEvents()
         state = field.popup_state()
         self.assertTrue(state['sichtbar'])
-        self.assertEqual(state['hinweis'], 'ODER(Wort1; [Wort2]; …)')
+        self.assertEqual(state['hinweis'], 'ODER(Word1; [Word2]; …)')
         self.assertFalse(hasattr(self.window.search_bar, 'operator_hint'))
         self.assertEqual(self.geometry(), before)
         QTest.keyClicks(field, 'NICHT(')
-        self.assertEqual(field.popup_state()['hinweis'], 'NICHT(Wort1)')
+        self.assertEqual(field.popup_state()['hinweis'], 'NICHT(Word1)')
         self.assertEqual(self.geometry(), before)
 
     def test_uppercase_word_lists_names_and_enter_inserts_the_call(self):
@@ -92,13 +100,13 @@ class SearchBarPopupTests(unittest.TestCase):
         before = self.geometry()
         QTest.keyClicks(field, 'Strom N')
         self.app.processEvents()
-        self.assertEqual(field.popup_state()['liste'], ['NICHT'])
+        self.assertEqual(field.popup_state()['liste'], ['NOT'])
         QTest.keyClick(field, Qt.Key.Key_Return)
         self.app.processEvents()
-        self.assertEqual(field.text(), 'Strom NICHT(')
-        self.assertEqual(field.cursorPosition(), len('Strom NICHT('))
+        self.assertEqual(field.text(), 'Strom NOT(')
+        self.assertEqual(field.cursorPosition(), len('Strom NOT('))
         state = field.popup_state()
-        self.assertEqual((state['liste'], state['hinweis']), ([], 'NICHT(Wort1)'))
+        self.assertEqual((state['liste'], state['hinweis']), ([], 'NOT(Word1)'))
         self.assertEqual(self.geometry(), before)
         self.assertFalse(self.transport.requests)
 
@@ -117,7 +125,7 @@ class SearchBarPopupTests(unittest.TestCase):
         QTest.keyClicks(field, 'qy zor reifn rechung ')
         self.assertEqual(field.text(), 'qy zor reifn Rechnung ')
         QTest.keyClicks(field, 'O')
-        self.assertEqual(field.completions(), ['ODER'])
+        self.assertEqual(field.completions(), ['OR'])
 
     def test_full_name_has_no_list_and_enter_searches(self):
         field = self.focus()
@@ -140,9 +148,9 @@ class SearchBarPopupTests(unittest.TestCase):
     def test_tab_and_arrows_choose_a_name(self):
         field = self.focus()
         QTest.keyClicks(field, 'O')
-        self.assertEqual(field.completions(), ['ODER'])
+        self.assertEqual(field.completions(), ['OR'])
         QTest.keyClick(field, Qt.Key.Key_Tab)
-        self.assertEqual(field.text(), 'ODER(')
+        self.assertEqual(field.text(), 'OR(')
         self.assertIs(QApplication.focusWidget(), field)
 
     def test_set_text_drops_the_list(self):
@@ -192,7 +200,7 @@ class SubmitErrorTests(unittest.TestCase):
         self.wait(lambda: self.window.search_bar.shown_errors())
         items = self.window.search_bar.word_line.visible_items()
         self.assertEqual([item['kind'] for item in items], ['error'])
-        self.assertIn('NICHT erwartet ein Argument', items[0]['text'])
+        self.assertIn('NICHT expects one argument', items[0]['text'])
         self.assertFalse([link for link in self.window.search_bar.word_line.links() if link.isVisible()])
         start = text.index(';')
         self.assertEqual(self.window.search_input.highlights('error'), [(start, start + 1)])
@@ -206,11 +214,11 @@ class SubmitErrorTests(unittest.TestCase):
 
     def test_completed_bracket_is_a_notice_after_the_formula(self):
         items = self.show('ODER(Rechnung; Angebot')
-        self.assertEqual(items[-1], {'text': 'Klammer ergänzt', 'kind': 'notice'})
-        self.assertEqual(items[0], {'text': 'ODER', 'kind': 'function'})
+        self.assertEqual(items[-1], {'text': 'Closing parenthesis added', 'kind': 'notice'})
+        self.assertEqual(items[0], {'text': 'OR', 'kind': 'function'})
         self.assertEqual(items[1], {'text': '(', 'kind': 'syntax'})
         self.assertFalse(self.window.slow_query_notice.isVisible())
-        self.assertEqual(self.window.search_bar.word_line.full_text(), 'ODER(Rechnung; Angebot)')
+        self.assertEqual(self.window.search_bar.word_line.full_text(), 'OR(Rechnung; Angebot)')
 
     def test_function_names_are_highlighted_and_legacy_keeps_operator(self):
         field = self.window.search_input
@@ -218,7 +226,7 @@ class SubmitErrorTests(unittest.TestCase):
         self.assertEqual(field.highlights('function'), [(6, 10)])
         self.assertEqual(field.highlights('operator'), [(19, 21)])
         items = self.window.search_bar.word_line.visible_items()
-        self.assertEqual([item['text'] for item in items if item['kind'] == 'function'], ['ODER', 'UND', 'ODER'])
+        self.assertEqual([item['text'] for item in items if item['kind'] == 'function'], ['OR', 'AND', 'OR'])
 
 
 class PlaceholderTests(unittest.TestCase):
@@ -249,7 +257,7 @@ class PlaceholderTests(unittest.TestCase):
         self.assertNotIn('(NOT)', ' '.join(labels))
         from document_search.ui.search_bar import SearchBarTexts
         self.action(SearchBarTexts.tr('Exclude')).trigger()
-        self.assertEqual(field.text(), 'Strom NICHT(Entwurf)')
+        self.assertEqual(field.text(), 'Strom NOT(Entwurf)')
         self.assertEqual(field.inserted_spans(), [])
 
     def add_alternative(self):
@@ -263,21 +271,21 @@ class PlaceholderTests(unittest.TestCase):
     def test_alternative_inserts_a_selected_placeholder(self):
         field = self.add_alternative()
         term = self.term()
-        self.assertEqual(field.text(), f'Strom ODER(Rechnung; {term})')
+        self.assertEqual(field.text(), f'Strom OR(Rechnung; {term})')
         start = field.text().index(term)
         self.assertEqual(field.selectedText(), term)
         self.assertEqual(field.inserted_spans(), [(start, start + len(term))])
         self.assertIn((start, start + len(term)), field.highlights('placeholder'))
-        self.assertEqual(self.window.search_bar.search_text(), 'Strom ODER(Rechnung)')
+        self.assertEqual(self.window.search_bar.search_text(), 'Strom OR(Rechnung)')
         QTest.keyClicks(field, 'Angebot')
-        self.assertEqual(field.text(), 'Strom ODER(Rechnung; Angebot)')
+        self.assertEqual(field.text(), 'Strom OR(Rechnung; Angebot)')
         self.assertEqual(field.inserted_spans(), [])
         self.assertEqual(self.window.search_bar.search_text(), field.text())
 
     def test_typed_placeholder_word_is_searched(self):
         field = self.window.search_input
         term = self.term()
-        field.setText(f'Strom ODER(Rechnung; {term})')
+        field.setText(f'Strom OR(Rechnung; {term})')
         self.assertEqual(field.inserted_spans(), [])
         self.assertEqual(self.window.prepared_query().text, field.text())
 
@@ -771,16 +779,16 @@ class TestlaufActionTests(unittest.TestCase):
 
     def test_argument_step_reads_the_popup_and_geometry(self):
         values = self.run_step(aktion='operatoren_argument', suchtext='Strom ODER(Rechnung; ', cursor=21,
-                               funktion='ODER', fett='[Wort2]')
-        self.assertEqual(values['hinweis'], 'ODER(Wort1; [Wort2]; …)')
+                               funktion='ODER', fett='[Word2]')
+        self.assertEqual(values['hinweis'], 'ODER(Word1; [Word2]; …)')
         self.assertEqual(values['geometrie_mit_hinweis'], values['geometrie_vorher'])
         self.assertIsNotNone(values['lage'])
         self.assertEqual(self.window.search_input.text(), '')
 
     def test_names_step_types_and_chooses_with_enter(self):
-        values = self.run_step(aktion='operatoren_namensliste', suchtext='Strom N', liste=['NICHT'], waehlen='enter',
-                               danach='Strom NICHT(')
-        self.assertEqual((values['hinweis'], values['liste_danach']), ('NICHT(Wort1)', []))
+        values = self.run_step(aktion='operatoren_namensliste', suchtext='Strom N', liste=['NOT'], waehlen='enter',
+                               danach='Strom NOT(')
+        self.assertEqual((values['hinweis'], values['liste_danach']), ('NOT(Word1)', []))
         self.assertFalse(values['suche_gestartet'])
         self.assertEqual(values['geometrie_mit_liste'], values['geometrie_vorher'])
         self.assertEqual(self.run_step(aktion='operatoren_namensliste', suchtext='Strom n', liste=[])['liste'], [])
@@ -794,31 +802,31 @@ class TestlaufActionTests(unittest.TestCase):
         ui_tests.UiTests.search(self, 'Strom')
         text = 'NICHT(Entwurf; Kopie)'
         start = text.index(';')
-        values = self.run_step(aktion='operatoren_fehler', suchtext=text, meldung='NICHT erwartet ein Argument',
+        values = self.run_step(aktion='operatoren_fehler', suchtext=text, meldung='NICHT expects one argument',
                                bereich=[start, start + 1])
         typed = values['vor_dem_abschicken']
         self.assertEqual((typed['fehler'], typed['markierungen'], typed['zeile_unter_suchleiste']), ([], [], ''))
         self.assertEqual(values['arten'], ['error'])
         self.assertEqual((values['zeilen'], values['woerter'], values['ergebnisse']), (0, [], 'not searched'))
         self.assertEqual(values['geometrie_nachher'], values['geometrie_vorher'])
-        notice = self.run_step(aktion='operatoren_fehler', suchtext='ODER(Rechnung; Angebot', hinweis='Klammer ergänzt')
-        self.assertEqual(notice['hinweis'], ['Klammer ergänzt'])
+        notice = self.run_step(aktion='operatoren_fehler', suchtext='ODER(Rechnung; Angebot', hinweis='Closing parenthesis added')
+        self.assertEqual(notice['hinweis'], ['Closing parenthesis added'])
         self.assertEqual(len(self.transport.requests), 1)
 
     def test_context_menu_step_inserts_the_placeholder(self):
         from document_search.ui.search_bar import SearchBarTexts
         term = SearchBarTexts.tr('term', 'placeholder for an alternative word')
-        text = f'Strom ODER(Rechnung; {term})'
+        text = f'Strom OR(Rechnung; {term})'
         start = text.index(term)
         values = self.run_step(aktion='operatoren_kontextmenue', suchtext='Strom Rechnung', cursor=8,
                                eintrag='alternative', text=text, platzhalter=[[start, start + len(term)]],
-                               gesucht='Strom ODER(Rechnung)')
+                               gesucht='Strom OR(Rechnung)')
         self.assertEqual(values['auswahl'], term)
         self.assertNotIn(term, values['gesucht_woerter'])
         self.assertIn(SearchBarTexts.tr('Exclude'), values['eintraege'])
         excluded = self.run_step(aktion='operatoren_kontextmenue', suchtext='Strom Entwurf', cursor=8,
-                                 eintrag='ausschliessen', text='Strom NICHT(Entwurf)', platzhalter=[])
-        self.assertEqual(excluded['gesucht'], 'Strom NICHT(Entwurf)')
+                                 eintrag='ausschliessen', text='Strom NOT(Entwurf)', platzhalter=[])
+        self.assertEqual(excluded['gesucht'], 'Strom NOT(Entwurf)')
         self.assertEqual(self.window.search_input.text(), '')
 
     def test_scope_step_only_on_deviation(self):

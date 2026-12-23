@@ -27,12 +27,17 @@ Wartezeit mit dem aktuellen Text. Mit Escape kannst du den Start abbrechen.
 | Eingabe | Bedeutung |
 |---|---|
 | `Rechnung Strom` | beide Wörter |
-| `Rechnung OR Quittung` | eines von beiden (auch `\|\|`) |
-| `NOT Entwurf` | ohne dieses Wort (auch `!Wort`, `-Wort`) |
-| `Urlaub (Beispielland OR Musterland)` | gruppieren |
+| `ODER(Rechnung; Quittung)` | eines von beiden (auch `Rechnung OR Quittung`, `\|\|`) |
+| `NICHT(Entwurf)` | ohne dieses Wort (auch `NOT Entwurf`, `!Entwurf`, `-Entwurf`) |
+| `Urlaub ODER(Beispielland; Musterland)` | gruppieren |
 | `"Vertrag Miete"` | genau diese Wortfolge |
 | `Rechn*` | Wortanfang |
 | `Mai?` | ein beliebiges Zeichen am Ende |
+
+Die Klammer steht direkt hinter dem Funktionsnamen, `;` trennt die Argumente. Die
+Namen beider Sprachen gelten immer: `ODER`, `UND`, `NICHT` und `OR`, `AND`, `NOT`.
+Dein Suchtext bleibt, wie du ihn eingibst; die Zeile „Gesucht wird“ zeigt die Namen
+in der Sprache der Oberfläche.
 
 Platzhalter am Wortanfang (`?echnung`) und unscharfe Suche (`Rechnung~`) sind auf
 der NAS sehr langsam und liefern meist nichts. Die App warnt davor. F1 öffnet die

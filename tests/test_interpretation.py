@@ -5,7 +5,9 @@ from datetime import datetime
 from pathlib import Path
 import unittest
 
-from document_search.i18n import using_region
+from PySide6.QtWidgets import QApplication
+
+from document_search.i18n import using_language, using_region
 from document_search.search.interpretation import (
     DATE,
     ERROR,
@@ -58,6 +60,13 @@ def test_texts():
 
 
 class InterpretationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.enterContext(using_language(self.app, 'de'))
+
     def test_brief_example_reads_as_plain_german(self):
         segments = interpret("Urlaub AND (Beispielland OR Musterland) NOT Entwurf", now=NOW)
         self.assertEqual(
@@ -208,7 +217,7 @@ class InterpretationTests(unittest.TestCase):
     def test_slow_syntax_is_part_of_the_reading(self):
         segments = interpret("?rlaub", now=NOW)
         slow = next(s for s in segments if s.extra.get("kind") == "slow")
-        self.assertIn("“?” at the start of a word", slow.detail)
+        self.assertIn("„?“ am Wortanfang", slow.detail)
         self.assertFalse(slow.blocking)
         self.assertFalse(
             any(s.extra.get("kind") == "slow" for s in interpret("Urla* Urlau?", now=NOW))

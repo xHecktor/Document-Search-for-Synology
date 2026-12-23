@@ -81,6 +81,52 @@ def german_literals(tree, everywhere=False):
     return count
 
 
+_SEARCH_TEXT_ARGUMENTS = {
+    "Diagnostic": (slice(1, 2), {"message", "text"}),
+    "_fail": (slice(1, 2), {"message", "text"}),
+    "Segment": (slice(1, 6), {"text", "meaning", "detail", "meaning_text", "detail_text"}),
+}
+_SCOPES = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+_SEARCH_GERMAN_WORDS = {"suchbegriff", "suche"}
+
+
+def german_search_display_calls(tree):
+    """Call sites with German display literals, including locally assigned messages."""
+
+    def in_scope(node):
+        for child in ast.iter_child_nodes(node):
+            if not isinstance(child, _SCOPES):
+                yield child
+                yield from in_scope(child)
+
+    for scope in (node for node in ast.walk(tree) if isinstance(node, _SCOPES)):
+        nodes = list(in_scope(scope))
+        bindings = {}
+        for node in nodes:
+            if isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        bindings.setdefault(target.id, []).append(node.value)
+
+        def contains_german(value, visited=frozenset()):
+            if isinstance(value, ast.Name) and value.id not in visited:
+                return any(contains_german(source, visited | {value.id})
+                           for source in bindings.get(value.id, ()))
+            return any(
+                german(part.value) or _SEARCH_GERMAN_WORDS.intersection(WORD.findall(part.value.lower()))
+                for part in ast.walk(value)
+                if isinstance(part, ast.Constant) and isinstance(part.value, str)
+            )
+
+        for node in nodes:
+            if not isinstance(node, ast.Call) or aufrufname(node) not in _SEARCH_TEXT_ARGUMENTS:
+                continue
+            positions, keywords = _SEARCH_TEXT_ARGUMENTS[aufrufname(node)]
+            values = [*node.args[positions], *(arg.value for arg in node.keywords if arg.arg in keywords)]
+            if any(contains_german(value) for value in values):
+                yield node.lineno
+
+
 def identifier(node):
     if isinstance(node, ast.Name):
         return node.id
@@ -169,7 +215,7 @@ class TranslationGuardTests(unittest.TestCase):
 
     def test_german_words_are_catalogued_test_words(self):
         words = set((ROOT / "tests/testwoerter.txt").read_text(encoding="utf-8").split())
-        self.assertEqual(GERMAN_WORDS - words, set())
+        self.assertEqual((GERMAN_WORDS | _SEARCH_GERMAN_WORDS) - words, set())
 
     def test_german_literals_in_raise_and_report_modules_are_counted(self):
         source = '''\
@@ -183,6 +229,27 @@ status = "Nicht geprüft"
         tree = ast.parse(source)
         self.assertEqual(german_literals(tree), 2)
         self.assertEqual(german_literals(tree, everywhere=True), 3)
+
+    def test_no_german_search_display_call_sites(self):
+        findings = []
+        for path in sorted((ROOT / "document_search/search").rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+            findings.extend(f"{path.relative_to(ROOT)}:{line}" for line in german_search_display_calls(tree))
+        self.assertEqual(findings, [])
+
+    def test_search_display_guard_follows_locally_assigned_messages(self):
+        source = """
+words = ("Rechnung", "Kündigung")
+def display(code, span):
+    message = "A search phrase is empty"
+    if code == "escape":
+        message = f"Ein Zeichen fehlt bei {span}"
+    _fail(code, message, span)
+Segment("date", detail=lambda: Texts.tr("Date filter"))
+Segment("warning", meaning="Langsame Suche am Wortanfang")
+Diagnostic("escape", "Ein Zeichen fehlt", span)
+"""
+        self.assertEqual(sorted(german_search_display_calls(ast.parse(source))), [7, 9, 10])
 
     def test_forbidden_forms_are_detected(self):
         source = '''\

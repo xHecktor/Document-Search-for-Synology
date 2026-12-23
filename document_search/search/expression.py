@@ -5,9 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import datetime
 import re
-from typing import Union
+from typing import Callable, Union
 
-from ..errors import ConfigurationError
+from PySide6.QtCore import QObject
+
+from ..errors import ConfigurationError, deferred
+
+class ExpressionTexts(QObject):
+    pass
+
 
 MAX_TEXT = 1024
 MAX_REQUEST = 8192
@@ -18,13 +24,18 @@ MAX_DEPTH = 24
 class OperatorLanguage:
     names: dict[str, str]
     separator: str
+    hint_word: str
+
+    def call(self, operator, arguments):
+        joined = (self.separator + ' ').join(arguments)
+        return f'{self.names[operator]}({joined})'
 
 
+ARGUMENT_SEPARATOR = ';'
 OPERATOR_LANGUAGES = {
-    'de': OperatorLanguage({'OR': 'ODER', 'AND': 'UND', 'NOT': 'NICHT'}, ';'),
-    'en': OperatorLanguage({'OR': 'OR', 'AND': 'AND', 'NOT': 'NOT'}, ';'),
+    'de': OperatorLanguage({'OR': 'ODER', 'AND': 'UND', 'NOT': 'NICHT'}, ARGUMENT_SEPARATOR, 'Wort'),
+    'en': OperatorLanguage({'OR': 'OR', 'AND': 'AND', 'NOT': 'NOT'}, ARGUMENT_SEPARATOR, 'Word'),
 }
-DEFAULT_LANGUAGE = 'de'
 SYMBOLS = {'&&': 'AND', '||': 'OR', '!': 'NOT', '-': 'NOT', '+': 'REQUIRED'}
 QUOTES = {'"': '"', '„': '“', '“': '”'}
 ESCAPED = re.compile(r'\\(.)', re.DOTALL)
@@ -36,14 +47,21 @@ def is_placeholder(raw):
     return bool(PLACEHOLDER.fullmatch(raw))
 
 
-def operator_names(language=DEFAULT_LANGUAGE):
-    return {name: meaning for code in ('en', language)
-            for meaning, name in OPERATOR_LANGUAGES[code].names.items()}
+def interface_operators():
+    """Names and separator to display and insert in the current interface language."""
+    from ..i18n import interface_language
+
+    return OPERATOR_LANGUAGES.get(interface_language(), OPERATOR_LANGUAGES['en'])
 
 
-def word_operator(text, language=DEFAULT_LANGUAGE):
-    """The legacy operator words require exact uppercase spelling."""
-    return operator_names(language).get(text)
+def operator_names():
+    return {name: meaning for language in OPERATOR_LANGUAGES.values()
+            for meaning, name in language.names.items()}
+
+
+def word_operator(text):
+    """The operator words require exact uppercase spelling in every language."""
+    return operator_names().get(text)
 
 
 @dataclass(frozen=True)
@@ -101,14 +119,18 @@ class Date:
 @dataclass(frozen=True)
 class Diagnostic:
     code: str
-    message: str
+    text: Callable[[], str]
     span: Span
     blocking: bool = True
+
+    @property
+    def message(self):
+        return self.text()
 
 
 class ExpressionError(ConfigurationError):
     def __init__(self, diagnostic):
-        super().__init__(diagnostic.message)
+        super().__init__(diagnostic.text)
         self.diagnostic = diagnostic
 
 
@@ -140,7 +162,7 @@ class Expression:
 
     @property
     def requires_translation(self):
-        return bool(self.diagnostics) or any(
+        return bool(self.diagnostics or self.placeholders) or any(
             token.kind == 'CALL'
             or token.kind in {'AND', 'OR', 'NOT'} and token.raw.isalpha() and token.raw != token.kind
             or token.kind == 'PHRASE' and token.raw[0] != '"'
@@ -199,14 +221,13 @@ class Expression:
                 yield node.span
 
 
-def _fail(code, message, span):
-    raise ExpressionError(Diagnostic(code, message, span))
+def _fail(code, text, span):
+    raise ExpressionError(Diagnostic(code, text, span))
 
 
-def _scan(text, language, tokens, diagnostics, *, native, legacy):
-    names = operator_names(language)
+def _scan(text, names, tokens, diagnostics, *, native, legacy):
     functions = not (native or legacy)
-    separator = OPERATOR_LANGUAGES[language].separator if functions else None
+    separator = ARGUMENT_SEPARATOR if functions else None
     quotes = {'"': '"'} if legacy else QUOTES
     groups = []
     calls = 0
@@ -251,11 +272,11 @@ def _scan(text, language, tokens, diagnostics, *, native, legacy):
             value = ESCAPED.sub(r'\1', text[start + 1:index])
             closed = index < len(text)
             if not value.strip():
-                _fail('empty_phrase', 'Eine Suchphrase ist leer', Span(start, index + closed))
+                _fail('empty_phrase', lambda: ExpressionTexts.tr("A search phrase is empty"), Span(start, index + closed))
             if closed:
                 index += 1
             else:
-                diagnostics.append(Diagnostic('quote_completed', 'Anführungszeichen ergänzt',
+                diagnostics.append(Diagnostic('quote_completed', lambda: ExpressionTexts.tr("Closing quotation mark added"),
                                               Span(start, start + 1), False))
         else:
             index = start
@@ -277,26 +298,39 @@ def _scan(text, language, tokens, diagnostics, *, native, legacy):
 
 
 def _separator_outside_call(name, separator, span):
-    message = f'„{separator}“ ist nur als Argumenttrenner in einer Funktion erlaubt'
-    if name is not None:
-        arguments = '…' if name.kind == 'NOT' else f'…{separator} …'
-        message = f'Für die Funktion die Klammer direkt nach {name.raw} schreiben: {name.raw}({arguments})'
-    _fail('separator_outside_call', message, span)
+    if name is None:
+        text = deferred(lambda: ExpressionTexts.tr("“%1” can only separate arguments in a function"), separator)
+    else:
+        text = lambda: _adjacency_message(name)
+    _fail('separator_outside_call', text, span)
+
+
+def _adjacency_message(name):
+    language = interface_operators()
+    arguments = ('…',) if name.kind == 'NOT' else ('…', '…')
+    example = language.call(name.kind, arguments)
+    return deferred(lambda: ExpressionTexts.tr("Put the opening parenthesis immediately after %1 to call the function: %2"),
+                    name.raw, example)()
+
+
+def _not_arity_message(name):
+    language = interface_operators()
+    example = language.call('NOT', (language.call('OR', ('…', '…')),))
+    return deferred(lambda: ExpressionTexts.tr("%1 expects one argument. For “neither nor”: %2"), name, example)()
 
 
 def _advance(text, index):
     if text[index] != '\\':
         return index + 1
     if index + 1 == len(text):
-        _fail('escape', 'Ein Escape-Zeichen benötigt ein folgendes Zeichen', Span(index, index + 1))
+        _fail('escape', lambda: ExpressionTexts.tr("An escape character must be followed by another character"), Span(index, index + 1))
     return index + 2
 
 
 class _Parser:
-    def __init__(self, tokens, end, language, diagnostics):
+    def __init__(self, tokens, end, diagnostics):
         self.tokens = iter((*tokens, Token('END', Span(end, end), '')))
         self.current = next(self.tokens)
-        self.language = OPERATOR_LANGUAGES[language]
         self.diagnostics = diagnostics
 
     def take(self):
@@ -341,7 +375,7 @@ class _Parser:
     def operand(self, depth, preceding=None):
         token = self.current
         if depth > MAX_DEPTH:
-            _fail('depth', 'Die Suchbedingung ist zu tief verschachtelt', token.span)
+            _fail('depth', lambda: ExpressionTexts.tr("The search condition is nested too deeply"), token.span)
         kind = token.kind
         if kind == 'WORD':
             self.take()
@@ -365,20 +399,18 @@ class _Parser:
 
     def call(self, depth):
         name, opening = self.take(), self.take()
+        empty = deferred(lambda: ExpressionTexts.tr("%1 expects a search term as an argument"), name.raw)
         if self.current.kind in {'RP', 'END', 'SEP'}:
-            _fail('empty_argument', f'{name.raw} erwartet ein Suchwort als Argument',
+            _fail('empty_argument', empty,
                   opening.span if self.current.kind == 'END' else self.current.span)
         arguments = [self.disjunction(depth + 1)]
         separators = []
         while self.current.kind == 'SEP':
             separator = self.take()
             if name.value == 'NOT':
-                names = self.language.names
-                example = f'{names["NOT"]}({names["OR"]}(…{self.language.separator} …))'
-                _fail('not_arity', f'{name.raw} erwartet ein Argument. Für „weder noch“: {example}',
-                      separator.span)
+                _fail('not_arity', lambda: _not_arity_message(name.raw), separator.span)
             if self.current.kind in {'RP', 'END', 'SEP'}:
-                _fail('empty_argument', f'{name.raw} erwartet ein Suchwort als Argument',
+                _fail('empty_argument', empty,
                       self.current.span if self.current.kind == 'SEP' else separator.span)
             separators.append(separator.span)
             arguments.append(self.disjunction(depth + 1))
@@ -391,19 +423,21 @@ class _Parser:
             token = self.take()
             return token.span, token.span.end
         if self.current.kind == 'END':
-            self.diagnostics.append(Diagnostic('paren_completed', 'Klammer ergänzt', opening.span, False))
+            self.diagnostics.append(Diagnostic('paren_completed', lambda: ExpressionTexts.tr("Closing parenthesis added"), opening.span, False))
             return None, self.current.span.end
         self.expected_operand(self.current)
 
     def expected_operand(self, token, preceding=None):
         if token.kind == 'COMMA':
-            _fail('separator', f'Argumente mit {self.language.separator} trennen', token.span)
+            _fail('separator', deferred(
+                lambda: ExpressionTexts.tr("Separate arguments with %1"), ARGUMENT_SEPARATOR), token.span)
         if preceding and token.kind in {'END', 'RP', 'SEP'}:
             token = preceding
         if token.kind == 'RP':
-            _fail('unexpected_close', 'Schließende Klammer ohne öffnende Suchbedingung', token.span)
-        label = f'„{token.raw}“' if token.raw else 'Suchoperator'
-        _fail('missing_operand', f'{label} ohne passenden Suchbegriff', token.span)
+            _fail('unexpected_close', lambda: ExpressionTexts.tr("Closing parenthesis without an opening search condition"), token.span)
+        text = (deferred(lambda: ExpressionTexts.tr("“%1” without a matching search term"), token.raw)
+                if token.raw else lambda: ExpressionTexts.tr("Search operator without a matching search term"))
+        _fail('missing_operand', text, token.span)
 
 
 def _without_placeholders(node):
@@ -422,22 +456,28 @@ def _without_placeholders(node):
     return replace(node, arguments=arguments) if arguments != node.arguments else node
 
 
-def parse_expression(text, *, language=DEFAULT_LANGUAGE, dates=False, now=None, native=False, legacy=False,
+def parse_expression(text, *, language=None, dates=False, now=None, native=False, legacy=False,
                      _masked=False):
-    """Parse user input or an already compiled NAS keyword."""
+    """Parse user input or an already compiled NAS keyword.
+
+    The language option applies only to the pre-0.45 English-only reading.
+    """
     limit = MAX_REQUEST if native else MAX_TEXT
     if not isinstance(text, str) or len(text) > limit:
         span = Span(limit, len(text)) if isinstance(text, str) else Span(0, 0)
-        return Expression(None, (), (Diagnostic('text_limit', f'Suchtext darf höchstens {limit} Zeichen enthalten', span),))
+        diagnostic = Diagnostic('text_limit', deferred(
+            lambda: ExpressionTexts.tr("Search text may contain at most %1 characters"), limit), span)
+        return Expression(None, (), (diagnostic,))
     tokens, diagnostics = [], []
     try:
-        _scan(text, language, tokens, diagnostics, native=native, legacy=legacy)
-        root = _Parser(tokens, len(text), language, diagnostics).parse()
+        names = OPERATOR_LANGUAGES['en'].names if legacy and language == 'en' else operator_names()
+        _scan(text, names, tokens, diagnostics, native=native, legacy=legacy)
+        root = _Parser(tokens, len(text), diagnostics).parse()
         if not native and root is not None:
             pruned = _without_placeholders(root)
             if pruned is None and not _masked:
                 first = next(token for token in tokens if token.kind == 'WORD' and is_placeholder(token.raw))
-                _fail('placeholder', 'Platzhalter durch Suchwörter ersetzen', first.span)
+                _fail('placeholder', lambda: ExpressionTexts.tr("Replace placeholders with search terms"), first.span)
             root = pruned
     except ExpressionError as error:
         root = None

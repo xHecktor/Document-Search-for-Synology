@@ -345,7 +345,7 @@ class ChipTests(unittest.TestCase):
         self.assertFalse(sentence.elided())  # die Formel passt; gekürzt wird nur der gedämpfte Rest
         # Auftrag 44 O2: Formel, Wörter bleiben anklickbar.
         self.assertEqual([link.text_value() for link in sentence.links()], ['Urlaub', 'Beispielland', 'Musterland', '2024'])
-        self.assertEqual(sentence.full_text(), 'Urlaub · ODER(Beispielland; Musterland) · 2024')
+        self.assertEqual(sentence.full_text(), 'Urlaub · OR(Beispielland; Musterland) · 2024')
         self.assertTrue(sentence.scope.toolTip() or sentence.label.toolTip() or sentence.scope.isVisible())
 
 

@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 import re
 
 from .interpretation import has_operators, word_operator
-from .expression import MAX_TEXT, Word, parse_expression
+from .expression import MAX_TEXT, Word, interface_operators, is_placeholder, parse_expression
 from .nas_query import NasQuery
 from .query import literal
 from .term_groups import KINDS, checked_unverified, positions, term_groups
@@ -169,7 +169,8 @@ def expansion_slots(text):
     O3, 1). Die Variante ist der getippte Text, in dem nur dieses Wort ersetzt ist (O3, Nacharbeit 1):
     die Grenze von 1024 Zeichen gilt so für die Schreibweise des Nutzers. ``None`` bei blockierendem Fehler."""
     if not has_operators(text):
-        matches = list(re.finditer(r'"(?:\\.|[^"\\])*"|\S+', text))
+        matches = [match for match in re.finditer(r'"(?:\\.|[^"\\])*"|\S+', text)
+                   if not is_placeholder(match[0])]
         pieces = [match[0] for match in matches]
 
         def render_plain(position, term):
@@ -193,6 +194,26 @@ def expansion_slots(text):
     slots = [(index, node.value) for index, node in enumerate(nodes)
              if node.raw == node.value and not any(char in node.raw for char in '*?')]
     return slots, render_tree
+
+
+def expanded_text(text, variants):
+    """Render the selected variants as function calls, preserving existing syntax."""
+    language = interface_operators()
+    terms = {}
+    for variant in variants[1:]:
+        if not variant.excluded:
+            terms.setdefault(variant.source_word, []).append(variant.related_word)
+    slots, _ = expansion_slots(text)
+    if not slots:
+        return text
+    words = {piece for _, piece in slots}
+    result = text
+    for token in reversed(parse_expression(text).tokens):
+        if token.kind == 'WORD' and token.raw in words and terms.get(token.raw):
+            parts = [token.raw, *(literal(term, phrase=' ' in term) for term in terms[token.raw])]
+            replacement = language.call('OR', parts)
+            result = result[:token.span.start] + replacement + result[token.span.end:]
+    return result
 
 
 @dataclass(frozen=True)
