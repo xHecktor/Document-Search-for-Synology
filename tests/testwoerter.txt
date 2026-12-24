@@ -434,6 +434,7 @@ arzt
 arztbericht
 asdfghjklöä
 aserbaidschanisch
+asking
 asks
 asm
 assamesisch
@@ -634,6 +635,7 @@ außer
 außerdem
 außerhalb
 avi
+away
 aze
 bach
 backends
@@ -968,6 +970,7 @@ blättern
 bmp
 bod
 book
+booklet
 booleans
 bootstraps
 bos
@@ -977,6 +980,7 @@ bpc
 bpem
 bqwait
 brach
+bracket
 brackets
 brauchen
 braucht
@@ -1085,6 +1089,7 @@ clearly
 cli
 clipping
 clixml
+closes
 codepfade
 codepoint
 codepoints
@@ -1132,6 +1137,7 @@ constructing
 contain
 containing
 contarct
+continues
 contract
 contracts
 contradicted
@@ -1151,6 +1157,7 @@ could
 countingsearch
 covers
 crash
+crashes
 createdesktopicon
 createfolder
 createprofile
@@ -1168,6 +1175,7 @@ currently
 currentversion
 cursorstelle
 curstepchanged
+customise
 customization
 custommessage
 custommessages
@@ -1339,6 +1347,7 @@ describes
 descriptions
 deselected
 deshalb
+desk
 deskew
 deskewing
 desktopicon
@@ -1971,6 +1980,7 @@ fattura
 faulty
 favorit
 favoriten
+fax
 fcfcfc
 fdb
 fea
@@ -2081,6 +2091,7 @@ filterzeile
 filterzeilen
 filterzähler
 fin
+finalbody
 finanzen
 findet
 finereader
@@ -2523,6 +2534,7 @@ glyphnamen
 gmail
 gmt
 gnu
+goes
 gom
 google
 gpl
@@ -2762,6 +2774,7 @@ hotfolder
 hours
 hous
 house
+household
 houses
 how
 href
@@ -3444,6 +3457,7 @@ lokalen
 lokaler
 lokales
 longer
+looks
 loops
 loslassen
 lossily
@@ -4223,6 +4237,7 @@ parenthesis
 park
 parsing
 participle
+partly
 party
 paschtu
 passend
@@ -4339,6 +4354,7 @@ positionsargumente
 positiv
 positivem
 posix
+possible
 postdata
 postinstall
 postprocessing
@@ -4350,6 +4366,7 @@ pre
 precedence
 precedes
 precheck
+prefers
 prefetch
 preload
 preparetoinstall
@@ -4371,6 +4388,7 @@ privates
 privilegesrequired
 privilegesrequiredoverridesallowed
 pro
+probably
 probeerkennung
 probetexts
 proc
@@ -4586,6 +4604,7 @@ really
 reboot
 rec
 receipt
+receipts
 receives
 recently
 rechenleistung
@@ -4995,6 +5014,7 @@ shadertools
 shaper
 sharealike
 sharedwithme
+sharp
 shiboken
 shims
 shipped
@@ -5458,6 +5478,7 @@ tabwidget
 tadschikisch
 tage
 tagen
+takes
 taking
 takt
 takte
@@ -5886,6 +5907,7 @@ unterüberschrift
 unterüberschriften
 untested
 untrusted
+unusually
 unverbundener
 unverortete
 unverschlüsselte

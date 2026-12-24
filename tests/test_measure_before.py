@@ -10,7 +10,7 @@ import unittest
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-BEFORE = 'https://codeload.github.com/xHecktor/Document-Search-for-Synology/tar.gz/46a790f'
+BEFORE = 'https://github.com/xHecktor/Document-Search-for-Synology/archive/46a790f.tar.gz'
 
 
 class Before(unittest.TestCase):
@@ -26,7 +26,7 @@ class Before(unittest.TestCase):
                                   env=dict(os.environ, PYTHONPATH=str(root), PYTHONIOENCODING='utf-8'),
                                   capture_output=True, text=True, encoding='utf-8', errors='replace')
         for line in done.stdout.splitlines():
-            print('\nMEASURE before', line, flush=True)
+            print(f'MEASURE before {line}', flush=True)
         self.assertEqual(done.returncode, 0, done.stderr[-1500:])
 
 

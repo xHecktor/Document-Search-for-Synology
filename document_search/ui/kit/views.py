@@ -1,9 +1,9 @@
-"""Fortschritt, Reiter, Listen, Textflächen und Auswahlpunkte.
+"""Progress, tabs, lists, text areas and radio buttons.
 
-Alle Bausteine sind Unterklassen der Qt-Klassen und behalten deren
-Schnittstelle (``setRange``, ``addTab``, ``addItem``, ``setPlainText`` …).
-Bestehender Code und Testlauf-Abfragen (``findChildren(QProgressBar)``)
-funktionieren deshalb unverändert, wenn ein Fenster umgestellt wird.
+All components are subclasses of the Qt classes and keep their interface
+(``setRange``, ``addTab``, ``addItem``, ``setPlainText`` …). Existing code
+and queries of the test run (``findChildren(QProgressBar)``) therefore work
+unchanged when a window switches to the kit.
 """
 
 from PySide6.QtCore import QEvent, QObject, QRectF, QSize, Qt, QTimer, Signal
@@ -21,17 +21,17 @@ class KitTexts(QObject):
     pass
 
 
-# ---------------------------------------------------------------- Fortschritt
+# ---------------------------------------------------------------- Progress
 
 class ProgressBar(QProgressBar):
-    """Fortschrittsbalken 6 px, Ecken rund, Füllung in Akzentfarbe.
+    """Progress bar of 6 px with round corners, filled in the accent colour.
 
-    Bestimmt mit ``setRange(0, n)``/``setValue``, unbestimmt mit
-    ``set_busy(True)`` oder ``setRange(0, 0)`` (wandernder Abschnitt).
-    ``text=True`` zeigt ``text()`` (also ``setFormat``, z. B.
-    ``'%v / %m Dateien'``) gedämpft rechts neben dem Balken; ohne Text bleibt
-    die Zeile so hoch wie der Balken. Gezeichnet wird ohne Stylesheet, damit
-    hell und dunkel und die Animation auf allen Stilen gleich aussehen.
+    Determinate with ``setRange(0, n)``/``setValue``, indeterminate with
+    ``set_busy(True)`` or ``setRange(0, 0)`` (moving section).
+    ``text=True`` shows ``text()`` (that is ``setFormat``, e.g.
+    ``'%v / %m files'``) muted to the right of the bar; without text the row is
+    as high as the bar. It is drawn without a stylesheet, so that light, dark
+    and the animation look the same in every style.
     """
     HEIGHT = tokens.PROGRESS_BAR
     STEP_MS = 40
@@ -54,7 +54,7 @@ class ProgressBar(QProgressBar):
         return None
 
     def set_busy(self, busy):
-        """Unbestimmter Fortschritt an oder aus (aus: Bereich 0 bis 100)."""
+        """Indeterminate progress on or off (off: range 0 to 100)."""
         if busy:
             self.setRange(0, 0)
         elif self.is_busy():
@@ -105,7 +105,7 @@ class ProgressBar(QProgressBar):
         return QRectF(0, top, width, self.HEIGHT)
 
     def chunk_rect(self):
-        """Gefüllter Teil (bestimmt) oder wandernder Abschnitt (unbestimmt)."""
+        """Filled part (determinate) or moving section (indeterminate)."""
         bar = self.bar_rect()
         if self.is_busy():
             length = bar.width() * 0.3
@@ -119,21 +119,21 @@ class ProgressBar(QProgressBar):
     def paintEvent(self, event):
         self._sync_timer()
         p = tokens.palette(self)
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        radius = self.HEIGHT / 2
-        painter.setBrush(p.color('divider' if self.isEnabled() else 'background'))
-        painter.drawRoundedRect(self.bar_rect(), radius, radius)
-        chunk = self.chunk_rect()
-        if chunk.width() > 0:
-            painter.setBrush(p.color('accent' if self.isEnabled() else 'border'))
-            painter.drawRoundedRect(chunk, radius, radius)
-        if self.text_width():
-            painter.setPen(p.color('muted'))
-            painter.setFont(self.font())
-            area = self.rect().adjusted(self.width() - self.text_width() + tokens.SPACE_M, 0, 0, 0)
-            painter.drawText(area, int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), self.text())
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            radius = self.HEIGHT / 2
+            painter.setBrush(p.color('divider' if self.isEnabled() else 'background'))
+            painter.drawRoundedRect(self.bar_rect(), radius, radius)
+            chunk = self.chunk_rect()
+            if chunk.width() > 0:
+                painter.setBrush(p.color('accent' if self.isEnabled() else 'border'))
+                painter.drawRoundedRect(chunk, radius, radius)
+            if self.text_width():
+                painter.setPen(p.color('muted'))
+                painter.setFont(self.font())
+                area = self.rect().adjusted(self.width() - self.text_width() + tokens.SPACE_M, 0, 0, 0)
+                painter.drawText(area, int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), self.text())
 
     def sizeHint(self):
         hint = super().sizeHint()
@@ -141,15 +141,15 @@ class ProgressBar(QProgressBar):
         return hint
 
 
-# ---------------------------------------------------------------- Reiter
+# ---------------------------------------------------------------- Tabs
 
 class Tabs(QTabWidget):
-    """Reiter 32 px: Leiste auf Fensterfläche, gewählter Reiter in Kartenfarbe mit
-    3-px-Akzentlinie oben (Vorlage „Meine Suchen“), Seite mit Rahmen.
+    """Tabs of 32 px: bar on the window area, the current tab in the card colour
+    with a 3 px accent line on top, page with a frame.
 
-    Schnittstelle wie ``QTabWidget`` (``addTab``, ``setTabText``,
-    ``setTabVisible``, ``currentChanged``). ``frame=False``: Seiten ohne Rahmen
-    und ohne Kartenfläche, z. B. wenn die Seite selbst eine Tabelle ist.
+    Interface as ``QTabWidget`` (``addTab``, ``setTabText``, ``setTabVisible``,
+    ``currentChanged``). ``frame=False``: pages without a frame and card area,
+    e.g. if the page itself is a table.
     """
 
     def __init__(self, parent=None, *, frame=True):
@@ -181,7 +181,7 @@ class Tabs(QTabWidget):
 
 
 class _StripBar(QTabBar):
-    """Reiterleiste, die Platz für den fett gesetzten gewählten Reiter einplant."""
+    """Tab bar that reserves space for the bold text of the current tab."""
 
     def tabSizeHint(self, index):
         size = super().tabSizeHint(index)
@@ -196,18 +196,18 @@ class _StripBar(QTabBar):
 
 
 class TabStrip(QWidget):
-    """Reiterleiste ohne eigene Seitenfläche, Knöpfe des Reiters rechts daneben.
+    """Tab bar without a page area of its own, buttons of the tab to its right.
 
-    Für Ansichten, deren Inhalt an anderer Stelle liegt (z. B. linke Tabelle
-    eines Splitters), damit die Leiste keine eigene Zeile braucht und
-    Nachbarbereiche auf gleicher Höhe beginnen (Auftrag 39, PDF-Prüfung).
+    For views whose content lies elsewhere (e.g. the left table of a splitter),
+    so that the bar needs no row of its own and neighbouring panes start at the
+    same height (PDF check).
 
-    ``add(titel, seite=None, knöpfe=())`` liefert den Index. Die Knöpfe stehen
-    linksbündig neben den Reitern und wechseln mit dem Reiter. ``stack`` ist
-    ein ``QStackedWidget`` mit den Seiten; das Fenster setzt ihn dorthin, wo
-    der Inhalt stehen soll, oder wertet nur ``currentChanged`` aus.
-    ``trailing(widget)`` hängt rechtsbündig ein festes Element an.
-    Reitertexte werden nie gekürzt, es gibt keine Pfeile in der Leiste.
+    ``add(title, page=None, buttons=())`` returns the index. The buttons stand
+    left-aligned next to the tabs and change with the tab. ``stack`` is a
+    ``QStackedWidget`` with the pages; the window puts it where the content
+    belongs, or only reacts to ``currentChanged``.
+    ``trailing(widget)`` adds a fixed element on the right.
+    Tab texts are never shortened, and the bar has no arrows.
     """
     currentChanged = Signal(int)
 
@@ -293,13 +293,13 @@ class TabStrip(QWidget):
         self.bar.setTabEnabled(index, enabled)
 
 
-# ---------------------------------------------------------------- Listen
+# ---------------------------------------------------------------- Lists
 
 class _ListMixin:
-    """Einfache Liste mit Tabellen-Voreinstellung: Zeilen 28 oder 32 px,
-    Auswahl wie in Tabellen (Fläche plus Balken links), Text gekürzt statt
-    waagerechter Bildlauf. Eigene Delegaten (Navigation, Wörterbuch) bleiben
-    möglich: ``setItemDelegate`` wie gewohnt."""
+    """Simple list with the defaults of tables: rows of 28 or 32 px, selection
+    as in tables (area plus bar on the left), shortened text instead of
+    horizontal scrolling. Own delegates (navigation, dictionary) stay possible:
+    ``setItemDelegate`` as usual."""
 
     def _kit_setup(self, row_height, multi, dividers):
         if row_height not in (tokens.HEIGHT_CONTROL, tokens.HEIGHT_ROW):
@@ -328,13 +328,13 @@ class _ListMixin:
                 f'selection-background-color:{p.selection};selection-color:{p.selection_text};}}')
 
     def rows_height(self, rows):
-        """Höhe für genau ``rows`` Zeilen ohne Bildlauf (Rahmen eingerechnet)."""
+        """Height for exactly ``rows`` rows without scrolling (frame included)."""
         return rows * self.kit_row_height + 2 * self.frameWidth()
 
 
 class List(_ListMixin, QListView):
-    """``QListView`` mit Voreinstellung (``row_height=28|32``, ``multi``,
-    ``dividers`` = Trennlinie unter jeder Zeile)."""
+    """``QListView`` with defaults (``row_height=28|32``, ``multi``,
+    ``dividers`` = line below every row)."""
 
     def __init__(self, parent=None, *, row_height=tokens.HEIGHT_CONTROL, multi=False, dividers=False):
         QListView.__init__(self, parent)
@@ -342,8 +342,8 @@ class List(_ListMixin, QListView):
 
 
 class ListWidget(_ListMixin, QListWidget):
-    """``QListWidget`` mit Voreinstellung; Einträge über ``addItem`` wie gewohnt,
-    Ankreuzfelder über ``item.setCheckState``."""
+    """``QListWidget`` with defaults; entries through ``addItem`` as usual,
+    check boxes through ``item.setCheckState``."""
 
     def __init__(self, parent=None, *, row_height=tokens.HEIGHT_CONTROL, multi=False, dividers=False):
         QListWidget.__init__(self, parent)
@@ -405,13 +405,13 @@ class _StepListDelegate(QStyledItemDelegate):
 
 
 class StepList(ListWidget):
-    """Schrittleiste links in Assistenten (Einrichtungshilfe, „Konto
-    hinzufügen“): Kreis mit Nummer, grüner Haken für ``fertig``, gelbes
-    Warnzeichen für ``warnung``; „optional“ rechts; gesperrte Schritte
-    gedämpft. ``StepList(('Konto', 'Anmeldung', 'Speicherorte'))``,
-    ``set_state(i, 'offen'|'fertig'|'warnung')``, ``set_optional(i, bool)``,
-    ``set_step_enabled(i, bool)``, ``select(i)``; Signal ``step_chosen(int)``
-    bei Klick auf einen freigegebenen Schritt."""
+    """List of steps on the left of assistants (setup, "Add account"): a circle
+    with a number, a green tick for ``fertig`` (done), a yellow warning sign for
+    ``warnung`` (warning); "optional" on the right; locked steps muted.
+    ``StepList(('Account', 'Sign-in', 'Storage locations'))``,
+    ``set_state(i, 'offen'|'fertig'|'warnung')`` (open, done, warning),
+    ``set_optional(i, bool)``, ``set_step_enabled(i, bool)``, ``select(i)``;
+    signal ``step_chosen(int)`` on a click on an unlocked step."""
 
     step_chosen = Signal(int)
 
@@ -446,7 +446,7 @@ class StepList(ListWidget):
         self.setCurrentRow(index)
 
 
-# ---------------------------------------------------------------- Textflächen
+# ---------------------------------------------------------------- Text areas
 
 MONO = ['Cascadia Mono', 'Consolas', 'DejaVu Sans Mono', 'monospace']
 
@@ -480,14 +480,14 @@ def _link_palette(widget, p):
 
 
 class TextView(QTextBrowser):
-    """Mehrzeiliger Text nur zum Lesen: Rich Text mit Verweisen
-    (Änderungshinweise, Paketdetails, Textausschnitt). Externe Verweise
-    öffnen im Browser (``links=False`` schaltet das ab). ``mono=True`` für
-    Code oder Protokolle. Für große Klartexte (Lizenzen, Protokolle,
-    Textvorschau) ``TextArea(read_only=True)`` nehmen.
+    """Read-only text of several lines: rich text with links (release notes,
+    package details, excerpt). External links open in the browser
+    (``links=False`` switches that off). ``mono=True`` for code or logs. For
+    large plain texts (licences, logs, text preview) use
+    ``TextArea(read_only=True)``.
 
-    ``max_lines=n`` (Entwurf 0550, Fundstelle): so hoch wie der Text, höchstens
-    ``n`` Zeilen, darüber Rollbalken; die Höhe folgt Text, Breite und Schrift.
+    ``max_lines=n`` (match in the preview): as high as the text, at most ``n``
+    lines, beyond that a scroll bar; the height follows text, width and font.
     """
 
     def __init__(self, text='', parent=None, *, rich=True, mono=False, wrap=True, links=True, max_lines=None):
@@ -532,8 +532,8 @@ class TextView(QTextBrowser):
         return _text_sheet('QTextBrowser', p, False)
 
     def setHtml(self, html):
-        # Qt legt die Verweisfarbe beim Einlesen fest; für einen späteren
-        # Wechsel hell/dunkel wird der Quelltext neu eingelesen.
+        # Qt fixes the link colour while reading the text; for a later change between
+        # light and dark the source text is read again.
         self._kit_html = html
         super().setHtml(html)
 
@@ -554,10 +554,10 @@ class TextView(QTextBrowser):
 
 
 class TextArea(QPlainTextEdit):
-    """Mehrzeiliger Klartext: Eingabe (Standard) oder mit ``read_only=True``
-    Anzeige großer Texte (Lizenz, Protokoll, Vorschau). ``lines`` legt die
-    Mindesthöhe in Zeilen fest; ``mono=True`` Festbreitenschrift;
-    ``wrap=False`` waagerechter Bildlauf statt Umbruch."""
+    """Plain text of several lines: input (default) or with ``read_only=True``
+    display of large texts (licence, log, preview). ``lines`` sets the minimum
+    height in lines; ``mono=True`` a fixed-width font; ``wrap=False`` horizontal
+    scrolling instead of wrapping."""
 
     def __init__(self, text='', parent=None, *, placeholder='', read_only=False, mono=False, wrap=True, lines=4):
         super().__init__(parent)
@@ -586,11 +586,11 @@ class TextArea(QPlainTextEdit):
             refresh(self)
 
 
-# ---------------------------------------------------------------- Auswahlpunkte
+# ---------------------------------------------------------------- Radio buttons
 
 class RadioButton(QRadioButton):
-    """Auswahlpunkt mit Textfarbe aus den Tokens; Punkt 14 px, gewählt mit
-    Akzentrand und Akzentpunkt. Für mehrere Möglichkeiten ``RadioGroup``."""
+    """Radio button with the text colour of the tokens; dot 14 px, checked with
+    accent border and accent dot. For several options use ``RadioGroup``."""
 
     def __init__(self, text='', parent=None, *, checked=False):
         super().__init__(text, parent)
@@ -616,21 +616,21 @@ class RadioButton(QRadioButton):
             p = tokens.palette(self)
             box = QRectF(self.indicator_rect())
             dot = 6
-            painter = QPainter(self)
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(p.color('accent' if self.isEnabled() else 'muted'))
-            painter.drawEllipse(box.center(), dot / 2, dot / 2)
+            with QPainter(self) as painter:
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(p.color('accent' if self.isEnabled() else 'muted'))
+                painter.drawEllipse(box.center(), dot / 2, dot / 2)
 
 
 class RadioGroup(QWidget):
-    """Senkrechte Gruppe von Auswahlpunkten, genau einer gewählt.
+    """Vertical group of radio buttons, exactly one checked.
 
-    ``options``: Texte oder ``(Text, Wert)``. ``value()``/``set_value(wert)``,
-    Signal ``changed(wert)`` nur bei Nutzer- oder ``set_value``-Wechsel.
-    ``add_detail(wert, widget)`` hängt eingerückte Felder unter eine
-    Möglichkeit (z. B. Ordnername bei „Unterordner“); ``details_follow=True``
-    sperrt die Felder nicht gewählter Möglichkeiten.
+    ``options``: texts or ``(text, value)``. ``value()``/``set_value(value)``,
+    signal ``changed(value)`` only when the user or ``set_value`` changes it.
+    ``add_detail(value, widget)`` puts indented fields below an option (e.g. the
+    folder name of "Subfolder"); ``details_follow=True`` locks the fields of the
+    options that are not checked.
     """
     changed = Signal(object)
     INDENT = 14 + tokens.SPACE_M
@@ -705,22 +705,21 @@ class RadioGroup(QWidget):
                 host.setEnabled(value == current)
 
 
-# ---------------------------------------------------------------- Startbild
+# ---------------------------------------------------------------- Start screen
 
 class StartScreen(QWidget):
-    """Startbild mit fließendem Fortschritt und Hängeanzeige (Entwurf 0453).
+    """Start screen with flowing progress and a display for hangs.
 
-    Eigenes Fenster ohne Rahmen, aber mit Eintrag in der Taskleiste. Schritte
-    mit ``set_step(index, text, expected_s)``; der Balken wandert innerhalb
-    eines Schritts gleichmäßig auf dessen Ziel zu und wird kurz davor
-    langsamer, erreicht es aber erst mit dem nächsten Schritt oder
-    ``finish()``. Die Zeit läuft sichtbar mit.
+    A window of its own without a frame, but with an entry in the taskbar. Steps
+    with ``set_step(index, text, expected_s)``; within a step the bar moves
+    evenly towards its goal and slows down shortly before, but reaches it only
+    with the next step or ``finish()``. The time runs visibly.
 
-    ``beat()`` meldet Lebenszeichen der Anwendung. Bleiben sie länger als
-    ``stall_after`` Sekunden aus, zeigt das Bild „Keine Rückmeldung seit … s“
-    in Warnfarbe; beim nächsten ``beat()`` verschwindet der Hinweis. Damit
-    das Bild weiterläuft, während die Anwendung arbeitet, gehört es in einen
-    eigenen Prozess oder Thread mit eigener Ereignisschleife (siehe Auftrag).
+    ``beat()`` reports that the application is alive. If it stays away for more
+    than ``stall_after`` seconds, the screen shows "No response for … s" in the
+    warning colour; the next ``beat()`` removes the hint. To keep the screen
+    running while the application works, it belongs into a process or thread
+    with its own event loop.
     """
     WIDTH, HEIGHT = 460, 250
     TICK_MS = 50
@@ -767,8 +766,8 @@ class StartScreen(QWidget):
         self.counter = QLabel('', self)
         font(self.counter, tokens.FONT_SMALL)
         self.counter.setProperty('muted', True)
-        # Q-c: Platz für den längsten Zähler reservieren; der Text wächst jede
-        # Sekunde und darf weder abgeschnitten werden noch das Layout verschieben.
+        # Reserve space for the longest counter: the text grows every second and must
+        # neither be cut off nor move the layout.
         self.counter.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.counter.setMinimumWidth(self.counter.fontMetrics().horizontalAdvance(self._counter_text(9, 9, 999)) + 2)
         line.addWidget(self.status, 1)
@@ -813,7 +812,7 @@ class StartScreen(QWidget):
         self.hint.setText(text)
 
     def set_step(self, index, text, expected_s=3.0):
-        """Schritt ``index`` (1 bis ``steps``) beginnt; ``expected_s`` aus früheren Starts."""
+        """Step ``index`` (1 to ``steps``) begins; ``expected_s`` comes from earlier starts."""
         self._index = max(1, min(int(index), self.steps))
         self._expected = max(0.5, float(expected_s))
         self._shown = max(self._shown, (self._index - 1) / self.steps)
@@ -841,7 +840,7 @@ class StartScreen(QWidget):
         now = self._now()
         start = (self._index - 1) / self.steps if self._index else 0.0
         span = self._target - start
-        # Annäherung: nach der erwarteten Dauer 90 % des Schritts, danach immer langsamer.
+        # Approximation: 90 % of the step after the expected time, then slower and slower.
         import math
         share = 1.0 - math.exp(-2.3 * (now - self._step_started) / self._expected)
         self._shown = max(self._shown, start + span * min(share, 0.97))

@@ -1,4 +1,4 @@
-"""Einzelne Bedienelemente: Knöpfe, Zustand, Chips, Pfade, Texte."""
+"""Single controls: buttons, states, chips, paths, texts."""
 
 import functools
 
@@ -15,15 +15,14 @@ from .style import control_sheet, font, refresh, styled
 class KitTexts(QObject):
     pass
 
-# Zeichen ohne Glyphe in Segoe UI: Windows sucht beim ersten Gebrauch eine Ersatzschrift,
-# rund 400 ms im GUI-Thread (Labor ``wortzeile_probe.py``, 01.12.2026; Hänger 875 ms in
-# Testlauf 0470 durch „▾“). Nie in sichtbarem Text oder Tooltip; Pfeile zeichnet der Baukasten.
+# Characters without a glyph in Segoe UI: at the first use Windows looks for a substitute font, about
+# 400 ms in the GUI thread. Never use them in visible text or a tooltip; the kit draws arrows itself.
 FALLBACK_GLYPHS = '▾▸▴↳⋯✎⚠✓✕✖⌄'
 MENU_MARK_SIZE = 9
 
 
 def menu_mark(color):
-    """Menüpfeil als eingebettetes Bild (``chevron-down``) für Rich-Text-Links; ohne Textzeichen."""
+    """Menu arrow as an embedded image (``chevron-down``) for rich-text links; no text character."""
     return _menu_mark(str(color))
 
 
@@ -41,10 +40,10 @@ def _menu_mark(color):
 
 
 
-# ---------------------------------------------------------------- Texte
+# ---------------------------------------------------------------- Texts
 
 class Heading(QLabel):
-    """Seitentitel 18 px oder Zwischentitel 13 px fett."""
+    """Page title 18 px or subheading 13 px bold."""
     def __init__(self, text='', parent=None, *, level=1):
         super().__init__(text, parent)
         self.level = level
@@ -56,12 +55,13 @@ class Heading(QLabel):
 
 
 class Hint(QLabel):
-    """Erklärtext 12 px, umbrechend; gedämpft oder mit Ton.
+    """Explanatory text of 12 px, wrapping; muted or with a tone.
 
-    ``tone``: ``'muted'`` (Standard), ``'warning'``, ``'error'``, ``'info'``,
-    ``'ready'`` (grün, gelungene Korrektur wie „Klammer ergänzt“); Farbe aus der Palette. ``set_tone()`` wechselt zur Laufzeit. Ersetzt
+    ``tone``: ``'muted'`` (default), ``'warning'``, ``'error'``, ``'info'``,
+    ``'ready'`` (green, a successful correction such as "Bracket added");
+    colour from the palette. ``set_tone()`` changes it at runtime. Replaces
     ``QLabel[uiRole="muted"|"reason"|"warning"|"error"|"info"]``,
-    ``#mutedHint`` und ``#slowHelpRow``.
+    ``#mutedHint`` and ``#slowHelpRow``.
     """
     TONES = ('muted', 'warning', 'error', 'info', 'ready')
 
@@ -88,12 +88,12 @@ class Hint(QLabel):
         return f'QLabel{{color:{getattr(p, self.tone)};background:transparent;}}'
 
 
-# ---------------------------------------------------------------- Knöpfe
+# ---------------------------------------------------------------- Buttons
 
 class Button(QPushButton):
-    """Haupt- (``primary=True``) oder Nebenknopf, 28 px hoch.
+    """Primary (``primary=True``) or secondary button, 28 px high.
 
-    ``danger=True``: Nebenknopf mit Warntext für Löschen/Entfernen; nie Hauptknopf.
+    ``danger=True``: secondary button with warning text for deleting/removing; never a primary button.
     """
     def __init__(self, text='', parent=None, *, primary=False, icon=None, danger=False):
         if primary and danger:
@@ -116,9 +116,9 @@ class Button(QPushButton):
         styled(self, 'button')
 
     def set_attention(self, attention):
-        """Hauptknopf in der Hinweisfarbe hervorheben (z. B. „Suche aktualisieren“).
+        """Emphasise the primary button in the attention colour (e.g. "Update search").
 
-        Nur für ``primary=True``; Ersatz für ``QPushButton#searchButton[dirty="true"]``.
+        Only for ``primary=True``; replaces ``QPushButton#searchButton[dirty="true"]``.
         """
         if attention and not self.primary:
             raise ValueError('Only a primary button can be highlighted')
@@ -140,10 +140,10 @@ class Button(QPushButton):
 
 
 class Link(QLabel):
-    """Textverweis (unterstrichen, Akzentfarbe); Signal ``clicked``.
+    """Text link (underlined, accent colour); signal ``clicked``.
 
-    Für Sprünge an eine andere Stelle der App („Programme und Updates“),
-    nicht für Aktionen; Aktionen sind ``Button``.
+    For jumps to another place of the app ("Programs and updates"), not for
+    actions; actions are a ``Button``.
     """
     clicked = Signal()
 
@@ -189,15 +189,15 @@ class Link(QLabel):
 
 
 class ChoiceLink(Link):
-    """Wort mit Auswahlmenü (Entwurf 0446): fett, kursiv, gepunktet unterstrichen, mit ▾.
+    """Word with a menu of choices: bold, italic, dotted underline, with an arrow.
 
-    Klick, Leertaste oder Eingabe öffnet ``menu`` unter dem Wort; vorher kommt
-    ``menu_requested`` (zum Füllen bei Bedarf). Für Vorschläge zu einem Wort,
-    nicht für Sprünge (``Link``) oder Aktionen (``Button``).
+    A click, space or enter opens ``menu`` below the word; ``menu_requested``
+    comes first (to fill it when needed). For suggestions about a word, not for
+    jumps (``Link``) or actions (``Button``).
 
-    ``strong=False`` (oder ``set_strong``): normal statt fett und kursiv, z. B.
-    ein korrigiertes oder angebotenes Wort (Entwurf 0452). ``set_extra('+2')``
-    hängt eine kleine Marke an (zusätzlich gesuchte Begriffe), leer entfernt sie.
+    ``strong=False`` (or ``set_strong``): normal instead of bold and italic,
+    e.g. a corrected or offered word. ``set_extra('+2')`` adds a small mark
+    (number of terms searched in addition), empty removes it.
     """
     menu_requested = Signal()
 
@@ -242,7 +242,7 @@ class ChoiceLink(Link):
         QLabel.setText(self, markup)
 
 class IconButton(QToolButton):
-    """Symbolknopf 28 × 28 mit Liniensymbol 16 px. Beschriftung ist Pflicht."""
+    """Icon button 28 × 28 with a line icon of 16 px. The label is required."""
     def __init__(self, icon, label, parent=None, *, checkable=False, size=tokens.HEIGHT_CONTROL):
         if not label:
             raise ValueError('IconButton needs a label (tooltip and accessible name)')
@@ -254,8 +254,8 @@ class IconButton(QToolButton):
         self.setAutoRaise(True)
         self.setFixedSize(size, size)
         self.setIconSize(QSize(tokens.ICON_SIZE, tokens.ICON_SIZE))
-        # Mausklick gibt keinen Fokus: sonst bleibt ein abgeschalteter Knopf
-        # sichtbar hinterlegt und wirkt eingeschaltet (Sichtung 0.39.6).
+        # A mouse click gives no focus: otherwise a button that was switched off
+        # stays visibly shaded and looks switched on.
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.toggled.connect(lambda _checked: self.kit_refresh())
         styled(self, 'icon-button')
@@ -270,8 +270,8 @@ class IconButton(QToolButton):
                     f'QToolButton:hover{{background:{p.background};}}'
                     f'QToolButton:focus{{border-color:{p.accent_line};}}'
                     f'QToolButton:checked{{background:{p.accent};}}'
-                    # Gesperrt zeigt nie „an“: sonst volle Akzentfläche mit
-                    # unsichtbarem Symbol (Sichtung 0.39.7, Titelseite einzeln).
+                    # A disabled button never shows "on": that would be a full accent area
+                    # with an invisible icon.
                     f'QToolButton:checked:disabled{{background:{p.background};}}'
                     f'QToolButton::menu-indicator{{image:none;width:0;}}')
         return (f'QToolButton{{border:1px solid transparent;border-radius:{tokens.RADIUS}px;background:transparent;padding:0;}}'
@@ -292,15 +292,15 @@ class IconButton(QToolButton):
 
 
 class SegmentedGroup(QWidget):
-    """Verbundene Knöpfe; genau einer aktiv und gefüllt.
+    """Connected buttons; exactly one is active and filled.
 
-    Optionen als Text oder ``(Text, Wert)``. Schnittstelle wie ``QComboBox``
-    (``currentIndex``, ``currentData``, ``findData`` …), damit Fenster sie ohne
-    Umbau der Logik einsetzen können.
+    Options as text or ``(text, value)``. Interface as ``QComboBox``
+    (``currentIndex``, ``currentData``, ``findData`` …), so that windows can use
+    it without changing their logic.
 
-    Symbolsegmente: ``icons={Wert: (Symbolname, Beschriftung)}``. Ein Segment
-    ohne Text wird 28 px breit; die Beschriftung wird Tooltip und Vorlesetext.
-    Das Symbol wechselt im aktiven Segment auf ``on_accent``.
+    Icon segments: ``icons={value: (icon name, label)}``. A segment without text
+    is 28 px wide; the label becomes tooltip and text for screen readers. In the
+    active segment the icon changes to ``on_accent``.
     """
     currentIndexChanged = Signal(int)
 
@@ -350,12 +350,12 @@ class SegmentedGroup(QWidget):
                 button.setIcon(icons.icon(symbol[0], self, on_accent=index == self.index))
 
     def setItemText(self, index, text):
-        """Beschriftung ändern; Breite folgt dem neuen Text."""
+        """Change the label; the width follows the new text."""
         option = self.options[index]
         options = list(self.options)
         options[index] = (text, option[1]) if isinstance(option, tuple) else text
         if not isinstance(option, tuple):
-            # Wert bleibt der alte Text, damit findData weiter trifft.
+            # The value stays the old text, so that findData still matches.
             options[index] = (text, option)
         self.options = tuple(options)
         button = self.buttons[index]
@@ -369,7 +369,7 @@ class SegmentedGroup(QWidget):
         return tokens.SPACE_M if self.compact else tokens.SPACE_L
 
     def _fit_widths(self):
-        # Das aktive Segment ist fett; Breite nach fetter Schrift, sonst wird es abgeschnitten.
+        # The active segment is bold; take the width of the bold font, otherwise it is cut off.
         from PySide6.QtGui import QFontMetrics
         bold = QFont(self.font())
         bold.setPixelSize(tokens.FONT_BODY)
@@ -426,10 +426,10 @@ class SegmentedGroup(QWidget):
         return len(self.options)
 
 
-# ---------------------------------------------------------------- Zustand
+# ---------------------------------------------------------------- State
 
 class StatusDot(QWidget):
-    """Farbiger Punkt 8 px; Farbe aus dem Zustand (``tokens.STATES``)."""
+    """Coloured dot of 8 px; colour from the state (``tokens.STATES``)."""
     def __init__(self, state='neutral', parent=None):
         super().__init__(parent)
         self.state = 'neutral'
@@ -444,21 +444,20 @@ class StatusDot(QWidget):
         self.update()
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(tokens.color(self, self.state))
-        painter.drawEllipse(1, 1, tokens.DOT_SIZE, tokens.DOT_SIZE)
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(tokens.color(self, self.state))
+            painter.drawEllipse(1, 1, tokens.DOT_SIZE, tokens.DOT_SIZE)
 
 
 class ElidedLabel(QLabel):
-    """Einzeilige Beschriftung, die bei Platzmangel mit „…“ endet; voller Text
-    als Tooltip. Für Zusatzangaben neben Status und in Kopfzeilen (Prüfung
-    0.40.0: „Wörterbuch geladen, Stand …“ wurde hart abgeschnitten).
+    """Label of one line that ends with "…" if space is short; the full text as
+    tooltip. For additions next to a state and in headers.
 
-    ``tone`` (wie ``Hint``: ``'muted'``, ``'warning'``, ``'error'``, ``'info'``)
-    färbt den Text, z. B. gedämpft für den Zustand rechts in der Fußzeile
-    (Runde L); ohne ``tone`` normale Schrift. ``set_tone()`` wechselt."""
+    ``tone`` (as in ``Hint``: ``'muted'``, ``'warning'``, ``'error'``, ``'info'``)
+    colours the text, e.g. muted for the state on the right of the footer;
+    without ``tone`` the normal font. ``set_tone()`` changes it."""
 
     def __init__(self, text='', parent=None, *, tone=None):
         super().__init__(text, parent)
@@ -491,7 +490,7 @@ class ElidedLabel(QLabel):
         return hint
 
     def sizeHint(self):
-        """Natürliche Breite samt Spielraum: In dieser Breite endet der Text nie mit „…“."""
+        """Natural width with slack: at this width the text never ends with "…"."""
         hint = super().sizeHint()
         advance = self._metrics().horizontalAdvance(self.text())
         margins = self.contentsMargins()
@@ -510,8 +509,8 @@ class ElidedLabel(QLabel):
         return QFontMetricsF(self.font(), self)
 
     def _reserve(self, advance):
-        """Spielraum gegen Abweichungen zwischen Messung und Zeichnung (Windows mit Skalierung:
-        gezeichneter Text breiter als gemessen, das „…“ fiel rechts heraus; Bild 10.12.)."""
+        """Slack against differences between measuring and drawing: on Windows with scaling the drawn
+        text can be wider than measured, and the "…" fell out on the right."""
         return 1 + advance * 0.02
 
     def is_elided(self):
@@ -519,7 +518,7 @@ class ElidedLabel(QLabel):
         return advance > self.contentsRect().width() - self._reserve(advance)
 
     def shown_text(self):
-        """Sichtbarer Text: ganz oder gekürzt mit „…“ am Ende."""
+        """Visible text: complete or shortened with "…" at the end."""
         if not self.is_elided():
             return self.text()
         return self._elided_prefix(self.contentsRect().width()) + self.MORE
@@ -537,8 +536,8 @@ class ElidedLabel(QLabel):
     def paintEvent(self, event):
         if not self.is_elided():
             return super().paintEvent(event)
-        # „…“ steht immer rechtsbündig am Rand; der Text davor wird davor abgeschnitten. So bleibt
-        # es sichtbar, auch wenn die Zeichnung breiter ausfällt als die Messung.
+        # The "…" always stands right-aligned at the edge; the text before it is cut there. So it stays
+        # visible even if the drawing is wider than the measurement.
         painter = QPainter(self)
         painter.setPen(self.palette().color(self.foregroundRole()))
         rect = self.contentsRect()
@@ -553,7 +552,7 @@ class ElidedLabel(QLabel):
 
 
 class StatusLine(QWidget):
-    """Farbiger Punkt, Zustandswort fett, Detail gedämpft („Angemeldet“ · „als Erika“)."""
+    """Coloured dot, state word bold, detail muted ("Signed in" · "as Erika")."""
     def __init__(self, state='neutral', word='', detail='', parent=None):
         super().__init__(parent)
         row = QHBoxLayout(self)
@@ -589,9 +588,9 @@ class StatusLine(QWidget):
         self.kit_refresh()
 
     def set_detail_tone(self, tone=None):
-        """Detail in Zustandsfarbe (``'ready'``, ``'warning'``, ``'error'`` …) statt gedämpft.
+        """Detail in the colour of a state (``'ready'``, ``'warning'``, ``'error'`` …) instead of muted.
 
-        Das Detail ist reiner Text (``ElidedLabel``); Farbe nie über HTML setzen.
+        The detail is plain text (``ElidedLabel``); never set the colour through HTML.
         """
         self.detail_tone = tone
         self.kit_refresh()
@@ -607,20 +606,19 @@ class StatusLine(QWidget):
 
 
 class _CheckAction(QAction):
-    """Kästchenzeile für ``CheckMenu``: für Qt ein gewöhnlicher Eintrag (kein
-    natives Häkchen, keine Häkchen-Spalte, kein eigener Stil nötig), für Python
-    ankreuzbar (``isCheckable``, ``isChecked``, ``setChecked``, ``check_toggled``).
+    """Check box row for ``CheckMenu``: for Qt an ordinary entry (no native tick,
+    no tick column, no style of its own), for Python checkable
+    (``isCheckable``, ``isChecked``, ``setChecked``, ``check_toggled``).
 
-    Hintergrund: Windows ersetzt bei angehakten Einträgen das Kästchen-Symbol
-    durch ✓ (0460e); ein Stylesheet je Menü kostete beim Anlegen bis 1,8 s
-    (Protokoll 30.11.), ein eigener Proxy-Stil führte unter Windows zu einer
-    Zugriffsverletzung beim Öffnen (0460f, Laborversuch checkmenu_probe)."""
+    Reason: for checked entries Windows replaces the check box icon by a tick; a
+    stylesheet per menu cost up to 1.8 s when creating it; an own proxy style
+    led to an access violation on Windows when the menu opened."""
     check_toggled = Signal(bool)
 
     def __init__(self, text, parent, group=None):
         super().__init__(text, parent)
         self._on = False
-        self.group = group  # Auswahlgruppe (rund, genau eine an) oder None (Kästchen)
+        self.group = group  # Choice group (round, exactly one on) or None (check box)
 
     def isCheckable(self):
         return True
@@ -636,19 +634,18 @@ class _CheckAction(QAction):
 
 
 class CheckMenu(QMenu):
-    """Menü mit Kästchen, das beim Anhaken offen bleibt (Entwurf suchwoerter-0452).
+    """Menu with check boxes that stays open while checking.
 
-    ``add_check(text, key, checked=False, note='')`` legt eine Kästchenzeile an;
-    Klick oder Leertaste schalten um, ohne das Menü zu schließen. Enter oder
-    Doppelklick auf eine Kästchenzeile wählt nur diese (alle anderen aus) und
-    schließt. Beim Schließen sendet ``committed(dict)`` den Stand ``{key: bool}``,
-    aber nur wenn er sich seit dem Öffnen geändert hat. Gewöhnliche Aktionen
-    (``addAction``) schließen wie üblich::
+    ``add_check(text, key, checked=False, note='')`` adds a check box row; a
+    click or space toggles it without closing the menu. Enter or a double click
+    on a check box row chooses only this one (all others off) and closes. On
+    closing, ``committed(dict)`` sends the state ``{key: bool}``, but only if it
+    changed since opening. Ordinary actions (``addAction``) close as usual::
 
         menu = CheckMenu()
-        menu.addSection('Suche für „rechung“')
-        menu.add_check('rechung', 'typed', checked=True, note='getippt')
-        menu.add_caption('Beleg, Quittung')   # Bedeutungsgruppe, nicht wählbar
+        menu.addSection('Search for "invocie"')
+        menu.add_check('invocie', 'typed', checked=True, note='typed')
+        menu.add_caption('Receipt, bill')   # group of meanings, not selectable
         menu.committed.connect(apply)
     """
     committed = Signal(dict)
@@ -661,8 +658,8 @@ class CheckMenu(QMenu):
         self._opened = {}
         self.aboutToShow.connect(self._remember)
         self.aboutToHide.connect(self._finish)
-        # Kästchen als Symbol (_paint_box); die Zeilen sind für Qt nicht
-        # ankreuzbar, damit Windows kein eigenes Häkchen zeichnet (_CheckAction).
+        # Check boxes as icons (_paint_box); for Qt the rows are not checkable, so
+        # that Windows draws no tick of its own (_CheckAction).
 
     def add_check(self, text, key, *, checked=False, note=''):
         action = _CheckAction(f'{text}\t{note}' if note else text, self)
@@ -676,13 +673,12 @@ class CheckMenu(QMenu):
         return action
 
     def add_choice(self, text, key, group, *, checked=False, note=''):
-        """Runder Auswahlknopf (Entwurf suchwoerter-0452e, „Gemeint“): genau einer je
-        ``group`` ist an. Klick, Leertaste oder Enter wählen ihn; ein gewählter Knopf
-        geht durch Klick nicht aus. Klick und Leertaste lassen das Menü offen und
-        senden sofort ``choice_changed(group, key)``; Enter wählt und schließt.
-        Klick, Leertaste oder Enter auf den schon gewählten Knopf senden
-        ``choice_confirmed(group, key)`` (bewusst bestätigt, z. B. ein vorgewähltes
-        „wie getippt“; Runde S-c3)."""
+        """Round choice button: exactly one per ``group`` is on. A click, space or
+        enter chooses it; a click does not switch a chosen button off. Click and
+        space keep the menu open and send ``choice_changed(group, key)`` at once;
+        enter chooses and closes. A click, space or enter on the button already
+        chosen sends ``choice_confirmed(group, key)`` (confirmed on purpose, e.g. a
+        preselected "as typed")."""
         action = _CheckAction(f'{text}\t{note}' if note else text, self, group)
         self.addAction(action)
         action.setData(key)
@@ -695,7 +691,7 @@ class CheckMenu(QMenu):
         return action
 
     def choice(self, group):
-        """Schlüssel des gewählten Knopfs der Gruppe oder ``None``."""
+        """Key of the chosen button of the group or ``None``."""
         for key, action in self._checks.items():
             if action.group == group and action.isChecked():
                 return key
@@ -719,9 +715,9 @@ class CheckMenu(QMenu):
             self.choice_confirmed.emit(action.group, action.data())
 
     def set_tail(self, anchor, fill):
-        """Alles nach ``anchor`` ersetzen, auch bei offenem Menü (z. B. ähnliche Begriffe
-        nach einem Wechsel unter „Gemeint“): entfernt die folgenden Einträge, ruft
-        ``fill(menu)`` auf und passt die Größe an. Kästchen danach zählen neu."""
+        """Replace everything after ``anchor``, also while the menu is open (e.g.
+        similar terms after another choice of the meaning): removes the entries that
+        follow, calls ``fill(menu)`` and adapts the size. Check boxes after it count anew."""
         actions = self.actions()
         position = actions.index(anchor)
         if self.activeAction() in actions[position + 1:]:
@@ -737,9 +733,9 @@ class CheckMenu(QMenu):
         self.adjustSize()
 
     def _paint_box(self, action):
-        """Kästchen als Symbol, selbst gezeichnet: Windows 11 zeichnet
-        ``PE_IndicatorCheckBox`` in ein Bild ohne Fläche, angehakt erscheint dann
-        nur ✓ ohne Kästchen (Testlauf 0460f2)."""
+        """Check box as an icon, drawn by the kit: Windows 11 draws
+        ``PE_IndicatorCheckBox`` into an image without an area, and a checked box
+        then appears as a tick without the box."""
         from PySide6.QtCore import QPointF, QRectF
         from PySide6.QtGui import QIcon, QPainter, QPen, QPixmap, QPolygonF
         size = 14
@@ -751,7 +747,7 @@ class CheckMenu(QMenu):
         painter = QPainter(pixmap)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         box = QRectF(0.5, 0.5, size - 1, size - 1)
-        # Gesperrte Einträge grau statt Akzent (wie ``CheckBox``).
+        # Disabled entries grey instead of accent (as ``CheckBox``).
         accent = p.color('accent') if action.isEnabled() else p.color('border')
         mark = p.color('on_accent') if action.isEnabled() else p.color('muted')
         if getattr(action, 'group', None) is not None:
@@ -780,16 +776,16 @@ class CheckMenu(QMenu):
         action.setIconVisibleInMenu(True)
 
     def addSection(self, text):
-        """Abschnittsüberschrift, die auf jedem Stil sichtbar ist (Windows zeigt
-        ``QMenu.addSection`` nur als Trennlinie): Trennlinie (außer ganz oben)
-        und halbfette Überschrift, nicht wählbar."""
+        """Heading of a section, visible in every style (Windows shows
+        ``QMenu.addSection`` only as a line): a line (except at the very top) and a
+        semi-bold heading, not selectable."""
         if self.actions():
             self.addSeparator()
         return self.add_caption(text, heading=True)
 
     def add_caption(self, text, *, heading=False):
-        """Kleine graue Unterüberschrift innerhalb eines Abschnitts (z. B. eine
-        Bedeutungsgruppe), nicht wählbar, von der Tastatur übersprungen."""
+        """Small grey subheading within a section (e.g. a group of meanings), not
+        selectable, skipped by the keyboard."""
         from PySide6.QtWidgets import QWidgetAction
         label = QLabel(text)
         label.setContentsMargins(tokens.SPACE_L + tokens.SPACE_S, tokens.SPACE_XS, tokens.SPACE_M, 0)
@@ -807,9 +803,9 @@ class CheckMenu(QMenu):
         return action
 
     def add_more(self, text, fill):
-        """Eintrag „Weitere …“, der das Menü offen lässt: Klick oder Enter ruft
-        ``fill(menu)`` auf; neue Einträge (``add_caption``/``add_check``)
-        erscheinen an seiner Stelle, der Eintrag selbst verschwindet."""
+        """Entry "More …" that keeps the menu open: a click or enter calls
+        ``fill(menu)``; new entries (``add_caption``/``add_check``) appear in its
+        place, the entry itself disappears."""
         action = self.addAction(text)
         action.setData(('more', fill))
         return action
@@ -839,7 +835,7 @@ class CheckMenu(QMenu):
                 self._checks[key].setChecked(bool(value))
 
     def only(self, key):
-        """Nur dieses Kästchen an (andere Kästchen aus), Auswahlknöpfe bleiben; schließt."""
+        """Only this check box on (the others off), choice buttons stay; closes."""
         self.set_state({name: name == key for name, action in self._checks.items() if action.group is None})
         self.close()
 
@@ -902,13 +898,13 @@ class CheckMenu(QMenu):
 
 
 def menu_row(menu, widget, *, width=None):
-    """Infozeile (``StatusLine``, ``Hint`` …) als Menüeintrag mit fester Mindestbreite.
+    """Information row (``StatusLine``, ``Hint`` …) as a menu entry with a fixed minimum width.
 
-    Ein ``QMenu`` richtet sich nach den gemeldeten Breiten; umbrechende Texte
-    melden zu wenig, das Detail einer ``StatusLine`` wird sonst gekürzt. Die
-    Zeile bekommt ``MENU_INFO_WIDTH``, Ränder wie Menüeinträge, das Detail einer
-    ``StatusLine`` bleibt ungekürzt, umbrechender Text bricht erst an dieser Breite.
-    Gibt die ``QWidgetAction`` zurück.
+    A ``QMenu`` follows the reported widths; wrapping texts report too little and
+    the detail of a ``StatusLine`` would be shortened. The row gets
+    ``MENU_INFO_WIDTH`` and margins like menu entries, the detail of a
+    ``StatusLine`` stays complete, wrapping text wraps only at this width.
+    Returns the ``QWidgetAction``.
     """
     from PySide6.QtWidgets import QVBoxLayout, QWidgetAction
     width = tokens.MENU_INFO_WIDTH if width is None else width
@@ -923,9 +919,9 @@ def menu_row(menu, widget, *, width=None):
         detail = widget.detail
         detail.setMinimumWidth(detail.fontMetrics().horizontalAdvance(detail.text()) + tokens.SPACE_S
                                if detail.text() else 0)
-    # Nur der übergebene Text selbst bricht an der Zeilenbreite um; Bild- oder
-    # Symbolfelder (QLabel mit Pixmap, z. B. Kontopunkt) und Teile einer
-    # zusammengesetzten Zeile behalten ihre natürliche Breite.
+    # Only the given text itself wraps at the width of the row; image or icon
+    # fields (QLabel with pixmap, e.g. the account dot) and parts of a combined
+    # row keep their natural width.
     if isinstance(widget, QLabel) and widget.wordWrap() and widget.pixmap().isNull() and widget.text():
         widget.setFixedWidth(inner)
         height = widget.heightForWidth(inner)
@@ -939,7 +935,7 @@ def menu_row(menu, widget, *, width=None):
     return action
 
 class Chip(QWidget):
-    """Pille 20 px, optional mit Entfernen-Symbol (kein Textzeichen ✕)."""
+    """Pill of 20 px, optionally with a remove icon (not a text character)."""
     clicked = Signal()
     removed = Signal()
 
@@ -1001,10 +997,10 @@ class Chip(QWidget):
         super().mouseReleaseEvent(event)
 
 
-# ---------------------------------------------------------------- Pfade
+# ---------------------------------------------------------------- Paths
 
 def wrap_path(value, metrics, width):
-    """Zeilen, umbrochen nach ``\\ / _``, Leerzeichen und Bindestrich; zu lange Stücke werden hart geteilt."""
+    """Lines wrapped after ``\\ / _``, space and hyphen; pieces that are too long are split hard."""
     pieces, current = [], ''
     for ch in str(value):
         current += ch
@@ -1035,7 +1031,7 @@ def wrap_path(value, metrics, width):
 
 
 def middle_path(value, metrics, width):
-    """Laufwerk/erster Ordner und Dateiname bleiben, die Mitte wird gekürzt."""
+    """Drive/first folder and filename stay, the middle is shortened."""
     value = str(value)
     if metrics.horizontalAdvance(value) <= width:
         return value
@@ -1050,9 +1046,9 @@ def middle_path(value, metrics, width):
 
 
 class PathLabel(QLabel):
-    """Pfad, mittig gekürzt mit Tooltip (``wrap=False``) oder vollständig umbrochen an ``\\ / _``.
+    """Path, shortened in the middle with a tooltip (``wrap=False``) or wrapped completely at ``\\ / _``.
 
-    Text ist markierbar; Kopieren liefert immer den unveränderten Pfad.
+    The text can be selected; copying always gives the unchanged path.
     """
     def __init__(self, path='', parent=None, *, wrap=False):
         super().__init__(parent)
@@ -1118,8 +1114,8 @@ class PathLabel(QLabel):
         super().resizeEvent(event)
         self._layout_text()
         if self.wrap:
-            # Layouts fragen heightForWidth teils mit der Zellbreite statt der
-            # begrenzten Widgetbreite; die tatsächliche Breite entscheidet.
+            # Layouts sometimes ask heightForWidth with the width of the cell instead of
+            # the limited width of the widget; the actual width decides.
             needed = self.heightForWidth(self.width())
             if self.minimumHeight() != needed:
                 self.setMinimumHeight(needed)
@@ -1151,7 +1147,7 @@ class PathLabel(QLabel):
 
 
 class ExampleBox(QWidget):
-    """Hinterlegte Beispielzeile „Beispiel: Rechnung.pdf → Rechnung_OCR.pdf“."""
+    """Shaded example line, e.g. "Example: invoice.pdf → invoice_OCR.pdf"."""
     def __init__(self, text='', parent=None, *, prefix=None):
         super().__init__(parent)
         row = QHBoxLayout(self)
@@ -1183,11 +1179,11 @@ class ExampleBox(QWidget):
         self.prefix.setStyleSheet(f'color:{tokens.palette(self).muted};')
 
 
-# ---------------------------------------------------------------- Eingaben
+# ---------------------------------------------------------------- Inputs
 
 def _spin_buttons(selector):
-    # Ohne diese Regel legt Qt bei NoButtons plus Stylesheet die Eingabezeile
-    # 1 px breit an; der Wert ist dann unsichtbar (Regressionstest vorhanden).
+    # Without this rule Qt makes the input line 1 px wide with NoButtons plus a
+    # stylesheet, and the value is invisible (there is a regression test).
     if selector not in ('QSpinBox', 'QDoubleSpinBox'):
         return ''
     return (f'{selector}::up-button,{selector}::down-button'
@@ -1214,7 +1210,7 @@ def _base_input_sheet(selector, p, grouped=False):
 
 
 class TextField(QLineEdit):
-    """Eingabefeld 28 px."""
+    """Input field of 28 px."""
     def __init__(self, text='', parent=None, *, placeholder='', width=None):
         super().__init__(text, parent)
         self.setPlaceholderText(placeholder)
@@ -1228,11 +1224,11 @@ class TextField(QLineEdit):
 
 
 class NumberField(QSpinBox):
-    """Zahlenfeld 90 px ohne Pfeile; Mausrad nur mit Fokus.
+    """Number field of 90 px without arrows; mouse wheel only with focus.
 
-    ``grouped=True`` zeigt Tausendertrennzeichen nach der Region
-    (``QLocale``; deutsch „10.000“), für Mengen wie Treffer oder MB; nicht für
-    Kennzahlen wie Ports oder Jahre."""
+    ``grouped=True`` shows thousands separators of the region (``QLocale``;
+    ``10.000`` in Germany), for amounts such as results or MB; not for numbers
+    such as ports or years."""
     def __init__(self, minimum=0, maximum=999999, value=0, parent=None, *, suffix='', grouped=False):
         super().__init__(parent)
         self.setGroupSeparatorShown(grouped)
@@ -1256,10 +1252,10 @@ class NumberField(QSpinBox):
 
 
 class LimitField(NumberField):
-    """Größengrenze in MB (90 px). ``unlimited=True`` erlaubt über dem
-    Höchstwert den Eintrag „unbegrenzt“ (``limit()`` liefert dann ``None``).
-    ``set_ceiling(mb)`` begrenzt den Höchstwert von außen, z. B. auf den Wert
-    eines anderen Felds (``cap_by``); ein höherer Wert wird dabei gesenkt."""
+    """Size limit in MB (90 px). ``unlimited=True`` allows the entry "unlimited"
+    above the maximum (``limit()`` then returns ``None``). ``set_ceiling(mb)``
+    limits the maximum from outside, e.g. to the value of another field
+    (``cap_by``); a higher value is lowered."""
     limit_changed = Signal()
 
     def __init__(self, value=0, parent=None, *, maximum=100000, unlimited=False):
@@ -1314,12 +1310,12 @@ class LimitField(NumberField):
         return state, text, position
 
     def limit(self):
-        """MB als ``int``; ``None`` für „unbegrenzt“."""
+        """MB as ``int``; ``None`` for "unlimited"."""
         value = self.value()
         return None if self._is_unlimited_value(value) else value
 
     def set_limit(self, value):
-        """``None`` setzt „unbegrenzt“ (nur mit ``unlimited=True``)."""
+        """``None`` sets "unlimited" (only with ``unlimited=True``)."""
         if value is None:
             if not self._unlimited:
                 raise ValueError('This field has no unlimited value.')
@@ -1327,14 +1323,14 @@ class LimitField(NumberField):
         self.setValue(max(0, min(int(value), self.maximum())))
 
     def set_ceiling(self, ceiling):
-        """Höchstwert von außen; ``None`` hebt die Grenze auf."""
+        """Maximum from outside; ``None`` removes the limit."""
         self._ceiling = None if ceiling is None else max(0, int(ceiling))
         top = self._maximum + (1 if self._unlimited else 0)
         self.setMaximum(top if self._ceiling is None else min(self._ceiling, self._maximum))
         self.lineEdit().setText(self.textFromValue(self.value()))
 
     def cap_by(self, other):
-        """Dieses Feld nie über ``other`` (Sperre: Vorschau nicht über Öffnen)."""
+        """This field never above ``other`` (the preview limit never above the one for opening)."""
         follow = lambda: self.set_ceiling(other.limit())
         other.limit_changed.connect(follow)
         follow()
@@ -1342,8 +1338,8 @@ class LimitField(NumberField):
 
 
 class InfoMark(QWidget):
-    """Info-Symbol 14 px, gedämpft, zeigt seinen Tooltip beim Überfahren.
-    Für Bezeichnungen, deren Erklärung nicht in eine Zeile passt."""
+    """Information icon of 14 px, muted, shows its tooltip while hovering. For
+    labels whose explanation does not fit on one line."""
     SIZE = 14
 
     def __init__(self, tooltip, parent=None):
@@ -1354,18 +1350,18 @@ class InfoMark(QWidget):
         styled(self, 'info-mark')
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.drawPixmap(0, 0, icons.pixmap('info', tokens.palette(self).muted, size=self.SIZE))
+        with QPainter(self) as painter:
+            painter.drawPixmap(0, 0, icons.pixmap('info', tokens.palette(self).muted, size=self.SIZE))
 
     def kit_refresh(self):
         self.update()
 
 
 class SizeField(QWidget):
-    """Dateigröße mit wählbarer Einheit (KB, MB, GB; Zehnerpotenzen wie die
-    Größenspalte). Wert in Bytes, 0 = keine Angabe. Standard-Einheit MB
-    (Sichtung 0.39.8). Signal ``changed`` bei Wert- oder Einheitenwechsel; die
-    Einheit rechnet den Wert nicht um, sie gilt für die eingegebene Zahl."""
+    """File size with a selectable unit (KB, MB, GB; powers of ten as in the size
+    column). Value in bytes, 0 = not given. Default unit MB. Signal ``changed``
+    when value or unit change; the unit does not convert the value, it applies
+    to the number entered."""
     UNITS = (('KB', 1000), ('MB', 1000 ** 2), ('GB', 1000 ** 3))
     changed = Signal()
 
@@ -1393,17 +1389,17 @@ class SizeField(QWidget):
         self.changed.emit()
 
     def bytes(self):
-        """Wert in Bytes. Nach ``set_bytes`` genau der gesetzte Wert, bis der
-        Nutzer Zahl oder Einheit ändert (verlustfreier Rundlauf, auch wenn die
-        Anzeige mit zwei Nachkommastellen rundet)."""
+        """Value in bytes. After ``set_bytes`` exactly that value until the user
+        changes number or unit (a lossless round trip, also if the display rounds to
+        two decimals)."""
         if self._exact is not None:
             return self._exact
         return round(self.amount.value() * self.unit.currentData())
 
     def set_bytes(self, value):
-        """Wert setzen, ohne ``changed`` auszulösen. Gewählt wird die größte
-        Einheit, in der die Zahl lesbar (0,01 bis 9999) und mit zwei
-        Nachkommastellen genau ist; bei 0 bleibt die Einheit."""
+        """Set the value without ``changed``. The largest unit is chosen in which the
+        number is readable (0.01 to 9999) and exact with two decimals; for 0 the
+        unit stays."""
         value = max(0, int(value or 0))
         factor = self.unit.currentData()
 
@@ -1422,20 +1418,20 @@ class SizeField(QWidget):
         self._exact = value
 
     def text(self):
-        """Lesbare Angabe für Zusammenfassungen, z. B. „1,5 MB“."""
+        """Readable text for summaries, e.g. "1.5 MB"."""
         return f'{self.amount.textFromValue(self.amount.value())} {self.unit.currentText()}' if self.bytes() else ''
 
 
 class Choice(QComboBox):
-    """Auswahlliste 28 px; Einträge als Text oder ``(Text, Wert)``."""
+    """Drop-down list of 28 px; entries as text or ``(text, value)``."""
     def __init__(self, options=(), parent=None, *, editable=False, placeholder=''):
         super().__init__(parent)
         for option in options:
             text, value = option if isinstance(option, tuple) else (option, option)
             self.addItem(text, value)
         if editable:
-            # Eigene Eingabe plus Vorschläge (z. B. Adresse der NAS). Neue
-            # Eingaben landen nicht in der Liste; ``currentText()`` liest sie.
+            # Own input plus suggestions (e.g. the address of the NAS). New input is not
+            # added to the list; ``currentText()`` reads it.
             self.setEditable(True)
             self.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
             self.lineEdit().setPlaceholderText(placeholder)
@@ -1445,9 +1441,9 @@ class Choice(QComboBox):
 
 
     def set_option_enabled(self, value, enabled, note=''):
-        """Eintrag sperren oder freigeben; ``note`` steht gesperrt hinter dem
-        Text (z. B. ``'Z:'`` → ``'Z: belegt (home, getrennt)'``) und als Tooltip.
-        Die aktuelle Auswahl springt nie auf einen gesperrten Eintrag."""
+        """Lock or unlock an entry; when locked, ``note`` stands behind the text
+        (e.g. ``'Z:'`` → ``'Z: in use (home, disconnected)'``) and in the tooltip.
+        The current choice never jumps to a locked entry."""
         index = self.findData(value)
         if index < 0:
             raise ValueError(f'Unknown entry: {value!r}')
@@ -1472,11 +1468,11 @@ class Choice(QComboBox):
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        # Eigener Pfeil als Liniensymbol, damit hell/dunkel stimmt.
-        painter = QPainter(self)
-        side = tokens.ICON_SIZE
-        image = icons.pixmap('chevron-down', tokens.palette(self).muted if not self.isEnabled() else tokens.palette(self).text)
-        painter.drawPixmap(self.width() - side - tokens.SPACE_S, (self.height() - side) // 2, image)
+        # Own arrow as a line icon, so that light/dark is right.
+        with QPainter(self) as painter:
+            side = tokens.ICON_SIZE
+            image = icons.pixmap('chevron-down', tokens.palette(self).muted if not self.isEnabled() else tokens.palette(self).text)
+            painter.drawPixmap(self.width() - side - tokens.SPACE_S, (self.height() - side) // 2, image)
 
     def wheelEvent(self, event):
         if self.hasFocus():
@@ -1486,12 +1482,12 @@ class Choice(QComboBox):
 
 
 class CheckBox(QCheckBox):
-    """Ankreuzfeld mit Textfarbe aus den Tokens.
+    """Check box with the text colour of the tokens.
 
-    Langer Text bricht um, statt die Mindestbreite des Fensters zu bestimmen
-    (Prüfung 0.40.0): Mindestbreite rund zwölf Zeichen, Höhe folgt der Breite.
-    ``wrap=False``: einzeilig, bei Platzmangel „…“ und voller Text im Tooltip
-    (Zeilen fester Höhe, z. B. ``CheckRow``).
+    Long text wraps instead of deciding the minimum width of the window: minimum
+    width about twelve characters, the height follows the width.
+    ``wrap=False``: one line, "…" if space is short and the full text in the
+    tooltip (rows of a fixed height, e.g. ``CheckRow``).
     """
     MIN_CHARS = 12
 
@@ -1539,15 +1535,15 @@ class CheckBox(QCheckBox):
         return self.rect().contains(pos)
 
     def set_emphasis(self, emphasis):
-        """Halbfetter Text, z. B. Gruppenzeilen der Trefferfilter (Entwurf 0450)."""
+        """Semi-bold text, e.g. group rows of the result filters."""
         if bool(emphasis) != self.emphasis:
             self.emphasis = bool(emphasis)
             refresh(self)
             self.updateGeometry()
 
     def set_match(self, term):
-        """Hebt ``term`` im Text halbfett hervor (Suchfeld einer Gruppe, Entwurf
-        0450b); leer hebt nichts hervor. Nur einzeilig (``wrap=False``)."""
+        """Highlights ``term`` semi-bold in the text (search field of a group); empty
+        highlights nothing. Only on one line (``wrap=False``)."""
         term = (term or '').strip()
         if term != self.match:
             self.match = term
@@ -1584,8 +1580,7 @@ class CheckBox(QCheckBox):
                 f'QCheckBox::indicator:checked{{background:{p.accent};border-color:{p.accent};}}'
                 f'QCheckBox::indicator:indeterminate{{background:{p.card};border-color:{p.accent};}}'
                 f'QCheckBox::indicator:focus{{border-color:{p.accent_line};}}'
-                # Gesperrt bleibt der Zustand sichtbar, aber grau statt Akzent
-                # (Runde nach 0460g 5c: „Beim Programmstart verbinden“ bei Zuordnung).
+                # Disabled: the state stays visible, but grey instead of accent.
                 f'QCheckBox::indicator:disabled{{background:{p.background};border-color:{p.border};}}'
                 f'QCheckBox::indicator:checked:disabled{{background:{p.border};border-color:{p.border};}}'
                 f'QCheckBox::indicator:indeterminate:disabled{{background:{p.background};border-color:{p.border};}}')
@@ -1625,35 +1620,35 @@ class CheckBox(QCheckBox):
             self.initStyleOption(option)
             box = self.style().subElementRect(QStyle.SubElement.SE_CheckBoxIndicator, option, self)
         if self.checkState() == Qt.CheckState.PartiallyChecked:
-            # Teilzustand (z. B. Filter, dessen Treffer ihren Status geändert haben):
-            # gefülltes Quadrat statt Haken.
-            painter = QPainter(self)
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(tokens.palette(self).color('accent' if self.isEnabled() else 'muted'))
-            painter.drawRoundedRect(box.center().x() - 3, box.center().y() - 3, 8, 8, 1, 1)
+            # Partial state (e.g. a filter whose results changed their status):
+            # a filled square instead of the tick.
+            with QPainter(self) as painter:
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(tokens.palette(self).color('accent' if self.isEnabled() else 'muted'))
+                painter.drawRoundedRect(box.center().x() - 3, box.center().y() - 3, 8, 8, 1, 1)
         elif self.isChecked():
-            painter = QPainter(self)
-            p = tokens.palette(self)
-            image = icons.pixmap('check', p.on_accent if self.isEnabled() else p.muted, size=12)
-            painter.drawPixmap(box.center().x() - 5, box.center().y() - 5, image)
+            with QPainter(self) as painter:
+                p = tokens.palette(self)
+                image = icons.pixmap('check', p.on_accent if self.isEnabled() else p.muted, size=12)
+                painter.drawPixmap(box.center().x() - 5, box.center().y() - 5, image)
 
 
 class CheckRow(QWidget):
-    """Zeile einer Auswahlliste (Trefferfilter): Kästchen mit Text und Symbol,
-    Zähler rechts, Platz für den Aufklapp-Pfeil.
+    """Row of a list of choices (result filters): check box with text and icon,
+    counter on the right, space for the expand arrow.
 
-    Jede Zeile ist genau ``HEIGHT_CONTROL`` hoch, egal ob sie einen Pfeil hat;
-    der Platz des Pfeils bleibt immer frei, damit Zähler bündig stehen.
-    ``level`` rückt Unterzeilen um ``INDENT`` px je Stufe ein. Signale:
-    ``toggled(bool)`` vom Kästchen, ``expanded(bool)`` vom Pfeil::
+    Every row is exactly ``HEIGHT_CONTROL`` high, with or without an arrow; the
+    space for the arrow always stays free, so that the counters line up.
+    ``level`` indents rows by ``INDENT`` px per level. Signals:
+    ``toggled(bool)`` of the check box, ``expanded(bool)`` of the arrow::
 
-        row = CheckRow('Dokumente', count=409, expandable=True)
+        row = CheckRow('Documents', count=409, expandable=True)
         row.toggled.connect(apply)
         row.expanded.connect(body.setVisible)
 
-    ``group=True`` (oder ``set_group``) setzt den Namen halbfett für
-    Gruppenzeilen; ``set_match(term)`` hebt einen Suchtreffer im Namen hervor.
+    ``group=True`` (or ``set_group``) makes the name semi-bold for group rows;
+    ``set_match(term)`` highlights a match in the name.
     """
     toggled = Signal(bool)
     expanded = Signal(bool)
@@ -1687,15 +1682,15 @@ class CheckRow(QWidget):
         self.count.setText('' if count is None else str(count))
 
     def set_group(self, group):
-        """Gruppenzeile (Name halbfett), z. B. „Personen“ unter „Photos“."""
+        """Group row (name semi-bold), e.g. "People" below "Photos"."""
         self.checkbox.set_emphasis(group)
 
     def set_match(self, term):
-        """Suchtreffer im Namen halbfett (Suchfeld der Gruppe)."""
+        """Match in the name semi-bold (search field of the group)."""
         self.checkbox.set_match(term)
 
     def set_expandable(self, expandable):
-        # Platz bleibt reserviert, damit die Zähler aller Zeilen bündig stehen.
+        # The space stays reserved, so that the counters of all rows line up.
         policy = self.arrow.sizePolicy()
         policy.setRetainSizeWhenHidden(True)
         self.arrow.setSizePolicy(policy)
@@ -1720,7 +1715,7 @@ class CheckRow(QWidget):
 
 
 class DecimalField(QDoubleSpinBox):
-    """Dezimalzahl 28 px; volle Genauigkeit intern, Anzeige ohne überflüssige Nullen."""
+    """Decimal number of 28 px; full precision inside, shown without needless zeros."""
     def __init__(self, minimum=0.0, maximum=1e18, value=0.0, parent=None, *, decimals=3, suffix='', width=None):
         super().__init__(parent)
         self.setDecimals(decimals)
@@ -1753,7 +1748,7 @@ class DecimalField(QDoubleSpinBox):
 
 
 class _CalendarField:
-    """Gemeinsames für Datum und Datum mit Uhrzeit: Kalender, eigener Pfeil."""
+    """Common parts of date and date with time: calendar, own arrow."""
     def _setup(self, display_format):
         self.setCalendarPopup(True)
         self.setDisplayFormat(display_format)
@@ -1767,11 +1762,11 @@ class _CalendarField:
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        painter = QPainter(self)
-        side = tokens.ICON_SIZE
-        p = tokens.palette(self)
-        image = icons.pixmap('calendar', p.text if self.isEnabled() else p.muted)
-        painter.drawPixmap(self.width() - side - tokens.SPACE_S, (self.height() - side) // 2, image)
+        with QPainter(self) as painter:
+            side = tokens.ICON_SIZE
+            p = tokens.palette(self)
+            image = icons.pixmap('calendar', p.text if self.isEnabled() else p.muted)
+            painter.drawPixmap(self.width() - side - tokens.SPACE_S, (self.height() - side) // 2, image)
 
     def wheelEvent(self, event):
         if self.hasFocus():
@@ -1781,7 +1776,7 @@ class _CalendarField:
 
 
 class DateField(_CalendarField, QDateEdit):
-    """Datum 28 px, Anzeige ``dd.MM.yyyy``, Kalender per Klick."""
+    """Date of 28 px, shown as ``dd.MM.yyyy``, calendar on a click."""
     def __init__(self, parent=None, *, display_format='dd.MM.yyyy'):
         QDateEdit.__init__(self, parent)
         self._setup(display_format)
@@ -1792,7 +1787,7 @@ class DateField(_CalendarField, QDateEdit):
 
 
 class DateTimeField(_CalendarField, QDateTimeEdit):
-    """Datum mit Uhrzeit 28 px, Anzeige ``dd.MM.yyyy HH:mm:ss``."""
+    """Date with time of 28 px, shown as ``dd.MM.yyyy HH:mm:ss``."""
     def __init__(self, parent=None, *, display_format='dd.MM.yyyy HH:mm:ss'):
         QDateTimeEdit.__init__(self, parent)
         self._setup(display_format)
@@ -1803,9 +1798,9 @@ class DateTimeField(_CalendarField, QDateTimeEdit):
 
 
 class Swatch(QWidget):
-    """Farbfeld für Farben aus Daten (z. B. Synology-Kennzeichnungen).
+    """Colour field for colours from data (e.g. Synology labels).
 
-    Ungültige Farben zeigen ``label_fallback``. Kein Stylesheet nötig.
+    Invalid colours show ``label_fallback``. No stylesheet needed.
     """
     def __init__(self, color='', parent=None, *, size=12):
         super().__init__(parent)
@@ -1823,29 +1818,28 @@ class Swatch(QWidget):
         return value if value.isValid() else tokens.color(self, 'label_fallback')
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(self.color())
-        painter.drawRoundedRect(self.rect(), tokens.RADIUS, tokens.RADIUS)
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(self.color())
+            painter.drawRoundedRect(self.rect(), tokens.RADIUS, tokens.RADIUS)
 
 
 class ToolGroup(QFrame):
-    """Verbundene Gruppe gemischter Bedienelemente in einem Rahmen, 28 px.
+    """Connected group of mixed controls in one frame, 28 px.
 
-    Für Werkzeugleisten: ``IconButton``, ``NumberField``, ``DecimalField``,
-    ``TextField`` und Texte teilen einen Rahmen; zwischen den Teilen stehen
-    Trennlinien. Ein ``str`` ist eine gedämpfte Beschriftung ohne Linie davor
-    (``1 von 2``); ein ``QLabel`` ist ein Zähler mit Linie, mittig, mindestens
-    44 px (``2 / 6``). Beispiel::
+    For toolbars: ``IconButton``, ``NumberField``, ``DecimalField``,
+    ``TextField`` and texts share a frame; lines stand between the parts. A
+    ``str`` is a muted label without a line before it (``1 of 2``); a ``QLabel``
+    is a counter with a line, centred, at least 44 px (``2 / 6``). Example::
 
-        ToolGroup([IconButton('chevron-left', 'Vorherige Seite'), page_field,
-                   'von 2', IconButton('chevron-right', 'Nächste Seite')])
+        ToolGroup([IconButton('chevron-left', 'Previous page'), page_field,
+                   'of 2', IconButton('chevron-right', 'Next page')])
     """
     def __init__(self, items, parent=None):
         super().__init__(parent)
         self.row = QHBoxLayout(self)
-        # Der 1-px-Rahmen aus dem Stylesheet rückt den Inhalt bereits ein.
+        # The 1 px frame of the stylesheet already indents the content.
         self.row.setContentsMargins(0, 0, 0, 0)
         self.row.setSpacing(0)
         self.items = []
@@ -1892,10 +1886,10 @@ class ToolGroup(QFrame):
 
 
 class MenuButton(QPushButton):
-    """Nebenknopf mit Menü: Text und ein Pfeil, gezeichnet vom Baukasten.
+    """Secondary button with a menu: text and an arrow drawn by the kit.
 
-    Ersetzt Texte wie „Meine Suchen ▾“; der Pfeil gehört nie in den Text.
-    ``primary=True`` für einen Hauptknopf mit Menü.
+    The arrow never belongs into the text. ``primary=True`` for a primary button
+    with a menu.
     """
     def __init__(self, text='', menu=None, parent=None, *, primary=False):
         if any(ch in text for ch in ('\u25be', '\u25bc')):
@@ -1919,7 +1913,7 @@ class MenuButton(QPushButton):
 
     def sizeHint(self):
         self.ensurePolished()
-        # +SPACE_S Spielraum: Stylesheet-Schrift und Kantenglättung, sonst „Meine Such…“.
+        # +SPACE_S slack: font of the stylesheet and anti-aliasing, otherwise the text ends with "…".
         width = (tokens.SPACE_L + self.fontMetrics().horizontalAdvance(self.text())
                  + 2 * tokens.SPACE_S + tokens.ICON_SIZE + tokens.SPACE_M)
         return QSize(width, tokens.HEIGHT_CONTROL)
@@ -1937,35 +1931,35 @@ class MenuButton(QPushButton):
         option.text = ''
         option.icon = QIcon()
         option.features &= ~QStyleOptionButton.ButtonFeature.HasMenu
-        painter = QPainter(self)
-        self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
-        p = tokens.palette(self)
-        role = 'on_accent' if self.primary else ('text' if self.isEnabled() else 'muted')
-        painter.setPen(p.color(role))
-        right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S
-        x = tokens.SPACE_L
-        painter.drawText(x, 0, self.width() - x - right, self.height(),
-                         int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
-                         self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right))
-        image = icons.pixmap('chevron-down', p.on_accent if self.primary else p.muted)
-        painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
+        with QPainter(self) as painter:
+            self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
+            p = tokens.palette(self)
+            role = 'on_accent' if self.primary else ('text' if self.isEnabled() else 'muted')
+            painter.setPen(p.color(role))
+            right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S
+            x = tokens.SPACE_L
+            painter.drawText(x, 0, self.width() - x - right, self.height(),
+                             int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
+                             self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right))
+            image = icons.pixmap('chevron-down', p.on_accent if self.primary else p.muted)
+            painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
 
 
 class SplitButton(QFrame):
-    """Geteilter Knopf: Symbol und Text führen die Standardaktion aus, der Pfeil
-    öffnet ein Menü mit allen Wegen (Vorlage ``vorschau-oeffnen-0400``).
+    """Split button: icon and text run the default action, the arrow opens a
+    menu with all ways.
 
-    Signal ``triggered`` beim Klick auf den Hauptteil. ``set_main_enabled(False,
-    grund)`` sperrt nur den Hauptteil; der Pfeil bleibt nutzbar, solange das
-    Menü andere Wege enthält. ``set_compact(True)`` zeigt nur das Symbol, der
-    Text bleibt Tooltip und Vorlesetext. Das Menü liefert der Aufrufer
-    (dieselbe Quelle wie das Kontextmenü)::
+    Signal ``triggered`` on a click on the main part. ``set_main_enabled(False,
+    reason)`` disables only the main part; the arrow stays usable as long as the
+    menu holds other ways. ``set_compact(True)`` shows only the icon, the text
+    stays tooltip and text for screen readers. The caller provides the menu (the
+    same source as the context menu)::
 
-        open_button = SplitButton('open-external', 'Öffnen', menu)
+        open_button = SplitButton('open-external', 'Open', menu)
         open_button.triggered.connect(open_default)
 
-    ``primary=True``: Hauptaktion des Bereichs in Akzentfarbe (z. B. „PDFs
-    prüfen“ mit „Gründlich prüfen“ im Menü).
+    ``primary=True``: main action of the pane in the accent colour (e.g. "Check
+    PDFs" with "Check thoroughly" in the menu).
     """
     triggered = Signal()
 
@@ -2007,7 +2001,7 @@ class SplitButton(QFrame):
         self.set_text(text)
         styled(self, 'split-button')
 
-    # -- Schnittstelle
+    # -- Interface
     def text(self):
         return self._text
 
@@ -2057,7 +2051,7 @@ class SplitButton(QFrame):
         tip = self._text if not self._reason else f'{self._text}: {self._reason}'
         self.main.setToolTip(tip if (self._compact or self._reason) else '')
 
-    # -- Stil
+    # -- Style
     def kit_style(self, p):
         if self.primary:
             return (f'QFrame[kit="split-button"]{{border:1px solid {p.accent};border-radius:{tokens.RADIUS}px;background:{p.accent};}}'
@@ -2100,10 +2094,10 @@ class SplitButton(QFrame):
 
 
 class StatusButton(QPushButton):
-    """Knopf mit Zustandspunkt, Wort und Pfeil für ein Menü (Punkt, „Verbunden“, Pfeil).
+    """Button with state dot, word and arrow for a menu (dot, "Connected", arrow).
 
-    ``set_status(state, text)`` ändert Punktfarbe (``tokens.STATES``) und Wort;
-    ``setMenu`` wie bei ``QPushButton``. Nebenknopf, 28 px.
+    ``set_status(state, text)`` changes the colour of the dot (``tokens.STATES``)
+    and the word; ``setMenu`` as in ``QPushButton``. Secondary button, 28 px.
     """
     def __init__(self, state='neutral', text='', parent=None):
         super().__init__(text, parent)
@@ -2141,30 +2135,30 @@ class StatusButton(QPushButton):
         option.text = ''
         option.icon = QIcon()
         option.features &= ~QStyleOptionButton.ButtonFeature.HasMenu
-        painter = QPainter(self)
-        self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p = tokens.palette(self)
-        x = tokens.SPACE_L
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(tokens.color(self, self.state))
-        painter.drawEllipse(x, (self.height() - tokens.DOT_SIZE) // 2, tokens.DOT_SIZE, tokens.DOT_SIZE)
-        x += tokens.DOT_SIZE + tokens.SPACE_S
-        painter.setPen(p.color('text' if self.isEnabled() else 'muted'))
-        right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S
-        painter.drawText(x, 0, self.width() - x - right, self.height(),
-                         int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
-                         self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right))
-        image = icons.pixmap('chevron-down', p.muted)
-        painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
+        with QPainter(self) as painter:
+            self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p = tokens.palette(self)
+            x = tokens.SPACE_L
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(tokens.color(self, self.state))
+            painter.drawEllipse(x, (self.height() - tokens.DOT_SIZE) // 2, tokens.DOT_SIZE, tokens.DOT_SIZE)
+            x += tokens.DOT_SIZE + tokens.SPACE_S
+            painter.setPen(p.color('text' if self.isEnabled() else 'muted'))
+            right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S
+            painter.drawText(x, 0, self.width() - x - right, self.height(),
+                             int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
+                             self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right))
+            image = icons.pixmap('chevron-down', p.muted)
+            painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
 
 
 class AccountTag(QFrame):
-    """Feste, gut sichtbare Kontoanzeige ohne Auswahl (Entwurf 0451d, Dialoge):
-    Punkt in Kontofarbe, „Name · NAS“, getönte Fläche, Höhe wie Bedienelemente.
+    """Fixed, clearly visible account display without a choice (dialogs): dot in
+    the account colour, "name · NAS", tinted area, as high as controls.
 
-    ``set_account(name, color, nas='')``. Für eine Auswahl ``Choice`` mit
-    ``icons.account_dot`` verwenden, in der Statuszeile ``AccountButton``.
+    ``set_account(name, color, nas='')``. For a choice use ``Choice`` with
+    ``icons.account_dot``, in the status bar ``AccountButton``.
     """
     def __init__(self, name='', color='blau', nas='', parent=None):
         super().__init__(parent)
@@ -2201,12 +2195,12 @@ class AccountTag(QFrame):
 
 
 class AccountButton(StatusButton):
-    """Kontoanzeige für Statuszeile und Kopf: Punkt in Kontofarbe, Name, Pfeil.
+    """Account display for status bar and header: dot in the account colour, name, arrow.
 
-    ``set_account(name, color)`` mit Schlüssel aus ``tokens.ACCOUNT_COLORS``;
-    ``set_status(state)`` zeigt einen zweiten, kleinen Zustandspunkt hinter
-    dem Namen, solange der Zustand nicht ``ready`` ist (abgemeldet, Fehler).
-    Menü wie ``StatusButton`` über ``setMenu`` (Kontowechsel, Anmelden).
+    ``set_account(name, color)`` with a key from ``tokens.ACCOUNT_COLORS``;
+    ``set_status(state)`` shows a second, small state dot behind the name as long
+    as the state is not ``ready`` (signed out, error). Menu as in
+    ``StatusButton`` through ``setMenu`` (change account, sign in).
     """
     def __init__(self, name='', color='blau', state='ready', parent=None):
         self.account = color
@@ -2221,7 +2215,7 @@ class AccountButton(StatusButton):
         self.updateGeometry()
 
     def set_status(self, state, text=None):
-        # Der Text ist der Kontoname; ``text`` wird hier nicht übernommen.
+        # The text is the account name; ``text`` is not taken over here.
         if state not in tokens.STATES:
             raise ValueError(f'Unknown state: {state}')
         self.state = state
@@ -2242,37 +2236,37 @@ class AccountButton(StatusButton):
         option.text = ''
         option.icon = QIcon()
         option.features &= ~QStyleOptionButton.ButtonFeature.HasMenu
-        painter = QPainter(self)
-        self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p = tokens.palette(self)
-        x = tokens.SPACE_L
-        middle = (self.height() - tokens.DOT_SIZE) // 2
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(tokens.account_color(self, self.account))
-        painter.drawEllipse(x, middle, tokens.DOT_SIZE, tokens.DOT_SIZE)
-        x += tokens.DOT_SIZE + tokens.SPACE_S
-        right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S + self._extra()
-        text = self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right)
-        painter.setPen(p.color('text' if self.isEnabled() else 'muted'))
-        painter.drawText(x, 0, self.width() - x - right, self.height(),
-                         int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), text)
-        if self._extra():
-            dot = x + self.fontMetrics().horizontalAdvance(text) + tokens.SPACE_S
+        with QPainter(self) as painter:
+            self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p = tokens.palette(self)
+            x = tokens.SPACE_L
+            middle = (self.height() - tokens.DOT_SIZE) // 2
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(tokens.color(self, self.state))
-            painter.drawEllipse(dot, middle, tokens.DOT_SIZE, tokens.DOT_SIZE)
-        image = icons.pixmap('chevron-down', p.muted)
-        painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
+            painter.setBrush(tokens.account_color(self, self.account))
+            painter.drawEllipse(x, middle, tokens.DOT_SIZE, tokens.DOT_SIZE)
+            x += tokens.DOT_SIZE + tokens.SPACE_S
+            right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S + self._extra()
+            text = self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right)
+            painter.setPen(p.color('text' if self.isEnabled() else 'muted'))
+            painter.drawText(x, 0, self.width() - x - right, self.height(),
+                             int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), text)
+            if self._extra():
+                dot = x + self.fontMetrics().horizontalAdvance(text) + tokens.SPACE_S
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(tokens.color(self, self.state))
+                painter.drawEllipse(dot, middle, tokens.DOT_SIZE, tokens.DOT_SIZE)
+            image = icons.pixmap('chevron-down', p.muted)
+            painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
 
 
 class ColorChoice(QWidget):
-    """Auswahl einer Kontofarbe: runde Felder nebeneinander, eines gewählt.
+    """Choice of an account colour: round fields next to each other, one chosen.
 
-    Werte sind Schlüssel aus ``tokens.ACCOUNT_COLORS`` (``value()``,
-    ``set_value(key)``, Signal ``changed(str)``). Pfeiltasten wechseln, Leertaste
-    wählt; Tooltip und Name je Feld nennen die Farbe. ``taken`` markiert
-    Farben anderer Konten gedämpft, bleibt aber wählbar.
+    Values are keys from ``tokens.ACCOUNT_COLORS`` (``value()``,
+    ``set_value(key)``, signal ``changed(str)``). Arrow keys move, space chooses;
+    tooltip and name of each field tell the colour. ``taken`` shows colours of
+    other accounts muted, but they can still be chosen.
     """
     changed = Signal(str)
     SIZE = 22
@@ -2350,36 +2344,36 @@ class ColorChoice(QWidget):
         self.update()
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p = tokens.palette(self)
-        from PySide6.QtGui import QPen
-        for index, key in enumerate(self.keys):
-            rect = self._rect(index)
-            color = tokens.account_color(self, key)
-            if key in self.taken and key != self._value:
-                color.setAlpha(110)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(color)
-            painter.drawEllipse(rect.adjusted(3, 3, -3, -3))
-            if key == self._value:
-                painter.setPen(QPen(p.color('text'), 2))
-                painter.setBrush(Qt.BrushStyle.NoBrush)
-                painter.drawEllipse(rect.adjusted(1, 1, -1, -1))
-            if self.hasFocus() and index == self._focus:
-                painter.setPen(QPen(p.color('accent_line'), 1, Qt.PenStyle.DashLine))
-                painter.setBrush(Qt.BrushStyle.NoBrush)
-                painter.drawRoundedRect(rect.adjusted(-1, -1, 1, 1), tokens.RADIUS, tokens.RADIUS)
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p = tokens.palette(self)
+            from PySide6.QtGui import QPen
+            for index, key in enumerate(self.keys):
+                rect = self._rect(index)
+                color = tokens.account_color(self, key)
+                if key in self.taken and key != self._value:
+                    color.setAlpha(110)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(color)
+                painter.drawEllipse(rect.adjusted(3, 3, -3, -3))
+                if key == self._value:
+                    painter.setPen(QPen(p.color('text'), 2))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawEllipse(rect.adjusted(1, 1, -1, -1))
+                if self.hasFocus() and index == self._focus:
+                    painter.setPen(QPen(p.color('accent_line'), 1, Qt.PenStyle.DashLine))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawRoundedRect(rect.adjusted(-1, -1, 1, 1), tokens.RADIUS, tokens.RADIUS)
 
 
 class Rating(QWidget):
-    """Bewertung in Sternen (Synology Photos ``rating`` 0 bis 5), anzeigen oder wählen.
+    """Rating in stars (Synology Photos ``rating`` 0 to 5), to show or to choose.
 
-    ``Rating(value, editable=False)``; ``value()``, ``set_value(n)``, Signal
-    ``changed(int)``. Gefüllte Sterne in ``warning``, leere als Umriss in
-    ``muted``; gezeichnet, keine Textsymbole. Wählbar: Klick setzt, Klick auf
-    den gewählten Stern setzt 0, Maus zeigt die Vorschau, Pfeiltasten und
-    Ziffern 0 bis 5. Name für Hilfsmittel: „Bewertung: n von 5“.
+    ``Rating(value, editable=False)``; ``value()``, ``set_value(n)``, signal
+    ``changed(int)``. Filled stars in ``warning``, empty ones as outline in
+    ``muted``; drawn, not text characters. When editable: a click sets, a click
+    on the chosen star sets 0, the mouse shows a preview, arrow keys and digits 0
+    to 5 work. Name for assistive tools: "Rating: n of 5".
     """
     changed = Signal(int)
     STAR = 14
@@ -2458,7 +2452,7 @@ class Rating(QWidget):
 
     @staticmethod
     def star_path(rect):
-        """Fünfzackiger Stern im Rechteck (auch für Delegates)."""
+        """Star with five points in a rectangle (also for delegates)."""
         import math
         from PySide6.QtCore import QPointF
         from PySide6.QtGui import QPainterPath
@@ -2480,34 +2474,34 @@ class Rating(QWidget):
     def paintEvent(self, event):
         from PySide6.QtCore import QRectF
         from PySide6.QtGui import QPen
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p = tokens.palette(self)
-        shown = self._hover if self._hover is not None else self._value
-        top = (self.height() - self.STAR) / 2
-        for index in range(self.maximum):
-            rect = QRectF(2 + index * (self.STAR + self.GAP), top, self.STAR, self.STAR)
-            if index < shown:
-                painter.setPen(QPen(p.color('warning'), 1))
-                painter.setBrush(p.color('warning'))
-            else:
-                painter.setPen(QPen(p.color('muted'), 1))
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p = tokens.palette(self)
+            shown = self._hover if self._hover is not None else self._value
+            top = (self.height() - self.STAR) / 2
+            for index in range(self.maximum):
+                rect = QRectF(2 + index * (self.STAR + self.GAP), top, self.STAR, self.STAR)
+                if index < shown:
+                    painter.setPen(QPen(p.color('warning'), 1))
+                    painter.setBrush(p.color('warning'))
+                else:
+                    painter.setPen(QPen(p.color('muted'), 1))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawPath(self.star_path(rect))
+            if self.hasFocus():
+                painter.setPen(QPen(p.color('accent_line'), 1, Qt.PenStyle.DashLine))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawPath(self.star_path(rect))
-        if self.hasFocus():
-            painter.setPen(QPen(p.color('accent_line'), 1, Qt.PenStyle.DashLine))
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), tokens.RADIUS, tokens.RADIUS)
+                painter.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), tokens.RADIUS, tokens.RADIUS)
 
 
-# ---------------------------------------------------------------- Suchfeld und Wortzeile (Entwurf 0452c)
+# ---------------------------------------------------------------- Search field and line of words
 
 WORD_PATTERN = r'"[^"]*"|[^\s()]+'
 WORD_SEPARATORS = ' \t,;()'
 
 
 def _wavy(painter, left, right, base, color):
-    """Wellenlinie wie bei Rechtschreibprüfungen (Amplitude 1,5 px, Periode 4 px)."""
+    """Wavy line as in spell checking (amplitude 1.5 px, period 4 px)."""
     from PySide6.QtCore import QPointF
     from PySide6.QtGui import QPainterPath, QPen
     if right - left < 2:
@@ -2528,64 +2522,62 @@ def _wavy(painter, left, right, base, color):
 
 
 class SearchField(TextField):
-    """Suchfeld mit Markierungen je Wort (Entwurf 0452c).
+    """Search field with marks per word.
 
-    ``set_marks([(start, end), …])`` unterstreicht Wörter wellig in Warnfarbe
-    (Tippfehler, der eine Wahl braucht). Eine Markierung gilt nur, solange der
-    Text an der Stelle unverändert ist; danach wird sie nicht mehr gezeichnet.
+    ``set_marks([(start, end), …])`` underlines words with a wavy line in the
+    warning colour (a typing error that needs a choice). A mark holds only as
+    long as the text at its place is unchanged; after that it is no longer drawn.
 
-    ``word_finished(start, end, text)`` kommt, sobald ein Wort fertig ist: nach
-    einem Trennzeichen (Leerzeichen, Komma, Klammer …) für das Wort davor, und
-    für das Wort am Cursor nach ``PAUSE_MS`` ohne Eingabe. Je Wort und Text nur
-    einmal, bis sich das Wort ändert oder der Text an der Stelle wechselt (auch
-    über ``setText``/``clear``); ``reset_words()`` vergisst alle gemeldeten
-    Wörter. ``word_at(position)`` liefert
-    ``(start, end)`` des Worts an einer Textposition (Phrasen in Anführungszeichen
-    als ein Wort).
+    ``word_finished(start, end, text)`` comes as soon as a word is finished:
+    after a separator (space, comma, bracket …) for the word before it, and for
+    the word at the cursor after ``PAUSE_MS`` without input. Only once per word
+    and text until the word changes or the text at its place is replaced (also
+    through ``setText``/``clear``); ``reset_words()`` forgets all reported words.
+    ``word_at(position)`` returns ``(start, end)`` of the word at a position
+    (phrases in quotation marks as one word).
 
-    ``word_menu_provider(start, end)`` (optional) gibt beim Rechtsklick auf ein
-    Wort ein Menü zurück, z. B. ``CheckMenu``; darunter hängt das Feld die
-    üblichen Bearbeiten-Einträge. Ohne Menü erscheint nur das Bearbeiten-Menü.
-    ``extend_context_menu(menu)`` lässt Unterklassen eigene Einträge in das
-    Bearbeiten-Menü setzen.
+    ``word_menu_provider(start, end)`` (optional) returns a menu for a right
+    click on a word, e.g. ``CheckMenu``; the field adds the usual edit entries
+    below it. Without a menu only the edit menu appears.
+    ``extend_context_menu(menu)`` lets subclasses add their own entries to the
+    edit menu.
 
-    Weitere Markierungsarten (Auftrag 44 O2), unabhängig von ``set_marks``:
-    ``set_highlights(kind, ranges)`` mit ``kind`` aus ``HIGHLIGHT_KINDS``:
-    ``error`` (Wellenlinie in Fehlerfarbe: Fehlerbereich eines Ausdrucks),
-    ``pair`` (Zeichen farbig hinterlegt: Klammer- oder Anführungszeichenpaar am
-    Cursor), ``operator`` (Hauptfarbe hinterlegt und durchgehend unterstrichen:
-    alte Schreibweise eines Operators), ``placeholder`` (gedämpft hinterlegt,
-    gestrichelt umrandet: Platzhalter wie ``Wort1``). Leere Liste löscht die Art.
-    Wie bei ``set_marks`` gilt jede Markierung nur, solange der Text an der Stelle
-    unverändert ist. ``highlights(kind)`` liefert die gültigen Bereiche,
-    ``highlight_at(point)`` die Arten an einer Stelle. Bereiche zählen Zeichen
-    des Python-Texts (wie ``set_marks``), nicht UTF-16-Einheiten.
-    Art ``function`` (Auftrag 44 Nacharbeit): Funktionsname wie ``ODER`` fett in
-    der Farbe ``warning`` (Entwurf 0500d, Bild 1). Qt setzt den Text dafür selbst
-    fett; Cursor, Auswahl und Klick stimmen mit der breiteren Schrift überein.
+    More kinds of marks, independent of ``set_marks``:
+    ``set_highlights(kind, ranges)`` with ``kind`` from ``HIGHLIGHT_KINDS``:
+    ``error`` (wavy line in the error colour: faulty part of an expression),
+    ``pair`` (characters shaded: pair of brackets or quotation marks at the
+    cursor), ``operator`` (shaded in the main colour and underlined: old
+    spelling of an operator), ``placeholder`` (muted shading, dashed frame:
+    placeholder such as ``Word1``). An empty list clears the kind. As with
+    ``set_marks`` every mark holds only while the text at its place is unchanged.
+    ``highlights(kind)`` returns the valid ranges, ``highlight_at(point)`` the
+    kinds at a point. Ranges count characters of the Python text (as
+    ``set_marks``), not UTF-16 units.
+    Kind ``function``: name of a function such as ``OR`` bold in the colour
+    ``warning``. Qt itself sets the text bold; cursor, selection and click match
+    the wider font.
 
-    Schwebendes Kästchen am Cursor (Auftrag 44 Nacharbeit, Entwurf 0500d Bild 11,
-    12): liegt über dem Inhalt unter dem Feld und ändert kein Layout.
-    ``set_hint(html, anchor=None)`` zeigt einen Hinweis (Rich Text, z. B.
-    ``ODER(Wort1; <b>[Wort2]</b>; …)``) an der Textstelle ``anchor`` (Standard:
-    Cursor); leerer Text blendet ihn aus. ``set_completions(namen, start, end,
-    suffix='')`` zeigt eine Liste zum angefangenen Wort ``start:end``; ↑ ↓ wählen,
-    Enter, Tab oder Klick setzen ``name + suffix`` an die Stelle des Wortes (als
-    Bearbeitung, Strg+Z wirkt) und senden ``completion_chosen(name)``; leere Liste
-    blendet sie aus. Die Liste gilt nur, solange das Wort an der Stelle gleich ist.
-    Esc schließt das Kästchen bis zur nächsten Änderung des Textes. Es erscheint nur,
-    solange das Feld den Fokus hat (``popup_needs_focus = False`` zeigt es auch
-    ohne, etwa in der Galerie); beim Zurückkehren erscheint es wieder.
-    ``refresh_popup()`` bestimmt die Lage neu, wenn sich ein Vorfahr verschiebt
-    (z. B. Bildlauf), ohne dass das Feld selbst ein Ereignis bekommt.
-    ``popup_state()`` liefert Sichtbarkeit, Hinweis als Klartext, Liste, gewählten
-    Eintrag und Lage im Fenster für den Testlauf.
+    Floating box at the cursor: lies above the content below the field and
+    changes no layout. ``set_hint(html, anchor=None)`` shows a hint (rich text,
+    e.g. ``OR(word1; <b>[word2]</b>; …)``) at the text position ``anchor``
+    (default: cursor); an empty text hides it. ``set_completions(names, start,
+    end, suffix='')`` shows a list for the started word ``start:end``; ↑ ↓ choose,
+    enter, tab or a click put ``name + suffix`` in the place of the word (as an
+    edit, Ctrl+Z works) and send ``completion_chosen(name)``; an empty list hides
+    it. The list holds only while the word at its place is the same. Esc closes
+    the box until the text changes. It appears only while the field has the focus
+    (``popup_needs_focus = False`` shows it without, e.g. in the gallery) and
+    comes back with the focus.
+    ``refresh_popup()`` finds the position again when an ancestor moves (e.g.
+    scrolling) and the field itself gets no event. ``popup_state()`` returns
+    visibility, hint as plain text, list, chosen entry and position in the window
+    for the test run.
 
-    Eingefügte Platzhalter (Auftrag 44 Nacharbeit, Runde 3): ``mark_inserted(start,
-    end)`` merkt einen eingefügten Platzhalter (z. B. „Begriff“); er wandert mit
-    Änderungen davor und danach und entfällt, sobald jemand in ihm oder direkt
-    daneben tippt. ``inserted_spans()``, ``clear_inserted()``, Signal
-    ``inserted_changed``. Die Darstellung (``placeholder``, ``error``) setzt die App.
+    Inserted placeholders: ``mark_inserted(start, end)`` remembers an inserted
+    placeholder (e.g. "Term"); it moves with changes before and after it and is
+    dropped as soon as somebody types in it or directly next to it.
+    ``inserted_spans()``, ``clear_inserted()``, signal ``inserted_changed``. The
+    app sets the look (``placeholder``, ``error``).
     """
     HIGHLIGHT_KINDS = ('error', 'pair', 'operator', 'placeholder', 'function')
     POPUP_ROWS = 8
@@ -2629,7 +2621,7 @@ class SearchField(TextField):
         self.textChanged.connect(self._prune)
         self.setProperty('kit', 'search-field')
 
-    # Wörter -------------------------------------------------------------
+    # Words ---------------------------------------------------------------
     def words(self):
         import re
         return [(m.start(), m.end()) for m in re.finditer(WORD_PATTERN, self.text())]
@@ -2648,19 +2640,19 @@ class SearchField(TextField):
         if self._completions and self.word_at(self._completion_span[0]) != self._completion_span[:2]:
             self._completions, self._completion_span = (), None
         self._update_popup()
-        # Eine Punktung gilt nur, solange ihr Wort unverändert dasteht; einmal verändert, bleibt sie
-        # weg, auch wenn dasselbe Wort an derselben Stelle neu getippt wird (#249, Claude Code).
+        # Dots hold only while their word stands unchanged; once changed they stay away, also if the same
+        # word is typed again at the same place.
         kept = tuple(mark for mark in self._changed
                      if text[mark[0]:mark[1]] == mark[2] and self.word_at(mark[0]) == (mark[0], mark[1]))
         if kept != self._changed:
             self._changed = kept
             self.update()
 
-    # Eingefügte Platzhalter -------------------------------------------
+    # Inserted placeholders --------------------------------------------
     def mark_inserted(self, start, end):
-        """Bereich ``start:end`` (Python-Zeichen) als eingefügten Platzhalter merken (z. B. „Begriff“ aus
-        „Alternative hinzufügen“). Er gilt, solange er unverändert an seiner Stelle steht: Änderungen davor
-        oder danach verschieben ihn, eine Änderung in ihm oder direkt daneben verwirft ihn."""
+        """Remember ``start:end`` (Python characters) as an inserted placeholder (e.g. "Term" from
+        "Add alternative"). It holds while it stands unchanged at its place: changes before or after
+        move it, a change in it or directly next to it drops it."""
         start, end = int(start), int(end)
         text = self.text()
         if not 0 <= start < end <= len(text):
@@ -2671,7 +2663,7 @@ class SearchField(TextField):
         self.inserted_changed.emit()
 
     def inserted_spans(self):
-        """Eingefügte Platzhalter, die unverändert an ihrer Stelle stehen, als ``[(start, end), …]``."""
+        """Inserted placeholders that stand unchanged at their place, as ``[(start, end), …]``."""
         text = self.text()
         return [(start, end) for start, end, word in self._inserted if text[start:end] == word]
 
@@ -2703,7 +2695,7 @@ class SearchField(TextField):
             self.inserted_changed.emit()
 
     def reset_words(self):
-        """Vergessen, welche Wörter schon gemeldet wurden; danach meldet das Feld alle neu."""
+        """Forget which words were already reported; the field then reports all of them again."""
         self._finished = {}
 
     def _emit_finished(self, start, end):
@@ -2729,12 +2721,12 @@ class SearchField(TextField):
             self._emit_finished(*span)
 
     def finish_all(self):
-        """Alle Wörter als fertig melden (z. B. bei Enter oder beim Laden einer Suche)."""
+        """Report all words as finished (e.g. on enter or when a search is loaded)."""
         self._pause.stop()
         for span in self.words():
             self._emit_finished(*span)
 
-    # Markierungen -------------------------------------------------------
+    # Marks --------------------------------------------------------------
     def set_marks(self, ranges):
         self._gui_thread('set_marks')
         text = self.text()
@@ -2753,7 +2745,7 @@ class SearchField(TextField):
         return None
 
     def set_highlights(self, kind, ranges):
-        """Markierungsart ``kind`` (siehe ``HIGHLIGHT_KINDS``) für ``[(start, end), …]`` setzen."""
+        """Set the kind of mark ``kind`` (see ``HIGHLIGHT_KINDS``) for ``[(start, end), …]``."""
         self._gui_thread('set_highlights')
         if kind not in self.HIGHLIGHT_KINDS:
             raise ValueError(f'Unknown mark kind {kind!r}')
@@ -2782,9 +2774,9 @@ class SearchField(TextField):
         return len(self.text()[:position].encode('utf-16-le')) // 2
 
     def _apply_formats(self):
-        """Funktionsnamen fett und farbig über die Formate der Textzeile setzen (Weg der
-        Eingabemethoden: ``QInputMethodEvent`` ohne Text, nur mit ``TextFormat``). Ändert weder
-        Text noch Cursor, Auswahl oder Rückgängig-Liste und sendet kein Signal."""
+        """Make names of functions bold and coloured through the formats of the text line (the way of input
+        methods: ``QInputMethodEvent`` without text, only with ``TextFormat``). Changes neither text nor
+        cursor, selection or undo list and sends no signal."""
         from PySide6.QtCore import QCoreApplication
         from PySide6.QtGui import QInputMethodEvent, QTextCharFormat
         ranges = tuple(self.highlights('function')) if self.echoMode() == QLineEdit.EchoMode.Normal else ()
@@ -2807,7 +2799,7 @@ class SearchField(TextField):
 
     def kit_refresh(self):
         if not hasattr(self, '_highlights'):
-            return  # Aufruf aus ``TextField.__init__`` vor dem eigenen Aufbau
+            return  # called from ``TextField.__init__`` before the own setup
         self._formats = None
         self._apply_formats()
         if self._popup_alive():
@@ -2838,24 +2830,22 @@ class SearchField(TextField):
         for start, end in self.highlights('error'):
             _wavy(painter, self.text_x(start), self.text_x(end), base, palette.color('error'))
 
-    # Ersetzen (Entwurf 0452e) -------------------------------------------
+    # Replacing ---------------------------------------------------------
     def _gui_thread(self, name):
-        """Änderungen nur im GUI-Thread: aus einem anderen Thread greifen sie während
-        ``paintEvent`` zu und enden unter Windows in einer Zugriffsverletzung (Labor
-        suchwoerter_probe, 01.12.). Ergebnisse aus Hintergrund-Threads über ein Signal
-        an ein QObject im GUI-Thread zustellen."""
+        """Changes only in the GUI thread: from another thread they interfere with
+        ``paintEvent`` and end in an access violation on Windows. Deliver results
+        from background threads through a signal to a QObject in the GUI thread."""
         from PySide6.QtCore import QThread
         if QThread.currentThread() != self.thread():
             raise RuntimeError(f'SearchField.{name} must be called in the GUI thread')
 
     def replace_word(self, start, end, text, typed=None):
-        """Wort ``start:end`` durch ``text`` ersetzen wie eine Bearbeitung: Strg+Z
-        nimmt es zurück, der Cursor bleibt an seiner Stelle im Text, das Wort gilt als
-        fertig (kein erneutes ``word_finished``). Rücktaste als nächste Taste stellt
-        ``typed`` (Standard: das bisherige Wort) wieder her und sendet
-        ``replacement_reverted``. Sendet ``word_replaced(start, neues_ende, text, typed)``
-        und gibt ``(start, neues_ende)`` zurück. Markierungen setzt die App neu
-        (``set_changed_marks``)."""
+        """Replace the word ``start:end`` by ``text`` like an edit: Ctrl+Z takes it
+        back, the cursor stays at its place in the text, the word counts as finished
+        (no new ``word_finished``). Backspace as the next key restores ``typed``
+        (default: the former word) and sends ``replacement_reverted``. Sends
+        ``word_replaced(start, new_end, text, typed)`` and returns
+        ``(start, new_end)``. The app sets the marks again (``set_changed_marks``)."""
         self._gui_thread('replace_word')
         old = self.text()[start:end]
         typed = old if typed is None else typed
@@ -2879,9 +2869,8 @@ class SearchField(TextField):
         return start, new_end
 
     def locate(self, start, word):
-        """Wo steht ``word`` jetzt? Eine Prüfung meldet sich verspätet; inzwischen können
-        Ersetzungen oder Eingaben davor das Wort verschoben haben. Liefert die Spanne des
-        gleichen Wortes, die ``start`` am nächsten liegt, oder ``None``."""
+        """Where is ``word`` now? A check reports late; replacements or input before it may have moved the
+        word meanwhile. Returns the span of the same word closest to ``start``, or ``None``."""
         text = self.text()
         spans = [(a, b) for a, b in self.words() if text[a:b] == word]
         return min(spans, key=lambda span: abs(span[0] - start)) if spans else None
@@ -2914,8 +2903,8 @@ class SearchField(TextField):
         super().keyPressEvent(event)
 
     def set_changed_marks(self, ranges):
-        """Ersetzte Wörter fein gepunktet unterstreichen: ``[(start, end, getippt), …]``;
-        gilt nur, solange der Text dort gleich bleibt. Tooltip ``changed_tip``."""
+        """Underline replaced words with fine dots: ``[(start, end, typed), …]``; holds
+        only while the text there stays the same. Tooltip ``changed_tip``."""
         self._gui_thread('set_changed_marks')
         text = self.text()
         self._changed = tuple((int(a), int(b), text[int(a):int(b)], typed) for a, b, typed in ranges)
@@ -2936,11 +2925,11 @@ class SearchField(TextField):
     def event(self, event):
         kind = event.type()
         if kind == QEvent.Type.ShortcutOverride and self._popup_key(event, check=True):
-            event.accept()  # Esc, Enter, Pfeile gehören bei offenem Kästchen dem Feld, nicht Kürzeln
+            event.accept()  # with an open box esc, enter and arrows belong to the field, not to shortcuts
             return True
         if kind == QEvent.Type.KeyPress and self._popup_key(event):
-            # vor ``keyPressEvent``: Unterklassen (Verlauf mit Pfeil nach unten, Abbrechen mit Esc) und
-            # der Fokuswechsel mit Tab kommen bei offenem Kästchen nicht zum Zug
+            # before ``keyPressEvent``: subclasses (history with arrow down, cancel with esc) and the change of focus
+            # with tab get no turn while the box is open
             event.accept()
             return True
         if kind == QEvent.Type.FocusOut:
@@ -2960,7 +2949,7 @@ class SearchField(TextField):
         return super().event(event)
 
     def _advance(self, position):
-        """Breite des Textes bis ``position``; Funktionsnamen (``function``) zählen fett."""
+        """Width of the text up to ``position``; names of functions (``function``) count as bold."""
         from PySide6.QtGui import QFontMetricsF
         text = self.text()[:position]
         metrics = QFontMetricsF(self.font(), self)
@@ -2977,7 +2966,7 @@ class SearchField(TextField):
         return total + metrics.horizontalAdvance(text[last:])
 
     def text_x(self, position):
-        """x-Position (Widget-Koordinaten) vor dem Zeichen ``position``."""
+        """x position (widget coordinates) before the character ``position``."""
         rect = self.cursorRect()
         cursor_x = rect.x() + rect.width() / 2
         origin = cursor_x - self._advance(self.cursorPosition())
@@ -3007,9 +2996,9 @@ class SearchField(TextField):
             painter.drawLine(QPointF(self.text_x(start), base), QPointF(self.text_x(end), base))
         painter.end()
 
-    # Schwebendes Kästchen ----------------------------------------------
+    # Floating box -----------------------------------------------------
     def set_hint(self, html, anchor=None):
-        """Hinweis im Kästchen (Rich Text); ``anchor`` Textstelle für die Lage, sonst Cursor."""
+        """Hint in the box (rich text); ``anchor`` is the text position for its place, otherwise the cursor."""
         self._gui_thread('set_hint')
         html = html or ''
         if (html, anchor) == (self._hint, self._hint_anchor):
@@ -3021,7 +3010,7 @@ class SearchField(TextField):
         return self._hint
 
     def set_completions(self, names, start=0, end=0, suffix=''):
-        """Liste zum angefangenen Wort ``start:end``; leere Liste blendet sie aus."""
+        """List for the started word ``start:end``; an empty list hides it."""
         self._gui_thread('set_completions')
         names = tuple(names)
         span = (int(start), int(end), self.text()[int(start):int(end)]) if names else None
@@ -3046,7 +3035,7 @@ class SearchField(TextField):
             self._update_popup()
 
     def accept_completion(self, index=None):
-        """Eintrag ``index`` (Standard: gewählter) an die Stelle des Wortes setzen."""
+        """Put the entry ``index`` (default: the chosen one) in the place of the word."""
         if not self._completions:
             return False
         if index is not None:
@@ -3065,7 +3054,7 @@ class SearchField(TextField):
         return True
 
     def dismiss_popup(self):
-        """Kästchen schließen, bis sich der Text ändert (Esc)."""
+        """Close the box until the text changes (esc)."""
         self._popup_dismissed = True
         self._update_popup()
 
@@ -3073,7 +3062,7 @@ class SearchField(TextField):
         return self._popup if self._popup_alive() else None
 
     def popup_state(self):
-        """Zustand für den Testlauf: sichtbar, Hinweis (Klartext), Liste, gewählt, Lage im Fenster."""
+        """State for the test run: visible, hint (plain text), list, chosen, position in the window."""
         from PySide6.QtGui import QTextDocumentFragment
         popup = self.popup()
         visible = popup is not None and popup.isVisible()
@@ -3092,7 +3081,7 @@ class SearchField(TextField):
         return bool(self._popup_alive() and self._popup.isVisible() and self._popup.rows)
 
     def _popup_key(self, event, check=False):
-        """Taste für das Kästchen? ``check`` nur prüfen (ShortcutOverride), sonst ausführen."""
+        """Is the key meant for the box? ``check`` only checks (ShortcutOverride), otherwise it runs."""
         if not self._popup_alive() or not self._popup.isVisible():
             return False
         if event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
@@ -3117,7 +3106,7 @@ class SearchField(TextField):
         return False
 
     def _popup_alive(self):
-        """Das Kästchen gehört dem Fenster; beim Schließen kann Qt es vor dem Feld löschen."""
+        """The box belongs to the window; on closing Qt can delete it before the field."""
         from shiboken6 import isValid
         if self._popup is not None and not isValid(self._popup):
             self._popup = None
@@ -3142,7 +3131,7 @@ class SearchField(TextField):
         hint = self._hint if not self._popup_dismissed else ''
         rows = self._completions if not self._popup_dismissed else ()
         focused = not self.popup_needs_focus or (self.hasFocus() and not self._popup_suspended)
-        # weggescrollt oder verdeckt: kein Kästchen (es läge sonst über fremden Bereichen des Fensters)
+        # scrolled away or covered: no box (it would lie above other parts of the window)
         show = bool(hint or rows) and focused and self.isVisible() and not self.visibleRegion().isEmpty()
         if not show:
             if self._popup_alive() and self._popup.isVisible():
@@ -3157,7 +3146,7 @@ class SearchField(TextField):
             anchor = self._python_cursor()
         from PySide6.QtCore import QPoint
         size = popup.sizeHint()
-        # Text im Kästchen beginnt an der Textstelle; nie links vom Feld und nie rechts aus dem Feld.
+        # The text in the box begins at the text position; never left of the field and never beyond its right edge.
         x = int(self.text_x(anchor)) - popup.PAD_X
         x = max(0, min(x, self.width() - tokens.SPACE_XL))
         below = QPoint(x, self.height() + tokens.SPACE_XS // 2)
@@ -3174,9 +3163,9 @@ class SearchField(TextField):
         self._watch_ancestors(host)
 
     def _watch_ancestors(self, host):
-        """Solange das Kästchen sichtbar ist: Verschieben und Größenänderung der Vorfahren bis zum
-        Fenster beobachten. Verschiebt sich das Feld im Fenster (Maximieren, Bildlauf, Trennleiste),
-        bekommt immer einer davon ein Ereignis, das Feld selbst oft nicht (Bild 10.12.)."""
+        """While the box is visible: watch moving and resizing of the ancestors up to the window. If the
+        field moves within the window (maximising, scrolling, splitter), one of them always gets an event,
+        the field itself often does not."""
         from shiboken6 import isValid
         chain = []
         node = self.parentWidget() if host is not None else None
@@ -3201,14 +3190,14 @@ class SearchField(TextField):
         return super().eventFilter(watched, event)
 
     def refresh_popup(self):
-        """Lage des Kästchens neu bestimmen (Bildlauf oder Verschieben eines Vorfahren)."""
+        """Find the position of the box again (scrolling or moving of an ancestor)."""
         self._update_popup()
 
     def _python_cursor(self):
         units = self.cursorPosition()
         return len(self.text().encode('utf-16-le')[:units * 2].decode('utf-16-le', errors='ignore'))
 
-    # Kontextmenü --------------------------------------------------------
+    # Context menu -------------------------------------------------------
     def extend_context_menu(self, menu):
         return None
 
@@ -3230,7 +3219,7 @@ class SearchField(TextField):
 
 
 class _WordLink(ChoiceLink):
-    """Wort in ``WordLine``: Art ``plain``, ``typo``, ``choice`` oder ``changed``."""
+    """Word in ``WordLine``: kind ``plain``, ``typo``, ``choice`` or ``changed``."""
 
     def __init__(self, item, parent=None):
         self.kind = item.get('kind', 'plain')
@@ -3242,9 +3231,9 @@ class _WordLink(ChoiceLink):
         self.kit_refresh()
 
     def set_item(self, item):
-        """Runde A (7b): Wort wiederverwenden; den Rich-Text nur neu setzen, wenn sich Text, Art oder Marke
-        ändern. Das Menü bleibt: Die Zeile wird auch bei offenem Menü neu aufgebaut, und wer
-        ``menu_requested`` bedient, ersetzt es beim nächsten Öffnen."""
+        """Reuse a word; set the rich text again only if text, kind or mark change. The menu stays: the line
+        is rebuilt also while the menu is open, and whoever handles ``menu_requested`` replaces it at the
+        next opening."""
         text, kind, extra = item['text'], item.get('kind', 'plain'), item.get('extra', '')
         changed = (text, kind, extra) != (self._text, self.kind, self._extra)
         self.key = item.get('key', text)
@@ -3265,7 +3254,7 @@ class _WordLink(ChoiceLink):
         if not self.isEnabled():
             color = p.muted
         weight = tokens.WEIGHT_BOLD if kind == 'typo' else 400
-        line = ''  # gepunktete Linie zeichnet paintEvent (Rich-Text kennt keine)
+        line = ''  # paintEvent draws the dotted line (rich text has none)
         extra = getattr(self, '_extra', '')
         badge = (f'<span style="font-weight:{tokens.WEIGHT_BOLD};font-size:{tokens.FONT_SMALL - 1}px;'
                  f'color:{p.text};background:{p.selection};">&nbsp;{escape(extra)}&nbsp;</span>') if extra else ''
@@ -3300,14 +3289,14 @@ class _WordLink(ChoiceLink):
 
 
 class _SyntaxPart(Hint):
-    """Nicht klickbares Stück einer Formel in ``WordLine`` (``ODER(``, ``,``, ``)``), in Textfarbe."""
+    """Piece of a formula in ``WordLine`` that cannot be clicked (``OR(``, ``,``, ``)``), in the text colour."""
 
     def kit_style(self, p):
         return f'QLabel{{color:{p.text};background:transparent;}}'
 
 
 class _FunctionPart(_SyntaxPart):
-    """Funktionsname in ``WordLine`` (``kind='function'``): fett in Textfarbe; ein „(“ am Ende normal."""
+    """Name of a function in ``WordLine`` (``kind='function'``): bold in the text colour; a "(" at the end normal."""
 
     def __init__(self, text='', parent=None, **kwargs):
         super().__init__('', parent, **kwargs)
@@ -3326,7 +3315,7 @@ class _FunctionPart(_SyntaxPart):
 
 
 class _MessagePart(ElidedLabel):
-    """Meldung in ``WordLine``: ``notice`` grün (z. B. „Klammer ergänzt“), ``error`` rot."""
+    """Message in ``WordLine``: ``notice`` green (e.g. "Bracket added"), ``error`` red."""
     TONE = {'notice': 'ready', 'error': 'error'}
 
     def __init__(self, parent=None):
@@ -3340,11 +3329,11 @@ class _MessagePart(ElidedLabel):
 
 
 class _FieldPopup(QWidget):
-    """Schwebendes Kästchen eines ``SearchField``: Hinweis oben, darunter die Liste.
+    """Floating box of a ``SearchField``: hint on top, the list below.
 
-    Liegt als Kind des Fensters über dem Inhalt (kein Layout, keine Verschiebung); ohne
-    eigenes Fenster des Feldes als randloses Fenster. Nimmt nie den Fokus; Tastatur und
-    Inhalt steuert das Feld, ein Klick auf eine Zeile setzt den Eintrag ein."""
+    Lies as a child of the window above the content (no layout, nothing moves); if the field has no
+    window of its own, as a frameless window. Never takes the focus; the field controls keyboard and
+    content, a click on a row inserts the entry."""
     PAD_X = tokens.SPACE_S
     PAD_Y = tokens.SPACE_XS // 2
     MIN_WIDTH = 80
@@ -3360,8 +3349,8 @@ class _FieldPopup(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
         self.setMouseTracking(True)
         font(self, tokens.FONT_SMALL)
-        # Farbe aus der Palette des Feldes: Das Kästchen hängt am Fenster und erbt ein Thema eines
-        # Teilbaums nicht (Galerie auf Windows: dunkler Text auf dunkler Fläche, Bild 10.12.).
+        # Colour from the palette of the field: the box hangs on the window and does not inherit the theme of a
+        # subtree (otherwise dark text on a dark area in the gallery).
         self.label = QLabel('', self)
         font(self.label, tokens.FONT_SMALL)
         self.label.setTextFormat(Qt.TextFormat.RichText)
@@ -3468,51 +3457,51 @@ class _FieldPopup(QWidget):
 
 
 class WordLine(QWidget):
-    """Zeile „Gesucht wird:“ (Entwurf 0452c): klickbare Wörter, dahinter gedämpfter Rest.
+    """Line "Searching for:": clickable words, behind them the muted rest.
 
-    ``set_words([{'text', 'key', 'kind', 'extra', 'tooltip'}, …])`` legt die Wörter
-    an; ``kind``: ``plain`` (wie getippt), ``typo`` (Tippfehler mit Wahl, Warnfarbe,
-    Wellenlinie, ▾), ``choice`` (Korrektur oder Zusatzbegriffe, gepunktet, ▾,
-    Marke ``extra`` wie „+1“), ``changed`` (von Hand geändert, Textfarbe,
-    gepunktet, ▾). ``link(key)`` gibt das Wort zurück (``ChoiceLink``: ``set_menu``,
-    ``menu_requested``); ``menu_requested(key)`` kommt zusätzlich hier.
+    ``set_words([{'text', 'key', 'kind', 'extra', 'tooltip'}, …])`` creates the
+    words; ``kind``: ``plain`` (as typed), ``typo`` (typing error with a choice,
+    warning colour, wavy line, arrow), ``choice`` (correction or added terms,
+    dotted, arrow, mark ``extra`` such as "+1"), ``changed`` (changed by hand,
+    text colour, dotted, arrow). ``link(key)`` returns the word (``ChoiceLink``:
+    ``set_menu``, ``menu_requested``); ``menu_requested(key)`` comes here too.
 
-    Formeln (Auftrag 44 O2): ``kind='syntax'`` ist ein nicht klickbares Stück in
-    Textfarbe, etwa ``ODER(``, ``;`` oder ``)``; es hat keinen ``key``. Nach einem
-    Stück auf „(“ und vor einem Stück auf „,“, „;“ oder „)“ steht kein Abstand;
-    ``full_text()`` setzt die Abstände genauso.
-    ``separator`` (Standard ``'·'``) steht automatisch zwischen zwei Einträgen;
-    ``set_separator(None)`` schaltet das ab, dann setzt der Aufrufer die
-    Trennzeichen selbst als ``syntax``. Vor und nach einem ``syntax``-Stück steht
-    nie ein automatisches Trennzeichen.
+    Formulas: ``kind='syntax'`` is a piece in the text colour that cannot be
+    clicked, such as ``OR(``, ``;`` or ``)``; it has no ``key``. There is no
+    space after a piece ending in "(" and before a piece beginning with ",", ";"
+    or ")"; ``full_text()`` sets the spaces in the same way.
+    ``separator`` (default ``'·'``) stands automatically between two entries;
+    ``set_separator(None)`` switches that off, then the caller adds the
+    separators as ``syntax``. Before and after a ``syntax`` piece there is never
+    an automatic separator.
 
-    ``set_max_lines(n)`` begrenzt die Zeile auf ``n`` Zeilen (Standard: keine
-    Grenze). Passt nicht alles, endet die letzte Zeile mit einem sichtbaren „…“;
-    dessen Tooltip und der Tooltip der Zeile zeigen den ganzen Text
-    (``set_full_text(text)``, sonst die Einträge hintereinander). ``elided()``
-    sagt, ob gekürzt ist; ``visible_items()`` liefert die sichtbaren Einträge
-    (Text und Art) für Messungen.
+    ``set_max_lines(n)`` limits the line to ``n`` lines (default: no limit). If
+    not everything fits, the last line ends with a visible "…"; its tooltip and
+    the tooltip of the line show the whole text (``set_full_text(text)``,
+    otherwise the entries one after the other). ``elided()`` tells whether it is
+    shortened; ``visible_items()`` returns the visible entries (text and kind)
+    for measurements.
 
-    Funktionen und Meldungen (Auftrag 44 Nacharbeit, Entwurf 0500d): ``kind='function'``
-    ist der Name einer Funktion (``ODER``), fett in Textfarbe, nicht klickbar; ein „(“
-    am Ende des Textes steht normal dahinter. Ein ``syntax``-Stück „(“ direkt nach
-    einer Funktion steht ohne Abstand. ``kind='notice'`` (grün, z. B. „Klammer
-    ergänzt“) und ``kind='error'`` (rot, Fehlermeldung statt Formel) sind Meldungen
-    in kleiner Schrift mit etwas mehr Abstand; eine Meldung, die nicht in eine Zeile
-    passt, endet mit „…“ (ganzer Text im Tooltip). Meldungen am Ende bleiben auch bei
-    gekürzter Formel sichtbar: Sie stehen hinter deren „…“. Vor und nach Funktionen
-    und Meldungen steht nie ein automatisches Trennzeichen.
+    Functions and messages: ``kind='function'`` is the name of a function
+    (``OR``), bold in the text colour, not clickable; a "(" at the end of the text
+    stands normal behind it. A ``syntax`` piece "(" directly after a function has
+    no space. ``kind='notice'`` (green, e.g. "Bracket added") and
+    ``kind='error'`` (red, an error message instead of the formula) are messages
+    in small font with a bit more space; a message that does not fit on one line
+    ends with "…" (whole text in the tooltip). Messages at the end stay visible
+    when the formula is shortened: they stand behind its "…". Before and after
+    functions and messages there is never an automatic separator.
 
-    ``set_tooltip(text)`` (Runde 3): fester Tooltip der Zeile, z. B. der volle
-    Umfang; gilt für Label, freie Fläche, Umfang und „…“, bei gekürzter Formel
-    steht diese davor. ``tooltip()`` liefert den gezeigten Tooltip.
+    ``set_tooltip(text)``: fixed tooltip of the line, e.g. the full scope; holds
+    for label, free area, scope and "…"; if the formula is shortened, it stands
+    before it. ``tooltip()`` returns the tooltip shown.
 
-    ``set_scope(text)`` setzt den gedämpften Rest (Suchart, Filter, Quellen). Er
-    wird bei Platzmangel als Einziges mit „…“ gekürzt (voller Text als Tooltip;
-    das „…“ steht immer sichtbar am rechten Rand, ``scope_state()`` für Messungen);
-    Wörter werden nie gekürzt, die Zeile bricht dann um. Ohne Wörter steht
-    ``set_empty(text)``. Die Höhe ist mindestens eine Zeile, auch ohne Wörter,
-    damit beim Tippen nichts springt.
+    ``set_scope(text)`` sets the muted rest (search mode, filters, sources). It
+    is the only part that is shortened with "…" if space is short (full text as
+    tooltip; the "…" always stands visibly at the right edge, ``scope_state()``
+    for measurements); words are never shortened, the line wraps instead.
+    Without words ``set_empty(text)`` stands there. The height is at least one
+    line, also without words, so that nothing jumps while typing.
     """
     menu_requested = Signal(str)
     SCOPE_MIN = 60
@@ -3546,7 +3535,7 @@ class WordLine(QWidget):
     def kit_style(self, p):
         return f'ElidedLabel{{color:{p.muted};background:transparent;}}'
 
-    # Einträge -----------------------------------------------------------
+    # Entries ------------------------------------------------------------
     @classmethod
     def _part_kind(cls, item):
         kind = item.get('kind')
@@ -3555,8 +3544,8 @@ class WordLine(QWidget):
         return kind if kind in ('syntax', 'function') else 'link'
 
     def _structure(self, items):
-        """Reihenfolge der Bausteine: 'link', 'syntax', 'function', 'message' und 'dot'
-        (automatisches Trennzeichen, nur zwischen zwei Wörtern)."""
+        """Order of the components: 'link', 'syntax', 'function', 'message' and 'dot'
+        (automatic separator, only between two words)."""
         kinds = []
         for index, item in enumerate(items):
             word = item.get('kind') not in self.NON_WORD_KINDS
@@ -3581,9 +3570,9 @@ class WordLine(QWidget):
         return widget
 
     def set_words(self, items):
-        # Runde A (7b, 0480 Schritt 18: 235 ms): vorhandene Wörter, Punkte und Formelstücke je Art der
-        # Reihe nach wiederverwenden, nur Text, Art und Marke ändern; überzählige entfernen. Gleiche
-        # Einträge: nichts neu anlegen und nichts setzen.
+        # Reuse existing words, dots and pieces of a formula per kind in their order, change only text, kind and
+        # mark, remove the surplus (building all of them anew took 235 ms). Same entries: create nothing and set
+        # nothing.
         items = [dict(item) for item in items]
         if items == getattr(self, '_items', None):
             return
@@ -3633,7 +3622,7 @@ class WordLine(QWidget):
         return next((link for link in self._links if link.key == key), None)
 
     def set_separator(self, separator):
-        """Automatisches Trennzeichen zwischen zwei Einträgen; ``None`` schaltet es ab."""
+        """Automatic separator between two entries; ``None`` switches it off."""
         if separator == self._separator:
             return
         self._separator = separator
@@ -3643,12 +3632,12 @@ class WordLine(QWidget):
         self.set_words(items)
 
     def set_max_lines(self, lines):
-        """Höchstens ``lines`` Zeilen; ``None`` hebt die Grenze auf."""
+        """At most ``lines`` lines; ``None`` removes the limit."""
         self._max_lines = lines
         self._relayout()
 
     def set_full_text(self, text):
-        """Ganzer Text für den Tooltip, wenn die Zeile gekürzt ist (sonst die Einträge hintereinander)."""
+        """Whole text for the tooltip when the line is shortened (otherwise the entries one after the other)."""
         self._full_text = text
         self._relayout()
 
@@ -3689,8 +3678,8 @@ class WordLine(QWidget):
         return result
 
     def scope_state(self):
-        """Umfang für Messungen: Text, sichtbarer Text (mit „…“ bei Kürzung), sichtbar, gekürzt,
-        Lage in der Zeile, Tooltip der Zeile."""
+        """Scope for measurements: text, visible text (with "…" when shortened), visible, shortened,
+        position in the line, tooltip of the line."""
         scope = self.scope
         visible = scope.isVisibleTo(self)
         geometry = scope.geometry()
@@ -3704,13 +3693,13 @@ class WordLine(QWidget):
         self._relayout()
 
     def set_tooltip(self, text):
-        """Fester Tooltip der Zeile (Label, freie Fläche, Umfang, „…“), z. B. der volle Umfang. Ist die Formel
-        gekürzt, steht sie davor. Leer: wie bisher (gekürzte Formel, versteckter Umfang am Label)."""
+        """Fixed tooltip of the line (label, free area, scope, "…"), e.g. the full scope. If the formula is
+        shortened, it stands before it. Empty: the shortened formula, or a hidden scope on the label."""
         self._tooltip = text or ''
         self._relayout()
 
     def tooltip(self):
-        """Tooltip, den die Zeile gerade zeigt (für Messungen)."""
+        """Tooltip the line shows at the moment (for measurements)."""
         return self.toolTip() or self.label.toolTip()
 
     def set_empty(self, text):
@@ -3718,13 +3707,13 @@ class WordLine(QWidget):
         self.empty.setVisible(not self._links and bool(text))
         self._relayout()
 
-    # Anordnung ----------------------------------------------------------
+    # Arrangement --------------------------------------------------------
     TIGHT_BEFORE = (',', ';', ')')
 
     @classmethod
     def _tight(cls, previous, current):
-        """Kein Abstand nach einem ``syntax``- oder ``function``-Stück auf „(“, vor einem ``syntax``-Stück
-        auf „,“, „;“ oder „)“ und zwischen einer Funktion und einem folgenden „(“."""
+        """No space after a ``syntax`` or ``function`` piece ending in "(", before a ``syntax`` piece beginning
+        with ",", ";" or ")" and between a function and a "(" that follows."""
         widget, kind = current
         if previous is not None and previous[1] in ('syntax', 'function'):
             if cls._part_text(*previous).endswith('('):
@@ -3738,7 +3727,7 @@ class WordLine(QWidget):
 
     def _place(self, width, apply):
         gap = tokens.SPACE_S
-        tight = 0  # syntax-Stücke stehen ohne Abstand an ihrem Nachbarn (``ODER(`` Wort ``;``)
+        tight = 0  # syntax pieces stand without a space next to their neighbour (``OR(`` word ``;``)
         line = self._line
         limit = self._max_lines
         sequence = [(self.label, 'label')]
@@ -3746,7 +3735,7 @@ class WordLine(QWidget):
             if self.empty.isVisibleTo(self):
                 sequence.append((self.empty, 'empty'))
         parts = list(zip(self._parts, self._kinds))
-        # Meldungen am Ende („Klammer ergänzt“) bleiben bei gekürzter Formel hinter dem „…“ sichtbar.
+        # Messages at the end ("Bracket added") stay visible behind the "…" of a shortened formula.
         trailing = []
         while parts and parts[-1][1] == 'message' and len(parts) > 1:
             trailing.insert(0, parts.pop())
@@ -3764,7 +3753,7 @@ class WordLine(QWidget):
             for widget, kind in entries:
                 w = self._width_of(widget)
                 if kind == 'message':
-                    w = min(w, width)  # zu lange Meldung: eine Zeile breit, endet mit „…“
+                    w = min(w, width)  # message too long: one line wide, ends with "…"
                 spacing = spacing_for(previous, (widget, kind), x)
                 if x and x + spacing + w > width:
                     x, y, row = 0, y + line, row + 1
@@ -3782,7 +3771,7 @@ class WordLine(QWidget):
             more_w = self._width_of(self.more)
             tail_w = sum(self._width_of(widget) + tokens.SPACE_M for widget, _kind in trailing)
             keep = [entry for entry in positions if entry[5] < limit]
-            # auf der letzten Zeile Platz für „…“ und die Meldungen dahinter schaffen
+            # make space on the last line for "…" and the messages behind it
             while keep and keep[-1][5] == limit - 1 and \
                     keep[-1][2] + keep[-1][4] + gap + more_w + min(tail_w, width // 2) > width:
                 keep.pop()
@@ -3792,7 +3781,7 @@ class WordLine(QWidget):
             more_x = (last[2] + last[4] + gap) if last else 0
             more_y = (limit - 1) * line
             shown = {id(entry[0]) for entry in keep}
-            # Meldungen hinter dem „…“: in derselben Zeile, notfalls gekürzt
+            # messages behind the "…": on the same line, shortened if necessary
             tail, tx = [], more_x + more_w
             for widget, kind in trailing:
                 tx += tokens.SPACE_M
