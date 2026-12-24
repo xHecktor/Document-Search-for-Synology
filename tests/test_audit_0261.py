@@ -6,7 +6,7 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import Mock, patch
-from document_search.downloads import DownloadStore, clean_legacy_downloads
+from document_search.downloads import DownloadStore, MARKER, clean_legacy_downloads
 from document_search.api.client import DsmClient
 from document_search.auth.session import Session
 from document_search.drive.api import DriveApi
@@ -110,7 +110,7 @@ class StorageHardeningTests(unittest.TestCase):
         path=folder/name;path.write_bytes(b'first')
         entry=dict(scope=scope,source=source,identity=identity,name=name,nas_name=name,size=5,nas_size=5,
                    modified='1',loaded=time.time(),sha256=hashlib.sha256(b'first').hexdigest())
-        (folder/'eintrag.json').write_text(json.dumps(entry),encoding='utf-8')
+        (folder/MARKER).write_text(json.dumps(entry),encoding='utf-8')
         return path
 
     def test_parallel_processes_different_profiles_keep_both_copies(self):
@@ -177,7 +177,7 @@ class StorageHardeningTests(unittest.TestCase):
     def test_corrupt_manifest_symlink_missing_and_same_size_tampering_fail_closed(self):
         import stat
         path=self.fetch()
-        current=self.root/self.store.key('drive','synthetic-id')/'eintrag.json'
+        current=self.root/self.store.key('drive','synthetic-id')/MARKER
         saved=current.read_bytes()
         self.store._index[self.store.key('drive','synthetic-id')]=dict(path='synthetic-foreign',scope='profile-a')
         self.assertEqual(self.store.peek('drive','synthetic-id',5,'1'),path)
@@ -229,7 +229,7 @@ class StorageHardeningTests(unittest.TestCase):
     def test_cancel_before_manifest_publish_preserves_previous_file_and_pointer(self):
         old=self.fetch()
         original=self.store._write_manifest
-        pointer=self.root/self.store.key('drive','synthetic-id')/'eintrag.json'
+        pointer=self.root/self.store.key('drive','synthetic-id')/MARKER
         previous=pointer.read_bytes()
         def update(path,value):
             if path!=pointer and value.get('pending') is False: self.event.set()

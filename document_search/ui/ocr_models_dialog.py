@@ -32,7 +32,7 @@ def danger_action(index):
 class OcrModelsDialog(DeferredContents,QDialog):
     from .latency import measured_open
 
-    @measured_open('ocr_sprachmodelle')
+    @measured_open('ocr_models')
     def __init__(self,window,key,parent=None):
         super().__init__(parent or window);self.window=window
         self.setWindowModality(Qt.WindowModality.WindowModal)

@@ -269,8 +269,8 @@ def append_results_step(runner, step):
             spans = all(table.columnSpan(row, 0) == proxy.columnCount() for row in proxy.header_positions)
             record_heartbeat()
             stalls = [row for row in events.records if row['event'] == 'ui_stall']
-            python_stalls = [row for row in stalls if row.get('art') == 'python']
-            qt_stalls = [row for row in stalls if row.get('art') == 'qt']
+            python_stalls = [row for row in stalls if row.get('kind') == 'python']
+            qt_stalls = [row for row in stalls if row.get('kind') == 'qt']
             samples = runner.result_paint_samples
             runner.result_paint_samples = None
             runner.extra.update(treffer=model.rowCount(), seiten=len(timings), nachladen_max_ms=max(timings),
@@ -292,7 +292,7 @@ def append_results_step(runner, step):
                 raise AssertionError(f'Python stall above {python_limit} ms while loading more.')
             if any(row['elapsed_ms'] > qt_limit for row in qt_stalls):
                 raise AssertionError(f'Qt stall above {qt_limit} ms while loading more.')
-            if any(row.get('art') not in ('python', 'qt') and row['elapsed_ms'] >= 200 for row in stalls):
+            if any(row.get('kind') not in ('python', 'qt') and row['elapsed_ms'] >= 200 for row in stalls):
                 raise AssertionError('UI stall of 200 ms or more while loading more.')
             if facet_limit is not None and (facet_count > facet_limit or panel.extension_counts.get('pdf') != 3000):
                 raise AssertionError('The result filters were built too often or are out of date after the last page.')

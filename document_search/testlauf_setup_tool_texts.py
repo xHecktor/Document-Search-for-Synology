@@ -1114,9 +1114,9 @@ def _history_states(capture, recorder, window, own):
     values = {"rows": []}
 
     def action(name, read, ready):
-        if name == "ablage_liste":
+        if name == "downloads_list":
             ready((values["rows"], sum(row["size"] for row in values["rows"]), 2_000_000_000, NOW, (), False))
-        elif name == "ablage_entfernen":
+        elif name == "downloads_remove":
             ready(values.get("failed", 0))
 
     model = SimpleNamespace(rows=())

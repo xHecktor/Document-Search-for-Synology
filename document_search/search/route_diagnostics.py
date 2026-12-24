@@ -17,8 +17,8 @@ _probe = ContextVar('route_probe', default=None)
 class RouteProbe:
     """Duration of a route per result, state, reason and sub-calls (without a path).
 
-    Sub-calls: ``laufwerkstyp`` (GetDriveTypeW), ``drive_client`` (state of the local file,
-    cloud files), ``pfadpruefung`` (canonicalize the path, also network paths), ``ablage``
+    Sub-calls: ``drive_type`` (GetDriveTypeW), ``drive_client`` (state of the local file,
+    cloud files), ``path_check`` (canonicalize the path, also network paths), ``ablage``
     (downloaded copy), ``einordnung`` (storage state for icon and filter).
     """
 

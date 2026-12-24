@@ -80,7 +80,7 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
 
     from .latency import measured_open
 
-    @measured_open('einstellungen')
+    @measured_open('settings')
     def __init__(self, config, parent=None, *, defer_build=False):
         super().__init__(parent)
         self._defer_build=defer_build

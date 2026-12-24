@@ -499,7 +499,7 @@ class DocumentService:
             measured=storage_diagnosis(hit,path,mapping_configured=mapping_evidence(self.resolver,hit))
         state = measured['path_type']
         reason = measured['reason']
-        if measured['smb_verifiziert']:
+        if measured['smb_verified']:
             state = 'smb'
         elif reason == 'nas_only_mapped_path_unavailable':
             state = 'unavailable'

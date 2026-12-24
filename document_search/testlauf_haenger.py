@@ -121,7 +121,7 @@ def haenger_art_step(runner, step):
                 wait_ms(duration + 100)
             else:
                 timer.start(0)
-            _wait(lambda: any(row.get('art') == step['art'] for row in stalls())
+            _wait(lambda: any(row.get('kind') == step['art'] for row in stalls())
                   and (case != 'gil' or gil_waits()), 4,
                   f'No matching stall of kind {step["art"]} with the expected measured values.')
             if step.get('qt_ereignis') and debug and not any(
@@ -129,7 +129,7 @@ def haenger_art_step(runner, step):
                     and row['elapsed_ms'] >= duration - 25 for row in events.records):
                 raise AssertionError('No qt_ui_event for the blocked Qt timer.')
             if 'rahmen_enthaelt' in step and not any(
-                    row.get('art') == step['art'] and step['rahmen_enthaelt'] in row.get('frames', '')
+                    row.get('kind') == step['art'] and step['rahmen_enthaelt'] in row.get('frames', '')
                     for row in stalls()):
                 raise AssertionError('The expected Python function is missing in the stack.')
         finally:
@@ -143,7 +143,7 @@ def haenger_art_step(runner, step):
 
 def stall_report(records):
     stalls = [row for row in records if row['event'] == 'ui_stall']
-    counts = Counter(row['art'] for row in stalls)
+    counts = Counter(row['kind'] for row in stalls)
     return dict(haenger_nach_art={art: counts[art] for art in ARTEN},
                 ui_stall=stalls, gil_wait=[row for row in records if row['event'] == 'gil_wait'],
                 ui_startup_stall=[row for row in records if row['event'] == 'ui_startup_stall'],
@@ -337,12 +337,12 @@ def search_stall_failures(step, records):
     for row in stalls:
         frames = ';'.join(row.get(key, '') for key in ('frames', 'end_frames')).split(';')
         locations = [frame.split(':', 2)[:2] for frame in frames if frame.count(':') >= 2]
-        if (limit is not None and row.get('art') == 'python' and row['elapsed_ms'] > limit
+        if (limit is not None and row.get('kind') == 'python' and row['elapsed_ms'] > limit
                 and any(function in Q_B_STACKS.get(file, ()) for file, function in locations)):
             over_limit.append(row)
         if step.get('kein_haenger_import') and any(function == '_find_and_load' for _, function in locations):
             import_stalls.append(row)
-        if row.get('art') == 'qt' and any(
+        if row.get('kind') == 'qt' and any(
                 file == 'search_presentation.py' and function in qt_limits and row['elapsed_ms'] > qt_limits[function]
                 for file, function in locations):
             qt_stalls.append(row)

@@ -79,7 +79,7 @@ class CloseCoordinator(QObject):
         self.exit_timer = None
         self.watchdog=threading.Timer(8,lambda:exit_process('total'));self.watchdog.daemon=True;self.watchdog.start()
         if log_directory is not None:
-            self.arm_native_watchdog(log_directory / 'close-haenger.txt')
+            self.arm_native_watchdog(log_directory / 'close-hang.txt')
             if os.name == 'nt':
                 try:
                     self.exit_timer = WindowsExitTimer()

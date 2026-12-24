@@ -68,17 +68,25 @@ def geometry_data(root):
         mindestgroesse=dict(breite=minimum.width(),hoehe=minimum.height()))
 
 
+# Opening times of the app (``ui.latency``) as report keys.
+OPENING_NAMES={'build_ms':'aufbau_ms','first_picture_ms':'erstes_bild_ms','loading_ms':'nachladen_ms'}
+
+
+def size_changes(measurement):
+    return [dict(breite=size['width'],hoehe=size['height']) for size in measurement.sizes]
+
+
 def opening_data(widget, step):
     from .ui.latency import opening_values
     values=opening_values(widget)
-    if 'erstes_bild_ms' not in values:return None
-    result=dict(oeffnen_ms=values['erstes_bild_ms'],**values)
+    if 'first_picture_ms' not in values:return None
+    result=dict(oeffnen_ms=values['first_picture_ms'],**{OPENING_NAMES.get(key,key):value for key,value in values.items()})
     measurement=widget.__dict__.get('_open_measurement')
     if measurement:
-        result['groessenwechsel']=list(measurement.sizes)
+        result['groessenwechsel']=size_changes(measurement)
         previous=measurement.initial_size if hasattr(measurement,'initial_size') else None
         changes=measurement.sizes
-        widths=([previous[0]] if previous else [])+[size['breite'] for size in changes]
+        widths=([previous[0]] if previous else [])+[size['width'] for size in changes]
         result['breitenwechsel']=sum(a!=b for a,b in zip(widths,widths[1:]))
     return result
 

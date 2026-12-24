@@ -23,7 +23,7 @@ def app_ready(*, imports_finished_at, window_started_at, splash=None):
     from . import diagnostics
     now = perf_counter()
     values = dict(imports_ms=round((imports_finished_at - STARTED_AT) * 1000, 1),
-                  aufbau_ms=round((now - window_started_at) * 1000, 1),
+                  build_ms=round((now - window_started_at) * 1000, 1),
                   elapsed_ms=round((now - STARTED_AT) * 1000, 1))
     bootstrap = os.environ.pop(ENV_BOOTSTRAP_MS, '')
     if bootstrap.isdigit():

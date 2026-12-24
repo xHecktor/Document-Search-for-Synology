@@ -58,7 +58,7 @@ def recent_errors():
 
 REQUEST = ContextVar("diagnostic_request", default=None)
 ACCOUNT = ContextVar('diagnostic_account', default='')
-FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "quelle", "name", "aufbau_ms", "erstes_bild_ms", "nachladen_ms", "end_frames", "thread_frames", "force", "remembered", "phase", "step", "details_ms", "toolbar_ms", "window_geometry", "anchor_geometry", "popup_geometry", "content_height", "scrollbar", "letter", "retry_prompt", "mode", "list_ms", "preview_ms", "headers_ms", "paint_frames", "paint_mean_ms", "paint_max_ms", "profile_ms", "convert_ms", "bytes", "extension", "cached", "movements", "mean_ms", "max_ms", "window", "splitter", "outcome", "root", "requests","version", "platform", "python", "kind", "request", "offset", "size", "hits", "total",
+FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "name", "build_ms", "first_picture_ms", "loading_ms", "end_frames", "thread_frames", "force", "remembered", "phase", "step", "details_ms", "toolbar_ms", "window_geometry", "anchor_geometry", "popup_geometry", "content_height", "scrollbar", "letter", "retry_prompt", "mode", "list_ms", "preview_ms", "headers_ms", "paint_frames", "paint_mean_ms", "paint_max_ms", "profile_ms", "convert_ms", "bytes", "extension", "cached", "movements", "mean_ms", "max_ms", "window", "splitter", "outcome", "root", "requests","version", "platform", "python", "kind", "request", "offset", "size", "hits", "total",
           "elapsed_ms", "proxy_ms", "cell_ms", "kit_ms", "delegate_ms", "code", "exception", "attempt", "has_error", "unavailable", "cache_count",
           "timeout_seconds", "generation", "state", "frames", "cancelled", "target_version",
           "program", "purpose", "hidden", "occurred_at", "area", "cause", "http_status", "row_key", "source", "widget", "origin", "count", "reason", "field", "routes", "route_details",
@@ -68,14 +68,14 @@ FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "que
           # share_connect.
           "user", "password", "interactive", "letter", "retry_prompt",
           # share_autoconnect (drive letter or the key no_drive, never a path).
-          "verbindung", "ergebnis", "anzahl", "verbunden", "fehlgeschlagen", "ohne_kennwort",
+          "connection", "result", "connected", "failed", "without_password", "error_kind",
           # search_batch_ready (times per block, state and reason without a path).
           "own_ms", "route_ms", "route_max_ms", "route_state", "route_reason", "route_part", "route_part_ms",
           "route_parts",
           # share_autoconnect, storage_share_unreachable.
-          "geprueft", "nicht_verbunden", "zuordnungen", "art", "freigabe",
+          "checked", "not_connected", "mappings", "share_kind",
           # share_autoconnect, route "app" or "windows".
-          "weg",
+          "route",
           # qt_ui_event (object name and window title).
           "object_name",
           # Qt dispatcher signals without a receiver.
@@ -159,7 +159,7 @@ def event(event_name, **values):
     if REQUEST.get() is not None:
         safe.setdefault("request", REQUEST.get())
     if ACCOUNT.get():
-        safe['konto'] = ACCOUNT.get()
+        safe['account'] = ACCOUNT.get()
     record={"event":event_name,"version":__version__,**safe}
     for listener in tuple(_LISTENERS):
         try:listener(dict(record))
@@ -171,8 +171,8 @@ def failure(kind, exc, **values):
     reason=getattr(exc,'diagnostic_reason','')
     if not reason:
         from .errors import SearchError
-        if isinstance(exc,SearchError):reason='Voraussetzung oder Anfrage konnte nicht bestätigt werden.'
-        elif isinstance(exc,(OSError,TimeoutError)):reason='Netzwerk- oder Dateizugriff fehlgeschlagen.'
+        if isinstance(exc,SearchError):reason='A requirement or request could not be confirmed.'
+        elif isinstance(exc,(OSError,TimeoutError)):reason='Network or file access failed.'
     details=dict(occurred_at=datetime.now().astimezone().isoformat(),area=getattr(exc,'diagnostic_area',''),state=getattr(exc,'diagnostic_state',''),reason=reason,http_status=getattr(exc,'http_status',0))
     values={**details,**values}
     RECENT_ERRORS.append(dict(kind=kind,exception=type(exc).__name__,**values))

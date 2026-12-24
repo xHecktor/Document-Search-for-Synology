@@ -7,6 +7,7 @@ import time
 from dataclasses import dataclass, field
 from urllib.parse import parse_qs, urlsplit
 from .privacy import SECRET, parameters, schema, key_name
+from ..config.legacy_names import REDACTION_MARKS
 from ..errors import ConfigurationError
 
 PARAMETERS = (
@@ -29,17 +30,17 @@ PARAMETERS = (
     "highlight",
 )
 MEANINGS = {
-    "keyword": "Suchausdruck aus dem Projektaufruf; Wortzerlegung nicht installationsübergreifend verifiziert.",
-    "orig_keyword": "Ursprünglicher Suchtext; genaue Wirkung ungeklärt.",
-    "criteria_list": "Feld-/Wertbedingungen. Vorhandensein belegt keine Filterwirkung.",
-    "from": "Angeforderter Offset; tatsächliche Seiten vergleichen.",
-    "size": "Angeforderte Seitengröße; tatsächliche Lieferung vergleichen.",
-    "query_id": "Suchkontext; im Bericht anonymisiert.",
-    "query_serial": "Seriennummer im Suchkontext; Wirkung durch Vergleich prüfen.",
-    "search_weight_list": "Gewichtete Suchfelder gemäß bisherigem Projektaufruf.",
-    "sorter_field": "Angeforderte Sortierspalte.",
-    "sorter_direction": "Angeforderte Sortierrichtung.",
-    "sorter_show_directory_first": "Angeforderte Ordnerpriorität.",
+    "keyword": "Search expression of the project call; word splitting not verified across installations.",
+    "orig_keyword": "Original search text; exact effect unclear.",
+    "criteria_list": "Conditions of field and value. Being present does not prove that the filter works.",
+    "from": "Requested offset; compare the actual pages.",
+    "size": "Requested page size; compare what is actually delivered.",
+    "query_id": "Search context; anonymized in the report.",
+    "query_serial": "Serial number in the search context; check the effect by comparing.",
+    "search_weight_list": "Weighted search fields as in the previous project call.",
+    "sorter_field": "Requested sort column.",
+    "sorter_direction": "Requested sort direction.",
+    "sorter_show_directory_first": "Requested priority of folders.",
 }
 
 
@@ -232,9 +233,8 @@ def has_redacted(value):
         return any(
             marker in value.casefold()
             for marker in (
-                "[anonymisiert]",
-                "[entfernt]",
-                "[suchbegriff]",
+                *REDACTION_MARKS,
+                *REDACTION_MARKS.values(),
                 "[redacted]",
                 "<redacted>",
             )
@@ -260,20 +260,20 @@ def compare_native(reference, own, *, counts=None, current_versions=None):
         rows.append(
             dict(
                 parameter=key_name(name),
-                native=safe_native.get(name, "Nicht vorhanden"),
-                application=safe_own.get(name, "Nicht vorhanden"),
+                native=safe_native.get(name, "Not present"),
+                application=safe_own.get(name, "Not present"),
                 state=(
-                    "Nicht vergleichbar"
+                    "Not comparable"
                     if missing or has_redacted(native)
                     else (
-                        "Gleich"
+                        "Same"
                         if json.dumps(native, sort_keys=True, ensure_ascii=False)
                         == json.dumps(application, sort_keys=True, ensure_ascii=False)
-                        else "Abweichend"
+                        else "Different"
                     )
                 ),
                 meaning=MEANINGS.get(
-                    name, "Bedeutung unbekannt; nicht automatisch übernehmen."
+                    name, "Meaning unknown; do not take it over automatically."
                 ),
                 known=name in PARAMETERS,
             )
@@ -292,11 +292,11 @@ def compare_native(reference, own, *, counts=None, current_versions=None):
         application_counts=counts or {},
         versions_match=not mismatch,
         verification=(
-            "Überprüfungsbedürftig nach Versionswechsel"
+            "Needs a new check after the version change"
             if mismatch
-            else "Parametervergleich; kein Nachweis der Filterwirkung"
+            else "Comparison of parameters; no proof that the filter works"
         ),
-        completeness="Unbestätigt. API-total und native Dateikategorie nicht gleichsetzen.",
+        completeness="Not confirmed. The total of the API and the native file category are not the same.",
         native_schema=schema(reference.params),
         application_schema=schema(own),
     )

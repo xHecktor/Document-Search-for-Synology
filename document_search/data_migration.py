@@ -70,10 +70,10 @@ def copy_verified(source,target):
     copied=snapshot(target)
     if any(copied.get(name)!=value for name,value in before.items()) or snapshot(source)!=before:
         raise OSError("Takeover could not be confirmed. The old folder is kept.")
-    old=source.with_name(source.name+'_alt-'+date.today().isoformat())
+    old=source.with_name(source.name+'_old-'+date.today().isoformat())
     suffix=1
     while old.exists():
-        old=source.with_name(source.name+'_alt-'+date.today().isoformat()+'-'+str(suffix));suffix+=1
+        old=source.with_name(source.name+'_old-'+date.today().isoformat()+'-'+str(suffix));suffix+=1
     source.rename(old)
     return old
 

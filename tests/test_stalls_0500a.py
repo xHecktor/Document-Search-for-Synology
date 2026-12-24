@@ -74,7 +74,7 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(any('haenger_art_gil_halter' in row['thread_frames'] for row in gil['gil_wait']))
         debug = self.app.event_timing is not None
         self.assertIs(qt['qt_ereignis_geprueft'], debug)
-        self.assertTrue(any(row['art'] == 'qt' for row in qt['ui_stall']))
+        self.assertTrue(any(row['kind'] == 'qt' for row in qt['ui_stall']))
         self.assertEqual(qt['ui_startup_stall'], [])
         # On Windows QtDispatchTiming gives no values for this stall. The measurement stays open.
         if os.name != 'nt':

@@ -547,7 +547,7 @@ reaches all five steps and then checks for `ui_exception`.
   `close_step`/`close_timeout` are saved in the report under `schliessen`
   immediately, even while closing. The existing watchdog ends
   the program after eight seconds. If its Python thread is blocked too,
-  the native watchdog writes to `logs/close-haenger.txt` after
+  the native watchdog writes to `logs/close-hang.txt` after
   twelve seconds. On Linux it also ends the process.
   On 64-bit Windows an operating system timer ends the process
   after fourteen seconds through `TerminateProcess`.
@@ -674,6 +674,7 @@ Manual check for 0.40.0:
 measurement and the screenshot still count separately towards `dauer_ms`.
 `aufbau_ms` ends at `show`, `nachladen_ms` after the build and the
 background checks started on opening. `ui_open` writes the same times
+(`build_ms`, `first_picture_ms`, `loading_ms`)
 with the page/window name to the diagnostic log. While loading more,
 “Checking …” appears; the page reports errors through the existing diagnostic events.
 
@@ -693,7 +694,7 @@ always) and `ui_stall_ongoing` (from 5 s, during the stall) also write
 
 Plan `0500a-haenger-messung.json`:
 
-- `ui_stall` and `ui_startup_stall` carry `art`. `gil` denotes a
+- `ui_stall` and `ui_startup_stall` carry `kind`. `gil` denotes a
   delayed watchdog, `qt` a stall in the native
   event loop with a missing GUI tick, and `python` a
   sampled Python call. `gil_wait` records a watchdog delay
@@ -742,15 +743,15 @@ Plan `0500a-haenger-messung.json`:
   settings. `karte_laedt` opens the native Windows map with
   synthetic results and closes `schliessen_nach_kartenstart_ms`
   after the reported start of the map. The step checks
-  `prozess_endet_hoechstens_ms` and that `close-haenger.txt` is absent.
+  `prozess_endet_hoechstens_ms` and that `close-hang.txt` is absent.
   Without a visible Windows window the step skips the map test.
   `haupt_thread_blockiert` holds the GIL for `blockieren_s` while closing,
   checks `prozess_endet_hoechstens_s` and looks for
-  `stapel_enthaelt_funktion` in the main thread stack from `close-haenger.txt`.
+  `stapel_enthaelt_funktion` in the main thread stack from `close-hang.txt`.
   The report gives the duration from the start of closing, the exit code and the
   result of the file check.
   Before cleaning up, the test run copies the existing files
-  `diagnostics.log`, `close-haenger.txt` and `stderr.txt` to
+  `diagnostics.log`, `close-hang.txt` and `stderr.txt` to
   `schliessen_<fall>/` in the report folder. This also applies on errors or
   canceling. When cleaning up it ends the process tree and reports files
   left over under `unterprozess_aufraeumreste`. Cleanup errors are shown
@@ -764,14 +765,14 @@ NAS response is spent: `own_ms` (assigning results to the
 account), `route_ms` (routes of all results), `route_max_ms` (slowest
 route), `route_state` and `route_reason` of the slowest route (as in
 `storage_route_summary`, no path), `route_part` and `route_part_ms` (its
-most expensive sub-call: `freigabe_pruefen`, `laufwerkstyp`, `pfadpruefung`,
+most expensive sub-call: `share_check`, `drive_type`, `path_check`,
 `drive_client`, `ablage` or `einordnung`) and `route_parts` (all
 sub-calls of this route in ms). This only measures and changes nothing.
 
 The resolver checks the root of a
-drive or share once per request (`freigabe_pruefen`). If it is
-not reachable, it writes `storage_share_unreachable` (`freigabe`
-`laufwerk` or `unc`, `letter`, `elapsed_ms`, no path), and the other
+drive or share once per request (`share_check`). If it is
+not reachable, it writes `storage_share_unreachable` (`share_kind`
+`drive` or `unc`, `letter`, `elapsed_ms`, no path), and the other
 results of this share get the route without the share, without a new access
 (browser or download). It is checked again on the next search (page 0)
 and after a successful “Connect”; `storage_reroute` then determines the routes
@@ -2036,23 +2037,23 @@ Module `testlauf_runde_0460g.py`:
   connected: “Z: not connected” (`pruefstatus`).
 - `netzwerk_programmstart`: the start
   connects with the user and password of the account from the
-  keyring (without a password silently `ohne_kennwort`, no call); a
+  keyring (without a password silently `without_password`, no call); a
   Synology Drive target on the drive (`Q:\Drive`)
   and a UNC target through another name of the same NAS (IP) also count as “mapped”. The event
-  with `phase` “ende” additionally gives `geprueft`, `nicht_verbunden` and
-  `zuordnungen`. Error 1326 means “sign-in needed”, 53 “not
+  with `phase` “end” additionally gives `checked`, `not_connected` and
+  `mappings` (report: `geprueft`, `nicht_verbunden`, `zuordnungen`). Error 1326 means “sign-in needed”, 53 “not
   reachable”. Without a password in the app
   the start connects without user and password, not interactively, with the
-  credentials saved in Windows (`weg` “windows”, otherwise “app”); only
-  when Windows refuses does `ohne_kennwort` apply (K: refuses, S: has
+  credentials saved in Windows (`route` “windows”, otherwise “app”); only
+  when Windows refuses does `without_password` apply (K: refuses, S: has
   credentials, `wege`). Under Windows the summary of
   “Connect when the app starts” for this start (`start`: count, result,
   per connection drive, result, code, duration; waits up to 30 s). Then
   rules with generated connections (`erzeugt`): checked and mapped
   ones that are not connected are connected, connected and unselected ones are not,
-  a missing password is skipped silently (`ohne_kennwort`), a failure
+  a missing password is skipped silently (`without_password`), a failure
   remembers “not reachable”; one `share_autoconnect` event per connection
-  and one with `phase` “ende”.
+  and one with `phase` “end”.
 
 `begriffe_unveraendert` (last step of the plans 0400, 0430, 0440)
 compares the user's term store (own words, edited terms,
@@ -2064,8 +2065,8 @@ gives only counts, no words.
 share, file, host, address, email and quoted search text, opens
 Settings → Diagnosis and clicks “Share diagnosis”: the text in the
 clipboard starts with the app version, contains none of these values and
-no user name of the device, but the placeholders `[Pfad]`, `[Datei]`,
-`[Host]`, `[Adresse]`, `[E-Mail]` and `[Text]`. Then with “Share in full”:
+no user name of the device, but the placeholders `[path]`, `[file]`,
+`[host]`, `[address]`, `[e-mail]` and `[text]`. Then with “Share in full”:
 the path is included, and the option is off again afterwards. The clipboard
 and the error list are restored; the report gives only counts
 (`diagnose_bereinigt_lecks`, `diagnose_platzhalter_fehlen`) and booleans.
@@ -2434,7 +2435,7 @@ are translated into keys by `testlauf_startbild.step_keys`.
   Without sign-in, checks and saving; the temp folder is deleted.
 
 Diagnosis: `app_ready` (directly after `window.show()`: `imports_ms`,
-`aufbau_ms`, `elapsed_ms`, `startbild`, when started through the bootstrap
+`build_ms`, `elapsed_ms`, `splash`, when started through the bootstrap
 `bootstrap_ms`) and `search_ready` (`elapsed_ms`, as soon as the sign-in is
 confirmed), at most two events per start. Heartbeats and
 step messages do not go into the log.

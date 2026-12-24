@@ -13,8 +13,8 @@ def _small(path,limit=1048576):
 
 @lru_cache(maxsize=1)
 def runtime_identity():
-    result=dict(version=__version__,herkunft='gepackt' if getattr(sys,'frozen',False) else 'Python-Quellcode',
-                git_commit=None,lokale_aenderungen='nicht geprüft')
+    result=dict(version=__version__,origin='packaged' if getattr(sys,'frozen',False) else 'Python source',
+                git_commit=None,local_changes='not checked')
     if getattr(sys,'frozen',False):return dict(result)
     try:
         root=Path(__file__).resolve().parents[1];directory=root/'.git'
@@ -23,7 +23,7 @@ def runtime_identity():
             if not pointer.startswith('gitdir: '):return dict(result)
             directory=(root/pointer[8:]).resolve()
         head=_small(directory/'HEAD',4096)
-        result['herkunft']='Git-Arbeitsbaum'
+        result['origin']='Git working tree'
         if head.startswith('ref: '):
             ref=head[5:]
             if '..' in ref or not re.fullmatch(r'refs/[A-Za-z0-9_./-]+',ref):return dict(result)

@@ -19,7 +19,7 @@ INVENTED = {
     'email': 'erika@example.com',
     'text': 'Urlaub Beispielland',
 }
-PLACEHOLDERS = ('[Pfad]', '[Datei]', '[Host]', '[Adresse]', '[E-Mail]', '[Text]')
+PLACEHOLDERS = ('[path]', '[file]', '[host]', '[address]', '[e-mail]', '[text]')
 
 
 def invented_errors(username=''):

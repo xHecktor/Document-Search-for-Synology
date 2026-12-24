@@ -16,7 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from document_search import i18n
-from document_search.auth.states import LEGACY_STATES, state_code
+from document_search.auth.states import SESSION_STATES, state_code
 from document_search.errors import ConfigurationError, SearchError
 from document_search.search.related_terms import TermsStore
 from document_search.ui.main.connection import connection_presentation, session_code
@@ -70,7 +70,7 @@ class RestBMessagesTest(unittest.TestCase):
 
         self.assertEqual(state_code("connected"), "connected")
         self.assertEqual(state_code("unbekannt"), "signed_out")
-        for german, key in LEGACY_STATES.items():
+        for german, key in SESSION_STATES.items():
             self.assertEqual(session_code(SimpleNamespace(state=german)), key)
         manager = SessionManager.__new__(SessionManager)
         manager.state = "Verbunden"

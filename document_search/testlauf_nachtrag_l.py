@@ -704,7 +704,7 @@ def shares_tool_step(window=None):
         if (fill(NetworkSharesTexts.tr("%1 · signed in as %2"), 'nas.example.invalid', primary.accounts[0].name) not in labels
                 or fill(NetworkSharesTexts.tr("%1 · free"), '192.0.2.10') not in labels or locked.isEnabled()):
             raise AssertionError(f'Address of the NAS: {labels}')
-        if not dialog.use_app.isHidden() or dialog.zuordnen.isHidden():
+        if not dialog.use_app.isHidden() or dialog.assign_link.isHidden():
             raise AssertionError('There must be no checkbox; “not mapped” shows the link “Map as storage location …”.')
         if not isinstance(dialog.right_scroll, ScrollPane):
             raise AssertionError('The right side needs a scroll area.')

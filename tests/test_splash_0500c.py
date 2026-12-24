@@ -406,7 +406,7 @@ class MainProcessStepsTests(unittest.TestCase):
         self.assertEqual(main.returncode, 0)
         ready = output['app_ready']
         self.assertTrue(ready['splash'])
-        self.assertEqual(set(ready), {'imports_ms', 'aufbau_ms', 'elapsed_ms', 'splash'})
+        self.assertEqual(set(ready), {'imports_ms', 'build_ms', 'elapsed_ms', 'splash'})
         self.assertLess(ready['imports_ms'], ready['elapsed_ms'])
         self.assertEqual(set(output['steps']), {'load', 'settings', 'window'})
         self.assertEqual(splash_process.wait(5), 0)
@@ -816,9 +816,9 @@ class StartMeasurementTests(unittest.TestCase):
         self.assertEqual(record['imports_ms'], 250.0)
         self.assertEqual(record['bootstrap_ms'], 812)
         self.assertIs(record['splash'], True)
-        for key in ('aufbau_ms', 'elapsed_ms'):
+        for key in ('build_ms', 'elapsed_ms'):
             self.assertEqual(record[key], values[key])
-        self.assertGreaterEqual(record['elapsed_ms'], record['aufbau_ms'])
+        self.assertGreaterEqual(record['elapsed_ms'], record['build_ms'])
 
     def test_search_ready_once(self):
         from PySide6.QtCore import QObject, Signal

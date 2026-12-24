@@ -106,7 +106,7 @@ class WorkerTests(unittest.TestCase):
     def test_duration_is_measured_per_route_and_scaled_by_workers(self):
         from document_search.ocr import timing
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / 'ocr-dauer.json'
+            target = Path(directory) / 'ocr-times.json'
             self.assertEqual(timing.per_page('tesseract', 'overlay', target), (timing.DEFAULT_SECONDS, False))
             timing.record('tesseract', 'overlay', 14, 27.0, 7, target)
             seconds, measured = timing.per_page('tesseract', 'overlay', target)
@@ -122,7 +122,7 @@ class WorkerTests(unittest.TestCase):
         """Windows often gives two quick saves the same modification time."""
         from document_search.ocr import timing
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / 'ocr-dauer.json'
+            target = Path(directory) / 'ocr-times.json'
             timing.record('tesseract', 'overlay', 14, 27.0, 7, target)
             first = target.stat().st_mtime_ns
             self.assertAlmostEqual(timing.per_page('tesseract', 'overlay', target)[0], 13.5)

@@ -58,9 +58,9 @@ class Network0401(unittest.TestCase):
     def test_app_state_link_replaces_checkbox(self):
         # No checkbox; “In the app” shows the state, or a link without an assignment.
         settings,backend,dialog=self.make();dialog.update_route()
-        self.assertTrue(dialog.use_app.isHidden());self.assertFalse(dialog.zuordnen.isHidden())
+        self.assertTrue(dialog.use_app.isHidden());self.assertFalse(dialog.assign_link.isHidden())
         settings.add_mapping('/home/Drive',dialog.remote(),'SMB');dialog.update_route()
-        self.assertTrue(dialog.zuordnen.isHidden());self.assertEqual(dialog.app_state.word.text(),'In the app: mapped (/home/Drive)')
+        self.assertTrue(dialog.assign_link.isHidden());self.assertEqual(dialog.app_state.word.text(),'In the app: mapped (/home/Drive)')
 
     def test_operations_wait_for_worker_and_stale_result_is_ignored(self):
         settings,backend,dialog=self.make();operations=[]

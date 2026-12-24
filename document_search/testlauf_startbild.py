@@ -36,7 +36,7 @@ REPORT_NAMES = {
     'no_response': 'keine_rueckmeldung', 'stall_text': 'haenger_text', 'hint': 'hinweis', 'steps': 'schritte',
     'key': 'schluessel', 'key_history': 'schluessel_verlauf', 'geometry': 'geometrie', 'watched': 'beobachtet',
     'image': 'bild', 'done_at': 'fertig_um', 'dialog_at': 'dialog_um', 'splash_closed': 'startbild_zu',
-    'splash': 'startbild',
+    'splash': 'startbild', 'build_ms': 'aufbau_ms',
 }
 
 

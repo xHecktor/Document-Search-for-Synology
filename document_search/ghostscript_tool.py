@@ -61,7 +61,7 @@ class GhostscriptProvider:
 
     def stage(self,name,operation):
         from . import diagnostics
-        diagnostics.event('ghostscript_install',kind='Programme',state=name,reason='gestartet')
+        diagnostics.event('ghostscript_install',kind='programs',state=name,reason='started')
         try:value=operation()
         except UserCancelled:raise
         except (SearchError,OSError,ValueError) as error:
@@ -70,14 +70,14 @@ class GhostscriptProvider:
             if isinstance(error,SearchError):details['reason']=(getattr(error,'note','') or str(error))[:300]
             for key in ('cause','http_status','reason','code','winerror'):
                 if hasattr(error,key):details[key]=getattr(error,key)
-            diagnostics.event('ghostscript_install',kind='Programme',state=name,**details)
+            diagnostics.event('ghostscript_install',kind='programs',state=name,**details)
             text=details['reason']
             failure=ToolError('ghostscript_stage_failed',note('stage_'+name),text)
             # The diagnostics keep keys and the reason as recorded.
             failure.diagnostic_area='Ghostscript';failure.diagnostic_state=name;failure.diagnostic_reason=text
             for key,value in details.items():setattr(failure,key,value)
             raise failure from None
-        diagnostics.event('ghostscript_install',kind='Programme',state=name,reason='fehlgeschlagen' if name=='setup' and value[0] not in (0,3010) else 'bestätigt',code=value[0] if name=='setup' else 0,target_version=getattr(value,'version',''))
+        diagnostics.event('ghostscript_install',kind='programs',state=name,reason='failed' if name=='setup' and value[0] not in (0,3010) else 'confirmed',code=value[0] if name=='setup' else 0,target_version=getattr(value,'version',''))
         return value
 
     def prepare(self,event):

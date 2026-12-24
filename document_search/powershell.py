@@ -28,7 +28,7 @@ def command(script):
 def redact_error(text):
     # Never retain user directories, command lines, or PS source lines.
     text = re.sub(r'(?m)^\s*(?:At |In |\+|~).*$', '', str(text))
-    text = re.sub(r'(?:[A-Za-z]:[\\/]|\\\\|/)[^\r\n<>]*', '[Pfad]', text)
+    text = re.sub(r'(?:[A-Za-z]:[\\/]|\\\\|/)[^\r\n<>]*', '[path]', text)
     return text[:2048]
 
 

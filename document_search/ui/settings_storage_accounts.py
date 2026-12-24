@@ -397,19 +397,19 @@ class StorageAccounts:
             results = []
             for row in connections:
                 username, password = autoconnect.credentials_for(config, row, passwords)
-                value = autoconnect.connect_quietly(backend, row, username, password=password, source='knopf',
+                value = autoconnect.connect_quietly(backend, row, username, password=password, source='button',
                                                     record=diagnostics.event)
-                value['konto'] = getattr(autoconnect.account_for(config, row), 'name', '') or username
+                value['account'] = getattr(autoconnect.account_for(config, row), 'name', '') or username
                 results.append(value)
             return results
 
         def done(results):
-            failed = [item for item in results if item['ergebnis'] == 'fehlgeschlagen']
-            missing = [item for item in results if item['ergebnis'] == 'ohne_kennwort']
+            failed = [item for item in results if item['result'] == 'failed']
+            missing = [item for item in results if item['result'] == 'without_password']
             if missing:
                 # Both ways failed: name both remedies.
                 from ..drive.windows_shares import missing_credentials_text
-                text = missing_credentials_text(server, missing[0]['konto'])
+                text = missing_credentials_text(server, missing[0]['account'])
             elif failed:
                 failure = next((autoconnect.failure_for(row.remote, row.local) for row in connections
                                 if autoconnect.failure_for(row.remote, row.local)), None)
@@ -420,7 +420,7 @@ class StorageAccounts:
                 text = ''
             self.dialog.storage_error.set_text(kind='error', text=text)
             self.dialog.storage_error.setVisible(bool(text))
-            if any(item['ergebnis'] == 'verbunden' for item in results):
+            if any(item['result'] == 'connected' for item in results):
                 from .share_autostart import connected
                 connected(self.dialog.parentWidget())
             self.read_windows()

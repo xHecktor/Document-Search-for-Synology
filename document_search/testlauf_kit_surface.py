@@ -43,12 +43,12 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
                 if click['phase']=='connection':
                     if 'connection' not in settings._built_pages:return False
                     values=opening_values(settings._page_hosts['connection'].viewport())
-                    if 'erstes_bild_ms' not in values:return False
+                    if 'first_picture_ms' not in values:return False
                     settings.tabs.set_page('processing');click['phase']='paint';return False
                 page=settings._page_hosts['processing'].viewport()
                 values=opening_values(page)
-                if 'erstes_bild_ms' not in values:return False
-                self.extra['klick_ms']=values['erstes_bild_ms']
+                if 'first_picture_ms' not in values:return False
+                self.extra['klick_ms']=values['first_picture_ms']
                 if self.extra['klick_ms']>150:raise AssertionError(f'Document processing: click {self.extra["klick_ms"]:.2f} ms, at most 150 ms.')
             target=focus() if callable(focus) else focus or dialog
             if area == 'pdf_freigabe':

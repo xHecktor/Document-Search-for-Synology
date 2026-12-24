@@ -4,6 +4,7 @@ import threading
 import time
 import uuid
 import secrets
+from ..config.legacy_names import DIAGNOSTIC_VALUES
 from ..errors import AuthenticationError, SessionExpired, UserCancelled
 
 
@@ -170,7 +171,8 @@ class SessionManager:
         self.keepalive_policy_path=Path(path)
         try:
             if self.keepalive_policy_path.stat().st_size<16384:self.keepalive_blocked=json.loads(self.keepalive_policy_path.read_text(encoding='utf-8')).get('blocked')
-        except (OSError,ValueError,TypeError):pass
+            if self.keepalive_blocked and self.keepalive_blocked.get('version')==DIAGNOSTIC_VALUES['unknown']:self.keepalive_blocked['version']='unknown'
+        except (OSError,ValueError,TypeError,AttributeError):pass
     def save_keepalive(self):
         if self.keepalive_policy_path:
             from ..search.related_terms import atomic_json
@@ -182,7 +184,7 @@ class SessionManager:
         self.keepalive_blocked=None;self.last_keepalive_at=None;self.save_keepalive()
     def observe_version(self,version):
         self.observed_dsm_version=version
-        if self.keepalive_blocked and self.keepalive_blocked.get('version') not in (None,'unbekannt') and version not in (None,'unbekannt') and self.keepalive_blocked.get('version')!=version:self.retry_keepalive()
+        if self.keepalive_blocked and self.keepalive_blocked.get('version') not in (None,'unknown') and version not in (None,'unknown') and self.keepalive_blocked.get('version')!=version:self.retry_keepalive()
     def expired_despite_keepalive(self):
         timeout=self.service.config.dsm_idle_minutes
         interval=min(300,timeout*60/3) if isinstance(timeout,(int,float)) and timeout>0 else 300

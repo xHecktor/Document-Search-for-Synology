@@ -26,7 +26,7 @@ class ShareTextTests(unittest.TestCase):
         cleaned = share_text(text, users=["erika"], words=["Zorbel"], hosts=["nas-test.example"])
         for value in (*INVENTED.values(), "erika", "Zorbel", "Gartenplan", "Users"):
             self.assertNotIn(value.casefold(), cleaned.casefold())
-        for mark in (*PLACEHOLDERS, "[Benutzer]", "[Suchwort]"):
+        for mark in (*PLACEHOLDERS, "[user]", "[search-word]"):
             self.assertIn(mark, cleaned)
         self.assertIn("SYNO.FileStation.Search entry.cgi · 3 × (HTTP 404)", cleaned)
 
@@ -38,8 +38,8 @@ class ShareTextTests(unittest.TestCase):
         self.assertNotIn("abcexample", full)
 
     def test_placeholders_are_not_replaced_again(self):
-        self.assertEqual(share_text("/Pfad/Datei", words=["Pfad", "Datei"]), "[Pfad]")
-        self.assertEqual(share_text("Pfad fehlt", words=["Pfad"]), "[Suchwort] fehlt")
+        self.assertEqual(share_text("/Pfad/Datei", words=["Pfad", "Datei"]), "[path]")
+        self.assertEqual(share_text("Pfad fehlt", words=["Pfad"]), "[search-word] fehlt")
 
 
 class ShareButtonTests(unittest.TestCase):

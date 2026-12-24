@@ -9,6 +9,8 @@ import time
 import uuid
 import secrets
 
+from .values import current_values
+
 
 class DiagnosticStore:
     def __init__(self, path):
@@ -25,6 +27,7 @@ class DiagnosticStore:
                 "INSERT OR IGNORE INTO local_settings VALUES ('privacy_key', ?)",
                 (secrets.token_hex(32),),
             )
+            self._convert_old_values(db)
         self.prune()
 
     def privacy_key(self):
@@ -80,6 +83,19 @@ class DiagnosticStore:
                 json.loads(row[0])
                 for row in db.execute("SELECT report FROM runs ORDER BY timestamp DESC")
             ]
+
+    def _convert_old_values(self, db):
+        """Once: reports of 0.47.0 and earlier get the current names."""
+        if db.execute("SELECT 1 FROM local_settings WHERE key='values'").fetchone():
+            return
+        for run_id, text in db.execute("SELECT id, report FROM runs").fetchall():
+            try:
+                report = json.dumps(current_values(json.loads(text)), ensure_ascii=False)
+            except (ValueError, RecursionError):
+                continue
+            if report != text:
+                db.execute("UPDATE runs SET report=? WHERE id=?", (report, run_id))
+        db.execute("INSERT OR IGNORE INTO local_settings VALUES ('values', 'english')")
 
     def import_report(self, report):
         """External projections never replace an existing detailed local run."""

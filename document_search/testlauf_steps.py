@@ -17,6 +17,10 @@ from .testlauf_actions import InspectionActions as SurfaceSteps
 
 from .testlauf_geometry import WindowSizeSteps
 
+# Kinds of ``external.dispatch`` as report values.
+OPENING_KINDS={'file':'datei','program':'programm'}
+
+
 class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
     def setup_extended(self):
         self.extended_installed=False
@@ -139,7 +143,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             # A timed-out or cancelled action loses its permission, even if
             # another explicitly enabled action is already running.
             allowed=allowed and self.active is not None and number==self.active['nummer'] and bool(self.effect_step)
-            record=self.report.clean(dict(art=kind,ziel=target,ausgefuehrt=bool(allowed),schritt=number))
+            record=self.report.clean(dict(art=OPENING_KINDS.get(kind,kind),ziel=target,ausgefuehrt=bool(allowed),schritt=number))
             self.action_events.append(record)
             self.report.data.setdefault('externe_aktionen',[]).append(record)
             return allowed
@@ -730,7 +734,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         self.extra.update(ereignis_anzahlen=counts,ereignis_anzahl=total,hoechstens=step['hoechstens'])
         if total>step['hoechstens']:raise AssertionError(f'The log contains {total} events; at most {step["hoechstens"]} expected.')
         if 'erstes_bild_ms' in step:
-            times=[record.get('erstes_bild_ms',0) for record in self.diagnostic_events if record['event']=='ui_open']
+            times=[record.get('first_picture_ms',0) for record in self.diagnostic_events if record['event']=='ui_open']
             maximum=max(times,default=0)
             self.extra['erstes_bild_ms']=maximum
             if maximum>step['erstes_bild_ms']:raise AssertionError(f'First picture: {maximum} ms instead of at most {step["erstes_bild_ms"]}.')

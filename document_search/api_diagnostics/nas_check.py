@@ -14,8 +14,9 @@ from datetime import date
 
 from ..search import operator_status
 from .runner import DiagnosticRunner
+from .values import CONFIRMED, CONTRADICTORY, UNKNOWN_VERSION
 
-GREEN, YELLOW, RED, GREY = "grün", "gelb", "rot", "grau"
+GREEN, YELLOW, RED, GREY = "green", "yellow", "red", "grey"
 # Key, internal name (the window shows a translated name per key) and tests.
 AREAS = (
     ("connection", "Connection", ("dns", "catalog", "versions", "session")),
@@ -42,11 +43,11 @@ def filter_light(report):
     statuses = [r.get("status") for r in rows] + [g.get("status") for g in groups]
     if not statuses:
         return GREY
-    if "Widersprüchlich" in statuses:
+    if CONTRADICTORY in statuses:
         return RED
     if validation.get("stop_reason") or report.get("cancelled"):
         return YELLOW
-    if all(status == "Bestätigt" for status in statuses):
+    if all(status == CONFIRMED for status in statuses):
         return GREEN
     return YELLOW
 
@@ -97,7 +98,7 @@ def store_result(path, url, report, table):
         key,
         table,
         date=date.today().isoformat(),
-        dsm_version=report.get("dsm_version", "unbekannt"),
-        package_version=report.get("package_version", "unbekannt"),
+        dsm_version=report.get("dsm_version", UNKNOWN_VERSION),
+        package_version=report.get("package_version", UNKNOWN_VERSION),
     )
     return operator_status.load_local(path, key, report.get("package_version"))

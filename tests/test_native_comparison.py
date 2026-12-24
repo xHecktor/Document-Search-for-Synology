@@ -56,8 +56,8 @@ class NativeComparisonTests(unittest.TestCase):
                 reference, own, counts={"received": 1202, "api_total": 5267}
             )
         states = {row["parameter"]: row["state"] for row in report["parameters"]}
-        self.assertEqual(states["criteria_list"], "Gleich")
-        self.assertEqual(states["size"], "Abweichend")
+        self.assertEqual(states["criteria_list"], "Same")
+        self.assertEqual(states["size"], "Different")
         text = json.dumps(report)
         for secret in (
             "private-search",
@@ -119,6 +119,6 @@ class NativeComparisonTests(unittest.TestCase):
                 current_versions={"package_version": "1.9.0"},
             )
             self.assertFalse(report["versions_match"])
-            self.assertIn("Überprüfungsbedürftig", report["verification"])
+            self.assertIn("Needs a new check", report["verification"])
             with self.assertRaises(ConfigurationError):
                 import_native(Path(folder) / "missing.json")

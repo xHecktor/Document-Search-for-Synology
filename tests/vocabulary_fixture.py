@@ -9,7 +9,7 @@ class VocabularyDirectory(TemporaryDirectory):
     def cleanup(self):
         release_engines(self.name)
         # On Windows another process (virus scanner of the CI) briefly holds a file that was just closed (WinError 32
-        # for ``logs/close-haenger.txt``). Retry for up to 2 s.
+        # for ``logs/close-hang.txt``). Retry for up to 2 s.
         deadline = time.monotonic() + 2
         while True:
             try:

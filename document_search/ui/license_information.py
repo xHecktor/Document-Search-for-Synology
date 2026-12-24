@@ -14,7 +14,7 @@ class LicenseTexts(QObject):
 class LicenseInformation(QDialog):
     from .latency import measured_open
 
-    @measured_open('lizenzen')
+    @measured_open('licenses')
     def __init__(self,parent=None,*,dictionary=None):
         super().__init__(parent);self.setWindowTitle(LicenseTexts.tr("License information"))
         layout=dialog_layout(self);section=content_section(layout,LicenseTexts.tr("License texts"),expand=True);self.tabs=Tabs();section.add(self.tabs,1)

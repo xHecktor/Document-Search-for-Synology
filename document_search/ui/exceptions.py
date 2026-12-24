@@ -14,7 +14,7 @@ class ExceptionTexts(QObject):
 def report(exception,*,column=-1):
     frames=';'.join(f'{Path(frame.filename).name}:{frame.name}:{frame.lineno}' for frame in traceback.extract_tb(exception.__traceback__)[-6:])
     # Exception arguments often contain hit paths. Keep a content-free message.
-    message={ValueError:'Ungültiger Wert bei der Darstellung',TypeError:'Unpassender Datentyp bei der Darstellung',KeyError:'Erwarteter Wert fehlt',IndexError:'Ungültiger Zellindex',OSError:'Dateizugriff fehlgeschlagen'}.get(type(exception),'Unerwarteter Fehler in der Oberfläche')
+    message={ValueError:'Invalid value while drawing',TypeError:'Wrong data type while drawing',KeyError:'Expected value is missing',IndexError:'Invalid cell index',OSError:'File access failed'}.get(type(exception),'Unexpected error in the interface')
     diagnostics.event('ui_exception',exception=type(exception).__name__,reason=message,frames=frames,field=str(column))
 
 

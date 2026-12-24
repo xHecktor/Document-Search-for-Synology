@@ -152,7 +152,7 @@ class SettingsFlow:
             self.cached_dialog = dialog
             self.dialogs.cached_settings_dialog = dialog
         from ..latency import OpenMeasurement
-        OpenMeasurement(dialog,'einstellungen',started)
+        OpenMeasurement(dialog,'settings',started)
         dialog._settings_open_started=started
         if dialog.config!=self.runtime.config:
             from ..settings_pages import ensure_page
@@ -260,7 +260,7 @@ class SettingsFlow:
                     self.runtime.dictionary.invalidate_vocabulary()
                     flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
                     if flow is not None:
-                        flow.related.cancel_content_spellings('sprachen_geaendert')
+                        flow.related.cancel_content_spellings('languages_changed')
                         flow.related.load_sources(include_open=False)
                 elif previous_config.office_executable != dialog.config.office_executable:
                     flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)

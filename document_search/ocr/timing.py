@@ -10,6 +10,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject
 
+from ..config.legacy_names import OCR_TIMES_FILE
 from ..formatting import number
 
 DEFAULT_SECONDS = 5.0          # Tesseract, 300 dpi, per page and core (measured on Windows with 0.42.0)
@@ -24,7 +25,13 @@ class OcrTimingTexts(QObject):
 
 def path():
     from ..data_paths import data_root
-    return Path(data_root()) / 'ocr-dauer.json'
+    target = Path(data_root()) / 'ocr-times.json'
+    if not target.exists():
+        try:  # file of 0.47.0 and earlier
+            target.with_name(OCR_TIMES_FILE).rename(target)
+        except OSError:
+            pass
+    return target
 
 
 _CACHE = {}

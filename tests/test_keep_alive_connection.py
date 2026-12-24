@@ -247,7 +247,7 @@ class KeepAliveTests(unittest.TestCase):
         self.assertEqual([watch.sockets for watch in watches], [[]])
         watches[0].close()  # e.g. abort_reads when closing shortly after the end of the request
         transport.post({'api': 'SYNO.API.Info', 'method': 'query'})
-        self.assertEqual(transport.last_connection['art'], 'gehalten')
+        self.assertEqual(transport.last_connection['kind'], 'reused')
 
     def test_closing_the_app_closes_all_held_connections(self):
         self.transport('konto-a').post({'api': 'SYNO.API.Info', 'method': 'query'})
@@ -274,10 +274,10 @@ class KeepAliveTests(unittest.TestCase):
     def test_testlauf_report_records_new_and_held_connections(self):
         transport = self.transport()
         transport.post({'api': 'SYNO.API.Info', 'method': 'query'})
-        self.assertEqual(transport.last_connection['art'], 'neu')
+        self.assertEqual(transport.last_connection['kind'], 'new')
         transport.post({'api': 'SYNO.API.Info', 'method': 'query'})
-        self.assertEqual(transport.last_connection['art'], 'gehalten')
-        self.assertIsInstance(transport.last_connection['aufbau_ms'], float)
+        self.assertEqual(transport.last_connection['kind'], 'reused')
+        self.assertIsInstance(transport.last_connection['setup_ms'], float)
 
     def test_report_sums_connections_per_kind(self):
         from document_search.testlauf_report import RecordedTransport, RunReport

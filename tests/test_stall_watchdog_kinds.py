@@ -29,13 +29,13 @@ class StallKindTests(unittest.TestCase):
         wait_ms(120)
 
     def test_short_stall_without_gil_holder_is_not_gil(self):
-        # Before, about every second of these stalls got ``art: gil`` (the watchdog woke only every 100 ms).
+        # Before, about every second of these stalls got ``kind: gil`` (the watchdog woke only every 100 ms).
         for ms in (205, 210, 215, 225):
             QTimer.singleShot(0, lambda ms=ms: block_main_thread(ms))
             wait_ms(350)
         stalls = [record for record in self.records if record['event'] == 'ui_stall']
         self.assertEqual(len(stalls), 4, stalls)
-        self.assertEqual({record['art'] for record in stalls}, {'python'})
+        self.assertEqual({record['kind'] for record in stalls}, {'python'})
         self.assertTrue(all('block_main_thread' in record['frames'] for record in stalls), stalls)
         self.assertFalse([record for record in self.records if record['event'] == 'gil_wait'])
 
@@ -45,7 +45,7 @@ class StallKindTests(unittest.TestCase):
         self.watch.watch_late_at = time.monotonic()
         self.watch.beat()
         stalls = [record for record in self.records if record['event'] == 'ui_stall']
-        self.assertEqual([record['art'] for record in stalls], ['gil'])
+        self.assertEqual([record['kind'] for record in stalls], ['gil'])
 
     def test_gui_can_recover_before_the_watchdog_records_its_late_wake(self):
         self.watch.stop()
@@ -54,7 +54,7 @@ class StallKindTests(unittest.TestCase):
         self.watch.watch_expected_at = now - .15
         self.watch.beat()
         stalls = [record for record in self.records if record['event'] == 'ui_stall']
-        self.assertEqual([record['art'] for record in stalls], ['gil'])
+        self.assertEqual([record['kind'] for record in stalls], ['gil'])
 
     def test_watcher_wakes_shortly_after_the_limit(self):
         woke = []

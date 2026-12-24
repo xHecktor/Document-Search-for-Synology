@@ -265,9 +265,9 @@ def from_report(rows, base=None):
         key = (row.get("field"), row.get("operator"))
         if key not in table or not row.get("selected", True):
             continue
-        if row.get("status") == "Bestätigt":
+        if row.get("status") == ROW_CONFIRMED:
             table[key] = CONFIRMED
-        elif row.get("status") == "Widersprüchlich" and table[key] != REFUTED:
+        elif row.get("status") == CONTRADICTORY and table[key] != REFUTED:
             table[key] = SUSPICIOUS
     return table
 
@@ -303,7 +303,7 @@ def load_local(path, key, package_version=None):
     entry["table"] = {**STATUS, **table}
     entry["stale"] = bool(
         package_version
-        and package_version != "unbekannt"
+        and package_version not in ("unknown", "unbekannt")
         and entry.get("package_version") != package_version
     )
     return entry

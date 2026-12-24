@@ -33,7 +33,7 @@ def open_network_shares(window,*,account_id=None,server=None):
 class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
     from .latency import measured_open
 
-    @measured_open('netzwerkfreigaben')
+    @measured_open('network_shares')
     def __init__(self,settings,*,prefix="",backend=None,return_to_mapping=False,account_id=None,server=None):
         super().__init__(settings);self.settings=settings;self.config=settings.config;self.backend=backend or WindowsShares()
         self.account_id=account_id;self.initial_server=server
@@ -57,7 +57,7 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
         QVBoxLayout(self)
         self.start_contents(self._build_contents(settings,prefix=prefix,backend=backend,return_to_mapping=return_to_mapping))
 
-    _content_fields=frozenset(['_private_address', 'account_choice', 'autostart', 'autostart_box', 'autostart_note', 'zuordnen', 'address', 'address_note', 'app_row', 'app_state', 'change_button', 'connect_button', 'disconnect_button', 'folder_title', 'letter', 'membership', 'nas_state', 'notice', 'private_action', 'probe_timer', 'retry', 'route', 'split', 'status', 'tree', 'use_app', 'windows_loading', 'windows_progress'])
+    _content_fields=frozenset(['_private_address', 'account_choice', 'autostart', 'autostart_box', 'autostart_note', 'assign_link', 'address', 'address_note', 'app_row', 'app_state', 'change_button', 'connect_button', 'disconnect_button', 'folder_title', 'letter', 'membership', 'nas_state', 'notice', 'private_action', 'probe_timer', 'retry', 'route', 'split', 'status', 'tree', 'use_app', 'windows_loading', 'windows_progress'])
 
     def _build_contents(self,settings,*,prefix="",backend=None,return_to_mapping=False):
         outer = self.layout()
@@ -170,10 +170,10 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
         yield
         state.add(self.app_state)
         from .kit import Link
-        self.zuordnen = Link(NetworkSharesTexts.tr("Map as storage location …"))
-        self.zuordnen.clicked.connect(self.assign_mapping)
-        self.zuordnen.hide()
-        state.add(self.zuordnen)
+        self.assign_link = Link(NetworkSharesTexts.tr("Map as storage location …"))
+        self.assign_link.clicked.connect(self.assign_mapping)
+        self.assign_link.hide()
+        state.add(self.assign_link)
         column.addStretch()
         self.private_action = Button()
         yield
@@ -428,7 +428,7 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
         self.disconnect_button.setText(NetworkSharesTexts.tr("Remove %1 …").replace('%1',row.local) if row and row.local else NetworkSharesTexts.tr("Remove …"));self.disconnect_button.setEnabled(bool(row) and ready)
         # Disconnecting also for another account (after a question); connecting only through an own name.
         if foreign:row=None
-        self.zuordnen.setVisible(bool(self.prefix()) and self.effective_mapping() is None and not self.return_to_mapping)
+        self.assign_link.setVisible(bool(self.prefix()) and self.effective_mapping() is None and not self.return_to_mapping)
         # "Change address …" only after connecting this connection has failed.
         failed=bool(row and not row.connected and autoconnect.unreachable(row.remote,row.local))
         self.change_button.setVisible(failed);self.change_button.setEnabled(failed and ready)
@@ -711,7 +711,7 @@ class NetworkSharesDialog(ShareStateMixin,DeferredContents,QDialog):
                                                username=username,password=self.account_password(),alternatives=alternatives,bound=bound)
             except SearchError as error:
                 # Remember a failed attempt to connect with its time and reason.
-                autoconnect.record_failure(old.remote if old else remote,old.local if old else letter,error,source='knopf')
+                autoconnect.record_failure(old.remote if old else remote,old.local if old else letter,error,source='button')
                 if old and old.connected:
                     try:self.backend.connect(old.remote,old.local,owner=owner)
                     except SearchError:pass

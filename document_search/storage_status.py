@@ -116,14 +116,14 @@ def storage_diagnosis(hit,path,*,mapping_configured=False):
     # file metadata does not prove the synchronization mode of the folder.
     mode='on_demand' if native_kind in {'online','cloud_local','pinned'} else 'unknown'
     proven=bool(status and semantic=='synology_pinned')
-    return dict(source=hit.source,quelle=hit.source,path_type=path.availability.value if path else 'nas_only' if semantic=='nas_only' else 'unknown',
+    return dict(source=hit.source,path_type=path.availability.value if path else 'nas_only' if semantic=='nas_only' else 'unknown',
         drive_mapping=bool(getattr(path,'drive_mapping',False) or mapping_configured),file_attributes=flags,
-        local_content=bool(path and path.content_available),lokaler_weg_verifiziert=bool(path and path.content_available and path.availability!=Availability.CACHED),
+        local_content=bool(path and path.content_available),local_route_verified=bool(path and path.content_available and path.availability!=Availability.CACHED),
         online_placeholder=bool(path and path.availability==Availability.ONLINE),
-        synchronisationsmodus=mode,nachweis_methode='windows_native' if native else 'route_metadata',
-        synchronisationsnachweis='native_cf_syncroot' if mode=='on_demand' else ('native_regular_directory' if flags is not None and flags & 0x10 else 'native_regular_file') if native_kind=='local' else 'unbestimmt',
-        cloud_syncroot_verifiziert=native.syncroot_ok if native else None,api_lesbar=api_readable(hit),smb_verifiziert=bool(path and path.smb_verified),
-        app_cache_gueltig=bool(path and path.availability==Availability.CACHED),
+        sync_mode=mode,evidence_method='windows_native' if native else 'route_metadata',
+        sync_evidence='native_cf_syncroot' if mode=='on_demand' else ('native_regular_directory' if flags is not None and flags & 0x10 else 'native_regular_file') if native_kind=='local' else 'undetermined',
+        cloud_syncroot_verified=native.syncroot_ok if native else None,api_readable=api_readable(hit),smb_verified=bool(path and path.smb_verified),
+        app_cache_valid=bool(path and path.availability==Availability.CACHED),
         pinned_flag=pin,unpinned_flag=unpin,pin_flags=dict(pinned=pin,unpinned=unpin),pin_strategy=getattr(path,'pin_strategy','unverified'),
         pin_proven=proven,status_id=status.icon if status else None,asset_id=status.icon if status else None,
         status_text=status.text if status else UNKNOWN.text,semantic_state=semantic,reason=reason,

@@ -34,7 +34,7 @@ def drive_root(text):
 class MappingDialog(DeferredContents,QDialog):
     from .latency import measured_open
 
-    @measured_open('speicherort')
+    @measured_open('storage_location')
     def __init__(self,settings,prefix="",root="",kind="Lokal"):
         super().__init__(settings)
         self.settings = settings

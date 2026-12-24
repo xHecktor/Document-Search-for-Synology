@@ -72,11 +72,11 @@ class OperatorStatusTests(unittest.TestCase):
     def test_report_rows_update_status_without_downgrading(self):
         table = status.from_report(
             [
-                dict(field="SYNOMDTitle", operator="not", status="Bestätigt"),
-                dict(field="SYNOMDExtension", operator="exact", status="Nicht überprüfbar"),
-                dict(field="SYNOMDAuthors", operator="contains", status="Widersprüchlich"),
-                dict(field="unknown", operator="x", status="Bestätigt"),
-                dict(field="SYNOMDAperture", operator="exact", status="Widersprüchlich"),
+                dict(field="SYNOMDTitle", operator="not", status="confirmed"),
+                dict(field="SYNOMDExtension", operator="exact", status="not_verifiable"),
+                dict(field="SYNOMDAuthors", operator="contains", status="contradicted"),
+                dict(field="unknown", operator="x", status="confirmed"),
+                dict(field="SYNOMDAperture", operator="exact", status="contradicted"),
             ]
         )
         self.assertEqual(table[("SYNOMDAperture", "exact")], status.REFUTED)
