@@ -148,12 +148,17 @@ SESSION_STATES = {
 }
 # Origin text of a copied OCR model in inventories without the key ``copied``.
 LEGACY_COPIED_MODEL = 'Aus System kopiert'
+# Messages of earlier releases without a key: download progress, words of messages that point to the log,
+# OCR result of a file with certificate encryption.
+LEGACY_DOWNLOAD_PROGRESS = r'([0-9.]+) MB von ([0-9.]+) MB'
+LEGACY_LOGGED_WORDS = ('Signatur', 'Setup', 'Download', 'Ghostscript –')
+LEGACY_CERTIFICATE = 'Zertifikatsverschlüsselung'
 # Message of a skipped OCR result without a reason key.
 LEGACY_SEARCHABLE = 'Übersprungen: bereits durchsuchbar'
 # Windows credentials of the first versions: name part and the kinds in the user name.
 CREDENTIAL_PREFIX = 'synology-document-search-labor'
 CREDENTIAL_DEVICE = '|geraet'
-CREDENTIAL_PASSWORD = '|passwort'
+CREDENTIAL_SIGN_IN = '|passwort'
 # Folders in the home folder until 0.35 and their folder in the data folder; one name had a typing error.
 HOME_FOLDERS = (('SDS-Labor', 'Labor'), ('SDS-Abnahme', 'Abnahme'), ('SDS-Abahme', 'Abnahme'))
 

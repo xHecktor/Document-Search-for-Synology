@@ -1,6 +1,7 @@
 """Texts and states of the program and dictionary rows, shared by the component table and its details."""
 from PySide6.QtCore import QObject
 
+from ..config.legacy_names import LEGACY_DOWNLOAD_PROGRESS, LEGACY_LOGGED_WORDS
 from ..formatting import number
 from ..tool_messages import SEPARATOR, message_key
 
@@ -122,7 +123,7 @@ def download_fraction(status):
     if message_key(status) == 'download_progress':
         values = status.split(SEPARATOR)[1:3]
     else:
-        match = re.search(r'([0-9.]+) MB von ([0-9.]+) MB', status)
+        match = re.search(LEGACY_DOWNLOAD_PROGRESS, status)
         values = match.groups() if match else ()
     try:
         done, total = (float(value) for value in values)
@@ -146,4 +147,4 @@ def log_worthy(message):
     key = message_key(message)
     if key:
         return key in _LOGGED_MESSAGES
-    return any(word in message for word in ('Signatur', 'Setup', 'Download', 'Ghostscript –'))
+    return any(word in message for word in LEGACY_LOGGED_WORDS)

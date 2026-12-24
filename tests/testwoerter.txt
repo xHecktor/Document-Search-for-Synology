@@ -340,6 +340,7 @@ anlegen
 anleitung
 anleitungen
 anmeldedaten
+anmeldefehler
 anmeldeinformation
 anmeldeinformationsspeicher
 anmelden
@@ -2297,6 +2298,7 @@ frauen
 frei
 freien
 freier
+freigabe
 freigaben
 freigabename
 freigabenliste
@@ -2458,6 +2460,7 @@ geladene
 geladenen
 geladener
 gelaufene
+gelb
 gelbe
 geld
 gelder
@@ -2739,6 +2742,7 @@ grüsse
 grüße
 gswin
 guards
+gueltig
 guess
 guessed
 guidance
@@ -3629,6 +3633,7 @@ logik
 lohn
 lohnsteuerbescheinigng
 lohnsteuerbescheinigung
+lokal
 lokale
 lokalem
 lokalen
@@ -3638,6 +3643,7 @@ longer
 looks
 loops
 loslassen
+loss
 lossily
 lost
 lowercase
@@ -4416,6 +4422,7 @@ owning
 owns
 paare
 paars
+packaged
 packaging
 packs
 paged
@@ -4653,6 +4660,7 @@ progressive
 progresspreference
 projects
 projekte
+projektion
 promise
 proprietäre
 protects
@@ -5732,6 +5740,8 @@ symbolische
 symlinks
 synchronen
 synchrones
+synchronisationsmodus
+synchronisationsnachweis
 synchronisierung
 synchronous
 synchronously
@@ -6144,6 +6154,7 @@ unbekanntwort
 unbekanntworts
 unberührt
 unbeschränktes
+unbestimmt
 unbestätigt
 uncertainty
 uncheck
@@ -6329,6 +6340,7 @@ verb
 verbinden
 verbindet
 verbindungsfall
+verbindungsfehler
 verbindungsklasse
 verbindungspunkt
 verbindungsstatus
@@ -6365,6 +6377,7 @@ verglichen
 vergrößern
 verhaeltnis
 verhindert
+verifiable
 verifiziert
 verifizierte
 verkauft
@@ -6557,6 +6570,7 @@ vorgesehenen
 vorgewählt
 vorgewärmt
 vorgängen
+vorhanden
 vorhandene
 vorhandenen
 vorherige
@@ -6718,6 +6732,7 @@ whose
 wichtig
 widerlegt
 widerrufen
+widerspr
 widersprechen
 widerspricht
 widerspruch
@@ -6775,6 +6790,7 @@ wordlist
 wordmenu
 workflow
 workflows
+working
 workingsetsize
 works
 wortanfang
@@ -6990,6 +7006,7 @@ zulässige
 zum
 zunächst
 zuordenbar
+zuordnen
 zuordnung
 zur
 zurueckgestellt
