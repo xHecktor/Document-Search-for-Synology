@@ -213,7 +213,7 @@ class NacharbeitTests(unittest.TestCase):
         dialog.resize(1200,800);dialog.show();self.settle()
         data=window_metrics(dialog)
         self.assertGreater(data['oberer_leerraum'],24)
-        with self.assertRaisesRegex(AssertionError,'Leerraum'):assert_window_metrics(dialog,data)
+        with self.assertRaisesRegex(AssertionError,'empty space'):assert_window_metrics(dialog,data)
 
     def test_collapsed_splitter_content_is_excluded_but_expanded_labels_are_checked(self):
         from PySide6.QtWidgets import QLabel, QSizePolicy
