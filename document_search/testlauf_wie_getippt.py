@@ -153,17 +153,16 @@ def settle(session, before, pages, new=None, *, menu_status=''):
 
     def search_status():
         progress = flow.search_progress
-        return ('Die gestellte Suche endet nicht. '
-                f'Neue Seiten={len(staged.pages) - pages}, passende Seite={page_matches()}, '
-                f'Suche läuft={flow.search_running()}, lädt={progress.loading}, '
-                f'Nachladen={progress.prefetch_pending}, Zählung={progress.count_state}'
+        return (f'The staged search does not end. New pages={len(staged.pages) - pages}, matching page='
+                f'{page_matches()}, search running={flow.search_running()}, loading={progress.loading}, loading more='
+                f'{progress.prefetch_pending}, count={progress.count_state}'
                 + (f'. {menu_status}' if menu_status else ''))
 
     _wait_for_completion(lambda: page_matches() and not flow.search_running(), message=search_status)
     wait_ms(100)
     log = related.typed_probe_log()
     if related.typed_probe_runs() > before:
-        _wait_for_completion(lambda: log[-1]['ergebnis'] is not None, message='Die Proben enden nicht.')
+        _wait_for_completion(lambda: log[-1]['ergebnis'] is not None, message='The probes do not end.')
         wait_ms(50)
         return log[-1]
     return None
@@ -189,7 +188,7 @@ def click_action(menu, key):
 
     action = next((item for item in menu.actions() if item.data() == key), None)
     if action is None:
-        raise AssertionError(f'„{key}“ fehlt im Menü: {menu_view(menu)}')
+        raise AssertionError(f'“{key}” is missing in the menu: {menu_view(menu)}')
     QTest.mouseClick(menu, Qt.MouseButton.LeftButton, pos=menu.actionGeometry(action).center())
     QApplication.processEvents()
 
@@ -252,19 +251,18 @@ def uncheck_also(session, word, typed):
         at_close = checked()
 
     def menu_status():
-        return (f'Häkchen vor Klick={before_click}, nach Klick={after_click}, '
-                f'beim Schließen={at_close}')
+        return (f'Checkmark before the click={before_click}, after the click={after_click}, on closing={at_close}')
 
     menu.aboutToHide.connect(record_close)
     try:
         try:
             for attempt in range(3):
                 last.clear()
-                _wait_for_completion(steady, message=f'Der Eintrag „{typed}“ liegt nicht ruhig im Menü.')
+                _wait_for_completion(steady, message=f'The entry “{typed}” does not stay in place in the menu.')
                 before_click.append(checked())
                 if before_click[-1] is False:
                     if not after_click:
-                        raise AssertionError(f'„{typed}“ mitsuchen ist schon vor dem ersten Klick abgewählt.')
+                        raise AssertionError(f'Also searching for “{typed}” is already cleared before the first click.')
                     break
                 click_entry(menu, key)
                 after_click.append(checked())
@@ -273,13 +271,13 @@ def uncheck_also(session, word, typed):
                     break
                 except AssertionError:
                     if attempt == 2:
-                        raise AssertionError(f'„{typed}“ mitsuchen lässt sich nicht abwählen.') from None
+                        raise AssertionError(f'Also searching for “{typed}” cannot be cleared.') from None
         finally:
             close_menu(menu)
     except AssertionError as error:
         raise AssertionError(f'{error} {menu_status()}') from error
     if at_close is not False:
-        raise AssertionError(f'„{typed}“ mitsuchen ist beim Schließen nicht abgewählt. {menu_status()}')
+        raise AssertionError(f'Also searching for “{typed}” is not cleared on closing. {menu_status()}')
     folded = typed.casefold()
     return settle(session, before, pages, new=lambda text: folded not in text.casefold(), menu_status=menu_status())
 
@@ -325,12 +323,12 @@ def offer_step(runner, step):
         if case == 'text_geaendert':
             pages, before = len(staged.pages), related.typed_probe_runs()
             QTest.keyClick(field, Qt.Key.Key_Return)
-            _wait_for_completion(lambda: staged.probes, message='Die Proben starten nicht.')
+            _wait_for_completion(lambda: staged.probes, message='The probes do not start.')
             field.setCursorPosition(len(field.text()))
             type_slowly(field, step['waehrenddessen_tippen'])
             _wait_for_completion(
                 lambda: len(staged.pages) > pages and related.typed_probe_runs() > before
-                and related.typed_probe_log()[-1]['ergebnis'] is not None, message='Die Proben enden nicht.')
+                and related.typed_probe_log()[-1]['ergebnis'] is not None, message='The probes do not end.')
             wait_ms(100)
             entry = related.typed_probe_log()[-1]
         else:
@@ -343,20 +341,20 @@ def offer_step(runner, step):
         values['angebote'] = offers
         if case in ('angebot', 'klick', 'ohne_treffer', 'trefferfilter_vorrang', 'kein_neues_proben') and not without_probes:
             if not offers:
-                problems.append(f'Kein Angebot: {values}')
+                problems.append(f'No offer: {values}')
         if 'proben' in step and values['proben'] != step['proben']:
-            problems.append(f'{values["proben"]} Proben statt {step["proben"]}')
+            problems.append(f'{values["proben"]} probes instead of {step["proben"]}')
         if step.get('proben_size') and values['proben_size'] not in ([], [step['proben_size']]):
-            problems.append(f'Proben mit size {values["proben_size"]} statt {step["proben_size"]}')
+            problems.append(f'Probes with size {values["proben_size"]} instead of {step["proben_size"]}')
         if step.get('eigene_query_id') and not values['eigene_query_id']:
-            problems.append(f'Proben ohne eigene query_id: {values["query_ids"]} (normal {normal_ids})')
+            problems.append(f'Probes without their own query_id: {values["query_ids"]} (normal {normal_ids})')
         if step.get('start_nach_erster_seite') and staged.probes:
             first_page = min(page['ende'] for page in staged.pages if page['offset'] == 0)
             values['start_nach_erster_seite_ms'] = round((min(probe['beginn'] for probe in staged.probes) - first_page) * 1000, 1)
             if values['start_nach_erster_seite_ms'] < 0:
-                problems.append(f'Proben vor der ersten Seite: {values["start_nach_erster_seite_ms"]} ms')
+                problems.append(f'Probes before the first page: {values["start_nach_erster_seite_ms"]} ms')
         if step.get('angebot') is False and offers:
-            problems.append(f'Angebot, obwohl keins erwartet: {offers}')
+            problems.append(f'Offer although none was expected: {offers}')
         if case == 'angebot':
             offer = related.typed_offer('rechung')
             sentence = offer['sentence'] if offer else ''
@@ -366,15 +364,16 @@ def offer_step(runner, step):
                           gepunktet=field.changed_marks(), band=visible_texts(window, sentence),
                           meinten_sie=related.unclear_words(text), hinweis=window.meant_notice.texts())
             if step.get('zeile_art') and (item is None or item[1] != step['zeile_art'] or item[2] != '+1'):
-                problems.append(f'Zeile: „Rechnung“ nicht {step["zeile_art"]} mit „+1“: {values["zeile"]}')
+                problems.append(f'Line: “Rechnung” not {step["zeile_art"]} with “+1”: {values["zeile"]}')
             if step.get('zeile_tooltip') and values['zeile_tooltip'] != sentence:
                 problems.append(f'Tooltip {values["zeile_tooltip"]!r}')
             if step.get('feld_unveraendert') and (values['wellig'] or [(a, b, t) for a, b, t in values['gepunktet']] != [(8, 16, 'rechung')]):
-                problems.append(f'Feld nicht unverändert gepunktet: {values["wellig"]}, {values["gepunktet"]}')
+                problems.append(f'The field is not unchanged with a dotted underline: {values["wellig"]}, '
+                                f'{values["gepunktet"]}')
             if step.get('kein_band') and (values['band'] or values['hinweis']['ueber_liste'] or values['hinweis']['leer']):
-                problems.append(f'Band oder Hinweis über der Liste: {values["band"]}, {values["hinweis"]}')
+                problems.append(f'Banner or hint above the list: {values["band"]}, {values["hinweis"]}')
             if step.get('nicht_in_meinten_sie') and values['meinten_sie']:
-                problems.append(f'Wort zählt als unklar für „Meinten Sie“: {values["meinten_sie"]}')
+                problems.append(f'The word counts as unclear for “Did you mean”: {values["meinten_sie"]}')
             if step.get('bild'):
                 _picture(runner, bar.word_line, 'wie-getippt-zeile')
             menu, opened = open_menu(bar, 'Rechnung')
@@ -382,16 +381,16 @@ def offer_step(runner, step):
             values.update(menue=rows, menue_oeffnen_ms=opened, menue_unterueberschriften=menu_captions(menu))
             if step.get('menue_satz') and (not values['menue_unterueberschriften']
                                            or values['menue_unterueberschriften'][0] != sentence):
-                problems.append(f'Satz nicht zuerst im Menü: {values["menue_unterueberschriften"]}')
+                problems.append(f'The sentence is not first in the menu: {values["menue_unterueberschriften"]}')
             for word, note in (step.get('menue_notizen') or {}).items():
                 choice = next((a for a in menu.actions() if a.data() == 'meant:' + word), None)
                 if choice is None or not choice.text().partition("\t")[2]:
-                    problems.append(f'„{word}“ ohne Notiz „{note}“: {rows}')
+                    problems.append(f'“{word}” without the note “{note}”: {rows}')
             wanted = step.get('menue_aktion')
             if wanted:
                 typed_row = next((index for index, row in enumerate(rows) if row.startswith('rechung\t')), None)
                 if typed_row is None or typed_row + 1 >= len(rows) or not any(a.data() == "use_as_typed" for a in menu.actions()):
-                    problems.append(f'„{wanted}“ nicht direkt unter „wie getippt“: {rows}')
+                    problems.append(f'“{wanted}” is not directly below “as typed”: {rows}')
             if step.get('bild'):
                 _picture(runner, menu, 'wie-getippt-menue')
             close_menu(menu)
@@ -405,15 +404,15 @@ def offer_step(runner, step):
                           neu_gesucht=staged.pages[-1]['suchtext'], angebot_danach=bool(related.typed_offers()),
                           proben_danach=after['ergebnis'] if after else None)
             if field.text() != step['erwartet_feld']:
-                problems.append(f'Feld {field.text()!r} statt {step["erwartet_feld"]!r}')
+                problems.append(f'Field {field.text()!r} instead of {step["erwartet_feld"]!r}')
             if values['markierung'] != step.get('markierung', False):
-                problems.append(f'Markierung nach dem Klick: {field.marks()}, {field.changed_marks()}')
+                problems.append(f'Marking after the click: {field.marks()}, {field.changed_marks()}')
             if step['eigenes_wort'].casefold() not in flow.runtime.related.own_words:
-                problems.append(f'„{step["eigenes_wort"]}“ nicht in den eigenen Wörtern: {values["eigene_woerter"]}')
+                problems.append(f'“{step["eigenes_wort"]}” is not in the user\'s own words: {values["eigene_woerter"]}')
             if step.get('neu_gesucht') and len(staged.pages) <= pages:
-                problems.append('Klick sucht nicht neu')
+                problems.append('The click does not search again')
             if values['angebot_danach'] != step.get('angebot_danach', False):
-                problems.append(f'Angebot nach dem Klick: {related.typed_offers()}')
+                problems.append(f'Offer after the click: {related.typed_offers()}')
             if step.get('erneut_tippen'):
                 field.clear()
                 type_slowly(field, step['erneut_tippen'])
@@ -423,9 +422,9 @@ def offer_step(runner, step):
                 again = step['erneut_tippen'].strip()
                 values.update(erneut_feld=field.text(), erneut_wellig=[field.text()[a:b] for a, b in field.marks()])
                 if (field.text().strip() != again) != step.get('erneut_ersetzt', False):
-                    problems.append(f'Erneut getippt: {field.text()!r}')
+                    problems.append(f'Typed again: {field.text()!r}')
                 if bool(values['erneut_wellig']) != step.get('erneut_wellig', False):
-                    problems.append(f'Erneut getippt wellig: {values["erneut_wellig"]}')
+                    problems.append(f'Wavy underline after typing again: {values["erneut_wellig"]}')
         elif case in ('ohne_treffer', 'trefferfilter_vorrang'):
             entry = uncheck_also(session, 'Rechnung', 'rechung') if step.get('mitsuchen_aus') else entry
             values.update(zweite_suche=staged.pages[-1]['suchtext'], ergebnis_zweite=entry['ergebnis'] if entry else None,
@@ -440,9 +439,9 @@ def offer_step(runner, step):
                 values.update(hinweis=texts, leermeldung=window.empty_notice.text(),
                               leer_grund=window.empty_notice.property("emptyReason"))
                 if texts['leer'] or texts['ueber_liste']:
-                    problems.append(f'Trefferfilter haben Vorrang, kein Folgeangebot: {texts}')
+                    problems.append(f'Result filters take precedence, no follow-up offer: {texts}')
                 if values['leer_grund'] != 'filtered' or not values['leermeldung']:
-                    problems.append(f'Meldung der Trefferfilter fehlt: {values["leermeldung"]!r}')
+                    problems.append(f'The message of the result filters is missing: {values["leermeldung"]!r}')
                 window.filters.restore(ResultFilters())
                 window.proxy.set_filters(ResultFilters())
                 return finish(values, problems, events)
@@ -454,14 +453,14 @@ def offer_step(runner, step):
                           satz=empty.question.text() if not empty.question.isHidden() else '',
                           zeile_ohne_treffer=line(bar))
             if values['treffer']:
-                problems.append(f'Nach „mitsuchen“ aus noch {values["treffer"]} Treffer')
+                problems.append(f'Still {values["treffer"]} results after switching “also search for” off')
             offer = related.typed_offer('rechung')
             if not offer or values['satz'] != offer['sentence'] or button is None:
-                problems.append(f'Leerer Bereich: {values["hinweis"]}')
+                problems.append(f'Empty area: {values["hinweis"]}')
             if step.get('knopf_hervorgehoben') and not values['knopf_hervorgehoben']:
-                problems.append('Knopf „Wie getippt nehmen“ nicht hervorgehoben')
+                problems.append('The button “Use as typed” is not highlighted')
             if not any(item[0] == 'Rechnung' and item[1] == 'typo' for item in values['zeile_ohne_treffer']):
-                problems.append(f'Markierung in der Zeile fehlt ohne Treffer: {values["zeile_ohne_treffer"]}')
+                problems.append(f'The marking in the line is missing without results: {values["zeile_ohne_treffer"]}')
             if step.get('bild'):
                 _picture(runner, window.results_container if hasattr(window, 'results_container') else window,
                          'wie-getippt-ohne-treffer')
@@ -472,24 +471,24 @@ def offer_step(runner, step):
                 values.update(feld_nach_klick=field.text(), eigene_woerter=sorted(flow.runtime.related.own_words),
                               hinweis_nach_klick=window.meant_notice.texts(), neu_gesucht=staged.pages[-1]['suchtext'])
                 if field.text().strip() != 'angebot rechung' or field.changed_marks() or field.marks():
-                    problems.append(f'Klick im leeren Bereich: Feld {field.text()!r}')
+                    problems.append(f'Click in the empty area: field {field.text()!r}')
                 if 'rechung' not in flow.runtime.related.own_words:
-                    problems.append('Klick im leeren Bereich: „rechung“ nicht in den eigenen Wörtern')
+                    problems.append('Click in the empty area: “rechung” is not in the user\'s own words')
                 if related.typed_offers() or values['hinweis_nach_klick']['leer']:
-                    problems.append(f'Folgeangebot nach dem Klick: {values["hinweis_nach_klick"]}')
+                    problems.append(f'Follow-up offer after the click: {values["hinweis_nach_klick"]}')
         elif case == 'probe_fehler':
             values.update(meldung=window.status.text() if window.status.isVisible() else '',
                           modal=QApplication.activeModalWidget() is not None, hinweis=window.meant_notice.texts())
             if values['ergebnis'] != 'probe_fehler':
-                problems.append(f'Grund im Protokoll {values["ergebnis"]!r} statt „probe_fehler“')
+                problems.append(f'Reason in the log {values["ergebnis"]!r} instead of “probe_fehler”')
             if step.get('meldung') is False and (values['modal'] or 'Probe' in values['meldung'] or values['hinweis']['leer']):
-                problems.append(f'Meldung zur Probe: {values}')
+                problems.append(f'Message about the probe: {values}')
         elif case == 'text_geaendert':
             values['verworfen'] = values['ergebnis'] == 'text_geaendert'
             if step.get('verworfen') and not values['verworfen']:
-                problems.append(f'Ergebnis nicht verworfen: {values["ergebnis"]}')
+                problems.append(f'The result was not discarded: {values["ergebnis"]}')
             if any(kind == 'typo' and text == 'Rechnung' for text, kind, _ in line(bar)):
-                problems.append(f'Markierung nach geändertem Text: {line(bar)}')
+                problems.append(f'Marking after the text was changed: {line(bar)}')
         elif case == 'kein_neues_proben':
             before = len(staged.probes)
             done = []
@@ -497,7 +496,7 @@ def offer_step(runner, step):
                 if action == 'blaettern':
                     if flow.search_progress.last_results is not None and flow.search_progress.last_results.page.next_offset is not None:
                         flow.resume_loading()
-                    _wait_for_completion(lambda: not flow.search_running(), message='Blättern endet nicht.')
+                    _wait_for_completion(lambda: not flow.search_running(), message='Paging does not end.')
                 elif action == 'sortieren':
                     window.table.sortByColumn(0, Qt.SortOrder.DescendingOrder)
                     wait_ms(100)
@@ -513,7 +512,7 @@ def offer_step(runner, step):
             values.update(danach=done, seiten=len(staged.pages), weitere_proben=len(staged.probes) - before,
                           angebot_bleibt=bool(related.typed_offers()))
             if values['weitere_proben'] != step.get('weitere_proben', 0):
-                problems.append(f'{values["weitere_proben"]} weitere Proben nach {done}')
+                problems.append(f'{values["weitere_proben"]} further probes after {done}')
         values['protokoll'] = [record.get('reason') for record in events.records
                                if record.get('event') == 'typed_probe' and record.get('state') == 'end']
         return finish(values, problems, events)
@@ -535,12 +534,12 @@ def protect_step(runner, step):
         window, field, related, bar, flow, staged = (session[key] for key in ('window', 'field', 'related', 'bar', 'flow', 'staged'))
         type_slowly(field, typed)
         _wait_for_completion(lambda: field.text().strip() == 'Rechnung',
-                             message=lambda: f'„{word}“ wird nicht ersetzt: {field.text()!r}')
+                             message=lambda: f'“{word}” is not replaced: {field.text()!r}')
         values = dict(weg=way, vorher=field.text())
         if way == 'angebot':
             search_with_enter(session)
             if not related.typed_offers():
-                raise AssertionError(f'Kein Angebot: {line(bar)}')
+                raise AssertionError(f'No offer: {line(bar)}')
             menu, _ = open_menu(bar, 'Rechnung')
             click_action(menu, 'use_as_typed')
             wait_ms(200)
@@ -554,7 +553,7 @@ def protect_step(runner, step):
                 click_entry(menu, 'own:' + word)
             close_menu(menu)
         values['nach_weg'] = field.text()
-        _wait_for_completion(lambda: not flow.search_running(), message='Suche endet nicht.')
+        _wait_for_completion(lambda: not flow.search_running(), message='The search does not end.')
         if step.get('neustart', True):
             # Restart: store of terms read again from disk, states of the search empty.
             flow.runtime.related = TermsStore(session['store_path'])
@@ -568,7 +567,7 @@ def protect_step(runner, step):
         type_slowly(field, typed)
         _wait_for_completion(
             lambda: related.word_result(word) is not None or word.casefold() in flow.runtime.related.own_words,
-            message=f'Prüfung von „{word}“ fehlt.')
+            message=f'The check of “{word}” is missing.')
         wait_ms(300)
         related.offer_replacements(final=True)
         wait_ms(100)
@@ -578,13 +577,13 @@ def protect_step(runner, step):
         replaced = field.text().strip() != word
         values['ersetzt'] = replaced
         if replaced != step['ersetzt']:
-            problems.append(f'Nach Neustart {"ersetzt" if replaced else "nicht ersetzt"}: {field.text()!r}')
+            problems.append(f'After a restart {"replaced" if replaced else "not replaced"}: {field.text()!r}')
         if 'wellig' in step and bool(values['wellig']) != step['wellig']:
-            problems.append(f'Wellenlinie nach Neustart: {values["wellig"]}')
+            problems.append(f'Wavy underline after a restart: {values["wellig"]}')
         if not step['ersetzt']:
             # Field, line and search request are the same: only the typed text.
             if values['zeile'] != [(word, 'plain', '')] or query.search_text != word:
-                problems.append(f'Zeile oder Suchanfrage weichen ab: {values["zeile"]}, {query.search_text!r}')
+                problems.append(f'The line or the search request differs: {values["zeile"]}, {query.search_text!r}')
         _picture(runner, bar, f'wie-getippt-schutz-{way}')
         return finish(values, problems, events)
 
@@ -653,7 +652,7 @@ def real_step(runner, step):
 
     def run(probes):
         related.typed_probes_enabled = probes
-        _wait(lambda: not flow.search_running(), 60, 'Suche aus dem Schritt davor läuft noch.')
+        _wait(lambda: not flow.search_running(), 60, 'The search from the previous step is still running.')
         field.clear()
         field.setText(fix)
         field.set_changed_marks([(0, len(fix), typed)])
@@ -662,15 +661,15 @@ def real_step(runner, step):
         started = perf_counter()
         flow.start_search()
         state = related.typed_state()
-        _wait(lambda: state.get('first_page_at') is not None, 60, 'Die erste Seite kommt nicht.')
+        _wait(lambda: state.get('first_page_at') is not None, 60, 'The first page does not arrive.')
         _wait(lambda: flow.search_progress.first_visible_page_at is not None or not flow.search_running(), 60,
-              'Die erste Seite erscheint nicht in der Liste.')
+              'The first page does not appear in the list.')
         page = flow.search_progress.first_search_request
         first = [(hit.account_id, hit.share_path, hit.name) for hit, _ in window.model.rows[:page['size']]]
         entry = None
         if probes:
             _wait(lambda: related.typed_probe_runs() > before and related.typed_probe_log()[-1]['ergebnis'] is not None,
-                  30, 'Die Proben enden nicht.')
+                  30, 'The probes do not end.')
             entry = related.typed_probe_log()[-1]
         values = dict(erste_seite=first, query_id=page['query_id'], suchtext=page['query'].search_text,
                       bis_erste_seite_ms=round((state['first_page_at'] - started) * 1000), eintrag=entry,
@@ -706,22 +705,22 @@ def real_step(runner, step):
                   platz_wartezeit_grenze_ms=PAGE_SLOT_WAIT_MS, zeile=with_probes['zeile'],
                   anfragen=sum(record.get('event') == 'search_request' for record in records))
     if with_probes['angebot'] != step['angebot']:
-        problems.append(f'Angebot {with_probes["angebot"]} statt {step["angebot"]} ({entry.get("ergebnis")})')
+        problems.append(f'Offer {with_probes["angebot"]} instead of {step["angebot"]} ({entry.get("ergebnis")})')
     if step.get('fehler_1600') is False and retries:
-        problems.append(f'Fehler 1600 im Lauf mit Proben: {len(retries)}')
+        problems.append(f'Error 1600 in the run with probes: {len(retries)}')
     if page_max > PAGE_SLOT_WAIT_MS:
-        problems.append(f'Seite des Nachladens wartet während der Proben {page_max} ms auf einen Platz '
-                        f'(höchstens {PAGE_SLOT_WAIT_MS} ms)')
+        problems.append(f'A page loaded later waits {page_max} ms for a slot during the probes (at most '
+                        f'{PAGE_SLOT_WAIT_MS} ms)')
     if any(probe['query_id'] == with_probes['query_id'] for probe in probes):
-        problems.append('Probe mit der query_id der normalen Suche')
+        problems.append('Probe with the query_id of the normal search')
     if step.get('angebot') and step.get('angebot_hoechstens_ms') and (offer_ms is None or offer_ms > step['angebot_hoechstens_ms']):
-        problems.append(f'Angebot {offer_ms} ms nach der ersten Seite')
+        problems.append(f'Offer {offer_ms} ms after the first page')
     if without is not None:
         values['ohne_proben'] = dict(query_id=without['query_id'], bis_erste_seite_ms=without['bis_erste_seite_ms'],
                                      treffer_erste_seite=len(without['erste_seite']))
         values['hauptsuche_gleich'] = sorted(without['erste_seite']) == sorted(with_probes['erste_seite'])
         if not values['hauptsuche_gleich']:
-            problems.append('Normale Suche liefert mit Proben andere Treffer als ohne')
+            problems.append('The normal search returns other results with probes than without')
     return finish(values, problems, events)
 
 
@@ -755,7 +754,7 @@ def operator_undo_step(runner, step):
             command = commands_by_name[label]
             action = next((item for item in field.operator_actions() if item.data() == command), None)
             if action is None or not action.isEnabled():
-                problems.append(f'Befehl „{label}“ fehlt oder ist aus')
+                problems.append(f'The command “{label}” is missing or off')
                 continue
             action.trigger()
             wait_ms(50)
@@ -769,13 +768,13 @@ def operator_undo_step(runner, step):
             entry = dict(befehl=label, danach=after, auswahl=selected, strg_z=undone, strg_y=redone)
             commands.append(entry)
             if after == text:
-                problems.append(f'„{label}“ ändert den Text nicht')
+                problems.append(f'“{label}” does not change the text')
             if label == 'Alternative hinzufügen (OR)' and selected != term:
-                problems.append(f'„{label}“: Platzhalter nicht ausgewählt ({selected!r})')
+                problems.append(f'“{label}”: placeholder not selected ({selected!r})')
             if step.get('strg_z_ein_schritt', True) and undone != text:
-                problems.append(f'„{label}“: Strg+Z ergibt {undone!r} statt {text!r}')
+                problems.append(f'“{label}”: Ctrl+Z gives {undone!r} instead of {text!r}')
             if step.get('strg_y', True) and redone != after:
-                problems.append(f'„{label}“: Strg+Y ergibt {redone!r} statt {after!r}')
+                problems.append(f'“{label}”: Ctrl+Y gives {redone!r} instead of {after!r}')
         field.setText('')
         values = dict(text=text, wort=word, befehle=commands)
         return finish(values, problems, events)
