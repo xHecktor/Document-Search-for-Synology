@@ -1386,284 +1386,283 @@ waiting times 2, 5 and 10 s are checked by the module test (`tests/test_service.
 Small fixes (plan 0620, `document_search/testlauf_44_k.py`, generated
 responses, without parameters; the steps restore the service, list and sorting afterwards):
 
-- `k_abbruch_leer` (K1): Suche über den Suchknopf starten, die erste Seite
-  bleibt aus, zweiter Klick auf den Knopf („Abbrechen“). Der leere Bereich
-  zeigt „Suche abgebrochen“ und den Hinweis auf erneutes Suchen, nie „Keine
-  Treffer“. Bericht `abbruch_leer`: `titel`, `text`, `leerer_bereich`,
+- `k_abbruch_leer` (K1): start a search with the search button; the first page
+  does not arrive; second click on the button (“Cancel”). The empty area
+  shows “Search canceled” and the hint about searching again, never “No
+  results”. Report `abbruch_leer`: `titel`, `text`, `leerer_bereich`,
   `treffer`, `knopf`, `dauer_ms`.
-- `k_dritter_klick` (K2): drei Klicks auf den Kopf „Dateiname“ mit einem
-  Treffer aus „Schreibweisen im Dateinamen“. Erwartet: aufsteigend,
-  absteigend, dann Relevanz (`spalte` -1) mit dem Abschnitt Schreibweisen und
-  „Relevanz“ im Menü Ansicht › Sortieren nach. Bericht `dritter_klick` je
-  Klick: `spalte`, `absteigend`, `abschnitt_schreibweisen`, `menue`.
-- `k_hinweis_zuordnung` (K3): Pfadprüfung für `/photo/…` ohne Zuordnung;
-  der Hinweis nennt die Freigabe „photo“ und Einstellungen › Speicherorte,
-  nicht Synology Drive. Bericht `hinweis_zuordnung` (Text).
-- `k_leerer_abschnitt` (K4): Suche mit einem eigenen Treffer und Drive ohne
-  Treffer (Zustand „vollständig“), Abschnitte an. Erwartet nur der Abschnitt
-  „Deine Dateien“. Ohne Zeilen entfällt ein Abschnitt nur bei abgeschlossenem
-  Zustand („vollständig“, „noch nicht angefragt“, leer, Photos „Keine passenden
-  Fotos …“); Fehler- und Zwischenzustände behalten den Kopf
-  (`results_model.section_visible`). Bericht `leerer_abschnitt`: `abschnitte`, `drive_zustand`,
+- `k_dritter_klick` (K2): three clicks on the header “Filename” with one
+  result from “Spellings in filenames”. Expected: ascending,
+  descending, then relevance (`spalte` -1) with the spellings section and
+  “Relevance” in the menu View › Sort by. Report `dritter_klick` per
+  click: `spalte`, `absteigend`, `abschnitt_schreibweisen`, `menue`.
+- `k_hinweis_zuordnung` (K3): path check for `/photo/…` without a mapping;
+  the hint names the share “photo” and Settings › Storage locations,
+  not Synology Drive. Report `hinweis_zuordnung` (text).
+- `k_leerer_abschnitt` (K4): search with one own result and Drive without
+  results (state “complete”), sections on. Only the section
+  “Your files” is expected. A section without rows is dropped only in a finished
+  state (“complete”, “not requested”, empty, Photos “No matching
+  photos …”); error and intermediate states keep the header
+  (`results_model.section_visible`). Report `leerer_abschnitt`: `abschnitte`, `drive_zustand`,
   `drive_treffer`, `dauer_ms`.
 
-Auftrag 44 B (Plan 0610, `document_search/testlauf_44_b.py`): Fenster „Ähnliche
-Begriffe verwalten“ nach Entwurf 0510b. Beide Schritte öffnen das Fenster über
-denselben Weg wie das Menü am Wort, mit eigenem Begriffsspeicher im
-Testlauf-Ordner (keine Spuren in den gemerkten Begriffen), und stellen
-Wörterbuch, Speicher und Fenster danach wieder her.
+Plan 0610 (`document_search/testlauf_44_b.py`): window “Manage similar
+terms”. Both steps open the window the same way as the menu at the word
+does, with their own term store in the test run folder (no traces in the
+remembered terms), and restore the dictionary, the store and the window
+afterwards.
 
-- `b_begriffe_gruppen` (synthetisch): erzeugtes Wörterbuch mit dem Beispiel
-  aus dem Entwurf („Spülmaschine“, erfundene englische und spanische Wörter).
-  Erwartet die Gruppen „Eigene Begriffe“, „Wortformen“, „Geschirrspüler,
-  Geschirrspülmaschine, Abwaschmaschine“, „Spüle, Spülbecken“, „Übersetzung
-  (Englisch) · Haushalt“, „Übersetzung (Englisch), ohne Bedeutungsangabe“ in
-  dieser Folge (Entscheidung 09.12.), jeden Begriff nur einmal;
-  „washer“ (ohne Bedeutungsangabe) nicht angehakt und „in Reserve“; Filter
-  „Sprache“ mit Deutsch (2) und Englisch (2), die Zeilen tragen die gewählte
-  Sprache; Rechtsklick „Nach oben“ ist für den ersten Begriff einer Gruppe
-  gesperrt und verschiebt sonst nur innerhalb der Gruppe; der Planer folgt
-  derselben Folge. Bericht `begriffe_gruppen`: `gruppen`, `zustand`,
+- `b_begriffe_gruppen` (synthetic): generated dictionary with the example
+  “Spülmaschine” (invented English and Spanish words).
+  Expects the groups “Own terms”, “Word forms”, “Geschirrspüler,
+  Geschirrspülmaschine, Abwaschmaschine”, “Spüle, Spülbecken”, “Translation
+  (English) · Haushalt”, “Translation (English), without meaning information” in
+  this order, each term only once;
+  “washer” (without meaning information) unchecked and “in reserve”; filter
+  “Language” with German (2) and English (2), the rows show the chosen
+  language; right-click “Move up” is disabled for the first term of a group
+  and otherwise moves only within the group; the planner follows
+  the same order. Report `begriffe_gruppen`: `gruppen`, `zustand`,
   `quellen`, `sprachen`, `erste_nach_oben`, `verschoben`, `nach_verschieben`,
-  `planer` (verglichen mit der Folge in der Tabelle), `ohne_wort` (Reiter mit
-  Zahl, Hinweis „Links ein Suchwort wählen“ statt der Tabelle, kein Knopf
-  zum Zurücksetzen), `aufbau` (Spaltenbreiten,
-  Breite „Zustand“, Umschalter, Höhe der Quellenzeile; scheitert, wenn die
-  Spalten die Tabelle nicht füllen, „Zustand“ zu schmal ist, der Umschalter
-  gekürzt oder die Quellenzeile umbrochen ist); Bild `begriffe-gruppen-b`.
-- `b_begriffe_echt` (`wort`, Standard „Rechnung“): dieselben Regeln mit den
-  eingerichteten Wörterbüchern: feste Gruppenfolge, jeder Begriff einmal,
-  Filter „Sprache“ (erste 50 Zeilen je Sprache), in der ersten Gruppe mit
-  zwei Begriffen „Nach oben“ gesperrt und „Nach unten“ nur in der Gruppe,
-  Planer in Gruppenfolge, keine Übersetzung ohne Bedeutungsangabe vorab
-  angehakt. Bericht `begriffe_echt`: `wort`, `gruppen` (Art, Titel, Anzahl),
-  `quellen`, `woerter`, `ohne_bedeutungsangabe` (Titel, erste fünf Begriffe),
-  `neu_einlesen_offen` (WikDict-Paare, die noch neu einzulesen sind),
-  `sprachen`, `gruppe`, `nach_verschieben`, `planer`, `aufbau` (wie oben);
-  Bild `begriffe-echt-b`.
-  Für „Spülmaschine“ (Plan 0610, Schritt 3) erwartet: „dishwasher“ unter
-  „Übersetzung (Englisch), ohne Bedeutungsangabe“, sobald das Paar
-  Deutsch–Englisch neu eingelesen ist.
-  Auftrag 44 Runde 4 (1): `haenger_ms` ist der größte Hänger der Oberfläche
-  im Schritt (längste Lücke eines 10-ms-Takts vom Öffnen des Fensters über
-  das Springen zum Wort und das Verschieben bis zum Ende, ohne das Bild),
-  `haenger_hoechstens_ms` die Grenze (optional, ganze Zahl ab 1, Standard
-  1000); darüber scheitert der Schritt („Hänger … ms über … ms“). Beide
-  Werte stehen im Bericht.
+  `planer` (compared with the order in the table), `ohne_wort` (tab with a
+  number, hint “Choose a search word on the left” instead of the table, no button
+  for resetting), `aufbau` (column widths,
+  width of “State”, toggle, height of the source line; fails if the
+  columns do not fill the table, “State” is too narrow, the toggle is
+  shortened or the source line wraps); screenshot `begriffe-gruppen-b`.
+- `b_begriffe_echt` (`wort`, default “Rechnung”): the same rules with the
+  installed dictionaries: fixed group order, each term once,
+  filter “Language” (first 50 rows per language), in the first group with
+  two terms “Move up” disabled and “Move down” only within the group,
+  planner in group order, no translation without meaning information checked
+  in advance. Report `begriffe_echt`: `wort`, `gruppen` (kind, title, count),
+  `quellen`, `woerter`, `ohne_bedeutungsangabe` (title, first five terms),
+  `neu_einlesen_offen` (WikDict pairs that still have to be read in again),
+  `sprachen`, `gruppe`, `nach_verschieben`, `planer`, `aufbau` (as above);
+  screenshot `begriffe-echt-b`.
+  For “Spülmaschine” (plan 0610, step 3) expected: “dishwasher” under
+  “Translation (English), without meaning information” as soon as the pair
+  German–English has been read in again.
+  `haenger_ms` is the longest stall of the interface
+  in the step (longest gap of a 10 ms tick from opening the window through
+  jumping to the word and moving terms to the end, without the screenshot),
+  `haenger_hoechstens_ms` the limit (optional, integer from 1, default
+  1000); above it the step fails and names both values. Both
+  values are in the report.
 
-`smb_abweichungen` prüft die Kontozuordnung von SMB-Anmeldungen mit
-Abweichungen (Teil N5): `#recycle`, `@eaDir` zählen nicht, ein fehlender
-Ordner („vorlagen“) lässt die Übereinstimmung bei 0,8 (Besitzer erkannt);
-liegt ein zweites Konto weniger als 0,2 darunter, bleibt der Besitzer
-unbekannt. Jedes `smb_owner`-Ereignis enthält `match`, `accounts`,
-`overlap`, `windows_count`, `nas_count`, `outcome` (keine Namen).
+`smb_abweichungen` checks the account assignment of SMB sign-ins with
+deviations: `#recycle` and `@eaDir` do not count, one missing
+folder (“vorlagen”) leaves the match at 0.8 (owner recognized);
+if a second account is less than 0.2 below, the owner stays
+unknown. Every `smb_owner` event contains `match`, `accounts`,
+`overlap`, `windows_count`, `nas_count`, `outcome` (no names).
 
-`netzwerkfreigaben_konten` öffnet „Netzwerkfreigaben“ über eine erzeugte
-Einstellungsseite (Bestand des ersten Kontos) mit zwei erzeugten Konten
-(Teil P1/P2): unter dem ersten Konto zeigt der Baum dessen Ordner, nach
-„Anmelden als Konto B“ nur die Ordner von B (keine Ordner der Seite, keine
-Verbindung eines anderen Kontos); die Zugriffsprüfung läuft über den Dienst
-von B, Verbinden nimmt das Kennwort von B. Vorauswahl der Adresse: eigener
-Name des Kontos, sonst der erste freie; der Name des anderen Kontos ist
-gesperrt. „In Windows“ (seit der Runde nach 0460g ohne Pfad im Zustand):
-„nicht verbunden“ mit Detail „„Verbinden“ nutzt <Name>“ bzw. „verbunden über
-Z:“ mit Detail „an <Name> als <Konto>“.
+`netzwerkfreigaben_konten` opens “Network shares” from a generated
+settings page (data of the first account) with two generated accounts:
+under the first account the tree shows its folders, after signing in as
+account B only the folders of B (no folders of the page, no
+connection of another account); the access check runs through the service
+of B, connecting uses the password of B. Preselected address: the account's
+own name, otherwise the first free one; the name of the other account is
+disabled. “In Windows” (without a path in the state):
+“not connected” with the detail “‘Connect’ uses <Name>” or “connected through
+Z:” with the detail “to <Name> as <Konto>”.
 
-`verbinden_ohne_kennwort` prüft mit erzeugter Windows-Schnittstelle (Teil
-P3): ohne gespeichertes Kennwort ruft die App Windows ohne Abfrage auf (keine
-Flags 8/16) und meldet „… kein Kennwort gespeichert …“; mit Kennwort bleibt
-die Abfrage erlaubt. `share_connect` behält `password` und `interactive`
-(nur Ja/Nein). Die echte Windows-Verbindung bleibt Handprüfung.
+`verbinden_ohne_kennwort` checks with a generated Windows interface:
+without a saved password the app calls Windows without a prompt (no
+flags 8/16) and reports that no password is saved; with a password the
+prompt stays allowed. `share_connect` keeps `password` and `interactive`
+(yes/no only). The real Windows connection remains a manual check.
 
-`tippliste_korrektur` tippt „Rechung“ mit erzeugtem Wörterbuch (Teil P4, seit
-S-b nach Entwurf 0452e): das Wort mit dem Cursor bleibt beim Tippen wie getippt;
-Enter ersetzt es im Feld durch „Rechnung“ und sucht „(Rechnung OR Rechung)“.
-Das Menü hat „Suche für „Rechung““, unter „Gemeint“ „Rechnung“ (gewählt, „von
-selbst gewählt“) und „auch „Rechung“ mitsuchen“ (angehakt).
+`tippliste_korrektur` types “Rechung” with a generated dictionary: the word
+with the cursor stays as typed while typing;
+Enter replaces it in the field with “Rechnung” and searches for “(Rechnung OR Rechung)”.
+The menu has “Search for ‘Rechung’”, under “Did you mean” “Rechnung” (selected, “chosen
+automatically”) and “also search for ‘Rechung’” (checked).
 
-`suchwoerter_begrenzt` baut das Menü eines Wortes mit erzeugten Begriffen
-(vier Bedeutungsgruppen mit neun Begriffen, drei Übersetzungen; Teil P5/P6, seit
-S-b Abnahme 10): nur die erste Bedeutung, höchstens 4 Wörterbuchbegriffe und 2
-Übersetzungen; „Weitere Begriffe und Bedeutungen …“ ist ein einfacher Eintrag,
-der das Fenster „Ähnliche Begriffe“ öffnet (kein Aufklappen, kein Untermenü).
+`suchwoerter_begrenzt` builds the menu of a word with generated terms
+(four meaning groups with nine terms, three translations):
+only the first meaning, at most 4 dictionary terms and 2
+translations; “More terms and meanings …” is a plain entry
+that opens the window “Similar terms” (no expanding, no submenu).
 
-`karte_trefferfilter` lädt erzeugte Fotos (37 mit Tag „2011“ ohne Ort, 5 mit
-Ort) in die Kartenansicht (Teil P8): ohne Filter 5 Punkte; mit Tag „2011“
-keine Punkte, Kartenhinweis „Keine Fotos mit Ort für die aktuellen
-Trefferfilter (37 ohne Ort)“ mit Link „Fotos ohne Ort“; mit zusätzlicher
-Kartengruppe null Treffer, die Kartenansicht bleibt sichtbar, die Liste
-daneben zeigt den Hinweis, die Kartengruppe steht als Chip. Die Karte
-richtet sich nach allen Trefferfiltern außer ihren eigenen (Ausschnitt,
-Gruppe, „ohne Ort“).
+`karte_trefferfilter` loads generated photos (37 with the tag “2011” without a place, 5 with
+a place) into the map view: without a filter 5 points; with the tag “2011”
+no points, map hint “No photos with a place for the current
+result filters (37 without place)” with the link “Photos without place”; with an additional
+map group zero results, the map view stays visible, the list
+next to it shows the hint, the map group appears as a chip. The map
+follows all result filters except its own (map section,
+group, “without place”).
 
-`suchknopf_breite` misst den Suchknopf in breiter (1280 px) und schmaler
-(640 px) Suchleiste für „Suchen“, „Suche aktualisieren“/„Neu suchen“ und
-„Abbrechen“ (Teil P7): die Breite reicht für Text, Symbol und Abstände
-(`sizeHint()` des Knopfs je Beschriftung).
+`suchknopf_breite` measures the search button in a wide (1280 px) and a narrow
+(640 px) search bar for “Search”, “Update search”/“Search again” and
+“Cancel”: the width is enough for text, icon and spacing
+(`sizeHint()` of the button per label).
 
-**Plan 0460 „Echter Weg“** (Teil R, Regel 6; mit echten Konten und Daten des Anwenders,
-nur lesend, je Schritt ein Bild nur des betroffenen Fensters oder Menüs):
+**Plan 0460 “Real path”** (with real accounts and data of the user,
+read-only, one screenshot per step of only the window or menu concerned):
 
-- `echt_netzwerk` (`fenster`: `netzwerkfreigaben` oder
-  `speicherort_hinzufuegen`): je Konto Einstellungen › Speicherorte, Konto in
-  der Auswahl wählen, das Fenster über „Netzwerkfreigaben verwalten …“ bzw.
-  „Hinzufügen …“ öffnen, nach dem Laden messen und ohne Übernehmen schließen.
-  Messwerte je Konto: Baumzeilen (Ordner, „In Windows“), Zustandszeilen,
-  Adressliste mit gesperrten Einträgen, fremde Server. Regeln: kein Laufwerk
-  aus einer Verbindung eines anderen Kontos, Baum und Zustand des gewählten
-  Ordners widersprechen sich nicht, kein Text aus `ConfigurationError`
-  (`drive/paths.py`). Seit 0460b holt der Schritt den Knopf vor dem Klick in
-  den sichtbaren Ausschnitt (`ensureWidgetVisible`), prüft mit
-  `childAt(Mitte)`, dass der Klick den Knopf trifft, und schreibt mit, was am
-  Knopf ankommt (`press`, `release`, `clicked`); beides steht unter `klick`
-  und bei einer Zeitüberschreitung in der Meldung. Seit 0460c meldet der
-  Schritt das erwartete Fenster vor dem Klick über `dialog_inspector` an;
-  `handle_dialog` lässt ein angemeldetes Fenster offen, bis die Messung ein
-  Ergebnis liefert (`waits`). Nicht angemeldete Fenster schließt es weiter
-  sofort („Unerwartetes Dialogfenster“). Seit 0460d misst der Schritt erst,
-  wenn `DeferredContents` den Inhalt aufgebaut hat und, beim Speicherort,
-  die Windows-Verbindungen geladen sind (`verbindungen_geladen`,
-  `wartezeit_ms`). Seit 0460e (Teil R9) gleicht auch „Speicherort hinzufügen“
-  die Besitzer der Anmeldungen selbst ab; rot, wenn `fremde_server` leer ist,
-  obwohl Verbindungen eines anderen Kontos bestehen
-  (`verbindungen_anderer_konten`). Seit Runde R-Abschluss auch rot, wenn
-  der Baum Ordner zeigt, die nur aus einer Verbindung eines anderen Kontos
-  stammen (`fremde_ordner_im_baum`, 0460f: photo und Backup1 bei
-  sds-test). Ordner, die das NAS selbst liefert, bleiben (ohne Laufwerk).
+- `echt_netzwerk` (`fenster`: `netzwerkfreigaben` or
+  `speicherort_hinzufuegen`): for each account go to Settings › Storage locations, choose the account
+  in the selection, open the window with “Manage network shares …” or
+  “Add …”, measure after loading and close without applying.
+  Measured per account: tree rows (folder, “In Windows”), state lines,
+  address list with disabled entries, foreign servers. Rules: no drive
+  from a connection of another account, tree and state of the selected
+  folder do not contradict each other, no text from `ConfigurationError`
+  (`drive/paths.py`). Before the click the step brings the button into
+  the visible area (`ensureWidgetVisible`), checks with
+  `childAt(center)` that the click hits the button, and records what arrives at the
+  button (`press`, `release`, `clicked`); both are under `klick`
+  and, on a timeout, in the message. The
+  step registers the expected window with `dialog_inspector` before the click;
+  `handle_dialog` leaves a registered window open until the measurement delivers a
+  result (`waits`). It still closes unregistered windows
+  immediately and reports them as unexpected dialogs. The step measures only
+  once `DeferredContents` has built the contents and, for the storage location,
+  the Windows connections are loaded (`verbindungen_geladen`,
+  `wartezeit_ms`). “Add storage location” also matches
+  the owners of the sign-ins itself; red if `fremde_server` is empty
+  although connections of another account exist
+  (`verbindungen_anderer_konten`). Also red if
+  the tree shows folders that come only from a connection of another account
+  (`fremde_ordner_im_baum`). Folders that the NAS itself
+  delivers stay (without a drive).
 - `echt_suchwoerter` (`wort`, `aehnliche`, `weg`: `suchknopf`,
-  `tippliste_enter`, `enter_vor_anmeldung`): Wörter mit echten Tastendrücken
-  tippen (Wort, Leerzeichen, nächstes Wort), „Ähnliche Begriffe“ laut
-  Parameter, dann nach 1,5 s Pause Suchknopf bzw. Enter (`tippliste_enter`;
-  „Meinten Sie“ gibt es seit R7 nicht mehr) oder sofort Enter; danach die
-  Menüs der Wörter in der Zeile „Gesucht wird:“ öffnen. Seit Teil R7 je Wort
-  `woerter`: Auslöser (`wort_fertig` oder `suchstart`), Dauer, Ergebnis und
-  `beginn_ms`/`ende_ms` relativ zum Suchstart. Regel: Ein Wort mit Vorschlag
-  ist vor dem Suchen geprüft (`ende_ms` < 0). Alle drei Wege messen den
-  Suchstart nach der Wartephase für Wortprüfungen. `enter_regel` meldet
-  `gewartet_ms`, `fertig`, `offen` und `tastendruck_bis_start_ms`. Nur wenn
-  `enter_vor_anmeldung` nach 400 ms ohne Ergebnis gesucht hat (`fertig` falsch),
-  darf das letzte Wort bis 2 s nach dem Suchstart brauchen. Seit Runde S-b2
-  laufen die Prüfungen nacheinander in einer eigenen Spur (ein Thread);
-  der Bericht nennt `letzter_vorschlag_ms` (ab dem ersten Tastendruck),
-  `letzter_vorschlag_nach_suchstart_ms` und `pruefungen_gleichzeitig`
-  (höchstens 1). Auf das Vorwärmen wartet der Schritt nicht mehr.
-  Regel: Meldet `spelling_result` „vorschlag“, steht „Korrektur“ in einem
-  Menü. Messwerte: Ereignisse, Menüeinträge je Wort, Bild des Menüs. Seit
-  0460b zusätzlich `zeit_je_sprache` (`route_details` je Prüfung),
-  `pruefungen_ms`, `woerterbuchordner` (relativ zu `~`), `testlauf_ordner`
-  (liegt der Ordner im Testlauf-Ordner? Erwartet: nein, der Testlauf nutzt
-  den Ordner des Anwenders), `gefunden`, `gewaehlt`, `vorbereitet`, `vorgewaermt` und
-  `vorwaermen_wartezeit_ms`. `vorwaermen` nennt fertige und offene Sprachen,
-  `ms_je_sprache`, Starts, Neuladen, Pausen durch Tippen und beendete Läufe
-  (0460c). Seit der Handprüfung e8358ec auch richtig geschriebene Wörter
-  („rechnung“ in Plan 0460): Melden alle Prüfungen „bekannt“, ist das
-  kein Fehler (`richtig_geschrieben`), aber dann darf kein Menü
-  „Korrektur“ zeigen. Mit „Ähnliche Begriffe“ wartet der Schritt, bis die
-  Begriffe zum Text geplant sind, klappt „Weitere Begriffe …“ per Klick auf
-  und hält je Wort fest: `aehnliche_grundlage` (Schreibweise des
-  Wörterbuchs, bei offenem Tippfehler der erste Vorschlag),
-  `aehnliche_ueberschrift`, `aehnliche_gezeigt`, `aehnliche_gruppen` und
-  `aehnliche_alle`. Rot, wenn Überschriften doppelt sind, wenn Wortformen
-  („Rechnungen“) unter „Ähnliche Begriffe“ stehen, oder wenn dieselbe
-  Grundlage in einem früheren Schritt andere Begriffe hatte
-  (`aehnliche_vergleich`: über „rechung“ und getipptes „rechnung“ gleich).
-  Außerdem `zeile_aufbau_ms` (Aufbau der Zeile „Gesucht wird:“),
-  `ui_stall_ms` und `ui_stall_zeile_ms`; rot bei einem UI-Hänger im Aufbau
-  der Zeile. Seit Runde R-Abschluss:
-  - `zeitregel` (Standard wahr): Nur mit ihr gelten die Zeitregel („Vorschlag
-    liegt vor dem Suchen vor“) und die Forderung „vorschlag“ für falsch
-    geschriebene Wörter. Plan 0460 setzt sie bis Teil S auf falsch; ein Wort
-    ohne Vorschlag steht dann als `ohne_vorschlag` im Bericht, späte
-    Vorschläge unter `zu_spaet`.
-  - Immer geprüft: Haken außer dem getippten Wort nur bei eindeutigem,
-    vollständigem Vorschlag (ein Teilergebnis nie), und der Menüaufbau nach
-    0452c („Suche für …“, dann „Korrektur …“ bei Vorschlägen, dann
-    „Ähnliche Begriffe …“ genau dann, wenn eingeschaltet). Je Menü steht das
-    getippte Wort unter `getippt`.
-  - Der Schritt wartet nur auf die erste Ergebnisseite (`erste_seite_ms`),
-    nicht auf das Nachladen; `suche_laeuft_noch` zeigt, ob noch geladen wird.
-- `echt_netzwerk` meldet seit der Runde nach 0460g je Konto zusätzlich
-  `verbindungen` (Laufwerk, neuer Zustandstext „nicht verbunden“/„nicht
-  erreichbar“/„verbunden …“, `beim_start`) und `anmeldungen` (Zeilen der
-  Seite Speicherorte). Rot bei „getrennt“ in Baum, Zustand oder Tabelle und
-  bei einem Pfad in einem sichtbaren Knopf. Nur lesend; keine Verbindung
-  wird entfernt.
-- `echt_karte` (`suche`): Suche laut Parameter, Kartenansicht, Tag-Kästchen
-  in der Seitenleiste per Klick (siehe Teil R3/R4). Seit 0460c bestimmt der
-  Schritt aus den Ergebniszeilen zwei Fälle (ohne Tag-Namen im Bericht, nur
-  `tag_position`). Seit 0460d prüft er alle Tags der Ergebniszeilen, nicht
-  nur die 6 sichtbaren Kästchen, und klappt bei Bedarf „N weitere“ per Klick
-  auf den Verweistext auf (`weitere_aufgeklappt`):
-  - `mit_ort`: seit Teil R9 das erste Kästchen unter „Orte“, dessen Treffer
-    mindestens ein Foto mit Ort haben (Suche höchstens 30 s). Seit Runde
-    R-Abschluss öffnet der Schritt dafür per Klick den Abschnitt „Photos“,
-    die Gruppe „Orte“ und zugeklappte übergeordnete Orte (`orte_stand`:
-    sichtbar, offen, Einstellung `photos_show_places`, Zähler, Zeilen,
-    Klicks; ohne Ortsnamen). Gibt es keins, ist der Schritt rot; die Meldung
-    nennt diesen Stand, die Zahl der Treffer mit Ortsnamen und mit
-    Koordinaten und ein Bild der Seitenleiste. Hier werden Einpassen und
-    „Alle zeigen“ geprüft: Meldet die Karte keinen Ausschnitt oder liegt ein
-    Punkt außerhalb, ist der Schritt rot.
-  - `ohne_ort`: das erste Tag ohne Foto mit Ort, falls vorhanden. Erwartet
-    werden 0 Punkte, „ohne Ort“ größer 0 und der Hinweis „Keine Fotos mit Ort
-    …“.
-  - In beiden Fällen nimmt der Schritt das Bild der Kartenfläche mit
-    `QScreen.grabWindow` über das Rechteck der Karte auf (`bild_quelle`:
-    `bildschirm`, offscreen `widget`), weil WebView2 bei `widget.grab()` leer
-    bleibt. Die Texte von `emptyLabel` und `loadingLabel` liest er per
-    JavaScript (`photoMap.labels()`) als `hinweise_karte`.
-  Seit 0460b wartet der Schritt bis zu 60 s auf `photo_map_load` „ready“;
-  sonst ist er rot und nennt die Ladeereignisse und den Hinweis der Karte.
-  Punkte zählt er erst danach. Messwerte zusätzlich: `karte_geladen`,
-  `ohne_ort_herkunft` (Treffer ohne Ort aus Photos bzw. nur aus der
-  Dateisuche) und `fotos_mit_ort_gesamt`.
-  Seit der Runde nach 0460g schließt der Schritt vorher die Liste früherer
-  Suchen, leert das Feld (`clear()`, `reset_words()`) und tippt dann. Seit
-  der Runde nach 0461b wartet er nicht auf die Suche aus dem Schritt davor,
-  sondern prüft genau diesen Weg: Läuft sie noch, muss der Knopf nach dem
-  Tippen „Suchen“ (bzw. „Suche aktualisieren“/„Neu suchen“) heißen, und der
-  Klick sucht den neuen Text. Im Bericht `knopf`, `vorige_suche_lief`,
-  `lud_beim_klick`, `abgebrochen`. Steht
-  danach nicht genau `suche` im Feld oder wurde ein anderer Text gesucht,
-  ist er rot (0460g: fünf Wörter gesucht). Im Bericht: `suchfeld`,
-  `gesucht` (Text der gelaufenen Suche) und `suchtext` (an die NAS).
-- `rechtschreibung_sprachen` (`abgewaehlt`, optional `wort`, Teil Q12):
-  wählt die Sprache nur im Speicher ab (nichts wird gespeichert), tippt das
-  Wort und prüft, dass `route_details` diese Sprache nicht und Deutsch
-  enthält. Auch `de` ist erlaubt (Aufgabe 43 C): Dann gelten während des
-  Schritts die übrigen gefundenen Sprachen als Sprachen der Dokumente, und
-  geprüft wird deren Hauptsprache; ohne weitere Sprache mit Wörterbuch ist
-  der Schritt rot. Im Bericht `sprachen` und `erwartet`. Vorschlag für Plan 0460: `{"aktion": "rechtschreibung_sprachen",
+  `tippliste_enter`, `enter_vor_anmeldung`): type words with real key presses
+  (word, space, next word), “Similar terms” according to the
+  parameter, then after a pause of 1.5 s the search button or Enter (`tippliste_enter`;
+  the suggestion list no longer has “Did you mean”) or Enter immediately; then open the
+  menus of the words in the line “Searching for:”. Per word
+  `woerter`: trigger (`wort_fertig` or `suchstart`), duration, result and
+  `beginn_ms`/`ende_ms` relative to the start of the search. Rule: a word with a suggestion
+  is checked before the search (`ende_ms` < 0). All three ways measure the
+  start of the search after the waiting phase for word checks. `enter_regel` reports
+  `gewartet_ms`, `fertig`, `offen` and `tastendruck_bis_start_ms`. Only if
+  `enter_vor_anmeldung` searched after 400 ms without a result (`fertig` false)
+  may the last word take up to 2 s after the start of the search. The
+  checks run one after the other in their own lane (one thread);
+  the report gives `letzter_vorschlag_ms` (from the first key press),
+  `letzter_vorschlag_nach_suchstart_ms` and `pruefungen_gleichzeitig`
+  (at most 1). The step does not wait for the warm-up.
+  Rule: if `spelling_result` reports `vorschlag`, a correction is in one
+  of the menus. Measured: events, menu entries per word, screenshot of the menu.
+  Also `zeit_je_sprache` (`route_details` per check),
+  `pruefungen_ms`, `woerterbuchordner` (relative to `~`), `testlauf_ordner`
+  (is the folder inside the test run folder? Expected: no, the test run uses
+  the user's folder), `gefunden`, `gewaehlt`, `vorbereitet`, `vorgewaermt` and
+  `vorwaermen_wartezeit_ms`. `vorwaermen` names finished and open languages,
+  `ms_je_sprache`, starts, reloads, pauses caused by typing and ended runs.
+  Correctly spelled words are covered too
+  (“rechnung” in plan 0460): if all checks report `bekannt`, this is
+  not an error (`richtig_geschrieben`), but then no menu may
+  show a correction. With “Similar terms” the step waits until the
+  terms for the text are planned, expands the further terms with a click
+  and records per word: `aehnliche_grundlage` (spelling of the
+  dictionary, for an open typo the first suggestion),
+  `aehnliche_ueberschrift`, `aehnliche_gezeigt`, `aehnliche_gruppen` and
+  `aehnliche_alle`. Red if headings are duplicated, if word forms
+  (“Rechnungen”) are under “Similar terms”, or if the same
+  basis had other terms in an earlier step
+  (`aehnliche_vergleich`: the same through “rechung” and typed “rechnung”).
+  Also `zeile_aufbau_ms` (building the line “Searching for:”),
+  `ui_stall_ms` and `ui_stall_zeile_ms`; red if the interface stalls while building
+  the line. In addition:
+  - `zeitregel` (default true): only with it do the time rule (the suggestion
+    is there before the search) and the requirement `vorschlag` for
+    misspelled words apply. Plan 0460 sets it to false; a word
+    without a suggestion is then listed as `ohne_vorschlag` in the report, late
+    suggestions under `zu_spaet`.
+  - Always checked: check marks other than the typed word only for an unambiguous,
+    complete suggestion (never for a partial result), and the menu structure
+    (“Search for …”, then the correction if there are suggestions, then
+    “Similar terms …” exactly when switched on). For each menu the
+    typed word is under `getippt`.
+  - The step waits only for the first result page (`erste_seite_ms`),
+    not for loading more; `suche_laeuft_noch` shows whether loading is still going on.
+- `echt_netzwerk` additionally reports per account
+  `verbindungen` (drive, state text “not connected”/“not
+  reachable”/“connected …”, `beim_start`) and `anmeldungen` (rows of the
+  Storage locations page). Red if the state text `getrennt` appears in the tree, state or table, and
+  if a path appears in a visible button. Read-only; no connection
+  is removed.
+- `echt_karte` (`suche`): search according to the parameter, map view, tag checkbox
+  in the sidebar with a click. The
+  step determines two cases from the result rows (without tag names in the report, only
+  `tag_position`). It checks all tags of the result rows, not
+  only the 6 visible checkboxes, and if needed expands “N more” with a click
+  on the link text (`weitere_aufgeklappt`):
+  - `mit_ort`: the first checkbox under “Places” whose results
+    contain at least one photo with a place (search for at most 30 s). For this
+    the step opens with clicks the section “Photos”,
+    the group “Places” and collapsed parent places (`orte_stand`:
+    visible, open, setting `photos_show_places`, counters, rows,
+    clicks; without place names). If there is none, the step is red; the message
+    gives this state, the number of results with place names and with
+    coordinates, and a screenshot of the sidebar. Fitting the view and
+    “Show all” are checked here: if the map reports no map section or a
+    point lies outside it, the step is red.
+  - `ohne_ort`: the first tag without a photo with a place, if there is one. Expected
+    are 0 points, “without place” greater than 0 and the hint “No photos with a place
+    …”.
+  - In both cases the step takes the screenshot of the map area with
+    `QScreen.grabWindow` over the rectangle of the map (`bild_quelle`:
+    `bildschirm`, offscreen `widget`), because WebView2 stays empty with
+    `widget.grab()`. It reads the texts of `emptyLabel` and `loadingLabel` through
+    JavaScript (`photoMap.labels()`) as `hinweise_karte`.
+  The step waits up to 60 s for `photo_map_load` “ready”;
+  otherwise it is red and names the load events and the hint of the map.
+  It counts points only after that. Also measured: `karte_geladen`,
+  `ohne_ort_herkunft` (results without a place from Photos or only from the
+  file search) and `fotos_mit_ort_gesamt`.
+  The step first closes the list of earlier
+  searches, clears the field (`clear()`, `reset_words()`) and then types.
+  It does not wait for the search from the previous step
+  but checks exactly this path: if that search is still running, the button must read
+  “Search” (or “Update search”/“Search again”) after typing, and the
+  click searches for the new text. In the report `knopf`, `vorige_suche_lief`,
+  `lud_beim_klick`, `abgebrochen`. If
+  the field then does not contain exactly `suche`, or another text was searched for,
+  it is red (an earlier run searched for five words). In the report: `suchfeld`,
+  `gesucht` (text of the search that ran) and `suchtext` (sent to the NAS).
+- `rechtschreibung_sprachen` (`abgewaehlt`, optional `wort`):
+  deselects the language in memory only (nothing is saved), types the
+  word and checks that `route_details` does not contain this language and does contain
+  German. `de` is allowed too: then the
+  remaining languages found count as document languages during the step, and
+  their main language is checked; without another language with a dictionary the
+  step is red. In the report `sprachen` and `erwartet`. Suggestion for plan 0460: `{"aktion": "rechtschreibung_sprachen",
   "abgewaehlt": "fr"}`.
 
-Teil S-a (Rechtschreibung neu, Modul `testlauf_rechtschreibung.py`, Plan 0470):
+Spelling (module `testlauf_rechtschreibung.py`, plan 0470):
 
-- `rechtschreibung_aufbau` (optional `warten_s`, Standard 900): wartet, bis
-  der Aufbau der Wortlisten der gewählten Sprachen fertig ist (S4: eigener
-  Prozess je Sprache). Im Bericht je Sprache `zustand`, `prozent`,
-  `groesse_mb`, `dauer_s` (0 bei schon fertiger Liste), `meldung`, dazu
-  `fertig`/`gesamt` und `wartezeit_s`. Rot, wenn nach `warten_s` noch
-  aufgebaut wird oder eine Sprache nicht „bereit“ ist.
-- `rechtschreibung_faelle` (`satz` `fest`, `dokumentwoerter` oder `richtig`;
+- `rechtschreibung_aufbau` (optional `warten_s`, default 900): waits until
+  the word lists of the chosen languages are built (one separate
+  process per language). In the report per language `zustand`, `prozent`,
+  `groesse_mb`, `dauer_s` (0 for a list that was already finished), `meldung`, plus
+  `fertig`/`gesamt` and `wartezeit_s`. Red if building is still going on after `warten_s`
+  or a language is not ready.
+- `rechtschreibung_faelle` (`satz` `fest`, `dokumentwoerter` or `richtig`;
   optional `mindestens`, `falsch_ersetzt`, `falsch_ersetzt_hoechstens`,
-  `markiert_hoechstens`, `hauptsprache`): tippt die festen Fälle aus dem
-  Labor (`FIXED`, `DOCUMENT_COMPOUNDS`, `RIGHT`) einzeln ins Suchfeld (Wort,
-  Leerzeichen; Umlaute als Tastenereignis), geprüft wird über
-  `SearchField.word_finished` im Hintergrund. Im Bericht je Wort Grund, Weg
-  (`symspell`, `teile`, `hunspell`), Vorschläge, `unter_ersten_drei`,
-  `von_selbst`, `ms`; dazu Summen, `falsch_ersetzt`, `markiert`,
-  `zeit_median_ms`, `zeit_max_ms` und `ui_stall_ms` (über 100 ms beim
-  Tippen). Rot bei verfehlten Grenzwerten, Median über 100 ms, Maximum über
-  400 ms oder einem `ui_stall` über 100 ms. `hauptsprache` gilt nur für die
-  Dauer des Schritts (im Speicher).
+  `markiert_hoechstens`, `hauptsprache`): types the fixed cases
+  (`FIXED`, `DOCUMENT_COMPOUNDS`, `RIGHT`) one by one into the search field (word,
+  space; umlauts as a key event); the check goes through
+  `SearchField.word_finished` in the background. In the report per word the reason, route
+  (`symspell`, `teile`, `hunspell`), suggestions, `unter_ersten_drei`,
+  `von_selbst`, `ms`; plus totals, `falsch_ersetzt`, `markiert`,
+  `zeit_median_ms`, `zeit_max_ms` and `ui_stall_ms` (over 100 ms while
+  typing). Red if limits are missed, for a median over 100 ms, a maximum over
+  400 ms or a `ui_stall` over 100 ms. `hauptsprache` applies only for the
+  duration of the step (in memory).
 
-Teil S-b (Bedienung, Modul `testlauf_suchwoerter.py`, Plan 0480; Entwurf
-`suchwoerter-0452e` und `suchknopf-0453b`). Alle Schritte mit erzeugtem
-Wörterbuch (`testlauf_vocabulary.fixture` mit `MEANT_WORDS`: „reifn“ hat
-mehrere Korrekturen, „rechung“ genau eine), gestelltem Suchdienst (keine
-Anfrage an die NAS) und ohne Spuren in den Einstellungen des Anwenders (Suchverlauf nur im
-Speicher). Getippt wird Taste für Taste, gewählt mit der Maus im offenen Menü.
-Jeder Schritt ist rot bei einem `ui_stall` über 100 ms (`ui_stall_ms`).
+Search words (module `testlauf_suchwoerter.py`, plan 0480). All steps use a generated
+dictionary (`testlauf_vocabulary.fixture` with `MEANT_WORDS`: “reifn” has
+several corrections, “rechung” exactly one), a mocked search service (no
+request to the NAS) and leave no traces in the user's settings (search history only in
+memory). Typing is key by key, choices are made with the mouse in the open menu.
+Every step is red for a `ui_stall` over 100 ms (`ui_stall_ms`).
 
 - `suchwoerter_ersetzen` (`tippen`; dazu `erwartet_feld`, `unklar`, `ersetzt`,
   `zurueck` [`ruecktaste`, `strg_z`], `cursor_bleibt`; oder
