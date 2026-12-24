@@ -19,8 +19,12 @@ def file_stamp(path):
     return str(path.resolve()),stat.st_size,stat.st_mtime_ns
 
 
-def fingerprint(info, config):
-    """Metadata only. Never read document contents or hydrate a placeholder."""
+def fingerprint(info, config, *, receipt=True):
+    """Metadata only. Never read document contents or hydrate a placeholder.
+
+    ``receipt=False`` leaves out the receipt that the PaddleOCR self-test writes
+    itself; only so can a check see whether anything else changed meanwhile.
+    """
     try:
         if not info.path:return None
         files=[Path(info.path)]
@@ -37,7 +41,7 @@ def fingerprint(info, config):
         runtime=config.paddle_runtime or check_value(info,'runtime_folder')
         if info.identifier=='paddleocr' and runtime:
             root=Path(runtime)
-            files.extend(root/name for name in ('installed.json','owned-files.json') if (root/name).is_file())
+            files.extend(root/name for name in (('installed.json',) if receipt else ())+('owned-files.json',) if (root/name).is_file())
             roots.append(root/'models')
         for root in roots:
             for path in root.rglob('*'):

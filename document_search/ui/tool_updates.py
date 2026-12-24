@@ -164,13 +164,13 @@ class ToolUpdates(QObject):
             return info
         try:
             from ..tool_proofs import fingerprint
-            before=fingerprint(info,self.window.config)
+            before=fingerprint(info,self.window.config,receipt=False)
             previous=self.proofs.valid_languages(info,self.window.config)
             pending=set(self.window.config.ocr_languages.split('+'))-set(previous)
             config=replace(self.window.config,ocr_languages='+'.join(sorted(pending))) if pending and key in {'tesseract','ocrmypdf'} else self.window.config
             result=self.function_result(self.catalog.provider(key,config),info,event,progress)
             if result.functional:result=replace(result,ready_languages=tuple(sorted(set(result.ready_languages)|set(previous))))
-            if before!=fingerprint(result,self.window.config):
+            if before!=fingerprint(result,self.window.config,receipt=False):
                 return replace(result,functional=False,ready_languages=(),**state_key('present'),message=note('changed_during_check'))
             self.proofs.remember(result,self.window.config)
             return result
@@ -504,7 +504,9 @@ class ToolUpdates(QObject):
             from ..external_tools import ToolPlan
             root=provider.active_root()
             if root is None:return info
-            return provider.execute(ToolPlan(replace(info,**action('self_test')),('selftest',),provider.config,payload=root),event,progress)
+            done=provider.execute(ToolPlan(replace(info,**action('self_test')),('selftest',),provider.config,payload=root),event,progress)
+            # The full probe names the runtime folder; without it the proof matches no later start.
+            return replace(provider.probe(event,updates=False),settings=done.settings)
         else:return info
         return replace(info,functional=True,ready_languages=tuple(provider.config.ocr_languages.split('+')) if key in {'tesseract','ocrmypdf'} else (),
                        **state_key('function_passed'),checked_at=stamp(),function_checked_at=stamp())
