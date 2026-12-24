@@ -1,0 +1,1 @@
+- Remove noticeable pauses of the interface (task 50). Appearance and behaviour are unchanged.
