@@ -96,7 +96,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
 
     def record_diagnostic(self,record):
         with self.report.lock:
-            if not (record['event']=='ui_stall' and record.get('quelle')=='testlauf'):
+            if not (record['event']=='ui_stall' and record.get('source')=='testlauf'):
                 name = record['event']
                 if name == 'result_table_paint' and getattr(self, 'result_paint_samples', None) is not None:
                     self.result_paint_samples.append({key: record[key] for key in
@@ -589,7 +589,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             startup = getattr(self, 'startup_stalls', ())
             stalls = [record for before_paint, record in startup if not before_paint]
             stalls.extend(record for record in self.diagnostic_events
-                          if record['event'] == 'ui_stall' and record.get('quelle') != 'testlauf')
+                          if record['event'] == 'ui_stall' and record.get('source') != 'testlauf')
             count = sum(record.get('elapsed_ms', 0) >= 1000 for record in stalls)
             first_paint = getattr(self.window, 'first_paint_at', None)
             window_started = getattr(self, 'window_started_at', first_paint)

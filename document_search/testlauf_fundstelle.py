@@ -381,7 +381,8 @@ def fixture_step(runner, step):
             values['eingeklappt_nach_neustart'] = area.isVisible() and not area.expanded
     check_expectations(step, values, problems)
     values['haenger_rahmen'] = [
-        {key: event.get(key) for key in ('elapsed_ms', 'art', 'frames', 'end_frames')}
+        dict(elapsed_ms=event.get('elapsed_ms'), art=event.get('kind'), frames=event.get('frames'),
+             end_frames=event.get('end_frames'))
         for event in events.records if event['event'] == 'ui_stall' and (event.get('elapsed_ms') or 0) > limit
     ]
     return finish(values, problems, events, stall_ms=limit)
@@ -436,7 +437,8 @@ def real_step(runner, step):
         window.preview_button.setChecked(previous[2])
     check_expectations(step, values, problems)
     values['haenger_rahmen'] = [
-        {key: event.get(key) for key in ('elapsed_ms', 'art', 'frames', 'end_frames')}
+        dict(elapsed_ms=event.get('elapsed_ms'), art=event.get('kind'), frames=event.get('frames'),
+             end_frames=event.get('end_frames'))
         for event in events.records if event['event'] == 'ui_stall' and (event.get('elapsed_ms') or 0) > limit
     ]
     return finish(values, problems, events, stall_ms=limit)

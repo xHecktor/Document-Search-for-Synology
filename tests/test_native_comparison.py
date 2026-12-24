@@ -69,7 +69,7 @@ class NativeComparisonTests(unittest.TestCase):
         ):
             self.assertNotIn(secret, text)
         self.assertEqual(report["reference"]["files"], 1202)
-        self.assertIn("Unbestätigt", report["completeness"])
+        self.assertIn("Not confirmed", report["completeness"])
 
     def test_local_har_is_not_replayed_and_credentials_are_removed(self):
         payload = {

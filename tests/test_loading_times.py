@@ -196,7 +196,7 @@ class NacharbeitTests(unittest.TestCase):
         from document_search.testlauf_steps import ExtendedSteps
         from document_search.testlauf_report import RunReport
         runner=SimpleNamespace(report=RunReport(),diagnostic_counts=Counter(),diagnostic_events=[],active=None)
-        ExtendedSteps.record_diagnostic(runner,dict(event='ui_stall',quelle='testlauf'))
+        ExtendedSteps.record_diagnostic(runner,dict(event='ui_stall',source='testlauf'))
         self.assertEqual(runner.diagnostic_counts['ui_stall'],0)
         ExtendedSteps.record_diagnostic(runner,dict(event='ui_stall'))
         self.assertEqual(runner.diagnostic_counts['ui_stall'],1)

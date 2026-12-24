@@ -260,6 +260,8 @@ def from_report(rows, base=None):
     A confirmed row sets "confirmed", a contradictory row "suspicious". Rows that
     stayed undecided keep the previous status.
     """
+    from ..api_diagnostics.values import CONFIRMED as ROW_CONFIRMED, CONTRADICTORY
+
     table = dict(base or STATUS)
     for row in rows:
         key = (row.get("field"), row.get("operator"))

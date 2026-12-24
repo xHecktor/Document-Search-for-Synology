@@ -128,6 +128,16 @@ SESSION_STATES = {
     'DSM nicht erreichbar': 'offline',
     'Kennwort abgelehnt': 'password_rejected',
 }
+# Origin text of a copied OCR model in inventories without the key ``copied``.
+LEGACY_COPIED_MODEL = 'Aus System kopiert'
+# Message of a skipped OCR result without a reason key.
+LEGACY_SEARCHABLE = 'Übersprungen: bereits durchsuchbar'
+# Windows credentials of the first versions: name part and the kinds in the user name.
+CREDENTIAL_PREFIX = 'synology-document-search-labor'
+CREDENTIAL_DEVICE = '|geraet'
+CREDENTIAL_PASSWORD = '|passwort'
+# Folders in the home folder until 0.35 and their folder in the data folder; one name had a typing error.
+HOME_FOLDERS = (('SDS-Labor', 'Labor'), ('SDS-Abnahme', 'Abnahme'), ('SDS-Abahme', 'Abnahme'))
 
 
 def new_name(table, value):
@@ -150,14 +160,3 @@ def splash_line_from_old(line):
     if command == 'step':
         rest = ' '.join(new_name(SPLASH_STEPS, word) for word in rest.split(' ', 1))
     return command + separator + rest
-
-# Origin text of a copied OCR model in inventories without the key ``copied``.
-LEGACY_COPIED_MODEL = 'Aus System kopiert'
-# Message of a skipped OCR result without a reason key.
-LEGACY_SEARCHABLE = 'Übersprungen: bereits durchsuchbar'
-# Windows credentials of the first versions: name part and the kinds in the user name.
-CREDENTIAL_PREFIX = 'synology-document-search-labor'
-CREDENTIAL_DEVICE = '|geraet'
-CREDENTIAL_PASSWORD = '|passwort'
-# Folders in the home folder until 0.35 and their folder in the data folder; one name had a typing error.
-HOME_FOLDERS = (('SDS-Labor', 'Labor'), ('SDS-Abnahme', 'Abnahme'), ('SDS-Abahme', 'Abnahme'))

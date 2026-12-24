@@ -423,7 +423,7 @@ class FirstSearchTests(unittest.TestCase):
         step, = plan_steps('echt_haenger')
         python_limit = step['kein_haenger_python_ueber_ms']
         qt_limit = step['kein_haenger_qt_an']['update_load_controls']
-        sort = dict(event='ui_stall', art='python', elapsed_ms=python_limit + 1, frames='results_model.py:sort:150')
+        sort = dict(event='ui_stall', kind='python', elapsed_ms=python_limit + 1, frames='results_model.py:sort:150')
         unrelated = dict(sort, frames='photo_map.py:show_on_map:50')
         below_limit = dict(sort, elapsed_ms=python_limit)
         qt = dict(sort, kind='qt')
