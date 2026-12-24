@@ -463,10 +463,6 @@ class Config:
             raise ConfigurationError(
                 lambda: ConfigTexts.tr("Give OCR languages as language codes, for example deu+eng.")
             )
-        from ..search.document_languages import is_code
-        document_languages = settings.get('document_languages', ())
-        if not isinstance(document_languages, (list, tuple)) or not all(map(is_code, document_languages)):
-            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid selection of the languages of your documents."))
         disabled_thesauri = settings.get('disabled_thesauri', ())
         if not isinstance(disabled_thesauri, (list, tuple)) or any(
             not isinstance(code, str) or not re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]+)*', code)
@@ -479,6 +475,10 @@ class Config:
             for code in disabled_translations
         ):
             raise ConfigurationError(lambda: ConfigTexts.tr("Invalid selection of WikDict language pairs."))
+        from ..search.document_languages import is_code
+        document_languages = settings.get('document_languages', ())
+        if not isinstance(document_languages, (list, tuple)) or not all(map(is_code, document_languages)):
+            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid selection of the languages of your documents."))
         def web_access(service):
             key = service + '_web_access'
             url_key = service + '_web_url'

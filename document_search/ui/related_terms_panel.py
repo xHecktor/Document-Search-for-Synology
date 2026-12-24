@@ -47,7 +47,7 @@ class RelatedTermsPanel(QWidget):
         self._unknown = set()
         self._categories = {}
         self._structure = None
-        self.document_languages = DocumentLanguages()  # set by the search flow before ``present``
+        self.document_languages = DocumentLanguages()  # given by the search flow with ``present``
         self.row_changes = 0
         self.add_button = Link(RelatedTermsTexts.tr('+ Term'))
         self.content.addWidget(self.add_button, 0, Qt.AlignmentFlag.AlignLeft)
@@ -147,8 +147,9 @@ class RelatedTermsPanel(QWidget):
         self.editor.setFocus()
 
     def present(self, variants, counts, excluded=(), remembered=(), running=(), *,
-                preview=False, selected=None, language_labels=None, categories=None):
+                preview=False, selected=None, language_labels=None, categories=None, languages=None):
         self._categories = categories or {}
+        self.document_languages = languages or self.document_languages
         language_labels = language_labels or {}
         query = variants[0].query.text if variants else ''
         if query != self._query:

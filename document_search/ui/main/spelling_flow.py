@@ -68,6 +68,11 @@ class SpellingFlow:
         """Je Prüfung: Wort, Auslöser, Beginn, Dauer, Ergebnis (nur im Speicher, für den Testlauf)."""
         return self.__dict__.setdefault('_word_log', [])
 
+    def document_languages(self):
+        from ...search.document_languages import DocumentLanguages
+
+        return DocumentLanguages.of(getattr(self.runtime, 'dictionary', None))
+
     def spelling_inputs(self):
         """``(Wörterbuch, Sprachen der Dokumente, Spelling)``: Stand der Prüfung für die nächsten Wörter (Teil S)."""
         from ...search.document_languages import DocumentLanguages
