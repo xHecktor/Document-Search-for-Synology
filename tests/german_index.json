@@ -5,7 +5,6 @@
   "Indizierter NAS-Ordner (physischer Pfad)"
  ],
  "document_search/api/transport.py": [
-  "Seite",
   "neu",
   "neu_gesendet"
  ],
@@ -24,19 +23,28 @@
   "Wiederanmeldung läuft"
  ],
  "document_search/config/legacy_names.py": [
+  " · Datenstand ",
   "--ohne-startbild",
   "--startbild",
   "SDS_STARTBILD_KANAL",
   "SDS_STARTBILD_PID",
+  "Stand %d.%m.%Y",
+  "bestätigt",
   "einstellungen",
   "fenster",
   "fertig",
   "laden",
   "lebt",
+  "offen",
+  "rechtschreibung",
   "schritt",
   "schritte",
   "startzeiten.json",
   "uebernehmen",
+  "unbekannt",
+  "verdächtig",
+  "widerlegt",
+  "wortlisten",
   "zustand"
  ],
  "document_search/data_migration.py": [
@@ -232,12 +240,6 @@
   "nicht geprüft"
  ],
  "document_search/search/content_spellings.py": [
-  " statt ",
-  "Umlaut anders gespeichert",
-  "getrennt",
-  "getrennt am Zeilenende",
-  "i statt l",
-  "l statt i",
   "ß",
   "ä",
   "äöü",
@@ -259,12 +261,6 @@
   "UND",
   "Wort",
   "\\[[^\\[\\]\\s]+\\]|…|(?:Wort|Word)\\d+"
- ],
- "document_search/search/facets.py": [
-  "Dokumente",
-  "Ordner",
-  "Präsentationen",
-  "Weitere Dateien"
  ],
  "document_search/search/filters.py": [
   "Erstellt"
@@ -289,19 +285,8 @@
   "ö",
   "ü"
  ],
- "document_search/search/operator_status.py": [
-  "Bestätigt",
-  "Widersprüchlich",
-  "bestätigt",
-  "offen",
-  "unbekannt",
-  "verdächtig",
-  "widerlegt"
- ],
  "document_search/search/related_terms.py": [
   "Konten",
-  "Stand ",
-  "Stand %d.%m.%Y",
   "Themen",
   "[aeiouyäöü]+",
   "[äöüß]",
@@ -332,55 +317,11 @@
   "Orte",
   "Themen"
  ],
- "document_search/search/search_load.py": [
-  "Begriff",
-  "Fundstelle",
-  "Seite",
-  "Zählung",
-  "_anzahl",
-  "_wartezeit_ms",
-  "abgebrochen",
-  "anzahl",
-  "begriff",
-  "fundstelle",
-  "gleichzeitig_hoechstens",
-  "nachtrag",
-  "seite",
-  "suchlast",
-  "wartezeit_ms",
-  "zaehlung",
-  "zaehlung_start_nach_erster_seite_ms"
- ],
  "document_search/search/service.py": [
-  "ablage",
-  "einordnung",
   "smb_verifiziert"
  ],
- "document_search/search/spelling_correction.py": [
-  "abgebrochen",
-  "bekannt",
-  "bekanntheit",
-  "eigenes_wort",
-  "hunspell_vorschlaege",
-  "kein_vorschlag",
-  "keine_woerterbuecher",
-  "rangfolge",
-  "schreibweise",
-  "teile",
-  "ungeeignet",
-  "vorlaeufig",
-  "vorschlag",
-  "woerterbuecher",
-  "wortteile"
- ],
  "document_search/search/suggestions.py": [
-  "Abrechnung Abrechnungen Anmeldung Antrag Anträge Arbeitsvertrag Arbeitszeugnis Arzt Arztbericht Attest Ausbildung Ausflug Ausflüge Ausweis Bank Bankkonto Beleg Belege Bescheinigung Bescheinigungen Bewerbung Bildung Brief Briefe Dokument Dokumente Einkommen Einkommensteuer Elektronik Eltern Erklärung Erklärungen Erstattung Familie Fahrtkosten Formular Formulare Garantie Gehalt Gehaltsabrechnung Gesundheit Gesundheitsamt Handbuch Haushalt Heizung Hochzeit Impfung Impfungen Impfbescheinigung Impfbescheinigungen Impfnachweis Impfnachweise Impfpass Jahresabrechnung Kaufvertrag Kinder Kindergarten Konto Kontoauszug Kontoauszüge Korrespondenz Krankenversicherung Krankmeldung Kündigung Kündigungen Lebenslauf Lieferung Mahnung Miete Mietvertrag Nachweis Nachweise Nebenkosten Nebenkostenabrechnung Rechnung Rechnungen Reise Reisekosten Reparatur Schule Schreiben Schulbescheinigung Sicherheit Steuer Steuerbescheid Steuererklärung Strom Teilnahmebescheinigung Termin Urlaub Unterlagen Versicherung Versicherungen Versicherungsnachweis Vertrag Verträge Vollmacht Wartung Wartungsbericht Zeugnis Zahlung Zahlungsbeleg",
-  "Rechtschreibung"
- ],
- "document_search/search/synology.py": [
-  "Eigene Ähnliche Begriffe, NAS-Wirkung getestet",
-  "Noch nicht verifiziert",
-  "Original-Synology-Syntax nachgewiesen"
+  "Abrechnung Abrechnungen Anmeldung Antrag Anträge Arbeitsvertrag Arbeitszeugnis Arzt Arztbericht Attest Ausbildung Ausflug Ausflüge Ausweis Bank Bankkonto Beleg Belege Bescheinigung Bescheinigungen Bewerbung Bildung Brief Briefe Dokument Dokumente Einkommen Einkommensteuer Elektronik Eltern Erklärung Erklärungen Erstattung Familie Fahrtkosten Formular Formulare Garantie Gehalt Gehaltsabrechnung Gesundheit Gesundheitsamt Handbuch Haushalt Heizung Hochzeit Impfung Impfungen Impfbescheinigung Impfbescheinigungen Impfnachweis Impfnachweise Impfpass Jahresabrechnung Kaufvertrag Kinder Kindergarten Konto Kontoauszug Kontoauszüge Korrespondenz Krankenversicherung Krankmeldung Kündigung Kündigungen Lebenslauf Lieferung Mahnung Miete Mietvertrag Nachweis Nachweise Nebenkosten Nebenkostenabrechnung Rechnung Rechnungen Reise Reisekosten Reparatur Schule Schreiben Schulbescheinigung Sicherheit Steuer Steuerbescheid Steuererklärung Strom Teilnahmebescheinigung Termin Urlaub Unterlagen Versicherung Versicherungen Versicherungsnachweis Vertrag Verträge Vollmacht Wartung Wartungsbericht Zeugnis Zahlung Zahlungsbeleg"
  ],
  "document_search/search/synology_data.py": [
   "bzw",
@@ -389,27 +330,6 @@
   "mit",
   "ort",
   "wer"
- ],
- "document_search/search/wikdict.py": [
-  " · Datenstand "
- ],
- "document_search/search/wordlists.py": [
-  "FrequencyWords 2018 (Hermit Dave), {name}\nQuelle: {url}\nProjekt: {project}\nInhalt: Häufigkeitslisten aus OpenSubtitles2018 (http://opus.nlpl.eu/OpenSubtitles2018.php).\nLizenz des Inhalts: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),\n{license}\nDie Liste wird unverändert gespeichert; die App baut daraus lokal eine gefilterte\nVorschlagssuche (Hunspell-Filter, Häufigkeit je Milliarde) für die Rechtschreibprüfung.\nGeladen: {date}. Es werden keine Suchwörter übertragen.\n",
-  "aufbau",
-  "baut",
-  "bereit",
-  "fehler",
-  "fertig",
-  "keine_liste",
-  "laden",
-  "liste",
-  "pfad",
-  "schreiben",
-  "vorwä",
-  "vorwärmen",
-  "wartet",
-  "wortlisten",
-  "zustand"
  ],
  "document_search/self_test.py": [
   "Bestätigt",
@@ -499,9 +419,6 @@
   "uv installieren",
   "Über OCR-Einrichtung prüfen"
  ],
- "document_search/ui/activity.py": [
-  "aufrufe"
- ],
  "document_search/ui/add_account.py": [
   "fertig",
   "warnung"
@@ -510,27 +427,11 @@
   "close-haenger.txt"
  ],
  "document_search/ui/component_table.py": [
-  "GitHub · MIT",
-  "baut",
-  "bereit",
-  "fehler",
-  "groesse",
-  "meldung",
-  "sprache",
-  "wartet",
-  "zustand"
+  "GitHub · MIT"
  ],
  "document_search/ui/component_texts.py": [
   "([0-9.]+) MB von ([0-9.]+) MB",
-  "Signatur",
-  "baut",
-  "bereit",
-  "fehler",
-  "groesse",
-  "keine_liste",
-  "prozent",
-  "wartet",
-  "zustand"
+  "Signatur"
  ],
  "document_search/ui/demo.py": [
   "\n\nRechnung für Büro Müller\n\nDiese Vorschau gehört zur Offline-Demo. Es wurden keine echten Dateien gelesen.\n\nFilter links eingrenzen, Ergebnisse sortieren und die Bereiche über die Trennlinien skalieren. F8 blendet die Vorschau aus; F6 wechselt zwischen den Bereichen.",
@@ -603,109 +504,17 @@
  "document_search/ui/layout_items.py": [
   "Feld ohne Formularzeile"
  ],
- "document_search/ui/main/auxiliary_windows.py": [
-  "aehnliche_begriffe"
- ],
  "document_search/ui/main/preview_control.py": [
   "fehler",
   "laden"
- ],
- "document_search/ui/main/query_bar.py": [
-  "Rechtschreibung"
- ],
- "document_search/ui/main/related_flow.py": [
-  "unbekannt"
- ],
- "document_search/ui/main/search_content_spellings.py": [
-  "Fundstelle",
-  "abgebrochen",
-  "abrufe",
-  "anfragen",
-  "angenommen_a",
-  "dauer_ms",
-  "ende",
-  "ergebnis",
-  "fehler",
-  "fertig",
-  "inhalt",
-  "keine",
-  "läuft",
-  "neue_suche",
-  "schreibweisen",
-  "text_geaendert",
-  "treffer",
-  "wartet",
-  "woerterbuch"
  ],
  "document_search/ui/main/search_flow.py": [
   "netzwerkfehler",
   "nicht erreichbar",
   "verbindungsfehler"
  ],
- "document_search/ui/main/search_meant.py": [
-  "bereit",
-  "getippt",
-  "keine_liste",
-  "leer",
-  "vorlaeufig",
-  "zustand"
- ],
- "document_search/ui/main/search_name_spellings.py": [
-  "abgebrochen",
-  "anfragen",
-  "dauer_ms",
-  "ende",
-  "ergebnis",
-  "fehler",
-  "fertig",
-  "gelieferte",
-  "keine",
-  "läuft",
-  "neue_suche",
-  "schreibweisen",
-  "text_geaendert",
-  "treffer",
-  "wartet"
- ],
- "document_search/ui/main/search_paging.py": [
-  "Seite",
-  "Zählung"
- ],
- "document_search/ui/main/search_typed.py": [
-  "abgebrochen",
-  "ende",
-  "ergebnis",
-  "fehler",
-  "getippt",
-  "kein_angebot",
-  "liefert",
-  "neue_suche",
-  "probe_fehler",
-  "text_geaendert"
- ],
  "document_search/ui/main/settings_flow.py": [
-  "einstellungen",
-  "sprachen_geaendert"
- ],
- "document_search/ui/main/spelling_flow.py": [
-  "abgebrochen",
-  "lauf",
-  "rechtschreibung",
-  "suchstart",
-  "wort",
-  "wort_fertig"
- ],
- "document_search/ui/main/spelling_setup.py": [
-  "dauer_s",
-  "groesse",
-  "meldung",
-  "prozent",
-  "rechtschreibung",
-  "sprache",
-  "zustand"
- ],
- "document_search/ui/main/spelling_warmup.py": [
-  "rechtschreibung"
+  "einstellungen"
  ],
  "document_search/ui/main/tools.py": [
   "pdf_pruefung"
@@ -716,10 +525,6 @@
  "document_search/ui/mapping_dialog.py": [
   "Lokal",
   "speicherort"
- ],
- "document_search/ui/meant_notice.py": [
-  "getippt",
-  "leer"
  ],
  "document_search/ui/metadata_form.py": [
   "(^|, )(Tag|Person|Thema|Album|Ort): ",
@@ -804,7 +609,6 @@
   "Vermuteter Ort",
   "Zuletzt verwendet",
   "dokument",
-  "inhalt",
   "preview/fundstelle_expanded"
  ],
  "document_search/ui/preview/pdf_view.py": [
@@ -866,10 +670,6 @@
   "noch nicht angefragt",
   "vollständig"
  ],
- "document_search/ui/results_filter_proxy.py": [
-  "inhalt",
-  "inhalt:"
- ],
  "document_search/ui/results_model.py": [
   "Blende",
   "Dauer (Sekunden)",
@@ -878,18 +678,14 @@
   "Jahr",
   "Kamera",
   "abschnitte",
-  "inhalt",
   "modell_einfuegen",
   "modell_reset",
   "papierkorb",
   "proxy_einfuegen",
-  "proxy_sortieren",
-  "schreibweisen",
-  "schreibweisen_inhalt"
+  "proxy_sortieren"
  ],
  "document_search/ui/search_bar.py": [
-  "hinweis",
-  "suchleiste_neu_gemessen"
+  "hinweis"
  ],
  "document_search/ui/searches_page.py": [
   "Diese Woche",
@@ -942,19 +738,11 @@
  "document_search/ui/share_autostart.py": [
   "verbunden"
  ],
- "document_search/ui/spelling_filters.py": [
-  " statt ",
-  "inhalt",
-  "inhalt:"
- ],
  "document_search/ui/storage_controller.py": [
   "Lokal"
  ],
  "document_search/ui/storage_mappings.py": [
   "Lokal"
- ],
- "document_search/ui/terms_dialog.py": [
-  "begriffe-sprachen"
  ],
  "document_search/ui/tiles.py": [
   "bild_vor_ersatz_geleert",
