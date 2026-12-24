@@ -95,18 +95,18 @@ def main() -> int:
     args = parser.parse_args()
     folder = args.berichte.expanduser().resolve()
     if not folder.is_dir():
-        parser.error("Berichtordner nicht gefunden.")
+        parser.error("Report folder not found.")
     summary = summarize(folder)
     # Raw JSON reports include private names and paths. Only aggregates are
     # written alongside them, never to stdout or a repository directory.
     output = folder / "pruefergebnis-ohne-inhalte.json"
     output.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Prueflaeufe: {summary['anzahl']} | OK: {summary['bestanden']} | Fehler: {summary['fehlgeschlagen']}")
+    print(f"Check runs: {summary['anzahl']} | OK: {summary['bestanden']} | Failed: {summary['fehlgeschlagen']}")
     for item in summary["tests"]:
-        print(f"{item['test']}: {'OK' if item['bestanden'] else 'FEHLER'}")
+        print(f"{item['test']}: {'OK' if item['bestanden'] else 'FAILED'}")
     for identifier in (SINGLE,MULTIPLE):
         item=next((value for value in summary['tests'] if value['test']==identifier),{})
-        print(f"Datenpruefung {identifier}: {'OK' if item.get('datenpruefung') is True else 'NICHT BESTAETIGT'}")
+        print(f"Data check {identifier}: {'OK' if item.get('datenpruefung') is True else 'NOT CONFIRMED'}")
     return 1 if summary["fehlgeschlagen"] else 0
 
 
