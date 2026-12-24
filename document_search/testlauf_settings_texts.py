@@ -275,7 +275,7 @@ def _dialog_states(capture, recorder, files, window, own):
 
     window.settingsFlow.cached_dialog = None
     dictionary = _dictionary(window)
-    dialog = SettingsDialog(window.config, window, defer_build=True, language_preview=True)
+    dialog = SettingsDialog(window.config, window, defer_build=True)
     with _owned(own, dialog):
         dialog.resize(950, 680)
         dialog.show()

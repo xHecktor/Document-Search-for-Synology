@@ -66,15 +66,12 @@ class TranslationTests(unittest.TestCase):
         store.save(Config(ui_language="de"))
         self.assertEqual(store.load().ui_language, "de")
 
-    def test_language_setting_is_visible_and_follows_windows_by_default(self):
-        self.assertTrue(i18n.LANGUAGE_SETTING_VISIBLE)
+    def test_language_follows_windows_unless_one_is_chosen(self):
         for locale, language in (("en_US", "en"), ("de_DE", "de"), ("de_AT", "de"), ("fr_FR", "en")):
             with self.subTest(locale=locale):
-                self.assertEqual(i18n.application_language("auto", locale=QLocale(locale)), language)
-        self.assertEqual(i18n.application_language("de", locale=QLocale("en_US")), "de")
-        self.assertEqual(i18n.application_language("en", locale=QLocale("de_DE")), "en")
-        with patch.object(i18n, "LANGUAGE_SETTING_VISIBLE", False):
-            self.assertEqual(i18n.application_language("en", locale=QLocale("en_US")), "de")
+                self.assertEqual(i18n.resolve_language("auto", locale=QLocale(locale)), language)
+        self.assertEqual(i18n.resolve_language("de", locale=QLocale("en_US")), "de")
+        self.assertEqual(i18n.resolve_language("en", locale=QLocale("de_DE")), "en")
 
     def test_missing_and_stale_catalogs_are_compiled_but_warm_start_reuses_the_file(self):
         source = self.catalogs / "de.ts"

@@ -348,7 +348,7 @@ def run(app, report, *, credential_target=None, credential_mode=None):
             assert missing.status == "ocr_missing"
             information_index = window.preview.tabs.indexOf(window.preview.details)
             assert information_index >= 0
-            assert window.preview.tabs.tabText(information_index) == "Informationen"
+            assert window.preview.tabs.tabText(information_index) in ("Information", "Informationen")
             from .ocr.engine import run_process
             from .errors import ConfigurationError
 

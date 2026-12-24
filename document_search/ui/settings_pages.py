@@ -36,7 +36,7 @@ ATTRIBUTE_PAGES.update({field: 'photos' for field in (
     'photos_show_tags', 'photos_show_people', 'photos_show_places', 'photos_show_concepts', 'photos_show_albums',
 )})
 
-PAGE_KEYS=('connection','accounts','storage','search','photos','files','processing','programs','diagnosis')
+PAGE_KEYS=('general','connection','accounts','storage','search','photos','files','processing','programs','diagnosis')
 
 
 class SettingsLanguageTexts(QObject):
@@ -60,20 +60,17 @@ def page_title(key):
     return titles[key]()
 
 
-def pages_for(dialog):
-    keys=PAGE_KEYS
-    if i18n.LANGUAGE_SETTING_VISIBLE or dialog.language_preview:
-        keys=('general',*keys)
-    return tuple((key,page_title(key)) for key in keys)
+def pages():
+    return tuple((key,page_title(key)) for key in PAGE_KEYS)
 
 
 def initialize(dialog):
     dialog._built_pages=set();dialog._page_hosts={};dialog._building_page=None;dialog._page_builders={};dialog._page_pending=set();dialog._page_errors={}
-    for key,label in pages_for(dialog):
+    for key,label in pages():
         host=QWidget();host.setProperty('pageKey',key)
         dialog._page_hosts[key]=host;dialog.tabs.addTab(host,label)
     dialog.tabs.page_requested.connect(lambda key:request_page(dialog,key))
-    if not dialog._defer_build:ensure_page(dialog,pages_for(dialog)[0][0])
+    if not dialog._defer_build:ensure_page(dialog,pages()[0][0])
 
 def ensure_host(dialog,key):
     host=dialog._page_hosts[key]
@@ -212,15 +209,16 @@ def schedule_page(dialog,key,*,track_opening=True):
 def start_background(dialog):
     dialog._prebuild_requested = True
     if dialog._page_pending:return
-    keys=[key for key,_ in pages_for(dialog)] if dialog._defer_build else ['processing']
+    keys=[key for key,_ in pages()] if dialog._defer_build else ['processing']
     key=next((key for key in keys if key not in dialog._built_pages and key not in dialog._page_errors),None)
     if key:schedule_page(dialog,key)
 
 
 def build_general(dialog):
     layout = dialog._page_hosts["general"].widget().layout()
-    form = Form()
-    layout.addWidget(form)
+    section = Section(SettingsLanguageTexts.tr("Interface"))
+    layout.addWidget(section)
+    form = section.add(Form())
     dialog.ui_language = dialog.choice([
         (SettingsLanguageTexts.tr("Automatic"), "auto"),
         ("English", "en"),
@@ -232,6 +230,8 @@ def build_general(dialog):
     dialog.restart_language_button.clicked.connect(lambda: dialog.save(restart=True))
     form.add_row(SettingsLanguageTexts.tr("Language"), dialog.ui_language, dialog.restart_language_button,
                  help_text=SettingsLanguageTexts.tr("The change takes effect after a restart."))
+    layout.addStretch()
+
 
 def build_connection(dialog):
     from .kit import CheckGroup, StatusLine

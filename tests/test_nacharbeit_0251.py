@@ -396,7 +396,7 @@ class RepairUiTests(unittest.TestCase):
         self.assertIn('Cannot be grouped',label.selection_placeholder.toolTip())
         self.assertLessEqual(label.value.listing.height(),label.value.listing.sizeHintForRow(0)+2*label.value.listing.frameWidth())
         self.assertTrue(ordinary.drive_warning.isVisible())
-        self.assertIn('with a label there are no hits',ordinary.drive_warning.text())
+        self.assertIn('with a label there are no results',ordinary.drive_warning.text())
         self.assertTrue(dialog.buttons.button(__import__('PySide6.QtWidgets',fromlist=['QDialogButtonBox']).QDialogButtonBox.StandardButton.Apply).isEnabled())
         dialog.interaction.summary.set_text('Lange vollständige Bedingung '+('Beispiel und anderer Wert '*30))
         self.assertEqual(dialog.interaction.summary.full.text(),dialog.interaction.summary.full_text)

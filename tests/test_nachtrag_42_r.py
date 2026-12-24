@@ -407,7 +407,7 @@ class MapWayTests(unittest.TestCase):
         self.assertEqual(located['ausserhalb_nach_alle_zeigen'], 0)
         self.assertEqual((unlocated['kartenpunkte'], unlocated['ohne_ort']), (0, 4))
         self.assertTrue(unlocated['hinweis_keine_fotos_mit_ort'])
-        self.assertEqual(unlocated['hinweise_karte']['empty'], 'No photos with a place for the current hit filters (4 without place)')
+        self.assertEqual(unlocated['hinweise_karte']['empty'], 'No photos with a place for the current result filters (4 without place)')
         self.assertIs(unlocated['hinweise_karte']['empty_shown'], True)
         self.assertEqual(located['hinweise_karte'], {'empty': '', 'loading': '', 'empty_shown': False})
         self.assertIn(located['bild_quelle'], ('bildschirm', 'widget'))

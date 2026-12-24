@@ -499,12 +499,13 @@
     "kitScrollBody/Section~689741082558965096/QWidget~9605142107637991992/QLabel.text": "Zwischenspeicher"
   },
   "general": {
-    "kitScrollBody/Form/Hint.text": "Die Änderung wird nach dem Neustart wirksam.",
-    "kitScrollBody/Form/QLabel.text": "Sprache",
-    "kitScrollBody/Form/restartLanguageButton.text": "Jetzt neu starten",
-    "kitScrollBody/Form/uiLanguageChoice.choice[auto]": "Automatisch",
-    "kitScrollBody/Form/uiLanguageChoice.choice[de]": "Deutsch",
-    "kitScrollBody/Form/uiLanguageChoice.choice[en]": "English"
+    "kitScrollBody/Section/QWidget~16740158144248038629/QLabel.text": "Oberfläche",
+    "kitScrollBody/Section/QWidget~6119346270421053477/Form/Hint.text": "Die Änderung wird nach dem Neustart wirksam.",
+    "kitScrollBody/Section/QWidget~6119346270421053477/Form/QLabel.text": "Sprache",
+    "kitScrollBody/Section/QWidget~6119346270421053477/Form/restartLanguageButton.text": "Jetzt neu starten",
+    "kitScrollBody/Section/QWidget~6119346270421053477/Form/uiLanguageChoice.choice[auto]": "Automatisch",
+    "kitScrollBody/Section/QWidget~6119346270421053477/Form/uiLanguageChoice.choice[de]": "Deutsch",
+    "kitScrollBody/Section/QWidget~6119346270421053477/Form/uiLanguageChoice.choice[en]": "English"
   },
   "invalid": {
     "dialog.1.text": "Ungültige Kontaktadresse für Kartenkacheln.",

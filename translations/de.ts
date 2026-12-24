@@ -15007,6 +15007,10 @@ Lokale Ergebnisfilter
         <source>As of unknown</source>
         <translation>Stand unbekannt</translation>
     </message>
+    <message>
+        <source>Interface</source>
+        <translation>Oberfläche</translation>
+    </message>
 </context>
 <context>
     <name>ShareAutoconnectTexts</name>
@@ -21699,11 +21703,11 @@ Installiert am %3</translation>
 <context>
     <name>AccountWritesTexts</name>
     <message>
-        <source>The NAS destination folder is not clearly assigned to the resulthit&apos;s accountapos;s account.</source>
+        <source>The NAS destination folder is not clearly assigned to the result's account.</source>
         <translation>Der NAS-Zielordner ist dem Trefferkonto nicht eindeutig zugeordnet.</translation>
     </message>
     <message>
-        <source>The Windows access route is not confirmed for the resulthit&apos;s accountapos;s account.</source>
+        <source>The Windows access route is not confirmed for the result's account.</source>
         <translation>Der Windows-Zugriffsweg ist für das Trefferkonto nicht bestätigt.</translation>
     </message>
     <message>
@@ -21711,7 +21715,7 @@ Installiert am %3</translation>
         <translation>Das Konto für den OCR-Zielordner ist nicht verfügbar.</translation>
     </message>
     <message>
-        <source>Write permission in the NAS destination folder could not be checked with the resulthit&apos;s accountapos;s account.</source>
+        <source>Write permission in the NAS destination folder could not be checked with the result's account.</source>
         <translation>Schreibrecht im NAS-Zielordner konnte mit dem Trefferkonto nicht geprüft werden.</translation>
     </message>
 </context>
@@ -22470,7 +22474,7 @@ Installiert am %3</translation>
 <context>
     <name>ServiceTexts</name>
     <message>
-        <source>No Windows access available for the resulthit&apos;s accountapos;s account.</source>
+        <source>No Windows access available for the result's account.</source>
         <translation>Kein Windows-Zugriff für das Trefferkonto verfügbar.</translation>
     </message>
     <message>
@@ -22494,7 +22498,7 @@ Installiert am %3</translation>
         <translation>DSM hat diesen Treffer als nicht lesbar markiert.</translation>
     </message>
     <message>
-        <source>The resulthit&apos;s accountapos;s account has no confirmed write permission in the destination folder.</source>
+        <source>The result's account has no confirmed write permission in the destination folder.</source>
         <translation>Das Trefferkonto hat kein bestätigtes Schreibrecht im Zielordner.</translation>
     </message>
     <message>

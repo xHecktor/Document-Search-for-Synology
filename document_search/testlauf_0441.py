@@ -320,7 +320,7 @@ def account_layout_step(runner):
     from .ui.settings_pages import PAGE_KEYS
 
     window = runner.window
-    if list(PAGE_KEYS[:3]) != ['connection', 'accounts', 'storage']:
+    if list(PAGE_KEYS[:4]) != ['general', 'connection', 'accounts', 'storage']:
         raise AssertionError('Die ersten Einstellungen müssen Verbindung, Konten und Speicherorte sein.')
     previous_size = window.size()
     try:

@@ -403,6 +403,13 @@ def compare(values, step, keys, problems):
             if values.get(key) != title() or step[key] != german_title():
                 problems.append(f'{key}: {values.get(key)!r} statt {step[key]!r}')
             continue
+        if key == 'abschnitt_zahl_text' and str(step.get(key, '')).startswith('mindestens '):
+            from .ui.results_model import ResultsModelTexts
+
+            number = step[key].removeprefix('mindestens ')
+            if values.get(key) != ResultsModelTexts.tr("at least %1").replace('%1', number):
+                problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+            continue
         if key == 'unterzeilen' and key in step:
             if values.get(key) != group_keys_for_labels(step[key]):
                 problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')

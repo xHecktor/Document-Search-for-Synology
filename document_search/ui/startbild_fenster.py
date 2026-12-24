@@ -208,13 +208,13 @@ def run(args):
         zeile = Signal(str)
 
     app = QApplication(sys.argv[:1])
-    from ..i18n_language import application_language, install_compiled_catalog
-
-    install_compiled_catalog(app, application_language())
     app.setApplicationName('Synology-Document-Search')
     app.setOrganizationName('SynologyDocumentSearch')
     ordner = args[1] if len(args) == 2 else QStandardPaths.writableLocation(
         QStandardPaths.StandardLocation.AppLocalDataLocation)
+    from ..i18n_language import install_compiled_catalog, resolve_language, saved_preference
+
+    install_compiled_catalog(app, resolve_language(saved_preference(ordner)))
     bild = Startbild(app, ordner, version=__version__)
     kanal = Kanal()
     kanal.zeile.connect(bild.zeile)

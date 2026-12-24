@@ -281,7 +281,7 @@ class RepairUiTests(unittest.TestCase):
         w = self.window
         w.nas_filters.restore(NasQuery(kind='files'))
         chip = next(c for c in w.chip_bar.chips if c.item.key == 'kind')
-        self.assertEqual(chip.item.text, 'Hit type: Files')
+        self.assertEqual(chip.item.text, 'Result type: Files')
         self.assertIsNone(w.findChild(QWidget, 'kindChip'))
         def choose():
             dialog = self.app.activeModalWidget()

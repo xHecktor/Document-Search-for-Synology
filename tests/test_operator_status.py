@@ -191,7 +191,7 @@ class SummaryItemTests(unittest.TestCase):
         self.assertEqual(
             [i.text for i in items],
             [
-                "Hit type: Files",
+                "Result type: Files",
                 "Extension: pdf, docx",
                 "Modified from 01.01.2024",
                 "File size about 10 MiB",

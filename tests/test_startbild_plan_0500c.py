@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+from document_search import testlauf_startbild
 from document_search.errors import ConfigurationError
 from document_search.testlauf import load_plan, validate_plan
 from tests import test_testlauf as setup
@@ -30,6 +31,14 @@ class StartbildPlanTests(unittest.TestCase):
                          ['ablauf', 'hauptprozess_endet', 'haenger', 'dialog_vorher', 'update_lang'])
         before = len(self.backend.calls)
         settings = self.listing()
+        make = testlauf_startbild._Folder.__init__
+
+        def german(folder, *args, **options):
+            # The start screen reads its language from the settings of its folder.
+            make(folder, *args, **options)
+            (folder.path / 'settings.json').write_text('{"ui_language": "de"}', encoding='utf-8')
+
+        self.enterContext(patch.object(testlauf_startbild._Folder, '__init__', german))
         with patch.object(self.window.settings_store, 'save') as save:
             code, report = self.run_steps(steps, policy='weiter', timeout_s=240)
         results = report['schritte']
