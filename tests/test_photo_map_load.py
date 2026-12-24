@@ -22,7 +22,7 @@ def probe(kind, text):
     try:
         from PySide6.QtQuick import QQuickView  # noqa: F401
     except ImportError:
-        raise unittest.SkipTest('QtQuick fehlt')
+        raise unittest.SkipTest('QtQuick is missing')
     with tempfile.TemporaryDirectory() as folder:
         qml = Path(folder) / 'karte.qml'
         qml.write_text(text, encoding='utf-8')
@@ -32,10 +32,10 @@ def probe(kind, text):
             done = subprocess.run([sys.executable, '-m', 'tests.photo_map_load_probe', kind, str(qml)], cwd=ROOT, env=env,
                                   capture_output=True, encoding='utf-8', errors='replace', timeout=TIMEOUT_S)
         except subprocess.TimeoutExpired:
-            raise AssertionError(f'{kind}: nach {TIMEOUT_S} s keine Antwort (Deadlock beim Laden der QML-Datei?)')
+            raise AssertionError(f'{kind}: after {TIMEOUT_S} s no answer (deadlock while loading the QML file?)')
     lines = [line for line in done.stdout.splitlines() if line.startswith('{')]
     if done.returncode or not lines:
-        raise AssertionError(f'{kind}: Rückgabe {done.returncode}\n{done.stderr[-2000:]}')
+        raise AssertionError(f'{kind}: return code {done.returncode}\n{done.stderr[-2000:]}')
     return json.loads(lines[-1])
 
 
@@ -44,7 +44,7 @@ class AsyncQmlTests(unittest.TestCase):
         values = probe('ansicht', MINIMAL)
         self.assertEqual(values['status'], 'ready', values)
         self.assertTrue(values['root'])
-        self.assertLess(values['zurueck_ms'], 5000)  # load_view returns before compiling
+        self.assertLess(values['returned_ms'], 5000)  # load_view returns before compiling
 
     def test_view_reports_errors(self):
         values = probe('ansicht', BROKEN)
@@ -55,15 +55,15 @@ class AsyncQmlTests(unittest.TestCase):
 class PhotoMapTests(unittest.TestCase):
     def test_map_start_with_testlauf_application_does_not_block(self):
         values = probe('karte', MINIMAL)
-        self.assertEqual(values['zustaende'][-2:], ['qml_start', 'qml_ready'], values)
-        self.assertTrue(values['wurzel'])
-        self.assertEqual(values['fehler'], [])
+        self.assertEqual(values['states'][-2:], ['qml_start', 'qml_ready'], values)
+        self.assertTrue(values['root'])
+        self.assertEqual(values['errors'], [])
 
     def test_map_qml_error_goes_through_load_failed(self):
         values = probe('karte', BROKEN)
-        self.assertEqual(values['zustaende'][-1], 'qml', values)
-        self.assertEqual(values['hinweis'], 'The map view could not be loaded.')
-        self.assertEqual([error['phase'] for error in values['fehler']], ['qml'])
+        self.assertEqual(values['states'][-1], 'qml', values)
+        self.assertEqual(values['notice'], 'The map view could not be loaded.')
+        self.assertEqual([error['phase'] for error in values['errors']], ['qml'])
 
 
 class NoSynchronousQmlTests(unittest.TestCase):

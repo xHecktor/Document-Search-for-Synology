@@ -46,7 +46,7 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(Config.from_settings(old.to_settings()), old)
 
 
-class NacharbeitPlanTests(unittest.TestCase):
+class ReworkPlanTests(unittest.TestCase):
     setUpClass = classmethod(fixture.UiScenarioTests.setUpClass.__func__)
     setUp = fixture.UiScenarioTests.setUp
     tearDown = fixture.UiScenarioTests.tearDown

@@ -53,7 +53,7 @@ class GeometryTests(unittest.TestCase):
                         self.assertFalse(hint_box.intersects(count_box))
                         self.assertGreater(hint.height(), hint.fontMetrics().lineSpacing())
                     if width == 950:
-                        self.assertTrue(rows[0].wide, "Textwert soll vorhandenen Platz in derselben Zeile nutzen")
+                        self.assertTrue(rows[0].wide, "the text value should use the free space in the same row")
                     if width == 1200:
                         small_value_width = rows[0].value.width()
                         selector_widths = rows[0].field.width(), rows[0].operator.width()

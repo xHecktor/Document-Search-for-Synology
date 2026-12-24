@@ -88,7 +88,7 @@ class LabelSemanticsTests(unittest.TestCase):
         self.assertEqual([hit.doc_id for hit in progress],['drive:1'])
 
 
-class NacharbeitUiTests(unittest.TestCase):
+class ReworkUiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

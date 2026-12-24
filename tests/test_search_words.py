@@ -19,7 +19,7 @@ PLAN = ROOT / 'tests/fixtures/pruefplaene/0480-suchwoerter-bedienung.json'
 def needs_hunspell(case):
     from document_search.search import hunspell
     if hunspell.library() is None:
-        case.skipTest('libhunspell fehlt')
+        case.skipTest('libhunspell is missing')
 
 
 class PlanStepTests(unittest.TestCase):
@@ -201,10 +201,10 @@ class RuleTests(unittest.TestCase):
         planned = NasQuery(text='Wort', expand=True)
         self.flow.word_variants = ('Wort', (SearchVariant(planned, ('Wort',)),))
         groups = self.flow.related_groups('Wort')
-        self.assertEqual(groups[0][1], ['haeufig', 'mittel'], 'häufigere Bedeutung zuerst, darin nach Häufigkeit')
+        self.assertEqual(groups[0][1], ['haeufig', 'mittel'], 'more frequent meaning first, inside it by frequency')
         self.assertEqual(groups[1][1], ['sauber', 'selten', 'pur'])
         self.window._runtime.related.choose('Wort', 'pur', True)
-        self.assertEqual(self.flow.related_groups('Wort')[1][1][0], 'pur', 'gemerkte Wahl geht vor')
+        self.assertEqual(self.flow.related_groups('Wort')[1][1][0], 'pur', 'the remembered choice comes first')
 
 
 class CountTextTests(unittest.TestCase):
@@ -251,7 +251,7 @@ class TermsWindowTests(unittest.TestCase):
         dictionary.lookup = {'impfung': ['Spritze'], 'rechnung': ['Beleg'], 'urlaub': ['Ferien']}
         dialog = TermsDialog(store, dictionary)
         self.addCleanup(dialog.close)
-        self.assertEqual(dialog.filter.currentIndex(), 1, 'Ausgang: Filter „Bearbeitet“, erste Zeile „Impfung“')
+        self.assertEqual(dialog.filter.currentIndex(), 1, 'start: filter "Edited", first row "Impfung"')
         dialog.show_word('Rechnung')
 
         def chosen():
@@ -299,19 +299,19 @@ class PaintCostTests(unittest.TestCase):
         paging.refresh_facets = lambda *, coalesce: calls.append('facets' if coalesce else 'sofort')
         paging.update_load_controls = lambda: calls.append('load')
         paging.present_page()
-        self.assertEqual(calls, ['facets', 'load'], 'erste Seite sofort')
+        self.assertEqual(calls, ['facets', 'load'], 'first page at once')
         for _ in range(5):
             paging.present_page()
-        self.assertEqual(calls, ['facets', 'load'], 'weitere Seiten innerhalb von 100 ms warten')
+        self.assertEqual(calls, ['facets', 'load'], 'further pages within 100 ms wait')
         self.assertFalse(table.viewport().updatesEnabled())
         from tests.test_ui import UiTests
         UiTests.wait(self, lambda: len(calls) == 4)
         self.assertTrue(table.viewport().updatesEnabled())
-        self.assertEqual(calls, ['facets', 'load'] * 2, 'einmal nachgeholt')
+        self.assertEqual(calls, ['facets', 'load'] * 2, 'caught up once')
         paging._presented_at = 0
         paging.present_page(update_controls=False)
         self.assertEqual(calls, ['facets', 'load'] * 2 + ['facets'],
-                         'Fußzeile wartet auf die Entscheidung über die nächste Seite')
+                         'the footer waits for the decision about the next page')
 
 
 if __name__ == '__main__':

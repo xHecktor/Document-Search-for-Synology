@@ -146,7 +146,7 @@ class HistoryEnterTests(unittest.TestCase):
     def test_enter_on_popup_without_choice_starts_typed_text(self):
         from PySide6.QtCore import Qt
         if not self.completer.popup().isVisible():
-            self.skipTest('Popup nicht sichtbar')
+            self.skipTest('popup not visible')
         self.key(self.completer.popup(), Qt.Key.Key_Return)
         self.assertEqual(self.activated, [])
         self.assertEqual(self.returned, ['Synthetisch'])
@@ -161,7 +161,7 @@ class HistoryEnterTests(unittest.TestCase):
     def test_empty_field_enter_takes_highlighted_entry(self):
         from PySide6.QtCore import Qt
         if not self.completer.popup().isVisible():
-            self.skipTest('Popup nicht sichtbar')
+            self.skipTest('popup not visible')
         self.field.setText('')
         self.completer.popup().setCurrentIndex(self.completer.completionModel().index(0, 0))
         self.key(self.completer.popup(), Qt.Key.Key_Return)
@@ -170,7 +170,7 @@ class HistoryEnterTests(unittest.TestCase):
     def test_arrow_key_then_enter_chooses_entry(self):
         from PySide6.QtCore import Qt
         if not self.completer.popup().isVisible():
-            self.skipTest('Popup nicht sichtbar')
+            self.skipTest('popup not visible')
         self.key(self.completer.popup(), Qt.Key.Key_Down)
         self.completer.popup().setCurrentIndex(self.completer.completionModel().index(0, 0))
         self.key(self.completer.popup(), Qt.Key.Key_Return)

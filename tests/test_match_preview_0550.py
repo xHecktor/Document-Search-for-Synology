@@ -16,7 +16,7 @@ from tests import test_kit_testlauf as setup
 PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0550-fundstelle.json'
 
 
-class FundstelleLayoutTests(unittest.TestCase):
+class MatchLayoutTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
@@ -98,7 +98,7 @@ class FundstelleLayoutTests(unittest.TestCase):
                 self.assertGreater(scroll.value(), 0)
                 self.assertTrue(column.viewport().rect().contains(last.mapTo(column.viewport(), last.rect().bottomLeft())))
 
-    def test_fundstelle_follows_the_information_tab_and_the_vertical_column(self):
+    def test_match_follows_the_information_tab_and_the_vertical_column(self):
         self.pane.resize(480, 600)
         self.pane.show_details(self.hit, None, 'rechnung')
         self.pane.set_information_mode('tabs', save=False)
@@ -112,7 +112,7 @@ class FundstelleLayoutTests(unittest.TestCase):
         self.assert_above_metadata()
 
 
-class FundstellePlanTests(unittest.TestCase):
+class MatchPlanTests(unittest.TestCase):
     setUpClass = classmethod(setup.InspectionTests.setUpClass.__func__)
     setUp = setup.InspectionTests.setUp
     _fixture_teardown = setup.InspectionTests._fixture_teardown

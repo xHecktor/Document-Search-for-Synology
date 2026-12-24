@@ -236,8 +236,8 @@ class PlanStepTests(unittest.TestCase):
                 continue
             ran.append(action)
         self.assertEqual(len(ran), 19)
-        self.assertIs(runner.window._runtime.related, store, 'Begriffsspeicher des Fensters zurück')
-        self.assertEqual(dict(getattr(store, 'own_words', {}) or {}), own, 'keine Spuren in den eigenen Wörtern')
+        self.assertIs(runner.window._runtime.related, store, "the window's store of terms is back")
+        self.assertEqual(dict(getattr(store, 'own_words', {}) or {}), own, "no traces in the user's own words")
 
     def test_plan_0481_is_valid_and_loads(self):
         from document_search.testlauf import load_plan, validate_plan
@@ -320,7 +320,7 @@ class RealStepTests(unittest.TestCase):
         probes = [(probe['beginn'], probe['ende']) for probe in staged.probes]
         during = [page for page in staged.pages if page['offset']
                   and any(begin <= page['beginn'] <= end for begin, end in probes)]
-        self.assertTrue(during, 'Nachladen während der Proben')
+        self.assertTrue(during, 'loading more pages during the probes')
         self.assertTrue(values['platz_wartezeit_seiten_ms'])
         self.assertEqual({page['wartezeit_ms'] for page in values['platz_wartezeit_seiten_ms']}, {300.0})
         self.assertEqual((values['platz_wartezeit_seite_hoechstens_ms'], values['platz_wartezeit_grenze_ms']),
@@ -403,8 +403,8 @@ class RuleTests(unittest.TestCase):
         query = NasQuery(text='rechung')
         found = run_probe(accounts(Service(0), Service(1)), query, event)
         self.assertTrue(found['liefert'])
-        self.assertEqual({(call[2], call[4]) for call in calls}, {(1, True)}, 'size=1, ohne Weg je Treffer')
-        self.assertEqual(len({call[3] for call in calls}), 1, 'eine query_id je Probe, für alle Konten')
+        self.assertEqual({(call[2], call[4]) for call in calls}, {(1, True)}, 'size=1, without a route per result')
+        self.assertEqual(len({call[3] for call in calls}), 1, 'one query_id per probe, for all accounts')
         self.assertTrue(found['query_id'].startswith('p'))
         self.assertFalse(run_probe(accounts(Service(0), Service(0)), query, event)['liefert'])
         self.assertTrue(run_probe(accounts(Service(1), Service(0, fail=True)), query, event)['liefert'])

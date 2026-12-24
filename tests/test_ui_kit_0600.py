@@ -58,9 +58,9 @@ class FunctionHighlightTests(unittest.TestCase):
         field.set_highlights('function', [(6, 10)])
         settle()
         self.assertEqual(field.highlights('function'), [(6, 10)])
-        self.assertEqual(field.selectedText(), 'Strom', 'Auswahl bleibt')
-        self.assertEqual(events, [], 'kein Signal')
-        self.assertFalse(field.isUndoAvailable(), 'nichts in der Rückgängig-Liste')
+        self.assertEqual(field.selectedText(), 'Strom', 'selection stays')
+        self.assertEqual(events, [], 'no signal')
+        self.assertFalse(field.isUndoAvailable(), 'nothing in the undo list')
         image = field.grab().toImage().convertToFormat(QImage.Format.Format_RGB32)
         warning = QColor(tokens.palette(field).warning)
         start, end = int(field.text_x(6)), int(field.text_x(10))
@@ -68,7 +68,7 @@ class FunctionHighlightTests(unittest.TestCase):
                     and abs(QColor(image.pixel(x, y)).green() - warning.green()) < 30
                     and abs(QColor(image.pixel(x, y)).blue() - warning.blue()) < 40
                     for x in range(start, end) for y in range(image.height()))
-        self.assertTrue(found, 'Funktionsname in Warnfarbe gezeichnet')
+        self.assertTrue(found, 'function name painted in the warning color')
 
     def test_text_x_counts_bold_width(self):
         window = Window(self, 'ODER(a; b)')
@@ -88,7 +88,7 @@ class FunctionHighlightTests(unittest.TestCase):
         field.setCursorPosition(10)
         settle()
         self.assertAlmostEqual(field.cursorRect().center().x(), field.text_x(10), delta=2.0,
-                               msg='Cursor und berechnete Stelle stimmen mit fetter Schrift überein')
+                               msg='cursor and calculated position match with bold type')
 
     def test_function_mark_dropped_when_text_changes_there(self):
         window = Window(self, 'ODER(a; b)')
@@ -114,15 +114,15 @@ class PopupTests(unittest.TestCase):
         self.assertTrue(state['sichtbar'])
         self.assertEqual(state['hinweis'], 'ODER(Wort1; [Wort2]; …)')
         self.assertEqual(state['liste'], [])
-        self.assertEqual(window.geometry(), before, 'Feld, Zeile darunter und Fenster unverändert')
+        self.assertEqual(window.geometry(), before, 'field, line below it and window unchanged')
         popup = field.popup()
-        self.assertIs(popup.parentWidget(), window.root, 'Kind des Fensters, nicht im Layout')
+        self.assertIs(popup.parentWidget(), window.root, 'child of the window, not in the layout')
         self.assertEqual(window.root.layout().indexOf(popup), -1)
-        lage = state['lage']
-        self.assertGreaterEqual(lage['y'], field.geometry().bottom(), 'unter dem Feld')
-        self.assertTrue(popup.geometry().intersects(window.below.geometry()), 'überdeckt den Inhalt darunter')
+        position = state['lage']
+        self.assertGreaterEqual(position['y'], field.geometry().bottom(), 'below the field')
+        self.assertTrue(popup.geometry().intersects(window.below.geometry()), 'covers the content below it')
         cursor_x = field.mapTo(window.root, QPoint(int(field.text_x(len(field.text()))), 0)).x()
-        self.assertAlmostEqual(lage['x'] + popup.PAD_X, cursor_x, delta=2, msg='Text beginnt am Cursor')
+        self.assertAlmostEqual(position['x'] + popup.PAD_X, cursor_x, delta=2, msg='text starts at the cursor')
         field.set_hint('')
         settle()
         self.assertFalse(field.popup_state()['sichtbar'])
@@ -152,7 +152,7 @@ class PopupTests(unittest.TestCase):
         QTest.keyClick(field, Qt.Key.Key_Down)
         self.assertEqual(field.current_completion(), 'ODER2')
         QTest.keyClick(field, Qt.Key.Key_Down)
-        self.assertEqual(field.current_completion(), 'ODER', 'läuft rund')
+        self.assertEqual(field.current_completion(), 'ODER', 'wraps around')
         QTest.keyClick(field, Qt.Key.Key_Up)
         self.assertEqual(field.current_completion(), 'ODER2')
         QTest.keyClick(field, Qt.Key.Key_Up)
@@ -161,11 +161,11 @@ class PopupTests(unittest.TestCase):
         self.assertEqual(field.text(), 'Strom ODER(')
         self.assertEqual(field.cursorPosition(), 11)
         self.assertEqual(chosen, ['ODER'])
-        self.assertEqual(returned, [], 'Enter wählt nur, sucht nicht')
+        self.assertEqual(returned, [], 'Enter only chooses, it does not search')
         self.assertEqual(field.completions(), [])
         self.assertFalse(field.popup_state()['sichtbar'])
         field.undo()
-        self.assertEqual(field.text(), 'Strom O', 'Strg+Z nimmt das Einsetzen zurück')
+        self.assertEqual(field.text(), 'Strom O', 'Ctrl+Z undoes the insertion')
 
     def test_tab_accepts_and_keeps_focus(self):
         window = Window(self, 'N')
@@ -180,7 +180,7 @@ class PopupTests(unittest.TestCase):
         QTest.keyClick(field, Qt.Key.Key_Tab)
         settle()
         self.assertEqual(field.text(), 'NICHT(')
-        self.assertTrue(field.hasFocus() or not window.root.isActiveWindow(), 'Tab springt nicht weiter')
+        self.assertTrue(field.hasFocus() or not window.root.isActiveWindow(), 'Tab does not move on')
 
     def test_escape_closes_until_text_changes_and_wins_over_shortcut(self):
         window = Window(self, 'U')
@@ -194,10 +194,10 @@ class PopupTests(unittest.TestCase):
         QTest.keyClick(field, Qt.Key.Key_Escape)
         settle()
         self.assertFalse(field.popup_state()['sichtbar'])
-        self.assertEqual(fired, [], 'Esc gehört dem Kästchen')
+        self.assertEqual(fired, [], 'Esc belongs to the box')
         field.set_completions(['UND'], 0, 1, suffix='(')
         settle()
-        self.assertFalse(field.popup_state()['sichtbar'], 'bleibt zu bis zur nächsten Änderung')
+        self.assertFalse(field.popup_state()['sichtbar'], 'stays closed until the next change')
         QTest.keyClicks(field, 'N')
         field.set_completions(['UND'], 0, 2, suffix='(')
         settle()
@@ -205,7 +205,7 @@ class PopupTests(unittest.TestCase):
         QTest.keyClick(field, Qt.Key.Key_Escape)
         QTest.keyClick(field, Qt.Key.Key_Escape)
         settle()
-        self.assertEqual(fired, [True], 'bei geschlossenem Kästchen wirkt Esc wie sonst')
+        self.assertEqual(fired, [True], 'with the box closed Esc works as usual')
 
     def test_popup_keys_win_over_subclass_key_handling(self):
         class Field(kit.SearchField):
@@ -235,9 +235,9 @@ class PopupTests(unittest.TestCase):
         self.assertEqual(field.current_completion(), 'ODER2')
         QTest.keyClick(field, Qt.Key.Key_Return)
         self.assertEqual(field.text(), 'ODER2(')
-        self.assertEqual(field.own, [], 'Pfeil und Enter gehören dem Kästchen')
+        self.assertEqual(field.own, [], 'arrow and Enter belong to the box')
         QTest.keyClick(field, Qt.Key.Key_Down)
-        self.assertEqual(field.own, [Qt.Key.Key_Down], 'ohne Kästchen wie bisher')
+        self.assertEqual(field.own, [Qt.Key.Key_Down], 'without a box as before')
 
     def test_return_without_list_passes_through(self):
         window = Window(self, 'ODER(')
@@ -256,7 +256,7 @@ class PopupTests(unittest.TestCase):
         field.set_completions(['ODER'], 0, 2, suffix='(')
         QTest.keyClicks(field, 'x')
         settle()
-        self.assertEqual(field.completions(), [], 'Wort hat sich geändert, die App liefert neu')
+        self.assertEqual(field.completions(), [], 'the word changed, the app delivers again')
 
     def test_hint_and_list_together_and_click(self):
         window = Window(self, 'ODER(N')
@@ -309,10 +309,10 @@ class PopupTests(unittest.TestCase):
         other.setFocus()
         settle()
         if field.hasFocus():
-            self.skipTest('Fokuswechsel auf dieser Plattform nicht verfügbar')
+            self.skipTest('focus change not available on this platform')
         field.set_hint('ODER(<b>Wort1</b>)')
         settle()
-        self.assertFalse(field.popup_state()['sichtbar'], 'ohne Fokus kein Kästchen')
+        self.assertFalse(field.popup_state()['sichtbar'], 'no box without focus')
         field.popup_needs_focus = False
         field.refresh_popup()
         settle()
@@ -365,7 +365,7 @@ class PopupTests(unittest.TestCase):
         self.assertEqual((after['x'] - before['x'], after['y'] - before['y']), (150, 120))
         field.set_completions([])
         settle()
-        self.assertEqual(field._watched, (), 'ohne Kästchen keine Beobachtung')
+        self.assertEqual(field._watched, (), 'no watching without a box')
 
     def test_popup_follows_scrolling(self):
         from PySide6.QtWidgets import QScrollArea
@@ -391,10 +391,10 @@ class PopupTests(unittest.TestCase):
         self.assertEqual(before - field.popup_state()['lage']['y'], 100)
         area.verticalScrollBar().setValue(600)
         settle()
-        self.assertFalse(field.popup_state()['sichtbar'], 'Feld weggescrollt: kein Kästchen über fremden Bereichen')
+        self.assertFalse(field.popup_state()['sichtbar'], 'field scrolled away: no box over other areas')
         area.verticalScrollBar().setValue(100)
         settle()
-        self.assertTrue(field.popup_state()['sichtbar'], 'zurückgescrollt: wieder da')
+        self.assertTrue(field.popup_state()['sichtbar'], 'scrolled back: there again')
 
     def test_standalone_field_uses_frameless_window(self):
         field = kit.SearchField('ODER(')
@@ -444,12 +444,12 @@ class WordLineFunctionAndMessageTests(unittest.TestCase):
                         self.syntax(';'), self.word('Abrechnung'), self.syntax(')')])
         settle()
         function, opening = line._functions[0], line._syntax[0]
-        self.assertEqual(opening.x(), function.x() + function.width(), '„(“ ohne Abstand am Namen')
+        self.assertEqual(opening.x(), function.x() + function.width(), '"(" at the name without a gap')
         self.assertEqual(line.links()[0].x(), opening.x() + opening.width())
         self.assertIn(f'font-weight:{tokens.WEIGHT_BOLD}', function.text())
         self.assertEqual([item['kind'] for item in line.visible_items()][:2], ['function', 'syntax'])
         self.assertEqual(line.full_text(), 'ODER(Rechnung; Abrechnung)')
-        self.assertEqual(line.links()[0].key, 'w:Rechnung', 'Wörter bleiben anklickbar')
+        self.assertEqual(line.links()[0].key, 'w:Rechnung', 'words stay clickable')
 
     def test_function_with_bracket_in_text(self):
         line = self.line()
@@ -512,7 +512,7 @@ class WordLineFunctionAndMessageTests(unittest.TestCase):
         settle()
         self.assertTrue(line.elided())
         notice = line._messages[0]
-        self.assertTrue(notice.isVisible(), 'Meldung bleibt hinter dem „…“ sichtbar')
+        self.assertTrue(notice.isVisible(), 'the message stays visible behind the "…"')
         self.assertGreater(notice.x(), line.more.x())
         self.assertEqual(notice.y() // line._line, 1)
         self.assertLessEqual(notice.geometry().right(), line.width())
@@ -540,9 +540,9 @@ class ScopeEllipsisTests(unittest.TestCase):
         background = QColor(image.pixel(0, 0))
         right = [x for x in range(image.width()) for y in range(image.height())
                  if QColor(image.pixel(x, y)) != background]
-        self.assertTrue(right, 'Text gezeichnet')
+        self.assertTrue(right, 'text painted')
         self.assertGreaterEqual(max(right), image.width() - QFontMetricsF(line.scope.font()).horizontalAdvance('…') - 2,
-                                '„…“ reicht bis an den rechten Rand')
+                                '"…" reaches the right edge')
 
     def test_elision_reserve_against_wider_drawing(self):
         label = kit.ElidedLabel('x' * 40)
@@ -551,7 +551,7 @@ class ScopeEllipsisTests(unittest.TestCase):
         advance = QFontMetricsF(label.font(), label).horizontalAdvance(label.text())
         label.resize(int(advance) + 1, 20)
         settle()
-        self.assertTrue(label.is_elided(), 'knapp passender Text gilt als gekürzt (Spielraum)')
+        self.assertTrue(label.is_elided(), 'text that just fits counts as shortened (margin)')
         label.resize(int(advance * 1.05) + 4, 20)
         settle()
         self.assertFalse(label.is_elided())
@@ -623,13 +623,13 @@ class Round3Tests(unittest.TestCase):
         self.assertEqual(field.inserted_spans(), [(21, 28)])
         field.setCursorPosition(0)
         QTest.keyClicks(field, 'x ')
-        self.assertEqual(field.inserted_spans(), [(23, 30)], 'Änderung davor verschiebt')
+        self.assertEqual(field.inserted_spans(), [(23, 30)], 'a change before it moves it')
         field.setCursorPosition(len(field.text()))
         QTest.keyClicks(field, ' y')
-        self.assertEqual(field.inserted_spans(), [(23, 30)], 'Änderung dahinter lässt stehen')
+        self.assertEqual(field.inserted_spans(), [(23, 30)], 'a change behind it leaves it')
         field.setSelection(23, 7)
         QTest.keyClicks(field, 'Angebot')
-        self.assertEqual(field.inserted_spans(), [], 'Überschreiben, auch mit gleichem Wort, verwirft')
+        self.assertEqual(field.inserted_spans(), [], 'overwriting drops it, even with the same word')
         self.assertEqual(changes[-1], [])
 
     def test_typing_next_to_span_drops_it(self):
@@ -646,9 +646,9 @@ class Round3Tests(unittest.TestCase):
         QTest.keyClicks(field, 'n')
         field.undo()
         self.assertEqual(field.text(), 'ODER(a; Begriff)')
-        self.assertEqual(field.inserted_spans(), [], 'einmal verändert, bleibt die Markierung weg')
+        self.assertEqual(field.inserted_spans(), [], 'once changed, the mark stays away')
         field.mark_inserted(0, 99)
-        self.assertEqual(field.inserted_spans(), [], 'Bereich außerhalb des Textes wird nicht gemerkt')
+        self.assertEqual(field.inserted_spans(), [], 'a range outside the text is not remembered')
         field.mark_inserted(8, 15)
         field.clear_inserted()
         self.assertEqual(field.inserted_spans(), [])

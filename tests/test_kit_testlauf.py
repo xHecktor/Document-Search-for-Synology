@@ -71,7 +71,7 @@ class InspectionTests(unittest.TestCase):
 
     def test_failed_surface_closes_its_windows_before_next_step(self):
         from document_search.testlauf_kit_surface import KitSurfaceSteps
-        def fail_picture(*args,**kwargs):raise RuntimeError('synthetischer Messfehler')
+        def fail_picture(*args,**kwargs):raise RuntimeError('synthetic measuring error')
         with patch.object(KitSurfaceSteps,'surface_picture',new=fail_picture):
             code,report=self.run_steps([step('oberflaeche',bereich='einstellungen',seite='search'),step('fenster')],policy='weiter')
         self.assertEqual(code,1)

@@ -174,7 +174,7 @@ class ExtendedUiTests(unittest.TestCase):
 
     def test_file_station_browser_recorded_complete_encoded_url(self):
         rows=self.add_hits(1)
-        with patch.object(QDesktopServices,'openUrl',side_effect=AssertionError('Kein Browser')):
+        with patch.object(QDesktopServices,'openUrl',side_effect=AssertionError('no browser')):
             code,report=self.run_steps([step('markiere_treffer',name=rows[0][0].name),step('aktion',name='in_file_station')])
         self.assertEqual(code,0,report)
         measure=report['schritte'][-1]['messwerte']
@@ -212,7 +212,7 @@ class ExtendedUiTests(unittest.TestCase):
         # The actual browser helper must be intercepted before executable lookup.
         self.runner=__import__('document_search.testlauf',fromlist=['Testlauf']).Testlauf(self.window,[step('fenster')],self.root/'extra')
         self.runner.start()
-        with patch('document_search.drive.windows_files.browser_executable',side_effect=AssertionError('Lookup verboten')):
+        with patch('document_search.drive.windows_files.browser_executable',side_effect=AssertionError('lookup forbidden')):
             from document_search.drive.windows_files import open_in_browser
             open_in_browser(p.path)
         self.runner.cancel()
@@ -340,7 +340,7 @@ class ExtendedUiTests(unittest.TestCase):
             return self.service.storage().fetch(candidate.source,candidate.share_path,candidate.name,
                 candidate.size,candidate.modified,lambda target:target.write_bytes(payload),event)
         self.service.remote_file=remote
-        with patch('document_search.drive.windows_files.browser_executable',side_effect=AssertionError('Kein Browser')):
+        with patch('document_search.drive.windows_files.browser_executable',side_effect=AssertionError('no browser')):
             code,report=self.run_steps([step('markiere_treffer',name=hit.name),
                 step('aktion',name='vorschau_laden'),step('aktion',name='im_browser_anzeigen')])
         self.assertEqual(code,0,report)
@@ -388,7 +388,7 @@ class ExtendedUiTests(unittest.TestCase):
         from document_search.testlauf import Testlauf
         runner=Testlauf(self.window,[step('fenster')],self.root/'cannot-write',report=self.report)
         self.runner=runner
-        with patch.object(self.report,'write',side_effect=OSError('Synthetischer Schreibfehler')):
+        with patch.object(self.report,'write',side_effect=OSError('synthetic write error')):
             codes=[]
             runner.finished.connect(codes.append)
             runner.start()

@@ -27,7 +27,7 @@ class PowerShellTests(unittest.TestCase):
     runner=lambda *args,subject=subject,**kw:(0,'#< CLIXML\n\ufeff'+json.dumps(dict(Status='Valid',Subject=subject)), '#< CLIXML')
     self.assertEqual(verify_signature(path,event,runner),expected)
    for text in ('','not JSON','{}','{"Status":"NotSigned","Subject":"CN=Artifex Software Inc"}'):
-    native=lambda path:self.fail('Unlesbare oder ungültige Signatur darf nicht umgangen werden')
+    native=lambda path:self.fail('an unreadable or invalid signature must not be bypassed')
     with self.subTest(text=text),self.assertRaises(ConfigurationError):verify_signature(path,event,lambda *a,**k:(0,text,'stderr only'),native_verifier=native)
    native=lambda path:dict(Status='Valid',Subject='CN="Artifex Software, Inc."')
    self.assertEqual(verify_signature(path,event,lambda *a,**k:(0,'{"Status":"Unavailable"}',''),native_verifier=native),expected)

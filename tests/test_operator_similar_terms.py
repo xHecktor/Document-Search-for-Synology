@@ -195,7 +195,7 @@ class WindowMenuTests(unittest.TestCase):
         flow.preview_words = None
         flow.word_variants = ('', ())
         flow.preview_related(vocabulary_prepared=True)
-        self.assertTrue(flow.word_variants[1][1:], 'Keine Begriffe für Wörter in der Funktion')
+        self.assertTrue(flow.word_variants[1][1:], 'no terms for words inside the function')
         groups = flow.related_groups('Rechnung')
         terms = [term for _, values, _ in groups for term in values]
         self.assertTrue(terms)

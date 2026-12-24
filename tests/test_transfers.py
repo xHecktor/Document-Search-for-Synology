@@ -74,7 +74,7 @@ class TransferTests(unittest.TestCase):
                 try:
                     self.release.wait(3)
                     if index == 4:
-                        raise ConfigurationError('Die Datei überschreitet das Download-Limit.')
+                        raise ConfigurationError('The file exceeds the download limit.')
                     # Several MiB observed without retaining a huge payload in memory.
                     report('downloading', 3 * 1024**2, None if index == 2 else 4 * 1024**2)
                     if index == 2:

@@ -230,7 +230,7 @@ class BatchActionsUiTests(unittest.TestCase):
         original = self.service.preview_full
         def full(hit, request, event):
             if hit.name == "B.txt":
-                raise ConfigurationError("Synthetisch: Datei nicht verfügbar.")
+                raise ConfigurationError("Synthetic: file not available.")
             return original(hit, request, event)
         self.service.preview_full = full
         with patch("document_search.ui.batch_actions.MessageBox.question", return_value=QMessageBox.StandardButton.Yes):

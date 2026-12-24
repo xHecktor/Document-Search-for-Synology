@@ -37,7 +37,7 @@ class ReusedWordMenuTests(unittest.TestCase):
         self.assertFalse(link.property('wordMenu'))
         self.assertIsNone(link.menu)
         wait_ms(30)  # ``deleteLater`` takes effect in an event loop
-        self.assertTrue(destroyed, 'Das alte Menü wird freigegeben.')
+        self.assertTrue(destroyed, 'The old menu is released.')
 
 
 if __name__ == '__main__':

@@ -84,7 +84,7 @@ class SpellingStartStepTests(unittest.TestCase):
         from document_search.testlauf_nachtrag_l import spelling_start_step
 
         if hunspell.library() is None:
-            self.skipTest('ohne libhunspell keine Vorschlagssuche')
+            self.skipTest('no suggestion search without libhunspell')
         before = set(wordlists._engines)
         closed = []
         original = wordlists.Engine.close
@@ -96,10 +96,10 @@ class SpellingStartStepTests(unittest.TestCase):
         with mock.patch.object(wordlists.Engine, 'close', close):
             spelling_start_step()
         self.assertEqual(set(wordlists._engines) - before, set())
-        self.assertTrue(closed, 'Der Schritt schließt die Vorschlagssuche seines Testordners nicht.')
+        self.assertTrue(closed, 'The step does not close the suggestion search of its test folder.')
         path, connections = closed[0]
         self.assertEqual(path.name, 'symspell-de.sqlite3')
-        self.assertTrue(connections, 'Die Prüfung hat die Datei nicht geöffnet.')
+        self.assertTrue(connections, 'The check did not open the file.')
         for connection in connections:
             with self.assertRaises(sqlite3.ProgrammingError):
                 connection.execute('SELECT 1')
@@ -123,10 +123,10 @@ class SpellingSettledTests(unittest.TestCase):
         running, warm = [True], [True]
         related, polled = self.related(running, warm)
         self.assertFalse(spelling_settled(related))
-        self.assertEqual(polled, [], 'Während des Aufbaus wird nichts eingetragen.')
+        self.assertEqual(polled, [], 'Nothing is entered during the build.')
         running[0] = False
         self.assertFalse(spelling_settled(related))
-        self.assertEqual(len(polled), 1, 'Fertige Listen werden sofort eingetragen, nicht erst mit dem Zeitgeber.')
+        self.assertEqual(len(polled), 1, 'Finished lists are entered at once, not only with the timer.')
         warm[0] = False
         self.assertTrue(spelling_settled(related))
 
@@ -150,7 +150,7 @@ class SpellingSettledTests(unittest.TestCase):
         from document_search.testlauf_vocabulary import fixture_engines, prepared_vocabulary_spelling
 
         if hunspell.library() is None:
-            self.skipTest('libhunspell fehlt')
+            self.skipTest('libhunspell is missing')
         with tempfile.TemporaryDirectory() as folder, ExitStack() as cleanup:
             root = Path(folder)
             dictionaries = []

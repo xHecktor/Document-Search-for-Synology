@@ -222,13 +222,13 @@ class NegationSearchUiTests(unittest.TestCase):
         # Exercise the same terminal worker slots as transport timeout/session errors.
         self.window.count_id = 901
         self.window.count_state = "pending"
-        self.window.failed(901, "native_counts", "Zählung: Zeitüberschreitung", False)
+        self.window.failed(901, "native_counts", "count: timeout", False)
         self.assertEqual(self.window.count_state, "unavailable")
         self.assertIsNone(self.window.native_counts)
         self.assertIn("unknown", self.window.result_status.summary.text())
         self.window.fetch_id = 902
         self.window.fetch_offset = 1
-        self.window.failed(902, "fetch", "Suche: Zeitüberschreitung", False)
+        self.window.failed(902, "fetch", "search: timeout", False)
         self.assertTrue(self.window.paused)
         self.assertEqual(self.window.stalled_offset, 1)
         self.assertIn("Zeitüberschreitung", self.window.status.text())
@@ -252,11 +252,11 @@ class NegationBackend:
         if values["api"].endswith(".Indicate"):
             self.count_requests.append(dict(values))
             if self.fault == "count_timeout":
-                raise TransportError("Zählung: Zeitüberschreitung", kind="timeout")
+                raise TransportError("count: timeout", kind="timeout")
             return dict(success=True, data=dict(file=2, document=2, image=0, audio=0, video=0))
         self.requests.append(dict(values))
         if self.fault == "search_timeout":
-            raise TransportError("Suche: Zeitüberschreitung", kind="timeout")
+            raise TransportError("search: timeout", kind="timeout")
         if self.fault == "slow":
             self.started.set()
             self.release.wait(5)

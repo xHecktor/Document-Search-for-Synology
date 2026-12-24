@@ -350,7 +350,7 @@ class InvisibleConsentTests(unittest.TestCase):
         from document_search.ui import testlauf_consent
         with tempfile.TemporaryDirectory() as folder, \
                 patch.dict('os.environ', {'QT_QPA_PLATFORM': 'offscreen'}), \
-                patch.object(testlauf_consent, 'consent_dialog', side_effect=AssertionError('Fenster gezeigt')), \
+                patch.object(testlauf_consent, 'consent_dialog', side_effect=AssertionError('window shown')), \
                 patch('document_search.testlauf.make_service') as factory:
             root = Path(folder)
             plan = root / 'plan.json'

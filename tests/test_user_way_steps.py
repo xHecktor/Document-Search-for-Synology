@@ -166,7 +166,7 @@ class SpellingWayTests(unittest.TestCase):
         flow.check_words(text, text.split(), trigger='wort_fertig')
         pool = lane(flow.controls.panel, 'rechtschreibung')
         self.assertEqual(pool.maxThreadCount(), 1)
-        self.assertIn(pool, runner.window.findChildren(QThreadPool), 'Beenden wartet auf die Spur')
+        self.assertIn(pool, runner.window.findChildren(QThreadPool), 'quitting waits for the lane')
         from tests.test_ui import UiTests
         UiTests.wait(self, lambda: flow.word_checks().finished_event.is_set())
         from document_search.testlauf_echter_weg import _overlap
@@ -190,7 +190,7 @@ class SpellingWayTests(unittest.TestCase):
         # On search the unambiguous correction replaces the last word in the field.
         self.assertEqual(runner.window.search_input.text(), 'Rechnung')
         self.assertEqual(runner.window.search_input.changed_marks(), [(0, 8, 'Rechung')])
-        self.assertEqual(workers, [], 'Das gemerkte Ergebnis braucht keine zweite Prüfung.')
+        self.assertEqual(workers, [], 'The remembered result needs no second check.')
 
     def test_old_spelling_line_is_gone(self):
         from document_search.ui.main import spelling_flow
@@ -656,7 +656,7 @@ class InterimRunCTests(unittest.TestCase):
         self.assertTrue(values['vorwaermen'])
         entry = next(entry for entry in values['woerter'] if entry['wort'] == 'Rechung')
         self.assertEqual(entry['ausloeser'], 'wort_fertig')
-        self.assertLess(entry['ende_ms'], 0, 'Vorschlag vor dem Suchen')
+        self.assertLess(entry['ende_ms'], 0, 'suggestion before the search')
 
 class InterimRunC2Tests(unittest.TestCase):
     """handle_dialog closes only windows that are not registered at once."""
@@ -690,7 +690,7 @@ class InterimRunC2Tests(unittest.TestCase):
         self.assertIs(runner.dialog_inspector, inspection)
         for _ in range(2):
             ExtendedSteps.handle_dialog(runner)
-            self.assertTrue(dialog.isVisible(), 'Fenster muss offen bleiben, bis gemessen ist.')
+            self.assertTrue(dialog.isVisible(), 'The window must stay open until the measurement is done.')
             self.assertIs(runner.dialog_inspector, inspection)
         ExtendedSteps.handle_dialog(runner)
         self.assertFalse(dialog.isVisible())
@@ -842,7 +842,7 @@ class ForeignConnectionTreeTests(unittest.TestCase):
         self.assertIsNone(tree.find_path('/photo'))
         self.assertIsNone(tree.find_path('/Backup1'))
         self.assertEqual(tree.find_path('/music').text(1), 'M:')
-        self.assertIsNotNone(tree.find_path('/home'), 'Ordner aus der Einstellungsseite bleiben')
+        self.assertIsNotNone(tree.find_path('/home'), 'folders from the settings page stay')
         # A folder that the NAS itself delivers stays even with a foreign connection (without a drive).
         tree.add_path('/photo')
         tree.present_connections(rows, foreign={'sds-test.example': 'example'})

@@ -266,7 +266,7 @@ class AutomaticTransferUiTests(unittest.TestCase):
         limits=[]
         def download(identity,target,**options):
             limits.append(options['max_bytes'])
-            raise ConfigurationError('Synthetische Antwort überschreitet das Vorschau-Limit.')
+            raise ConfigurationError('The synthetic response exceeds the preview limit.')
         with patch.object(self.service,'drive_api',return_value=SimpleNamespace(download=download)), \
              patch('document_search.ui.open_confirmation.confirm_remote_open', return_value='open'):
             w.files.act(hit,'preview');self.finish()

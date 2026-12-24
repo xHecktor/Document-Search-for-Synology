@@ -138,8 +138,8 @@ class Round0461Tests(unittest.TestCase):
         runner = window_runner(self, dictionary=True)
         runner.window.show()
         service = runner.window.search_flow_part.runtime.service
-        service.indicate = Mock(side_effect=AssertionError('Zählung an der NAS'))
-        service.photos_search = Mock(side_effect=AssertionError('Fotosuche an der NAS'))
+        service.indicate = Mock(side_effect=AssertionError('count on the NAS'))
+        service.photos_search = Mock(side_effect=AssertionError('photo search on the NAS'))
         values = word_menu_before_search_step(runner)
         service.indicate.assert_not_called()
         service.photos_search.assert_not_called()

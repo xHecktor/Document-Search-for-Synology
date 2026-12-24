@@ -13,12 +13,12 @@ LARGE='urlaub_nur_nas_gross.txt'
 
 
 def build(root, *, large_bytes=LARGE_BYTES):
-    if type(large_bytes) is not int or large_bytes<1:raise ValueError('Positive Dateigröße erforderlich.')
-    if str(root).startswith(('\\\\','//')):raise ValueError('Einen lokalen Ordner wählen.')
+    if type(large_bytes) is not int or large_bytes<1:raise ValueError('A positive file size is required.')
+    if str(root).startswith(('\\\\','//')):raise ValueError('Choose a local folder.')
     if os.name=='nt':
         import ctypes
         if ctypes.windll.kernel32.GetDriveTypeW(str(Path(root).absolute().anchor))==4:
-            raise ValueError('Einen lokalen Ordner wählen.')
+            raise ValueError('Choose a local folder.')
     folder=Path(root)/FOLDER
     folder.mkdir(parents=True,exist_ok=True)
     content=b'Synthetischer Urlaubstest. Keine privaten Daten.\n'
@@ -34,9 +34,9 @@ def build(root, *, large_bytes=LARGE_BYTES):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('paket',type=Path,help='Lokaler Hauptordner des synthetischen Testpakets')
+    parser.add_argument('package',type=Path,help='local main folder of the synthetic test package')
     args=parser.parse_args()
-    print(build(args.paket))
+    print(build(args.package))
 
 
 if __name__=='__main__':main()

@@ -270,5 +270,5 @@ class DriveUiTests(unittest.TestCase):
                          and image.pixelColor(x, y).red() > 200
                          and image.pixelColor(x, y).green() < 80
                          and image.pixelColor(x, y).blue() < 80]
-                self.assertTrue(red_x, "Kennzeichnung muss tatsächlich gezeichnet werden")
+                self.assertTrue(red_x, "the label must really be painted")
                 self.assertGreater(min(red_x), option.fontMetrics.horizontalAdvance("Kurz.pdf"))

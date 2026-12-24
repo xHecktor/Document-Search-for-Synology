@@ -1011,7 +1011,7 @@ class AdditionTests(unittest.TestCase):
         self.assertFalse(tree.grab().isNull())
 
 
-class Sichtung0398Tests(unittest.TestCase):
+class Review0398Tests(unittest.TestCase):
     """Found on Windows in 0.39.8."""
 
     @classmethod
@@ -1206,7 +1206,7 @@ class GalleryTests(unittest.TestCase):
                 self.assertGreater(path.stat().st_size, 10000)
 
 
-class Sichtung0399Tests(unittest.TestCase):
+class Review0399Tests(unittest.TestCase):
     """Components for the main window and settings of 0.40."""
 
     @classmethod
@@ -2121,9 +2121,9 @@ class FormulaWordLineTests(unittest.TestCase):
         line.link('w:rechnung').open_menu()
         self.assertEqual(keys, ['w:rechnung'])
         opening, first = line._syntax[0], line.links()[0]
-        self.assertEqual(first.x(), opening.x() + opening.width(), 'Nach „ODER(“ folgt das Wort ohne Abstand.')
+        self.assertEqual(first.x(), opening.x() + opening.width(), 'After "ODER(" the word follows without a gap.')
         comma = line._syntax[1]
-        self.assertEqual(comma.x(), first.x() + first.width(), 'Das Komma steht ohne Abstand am Wort.')
+        self.assertEqual(comma.x(), first.x() + first.width(), 'The comma stands at the word without a gap.')
 
     def test_semicolon_separator_without_gap(self):
         line = self.line(separator=None)
@@ -2131,8 +2131,8 @@ class FormulaWordLineTests(unittest.TestCase):
                         self.word('quittung'), self.syntax(')'), self.syntax('·'), self.word('beleg')])
         settle()
         first, semicolon = line.links()[0], line._syntax[1]
-        self.assertEqual(semicolon.x(), first.x() + first.width(), 'Das „;“ steht ohne Abstand am Wort.')
-        self.assertGreater(line.links()[1].x(), semicolon.x() + semicolon.width(), 'Nach „;“ folgt ein Abstand.')
+        self.assertEqual(semicolon.x(), first.x() + first.width(), 'The ";" stands at the word without a gap.')
+        self.assertGreater(line.links()[1].x(), semicolon.x() + semicolon.width(), 'A gap follows after ";".')
         self.assertEqual(line.full_text(), 'ODER(rechnung; quittung) · beleg')
 
     def test_no_automatic_dot_next_to_syntax(self):
@@ -2152,7 +2152,7 @@ class FormulaWordLineTests(unittest.TestCase):
         self.assertTrue(line.elided())
         self.assertTrue(line.more.isVisible())
         self.assertEqual(line.heightForWidth(line.width()), 2 * line._line)
-        self.assertEqual(line.more.y() // line._line, 1, '„…“ steht auf der zweiten Zeile.')
+        self.assertEqual(line.more.y() // line._line, 1, '"…" stands on the second line.')
         full = line.full_text()
         self.assertIn('beleg13', full)
         self.assertEqual(line.more.toolTip(), full)

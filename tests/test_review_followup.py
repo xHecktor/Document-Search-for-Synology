@@ -17,7 +17,7 @@ from tests import test_testlauf as fixture
 PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0400-handpruefung.json'
 
 
-class SichtungFollowupTests(unittest.TestCase):
+class ReviewFollowupTests(unittest.TestCase):
     setUpClass = classmethod(fixture.UiScenarioTests.setUpClass.__func__)
     setUp = fixture.UiScenarioTests.setUp
     tearDown = fixture.UiScenarioTests.tearDown

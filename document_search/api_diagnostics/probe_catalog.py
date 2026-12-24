@@ -35,7 +35,7 @@ def json_schema():
                      "capability": {"const": CAPABILITY}, "budget": closed({"requests": {"type": "integer", "minimum": 1, "maximum": 1000}, "seconds": {"type": "integer", "minimum": 1, "maximum": 1800}}),
                      "cases": {"type": "array", "minItems": 1, "maxItems": MAX_CASES, "items": case}})
     result["$schema"] = "https://json-schema.org/draft/2020-12/schema"
-    result["$comment"] = "Dateigröße, doppelte Schlüssel/IDs und feldabhängige Werte werden zusätzlich vom Python-Validator geprüft."
+    result["$comment"] = "The Python validator also checks file size, duplicate keys/IDs and field-dependent values."
     return result
 
 

@@ -1069,6 +1069,7 @@ bunt
 burjatisch
 but
 bypass
+bypassed
 byte
 bzw
 bäche
@@ -1084,6 +1085,7 @@ bürostuhl
 cabinetwclass
 caches
 caching
+calculated
 calculation
 calendar
 calender
@@ -1577,6 +1579,7 @@ drivebackup
 drives
 driveselectionplan
 dropped
+drops
 drosseln
 drucker
 druntimerender
@@ -4395,6 +4398,7 @@ outsideband
 over
 overhaul
 overridden
+overwriting
 overwritten
 overwrote
 owning
@@ -4785,6 +4789,7 @@ questions
 quickly
 quicktimeline
 quitt
+quitting
 quittung
 quitung
 quota
@@ -5263,6 +5268,7 @@ serverfehler
 servername
 servernamen
 serverseitig
+serves
 setcellwidget
 setcookie
 setindexwidget
@@ -5708,6 +5714,7 @@ swe
 sweeps
 symboldateien
 symbolgruppe
+symbolic
 symbolische
 symlinks
 synchronen
@@ -6135,11 +6142,13 @@ under
 underline
 underlined
 understandable
+undoes
 unerwartet
 unerwartete
 unerwarteter
 unerwartetes
 unexpectedly
+unfiltered
 ungarisch
 ungeeignet
 ungefilterten
@@ -6621,6 +6630,7 @@ wartungsbericht
 was
 waschmaschine
 washer
+watching
 wav
 wavy
 wax
@@ -6892,6 +6902,7 @@ zeitgrenze
 zeitgrenzen
 zeitgruppe
 zeitgruppen
+zeitlimit
 zeitmessung
 zeitmessungen
 zeitordner

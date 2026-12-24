@@ -28,11 +28,11 @@ def run_view(app, qml):
     try:
         load_view(view, qml, ready=lambda root: result.update(status='ready', root=root is view.rootObject()),
                   failed=lambda text: result.update(status='failed', error=text))
-        result['zurueck_ms'] = round((time.perf_counter() - started) * 1000)
+        result['returned_ms'] = round((time.perf_counter() - started) * 1000)
         wait_for(lambda: 'status' in result, state=lambda: view.status().name)
     finally:
         delete(view)
-    result['dauer_ms'] = round((time.perf_counter() - started) * 1000)
+    result['duration_ms'] = round((time.perf_counter() - started) * 1000)
     return result
 
 
@@ -71,10 +71,10 @@ def run_map(app, qml):
             view = window.tiles.photo_map
             states = lambda: [e.get('state') for e in events if e['name'] == 'photo_map_load']
             wait_for(lambda: {'qml_ready', 'qml'} & set(states()), state=states)
-            result = dict(zustaende=states(), dauer_ms=round((time.perf_counter() - started) * 1000),
-                          wurzel=view.webview is not None and view.webview.rootObject() is not None,
-                          hinweis=view.notice.text(),
-                          fehler=[e for e in events if e['name'] == 'photo_map_error'])
+            result = dict(states=states(), duration_ms=round((time.perf_counter() - started) * 1000),
+                          root=view.webview is not None and view.webview.rootObject() is not None,
+                          notice=view.notice.text(),
+                          errors=[e for e in events if e['name'] == 'photo_map_error'])
             view.shutdown()
         # On Windows the process sometimes crashed only while the window was torn down (``tearDown``,
         # ``delete(window)``, exit code 3), after the result was known. This checks loading the map, not the teardown:

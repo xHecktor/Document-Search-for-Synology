@@ -227,8 +227,8 @@ class UiKitGuardTests(unittest.TestCase):
             for path, count in sorted(actual[rule].items()):
                 limit = allowed[rule].get(path, 0)
                 if count > limit:
-                    problems.append(f'{rule}: {path} hat {count} Fundstellen, erlaubt {limit}')
-        self.assertFalse(problems, 'Neue Stilstellen außerhalb ui/kit (Baukasten verwenden):\n' + '\n'.join(problems))
+                    problems.append(f'{rule}: {path} has {count} places, allowed {limit}')
+        self.assertFalse(problems, 'New style code outside ui/kit (use the kit):\n' + '\n'.join(problems))
 
     def test_baseline_only_shrinks(self):
         actual, allowed = scan(), load_baseline()
@@ -237,8 +237,8 @@ class UiKitGuardTests(unittest.TestCase):
             for path, limit in sorted(allowed[rule].items()):
                 count = actual[rule].get(path, 0)
                 if count < limit:
-                    stale.append(f'{rule}: {path} erlaubt {limit}, gefunden {count}')
-        self.assertFalse(stale, 'Altstellen abgebaut; tests/ui_kit_guard_baseline.json senken '
+                    stale.append(f'{rule}: {path} allowed {limit}, found {count}')
+        self.assertFalse(stale, 'Old places removed; lower tests/ui_kit_guard_baseline.json senken '
                                 '(python -m tests.test_ui_kit_guard --update):\n' + '\n'.join(stale))
 
     def test_0394_exceptions_are_confined_and_reported(self):
@@ -329,7 +329,7 @@ class UiKitGuardTests(unittest.TestCase):
 
     def test_widget_rule_baseline_covers_all_existing_files(self):
         baseline = load_baseline()['widget']
-        self.assertEqual(baseline, {}, 'Die Umstellung muss alle widget-Altstellen abbauen')
+        self.assertEqual(baseline, {}, 'the conversion must remove all old widget places')
         self.assertNotIn('document_search/ui/message_dialog.py', baseline)
 
     def test_window_rule(self):

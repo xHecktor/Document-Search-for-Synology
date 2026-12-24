@@ -24,7 +24,7 @@ class OperatorPlanTests(unittest.TestCase):
         from document_search.testlauf_vocabulary import MEANT_WORDS, fixture
 
         if hunspell.library() is None:
-            self.skipTest('libhunspell fehlt')
+            self.skipTest('libhunspell is missing')
         plan = load_plan(PLAN)
         steps = plan['schritte']
         self.assertEqual(len(steps), 24)

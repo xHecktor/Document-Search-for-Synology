@@ -171,7 +171,7 @@ class KeepAliveTests(unittest.TestCase):
                 transport.post({'api': 'SYNO.API.Info', 'method': 'query'})
                 pool = transport_module._pool(transport.pool_key)
                 (_, connection, _), = pool.idle
-                error = OSError(code, 'nicht gesendet')
+                error = OSError(code, 'not sent')
                 error.winerror = code
                 with mock.patch.object(connection, 'request', side_effect=error), \
                         mock.patch.object(transport_module, '_closed', return_value=False):
@@ -186,7 +186,7 @@ class KeepAliveTests(unittest.TestCase):
         transport.post({'api': 'SYNO.API.Info', 'method': 'query'})
         pool = transport_module._pool(transport.pool_key)
         (_, connection, _), = pool.idle
-        with mock.patch.object(connection, 'request', side_effect=OSError(5, 'anderer Fehler')), \
+        with mock.patch.object(connection, 'request', side_effect=OSError(5, 'another error')), \
                 mock.patch.object(transport_module, '_closed', return_value=False):
             with self.assertRaises(TransportError):
                 transport.post({'api': 'SYNO.API.Auth', 'method': 'login'})

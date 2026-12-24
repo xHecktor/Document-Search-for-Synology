@@ -39,7 +39,7 @@ class SettingsCorrectionsTests(unittest.TestCase):
         self.assertEqual(calls,[(None,0)]);self.assertEqual(len(freed),1);self.assertEqual(len(result),1)
         self.assertEqual(result[0].target,legacy);self.assertEqual(result[0].kind,'legacy_device')
         self.assertNotIn('CredentialBlob',Path(metadata.__file__).read_text(encoding='utf-8').replace('# Copy only public metadata, never CredentialBlob/size/value.',''))
-    @unittest.skipUnless(os.name=='nt','Native Metadatenprüfung benötigt Windows; synthetische Ziele werden wieder entfernt.')
+    @unittest.skipUnless(os.name=='nt','The native metadata check needs Windows; synthetic targets are removed again.')
     def test_native_windows_enumerates_both_legacy_namespaces_and_cleans_up(self):
         from document_search.auth.credentials import WindowsCredentialStore
         credential_store=WindowsCredentialStore();suffix=uuid.uuid4().hex

@@ -65,7 +65,7 @@ class SelectionAndDownloads(unittest.TestCase):
     def test_one_failed_transfer_is_a_failed_report_even_if_another_file_exists(self):
         rows=self.add_hits(2,source='drive')
         def export(hit,event):
-            if hit.name==rows[1][0].name:raise ConfigurationError('Synthetische Übertragung fehlgeschlagen.')
+            if hit.name==rows[1][0].name:raise ConfigurationError('Synthetic transfer failed.')
             target=Path(self.window.config.download_directory)/hit.name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(b'synthetic');return target
         with patch.object(self.window.files,'prepare',return_value=(None,9,True)),patch.object(self.service,'download_to_folder',side_effect=export):
             code,report=self.run_steps([step('markiere_mehrere',treffer=[dict(name=h.name,quelle='drive') for h,p in rows]),step('aktion',name='herunterladen')])

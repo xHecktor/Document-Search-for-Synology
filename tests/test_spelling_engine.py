@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def needs_hunspell(case):
     if hunspell.library() is None:
-        case.skipTest('libhunspell fehlt')
+        case.skipTest('libhunspell is missing')
 
 
 def write_dictionary(folder, name, words, *, encoding='utf-8', affix=''):
@@ -108,7 +108,7 @@ class HunspellCrashTests(unittest.TestCase):
         self.assertEqual(speller.spelling('Und'), 'und')
         self.assertIsNone(speller.spelling('rechung'))
         speller.close()
-        self.assertFalse(speller.check('Rechnung'), 'nach dem Schließen keine Aufrufe')
+        self.assertFalse(speller.check('Rechnung'), 'no calls after closing')
 
     def test_missing_files_raise_instead_of_crashing(self):
         with self.assertRaises(OSError):
@@ -170,7 +170,7 @@ class WordlistTests(unittest.TestCase):
         self.assertGreater(engine.count('rechnung'), engine.count('reifen'))
         self.assertEqual(engine.count('brehmer'), 0)
         self.assertTrue(engine.listed('brehmer'))
-        self.assertFalse(engine.listed('selten'), 'volle Liste: unter dreimal gilt nicht als gesehen')
+        self.assertFalse(engine.listed('selten'), 'full list: fewer than three times does not count as seen')
         self.assertEqual(engine.metadata()['code'], 'de')
 
     def test_worker_command_uses_own_executable_when_packed(self):
@@ -220,7 +220,7 @@ class WordlistTests(unittest.TestCase):
             self.assertEqual(setup.summary(), (1, 1))
             self.assertEqual(set(setup.ready_paths()), {'de'})
             again = wordlists.Setup(base, cache, [('de', item)], download=download,
-                                    builder=lambda *_: self.fail('fertige Sprache nicht neu aufbauen'))
+                                    builder=lambda *_: self.fail('do not rebuild a finished language'))
             again.run()
             self.assertEqual(again.states['de']['zustand'], 'bereit')
 
@@ -228,7 +228,7 @@ class WordlistTests(unittest.TestCase):
         from document_search.search.mythes import SpellingDictionary
 
         def download(*_):
-            raise OSError('nicht erreichbar')
+            raise OSError('not reachable')
 
         setup = wordlists.Setup(self.root / 'l', self.root / 'c',
                                 [('de', SpellingDictionary('de-de', self.dictionary, self.affix))], download=download)
@@ -285,7 +285,7 @@ class LookupGilTests(unittest.TestCase):
             target = Path(folder) / 'lang.sqlite3'
             wordlists.write_tables(target, ((term, 2) for term in terms), deletes, (), dict(version=2))
             rows = wordlists.engine_for(target).db().execute('SELECT max(length(terms)) FROM deletes').fetchone()[0]
-            self.assertLessEqual(rows, (wordlists.CHUNK + 1) * 12, 'Zeilen sind in Stücke geteilt')
+            self.assertLessEqual(rows, (wordlists.CHUNK + 1) * 12, 'rows are split into chunks')
             engine = wordlists.engine_for(target)
             done, results = threading.Event(), []
 
@@ -305,7 +305,7 @@ class LookupGilTests(unittest.TestCase):
                 last = now
             thread.join()
         self.assertTrue(all(results), results)
-        self.assertLessEqual(max(gaps), 30, f'größte Lücke {max(gaps):.0f} ms')
+        self.assertLessEqual(max(gaps), 30, f'largest gap {max(gaps):.0f} ms')
 
     def test_lookup_reads_only_lengths_within_the_distance(self):
         with VocabularyDirectory() as folder:
@@ -388,7 +388,7 @@ class CheckRuleTests(unittest.TestCase):
         self.assertTrue(word_check('Rechung', spelling, Event())['unique'])
         brehmer = word_check('brehmer', spelling, Event())
         self.assertEqual(brehmer['candidates'], ('Bremer',))
-        self.assertFalse(brehmer['unique'], 'Name aus der ungefilterten Liste: nur Vorschlag')
+        self.assertFalse(brehmer['unique'], 'name from the unfiltered list: suggestion only')
 
     def test_rule_c_only_in_the_main_language(self):
         from document_search.search.spelling_correction import word_check

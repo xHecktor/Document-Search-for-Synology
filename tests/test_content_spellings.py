@@ -11,7 +11,7 @@ from document_search.search.models import SearchHit
 from tests.test_client import FakeTransport, hit, page
 
 
-class FundstelleDocIdTests(unittest.TestCase):
+class MatchDocIdTests(unittest.TestCase):
     """A ``doc_id`` of digits only goes to the NAS as a number."""
 
     def test_numeric_doc_id(self):
@@ -247,7 +247,7 @@ class PlanTests(unittest.TestCase):
                 content.content_step(runner, dict(step, kein_haenger_ueber_ms=50))
 
 
-class SuchlastTests(unittest.TestCase):
+class SearchLoadTests(unittest.TestCase):
     """One entry ``suchlast`` per start of a search, only numbers."""
 
     def setUp(self):

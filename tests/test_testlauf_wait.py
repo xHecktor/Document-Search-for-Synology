@@ -45,7 +45,7 @@ class WaitTests(unittest.TestCase):
                  for path in sorted((ROOT / 'document_search').rglob('*.py'))
                  for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1)
                  if re.search(r'\bqWait\s*\(', line)]
-        self.assertEqual(calls, [], 'testlauf_wait.wait_ms statt QTest.qWait verwenden')
+        self.assertEqual(calls, [], 'use testlauf_wait.wait_ms instead of QTest.qWait')
 
     def test_background_thread_keeps_at_least_half_the_sleep_throughput(self):
         sleeping = background_rate(lambda ms: time.sleep(ms / 1000))

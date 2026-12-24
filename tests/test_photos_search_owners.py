@@ -167,7 +167,7 @@ class DriveTimeoutTests(unittest.TestCase):
         def execute(*args, **kwargs):
             calls.append(transport.timeout)
             if len(calls) == 1:
-                return DriveResult((), False, 'Zeitüberschreitung', None, 'timeout')
+                return DriveResult((), False, 'timeout', None, 'timeout')
             return DriveResult()
 
         with patch.object(service, 'drive_api', return_value=api), \
@@ -193,10 +193,10 @@ class DriveTimeoutTests(unittest.TestCase):
         def supported(_api):
             probes.append(transport.timeout)
             if len(probes) == 1:
-                raise TransportError('Zeitüberschreitung', kind='timeout')
+                raise TransportError('timeout', kind='timeout')
             return True
 
-        timeout = DriveResult((), False, 'Zeitüberschreitung', None, 'timeout')
+        timeout = DriveResult((), False, 'timeout', None, 'timeout')
         with patch.object(service, 'drive_api', return_value=api), \
                 patch.object(service, 'drive_supported', side_effect=supported), \
                 patch('document_search.drive.query.execute', return_value=timeout):
@@ -211,7 +211,7 @@ class DriveTimeoutTests(unittest.TestCase):
 
         api = DriveApi.__new__(DriveApi)
         api.check_cancelled = lambda: None
-        api.request = lambda *args, **kwargs: (_ for _ in ()).throw(TransportError('Zeitüberschreitung', kind='timeout'))
+        api.request = lambda *args, **kwargs: (_ for _ in ()).throw(TransportError('timeout', kind='timeout'))
         result = api.search_pages({'keyword': 'Probe'})
         self.assertEqual((result.complete, result.kind), (False, 'timeout'))
 

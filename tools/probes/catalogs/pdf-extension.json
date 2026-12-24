@@ -5,7 +5,7 @@
   "budget": {"requests": 100, "seconds": 600},
   "cases": [{
     "id": "pdf-extension-pair",
-    "description": "Bekannte PDF-Metadaten einschließen und mit einer anderen Endung ausschließen",
+    "description": "Include known PDF metadata and exclude it with a different extension",
     "test_type": "metadata_pair",
     "field": "SYNOMDExtension",
     "positive": {"operator": "exact", "value": "pdf", "end": ""},

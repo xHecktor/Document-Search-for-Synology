@@ -13,7 +13,7 @@ from document_search.ui.result_filter_panel import ResultFilterPanel
 from tests import test_testlauf as fixture
 
 
-class SichtungTests(unittest.TestCase):
+class ReviewTests(unittest.TestCase):
     setUpClass = classmethod(fixture.UiScenarioTests.setUpClass.__func__)
     setUp = fixture.UiScenarioTests.setUp
     tearDown = fixture.UiScenarioTests.tearDown

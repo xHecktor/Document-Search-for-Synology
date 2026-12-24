@@ -604,7 +604,7 @@ class TermsWindowTests(unittest.TestCase):
             dialog, _store = self.dialog(folder, lookup)
             model = dialog.model
             self.assertEqual(model.haystacks, ('bad badezimmer', 'rechnung quittung beleg', 'strom elektrizität'))
-            with mock.patch.object(OpenThesaurusWords, 'db', side_effect=AssertionError('SQL je Taste')):
+            with mock.patch.object(OpenThesaurusWords, 'db', side_effect=AssertionError('SQL per key press')):
                 for typed in ('b', 'be', 'bel'):
                     model.refilter(typed, 0, '', narrow=True)
             self.assertEqual(model.rows, ('Rechnung',))
@@ -722,7 +722,7 @@ class TermsWindowTests(unittest.TestCase):
             after = dict(_shown(dialog))
             self.assertEqual(after[group.title][1], first)
             self.assertEqual(dialog.current_word, 'Spülmaschine')
-            with mock.patch.object(OpenThesaurusWords, 'search_texts', side_effect=AssertionError('neu gelesen')):
+            with mock.patch.object(OpenThesaurusWords, 'search_texts', side_effect=AssertionError('read again')):
                 run_jobs()
             self.assertEqual(dialog.model.haystacks[dialog.model.words.index('bad')], 'bad badezimmer nasszelle')
             self.assertEqual(dict(_shown(dialog))[group.title][1], first)

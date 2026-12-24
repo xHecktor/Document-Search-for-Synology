@@ -17,7 +17,7 @@ def spelling_for(root, packages, main):
     from document_search.testlauf_vocabulary import fixture_engines
 
     if hunspell.library() is None:
-        raise unittest.SkipTest('libhunspell fehlt')
+        raise unittest.SkipTest('libhunspell is missing')
     items = []
     for language, words in packages.items():
         dic, aff = root / f'{language}.dic', root / f'{language}.aff'
@@ -101,7 +101,7 @@ class TriggerTests(unittest.TestCase):
         window.start_search()
         self.wait(lambda: flow.word_checks().finished_event.is_set())
         again = [entry['wort'] for entry in flow.word_log()][len(before):]
-        self.assertNotIn('Rechung', again, f'Geprüfte Wörter werden beim Suchstart nicht neu geprüft: {flow.word_log()}')
+        self.assertNotIn('Rechung', again, f'Checked words are not checked again when the search starts: {flow.word_log()}')
         self.assertNotIn('Team', again)
         self.assertEqual(window.search_input.text(), 'Rechnung Team')
 
@@ -227,18 +227,18 @@ class HandCheckE8358ecTests(unittest.TestCase):
             dictionary.lookup = dictionary.parse('Ansatz;Berechnung;Kalkulation;Rechnung\nFaktura;Rechnung\n')
             self.assertEqual(dictionary.dictionary_spelling('rechnung'), 'Rechnung')
             self.assertEqual(dictionary.dictionary_spelling('Rechnung'), 'Rechnung')
-            self.assertEqual(dictionary.dictionary_spelling('urlaub'), 'urlaub', 'unbekannt: wie getippt')
+            self.assertEqual(dictionary.dictionary_spelling('urlaub'), 'urlaub', 'unknown: as typed')
             self.assertEqual(dictionary.dictionary_spelling('rechnung,'), 'rechnung,')
             if hunspell.library() is None:
-                self.skipTest('libhunspell fehlt')
+                self.skipTest('libhunspell is missing')
             root = Path(folder)
             (root / 'de_DE.dic').write_text('2\nHaus\nund\n', encoding='utf-8')
             (root / 'de_DE.aff').write_text('SET UTF-8\n', encoding='utf-8')
             dictionary.spelling = (SpellingDictionary('de-de', root / 'de_DE.dic', root / 'de_DE.aff'),)
-            self.assertEqual(dictionary.dictionary_spelling('und'), 'und', 'klein angenommen: bleibt')
-            self.assertEqual(dictionary.dictionary_spelling('haus'), 'Haus', 'Stamm des Rechtschreib-Wörterbuchs')
+            self.assertEqual(dictionary.dictionary_spelling('und'), 'und', 'accepted in lower case: stays')
+            self.assertEqual(dictionary.dictionary_spelling('haus'), 'Haus', 'base form of the spelling dictionary')
             query = dictionary_spellings(NasQuery(text='haus "rechnung" rechnung', expand=True), dictionary)
-            self.assertEqual(query.text, 'Haus "rechnung" Rechnung', 'Phrasen bleiben, wie getippt')
+            self.assertEqual(query.text, 'Haus "rechnung" Rechnung', 'phrases stay as typed')
 
     def groups_for(self, runner, text, corrections=()):
         flow = runner.window.search_flow_part.related
@@ -247,7 +247,7 @@ class HandCheckE8358ecTests(unittest.TestCase):
         flow.preview_words = None
         flow.word_variants = ('', ())
         flow.preview_related(vocabulary_prepared=True)
-        self.assertTrue(flow.word_variants[1], f'Kein Plan für „{text}“')
+        self.assertTrue(flow.word_variants[1], f'no plan for "{text}“')
         return flow.planned_spelling('rechnung'), flow.related_groups('rechnung')
 
     def test_same_related_terms_typed_or_corrected(self):
@@ -261,7 +261,7 @@ class HandCheckE8358ecTests(unittest.TestCase):
         self.assertEqual(spelling, 'Rechnung')
         terms = [term for _, values, _ in groups for term in values]
         self.assertIn('invoice', terms)
-        self.assertNotIn('rechnungen', [term.casefold() for term in terms], 'Wortformen nicht unter „Ähnliche Begriffe“')
+        self.assertNotIn('rechnungen', [term.casefold() for term in terms], 'word forms not under "Similar terms"')
 
     def test_group_titles_are_unique_also_behind_more(self):
         from document_search.search.expansion import SearchVariant, SuggestionMeaning
@@ -296,11 +296,11 @@ class HandCheckE8358ecTests(unittest.TestCase):
         menu = link.menu
         # Only the first meaning (at most four terms); more in the window.
         captions = menu_captions(menu)
-        self.assertEqual(len(captions), len(set(captions)), f'Doppelte Überschriften: {captions}')
+        self.assertEqual(len(captions), len(set(captions)), f'duplicate headings: {captions}')
         self.assertIn('Ansatz, Berechnung, Festsetzung', captions)
         texts = [action.text() for action in menu.actions()]
         self.assertIn('More terms and meanings …', texts)
-        self.assertNotIn('Faktura', texts, 'zweite Bedeutung nur im Fenster')
-        self.assertNotIn('Taxierung', texts, 'höchstens vier Begriffe der ersten Bedeutung')
-        self.assertNotIn('Rechnungen', texts, 'Wortform unter „Ähnliche Begriffe“')
+        self.assertNotIn('Faktura', texts, 'second meaning only in the window')
+        self.assertNotIn('Taxierung', texts, 'at most four terms of the first meaning')
+        self.assertNotIn('Rechnungen', texts, 'word form under "Similar terms"')
         self.assertIn('Rechnungsbeleg', texts)

@@ -84,4 +84,4 @@ class DialogClicks(unittest.TestCase):
         self.assertEqual(calls, [('toggled', True), 'cancel', 'confirm'])
         self.assertFalse([message for message in messages if 'addMetaMethod' in message], messages)
         self.assertNotIn(getCppPointer(dialog)[0], early_wrappers,
-                         'Der Anwendungsfilter hat den Dialog während seiner Konstruktion als QWidget erhalten.')
+                         'The application filter received the dialog as a QWidget during its construction.')

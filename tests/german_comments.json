@@ -65,7 +65,6 @@
  "document_search/ui/storage_mappings.py": 1,
  "document_search/ui/terms_dialog.py": 1,
  "document_search/ui/testlauf_consent.py": 1,
- "scripts/abbyy_hotfolder_check.py": 2,
  "scripts/bootstrap.py": 1,
  "scripts/count_translations.py": 3,
  "scripts/github_bilder.py": 1,

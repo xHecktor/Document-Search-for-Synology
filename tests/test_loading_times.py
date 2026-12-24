@@ -13,7 +13,7 @@ from document_search.testlauf_window_metrics import foreign_windows, upper_space
 from document_search.testlauf_geometry import geometry_data
 
 
-class NacharbeitTests(unittest.TestCase):
+class ReworkTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls): cls.app = QApplication.instance() or QApplication([])
 

@@ -34,7 +34,7 @@ class EntryTests(unittest.TestCase):
         unknown=replace(local,availability=Availability.UNKNOWN)
         smb=ResolvedPath('//synthetic.invalid/share/a.pdf',False,Availability.REMOTE,smb_verified=True)
         cache=replace(local,availability=Availability.CACHED)
-        with patch('pathlib.Path.open',side_effect=AssertionError('Kein Inhaltszugriff beim Menüaufbau')):
+        with patch('pathlib.Path.open',side_effect=AssertionError('no access to contents while building the menu')):
             self.assertEqual(eligible(((item,local),(item,online),(item,None),(item,unknown),(item,cache),(item,smb))),(('C:/Synthetisch/a.pdf','//synthetic.invalid/share/a.pdf'),frozenset({smb.path}),4))
         for route in (None,online,unknown,cache):
             menu=self.window.result_context_menu(item,route)
@@ -44,7 +44,7 @@ class EntryTests(unittest.TestCase):
         w=self.window;root=Path(self.directory.name);paths=[pdf(root/f'synthetic-{i}.pdf',scan=True) for i in range(2)]
         rows=[(hit(path.name),ResolvedPath(str(path),True,Availability.LOCAL,drive_mapping=True)) for path in paths]
         rows.append((hit('online.pdf'),ResolvedPath('C:/Synthetisch/online.pdf',True,Availability.ONLINE)))
-        with patch.object(w.results_part,'selected_rows',return_value=tuple(rows)),patch('document_search.pdf_audit.engine.candidates',side_effect=AssertionError('Kein Ordnerscan')),patch('document_search.ui.pdf_audit_dialog.PdfAudit.scan',side_effect=AssertionError('Kein Ordnerscan')):
+        with patch.object(w.results_part,'selected_rows',return_value=tuple(rows)),patch('document_search.pdf_audit.engine.candidates',side_effect=AssertionError('no folder scan')),patch('document_search.ui.pdf_audit_dialog.PdfAudit.scan',side_effect=AssertionError('no folder scan')):
             w.ocr_selected();dialog=w.pdf_audit_dialog;self.wait(lambda:dialog.worker is None,timeout=10)
         self.assertEqual({r.path for r in dialog.model.rows},{str(p) for p in paths})
         self.assertEqual(len(dialog.table.selectionModel().selectedRows()),2)
@@ -86,7 +86,7 @@ class EntryTests(unittest.TestCase):
     def test_auto_skips_current_text_file_without_engine_or_ocr_dispatch(self):
         path=str(pdf(Path(self.directory.name)/'synthetic-text.pdf',text=True));thread=OcrThread(Config(),(path,),False,mode='auto')
         ended=[];results=[];thread.ended.connect(ended.append);thread.progress.connect(lambda a,b,r:results.append(r) if r else None)
-        with patch('document_search.ocr.discovery.probe',side_effect=AssertionError('Keine Engine für übersprungene Datei')):
+        with patch('document_search.ocr.discovery.probe',side_effect=AssertionError('no engine for a skipped file')):
             thread.run()
         self.assertEqual(results[0].status,'skipped');self.assertEqual((ended[-1].key,ended[-1].values),('ocr_done',(0,1,0)))
     def test_confirmation_has_five_summary_lines_and_only_relevant_notices(self):

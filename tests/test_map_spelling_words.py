@@ -246,7 +246,7 @@ class DriveRetryTests(unittest.TestCase):
         def execute(*args, **kwargs):
             calls.append(transport.timeout)
             if len(calls) == 1:
-                raise TransportError('Zeitüberschreitung', kind='timeout')
+                raise TransportError('timeout', kind='timeout')
             return DriveResult()
 
         with patch.object(service, 'drive_api', return_value=api), \

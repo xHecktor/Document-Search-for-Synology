@@ -140,7 +140,7 @@ class ServiceTests(unittest.TestCase):
         def post(parameters):
             observed.append((self.transport.timeout, manager.state))
             if len(observed) == 1:
-                raise TransportError('Zeitüberschreitung', retryable=True, kind='timeout')
+                raise TransportError('timeout', retryable=True, kind='timeout')
             return page()
 
         with patch.object(self.transport, 'post', side_effect=post):

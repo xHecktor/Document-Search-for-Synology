@@ -23,6 +23,22 @@
   "Verbunden",
   "Wiederanmeldung läuft"
  ],
+ "document_search/config/legacy_names.py": [
+  "--ohne-startbild",
+  "--startbild",
+  "SDS_STARTBILD_KANAL",
+  "SDS_STARTBILD_PID",
+  "einstellungen",
+  "fenster",
+  "fertig",
+  "laden",
+  "lebt",
+  "schritt",
+  "schritte",
+  "startzeiten.json",
+  "uebernehmen",
+  "zustand"
+ ],
  "document_search/data_migration.py": [
   "Abnahme",
   "SDS-Abnahme"
@@ -45,7 +61,6 @@
   "nicht_verbunden",
   "ohne_kennwort",
   "quelle",
-  "startbild",
   "verbindung",
   "verbunden"
  ],
@@ -96,10 +111,6 @@
   "bestätigt",
   "fehlgeschlagen",
   "gestartet"
- ],
- "document_search/language_session.py": [
-  "--ohne-startbild",
-  "--sprachneustart-probe"
  ],
  "document_search/ocr/abbyy.py": [
   "MRC (an|aus), JPEG (100|[1-9]?\\d)"
@@ -212,8 +223,7 @@
  ],
  "document_search/preview_probe.py": [
   "--ausgabe",
-  "--seite",
-  "vorschau-probe-"
+  "--seite"
  ],
  "document_search/runtime_identity.py": [
   "Python-Quellcode",
@@ -406,29 +416,6 @@
   "Gleich",
   "Informationen",
   "Selbsttest, Zeile "
- ],
- "document_search/startbild.py": [
-  "\nschritt laden\n",
-  "--ohne-startbild",
-  "--startbild",
-  "SDS_STARTBILD_KANAL",
-  "SDS_STARTBILD_PID",
-  "einstellungen",
-  "fenster",
-  "fertig\n",
-  "laden",
-  "lebt\n",
-  "schritt ",
-  "schritte",
-  "startbild",
-  "startbild-dauerzeichen",
-  "startbild-lebenszeichen",
-  "startbild_stop",
-  "startzeiten.json",
-  "uebernehmen"
- ],
- "document_search/startup_clock.py": [
-  "startbild"
  ],
  "document_search/storage_diagnostics.py": [
   "andere",
@@ -959,20 +946,6 @@
   " statt ",
   "inhalt",
   "inhalt:"
- ],
- "document_search/ui/splitter_metrics.py": [
-  "SDS_QT_EREIGNISSE"
- ],
- "document_search/ui/startbild_fenster.py": [
-  "einstellungen",
-  "fenster",
-  "fertig",
-  "laden",
-  "lebt",
-  "schritt",
-  "startbild-kanal",
-  "uebernehmen",
-  "zustand"
  ],
  "document_search/ui/storage_controller.py": [
   "Lokal"

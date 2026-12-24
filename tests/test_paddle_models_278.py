@@ -58,7 +58,7 @@ class ModelTests(unittest.TestCase):
             root=Path(folder);models.install(root,specs(),self.event,opener=self.opener())
             first=root/models.MODELS[0];moved=root/'other';first.rename(moved)
             try:first.symlink_to(moved,target_is_directory=True)
-            except OSError:self.skipTest('Symbolische Verknüpfungen nicht verfügbar')
+            except OSError:self.skipTest('symbolic links not available')
             with self.assertRaises(ConfigurationError):models.verify(root,specs(),self.event)
     def test_invalid_source_is_rejected_before_network_call(self):
         for url in ('http://huggingface.co/model','https://example.invalid/model','https://token:@huggingface.co/model','https://huggingface.co:4430/model'):

@@ -36,7 +36,7 @@ class LazyPhotoGroupsTests(unittest.TestCase):
         rows, counts = self.hits()
         panel.set_facets(counts(rows, panel.current))
         panel.set_photos_present(True, len(rows))
-        self.assertIsNone(panel.photo_groups, 'Treffer allein bauen die Gruppen nicht.')
+        self.assertIsNone(panel.photo_groups, 'Results alone do not build the groups.')
         panel.photos_section.set_expanded(True)
         QApplication.processEvents()
         self.assertIsNotNone(panel.photo_groups)

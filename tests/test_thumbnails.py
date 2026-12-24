@@ -101,7 +101,7 @@ class ThumbnailTests(TestCase):
     def test_windows_placeholders_are_cache_only_never_read_original(self):
         factory=Mock(return_value=self.image)
         for attributes in (0x1000,0x40000,0x400000,0x401000):
-            with patch('builtins.open',side_effect=AssertionError('Original darf nicht gelesen werden')):
+            with patch('builtins.open',side_effect=AssertionError('the original must not be read')):
                 image=shell_thumbnail(r'X:\Synthetisch\Bild.jpg',lstat=lambda p:SimpleNamespace(st_file_attributes=attributes),factory=factory)
             self.assertIs(image,self.image)
             self.assertEqual(factory.call_args.args[2],THUMBNAIL_ONLY|IN_CACHE_ONLY)
@@ -118,7 +118,7 @@ class ThumbnailTests(TestCase):
         service.photos_thumbnail.return_value=None
         service.client.return_value=client
         for path in (None,ResolvedPath('\\\\server.example\\share\\Beispiel.jpg',False)):
-            with patch('document_search.thumbnails.source.shell_thumbnail',side_effect=AssertionError('Keine lokale Universal-Miniatur')):
+            with patch('document_search.thumbnails.source.shell_thumbnail',side_effect=AssertionError('no local Universal Search thumbnail')):
                 result=load_thumbnail(service,file_hit(),path,'tiles_medium',self.event)
             self.assertFalse(result.isNull())
         client.thumbnail.assert_called_with(file_hit(),size='large',cancelled=self.event)
@@ -131,7 +131,7 @@ class ThumbnailTests(TestCase):
             self.assertIs(load_thumbnail(service,file_hit(),local,'tiles_medium',self.event),self.image)
         client.thumbnail.assert_not_called()
 
-    def test_drive_local_and_ablage_use_shell_without_network(self):
+    def test_drive_local_and_downloads_use_shell_without_network(self):
         service=Mock()
         local=ResolvedPath(r'X:\Beispiele\Bild.jpg',True,Availability.LOCAL)
         service.resolver.validated.return_value=(local,None)

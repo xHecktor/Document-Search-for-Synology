@@ -213,7 +213,7 @@ class TextViewLinesTests(unittest.TestCase):
             kit.TextView('x', max_lines=0)
 
 
-class FundstelleKitTests(unittest.TestCase):
+class MatchKitTests(unittest.TestCase):
     """The badge elides long texts, footer with a hint in the warning color."""
 
     def test_badge_elides_long_text_and_keeps_tooltip(self):
@@ -255,7 +255,7 @@ class FundstelleKitTests(unittest.TestCase):
         settle()
         self.assertEqual(flat.boxes[0].y(), flat.boxes[1].y())
 
-class LadenKitTests(unittest.TestCase):
+class LoadingKitTests(unittest.TestCase):
     """Muted state text, thousands separators."""
 
     def setUp(self):
@@ -359,7 +359,7 @@ class WordLineReuseTests(unittest.TestCase):
         settle()
         links = line.links()
         self.assertIs(links[0], first)
-        self.assertIs(first.menu, menu, 'Das Menü bleibt; wer ``menu_requested`` bedient, ersetzt es beim Öffnen.')
+        self.assertIs(first.menu, menu, 'The menu stays; whoever serves ``menu_requested`` replaces it when it opens.')
         self.assertEqual([link.text_value() for link in links], ['qy', 'zor', 'Reifen'])
         self.assertEqual([link.kind for link in links], ['plain', 'typo', 'choice'])
         self.assertEqual(links[1].toolTip(), 'Tippfehler')
@@ -371,11 +371,11 @@ class WordLineReuseTests(unittest.TestCase):
         self.addCleanup(fresh.deleteLater)
         fresh.set_words(items)
         self.assertEqual([link.text() for link in links], [link.text() for link in fresh.links()],
-                         'Wiederverwendet sieht ein Wort aus wie neu angelegt.')
+                         'A reused word looks like a newly created one.')
         keys = []
         line.menu_requested.connect(keys.append)
         links[2].open_menu()
-        self.assertEqual(keys, ['w:neu'], 'Das Signal nennt den Schlüssel des neuen Worts.')
+        self.assertEqual(keys, ['w:neu'], 'The signal names the key of the new word.')
         line.set_words([])
         settle()
         self.assertEqual(line.links(), [])
@@ -395,6 +395,6 @@ class WordLineReuseTests(unittest.TestCase):
         for _ in range(30):
             line.set_words(self.items())
         same = (perf_counter() - started) / 30 * 1000
-        print(f'\nWordLine.set_words, 10 Wörter: geändert {reused:.2f} ms, gleich {same:.3f} ms')
+        print(f'\nWordLine.set_words, 10 words: changed {reused:.2f} ms, same {same:.3f} ms')
         self.assertLess(same, reused)
         self.assertLess(reused, 50)

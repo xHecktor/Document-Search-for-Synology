@@ -249,7 +249,7 @@ class UiScenarioTests(unittest.TestCase):
         self.assertFalse(any('Auth' in c['api'] for c in self.backend.calls))
 
     def test_label_step_search_and_remote_preview_read_no_external_open(self):
-        self.service.startfile=Mock(side_effect=AssertionError('Externes Öffnen verboten'))
+        self.service.startfile=Mock(side_effect=AssertionError('opening externally is forbidden'))
         code,report=self.run_steps([dict(aktion='kennzeichnung',ids=['lab-a']),dict(aktion='suchen'),
             dict(aktion='warten_bis',timeout_s=3),dict(aktion='pruefe',abschnitte={'drive':1,'universal':0}),
             dict(aktion='markiere_treffer',name='Freigegeben.txt',quelle='drive'),dict(aktion='vorschau_laden')])
@@ -258,7 +258,7 @@ class UiScenarioTests(unittest.TestCase):
         self.assertTrue(any(c['methode']=='download' for c in report['nas_aufrufe']))
         self.service.startfile.assert_not_called()
 
-    @unittest.skipUnless('label_match' in __import__('document_search.search.nas_query',fromlist=['NasQuery']).NasQuery.__dataclass_fields__, 'UND-Kennzeichnungen benötigen die getrennte Drive-Nacharbeit')
+    @unittest.skipUnless('label_match' in __import__('document_search.search.nas_query',fromlist=['NasQuery']).NasQuery.__dataclass_fields__, 'labels with AND need the separate Drive follow-up')
     def test_and_label_step_uses_two_real_requests_after_drive_integration(self):
         code,report=self.run_steps([dict(aktion='kennzeichnung',ids=['lab-a','lab-b'],verknuepfung='und'),
             dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=3),dict(aktion='pruefe',abschnitte={'drive':1,'universal':0})])
@@ -281,7 +281,7 @@ class UiScenarioTests(unittest.TestCase):
 
     def test_expired_session_never_opens_login(self):
         self.backend.post=lambda values:dict(success=False,error=dict(code=119))
-        with patch.object(self.window,'login',side_effect=AssertionError('Kein automatischer Login')) as login:
+        with patch.object(self.window,'login',side_effect=AssertionError('no automatic sign-in')) as login:
             code,report=self.run_steps([dict(aktion='suchwort',wert='Reise'),dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=3)])
             login.assert_not_called()
         self.assertTrue(any(c['dsm_code']==119 for c in report['nas_aufrufe']))

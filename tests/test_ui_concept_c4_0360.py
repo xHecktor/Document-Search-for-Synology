@@ -144,11 +144,11 @@ class NativeSelectedPagesTests(unittest.TestCase):
         tess=probe_tesseract(config,event)
         tools=[]
         if tess.ready:tools.append(tess)
-        elif os.environ.get('SDS_REQUIRE_OCR')=='1':self.fail('Verlangte native Tesseract-Laufzeit fehlt: '+tess.status)
+        elif os.environ.get('SDS_REQUIRE_OCR')=='1':self.fail('required native Tesseract runtime is missing: '+tess.status)
         root=os.environ.get('SDS_PADDLE_TEST_ROOT')
         if root:tools.append(chain(Path(root),languages=('deu','eng')))
-        elif os.environ.get('SDS_REQUIRE_PADDLE')=='1':self.fail('Verlangte native Paddle-Laufzeit fehlt')
-        if not tools:self.skipTest('Keine optionale native OCR-Laufzeit angegeben')
+        elif os.environ.get('SDS_REQUIRE_PADDLE')=='1':self.fail('required native Paddle runtime is missing')
+        if not tools:self.skipTest('no optional native OCR runtime given')
         with tempfile.TemporaryDirectory() as temporary:
             folder=Path(temporary);scan=pdf(folder/'single.pdf',scan=True)
             for tool in tools:

@@ -22,7 +22,7 @@ class GermanLocale:
         QLocale.setDefault(cls._locale)
 
 
-class FundstelleTests(GermanLocale, unittest.TestCase):
+class MatchTests(GermanLocale, unittest.TestCase):
     def details(self):
         from document_search.ui.preview.details import PreviewDetails
 

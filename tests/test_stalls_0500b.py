@@ -160,7 +160,7 @@ class AcceptanceTests(unittest.TestCase):
             return launch([sys.executable, '-c', code], **kwargs)
 
         def fail_recovery(runner, failed_action):
-            raise OSError('Synthetischer Aufräumfehler')
+            raise OSError('synthetic cleanup error')
 
         _, blocked = plan_steps('schliessen_unterprozess')
         with patch('document_search.console_process.popen', side_effect=exit_before_close), \
