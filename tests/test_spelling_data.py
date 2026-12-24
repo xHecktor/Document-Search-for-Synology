@@ -122,15 +122,15 @@ class RealWayTests(unittest.TestCase):
         runtime.dictionary = dictionary
         runtime.config = replace(runtime.config, spelling_enabled=True)
         values = steps.cases_step(runner, dict(satz='fest', mindestens=32, falsch_ersetzt=0, hauptsprache='de'))
-        self.assertGreaterEqual(values['among_first_three'], 32)
+        self.assertGreaterEqual(values['unter_ersten_drei'], 32)
         right = steps.cases_step(runner, dict(satz='richtig', markiert_hoechstens=0, hauptsprache='de'))
         self.assertEqual(right['markiert'], [])
         english = steps.cases_step(runner, dict(satz='fest', hauptsprache='en', falsch_ersetzt_hoechstens=1))
         self.assertLessEqual(len(english['falsch_ersetzt']), 1)
-        documents = steps.cases_step(runner, dict(satz='document_words', mindestens=19, falsch_ersetzt=0))
-        print(f"\nreal way: fixed {values['among_first_three']}/{values['faelle']} "
+        documents = steps.cases_step(runner, dict(satz='dokumentwoerter', mindestens=19, falsch_ersetzt=0))
+        print(f"\nreal way: fixed {values['unter_ersten_drei']}/{values['faelle']} "
               f"(median {values['zeit_median_ms']} ms, maximum {values['zeit_max_ms']} ms), "
-              f"document words {documents['among_first_three']}/{documents['faelle']}, "
+              f"document words {documents['unter_ersten_drei']}/{documents['faelle']}, "
               f"correct words marked {len(right['markiert'])}, English replaced wrongly {len(english['falsch_ersetzt'])}")
 
 
