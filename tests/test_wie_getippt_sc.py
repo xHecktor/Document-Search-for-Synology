@@ -311,7 +311,7 @@ class RealStepTests(unittest.TestCase):
             with self.subTest(place=place):
                 values, _ = self.run_real(retry_in=('vergleich', place))
                 self.assertIsInstance(values, str)
-                self.assertIn('Fehler 1600 im Lauf mit Proben', values)
+                self.assertIn('Error 1600 in the run with probes', values)
                 self.assertIn("'fehler_1600_vergleich': 2", values)
 
     def test_slot_wait_of_a_page_while_probes_run(self):
@@ -327,7 +327,7 @@ class RealStepTests(unittest.TestCase):
                          (300.0, 500))
         too_long, _ = self.run_real(slot_wait_ms=700)
         self.assertIsInstance(too_long, str)
-        self.assertIn('Seite des Nachladens wartet während der Proben 700.0 ms auf einen Platz', too_long)
+        self.assertIn('A page loaded later waits 700.0 ms for a slot during the probes', too_long)
 
     def test_slot_waits_are_assigned_to_pages_and_probe_time(self):
         """Only jobs ``fetch`` of the run, only waits that fall into the time of the probes, sum per page; probes and
