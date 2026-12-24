@@ -1,58 +1,57 @@
-# Lesender Oberflächentest aus Plandateien
+# Read-only interface test from plan files
 
-`main.py --testlauf <datei.json> [--bericht <ordner>]` startet die echte
-PySide6-Oberfläche mit einem reproduzierbaren Ablauf. Zuerst normal in der
-Anwendung anmelden und sie schließen. Der Test verwendet die gespeicherte SID;
-eine neue Anmeldung oder Passwortabfrage wird nicht automatisch gestartet.
+`main.py --testlauf <datei.json> [--bericht <ordner>]` starts the real
+PySide6 interface with a reproducible sequence. First sign in normally in the
+application and close it. The test uses the stored SID;
+it never starts a new sign-in or password prompt on its own.
 
-Ab 0.36.0 zuerst **Einstellungen → Diagnose und Entwicklung →
-Testlauf-Schnittstelle zulassen** aktivieren und speichern. Vor **jedem** Lauf
-muss die Frage „Ein Testlauf will die App mit deiner NAS-Sitzung steuern.
-Zulassen?“ innerhalb von 60 Sekunden am Bildschirm bestätigt werden. Ablehnung,
-Schließen oder Fristablauf beenden den Lauf vor Sitzungszugriff und NAS-Aufrufen.
-Mehrere Pläne im gleichen Prozess teilen sich diese Bestätigung. Die Frage
-wird weder vom Plan noch vom automatischen Dialogrekorder beantwortet.
-Das gilt für Git- und Installer-Ausgaben.
-Steht die Qt-Plattform auf `offscreen` oder `minimal` (etwa `QT_QPA_PLATFORM`
-aus einem Modullauf in derselben Shell), wäre die Frage unsichtbar: der Lauf
-bricht dann sofort vor der Frage ab, nennt die Plattform auf stderr und im
-Bericht (`fehler.meldung`) und endet mit 1 (Auftrag 44 K6). Abhilfe: ein neues
-PowerShell-Fenster ohne `QT_QPA_PLATFORM`.
-Begründung und Datenübernahme.
-Ab 0.26.0 lassen sich auch Kontextmenüs, Öffnungswege, Filterdialoge,
-Kachel-Cache und PDF-Suche messen.
+From 0.36.0 on, first enable **Settings → Diagnosis and development →
+Allow the Testlauf interface** and save. Before **every** run the question
+“A test run wants to control the app using your NAS session. Allow it?”
+must be confirmed on screen within 60 seconds. Declining, closing or letting
+the time expire ends the run before any session access and NAS calls.
+Several plans in the same process share this confirmation. Neither the plan
+nor the automatic dialog recorder answers the question.
+This applies to Git and installer editions.
+If the Qt platform is `offscreen` or `minimal` (for example `QT_QPA_PLATFORM`
+left over from a module run in the same shell), the question would be invisible:
+the run then stops immediately before the question, names the platform on stderr and in
+the report (`fehler.meldung`) and exits with 1. Remedy: a new
+PowerShell window without `QT_QPA_PLATFORM`.
+From 0.26.0 on, context menus, ways of opening, filter dialogs,
+the tile cache and PDF search can be measured too.
 
-Beispiel aus PowerShell im Quellcodeverzeichnis:
+Example from PowerShell in the source directory:
 
 ```powershell
 .\start.cmd --testlauf .\docs\beispiele\abnahme-beispiel.json --bericht "$env:LOCALAPPDATA\SynologyDocumentSearch\Testlaeufe\abnahme"
 $LASTEXITCODE
 ```
 
-Mehrere Pläne laufen in der angegebenen Reihenfolge, etwa mit
-`--testlauf a.json b.json` oder `--testlauf a.json --testlauf b.json`.
-Ihre Schrittnummern und Protokollzähler beginnen pro Plan neu. Der gemeinsame
-`bericht.json` enthält die Berichtsabschnitte unter `plaene`. Belege liegen
-in `plan-01`, `plan-02` usw. Der Exitcode gilt für den gesamten Lauf.
-Ein abgebrochener Lauf oder eine abgelaufene Sitzung beendet die Folge.
+Several plans run in the given order, for example with
+`--testlauf a.json b.json` or `--testlauf a.json --testlauf b.json`.
+Their step numbers and log counters start again for each plan. The shared
+`bericht.json` contains the report sections under `plaene`. Evidence files are
+in `plan-01`, `plan-02` and so on. The exit code applies to the whole run.
+A canceled run or an expired session ends the sequence.
 
-Relative Pfade gelten auch über `start.cmd` relativ zum aktuellen
-PowerShell-Verzeichnis. `--testlauf=...` und `--bericht=...` sind ebenfalls erlaubt.
-Ohne `--bericht` entsteht neben der Eingabedatei ein neuer Ordner
-`testlauf-JJJJMMTT-HHMMSS`. Standardordner und `bericht.json` werden von Git ignoriert.
-Eigene Berichtsordner außerhalb des Repositorys ablegen.
+Relative paths are relative to the current PowerShell directory, also through
+`start.cmd`. `--testlauf=...` and `--bericht=...` are allowed too.
+Without `--bericht` a new folder `testlauf-JJJJMMTT-HHMMSS` (date and time) is created
+next to the input file. Git ignores the default folders and `bericht.json`.
+Keep your own report folders outside the repository.
 
-[Der kleine Suchplan](beispiele/testlauf.json) und
-[der vollständige Aktionskatalog als Plan](beispiele/abnahme-beispiel.json)
-verwenden ausschließlich synthetische Begriffe. Für die Abnahme Suchwort,
-Dateinamen und gegebenenfalls Ordner an vorhandene Testdateien anpassen.
-Der vollständige Plan setzt zwei lesbare Treffer voraus, darunter ein PDF mit
-Textschicht und dem Wort „Beispiel“. Er ist eine Vorlage, kein voraussetzungsloser
-Test beliebiger NAS-Daten.
+[The small search plan](beispiele/testlauf.json) and
+[the full action catalog as a plan](beispiele/abnahme-beispiel.json)
+use synthetic terms only. For acceptance, adapt the search word,
+filenames and, if needed, folders to existing test files.
+The full plan requires two readable results, one of them a PDF with a
+text layer and the word “Beispiel”. It is a template, not a test of arbitrary
+NAS data without preconditions.
 
-## Dateiformat und Sicherheit
+## File format and safety
 
-Eine einfache Schrittliste ist erlaubt; die ausführliche Form lautet:
+A plain list of steps is allowed; the full form is:
 
 ```json
 {
@@ -67,175 +66,176 @@ Eine einfache Schrittliste ist erlaubt; die ausführliche Form lautet:
 }
 ```
 
-Alle 1 bis 1000 Schritte werden vor dem Start vollständig validiert.
-Unbekannte Aktionen, unbekannte Parameter, Zugangsdatenfelder und ungültige
-Grenzen werden abgewiesen. Die Datei ist kein ausführbarer Python-Code.
-`bei_fehler` ist standardmäßig `abbrechen`. Mit `weiter` werden nach einem
-fehlgeschlagenen Schritt weitere Schritte ausgeführt; das Gesamturteil bleibt
-fehlgeschlagen. Abbruch und Timeout entziehen einer Dateiaktion die Erlaubnis
-zum externen Öffnen, auch wenn ihr Worker verspätet zurückkehrt.
+All 1 to 1000 steps are validated completely before the start.
+Unknown actions, unknown parameters, credential fields and invalid
+limits are rejected. The file is not executable Python code.
+`bei_fehler` defaults to `abbrechen` (stop). With `weiter` (continue), further steps
+run after a failed step; the overall verdict remains
+failed. Canceling and timeouts withdraw a file action's permission
+to open anything externally, even if its worker returns late.
 
-Der Transport erlaubt ausschließlich bekannte lesende Projektaufrufe.
-Anmeldungen, Gerätevertrauen, NAS-Dateiveränderungen, Indexänderungen und
-unbekannte Methoden sind gesperrt. Es entsteht kein zusätzlicher Suchindex.
+The transport allows only known read-only project calls.
+Sign-ins, device trust, changes to NAS files, index changes and
+unknown methods are blocked. No additional search index is created.
 
-Browser, Windows-Standardprogramm und Explorer werden standardmäßig durch den
-zentralen Öffnungsrekorder abgefangen. Das gilt auch für Worker, lokale
-Browseröffnungen und die native Shell-Markierung. Nur die Aktionen `im_ordner_zeigen` und `in_file_station` dürfen mit
-`"ausfuehren": true` tatsächlich ausgeführt werden. Andere Aktionen mit dieser
-Freigabe werden bereits bei der Planprüfung abgewiesen. Nach dem Lauf
-wird der Rekorder entfernt. Ein aufgezeichnetes Ziel bestätigt noch nicht,
-dass Windows dieses Ziel erfolgreich öffnen würde.
+By default the central opening recorder intercepts the browser, the Windows default
+program and Explorer. This also covers workers, local
+browser openings and the native shell selection. Only the actions `im_ordner_zeigen` and `in_file_station` may
+really be executed with `"ausfuehren": true`. Other actions with this
+permission are already rejected when the plan is checked. After the run
+the recorder is removed. A recorded target does not yet confirm
+that Windows would open this target successfully.
 
-Download-Bestätigungen der normalen Einzel- und Mehrfachaktionen werden im
-Testlauf automatisch bejaht und protokolliert. Es gelten dieselben Größen-,
-Pfad- und Berechtigungsprüfungen. Andere Dialoge werden abgebrochen und als Fehler
-protokolliert; ein Test darf dadurch nicht unbemerkt eine Einstellung ändern.
-Herunterladen schreibt immer nach `<bericht>/downloads`. Die Ablage bleibt die
-normale gemeinsame Ablage und ist selbst Prüfgegenstand. Bereits vorhandene
-Downloads werden nicht überschrieben. Einstellungen werden nur zur Laufzeit
-geändert; die temporäre Download-Umleitung wird am Ende zurückgenommen.
-Layoutdaten wie Spaltenbreiten und Vorschauposition werden wie sonst gespeichert.
+Download confirmations of the normal single and multiple actions are
+accepted automatically in a test run and logged. The same size,
+path and permission checks apply. Other dialogs are canceled and logged
+as errors, so a test cannot change a setting unnoticed.
+Downloads always go to `<bericht>/downloads`. The file cache stays the
+normal shared cache and is itself under test. Existing
+downloads are not overwritten. Settings are changed only at run time;
+the temporary download redirection is undone at the end.
+Layout data such as column widths and preview position is saved as usual.
 
-## Suche und Auswahl
+## Search and selection
 
-| Aktion | Parameter, Messwerte und Beispiel |
+| Action | Parameters, measured values and example |
 | --- | --- |
-| `suchwort` | `wert`: Text im echten Suchfeld. Beispiel: `{"aktion":"suchwort","wert":"Beispiel"}`. |
-| `modus` | `wert`: `all`, `name` oder `content`. Beispiel: `{"aktion":"modus","wert":"name"}`. |
-| `filter_hinzufuegen` | `feld`: Synology-Feldname, `operator`: gespeicherter Operator, `wert`, optional `bis`. Verwendet die NAS-Validierung und den normalen Filterzustand. Beispiel: `{"aktion":"filter_hinzufuegen","feld":"SYNOMDExtension","operator":"exact","wert":"pdf"}`. |
-| `kennzeichnung` | Genau eine Liste `namen` oder `ids`, optional `verknuepfung`: `oder` oder `und`. Namen werden über die Sitzung aufgelöst, fehlende oder mehrdeutige Namen sind Fehler. Beispiel: `{"aktion":"kennzeichnung","namen":["Synthetisch"],"verknuepfung":"oder"}`. Aufgelöste Namen/IDs stehen zusätzlich im Schrittbericht. |
-| `speicherort` | `pfad`: NAS-Präfix des lokalen Ergebnisfilters, leer hebt ihn auf. Beispiel: `{"aktion":"speicherort","pfad":"/home/Drive/Beispiel"}`. |
-| `suchen` | Betätigt den echten Suchknopf; ungültige Suchentwürfe sind Fehler. Beispiel: `{"aktion":"suchen"}`. |
-| `warten_bis` | `zustand: "fertig"` wartet auf Suche, Drive, Vorschauen und Thumbnail-Worker. Alternativ `treffer_mindestens: n`. `timeout_s`: größer 0 bis 3600, Standard 120. Unterbrochene oder unvollständige Abrufe sind kein erfolgreiches Ende. Beispiel: `{"aktion":"warten_bis","zustand":"fertig","timeout_s":120}`. |
-| `markiere_treffer` | `name`: exakter Dateiname; optional `quelle`: `universal`/`drive` und `ordner_enthaelt`: Teil des enthaltenden NAS-Ordners zur eindeutigen Auswahl. Markiert die echte Zeile in Tabelle oder Kacheln und wartet auf die Vorschauauswahl. Messwert `auswahl`. Beispiel: `{"aktion":"markiere_treffer","name":"Beispiel.pdf","ordner_enthaelt":"/Beispiel"}`. |
-| `markiere_mehrere` | Entweder `namen`: 1 bis 1000 unterschiedliche exakte Namen, optional gemeinsame `quelle`, oder `treffer`: Liste eindeutiger Referenzen mit `name`, optional `quelle` und `ordner_enthaelt`. Mehrdeutige Namen sind Fehler. Messwert `auswahl` entspricht der tatsächlichen Mehrfachauswahl. Beispiel: `{"aktion":"markiere_mehrere","namen":["Beispiel.pdf","Zweite Datei.pdf"]}`. |
+| `suchwort` | `wert`: text in the real search field. Example: `{"aktion":"suchwort","wert":"Beispiel"}`. |
+| `modus` | `wert`: `all`, `name` or `content`. Example: `{"aktion":"modus","wert":"name"}`. |
+| `filter_hinzufuegen` | `feld`: Synology field name, `operator`: stored operator, `wert`, optional `bis`. Uses the NAS validation and the normal filter state. Example: `{"aktion":"filter_hinzufuegen","feld":"SYNOMDExtension","operator":"exact","wert":"pdf"}`. |
+| `kennzeichnung` | Exactly one list, `namen` or `ids`, optional `verknuepfung`: `oder` or `und`. Names are resolved through the session; missing or ambiguous names are errors. Example: `{"aktion":"kennzeichnung","namen":["Synthetisch"],"verknuepfung":"oder"}`. Resolved names/IDs are also in the step report. |
+| `speicherort` | `pfad`: NAS prefix of the local result filter; empty clears it. Example: `{"aktion":"speicherort","pfad":"/home/Drive/Beispiel"}`. |
+| `suchen` | Presses the real search button; invalid search drafts are errors. Example: `{"aktion":"suchen"}`. |
+| `warten_bis` | `zustand: "fertig"` waits for the search, Drive, previews and thumbnail workers. Alternatively `treffer_mindestens: n`. `timeout_s`: greater than 0 up to 3600, default 120. Interrupted or incomplete requests are not a successful end. Example: `{"aktion":"warten_bis","zustand":"fertig","timeout_s":120}`. |
+| `markiere_treffer` | `name`: exact filename; optional `quelle`: `universal`/`drive` and `ordner_enthaelt`: part of the containing NAS folder for an unambiguous choice. Selects the real row in the table or tiles and waits for the preview selection. Measured value `auswahl`. Example: `{"aktion":"markiere_treffer","name":"Beispiel.pdf","ordner_enthaelt":"/Beispiel"}`. |
+| `markiere_mehrere` | Either `namen`: 1 to 1000 different exact names, optionally with a common `quelle`, or `treffer`: list of unambiguous references with `name`, optional `quelle` and `ordner_enthaelt`. Ambiguous names are errors. The measured value `auswahl` is the actual multiple selection. Example: `{"aktion":"markiere_mehrere","namen":["Beispiel.pdf","Zweite Datei.pdf"]}`. |
 
-## Kontextmenü und Dateiaktionen
+## Context menu and file actions
 
-`kontextmenue` baut das echte Kontextmenü des markierten Treffers oder der
-Mehrfachauswahl auf, wartet auf notwendige Drive-Lookups und schließt es wieder.
-`messwerte.eintraege` enthält rekursiv `text`, `aktiv`, `fett`, `tooltip`,
-`trenner`, `untermenue`. Optional prüft `erwartet` die **vollständige oberste
-Menüebene ohne Trenner** in exakter Reihenfolge. Untermenüs bleiben separat
-aufgezeichnet. Beispiel: `{"aktion":"kontextmenue"}`. Für eine feste
-Reihenfolge die Liste aus einem vorherigen Bericht übernehmen, etwa
+`kontextmenue` builds the real context menu of the selected result or the
+multiple selection, waits for required Drive lookups and closes it again.
+`messwerte.eintraege` contains, recursively, `text`, `aktiv`, `fett`, `tooltip`,
+`trenner`, `untermenue`. Optionally `erwartet` checks the **complete top
+menu level without separators** in exact order. Submenus stay recorded
+separately. Example: `{"aktion":"kontextmenue"}`. For a fixed
+order, copy the list from an earlier report, for example
 `{"aktion":"kontextmenue","erwartet":["Öffnen","Herunterladen", "…"]}`,
-wobei `…` durch die weiteren tatsächlichen Einträge ersetzt werden muss.
+where `…` must be replaced by the other actual entries.
 
-`aktion` benötigt `name` aus dieser Tabelle, optional `timeout_s` (Standard 120,
-maximal 3600), `ausfuehren` (Standard `false`) und eine eindeutige `treffer`-Referenz. Die Aktion wird über den
-wirklichen Menüeintrag beziehungsweise denselben Aktivierungs-Slot ausgelöst.
-Nicht vorhandene oder deaktivierte Menüpunkte sind Fehler, kein stiller Ersatz.
+`aktion` needs `name` from this table, optionally `timeout_s` (default 120,
+maximum 3600), `ausfuehren` (default `false`) and an unambiguous `treffer` reference. The action is triggered through
+the real menu entry or the same activation slot.
+Missing or disabled menu items are errors; nothing is silently substituted.
 
-| `name` | Wirkung und Beispiel |
+| `name` | Effect and example |
 | --- | --- |
-| `oeffnen` | Standardprogramm, gegebenenfalls normale Ablage-Bereitstellung. `{"aktion":"aktion","name":"oeffnen"}`. |
-| `herunterladen` | Kopie in den Berichtsordner, auch für Mehrfachauswahl. `{"aktion":"aktion","name":"herunterladen"}`. |
-| `im_ordner_zeigen` | Explorer-Markierung der erreichbaren Auswahl. `{"aktion":"aktion","name":"im_ordner_zeigen"}`. |
-| `in_file_station` | Echte File-Station-Adresse. `{"aktion":"aktion","name":"in_file_station"}`. |
-| `in_drive` | Echte Drive-Adresse mit `file_id`, gegebenenfalls begrenzter Lookup. `{"aktion":"aktion","name":"in_drive"}`. |
-| `im_browser_anzeigen` | Lokale/Ablage-Datei im Browser; nur unterstützte Dateitypen. `{"aktion":"aktion","name":"im_browser_anzeigen"}`. |
-| `vorschau_laden` | Normaler Menüeintrag „Vorschau laden (…)“ einschließlich Bereitstellung und Bestätigung. `{"aktion":"aktion","name":"vorschau_laden"}`. Bei bereits lokal verfügbarer Datei fehlt dieser Menüeintrag; dann den bestehenden eigenständigen Vorschau-Schritt verwenden. |
-| `doppelklick` | Aktivierung nach Einstellung, optional `taste: "umschalt"` (Browser) oder `"strg"` (Öffnen). `{"aktion":"aktion","name":"doppelklick","taste":"umschalt"}`. |
+| `oeffnen` | Default program, if needed after the normal download to the cache. `{"aktion":"aktion","name":"oeffnen"}`. |
+| `herunterladen` | Copy into the report folder, also for a multiple selection. `{"aktion":"aktion","name":"herunterladen"}`. |
+| `im_ordner_zeigen` | Explorer selection of the reachable selected files. `{"aktion":"aktion","name":"im_ordner_zeigen"}`. |
+| `in_file_station` | Real File Station address. `{"aktion":"aktion","name":"in_file_station"}`. |
+| `in_drive` | Real Drive address with `file_id`, if needed after a limited lookup. `{"aktion":"aktion","name":"in_drive"}`. |
+| `im_browser_anzeigen` | Local/cached file in the browser; supported file types only. `{"aktion":"aktion","name":"im_browser_anzeigen"}`. |
+| `vorschau_laden` | Normal menu entry “Load preview (…)” including providing the file and the confirmation. `{"aktion":"aktion","name":"vorschau_laden"}`. If the file is already available locally, this menu entry is missing; then use the existing separate preview step. |
+| `doppelklick` | Activation according to the setting, optional `taste: "umschalt"` (browser) or `"strg"` (open). `{"aktion":"aktion","name":"doppelklick","taste":"umschalt"}`. |
 
-Messwerte jeder Dateiaktion:
+Measured values of every file action:
 
-- `weg`: `lokal`, `smb`, `ablage`, `download` oder `browser`, bei reiner
-  Ordnernavigation gegebenenfalls `null`.
-- `ziel`: vollständige erzeugte URL oder lokaler Pfad, keine abgeschnittene
-  Anzeige. `%20` und `file_id` sind dadurch prüfbar. Geheimnisse werden geschwärzt.
-- `oeffnungen`: alle abgefangenen beziehungsweise ausgeführten Ziele mit Art,
-  Schrittnummer und `ausgefuehrt`; auch im Berichtkopf als `externe_aktionen`.
-- `explorer_dateien`: alle zur Markierung übergebenen Dateipfade.
-- `heruntergeladen`: nur die in diesem Schritt neu erzeugten Downloads mit
-  `name`, `groesse` in Bytes und `sha256`.
-- `bestaetigung`: ob ein Bestätigungsdialog erschien; `dialoge` nennt die
-  automatisch beantworteten Dialoge. Unterhalb einer gespeicherten Freigrenze
-  ist `bestaetigung` korrekt `false`.
-- `statuszeile`: Ergebnistext der normalen Dateiaktion.
+- `weg`: `lokal`, `smb`, `ablage`, `download` or `browser`; for pure
+  folder navigation possibly `null`.
+- `ziel`: complete generated URL or local path, not a shortened
+  display. This makes `%20` and `file_id` checkable. Secrets are redacted.
+- `oeffnungen`: all intercepted or executed targets with kind,
+  step number and `ausgefuehrt`; also in the report header as `externe_aktionen`.
+- `explorer_dateien`: all file paths passed on for selection.
+- `heruntergeladen`: only the downloads newly created in this step, with
+  `name`, `groesse` in bytes and `sha256`.
+- `bestaetigung`: whether a confirmation dialog appeared; `dialoge` names the
+  automatically answered dialogs. Below a stored limit for opening without asking,
+  `bestaetigung` is correctly `false`.
+- `statuszeile`: result text of the normal file action.
 
-Echte Öffnung ausdrücklich einschalten:
+Explicitly enable real opening:
 `{"aktion":"aktion","name":"im_ordner_zeigen","ausfuehren":true}`.
-Dies kann externe Programme öffnen und ist für die lokale Windows-Abnahme gedacht.
+This can open external programs and is meant for local acceptance on Windows.
 
-Der bestehende **eigenständige** Schritt `{"aktion":"vorschau_laden"}` bleibt
-erhalten. Er liest die markierte Datei für die integrierte Vorschau, optional
-mit `timeout_s`; die vorhandenen Größen- und Pfadprüfungen gelten. Eine bloße
-Metadatenmeldung ohne Text, Bild oder PDF gilt nicht als geladene Vorschau.
+The existing **separate** step `{"aktion":"vorschau_laden"}`
+remains. It reads the selected file for the built-in preview, optionally
+with `timeout_s`; the existing size and path checks apply. A mere
+metadata message without text, image or PDF does not count as a loaded preview.
 
-## Filterdialoge und Ansichten
+## Filter dialogs and views
 
-| Aktion | Parameter, Messwerte und Beispiel |
+| Action | Parameters, measured values and example |
 | --- | --- |
-| `filterauswahl` | `suchtext` optional leer; optional `waehle`: Feldkennung oder sichtbarer Feldname. Öffnet „+ Filter“ und setzt das Suchfeld. `eintraege` protokolliert Reihenfolge, `gruppe`, `text`, `feld`, `synonym_hinweis`, `hinweis`; `scrollbalken` misst den sichtbaren vertikalen Balken. Mit `waehle` wird der Treffer per Enter gewählt, `filterdialog` misst Feld, Vergleich, Klartextwert und Wertfeldtyp; der echte Dialog wird abgebrochen. Beispiel: `{"aktion":"filterauswahl","suchtext":"format","waehle":"SYNOMDExtension"}`. |
-| `alle_filter` | Öffnet „Alle NAS-Filter“ und schließt mit Abbrechen. `zeilen`: alle aktuell angelegten Zeilen mit Feld, Vergleich, Klartextwert, Hinweisen, `gruppierbar`, Widget-`rechtecke`, `ueberlappung`, `abgeschnitten`. `klartext` ist die echte Zeile „Gesucht wird mit …“. Beispiel: `{"aktion":"alle_filter"}`. Scrollbedingt außerhalb des Dialogs liegende Zeilen werden als abgeschnitten protokolliert; dies ist noch kein Layoutfehler. |
-| `ansicht` | `wert`: `details`, `fundstellen`, `kacheln_mittel`, `kacheln_gross`; verwendet denselben Ansichts-Slot wie das Menü. Messwert `ansicht` ist der tatsächliche interne Modus. Beispiel: `{"aktion":"ansicht","wert":"kacheln_gross"}`. |
-| `scrollen` | `richtung`: `runter`/`hoch`, `seiten`: 1 bis 50, `warten_ms`: 0 bis 10000, Standard 200 pro Seite. Bewegt den echten Scrollbalken. `zaehler` enthält die Differenzen für `nas_thumbnail`, `drive_get_thumbnail`, `windows_miniatur`, `pdf_renderer`, `cache_speicher`, `cache_datentraeger`, `bild_vor_ersatz_geleert`, `kachel_erstmals_sichtbar`, `lokale_kachel_anfrage`, `kachel_anfrage`; außerdem `wiederholte_kachelanfragen`, `kacheln_ohne_bild`, `ausstehende_miniaturen`. Wiederholungen beziehen zuvor im selben Lauf angefragte Kacheln ein. Beispiel: `{"aktion":"scrollen","richtung":"runter","seiten":3,"warten_ms":400}`. |
-| `pdf_suche` | `wort`, optional `weiter`/`zurueck`: jeweils 0 bis 1000 Sprünge, `timeout_s` Standard 120. Benötigt ein geladenes PDF. Bedient das Suchfeld und die Vor-/Zurück-Schaltflächen. Die öffentliche Qt-Suchfunktion wird seitenweise vervollständigt, während Qt-Ereignisse weiterlaufen. `spruenge` enthält Startposition und jeden Sprung mit `zaehler`, `seite` (ab 1), Dokument-`rechteck`, `sichtbar` (vollständig im Vorschau-Viewport), `zoom` als Faktor. Ohne Fundstelle sind Seite/Rechteck `null`, sichtbar `false`. Beispiel: `{"aktion":"pdf_suche","wort":"Beispiel","weiter":2,"zurueck":1}`. |
-| `spalten` | `spalten`: sichtbare Indizes, Kopftexte, Breiten und `kopf_vollstaendig_lesbar` anhand der wirklichen Header-Größenhinweise; außerdem `horizontaler_scrollbalken`, `tabellenbreite` des Viewports. Beispiel: `{"aktion":"spalten"}`. |
-| `fenster` | `fenster`: aktuell sichtbare Top-Level-Fenster; `erschienene_fenster`: seit Laufbeginn erfasste Fenster, auch kurze Anzeigen bereits beobachteter Fenster. Je Fenster Titel, Modalität, Besitzer, Geometrie; unter Windows nativer Stil `windows_stil`, `besitzer_vorhanden` und `eigener_taskleisteneintrag`. Auf anderen Plattformen bleiben native Werte `null`. Beispiel: `{"aktion":"fenster"}`. |
-| `screenshot` | PNG nur des App-Fensters, `name` als einfacher Dateiname ohne Verzeichnisse; steht zusätzlich unter `schritte[].screenshot`. Beispiel: `{"aktion":"screenshot","name":"01-app"}`. |
-| `bildschirmfoto` | PNG des gesamten Desktops über alle Monitore mit virtueller Bildschirmgeometrie. `name`: einfacher Dateiname. Messwerte `bildschirmfoto`, `bildschirme`. Fehlende Berechtigung zur Bildschirmaufnahme ist ein Fehler. Beispiel: `{"aktion":"bildschirmfoto","name":"02-desktop"}`. |
+| `filterauswahl` | `suchtext` optionally empty; optional `waehle`: field identifier or visible field name. Opens “+ Filter” and sets the search field. `eintraege` logs the order, `gruppe`, `text`, `feld`, `synonym_hinweis`, `hinweis`; `scrollbalken` measures the visible vertical bar. With `waehle` the entry found is chosen with Enter, `filterdialog` measures field, comparison, plain-text value and value field type; the real dialog is canceled. Example: `{"aktion":"filterauswahl","suchtext":"format","waehle":"SYNOMDExtension"}`. |
+| `alle_filter` | Opens the dialog with all NAS filters and closes it with Cancel. `zeilen`: all rows currently created with field, comparison, plain-text value, hints, `gruppierbar`, widget `rechtecke`, `ueberlappung`, `abgeschnitten`. `klartext` is the real line “Searching with: …”. Example: `{"aktion":"alle_filter"}`. Rows outside the dialog because of scrolling are logged as cut off; that alone is not a layout error. |
+| `ansicht` | `wert`: `details`, `fundstellen`, `kacheln_mittel`, `kacheln_gross`; uses the same view slot as the menu. The measured value `ansicht` is the actual internal mode. Example: `{"aktion":"ansicht","wert":"kacheln_gross"}`. |
+| `scrollen` | `richtung`: `runter`/`hoch`, `seiten`: 1 to 50, `warten_ms`: 0 to 10000, default 200 per page. Moves the real scroll bar. `zaehler` contains the differences for `nas_thumbnail`, `drive_get_thumbnail`, `windows_miniatur`, `pdf_renderer`, `cache_speicher`, `cache_datentraeger`, `bild_vor_ersatz_geleert`, `kachel_erstmals_sichtbar`, `lokale_kachel_anfrage`, `kachel_anfrage`; also `wiederholte_kachelanfragen`, `kacheln_ohne_bild`, `ausstehende_miniaturen`. Repetitions include tiles requested earlier in the same run. Example: `{"aktion":"scrollen","richtung":"runter","seiten":3,"warten_ms":400}`. |
+| `pdf_suche` | `wort`, optional `weiter`/`zurueck`: 0 to 1000 jumps each, `timeout_s` default 120. Needs a loaded PDF. Operates the search field and the previous/next buttons. The public Qt search function is completed page by page while Qt events keep running. `spruenge` contains the start position and every jump with `zaehler`, `seite` (from 1), document `rechteck`, `sichtbar` (completely inside the preview viewport), `zoom` as a factor. Without a match, page/rectangle are `null` and visible is `false`. Example: `{"aktion":"pdf_suche","wort":"Beispiel","weiter":2,"zurueck":1}`. |
+| `spalten` | `spalten`: visible indexes, header texts, widths and `kopf_vollstaendig_lesbar` based on the real header size hints; also `horizontaler_scrollbalken`, `tabellenbreite` of the viewport. Example: `{"aktion":"spalten"}`. |
+| `fenster` | `fenster`: top-level windows currently visible; `erschienene_fenster`: windows recorded since the start of the run, including brief appearances of windows already observed. For each window title, modality, owner, geometry; on Windows the native style `windows_stil`, `besitzer_vorhanden` and `eigener_taskleisteneintrag`. On other platforms native values stay `null`. Example: `{"aktion":"fenster"}`. |
+| `screenshot` | PNG of the app window only, `name` as a simple filename without directories; also under `schritte[].screenshot`. Example: `{"aktion":"screenshot","name":"01-app"}`. |
+| `bildschirmfoto` | PNG of the whole desktop across all monitors with virtual screen geometry. `name`: simple filename. Measured values `bildschirmfoto`, `bildschirme`. Missing permission for screen capture is an error. Example: `{"aktion":"bildschirmfoto","name":"02-desktop"}`. |
 
-Die Thumbnail-Zähler zählen **Aufrufversuche**, keine Erfolgsgarantie.
-Speichertreffer entstehen auch beim Zeichnen und bei Sichtbarkeitsprüfungen.
-`bild_vor_ersatz_geleert` zählt einen Wechsel von vorhandenem Bild zu fehlendem
-Bild beim tatsächlichen Delegate-Zeichnen derselben Kachel. Das misst eine
-mögliche Flackerursache, keine Dauer weißer Frames. Kalter und warmer Cache
-bleiben unterscheidbar; der Testlauf leert den normalen Miniaturcache nicht.
-Für die zweite Scrollrunde dieselben Ansichten und dieselbe Suchmenge verwenden.
+The thumbnail counters count **call attempts**; they do not guarantee success.
+Memory hits also come from painting and visibility checks.
+`bild_vor_ersatz_geleert` counts a change from an existing to a missing
+image while the delegate actually paints the same tile. This measures a
+possible cause of flicker, not the duration of white frames. A cold and a warm cache
+stay distinguishable; the test run does not empty the normal thumbnail cache.
+For the second round of scrolling use the same views and the same set of results.
 
-## Einstellungen und Ablage
+## Settings and file cache
 
-`einstellung` benötigt `schluessel` und `wert`. Freigegeben sind
-`include_drive_shared`, `load_step` (0 = alles), `result_memory_mb`, `page_size`,
+`einstellung` needs `schluessel` and `wert`. Allowed are
+`include_drive_shared`, `load_step` (0 = all), `result_memory_mb`, `page_size`,
 `preview_default`, `default_zoom`, `result_view`, `info_visible`,
 `preview_information`, `timeout_seconds`, `doubleclick_action`, `hide_recycle`,
 `preview_visible`, `expand_default`, `remember_related_choices`, `sections`,
-die Größengrenzen der Vorschau, `download_cache_mb` und `download_keep_days`.
-`preload_results`, `cache_limit` und `drive_max_hits` entfallen (Abnahme L, N Punkt 5). Die Konfiguration validiert die Werte wie im Einstellungsdialog.
+the size limits of the preview, `download_cache_mb` and `download_keep_days`.
+`preload_results`, `cache_limit` and `drive_max_hits` no longer exist.
+The configuration validates the values as the settings dialog does.
 `result_view`: `compact`, `snippets`, `tiles_medium`, `tiles_large`.
 `doubleclick_action`: `open`, `preview`, `download`, `browser`.
-`hide_recycle`: echtes JSON-Boolean für den lokalen Ergebnisfilter
-`exclude_recycle`; verändert die NAS-Suche nicht.
+`hide_recycle`: real JSON boolean for the local result filter
+`exclude_recycle`; does not change the NAS search.
 
-Beispiele: `{"aktion":"einstellung","schluessel":"doubleclick_action","wert":"preview"}`
-und `{"aktion":"einstellung","schluessel":"hide_recycle","wert":false}`.
+Examples: `{"aktion":"einstellung","schluessel":"doubleclick_action","wert":"preview"}`
+and `{"aktion":"einstellung","schluessel":"hide_recycle","wert":false}`.
 
-`ablage` verwendet `vorgang: "liste"` oder `"leeren"`. Der Unterbefehl heißt
-bewusst `vorgang`, weil der JSON-Schlüssel `aktion` bereits den Schritttyp
-`ablage` bezeichnet. Die echten Aktionen des Ablagefensters werden verwendet.
-`messwerte.eintraege` enthält Name, Quelle, Größe und `geladen_am` als Unixzeit.
+`ablage` uses `vorgang: "liste"` or `"leeren"`. The subcommand is
+deliberately called `vorgang`, because the JSON key `aktion` already names the step type
+`ablage`. The real actions of the cache window are used.
+`messwerte.eintraege` contains name, source, size and `geladen_am` as Unix time.
 
 ```json
 {"aktion":"ablage","vorgang":"liste"}
 ```
 
-Leeren entfernt lokale Kopien aus der normalen Ablage, **keine NAS-Originale**.
-Nur nach ausdrücklicher Bestätigung im Plan zulässig:
+Emptying removes local copies from the normal cache, **not the originals on the NAS**.
+It is allowed only after explicit confirmation in the plan:
 
 ```json
 {"aktion":"ablage","vorgang":"leeren","bestaetigt":true}
 ```
 
-Der Bericht enthält zusätzlich `vorher`. Bei gesperrten Kopien zeigt die Liste
-die verbliebenen Einträge, statt ein vollständiges Leeren zu behaupten.
+The report additionally contains `vorher`. If copies are locked, the list shows
+the remaining entries instead of claiming that everything was emptied.
 
-## Prüfungen und Bericht
+## Checks and report
 
-`pruefe` akzeptiert eine oder mehrere Bedingungen:
+`pruefe` accepts one or more conditions:
 
-- `abschnitte`: Anzahl für `universal` und/oder `drive`, nach Ergebnisfiltern,
-  unabhängig vom bloßen Einklappen.
-- `name_enthaelt`: Teil eines tatsächlich gefilterten Dateinamens.
-- `status_enthaelt`: Teil einer aktuellen Statuszeile.
-- `oeffnen_ueber_enthaelt`: Teil des angezeigten Öffnungswegs der markierten Zeile.
-- `groesse_text`: exakt angezeigter Größentext der markierten Zeile.
+- `abschnitte`: count for `universal` and/or `drive`, after result filters,
+  regardless of mere collapsing.
+- `name_enthaelt`: part of a filename that is actually in the filtered list.
+- `status_enthaelt`: part of a current status line.
+- `oeffnen_ueber_enthaelt`: part of the displayed way of opening of the selected row.
+- `groesse_text`: exact displayed size text of the selected row.
 - `nas_aufruf_anzahl`: `api`, `methode`, `vergleich` (`gleich`, `hoechstens`,
-  `mindestens`) und nicht negativer ganzzahliger `wert`. Zählt abgeschlossene
-  Aufrufe seit dem vorigen `pruefe`, beim ersten seit Laufbeginn. Jeder
-  `pruefe`-Schritt setzt diesen Bezugspunkt neu, auch wenn er fehlschlägt.
+  `mindestens`) and a non-negative integer `wert`. Counts completed
+  calls since the previous `pruefe`, for the first one since the start of the run. Every
+  `pruefe` step resets this reference point, even if it fails.
 
 ```json
 {
@@ -249,44 +249,44 @@ die verbliebenen Einträge, statt ein vollständiges Leeren zu behaupten.
 }
 ```
 
-`bericht.json` enthält Anwendungsversion, Windows-Version, Betriebssystem,
-Bildschirmgrößen/Skalierung/DPI, Schriftgröße und eine feste Liste unkritischer
-Einstellungen. Je Schritt: Parameter, ok/Fehler, Dauer und `messwerte`.
-Allgemeine Messwerte (Abschnittszahlen, geladene Treffer, Statuszeilen,
-Vorschauart) bleiben bei jedem Schritt erhalten. Aktionsmesswerte stehen daneben.
-NAS-Aufrufe enthalten API, Methode, DSM-Code, HTTP-Status, Dauer und `schritt`.
-Seit Auftrag 44 N steht bei jedem Aufruf `verbindung` mit `art` („neu“ oder „gehalten“),
-`aufbau_ms` (Zeit bis die Anfrage gesendet werden kann) und `neu_gesendet`, wenn eine gehaltene
-Verbindung geschlossen war und die lesende Anfrage einmal über eine neue ging.
-`netzwerk_verbindungen` fasst das je Art zusammen (`anzahl`, `aufbau_ms_summe`, `aufbau_ms_mittel`);
-damit lassen sich Läufe vor und nach N vergleichen (vorher fehlt das Feld).
-Worker behalten die beim Start zugeordnete Schrittnummer, auch wenn sie später
-enden. Ausnahmen enthalten bereinigte Tracebacks. Der Fensterbeobachter erfasst
-Show-Ereignisse an bekannten Top-Level-Fenstern. Neue Fenster entdeckt er bei
-Fokuswechseln, beim Blick in den Fensterbericht und durch eine Abfrage alle 50 ms.
-Ein neues Fenster, das ohne Fokuswechsel zwischen zwei Abfragen auf- und wieder
-zugeht, kann im `fensterverlauf` fehlen.
+`bericht.json` contains the application version, Windows version, operating system,
+screen sizes/scaling/DPI, font size and a fixed list of uncritical
+settings. For each step: parameters, ok/error, duration and `messwerte`.
+General measured values (section counts, loaded results, status lines,
+preview type) are kept for every step. Values measured by the action stand beside them.
+NAS calls contain API, method, DSM code, HTTP status, duration and `schritt`.
+Every call has `verbindung` with `art` (`neu` or `gehalten`, that is new or kept open),
+`aufbau_ms` (time until the request can be sent) and `neu_gesendet` if a kept
+connection had been closed and the reading request was sent once more over a new one.
+`netzwerk_verbindungen` summarizes this per kind (`anzahl`, `aufbau_ms_summe`, `aufbau_ms_mittel`);
+this allows runs from before and after connections were kept open to be compared (earlier ones lack the field).
+Workers keep the step number assigned at their start, even if they end
+later. Exceptions contain cleaned tracebacks. The window observer records
+show events on known top-level windows. It discovers new windows on
+focus changes, when looking at the window report and by polling every 50 ms.
+A new window that opens and closes again between two polls without a focus
+change can be missing from `fensterverlauf`.
 
-Während der Zeichenmessung (`zeichnen`) machen Qt-Warnungen von
-`QBackingStore::endPaint` über einen aktiven Painter den Schritt rot.
-Der Schrittbericht enthält die Anzahl unter `qt_end_paint_warnungen`.
+During the painting measurement (`zeichnen`), Qt warnings from
+`QBackingStore::endPaint` about an active painter turn the step red.
+The step report contains their number under `qt_end_paint_warnungen`.
 
-SID, SynoToken, Passwort, OTP, Gerätekennung und Authentifizierungs-Header werden
-nicht als Parameter gespeichert. Bekannte Geheimniswerte werden auch aus
-Zieladressen und Fehlertexten entfernt. Private Dateinamen, vollständige Pfade,
-Suchbegriffe und Dokumentinhalte können im **lokalen Bericht und Screenshot**
-erscheinen, jedoch nicht im Diagnose-Log. Ein Bildschirmfoto erfasst ausdrücklich
-auch andere geöffnete Programme. Berichte werden niemals automatisch hochgeladen.
-Vor Weitergabe prüfen und bei Bedarf lokale Dateien anonymisieren.
+SID, SynoToken, password, OTP, device identifier and authentication headers are
+not stored as parameters. Known secret values are also removed from
+target addresses and error texts. Private filenames, complete paths,
+search terms and document contents can appear in the **local report and screenshot**,
+but not in the diagnostic log. A picture of the whole desktop explicitly
+captures other open programs too. Reports are never uploaded automatically.
+Check them before passing them on and anonymize local files if needed.
 
-Suchverlauf, Rechtschreibvorschläge, Keep-alive und Updateprüfung werden im
-CLI-Testlauf nicht automatisch gestartet oder gespeichert. Die Oberfläche bleibt
-während NAS-Anfragen bedienbar. „Testlauf abbrechen“ bricht kontrolliert ab;
-eine laufende HTTPS-Abfrage endet mit ihrem Netzwerk-Timeout.
-Exitcode `0`: bestanden; `1`: fehlgeschlagen, abgebrochen oder keine nutzbare
-Sitzung. Bei Sitzungsablauf erscheint „Sitzung abgelaufen, neu anmelden“.
-Auch bei ungültiger JSON-Datei entsteht ein Fehlerbericht, sofern der Ordner
-beschreibbar ist.
+Search history, spelling suggestions, keep-alive and the update check are not
+started or saved automatically in the CLI test run. The interface stays
+usable during NAS requests. The test run's cancel button stops in a controlled way;
+a running HTTPS request ends with its network timeout.
+Exit code `0`: passed; `1`: failed, canceled or no usable
+session. If the session expires, a message says so and asks to sign in again.
+An invalid JSON file also produces an error report if the folder
+is writable.
 
 ## Was der Testlauf nicht prüft
 
