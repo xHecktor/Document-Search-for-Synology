@@ -1,8 +1,7 @@
-"""UI-Baukasten: alle Fenster aus denselben Bausteinen.
+"""UI kit: every window is made of the same components.
 
-Zuständigkeit: Dieses Paket gehört Claude (Übergabe 05.11.2026). Fenster
-nutzen es; Änderungen hier nur mit Auftrag. Regeln und Bausteine:
-``document_search/ui/kit/README.md``. Galerie:
+The lead of the project owns this package; windows only use it. Rules and
+components: ``document_search/ui/kit/README.md``. Gallery:
 ``python -m document_search.ui.kit.gallery``.
 """
 

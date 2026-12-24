@@ -1,10 +1,10 @@
-"""Rückfrage vor einer Aktion mit mehreren Entscheidungen (``DecisionDialog``).
+"""Question before an action with several decisions (``DecisionDialog``).
 
-Ein Dialog je Vorgang: Einleitung, darunter nur die Abschnitte, für die es
-einen Anlass gibt. Abschnitte enthalten Auswahl mit Vor- und Nachteilen,
-Häkchen, Passwortfeld, aufklappbare Dateilisten und Hinweise. ``values()``
-liefert alle Antworten als ``dict``; Passwörter werden dabei aus den Feldern
-gelöscht und nirgends gespeichert.
+One dialog per action: an introduction and below it only the sections there
+is a reason for. Sections hold choices with advantages and disadvantages,
+check boxes, a password field, expandable file lists and hints. ``values()``
+returns all answers as ``dict``; passwords are cleared from the fields and
+stored nowhere.
 """
 
 from PySide6.QtCore import QEvent, QObject, Qt
@@ -21,8 +21,8 @@ class KitTexts(QObject):
 
 
 def _follow_text(widget):
-    # Section ist senkrecht ``Maximum`` und deckelt bei ``sizeHint``; der kennt
-    # den Umbruch nicht. In der Rückfrage folgt die Höhe der Breite.
+    # Section is vertically ``Maximum`` and stops at ``sizeHint``, which does not
+    # know about wrapping. In this dialog the height follows the width.
     policy = widget.sizePolicy()
     policy.setVerticalPolicy(QSizePolicy.Policy.Preferred)
     policy.setHeightForWidth(True)
@@ -36,7 +36,7 @@ def _plain(hint):
 
 
 class DecisionSection(Section):
-    """Abschnitt einer ``DecisionDialog``; nur über ``DecisionDialog.section`` anlegen."""
+    """Section of a ``DecisionDialog``; create it only with ``DecisionDialog.section``."""
 
     def __init__(self, dialog, title, text=''):
         super().__init__(title, flat=True)
@@ -51,9 +51,9 @@ class DecisionSection(Section):
         return hint
 
     def choice(self, key, options, value=None):
-        """``options``: ``(wert, text, vorteile, nachteile)`` oder mit fünftem
-        Feld ``empfohlen=True``. Vorteile und Nachteile stehen eingerückt unter
-        der Möglichkeit, mit „+“ bzw. „−“."""
+        """``options``: ``(value, text, advantages, disadvantages)`` or with a fifth
+        field ``recommended=True``. Advantages and disadvantages stand indented
+        below the option, with "+" and "−"."""
         group = RadioGroup(details_follow=False)
         recommended = None
         for option in options:
@@ -74,8 +74,8 @@ class DecisionSection(Section):
     def check(self, key, text, checked=False):
         box = CheckBox(text)
         box.setChecked(checked)
-        # QCheckBox ist waagerecht ``Minimum``: langer Text würde die Breite der
-        # Rückfrage bestimmen statt umzubrechen (Prüfung #226).
+        # QCheckBox is horizontally ``Minimum``: a long text would decide the width
+        # of the dialog instead of wrapping.
         policy = box.sizePolicy()
         policy.setHorizontalPolicy(QSizePolicy.Policy.Preferred)
         policy.setVerticalPolicy(QSizePolicy.Policy.Preferred)
@@ -99,7 +99,7 @@ class DecisionSection(Section):
         return field
 
     def details(self, title, lines, rows=6):
-        """Aufklappbare Liste (eingeklappt), z. B. betroffene Dateien."""
+        """Expandable list (collapsed), e.g. of the files concerned."""
         heading = (KitTexts.tr('%1 (%2)').replace('%1', title).replace('%2', str(len(lines)))
                    if title and not title.rstrip().endswith(')') else title)
         box = Section(heading,
@@ -115,12 +115,12 @@ class DecisionSection(Section):
 
 
 class DecisionDialog(QDialog):
-    """Rückfrage mit Abschnitten; Knöpfe „Abbrechen“ und Hauptknopf.
+    """Question with sections; "Cancel" and a primary button.
 
-    ``DecisionDialog(titel, text, parent, accept='OCR starten')``;
-    ``section(titel, text)`` liefert einen ``DecisionSection``. Abschnitte ohne
-    Anlass legt das Fenster gar nicht an. Höhe höchstens 80 % des Bildschirms,
-    darüber Bildlauf im Inhalt; Knöpfe bleiben sichtbar.
+    ``DecisionDialog(title, text, parent, accept='Start OCR')``;
+    ``section(title, text)`` returns a ``DecisionSection``. The window does not
+    create sections it has no reason for. Height at most 80 % of the screen,
+    beyond that the content scrolls; the buttons stay visible.
     """
 
     def __init__(self, title, text='', parent=None, *, accept=None, reject=None, width=640):
@@ -180,9 +180,8 @@ class DecisionDialog(QDialog):
         return super().eventFilter(watched, event)
 
     def _content_height(self, width):
-        # Umbrechender Text: QScrollArea richtet die Höhe nach minimumSizeHint,
-        # nicht nach der Höhe bei dieser Breite; ohne das werden Zeilen
-        # abgeschnitten (Prüfung #226).
+        # Wrapping text: QScrollArea takes the height from minimumSizeHint, not
+        # from the height at this width; without this, lines are cut off.
         layout = self.scroll.widget().layout()
         return layout.totalHeightForWidth(width) if layout.hasHeightForWidth() else layout.totalSizeHint().height()
 

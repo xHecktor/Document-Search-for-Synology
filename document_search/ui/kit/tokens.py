@@ -1,8 +1,8 @@
-"""Design-Tokens des Baukastens: Farben, Abstände, Höhen, Radius, Schrift.
+"""Design tokens of the kit: colours, spacing, heights, radius, fonts.
 
-Einzige Quelle für Werte, die das Aussehen bestimmen. Die Farben sind aus
-``ui/theme.py`` übernommen (Stand 0.39.2); ``tests/test_ui_kit.py`` prüft,
-dass beide Stellen übereinstimmen, solange ``theme.py`` noch existiert.
+The only source of values that decide how things look. The colours match
+``ui/theme.py``; ``tests/test_ui_kit.py`` checks that both places agree as
+long as ``theme.py`` still exists.
 """
 
 from dataclasses import dataclass, fields
@@ -15,7 +15,7 @@ class KitTexts(QObject):
 
 from PySide6.QtGui import QColor, QPalette
 
-# Abstände (logische Pixel). Andere Werte sind im Baukasten nicht vorgesehen.
+# Spacing (logical pixels). The kit provides no other values.
 SPACE_XS = 4
 SPACE_S = 6
 SPACE_M = 8
@@ -23,37 +23,37 @@ SPACE_L = 12
 SPACE_XL = 16
 SPACES = (SPACE_XS, SPACE_S, SPACE_M, SPACE_L, SPACE_XL)
 
-# Höhen
-HEIGHT_CONTROL = 28      # Knopf, Eingabefeld, Auswahlliste, Symbolknopf
-HEIGHT_ROW = 32          # Tabellenzeile und Tabellenkopf
-HEIGHT_PANE_HEADER = 40  # Kopf eines Bereichs (Trefferliste, Vorschau, Seitenleiste)
+# Heights
+HEIGHT_CONTROL = 28      # Button, input field, drop-down list, icon button
+HEIGHT_ROW = 32          # Table row and table header
+HEIGHT_PANE_HEADER = 40  # Header of a pane (result list, preview, sidebar)
 HEIGHTS = (HEIGHT_CONTROL, HEIGHT_ROW, HEIGHT_PANE_HEADER)
 
 RADIUS = 4
-CHIP_RADIUS = 10         # Pille; folgt aus HEIGHT_CHIP / 2
+CHIP_RADIUS = 10         # Pill; follows from HEIGHT_CHIP / 2
 HEIGHT_CHIP = 20
 
-# Schriftgrößen (logische Pixel)
-FONT_SMALL = 12          # Hinweise, Zähler, Chips
-FONT_BODY = 13           # Standardtext
-FONT_TITLE = 18          # Seitentitel
+# Font sizes (logical pixels)
+FONT_SMALL = 12          # Hints, counters, chips
+FONT_BODY = 13           # Normal text
+FONT_TITLE = 18          # Page title
 FONT_SIZES = (FONT_SMALL, FONT_BODY, FONT_TITLE)
 WEIGHT_BOLD = 600
 
-# Feste Maße einzelner Bausteine
-ICON_SIZE = 16           # Liniensymbole
+# Fixed measures of single components
+ICON_SIZE = 16           # Line icons
 ICON_STROKE = 1.5
-DOT_SIZE = 8             # Zustandspunkt
-STEP_BADGE = 24          # Nummer im Kreis
+DOT_SIZE = 8             # State dot
+STEP_BADGE = 24          # Number in a circle
 SPLITTER_HANDLE = 6
-SELECTION_BAR = 3        # Auswahlbalken links in Tabellen und Navigation
-LABEL_COLUMN = 200       # Bezeichnungsspalte in FormRow
-STEP_LIST_WIDTH = 200    # Schrittleiste links in Assistenten (StepList)
-COLUMN_CONTENT_MAX = 240  # Inhaltsbreite einer Nicht-Füllspalte (21c, 9.0)
-NUMBER_FIELD = 90        # Zahlenfelder (21c, 9.1)
-PROGRESS_BAR = 6         # Fortschrittsbalken (Baukasten Schritt 1)
-INSERTION_LINE = 3       # Einfügelinie beim Ziehen (Schritt 1b)
-MENU_INFO_WIDTH = 320    # Mindestbreite für Infozeilen in Menüs (menu_row)
+SELECTION_BAR = 3        # Selection bar on the left in tables and navigation
+LABEL_COLUMN = 200       # Label column in FormRow
+STEP_LIST_WIDTH = 200    # List of steps in assistants (StepList)
+COLUMN_CONTENT_MAX = 240  # Content width of a column that is not the fill column
+NUMBER_FIELD = 90        # Number fields
+PROGRESS_BAR = 6         # Progress bar
+INSERTION_LINE = 3       # Insertion line while dragging
+MENU_INFO_WIDTH = 320    # Minimum width of information rows in menus (menu_row)
 
 
 @dataclass(frozen=True)
@@ -73,9 +73,9 @@ class Palette:
     selection: str
     selection_text: str
     selection_line: str
-    accent: str            # Hauptknopf, aktiver Abschnitt
-    accent_line: str       # Fokusrahmen, Hervorhebung
-    on_accent: str         # Text auf accent
+    accent: str            # Primary button, active section
+    accent_line: str       # Focus frame, highlight
+    on_accent: str         # Text on accent
     chip: str
     chip_border: str
     chip_text: str
@@ -84,17 +84,17 @@ class Palette:
     banner_error: str
     banner_ready: str
     example: str
-    mark: str              # Fundstelle im Text (Hintergrund)
+    mark: str              # Match in a text (background)
     mark_text: str
-    danger: str            # Text destruktiver Knöpfe (Löschen, Entfernen)
-    pdf_canvas: str        # Fläche hinter PDF-Seiten
-    find_match: str        # Fundstelle auf der PDF-Seite (#AARRGGBB, halbtransparent)
-    find_active: str       # aktive Fundstelle
-    find_selection: str    # Textauswahl auf der PDF-Seite
-    file_line: str         # Dateisymbol: Linie
-    file_paper: str        # Dateisymbol: Papier
-    pdf_line: str          # PDF-Symbol: Linie
-    label_fallback: str    # Synology-Kennzeichnung ohne gültige Farbe
+    danger: str            # Text of destructive buttons (delete, remove)
+    pdf_canvas: str        # Area behind PDF pages
+    find_match: str        # Match on a PDF page (#AARRGGBB, translucent)
+    find_active: str       # current match
+    find_selection: str    # Text selection on a PDF page
+    file_line: str         # File icon: line
+    file_paper: str        # File icon: paper
+    pdf_line: str          # PDF icon: line
+    label_fallback: str    # Synology label without a valid colour
 
     def color(self, role):
         return QColor(getattr(self, role))
@@ -133,15 +133,15 @@ DARK = Palette(
     label_fallback='#808080',
 )
 
-# Hervorgehobener Hauptknopf (Schritt 1b): in hell und dunkel die helle
-# Hinweisfarbe, Text on_accent (Weiß). Kontrast Weiß: Fläche 5,6:1, gedrückt 8,0:1.
+# Emphasised primary button: the light attention colour in light and dark mode,
+# text on_accent (white). Contrast of white: area 5.6:1, pressed 8.0:1.
 ATTENTION = LIGHT.warning
-ATTENTION_HOVER = '#b07d00'      # Rand beim Überfahren
-ATTENTION_PRESSED = '#6b4b00'    # Fläche gedrückt
+ATTENTION_HOVER = '#b07d00'      # Border while hovering
+ATTENTION_PRESSED = '#6b4b00'    # Area while pressed
 
-# Kontofarben (Auftrag 42): gespeichert wird der Schlüssel, nicht der Farbwert,
-# damit die Farbe in hell und dunkel lesbar bleibt. Reihenfolge = Vorgabe für
-# neue Konten. Kontrast zur Kartenfläche jeweils mindestens 3:1.
+# Account colours: the key is saved, not the colour value, so that the colour
+# stays readable in light and dark mode. The order is the default for new
+# accounts. Contrast to the card area at least 3:1 each.
 ACCOUNT_COLORS = (
     ('blau', 'Blue', '#1f6fb2', '#7fb8ee'),
     ('gruen', 'Green', '#2b7a3d', '#86d69a'),
@@ -156,7 +156,7 @@ ACCOUNT_COLOR_KEYS = tuple(key for key, *_ in ACCOUNT_COLORS)
 
 
 def account_color(widget, key):
-    """Farbe eines Kontos für hell/dunkel; unbekannter Schlüssel → ``grau``."""
+    """Colour of an account for light/dark; an unknown key gives ``grau``."""
     entry = next((item for item in ACCOUNT_COLORS if item[0] == key), ACCOUNT_COLORS[-1])
     return QColor(entry[3] if is_dark(widget) else entry[2])
 
@@ -171,7 +171,7 @@ def account_color_name(key):
 
 
 def next_account_color(used):
-    """Erste noch nicht benutzte Kontofarbe, sonst reihum."""
+    """First account colour not in use yet, otherwise in turn."""
     used = list(used)
     for key in ACCOUNT_COLOR_KEYS:
         if key not in used:
@@ -179,15 +179,15 @@ def next_account_color(used):
     return ACCOUNT_COLOR_KEYS[len(used) % len(ACCOUNT_COLOR_KEYS)]
 
 
-# Zustände, die StatusDot/StatusLine kennen, und ihre Farbrolle.
+# States known to StatusDot/StatusLine and their colour role.
 STATES = ('ready', 'warning', 'error', 'neutral', 'info', 'checking')
 
-THEME_PROPERTY = 'kitTheme'   # 'light' | 'dark' an einem Vorfahren erzwingt den Modus
-forced_theme = False          # True, sobald ``style.set_theme`` einen Modus erzwingt
+THEME_PROPERTY = 'kitTheme'   # 'light' | 'dark' on an ancestor forces the mode
+forced_theme = False          # True as soon as ``style.set_theme`` forces a mode
 
 
 def is_dark(widget=None):
-    """Hell/dunkel für ein Widget: ausdrückliche Vorgabe, sonst Fensterpalette."""
+    """Light/dark for a widget: an explicit setting, otherwise the window palette."""
     from PySide6.QtWidgets import QApplication
     node = widget if forced_theme else None
     while node is not None:
@@ -196,11 +196,11 @@ def is_dark(widget=None):
             return value == 'dark'
         node = node.parentWidget()
     from PySide6.QtWidgets import QWidget
-    # QWidget.window statt widget.window(): Unterklassen überdecken "window"
-    # teils mit einem Attribut (z. B. PhotoMap.window = Hauptfenster).
+    # QWidget.window instead of widget.window(): some subclasses hide "window"
+    # behind an attribute (e.g. PhotoMap.window = main window).
     window = QWidget.window(widget) if isinstance(widget, QWidget) else None
-    # Ein Baustein ohne Fenster trägt durch sein Stylesheet eine eigene
-    # Palette; maßgeblich ist dann die Anwendungspalette.
+    # A component without a window has a palette of its own because of its
+    # stylesheet; then the palette of the application counts.
     if window is not None and not window.property('kit'):
         source = window.palette()
     else:
@@ -217,7 +217,7 @@ def color(widget, role):
 
 
 def qpalette(dark):
-    """Vollständige Qt-Palette aus den Tokens, z. B. für Galerie und Tests."""
+    """Complete Qt palette from the tokens, e.g. for the gallery and tests."""
     tokens = DARK if dark else LIGHT
     result = QPalette()
     group_roles = {

@@ -1,4 +1,4 @@
-"""Gliedernde Bausteine: Abschnitte, Formularzeilen, Köpfe, Trenner, Hinweise."""
+"""Structuring components: sections, form rows, headers, splitters, hints."""
 
 from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import QPainter
@@ -15,9 +15,9 @@ class KitTexts(QObject):
 
 
 class ButtonRow(QWidget):
-    """Knopfzeile: Nebenknöpfe links vom Hauptknopf, rechtsbündig; optional Grund links.
+    """Button row: secondary buttons left of the primary one, right-aligned; an optional reason on the left.
 
-    Höchstens ein Hauptknopf je Zeile. Knöpfe und Links werden nicht gemischt.
+    At most one primary button per row. Buttons and links are not mixed.
     """
     def __init__(self, buttons=(), parent=None, *, note='', warning=''):
         super().__init__(parent)
@@ -29,7 +29,7 @@ class ButtonRow(QWidget):
         notes.setSpacing(tokens.SPACE_XS)
         self.note = Hint(note, self, wrap=True)
         self.note.setVisible(bool(note))
-        # Z2 (Entwurf 0550, Zustand C): Hinweis in Warnfarbe unter der Notiz.
+        # Hint in the warning colour below the note.
         self.warning = Hint(warning, self, wrap=True, tone='warning')
         self.warning.setVisible(bool(warning))
         notes.addWidget(self.note)
@@ -67,26 +67,24 @@ class ButtonRow(QWidget):
 
 
 class CheckGroup(QWidget):
-    """Kästchen mit eigenem Text nebeneinander, linksbündig (Formularwert).
+    """Check boxes with their own texts next to each other, left-aligned (form value).
 
-    Für mehrere gleichrangige Ein/Aus-Werte in einer Formularzeile, z. B.
-    „Persönlicher Bereich“ und „Freigegebener Bereich“ oder die Abschnitte
-    der linken Leiste. Nicht ``ButtonRow`` verwenden: die ist rechtsbündig
-    und für Knöpfe::
+    For several on/off values of equal rank in one form row, e.g. "Personal
+    space" and "Shared space" or the sections of the sidebar. Do not use
+    ``ButtonRow``: that one is right-aligned and meant for buttons::
 
-        group = CheckGroup([CheckBox('Tags'), CheckBox('Personen')])
-        form.add_row('Abschnitte', group, help_text='…')
+        group = CheckGroup([CheckBox('Tags'), CheckBox('People')])
+        form.add_row('Sections', group, help_text='…')
 
-    ``vertical=True`` stellt die Kästchen untereinander unter einer
-    Beschriftung (S-e: „Schreibweisen“ mit „im Dateinamen“ und „im Inhalt“),
-    statt mehrerer Formularzeilen mit leerer Beschriftung.
+    ``vertical=True`` puts the check boxes below each other under one label
+    ("Spellings" with "in the filename" and "in the content") instead of several
+    form rows with an empty label.
     """
     def __init__(self, boxes=(), parent=None, *, vertical=False):
         super().__init__(parent)
         self.vertical = vertical
-        # Untereinander höher als eine Formularzeile: Abstand oben und unten wie
-        # ein einzelnes Kästchen in seiner Zeile, damit nichts an der Trennlinie
-        # klebt (Einstellungen › Suche › Schreibweisen).
+        # Below each other they are higher than a form row: spacing above and below
+        # as for a single check box in its row, so that nothing sticks to the line.
         self.kit_multirow = vertical
         self.row = QVBoxLayout(self) if vertical else QHBoxLayout(self)
         self.row.setContentsMargins(0, 0, 0, 0)
@@ -113,29 +111,29 @@ class CheckGroup(QWidget):
 
 
 class Section(QFrame):
-    """Abschnitt mit Rahmen und Titel, so hoch wie sein Inhalt.
+    """Section with frame and title, as high as its content.
 
-    ``collapsible=True`` zeigt einen Pfeil; eingeklappt steht die
-    Zusammenfassung (``summary``) neben dem Titel; ``summary_always=True``
-    lässt sie beim Aufklappen stehen. ``summary_wrap=True``
-    stellt sie für schmale Spalten umbrechend unter den Titel.
-    ``fill=True``: Abschnitt wächst mit dem Fenster (für Tabellen und Listen,
-    die die verfügbare Höhe nutzen sollen); sonst so hoch wie der Inhalt.
-    ``flat=True``: Gruppe innerhalb einer weißen Fläche (``ScrollPane``,
-    Seitenleiste): kein Rahmen, keine eigene Fläche, Trennlinie oben.
-    ``grouped=True``: Abschnitt mit Unterabschnitten (Seitenleiste „Fotos“):
-    Kopf bündig wie ``flat``, keine eigene Fläche; der Inhalt
-    hängt eingerückt (``SPACE_L``) an einer senkrechten Führungslinie (2 px,
-    ``chip_border``). ``tinted`` ist der frühere Name und wirkt gleich.
-    ``sub=True``: Unterabschnitt in einem solchen Block: kleinere Kopfzeile
-    (``FONT_SMALL``, halbfett), keine Trennlinie, knappe Ränder.
-    ``checkable=True``: Kästchen vor dem Titel für „alle / einige / keine“
-    der Einträge darunter (Teilzustand = Rechteck, wie im Orte-Baum). Zustand
-    setzt der Aufrufer mit ``set_check_state(Qt.CheckState)``; ein Klick
-    sendet ``check_clicked(bool)``: leer oder Teilauswahl → True (alle wählen),
-    alle → False (alle abwählen).
-    ``set_badge(text)`` zeigt eine Marke (Pille) hinter dem Titel, auch
-    eingeklappt; leerer Text blendet sie aus.
+    ``collapsible=True`` shows an arrow; when collapsed, the summary
+    (``summary``) stands next to the title; ``summary_always=True`` keeps it
+    when expanded. ``summary_wrap=True`` puts it below the title with wrapping,
+    for narrow columns.
+    ``fill=True``: the section grows with the window (for tables and lists that
+    should use the available height); otherwise it is as high as its content.
+    ``flat=True``: group inside a white area (``ScrollPane``, sidebar): no
+    frame, no area of its own, a line on top.
+    ``grouped=True``: section with subsections (sidebar "Photos"): header flush
+    like ``flat``, no area of its own; the content hangs indented (``SPACE_L``)
+    on a vertical guide line (2 px, ``chip_border``). ``tinted`` is the former
+    name and does the same.
+    ``sub=True``: subsection in such a block: smaller header (``FONT_SMALL``,
+    semi-bold), no line, tight margins.
+    ``checkable=True``: check box before the title for "all / some / none" of
+    the entries below (partial state = rectangle, as in the tree of places). The
+    caller sets the state with ``set_check_state(Qt.CheckState)``; a click sends
+    ``check_clicked(bool)``: empty or partial gives True (check all), all gives
+    False (uncheck all).
+    ``set_badge(text)`` shows a badge (pill) behind the title, also when
+    collapsed; an empty text hides it.
     """
     toggled = Signal(bool)
     check_clicked = Signal(bool)
@@ -176,9 +174,8 @@ class Section(QFrame):
         from .widgets import Chip
         self.badge = Chip('', self.header, removable=False)
         self.badge.hide()
-        # Neben dem Titel endet die Zusammenfassung bei Platzmangel mit „…“
-        # (Testlauf 0440m, Schritt 216: „keine Fotos in den Treffern“ war hart
-        # abgeschnitten); unter dem Titel bricht sie um.
+        # Next to the title the summary ends with "…" if space is short instead of
+        # being cut off; below the title it wraps.
         self.summary_label = (QLabel if summary_wrap else ElidedLabel)(summary, self.header)
         self.summary_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.summary_label.setMinimumWidth(0)
@@ -193,7 +190,7 @@ class Section(QFrame):
             head.addWidget(self.head_check)
         head.addLayout(self._leading)
         if summary_wrap:
-            # Schmale Spalten: Zusammenfassung unter dem Titel, umbrechend.
+            # Narrow columns: summary below the title, wrapping.
             self.summary_label.setWordWrap(True)
             self.summary_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
             stack = QVBoxLayout()
@@ -241,10 +238,9 @@ class Section(QFrame):
 
     def sizeHint(self):
         hint = super().sizeHint()
-        # Bei ``Maximum`` darf der Abschnitt nicht höher werden als sein
-        # Vorschlag. Bricht der Inhalt bei der tatsächlichen Breite um (z. B.
-        # ``ButtonRow`` in schmalen Fenstern), gilt die Höhe für diese Breite,
-        # sonst wird die zweite Zeile abgeschnitten (Teil M2, Speicherorte).
+        # With ``Maximum`` the section must not get higher than its hint. If the
+        # content wraps at the actual width (e.g. ``ButtonRow`` in narrow windows),
+        # the height for this width counts, otherwise the second line is cut off.
         if self.width() > 0 and self.hasHeightForWidth():
             height = self.heightForWidth(self.width())
             if height > hint.height():
@@ -253,10 +249,10 @@ class Section(QFrame):
 
     def minimumSizeHint(self):
         hint = super().minimumSizeHint()
-        # Wie ``Form``: Inhalt mit umbrechenden Texten (auch fremde Widgets
-        # darin) meldet seine Höhe bei Mindestbreite. Bei bekannter Breite
-        # zählt die Höhe für diese Breite, sonst bleibt in Bildlaufbereichen
-        # unten leerer Raum (Testlauf 0.42.1, Schritt 249).
+        # As in ``Form``: content with wrapping texts (also in foreign widgets)
+        # reports its height at the minimum width. If the width is known, the height
+        # for this width counts, otherwise scroll areas keep empty space at the
+        # bottom.
         if self.width() > 0 and self.hasHeightForWidth():
             height = self.heightForWidth(self.width())
             if height > 0:
@@ -294,7 +290,7 @@ class Section(QFrame):
         painter.end()
 
     def set_check_state(self, state):
-        """Kästchen im Kopf: Qt.CheckState Checked, PartiallyChecked oder Unchecked."""
+        """Check box in the header: Qt.CheckState Checked, PartiallyChecked or Unchecked."""
         if self.head_check is None:
             return
         self.head_check.blockSignals(True)
@@ -303,7 +299,7 @@ class Section(QFrame):
         self.head_check.blockSignals(False)
 
     def _check_clicked(self, *_):
-        # Wie im Orte-Baum: leer oder Teilauswahl → alle wählen; alle → keine.
+        # As in the tree of places: empty or partial → check all; all → none.
         select = self.head_check.checkState() == Qt.CheckState.Checked
         self.set_check_state(Qt.CheckState.Checked if select else Qt.CheckState.Unchecked)
         self.check_clicked.emit(select)
@@ -311,10 +307,10 @@ class Section(QFrame):
     BADGE_CHARS = 28
 
     def set_badge(self, text):
-        """Marke hinter dem Titel (z. B. Auswahl „Beispielstadt“, „3 gewählt“, „Suche: …“); leer blendet aus.
+        """Badge behind the title (e.g. a chosen place, "3 selected", "Search: …"); empty hides it.
 
-        Längere Texte als etwa ``BADGE_CHARS`` Zeichen kürzt die Marke mit „…“;
-        der volle Text steht im Tooltip (Z2, eigener Suchbegriff)."""
+        Texts longer than about ``BADGE_CHARS`` characters are shortened with "…";
+        the tooltip has the full text."""
         metrics = self.badge.label.fontMetrics()
         limit = metrics.horizontalAdvance('n') * self.BADGE_CHARS
         self.badge.label.setText(metrics.elidedText(text, Qt.TextElideMode.ElideRight, limit))
@@ -335,7 +331,7 @@ class Section(QFrame):
         return widget
 
     def set_footer(self, buttons, *, note='', warning=''):
-        """Knopfzeile unten im Abschnitt; ``warning`` steht in Warnfarbe unter ``note``."""
+        """Button row at the bottom of the section; ``warning`` stands in the warning colour below ``note``."""
         if self.footer is not None:
             self.footer.setParent(None)
         self.footer = ButtonRow(buttons, self.body, note=note, warning=warning)
@@ -347,8 +343,8 @@ class Section(QFrame):
         self.toggle.setAccessibleName(KitTexts.tr('Expand or collapse %1').replace('%1', title))
 
     def set_summary(self, summary):
-        # Testlauf 0500b: Die App setzt die Zusammenfassung nach jeder Seite neu;
-        # unveränderter Text löst weder Tooltip noch Sichtbarkeit noch Layout aus.
+        # The app sets the summary again after every page of results; an unchanged
+        # text must cause no work for tooltip, visibility or layout.
         if summary == getattr(self, 'summary_text', None) and self.summary_label.text() == summary:
             return
         self.summary_text = summary
@@ -371,18 +367,18 @@ class Section(QFrame):
 
 
 class ScrollPane(QScrollArea):
-    """Weiße Fläche mit Bildlauf für Seitenleisten und Detailbereiche.
+    """White scrolling area for sidebars and detail panes.
 
-    Ohne Rahmen; Inhalt in Kartenfarbe, Gruppen darin als
-    ``Section(flat=True)``. Waagerecht kein Bildlauf; der Inhalt bricht um.
+    Without a frame; content in the card colour, groups in it as
+    ``Section(flat=True)``. No horizontal scrolling; the content wraps.
 
-    ``surface='window'``: Fläche in Fensterfarbe statt Kartenfarbe, für
-    Seiten mit Abschnitten darauf (Einstellungsseiten, Einrichtung).
-    ``surface='pdf_canvas'``: dunkle Fläche hinter Seiten und Bildern
-    (Bild- und PDF-Vorschau).
-    ``horizontal=True``: Inhalt ist absichtlich breiter (Bildvorschau, breite
-    Inhalte). Waagerechter Bildlauf erscheint in jedem Fall, sobald der Inhalt
-    nicht mehr umbricht. ``resizable=False``: Inhalt behält seine eigene Größe.
+    ``surface='window'``: area in the window colour instead of the card colour,
+    for pages with sections on them (settings pages, setup).
+    ``surface='pdf_canvas'``: dark area behind pages and images (image and PDF
+    preview).
+    ``horizontal=True``: the content is wider on purpose (image preview, wide
+    content). Horizontal scrolling appears in any case as soon as the content
+    no longer wraps. ``resizable=False``: the content keeps its own size.
     """
     SURFACES = ('card', 'window', 'pdf_canvas')
 
@@ -393,9 +389,8 @@ class ScrollPane(QScrollArea):
         self.surface = surface
         self.setWidgetResizable(resizable)
         self.setFrameShape(QFrame.Shape.NoFrame)
-        # Waagerecht bei Bedarf auch ohne ``horizontal``: Inhalt bricht um
-        # (``Form`` stapelt schmal), aber was nicht passt, wird nie abgeschnitten
-        # (Prüfung 0.40.0: Einstellungen schmal, rechter Rand fehlte).
+        # Horizontal scrolling if needed, also without ``horizontal``: the content
+        # wraps (``Form`` stacks when narrow), but what does not fit is never cut off.
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.horizontal = horizontal
         self.viewport().setObjectName('kitScrollViewport')
@@ -419,13 +414,13 @@ class ScrollPane(QScrollArea):
 
 
 class Frame(QFrame):
-    """Rahmen ohne eigene Fläche, Radius 4.
+    """Frame without an area of its own, radius 4.
 
-    ``tone='plain'``: 1 px in Randfarbe (Bedingungszeilen), ``'accent'``: 2 px
-    in Hervorhebungsfarbe (ODER-Gruppe). Hintergrund vom Elternteil;
-    Innenabstand setzt das Layout des Nutzers. Der Stil trifft nur den Rahmen
-    selbst, nie seine Kinder; ``objectName`` bleibt frei für den Nutzer.
-    Ersetzt ``QFrame#conditionRow``, ``#specialConditionRow``, ``#orGroup``.
+    ``tone='plain'``: 1 px in the border colour (condition rows), ``'accent'``:
+    2 px in the highlight colour (OR group). The background comes from the
+    parent; the layout of the user sets the padding. The style applies only to
+    the frame itself, never to its children; ``objectName`` stays free for the
+    user. Replaces ``QFrame#conditionRow``, ``#specialConditionRow``, ``#orGroup``.
     """
     TONES = ('plain', 'accent')
 
@@ -456,11 +451,11 @@ class Frame(QFrame):
 
 
 class InsertionLine(QFrame):
-    """Waagerechte Einfügelinie beim Ziehen, 3 px, Hervorhebungsfarbe.
+    """Horizontal insertion line while dragging, 3 px, highlight colour.
 
-    Anfangs verborgen, lässt Mausereignisse durch. ``show_at(x, y, breite)``
-    setzt die Lage im Elternteil, zeigt und hebt die Linie nach oben.
-    Ersetzt ``QFrame#criteriaInsertionLine``.
+    Hidden at first, lets mouse events through. ``show_at(x, y, width)`` sets
+    the position in the parent, shows the line and raises it. Replaces
+    ``QFrame#criteriaInsertionLine``.
     """
     HEIGHT = tokens.INSERTION_LINE
 
@@ -482,8 +477,8 @@ class InsertionLine(QFrame):
 
 
 class CodeLabel(QLabel):
-    """Muster oder Eingabe als Code: Festbreitenschrift, hinterlegt, gerahmt.
-    Bricht bei Bedarf um; ``text()`` ist der Rohtext."""
+    """Pattern or input as code: fixed-width font, shaded, framed.
+    Wraps if needed; ``text()`` is the raw text."""
     def __init__(self, text='', parent=None):
         super().__init__(text, parent)
         self.setTextFormat(Qt.TextFormat.PlainText)
@@ -502,18 +497,18 @@ class CodeLabel(QLabel):
 
 
 class HelpList(ScrollPane):
-    """Dichte Hilfeliste mit Abschnitten: Muster (Code) | Bedeutung | Hinweis |
-    optional „+“. Vorlage ``suchhilfe-0400``.
+    """Dense help list with sections: pattern (code) | meaning | hint | optional "+".
 
-    Zeilen sind oben bündig und gleich dicht (mindestens ``HEIGHT_ROW``);
-    freie Höhe bleibt unten leer. Unter ``NARROW`` px Breite rückt der Hinweis
-    unter die Bedeutung. ``warning=True`` zeigt den Hinweis mit Warnsymbol in
-    Warnfarbe und ohne Aktion. Genau ein senkrechter Bildlauf::
+    Rows are aligned at the top and equally dense (at least ``HEIGHT_ROW``);
+    free height stays empty at the bottom. Below a width of ``NARROW`` px the
+    hint moves below the meaning. ``warning=True`` shows the hint with a warning
+    icon in the warning colour and without an action. Exactly one vertical
+    scroll bar::
 
         help = HelpList()
-        help.add_section('Wörter verbinden')
-        help.add_row('Rechnung Strom', 'beide Wörter', 'Leerzeichen bedeutet „und“',
-                     action=lambda: insert('Rechnung Strom'), action_text='Einfügen')
+        help.add_section('Combine words')
+        help.add_row('invoice power', 'both words', 'a space means "and"',
+                     action=lambda: insert('invoice power'), action_text='Insert')
     """
     NARROW = 560
     PATTERN_WIDTH = 200
@@ -579,7 +574,7 @@ class HelpList(ScrollPane):
         hint_row.addWidget(hint, 1)
         button = None
         if action is not None and not warning:
-            # 22 px, damit die Mitte des Knopfs auf der ersten Textzeile liegt.
+            # 22 px, so that the centre of the button lies on the first line of text.
             button = IconButton('plus', KitTexts.tr('%1: %2').replace('%1', action_text).replace('%2', pattern), row, size=22)
             button.clicked.connect(lambda checked=False: action())
         grid.addWidget(code_box, 0, 0, Qt.AlignmentFlag.AlignTop)
@@ -600,10 +595,10 @@ class HelpList(ScrollPane):
         return entry
 
     def height_for_width(self, width):
-        """Inhaltshöhe für eine Breite des Sichtbereichs, auch vor dem Zeigen.
+        """Height of the content for a width of the viewport, also before showing.
 
-        Stellt die Anordnung (schmal/breit) für ``width`` her, damit ein
-        umgebendes Fenster seine Höhe vor dem ersten Zeichnen richtig setzt.
+        Creates the arrangement (narrow/wide) for ``width``, so that a surrounding
+        window sets the right height before the first drawing.
         """
         width = max(1, int(width))
         narrow = width < self.NARROW
@@ -675,9 +670,9 @@ class _StepBadge(QWidget):
 
 
 class StepCard(Section):
-    """Schritt mit Nummer im Kreis, Titel, Untertitel, Inhalt und Knopfzeile unten.
+    """Step with a number in a circle, title, subtitle, content and a button row at the bottom.
 
-    Die Nummer bleibt fest (Entscheidung 05.11.: Schritte behalten ihre Nummern).
+    The number stays fixed: steps keep their numbers.
     """
     def __init__(self, number, title, subtitle='', parent=None, *, collapsible=False, expanded=True, summary=''):
         super().__init__(title, parent, collapsible=collapsible, expanded=expanded, summary=summary)
@@ -694,10 +689,10 @@ class StepCard(Section):
 
 
 class FormRow:
-    """Eine Zeile „Bezeichnung | Feld | Aktion“ in einem ``Form``.
+    """A row "label | field | action" in a ``Form``.
 
-    Kein eigenes Widget: Die drei Teile liegen im Raster des Formulars, damit
-    alle Bezeichnungen eines Formulars dieselbe Spaltenbreite haben.
+    Not a widget of its own: the three parts lie in the grid of the form, so that
+    all labels of a form have the same column width.
     """
     def __init__(self, form, index, label, field, action, help_text):
         self.form = form
@@ -719,17 +714,16 @@ class FormRow:
         return not self.label.isHidden()
 
     def parts(self):
-        """``(label, field, action, help)`` für ``insert_row``."""
+        """``(label, field, action, help)`` for ``insert_row``."""
         return self.label, self.field, self.action, self.help
 
 
 class Form(QWidget):
-    """Raster aus ``FormRow``: Bezeichnung 200 px (gedämpft), Feld, Aktionen rechts.
+    """Grid of ``FormRow``: label 200 px (muted), field, actions on the right.
 
-    Schmal (Feld passt nicht mehr neben die Bezeichnungsspalte) stapelt das
-    Formular: Bezeichnung über dem Feld, volle Breite. ``minimumSizeHint``
-    meldet die gestapelte Mindestbreite, damit umgebende Bildlaufbereiche
-    schmaler werden dürfen.
+    When narrow (the field no longer fits next to the label column) the form
+    stacks: label above the field, full width. ``minimumSizeHint`` reports the
+    stacked minimum width, so that surrounding scroll areas may get narrower.
     """
     STACK_HYSTERESIS = 16
     def __init__(self, parent=None, *, label_width=tokens.LABEL_COLUMN, dividers=True):
@@ -745,7 +739,7 @@ class Form(QWidget):
         self.rows = []
         self._next = 0
         self.stacked = False
-        # Mindestbreite kommt aus ``minimumSizeHint`` (gestapelt), nicht aus dem Raster.
+        # The minimum width comes from ``minimumSizeHint`` (stacked), not from the grid.
         self.grid.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         styled(self, 'form')
 
@@ -783,9 +777,9 @@ class Form(QWidget):
         hint = super().minimumSizeHint()
         margins = self.grid.contentsMargins()
         hint.setWidth(self._stacked_width() + margins.left() + margins.right())
-        # Umbrechende Texte melden als Mindesthöhe ihre Höhe bei Mindestbreite;
-        # bei bekannter Breite zählt die Höhe für diese Breite, sonst entsteht
-        # unten in Bildlaufbereichen leerer Raum (Prüfung #226).
+        # Wrapping texts report their height at the minimum width as minimum height;
+        # if the width is known, the height for this width counts, otherwise scroll
+        # areas get empty space at the bottom.
         if self.width() > 0 and self.grid.hasHeightForWidth():
             hint.setHeight(min(hint.height(), self.grid.totalHeightForWidth(self.width())))
         return hint
@@ -808,11 +802,11 @@ class Form(QWidget):
                 f'QFrame[formDivider="true"]{{background:{p.divider};border:0;}}')
 
     def add_row(self, label, field, action=None, *, help_text=''):
-        """``action`` darf ein Widget oder eine Folge von Widgets sein."""
+        """``action`` may be a widget or a sequence of widgets."""
         return self.insert_row(len(self.rows), label, field, action, help_text=help_text)
 
     def insert_row(self, index, label, field, action=None, *, help_text=''):
-        """Zeile an Position ``index`` einfügen (0 = oben)."""
+        """Insert a row at position ``index`` (0 = top)."""
         label_widget = label if isinstance(label, QWidget) else QLabel(str(label), self)
         label_widget.setProperty('formLabel', True)
         if isinstance(label_widget, QLabel):
@@ -851,7 +845,7 @@ class Form(QWidget):
         return len(self.rows)
 
     def row_of(self, widget):
-        """Zeile, zu der ``widget`` gehört (Bezeichnung, Feld, Aktion, Hilfe oder deren Kind), sonst ``None``."""
+        """Row ``widget`` belongs to (label, field, action, help or a child of these), otherwise ``None``."""
         for entry in self.rows:
             for part in (entry.label, entry.field, entry.action, entry.help):
                 if part is not None and (part is widget or part.isAncestorOf(widget)):
@@ -859,9 +853,9 @@ class Form(QWidget):
         return None
 
     def take_row(self, row):
-        """Zeile herausnehmen (``FormRow`` oder Position). Die Widgets bleiben
-        erhalten und können mit ``insert_row``/``add_row`` (auch in einem anderen
-        ``Form``) wieder eingesetzt werden: ``target.insert_row(i, *entry.parts())``."""
+        """Take a row out (``FormRow`` or position). The widgets stay alive and can
+        be put back with ``insert_row``/``add_row`` (also in another ``Form``):
+        ``target.insert_row(i, *entry.parts())``."""
         entry = row if isinstance(row, FormRow) else self.rows[row]
         entry.label._kit_row_visible = entry.is_visible()
         self.rows.remove(entry)
@@ -875,16 +869,16 @@ class Form(QWidget):
         return entry
 
     def move_row(self, row, target, index=None):
-        """Zeile in ein anderes (oder dasselbe) ``Form`` verschieben."""
+        """Move a row to another (or the same) ``Form``."""
         entry = self.take_row(row)
         label, field, action, help_widget = entry.parts()
         return target.insert_row(target.row_count() if index is None else index, label, field, action,
                                  help_text=help_widget or '')
 
     def _discard_divider(self, entry):
-        # Sofort ausblenden: ``deleteLater`` greift erst, wenn die Ereignisschleife
-        # auf die Ebene des Aufrufs zurückkehrt. In einem mit ``exec()`` geöffneten
-        # Dialog bliebe die Linie sonst als kurzer grauer Strich stehen.
+        # Hide at once: ``deleteLater`` works only when the event loop returns to the
+        # level of the caller. In a dialog opened with ``exec()`` the line would
+        # otherwise stay as a short grey dash.
         divider = entry.divider
         entry.divider = None
         self.grid.removeWidget(divider)
@@ -926,12 +920,12 @@ class Form(QWidget):
             entry.label.setMinimumWidth(self.label_width)
         top = self._next
         self.grid.setRowMinimumHeight(top, tokens.HEIGHT_CONTROL + tokens.SPACE_S)
-        # Bezeichnung steht immer auf Höhe des Felds, auch mit Hilfetext darunter.
-        # Mehrzeilige Textwerte (umbrochene Beschriftungen, Pfade): Bezeichnung
-        # auf Höhe der ersten Zeile statt mittig (Sichtung 0.39.6).
+        # The label always stands at the height of the field, also with a help text
+        # below. Text values of several lines (wrapped labels, paths): label at the
+        # height of the first line instead of centred.
         text_value = isinstance(entry.field, QLabel) and (entry.field.wordWrap() or getattr(entry.field, 'wrap', False))
-        # Felder über mehrere Zeilen (CheckGroup untereinander): Bezeichnung auf
-        # Höhe der ersten Zeile; den Abstand zur Trennlinie hält das Feld selbst.
+        # Fields of several rows (CheckGroup below each other): label at the height of
+        # the first row; the field itself keeps the distance to the line.
         multirow = getattr(entry.field, 'kit_multirow', False)
         row_align = Qt.AlignmentFlag.AlignTop if text_value or multirow else align
         if isinstance(entry.label, QLabel):
@@ -939,9 +933,9 @@ class Form(QWidget):
             pad = (tokens.HEIGHT_CONTROL + tokens.SPACE_S - entry.label.fontMetrics().lineSpacing()) // 2 if top_line else 0
             entry.label.setContentsMargins(0, pad, 0, 0)
         if text_value:
-            # Umbrechender Text nimmt die freie Breite der Feldspalte; sonst
-            # bekommt bei festen Feldern darüber die Aktionsspalte den Platz und
-            # der Text bricht nach wenigen Zeichen um (Prüfung #226, „Bestand“).
+            # Wrapping text takes the free width of the field column; otherwise the action
+            # column gets the space when the fields above are fixed, and the text wraps
+            # after a few characters.
             policy = entry.field.sizePolicy()
             if policy.horizontalPolicy() != QSizePolicy.Policy.Expanding:
                 policy.setHorizontalPolicy(QSizePolicy.Policy.Expanding)
@@ -979,7 +973,7 @@ class Form(QWidget):
 
 
 class PaneHeader(QWidget):
-    """Kopf eines Bereichs, 40 px: Titel, Detail gedämpft, Aktionen rechts."""
+    """Header of a pane, 40 px: title, detail muted, actions on the right."""
     def __init__(self, title='', parent=None, *, detail='', actions=()):
         super().__init__(parent)
         self.setFixedHeight(tokens.HEIGHT_PANE_HEADER)
@@ -988,7 +982,7 @@ class PaneHeader(QWidget):
         row.setSpacing(tokens.SPACE_M)
         self.title = QLabel(title, self)
         font(self.title, bold=True)
-        # Gekürzt mit „…“ statt hart abgeschnitten (Sichtung 29.11.: „617 von 129“).
+        # Shortened with "…" instead of cut off, so that no number looks complete.
         self.detail = ElidedLabel(detail, self)
         self.detail.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         row.addWidget(self.title)
@@ -1023,7 +1017,7 @@ class PaneHeader(QWidget):
 
 
 class SplitterHandle(QSplitterHandle):
-    """Trennfläche 6 px mit Griff; Pfeiltasten verschieben um 24 px."""
+    """Splitter area of 6 px with a handle; the arrow keys move it by 24 px."""
     STEP = 24
 
     def __init__(self, orientation, parent):
@@ -1069,18 +1063,16 @@ class SplitterHandle(QSplitterHandle):
 
 
 class DragFrame(QWidget):
-    """Rahmen um eine verschiebbare Gruppe (Werkzeugleiste anpassen, Vorlage
-    ``werkzeugleiste-anpassen-0399``).
+    """Frame around a movable group (customising the toolbar).
 
-    Aus (``set_active(False)``, Standard): unsichtbar, keine Ränder; die Gruppe
-    sieht aus und verhält sich wie ohne Rahmen. An: 1 px gestrichelt in
-    ``accent_line``, Radius 4, Innenabstand 3 px, links ein Greiffeld 12 px mit
-    drei Punkten wie ``SplitterHandle``; Maus darüber: Rand durchgezogen,
-    Fläche ``selection``, Zeiger offene Hand. Die Gruppe darin bekommt im
-    aktiven Zustand keine Mausereignisse (die Ziehlogik liegt beim Aufrufer,
-    der Ereignisse am Rahmen abfängt). ``set_lifted(True)``: 40 % Deckkraft
-    während des Ziehens. Tab erreicht aktive Rahmen; Fokus als Rahmen in
-    ``accent_line``.
+    Off (``set_active(False)``, default): invisible, no margins; the group looks
+    and behaves as without a frame. On: 1 px dashed in ``accent_line``, radius 4,
+    padding 3 px, on the left a grip of 12 px with three dots like
+    ``SplitterHandle``; mouse over it: solid border, area ``selection``, open
+    hand cursor. While active, the group inside gets no mouse events (the caller
+    owns the dragging and catches the events at the frame).
+    ``set_lifted(True)``: 40 % opacity while dragging. Tab reaches active frames;
+    the focus is a frame in ``accent_line``.
     """
     GRIP = 12
     PAD = 3
@@ -1176,15 +1168,14 @@ class DragFrame(QWidget):
 
 
 class Splitter(QSplitter):
-    """Trenner mit 6-px-Griffen; gespeicherte Größen werden auf den Platz begrenzt.
+    """Splitter with handles of 6 px; saved sizes are limited to the space.
 
-    ``key`` speichert die Anteile in ``QSettings`` (Ausrichtung gehört der App).
-    Größen, die vor dem ersten Anzeigen gesetzt werden (``setSizes`` oder
-    ``set_default_sizes``), gelten als Ausgangsgrößen, solange nichts
-    gespeichert ist. Gespeicherte und Ausgangsgrößen werden angewendet, sobald
-    die endgültige Fläche feststeht; Mehr- oder Minderplatz geht an die
-    Bereiche mit Dehnfaktor (``setStretchFactor``), die übrigen behalten ihre
-    Größe.
+    ``key`` saves the shares in ``QSettings`` (the app owns the orientation).
+    Sizes set before the first showing (``setSizes`` or ``set_default_sizes``)
+    are start sizes as long as nothing is saved. Saved and start sizes are
+    applied as soon as the final area is known; more or less space goes to the
+    panes with a stretch factor (``setStretchFactor``), the others keep their
+    size.
     """
     MINIMUM = 40
 
@@ -1214,7 +1205,7 @@ class Splitter(QSplitter):
             self._settings().setValue(self.key, [int(v) for v in self.sizes()])
 
     def bounded(self, sizes):
-        """Jeder sichtbare Bereich mindestens ``MINIMUM``; Summe passt in die Fläche."""
+        """Every visible pane at least ``MINIMUM``; the sum fits into the area."""
         visible = [i for i in range(self.count()) if not self.widget(i).isHidden()]
         extent = self.width() if self.orientation() == Qt.Orientation.Horizontal else self.height()
         total = max(0, extent - self.handleWidth() * max(0, len(visible) - 1))
@@ -1222,13 +1213,13 @@ class Splitter(QSplitter):
         values = [max(floor, int(sizes[i])) if i in visible and i < len(sizes) else 0 for i in range(self.count())]
         excess = sum(values) - total
         if total and excess > 0:
-            # Überschuss proportional von dem abziehen, was über dem Minimum liegt.
+            # Take the surplus in proportion from what lies above the minimum.
             room = sum(max(0, values[i] - floor) for i in visible)
             if room:
                 values = [v - round(excess * max(0, v - floor) / room) if i in visible else 0 for i, v in enumerate(values)]
-        # Höchstgrößen der Bereiche achten; frei gewordenen Platz an die übrigen
-        # geben, bevorzugt an dehnbare (Codex-Meldung 21g: Seitenleiste mit
-        # Höchstbreite bekam gespeicherte Überbreite).
+        # Respect the maximum sizes of the panes and give the space to the others,
+        # first to those that stretch. Otherwise a sidebar with a maximum width gets
+        # its saved larger width.
         horizontal = self.orientation() == Qt.Orientation.Horizontal
         def limit(i):
             widget = self.widget(i)
@@ -1250,7 +1241,7 @@ class Splitter(QSplitter):
         return values
 
     def set_default_sizes(self, sizes):
-        """Ausgangsgrößen, wenn nichts gespeichert ist (vor dem Anzeigen setzen)."""
+        """Start sizes if nothing is saved (set them before showing)."""
         self._defaults = [int(v) for v in sizes]
         if self._restored and self._pending is None and self._saved_sizes() is None:
             self._pending = list(self._defaults)
@@ -1258,11 +1249,11 @@ class Splitter(QSplitter):
 
     def setSizes(self, sizes):
         if not self._restored:
-            # Vor dem ersten Anzeigen stimmt die Fläche noch nicht.
+            # Before the first showing the area is not right yet.
             self._defaults = [int(v) for v in sizes]
             super().setSizes(self.bounded(list(sizes)))
             return
-        # Ausdrücklich gesetzte Größen haben Vorrang vor den vorgemerkten.
+        # Sizes set explicitly win over the remembered ones.
         self._pending = None
         super().setSizes(self.bounded(list(sizes)))
 
@@ -1275,11 +1266,10 @@ class Splitter(QSplitter):
     def showEvent(self, event):
         super().showEvent(event)
         if not self._restored:
-            # Beim ersten Anzeigen hat der Splitter oft noch nicht seine endgültige
-            # Größe (Seiten im Stapel, Bildlaufbereiche). Gespeicherte Größen
-            # bleiben deshalb vorgemerkt und werden bei jeder Größenänderung neu
-            # angewendet, bis der Nutzer die Trennfläche selbst verschiebt; sonst
-            # springt sie erst beim ersten Anklicken an ihren Platz.
+            # At the first showing the splitter often does not have its final size yet
+            # (pages in a stack, scroll areas). Saved sizes therefore stay remembered and
+            # are applied at every change of size until the user moves the splitter;
+            # otherwise it jumps to its place only at the first click.
             self._restored = True
             self._pending = self._saved_sizes() or (list(self._defaults) if self._defaults else None)
             if self._pending:
@@ -1291,16 +1281,15 @@ class Splitter(QSplitter):
         super().resizeEvent(event)
         from PySide6.QtWidgets import QApplication
         if self._pending and QApplication.mouseButtons() != Qt.MouseButton.NoButton:
-            # Der Nutzer zieht gerade (äußere Trennleiste, Fensterrand): ab jetzt
-            # verteilt Qt den Platz; vorgemerkte Größen nicht mehr verspätet
-            # nachziehen, sonst springen innere Trennleisten (Sichtung 0.39.8).
+            # The user is dragging (outer splitter, window edge): from now on Qt shares
+            # the space; do not apply remembered sizes late, or inner splitters jump.
             self._pending = None
             return
         self._apply_pending()
         if self._pending:
-            # Nach den Größenhandlern der App erneut: sie passen Höchstgrößen
-            # der Bereiche oft erst im selben Durchlauf an.
-            # Zweistufig, weil Kindbereiche vor dem Elternfenster umsortiert werden.
+            # Again after the size handlers of the app: they often change the maximum
+            # sizes of the panes only in the same pass. Two stages, because child panes
+            # are arranged before the parent window.
             QTimer.singleShot(0, self, lambda: QTimer.singleShot(0, self, self._apply_pending))
 
     def _drop_pending(self, *_):
@@ -1340,12 +1329,12 @@ class Splitter(QSplitter):
             room = available - fixed
             elastic_total = sum(sizes[i] for i in elastic)
             if elastic and room >= self.MINIMUM * len(elastic):
-                # Mehr- oder Minderplatz nur an die dehnbaren Bereiche.
+                # More or less space only for the panes that stretch.
                 weights = {i: (sizes[i] if elastic_total > 0 else stretch(i)) for i in elastic}
                 weight = sum(weights.values()) or 1
                 sizes = [round(room * weights[i] / weight) if i in elastic else v for i, v in enumerate(sizes)]
             else:
-                # Verhältnis erhalten, wenn die Fläche anders ist als beim Speichern.
+                # Keep the proportion if the area differs from the one at saving.
                 sizes = [round(v * available / total) for v in sizes]
         self.blockSignals(True)
         try:
@@ -1359,7 +1348,7 @@ class Splitter(QSplitter):
 
 
 class EmptyState(QWidget):
-    """Leerer Bereich: Symbol, Titel, Erklärung, optional eine Aktion."""
+    """Empty area: icon, title, explanation, optionally an action."""
     def __init__(self, title, text='', parent=None, *, icon='search', action=None):
         super().__init__(parent)
         column = QVBoxLayout(self)
@@ -1382,7 +1371,7 @@ class EmptyState(QWidget):
         self.action = action
         if action is not None:
             column.addWidget(action, 0, Qt.AlignmentFlag.AlignHCenter)
-        # Folgeangebot (Entwurf 0452g G): Frage in normaler Schrift, Knopf, Anmerkung darunter.
+        # Follow-up offer: question in the normal font, button, note below.
         self.question = QLabel('', self)
         self.question.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.question.setWordWrap(True)
@@ -1409,9 +1398,9 @@ class EmptyState(QWidget):
         self.text.setVisible(bool(text))
 
     def set_followup(self, question='', action=None, note=''):
-        """Folgeangebot unter Titel und Text: ``question`` in normaler Schrift, ``action`` (etwa ein
-        ``Button``) mittig darunter, ``note`` als Hinweis darunter. Leere Werte blenden aus; ein
-        früheres ``action`` wird entfernt."""
+        """Follow-up offer below title and text: ``question`` in the normal font, ``action`` (such as a
+        ``Button``) centred below, ``note`` as a hint below that. Empty values hide the part; an
+        earlier ``action`` is removed."""
         column = self.layout()
         if self.followup_action is not None and self.followup_action is not action:
             column.removeWidget(self.followup_action)
@@ -1419,8 +1408,8 @@ class EmptyState(QWidget):
             self.followup_action.deleteLater()
             self.followup_action = None
         if action is not None and action is not self.followup_action:
-            # Stelle erst jetzt bestimmen: die Anwendung fügt eigene Knöpfe in die Spalte ein
-            # (workspace_view.py, Index 4); ein gemerkter Index wäre dann veraltet (Testlauf 20:49).
+            # Find the position only now: the application inserts its own buttons into
+            # the column (workspace_view.py, index 4), which would outdate a remembered index.
             column.insertWidget(column.indexOf(self.note), action, 0, Qt.AlignmentFlag.AlignHCenter)
             self.followup_action = action
             action.show()
@@ -1437,7 +1426,7 @@ def _plain(text):
 
 
 class Banner(QFrame):
-    """Hinweisband: Balken links in Zustandsfarbe, Symbol, Text, optional Aktion."""
+    """Banner: bar on the left in the state colour, icon, text, optionally an action."""
     closed = Signal()
     KINDS = {'info': 'info', 'warning': 'warning', 'error': 'error', 'ready': 'ready'}
 
@@ -1453,8 +1442,8 @@ class Banner(QFrame):
         self.text = QLabel(text, self)
         self.text.setWordWrap(True)
         self.text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        # Symbol steht auf Höhe der ersten Textzeile; Symbol und Text bilden
-        # eine Gruppe, die neben höheren Aktionen senkrecht mittig steht.
+        # The icon stands at the height of the first line of text; icon and text form
+        # a group that is centred vertically next to higher actions.
         self.symbol.setFixedHeight(self.text.fontMetrics().height())
         self.symbol.setAlignment(Qt.AlignmentFlag.AlignCenter)
         group = QHBoxLayout()
@@ -1506,17 +1495,16 @@ class Banner(QFrame):
 
 
 class MatrixForm(QWidget):
-    """Formular mit Wertespalten (Größengrenzen je Netzlage).
+    """Form with value columns (size limits per network location).
 
-    ``MatrixForm(('Heimnetz', 'Extern'))``: Kopfzeile mit den Spaltennamen
-    (gedämpft), darunter Gruppen (``add_group``, Text fett) und Zeilen
-    (``add_row(bezeichnung, [zelle, …], tip=…)``). Bezeichnungsspalte 200 px
-    wie ``Form``; jede Wertespalte so breit wie das breiteste Feld darin,
-    mindestens ``tokens.NUMBER_FIELD``. Zelle: Widget, ``str`` (gedämpfter
-    Text, z. B. „(gleich)“) oder ``None`` (leer). ``tip`` hängt ein
-    ``InfoMark`` an die Bezeichnung, die Bezeichnung bleibt einzeilig.
-    ``add_note`` setzt einen Hinweis unter die Spalten. Trennlinien zwischen
-    den Zeilen einer Gruppe wie im ``Form``.
+    ``MatrixForm(('Home network', 'Away'))``: header with the column names
+    (muted), below it groups (``add_group``, bold text) and rows
+    (``add_row(label, [cell, …], tip=…)``). Label column 200 px as in ``Form``;
+    every value column as wide as its widest field, at least
+    ``tokens.NUMBER_FIELD``. Cell: widget, ``str`` (muted text, e.g. "(same)")
+    or ``None`` (empty). ``tip`` adds an ``InfoMark`` to the label, which stays
+    on one line. ``add_note`` puts a hint below the columns. Lines between the
+    rows of a group as in ``Form``.
     """
 
     def __init__(self, columns, parent=None, *, label_width=tokens.LABEL_COLUMN):
