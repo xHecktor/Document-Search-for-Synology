@@ -8,7 +8,7 @@ const DEFAULT_TEXTS = {
     loading: "Loading places · %1", loading_total: "Loading places · %1 of %2",
     empty: "No photos with a place for the current hit filters",
     empty_without: "No photos with a place for the current hit filters (%1 without place)",
-    without_location: "Photos without place ›", without_location_count: "%1 photos without place ›",
+    without_location: "Photos without place ›",
     place_guessed: "%1 · place guessed", group: "%1 photos", group_guessed: "%1 photos · %2 of them place guessed"
 };
 const TEXTS = Object.assign({}, DEFAULT_TEXTS, window.photoMapTexts || {});
@@ -44,7 +44,7 @@ let frame = 0;
 let mapMovedByUser = false;
 let groupClickTimer = 0;
 let controlState = {follow: true, crop: false, group: [], position: "right",
-    listMode: "compact", detached: false, withoutLocation: 0, loading: false, empty: false,
+    listMode: "compact", detached: false, withoutLocation: 0, withoutLocationText: "", loading: false, empty: false,
     progress: [0, 0], tileContact: true};
 let groupIds = new Set();
 let selectedCoordinates = null;
@@ -148,7 +148,7 @@ function updateControls(state) {
     const empty = Boolean(state.empty) && !state.loading;
     emptyLabel.textContent = state.withoutLocation ? text("empty_without", state.withoutLocation) : text("empty");
     emptyLabel.hidden = !empty;
-    noLocation.textContent = empty ? text("without_location") : text("without_location_count", state.withoutLocation);
+    noLocation.textContent = empty ? text("without_location") : state.withoutLocationText;
     noLocation.hidden = state.loading || !state.withoutLocation;
     contact.hidden = state.tileContact;
     mapInfo.hidden = emptyLabel.hidden && loadingLabel.hidden && noLocation.hidden && contact.hidden;

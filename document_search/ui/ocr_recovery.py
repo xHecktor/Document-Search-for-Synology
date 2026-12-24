@@ -98,7 +98,7 @@ class OcrRecovery(Section):
             self.dialog.status.setText(snapshot)
             return
         self.pending, self.files = snapshot
-        self.resume.setText(OcrRecoveryTexts.tr("Resume OCR (%n file(s) open)", "", self.pending))
+        self.resume.setText(OcrRecoveryTexts.tr("Resume OCR (%Ln file(s) open)", "", self.pending))
         self.resume.setVisible(bool(self.pending))
         self.discard.setVisible(bool(self.pending))
         self.clean.setVisible(any(entry.removable for entry in self.files))
@@ -134,5 +134,5 @@ class OcrRecovery(Section):
             removed = remove_files(self.files, self.backup_paths())
         finally:
             lock.unlock()
-        self.dialog.status.setText(OcrRecoveryTexts.tr("%n OCR temporary file(s) removed.", "", len(removed)))
+        self.dialog.status.setText(OcrRecoveryTexts.tr("%Ln OCR temporary file(s) removed.", "", len(removed)))
         self.refresh()

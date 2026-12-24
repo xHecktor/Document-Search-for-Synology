@@ -20,8 +20,8 @@ class CountPresentationTests(unittest.TestCase):
         self.enterContext(using_region("de_DE"))
         view = CountPresentation(200,10,3,2,visible=190,native_file=1000,drive_enabled=True)
         text = view.heading()
-        for fragment in ('1.000 NAS files found','200 files, 10 folders',
-                         '3 files, 2 folders loaded','Total unknown',
+        for fragment in ('1.000 NAS file(s) found','200 file(s), 10 folder(s)',
+                         '3 file(s), 2 folder(s) loaded','Total unknown',
                          'Loaded: 215 entries','Displayed: 190'):
             self.assertIn(fragment,text)
         self.assertFalse(view.percentage_allowed(200))
@@ -47,8 +47,8 @@ class CountPresentationTests(unittest.TestCase):
                                        count_error=error, count_canceled=state == 'canceled').heading()
                 self.assertIn(expected,text)
                 self.assertIn('unknown',text)
-                self.assertNotIn('0 NAS files found',text)
-        self.assertIn('0 files',CountPresentation(0,0,native_file=0).summary())
+                self.assertNotIn('0 NAS file(s) found',text)
+        self.assertIn('0 file(s)',CountPresentation(0,0,native_file=0).summary())
         self.assertIn('original search',CountPresentation(20,0,native_file=10,variants=2).summary())
         self.assertIn('loading status: limited',CountPresentation(1,0,incomplete=True).heading())
 
@@ -56,9 +56,9 @@ class CountPresentationTests(unittest.TestCase):
         text=CountPresentation(0,0,2,1,visible=3,drive_enabled=True,
             universal_applicable=False,drive_scope='Synology Drive (Meine Dateien)').heading()
         self.assertNotIn('Universal Search',text)
-        self.assertNotIn('NAS files found',text)
+        self.assertNotIn('NAS file(s) found',text)
         self.assertIn('Meine Dateien',text)
-        self.assertIn('2 files, 1 folders',text)
+        self.assertIn('2 file(s), 1 folder(s)',text)
         self.assertIn('Total unknown',text)
 
 
@@ -88,8 +88,8 @@ class CountSignalUiTests(unittest.TestCase):
 
     def assert_native_visible(self,w):
         self.assertEqual(w.results_heading.text(),'Search results')
-        self.assertIn('42 files',w.result_status.summary.text())
-        self.assertIn('42 NAS files found',w.result_status.extra)
+        self.assertIn('42 file(s)',w.result_status.summary.text())
+        self.assertIn('42 NAS file(s) found',w.result_status.extra)
         self.assertFalse(w.results_heading.toolTip())
         self.assertFalse(w.result_status.summary.toolTip())
 
@@ -110,7 +110,7 @@ class CountSignalUiTests(unittest.TestCase):
         w.table.sortByColumn(0,Qt.SortOrder.AscendingOrder)
         w.drive.update_sections()
         self.assert_native_visible(w)
-        self.assertIn('1 files, 1 folders',w.result_status.extra)
+        self.assertIn('1 file(s), 1 folder(s)',w.result_status.extra)
         self.assertEqual(w.progress.maximum(),0)
         self.assertNotIn('%',w.progress.format())
 
@@ -120,7 +120,7 @@ class CountSignalUiTests(unittest.TestCase):
             (self.row(2,source='drive',directory=True),None)])
         w.update_load_controls()
         self.assertIn('unknown',w.result_status.extra)
-        self.assertIn('1 files, 1 folders',w.result_status.extra)
+        self.assertIn('1 file(s), 1 folder(s)',w.result_status.extra)
         w.count_id=901
         w.completed(901, 'native_counts', NativeCounts(42, 30, 2, 5, 5))
         w.model.append_rows([(self.row(3),None)])
@@ -145,7 +145,7 @@ class CountSignalUiTests(unittest.TestCase):
         w.update_load_controls()
         self.assertEqual(w.progress.maximum(),10)
         self.assertEqual(w.progress.value(),1)
-        self.assertIn('files',w.progress.format())
+        self.assertIn('file(s)',w.progress.format())
         w.count_state='pending'
         w.native_counts=None
         w.update_load_controls()
@@ -182,7 +182,7 @@ class CountSignalUiTests(unittest.TestCase):
         for text in (w.result_status.extra,):
             self.assertIn('Synology Drive (all areas)',text)
             self.assertIn('Total unknown',text)
-            self.assertNotIn('42 NAS files',text)
+            self.assertNotIn('42 NAS file(s)',text)
             self.assertNotIn('Universal Search',text)
         self.assertEqual(w.progress.maximum(),0)
 

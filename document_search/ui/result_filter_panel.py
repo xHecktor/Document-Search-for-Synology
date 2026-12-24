@@ -659,8 +659,8 @@ class ResultFilterPanel(QWidget, ResultFacetView):
 
     def update_recycle_tooltip(self):
         count = int(self.recycle_count.text() or 0)
-        text = (ResultFilterTexts.tr('%n result(s) from the recycle bin shown', '', count) if self.include_recycle.isChecked()
-                else ResultFilterTexts.tr('%n result(s) from the recycle bin hidden', '', count))
+        text = (ResultFilterTexts.tr('%Ln result(s) from the recycle bin shown', '', count) if self.include_recycle.isChecked()
+                else ResultFilterTexts.tr('%Ln result(s) from the recycle bin hidden', '', count))
         self.recycle_row.setToolTip(text)
         self.include_recycle.setToolTip(text)
 
@@ -674,7 +674,7 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         if self.photos_section.isHidden() == self.photos_present:
             self.photos_section.setVisible(self.photos_present)
         if matches is not None:
-            self.photos_section.set_summary(ResultFilterTexts.tr('%n photo(s)', '', matches) if matches
+            self.photos_section.set_summary(ResultFilterTexts.tr('%Ln photo(s)', '', matches) if matches
                                             else ResultFilterTexts.tr('no photos in the results'))
             available = bool(matches)
             header = self.photos_section.header

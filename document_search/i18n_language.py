@@ -28,11 +28,12 @@ def application_language(preference="auto", *, locale=None, visible=None):
 
 
 def install_compiled_catalog(app, language):
-    """Start screen: load an existing compiled catalog without compiling it. English needs none."""
+    """Start screen: load an existing compiled catalog without compiling it.
+
+    The English catalog only holds the singular and plural forms; without it the source texts appear.
+    """
     from PySide6.QtCore import QTranslator
 
-    if language == "en":
-        return False
     translator = QTranslator(app)
     if translator.load(str(TRANSLATIONS / f"{language}.qm")) and app.installTranslator(translator):
         app._sds_start_translator = translator

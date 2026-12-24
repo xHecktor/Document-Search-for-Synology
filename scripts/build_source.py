@@ -41,7 +41,7 @@ def build(output_directory=None):
     files.append(ROOT / "document_search/ocr/paddle-windows.lock")
     files.append(ROOT / "tests/fixtures/ocr_scan.png")
     files.extend(ROOT / "tests/fixtures/texte_de" / name for name in ("vorschau.json", "hauptfenster.json", "ocr.json", "filterleiste.json"))
-    files.append(ROOT / "translations/de.ts")
+    files.extend(ROOT / "translations" / name for name in ("de.ts", "en.ts"))
     files.append(ROOT / "tests/fixtures/synology-190-filters.json")
     files.extend((ROOT / "tests/fixtures").glob("legacy-searches-v*.json"))
     # Explicit allowlist, so private local settings never enter source archives.

@@ -112,7 +112,7 @@ class PlanStepTests(unittest.TestCase):
         # Runde S-b3 (4): während der Zählung „counting …“, danach die Zahl.
         self.assertEqual(values['zaehlung']['zustand'], 'pending')
         self.assertIn('Universal Search: counting …', values['zaehlung']['fusszeile'])
-        self.assertIn('Universal Search: 150 files', values['zaehlung']['danach'])
+        self.assertIn('Universal Search: 150 file(s)', values['zaehlung']['danach'])
         # Runde S-b1 (2): 20 Seiten ohne Pause, Zeichenzeit unabhängig von der Zeilenzahl.
         fast = values['schnell']
         self.assertEqual(fast['treffer'], 20 * 50)
@@ -224,7 +224,7 @@ class CountTextTests(unittest.TestCase):
         self.assertEqual(text('unavailable'), 'Universal Search: file count unknown')
         self.assertEqual(text('unavailable', loading=False), 'Universal Search: file count unknown')
         self.assertEqual(text('not_requested', loading=False), 'Universal Search: file count unknown')
-        self.assertEqual(text('confirmed', native=1234), 'Universal Search: 1.234 files')
+        self.assertEqual(text('confirmed', native=1234), 'Universal Search: 1.234 file(s)')
 
 
 class TermsWindowTests(unittest.TestCase):

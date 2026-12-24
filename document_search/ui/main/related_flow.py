@@ -653,7 +653,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         bar=self.controls.search_bar
         few_text=getattr(bar,'few_text',None)
         count=self.universal_count()
-        if few_text is not None:few_text.setText(RelatedFlowTexts.tr("Only %1 results ·").replace("%1", str(count)))
+        if few_text is not None:few_text.setText(RelatedFlowTexts.tr("Only %n result(s) ·", "", count))
         self.controls.few_notice.setText(RelatedFlowTexts.tr("Enable related terms"))
         self.controls.few_notice.show()
         self.show_spelling()

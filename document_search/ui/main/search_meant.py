@@ -327,7 +327,7 @@ class MeantWords:
         states = getattr(dictionary, 'wordlist_states', {}) or {}
         counted = [state for state in states.values() if state.get('zustand') != 'keine_liste']
         done = sum(state.get('zustand') == 'bereit' for state in counted)
-        progress = (SearchMeantTexts.tr(" (%1 of %2 languages)").replace("%2", str(len(counted))).replace("%1", str(done)) if counted else "")
+        progress = (SearchMeantTexts.tr(" (%1 of %n language(s))", "", len(counted)).replace("%1", str(done)) if counted else "")
         return (SearchMeantTexts.tr("Preliminary suggestions: spelling is being set up%1. Until then, nothing is replaced automatically.").replace("%1", str(progress)))
 
     def fill_meant_menu(self, menu, context):

@@ -762,13 +762,13 @@ def pdf_flow(
                 from .placement import publish_result
                 target=publish_result(output_file,source,config,maximum,cancelled,roots=roots,before_publish=before_publish, authorize_write=authorize_write)
             if repaired:
-                summary = OcrEngineTexts.tr("Character mapping repaired (%n page(s))", "", len(repaired))
+                summary = OcrEngineTexts.tr("Character mapping repaired (%Ln page(s))", "", len(repaired))
                 if overlaid:
-                    summary += ' · ' + OcrEngineTexts.tr("Text layer added (%n page(s))", "", len(overlaid))
+                    summary += ' · ' + OcrEngineTexts.tr("Text layer added (%Ln page(s))", "", len(overlaid))
             elif rebuilt:
-                summary = OcrEngineTexts.tr("Pages rebuilt (%n page(s))", "", len(rebuilt))
+                summary = OcrEngineTexts.tr("Pages rebuilt (%Ln page(s))", "", len(rebuilt))
             elif overlaid:
-                summary = OcrEngineTexts.tr("Unreadable text overlaid (%n page(s))", "", len(overlaid))
+                summary = OcrEngineTexts.tr("Unreadable text overlaid (%Ln page(s))", "", len(overlaid))
             else:
                 summary = OcrEngineTexts.tr("OCR created. Please check the quality.")
             if skipped_unreadable:

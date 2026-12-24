@@ -192,7 +192,7 @@ class DriveController(QObject):
             self.end_message = DriveControllerTexts.tr("incomplete: memory limit reached, narrow the search")
         elif self.end_reason == "nas_end":
             from ..formatting import number
-            self.end_message = DriveControllerTexts.tr("incomplete: the NAS returns no more results after %1, narrow the search").replace("%1", number(len(result.hits)))
+            self.end_message = DriveControllerTexts.tr("incomplete: the NAS returns no more results after %Ln, narrow the search", "", len(result.hits))
         else:
             self.end_message = ""
         self.status = (self.end_message or DriveControllerTexts.tr("incomplete: %1").replace("%1", result.reason)
@@ -463,8 +463,8 @@ class DriveController(QObject):
                     item.setData(Qt.ItemDataRole.UserRole, child)
                 listing.setVisible(bool(result.hits));empty.setVisible(not result.hits)
                 loaded = len(result.hits)
-                caption = (DriveControllerTexts.tr("%n loaded · complete", "", loaded) if result.complete
-                           else DriveControllerTexts.tr("%n loaded · incomplete: %1", "", loaded)
+                caption = (DriveControllerTexts.tr("%Ln loaded · complete", "", loaded) if result.complete
+                           else DriveControllerTexts.tr("%Ln loaded · incomplete: %1", "", loaded)
                            .replace("%1", result.reason))
                 status.setText(caption)
             from ..search.result_memory import ResultMemory, effective_memory_mb

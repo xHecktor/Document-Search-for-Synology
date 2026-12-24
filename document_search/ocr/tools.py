@@ -298,8 +298,8 @@ class TesseractProvider(NativeProvider):
             from .tessdata import prepare
             payload=prepare(self,event)
             #: %1 counts the languages; %2 is a size in bytes.
-            explanation+=(OcrToolTexts.tr("Complete app model folder: copy %1 languages reachable so far, space required %2 bytes, then add confirmed new models. Switch only after a complete recognition check.")
-                          .replace('%1',number(len(payload.files))).replace('%2',number(payload.size)))
+            explanation+=(OcrToolTexts.tr("Complete app model folder: copy %n language(s) reachable so far, space required %1 bytes, then add confirmed new models. Switch only after a complete recognition check.",
+                                          "", len(payload.files)).replace('%1',number(payload.size)))
         else:
             explanation+=OcrToolTexts.tr("A necessary transfer of the system languages available afterwards is offered separately with its actual space requirement.")
         return ToolPlan(info,command,self.config,explanation,payload=payload)

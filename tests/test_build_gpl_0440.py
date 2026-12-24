@@ -111,6 +111,7 @@ class GplOnlyQtModulesTests(unittest.TestCase):
         self.assertFalse(keep("PySide6/translations/qtbase_fr.qm"))
         self.assertFalse(keep("PySide6/translations/qtbase_pt_BR.qm"))
         self.assertTrue(keep("translations/de.qm"))
+        self.assertTrue(keep("translations/en.qm"))
 
 
 if __name__ == "__main__":

@@ -388,9 +388,12 @@ class Downloads(QObject):
         self.button.setText(TransfersTexts.tr("Downloads: %1").replace("%1", number(len(active))))
         self.button.setToolTip(TransfersTexts.tr("%1 active · %2 failed").replace("%2", number(len(errors))).replace("%1", number(len(active))))
         self.cancel_all.setVisible(bool(active))
-        self.progress_status.setText(TransfersTexts.tr("%1 running, %2 waiting").replace("%2", number(waiting)).replace("%1", number(running)))
+        #: %1 is a text such as "2 running", %2 a text such as "3 waiting".
+        self.progress_status.setText(TransfersTexts.tr("%1, %2", "running and waiting transfers")
+                                     .replace("%2", TransfersTexts.tr("%Ln waiting", "", waiting))
+                                     .replace("%1", TransfersTexts.tr("%Ln running", "", running)))
         if errors or self.preparation_error:
-            self.summary.setText(self.preparation_error or TransfersTexts.tr("%1 transfers failed.").replace("%1", number(len(errors))))
+            self.summary.setText(self.preparation_error or TransfersTexts.tr("%Ln transfer(s) failed.", "", len(errors)))
         self.summary_banner.setVisible(bool(errors or self.preparation_error))
         homogeneous = bool(active) and len({row.state for row in active}) == 1
         known = active if homogeneous and all(row.state in {'downloading', 'copying'} and row.total is not None

@@ -958,9 +958,16 @@
         <translation>Konto „%1“</translation>
     </message>
     <message>
-        <source>%1 local · %2 network shares</source>
-        <extracomment>%1 counts the local mappings, %2 the network share mappings.</extracomment>
-        <translation>%1 lokal · %2 Netzwerkfreigaben</translation>
+        <source>%1 local · %2</source>
+        <extracomment>%1 counts the local mappings, %2 is a text such as &quot;2 network shares&quot;.</extracomment>
+        <translation>%1 lokal · %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n network share(s)</source>
+        <translation>
+            <numerusform>%n Netzwerkfreigabe</numerusform>
+            <numerusform>%n Netzwerkfreigaben</numerusform>
+        </translation>
     </message>
     <message>
         <source>No storage locations</source>
@@ -1436,24 +1443,6 @@
 </context>
 <context>
     <name>AuditDialogTexts</name>
-    <message numerus="yes">
-        <source>%n PDF(s)</source>
-        <comment>summary</comment>
-        <extracomment>Count in a title or summary; German always uses the plural &quot;PDFs&quot; here.</extracomment>
-        <translation>
-            <numerusform>%n PDFs</numerusform>
-            <numerusform>%n PDFs</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>%n page(s)</source>
-        <comment>summary</comment>
-        <extracomment>Count in a title or summary; German always uses the plural &quot;Seiten&quot; here.</extracomment>
-        <translation>
-            <numerusform>%n Seiten</numerusform>
-            <numerusform>%n Seiten</numerusform>
-        </translation>
-    </message>
     <message>
         <source>PDF check and OCR</source>
         <translation>PDF-Prüfung und OCR</translation>
@@ -1504,10 +1493,9 @@
     </message>
     <message numerus="yes">
         <source>%n external job(s) ready</source>
-        <extracomment>German keeps the singular &quot;externer Auftrag&quot; for every count.</extracomment>
         <translation>
             <numerusform>%n externer Auftrag bereit</numerusform>
-            <numerusform>%n externer Auftrag bereit</numerusform>
+            <numerusform>%n externe Aufträge bereit</numerusform>
         </translation>
     </message>
     <message>
@@ -1527,24 +1515,24 @@
         <translation>%1 angezeigt · %2 markiert · %3</translation>
     </message>
     <message numerus="yes">
-        <source>Mark all %n shown PDF(s)</source>
+        <source>Mark all %Ln shown PDF(s)</source>
         <translation>
-            <numerusform>Alle %n angezeigten PDFs markieren</numerusform>
-            <numerusform>Alle %n angezeigten PDFs markieren</numerusform>
+            <numerusform>%Ln angezeigte PDF markieren</numerusform>
+            <numerusform>Alle %Ln angezeigten PDFs markieren</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n PDF(s)</source>
+        <source>%Ln PDF(s)</source>
         <translation>
-            <numerusform>%n PDF</numerusform>
-            <numerusform>%n PDFs</numerusform>
+            <numerusform>%Ln PDF</numerusform>
+            <numerusform>%Ln PDFs</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n page(s)</source>
+        <source>%Ln page(s)</source>
         <translation>
-            <numerusform>%n Seite</numerusform>
-            <numerusform>%n Seiten</numerusform>
+            <numerusform>%Ln Seite</numerusform>
+            <numerusform>%Ln Seiten</numerusform>
         </translation>
     </message>
     <message>
@@ -1658,23 +1646,32 @@
 </context>
 <context>
     <name>AuditMessageTexts</name>
-    <message>
-        <source>Comparing text layer with page image · %1 of %2 PDFs</source>
-        <translation>Textebene mit Seitenbild abgleichen · %1 von %2 PDFs</translation>
+    <message numerus="yes">
+        <source>Comparing text layer with page image · %1 of %Ln PDF(s)</source>
+        <translation>
+            <numerusform>Textebene mit Seitenbild abgleichen · %1 von %Ln PDF</numerusform>
+            <numerusform>Textebene mit Seitenbild abgleichen · %1 von %Ln PDFs</numerusform>
+        </translation>
     </message>
     <message>
         <source>No saved check available. Choose folders and check PDFs.</source>
         <translation>Keine gespeicherte Prüfung vorhanden. Ordner auswählen und PDFs prüfen.</translation>
     </message>
-    <message>
-        <source>Saved state of %1 (%2): %3 of %4 results loaded. Files were not read again. Update the check for current results.</source>
-        <extracomment>%1 date and time, %2 state of the saved check, %3 loaded results, %4 all results.</extracomment>
-        <translation>Gespeicherter Stand vom %1 (%2): %3 von %4 Ergebnissen geladen. Dateien wurden nicht erneut gelesen. Für aktuelle Ergebnisse Prüfung aktualisieren.</translation>
+    <message numerus="yes">
+        <source>Saved state of %1 (%2): %3 of %Ln result(s) loaded. Files were not read again. Update the check for current results.</source>
+        <extracomment>%1 date and time, %2 state of the saved check, %3 loaded results of all results.</extracomment>
+        <translation>
+            <numerusform>Gespeicherter Stand vom %1 (%2): %3 von %Ln Ergebnis geladen. Dateien wurden nicht erneut gelesen. Für aktuelle Ergebnisse Prüfung aktualisieren.</numerusform>
+            <numerusform>Gespeicherter Stand vom %1 (%2): %3 von %Ln Ergebnissen geladen. Dateien wurden nicht erneut gelesen. Für aktuelle Ergebnisse Prüfung aktualisieren.</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Saved state of %1 (%2): %3 of %4 results loaded. Files were not read again. Update the check for current results. Older check method. “Check PDFs” updates the results.</source>
-        <extracomment>%1 date and time, %2 state of the saved check, %3 loaded results, %4 all results.</extracomment>
-        <translation>Gespeicherter Stand vom %1 (%2): %3 von %4 Ergebnissen geladen. Dateien wurden nicht erneut gelesen. Für aktuelle Ergebnisse Prüfung aktualisieren. Ältere Prüfmethode. „PDFs prüfen“ aktualisiert die Ergebnisse.</translation>
+    <message numerus="yes">
+        <source>Saved state of %1 (%2): %3 of %Ln result(s) loaded. Files were not read again. Update the check for current results. Older check method. “Check PDFs” updates the results.</source>
+        <extracomment>%1 date and time, %2 state of the saved check, %3 loaded results of all results.</extracomment>
+        <translation>
+            <numerusform>Gespeicherter Stand vom %1 (%2): %3 von %Ln Ergebnis geladen. Dateien wurden nicht erneut gelesen. Für aktuelle Ergebnisse Prüfung aktualisieren. Ältere Prüfmethode. „PDFs prüfen“ aktualisiert die Ergebnisse.</numerusform>
+            <numerusform>Gespeicherter Stand vom %1 (%2): %3 von %Ln Ergebnissen geladen. Dateien wurden nicht erneut gelesen. Für aktuelle Ergebnisse Prüfung aktualisieren. Ältere Prüfmethode. „PDFs prüfen“ aktualisiert die Ergebnisse.</numerusform>
+        </translation>
     </message>
     <message>
         <source>complete</source>
@@ -1688,10 +1685,13 @@
         <source>Check results exported.</source>
         <translation>Prüfergebnisse exportiert.</translation>
     </message>
-    <message>
-        <source>%1 PDFs · %2 taken over unchanged · %3 checked again</source>
-        <extracomment>%1 all PDFs, %2 taken over unchanged from the cache, %3 checked again.</extracomment>
-        <translation>%1 PDFs · %2 unverändert übernommen · %3 neu geprüft</translation>
+    <message numerus="yes">
+        <source>%Ln PDF(s) · %2 taken over unchanged · %3 checked again</source>
+        <extracomment>%2 taken over unchanged from the cache, %3 checked again.</extracomment>
+        <translation>
+            <numerusform>%Ln PDF · %2 unverändert übernommen · %3 neu geprüft</numerusform>
+            <numerusform>%Ln PDFs · %2 unverändert übernommen · %3 neu geprüft</numerusform>
+        </translation>
     </message>
     <message>
         <source>PDF check cache deleted.</source>
@@ -1701,9 +1701,12 @@
         <source>Paused. Checking again reuses unchanged single checks.</source>
         <translation>Pausiert. Erneutes Prüfen verwendet unveränderte Einzelprüfungen erneut.</translation>
     </message>
-    <message>
-        <source>Paused. Checking again reuses unchanged single checks. %1 of %2 results saved as the last state.</source>
-        <translation>Pausiert. Erneutes Prüfen verwendet unveränderte Einzelprüfungen erneut. %1 von %2 Ergebnissen als letzten Stand gespeichert.</translation>
+    <message numerus="yes">
+        <source>Paused. Checking again reuses unchanged single checks. %1 of %Ln result(s) saved as the last state.</source>
+        <translation>
+            <numerusform>Pausiert. Erneutes Prüfen verwendet unveränderte Einzelprüfungen erneut. %1 von %Ln Ergebnis als letzten Stand gespeichert.</numerusform>
+            <numerusform>Pausiert. Erneutes Prüfen verwendet unveränderte Einzelprüfungen erneut. %1 von %Ln Ergebnissen als letzten Stand gespeichert.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Paused. Checking again reuses unchanged single checks. The last state could not be saved; CSV export is possible.</source>
@@ -1714,11 +1717,10 @@
         <translation>PDF-Prüfung konnte nicht abgeschlossen werden. Ordner und Diagnoseprotokoll prüfen.</translation>
     </message>
     <message numerus="yes">
-        <source>%n selected PDF(s) checked. OCR has not started yet.</source>
-        <extracomment>German keeps &quot;ausgewählte PDFs&quot; for every count.</extracomment>
+        <source>%Ln selected PDF(s) checked. OCR has not started yet.</source>
         <translation>
-            <numerusform>%n ausgewählte PDFs geprüft. OCR ist noch nicht gestartet.</numerusform>
-            <numerusform>%n ausgewählte PDFs geprüft. OCR ist noch nicht gestartet.</numerusform>
+            <numerusform>%Ln ausgewählte PDF geprüft. OCR ist noch nicht gestartet.</numerusform>
+            <numerusform>%Ln ausgewählte PDFs geprüft. OCR ist noch nicht gestartet.</numerusform>
         </translation>
     </message>
     <message>
@@ -1729,15 +1731,21 @@
         <source>The selected PDFs could not be checked completely.</source>
         <translation>Ausgewählte PDFs konnten nicht vollständig geprüft werden.</translation>
     </message>
-    <message>
-        <source>%1 processed, %2 skipped, %3 errors</source>
-        <extracomment>%1 processed files, %2 skipped files, %3 errors.</extracomment>
-        <translation>%1 verarbeitet, %2 übersprungen, %3 Fehler</translation>
+    <message numerus="yes">
+        <source>%1 processed, %2 skipped, %Ln error(s)</source>
+        <extracomment>%1 processed files, %2 skipped files.</extracomment>
+        <translation>
+            <numerusform>%1 verarbeitet, %2 übersprungen, %Ln Fehler</numerusform>
+            <numerusform>%1 verarbeitet, %2 übersprungen, %Ln Fehler</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>%1 processed, %2 skipped, %3 errors · cancellation requested</source>
-        <extracomment>%1 processed files, %2 skipped files, %3 errors.</extracomment>
-        <translation>%1 verarbeitet, %2 übersprungen, %3 Fehler · Abbruch angefordert</translation>
+    <message numerus="yes">
+        <source>%1 processed, %2 skipped, %Ln error(s) · cancellation requested</source>
+        <extracomment>%1 processed files, %2 skipped files.</extracomment>
+        <translation>
+            <numerusform>%1 verarbeitet, %2 übersprungen, %Ln Fehler · Abbruch angefordert</numerusform>
+            <numerusform>%1 verarbeitet, %2 übersprungen, %Ln Fehler · Abbruch angefordert</numerusform>
+        </translation>
     </message>
     <message>
         <source>%1 · Available OCR languages: %2</source>
@@ -1888,25 +1896,24 @@
         <translation>OCR-Ausgabe</translation>
     </message>
     <message numerus="yes">
-        <source>%n page(s) without text</source>
+        <source>%Ln page(s) without text</source>
         <translation>
-            <numerusform>%n Seite ohne Text</numerusform>
-            <numerusform>%n Seiten ohne Text</numerusform>
+            <numerusform>%Ln Seite ohne Text</numerusform>
+            <numerusform>%Ln Seiten ohne Text</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n page(s) with little text</source>
+        <source>%Ln page(s) with little text</source>
         <translation>
-            <numerusform>%n Seite mit wenig Text</numerusform>
-            <numerusform>%n Seiten mit wenig Text</numerusform>
+            <numerusform>%Ln Seite mit wenig Text</numerusform>
+            <numerusform>%Ln Seiten mit wenig Text</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Text not readable (%n page(s))</source>
-        <extracomment>The German text keeps the plural &quot;Seiten&quot; for every count.</extracomment>
+        <source>Text not readable (%Ln page(s))</source>
         <translation>
-            <numerusform>Text nicht lesbar (%n Seiten)</numerusform>
-            <numerusform>Text nicht lesbar (%n Seiten)</numerusform>
+            <numerusform>Text nicht lesbar (%Ln Seite)</numerusform>
+            <numerusform>Text nicht lesbar (%Ln Seiten)</numerusform>
         </translation>
     </message>
     <message>
@@ -2012,9 +2019,12 @@
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
-    <message>
-        <source>%1 of %2 OCR files processed</source>
-        <translation>%1 von %2 OCR-Dateien verarbeitet</translation>
+    <message numerus="yes">
+        <source>%1 of %Ln OCR file(s) processed</source>
+        <translation>
+            <numerusform>%1 von %Ln OCR-Datei verarbeitet</numerusform>
+            <numerusform>%1 von %Ln OCR-Dateien verarbeitet</numerusform>
+        </translation>
     </message>
     <message>
         <source>The OCR file cannot be opened.</source>
@@ -2104,11 +2114,11 @@
         <translation>Text der Probeerkennung. Originaldatei bleibt unverändert.</translation>
     </message>
     <message numerus="yes">
-        <source>%n page(s) · %1</source>
-        <extracomment>German keeps &quot;Seiten&quot; for every count; %1 is the protection of the file.</extracomment>
+        <source>%Ln page(s) · %1</source>
+        <extracomment>%1 is the protection of the file.</extracomment>
         <translation>
-            <numerusform>%n Seiten · %1</numerusform>
-            <numerusform>%n Seiten · %1</numerusform>
+            <numerusform>%Ln Seite · %1</numerusform>
+            <numerusform>%Ln Seiten · %1</numerusform>
         </translation>
     </message>
     <message>
@@ -2255,11 +2265,11 @@
         <translation>Mindestens einen Ordner wählen.</translation>
     </message>
     <message numerus="yes">
-        <source>Estimated additional time for %n PDF(s) with text: about %1 seconds.</source>
-        <extracomment>German keeps &quot;PDFs&quot; and &quot;Sekunden&quot; for every count.</extracomment>
+        <source>Estimated additional time for %Ln PDF(s) with text: about %1 seconds.</source>
+        <extracomment>%1 is at least 3.</extracomment>
         <translation>
-            <numerusform>Geschätzte Zusatzdauer für %n PDFs mit Text: rund %1 Sekunden.</numerusform>
-            <numerusform>Geschätzte Zusatzdauer für %n PDFs mit Text: rund %1 Sekunden.</numerusform>
+            <numerusform>Geschätzte Zusatzdauer für %Ln PDF mit Text: rund %1 Sekunden.</numerusform>
+            <numerusform>Geschätzte Zusatzdauer für %Ln PDFs mit Text: rund %1 Sekunden.</numerusform>
         </translation>
     </message>
     <message>
@@ -2291,9 +2301,23 @@
         <translation>Auftrag wird beendet …</translation>
     </message>
     <message>
-        <source>%1 selected PDFs checked. %2 files skipped: protected or not readable. OCR has not started yet.</source>
-        <extracomment>%1 checked PDFs, %2 skipped files.</extracomment>
-        <translation>%1 ausgewählte PDFs geprüft. %2 Dateien übersprungen: geschützt oder nicht lesbar. OCR ist noch nicht gestartet.</translation>
+        <source>%1 checked. %2 skipped: protected or not readable. OCR has not started yet.</source>
+        <extracomment>%1 is a text such as &quot;2 selected PDFs&quot;, %2 a text such as &quot;3 files&quot;.</extracomment>
+        <translation>%1 geprüft. %2 übersprungen: geschützt oder nicht lesbar. OCR ist noch nicht gestartet.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%Ln selected PDF(s)</source>
+        <translation>
+            <numerusform>%Ln ausgewählte PDF</numerusform>
+            <numerusform>%Ln ausgewählte PDFs</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%Ln file(s)</source>
+        <translation>
+            <numerusform>%Ln Datei</numerusform>
+            <numerusform>%Ln Dateien</numerusform>
+        </translation>
     </message>
     <message>
         <source>Export check results</source>
@@ -2434,9 +2458,12 @@
         <source>Search results still loading</source>
         <translation>Suche noch nicht vollständig geladen</translation>
     </message>
-    <message>
-        <source>Load for the %1 visible results</source>
-        <translation>Für die %1 sichtbaren Treffer laden</translation>
+    <message numerus="yes">
+        <source>Load for the %Ln visible result(s)</source>
+        <translation>
+            <numerusform>Für den %Ln sichtbaren Treffer laden</numerusform>
+            <numerusform>Für die %Ln sichtbaren Treffer laden</numerusform>
+        </translation>
     </message>
     <message>
         <source>all currently displayed results (local result filters applied)</source>
@@ -2446,17 +2473,25 @@
         <source>the selected results</source>
         <translation>die markierten Treffer</translation>
     </message>
-    <message>
-        <source>%v / %m files checked</source>
-        <translation>%v / %m Dateien geprüft</translation>
+    <message numerus="yes">
+        <source>%v / %n file(s) checked</source>
+        <extracomment>%v is the progress so far; the progress bar fills it in.</extracomment>
+        <translation>
+            <numerusform>%v / %n Datei geprüft</numerusform>
+            <numerusform>%v / %n Dateien geprüft</numerusform>
+        </translation>
     </message>
     <message>
         <source>Checking files and sizes; staging has not started yet …</source>
         <translation>Dateien und Größen werden geprüft; noch keine Bereitstellung …</translation>
     </message>
-    <message>
-        <source>%v / %m files processed</source>
-        <translation>%v / %m Dateien bearbeitet</translation>
+    <message numerus="yes">
+        <source>%v / %n file(s) processed</source>
+        <extracomment>%v is the progress so far; the progress bar fills it in.</extracomment>
+        <translation>
+            <numerusform>%v / %n Datei bearbeitet</numerusform>
+            <numerusform>%v / %n Dateien bearbeitet</numerusform>
+        </translation>
     </message>
     <message>
         <source>Selected files opened in File Station.</source>
@@ -2470,17 +2505,23 @@
         <source>The folder has no mapped drive, so it was opened in File Station.</source>
         <translation>Ordner ist nicht als Laufwerk verbunden, in File Station geöffnet.</translation>
     </message>
-    <message>
-        <source>%1 files saved</source>
-        <translation>%1 Dateien gespeichert</translation>
+    <message numerus="yes">
+        <source>%Ln file(s) saved</source>
+        <translation>
+            <numerusform>%Ln Datei gespeichert</numerusform>
+            <numerusform>%Ln Dateien gespeichert</numerusform>
+        </translation>
     </message>
     <message>
         <source>%1 of %2 processed · %3 failed. Processing the next file …</source>
         <translation>%1 von %2 bearbeitet · %3 fehlgeschlagen. Nächste Datei wird bearbeitet …</translation>
     </message>
-    <message>
-        <source>Job complete: %1 successful · %2 failed · %3 already local · %4 skipped · %5 duplicates.</source>
-        <translation>Auftrag abgeschlossen: %1 erfolgreich · %2 fehlgeschlagen · %3 bereits lokal · %4 übersprungen · %5 doppelt.</translation>
+    <message numerus="yes">
+        <source>Job complete: %1 successful · %2 failed · %3 already local · %4 skipped · %Ln duplicate(s).</source>
+        <translation>
+            <numerusform>Auftrag abgeschlossen: %1 erfolgreich · %2 fehlgeschlagen · %3 bereits lokal · %4 übersprungen · %Ln doppelt.</numerusform>
+            <numerusform>Auftrag abgeschlossen: %1 erfolgreich · %2 fehlgeschlagen · %3 bereits lokal · %4 übersprungen · %Ln doppelt.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Job canceled: %1 successful, %2 failed. </source>
@@ -2495,12 +2536,34 @@
         <translation>Eigene Übertragungen werden ohne weitere Verbraucher abgebrochen; gemeinsame Aufträge stehen unter Downloads.</translation>
     </message>
     <message>
-        <source>%1 files · %2 folders
+        <source>%1 · %2
 Known file size: %3
-%4 file sizes unknown.</source>
-        <translation>%1 Dateien · %2 Ordner
+%4</source>
+        <extracomment>%1 is a text such as &quot;2 files&quot;, %2 such as &quot;3 folders&quot;, %4 such as &quot;4 file sizes unknown.&quot;</extracomment>
+        <translation>%1 · %2
 Bekannte Dateigröße: %3
-%4 Dateigrößen unbekannt.</translation>
+%4</translation>
+    </message>
+    <message numerus="yes">
+        <source>%Ln file(s)</source>
+        <translation>
+            <numerusform>%Ln Datei</numerusform>
+            <numerusform>%Ln Dateien</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%Ln folder(s)</source>
+        <translation>
+            <numerusform>%Ln Ordner</numerusform>
+            <numerusform>%Ln Ordner</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%Ln file size(s) unknown.</source>
+        <translation>
+            <numerusform>%Ln Dateigröße unbekannt.</numerusform>
+            <numerusform>%Ln Dateigrößen unbekannt.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -2725,6 +2788,11 @@ Bekannte Dateigröße: %3
         <source> days</source>
         <extracomment>Unit after the number of days, with its leading space.</extracomment>
         <translation> Tage</translation>
+    </message>
+    <message>
+        <source> day</source>
+        <extracomment>Unit after the number 1, with its leading space.</extracomment>
+        <translation> Tag</translation>
     </message>
     <message>
         <source>Number of days up to today</source>
@@ -2967,9 +3035,12 @@ Bekannte Dateigröße: %3
         <source>Extension: %1</source>
         <translation>Endung: %1</translation>
     </message>
-    <message>
-        <source>%1 in the last %2 days</source>
-        <translation>%1 in den letzten %2 Tagen</translation>
+    <message numerus="yes">
+        <source>%1 in the last %Ln day(s)</source>
+        <translation>
+            <numerusform>%1 innerhalb von %Ln Tag</numerusform>
+            <numerusform>%1 in den letzten %Ln Tagen</numerusform>
+        </translation>
     </message>
     <message>
         <source>%1 not between %2 and %3</source>
@@ -3284,9 +3355,12 @@ Bekannte Dateigröße: %3
         <source>At least %1 NAS files found</source>
         <translation>mindestens %1 NAS-Dateien gefunden</translation>
     </message>
-    <message>
-        <source>%1 NAS files found</source>
-        <translation>%1 NAS-Dateien gefunden</translation>
+    <message numerus="yes">
+        <source>%Ln NAS file(s) found</source>
+        <translation>
+            <numerusform>%Ln NAS-Datei gefunden</numerusform>
+            <numerusform>%Ln NAS-Dateien gefunden</numerusform>
+        </translation>
     </message>
     <message>
         <source>Counting in progress</source>
@@ -3312,9 +3386,12 @@ Bekannte Dateigröße: %3
         <source> (original search)</source>
         <translation> (Ursprungssuche)</translation>
     </message>
-    <message>
-        <source>Total: %1 entries (all pages loaded)</source>
-        <translation>Gesamtzahl: %1 Einträge (vollständig paginiert)</translation>
+    <message numerus="yes">
+        <source>Total: %Ln entries (all pages loaded)</source>
+        <translation>
+            <numerusform>Gesamtzahl: %Ln Eintrag (vollständig paginiert)</numerusform>
+            <numerusform>Gesamtzahl: %Ln Einträge (vollständig paginiert)</numerusform>
+        </translation>
     </message>
     <message>
         <source>completion of all pages not confirmed</source>
@@ -3345,8 +3422,9 @@ Bekannte Dateigröße: %3
         <translation>Universal Search: %1</translation>
     </message>
     <message>
-        <source>Universal Search loaded: %1 files, %2 folders</source>
-        <translation>Universal Search geladen: %1 Dateien, %2 Ordner</translation>
+        <source>Universal Search loaded: %1, %2</source>
+        <extracomment>%1 is a text such as &quot;2 files&quot;, %2 a text such as &quot;3 folders&quot;.</extracomment>
+        <translation>Universal Search geladen: %1, %2</translation>
     </message>
     <message>
         <source>Universal Search, loading status: %1</source>
@@ -3357,8 +3435,9 @@ Bekannte Dateigröße: %3
         <translation>Für mich freigegeben</translation>
     </message>
     <message>
-        <source>%1: %2 files, %3 folders loaded</source>
-        <translation>%1: %2 Dateien, %3 Ordner geladen</translation>
+        <source>%1: %2, %3 loaded</source>
+        <extracomment>%1 is a result source, %2 a text such as &quot;2 files&quot;, %3 a text such as &quot;3 folders&quot;.</extracomment>
+        <translation>%1: %2, %3 geladen</translation>
     </message>
     <message>
         <source>Drive, %1</source>
@@ -3368,13 +3447,19 @@ Bekannte Dateigröße: %3
         <source>Drive, loading status: %1</source>
         <translation>Drive, Abrufstatus: %1</translation>
     </message>
-    <message>
-        <source>Photos: %1 results, %2</source>
-        <translation>Fotos: %1 Treffer, %2</translation>
+    <message numerus="yes">
+        <source>Photos: %Ln result(s), %1</source>
+        <translation>
+            <numerusform>Fotos: %Ln Treffer, %1</numerusform>
+            <numerusform>Fotos: %Ln Treffer, %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Loaded: %1 entries · Displayed: %2 · Hidden: %3</source>
-        <translation>Geladen: %1 Einträge · Angezeigt: %2 · Ausgeblendet: %3</translation>
+    <message numerus="yes">
+        <source>Loaded: %Ln entries · Displayed: %1 · Hidden: %2</source>
+        <translation>
+            <numerusform>Geladen: %Ln Eintrag · Angezeigt: %1 · Ausgeblendet: %2</numerusform>
+            <numerusform>Geladen: %Ln Einträge · Angezeigt: %1 · Ausgeblendet: %2</numerusform>
+        </translation>
     </message>
     <message>
         <source>none</source>
@@ -3388,9 +3473,19 @@ Bekannte Dateigröße: %3
         <source>Displayed: %1 · Loaded: %2</source>
         <translation>Angezeigt: %1 · Geladen: %2</translation>
     </message>
-    <message>
-        <source>%1 files</source>
-        <translation>%1 Dateien</translation>
+    <message numerus="yes">
+        <source>%Ln file(s)</source>
+        <translation>
+            <numerusform>%Ln Datei</numerusform>
+            <numerusform>%Ln Dateien</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%Ln folder(s)</source>
+        <translation>
+            <numerusform>%Ln Ordner</numerusform>
+            <numerusform>%Ln Ordner</numerusform>
+        </translation>
     </message>
     <message>
         <source>at least %1 files</source>
@@ -3624,7 +3719,7 @@ Bekannte Dateigröße: %3
     </message>
     <message>
         <source>The decision about old lab sign-ins could not be saved.</source>
-        <translation>Die Entscheidung zu alten Laboranmeldungenn konnte nicht gespeichert werden.</translation>
+        <translation>Die Entscheidung zu alten Laboranmeldungen konnte nicht gespeichert werden.</translation>
     </message>
     <message>
         <source>Outdated lab sign-ins</source>
@@ -3633,14 +3728,14 @@ Bekannte Dateigröße: %3
     <message numerus="yes">
         <source>%n old lab sign-in(s) found. Remove them locally? The lab uses the app session from now on. Also revoke trusted devices in DSM.</source>
         <translation>
-            <numerusform>%n alte Laboranmeldungen gefunden. Lokal entfernen? Das Labor verwendet künftig die App-Sitzung. Vertrauenswürdige Geräte zusätzlich in DSM widerrufen.</numerusform>
+            <numerusform>%n alte Laboranmeldung gefunden. Lokal entfernen? Das Labor verwendet künftig die App-Sitzung. Vertrauenswürdige Geräte zusätzlich in DSM widerrufen.</numerusform>
             <numerusform>%n alte Laboranmeldungen gefunden. Lokal entfernen? Das Labor verwendet künftig die App-Sitzung. Vertrauenswürdige Geräte zusätzlich in DSM widerrufen.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n outdated lab sign-in(s) removed.</source>
         <translation>
-            <numerusform>%n veraltete Laboranmeldungen entfernt.</numerusform>
+            <numerusform>%n veraltete Laboranmeldung entfernt.</numerusform>
             <numerusform>%n veraltete Laboranmeldungen entfernt.</numerusform>
         </translation>
     </message>
@@ -3698,7 +3793,7 @@ Bekannte Dateigröße: %3
     </message>
     <message>
         <source>Invalid device trust.</source>
-        <translation>Ungültige Gerätevertrauen.</translation>
+        <translation>Ungültiges Gerätevertrauen.</translation>
     </message>
 </context>
 <context>
@@ -3809,7 +3904,7 @@ Bekannte Dateigröße: %3
     <message numerus="yes">
         <source>%n condition(s)</source>
         <translation>
-            <numerusform>%n Bedingungen</numerusform>
+            <numerusform>%n Bedingung</numerusform>
             <numerusform>%n Bedingungen</numerusform>
         </translation>
     </message>
@@ -3930,7 +4025,7 @@ Bekannte Dateigröße: %3
     <message numerus="yes">
         <source>Join %n marked conditions.</source>
         <translation>
-            <numerusform>%n markierte Bedingungen verbinden.</numerusform>
+            <numerusform>%n markierte Bedingung verbinden.</numerusform>
             <numerusform>%n markierte Bedingungen verbinden.</numerusform>
         </translation>
     </message>
@@ -4878,9 +4973,12 @@ Bekannte Dateigröße: %3
         <source>incomplete: memory limit reached, narrow the search</source>
         <translation>unvollständig: Speichergrenze erreicht, Suche eingrenzen</translation>
     </message>
-    <message>
-        <source>incomplete: the NAS returns no more results after %1, narrow the search</source>
-        <translation>unvollständig: die NAS liefert nach %1 Treffern keine weiteren, Suche eingrenzen</translation>
+    <message numerus="yes">
+        <source>incomplete: the NAS returns no more results after %Ln, narrow the search</source>
+        <translation>
+            <numerusform>unvollständig: die NAS liefert nach %Ln Treffer keine weiteren, Suche eingrenzen</numerusform>
+            <numerusform>unvollständig: die NAS liefert nach %Ln Treffern keine weiteren, Suche eingrenzen</numerusform>
+        </translation>
     </message>
     <message>
         <source>incomplete: %1</source>
@@ -4975,17 +5073,17 @@ Bekannte Dateigröße: %3
         <translation>Schließen</translation>
     </message>
     <message numerus="yes">
-        <source>%n loaded · complete</source>
+        <source>%Ln loaded · complete</source>
         <translation>
-            <numerusform>%n geladen · vollständig</numerusform>
-            <numerusform>%n geladen · vollständig</numerusform>
+            <numerusform>%Ln geladen · vollständig</numerusform>
+            <numerusform>%Ln geladen · vollständig</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n loaded · incomplete: %1</source>
+        <source>%Ln loaded · incomplete: %1</source>
         <translation>
-            <numerusform>%n geladen · unvollständig: %1</numerusform>
-            <numerusform>%n geladen · unvollständig: %1</numerusform>
+            <numerusform>%Ln geladen · unvollständig: %1</numerusform>
+            <numerusform>%Ln geladen · unvollständig: %1</numerusform>
         </translation>
     </message>
     <message>
@@ -5051,10 +5149,13 @@ Bekannte Dateigröße: %3
         <source>0 of %1 done.</source>
         <translation>0 von %1 fertig.</translation>
     </message>
-    <message>
-        <source>%1 of %2 done, %3 waiting for “File results”.</source>
-        <extracomment>%1 finished files, %2 all files, %3 files waiting to be filed.</extracomment>
-        <translation>%1 von %2 fertig, %3 warten auf „Ergebnisse ablegen“.</translation>
+    <message numerus="yes">
+        <source>%1 of %2 done, %Ln waiting for “File results”.</source>
+        <extracomment>%1 finished files, %2 all files; the count is the files waiting to be filed.</extracomment>
+        <translation>
+            <numerusform>%1 von %2 fertig, %Ln wartet auf „Ergebnisse ablegen“.</numerusform>
+            <numerusform>%1 von %2 fertig, %Ln warten auf „Ergebnisse ablegen“.</numerusform>
+        </translation>
     </message>
     <message>
         <source>%1 of %2 done, filed automatically.</source>
@@ -5293,18 +5394,17 @@ Bekannte Dateigröße: %3
         <translation>In Übergabeordner kopieren</translation>
     </message>
     <message numerus="yes">
-        <source>Hand off to ABBYY (%n PDF(s))</source>
-        <extracomment>German keeps &quot;PDFs&quot; for every count.</extracomment>
+        <source>Hand off to ABBYY (%Ln PDF(s))</source>
         <translation>
-            <numerusform>An ABBYY übergeben (%n PDFs)</numerusform>
-            <numerusform>An ABBYY übergeben (%n PDFs)</numerusform>
+            <numerusform>An ABBYY übergeben (%Ln PDF)</numerusform>
+            <numerusform>An ABBYY übergeben (%Ln PDFs)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Copy to handoff folder (%n PDF(s))</source>
+        <source>Copy to handoff folder (%Ln PDF(s))</source>
         <translation>
-            <numerusform>In Übergabeordner kopieren (%n PDFs)</numerusform>
-            <numerusform>In Übergabeordner kopieren (%n PDFs)</numerusform>
+            <numerusform>In Übergabeordner kopieren (%Ln PDF)</numerusform>
+            <numerusform>In Übergabeordner kopieren (%Ln PDFs)</numerusform>
         </translation>
     </message>
     <message>
@@ -5335,9 +5435,12 @@ Bekannte Dateigröße: %3
         <source>Skipped: text not readable, choose Tesseract</source>
         <translation>Übersprungen: Text nicht lesbar, Tesseract wählen</translation>
     </message>
-    <message>
-        <source>%1 PDFs exported. Results are recognized automatically.</source>
-        <translation>%1 PDFs exportiert. Ergebnisse werden automatisch erkannt.</translation>
+    <message numerus="yes">
+        <source>%Ln PDF(s) exported. Results are recognized automatically.</source>
+        <translation>
+            <numerusform>%Ln PDF exportiert. Ergebnisse werden automatisch erkannt.</numerusform>
+            <numerusform>%Ln PDFs exportiert. Ergebnisse werden automatisch erkannt.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Export complete. Results are recognized automatically.</source>
@@ -5355,9 +5458,12 @@ Bekannte Dateigröße: %3
         <source>waiting for “File results”</source>
         <translation>wartet auf „Ergebnisse ablegen“</translation>
     </message>
-    <message>
-        <source>Replace %1 originals? The originals are kept in the recycle bin or as a .bak backup next to the file.</source>
-        <translation>%1 Originale ersetzen? Die Originale bleiben im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.</translation>
+    <message numerus="yes">
+        <source>Replace %Ln original(s)? The originals are kept in the recycle bin or as a .bak backup next to the file.</source>
+        <translation>
+            <numerusform>%Ln Original ersetzen? Das Original bleibt im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.</numerusform>
+            <numerusform>%Ln Originale ersetzen? Die Originale bleiben im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.</numerusform>
+        </translation>
     </message>
     <message>
         <source>File results</source>
@@ -5782,6 +5888,10 @@ Bekannte Dateigröße: %3
     <message>
         <source>%1 bytes</source>
         <translation>%1 Bytes</translation>
+    </message>
+    <message>
+        <source>1 byte</source>
+        <translation>1 Byte</translation>
     </message>
     <message>
         <source>Size unknown</source>
@@ -6670,7 +6780,7 @@ Erkennung offen</translation>
         <source>%1 · %n language(s)</source>
         <extracomment>%1 is the name of a recognition package.</extracomment>
         <translation>
-            <numerusform>%1 · %n Sprachen</numerusform>
+            <numerusform>%1 · %n Sprache</numerusform>
             <numerusform>%1 · %n Sprachen</numerusform>
         </translation>
     </message>
@@ -7981,17 +8091,17 @@ Erkennung offen</translation>
 <context>
     <name>OcrDecisionTexts</name>
     <message numerus="yes">
-        <source>Protected (%n PDF(s))</source>
+        <source>Protected (%Ln PDF(s))</source>
         <translation>
-            <numerusform>Geschützt (%n PDF)</numerusform>
-            <numerusform>Geschützt (%n PDFs)</numerusform>
+            <numerusform>Geschützt (%Ln PDF)</numerusform>
+            <numerusform>Geschützt (%Ln PDFs)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Attachments (%n PDF(s))</source>
+        <source>Attachments (%Ln PDF(s))</source>
         <translation>
-            <numerusform>Anhänge (%n PDF)</numerusform>
-            <numerusform>Anhänge (%n PDFs)</numerusform>
+            <numerusform>Anhänge (%Ln PDF)</numerusform>
+            <numerusform>Anhänge (%Ln PDFs)</numerusform>
         </translation>
     </message>
     <message>
@@ -8047,10 +8157,10 @@ Erkennung offen</translation>
         <translation>OCR-Auftrag bestätigen</translation>
     </message>
     <message numerus="yes">
-        <source>1 PDF (%n page(s)) looks correct, but its text cannot be read.</source>
+        <source>1 PDF (%Ln page(s)) looks correct, but its text cannot be read.</source>
         <translation>
-            <numerusform>1 PDF (%n Seite) sieht richtig aus, sein Text lässt sich aber nicht lesen.</numerusform>
-            <numerusform>1 PDF (%n Seiten) sieht richtig aus, sein Text lässt sich aber nicht lesen.</numerusform>
+            <numerusform>1 PDF (%Ln Seite) sieht richtig aus, sein Text lässt sich aber nicht lesen.</numerusform>
+            <numerusform>1 PDF (%Ln Seiten) sieht richtig aus, sein Text lässt sich aber nicht lesen.</numerusform>
         </translation>
     </message>
     <message>
@@ -8062,10 +8172,10 @@ Erkennung offen</translation>
         <translation>Die eingebetteten Schriften haben keine Zuordnung zu Buchstaben: Beim Auslesen entstehen nur Steuerzeichen. Die Suche (Universal Search und diese App) findet darin nichts, Kopieren liefert Zeichensalat. Die sichtbaren Buchstaben sind selbst der kaputte Text, deshalb lässt er sich nicht einfach austauschen.</translation>
     </message>
     <message numerus="yes">
-        <source>1 PDF (%n page(s)) looks correct, but its text does not match the page image (wrongly mapped font or faulty earlier text recognition).</source>
+        <source>1 PDF (%Ln page(s)) looks correct, but its text does not match the page image (wrongly mapped font or faulty earlier text recognition).</source>
         <translation>
-            <numerusform>1 PDF (%n Seite) sieht richtig aus, sein Text passt aber nicht zum Seitenbild (falsch zugeordnete Schrift oder fehlerhafte frühere Texterkennung).</numerusform>
-            <numerusform>1 PDF (%n Seiten) sieht richtig aus, sein Text passt aber nicht zum Seitenbild (falsch zugeordnete Schrift oder fehlerhafte frühere Texterkennung).</numerusform>
+            <numerusform>1 PDF (%Ln Seite) sieht richtig aus, sein Text passt aber nicht zum Seitenbild (falsch zugeordnete Schrift oder fehlerhafte frühere Texterkennung).</numerusform>
+            <numerusform>1 PDF (%Ln Seiten) sieht richtig aus, sein Text passt aber nicht zum Seitenbild (falsch zugeordnete Schrift oder fehlerhafte frühere Texterkennung).</numerusform>
         </translation>
     </message>
     <message>
@@ -8101,10 +8211,10 @@ Erkennung offen</translation>
         <translation>Auftrag und Ablage</translation>
     </message>
     <message numerus="yes">
-        <source>Form values (%n PDF(s))</source>
+        <source>Form values (%Ln PDF(s))</source>
         <translation>
-            <numerusform>Formularwerte (%n PDF)</numerusform>
-            <numerusform>Formularwerte (%n PDFs)</numerusform>
+            <numerusform>Formularwerte (%Ln PDF)</numerusform>
+            <numerusform>Formularwerte (%Ln PDFs)</numerusform>
         </translation>
     </message>
     <message>
@@ -8420,31 +8530,31 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Originalinhalt während OCR verändert; keine Veröffentlichung.</translation>
     </message>
     <message numerus="yes">
-        <source>Character mapping repaired (%n page(s))</source>
+        <source>Character mapping repaired (%Ln page(s))</source>
         <translation>
-            <numerusform>Zeichenzuordnung repariert (%n Seite)</numerusform>
-            <numerusform>Zeichenzuordnung repariert (%n Seiten)</numerusform>
+            <numerusform>Zeichenzuordnung repariert (%Ln Seite)</numerusform>
+            <numerusform>Zeichenzuordnung repariert (%Ln Seiten)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Text layer added (%n page(s))</source>
+        <source>Text layer added (%Ln page(s))</source>
         <translation>
-            <numerusform>Textebene ergänzt (%n Seite)</numerusform>
-            <numerusform>Textebene ergänzt (%n Seiten)</numerusform>
+            <numerusform>Textebene ergänzt (%Ln Seite)</numerusform>
+            <numerusform>Textebene ergänzt (%Ln Seiten)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Pages rebuilt (%n page(s))</source>
+        <source>Pages rebuilt (%Ln page(s))</source>
         <translation>
-            <numerusform>Seiten neu aufgebaut (%n Seite)</numerusform>
-            <numerusform>Seiten neu aufgebaut (%n Seiten)</numerusform>
+            <numerusform>Seiten neu aufgebaut (%Ln Seite)</numerusform>
+            <numerusform>Seiten neu aufgebaut (%Ln Seiten)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Unreadable text overlaid (%n page(s))</source>
+        <source>Unreadable text overlaid (%Ln page(s))</source>
         <translation>
-            <numerusform>Unlesbaren Text überlagert (%n Seite)</numerusform>
-            <numerusform>Unlesbaren Text überlagert (%n Seiten)</numerusform>
+            <numerusform>Unlesbaren Text überlagert (%Ln Seite)</numerusform>
+            <numerusform>Unlesbaren Text überlagert (%Ln Seiten)</numerusform>
         </translation>
     </message>
     <message>
@@ -8476,11 +8586,11 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
 <context>
     <name>OcrEntryTexts</name>
     <message numerus="yes">
-        <source>%n PDF(s): %1</source>
+        <source>%Ln PDF(s): %1</source>
         <extracomment>%1 lists file names.</extracomment>
         <translation>
-            <numerusform>%n PDFs: %1</numerusform>
-            <numerusform>%n PDFs: %1</numerusform>
+            <numerusform>%Ln PDF: %1</numerusform>
+            <numerusform>%Ln PDFs: %1</numerusform>
         </translation>
     </message>
     <message>
@@ -8535,19 +8645,30 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <source>On network shares, the recycle bin needs a #recycle folder in the share.</source>
         <translation>Bei Netzwerkfreigaben benötigt der Papierkorb einen Ordner #recycle in der Freigabe.</translation>
     </message>
+    <message>
+        <source>%1, remaining reserve: %2. Runs outside the app are not counted.</source>
+        <extracomment>%1 is a text such as &quot;3 ABBYY pages&quot;, %2 a text such as &quot;200 pages&quot;.</extracomment>
+        <translation>%1, verbleibende Reserve: %2. Läufe außerhalb der App zählen nicht mit.</translation>
+    </message>
     <message numerus="yes">
-        <source>%n ABBYY page(s), remaining reserve: %1 pages. Runs outside the app are not counted.</source>
-        <extracomment>%1 is the number of pages left in the reserve.</extracomment>
+        <source>%Ln ABBYY page(s)</source>
         <translation>
-            <numerusform>%n ABBYY-Seiten, verbleibende Reserve: %1 Seiten. Läufe außerhalb der App zählen nicht mit.</numerusform>
-            <numerusform>%n ABBYY-Seiten, verbleibende Reserve: %1 Seiten. Läufe außerhalb der App zählen nicht mit.</numerusform>
+            <numerusform>%Ln ABBYY-Seite</numerusform>
+            <numerusform>%Ln ABBYY-Seiten</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n file(s) are skipped.</source>
+        <source>%Ln page(s)</source>
         <translation>
-            <numerusform>%n Dateien werden übersprungen.</numerusform>
-            <numerusform>%n Dateien werden übersprungen.</numerusform>
+            <numerusform>%Ln Seite</numerusform>
+            <numerusform>%Ln Seiten</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%Ln file(s) are skipped.</source>
+        <translation>
+            <numerusform>%Ln Datei wird übersprungen.</numerusform>
+            <numerusform>%Ln Dateien werden übersprungen.</numerusform>
         </translation>
     </message>
     <message>
@@ -9606,13 +9727,19 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <source>The model inventory is being loaded.</source>
         <translation>Der Modellbestand wird gerade geladen.</translation>
     </message>
-    <message>
-        <source>%1 packages · %2 installed or recognized.</source>
-        <translation>%1 Pakete · %2 installiert oder erkannt.</translation>
+    <message numerus="yes">
+        <source>%n package(s) · %1 installed or recognized.</source>
+        <translation>
+            <numerusform>%n Paket · %1 installiert oder erkannt.</numerusform>
+            <numerusform>%n Pakete · %1 installiert oder erkannt.</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>%1 languages · %2 installed or recognized.</source>
-        <translation>%1 Sprachen · %2 installiert oder erkannt.</translation>
+    <message numerus="yes">
+        <source>%n language(s) · %1 installed or recognized.</source>
+        <translation>
+            <numerusform>%n Sprache · %1 installiert oder erkannt.</numerusform>
+            <numerusform>%n Sprachen · %1 installiert oder erkannt.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Not confirmed</source>
@@ -9907,10 +10034,10 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>OCR-Warteschlange oder Zwischendateien konnten nicht geprüft werden.</translation>
     </message>
     <message numerus="yes">
-        <source>Resume OCR (%n file(s) open)</source>
+        <source>Resume OCR (%Ln file(s) open)</source>
         <translation>
-            <numerusform>OCR fortsetzen (%n Dateien offen)</numerusform>
-            <numerusform>OCR fortsetzen (%n Dateien offen)</numerusform>
+            <numerusform>OCR fortsetzen (%Ln Datei offen)</numerusform>
+            <numerusform>OCR fortsetzen (%Ln Dateien offen)</numerusform>
         </translation>
     </message>
     <message>
@@ -9930,10 +10057,10 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>Die angezeigten entbehrlichen Zwischendateien löschen?</translation>
     </message>
     <message numerus="yes">
-        <source>%n OCR temporary file(s) removed.</source>
+        <source>%Ln OCR temporary file(s) removed.</source>
         <translation>
-            <numerusform>%n OCR-Zwischendateien entfernt.</numerusform>
-            <numerusform>%n OCR-Zwischendateien entfernt.</numerusform>
+            <numerusform>%Ln OCR-Zwischendatei entfernt.</numerusform>
+            <numerusform>%Ln OCR-Zwischendateien entfernt.</numerusform>
         </translation>
     </message>
 </context>
@@ -10286,10 +10413,13 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <source>Set up or update Tesseract through the confirmed WinGet mapping. System models stay untouched.</source>
         <translation>Tesseract über die bestätigte WinGet-Zuordnung einrichten beziehungsweise aktualisieren. Systemmodelle bleiben unberührt.</translation>
     </message>
-    <message>
-        <source>Complete app model folder: copy %1 languages reachable so far, space required %2 bytes, then add confirmed new models. Switch only after a complete recognition check.</source>
+    <message numerus="yes">
+        <source>Complete app model folder: copy %n language(s) reachable so far, space required %1 bytes, then add confirmed new models. Switch only after a complete recognition check.</source>
         <extracomment>%1 counts the languages; %2 is a size in bytes.</extracomment>
-        <translation>Vollständiger App-Modellordner: %1 bisher erreichbare Sprachen kopieren, Platzbedarf %2 Bytes, anschließend bestätigte neue Modelle ergänzen. Umstellen erst nach vollständiger Erkennungsprüfung.</translation>
+        <translation>
+            <numerusform>Vollständiger App-Modellordner: %n bisher erreichbare Sprache kopieren, Platzbedarf %1 Bytes, anschließend bestätigte neue Modelle ergänzen. Umstellen erst nach vollständiger Erkennungsprüfung.</numerusform>
+            <numerusform>Vollständiger App-Modellordner: %n bisher erreichbare Sprachen kopieren, Platzbedarf %1 Bytes, anschließend bestätigte neue Modelle ergänzen. Umstellen erst nach vollständiger Erkennungsprüfung.</numerusform>
+        </translation>
     </message>
     <message>
         <source>A necessary transfer of the system languages available afterwards is offered separately with its actual space requirement.</source>
@@ -11180,10 +11310,10 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>PDF-Vorschau nicht möglich. Datei eventuell verschlüsselt oder beschädigt.</translation>
     </message>
     <message numerus="yes">
-        <source>of %n</source>
+        <source>of %Ln</source>
         <translation>
-            <numerusform>von %n</numerusform>
-            <numerusform>von %n</numerusform>
+            <numerusform>von %Ln</numerusform>
+            <numerusform>von %Ln</numerusform>
         </translation>
     </message>
     <message>
@@ -11687,9 +11817,12 @@ Für diese Abfrage geliefert: %2</translation>
         <source>Term</source>
         <translation>Begriff</translation>
     </message>
-    <message>
-        <source>Only %1 results ·</source>
-        <translation>Nur %1 Treffer ·</translation>
+    <message numerus="yes">
+        <source>Only %n result(s) ·</source>
+        <translation>
+            <numerusform>Nur %n Treffer ·</numerusform>
+            <numerusform>Nur %n Treffer ·</numerusform>
+        </translation>
     </message>
     <message>
         <source>Enable related terms</source>
@@ -12071,10 +12204,10 @@ Für diese Abfrage geliefert: %2</translation>
         <translation>Kartenfoto: %1</translation>
     </message>
     <message numerus="yes">
-        <source>Map group: %n photo(s)</source>
+        <source>Map group: %Ln photo(s)</source>
         <translation>
-            <numerusform>Kartengruppe: %n Fotos</numerusform>
-            <numerusform>Kartengruppe: %n Fotos</numerusform>
+            <numerusform>Kartengruppe: %Ln Foto</numerusform>
+            <numerusform>Kartengruppe: %Ln Fotos</numerusform>
         </translation>
     </message>
     <message>
@@ -12503,24 +12636,24 @@ Für diese Abfrage geliefert: %2</translation>
         <translation>Den zugehörigen Filter zuerst aktivieren.</translation>
     </message>
     <message numerus="yes">
-        <source>%n result(s) from the recycle bin shown</source>
+        <source>%Ln result(s) from the recycle bin shown</source>
         <translation>
-            <numerusform>%n Treffer aus dem Papierkorb angezeigt</numerusform>
-            <numerusform>%n Treffer aus dem Papierkorb angezeigt</numerusform>
+            <numerusform>%Ln Treffer aus dem Papierkorb angezeigt</numerusform>
+            <numerusform>%Ln Treffer aus dem Papierkorb angezeigt</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n result(s) from the recycle bin hidden</source>
+        <source>%Ln result(s) from the recycle bin hidden</source>
         <translation>
-            <numerusform>%n Treffer aus dem Papierkorb ausgeblendet</numerusform>
-            <numerusform>%n Treffer aus dem Papierkorb ausgeblendet</numerusform>
+            <numerusform>%Ln Treffer aus dem Papierkorb ausgeblendet</numerusform>
+            <numerusform>%Ln Treffer aus dem Papierkorb ausgeblendet</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n photo(s)</source>
+        <source>%Ln photo(s)</source>
         <translation>
-            <numerusform>%n Fotos</numerusform>
-            <numerusform>%n Fotos</numerusform>
+            <numerusform>%Ln Foto</numerusform>
+            <numerusform>%Ln Fotos</numerusform>
         </translation>
     </message>
     <message>
@@ -12656,9 +12789,12 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <source>Reset column widths</source>
         <translation>Spaltenbreiten zurücksetzen</translation>
     </message>
-    <message>
-        <source>%1 entries copied.</source>
-        <translation>%1 Einträge kopiert.</translation>
+    <message numerus="yes">
+        <source>%Ln entries copied.</source>
+        <translation>
+            <numerusform>%Ln Eintrag kopiert.</numerusform>
+            <numerusform>%Ln Einträge kopiert.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Open DNG</source>
@@ -12768,31 +12904,31 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Fehler: %1</translation>
     </message>
     <message numerus="yes">
-        <source>Unreadable text overlaid (%n page(s))</source>
+        <source>Unreadable text overlaid (%Ln page(s))</source>
         <translation>
-            <numerusform>Unlesbaren Text überlagert (%n Seite)</numerusform>
-            <numerusform>Unlesbaren Text überlagert (%n Seiten)</numerusform>
+            <numerusform>Unlesbaren Text überlagert (%Ln Seite)</numerusform>
+            <numerusform>Unlesbaren Text überlagert (%Ln Seiten)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Pages rebuilt (%n page(s))</source>
+        <source>Pages rebuilt (%Ln page(s))</source>
         <translation>
-            <numerusform>Seiten neu aufgebaut (%n Seite)</numerusform>
-            <numerusform>Seiten neu aufgebaut (%n Seiten)</numerusform>
+            <numerusform>Seiten neu aufgebaut (%Ln Seite)</numerusform>
+            <numerusform>Seiten neu aufgebaut (%Ln Seiten)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Text added (%n page(s))</source>
+        <source>Text added (%Ln page(s))</source>
         <translation>
-            <numerusform>Text ergänzt (%n Seite)</numerusform>
-            <numerusform>Text ergänzt (%n Seiten)</numerusform>
+            <numerusform>Text ergänzt (%Ln Seite)</numerusform>
+            <numerusform>Text ergänzt (%Ln Seiten)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Form values taken over (%n page(s))</source>
+        <source>Form values taken over (%Ln page(s))</source>
         <translation>
-            <numerusform>Formularwerte übernommen (%n Seite)</numerusform>
-            <numerusform>Formularwerte übernommen (%n Seiten)</numerusform>
+            <numerusform>Formularwerte übernommen (%Ln Seite)</numerusform>
+            <numerusform>Formularwerte übernommen (%Ln Seiten)</numerusform>
         </translation>
     </message>
     <message>
@@ -12879,15 +13015,28 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <source>OCR results · last run (%1)</source>
         <translation>OCR-Ergebnisse · letzter Lauf (%1)</translation>
     </message>
-    <message>
-        <source>OCR complete: %1 PDFs · %2 processed · %3 skipped · %4 errors. Select a row to check the result in the preview.</source>
-        <extracomment>%1 PDFs, %2 processed, %3 skipped, %4 errors.</extracomment>
-        <translation>OCR abgeschlossen: %1 PDFs · %2 bearbeitet · %3 übersprungen · %4 Fehler. Zeile wählen, um das Ergebnis in der Vorschau zu prüfen.</translation>
+    <message numerus="yes">
+        <source>OCR complete: %Ln PDF(s) · %1 processed · %2 skipped · %3. Select a row to check the result in the preview.</source>
+        <extracomment>%1 processed, %2 skipped, %3 is a text such as &quot;2 errors&quot;.</extracomment>
+        <translation>
+            <numerusform>OCR abgeschlossen: %Ln PDF · %1 bearbeitet · %2 übersprungen · %3. Zeile wählen, um das Ergebnis in der Vorschau zu prüfen.</numerusform>
+            <numerusform>OCR abgeschlossen: %Ln PDFs · %1 bearbeitet · %2 übersprungen · %3. Zeile wählen, um das Ergebnis in der Vorschau zu prüfen.</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>OCR complete: %1 PDFs · %2 processed · %3 skipped. Select a row to check the result in the preview.</source>
-        <extracomment>%1 PDFs, %2 processed, %3 skipped.</extracomment>
-        <translation>OCR abgeschlossen: %1 PDFs · %2 bearbeitet · %3 übersprungen. Zeile wählen, um das Ergebnis in der Vorschau zu prüfen.</translation>
+    <message numerus="yes">
+        <source>%Ln error(s)</source>
+        <translation>
+            <numerusform>%Ln Fehler</numerusform>
+            <numerusform>%Ln Fehler</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>OCR complete: %Ln PDF(s) · %1 processed · %2 skipped. Select a row to check the result in the preview.</source>
+        <extracomment>%1 processed, %2 skipped.</extracomment>
+        <translation>
+            <numerusform>OCR abgeschlossen: %Ln PDF · %1 bearbeitet · %2 übersprungen. Zeile wählen, um das Ergebnis in der Vorschau zu prüfen.</numerusform>
+            <numerusform>OCR abgeschlossen: %Ln PDFs · %1 bearbeitet · %2 übersprungen. Zeile wählen, um das Ergebnis in der Vorschau zu prüfen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>There is no result file for this row.</source>
@@ -13164,9 +13313,12 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <source> with %1 %2</source>
         <translation> mit %1 %2</translation>
     </message>
-    <message>
-        <source> and %1 related terms</source>
-        <translation> und %1 ähnlichen Begriffen</translation>
+    <message numerus="yes">
+        <source> and %n related term(s)</source>
+        <translation>
+            <numerusform> und %n ähnlichem Begriff</numerusform>
+            <numerusform> und %n ähnlichen Begriffen</numerusform>
+        </translation>
     </message>
     <message>
         <source> with </source>
@@ -13486,9 +13638,12 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <source>More terms and meanings …</source>
         <translation>Weitere Begriffe und Bedeutungen …</translation>
     </message>
-    <message>
-        <source> (%1 of %2 languages)</source>
-        <translation> (%1 von %2 Sprachen)</translation>
+    <message numerus="yes">
+        <source> (%1 of %n language(s))</source>
+        <translation>
+            <numerusform> (%1 von %n Sprache)</numerusform>
+            <numerusform> (%1 von %n Sprachen)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Preliminary suggestions: spelling is being set up%1. Until then, nothing is replaced automatically.</source>
@@ -13554,24 +13709,24 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Mit „%1“ selbst nichts gefunden. </translation>
     </message>
     <message numerus="yes">
-        <source>%n file(s) with a different spelling in the filename or content.</source>
+        <source>%Ln file(s) with a different spelling in the filename or content.</source>
         <translation>
-            <numerusform>%n Datei mit abweichender Schreibweise im Namen oder Inhalt.</numerusform>
-            <numerusform>%n Dateien mit abweichender Schreibweise im Namen oder Inhalt.</numerusform>
+            <numerusform>%Ln Datei mit abweichender Schreibweise im Namen oder Inhalt.</numerusform>
+            <numerusform>%Ln Dateien mit abweichender Schreibweise im Namen oder Inhalt.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n file(s) where the word is split or spelled differently.</source>
+        <source>%Ln file(s) where the word is split or spelled differently.</source>
         <translation>
-            <numerusform>%n Datei, in der das Wort getrennt oder anders geschrieben steht.</numerusform>
-            <numerusform>%n Dateien, in denen das Wort getrennt oder anders geschrieben steht.</numerusform>
+            <numerusform>%Ln Datei, in der das Wort getrennt oder anders geschrieben steht.</numerusform>
+            <numerusform>%Ln Dateien, in denen das Wort getrennt oder anders geschrieben steht.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n file(s) with a different spelling in the filename.</source>
+        <source>%Ln file(s) with a different spelling in the filename.</source>
         <translation>
-            <numerusform>%n Datei mit abweichender Schreibweise im Namen.</numerusform>
-            <numerusform>%n Dateien mit abweichender Schreibweise im Namen.</numerusform>
+            <numerusform>%Ln Datei mit abweichender Schreibweise im Namen.</numerusform>
+            <numerusform>%Ln Dateien mit abweichender Schreibweise im Namen.</numerusform>
         </translation>
     </message>
     <message>
@@ -13725,10 +13880,10 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>nicht gesucht</translation>
     </message>
     <message numerus="yes">
-        <source>%n result(s)</source>
+        <source>%Ln result(s)</source>
         <translation>
-            <numerusform>%n Treffer</numerusform>
-            <numerusform>%n Treffer</numerusform>
+            <numerusform>%Ln Treffer</numerusform>
+            <numerusform>%Ln Treffer</numerusform>
         </translation>
     </message>
     <message>
@@ -13740,17 +13895,23 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <source>Applies to loaded results.</source>
         <translation>Gilt für die geladenen Treffer.</translation>
     </message>
-    <message>
-        <source>Availability: %1. %2 loaded entries hidden by active result filters.</source>
-        <translation>Verfügbarkeit: %1. %2 geladene Einträge durch aktive Ergebnisfilter ausgeblendet.</translation>
+    <message numerus="yes">
+        <source>Availability: %1. %Ln loaded entries hidden by active result filters.</source>
+        <translation>
+            <numerusform>Verfügbarkeit: %1. %Ln geladener Eintrag durch aktive Ergebnisfilter ausgeblendet.</numerusform>
+            <numerusform>Verfügbarkeit: %1. %Ln geladene Einträge durch aktive Ergebnisfilter ausgeblendet.</numerusform>
+        </translation>
     </message>
     <message>
         <source>incomplete: memory limit reached, narrow the search</source>
         <translation>unvollständig: Speichergrenze erreicht, Suche eingrenzen</translation>
     </message>
-    <message>
-        <source>incomplete: the NAS returns no more results after %1, narrow the search</source>
-        <translation>unvollständig: die NAS liefert nach %1 Treffern keine weiteren, Suche eingrenzen</translation>
+    <message numerus="yes">
+        <source>incomplete: the NAS returns no more results after %Ln, narrow the search</source>
+        <translation>
+            <numerusform>unvollständig: die NAS liefert nach %Ln Treffer keine weiteren, Suche eingrenzen</numerusform>
+            <numerusform>unvollständig: die NAS liefert nach %Ln Treffern keine weiteren, Suche eingrenzen</numerusform>
+        </translation>
     </message>
     <message>
         <source>Loading more results …</source>
@@ -13829,12 +13990,26 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation> &lt;a href=&quot;all&quot;&gt;Alle laden&lt;/a&gt;</translation>
     </message>
     <message>
-        <source>Result filters apply to %1 of %2 results.</source>
-        <translation>Trefferfilter gelten für %1 von %2 Treffern.</translation>
+        <source>Result filters apply to %1 of %2.</source>
+        <extracomment>%2 is a text such as &quot;5 results&quot;.</extracomment>
+        <translation>Trefferfilter gelten für %1 von %2.</translation>
     </message>
-    <message>
-        <source>%1 of %2 results are sorted.</source>
-        <translation>Sortiert sind %1 von %2 Treffern.</translation>
+    <message numerus="yes">
+        <source>%Ln result(s)</source>
+        <comment>after of</comment>
+        <extracomment>Used in &quot;Result filters apply to 3 of 5 results.&quot; and &quot;3 of 5 results are sorted.&quot;</extracomment>
+        <translation>
+            <numerusform>%Ln Treffer</numerusform>
+            <numerusform>%Ln Treffern</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%Ln of %1 are sorted.</source>
+        <extracomment>%1 is a text such as &quot;5 results&quot;.</extracomment>
+        <translation>
+            <numerusform>Sortiert ist %Ln von %1.</numerusform>
+            <numerusform>Sortiert sind %Ln von %1.</numerusform>
+        </translation>
     </message>
     <message>
         <source>No results match the current result filters. Reset the result filters.</source>
@@ -13852,13 +14027,20 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <source>Loading in progress. See Details for counts by source.</source>
         <translation>Abruf läuft. Quellenspezifische Zahlen stehen unter Details.</translation>
     </message>
-    <message>
-        <source>%v / %m files (%p%)</source>
-        <translation>%v / %m Dateien (%p%)</translation>
+    <message numerus="yes">
+        <source>%v / %n file(s) (%p%)</source>
+        <extracomment>%v is the progress so far; the progress bar fills it in, like %p.</extracomment>
+        <translation>
+            <numerusform>%v / %n Datei (%p%)</numerusform>
+            <numerusform>%v / %n Dateien (%p%)</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>%v files loaded</source>
-        <translation>%v Dateien geladen</translation>
+    <message numerus="yes">
+        <source>%n file(s) loaded</source>
+        <translation>
+            <numerusform>%n Datei geladen</numerusform>
+            <numerusform>%n Dateien geladen</numerusform>
+        </translation>
     </message>
     <message>
         <source>Universal Search: cached files from the original search, excluding folders and Drive.</source>
@@ -13880,9 +14062,12 @@ End of results observed from an empty page; native result count is evaluated ind
         <translation>
 Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausgewertet.</translation>
     </message>
-    <message>
-        <source>%1 results, including %2 hidden by Related terms</source>
-        <translation>%1 Treffer, davon %2 ausgeblendet durch Ähnliche Begriffe</translation>
+    <message numerus="yes">
+        <source>%Ln result(s), including %1 hidden by Related terms</source>
+        <translation>
+            <numerusform>%Ln Treffer, davon %1 ausgeblendet durch Ähnliche Begriffe</numerusform>
+            <numerusform>%Ln Treffer, davon %1 ausgeblendet durch Ähnliche Begriffe</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -14097,16 +14282,16 @@ Lokale Ergebnisfilter
         <translation>Nein</translation>
     </message>
     <message numerus="yes">
-        <source>%n entries. Identical searches with identical filters appear only once in the list. The star remembers a search under Saved.</source>
+        <source>%Ln entries. Identical searches with identical filters appear only once in the list. The star remembers a search under Saved.</source>
         <translation>
-            <numerusform>%n Einträge. Gleiche Suchen mit gleichen Filtern stehen nur einmal in der Liste. Stern merkt eine Suche unter Gespeichert.</numerusform>
-            <numerusform>%n Einträge. Gleiche Suchen mit gleichen Filtern stehen nur einmal in der Liste. Stern merkt eine Suche unter Gespeichert.</numerusform>
+            <numerusform>%Ln Eintrag. Gleiche Suchen mit gleichen Filtern stehen nur einmal in der Liste. Stern merkt eine Suche unter Gespeichert.</numerusform>
+            <numerusform>%Ln Einträge. Gleiche Suchen mit gleichen Filtern stehen nur einmal in der Liste. Stern merkt eine Suche unter Gespeichert.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n saved searches. Long locations are shortened; the full path is in the tooltip.</source>
         <translation>
-            <numerusform>%n gespeicherte Suchen. Lange Speicherorte sind gekürzt; der volle Pfad steht im Tooltip.</numerusform>
+            <numerusform>%n gespeicherte Suche. Lange Speicherorte sind gekürzt; der volle Pfad steht im Tooltip.</numerusform>
             <numerusform>%n gespeicherte Suchen. Lange Speicherorte sind gekürzt; der volle Pfad steht im Tooltip.</numerusform>
         </translation>
     </message>
@@ -14631,10 +14816,10 @@ Lokale Ergebnisfilter
         <translation>Bereit</translation>
     </message>
     <message numerus="yes">
-        <source>%n photo(s) in the index, %1</source>
+        <source>%Ln photo(s) in the index, %1</source>
         <translation>
-            <numerusform>%n Foto im Verzeichnis, %1</numerusform>
-            <numerusform>%n Fotos im Verzeichnis, %1</numerusform>
+            <numerusform>%Ln Foto im Verzeichnis, %1</numerusform>
+            <numerusform>%Ln Fotos im Verzeichnis, %1</numerusform>
         </translation>
     </message>
     <message>
@@ -15954,7 +16139,7 @@ Lokale Ergebnisfilter
     <message numerus="yes">
         <source>%n searched</source>
         <translation>
-            <numerusform>%n werden gesucht</numerusform>
+            <numerusform>%n wird gesucht</numerusform>
             <numerusform>%n werden gesucht</numerusform>
         </translation>
     </message>
@@ -17193,12 +17378,31 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>%1 aktiv · %2 fehlgeschlagen</translation>
     </message>
     <message>
-        <source>%1 running, %2 waiting</source>
-        <translation>%1 läuft, %2 wartet</translation>
+        <source>%1, %2</source>
+        <comment>running and waiting transfers</comment>
+        <extracomment>%1 is a text such as &quot;2 running&quot;, %2 a text such as &quot;3 waiting&quot;.</extracomment>
+        <translation>%1, %2</translation>
     </message>
-    <message>
-        <source>%1 transfers failed.</source>
-        <translation>%1 Übertragungen fehlgeschlagen.</translation>
+    <message numerus="yes">
+        <source>%Ln running</source>
+        <translation>
+            <numerusform>%Ln läuft</numerusform>
+            <numerusform>%Ln laufen</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%Ln waiting</source>
+        <translation>
+            <numerusform>%Ln wartet</numerusform>
+            <numerusform>%Ln warten</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%Ln transfer(s) failed.</source>
+        <translation>
+            <numerusform>%Ln Übertragung fehlgeschlagen.</numerusform>
+            <numerusform>%Ln Übertragungen fehlgeschlagen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -17270,6 +17474,10 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message>
         <source>Timeout of the DSM request (timeout: %1 seconds).</source>
         <translation>Zeitüberschreitung bei der DSM-Abfrage (Timeout: %1 Sekunden).</translation>
+    </message>
+    <message>
+        <source>Timeout of the DSM request (timeout: 1 second).</source>
+        <translation>Zeitüberschreitung bei der DSM-Abfrage (Timeout: 1 Sekunde).</translation>
     </message>
     <message>
         <source>The TLS certificate or the secure DSM connection is invalid.</source>
@@ -18112,12 +18320,24 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <source>Delete access</source>
         <translation>Zugriff löschen</translation>
     </message>
+    <message>
+        <source>%1, %2</source>
+        <comment>remembered search words</comment>
+        <extracomment>%1 is a text such as &quot;3 search words&quot;, %2 a text such as &quot;2 of them own words&quot;.</extracomment>
+        <translation>%1, %2</translation>
+    </message>
     <message numerus="yes">
-        <source>%1 search words, %n of them own word(s)</source>
-        <extracomment>%1 counts the remembered search words, %n the user&apos;s own words among them.</extracomment>
+        <source>%n search word(s)</source>
         <translation>
-            <numerusform>%1 Suchwörter, davon %n eigenes Wort</numerusform>
-            <numerusform>%1 Suchwörter, davon %n eigene Wörter</numerusform>
+            <numerusform>%n Suchwort</numerusform>
+            <numerusform>%n Suchwörter</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them own word(s)</source>
+        <translation>
+            <numerusform>davon %n eigenes Wort</numerusform>
+            <numerusform>davon %n eigene Wörter</numerusform>
         </translation>
     </message>
     <message>
@@ -18180,11 +18400,11 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>Öffnen</translation>
     </message>
     <message numerus="yes">
-        <source>%1 of %2 used (%n file(s))</source>
+        <source>%1 of %2 used (%Ln file(s))</source>
         <extracomment>%1 is the space used, %2 the maximum; %n counts the files.</extracomment>
         <translation>
-            <numerusform>%1 von %2 belegt (%n Datei)</numerusform>
-            <numerusform>%1 von %2 belegt (%n Dateien)</numerusform>
+            <numerusform>%1 von %2 belegt (%Ln Datei)</numerusform>
+            <numerusform>%1 von %2 belegt (%Ln Dateien)</numerusform>
         </translation>
     </message>
     <message>
@@ -18198,7 +18418,7 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message numerus="yes">
         <source>Not used for %n day(s)</source>
         <translation>
-            <numerusform>Nicht genutzt seit %n Tagen</numerusform>
+            <numerusform>Nicht genutzt seit %n Tag</numerusform>
             <numerusform>Nicht genutzt seit %n Tagen</numerusform>
         </translation>
     </message>
@@ -18238,10 +18458,10 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>Alle Dateien im Zwischenspeicher und den Speicher der Office-Vorschau löschen?</translation>
     </message>
     <message numerus="yes">
-        <source>%n file(s) open and not deleted.</source>
+        <source>%Ln file(s) open and not deleted.</source>
         <translation>
-            <numerusform>%n Datei ist geöffnet und wurde nicht gelöscht.</numerusform>
-            <numerusform>%n Dateien sind geöffnet und wurden nicht gelöscht.</numerusform>
+            <numerusform>%Ln Datei ist geöffnet und wurde nicht gelöscht.</numerusform>
+            <numerusform>%Ln Dateien sind geöffnet und wurden nicht gelöscht.</numerusform>
         </translation>
     </message>
 </context>
@@ -18669,28 +18889,42 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message numerus="yes">
         <source>%n account(s)</source>
         <translation>
-            <numerusform>%n Konten</numerusform>
+            <numerusform>%n Konto</numerusform>
             <numerusform>%n Konten</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n assignment(s)</source>
         <translation>
-            <numerusform>%n Zuordnungen</numerusform>
+            <numerusform>%n Zuordnung</numerusform>
             <numerusform>%n Zuordnungen</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n program(s) present</source>
         <translation>
-            <numerusform>%n Programme vorhanden</numerusform>
+            <numerusform>%n Programm vorhanden</numerusform>
             <numerusform>%n Programme vorhanden</numerusform>
         </translation>
     </message>
     <message>
-        <source>Checked: %1 NAS reachable, %2 sessions confirmed, %3 paths reachable.</source>
-        <extracomment>%1 counts reachable NAS, %2 confirmed sessions, %3 reachable paths.</extracomment>
-        <translation>Geprüft: %1 NAS erreichbar, %2 Sitzungen bestätigt, %3 Pfade erreichbar.</translation>
+        <source>Checked: %1 NAS reachable, %2, %3.</source>
+        <extracomment>%1 counts reachable NAS, %2 is a text such as &quot;2 sessions confirmed&quot;, %3 such as &quot;3 paths reachable&quot;.</extracomment>
+        <translation>Geprüft: %1 NAS erreichbar, %2, %3.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n session(s) confirmed</source>
+        <translation>
+            <numerusform>%n Sitzung bestätigt</numerusform>
+            <numerusform>%n Sitzungen bestätigt</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n path(s) reachable</source>
+        <translation>
+            <numerusform>%n Pfad erreichbar</numerusform>
+            <numerusform>%n Pfade erreichbar</numerusform>
+        </translation>
     </message>
     <message>
         <source>Checking the setup …</source>
@@ -18773,7 +19007,7 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
     <message numerus="yes">
         <source>and %n more</source>
         <translation>
-            <numerusform>und %n weitere</numerusform>
+            <numerusform>und %n weiteres</numerusform>
             <numerusform>und %n weitere</numerusform>
         </translation>
     </message>
@@ -20054,10 +20288,13 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <source>The stock could not be checked. Check the diagnostics log.</source>
         <translation>Bestand konnte nicht geprüft werden. Diagnoseprotokoll prüfen.</translation>
     </message>
-    <message>
-        <source>Saved PDF checks: %1 files, %2</source>
+    <message numerus="yes">
+        <source>Saved PDF checks: %Ln file(s), %1</source>
         <extracomment>%1 counts the saved PDF checks, %2 is their size in MB.</extracomment>
-        <translation>Gespeicherte PDF-Prüfungen: %1 Dateien, %2</translation>
+        <translation>
+            <numerusform>Gespeicherte PDF-Prüfungen: %Ln Datei, %1</numerusform>
+            <numerusform>Gespeicherte PDF-Prüfungen: %Ln Dateien, %1</numerusform>
+        </translation>
     </message>
     <message>
         <source>Determine again</source>
@@ -20278,6 +20515,10 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <translation>Wirkt · Anfrage alle %1 Minuten, solange die App in den letzten 30 Minuten benutzt wurde</translation>
     </message>
     <message>
+        <source>Active · request every minute while the app was used in the last 30 minutes</source>
+        <translation>Wirkt · Anfrage jede Minute, solange die App in den letzten 30 Minuten benutzt wurde</translation>
+    </message>
+    <message>
         <source>Being checked</source>
         <translation>Wird geprüft</translation>
     </message>
@@ -20316,10 +20557,10 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
 <context>
     <name>AvailabilityTexts</name>
     <message numerus="yes">
-        <source>%n hit(s) changed their status and stay visible until the next search. Click to apply the filter again.</source>
+        <source>%Ln hit(s) changed their status and stay visible until the next search. Click to apply the filter again.</source>
         <translation>
-            <numerusform>%n Treffer haben ihren Status geändert und bleiben bis zur nächsten Suche sichtbar. Klicken, um den Filter neu anzuwenden.</numerusform>
-            <numerusform>%n Treffer haben ihren Status geändert und bleiben bis zur nächsten Suche sichtbar. Klicken, um den Filter neu anzuwenden.</numerusform>
+            <numerusform>%Ln Treffer hat seinen Status geändert und bleibt bis zur nächsten Suche sichtbar. Klicken, um den Filter neu anzuwenden.</numerusform>
+            <numerusform>%Ln Treffer haben ihren Status geändert und bleiben bis zur nächsten Suche sichtbar. Klicken, um den Filter neu anzuwenden.</numerusform>
         </translation>
     </message>
 </context>
@@ -20511,18 +20752,18 @@ Installiert am %3</translation>
 <context>
     <name>OpenConfirmationTexts</name>
     <message numerus="yes">
-        <source>%n selected file(s)</source>
+        <source>%Ln selected file(s)</source>
         <translation>
-            <numerusform>%n gewählte Datei</numerusform>
-            <numerusform>%n gewählte Dateien</numerusform>
+            <numerusform>%Ln gewählte Datei</numerusform>
+            <numerusform>%Ln gewählte Dateien</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%1 known, %n size(s) unknown</source>
+        <source>%1 known, %Ln size(s) unknown</source>
         <extracomment>%1 known size; %n number of files of unknown size.</extracomment>
         <translation>
-            <numerusform>%1 bekannt, %n Größen unbekannt</numerusform>
-            <numerusform>%1 bekannt, %n Größen unbekannt</numerusform>
+            <numerusform>%1 bekannt, %Ln Größe unbekannt</numerusform>
+            <numerusform>%1 bekannt, %Ln Größen unbekannt</numerusform>
         </translation>
     </message>
     <message>
@@ -20973,10 +21214,12 @@ Installiert am %3</translation>
         <source>Photos without place ›</source>
         <translation>Fotos ohne Ort ›</translation>
     </message>
-    <message>
-        <source>%1 photos without place ›</source>
-        <extracomment>%1 number of photos without place.</extracomment>
-        <translation>%1 Fotos ohne Ort ›</translation>
+    <message numerus="yes">
+        <source>%Ln photo(s) without place ›</source>
+        <translation>
+            <numerusform>%Ln Foto ohne Ort ›</numerusform>
+            <numerusform>%Ln Fotos ohne Ort ›</numerusform>
+        </translation>
     </message>
     <message>
         <source>%1 · place guessed</source>

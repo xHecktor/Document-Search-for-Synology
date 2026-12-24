@@ -612,7 +612,7 @@ def load_photo_accounts(dialog):
                 return
             count, stamp = result
             #: %n counts the photos, %1 is the time of the index.
-            note.set_state('ready', SettingsLanguageTexts.tr("Ready"), SettingsLanguageTexts.tr("%n photo(s) in the index, %1", '', count).replace('%1', inventory_stamp(stamp)))
+            note.set_state('ready', SettingsLanguageTexts.tr("Ready"), SettingsLanguageTexts.tr("%Ln photo(s) in the index, %1", '', count).replace('%1', inventory_stamp(stamp)))
 
         submit(dialog, 'photos_index_status', inventory, present)
 

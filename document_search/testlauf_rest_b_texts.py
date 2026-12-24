@@ -572,6 +572,7 @@ def _map_and_close_states(capture, own, capture_values):
                 for index, sample in enumerate(samples.get(key, (3,)), 1):
                     value = value.replace(f"%{index}", str(sample))
                 texts[f"map.{key}"] = normalized(value)
+            texts["map.without_location_count"] = normalized(photo_map.without_location_text(3))
             capture_values("map_texts", texts)
             # Without WebView2 (every system but Windows): a notice instead of the map.
             with _swap(photo_map, "embedded_map_available", lambda: False):

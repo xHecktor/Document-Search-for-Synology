@@ -226,8 +226,8 @@ class AuditPreview(QWidget):
         self.path=result.path;self.sequence+=1;token=self.sequence
         self.clear();self.trial_text.clear()
         self.heading.setText(Path(result.path).name)
-        #: German keeps "Seiten" for every count; %1 is the protection of the file.
-        self.heading.setToolTip(AuditPreviewTexts.tr("%n page(s) · %1", "", result.pages).replace('%1', protection_label(result)))
+        #: %1 is the protection of the file.
+        self.heading.setToolTip(AuditPreviewTexts.tr("%Ln page(s) · %1", "", result.pages).replace('%1', protection_label(result)))
         if result.status=='uncheckable':
             from ..pdf_audit.labels import reason_text
             self.preview.show_message(reason_text(result.reason));return

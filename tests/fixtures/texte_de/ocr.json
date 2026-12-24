@@ -3,7 +3,7 @@
     "root.title": "OCR-Auftrag bestätigen",
     "root/ButtonRow/Button~15592219114967492922.text": "Abbrechen",
     "root/ButtonRow/Button~4700691435343889542.text": "OCR starten",
-    "root/ScrollPane/kitScrollViewport/kitScrollBody/Section/QWidget~1318440141261379097/Hint.text": "3 PDFs: scan-a.pdf, scan-b.pdf, text.pdf\nEngine: ABBYY\nSprachen: Legt die Hot-Folder-Aufgabe fest\nTextebene: [mode]\nAusgabe: Original ersetzen\n\nDas Original bleibt nach bestätigtem Austausch im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.\nBildkompression dieser ABBYY-Aufgabe nicht erkannt; die Seitenbilder können verlustbehaftet neu komprimiert werden.\nSignierte Dateien: Die Signatur wird ungültig.\n6 ABBYY-Seiten, verbleibende Reserve: 174 Seiten. Läufe außerhalb der App zählen nicht mit.\n\nDer NAS-Index aktualisiert sich später.\n\n1 PDFs: scan-a.pdf\nEngine: ABBYY\nSprachen: Legt die Hot-Folder-Aufgabe fest\nTextebene: [mode]\nAusgabe: Original ersetzen\n\nDas Original bleibt nach bestätigtem Austausch im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.\nABBYY komprimiert die Seitenbilder dieser Aufgabe verlustbehaftet neu.\nSignierte Dateien: Die Signatur wird ungültig.\n3 ABBYY-Seiten, verbleibende Reserve: 4497 Seiten. Läufe außerhalb der App zählen nicht mit.\n\nDer NAS-Index aktualisiert sich später.",
+    "root/ScrollPane/kitScrollViewport/kitScrollBody/Section/QWidget~11187261092328007716/Hint.text": "3 PDFs: scan-a.pdf, scan-b.pdf, text.pdf\nEngine: ABBYY\nSprachen: Legt die Hot-Folder-Aufgabe fest\nTextebene: [mode]\nAusgabe: Original ersetzen\n\nDas Original bleibt nach bestätigtem Austausch im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.\nBildkompression dieser ABBYY-Aufgabe nicht erkannt; die Seitenbilder können verlustbehaftet neu komprimiert werden.\nSignierte Dateien: Die Signatur wird ungültig.\n6 ABBYY-Seiten, verbleibende Reserve: 174 Seiten. Läufe außerhalb der App zählen nicht mit.\n\nDer NAS-Index aktualisiert sich später.\n\n1 PDF: scan-a.pdf\nEngine: ABBYY\nSprachen: Legt die Hot-Folder-Aufgabe fest\nTextebene: [mode]\nAusgabe: Original ersetzen\n\nDas Original bleibt nach bestätigtem Austausch im Papierkorb oder als .bak-Sicherung neben der Datei erhalten.\nABBYY komprimiert die Seitenbilder dieser Aufgabe verlustbehaftet neu.\nSignierte Dateien: Die Signatur wird ungültig.\n3 ABBYY-Seiten, verbleibende Reserve: 4.497 Seiten. Läufe außerhalb der App zählen nicht mit.\n\nDer NAS-Index aktualisiert sich später.",
     "root/ScrollPane/kitScrollViewport/kitScrollBody/Section/QWidget~2126179509491303326/QLabel.text": "OCR-Auftrag bestätigen"
   },
   "decision_confirmation": {
@@ -605,7 +605,7 @@
     "models.paddle[korean].1.title": "Sprachmodelle installieren",
     "models.paddle[latin].1.text": "Paket Afrikaans, Aserbaidschanisch, Bosnisch, Katalanisch, Tschechisch entfernen? Die Grundbausteine und PaddleOCR bleiben erhalten.",
     "models.paddle[latin].1.title": "Paket entfernen",
-    "recovery.cleaned": "1 OCR-Zwischendateien entfernt.",
+    "recovery.cleaned": "1 OCR-Zwischendatei entfernt.",
     "recovery.confirm.1.text": "Offene Dateien aus der OCR-Warteschlange entfernen?",
     "recovery.confirm.1.title": "OCR-Warteschlange verwerfen?",
     "recovery.confirm.2.text": "Die angezeigten entbehrlichen Zwischendateien löschen?",

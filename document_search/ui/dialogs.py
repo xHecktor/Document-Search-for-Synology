@@ -408,8 +408,10 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         runtime=getattr(self.parentWidget(),'_runtime',None);store=runtime.related if runtime else None
         count=sum(bool(entry.get('added') or entry.get('excluded')) for entry in store.entries.values()) if store else 0
         own=len(store.own_words) if store else 0
-        #: %1 counts the remembered search words, %n the user's own words among them.
-        self.remembered_count.setText(DialogTexts.tr("%1 search words, %n of them own word(s)",'',own).replace('%1',str(count)))
+        #: %1 is a text such as "3 search words", %2 a text such as "2 of them own words".
+        self.remembered_count.setText(DialogTexts.tr("%1, %2", "remembered search words")
+                                      .replace('%2',DialogTexts.tr("%n of them own word(s)",'',own))
+                                      .replace('%1',DialogTexts.tr("%n search word(s)",'',count)))
         set_enabled(self.remembered_reset,True)
     def reset_remembered_terms(self):
         runtime=getattr(self.parentWidget(),'_runtime',None)
