@@ -294,6 +294,8 @@ class AuditScan:
         set_enabled(self.controls.cancel, False, no_job_reason())
         self.controls.cancel.hide()
         self.controls.show_details()
+        # "Check now" of the exchange is locked while a worker runs.
+        self.controls.dialog_parent.exchange.refresh()
         if isinstance(worker, AuditThread) and (not isinstance(worker, FileAuditThread)) and self.controls.model.rows:
             self.controls.present_results()
         measurement=self.controls.dialog_parent.__dict__.get('_open_measurement')

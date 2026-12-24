@@ -77,6 +77,7 @@ class PdfAuditDialog(WorkspaceDialog):
         self._build_complete=False;self._advancing=False
         self._build_scheduled = False
         self._shown_once = False
+        self._presenting = False
         self.setProperty('synchronousLayouts', True)
         self.cache_path,self.settings=cache_path,settings
         self.config=config or getattr(parent,'config',Config())
@@ -173,6 +174,8 @@ class PdfAuditDialog(WorkspaceDialog):
     def showEvent(self, event):
         self.finish_build()
         self.setUpdatesEnabled(False)
+        # Heights are fitted once, just before the first picture, not for every size on the way there.
+        self._presenting = True
         super().showEvent(event)
         reopening = self._shown_once
         self._shown_once = True
@@ -180,6 +183,7 @@ class PdfAuditDialog(WorkspaceDialog):
             self._results_presented = False
 
         def show_frame():
+            self._presenting = False
             self.layout().activate()
             self.fit_steps()
             self.setUpdatesEnabled(True)
@@ -222,7 +226,7 @@ class PdfAuditDialog(WorkspaceDialog):
     def resizeEvent(self,event):
         super().resizeEvent(event)
         if self.__dict__.get('_build_complete'):
-            self.fit_steps()
+            self.fit_visible_steps()
 
     @Slot(int)
     def change_ocr_route(self, index):
@@ -264,6 +268,12 @@ class PdfAuditDialog(WorkspaceDialog):
             height += bar.sizeHint().height()
         self.mark_scroller.setFixedHeight(height)
         if self._build_complete:
+            self.fit_steps()
+
+    @Slot()
+    def fit_visible_steps(self):
+        """Fitting lays out every section; a hidden dialog is fitted when it is shown."""
+        if self.isVisible() and not self._presenting:
             self.fit_steps()
 
     def fit_steps(self):
@@ -320,7 +330,7 @@ class PdfAuditDialog(WorkspaceDialog):
     def eventFilter(self,watched,event):
         if (self.__dict__.get('_build_complete') and watched is self.workspace_scroll.viewport()
                 and event.type() == QEvent.Type.Resize):
-            self.fit_steps()
+            self.fit_visible_steps()
         if watched is getattr(self,'result_height_handle',None):
             if event.type()==QEvent.Type.MouseButtonDblClick:
                 self._height_drag=None;self.height_scroll_timer.stop();self.result_height_wish=None;self.settings.remove('audit/result-height');self.fit_steps();return True

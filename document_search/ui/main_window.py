@@ -503,7 +503,7 @@ class MainWindow(QMainWindow):
         super().paintEvent(event)
         if record_first_paint(self):
             self.search_flow_part.related.schedule_sources()
-            QTimer.singleShot(11000, self, self.prepare_pdf_audit)
+            QTimer.singleShot(11000, self, self.prepare_pdf_audit_in_idle)
             from .share_autostart import schedule;schedule(self, demo=self._runtime.demo)  # Runde nach 0460g (5c)
         updates,tools=getattr(self,'_startup_checks',(False,False))
         if updates or tools:

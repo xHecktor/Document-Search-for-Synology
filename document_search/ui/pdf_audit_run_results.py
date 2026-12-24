@@ -91,8 +91,17 @@ def check_caption(count):
 
 
 class RunResults:
-    def __init__(self, dialog):
+    def __init__(self, dialog, *, deferred=False):
         self.dialog = dialog
+        self._steps = self._build(dialog)
+        if not deferred:
+            for _ in self._steps:
+                pass
+
+    def build_steps(self):
+        return self._steps
+
+    def _build(self, dialog):
         self.pending = None
         self.rows = ()
         self.show_original = False
@@ -100,21 +109,27 @@ class RunResults:
         self.banner = Banner(READY, '', closable=True)
         self.banner.hide()
         self.banner.closed.connect(dialog.fit_steps)
+        yield
         self.tabs = TabStrip()
+        yield
         self.table = TableWidget(0, 3, fill=0, key='pdf-audit-ocr-results')
         self.table.setHorizontalHeaderLabels((RunResultTexts.tr("Result file"), RunResultTexts.tr("Result"), RunResultTexts.tr("Filing")))
         self.table.setSelectionBehavior(self.table.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(self.table.SelectionMode.SingleSelection)
         self.table.setEditTriggers(self.table.EditTrigger.NoEditTriggers)
+        yield
         self.folder = Button(RunResultTexts.tr("Show in folder"))
         self.open = Button(RunResultTexts.tr("Open"))
         self.original = Button(RunResultTexts.tr("Show original"))
         self.folder.clicked.connect(lambda: self.open_file(folder=True))
         self.open.clicked.connect(self.open_file)
         self.original.clicked.connect(self.toggle_original)
+        yield
         self.tabs.add(check_caption(0), dialog.table,
                       (dialog.mark_selected, dialog.unmark, dialog.mark_all))
+        yield
         self.tabs.add(RunResultTexts.tr("OCR results"), self.table, (self.folder, self.open, self.original))
+        yield
         self.tabs.setTabEnabled(1, False)
         self.tabs.currentChanged.connect(self.page_changed)
         self.table.itemSelectionChanged.connect(self.select_row)

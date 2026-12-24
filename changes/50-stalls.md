@@ -1,1 +1,1 @@
-- Remove noticeable pauses of the interface (task 50). Appearance and behaviour are unchanged.
+- The "PDF check" window is prepared without noticeable pauses: open jobs, folder names and modules are read in the background, and the sections are laid out in small steps (task 50).

@@ -104,6 +104,23 @@ class ReturnRow:
     abbyy:bool=False
 
 
+def open_jobs(path):
+    """Open jobs without creating anything: no file means no jobs. Reads the drive, so call it on a worker."""
+    path=Path(path)
+    if not path.is_file():return ()
+    db=sqlite3.connect(path,timeout=10)
+    try:
+        tables={row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        return read_jobs(db,inspected='inspections' in tables) if 'exports' in tables else ()
+    finally:db.close()
+
+
+def read_jobs(db,*,inspected=True):
+    ready,join=('i.ready,i.checked',' LEFT JOIN inspections i ON i.job=e.id') if inspected else ('0,NULL','')
+    rows=db.execute(f'SELECT e.id,e.created,e.root,{ready} FROM exports e{join} WHERE completed=0 ORDER BY e.created DESC LIMIT 1000')
+    return tuple(dict(id=row[0],created=row[1],root=row[2],ready=row[3] or 0,checked=row[4] or '') for row in rows)
+
+
 class ExchangeStore:
     def __init__(self,path):
         self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
@@ -115,8 +132,7 @@ class ExchangeStore:
         self.db.execute('CREATE TABLE IF NOT EXISTS inspections (job TEXT PRIMARY KEY,checked TEXT NOT NULL,ready INTEGER NOT NULL)')
     def close(self):self.db.close()
     def jobs(self):
-        return tuple(dict(id=row[0],created=row[1],root=row[2],ready=row[3] or 0,checked=row[4] or '') for row in
-            self.db.execute('SELECT e.id,e.created,e.root,i.ready,i.checked FROM exports e LEFT JOIN inspections i ON i.job=e.id WHERE completed=0 ORDER BY e.created DESC LIMIT 1000'))
+        return read_jobs(self.db)
     def job(self,identifier):
         row=self.db.execute('SELECT root,payload FROM exports WHERE id=? AND completed=0',(identifier,)).fetchone()
         if row is None:raise ConfigurationError(OcrExchangeTexts.tr("This external job is no longer open."))

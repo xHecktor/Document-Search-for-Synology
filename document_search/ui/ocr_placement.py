@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFileDi
 from .theme import set_margins
 from .settings_storage_accounts import HeightForWidthFloor
 from .kit import Form, ExampleBox as ExamplePath
-from ..ocr.placement import FIELDS,modes,target_path
+from ..ocr.placement import FIELDS,modes,names_in,target_path
 from ..errors import ConfigurationError
 
 class PlacementTexts(QObject):
@@ -16,7 +16,7 @@ class PlacementTexts(QObject):
 class PlacementForm(QWidget):
  changed=Signal()
  def __init__(self,config,parent=None,*,job=False,deferred=False):
-  super().__init__(parent);self.defaults=config;self.source=Path(PlacementTexts.tr("Invoice", "example file name")+'.pdf');self.roots=();self.job=job;self.syncing=False
+  super().__init__(parent);self.defaults=config;self.source=Path(PlacementTexts.tr("Invoice", "example file name")+'.pdf');self.roots=();self.job=job;self.syncing=False;self.names={};self.reading=set();self.wanted_folder=None
   layout=QVBoxLayout(self);set_margins(layout,'flat');self.choices=RadioGroup(modes(),details_follow=True);layout.addWidget(self.choices);self.group=self.choices.group;self.buttons=self.choices.buttons;self.forms={};self.suffixes=[]
   self._steps=self._build()
   if not deferred:
@@ -62,14 +62,39 @@ class PlacementForm(QWidget):
  def edited(self,*args):
   mode=self.values()['ocr_placement']
   for value,host in self.forms.items():host.setVisible(value==mode)
-  try:
-   target=target_path(self.source,self.config(),roots=self.roots)
-   example=str(self.source)+' → '+str(target)+(' '+PlacementTexts.tr("(original replaced)") if mode=='replace' else '')
-   self.example.set_text(example);self.example.setToolTip(example);self.error.clear()
-  except (ConfigurationError,OSError) as error:self.error.setText(str(error))
+  target=self.show_target()
+  if target is not None and mode!='replace' and target.parent.is_absolute():self.read_names(target.parent)
   if self.job:
    changed=any(getattr(self.defaults,key)!=value for key,value in self.values().items());self.standard.setText(PlacementTexts.tr("Changed for this job") if changed else PlacementTexts.tr("Default from the settings"));self.reset.setEnabled(changed)
   self.changed.emit()
+ def show_target(self):
+  """Show the example with the names known so far; never reads the drive in the interface thread."""
+  replacing=self.values()['ocr_placement']=='replace'
+  try:
+   target=target_path(self.source,self.config(),roots=self.roots,collision=False);folder=target.parent
+   if not replacing and self.names.get(folder):target=target_path(self.source,self.config(),roots=self.roots,existing=self.names[folder])
+  except (ConfigurationError,OSError) as error:self.error.setText(str(error));return None
+  example=str(self.source)+' → '+str(target)+(' '+PlacementTexts.tr("(original replaced)") if replacing else '')
+  self.example.set_text(example);self.example.setToolTip(example);self.error.clear()
+  return target
+ def read_names(self,folder):
+  """A folder on the NAS can answer late; the example follows when its names are known."""
+  self.wanted_folder=folder
+  if folder in self.reading:return
+  self.reading.add(folder)
+  def read(cancelled):
+   try:return names_in(folder)
+   except OSError as error:return error
+  def ready(names):
+   self.reading.discard(folder)
+   if isinstance(names,OSError):
+    if self.wanted_folder==folder:self.error.setText(str(names));self.changed.emit()
+    return
+   if self.names.get(folder,frozenset())!=names:
+    self.names={folder:names}
+    if self.wanted_folder==folder:self.show_target()
+  from .deferred import submit
+  submit(self,'placement_names',read,ready,lambda text:self.reading.discard(folder))
  def set_source(self,path,roots=()):self.source=Path(path);self.roots=tuple(roots);self.edited()
  def choose(self):
   folder=QFileDialog.getExistingDirectory(self,PlacementTexts.tr("Destination folder"),self.folder.text())

@@ -110,7 +110,7 @@ def measure():
             layout_settings=layout)))
         window = created[0]
         # The first paint schedules the preparation of "PDF check"; here it is a step of its own.
-        prepare, window.prepare_pdf_audit = window.prepare_pdf_audit, lambda: None
+        prepare, window.prepare_pdf_audit_in_idle = window.prepare_pdf_audit_in_idle, lambda: None
         results["start"] = loop.run(window.show, at_least_s=2)
         results["pdf_prepare"] = loop.run(prepare)
         results["pdf_open"] = loop.run(window.open_pdf_audit)

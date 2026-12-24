@@ -78,6 +78,11 @@ class ToolsController(QObject):
         if self.dialogs.settings_dialog:
             self.dialogs.settings_dialog.ocr_status.setText(ToolsTexts.tr("Checking OCR programs and language models …"))
 
+    def prepare_pdf_audit_in_idle(self):
+        """Prepare the window without a click: import its modules on a worker first, then build in small steps."""
+        from .search_preload import AUDIT_MODULES, preload_modules
+        preload_modules(self.tasks, 'audit_preload', AUDIT_MODULES, self.prepare_pdf_audit)
+
     def prepare_pdf_audit(self, *, layout_settings=None):
         from ..pdf_audit_dialog import PdfAuditDialog
 
