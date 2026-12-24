@@ -7,24 +7,25 @@ from types import SimpleNamespace
 from document_search.i18n import using_region
 
 PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0530-laden-speicher.json'
+ENGLISH_PLAN = PLAN.with_name('0530-laden-speicher-en.json')
 # The plan expects German settings texts and German numeric grouping.
 GERMAN_CASES = ('ladeschritt_einstellung', 'speicher_einstellung')
 
 
 @contextmanager
-def in_plan_language(step):
+def in_plan_language(step, language='de'):
     from PySide6.QtWidgets import QApplication
 
     from document_search import i18n
 
     german = step['fall'] in GERMAN_CASES
     region = using_region('de_DE') if german else nullcontext()
-    with i18n.using_language(QApplication.instance(), 'de' if german else None), region:
+    with i18n.using_language(QApplication.instance(), language if german else None), region:
         yield
 
 
-def plan_0530(action=None):
-    steps = json.loads(PLAN.read_text(encoding='utf-8'))['schritte']
+def plan_0530(action=None, path=PLAN):
+    steps = json.loads(path.read_text(encoding='utf-8'))['schritte']
     return [step for step in steps if action is None or step['aktion'] == action]
 
 
@@ -119,6 +120,22 @@ class PlanTests(unittest.TestCase):
             with self.subTest(number=number, fall=step['fall']), in_plan_language(step):
                 values = load_step(runner, step)
                 self.assertEqual(values['fall'], step['fall'])
+
+    def test_english_plan_differs_only_in_compared_texts(self):
+        from document_search.testlauf import load_plan
+        from document_search.testlauf_laden import load_step
+
+        self.assertEqual(load_plan(ENGLISH_PLAN)['sprache'], 'en')
+        texts = {'zeilen_leistung', 'anzeige', 'anzeige_danach'}
+        german, english = plan_0530(), plan_0530(path=ENGLISH_PLAN)
+        self.assertEqual([{key: value for key, value in step.items() if key not in texts} for step in english],
+                         [{key: value for key, value in step.items() if key not in texts} for step in german])
+        runner = self.runner()
+        for number, step in enumerate(english, 1):
+            if step.get('fall') in GERMAN_CASES:
+                runner.report.step_number = number
+                with self.subTest(number=number), in_plan_language(step, 'en'):
+                    load_step(runner, step)
 
     def test_connection_steps_like_windows(self):
         """Runde L1, Punkte 2 und 3: Schritte 24 und 25 ohne Wecken durch ``shutdown`` (wie unter Windows)."""

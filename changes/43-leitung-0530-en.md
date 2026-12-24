@@ -1,0 +1,1 @@
+- Translate "Last error" in the result of a batch job; it was always German before. Testlauf plan `0530-laden-speicher-en.json`: plan 0530 with the English interface (task 43).
