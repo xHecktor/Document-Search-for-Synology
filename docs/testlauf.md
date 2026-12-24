@@ -2375,296 +2375,292 @@ shortened texts, and at all scalings `sprachneustart` (the
 restored window does not fit into the available height and moves up). At 100 %
 all window steps pass.
 
-## Startbild und Startmessung (Plan 0500c, Auftrag 42 Q-c)
+## Splash screen and start measurement (plan 0500c)
 
-Das Startbild ist ein eigener Prozess (`main.py --startbild -`) mit
-`kit.StartScreen`. Es liest Textzeilen von seiner Standardeingabe (Protokoll in
-`document_search/startbild.py`) und endet bei „fertig“, wenn der Kanal schließt
-oder der Prozess aus der letzten Zeile `pid` nicht mehr läuft. Der Testlauf
-startet selbst kein Startbild; die Aktion `startbild` startet es gezielt, hält
-eine eigene Seite des Kanals offen und fragt darüber den Zustand ab
-(`zustand`, `bild`). Außer bei `haenger` läuft dazu ein echter
-`main.py --startmessung` mit leerem Einstellungsordner in einem Temp-Ordner
-(keine Anfrage an die NAS, keine Spur in den eigenen Einstellungen). Mit
-`--startmessung` endet `main.py` direkt nach `window.show()` und meldet
-`fertig_um`, die Dauer je Schritt und `app_ready` als JSON-Zeile.
-Die erste Zeile ist `{"pid": …}` mit der eigenen Prozessnummer (Runde
-Q-c1): Unter Windows startet `python.exe` der virtuellen Umgebung das echte
-Python als eigenen Prozess; der Testlauf vergleicht und beendet diesen.
-Der Kanal trägt Schlüssel (`schritt laden`, `schritt einstellungen uebernehmen`);
-das Startbild zeigt sie in seiner Oberflächensprache und Texte älterer Sender
-unverändert. Sein Zustand meldet neben den Texten (`schritte`) die Schlüssel
-(`schluessel`, `schluessel_verlauf`). Startbild und Testlauf können in
-verschiedenen Sprachen laufen; verglichen werden deshalb die Schlüssel. Die
-deutschen Schritttexte der Prüfpläne (`schritte`, `schritte_beginnen_mit`)
-übersetzt `testlauf_startbild.step_keys` in Schlüssel.
+The splash screen is its own process (`main.py --startbild -`) with
+`kit.StartScreen`. It reads text lines from its standard input (protocol in
+`document_search/startbild.py`) and ends on `fertig`, when the channel closes
+or when the process from the last `pid` line is no longer running. The test run
+does not start a splash screen itself; the action `startbild` starts it on purpose, keeps
+its own end of the channel open and uses it to query the state
+(`zustand`, `bild`). Except for `haenger`, a real
+`main.py --startmessung` runs alongside with an empty settings folder in a temp folder
+(no request to the NAS, no trace in the user's own settings). With
+`--startmessung`, `main.py` ends directly after `window.show()` and reports
+`fertig_um`, the duration per step and `app_ready` as a JSON line.
+The first line is `{"pid": …}` with its own process number:
+under Windows the `python.exe` of the virtual environment starts the real
+Python as a separate process; the test run compares and ends that one.
+The channel carries keys (`schritt laden`, `schritt einstellungen uebernehmen`);
+the splash screen shows them in its interface language and shows texts from older senders
+unchanged. Besides the texts (`schritte`), its state reports the keys
+(`schluessel`, `schluessel_verlauf`). Splash screen and test run can run in
+different languages; therefore the keys are compared. The
+German step texts of the test plans (`schritte`, `schritte_beginnen_mit`)
+are translated into keys by `testlauf_startbild.step_keys`.
 
-- `startbild`, `fall: ablauf`: Schritte aus `main.py` wie vom Bootstrap
-  (Kanal per Umgebungsvariable). Prüft die Schritte `schritte` in
-  Reihenfolge, 460 × 250 px, das Schließen höchstens
-  `schliesst_bei_fertig_ms` nach „fertig“; `bild: true` legt Zustand A
-  (`NN-startbild-a.png`, nur das Startbild) in den Bericht.
-- `fall: hauptprozess_endet`: `main.py` wird während „Programmteile laden …“
-  beendet; der Kanal des Testlaufs bleibt offen, das Startbild muss über
-  die PID innerhalb von `schliesst_nach_ms` enden.
-- `fall: haenger`: Der Testlauf ist selbst der Hauptprozess, mit dem
-  Lebenszeichen-Thread aus `main.py`. Der Hauptthread steht `stillstand_s`
-  Sekunden an einer Stelle (`startbild_stillstand`); kurz vor dem Ende muss
-  das Startbild Zustand D zeigen (`zustand: keine_rueckmeldung`, Bild
-  `NN-startbild-d.png` bei `bild: true`), danach verschwindet der Hinweis mit
-  dem nächsten Lebenszeichen.
-- `fall: dialog_vorher`: Die Übernahme alter Daten scheitert (kaputte
-  `pdf-audit.sqlite` im Temp-Ordner); `main.py` schließt das Startbild vor
-  dem Dialog und meldet `startbild_zu` (`geschlossen_vor_dialog`).
-- `fall: update_lang` (Runde Q-c1): echter Bootstrap mit `--update`
-  (`python -m document_search.testlauf_update_lang`); der Update-Schritt ruft
-  kein git auf, sondern wartet `update_dauer_s` Sekunden (ohne Netz, ohne
-  Änderung am Checkout). Der Bootstrap sendet währenddessen jede Sekunde
-  „lebt“; erwartet wird kein „Keine Rückmeldung“ (`keine_rueckmeldung:
-  false`), „Update laden …“ sichtbar und die Schritte beginnend mit
-  `schritte_beginnen_mit`. Ohne virtuelle Umgebung im Checkout (Entwicklung)
-  gilt das laufende Python als Umgebung (`stellung.umgebung: gestellt`).
-- `echt_start` kopiert den eigenen Einstellungsordner ohne Protokolle,
-  Zwischenspeicher, Browserprofile und Kartenkacheln in einen Temp-Ordner und
-  startet `main.py --startmessung` abwechselnd ohne (`--ohne-startbild`) und
-  mit Startbild, je `wiederholungen`-mal. Gemessen wird vom Prozessstart bis
-  `window.show()`; Median je Art, Mehrkosten höchstens
-  `mehrkosten_startbild_hoechstens_ms`. `app_ready: true` verlangt
-  `imports_ms`, `aufbau_ms`, `elapsed_ms` und `startbild` in `app_ready`.
-  Ohne Anmeldung, Prüfungen und Speichern; der Temp-Ordner wird gelöscht.
+- `startbild`, `fall: ablauf`: steps from `main.py` as from the bootstrap
+  (channel through an environment variable). Checks the steps `schritte` in
+  order, 460 × 250 px, and closing at most
+  `schliesst_bei_fertig_ms` after `fertig`; `bild: true` puts state A
+  (`NN-startbild-a.png`, only the splash screen) into the report.
+- `fall: hauptprozess_endet`: `main.py` is ended during “Loading program parts …”;
+  the channel of the test run stays open, and the splash screen must end through
+  the PID within `schliesst_nach_ms`.
+- `fall: haenger`: the test run itself is the main process, with the
+  heartbeat thread from `main.py`. The main thread stands still for `stillstand_s`
+  seconds in one place (`startbild_stillstand`); shortly before the end
+  the splash screen must show state D (`zustand: keine_rueckmeldung`, screenshot
+  `NN-startbild-d.png` with `bild: true`), then the hint disappears with
+  the next heartbeat.
+- `fall: dialog_vorher`: taking over old data fails (broken
+  `pdf-audit.sqlite` in the temp folder); `main.py` closes the splash screen before
+  the dialog and reports `startbild_zu` (`geschlossen_vor_dialog`).
+- `fall: update_lang`: real bootstrap with `--update`
+  (`python -m document_search.testlauf_update_lang`); the update step does not call
+  git but waits `update_dauer_s` seconds (without network, without
+  changing the checkout). Meanwhile the bootstrap sends `lebt` every
+  second; expected are no “No response” (`keine_rueckmeldung:
+  false`), “Loading update …” visible and the steps starting with
+  `schritte_beginnen_mit`. Without a virtual environment in the checkout (development)
+  the running Python counts as the environment (`stellung.umgebung: gestellt`).
+- `echt_start` copies the user's own settings folder without logs,
+  cache, browser profiles and map tiles into a temp folder and
+  starts `main.py --startmessung` alternately without (`--ohne-startbild`) and
+  with the splash screen, `wiederholungen` times each. Measured is the time from process start to
+  `window.show()`; median per kind, extra cost at most
+  `mehrkosten_startbild_hoechstens_ms`. `app_ready: true` requires
+  `imports_ms`, `aufbau_ms`, `elapsed_ms` and `startbild` in `app_ready`.
+  Without sign-in, checks and saving; the temp folder is deleted.
 
-Diagnose: `app_ready` (direkt nach `window.show()`: `imports_ms`,
-`aufbau_ms`, `elapsed_ms`, `startbild`, beim Start über den Bootstrap
-`bootstrap_ms`) und `search_ready` (`elapsed_ms`, sobald die Anmeldung
-bestätigt ist), höchstens zwei Ereignisse je Start. Lebenszeichen und
-Schrittmeldungen gehen nicht ins Protokoll.
+Diagnosis: `app_ready` (directly after `window.show()`: `imports_ms`,
+`aufbau_ms`, `elapsed_ms`, `startbild`, when started through the bootstrap
+`bootstrap_ms`) and `search_ready` (`elapsed_ms`, as soon as the sign-in is
+confirmed), at most two events per start. Heartbeats and
+step messages do not go into the log.
 
-## Laden und Speicher (Plan 0530, Auftrag 42 L)
+## Loading and memory (plan 0530)
 
-Abnahme L (Auftrag 42, Nachtrag), Entwurf `laden-speicher-0530`.
-Umsetzung `document_search/testlauf_laden.py`, Prüfung `testlauf_validation.py`
-(`validate_loading`). `laden` arbeitet mit einem gestellten Suchdienst (`LoadingSearch`):
-erfundene Treffer seitenweise, keine Anfrage an die NAS; Ladeschritt (`ladeschritt`) und
-Speichergrenze (`speicher_mb`) gelten nur im Speicher und werden danach zurückgesetzt
-(ebenso Suchtext, Sortierung, Fenstergröße). Gesucht wird „rechnung“. Drive (`drive_treffer`)
-läuft durch die echte Seitenschleife `DriveApi.search_pages` (500 je Seite) mit der echten
-Wiederholung `DriveRetry`. `bild`: Bild des Hauptfensters bzw. des Einstellungsfensters.
+Implementation `document_search/testlauf_laden.py`, validation `testlauf_validation.py`
+(`validate_loading`). `laden` works with a mocked search service (`LoadingSearch`):
+invented results page by page, no request to the NAS; load step (`ladeschritt`) and
+memory limit (`speicher_mb`) apply only in memory and are reset afterwards
+(as are search text, sorting and window size). The search is for “rechnung”. Drive (`drive_treffer`)
+runs through the real page loop `DriveApi.search_pages` (500 per page) with the real
+retry `DriveRetry`. `bild`: screenshot of the main window or the settings window.
 
-- `laden` mit `fall`:
+- `laden` with `fall`:
   - `ladeschritt_einstellung` (`zeilen_leistung`, `nicht_mehr`, `ladeschritt_standard`):
-    Zeilen des Abschnitts „Leistung“ unter Einstellungen › Suche (ohne Speichern),
-    entfallene Bezeichnungen nirgends im Fenster, Standard von `Config().load_step`.
-    Das Einstellungsfenster ist beim Testlauf angemeldet; der Schritt schließt es selbst
-    und wartet, bis es gelöscht ist (Runde L1, ebenso `speicher_einstellung`).
+    rows of the section “Performance” under Settings › Search (without saving),
+    removed labels nowhere in the window, default of `Config().load_step`.
+    The settings window is registered with the test run; the step closes it itself
+    and waits until it is deleted (so does `speicher_einstellung`).
   - `ladeschritt` (`ladeschritt`, `treffer`, `geladen`, `seiten`, `fusszeile`, `knoepfe`,
     `klick`, `gleiche_query_id`, `begriffe`, `begriff_angefangen`, `geladen_danach`,
-    `konten`, `drive_treffer`, `drive_geladen`): `seiten` sind die angefragten
-    Seitengrößen in ihrer Reihenfolge; `fusszeile` der Zustand rechts in der Fußzeile;
-    `knoepfe` die sichtbaren Knöpfe („Nächste N“, „Alle laden“, „Erneut versuchen“).
-    Mit `klick` und ohne `geladen_danach` steht `geladen` für den Stand nach dem Klick
-    (davor genau `ladeschritt`). `gleiche_query_id`: die Hauptsuche fragt vor und nach
-    dem Klick mit derselben `query_id` und steigendem `query_serial` und setzt beim
-    Ladeschritt fort. `begriffe` (`{Begriff: Treffer}`) startet den ähnlichen Begriff
-    nach der Hauptsuche (`search_related_term`); `begriff_angefangen`: der Begriff ist
-    im Schritt angefangen, aber nicht fertig. `konten` (`{Name: Treffer}`) sucht über
-    gestellte Konten (`AccountSearch`). `drive_geladen`: Drive-Zeilen unabhängig vom
-    Ladeschritt.
-  - `abbrechen` (`ladeschritt`, `treffer`, `abbrechen_nach` oder `fehler_vorubergehend`,
-    `fusszeile`, `knoepfe`): der Dienst hält die Seite ab `abbrechen_nach` an, dann
-    „Abbrechen“; `fehler_vorubergehend` („Code 1600“) lässt die zweite Seite scheitern.
-  - `kein_scrollen` (`ans_ende_scrollen`, `geladen`): ans Ende der Liste scrollen fragt
-    nichts nach (Bericht `neue_anfragen`).
-  - `sortieren_teilweise` (`sortierung`, `hinweis`, `geladen`): Hinweis über der Liste
-    als Text ohne Verweis-Markup (`null` = kein Hinweis); Sortieren fragt nichts nach.
+    `konten`, `drive_treffer`, `drive_geladen`): `seiten` are the requested
+    page sizes in their order; `fusszeile` the state on the right of the footer;
+    `knoepfe` the visible buttons (“Next N”, “Load all”, “Try again”).
+    With `klick` and without `geladen_danach`, `geladen` stands for the state after the click
+    (before it exactly `ladeschritt`). `gleiche_query_id`: the main search asks before and after
+    the click with the same `query_id` and a rising `query_serial` and continues at the
+    load step. `begriffe` (`{Begriff: Treffer}`) starts the similar term
+    after the main search (`search_related_term`); `begriff_angefangen`: the term is
+    started within the step but not finished. `konten` (`{Name: Treffer}`) searches over
+    mocked accounts (`AccountSearch`). `drive_geladen`: Drive rows independent of the
+    load step.
+  - `abbrechen` (`ladeschritt`, `treffer`, `abbrechen_nach` or `fehler_vorubergehend`,
+    `fusszeile`, `knoepfe`): the service holds the page from `abbrechen_nach` on, then
+    “Cancel”; `fehler_vorubergehend` (`Code 1600`) makes the second page fail.
+  - `kein_scrollen` (`ans_ende_scrollen`, `geladen`): scrolling to the end of the list requests
+    nothing more (report `neue_anfragen`).
+  - `sortieren_teilweise` (`sortierung`, `hinweis`, `geladen`): hint above the list
+    as text without link markup (`null` = no hint); sorting requests nothing more.
   - `speicher_einstellung` (`arbeitsspeicher_mb`, `standard_mb`, `anzeige`,
-    `eingabe_mb`, `anzeige_danach`): `ocr/capacity.specs()` liefert für den Schritt
-    `arbeitsspeicher_mb`; geprüft werden Standard, „reicht für etwa N Treffer“, die
-    Anzeige nach dem Tippen und die übernommene Wahl.
+    `eingabe_mb`, `anzeige_danach`): `ocr/capacity.specs()` returns
+    `arbeitsspeicher_mb` for the step; checked are the default, “enough for about N results”, the
+    display after typing and the value taken over.
   - `speicher_grenze` (`speicher_mb`, `ausschnitte_je_treffer`, `geladen_hoechstens`,
-    `fusszeile`, `knoepfe`, `drive_treffer`, `drive_geladen_hoechstens`): Laden hört an
-    der Grenze auf; Drive meldet „Speichergrenze erreicht“. Bericht `geschaetzt_bytes`,
+    `fusszeile`, `knoepfe`, `drive_treffer`, `drive_geladen_hoechstens`): loading stops at
+    the limit; Drive reports “memory limit reached”. Report `geschaetzt_bytes`,
     `grenze_bytes`.
   - `ende_nas` (`seite_scheitert_ab`, `fehler`, `wiederholungen`, `fusszeile`, `knoepfe`
-    oder `drive_treffer`, `drive_scheitert_ab`, `drive_fusszeile`,
-    `drive_wiederholungen`): der Dienst liefert bis zur Stelle, danach scheitert jede
-    Seite. Die Wiederholung der Universal Search (2, 5, 10 s) liegt im echten Dienst und
-    wird hier nicht durchlaufen (`wiederholungen` geht als `wiederholungen_im_dienst` in
-    den Bericht); geprüft wird, dass die App an der Stelle genau einmal fragt
-    (`anfragen_an_der_stelle`). Drive mit der echten Wiederholung (`drive_wiederholungen`).
+    or `drive_treffer`, `drive_scheitert_ab`, `drive_fusszeile`,
+    `drive_wiederholungen`): the service delivers up to that point, then every
+    page fails. The retry of Universal Search (2, 5, 10 s) is in the real service and
+    is not run through here (`wiederholungen` goes into the report as `wiederholungen_im_dienst`);
+    checked is that the app asks exactly once at that point
+    (`anfragen_an_der_stelle`). Drive with the real retry (`drive_wiederholungen`).
   - `migration` (`alt`, `neu`, `nicht_uebernommen`): `Config.from_settings(alt)`.
   - `abbruch_verbindung` (`anfrage_dauer_ms`, `abbrechen_nach_ms`,
-    `zurueck_hoechstens_ms`, `ergebnis`, `platz_frei` oder `schliessen`,
-    `beendet_hoechstens_ms`, `hart_beendet`): örtlicher Server (127.0.0.1), der annimmt
-    und nie antwortet; die Anfrage geht über `HttpsTransport`. Ohne `schliessen` wird
-    nach `abbrechen_nach_ms` das Abbruchsignal gesetzt (Bericht `zurueck_ms`, Ergebnis,
-    freier Platz). Mit `schliessen` läuft `CloseCoordinator` mit einem Ersatzfenster
-    (das Testlauf-Fenster bleibt offen); gemessen bis „bereit zum Schließen“, hartes
-    Beenden wird nur aufgezeichnet. Achtung: `abort_reads` schließt dabei alle offenen
-    Lesezugriffe des Prozesses. Bericht `schritte` (Schritte des Schließens mit Ausgang);
-    verlangt wird `ergebnis` `UserCancelled` und kein fehlgeschlagener Schritt. Seit Runde
-    L1 warten Handschlag und Lesen in Scheiben von 50 ms und prüfen dazwischen das
-    Abbruchsignal (`api/transport.py` `_sliced`), weil `shutdown` unter Windows den
-    wartenden Faden nicht weckt.
-  - `fusszeile_schmal` (`fensterbreite`, `knoepfe_sichtbar`, `ueberlappung`): Fenster
-    auf `fensterbreite`, nach dem Ladeschritt keine Überlappung der Teile der Fußzeile,
-    Knöpfe vollständig, nichts rechts außerhalb. Bericht `fusszeile_gekuerzt`.
-    Runde N2: `luecke_vor_downloads` (px vom letzten sichtbaren Element davor), höchstens
-    `tokens.SPACE_M`; ausgeblendete Teile halten keinen Platz.
+    `zurueck_hoechstens_ms`, `ergebnis`, `platz_frei` or `schliessen`,
+    `beendet_hoechstens_ms`, `hart_beendet`): local server (127.0.0.1) that accepts
+    and never answers; the request goes through `HttpsTransport`. Without `schliessen` the
+    cancel signal is set after `abbrechen_nach_ms` (report `zurueck_ms`, result,
+    free slot). With `schliessen`, `CloseCoordinator` runs with a substitute window
+    (the test run window stays open); measured until ready to close; hard
+    termination is only recorded. Caution: `abort_reads` closes all open
+    read accesses of the process here. Report `schritte` (closing steps with their outcome);
+    required are `ergebnis` `UserCancelled` and no failed step.
+    Handshake and reading wait in slices of 50 ms and check the
+    cancel signal in between (`api/transport.py` `_sliced`), because `shutdown` does not wake the
+    waiting thread under Windows.
+  - `fusszeile_schmal` (`fensterbreite`, `knoepfe_sichtbar`, `ueberlappung`): window
+    at `fensterbreite`, after the load step no overlap of the footer parts,
+    buttons complete, nothing outside on the right. Report `fusszeile_gekuerzt`.
+    `luecke_vor_downloads` (px from the last visible element before it), at most
+    `tokens.SPACE_M`; hidden parts take up no space.
   - `speicher_messung` (`treffer`, `ausschnitte_je_treffer`,
-    `abweichung_hoechstens_faktor`, `bericht`): `main.py --speicher-messung N S` in einem
-    frischen Prozess (Hauptfenster ohne Anzeige, gestellter Dienst, Einstellungen im
-    Zeitordner); im laufenden Testlauf würde freigegebener Speicher früherer Schritte
-    wiederverwendet. Bericht `zuwachs_bytes`, `schaetzung_bytes`, je Treffer und
-    `verhaeltnis`. Endet der Messprozess mit Fehler: `rueckgabe`, `stdout` und `stderr`
-    (je die letzten 20 Zeilen) sowie `fehler` und `stelle` aus dem Messprozess.
+    `abweichung_hoechstens_faktor`, `bericht`): `main.py --speicher-messung N S` in a
+    fresh process (main window not shown, mocked service, settings in the
+    temp folder); in the running test run, memory released by earlier steps would be
+    reused. Report `zuwachs_bytes`, `schaetzung_bytes`, per result and
+    `verhaeltnis`. If the measuring process ends with an error: `rueckgabe`, `stdout` and `stderr`
+    (the last 20 lines each) as well as `fehler` and `stelle` from the measuring process.
 - `echt_laden` (`tippen`, `ladeschritt`, `erwartet_geladen`, `klicks`,
-  `sortierung_danach`, `bild`, `ohne_halt`): Suche an der NAS (nur lesend), Ladeschritt
-  nur im Speicher. Nach jedem Klick wird gewartet, bis die Suche ruht (höchstens 15
-  Minuten); „Nächste N“ lädt bis zum doppelten Schritt, nach „Alle laden“ keine Knöpfe.
-  `erwartet_geladen` und „Nächste N“ gelten für `geladen_hauptsuche` (Treffer der
-  Hauptsuche ohne Schreibweisen aus S-d/S-e und ohne Drive); `geladen` zählt alle
-  Zeilen außer Drive und geht nur in den Bericht.
-  `sortierung_danach`: Sortieren lädt nichts nach, Bericht `hinweis`. `ohne_halt`: mit
-  Ladeschritt 0 hält die Suche nicht an.
-### Fundstelle in der Vorschau (Auftrag 42 Z2, Plan 0550)
+  `sortierung_danach`, `bild`, `ohne_halt`): search on the NAS (read-only), load step
+  only in memory. After every click the step waits until the search is idle (at most 15
+  minutes); “Next N” loads up to twice the step, after “Load all” no buttons.
+  `erwartet_geladen` and “Next N” apply to `geladen_hauptsuche` (results of the
+  main search without filename and content spellings and without Drive); `geladen` counts all
+  rows except Drive and only goes into the report.
+  `sortierung_danach`: sorting loads nothing more, report `hinweis`. `ohne_halt`: with
+  load step 0 the search does not stop.
+### Match in the preview (plan 0550)
 
-- `fundstelle` erzeugt PDFs aus `pdf_text` (eine Zeile je Eintrag).
-  Ein gestellter Dienst liefert sie und `nas_ausschnitte` erfundene
-  Indexausschnitte in einem Hauptfenster mit eigenen Einstellungen im
-  Testlauf-Ordner. `suchwort` ist der Suchbegriff, `gefunden_als` und `art`
-  beschreiben einen Treffer aus „Schreibweisen im Inhalt“. Die Aktion
-  wählt Treffer in der Tabelle, bedient die beiden Knopfpaare und tippt
-  `eigener_begriff` ins Suchfeld der Vorschau.
-- Die Fälle `trennung`, `nur_nas`, `blaettern`, `nas_blaettern_beim_laden`,
-  `eigener_begriff`, `einklappen`, `pdf_wechsel`, `nur_name` und `lang`
-  prüfen den Anfangssprung, beide Zähler, den Quellenwechsel, die
-  Sichtbarkeit, den Kopf und den Fußtext, die Höhe und den Rollbalken.
-  `klicks` und `klicks_beim_laden` enthalten Paare aus Knopfname
+- `fundstelle` generates PDFs from `pdf_text` (one line per entry).
+  A mocked service delivers them and, from `nas_ausschnitte`, invented
+  index excerpts in a main window with its own settings in the
+  test run folder. `suchwort` is the search term, `gefunden_als` and `art`
+  describe a result from “Spellings in content”. The action
+  selects results in the table, operates the two pairs of buttons and types
+  `eigener_begriff` into the search field of the preview.
+- The cases `trennung`, `nur_nas`, `blaettern`, `nas_blaettern_beim_laden`,
+  `eigener_begriff`, `einklappen`, `pdf_wechsel`, `nur_name` and `lang`
+  check the initial jump, both counters, the change of source, the
+  visibility, the header and footer text, the height and the scroll bar.
+  `klicks` and `klicks_beim_laden` contain pairs of button name
   (`bereich_zurueck`, `bereich_weiter`, `vorschau_zurueck`, `vorschau_weiter`)
-  und erwartetem Zähler. Beim Fall `nur_nas` zeigt die Vorschau-Suche
-  `0 / 0` und der Abschnitt zählt verfügbare Indexausschnitte. Der
-  Neustart öffnet ein neues Hauptfenster mit derselben Test-Layoutdatei.
-- `fundstelle` meldet mit `bereich_ort` die rechte Informationsspalte
-  (`rechte_spalte`, auch im Reiter „Informationen“) oder die Spalte unter dem
-  Dokument (`unter_dokument`). Für eine erwartete rechte Spalte wird das
-  synthetische Fenster breiter geöffnet. `ueber_dateiinformationen` prüft die
-  Lage des sichtbaren Bereichs oberhalb der Überschrift „Dateiinformationen“.
-  `dateiinformationen_aus: true` schaltet die Dateiinformationen aus. Die
-  Aktion erwartet dann `bereich_sichtbar: false` und prüft das Dokument weiter.
-  `spalte_bildlauf` meldet den sichtbaren Bildlauf der Informationsspalte.
-  `dateiinformationen_eigener_bildlauf` meldet einen zusätzlichen Bildlauf
-  der Metadaten. `bereich_zaehler_abgeschnitten` prüft die Breite und den
-  rechten Rand des Abschnittszählers. `dateiname_beim_laden` hält die direkt
-  nach der Trefferauswahl sichtbare Formularzeile „Name“ fest.
-- Schritt 8 prüft die aktive Stelle im Ausschnitt beim Öffnen und bei
-  jedem Klick. `stelle_im_ausschnitt_sichtbar` verlangt das Fundrechteck
-  im sichtbaren Bereich. `stelle_mittig_abweichung_zeilen_hoechstens`
-  begrenzt den Abstand zur Mitte in Zeilenhöhen, soweit der Rollbalken
-  das Zentrieren erlaubt. `aktuelle_stelle_hervorgehoben` prüft die
-  kräftige Markierung der aktiven und die schwächere der weiteren Stellen.
-- `echt_fundstelle` sucht lesend über „Schreibweisen im Inhalt“ nach
-  `suchwort` mit dem Suchpräfix des Testordners aus `ordner_wie_plan`
-  und wählt `datei` in der Trefferliste. Für Plan 0550 müssen die
-  Testdateien aus Plan 0520 bereits im NAS-Index stehen. Der Schritt
-  prüft `zaehler_mindestens`, `quelle_nachher` und
+  and expected counter. In the case `nur_nas` the preview search shows
+  `0 / 0` and the section counts available index excerpts. The
+  restart opens a new main window with the same test layout file.
+- `fundstelle` reports with `bereich_ort` the right information column
+  (`rechte_spalte`, also in the tab “Information”) or the column below the
+  document (`unter_dokument`). If the right column is expected, the
+  synthetic window is opened wider. `ueber_dateiinformationen` checks that the
+  visible area lies above the heading “File information”.
+  `dateiinformationen_aus: true` switches the file information off. The
+  action then expects `bereich_sichtbar: false` and goes on checking the document.
+  `spalte_bildlauf` reports the visible scrolling of the information column.
+  `dateiinformationen_eigener_bildlauf` reports additional scrolling
+  of the metadata. `bereich_zaehler_abgeschnitten` checks the width and the
+  right edge of the section counter. `dateiname_beim_laden` records the form row
+  “Name” that is visible directly after selecting the result.
+- Step 8 checks the active match in the excerpt on opening and on
+  every click. `stelle_im_ausschnitt_sichtbar` requires the match rectangle
+  in the visible area. `stelle_mittig_abweichung_zeilen_hoechstens`
+  limits the distance to the center in line heights, as far as the scroll bar
+  allows centering. `aktuelle_stelle_hervorgehoben` checks the
+  strong highlight of the active match and the weaker one of the others.
+- `echt_fundstelle` searches read-only through “Spellings in content” for
+  `suchwort` with the search prefix of the test folder from `ordner_wie_plan`
+  and selects `datei` in the result list. For plan 0550 the
+  test files from plan 0520 must already be in the NAS index. The step
+  checks `zaehler_mindestens`, `quelle_nachher` and
   `wechsel_nas_dokument_hoechstens`.
-- Beide Aktionen messen `kein_haenger_ueber_ms` in Millisekunden. Die
-  vollständige Zuordnung der Planfelder steht im Nachtrag zu Auftrag 42
-  unter „Vorbereitung Claude für Z1 und Z2“.
+- Both actions measure `kein_haenger_ueber_ms` in milliseconds.
 
-### Auftrag 44 · O1 Operatoren in Funktionsform (Plan 0600)
+### Operators in function form (plan 0600)
 
-`operatoren_funktion` prüft einen synthetischen `suchtext`. Der Schritt erwartet
-`anfrage` (das übersetzte NAS-Schlüsselwort, bei Bedarf leer) oder `fehler`
-(blockierende Meldung), optional `hinweis` sowie `woerter` in Suchreihenfolge.
-Der Bericht enthält außerdem `meldungsbereiche` als halboffene Zeichenbereiche
-und `datumsfilter` als die auf oberster Ebene erkannten Datumsangaben. Für die
-Vorlage eignen sich die Beispiele 1 bis 10 aus Entwurf 0500d und die bisherigen
-Ausdrücke aus Plan 0560.
+`operatoren_funktion` checks a synthetic `suchtext`. The step expects
+`anfrage` (the translated NAS keyword, empty if needed) or `fehler`
+(blocking message), optionally `hinweis` as well as `woerter` in search order.
+The report also contains `meldungsbereiche` as half-open character ranges
+and `datumsfilter` as the dates recognized at the top level. The existing
+expressions from plan 0560 are suitable as input.
 
-`echt_operatoren_funktion` vergleicht `suchtext` in Funktionsform mit `alte_form`
-über zwei lesende Finder-Zählanfragen am angemeldeten NAS-Konto. Die Messwerte
-heißen `treffer_funktionsform` und `treffer_alte_form`. Bei verschiedenen Zahlen
-schlägt der Schritt fehl. Der Plan kann für den Vergleich zwei Begriffe aus
-seinem Testbestand verwenden.
+`echt_operatoren_funktion` compares `suchtext` in function form with `alte_form`
+through two read-only Finder count requests on the signed-in NAS account. The measured values
+are called `treffer_funktionsform` and `treffer_alte_form`. If the numbers differ,
+the step fails. For the comparison the plan can use two terms from
+its test data.
 
-### Auftrag 44 · O2 Suchhilfe, Formelzeile und Markierungen (Plan 0600)
+### Search help, formula line and highlights (plan 0600)
 
-`operatoren_hilfe` öffnet die Suchhilfe und prüft die unter `muster` erwarteten
-Beispiele samt Einfügeknopf und Hinweis zur bisherigen Syntax. Im Bericht
-stehen `sichtbar`, `muster`, `einfuegen` und `hinweis` aus den sichtbaren
-Bedienelementen. Ein Plan kann `ODER(Rechnung; Quittung)`, `NICHT(Entwurf)` und
-`UND(Strom; Gas)` erwarten.
-Mit `platzhalter` (Runde 2, 4) klickt der Schritt danach „+“ der ersten Zeile
-(„Begriff“) ins geleerte Suchfeld und erwartet die Zeichenbereiche der
-eingefügten Platzhalter, z. B. `[[0, 7]]`; der eingefügte Begriff gilt wie
-beim Kontextmenü als Platzhalter. Im Bericht stehen zusätzlich `eingefuegt`,
-`feld` und `platzhalter`; das Suchfeld ist danach wie vorher.
+`operatoren_hilfe` opens the search help and checks the examples expected under `muster`
+including the insert button and the hint about the previous syntax. The report
+contains `sichtbar`, `muster`, `einfuegen` and `hinweis` from the visible
+controls. A plan can expect `ODER(Rechnung; Quittung)`, `NICHT(Entwurf)` and
+`UND(Strom; Gas)`.
+With `platzhalter` the step then clicks “+” of the first row
+(`Begriff`) into the cleared search field and expects the character ranges of the
+inserted placeholders, e.g. `[[0, 7]]`; the inserted term counts as a placeholder, as
+with the context menu. The report additionally contains `eingefuegt`,
+`feld` and `platzhalter`; the search field is afterwards as before.
 
-`operatoren_argument` tippt `suchtext` Taste für Taste ins geleerte Suchfeld
-(Strg+A, Entf) und stellt den Cursor mit ← auf `cursor` (Zeichenposition ab
-0). Der Schritt erwartet `funktion` und das hervorgehobene `fett` aus dem
-Syntaxhinweis im schwebenden Kästchen (Auftrag 44 Nacharbeit 1,
-`SearchField.popup_state()`). Beide Werte sind leer, wenn am Cursor keine
-Funktion gilt. Der Bericht enthält außerdem `sichtbar`, den vollständigen
-`hinweis`, `liste`, `lage` des Kästchens und `geometrie_vorher` und
-`geometrie_mit_hinweis` (je `suchleiste` und `filterzeile`: `y`, `hoehe`,
-`sichtbar`). Verschiebt sich eins davon mit dem Hinweis, scheitert der Schritt.
-Der Hinweis erscheint nur bei aktivem App-Fenster. Die Aktion holt das Fenster
-deshalb vorher nach vorn (`raise_()`, `activateWindow()`, höchstens etwa 1 s
-Wartezeit) und schreibt `aktiv` in den Bericht. Ist das Fenster danach nicht
-aktiv, scheitert der Schritt mit „App-Fenster nicht im Vordergrund.“ und misst
-den Hinweis nicht.
+`operatoren_argument` types `suchtext` key by key into the cleared search field
+(Ctrl+A, Del) and moves the cursor with ← to `cursor` (character position from
+0). The step expects `funktion` and the highlighted `fett` from the
+syntax hint in the floating box (`SearchField.popup_state()`).
+Both values are empty if no
+function applies at the cursor. The report also contains `sichtbar`, the full
+`hinweis`, `liste`, `lage` of the box and `geometrie_vorher` and
+`geometrie_mit_hinweis` (`suchleiste` and `filterzeile` each: `y`, `hoehe`,
+`sichtbar`). If one of them moves with the hint, the step fails.
+The hint appears only while the app window is active. The action therefore brings the window
+to the front first (`raise_()`, `activateWindow()`, waiting at most about 1 s)
+and writes `aktiv` into the report. If the window is not
+active afterwards, the step fails with the message that the app window is not in the foreground and does not measure
+the hint.
 
-`operatoren_fehler` tippt `suchtext` Taste für Taste und wartet die
-Tipp-Pause ab. Vor dem Abschicken darf weder eine Meldung noch eine
-Markierung erscheinen (Auftrag 44 Nacharbeit 3; Bericht `vor_dem_abschicken`:
-`fehler`, `hinweise`, `markierungen`, `leer` mit „(noch keine Suche)“,
-`zeile_unter_suchleiste`, `geometrie`). Dann Enter (vorher Esc, falls die Liste
-der Funktionsnamen offen ist). Der Schritt erwartet den Textausschnitt
-`meldung` und den halboffenen `bereich` `[start, end]`. Der Bericht liest
-`meldung` (rote Einträge in „Gesucht wird“), `arten` (Arten aller Einträge),
-`markierungen` (Fehlerbereiche, `SearchField.highlights('error')`), `wellig`
-(Tippfehler, `marks()`), `ergebnisse` aus der Ergebnisüberschrift (muss „nicht
-gesucht“ sein), `zeilen` der Trefferliste (0: keine Treffer der vorigen Suche),
-`woerter` (sichtbare Wörter als Links, leer), `zeile_unter_suchleiste` (leer)
-und `geometrie_vorher`/`geometrie_nachher` (unverändert). Statt `meldung` und
-`bereich` kann der Schritt `hinweis` erwarten, etwa „Klammer ergänzt“ für
-`ODER(Rechnung; Angebot`: dann muss der Hinweis grün (`notice`) als letzter
-Eintrag der Zeile stehen; der Schritt schickt nicht ab.
+`operatoren_fehler` types `suchtext` key by key and waits for the
+typing pause. Before submitting, neither a message nor a
+highlight may appear (report `vor_dem_abschicken`:
+`fehler`, `hinweise`, `markierungen`, `leer` with “(no search yet)”,
+`zeile_unter_suchleiste`, `geometrie`). Then Enter (Esc first if the list
+of function names is open). The step expects the text excerpt
+`meldung` and the half-open `bereich` `[start, end]`. The report reads
+`meldung` (red entries in “Searching for”), `arten` (kinds of all entries),
+`markierungen` (error ranges, `SearchField.highlights('error')`), `wellig`
+(typos, `marks()`), `ergebnisse` from the result heading (must be “not
+searched”), `zeilen` of the result list (0: no results of the previous search),
+`woerter` (visible words as links, empty), `zeile_unter_suchleiste` (empty)
+and `geometrie_vorher`/`geometrie_nachher` (unchanged). Instead of `meldung` and
+`bereich` the step can expect `hinweis`, such as “Closing parenthesis added” for
+`ODER(Rechnung; Angebot`: then the hint must be green (`notice`) as the last
+entry of the line; the step does not submit.
 
-Die folgenden vier Aktionen setzen `suchtext` ins Suchfeld, bauen die Zeile
-„Gesucht wird“ ohne Tipp-Pause auf und stellen Text, Cursor und Fokus danach
-wieder her. Sie senden keine Anfrage. Der Bericht enthält jeweils alle
-Messwerte aus dem Widget-Baum: `formel` (`WordLine.full_text()`), `sichtbar`
-(Texte aus `visible_items()`), `woerter` (sichtbare anklickbare Wörter),
+The following four actions put `suchtext` into the search field, build the line
+“Searching for” without a typing pause and restore text, cursor and focus
+afterwards. They send no request. The report always contains all
+measured values from the widget tree: `formel` (`WordLine.full_text()`), `sichtbar`
+(texts from `visible_items()`), `woerter` (visible clickable words),
 `gekuerzt` (`elided()`), `zeilen`, `tooltip`, `platzhalter`,
-`alte_operatoren` und `paar` (Zeichenbereiche aus `highlights(kind)`,
-halboffen, gezählt in Zeichen des Suchtexts).
+`alte_operatoren` and `paar` (character ranges from `highlights(kind)`,
+half-open, counted in characters of the search text).
 
-`operatoren_formel` (Punkt 1) erwartet `formel` als einzeilige Formel, etwa
-`Strom · ODER(Rechnung; Angebot) · NICHT(Entwurf)`, optional `woerter` in
-Reihenfolge. Oberste Ebene steht mit „·“, `UND` nur innerhalb einer Funktion,
-alte Schreibweise in Funktionsform. Beispiel:
-`Strom (Rechnung OR Angebot) -Entwurf 2024` ergibt
+`operatoren_formel` expects `formel` as a one-line formula, such as
+`Strom · ODER(Rechnung; Angebot) · NICHT(Entwurf)`, optionally `woerter` in
+order. The top level uses “·”, `UND` only inside a function,
+the old notation appears in function form. Example:
+`Strom (Rechnung OR Angebot) -Entwurf 2024` gives
 `Strom · ODER(Rechnung; Angebot) · NICHT(Entwurf) · 2024`.
 
-`operatoren_umbruch` (Punkt 2) erwartet `gekuerzt` (`true` oder `false`). Die
-Zeile hat höchstens zwei `zeilen`; bei `gekuerzt` endet sie mit „…“ und
-`tooltip` ist die ganze `formel`. Ein langer Suchtext ist etwa vierzehnmal
-`ODER(Rechnung1; Angebot1)` mit wechselnden Zahlen.
+`operatoren_umbruch` expects `gekuerzt` (`true` or `false`). The
+line has at most two `zeilen`; with `gekuerzt` it ends with “…” and
+`tooltip` is the whole `formel`. A long search text is about fourteen times
+`ODER(Rechnung1; Angebot1)` with changing numbers.
 
-`operatoren_paar` (Punkt 5) setzt zusätzlich den Cursor auf `cursor`
-(Zeichenposition ab 0) und erwartet `paar` als zwei Bereiche, etwa
-`[[4, 5], [13, 14]]` für `ODER(a; "b c")` mit Cursor 5, oder eine leere Liste,
-wenn am Cursor kein geschlossenes Paar steht. Optional `alte_operatoren`: die
-Bereiche von `OR`, `AND`, `NOT`, `&&`, `||`, `!` und `-` im Suchtext.
+`operatoren_paar` additionally moves the cursor to `cursor`
+(character position from 0) and expects `paar` as two ranges, such as
+`[[4, 5], [13, 14]]` for `ODER(a; "b c")` with cursor 5, or an empty list
+if there is no closed pair at the cursor. Optional `alte_operatoren`: the
+ranges of `OR`, `AND`, `NOT`, `&&`, `||`, `!` and `-` in the search text.
 
-`operatoren_platzhalter` (Punkt 6) erwartet `platzhalter` als Bereiche der
-Platzhalter aus dem Hinweis (`Wort1`, `[Wort2]`, `…`) und `formel` ohne sie;
-nur Platzhalter ergeben `formel` leer. Zusätzlich misst der Schritt
-`anfrage`, `gesucht` und `fehler` wie `operatoren_funktion`; ein Platzhalter in
-`gesucht` oder in der sichtbaren Zeile lässt den Schritt scheitern.
+`operatoren_platzhalter` expects `platzhalter` as ranges of the
+placeholders from the hint (`Wort1`, `[Wort2]`, `…`) and `formel` without them;
+placeholders alone give an empty `formel`. The step also measures
+`anfrage`, `gesucht` and `fehler` like `operatoren_funktion`; a placeholder in
+`gesucht` or in the visible line makes the step fail.
 
 ### Auftrag 44 · Nacharbeit nach der Sichtprüfung (Teil App, Pläne 0600 und 0610)
 
