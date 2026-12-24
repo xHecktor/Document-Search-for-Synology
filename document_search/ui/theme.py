@@ -260,6 +260,21 @@ def show_reason(widget):
 
 
 
+def adopt_number_fields(parent):
+    from PySide6.QtWidgets import QAbstractSpinBox,QSpinBox,QDoubleSpinBox
+    for spin in [*parent.findChildren(QSpinBox),*parent.findChildren(QDoubleSpinBox)]:
+        spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        if not hasattr(spin,'_wheel_guard'):
+            spin._wheel_guard=FocusWheel(spin);spin.installEventFilter(spin._wheel_guard)
+
+
+def adopt_later_part(part):
+    """Same rules as in ``apply_theme`` for a kit area that is built after its window."""
+    from .kit.style import protect_layouts
+    protect_layouts(part)
+    adopt_number_fields(part)
+
+
 def apply_layouts(window):
     from PySide6.QtWidgets import QLayout,QTableView,QTableWidget,QMainWindow,QStyledItemDelegate,QCalendarWidget
     content=window.centralWidget() if isinstance(window,QMainWindow) else window
@@ -267,11 +282,7 @@ def apply_layouts(window):
         mode=layout.property('spacingMode')
         if mode!='inherited':layout.setSpacing(0 if mode=='zero' else 4 if mode=='compound' else SPACE)
         if layout.parent() is content and not layout.property('marginMode'):layout.setContentsMargins(MARGIN,MARGIN,MARGIN,MARGIN)
-    from PySide6.QtWidgets import QFormLayout,QAbstractSpinBox,QSpinBox,QDoubleSpinBox
-    for spin in [*window.findChildren(QSpinBox),*window.findChildren(QDoubleSpinBox)]:
-        spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
-        if not hasattr(spin,'_wheel_guard'):
-            spin._wheel_guard=FocusWheel(spin);spin.installEventFilter(spin._wheel_guard)
+    adopt_number_fields(window)
     normalize_primary_buttons(window)
     for table in window.findChildren(QTableView):
         # Qt's calendar owns its internal date grid, not an application table.
@@ -339,7 +350,11 @@ def compact_number_input(spin, longest_text):
     spin.setFixedWidth(spin.fontMetrics().horizontalAdvance(longest_text) + 24)
 
 
-def apply_theme(window):
+def apply_colors(window):
+    """Palette and style sheet of a window.
+
+    A window with many widgets calls this before it creates them: setting the sheet afterwards styles all of them
+    again. ``apply_theme`` then finds the same sheet and leaves it."""
     window.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
     palette=QPalette(window.palette())
     palette.setColor(QPalette.ColorRole.Link,color(window,'selection_line'))
@@ -352,8 +367,7 @@ def apply_theme(window):
     # Keep Qt's inherited native font. Converting a pixel font back to CSS
     # points applies a second DPI conversion on Windows (notably offscreen
     # and mixed-DPI screens) and can double every child's text metrics.
-    window.setStyleSheet(
-        f"""
+    sheet=f"""
     QMainWindow,QDialog {{ background:{background}; }}
     QMenuBar {{ background:{background}; color:{text}; padding:2px; border-bottom:1px solid {border}; }}
     QMenuBar::item {{ padding:4px 8px; background:transparent; }}
@@ -366,7 +380,11 @@ def apply_theme(window):
     QSplitter::handle {{ background:{border}; }}
     QSplitter::handle:focus {{ background:{p.accent_line}; }}
     """
-    )
+    if window.styleSheet()!=sheet:window.setStyleSheet(sheet)
+
+
+def apply_theme(window):
+    apply_colors(window)
     from PySide6.QtWidgets import QLabel
     for label in window.findChildren(QLabel):
         text=label.text()

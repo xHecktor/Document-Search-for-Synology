@@ -154,7 +154,10 @@ def update_chips(panel):
             chip.removed.connect(lambda filter_key=key, item=member: panel.remove_member(filter_key, item))
             _add(panel, chip, key, str(member))
 
-    count = panel.chips.count()
+    show_chip_count(panel, panel.chips.count())
+
+
+def show_chip_count(panel, count):
     panel.active_bar.setVisible(count > 0)
     panel.reset_button.setText(fill(ResultFilterChipTexts.tr('Reset (%1)'), str(count)))
     panel.reset_button.setVisible(count > 0)

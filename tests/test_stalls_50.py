@@ -219,5 +219,114 @@ class SettingsPageTests(StallTests):
         self.assertEqual([call.args for call in pause.call_args_list], [(0,)] * 3)
 
 
+class MainWindowTests(StallTests):
+    def test_filter_sections_are_built_in_steps_after_the_first_picture(self):
+        from document_search.ui.result_filter_panel import ResultFilterPanel
+        window, painted, steps = self.window(), [], []
+        build = ResultFilterPanel.build_next
+
+        def counted(panel):
+            painted.append('first_paint_at' in window.__dict__)
+            steps.append(panel)
+            return build(panel)
+
+        self.assertFalse(window.filters.built)
+        for part in (window.search_input, window.table, window.preview, window.filters.text, window.filters.empty_hint):
+            self.assertIs(part.window(), window)
+        with patch.object(ResultFilterPanel, 'build_next', counted):
+            window.show()
+            self.assertEqual(steps, [])
+            self.wait(lambda: window.filters.built)
+        self.assertGreater(len(steps), 10)
+        self.assertTrue(all(painted))
+
+    def test_access_to_a_filter_builds_the_sections_at_once(self):
+        window, told = self.window(), []
+        filters = window.filters
+        filters.changed.connect(told.append)
+        filters.availability
+        self.assertTrue(filters.built)
+        self.assertEqual(told, [])
+        self.assertEqual(filters.values(), filters.current)
+
+    def test_deferred_attributes_are_listed_completely(self):
+        from document_search.ui.result_filter_panel import ResultFilterPanel, SECTION_PARTS
+        panel = ResultFilterPanel(None, stepwise=True)
+        self.addCleanup(panel.deleteLater)
+        before = set(panel.__dict__)
+        self.assertFalse(before & SECTION_PARTS)
+        with self.assertRaises(AttributeError):
+            panel.unknown_part
+        self.assertFalse(panel.built)
+        panel.complete()
+        added = {name for name in set(panel.__dict__) - before if not name.startswith('_')}
+        self.assertEqual(added, SECTION_PARTS)
+
+    def test_early_values_reach_the_sections(self):
+        from document_search.search.result_filters import ResultFilters
+        from document_search.ui.result_filter_panel import ResultFilterPanel
+        panel = ResultFilterPanel(None, stepwise=True)
+        self.addCleanup(panel.deleteLater)
+        panel.set_photos_present(True, 3)
+        panel.restore(ResultFilters())
+        self.assertFalse(panel.built)
+        panel.restore(ResultFilters(name_all='report'))
+        self.assertTrue(panel.built)
+        self.assertEqual(panel.name_all.text(), 'report')
+        self.assertFalse(panel.photos_section.isHidden())
+        self.assertFalse(panel.reset_button.isHidden())
+
+    def test_tab_order_of_the_sections_follows_the_text_field(self):
+        window = self.window()
+        filters = window.filters
+        filters.complete()
+        order, widget = [], filters.text
+        while widget is not window:
+            order.append(widget)
+            widget = widget.nextInFocusChain()
+        places = [order.index(part) for part in (filters.categories.checkboxes['documents'], filters.original_only,
+                                                 window.splitter.handle(1), window.right_splitter.handle(1))]
+        self.assertEqual(places, sorted(places))
+
+    def test_style_sheet_is_set_before_the_areas_exist(self):
+        """Setting it at the end styled every widget of the window a second time."""
+        from document_search.ui import main_window
+        sheets, apply = [], main_window.apply_theme
+
+        def counted(window):
+            before = window.styleSheet()
+            apply(window)
+            sheets.append((before, window.styleSheet()))
+
+        with patch.object(main_window, 'apply_theme', counted):
+            self.window()
+        self.assertEqual(len(sheets), 1)
+        self.assertTrue(sheets[0][0])
+        self.assertEqual(*sheets[0])
+
+    def test_containers_get_their_place_before_their_content(self):
+        """Moving a finished area into another container makes Qt measure all of it again."""
+        from PySide6.QtCore import QEvent, QObject
+        from document_search.ui.main import workspace_view
+
+        class Moves(QObject):
+            count = 0
+
+            def eventFilter(self, watched, event):
+                self.count += event.type() == QEvent.Type.ParentChange
+                return False
+
+        moves, panel = Moves(), workspace_view.ResultFilterPanel
+
+        def watched(*args, **kwargs):
+            filters = panel(*args, **kwargs)
+            filters.installEventFilter(moves)
+            return filters
+
+        with patch.object(workspace_view, 'ResultFilterPanel', watched):
+            self.window()
+        self.assertEqual(moves.count, 0)
+
+
 if __name__ == '__main__':
     unittest.main()
