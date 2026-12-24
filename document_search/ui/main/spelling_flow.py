@@ -68,24 +68,29 @@ class SpellingFlow:
         """Je Prüfung: Wort, Auslöser, Beginn, Dauer, Ergebnis (nur im Speicher, für den Testlauf)."""
         return self.__dict__.setdefault('_word_log', [])
 
+    def document_languages(self):
+        from ...search.document_languages import DocumentLanguages
+
+        return DocumentLanguages.of(getattr(self.runtime, 'dictionary', None))
+
     def spelling_inputs(self):
-        """``(Wörterbuch, abgewählt, Spelling)``: Stand der Prüfung für die nächsten Wörter (Teil S)."""
-        from ...search.spelling_correction import MAIN_OVERRIDE, Spelling, correction_dictionaries, main_language, selected_dictionaries
+        """``(Wörterbuch, Sprachen der Dokumente, Spelling)``: Stand der Prüfung für die nächsten Wörter (Teil S)."""
+        from ...search.document_languages import DocumentLanguages
+        from ...search.spelling_correction import Spelling, correction_dictionaries
         from ...search.wordlists import engine_for
 
         dictionary = self.runtime.dictionary
-        disabled = tuple(getattr(dictionary, 'disabled_thesauri', ()) or ())
+        languages = DocumentLanguages.of(dictionary)
         engines = getattr(dictionary, 'spelling_engines', {}) or {}
-        region = getattr(dictionary, 'spelling_region', None)
-        main = MAIN_OVERRIDE or main_language(region)
-        key = (id(dictionary.spelling), disabled, main, tuple(sorted(engines.items())))
+        main = languages.main
+        key = (id(dictionary.spelling), languages, main, tuple(sorted(engines.items())))
         cached = self.__dict__.get('_spelling_snapshot')
         if cached is None or cached[0] != key:
-            chosen = correction_dictionaries(selected_dictionaries(dictionary.spelling, disabled), region=region, main=main)
+            chosen = correction_dictionaries(languages.select(dictionary.spelling), region=languages.region, main=main)
             spelling = Spelling(chosen, {code: engine_for(path, code) for code, path in engines.items()},
-                                main=main, region=region)
+                                main=main, region=languages.region, languages=languages)
             cached = self._spelling_snapshot = (key, spelling)
-        return dictionary, disabled, cached[1]
+        return dictionary, languages, cached[1]
 
     def word_key(self, word):
         self.spelling_inputs()

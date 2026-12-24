@@ -468,14 +468,14 @@ class SpellingLanguagesTests(unittest.TestCase):
     """Teil Q11/Q12 (mit R ausgeliefert, 0460b)."""
 
     def test_language_selection_keeps_german(self):
-        from document_search.search.spelling_correction import language_selected, selected_dictionaries
+        from document_search.search.document_languages import DocumentLanguages
 
-        self.assertTrue(language_selected('de-de', ('de', 'fr')))
-        self.assertFalse(language_selected('fr-fr', ('fr',)))
-        self.assertFalse(language_selected('fr_FR', ('fr-fr',)))
-        self.assertTrue(language_selected('fr-ca', ('fr-fr',)))
+        self.assertTrue(DocumentLanguages(disabled=('de', 'fr')).selected('de-de'))
+        self.assertFalse(DocumentLanguages(disabled=('fr',)).selected('fr-fr'))
+        self.assertFalse(DocumentLanguages(disabled=('fr-fr',)).selected('fr_FR'))
+        self.assertTrue(DocumentLanguages(disabled=('fr-fr',)).selected('fr-ca'))
         items = [SimpleNamespace(language=code) for code in ('de-de', 'en-us', 'fr-fr')]
-        self.assertEqual([item.language for item in selected_dictionaries(items, ('fr',))], ['de-de', 'en-us'])
+        self.assertEqual([item.language for item in DocumentLanguages(disabled=('fr',)).select(items)], ['de-de', 'en-us'])
 
     def test_deselected_language_is_not_checked(self):
         from document_search.testlauf_echter_weg import spelling_languages_step
@@ -576,7 +576,7 @@ class SpellingLanguagesTests(unittest.TestCase):
         option = settings.thesaurus_languages['es']
         self.assertFalse(option.isChecked())
         self.assertTrue(option.isVisible())
-        self.assertIn('Languages for synonyms and spelling',
+        self.assertIn('Languages of your documents',
                       [label.text() for label in settings.findChildren(QLabel)])
 
     def test_step_is_red_while_the_map_is_not_loaded(self):
@@ -729,7 +729,7 @@ class HandCheckE8358ecStepTests(unittest.TestCase):
         from document_search.testlauf_echter_weg import search_words_step
 
         runner = window_runner(self, dictionary=True)
-        region = patch('document_search.search.spelling_correction.user_region', return_value='en-us')
+        region = patch('document_search.search.document_languages.user_region', return_value='en-us')
         region.start()
         self.addCleanup(region.stop)
         corrected = search_words_step(runner, dict(wort='Rechung', weg='suchknopf', aehnliche=True))

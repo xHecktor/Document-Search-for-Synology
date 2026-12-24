@@ -17,12 +17,16 @@ HIGHLIGHT_LIMIT = 10  # Punkt 4: je Wort höchstens 10 Abrufe der Fundstelle
 CONTENT = 'inhalt'
 
 
-def german_known(items):
+def german_known(items, languages=None):
     """``Wort → bool`` über die deutschen Hunspell-Wörterbücher (Wort oder großgeschrieben); ``None``,
-    wenn keines lädt (Punkt 1 und 2: dann ohne Wortprüfung). Nur im Arbeiter aufrufen."""
+    wenn keines lädt (Punkt 1 und 2: dann ohne Wortprüfung) oder Deutsch keine Sprache der Dokumente ist
+    (``languages``). Nur im Arbeiter aufrufen."""
+    from ...search.document_languages import GERMAN, DocumentLanguages, base_code
     from ...search.hunspell import speller_for
 
-    spellers = [speller for item in items if str(getattr(item, 'language', '')).lower().startswith('de')
+    languages = languages or DocumentLanguages()
+    spellers = [speller for item in items if base_code(getattr(item, 'language', '')) == GERMAN
+                and languages.selected(item.language)
                 for speller in (speller_for(item),) if speller is not None]
     if not spellers:
         return None
@@ -171,7 +175,7 @@ def run_word(service, plan, known, cancelled, gate):
                 dauer_ms=round((perf_counter() - started) * 1000, 1))
 
 
-def run_content(service, plans, dictionary_items, cancelled):
+def run_content(service, plans, dictionary_items, cancelled, languages=None):
     """Alle Wörter, gemeinsam höchstens ``SPELLING_REQUESTS`` Anfragen gleichzeitig. Fehler je Wort
     bleiben im Ergebnis (``fehler``)."""
     import threading
@@ -180,7 +184,7 @@ def run_content(service, plans, dictionary_items, cancelled):
 
     from ...errors import UserCancelled
 
-    known = german_known(dictionary_items)
+    known = german_known(dictionary_items, languages)
     gate = threading.BoundedSemaphore(SPELLING_REQUESTS)
     results = {}
     with ThreadPoolExecutor(max_workers=SPELLING_REQUESTS) as pool:
@@ -263,6 +267,7 @@ class ContentSpellings:
     def content_spellings_first_page(self):
         from ... import diagnostics
         from ...search.content_spellings import rest_text
+        from ...search.document_languages import DocumentLanguages
         from ...search.search_load import bound
         from ..deferred import lane, submit
 
@@ -279,6 +284,7 @@ class ContentSpellings:
         service = getattr(self.runtime, 'search_service', self.runtime.service)
         dictionary = getattr(self.runtime, 'dictionary', None)
         items = tuple(getattr(dictionary, 'spelling', ()) or ()) if dictionary is not None else ()
+        languages = DocumentLanguages.of(dictionary)
         entry = dict(text=pending['text'], woerter=list(pending['words']), beginn=perf_counter(), ende=None,
                      ergebnis=None, anfragen=[], fehler=[])
         state['log'].append(entry)
@@ -294,7 +300,7 @@ class ContentSpellings:
             entry['fehler'].append(text[:200])
             self.content_spellings_finished(entry, 'fehler')
 
-        operation = bound(None, lambda event: run_content(service, plans, items, event))
+        operation = bound(None, lambda event: run_content(service, plans, items, event, languages))
         task = submit(self.controls.panel, 'content_spellings', operation,
                       publish, failed, pool=lane(self.controls.panel, 'schreibweisen'))
         state['task'] = (task, entry)

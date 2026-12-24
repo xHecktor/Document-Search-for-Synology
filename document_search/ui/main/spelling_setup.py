@@ -19,12 +19,13 @@ def wordlist_base(dictionary):
 
 class SpellingSetupFlow:
     def wordlist_jobs(self):
-        from ...search.spelling_correction import correction_dictionaries, main_language, selected_dictionaries
+        from ...search.document_languages import DocumentLanguages
+        from ...search.spelling_correction import correction_dictionaries
         from ...search.wordlists import code_for
 
         dictionary = self.runtime.dictionary
-        disabled = tuple(getattr(dictionary, 'disabled_thesauri', ()) or ())
-        chosen = correction_dictionaries(selected_dictionaries(dictionary.spelling, disabled), main=main_language())
+        languages = DocumentLanguages.of(dictionary)
+        chosen = correction_dictionaries(languages.select(dictionary.spelling), main=languages.main)
         return [(code_for(item.language), item) for item in chosen]
 
     def start_wordlists(self):

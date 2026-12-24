@@ -445,7 +445,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             if variant.index not in self.search_progress.fetched_variants:counts[variant.index]=None
             else:counts.setdefault(variant.index,0)
         panel.present(variants,counts,self.search_progress.excluded_variants,remembered=remembered,running=self.single_inflight,selected={v.index for v in variants} - self.search_progress.excluded_variants,
-                      language_labels=labels, categories={(v.source_word, v.related_word): v.category for v in variants})
+                      language_labels=labels, languages=self.document_languages(), categories={(v.source_word, v.related_word): v.category for v in variants})
         count=sum(v.index not in self.search_progress.excluded_variants for v in variants[1:])
         if self.controls.search_bar.related_count!=count:
             self.controls.search_bar.related_count=count;self.interpretation_changed.emit()
@@ -530,7 +530,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
                 # Teil S8: Häufigkeiten der Begriffe im Hintergrund lesen (Menü ordnet aus dem Speicher).
                 dictionary.warm_frequencies((variant.related_word, (variant.meaning.language if variant.meaning else '')
                                              or data.get(variant.source_word.casefold(), None) and
-                                             data[variant.source_word.casefold()].language or 'de')
+                                             data[variant.source_word.casefold()].language or dictionary.languages.unmarked)
                                             for variant in variants[1:] if variant.related_word)
             return rows, variants, variant_language_labels(dictionary, variants, vocabulary=data)
 
@@ -579,7 +579,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             labels = variant_language_labels(getattr(self.runtime, 'dictionary', None), variants, remembered)
         self._preview_labels = labels
         self.controls.panel.present(variants, {}, excluded, remembered=remembered, preview=True,
-                                    language_labels=labels,
+                                    language_labels=labels, languages=self.document_languages(),
                                     categories={(v.source_word, v.related_word): v.category for v in variants})
 
     def toggle_reserve(self, word, term, checked):
@@ -597,7 +597,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             self.preview_words=None;self.preview_related()
         self.controls.few_notice.hide()
         self.show_spelling()
-        if checked and self.runtime.dictionary is not None and not self.runtime.dictionary.installed() and not self.runtime.related.offered:
+        if checked and self.runtime.dictionary is not None and self.document_languages().german and not self.runtime.dictionary.installed() and not self.runtime.related.offered:
             self.runtime.related.offered=True;self.runtime.related.save();self.controls.panel.prompt.show()
 
     def download_dictionary(self):

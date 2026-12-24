@@ -507,8 +507,8 @@ def validate_extended(step):
                 'rechtschreibung_faelle: hauptsprache ist ein Sprachkürzel.')
     if action == 'rechtschreibung_sprachen':
         code = step.get('abgewaehlt')
-        require(isinstance(code, str) and code.isalpha() and 2 <= len(code) <= 3 and code.casefold() != 'de',
-                'rechtschreibung_sprachen benötigt abgewaehlt als Sprachkürzel (nicht de).')
+        require(isinstance(code, str) and code.isalpha() and 2 <= len(code) <= 3,
+                'rechtschreibung_sprachen benötigt abgewaehlt als Sprachkürzel.')
         if 'wort' in step:
             text('wort')
     if action == 'karten_album' and 'album' in step:

@@ -6,7 +6,7 @@
 3. ohne Vorschlag mit einem Fehler und ab 8 Buchstaben: Teile korrigieren (bekannten Anfang
    oder Rest abtrennen, den anderen Teil mit höchstens einem Fehler korrigieren, auch mit
    Fugen-s; Ergebnis muss Hunspell annehmen); nur wenn das nichts liefert, die Vorschläge
-   von Hunspell selbst (klein und groß) in Deutsch und der Hauptsprache;
+   von Hunspell selbst (klein und groß) in Deutsch (falls gewählt) und der Hauptsprache;
 4. höchstens drei Vorschläge.
 
 Von selbst ersetzt wird nur nach Regel C: Hauptsprache, genau ein Vorschlag mit einem
@@ -17,6 +17,8 @@ Geprüft wird nur im Hintergrund (``spelling_flow``), nie im Hauptthread.
 from time import perf_counter
 
 from .. import diagnostics
+from . import document_languages
+from .document_languages import GERMAN, DocumentLanguages
 from .interpretation import word_operator
 
 PREFERRED_VARIANTS = {'de': 'de-de', 'en': 'en-us', 'es': 'es-es', 'it': 'it-it', 'fr': 'fr-fr'}
@@ -25,52 +27,11 @@ PARTS_FROM = 8  # Schritt 3: Teile erst ab 8 Buchstaben
 HUNSPELL_FIRST_FROM = 10  # lange Wörter: Hunspell vor SymSpell mit zwei Fehlern
 
 
-def language_selected(language, disabled=()):
-    """Teil Q12: Sprache gewählt? Deutsch bleibt immer an; ``disabled`` aus den Sprachkästchen."""
-    variant = str(language).replace('_', '-').casefold()
-    base = variant.split('-')[0]
-    off = {str(code).replace('_', '-').casefold() for code in disabled or ()}
-    return base == 'de' or (base not in off and variant not in off)
-
-
-def selected_dictionaries(dictionaries, disabled=()):
-    return tuple(item for item in dictionaries if language_selected(item.language, disabled))
-
-
-def user_region():
-    """Sprache und Region des Nutzers (unter Windows aus der Benutzer-LCID), z. B. ``de-de``."""
-    from locale import getlocale, windows_locale
-    from os import name
-
-    region = getlocale()[0] or ''
-    if name == 'nt':
-        try:
-            from ctypes import windll
-
-            region = windows_locale.get(windll.kernel32.GetUserDefaultLCID(), region)
-        except (AttributeError, OSError):
-            pass
-    return (region or '').replace('_', '-').casefold()
-
-
-MAIN_OVERRIDE = None  # Teil S10: Testlauf setzt die Hauptsprache für die Dauer eines Schritts
-
-
-def main_language(region=None):
-    """Teil R7: Hauptsprache = Sprache der Oberfläche; bis zur Mehrsprachigkeit die
-    Windows-Sprache, Ersatz ``de``."""
-    if MAIN_OVERRIDE and region is None:
-        return MAIN_OVERRIDE
-    region = user_region() if region is None else region.replace('_', '-').casefold()
-    code = region.split('-')[0]
-    return code if code.isalpha() and len(code) in (2, 3) else 'de'
-
-
 def correction_dictionaries(dictionaries, region=None, main=None):
     """Je Sprache ein Wörterbuch (Region des Nutzers, sonst die übliche Variante); zuerst die
     Hauptsprache (Teil R7)."""
-    region = user_region() if region is None else region.replace('_', '-').casefold()
-    main = main or main_language(region)
+    region = document_languages.user_region() if region is None else document_languages.normalized(region)
+    main = main or DocumentLanguages(region=region).main
     chosen = {}
     for dictionary in dictionaries:
         variant = dictionary.language.replace('_', '-').casefold()
@@ -92,10 +53,13 @@ class Spelling:
     """Stand der Prüfung für einen Aufruf: Hunspell je Sprache und fertige Vorschlagssuchen.
 
     ``dictionaries``: gewählte ``SpellingDictionary``; ``engines``: ``{Sprache: wordlists.Engine}``
-    der fertig aufgebauten Sprachen. Hunspell lädt beim ersten Zugriff (Vorwärmen, S6)."""
+    der fertig aufgebauten Sprachen. Hunspell lädt beim ersten Zugriff (Vorwärmen, S6).
+    ``languages``: Sprachen der Dokumente (``DocumentLanguages``)."""
 
-    def __init__(self, dictionaries, engines=None, *, main=None, region=None):
-        self.main = main or main_language(region)
+    def __init__(self, dictionaries, engines=None, *, main=None, region=None, languages=None):
+        self.languages = languages or DocumentLanguages(region=region)
+        self.main = main or self.languages.main
+        self.first = self.languages.first if self.languages.german else self.main
         self.dictionaries = correction_dictionaries(dictionaries, region=region, main=self.main)
         codes = {self.code(item) for item in self.dictionaries}  # abgewählte Sprachen (Q12) ohne Vorschläge
         self.engines = dict(sorted(((code, engine) for code, engine in (engines or {}).items() if code in codes),
@@ -141,9 +105,11 @@ class Spelling:
         return term
 
     def parts(self, word, cancelled, lookups):
-        """Schritt 3a: Zusammensetzung mit Tippfehler (Labor ``Checker.parts``). Nur Vorschlag."""
-        engine = self.engines.get('de')
-        german = self.speller('de')
+        """Schritt 3a: Zusammensetzung mit Tippfehler (Labor ``Checker.parts``). Nur Vorschlag, nur Deutsch."""
+        if not self.languages.german:
+            return []
+        engine = self.engines.get(GERMAN)
+        german = self.speller(GERMAN)
         if engine is None or german is None:
             return []
         counts = {}
@@ -191,10 +157,10 @@ class Spelling:
         return not self.engines or (main_present and self.main not in self.engines)
 
     def hunspell_proposals(self, word, *, provisional=False):
-        """Schritt 3b: Vorschläge von Hunspell selbst, klein und groß, Deutsch und Hauptsprache
+        """Schritt 3b: Vorschläge von Hunspell selbst, klein und groß, Deutsch (falls gewählt) und Hauptsprache
         (vorläufig auch ohne fertige Wortliste)."""
         proposals = []
-        for code in dict.fromkeys(('de', self.main)):
+        for code in dict.fromkeys((self.first, self.main)):
             speller = self.speller(code) if provisional or code in self.engines else None
             if speller is None:
                 continue
@@ -268,7 +234,7 @@ class Spelling:
                            else pieces + second + fallback)
                 languages = {row[3]: row[4] for row in found}
                 result.update(reason='vorschlag', way='teile' if pieces else 'hunspell', candidates=tuple(
-                    (term, languages.get(term, 'de')) for term in list(dict.fromkeys(ordered))[:MAX_CANDIDATES]))
+                    (term, languages.get(term, self.first)) for term in list(dict.fromkeys(ordered))[:MAX_CANDIDATES]))
                 return result
         if not found:
             result['reason'] = 'kein_vorschlag'
@@ -297,7 +263,7 @@ def word_check(word, spelling, cancelled, *, own_words=(), main=None):
     Schreibweise des Wörterbuchs), ``unique`` (Regel C), ``way`` (symspell, teile, hunspell),
     ``elapsed_ms`` und ``route_details``."""
     started = perf_counter()
-    main = main or getattr(spelling, 'main', None) or main_language()
+    main = main or getattr(spelling, 'main', None) or DocumentLanguages().main
     result = dict(word=word, reason='eigenes_wort', candidates=(), unique=False, elapsed_ms=0.0, route_details='',
                   main=main, way='')
     if word.casefold() in {item.casefold() for item in own_words}:

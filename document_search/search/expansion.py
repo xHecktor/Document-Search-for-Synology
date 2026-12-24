@@ -48,10 +48,12 @@ DEFAULT_ADDITIONS = {
 
 
 def variant_language_labels(dictionary, variants, remembered=(), *, vocabulary=None):
+    from .document_languages import DocumentLanguages
     from .mythes import language_name
 
     if dictionary is None:
         return {}
+    languages = DocumentLanguages.of(dictionary)
     words = {variant.source_word for variant in variants if variant.source_word}
     words.update(word for word, _ in remembered)
     result = {}
@@ -59,14 +61,28 @@ def variant_language_labels(dictionary, variants, remembered=(), *, vocabulary=N
         data = vocabulary.get(word.casefold()) if vocabulary is not None else dictionary.word_data(word)
         if data is None:
             continue
-        if data.language and data.language.split('-')[0] != 'de':
+        if languages.marked(data.language):
             label = language_name(data.language)
             result.update({(variant.source_word, variant.related_word): label for variant in variants
                            if variant.source_word == word and (variant.category == 'synonym' or variant.is_word_form)})
         for term, (language, _) in dictionary.translations(word, data=data).items():
-            if language.split('-')[0] != 'de':
+            if languages.marked(language):
                 result.setdefault((word, term), language_name(language))
     return result
+
+
+def builtin_additions(word, languages):
+    """The supplied German terms of a word, only while German is a language of the documents."""
+    return DEFAULT_ADDITIONS.get(word.casefold(), ()) if languages.german else ()
+
+
+def without_builtin(word, terms, manual, languages):
+    """``terms`` without the supplied German ones that nobody added, if German is not chosen."""
+    if languages.german:
+        return tuple(terms)
+    supplied = {term.casefold() for term in DEFAULT_ADDITIONS.get(word.casefold(), ())}
+    supplied -= {term.casefold() for term in manual}
+    return tuple(term for term in terms if term.casefold() not in supplied)
 
 
 def builtin_key(group):return group[0].casefold()
@@ -276,13 +292,16 @@ class SearchExpansionPlanner:
         Auftrag 44 B: Bedeutungen und Übersetzungen werden in der festen Gruppenfolge des Fensters
         ausgewählt (``search/term_groups.py``), ohne alle Vorschläge die ersten vier je Stufe."""
         entry=self.store.entry(word) if self.store else {'added':self.custom.get(word.casefold(),()),'excluded':()}
-        added = tuple(entry['added'])
-        defaults = DEFAULT_ADDITIONS.get(word.casefold(), ())
+        from .document_languages import DocumentLanguages
+        languages = DocumentLanguages.of(self.dictionary)
+        manual = entry.get('manual_added', ())
+        added = without_builtin(word, entry['added'], (*manual, *self.custom.get(word.casefold(), ())), languages)
+        defaults = builtin_additions(word, languages)
         if self.store is None:
             added = (*defaults, *added)
         default_suggestions = ()
         if self.all_suggestions and defaults:
-            configured = {*entry.get('manual_added', ()), *self.custom.get(word.casefold(), ())}
+            configured = {*manual, *self.custom.get(word.casefold(), ())}
             automatic = {term.casefold() for term in defaults} - {term.casefold() for term in configured}
             default_suggestions = tuple(term for term in added if term.casefold() in automatic)
             added = tuple(term for term in added if term.casefold() not in automatic)
