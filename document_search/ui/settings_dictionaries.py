@@ -7,8 +7,9 @@ from PySide6.QtWidgets import QGridLayout, QSizePolicy, QWidget
 from .deferred import submit
 from .kit import CheckBox, tokens
 from ..formatting import file_size
+from ..search.document_languages import DocumentLanguages, base_code
 from ..search.mythes import language_name
-from ..search.related_terms import DOWNLOAD_URL, date_label, iso_date
+from ..search.related_terms import DOWNLOAD_URL, OPEN_THESAURUS_LANGUAGE, THESAURUS_REGIONS, date_label, iso_date
 from ..search.wikdict import LICENSE, source_date
 
 
@@ -19,6 +20,19 @@ class SettingsDictionaryTexts(QObject):
 
 def office_note():
     return SettingsDictionaryTexts.tr("Languages are installed and managed in LibreOffice.")
+
+
+def languages_note():
+    return SettingsDictionaryTexts.tr("Applies to spelling, spellings and similar terms, not to the language of the app and not to text recognition (OCR).") + ' ' + office_note()
+
+
+def last_language_reason():
+    return SettingsDictionaryTexts.tr("At least one language must stay selected.")
+
+
+def translations_reason():
+    """Why the WikDict boxes are locked while German is not a language of the documents."""
+    return SettingsDictionaryTexts.tr("The translations from WikDict always have German as one side. They work only if German is one of the languages of your documents; your selection is kept.")
 
 
 def pair_name(code):
@@ -76,12 +90,43 @@ def choice_grid():
     return widget, grid
 
 
+def offered_languages(config, dictionary):
+    """``[(code, chosen, dictionary found)]`` for the row of the document languages: the installed and the
+    chosen languages, main language first, then by name."""
+    names, _ = office_languages(dictionary)
+    languages = DocumentLanguages(config.document_languages, config.disabled_thesauri,
+                                  getattr(dictionary, 'spelling_region', None))
+    german = {OPEN_THESAURUS_LANGUAGE}
+    found = set(names) | (german if dictionary.installed() else set())
+    always = german if languages.german else set()
+    main = languages.main
+    # A language whose packages are all switched off by region is not in use.
+    return [(code, languages.selected(code) and (code in always or code not in names
+                                                 or any(map(languages.selected, names[code]))), code in found)
+            for code in sorted(set(names) | always | set(languages.chosen),
+                               key=lambda code: (code != main, language_name(code)))]
+
+
+def german_status(dictionary):
+    """``(state, detail)`` of the row “German dictionary”."""
+    if dictionary.installed():
+        #: Source of the German dictionary; %1 is its date, as in "As of 05.03.2026".
+        return 'ready', SettingsDictionaryTexts.tr("OpenThesaurus, %1").replace('%1', date_label(dictionary.status()))
+    packages = [item.language for item in dictionary.mythes if base_code(item.language) == OPEN_THESAURUS_LANGUAGE]
+    if packages:
+        package = min(packages, key=lambda language: language != THESAURUS_REGIONS[OPEN_THESAURUS_LANGUAGE][0])
+        #: Source of the German dictionary; %1 is the language and region of the LibreOffice thesaurus.
+        return 'ready', SettingsDictionaryTexts.tr("LibreOffice, %1").replace('%1', language_name(package, detail='region'))
+    return 'neutral', ''
+
+
 def search_options(form, dialog, dictionary, flow, *, staged=False):
-    from .kit import Link, StatusLine
+    from .kit import Hint, Link, StatusLine
+    from .theme import set_enabled
     status = dialog.dictionary_status = StatusLine()
     form.add_row(SettingsDictionaryTexts.tr("German dictionary"), status)
     synonyms, synonym_grid = choice_grid()
-    form.add_row(SettingsDictionaryTexts.tr("Languages for synonyms and spelling"), synonyms, help_text=office_note())
+    form.add_row(SettingsDictionaryTexts.tr("Languages of your documents"), synonyms, help_text=languages_note())
     translations, translation_grid = choice_grid()
     link = dialog.dictionary_load = Link(SettingsDictionaryTexts.tr("WikDict, offline. Load and update under Programs and updates"))
     link.setWordWrap(True)
@@ -89,6 +134,25 @@ def search_options(form, dialog, dictionary, flow, *, staged=False):
     form.add_row(SettingsDictionaryTexts.tr("Translations"), translations, help_text=link)
     dialog.thesaurus_languages = {}
     dialog.translation_languages = {}
+    dialog.translations_note = Hint('')
+    dialog.translations_note.hide()
+    translation_grid.addWidget(dialog.translations_note, 0, 0, 1, 3)
+
+    def refresh_locks(*_):
+        """The last chosen language stays; without German the WikDict pairs are locked."""
+        chosen = [option for option in dialog.thesaurus_languages.values()
+                  if not option.isHidden() and option.isChecked()]
+        for option in dialog.thesaurus_languages.values():
+            locked = chosen == [option]
+            if option.isEnabled() == locked:
+                set_enabled(option, not locked, last_language_reason())
+        german = dialog.thesaurus_languages.get(OPEN_THESAURUS_LANGUAGE)
+        blocked = german is not None and (german.isHidden() or not german.isChecked())
+        for option in dialog.translation_languages.values():
+            if option.property('loaded') and option.isEnabled() == blocked:
+                set_enabled(option, not blocked, translations_reason())
+        dialog.translations_note.setText(translations_reason() if blocked else '')
+        dialog.translations_note.setVisible(blocked and bool(dialog.translation_languages))
 
     def checkbox(choices, code, name, checked):
         if code not in choices:
@@ -97,35 +161,32 @@ def search_options(form, dialog, dictionary, flow, *, staged=False):
             option.setChecked(checked)
             option.setProperty('initial_checked', checked)
             option.toggled.connect(dialog.update_dirty)
+            if choices is dialog.thesaurus_languages:
+                option.toggled.connect(refresh_locks)
         return choices[code]
 
     def refresh_steps():
         if dictionary is None:
             status.set_state('neutral', state_text('not_loaded'))
             return
-        names, synonym_codes = office_languages(dictionary)
-        language_codes = set(names)
-        if dictionary.installed():
-            #: Source of the German dictionary; %1 is its date, as in "As of 05.03.2026".
-            status.set_state('ready', state_text('ready'), SettingsDictionaryTexts.tr("OpenThesaurus, %1").replace('%1', date_label(dictionary.status())))
-        elif 'de' in synonym_codes:
-            german = next((item.language for item in dictionary.mythes if item.language == 'de-de'),
-                          next(item.language for item in dictionary.mythes if item.language.split('-')[0] == 'de'))
-            #: Source of the German dictionary; %1 is the language and region of the LibreOffice thesaurus.
-            status.set_state('ready', state_text('ready'), SettingsDictionaryTexts.tr("LibreOffice, %1").replace('%1', language_name(german, detail='region')))
-        else:
-            status.set_state('neutral', state_text('not_loaded'))
-        installed_packages = {package for packages in names.values() for package in packages}
-        for index, code in enumerate(sorted(language_codes - {'de'}, key=language_name)):
-            enabled = code not in dialog.config.disabled_thesauri and any(
-                package.split('-')[0] == code and package not in dialog.config.disabled_thesauri
-                for package in installed_packages)
-            option = checkbox(dialog.thesaurus_languages, code, language_name(code), enabled)
+        state, detail = german_status(dictionary)
+        status.set_state(state, state_text('ready' if state == 'ready' else 'not_loaded'), detail)
+        searching = getattr(dictionary, 'background', False) and not getattr(dictionary, 'sources_ready', True)
+        offered = offered_languages(dialog.config, dictionary)
+        for index, (code, chosen, found) in enumerate(offered):
+            option = checkbox(dialog.thesaurus_languages, code, language_name(code), chosen)
+            missing = not found and not searching
+            set_enabled(option, True)  # own tooltip; ``refresh_locks`` locks again with the reason
+            #: Chosen document language %1 without an installed dictionary.
+            option.setText(SettingsDictionaryTexts.tr("%1 (no dictionary)").replace('%1', language_name(code))
+                           if missing else language_name(code))
+            option.setToolTip(SettingsDictionaryTexts.tr("No dictionary for this language was found. Install it in LibreOffice.") if missing else '')
             synonym_grid.addWidget(option, index // 2, index % 2)
             option.show()
             yield
+        codes = {code for code, _, _ in offered}
         for code, option in dialog.thesaurus_languages.items():
-            option.setVisible(code in language_codes and code != 'de')
+            option.setVisible(code in codes)
         pairs = dictionary.translation_languages()
         for index, code in enumerate(sorted(pairs, key=language_name)):
             loaded = code in dictionary.wikdict_status
@@ -143,6 +204,8 @@ def search_options(form, dialog, dictionary, flow, *, staged=False):
             yield
         for code, option in dialog.translation_languages.items():
             option.setVisible(code in pairs)
+        translation_grid.addWidget(dialog.translations_note, (len(pairs) + 1) // 2, 0, 1, 3)
+        refresh_locks()
 
         options = (*dialog.thesaurus_languages.values(), *dialog.translation_languages.values())
         width = max((option.sizeHint().width() for option in options), default=0)
@@ -163,6 +226,20 @@ def search_options(form, dialog, dictionary, flow, *, staged=False):
     if staged:
         return refresh_steps()
     refresh()
+
+
+def language_preference(dialog):
+    """``(document_languages, disabled_thesauri)`` to save; as stored while no box of the row was changed."""
+    config = dialog.config
+    changed = {code: option.isChecked() for code, option in dialog.thesaurus_languages.items()
+               if not option.isHidden() and option.isChecked() != option.property('initial_checked')}
+    if not changed:
+        return config.document_languages, config.disabled_thesauri
+    chosen = tuple(sorted(code for code, option in dialog.thesaurus_languages.items()
+                          if not option.isHidden() and option.isChecked()))
+    disabled = {code for code in config.disabled_thesauri if code.split('-')[0] not in changed}
+    disabled.update(code for code, checked in changed.items() if not checked)
+    return chosen, tuple(sorted(disabled))
 
 
 def translation_preference(dialog):

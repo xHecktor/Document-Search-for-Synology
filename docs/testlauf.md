@@ -1632,7 +1632,10 @@ nur lesend, je Schritt ein Bild nur des betroffenen Fensters oder Menüs):
 - `rechtschreibung_sprachen` (`abgewaehlt`, optional `wort`, Teil Q12):
   wählt die Sprache nur im Speicher ab (nichts wird gespeichert), tippt das
   Wort und prüft, dass `route_details` diese Sprache nicht und Deutsch
-  enthält. Vorschlag für Plan 0460: `{"aktion": "rechtschreibung_sprachen",
+  enthält. Auch `de` ist erlaubt (Aufgabe 43 C): Dann gelten während des
+  Schritts die übrigen gefundenen Sprachen als Sprachen der Dokumente, und
+  geprüft wird deren Hauptsprache; ohne weitere Sprache mit Wörterbuch ist
+  der Schritt rot. Im Bericht `sprachen` und `erwartet`. Vorschlag für Plan 0460: `{"aktion": "rechtschreibung_sprachen",
   "abgewaehlt": "fr"}`.
 
 Teil S-a (Rechtschreibung neu, Modul `testlauf_rechtschreibung.py`, Plan 0470):

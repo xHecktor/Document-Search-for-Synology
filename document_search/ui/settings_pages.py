@@ -666,11 +666,8 @@ def collect_values(dialog):
         from .settings_search import chosen_memory
         values['result_memory_mb'] = chosen_memory(dialog)
     if 'search' in dialog._built_pages and 'thesaurus_languages' in dialog.__dict__:
-        changed = {code: option.isChecked() for code, option in dialog.thesaurus_languages.items()
-                   if not option.isHidden() and option.isChecked() != option.property('initial_checked')}
-        disabled = {code for code in dialog.config.disabled_thesauri if code.split('-')[0] not in changed}
-        disabled.update(code for code, checked in changed.items() if not checked)
-        values['disabled_thesauri'] = tuple(sorted(disabled))
+        from .settings_dictionaries import language_preference
+        values['document_languages'], values['disabled_thesauri'] = language_preference(dialog)
     if 'translation_languages' in dialog.__dict__:
         from .settings_dictionaries import translation_preference
         values['disabled_translations'] = translation_preference(dialog)

@@ -19469,6 +19469,10 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <translation>OCR-Sprachen als Sprachcodes angeben, beispielsweise deu+eng.</translation>
     </message>
     <message>
+        <source>Invalid selection of the languages of your documents.</source>
+        <translation>Ungültige Auswahl der Sprachen deiner Dokumente.</translation>
+    </message>
+    <message>
         <source>Invalid language selection for LibreOffice thesauri.</source>
         <translation>Ungültige Sprachauswahl für LibreOffice-Thesauri.</translation>
     </message>
@@ -19819,8 +19823,29 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <translation>Wörterbuch Deutsch</translation>
     </message>
     <message>
-        <source>Languages for synonyms and spelling</source>
-        <translation>Sprachen für Synonyme und Rechtschreibung</translation>
+        <source>Languages of your documents</source>
+        <translation>Sprachen deiner Dokumente</translation>
+    </message>
+    <message>
+        <source>Applies to spelling, spellings and similar terms, not to the language of the app and not to text recognition (OCR).</source>
+        <translation>Wirkt auf Rechtschreibung, Schreibweisen und ähnliche Begriffe, nicht auf die Sprache der App und nicht auf die Texterkennung (OCR).</translation>
+    </message>
+    <message>
+        <source>At least one language must stay selected.</source>
+        <translation>Mindestens eine Sprache muss ausgewählt bleiben.</translation>
+    </message>
+    <message>
+        <source>The translations from WikDict always have German as one side. They work only if German is one of the languages of your documents; your selection is kept.</source>
+        <translation>Die Übersetzungen aus WikDict haben immer Deutsch als eine Seite. Sie wirken nur, wenn Deutsch zu den Sprachen deiner Dokumente gehört; deine Auswahl bleibt erhalten.</translation>
+    </message>
+    <message>
+        <source>%1 (no dictionary)</source>
+        <extracomment>Chosen document language %1 without an installed dictionary.</extracomment>
+        <translation>%1 (kein Wörterbuch)</translation>
+    </message>
+    <message>
+        <source>No dictionary for this language was found. Install it in LibreOffice.</source>
+        <translation>Für diese Sprache wurde kein Wörterbuch gefunden. Installiere es in LibreOffice.</translation>
     </message>
     <message>
         <source>WikDict, offline. Load and update under Programs and updates</source>

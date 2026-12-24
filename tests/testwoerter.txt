@@ -1248,6 +1248,7 @@ deaktivieren
 deaktiviert
 deaktivierte
 debounce
+decides
 decisions
 decompressed
 dedicated
@@ -2225,6 +2226,7 @@ gefilterte
 gefilterten
 gefolgt
 gefunden
+gefundenen
 gefundener
 gefüllte
 gegebenenfalls
@@ -6588,5 +6590,6 @@ zügig
 überweissung
 überweisung
 üblichen
+übrig
 übrige
 übrigen

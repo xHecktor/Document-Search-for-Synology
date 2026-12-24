@@ -20,7 +20,7 @@ class GlossaryTests(unittest.TestCase):
     if not isinstance(node,ast.Constant) or not isinstance(node.value,str):continue
     value=node.value
     if value=='Aus dem Protokoll der letzten 7 Tage. Kopieren übernimmt Zeit, Bereich, Meldung und App-Version, keine Zugangsdaten.':continue # binding template wording
-    if value in {'Synonyme','Synonyme aus LibreOffice','Synonyme weiterer Sprachen','Sprachen für Synonyme und Rechtschreibung','Synonyms','Synonyms from LibreOffice'} and path.name in {'settings_dictionaries.py','component_table.py'}:continue # dictionary capability labels
+    if value in {'Synonyme','Synonyme aus LibreOffice','Synonyme weiterer Sprachen','Synonyms','Synonyms from LibreOffice'} and path.name in {'settings_dictionaries.py','component_table.py'}:continue # dictionary capability labels
     if re.fullmatch(r'[a-z_][a-z0-9_./-]*',value):continue
     if FORBIDDEN.search(value):failures.append(f'{path.relative_to(ROOT)}:{node.lineno}: {value}')
   self.assertEqual([],failures,'\n'.join(failures))

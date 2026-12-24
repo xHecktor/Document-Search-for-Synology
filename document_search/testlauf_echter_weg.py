@@ -1087,8 +1087,13 @@ def _route_languages(details):
 
 def spelling_languages_step(runner, step):
     """``rechtschreibung_sprachen`` (Teil Q12): eine Sprache nur im Speicher abwählen, Wort tippen;
-    ``route_details`` der Prüfung enthält diese Sprache nicht. Nichts wird gespeichert."""
+    ``route_details`` der Prüfung enthält diese Sprache nicht. Nichts wird gespeichert.
+
+    Aufgabe 43 C: auch ``de``. Dann gelten für die Dauer des Schritts die übrigen gefundenen Sprachen als
+    Sprachen der Dokumente; geprüft wird deren Hauptsprache statt Deutsch."""
     from PySide6.QtTest import QTest
+
+    from .search.document_languages import DocumentLanguages, base_code
 
     window = runner.window
     flow = window.search_flow_part
@@ -1100,10 +1105,16 @@ def spelling_languages_step(runner, step):
         raise AssertionError('Rechtschreibprüfung ist im Testlauf aus (Wörterbuch fehlt oder Einstellung „Rechtschreibung“ aus).')
     if getattr(dictionary, 'background', False):
         _wait(lambda: dictionary.sources_ready, 120, 'Die Wörterbücher werden nicht fertig geladen.')
-    previous = dictionary.disabled_thesauri
+    previous = dictionary.document_languages
     found = sorted({language.split('-')[0] for language in
                     (getattr(dictionary, 'found_spelling', ()) or [item.language for item in dictionary.spelling])})
-    dictionary.disabled_thesauri = tuple(dict.fromkeys((*previous, off)))
+    languages = DocumentLanguages.of(dictionary)
+    prepared = {base_code(item.language) for item in dictionary.spelling}
+    chosen = tuple(code for code in sorted(prepared) if code != off and languages.selected(code))
+    if not chosen:
+        raise AssertionError(f'Ohne „{off}“ bleibt keine Sprache mit Wörterbuch übrig (gefunden: {", ".join(found) or "keine"}).')
+    dictionary.document_languages = chosen
+    main = DocumentLanguages.of(dictionary).first
     try:
         flow.related.spelling_results().clear()
         with _Events({'spelling_result'}) as events:
@@ -1118,13 +1129,13 @@ def spelling_languages_step(runner, step):
             _wait(done, 30, f'Für „{word}“ lief keine Rechtschreibprüfung.')
         window.search_input.clear()
     finally:
-        dictionary.disabled_thesauri = previous
+        dictionary.document_languages = previous
         flow.related.spelling_results().clear()
     checked = sorted({language for record in events.records for language in _route_languages(record.get('route_details'))})
-    values = dict(abgewaehlt=off, gefunden=found, geprueft=checked,
+    values = dict(abgewaehlt=off, sprachen=list(chosen), erwartet=main, gefunden=found, geprueft=checked,
                   gruende=[record.get('reason') for record in events.records])
     if any(language.split('-')[0] == off for language in checked):
         raise AssertionError(f'Abgewählte Sprache „{off}“ wurde trotzdem geprüft: {values}')
-    if not any(language.split('-')[0] == 'de' for language in checked):
-        raise AssertionError(f'Deutsch fehlt in der Prüfung: {values}')
+    if not any(language.split('-')[0] == main for language in checked):
+        raise AssertionError(f'„{main}“ fehlt in der Prüfung: {values}')
     return values

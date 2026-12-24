@@ -17,13 +17,47 @@ MODULES = (*sorted((ROOT / 'search').glob('*.py')), *(ROOT / 'ui' / name for nam
     'main/search_content_spellings.py', 'main/spelling_flow.py', 'main/spelling_setup.py')))
 GERMAN = re.compile(r'de(?:-.*)?', re.S)
 
+CENTRAL = 'the one place that decides about the document languages'
+WIKDICT = 'WikDict offers only pairs with German: file names, addresses and directions'
+OPEN_THESAURUS = 'OpenThesaurus is a German dictionary; its words are German'
+GERMAN_RULES = 'rule of the German language, runs only while German is chosen'
+
 # (module, function or class) -> (number of places, reason)
-ALLOWED = {}
+ALLOWED = {
+    ('search/document_languages.py', 'DocumentLanguages.first'): (1, CENTRAL),
+    ('search/document_languages.py', 'DocumentLanguages.german'): (1, CENTRAL),
+    ('search/document_languages.py', 'DocumentLanguages.main'): (2, CENTRAL),
+    ('search/document_languages.py', 'DocumentLanguages.selected'): (1, CENTRAL),
+    ('search/document_languages.py', 'DocumentLanguages.unmarked'): (1, CENTRAL),
+    ('search/document_languages.py', 'first_start_languages'): (2, CENTRAL),
+    ('search/interpretation.py', 'interpret'): (1, 'names of the search operators, not a document language'),
+    ('search/related_terms.py', 'Thesaurus.load_sources'): (1, WIKDICT),
+    ('search/related_terms.py', 'Thesaurus.open_word'): (2, OPEN_THESAURUS),
+    ('search/related_terms.py', 'Thesaurus.read_word'): (1, OPEN_THESAURUS),
+    ('search/related_terms.py', 'Thesaurus.translation_pairs'): (3, WIKDICT),
+    ('search/related_terms.py', 'word_forms'): (1, GERMAN_RULES + ' (table WORD_FORM_RULES)'),
+    ('search/spelling_correction.py', 'Spelling.parts'): (2, GERMAN_RULES + ' (compounds)'),
+    ('search/wikdict.py', 'WikDict.check_update'): (1, WIKDICT),
+    ('search/wikdict.py', 'WikDict.headword'): (1, WIKDICT),
+    ('search/wikdict.py', 'WikDict.install'): (2, WIKDICT),
+    ('search/wikdict.py', 'WikDict.meanings'): (1, WIKDICT),
+    ('search/wikdict.py', 'WikDict.path'): (2, WIKDICT),
+    ('search/wikdict.py', 'WikDict.unverified'): (1, WIKDICT),
+    ('ui/main/search_content_spellings.py', 'german_known'): (1, GERMAN_RULES + ' (umlauts)'),
+    ('ui/settings_dictionaries.py', 'german_status'): (2, 'row “German dictionary”'),
+    ('ui/settings_dictionaries.py', 'offered_languages'): (1, OPEN_THESAURUS),
+    ('ui/settings_dictionaries.py', 'search_options.refresh_locks'): (1, WIKDICT),
+    ('ui/terms_dialog.py', 'DictionaryModel.language_codes'): (1, OPEN_THESAURUS),
+    ('ui/terms_dialog.py', 'DictionaryModel.refilter'): (1, OPEN_THESAURUS),
+    ('ui/terms_dialog.py', 'DictionaryModel.summary'): (2, WIKDICT),
+    ('ui/terms_dialog.py', 'DictionaryModel.word_languages'): (1, OPEN_THESAURUS),
+}
 
 
 def german_names(tree):
     """Constants of a module with the value ``'de'``, own or imported from ``document_languages``."""
-    names = {target.id for node in tree.body if isinstance(node, ast.Assign) and german_constant(node.value)
+    names = {target.id for node in tree.body if isinstance(node, ast.Assign)
+             and (german_constant(node.value) or isinstance(node.value, ast.Name) and node.value.id == 'GERMAN')
              for target in node.targets if isinstance(target, ast.Name)}
     return names | {alias.asname or alias.name for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
                     for alias in node.names if alias.name in {'GERMAN', 'OPEN_THESAURUS_LANGUAGE'}}
