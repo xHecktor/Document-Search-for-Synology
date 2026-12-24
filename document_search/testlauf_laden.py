@@ -185,7 +185,7 @@ def staged(runner, step, services):
     field = window.search_input
     bar = window.search_bar
     history = flow.controls.search_history
-    _wait(lambda: not flow.search_running(), 60, 'Suche aus dem Schritt davor läuft noch.')
+    _wait(lambda: not flow.search_running(), 60, 'The search from the previous step is still running.')
     header = window.table.horizontalHeader()
     saved = dict(config=runtime.config, service=runtime.service, text=field.text(),
                  expand=bar.expand_check.isChecked(), size=window.size(),
@@ -214,7 +214,7 @@ def staged(runner, step, services):
         for name in ('add_query', 'set_count'):
             history.__dict__.pop(name, None)
         flow.cancel_search()
-        _wait(lambda: not flow.search_running(), 30, 'Die gestellte Suche endet nicht.')
+        _wait(lambda: not flow.search_running(), 30, 'The staged search does not end.')
         runtime.account_search = None
         _unstage_search(runtime, saved['service'])
         runtime.config = saved['config']
@@ -229,7 +229,7 @@ def search(window, text=SEARCH_TEXT):
     window.search_flow_part.start_search()
 
 
-def settle(window, seconds=60, what='Die gestellte Suche kommt nicht zur Ruhe.'):
+def settle(window, seconds=60, what='The staged search does not come to rest.'):
     """Wait until no page, count, Drive or term search is running any more (quiet for ``SETTLE_MS``)."""
     flow = window.search_flow_part
     quiet = [None]
@@ -277,7 +277,7 @@ def compare_buttons(problems, values, window, expected):
              if widget.isVisible()]
     values["knoepfe"] = buttons(window)
     if shown != [_load_command(text) for text in expected]:
-        problems.append(f"Unerwartete Ladeknöpfe: {values['knoepfe']} statt {expected}")
+        problems.append(f"Unexpected load buttons: {values['knoepfe']} instead of {expected}")
 
 
 def compare_footer(problems, values, window, expected):
@@ -290,7 +290,7 @@ def compare_footer(problems, values, window, expected):
     else:
         state = {"Ladeschritt fertig": "step_complete", "Laden angehalten": "stopped", "": ""}[expected]
     if shown != state:
-        problems.append(f"Unerwarteter Ladezustand: {values['fusszeile']} statt {expected}")
+        problems.append(f"Unexpected load state: {values['fusszeile']} instead of {expected}")
 
 
 def click(window, text):
@@ -300,7 +300,7 @@ def click(window, text):
     button = next((button for button in (window.next_button, window.more_button)
                    if button.isVisible() and button.property("loadCommand") == _load_command(text)), None)
     if button is None:
-        raise AssertionError(f'Knopf „{text}“ fehlt in der Fußzeile; sichtbar: {buttons(window)}.')
+        raise AssertionError(f'Button “{text}” is missing in the footer; visible: {buttons(window)}.')
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
 
 
@@ -314,7 +314,7 @@ def notice(window):
 def compare(problems, values, key, actual, expected):
     values[key] = actual
     if actual != expected:
-        problems.append(f'{key}: {actual!r} statt {expected!r}')
+        problems.append(f'{key}: {actual!r} instead of {expected!r}')
 
 
 def finish(problems, values):
@@ -385,7 +385,7 @@ def _settings_dialog(runner, config):
         if known is not None:
             known.discard(dialog)
         if isValid(dialog) and dialog.isVisible():
-            raise AssertionError('Die Einstellungen schließen sich nicht.')
+            raise AssertionError('The settings do not close.')
 
 
 def _form_rows(dialog, title):
@@ -393,7 +393,7 @@ def _form_rows(dialog, title):
 
     section = next((section for section in dialog.findChildren(Section) if section.title_label.text() == title), None)
     if section is None:
-        raise AssertionError(f'Abschnitt „{title}“ fehlt in den Einstellungen.')
+        raise AssertionError(f'Section “{title}” is missing in the settings.')
     rows = [row.label.text() for form in section.findChildren(Form) for row in form.rows]
     return section, rows
 
@@ -470,10 +470,10 @@ def step_case(runner, step):
                 values.update(query_ids=len(ids), serials_steigen=serials == sorted(serials) and
                               len(set(serials)) == len(serials), nach_klick_angefragt=len(after))
                 if len(ids) != 1 or not values['serials_steigen'] or not after:
-                    problems.append(f'Fortsetzen mit anderer query_id oder ohne neue Seite: {values}')
+                    problems.append(f'Continued with another query_id or without a new page: {values}')
                 values['erste_anfrage_nach_klick'] = after[0]['offset'] if after else None
                 if after and after[0]['offset'] != step.get('ladeschritt'):
-                    problems.append(f'„Nächste“ setzt bei {after[0]["offset"]} statt {step.get("ladeschritt")} fort.')
+                    problems.append(f'“Next” continues at {after[0]["offset"]} instead of {step.get("ladeschritt")}.')
         if 'fusszeile' in step:
             compare_footer(problems, values, window, step['fusszeile'])
         if 'knoepfe' in step:
@@ -495,7 +495,7 @@ def cancel_case(runner, step):
         search(window)
         if 'abbrechen_nach' in step:
             _wait(lambda: stage.waiting.is_set() and loaded(window) >= step['abbrechen_nach'], 60,
-                  lambda: f'Die gestellte Suche hält nicht bei {step["abbrechen_nach"]} an ({loaded(window)}).')
+                  lambda: f'The staged search does not stop at {step["abbrechen_nach"]} ({loaded(window)}).')
             wait_ms(50)
             window.cancel_button.trigger()
         settle(window)
@@ -544,12 +544,12 @@ def sort_case(runner, step):
         expected = step["hinweis"]
         if expected is None:
             if scope is not None:
-                problems.append(f"Unerwarteter Hinweis: {values['hinweis']}")
+                problems.append(f"Unexpected hint: {values['hinweis']}")
         else:
             counts = re.findall(r"\d[\d.]*", expected)
             planned = ("sorted", *(int(value.replace(".", "")) for value in counts))
             if tuple(scope or ()) != planned:
-                problems.append(f"Sortierumfang: {values['hinweis']} statt {expected}")
+                problems.append(f"Sorting scope: {values['hinweis']} instead of {expected}")
         compare(problems, values, 'neue_anfragen', len(stage.requests) - before, 0)
         if 'geladen' in step:
             compare(problems, values, 'geladen', loaded(window), step['geladen'])
@@ -599,16 +599,17 @@ def memory_limit_case(runner, step):
         if 'geladen_hoechstens' in step:
             values['geladen'] = loaded(window)
             if values['geladen'] > step['geladen_hoechstens']:
-                problems.append(f'{values["geladen"]} Treffer geladen statt höchstens {step["geladen_hoechstens"]}.')
+                problems.append(f'{values["geladen"]} results loaded instead of at most {step["geladen_hoechstens"]}.')
             compare_footer(problems, values, window, step['fusszeile'])
             compare_buttons(problems, values, window, step['knoepfe'])
         if 'drive_geladen_hoechstens' in step:
             values['drive_geladen'] = loaded(window, 'drive')
             values['drive_status'] = window.drive.status
             if values['drive_geladen'] > step['drive_geladen_hoechstens']:
-                problems.append(f'Drive: {values["drive_geladen"]} statt höchstens {step["drive_geladen_hoechstens"]}.')
+                problems.append(f'Drive: {values["drive_geladen"]} instead of at most '
+                                f'{step["drive_geladen_hoechstens"]}.')
             if window.drive.end_reason != 'memory':
-                problems.append(f'Drive-Status ohne Speichergrenze: {window.drive.status!r}')
+                problems.append(f'Drive status without the memory limit: {window.drive.status!r}')
     return finish(problems, values)
 
 
@@ -627,7 +628,7 @@ def nas_end_case(runner, step):
             values['drive_geladen'] = loaded(window, 'drive')
             values["drive_fusszeile"] = window.drive.status
             if window.drive.end_reason != "nas_end":
-                problems.append(f"Drive-Abrufzustand: {window.drive.status}")
+                problems.append(f"Drive request state: {window.drive.status}")
             compare(problems, values, 'drive_wiederholungen', stage.drive_retries, step.get('drive_wiederholungen', 1))
         else:
             values['geladen'] = loaded(window)
@@ -715,14 +716,14 @@ def connection_case(runner, step):
 
         thread = threading.Thread(target=read, name='testlauf-abbruch-anfrage', daemon=True)
         thread.start()
-        _wait(lambda: server.connections, 5, 'Die Anfrage erreicht den örtlichen Server nicht.')
+        _wait(lambda: server.connections, 5, 'The request does not reach the local server.')
         wait_ms(max(0, step.get('abbrechen_nach_ms', 500) - 50))
         aborted = time.monotonic()
         cancelled.set()
-        _wait(lambda: 'ende' in outcome, step['anfrage_dauer_ms'] / 1000 + 5, 'Die Anfrage endet nicht.')
+        _wait(lambda: 'ende' in outcome, step['anfrage_dauer_ms'] / 1000 + 5, 'The request does not end.')
         values['zurueck_ms'] = round((outcome['ende'] - aborted) * 1000, 1)
         if values['zurueck_ms'] > step.get('zurueck_hoechstens_ms', 300):
-            problems.append(f'Zurück nach {values["zurueck_ms"]} ms statt höchstens {step["zurueck_hoechstens_ms"]} ms.')
+            problems.append(f'Back after {values["zurueck_ms"]} ms instead of at most {step["zurueck_hoechstens_ms"]} ms.')
         compare(problems, values, 'ergebnis', outcome['ergebnis'], step.get('ergebnis', 'UserCancelled'))
         if 'platz_frei' in step:
             compare(problems, values, 'platz_frei', nas_request_slots(transport.base_url).snapshot()[0] == 0,
@@ -776,26 +777,26 @@ def close_case(runner, step, transport, server):
             steps.append(record)
 
     pool.start(Read())
-    _wait(lambda: server.connections, 5, 'Die Anfrage erreicht den örtlichen Server nicht.')
+    _wait(lambda: server.connections, 5, 'The request does not reach the local server.')
     wait_ms(100)
     started = time.monotonic()
     coordinator = CloseCoordinator(stand_in, (pool,), office_stop=lambda: None, exit_process=exits.append)
     diagnostics.add_listener(listen)
     try:
         coordinator.start()
-        _wait(lambda: getattr(stand_in, '_close_ready', False) or exits, 10, 'Schließen endet nicht.')
+        _wait(lambda: getattr(stand_in, '_close_ready', False) or exits, 10, 'Closing does not end.')
         values['beendet_ms'] = round((time.monotonic() - started) * 1000, 1)
         values['ergebnis'] = outcome.get('ergebnis', 'läuft')
         values['schritte'] = [f"{row.get('step', row['event'])}: {row.get('outcome', row.get('exception'))}"
                               for row in list(steps)]
         if values['beendet_ms'] > step['beendet_hoechstens_ms']:
-            problems.append(f'Beendet nach {values["beendet_ms"]} ms statt höchstens {step["beendet_hoechstens_ms"]} ms.')
+            problems.append(f'Ended after {values["beendet_ms"]} ms instead of at most {step["beendet_hoechstens_ms"]} ms.')
         compare(problems, values, 'hart_beendet', bool(exits), step.get('hart_beendet', False))
         # The read ends canceled, no step fails.
         compare(problems, values, 'ergebnis', values['ergebnis'], 'UserCancelled')
         failed = [row for row in steps if row.get('outcome') == 'error' or row['event'] == 'ui_exception']
         if failed:
-            problems.append(f'Schritt beim Schließen fehlgeschlagen: {values["schritte"]}.')
+            problems.append(f'Step failed while closing: {values["schritte"]}.')
     finally:
         diagnostics.remove_listener(listen)
         coordinator.cancel_watchdogs()
@@ -857,7 +858,7 @@ def narrow_case(runner, step):
         gap = gap_before_downloads(window)
         values['luecke_vor_downloads'] = gap
         if gap is not None and gap > tokens.SPACE_M:
-            problems.append(f'Lücke vor „Downloads“: {gap} px (höchstens {tokens.SPACE_M})')
+            problems.append(f'Gap before “Downloads”: {gap} px (at most {tokens.SPACE_M})')
         if step.get('bild'):
             values['bild'] = _picture(runner, window, 'laden-fusszeile-schmal')
     return finish(problems, values)
@@ -888,7 +889,7 @@ def process_memory():
         query.restype = wintypes.BOOL
         query.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
         if not query(kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
-            raise OSError(f'GetProcessMemoryInfo fehlgeschlagen (Fehler {ctypes.get_last_error()}).')
+            raise OSError(f'GetProcessMemoryInfo failed (error {ctypes.get_last_error()}).')
         return int(counters.PrivateUsage)
     try:
         with open('/proc/self/status', encoding='ascii') as status:
@@ -945,7 +946,7 @@ def _measure(hits, snippets):
         service = LoadingSearch(DemoService(config), hits=hits, snippets=snippets)
         window = MainWindow(config, SettingsStore(Path(folder) / 'settings.json'), service=service,
                             service_factory=DemoService, demo=True)
-        _wait(lambda: not window.jobs, 30, 'Das Messfenster kommt nicht zur Ruhe.')
+        _wait(lambda: not window.jobs, 30, 'The measuring window does not come to rest.')
         wait_ms(200)
         gc.collect()
         before = process_memory()
@@ -986,8 +987,8 @@ def measurement_case(runner, step):
     if completed.returncode or 'treffer' not in result:
         values = dict(rueckgabe=completed.returncode, stdout=lines[-20:],
                       stderr=(completed.stderr or '').strip().splitlines()[-20:], **result)
-        problems.append(f'Messprozess endet mit {completed.returncode}'
-                        + (f' ({result["fehler"]} bei {result.get("stelle")})' if 'fehler' in result else '') + '.')
+        problems.append(f'The measuring process ends with {completed.returncode}'
+                        + (f' ({result["fehler"]} at {result.get("stelle")})' if 'fehler' in result else '') + '.')
         return finish(problems, values)
     values = result
     hits, grown, estimate = values['treffer'], values['zuwachs_bytes'], values['schaetzung_bytes']
@@ -997,7 +998,8 @@ def measurement_case(runner, step):
     ratio = max(grown, 1) / max(estimate, 1)
     values['verhaeltnis'] = round(ratio, 2)
     if not 1 / factor <= ratio <= factor:
-        problems.append(f'Zuwachs {grown} Bytes und Schätzung {estimate} Bytes weichen um mehr als Faktor {factor} ab.')
+        problems.append(f'Growth of {grown} bytes and estimate of {estimate} bytes differ by more than a factor of '
+                        f'{factor}.')
     return finish(problems, values)
 
 
@@ -1012,7 +1014,7 @@ def real_step(runner, step):
     window = runner.window
     flow = window.search_flow_part
     runtime = flow.runtime
-    _wait(lambda: not flow.search_running(), 60, 'Suche aus dem Schritt davor läuft noch.')
+    _wait(lambda: not flow.search_running(), 60, 'The search from the previous step is still running.')
     header = window.table.horizontalHeader()
     saved = dict(config=runtime.config, text=window.search_input.text(),
                  sort=(window.proxy.inner.sortColumn(), header.sortIndicatorOrder()))
@@ -1020,7 +1022,7 @@ def real_step(runner, step):
         runtime.config = replace(runtime.config, load_step=step['ladeschritt'])
         window.table.sortByColumn(-1, header.sortIndicatorOrder())
         search(window, step['tippen'])
-        settle(window, 900, 'Die Suche an der NAS kommt nicht zur Ruhe.')
+        settle(window, 900, 'The search at the NAS does not come to rest.')
         progress = flow.search_progress
         values.update(geladen=loaded(window), geladen_hauptsuche=main_search(window), knoepfe=buttons(window),
                       fusszeile=footer(window))
@@ -1031,7 +1033,7 @@ def real_step(runner, step):
         steps = []
         for text in step.get('klicks', ()):
             click(window, text)
-            settle(window, 900, f'Nach „{text}“ kommt die Suche nicht zur Ruhe.')
+            settle(window, 900, f'After “{text}” the search does not come to rest.')
             steps.append(dict(klick=text, geladen=loaded(window), geladen_hauptsuche=main_search(window),
                               knoepfe=buttons(window), fusszeile=footer(window)))
         if steps:
@@ -1039,10 +1041,10 @@ def real_step(runner, step):
             first = step['klicks'][0]
             if (first.startswith('Nächste') and steps[0]['knoepfe']
                     and steps[0]['geladen_hauptsuche'] != 2 * step['ladeschritt']):
-                problems.append(f'„{first}“ lädt in der Hauptsuche bis {steps[0]["geladen_hauptsuche"]} '
-                                f'statt {2 * step["ladeschritt"]}.')
+                problems.append(f'“{first}” loads up to {steps[0]["geladen_hauptsuche"]} instead of '
+                                f'{2 * step["ladeschritt"]} in the main search.')
             if step['klicks'][-1] == 'Alle laden' and steps[-1]['knoepfe']:
-                problems.append(f'Nach „Alle laden“ bleiben Knöpfe: {steps[-1]["knoepfe"]}.')
+                problems.append(f'Buttons remain after “Load all”: {steps[-1]["knoepfe"]}.')
         if 'sortierung_danach' in step:
             before = len(window.model.rows)
             column = SORTINGS[step['sortierung_danach']]
@@ -1050,7 +1052,7 @@ def real_step(runner, step):
             settle(window, 60)
             values.update(hinweis=notice(window), nachgeladen=len(window.model.rows) - before)
             if values['nachgeladen']:
-                problems.append(f'Sortieren lud {values["nachgeladen"]} Treffer nach.')
+                problems.append(f'Sorting loaded {values["nachgeladen"]} more results.')
         if step.get('bild'):
             values['bild'] = _picture(runner, window, 'echt-laden')
     except AssertionError as error:
