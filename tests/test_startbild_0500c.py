@@ -786,8 +786,8 @@ class StartmessungAbsturzTests(unittest.TestCase):
                                   cwd=root, env=env, capture_output=True, text=True, timeout=120)
             self.assertEqual(done.returncode, 0, done.stderr[-2000:])
             marks = [line.split(': ', 1)[1] for line in path.read_text(encoding='utf-8').splitlines()]
-        expected_end = 'Ende über TerminateProcess' if os.name == 'nt' else 'Ende über os._exit'
-        self.assertEqual(marks, ['Start', 'Fenster wird gebaut', 'Fenster sichtbar', expected_end])
+        expected_end = 'End through TerminateProcess' if os.name == 'nt' else 'End through os._exit'
+        self.assertEqual(marks, ['Start', 'Building window', 'Window visible', expected_end])
 
 
 class StartmessungTests(unittest.TestCase):
