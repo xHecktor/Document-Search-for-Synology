@@ -121,11 +121,11 @@ def network_shares_accounts_step():
         second_address, second_state = dialog.address_value(), (dialog.status.word.text(), dialog.status.detail.text())
         password = dialog.account_password()
         if first_tree != ['fotos', 'rechnungen'] or second_tree != ['projekte']:
-            raise AssertionError(f'Ordnerbaum je Konto falsch: {first_tree} / {second_tree}')
+            raise AssertionError(f'Folder tree per account wrong: {first_tree} / {second_tree}')
         if '/projekte' not in services[second].access:
-            raise AssertionError(f'Zugriffsprüfung nicht über das gewählte Konto: {services[second].access}')
+            raise AssertionError(f'The access check does not use the chosen account: {services[second].access}')
         if password != 'kennwort-b':
-            raise AssertionError('Verbinden muss das Kennwort des gewählten Kontos verwenden.')
+            raise AssertionError('Connecting must use the password of the chosen account.')
         # State without a path, the name is shown muted next to it. Expected texts in the interface language.
         from .ui.network_share_state import NetworkShareStateTexts
         from .ui.network_shares_dialog import NetworkSharesTexts
@@ -133,15 +133,15 @@ def network_shares_accounts_step():
         state = NetworkSharesTexts.tr("In Windows: %1")
         if first_address != '192.0.2.10' or first_state != (
                 fill(state, NetworkSharesTexts.tr("not connected")), fill(NetworkShareStateTexts.tr("“Connect” uses %1"), '192.0.2.10')):
-            raise AssertionError(f'Vorauswahl unter dem ersten Konto: {first_address!r}, {first_state!r}')
+            raise AssertionError(f'Preselection under the first account: {first_address!r}, {first_state!r}')
         if second_address != 'nas.example.invalid' or second_state != (
                 fill(state, fill(NetworkShareStateTexts.tr("connected through %1"), 'Z:')), fill(NetworkShareStateTexts.tr("to %1 as %2"), 'nas.example.invalid', 'Konto B')):
-            raise AssertionError(f'Vorauswahl unter Konto B: {second_address!r}, {second_state!r}')
+            raise AssertionError(f'Preselection under account B: {second_address!r}, {second_state!r}')
         index = dialog.address.findData('nas.example.invalid')
         dialog.account_choice.setCurrentIndex(dialog.account_choice.findData(first))
         wait_ms(500)
         if dialog.address.model().item(dialog.address.findData('nas.example.invalid')).isEnabled() or index < 0:
-            raise AssertionError('Der Name eines anderen Kontos muss gesperrt sein.')
+            raise AssertionError('The name of another account must be locked.')
         return {'baum_konto_a': first_tree, 'baum_konto_b': second_tree, 'adresse_a': first_address,
                 'adresse_b': second_address, 'in_windows_a': first_state, 'in_windows_b': second_state}
     finally:
@@ -177,31 +177,31 @@ def connect_without_password_step():
         except MissingPassword as error:
             message = str(error)
         else:
-            raise AssertionError('Ohne Kennwort muss eine klare Meldung folgen.')
+            raise AssertionError('Without a password a clear message must follow.')
         without = list(calls)
         calls.clear()
         shares._mpr = lambda: Mpr(1326)
         try:
             shares.connect('\\\\nas.example.invalid\\home', 'Y:', username='synthetic-b', password='example-synthetisch')
         except MissingPassword:
-            raise AssertionError('Mit Kennwort gilt die bisherige Windows-Fehlermeldung.') from None
+            raise AssertionError('With a password the existing Windows error message applies.') from None
         except Exception:
             pass
         with_password = list(calls)
     finally:
         diagnostics.remove_listener(listen)
     if without != [(False, connect_flags('Y:', False))] or without[0][1] & 8:
-        raise AssertionError(f'Ohne Kennwort darf Windows nicht fragen: {without}')
+        raise AssertionError(f'Without a password Windows must not ask: {without}')
     if not with_password or not with_password[0][1] & 8:
-        raise AssertionError(f'Mit Kennwort bleibt die Windows-Abfrage erlaubt: {with_password}')
+        raise AssertionError(f'With a password the Windows prompt stays allowed: {with_password}')
     events = [record for record in records if record.get('event') == 'share_connect']
     if not events or any('password' not in record or 'interactive' not in record for record in events):
-        raise AssertionError(f'share_connect ohne Feld password/interactive: {events}')
+        raise AssertionError(f'share_connect without the field password/interactive: {events}')
     from .drive.windows_shares import WindowsShareTexts
     from .ui.result_filter_labels import fill
     expected = fill(WindowsShareTexts.tr("The app has no saved password for “%1”, so Windows does not ask. Choose “Remember password” when signing in or connect the share once in Windows with this user."), 'synthetic-b')
     if message != expected:
-        raise AssertionError(f'Meldung unklar: {message}')
+        raise AssertionError(f'The message is unclear: {message}')
     return {'ohne_kennwort': message, 'versuche_ohne_kennwort': len(without), 'ereignisse': len(events)}
 
 
@@ -234,7 +234,7 @@ def terms_unchanged_step(runner):
             for key in keys:
                 values.pop(key, None)
         store.save()
-        raise AssertionError(f'Der Testlauf hat Einträge im Begriffsspeicher hinterlassen (entfernt): {counts}')
+        raise AssertionError(f'The test run left entries in the term store (removed): {counts}')
     return {'begriffsspeicher': True, 'hinzugefuegt': counts}
 
 
@@ -278,7 +278,7 @@ def typing_list_correction_step(runner):
         return word_links(bar)
 
     if saved[0] is not None and saved[0].background:
-        wait(lambda: saved[0].sources_ready, lambda: 'Wörterbücher laden noch.')
+        wait(lambda: saved[0].sources_ready, lambda: 'Dictionaries are still loading.')
     with testlauf_work():
         runtime.dictionary = fixture(runner.directory / 'synthetische-tippliste')
     try:
@@ -293,14 +293,14 @@ def typing_list_correction_step(runner):
         window.search_input.setFocus()
         QTest.keyClicks(window.search_input, 'Rechung')
         wait(lambda: flow.related.word_result('Rechung') is not None,
-             lambda: f'Prüfung von „Rechung“ fehlt: {[(l.text_value(), l.kind) for l in links()]}')
+             lambda: f'The check of “Rechung” is missing: {[(l.text_value(), l.kind) for l in links()]}')
         if window.search_input.text() != 'Rechung':
-            raise AssertionError(f'Das Wort mit dem Cursor wird nie ersetzt: {window.search_input.text()!r}')
+            raise AssertionError(f'The word with the cursor is never replaced: {window.search_input.text()!r}')
         if window.completer.popup().isVisible():
-            raise AssertionError('Beim Tippen darf keine Liste aufgehen.')
+            raise AssertionError('No list may open while typing.')
         QTest.keyClick(window.search_input, Qt.Key.Key_Return)
         wait(lambda: requests and not flow.search_running(),
-             lambda: f'Suche fehlt: {requests}, {window.search_input.text()!r}')
+             lambda: f'Search is missing: {requests}, {window.search_input.text()!r}')
         link = next(link for link in links() if link.property('wordMenu'))
         link.menu_requested.emit()
         menu = link.menu
@@ -308,15 +308,15 @@ def typing_list_correction_step(runner):
         texts = menu_sections(menu)
         checks = {action.data(): action.isChecked() for action in menu.actions() if action.isCheckable()}
         if window.search_input.text() != 'Rechnung' or requests[-1] != '(Rechnung OR Rechung)':
-            raise AssertionError(f'Enter ersetzt im Feld und sucht das Getippte mit: {requests}, '
-                                 f'{window.search_input.text()!r}')
+            raise AssertionError('Enter replaces the word in the field and also searches for the typed one: '
+                                 f'{requests}, {window.search_input.text()!r}')
         if menu_section_ids(menu)[:1] != ["word_search"] or not any(a.data() == "did_you_mean" for a in menu.actions()):
-            raise AssertionError(f'Das Menü muss getipptes Wort und „Gemeint“ zeigen: {texts}')
+            raise AssertionError(f'The menu must show the typed word and “Did you mean”: {texts}')
         if checks.get('meant:Rechnung') is not True or checks.get('term:Rechung') is not True:
-            raise AssertionError(f'„Rechnung“ gemeint und „Rechung“ mitgesucht: {checks}')
+            raise AssertionError(f'“Rechnung” meant and “Rechung” also searched: {checks}')
         notes = [action.text() for action in menu.actions()]
         if not menu._meant['auto']:
-            raise AssertionError(f'Hinweis „von selbst gewählt“ fehlt: {notes}')
+            raise AssertionError(f'The hint “chosen automatically” is missing: {notes}')
         return {'gesucht': requests[-1], 'menue': [text for text in texts if text], 'haken': checks}
     finally:
         flow.related.clear_spelling()
@@ -372,16 +372,16 @@ def search_words_limits_step():
         synonyms = [term for term in visible if term not in ('invoice', 'bill', 'facture')]
         translations = [term for term in visible if term in ('invoice', 'bill', 'facture')]
         if len(synonyms) > 4 or len(translations) > 2 or not set(synonyms) <= set(groups[0]):
-            raise AssertionError(f'Nur die erste Bedeutung, höchstens 4 Wörterbuchbegriffe und 2 Übersetzungen: {visible}')
+            raise AssertionError(f'Only the first meaning, at most 4 dictionary terms and 2 translations: {visible}')
         if any(caption in captions for caption in ('Faktura, Liquidation', 'Formel, Gleichung', 'Kalkulation, Berechnung')):
-            raise AssertionError(f'Weitere Bedeutungen gehören ins Fenster: {captions}')
+            raise AssertionError(f'Further meanings belong in the window: {captions}')
         more = next((action for action in menu.actions() if action.data() == 'more_terms'), None)
         if more is None or more.isCheckable() or more.menu() is not None:
-            raise AssertionError('„Weitere Begriffe und Bedeutungen …“ fehlt oder ist kein einfacher Eintrag.')
+            raise AssertionError('“More terms and meanings …” is missing or is not a simple entry.')
         sections = menu_sections(menu)
         everything = visible
         if menu_section_ids(menu) != ['word_search', 'word_related']:
-            raise AssertionError(f'Abschnitte nach Entwurf suchwoerter-0452e: {sections}')
+            raise AssertionError(f'The sections are not as designed: {sections}')
         menu.close()
         return {'gezeigt': visible, 'unterueberschriften': captions, 'nach_weitere': len(everything),
                 'abschnitte': sections}
@@ -436,17 +436,18 @@ def map_filters_step(runner):
         chips = chip_keys(panel)
         visible = proxy.visible_hits
         if everything != 5:
-            raise AssertionError(f'Ohne Trefferfilter zeigt die Karte alle verorteten Fotos: {everything}')
+            raise AssertionError(f'Without a result filter the map shows all located photos: {everything}')
         if tagged != {'points': 0, 'without': 37, 'empty': True}:
-            raise AssertionError(f'Tag ohne Ort: keine Punkte, 37 ohne Ort, Hinweis auf der Karte erwartet: {tagged}')
+            raise AssertionError('Tag without a location: expected no points, 37 without a location and a hint on the'
+                                 f' map: {tagged}')
         if visible != 0 or page is not window.tiles.stack or window.tiles.stack.currentWidget() is not view:
-            raise AssertionError('Bei null Treffern muss die Kartenansicht sichtbar bleiben.')
+            raise AssertionError('With zero results the map view must stay visible.')
         if view.empty_list.isHidden() and view.result_list().isVisible():
-            raise AssertionError('Die Liste neben der Karte braucht bei null Treffern einen Hinweis.')
+            raise AssertionError('With zero results the list next to the map needs a hint.')
         if not any(key == 'map_group' for key, _member in chips):
-            raise AssertionError(f'Kartengruppe als Chip erwartet: {chips}')
+            raise AssertionError(f'Expected the map group as a chip: {chips}')
         if len(view.points) != 0 or view.without_location != 37:
-            raise AssertionError('Die Karte ignoriert ihren eigenen Filter (Gruppe) und folgt dem Tag.')
+            raise AssertionError('The map ignores its own filter (group) and follows the tag.')
         return {'alle_punkte': everything, 'tag_ohne_ort': tagged, 'karte_sichtbar': True, 'chips': chips}
     finally:
         model.clear()
@@ -479,7 +480,7 @@ def search_button_width_step():
                 needed = SearchBar.button_width(button, button.text())
                 results[f'{width}:{button.text()}'] = (button.width(), needed)
                 if button.width() < needed:
-                    raise AssertionError(f'„{button.text()}“ abgeschnitten: {button.width()} < {needed} px')
+                    raise AssertionError(f'“{button.text()}” cut off: {button.width()} < {needed} px')
         finally:
             bar.close()
             bar.deleteLater()
