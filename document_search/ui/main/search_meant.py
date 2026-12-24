@@ -1,12 +1,12 @@
-"""Teil S-b (Entwurf suchwoerter-0452e): Ersetzen im Feld, „Gemeint“, Enter-Regel, „Meinten Sie“.
+"""Replacing words in the field, the "Did you mean" choices of the word menu, the Enter rule, the empty-area notice.
 
-Ersetzt wird ein fertiges Wort, sobald feststeht, was gemeint ist: von selbst bei eindeutiger
-Korrektur (Regel C aus S-a) oder durch die Wahl unter „Gemeint“. Nie das Wort mit dem Cursor;
-das letzte Wort beim Suchen oder wenn das Feld den Fokus verliert. Ersetzt wird über
-``SearchField.replace_word`` (Strg+Z und Rücktaste direkt danach holen das Getippte zurück),
-gepunktet markiert über ``set_changed_marks``. Nie ersetzt: eigene Wörter, Wörter aus dem
-Begriffsspeicher, früher „wie getippt“ gemerkte Wörter und in dieser Suche „wie getippt“
-Gewähltes. Ergebnisse der Prüfung kommen über ``submit`` im GUI-Thread an.
+A finished word is replaced as soon as its meaning is settled: automatically for a unique correction
+(rule in ``search/spelling_correction.py``) or by a choice under "Did you mean" in the word menu. Never the
+word at the cursor; the last word is replaced when searching or when the field loses focus. Replacing goes
+through ``SearchField.replace_word`` (Ctrl+Z, or Backspace directly afterwards, restores the typed word) and is
+marked with dots through ``set_changed_marks``. Never replaced: own words, words from the related-terms store,
+words remembered "as typed" earlier and words set to "as typed" in this search. Check results arrive through
+``submit`` in the GUI thread.
 
 Submitting the field waits up to ``ENTER_WAIT_MS`` for spelling. After that, the search uses
 the current text and any later correction is offered in the word menu.
@@ -15,7 +15,7 @@ from time import perf_counter
 
 from PySide6.QtCore import QTimer, QObject
 
-from .search_typed import finds, finds_nothing, offer_action  # Teil S-c
+from .search_typed import finds, finds_nothing, offer_action
 
 
 class SearchMeantTexts(QObject):
@@ -44,13 +44,13 @@ def more_text():
 
 
 class MeantWords:
-    """Mixin für ``RelatedFlow`` (Zustand je Suchfeld, nicht gespeichert)."""
+    """Mixin for ``RelatedFlow`` (state per search field, not saved)."""
 
-    # Zustand -----------------------------------------------------------------
+    # State -------------------------------------------------------------------
     def meant_state(self):
         state = self.__dict__.get('_meant_state')
         if state is None:
-            # ``auto``: in dieser Suche von selbst ersetzt (Regel C); nur sie prüft S-c („Wie getippt nehmen“).
+            # ``auto``: replaced automatically in this search; only these get the "Use as typed" probes.
             state = self._meant_state = dict(as_typed=set(), replaced=set(), reverted=set(), auto=set(),
                                              replacing=False, log=[], enter=None, candidates={})
         return state
@@ -64,7 +64,7 @@ class MeantWords:
         self._offer_timer.setInterval(0)
         self._offer_timer.timeout.connect(lambda: self.offer_replacements())
         field.cursorPositionChanged.connect(lambda *_: self._offer_timer.start())
-        # Fokus weg (nicht beim Öffnen eines Menüs: Qt meldet dann kein editingFinished).
+        # Focus lost (not when a menu opens: Qt does not emit editingFinished then).
         field.editingFinished.connect(lambda: self.offer_replacements(final=True))
         field.replacement_reverted.connect(self.replacement_reverted)
         field.textChanged.connect(self.prune_meant)
@@ -74,7 +74,7 @@ class MeantWords:
         return len(raw) - len(raw.lstrip())
 
     def replaced_map(self):
-        """Ersetzte Wörter im Feld: ``{(Anfang, Ende) im getrimmten Text: getippt}``."""
+        """Replaced words in the field: ``{(start, end) in the trimmed text: typed}``."""
         field = self.controls.search_input
         if not hasattr(field, 'changed_marks'):
             return {}
@@ -82,16 +82,16 @@ class MeantWords:
         return {(start - lead, end - lead): typed for start, end, typed in field.changed_marks()}
 
     def decided_as_typed(self, word):
-        """„wie getippt“ in dieser Suche im Menü gewählt.
+        """"As typed" was chosen in the menu during this search.
 
-        Runde S-b3 (2): Mit Rücktaste oder Strg+Z Zurückgeholtes ist nicht entschieden; es bleibt wellig
-        mit Menü („wie getippt“ vorgewählt) und wird nur nicht noch einmal von selbst ersetzt
+        A word restored with Backspace or Ctrl+Z is not decided: it keeps its wavy line and its menu
+        ("as typed" preselected) and is only not replaced automatically again
         (``reverted_words``, ``protected``)."""
         return word.casefold() in self.meant_state()['as_typed']
 
     def remembered_as_typed(self, word):
-        """Früher „wie getippt“ gemerkt („Auswahl … merken“): dauerhaft entschieden, nie ersetzt und
-        ohne Wellenlinie (Teil S-c, Punkt 7)."""
+        """Remembered "as typed" earlier ("Remember selection for …"): decided for good, never replaced and
+        without a wavy line."""
         related = getattr(self.runtime, 'related', None)
         try:
             return related is not None and related.choice(word, word) is True
@@ -99,14 +99,14 @@ class MeantWords:
             return False
 
     def reverted_words(self):
-        """In dieser Suche ersetzt und wieder zurückgeholt (Rücktaste, Strg+Z)."""
+        """Replaced in this search and restored again (Backspace, Ctrl+Z)."""
         state = self.meant_state()
         present = {typed.casefold() for typed in self.replaced_map().values()}
         return state['reverted'] | {key for key in state['replaced'] if key not in present}
 
     def protected(self, word):
-        """Nie von selbst ersetzt (Legende 1, S5): eigene Wörter, Begriffsspeicher, früher „wie getippt“
-        gemerkt, in dieser Suche „wie getippt“ oder schon einmal ersetzt."""
+        """Never replaced automatically: own words, the related-terms store, remembered "as typed" earlier,
+        "as typed" in this search, or already replaced once."""
         key = word.casefold()
         state = self.meant_state()
         if key in state['as_typed'] or key in state['replaced'] or key in state['reverted']:
@@ -114,8 +114,8 @@ class MeantWords:
         return self.lastingly_protected(word)
 
     def lastingly_protected(self, word):
-        """Dauerhaft geschützt: eigene Wörter, Einträge des Begriffsspeichers, früher „wie getippt“
-        gemerkt (ohne die Entscheidungen dieser Suche)."""
+        """Protected for good: own words, entries of the related-terms store, remembered "as typed" earlier
+        (without the decisions of this search)."""
         related = getattr(self.runtime, 'related', None)
         if related is None:
             return False
@@ -138,7 +138,7 @@ class MeantWords:
             state['auto'].clear()
             field = self.controls.search_input
             if hasattr(field, 'set_changed_marks'):
-                # Neue Eingabe: alte Ersetzungen nicht wiederbeleben, wenn dasselbe Wort neu getippt wird.
+                # New input: do not revive old replacements when the same word is typed again.
                 field.set_changed_marks([])
             bar = self.controls.search_bar
             if hasattr(bar, 'auto_rejected'):
@@ -152,9 +152,9 @@ class MeantWords:
         state['reverted'] &= present
         state['auto'] &= present
 
-    # Ersetzen ----------------------------------------------------------------
+    # Replacing ---------------------------------------------------------------
     def replace_in_field(self, start, end, text, typed):
-        """Wort an ``start:end`` (Rohtext des Feldes) durch ``text`` ersetzen, Markierungen nachführen."""
+        """Replace the word at ``start:end`` (raw text of the field) with ``text`` and move the markings along."""
         field = self.controls.search_input
         state = self.meant_state()
         marks = field.changed_marks()
@@ -175,8 +175,8 @@ class MeantWords:
         return new_start, new_end
 
     def offer_replacements(self, *, final=False):
-        """Eindeutige Korrekturen fertiger Wörter ins Feld übernehmen (Regel C). ``final``: beim Suchen
-        oder wenn das Feld den Fokus verliert, auch das Wort mit dem Cursor."""
+        """Apply unique corrections of finished words to the field. ``final``: when searching or when the
+        field loses focus, the word at the cursor too."""
         from .search_words import eligible
 
         field = self.controls.search_input
@@ -186,7 +186,7 @@ class MeantWords:
             return 0
         raw = field.text()
         text = raw.strip()
-        # Nach dem Suchstart mit diesem Text nur anbieten (Enter-Regel); geändert wird erst nach neuer Eingabe.
+        # After a search has started with this text, only offer; the field changes again only after new input.
         if not text or self.searched_with(text):
             return 0
         cursor = field.cursorPosition()
@@ -200,21 +200,21 @@ class MeantWords:
             if not result or not result.get('unique') or not result.get('candidates'):
                 continue
             if not final and start <= cursor <= end:
-                continue  # nie das Wort mit dem Cursor
+                continue  # never the word at the cursor
             todo.append((start, end, word, result['candidates'][0]))
             state['candidates'][word.casefold()] = tuple(result['candidates'])[:3]
         for start, end, word, fix in reversed(todo):
             self.replace_in_field(start, end, fix, word)
-            state['auto'].add(word.casefold())  # Regel C: von selbst ersetzt (Teil S-c, Punkt 1)
+            state['auto'].add(word.casefold())
         return len(todo)
 
     def replacement_reverted(self, start, end, typed):
-        """Rücktaste direkt nach dem Ersetzen: das Getippte bleibt wellig und wird nicht noch einmal ersetzt."""
+        """Backspace directly after replacing: the typed word keeps its wavy line and is not replaced again."""
         self.meant_state()['reverted'].add(typed.casefold())
         self.show_spelling()
 
     def enter_waiting_for(self, *, include_unchecked=True):
-        """Wörter des Feldes, deren Prüfung noch läuft oder noch nicht begonnen hat (leer: fertig)."""
+        """Words of the field whose check is still running or has not started yet (empty: done)."""
         checks = self.word_checks()
         waiting = [key[0] for key in checks.tasks if include_unchecked or key in checks.from_typing]
         if not include_unchecked or not self.spelling_ready():
@@ -237,8 +237,8 @@ class MeantWords:
 
         Enter finishes the draft. The search button waits for checks started by typing.
 
-        ``meant_state()['enter']``: ``gewartet_ms``, ``fertig`` (alle Wörter geprüft) und ``gestartet``
-        (``perf_counter`` beim echten Start der Suche; Bezugszeit für den Testlauf, Runde S-b1)."""
+        ``meant_state()['enter']``: ``gewartet_ms`` (time waited), ``fertig`` (all words checked) and
+        ``gestartet`` (``perf_counter`` at the real start of the search; reference time for the test run)."""
         field = self.controls.search_input
         self.cancel_pending_search()
         if finish_words and hasattr(field, 'finish_all'):
@@ -275,12 +275,12 @@ class MeantWords:
         timer.timeout.connect(poll)
         timer.start()
 
-    # Menü --------------------------------------------------------------------
+    # Menu --------------------------------------------------------------------
     def typed_result(self, typed):
         return self.word_result(typed) if hasattr(self, 'word_result') else None
 
     def meant_context(self, text, match):
-        """Kontext eines Wortes für das Menü: getippt, gemeint (Wort im Feld), Vorschläge, Zustand."""
+        """Context of a word for the menu: typed, meant (word in the field), suggestions, state."""
         from .search_words import state_for
 
         word = match[0]
@@ -335,12 +335,12 @@ class MeantWords:
         menu._checks.clear()
         typed, word, candidates = context['typed'], context['word'], context['candidates']
         if context['way'] == 'vorlaeufig':
-            menu.add_caption(self.provisional_hint()).setData("spelling_setup")  # Entwurf 0452e I
+            menu.add_caption(self.provisional_hint()).setData("spelling_setup")
         anchor = menu.addSection(SearchMeantTexts.tr("Search for “%1”").replace("%1", typed))
         anchor.setData("word_search")
         offer = context.get('offer')
         if offer is not None:
-            menu.add_caption(offer['sentence'])  # Teil S-c (0452e H): Begründung zuerst
+            menu.add_caption(offer['sentence'])  # the reason comes first
         if candidates:
             menu.add_caption(SearchMeantTexts.tr("Did you mean")).setData("did_you_mean")
             meant = word if context['replaced'] else typed
@@ -352,25 +352,25 @@ class MeantWords:
             anchor = menu.add_choice(typed, 'meant:' + typed, MEANT, checked=meant.casefold() == typed.casefold(),
                                      note=finds() if offer is not None else typed_note())
             if offer is not None:
-                # Direkt unter „Gemeint“: merkt das Getippte als richtig und sucht neu (Punkt 6).
+                # Directly below "Did you mean": remembers the typed word as correct and searches again.
                 anchor = menu.addAction(offer_action(), lambda typed=typed: self.take_as_typed(typed))
                 anchor.setData("use_as_typed")
         menu._meant_anchor = anchor
         self.fill_meant_tail(menu, context)
 
     def meant_base(self, context):
-        """Wort, auf das sich ähnliche Begriffe beziehen (das gewählte), oder ``None`` (noch unklar)."""
+        """Word that the similar terms refer to (the chosen one), or ``None`` (still unclear)."""
         if context['candidates'] and not context['decided'] and context['word'] == context['typed']:
             return None
         return context['word']
 
     def fill_meant_tail(self, menu, context):
-        """Teil unter „Gemeint“; bei Wechsel der Wahl über ``set_tail`` neu."""
+        """Part below "Did you mean"; rebuilt through ``set_tail`` when the choice changes."""
         typed, word = context['typed'], context['word']
         checked = {value.casefold() for value in (context.get('checked') or ())}
         replaced = word.casefold() != typed.casefold()
         if context['candidates'] and replaced:
-            # Legende 3: „auch ‚…‘ mitsuchen“, an (bis abgewählt).
+            # "also search for …" is on until it is unchecked.
             rejected = word.casefold() in getattr(self.controls.search_bar, 'auto_rejected', set())
             on = typed.casefold() in checked if context.get('checked') else not rejected
             menu.add_check(SearchMeantTexts.tr("also search for “%1”").replace("%1", typed), 'term:' + typed, checked=on)
@@ -393,15 +393,15 @@ class MeantWords:
         footer_action.setEnabled(False)
 
     def first_meaning(self, base):
-        """Nur die erste Bedeutung (Legende 3): höchstens vier Wörterbuchbegriffe der ersten Gruppe und zwei
-        Übersetzungen der ersten Bedeutung, dazu eigene Begriffe. ``None``, solange noch nicht geplant."""
+        """Only the first meaning: at most four dictionary terms of the first group and two translations of the
+        first meaning, plus own terms. ``None`` until it is planned."""
         groups = self.related_groups(base)
         if groups is None:
             return None
         synonyms = [(title, terms) for title, terms, category in groups if category == 'synonym']
         translations = [(title, terms) for title, terms, category in groups if category == 'translation']
         own = [(title, terms) for title, terms, category in groups if category not in ('synonym', 'translation')]
-        shown = [(title, terms, "own") for title, terms in own]  # Auftrag 44 B/O3 (4): eigene Begriffe zuerst
+        shown = [(title, terms, "own") for title, terms in own]  # own terms first
         if synonyms:
             title, terms = synonyms[0]
             terms = terms[:SYNONYM_LIMIT]
@@ -434,14 +434,14 @@ class MeantWords:
         menu.addAction(SearchMeantTexts.tr("+ custom term …"), lambda: self.add_meant_term(menu, base)).setData("custom_term")
 
     def open_terms_window(self, base):
-        """„Weitere Begriffe und Bedeutungen …“ öffnet das vorhandene Fenster (kein Untermenü)."""
+        """"More terms and meanings …" opens the existing window (no submenu)."""
         window = self.controls.panel.window()
         opener = getattr(window, 'manage_related_terms', None)
         if opener is None:
             return None
         dialog = opener()
         if dialog is not None and hasattr(dialog, 'show_word'):
-            dialog.show_word(base)  # Runde S-b3 (3): links wählen, Filter bei Bedarf „Alle“, Auffrischen hält es
+            dialog.show_word(base)  # select on the left, set the filter to "All" if needed; refreshing keeps it
         elif dialog is not None and hasattr(dialog, 'select'):
             dialog.select(base)
         return dialog
@@ -457,7 +457,7 @@ class MeantWords:
         return self.word_matches(text).get((context['start'], context['end']))
 
     def refresh_open_menu(self):
-        """Nach neuer Planung: ähnliche Begriffe im offenen Menü nachtragen (``set_tail``)."""
+        """After new planning: add similar terms to the open menu (``set_tail``)."""
         from shiboken6 import isValid
 
         menu = getattr(self, '_open_meant_menu', None)
@@ -469,7 +469,7 @@ class MeantWords:
         menu.set_tail(menu._meant_anchor, lambda target: self.fill_meant_tail(target, context))
 
     def meant_chosen(self, menu, group, key):
-        """Wahl unter „Gemeint“: Feld, Zeile und Liste sofort (Legende 4)."""
+        """Choice under "Did you mean": updates field, line and list at once."""
         if group != MEANT or not str(key).startswith('meant:'):
             return
         context = menu._meant
@@ -478,10 +478,10 @@ class MeantWords:
         menu.set_tail(menu._meant_anchor, lambda target: self.fill_meant_tail(target, context))
 
     def meant_confirmed(self, menu, group, key):
-        """Abnahme S-d, Punkt 0: Klick, Leertaste oder Enter auf die schon gewählte Wahl unter „Gemeint“
-        (``CheckMenu.choice_confirmed``). Beim vorgewählten „wie getippt“ eines unklaren Wortes ist das
-        die Entscheidung (``decided_as_typed``, Wellenlinie weg), wie eine Wahl; eine schon gewählte
-        Korrektur bleibt, wie sie ist."""
+        """Click, Space or Enter on the choice under "Did you mean" that is already selected
+        (``CheckMenu.choice_confirmed``). For the preselected "as typed" of an unclear word this is the
+        decision (``decided_as_typed``, wavy line removed), just like a choice; a correction that is already
+        selected stays as it is."""
         if group != MEANT or not str(key).startswith('meant:'):
             return
         context = menu._meant
@@ -491,7 +491,7 @@ class MeantWords:
         self.meant_chosen(menu, group, key)
 
     def choose_meant(self, context, value):
-        """Wort im Feld auf ``value`` setzen (Korrektur oder „wie getippt“); Kontext nachführen."""
+        """Set the word in the field to ``value`` (correction or "as typed") and update the context."""
         field = self.controls.search_input
         lead = self.field_lead()
         typed = context['typed']
@@ -505,7 +505,7 @@ class MeantWords:
         else:
             state['as_typed'].discard(typed.casefold())
             new = self.replace_in_field(*span, value, typed)
-        state['auto'].discard(typed.casefold())  # selbst gewählt: keine Proben (Teil S-c, Punkt 1)
+        state['auto'].discard(typed.casefold())  # chosen by the user: no probes
         lead = self.field_lead()
         context.update(word=field.text()[new[0]:new[1]], start=new[0] - lead, end=new[1] - lead,
                        text=field.text().strip(), replaced=value.casefold() != typed.casefold(), decided=True,
@@ -517,7 +517,7 @@ class MeantWords:
         return True
 
     def apply_meant_menu(self, menu, state):
-        """Beim Schließen: Haken (ähnliche Begriffe, „mitsuchen“), eigene Wörter, „merken“."""
+        """On closing: checkmarks (similar terms, "also search for"), own words, "Remember selection"."""
         from .search_words import set_state, state_for
 
         context = menu._meant
@@ -544,11 +544,11 @@ class MeantWords:
         terms, info = state_for(self.controls.search_bar, text)
         bar = self.controls.search_bar
         if context['replaced'] and ('term:' + typed) in state:
-            # „auch ‚…‘ mitsuchen“ abgewählt: gilt für dieses Wort, bis es wieder angehakt wird.
+            # "also search for …" unchecked: applies to this word until it is checked again.
             rejected = set(getattr(bar, 'auto_rejected', set()))
             (rejected.discard if state['term:' + typed] else rejected.add)(word.casefold())
             bar.auto_rejected = rejected
-        # Reihenfolge: gemeint, das Getippte (mitsuchen), dann ähnliche Begriffe.
+        # Order: meant, the typed word (also searched), then similar terms.
         chosen.sort(key=lambda value: value.casefold() != typed.casefold())
         terms[word.casefold()] = tuple(dict.fromkeys([word, *chosen]))
         set_state(self.controls.search_bar, text, terms, info)
@@ -556,13 +556,13 @@ class MeantWords:
         if context['searched'] or self.searched_with(text):
             self.spelling_search_requested.emit()
 
-    # „Meinten Sie“ (Entwurf 0452e F, G) -------------------------------------
+    # "Did you mean" in the empty area ---------------------------------------
     def unclear_words(self, text, *, notice=False):
-        """Wörter mit Vorschlägen, die noch nicht entschieden sind (wellig): ``[(Wort, Vorschläge)]``.
+        """Words with suggestions that are not decided yet (wavy line): ``[(word, suggestions)]``.
 
-        Runde S-c3 (1): Für den leeren Bereich (``notice``) auch ein Wort, für das in dieser Suche unter
-        „Gemeint“ „wie getippt“ gewählt wurde (``decided_as_typed``), außer es ist dauerhaft geschützt
-        (``lastingly_protected``). Die Zeile bleibt dabei ohne Wellenlinie."""
+        For the empty area (``notice``) also a word set to "as typed" in the word menu during this search
+        (``decided_as_typed``), unless it is protected for good (``lastingly_protected``). The line still
+        shows it without a wavy line."""
         from .search_words import TOKEN, eligible, state_for
 
         bar = self.controls.search_bar
@@ -573,8 +573,8 @@ class MeantWords:
         for match in TOKEN.finditer(text):
             if eligible(match[0]):
                 state = self.word_state(text, match, corrections, terms, info, auto)
-                # Teil S-c (4): ein Wort mit Angebot „Wie getippt nehmen“ ist nicht unklar; sonst böte
-                # „Meinten Sie“ die Korrektur an, die nichts findet.
+                # A word with a "Use as typed" offer is not unclear; otherwise "Did you mean" would offer
+                # the correction that finds nothing.
                 if state[1] == 'typo' and not (hasattr(self, 'typed_offer') and self.typed_offer(state[5])):
                     result.append((match[0], tuple(state[4][:3])))
                 elif (notice and state[4] and state[5] == match[0] and self.decided_as_typed(match[0])
@@ -583,20 +583,20 @@ class MeantWords:
         return result
 
     def meant_notice_state(self):
-        """Was der leere Bereich anbietet: ``('', [])``, ``('leer', Wörter)`` („Meinten Sie“) oder
-        ``('getippt', [(getippt, Satz)])`` („Wie getippt nehmen“, Teil S-c, Punkt 5).
+        """What the empty area offers: ``('', [])``, ``('leer', words)`` ("Did you mean") or
+        ``('getippt', [(typed, sentence)])`` ("Use as typed").
 
-        Entwurf 0452g: mit Treffern kein Hinweis (das Wort ist schon wellig markiert); bei Trefferfiltern
-        oder unterbrochener Verbindung gilt nur deren Meldung (nie beide). Stehen „Meinten Sie“ und
-        „Wie getippt nehmen“ an, nur „Meinten Sie“; das andere kommt nach dessen Suche, wenn es noch
-        zutrifft."""
+        With results there is no notice (the word already has a wavy line); with result filters or an
+        interrupted connection only their message applies (never both). If both "Did you mean" and
+        "Use as typed" are due, only "Did you mean" is shown; the other follows after that search if it
+        still applies."""
         active = getattr(self.controls.search_state, 'active', None)
         text = self.controls.search_input.text().strip()
         if active is None or (active.query.text or '').strip() != text:
             return '', []
         if getattr(self.controls.model, 'rows', ()):
             return '', []
-        if self.spellings_pending():  # S-d oder S-e läuft noch
+        if self.spellings_pending():  # the search for spellings in filenames or content is still running
             return '', []
         notice = getattr(self.controls.panel.window(), 'connection_notice', None)
         if notice is not None and getattr(notice, 'blocked', False):
@@ -608,7 +608,7 @@ class MeantWords:
         return ('getippt', offers[:1]) if offers else ('', [])
 
     def choose_from_notice(self, word, value):
-        """Klick in „Meinten Sie“: wählt wie D und sucht neu."""
+        """Click in "Did you mean" of the empty area: chooses like the word menu and searches again."""
         from .search_words import TOKEN
 
         text = self.controls.search_input.text().strip()

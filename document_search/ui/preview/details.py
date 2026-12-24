@@ -30,7 +30,7 @@ def folder_path(path,is_dir=False):
     return (path if is_dir else module.dirname(path)).rstrip('/\\')+separator if path else ''
 
 def spelling_sentence(hit):
-    """Abnahme S-e, Punkt 11: Satz unter der Fundstelle eines Treffers aus „Schreibweisen im Inhalt“."""
+    """Sentence below the match of a result from "Spellings in content"."""
     if getattr(hit, 'spelling_source', '') != 'inhalt' or not getattr(hit, 'spelling_found', ''):
         return ''
     from ...search.content_spellings import I_FOR_L, L_FOR_I, LIGATURE, LINE_END, SPLIT, STORED
@@ -103,7 +103,7 @@ class PreviewDetails(QObject):
         self.snippet_previous.clicked.connect(lambda: self.move_snippet(-1))
         self.snippet_next.clicked.connect(lambda: self.move_snippet(1))
         buttons = [self.snippet_previous, self.snippet_next]
-        # Z2/N Punkt 1: Hinweis „nur im NAS-Index“ in der Knopfzeile (Warnfarbe unter der Notiz).
+        # Notice "only in the NAS index" in the button row (warning color below the note).
         self.snippet_footer = self.fundstelle.set_footer(buttons, warning='')
         self.snippet_warning = self.snippet_footer.warning
         self.spelling_note = self.snippet_footer.note
@@ -459,7 +459,7 @@ class PreviewDetails(QObject):
         self.snippet_changed.emit()
 
     def update_badge(self):
-        # N Punkt 1: Section.set_badge kürzt selbst, voller Text im Tooltip.
+        # Section.set_badge shortens the text itself; the full text is in the tooltip.
         full = DetailsTexts.tr("Search: %1").replace("%1", self._user_query) if self._user_query else DetailsTexts.tr("from the NAS index") if self.snippet_source == 'nas' else ''
         if full != self.fundstelle.badge.toolTip():
             self.fundstelle.set_badge(full)

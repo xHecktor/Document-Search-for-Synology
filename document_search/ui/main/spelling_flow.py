@@ -18,7 +18,7 @@ class _CancelAll:
 
 
 class WordChecks:
-    """Teil R7: laufende Prüfungen je Wort, nach außen wie eine Aufgabe (``finished_event``, ``cancelled``)."""
+    """Running checks per word, seen from outside as one task (``finished_event``, ``cancelled``)."""
 
     def __init__(self):
         self.tasks = {}
@@ -40,7 +40,7 @@ class WordChecks:
 
 class SpellingFlow:
     def clear_spelling(self):
-        """Text geändert: Anzeige zurücksetzen; nur Prüfungen von Wörtern abbrechen, die nicht mehr im Text stehen."""
+        """Text changed: reset the display; cancel only checks of words that are no longer in the text."""
         self.spelling_result = None
         self.cancel_stale_words()
         if hasattr(self.controls.search_bar, 'word_line'):
@@ -48,7 +48,7 @@ class SpellingFlow:
         elif hasattr(self.controls.panel, 'show_unknown_words'):
             self.controls.panel.show_unknown_words([])
 
-    # Teil R7: Prüfung je fertig getipptem Wort ------------------------------------
+    # Check of each finished word ----------------------------------------------------
     WORD_MEMORY = 256
 
     def word_checks(self):
@@ -65,7 +65,7 @@ class SpellingFlow:
         return results
 
     def word_log(self):
-        """Je Prüfung: Wort, Auslöser, Beginn, Dauer, Ergebnis (nur im Speicher, für den Testlauf)."""
+        """Per check: word, trigger, start, duration, result (only in memory, for the test run)."""
         return self.__dict__.setdefault('_word_log', [])
 
     def document_languages(self):
@@ -74,7 +74,7 @@ class SpellingFlow:
         return DocumentLanguages.of(getattr(self.runtime, 'dictionary', None))
 
     def spelling_inputs(self):
-        """``(Wörterbuch, Sprachen der Dokumente, Spelling)``: Stand der Prüfung für die nächsten Wörter (Teil S)."""
+        """``(dictionary, languages of the documents, Spelling)``: state of the check for the next words."""
         from ...search.document_languages import DocumentLanguages
         from ...search.spelling_correction import Spelling, correction_dictionaries
         from ...search.wordlists import engine_for
@@ -97,7 +97,7 @@ class SpellingFlow:
         return word.casefold(), self._spelling_snapshot[0]
 
     def text_words(self, text):
-        """Prüfbare Wörter: ab 4 Buchstaben, nicht in Anführungszeichen, nicht in den eigenen Wörtern."""
+        """Words that can be checked: from 4 letters on, not in quotation marks, not in the own words."""
         from ...search.expression import Word, parse_expression
         from ...search.spelling_correction import eligible
 
@@ -124,7 +124,7 @@ class SpellingFlow:
         return True
 
     def word_finished(self, start, end, word):
-        """``SearchField.word_finished``: dieses Wort prüfen (Leer-/Trennzeichen oder 600 ms Pause)."""
+        """``SearchField.word_finished``: check this word (space or separator, or a pause of 600 ms)."""
         text = self.controls.search_input.text().strip()
         if not self.spelling_ready(text):
             return
@@ -165,20 +165,20 @@ class SpellingFlow:
                 results.move_to_end(key)
                 while len(results) > self.WORD_MEMORY:
                     results.popitem(last=False)
-                self.offer_replacements()  # Teil S-b: eindeutige Korrektur ins Feld
+                self.offer_replacements()  # unique correction into the field
                 self.present_words(self.controls.search_input.text().strip())
 
             def failed(_error, key=key):
                 checks.done(key)
 
-            # Runde S-b2: alle Wörter nacheinander in einer eigenen Spur (ein Thread) statt je Wort ein
-            # eigener Auftrag im Pool; gleichzeitige Prüfungen hielten den GUI-Thread über die GIL an.
+            # All words one after another in a lane of their own (one thread) instead of one pool job per
+            # word; concurrent checks blocked the GUI thread through the GIL.
             def run(event, word=word, entry=entry):
                 began = perf_counter()
                 try:
                     return word_check(word, spelling, event, own_words=own_words)
                 finally:
-                    entry['lauf'] = (began, perf_counter())  # im Thread gemessen (Testlauf: Gleichzeitigkeit)
+                    entry['lauf'] = (began, perf_counter())  # measured in the thread (test run: concurrency)
 
             task = submit(self.controls.panel, 'spelling_word', run, publish, failed,
                           pool=lane(self.controls.panel, 'rechtschreibung'))
@@ -196,7 +196,7 @@ class SpellingFlow:
                 checks.done(key)
 
     def corrections_for(self, text):
-        """``((Anfang, Ende, Vorschläge), …)`` aus dem Wort-Zwischenspeicher für ``text``."""
+        """``((start, end, suggestions), …)`` from the word cache for ``text``."""
         if getattr(self.runtime, 'dictionary', None) is None:
             return ()
         results = self.word_results()
@@ -220,8 +220,8 @@ class SpellingFlow:
         self.present_spelling(NasQuery(text=text), self.corrections_for(text), self.search_progress.query_generation)
 
     def start_spelling(self, query, *, check=True):
-        """Suchstart (bzw. Vorschau): Bereits geprüfte Wörter kommen aus dem Zwischenspeicher; nur noch
-        ungeprüfte Wörter werden jetzt geprüft und erscheinen, wenn die Suche noch dieselbe ist (Teil R7)."""
+        """Search start (or preview): words already checked come from the cache; only words not yet checked
+        are checked now and appear if the search is still the same."""
         self.spelling_result = None
         if sum(char.isalpha() for char in query.text) < 4 or not self.spelling_ready(query.text):
             return
@@ -236,11 +236,11 @@ class SpellingFlow:
         self.present_spelling(query, self.corrections_for(query.text), generation)
 
     def spelling_results(self):
-        """Zwischenspeicher der Prüfungen (seit Teil R7 je Wort)."""
+        """Cache of the checks (per word)."""
         return self.word_results()
 
     def present_spelling(self, query, result, generation):
-        """Ergebnis in die Zeile „Suchwörter“ (laufende Suche mit diesem Text) oder in die Tippliste."""
+        """Result into the "Searching for:" line (current search with this text) or into the suggestion list."""
         from time import perf_counter
         from ... import diagnostics
 
@@ -255,17 +255,17 @@ class SpellingFlow:
             self.spelling_result = (query.text, result) if result else None
             self.show_spelling()
             if result and self.controls.search_bar.expand_check.isChecked():
-                # Ähnliche Begriffe zum besten Vorschlag nachladen (Teil M2).
+                # Load the similar terms for the best suggestion.
                 self.preview_words = None
                 self.preview_related()
         else:
-            # Teil R7: die Zeile „Gesucht wird:“ zeigt Korrekturen schon vor dem Suchen.
+            # The "Searching for:" line shows corrections even before searching.
             self.spelling_suggestions_ready.emit(query.text, result)
             self.show_spelling()
         diagnostics.event('spelling_foreground', elapsed_ms=round((perf_counter() - started) * 1000, 2))
 
     def resume_spelling(self):
-        """Holt eine beim Laden der Wörterbücher zurückgestellte Prüfung nach."""
+        """Runs a check that was postponed while the dictionaries were loading."""
         pending = getattr(self, 'spelling_pending', None)
         self.spelling_pending = None
         running = self.spelling_task is not None and not self.spelling_task.finished_event.is_set()

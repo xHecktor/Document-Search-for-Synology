@@ -1,26 +1,26 @@
-"""Abnahme S-e (Entwurf schreibweisen-inhalt-0520): Schreibweisen im Inhalt.
+"""Spellings in the content.
 
-Je Wort aus Punkt 1 (``search/content_spellings.py``) und Konto Anfrage A „(Schreibweisen) NOT Grundformen“
-im Modus „nur Inhalt“, ``size=100``, erste Seite, eigene ``query_id``; bei mehreren Wörtern und
-mindestens einer angenommenen Datei Anfrage B „(Schreibweisen) übrige Wörter NOT Grundformen“. Annahme
-über die Ausschnitte im Arbeiter (Punkt 4), Treffer ohne Ausschnitt über den Abruf der Fundstelle
-(höchstens ``HIGHLIGHT_LIMIT`` je Wort). Start nach der ersten Seite und nach den Anfragen von S-d
-desselben Suchstarts (gleiche Spur ``schreibweisen``), nie beim Blättern, Sortieren oder Filtern;
-gemeinsam mit S-d höchstens ``SPELLING_REQUESTS`` Anfragen gleichzeitig. Ergebnis nur über ``submit``
-im GUI-Thread, gegen den Text geprüft. Fehler: kein Abschnitt, keine Meldung, Grund im Protokoll.
+For each word that ``search/content_spellings.py`` selects, and each account: request A
+"(spellings) NOT base forms" in "content only" mode, ``size=100``, first page, its own ``query_id``; with several
+words and at least one accepted file, request B "(spellings) other words NOT base forms". Acceptance is
+decided from the excerpts in the worker; for results without an excerpt the match is fetched (at most
+``HIGHLIGHT_LIMIT`` per word). Starts after the first page and after the filename-spelling requests of the same
+search start (same lane ``schreibweisen``), never when paging, sorting or filtering; together with the filename
+spellings at most ``SPELLING_REQUESTS`` requests at a time. The result arrives only through ``submit`` in the GUI
+thread and is checked against the text. On errors: no section, no message, the reason is in the log.
 """
 from time import perf_counter
 
 from .search_name_spellings import SEARCH_SIZE, SPELLING_REQUESTS, request_slot
 
-HIGHLIGHT_LIMIT = 10  # Punkt 4: je Wort höchstens 10 Abrufe der Fundstelle
+HIGHLIGHT_LIMIT = 10  # at most 10 match requests per word
 CONTENT = 'inhalt'
 
 
 def german_known(items, languages=None):
-    """``Wort → bool`` über die deutschen Hunspell-Wörterbücher (Wort oder großgeschrieben); ``None``,
-    wenn keines lädt (Punkt 1 und 2: dann ohne Wortprüfung) oder Deutsch keine Sprache der Dokumente ist
-    (``languages``). Nur im Arbeiter aufrufen."""
+    """``word → bool`` using the German Hunspell dictionaries (the word or its capitalized form); ``None`` if
+    none loads (then there is no word check) or German is not a language of the documents
+    (``languages``). Call only in the worker."""
     from ...search.document_languages import GERMAN, DocumentLanguages, base_code
     from ...search.hunspell import speller_for
 
@@ -47,8 +47,8 @@ def _accounts(service):
 
 
 def _search_each(service, cancelled, operation):
-    """``operation(account, target)`` je Konto (parallel, wie S-d) oder einmal ohne Konten.
-    Ergebnis: Liste ``(account, target, Wert oder SearchError)``; scheitern alle, der erste Fehler."""
+    """``operation(account, target)`` per account (parallel, as for filename spellings) or once without accounts.
+    Returns a list ``(account, target, value or SearchError)``; if all fail, the first error is raised."""
     from ...errors import SearchError
     from ...search.account_search import parallel
 
@@ -64,7 +64,7 @@ def _search_each(service, cancelled, operation):
 
 
 def run_word(service, plan, known, cancelled, gate):
-    """Anfragen A (und B) für ein Wort; Annahme im Arbeiter. Ergebnis ``dict(rows, anfragen, …)``."""
+    """Requests A (and B) for one word; acceptance in the worker. Returns ``dict(rows, anfragen, …)``."""
     import secrets
     from dataclasses import replace
 
@@ -84,7 +84,7 @@ def run_word(service, plan, known, cancelled, gate):
     serial = [0]
 
     def ask(kind, text):
-        """Eine Anfrage je Konto (A oder B); Treffer mit Konto."""
+        """One request per account (A or B); results with their account."""
         from ...search.nas_query import NasQuery
 
         nas = replace(query, text=text, word_terms=(), exact_terms=(), mode='content') \
@@ -138,7 +138,7 @@ def run_word(service, plan, known, cancelled, gate):
                     fragment = target.highlight(replace(hit, highlight_keyword=text), text, 0, cancelled)
             except UserCancelled:
                 raise
-            except Exception as error:  # Labor: Code 605, 121 → abgelehnt
+            except Exception as error:  # seen in lab tests: codes 605, 121 → rejected
                 requests.append(dict(art='Fundstelle', fehler=f'{type(error).__name__}: {error}'[:200]))
                 continue
             snippet = (fragment or {}).get('text', '') if isinstance(fragment, dict) else ''
@@ -176,8 +176,8 @@ def run_word(service, plan, known, cancelled, gate):
 
 
 def run_content(service, plans, dictionary_items, cancelled, languages=None):
-    """Alle Wörter, gemeinsam höchstens ``SPELLING_REQUESTS`` Anfragen gleichzeitig. Fehler je Wort
-    bleiben im Ergebnis (``fehler``)."""
+    """All words, together at most ``SPELLING_REQUESTS`` requests at a time. Errors per word stay in the
+    result (``fehler``)."""
     import threading
     from concurrent.futures import ThreadPoolExecutor
     from contextvars import copy_context
@@ -195,7 +195,7 @@ def run_content(service, plans, dictionary_items, cancelled, languages=None):
                 results[word] = future.result()
             except UserCancelled:
                 raise
-            except Exception as error:  # Punkt 3: kein Abschnitt, keine Meldung, Grund ins Protokoll
+            except Exception as error:  # no section, no message, reason in the log
                 results[word] = dict(rows=[], anfragen=[], fehler=f'{type(error).__name__}: {error}'[:200])
     if cancelled.is_set():
         raise UserCancelled()
@@ -205,9 +205,9 @@ def run_content(service, plans, dictionary_items, cancelled, languages=None):
 WAITING = 'wartet'
 
 class ContentSpellings:
-    """Mixin für ``RelatedFlow`` (vor ``NameSpellings``): Schreibweisen im Inhalt."""
+    """Mixin for ``RelatedFlow`` (before ``NameSpellings``): spellings in the content."""
 
-    content_spellings_enabled = True  # Tests: aus, wenn ein Test eine feste Folge von Anfragen erwartet
+    content_spellings_enabled = True  # tests: off when a test expects a fixed sequence of requests
 
     def content_spelling_state(self):
         state = self.__dict__.get('_content_spelling_state')
@@ -217,9 +217,9 @@ class ContentSpellings:
                 log=[], runs=0)
         return state
 
-    # Regeln ------------------------------------------------------------------------------
+    # Rules -------------------------------------------------------------------------------
     def content_spellings_apply(self, text, mode, exact_terms=()):
-        """Punkt 3 und 8: Einstellung an, nicht „nur Name“, Text mit Wörtern nach Punkt 1."""
+        """Setting on, not "name only", text with words that qualify for content spellings."""
         from ...search.content_spellings import content_words
 
         if not (self.content_spellings_enabled and self.name_spellings_enabled):
@@ -246,9 +246,9 @@ class ContentSpellings:
         return dict(status=state['status'], found=state['found'], words=state['words'], minimum=state['minimum'],
                     planned=bool(state['words']), normal=state['normal'])
 
-    # Suchstart ---------------------------------------------------------------------------
+    # Search start ------------------------------------------------------------------------
     def prepare_content_spellings(self, query):
-        """Neue Suche: Laufendes verwerfen, Wörter merken (Start nach der ersten Seite)."""
+        """New search: discard what is running, remember the words (starts after the first page)."""
         state = self.content_spelling_state()
         self.cancel_content_spellings('neue_suche')
         words = self.content_spelling_words(query)
@@ -260,7 +260,7 @@ class ContentSpellings:
         self.show_name_spellings()
 
     def name_spellings_first_page(self):
-        name = super().name_spellings_first_page()  # S-d zuerst: seine Anfragen stehen vorn in der Spur
+        name = super().name_spellings_first_page()  # first, so that the filename requests lead in the lane
         content = self.content_spellings_first_page()
         return tuple(task for task in (name, content) if task is not None)
 
@@ -320,7 +320,7 @@ class ContentSpellings:
             self.show_name_spellings(refresh_results=True)
 
     def cancel_name_spellings(self, reason='abgebrochen'):
-        """Punkt 3: das Abbruchsignal von S-d und S-e zusammen (neue Suche, Abbrechen)."""
+        """One cancel signal for filename and content spellings together (new search, Cancel)."""
         self.cancel_content_spellings(reason)
         super().cancel_name_spellings(reason)
 
@@ -339,9 +339,9 @@ class ContentSpellings:
                 state['status'] = ''
                 self.show_name_spellings(refresh_results=True)
 
-    # Ergebnis ------------------------------------------------------------------------------
+    # Result --------------------------------------------------------------------------------
     def content_spellings_done(self, entry, results):
-        """Im GUI-Thread: Treffer übernehmen, die nicht schon die normale Suche oder S-d hat (Punkt 5)."""
+        """In the GUI thread: take over results that neither the normal search nor the filename spellings have."""
         from collections import Counter
 
         from ... import diagnostics

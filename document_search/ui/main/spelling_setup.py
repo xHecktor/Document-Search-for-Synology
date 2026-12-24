@@ -1,10 +1,9 @@
-"""Teil S4: Wortlisten im Hintergrund aufbauen und fertige Sprachen freischalten.
+"""Build word lists in the background and enable finished languages.
 
-Nach ``vocabulary_sources`` startet ``start_wordlists`` den Aufbau der gewählten Sprachen
-(``wordlists.Setup``: eigener Thread, je Sprache ein eigener Prozess). Ein Zeitgeber im
-GUI-Thread liest den Zustand, schreibt ihn nach ``dictionary.wordlist_states`` (Seite
-„Programme und Updates“, Entwurf 0452e L) und schaltet fertige Sprachen frei
-(``dictionary.spelling_engines``). Bis dahin gibt es für eine Sprache nur bekannt/unbekannt.
+After ``vocabulary_sources``, ``start_wordlists`` starts building the selected languages
+(``wordlists.Setup``: its own thread, one process per language). A timer in the GUI thread reads the
+state, writes it to ``dictionary.wordlist_states`` ("Programs and updates" page) and enables finished
+languages (``dictionary.spelling_engines``). Until then a language only has known/unknown.
 """
 from PySide6.QtCore import QTimer
 
@@ -12,7 +11,7 @@ POLL_MS = 300
 
 
 def wordlist_base(dictionary):
-    """Listen neben OpenThesaurus (Ordner der Einstellungen), Aufbau im Zwischenspeicher."""
+    """Lists next to OpenThesaurus (settings folder), built in the cache."""
     folder = dictionary.base_path.parent
     return folder / 'rechtschreibung', folder / 'cache' / 'rechtschreibung'
 
@@ -88,7 +87,7 @@ class SpellingSetupFlow:
                 state = states[code]
                 diagnostics.event('wordlist_ready', language=state['sprache'], elapsed_ms=round(
                     (state['dauer_s'] or 0) * 1000), size=state['groesse'])
-            # Neue Sprache: Wörter neu prüfen (Schlüssel enthält die fertigen Sprachen) und vorwärmen.
+            # New language: check words again (the key contains the finished languages) and warm up.
             self.word_results().clear()
             self.reset_warm_up()
             text = self.controls.search_input.text().strip()
@@ -100,7 +99,7 @@ class SpellingSetupFlow:
             self._wordlist_timer.stop()
 
     def wordlist_report(self):
-        """Stand für den Testlauf und die Seite „Programme und Updates“."""
+        """State for the test run and the "Programs and updates" page."""
         dictionary = self.runtime.dictionary
         setup = getattr(self, '_wordlist_setup', None)
         states = getattr(dictionary, 'wordlist_states', {}) if dictionary is not None else {}

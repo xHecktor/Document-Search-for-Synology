@@ -11,9 +11,8 @@ class ViewTexts(QObject):
 
 
 def clearable_sort(header):
-    """Auftrag 44 K2 (09.12.): erster Klick aufsteigend, zweiter absteigend, dritter Klick auf
-    denselben Kopf hebt die Sortierung auf; Spalte -1 ist die Reihenfolge der NAS (Relevanz).
-    Nach jedem ``restoreState`` des Kopfs erneut aufrufen."""
+    """First click ascending, second descending, a third click on the same header clears the sorting;
+    column -1 is the order of the NAS (relevance). Call again after every ``restoreState`` of the header."""
     header.setSortIndicatorClearable(True)
 
 
@@ -21,7 +20,7 @@ def result_table(parent,model,proxy,layout_settings,column_menu, *, measure_load
     saved_widths=any(layout_settings.contains(key) for key in ('tables/results','column_widths','columns'))
     initial_widths = (260, 75, 180, 110, 145, 65, 100, 120)
     # The default columns need no data scan when the results view reappears.
-    # Runde A: im Testlauf misst die Ansicht ihre Zeichenzeit selbst (``paintEvent``).
+    # In a test run the view measures its own paint time (``paintEvent``).
     from ..result_paint_metrics import measured_view
     table = measured_view(Table, loading=measure_loading)(fill=0, align={3: 'right'}, key='results', settings=layout_settings, fill_min=240,
                   caps={model.columnCount() - 1: 140}, widths={i: initial_widths[i] for i in (1, 2, 3, 4)})
@@ -74,8 +73,8 @@ def result_table(parent,model,proxy,layout_settings,column_menu, *, measure_load
                        if not table.isColumnHidden(i)}
         for column in range(model.columnCount()):
             table.setColumnHidden(column, column != 0 and column not in visible)
-        # Befund K2 (Windows, 0620/2): restoreState übernimmt das Flag aus dem gespeicherten Zustand;
-        # ein Zustand aus einer älteren Version schaltet die aufhebbare Sortierung sonst wieder ab.
+        # restoreState takes the flag from the saved state; a state from an older version would otherwise
+        # switch the clearable sorting off again (seen on Windows, test plan 0620).
         clearable_sort(table.horizontalHeader())
     if not columns:
         metrics = header.fontMetrics()
@@ -116,9 +115,8 @@ def status_footer(parent,compact):
     progress.hide()
     progress.setRange(0, 100)
     progress.setValue(0)
-    # Abnahme L (Entwurf laden-speicher-0530 A, B, D): rechts der Zustand („Ladeschritt fertig“,
-    # „Laden angehalten“, „unvollständig: …“), dann „Nächste N“ und „Alle laden“. Der Text kürzt sich
-    # vor den Knöpfen (Punkt 9), gedämpft wie die übrigen Zustände (N Punkt 2).
+    # On the right the state ("Loading step complete", "Loading stopped", "incomplete: …"), then "Next N" and
+    # "Load all". The text is shortened before the buttons, muted like the other states.
     from ..kit import ElidedLabel
     load_state = ElidedLabel('', tone='muted')
     load_state.setObjectName('loadState')
@@ -130,12 +128,12 @@ def status_footer(parent,compact):
     next_button.hide()
     more_button = Button(ViewTexts.tr("Load all"))
     more_button.setToolTip(ViewTexts.tr("Load all remaining results"))
-    # Runde N2: kein reservierter Platz mehr (aus Q-b2); seit L erscheint der Knopf nur am Ende eines
-    # Ladeschritts, ausgeblendet ließ er eine Lücke vor „Downloads“.
+    # No reserved space: the button appears only at the end of a loading step; while hidden, it would leave
+    # a gap before "Downloads".
     set_enabled(more_button, False, ViewTexts.tr("More results can be loaded once the current request finishes, if another page is available."))
     more_button.hide()
-    # Auftrag 44 Runde 2 (1): Zählung, Zustandstext, Ladebalken, „Details“, „Nächste …“, „Alle laden“;
-    # verborgen hält nichts Platz, „Details“ rückt nur mit den Ladeknöpfen.
+    # Count, state text, loading bar, "Details", "Next …", "Load all"; hidden parts take no space, "Details"
+    # moves only with the load buttons.
     result_status = SearchResultsStatus(total, parent, progress=progress, state=load_state,
                                         buttons=(next_button, more_button))
     bottom.addWidget(result_status, 1)

@@ -159,10 +159,10 @@ class QueryBarController(QObject):
             return
         if self.controls.completer.history_mode and isinstance(entry, dict) and 'history' in entry:
             self.load_history_entry(entry['history'])
-            # QCompleter setzt nach diesem Signal noch den Feldtext (im Verlauf
-            # der vorher getippte Text, siehe pathFromIndex); ein Mausklick
-            # leerte so das Feld (Windows-Prüfung 0.42.0). Geladenen Text danach
-            # wiederherstellen, ohne Vorschläge auszulösen.
+            # After this signal QCompleter still sets the field text (in the history the
+            # text typed before, see pathFromIndex); a mouse click emptied the field
+            # that way (seen on Windows with 0.42.0). Restore the loaded text
+            # afterwards without triggering suggestions.
             from PySide6.QtCore import QSignalBlocker
             field, loaded = self.controls.search_input, self.controls.search_input.text()
 
@@ -174,8 +174,8 @@ class QueryBarController(QObject):
             QTimer.singleShot(0, keep_loaded)
 
     def keep_spelling_origin(self, entry, replacement):
-        """Teil P4: nach „Meinten Sie“ aus der Tippliste bleibt das getippte Wort mit
-        seinen Vorschlägen am korrigierten Wort (Zeile „Suchwörter“, Menü „Korrektur“)."""
+        """After a correction from the suggestion list, the typed word and its suggestions stay
+        attached to the corrected word (its menu in the "Searching for" line)."""
         from .search_words import set_state, state_for
 
         bar = self.controls.search_bar
@@ -217,13 +217,13 @@ class QueryBarController(QObject):
         filters = ResultFilters.from_dict(entry['result_filters'])
         blockers = [QSignalBlocker(widget) for widget in (self.controls.nas_filters, self.controls.search_input, self.controls.mode, self.controls.expand_check, self.controls.filters)]
         self.controls.nas_filters.restore(query)
-        # Teil M2: gespeicherte Haken je Wort; ältere Suchen haben keine und laden ohne Zusätze.
+        # Saved checkmarks per word; older searches have none and load without additions.
         bar = self.controls.search_bar
         bar.word_terms = (query.text, tuple(getattr(query, 'word_terms', ())))
         bar.word_info = (query.text, {})
         self.controls.search_input.setText(query.text)
         self.controls.mode.setCurrentIndex(self.controls.mode.findData(query.mode))
-        # Teil R7: ohne sichtbaren Knopf sucht jede Suche (auch gespeicherte und aus dem Verlauf) mit expand=True.
+        # Without a visible button every search (also saved ones and those from the history) uses expand=True.
         self.controls.expand_check.setChecked(query.expand or not self.runtime.config.related_button_visible)
         self.controls.filters.restore(filters)
         del blockers
@@ -255,12 +255,12 @@ class QueryBarController(QObject):
         self.refresh_suggestions(history_only=True)
 
     def close_suggestions_on_typing(self, *_):
-        """Teil R7 (0452c, G): Tippen schließt die Liste früherer Suchen und öffnet keine.
+        """Typing closes the list of earlier searches and opens none.
 
-        Runde nach 0460g (2): Qt ruft nach jedem Tastendruck selbst ``completer.complete()`` auf
-        (``QLineEdit`` mit ``UnfilteredPopupCompletion``), und zwar nach ``textEdited``. Stand im Modell
-        noch die Liste vom Öffnen bei leerem Feld oder über ▾, zeigte Qt sie sofort wieder. Ein leeres
-        Modell lässt Qt nichts zum Anzeigen; die Liste wird erst beim nächsten Öffnen neu gefüllt.
+        Qt itself calls ``completer.complete()`` after each key press (``QLineEdit`` with
+        ``UnfilteredPopupCompletion``), after ``textEdited``. If the model still held the list from opening
+        it with an empty field or through ▾, Qt showed it again at once. An empty model leaves Qt nothing
+        to show; the list is filled again only when it is opened next.
         """
         self.controls.suggestion_timer.stop()
         self.controls.completer.history_mode = False
@@ -270,8 +270,8 @@ class QueryBarController(QObject):
 
     def set_spelling_suggestions(self, text, corrections):
         self.spelling_suggestions = (text, corrections)
-        # Runde nach 0460g (2): Das Ergebnis der Rechtschreibprüfung (bis 1,9 s nach dem Tippen) öffnet
-        # keine Liste; nur eine offene wird aufgefrischt.
+        # The result of the spelling check (up to 1.9 s after typing) does not open a list; only an open
+        # one is refreshed.
         if self.controls.completer.popup().isVisible():
             self.refresh_suggestions()
 
@@ -281,7 +281,7 @@ class QueryBarController(QObject):
         was_open = self.controls.completer.popup().isVisible()
         history_only = history_only or (self.controls.completer.history_mode and was_open)
         self.controls.completer.history_mode = history_only
-        # Teil R7: „Meinten Sie“ entfällt; Korrekturen stehen im Menü des Wortes.
+        # No "Did you mean" here; corrections are in the menu of the word.
         corrections = ()
         spelling_matches = False
         needles = [text.casefold()]
@@ -340,7 +340,7 @@ class QueryBarController(QObject):
             leading = len(text) - len(text.lstrip())
             replacements = []
             if len(corrections) > 1:
-                # Teil L4: erste Zeile mit allen Korrekturen zusammen, danach je Wort.
+                # First row with all corrections together, then one per word.
                 combined = text
                 for start, end, candidates in reversed(corrections):
                     combined = combined[:start + leading] + candidates[0] + combined[end + leading:]
@@ -358,7 +358,7 @@ class QueryBarController(QObject):
             proposals = replacements[:4 if len(corrections) > 1 else 3] + proposals
         self.controls.completer.update(proposals[:20], grouped=True)
         has_choices = any(not proposal[2].get('empty') for proposal in proposals)
-        # Runde nach 0460g (2): ohne Verlauf-Wunsch nur eine offene Liste auffrischen, nie eine öffnen.
+        # Unless the history was requested, only refresh an open list, never open one.
         if text and has_choices and was_open:
             self.controls.completer.complete()
             if spelling_matches:
@@ -370,16 +370,16 @@ class QueryBarController(QObject):
         self.controls.expand_check.setChecked(True)
 
     def prepared_query(self):
-        # Auftrag 44 Nacharbeit (5): eingefügte, unveränderte Platzhalter werden nicht mitgesucht.
+        # Inserted, unchanged placeholders are not searched.
         bar = self.controls.search_bar
         text = (bar.search_text() if hasattr(bar, 'search_text') else self.controls.search_input.text()).strip()
         query = self.controls.nas_filters.values(text, self.controls.mode.currentData(), self.controls.expand_check.isChecked())
-        # Teil M2: Haken je Wort aus der Zeile „Suchwörter“ gelten nur für denselben Text.
+        # Checkmarks per word from the "Searching for" line apply only to the same text.
         state = getattr(self.controls.search_bar, 'word_terms', None)
         typed, terms = state if isinstance(state, tuple) else ('', ())
         from dataclasses import replace
         wanted = tuple(terms) if typed == text else ()
-        # Teil R7: eindeutige Korrekturen sind von selbst angehakt (getipptes Wort und Korrektur).
+        # Unique corrections are checked automatically (typed word and correction).
         auto = getattr(self.controls.search_bar, 'auto_terms', None)
         if callable(auto):
             present = {word.casefold() for word, _ in wanted}
@@ -413,7 +413,7 @@ class QueryBarController(QObject):
             shared_omitted=drive.shared_omitted(query) if drive else False)
 
     def update_slow_query_notice(self):
-        """One notice: syntax error > slow syntax > date rewrite > draft (3.8)."""
+        """One notice: syntax error > slow syntax > date rewrite > draft."""
         import html
         from ...search.interpretation import ERROR, WARNING, DATE, blocking_errors
         from ...search.native_time import native_request
@@ -421,8 +421,8 @@ class QueryBarController(QObject):
         segments = self.interpretation()
         self.query_state.corrections = []
         errors = blocking_errors(segments)
-        # Auftrag 44 Nacharbeit (3): beim Tippen keine Fehlermeldung und keine Markierung; erst das
-        # Abschicken meldet den Fehler (``SearchBar.submit_errors``), bis sich der Text ändert.
+        # While typing, no error message and no marking; only submitting reports the error
+        # (``SearchBar.submit_errors``), until the text changes.
         bar = self.controls.search_bar
         bar.set_syntax_errors(bar.shown_errors() if hasattr(bar, 'shown_errors') else errors)
         level, message = ('', '')
@@ -438,7 +438,7 @@ class QueryBarController(QObject):
             query_error = str(error)
         suggestions = [s for s in segments if s.kind == WARNING and 'corrected' in s.extra]
         dates = [s for s in segments if s.kind == DATE]
-        # Auftrag 44 Nacharbeit (3, 4): Syntaxfehler und „Klammer ergänzt“ stehen in „Gesucht wird“.
+        # Syntax errors and "Closing parenthesis added" are shown in "Searching for".
         if errors:
             pass
         elif query_error:
@@ -463,7 +463,7 @@ class QueryBarController(QObject):
         empty = not self.controls.search_input.text().strip() and not (base.labels or base.has_photo_filters)
         available=invoke(self.search_available_requested)
         reason = QueryBarTexts.tr("Sign in or reconnect first.") if not available else QueryBarTexts.tr("An action is in progress.") if self.tasks.action_id is not None else QueryBarTexts.tr("Enter a search term or filter.") if empty else QueryBarTexts.tr("Correct the search text.")
-        # Nacharbeit (3): mit Syntaxfehler bleibt „Suchen“ bedienbar; erst das Abschicken nennt den Fehler.
+        # With a syntax error "Search" stays usable; only submitting names the error.
         set_enabled(self.controls.search_button, self.search_running() or (available and not empty and (self.tasks.action_id is None)), reason)
         if self.controls.search_button.isEnabled():
             tooltip = (QueryBarTexts.tr("Cancel the current search. Downloads and OCR will continue.")
@@ -504,7 +504,7 @@ class QueryBarController(QObject):
         self.controls.search_bar.set_dirty(self.controls.search_state.dirty, self.searchable())
 
     def searchable(self):
-        """Runde nach 0461b (1): Kann der Text eine neue Suche starten (nicht leer, keine Syntaxfehler)?"""
+        """Can the text start a new search (not empty, no syntax errors)?"""
         from ...search.interpretation import blocking_errors
         if not self.controls.search_input.text().strip():
             return False
@@ -540,7 +540,7 @@ class QueryBarController(QObject):
             query, filters = migrate_legacy(entry['keyword'], entry['mode'], entry['filters'],
                                             legacy_text=entry.get('legacy_text'))
         self.controls.nas_filters.restore(query)
-        # Teil M2: gespeicherte Haken je Wort; ältere Suchen haben keine und laden ohne Zusätze.
+        # Saved checkmarks per word; older searches have none and load without additions.
         bar = self.controls.search_bar
         bar.word_terms = (query.text, tuple(getattr(query, 'word_terms', ())))
         bar.word_info = (query.text, {})

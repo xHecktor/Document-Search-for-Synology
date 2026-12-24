@@ -69,7 +69,7 @@ class AuxiliaryWindows:
                                  request_words=flow.related.request_vocabulary if flow is not None else None)
             if flow is not None:
                 flow.dictionary_changed.connect(dialog.refresh)
-            # Auftrag 44 B: „Wörterbücher verwalten …“ öffnet Einstellungen › Suche.
+            # "Manage dictionaries …" opens Settings › Search.
             dialog.manage_dictionaries.connect(lambda: self.controls.entry_edit_settings(page='search'))
             dialog.search_requested.connect(lambda word: (self.controls.search_input.setText(word), self.controls.expand_check.setChecked(True), self.controls.start_search()))
             owner._terms_dialog = dialog

@@ -51,7 +51,7 @@ def header_widgets(parent,runtime,preview_position,preview_visible,compact_contr
     view.preview_position_combo.addItem(HeaderViewTexts.tr("Preview below") , userData="bottom")
     view.preview_position_combo.addItem(HeaderViewTexts.tr("Preview on the right") , userData="right")
     view.preview_position_combo.setCurrentIndex(view.preview_position_combo.findData(preview_position))
-    # hidden-adapter: Interne Qt-Aktionsadapter synchronisieren Ansichtsmenü und Tastenkürzel, ohne eine zweite sichtbare Knopfzeile.
+    # hidden-adapter: internal Qt actions keep view menu and shortcuts in sync, without a second visible button row.
     view.preview_position_combo.setParent(parent)
     view.preview_position_combo.hide()
     from ..kit import StatusButton
@@ -77,11 +77,11 @@ def header_widgets(parent,runtime,preview_position,preview_visible,compact_contr
     populate(view.tools_menu,pdf=actions.open_pdf_audit,terms=actions.manage_related_terms,settings=actions.edit_settings,shortcuts=False)
     view.tools_button.setMenu(view.tools_menu)
     for button in (view.login_button, view.logout_button, view.preview_button):
-        # hidden-adapter: Interne Qt-Aktionsadapter synchronisieren Ansichtsmenü und Tastenkürzel, ohne eine zweite sichtbare Knopfzeile.
+        # hidden-adapter: internal Qt actions keep view menu and shortcuts in sync, without a second visible button row.
         button.setParent(parent)
         button.hide()
     for button in (view.tools_button, view.settings_button):
-        # hidden-adapter: Interne Qt-Aktionsadapter synchronisieren Ansichtsmenü und Tastenkürzel, ohne eine zweite sichtbare Knopfzeile.
+        # hidden-adapter: internal Qt actions keep view menu and shortcuts in sync, without a second visible button row.
         button.setParent(parent)
         button.hide()
     from ..startup_updates import StartupUpdates

@@ -1,12 +1,12 @@
-"""Abnahme S-d (Entwurf suchwoerter-0452f): Schreibweisen im Dateinamen.
+"""Spellings in the filename.
 
-Je Wort aus Punkt 2 (``search/name_spellings.py``) eine Variantensuche je Konto: ``size=100``, nur
-die erste Seite, übrige Wörter als Suchwort (bei nur einem Wort leer), Suchfilter unverändert plus
-Bedingung ``SYNOMDSearchFileName``. Eigene ``query_id`` je Suche (die gleiche ``query_id`` wie die
-normale Suche bricht diese ab, Fehler 1600), höchstens zwei Anfragen gleichzeitig, Start erst mit
-der ersten Seite der normalen Suche, nie beim Blättern, Sortieren oder Filtern. Das Ergebnis
-erreicht die Oberfläche nur über ``submit`` im GUI-Thread und gilt nur für den Text, mit dem
-gesucht wurde. Fehler: kein Abschnitt, keine Meldung, Grund im Protokoll.
+One variant search per account for each word that ``search/name_spellings.py`` selects: ``size=100``, only the
+first page, the other words as search words (empty if there is only one word), search filters unchanged plus the
+condition ``SYNOMDSearchFileName``. Each search has its own ``query_id`` (the ``query_id`` of the normal search
+would cancel that search, error 1600), at most two requests at a time, started only after the first page of the
+normal search, never when paging, sorting or filtering. The result reaches the interface only through
+``submit`` in the GUI thread and is valid only for the text that was searched. On errors: no section, no message,
+the reason is in the log.
 """
 from contextlib import contextmanager
 from time import perf_counter
@@ -23,18 +23,18 @@ class SearchNameSpellingsTexts(QObject):
 WAITING = 'wartet'
 
 SEARCH_SIZE = 100
-SPELLING_REQUESTS = 2  # gleichzeitige Anfragen aller Variantensuchen (4 Plätze je NAS, api/transport.py)
+SPELLING_REQUESTS = 2  # concurrent requests of all variant searches (4 slots per NAS, api/transport.py)
 def running_caption():
     return SearchNameSpellingsTexts.tr("searching …")
 
 
-GATE_POLL_S = .05  # Abnahme S-e, Punkt 3: so oft prüft eine wartende Anfrage das Abbruchsignal
+GATE_POLL_S = .05  # how often a waiting request checks the cancel signal
 
 
 @contextmanager
 def request_slot(gate, cancelled):
-    """Platz am Tor ``SPELLING_REQUESTS``; wer wartet, prüft das Abbruchsignal (Abnahme S-e, Punkt 3:
-    nach einer neuen Suche geht keine wartende Anfrage mehr hinaus)."""
+    """Slot at the gate ``SPELLING_REQUESTS``; a waiting request checks the cancel signal, so that no waiting
+    request is sent after a new search has started."""
     from time import perf_counter
 
     from ...errors import UserCancelled
@@ -48,7 +48,7 @@ def request_slot(gate, cancelled):
         if cancelled.is_set():
             waited((perf_counter() - began) * 1000)
             raise UserCancelled()
-    waited((perf_counter() - began) * 1000)  # Punkt 15: Wartezeit auf einen Platz
+    waited((perf_counter() - began) * 1000)  # time spent waiting for a slot
     try:
         if cancelled.is_set():
             raise UserCancelled()
@@ -58,7 +58,7 @@ def request_slot(gate, cancelled):
 
 
 def hint_sentence(word, count, *, name=True, content=False):
-    """Punkt 10 (S-d) und S-e Punkt 10: Satz über der Liste, wenn nur Schreibweisen etwas finden."""
+    """Sentence above the list when only spellings find something."""
     start = SearchNameSpellingsTexts.tr("Nothing found for “%1” itself. ").replace("%1", word)
     if name and content:
         return start + SearchNameSpellingsTexts.tr("%Ln file(s) with a different spelling in the filename or content.", "", count)
@@ -68,8 +68,8 @@ def hint_sentence(word, count, *, name=True, content=False):
 
 
 def run_one(service, word, variants, query, cancelled, gate):
-    """Variantensuche für ein Wort: je Konto die erste Seite, nur Treffer, deren Dateiname eine
-    der Schreibweisen enthält (Punkt 5). Ergebnis ``dict(rows, query_id, dauer_ms, gelieferte)``."""
+    """Variant search for one word: the first page per account, only results whose filename contains one of
+    the spellings. Returns ``dict(rows, query_id, dauer_ms, gelieferte)``."""
     import secrets
     from dataclasses import replace
 
@@ -119,14 +119,14 @@ def run_one(service, word, variants, query, cancelled, gate):
     else:
         delivered, rows = one(None, service)
         full = delivered >= SEARCH_SIZE
-    # Abnahme S-e, Punkt 9: 100 Treffer geliefert → Zahl in Fußzeile und Abschnitt „mindestens“.
+    # 100 results delivered: the number in the footer and the section becomes "at least".
     return dict(rows=rows, query_id=query_id, gelieferte=delivered, voll=full,
                 dauer_ms=round((perf_counter() - started) * 1000, 1))
 
 
 def run_spellings(service, plans, cancelled):
-    """Alle Wörter, höchstens ``SPELLING_REQUESTS`` Anfragen gleichzeitig. Fehler je Wort bleiben im
-    Ergebnis (``fehler``); die Oberfläche zeigt dafür nichts."""
+    """All words, at most ``SPELLING_REQUESTS`` requests at a time. Errors per word stay in the result
+    (``fehler``); the interface shows nothing for them."""
     import threading
     from concurrent.futures import ThreadPoolExecutor
     from contextvars import copy_context
@@ -143,7 +143,7 @@ def run_spellings(service, plans, cancelled):
                 results[word] = future.result()
             except UserCancelled:
                 raise
-            except Exception as error:  # S-d, Punkt 4: kein Abschnitt, keine Meldung, Grund ins Protokoll
+            except Exception as error:  # no section, no message, reason in the log
                 results[word] = dict(rows=[], fehler=f'{type(error).__name__}: {error}'[:200])
     if cancelled.is_set():
         raise UserCancelled()
@@ -151,9 +151,9 @@ def run_spellings(service, plans, cancelled):
 
 
 class NameSpellings:
-    """Mixin für ``RelatedFlow``: Variantensuche, Abschnitt, Trefferfilter, Hinweis, Zählung."""
+    """Mixin for ``RelatedFlow``: variant search, section, result filters, hint, count."""
 
-    name_spellings_enabled = True  # Tests: aus, wenn ein Test eine feste Folge von Anfragen erwartet
+    name_spellings_enabled = True  # tests: off when a test expects a fixed sequence of requests
 
     def name_spelling_state(self):
         state = self.__dict__.get('_name_spelling_state')
@@ -165,14 +165,14 @@ class NameSpellings:
 
     def name_spellings_pending(self):
         status = self.name_spelling_state()['status']
-        # Bei einer fehlgeschlagenen ersten Seite wartet der Plan auf einen erneuten Abruf.
+        # If the first page failed, the plan waits for another request.
         return status == 'läuft' or (status == 'wartet' and (
             self.search_progress.stalled_offset is None or self.search_progress.loading))
 
     def setup_name_spellings(self):
         bar = self.controls.search_bar
         bar.spellings_note = self.spellings_note
-        # Weitere Seiten der normalen Suche ändern die Zahl „wie gesucht“ im Trefferfilter.
+        # Further pages of the normal search change the "as searched" number in the result filters.
         inserted = getattr(self.controls.model, 'rowsInserted', None)
         if inserted is not None:
             inserted.connect(self.refresh_spelling_counts)
@@ -186,9 +186,9 @@ class NameSpellings:
             if panel is not None and hasattr(panel, 'show_spellings'):
                 panel.show_spellings('', self.spelling_counts())
 
-    # Regeln -----------------------------------------------------------------------
+    # Rules ------------------------------------------------------------------------
     def name_spellings_apply(self, text, mode, exact_terms=()):
-        """Punkt 8 und 4: Einstellung an, nicht „nur Inhalt“, Text mit Wörtern nach Punkt 2."""
+        """Setting on, not "content only", text with words that qualify for spellings."""
         from ...search.name_spellings import spelling_words
 
         if not self.name_spellings_enabled or not getattr(self.runtime.config, 'name_spellings', True):
@@ -198,7 +198,7 @@ class NameSpellings:
         return bool(spelling_words(text, exact_terms))
 
     def content_spellings_apply(self, text, mode, exact_terms=()):
-        """S-e, Punkt 3 (``ContentSpellings`` überschreibt)."""
+        """Overridden by ``ContentSpellings``."""
         return False
 
     def spellings_scope(self, text, mode, exact_terms=()):
@@ -232,9 +232,9 @@ class NameSpellings:
     def spelling_hint(self):
         return getattr(self.main_window(), 'name_spelling_hint', None)
 
-    # Suchstart -------------------------------------------------------------------------
+    # Search start ----------------------------------------------------------------------
     def prepare_name_spellings(self, query):
-        """Neue Suche: Laufendes verwerfen, Abschnitt und Haken weg, Plan merken."""
+        """New search: discard what is running, remove section and checkmarks, remember the plan."""
         state = self.name_spelling_state()
         self.cancel_name_spellings('neue_suche')
         plan = self.name_spelling_plan(query)
@@ -250,7 +250,7 @@ class NameSpellings:
         self.show_name_spellings()
 
     def name_spellings_first_page(self):
-        """Erste Seite der normalen Suche ist da: Variantensuchen einmal je Suchstart."""
+        """The first page of the normal search has arrived: run the variant searches once per search start."""
         from ... import diagnostics
         from ...search.name_spellings import variant_query
         from ...search.search_load import bound
@@ -321,9 +321,9 @@ class NameSpellings:
                 state['status'] = ''
                 self.show_name_spellings(refresh_results=True)
 
-    # Ergebnis ---------------------------------------------------------------------------
+    # Result -----------------------------------------------------------------------------
     def name_spellings_done(self, entry, plans, results):
-        """Im GUI-Thread (``submit``): Treffer übernehmen, die nicht schon die normale Suche hat."""
+        """In the GUI thread (``submit``): take over results that the normal search does not have yet."""
         from ... import diagnostics
 
         state = self.name_spelling_state()
@@ -368,7 +368,7 @@ class NameSpellings:
         self.show_name_spellings(refresh_results=True)
 
     def add_spelling_rows(self, rows):
-        """Punkt 6, Legende 5: Abschnitt oben; Auswahl und Bildlage bleiben."""
+        """Section at the top; selection and scroll position stay."""
         table = getattr(self.main_window(), 'table', None)
         anchor = keep_view(table)
         self.controls.proxy.set_spellings(True)
@@ -376,17 +376,17 @@ class NameSpellings:
         if anchor is not None:
             anchor()
 
-    # Anzeige (S-d und S-e gemeinsam; S-e liefert über ``content_*`` seinen Teil) -----------------
+    # Display (shared by filename and content spellings; content supplies its part through ``content_*``) --
     def content_spelling_view(self):
-        """Stand von S-e für die gemeinsame Anzeige; ohne S-e nichts (``ContentSpellings`` überschreibt)."""
+        """State of the content spellings for the shared display; nothing here, ``ContentSpellings`` overrides it."""
         return dict(status='', found={}, words=(), minimum=False, planned=False)
 
     def spellings_pending(self):
-        """S-d oder S-e läuft noch (Leertext, kein „Meinten Sie“)."""
+        """The search for filename or content spellings is still running (wait text, no "Did you mean")."""
         return self.name_spellings_pending() or bool(getattr(self, 'content_spellings_pending', lambda: False)())
 
     def spelling_wait_text(self):
-        """Punkt 10: Leertext, solange S-d oder S-e läuft (nach dem, was dieser Suchstart sucht)."""
+        """Text of the empty list while spellings are searched (according to what this search start searches)."""
         name = bool(self.name_spelling_state()['plan'])
         content = self.content_spelling_view()['planned']
         if name and content:
@@ -396,8 +396,8 @@ class NameSpellings:
         return SearchNameSpellingsTexts.tr("Searching for spellings in filenames …")
 
     def spelling_counts(self):
-        """Trefferfilter „Schreibweise“: „wie gesucht“, je Schreibweise im Dateinamen und je Art im Inhalt
-        die geladenen Treffer (Schlüssel wie ``results_filter_proxy.spelling_key``)."""
+        """Result filter "Spelling": the loaded results "as searched", per spelling in the filename and per kind
+        in the content (keys as in ``results_filter_proxy.spelling_key``)."""
         from collections import Counter
 
         from ...search.content_spellings import art_order
@@ -412,11 +412,11 @@ class NameSpellings:
         return dict(plain=plain, name=name, inhalt=content, order=dict(inhalt=order))
 
     def spelling_minimum(self):
-        """Punkt 9: eine Variantensuche von S-d, A oder B hat 100 Treffer geliefert."""
+        """A variant search (filename, or content request A or B) has delivered 100 results."""
         return bool(self.name_spelling_state().get('minimum') or self.content_spelling_view()['minimum'])
 
     def name_spelling_only_word(self):
-        """Punkt 10: normale Suche 0, Schreibweisen mindestens 1 → ``(Satz)`` oder ``None``."""
+        """Normal search 0, spellings at least 1: the sentence, otherwise ``None``."""
         state = self.name_spelling_state()
         content = self.content_spelling_view()
         if state['status'] in {'wartet', 'läuft'} or content['status'] in {'wartet', 'läuft'}:
@@ -469,15 +469,15 @@ class NameSpellings:
         self.controls.proxy.set_spelling_choice({'' if key == AS_SEARCHED else key for key in keys})
         self.refresh_requested.emit()
 
-    # Zählung (Punkt 9, ab S-e: ``Indicate`` normal plus neue Dateien, ohne Feldangabe) ---------------
+    # Count (normal ``Indicate`` without a field, plus new files) ---------------------------------------
     def spelling_extra_files(self):
-        """Neue Dateien aus S-d und S-e (ohne Doppelte; die Zeilen sind schon zusammengeführt)."""
+        """New files from filename and content spellings (no duplicates; the rows are already merged)."""
         return sum(1 for hit, _ in self.controls.model.rows if hit.spelling and not hit.is_dir)
 
 
 def keep_view(table):
-    """Vor dem Einfügen oben: gewählte (sonst oberste) Zeile merken; danach so blättern, dass sie an
-    derselben Stelle im Bild steht. Ergebnis: Funktion für danach oder ``None``."""
+    """Before inserting at the top: remember the selected (otherwise the topmost) row; afterwards scroll so that
+    it is at the same place on the screen. Returns a function to call afterwards, or ``None``."""
     if table is None or not hasattr(table, 'verticalScrollBar') or not table.isVisible():
         return None
     from PySide6.QtCore import QPersistentModelIndex

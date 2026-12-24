@@ -88,14 +88,14 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         bar = controls.search_bar
         if hasattr(bar, 'word_line'):
             controls.search_input.textChanged.connect(self.clear_spelling)
-            # Teil R7: Zeile „Gesucht wird:“ von Anfang an mit Wortzuständen und Menüs.
+            # The "Searching for:" line has word states and menus from the start.
             bar.words_provider = self.line_items
             bar.words_rendered = self.words_rendered
             bar.auto_terms = self.auto_terms
         self.setup_warm_up()
-        self.setup_meant()  # Teil S-b: Ersetzen im Feld
-        self.setup_name_spellings()  # Abnahme S-d: Schreibweisen im Dateinamen
-        # Teil R7: geprüft wird je fertig getipptem Wort (kit.SearchField.word_finished).
+        self.setup_meant()  # replacing words in the field
+        self.setup_name_spellings()  # spellings in the filename
+        # Each word is checked once it is finished (kit.SearchField.word_finished).
         if hasattr(controls.search_input, 'word_finished'):
             controls.search_input.word_finished.connect(self.word_finished)
 
@@ -118,7 +118,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         for task in getattr(self, '_source_reads', ()):
             task.cancelled.set()
         self._source_reads = []
-        self.stop_wordlists()  # Teil S4: neuer Wörterbuchstand oder Beenden
+        self.stop_wordlists()  # new dictionary state or shutdown
 
     def load_sources(self, *, include_open=True):
         if self.tasks.closing:
@@ -162,9 +162,9 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             dictionary.invalidate_vocabulary()
             self.dictionary_changed.emit()
             self.refresh_after_source_load()
-            self.start_wordlists()  # Teil S4: Wortlisten der gewählten Sprachen (fertige sofort)
+            self.start_wordlists()  # word lists of the selected languages (finished ones at once)
             self.resume_spelling()
-            self.reset_warm_up()  # Teil Q11/S6
+            self.reset_warm_up()
             if repairs:
                 from ..settings_dictionaries import repair_pairs
                 repair_pairs(owner.window(), statuses, repairs)
@@ -230,8 +230,8 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
 
     def cancel_search_work(self):
         self._pending_expansions = None
-        self.cancel_typed_probes()  # Teil S-c (3): Abbruch einer Probe heißt kein Angebot
-        self.cancel_name_spellings()  # Abnahme S-d, Punkt 4; S-e, Punkt 3 (beide)
+        self.cancel_typed_probes()  # a canceled probe means no offer
+        self.cancel_name_spellings()  # both: spellings in the filename and in the content
         if self.spelling_task is not None:
             self.clear_spelling()
         for pending in self.tasks.jobs.values():
@@ -241,16 +241,16 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         from ...search import search_load
         from ...search.expansion import SearchVariant
 
-        search_load.begin()  # Abnahme S-e, Punkt 15: Ereignis suchlast je Suchstart
+        search_load.begin()  # event ``suchlast`` once per search start
         self.begin_load_step()
         self.previewing = False
         self.single_inflight.clear()
         self._panel_metadata = None
         self._search_choices = self.current_choices(query.text) if query.expand else {}
         self._preview_choices = {}
-        # Teil N2: seit M2 werden ähnliche Begriffe als ODER in derselben Suche
-        # gesucht; ohne Planung nach dem Start darf die Suche nicht auf
-        # Erweiterungen warten (sonst blieb sie nach jedem Fehler „läuft“).
+        # Similar terms are searched as an OR in the same search; without
+        # planning after the start, the search must not wait for expansions
+        # (otherwise it stayed "in progress" after every error).
         self._pending_expansions = None
         self.search_progress.search_variants = (SearchVariant(query, (query.text,), 0),)
         self.controls.model.variant_names={variant.index:variant.related_word for variant in self.search_progress.search_variants}
@@ -265,9 +265,9 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         self.search_progress.expansion_waiting = False
         self.controls.few_notice.hide()
         self.controls.spelling_notice.hide()
-        self.prepare_typed_offers(query)  # Teil S-c: Proben nach der ersten Seite
-        self.prepare_name_spellings(query)  # Abnahme S-d: Variantensuchen nach der ersten Seite
-        self.prepare_content_spellings(query)  # Abnahme S-e: Schreibweisen im Inhalt danach
+        self.prepare_typed_offers(query)  # probes after the first page
+        self.prepare_name_spellings(query)  # variant searches after the first page
+        self.prepare_content_spellings(query)  # spellings in the content after that
 
     def prepare_expansions(self, query, generation, *, load_all=lambda: False):
         from ...search.expansion import expansion_words
@@ -316,7 +316,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             self.refresh_requested.emit()
             return False
         if not force and not self.can_continue(load_all):
-            # Abnahme L, Punkt 2: Ladeschritt fertig; „Nächste N“ setzt mit diesem Begriff fort.
+            # Loading step complete; "Next N" continues with this term.
             self.search_progress.expansion_waiting = True
             self.search_progress.step_done = not self.search_progress.memory_full
             self.refresh_requested.emit()
@@ -473,7 +473,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
     def preview_due(self):
         self.preview_related(background=True)
         if hasattr(self.controls.search_bar, 'word_line'):
-            # Teil R7: Vorschau zeigt nur Geprüftes; geprüft wird je fertigem Wort.
+            # The preview shows only checked words; each word is checked once it is finished.
             self.start_spelling(NasQuery(text=self.controls.search_input.text().strip()), check=False)
 
     def preview_related(self, *, vocabulary_prepared=False, background=False):
@@ -499,8 +499,8 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             return
         active = self.controls.search_state.active
         self.previewing = not active or active.query.text != text
-        # Teil M2: auch nach der Suche planen; Grundlage ist der korrigierte Text,
-        # damit „Ähnliche Begriffe zu <bester Vorschlag>“ Begriffe hat.
+        # Plan after the search too; the basis is the corrected text, so that
+        # "Related terms for <best suggestion>" has terms.
         corrections = self.word_corrections(text) if hasattr(self, 'word_corrections') else {}
         if corrections:
             planned = text
@@ -524,10 +524,10 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
                 return {}, planner.build_plan(query, vocabulary=dict.fromkeys(word.casefold() for word in words)), {}
             rows = dictionary.read_words(words, cancelled) if dictionary.sources_ready else {}
             data = {word.casefold(): rows.get(word.casefold()) or dictionary.word_data(word) for word in words}
-            # Handprüfung e8358ec (2): in der Schreibweise des Wörterbuchs planen (im Hintergrund).
+            # Plan in the spelling of the dictionary (in the background).
             variants = planner.build_plan(dictionary_spellings(query, dictionary), vocabulary=data)
             if hasattr(dictionary, 'warm_frequencies'):
-                # Teil S8: Häufigkeiten der Begriffe im Hintergrund lesen (Menü ordnet aus dem Speicher).
+                # Read the frequencies of the terms in the background (the menu sorts from memory).
                 dictionary.warm_frequencies((variant.related_word, (variant.meaning.language if variant.meaning else '')
                                              or data.get(variant.source_word.casefold(), None) and
                                              data[variant.source_word.casefold()].language or dictionary.languages.unmarked)
@@ -553,14 +553,14 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
     def present_preview(self, text, variants, *, labels=None):
         from ...search.expansion import expansion_words
 
-        # Teil M2: Begriffe gehören in das Menü des Wortes (Zeile „Suchwörter“).
+        # Terms belong in the menu of the word ("Searching for" line).
         self.word_variants = (text, variants)
-        # Auftrag 44 O3 (3): „Gesucht wird“ nennt Begriffe, die die Grenze von 1024 Zeichen nicht zuließ.
+        # "Searching for" names terms that did not fit within the limit of 1024 characters.
         omitted = getattr(variants[0], 'omitted', ()) if variants else ()
         self.controls.search_bar.omitted_terms = (text, len(omitted))
         if self.controls.search_input.text().strip() == text:
             self.show_spelling()
-            self.refresh_open_menu()  # Teil S-b: ähnliche Begriffe des gewählten Wortes nachtragen
+            self.refresh_open_menu()  # add the similar terms of the chosen word
         active = self.controls.search_state.active
         if active and active.query.text == text:
             self.previewing = False
@@ -616,7 +616,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
 
     def related_pages(self,variants,generation,event):
         from ...search.service import without_history
-        with without_history():  # Abnahme S-e, Punkt 0b: ähnliche Begriffe nie im Suchverlauf der NAS
+        with without_history():  # similar terms never go into the search history of the NAS
             return self._related_pages(variants,generation,event)
 
     def _related_pages(self,variants,generation,event):
@@ -630,7 +630,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             offset=0;context=secrets.token_hex(8);serial=0;seen=set()
             while offset<1000 and not event.is_set():
                 serial+=1
-                with search_load.request(RelatedFlowTexts.tr("Term"), cancelled=event):  # Abnahme S-e, Punkt 15
+                with search_load.request(RelatedFlowTexts.tr("Term"), cancelled=event):
                     page=service.search(variant.query.text,variant.query.mode,offset,event,size=min(100,1000-offset),filters=variant.query,query_id=context,query_serial=serial)
                 if page.page.server_has_error:break
                 if not page.page.hits:break
@@ -643,8 +643,8 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         return generation,tuple(variants),results
 
     def maybe_probe_related(self, *, vocabulary_prepared=False):
-        """Teil M2, Punkt 4: keine Probesuche mehr; bei wenigen Treffern nur der
-        Hinweis „Nur <n> Treffer ·“ mit dem Link „Ähnliche Begriffe einschalten“."""
+        """No probe search; with few results only the notice "Only <n> results ·" with the
+        link "Enable related terms"."""
         active=self.controls.search_state.active
         if (active is None or active.query.labels or active.query.where in {'shared','mydrive'} or active.query.expand
                 or self.controls.search_bar.expand_check.isChecked() or self.offline or self.search_progress.search_aborted
@@ -665,7 +665,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             self.controls.panel.prompt.hide();self.controls.panel.error.setText(RelatedFlowTexts.tr("Dictionary loaded."));self.controls.panel.error.show();self.dictionary_changed.emit();return
         generation,variants,results=value
         if generation!=self.search_progress.query_generation:return
-        # Teil M2, Punkt 4: die Probesuche (Art ``related_probe``) entfällt.
+        # There is no probe search (kind ``related_probe``) any more.
         completed={v.index for v in variants}
         self.search_progress.fetched_variants.update(completed)
         self.controls.proxy.inner.excluded_variants=self.search_progress.excluded_variants

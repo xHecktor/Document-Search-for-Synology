@@ -1,9 +1,9 @@
-"""Abnahme L, Punkt 1 und 6: Ladeschritt und Speichergrenze der Hauptsuche (Teil von ``RelatedFlow``)."""
+"""Loading step and memory limit of the main search (part of ``RelatedFlow``)."""
 
 
 class LoadStepFlow:
     def begin_load_step(self):
-        """Je Suchstart: Ladeschritt von vorn, neuer Speicherzähler (alle Quellen dieses Suchstarts)."""
+        """Per search start: loading step from the beginning, new memory counter (all sources of this start)."""
         from ...search.result_memory import ResultMemory, effective_memory_mb
 
         progress = self.search_progress
@@ -15,7 +15,7 @@ class LoadStepFlow:
         self.controls.model.memory = progress.memory
 
     def load_step(self, load_all=False):
-        """Treffer je Ladeschritt; 0 = alles (Einstellung 0 oder „Alle laden“)."""
+        """Results per loading step; 0 = all (setting 0 or "Load all")."""
         return 0 if load_all else max(0, int(getattr(self.runtime.config, 'load_step', 0) or 0))
 
     def can_continue(self, load_all=False):
@@ -26,8 +26,8 @@ class LoadStepFlow:
         return not step or progress.step_loaded < step
 
     def queue_related_variants(self, variants):
-        """Mit Ladeschritt laden die Begriffe über dieselben Seiten wie die Hauptsuche (erst Hauptsuche, dann
-        je Begriff bis 1.000) und zählen zum selben Schritt (Punkt 1)."""
+        """With a loading step the terms load through the same pages as the main search (main search first, then
+        up to 1,000 per term) and count toward the same step."""
         progress = self.search_progress
         progress.excluded_variants.difference_update(variant.index for variant in variants)
         if (progress.end_state == 'observed' or progress.variant_index) and not (

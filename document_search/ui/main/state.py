@@ -114,9 +114,9 @@ class SearchProgress:
     query_generation: int = 0
     reported_total: int | None = None
     search_aborted: bool = False
-    load_halted: bool = False  # Entwurf 0453b C: Abbrechen während des Nachladens (geladene Treffer bleiben)
-    # Abnahme L: Treffer des laufenden Ladeschritts (Hauptsuche, Begriffe, alle Konten), Schritt fertig,
-    # geschätzter Speicher je Suchstart, Ende durch Speicher oder NAS (Anzahl der Treffer der Quelle).
+    load_halted: bool = False  # canceled while more results were loading (loaded results stay)
+    # Results of the current loading step (main search, terms, all accounts), step complete, estimated memory
+    # per search start, end caused by memory or the NAS (number of results of the source).
     step_loaded: int = 0
     step_done: bool = False
     memory: Any = None

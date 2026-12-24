@@ -144,9 +144,8 @@ class SearchActions:
             from ...search.result_memory import NAS_END_MINIMUM
             loaded = sum(hit.source == 'universal' for hit, _ in self.controls.model.rows)
             if not expired and loaded >= NAS_END_MINIMUM:
-                # Abnahme L, Punkt 7 (Entwurf laden-speicher-0530 D): die Seite scheitert auch nach der
-                # vorhandenen Wiederholung; ab 1.000 Treffern dieser Quelle hört das Laden auf, keine
-                # weiteren Versuche, kein „Erneut versuchen“.
+                # The page fails even after the existing retry; from 1,000 results of this source on, loading
+                # stops: no further attempts, no "Retry".
                 self.search_progress.nas_end = loaded
                 self.search_progress.stalled_offset = None
                 self.search_progress.universal_error = ''
@@ -161,7 +160,7 @@ class SearchActions:
         if kind=='fetch':self.observe_connection_error(text)
         self.controls.status.setText(text)
         if kind == 'fetch' and '(code 1600)' in str(text).casefold():
-            # Teil N4: vorübergehender Fehler der Universal Search (Wissenssammlung).
+            # Temporary error of Universal Search (knowledge collection).
             self.controls.status.setText(SearchActionsTexts.tr("Universal Search reported error 1600. Loaded results are retained; “Retry” repeats the request from the same position."))
         if kind in {'office_probe', 'office_install'} and self.dialogs.settings_dialog:
             self.dialogs.settings_dialog.office_status.setText(text)
