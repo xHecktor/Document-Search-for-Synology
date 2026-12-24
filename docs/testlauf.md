@@ -1106,285 +1106,285 @@ While loading, the German terms already available can be
 used. LibreOffice packs and WikDict installation data are shown in the
 program window from the last background result.
 
-### OpenThesaurus und Treffer-Nachladen
+### OpenThesaurus and loading more results
 
-Plan 0430 prüft bei „Rechnung“ die ersten sichtbaren Treffer mit einer
-Grenze von drei Sekunden. `warten_bis` mit `nur_messen` protokolliert die
-erste sichtbare NAS-Seite, die Gesamtdauer, die Trefferzahl sowie die
-Suchausdrücke, Offsets und Dauern je NAS-Anfrage im lokalen Bericht.
-`vergleich: "basis"` merkt die NAS-Dateizahl aus der Anzeige „Universal Search“,
-die sichtbare Trefferzahl und ob die Ladung vollständig war.
-`vergleich: "erweitert"` erwartet mindestens die NAS-Dateizahl der Basis,
-wenn beide exakten NAS-Dateizahlen vorliegen. Liegt nur eine oder keine
-exakte Zahl vor, werden sichtbare Treffer erst nach zwei vollständigen
-Ladungen verglichen. Ansonsten stehen beide Messwerte und der Grund für
-das fehlende Urteil im Bericht unter `vergleich_hinweis`. Das Feld
-`vergleich_massstab` nennt die jeweils angewandte Regel.
-Das 60-Sekunden-Fenster läuft ab dem Suchstart. Wenn das Beobachtungsfenster abläuft, meldet der
-Schritt die beobachtete Zeit und beendet diese Suche für den nächsten
-Planschritt. Die Gesamtdauer hat dabei keine Bestehensgrenze.
+For “Rechnung”, plan 0430 checks the first visible results with a
+limit of three seconds. `warten_bis` with `nur_messen` logs the
+first visible NAS page, the total duration, the number of results and the
+search expressions, offsets and durations per NAS request in the local report.
+`vergleich: "basis"` remembers the NAS file count from the “Universal Search” display,
+the visible number of results and whether loading was complete.
+`vergleich: "erweitert"` expects at least the NAS file count of the base search
+if both exact NAS file counts are available. If only one or no
+exact count is available, visible results are compared only after two complete
+loads. Otherwise the report contains both measured values and the reason for
+the missing verdict under `vergleich_hinweis`. The field
+`vergleich_massstab` names the rule applied in each case.
+The 60-second window runs from the start of the search. When the observation window expires, the
+step reports the observed time and ends this search for the next
+plan step. The total duration has no pass limit here.
 
-`openthesaurus_synonyme` installiert eine synthetische Datei und prüft
-die Synonyme und ihre zunächst leeren Kästchen sowie identische Quelldaten
-für „Installiert“ und „Verfügbar“. `treffer_nachladen_3000` speist 30
-synthetische Seiten in das gruppierte Treffermodell ein. Der Bericht
-enthält Einfügesignale, neu berechnete Projektionen, die längste
-Seitenverarbeitung und Hänger ab 200 ms.
-Mit `suchleiste_neu_gemessen_hoechstens` prüft der Schritt auch, wie oft
-die Suchleiste während der 30 Seiten ihre Bedienelemente neu misst.
-Mit `trefferfilter_neu_aufgebaut_hoechstens` zählt er die Aufbauten des
-Trefferfilters und prüft nach der letzten Seite die vollständige PDF-Zahl
-von 3.000. `kein_haenger_python_ueber_ms` und `kein_haenger_qt_ueber_ms`
-setzen die Hängergrenze je Art in Millisekunden. Ohne Vorgabe gelten
-200 ms. Die Einzelfunde stehen unter `python_haenger` und `qt_haenger`.
-`qt_anteile` gibt je Anteil Aufrufzahl, Summe und größte Einzeldauer an.
-Darin stehen Modell-Einfügen und -Reset, Proxy-Einfügen, -Projektion,
--Reset, -Filter und -Sortierung, Kopfzeile und Spaltenbreiten,
-Ansichtslayout und -geometrie, Abschnittsköpfe, Zeichnen und Facetten.
-Die Zeit eines äußeren Aufrufs enthält die Zeiten darin aufgerufener
-Anteile. Ein Anteil ohne Aufruf in diesem Schritt erscheint mit 0.
-`sortieren_last` misst bei der vorgegebenen Anzahl `zeilen` jeden Eintrag in
-`spalten` in beiden Richtungen. Der Schritt prüft die tatsächliche
-Reihenfolge der Treffer und die Grenze `hoechstens_ms`.
-`tls_kontext` zählt die in `anfragen` gestellten HTTPS-Aufrufen verwendeten
-TLS-Kontexte. `kontexte_hoechstens` gibt die Obergrenze an.
-`netzlage` startet in Heimnetz und prüft die Folge in `messungen_ms` mit
-jeweils fünf gestellten Verbindungsaufbauten (`aufbauten_je_messung`).
-Der Bericht zeigt je Messung den kleinsten Wert, die Netzlage und ob eine
-Wiederholung nach fünf Sekunden geplant wurde. `ohne_last_bestaetigung`
-prüft, dass ein niedriger Bestätigungswert den Wechsel zu Extern verhindert.
-`unter_last` prüft das Verschieben bei belegtem NAS-Anfrageplatz.
-`schnittstellen_langsam` hält die Abfrage im Arbeiter an und prüft, dass
-die geänderte Adresse erkannt wird und ein GUI-Hänger unter der
-vorgegebenen Grenze bleibt.
+`openthesaurus_synonyme` installs a synthetic file and checks
+the synonyms and their initially empty checkboxes, and that the source data
+for “Installed” and “Available” is identical. `treffer_nachladen_3000` feeds 30
+synthetic pages into the grouped result model. The report
+contains insert signals, recalculated projections, the longest
+page processing and stalls from 200 ms.
+With `suchleiste_neu_gemessen_hoechstens` the step also checks how often
+the search bar re-measures its controls during the 30 pages.
+With `trefferfilter_neu_aufgebaut_hoechstens` it counts how often the
+result filters are built and checks after the last page the complete PDF count
+of 3,000. `kein_haenger_python_ueber_ms` and `kein_haenger_qt_ueber_ms`
+set the stall limit per kind in milliseconds. Without them
+200 ms applies. The individual findings are under `python_haenger` and `qt_haenger`.
+`qt_anteile` gives the number of calls, the sum and the longest single duration for each part.
+The parts are model insert and reset, proxy insert, projection,
+reset, filter and sorting, header and column widths,
+view layout and geometry, section headers, painting and facets.
+The time of an outer call includes the times of the parts called
+within it. A part not called in this step appears with 0.
+`sortieren_last` measures, for the given number of `zeilen`, every entry in
+`spalten` in both directions. The step checks the actual
+order of the results and the limit `hoechstens_ms`.
+`tls_kontext` counts the TLS contexts used in the simulated HTTPS calls given by
+`anfragen`. `kontexte_hoechstens` gives the upper limit.
+`netzlage` starts in the home network and checks the sequence in `messungen_ms` with
+five simulated connection setups each (`aufbauten_je_messung`).
+For each measurement the report shows the smallest value, the network location and whether a
+repetition was scheduled after five seconds. `ohne_last_bestaetigung`
+checks that a low confirmation value prevents the switch to external.
+`unter_last` checks that the measurement is postponed while the NAS request slot is taken.
+`schnittstellen_langsam` holds up the query in the worker and checks that
+the changed address is detected and a GUI stall stays below the
+given limit.
 
-`woerterbuch_programme` prüft die Gruppen und Details unter „Programme und
-Updates“. Eine erzeugte WikDict-Datenbank prüft Laden, Ausschalten,
-Entfernen und Spracherkennung. Die Updatesuche verwendet erzeugte
-Quellstände für geladene und ungeladene Sprachpaare. Der Bericht hält
-die Sprachanzahl von LibreOffice, die Position und Breite der Sprachspalten
-und die Feldbeschriftung „Auswahl“ fest. Plan 0430 misst beide
-Einstellungsseiten mit einer Grenze von 800 ms.
+`woerterbuch_programme` checks the groups and details under “Programs and
+updates”. A generated WikDict database checks loading, switching off,
+removing and language detection. The update search uses generated
+source versions for loaded and not loaded language pairs. The report records
+the number of LibreOffice languages, the position and width of the language columns
+and the label of the choice field. Plan 0430 measures both
+settings pages with a limit of 800 ms.
 
-`rechtschreibkorrektur` prüft mit erzeugten Hunspell-Dateien den Hinweis bei
-null Treffern, beide Suchaktionen und ein bekanntes Wort ohne Hinweis.
-`woerterbuch_vorschlaege` prüft die einzige Vorschlagsgruppe, gemerkte Auswahl
-und die Position von „+ Begriff“ beim Nachladen. Der Programmschritt protokolliert
-Breite und Abstand der Sprachspalten.
-Mit `SDS_QT_EREIGNISSE=1` erfasst `qt_sidebar_event` bei Layout-, Größen-
-und Zeichenereignissen ab 12 ms den Bereich der linken Spalte und die
-Größe der betroffenen Fläche in Quadratpixeln.
-
-
-### Zeichnen, Eingabe und Bedeutungsgruppen
-
-Plan 0540 (`zeichnen`) lädt `treffer` erfundene Dokumente seitenweise
-über die Suche der App. `fenster` gibt Breite und Höhe in Pixeln an.
-`ansicht` wählt `snippets` (Details mit Fundstellen) oder `compact`
-(Details). Ein Plan mit ausschließlich `zeichnen`-Schritten läuft
-nach der üblichen Bestätigung ohne DSM-Sitzung und NAS-Anfragen.
-
-Der Bericht enthält die ersten Bilder beim Laden, darunter die Zeiten
-für Proxy, Zellwerte, App-Delegate und Baukasten im ersten Bild. Danach
-misst der Schritt `bilder` vollständige Neuzeichnungen in Ruhe und bei
-`scrollen: true` genauso viele beim seitenweisen Scrollen. Jede Serie
-meldet die Einzelzeiten, den Median und das Maximum. Voreinstellungen
-sind 40 Bilder, ein Median von höchstens 20 ms mit Fundstellen und
-30 ms in der kompakten Ansicht sowie maximal 50 ms je Bild. Die Felder
-`median_hoechstens_ms` und `hoechstens_ms` setzen die Grenzen. Der
-Schritt `messhuelle_ausserhalb_testlauf: false` prüft in einem eigenen
-App-Prozess, ob die Methoden außerhalb des Testlaufs direkt aufgerufen
-werden.
-
-`treffer_nachladen_3000` protokolliert unter `paint_je_bild` die Zeiten je
-Tabellenbild einschließlich Proxy, Zellwerten, App-Delegate und Baukasten.
-`suchfeld_tippen` gibt „Rechnung“ mit 80 ms Abstand ein und misst jedes
-Zeichen bis zum nächsten Bild sowie den längsten GUI-Takt.
-`bedeutungsgruppen` erzeugt OpenThesaurus- und WikDict-Dateien. Es prüft
-im Menü je Wort der Zeile „Suchwörter“ die Unterüberschriften der Gruppen
-(Teil M3), Reihenfolge, Duplikate, die drei Auswahlzustände und die
-gespeicherte Abwahl. Ältere installierte WikDict-Paare liefern ihre bisherigen
-Übersetzungsgruppen. Beschreibungen und Sachgebiete stehen nach einem erneuten
-Laden aus dem neuen Export zur Verfügung.
+`rechtschreibkorrektur` checks, with generated Hunspell files, the hint shown for
+zero results, both search actions and a known word without a hint.
+`woerterbuch_vorschlaege` checks the single suggestion group, the remembered selection
+and the position of “+ Term” while loading more. The program step logs the
+width and spacing of the language columns.
+With `SDS_QT_EREIGNISSE=1`, `qt_sidebar_event` records for layout, resize
+and paint events from 12 ms the area of the left column and the
+size of the affected area in square pixels.
 
 
-`start_eingabe` misst den Beginn eines Testplans. Sobald das Hauptfenster
-sein erstes Bild gezeichnet hat, tippt der Testlauf „rechnung“ mit 100 ms
-Tastenabstand. Vom ersten Bild bis zur Eingabebereitschaft gelten 250 ms.
-Danach misst ein GUI-Takt zehn Sekunden lang. Der Schritt schlägt bei
-fehlenden Zeichen oder einer Taktpause über 100 ms fehl. Der Entwurf wird
-danach wiederhergestellt.
+### Painting, typing and meaning groups
 
-### Auftrag 42
+Plan 0540 (`zeichnen`) loads `treffer` invented documents page by page
+through the app's search. `fenster` gives width and height in pixels.
+`ansicht` selects `snippets` (details with snippets) or `compact`
+(details). A plan with only `zeichnen` steps runs
+after the usual confirmation without a DSM session or NAS requests.
 
-`konten_bestand` prüft mit einer temporären Konfiguration die Übernahme des
-Hauptkontos, getrennte Ablage für Verlauf und gespeicherte Suchen, eindeutige
-`/home`-Pfade sowie die verifizierte Übernahme eines erzeugten Anmeldewerts.
-Der Bericht enthält Anzahlen und Dauer.
+The report contains the first frames while loading, including the times
+for proxy, cell values, app delegate and kit in the first frame. The step
+then measures `bilder` complete repaints at rest and, with
+`scrollen: true`, the same number while scrolling page by page. Each series
+reports the individual times, the median and the maximum. The defaults
+are 40 frames, a median of at most 20 ms with snippets and
+30 ms in the compact view, and at most 50 ms per frame. The fields
+`median_hoechstens_ms` and `hoechstens_ms` set the limits. The
+step `messhuelle_ausserhalb_testlauf: false` checks in a separate
+app process whether the methods are called directly outside the
+test run.
 
-`konten_sitzungen` prüft mit zwei erzeugten Konten, dass ein Anmeldefehler
-keine weitere Anmeldung auslöst und die andere Sitzung gültig bleibt.
-Sechs gleichzeitige synthetische HTTP-Aufrufe, darunter eine Hauptsuchseite,
-prüfen das gemeinsame Limit von vier Anfragen pro NAS.
+`treffer_nachladen_3000` logs under `paint_je_bild` the times per
+table frame including proxy, cell values, app delegate and kit.
+`suchfeld_tippen` enters “Rechnung” at 80 ms intervals and measures every
+character until the next frame, plus the longest GUI tick.
+`bedeutungsgruppen` creates OpenThesaurus and WikDict files. In the
+menu of each word in the “Search words” line it checks the subheadings of the groups,
+order, duplicates, the three selection states and the
+stored deselection. Older installed WikDict pairs provide their previous
+translation groups. Descriptions and subject areas become available after
+loading again from the new export.
 
-`konten_bindungen` prüft erzeugte Drive-Aufgaben und SMB-Anmeldeziele für
-dieselbe NAS, die Anzeige „nicht erkannt“ und den erneuten Leseversuch
-nach Freigabe einer gesperrten Drive-Datenbank.
 
-`konten_oeffnungswege` prüft die Reihenfolge Drive, SMB und HTTPS sowie
-die Ablehnung bei nicht bestätigtem Schreibrecht. Der Schritt lädt außerdem
-eine gespeicherte OCR-Aufgabe und prüft den NAS-Zielordner mit dem
-gespeicherten Trefferkonto. Der Test verwendet erzeugte Pfade und
-Antworten ohne NAS-Zugriff.
+`start_eingabe` measures the beginning of a test plan. As soon as the main window
+has painted its first frame, the test run types “rechnung” with a 100 ms
+interval between keys. From the first frame until input is possible the limit is 250 ms.
+A GUI tick then measures for ten seconds. The step fails if
+characters are missing or the tick pauses for more than 100 ms. The draft is
+restored afterwards.
 
-`konten_browserprofile` zeigt Aufrufzeilen für Chrome, Edge und Firefox mit
-einem erzeugten Standard- und Trefferkonto. Geprüft werden die
-Firefox-Profilanlage und der Rückfall bei fehlender Installation.
+### Accounts, Photos, search words and storage locations
 
-`konten_wechsel` aktiviert ein zweites vorhandenes Konto und kehrt danach
-zum bisherigen Konto zurück. Gemessen werden getrennte Ablage und
-Kontofarbe. Ein einzelnes Konto reicht für diesen Schritt nicht aus.
+`konten_bestand` checks with a temporary configuration that the
+main account is taken over, that history and saved searches are stored separately, that
+`/home` paths are unambiguous and that a generated sign-in value is taken over and verified.
+The report contains counts and duration.
 
-`konten_suche` misst mit erzeugten Antworten den parallelen Abruf, das
-Nachladen, die Zusammenführung und den Kontofilter. Für die Prüfung an
-der NAS den Suchbegriff der gemeinsamen Testdatei als `suchtext` angeben.
-Mit weniger als zwei Konten oder ohne diesen Suchbegriff wird die
-NAS-Prüfung übersprungen. Der Bericht enthält dafür nur Anzahlen und Zeiten.
+`konten_sitzungen` checks with two generated accounts that a sign-in error
+triggers no further sign-in and that the other session stays valid.
+Six simultaneous synthetic HTTP calls, one of them a main search page,
+check the shared limit of four requests per NAS.
 
-`konten_berichte` prüft mit einem erzeugten Konto, dass im Bericht das
-Kontokürzel steht und Dateinamen anderer Konten ausgeblendet werden.
+`konten_bindungen` checks generated Drive tasks and SMB sign-in targets for
+the same NAS, the display “not detected” and the renewed reading attempt
+after a locked Drive database is released.
 
-`photos_zuordnung` prüft mit erzeugten Antworten den Kaltabruf und den
-Ordnerzwischenspeicher in beiden Photos-Bereichen. Für die NAS-Messung den
-Pfad eines Bilds aus dem Test-Album als `dateipfad` angeben. Der Bericht
-enthält die Anzahl der Einträge und die Dauer der ersten und zweiten
-Zuordnung. Ohne Test-Album oder Synology Photos wird die NAS-Messung
-übersprungen.
+`konten_oeffnungswege` checks the order Drive, SMB and HTTPS, and that
+opening is refused if write permission is not confirmed. The step also loads
+a stored OCR job and checks the NAS destination folder with the
+stored account of the result. The test uses generated paths and
+responses without NAS access.
 
-`photos_dateiinformationen` prüft mit erzeugten Antworten alle sieben
-Photos-Angaben. Mit `dateipfad` aus dem Test-Album misst der Schritt die
-Anzahl vorhandener Angaben und die Abrufdauer. Die Angaben selbst bleiben
-außerhalb des Berichts.
+`konten_browserprofile` shows command lines for Chrome, Edge and Firefox with
+a generated default account and result account. It checks the
+creation of the Firefox profile and the fallback if the browser is not installed.
 
-`photos_suche` prüft Photos-Suchfilter für Tags, Orte und Personen. Der
-synthetische Durchlauf führt einen Universal-Search-Treffer zusammen und
-erkennt zwei JPG/DNG-Paare. Für die NAS-Messung den `tag` des Test-Albums
-angeben. Berichtet werden Anzahlen und Zeiten.
+`konten_wechsel` activates a second existing account and then returns
+to the previous account. Separate storage and the
+account color are measured. A single account is not enough for this step.
 
-`photos_fehlerfaelle` prüft die Hinweise für eine fehlende Installation,
-fehlende Leseberechtigung und leere Photos-Bereiche mit erzeugten Antworten.
+`konten_suche` measures, with generated responses, parallel requests,
+loading more, merging and the account filter. For the check on
+the NAS, give the search term of the shared test file as `suchtext`.
+With fewer than two accounts or without this search term the
+NAS check is skipped. For it the report contains only counts and times.
 
-`trefferfilter_seitenleiste` prüft mit erzeugten Konten die Reihenfolge der Abschnitte, den gespeicherten Einklappzustand, die Quell- und Kontenauswahl sowie den Zurücksetzen-Knopf und den Feldabstand; außerdem, dass die Dateityp-Gruppen halbfett (`CheckRow(group=True)`) und ihre Untertypen normal sind (`dateityp_gruppen_halbfett`).
+`konten_berichte` checks with a generated account that the report contains the
+account's short form and that filenames of other accounts are hidden.
 
-`karten_auskoppeln_beim_laden` fordert das Auskoppeln während des Kartenstarts an und prüft, dass das Fenster erst nach der Lademeldung ausgekoppelt wird.
+`photos_zuordnung` checks with generated responses the cold request and the
+folder cache in both Photos areas. For the NAS measurement give the
+path of a picture from the test album as `dateipfad`. The report
+contains the number of entries and the duration of the first and second
+assignment. Without a test album or Synology Photos the NAS measurement
+is skipped.
 
-`karten_start` stellt den Programmstart in der Kartenansicht nach: ohne
-Treffer steht die Startseite, die Karte startet WebView2 noch nicht. Nach
-dem ersten erzeugten Paket (sechs Fotos, zwei Orte) müssen Karte und
-Trefferliste statt „Suche läuft“ erscheinen; unter Windows meldet die Karte
-danach Markierungen. Bericht: `karte_neu`, `kartenpunkte`, `listenzeilen`,
+`photos_dateiinformationen` checks with generated responses all seven
+Photos details. With `dateipfad` from the test album the step measures the
+number of details present and the request duration. The details themselves stay
+out of the report.
+
+`photos_suche` checks Photos search filters for tags, places and people. The
+synthetic pass merges one Universal Search result and
+recognizes two JPG/DNG pairs. For the NAS measurement give the `tag` of the test
+album. Counts and times are reported.
+
+`photos_fehlerfaelle` checks with generated responses the hints for a missing installation,
+missing read permission and empty Photos areas.
+
+`trefferfilter_seitenleiste` checks with generated accounts the order of the sections, the stored collapsed state, the source and account selection, the reset button and the field spacing; also that the file type groups are semibold (`CheckRow(group=True)`) and their subtypes normal (`dateityp_gruppen_halbfett`).
+
+`karten_auskoppeln_beim_laden` requests detaching while the map is starting and checks that the window is detached only after the map reports that it has loaded.
+
+`karten_start` reproduces starting the program in the map view: without
+results the start page is shown and the map does not start WebView2 yet. After
+the first generated batch (six photos, two places) the map and
+the result list must appear instead of “Searching”; on Windows the map then
+reports markers. Report: `karte_neu`, `kartenpunkte`, `listenzeilen`,
 `markierungen`.
 
-`karten_waehrend_suche` lädt drei erzeugte Pakete bei laufender Suche.
-Nach dem ersten Paket wird ein Treffer in der Liste angeklickt (Auswahl und
-Vorschau), dann in der Karte eine Gruppe gewählt; nach den weiteren Paketen
-bleibt die Auswahl erhalten und die Karte zeigt mehr Punkte. Bericht:
+`karten_waehrend_suche` loads three generated batches while a search is running.
+After the first batch a result is clicked in the list (selection and
+preview), then a group is chosen on the map; after the further batches
+the selection is kept and the map shows more points. Report:
 `kartenpunkte_erstes_paket`, `kartenpunkte_ende`, `auswahl_erhalten`,
 `laedt_noch`.
 
-Bei `oberflaeche` mit `bereich: "netzwerkfreigaben"` und
-`schreibrecht_pruefen: true` muss File Station das Schreibrecht bestätigen
-oder verneinen. Der Bericht enthält den angezeigten NAS-Zugriff.
+For `oberflaeche` with `bereich: "netzwerkfreigaben"` and
+`schreibrecht_pruefen: true`, File Station must confirm or
+deny write permission. The report contains the displayed NAS access.
 
-`rechtschreibhinweis` überprüft mit synthetischer Eingabe die markierten
-Wörter, Wortersetzung (ein Haken), ODER-Suche (zwei Haken) und „als richtig
-merken“ im Menü je Wort (Teil M2). Der Schritt sendet keine Suchanfrage an die NAS.
+`rechtschreibhinweis` checks with synthetic input the marked
+words, replacing a word (one check mark), the OR search (two check marks) and remembering a word
+as correct in the menu of each word. The step sends no search request to the NAS.
 
-`rechtschreibung_start` stellt eine Rechtschreibprüfung zurück, solange die
-Wörterbücher noch laden, und prüft, dass sie danach für die noch aktuelle
-Eingabe nachgeholt wird (Zeile „Suchwörter:“ mit beiden Korrekturen); eine
-inzwischen geänderte Eingabe wird nicht nachgeholt. Erzeugte Daten, keine
-NAS-Anfrage.
+`rechtschreibung_start` postpones a spelling check while the
+dictionaries are still loading and checks that it is then made up for if the input is still
+current (line “Search words” with both corrections); it is not made up for
+an input changed in the meantime. Generated data, no
+NAS request.
 
-`photos_seitenleiste` prüft die Seitenleiste „Photos“ nach Entwurf
-`seitenleiste-photos-0450` und `0450b` (Fall B) mit erzeugten Treffern:
-gewöhnlicher Abschnitt, Gruppenzeilen Orte, Personen, Themen, Tags, Alben,
-Aufnahme mit Teilzustand und Pfeil rechts, Einträge eine Stufe eingerückt,
-gespeicherter Aufklappzustand. Eine Gruppe mit zwölf Personen zeigt das Feld
-„Personen durchsuchen“; „mar“ kürzt auf zwei Einträge und hebt den Treffer
-im Namen hervor (`set_match`), der Haken setzt den Filter. Gruppenzeilen sind
-halbfett (`CheckRow(group=True)`); im Orte-Baum zeigt die Suche den Treffer
-mit derselben Hervorhebung. Gespeicherte Werte für Tag, Ort, Person werden zu Kästchen, ein Wert
-ohne Eintrag bleibt als Chip; „In geladenen Ergebnissen suchen“ findet Tags,
-Orte und Personen.
+`photos_seitenleiste` checks the “Photos” sidebar
+with generated results:
+a normal section, group rows for places, people, topics, tags, albums,
+capture with a partial state and an arrow on the right, entries indented one level,
+stored expanded state. A group with twelve people shows a field
+for searching people; “mar” narrows it to two entries and highlights the match
+in the name (`set_match`), the check mark sets the filter. Group rows are
+semibold (`CheckRow(group=True)`); in the places tree the search shows the match
+with the same highlighting. Stored values for tag, place and person become checkboxes, a value
+without an entry stays as a chip; “Search loaded results” finds tags,
+places and people.
 
-`vorschlaege_alle_korrekturen` prüft die Vorschlagsliste beim Tippen: erste
-Zeile mit allen Korrekturen („qy zor Reifen Rechnung“), danach je Wort.
+`vorschlaege_alle_korrekturen` checks the suggestion list while typing: first
+row with all corrections (“qy zor Reifen Rechnung”), then one per word.
 
-`suchwoerter` prüft die Zeile „Suchwörter:“ nach Entwurf `suchwoerter-0452`
-(Teil M2, ersetzt `aehnliche_begriffe_je_wort`) mit erzeugten Daten: je Wort ein
-Menü; Knopf „Ähnliche Begriffe“ aus nur getipptes Wort und Korrektur, an
-zusätzlich Begriffe nach Bedeutung unter grauen Unterüberschriften
-(`CheckMenu.add_caption`, Teil M3; nicht wählbar, nicht im Zustand),
-„+ eigenen Begriff …“ und „Auswahl merken“.
-Drei Haken lösen beim Schließen genau eine Suche aus, gesucht wird
-„(rechung OR Rechnung OR Beleg)“, Link „rechung +2“, „Gesucht wird“ mit
-„„rechung“ (oder Rechnung, Beleg)“. Gespeicherte Suchen halten die Haken.
-„Alle Korrekturen übernehmen“ schreibt „qy zor Reifen Rechnung“ ins Suchfeld;
-„Nur diesen“ auf dem getippten Wort dreht zurück. Wenige Treffer zeigen nur
-„Nur 2 Treffer ·“ mit „Ähnliche Begriffe einschalten“ ohne Probesuche; die
-Seitenleiste hat keinen Abschnitt „Ähnliche Begriffe“. Bericht: `knopf_aus`,
+`suchwoerter` checks the “Search words” line
+(replaces `aehnliche_begriffe_je_wort`) with generated data: one
+menu per word; with the “Similar terms” button off only the typed word and the correction, with it on
+also terms by meaning under gray subheadings
+(`CheckMenu.add_caption`; not selectable, not in the state),
+“+ custom term …” and the entry for remembering the selection.
+Three check marks trigger exactly one search on closing; the search is
+“(rechung OR Rechnung OR Beleg)”, the link “rechung +2”, and “Searching for” shows
+“rechung” (or Rechnung, Beleg). Saved searches keep the check marks.
+Applying all corrections writes “qy zor Reifen Rechnung” into the search field;
+choosing only the typed word reverts this. Few results show only
+“Only 2 results ·” with “Enable related terms”, without a trial search; the
+sidebar has no “Similar terms” section. Report: `knopf_aus`,
 `knopf_an`, `gesucht`, `gesucht_wird`, `wenige_treffer`, `probesuche`.
 
-`zuordnung_trennen` prüft mit erzeugtem Windows-Backend, dass „Zuordnung
-entfernen“ den Laufwerksbuchstaben der Zuordnung trennt (`disconnect('X:')`).
+`zuordnung_trennen` checks with a generated Windows backend that “Remove
+assignment” disconnects the drive letter of the assignment (`disconnect('X:')`).
 
-`speicherorte_seite` prüft Einstellungen › Speicherorte nach Entwurf
-`speicherorte-fenster-0451d`, Fenster 1 (Teil M2): Block „Windows-Anmeldungen an
-<NAS>“ mit Drive Client und je Servername Weg, Konto (aus dem Home-Abgleich),
-Laufwerke, Zustand und Aktion („Trennen …“, „Für <Konto> verbinden …“); kein
-Hinweiskasten, kein Abschnitt „Andere Konten“; „Zuordnungen von <Konto>“,
-Unterordner „über /home“, HTTPS-Hinweis; beim Kontowechsel graue Tabelle mit
-„Speicherorte werden für <Konto> gelesen …“.
+`speicherorte_seite` checks Settings › Storage locations:
+block “Windows sign-ins at
+<NAS>” with Drive Client and, per server name, route, account (from the home comparison),
+drives, state and action (disconnect, “Connect for <account> …”); no
+hint box, no section for other accounts; “Assignments of <account>”,
+subfolders marked as reached through `/home`, HTTPS hint; when switching accounts a gray table with
+“Reading storage locations for <account> …”.
 
-`speicherort_dialog` prüft „Speicherort hinzufügen“ nach 0451d, Fenster 2
-(Teil M4) mit erzeugtem Backend: Konto fest als „Name · NAS“ ohne Auswahl,
-Spalte „In Windows“ nur mit dem Weg (`Z:`, „über Z:“, „–“), bei
-Netzwerkfreigabe ohne Verbindung „Verbinden (Laufwerk Y:) …“ direkt im Dialog
-mit Benutzer und Kennwort des Kontos über dessen Namen der NAS.
+`speicherort_dialog` checks “Add storage location”
+with a generated backend: account fixed as “name · NAS” without a choice,
+column “In Windows” with the route only (`Z:`, “through Z:”, “–”), and for a
+network share without a connection a connect button (drive Y:) directly in the dialog
+with the account's user and password through its name for the NAS.
 
-`netzwerkfreigaben_werkzeug` prüft Netzwerkfreigaben als Werkzeug nach
-0451d, Fenster 3 (Teil M5) mit erzeugten Konten: „Werkzeuge › Netzwerkfreigaben …“
-vor dem Trenner, „Anmelden als“ mit Kontopunkt ohne Wirkung auf die
-App-Einstellungen, „Adresse der NAS“ mit „· angemeldet als <Konto>“/„· frei“
-und gesperrtem Namen eines anderen Kontos, kein Kästchen „Suchergebnisse …“,
-Link „Als Speicherort zuordnen …“ öffnet Speicherorte vorausgefüllt, rechte
-Seite mit Bildlauf.
+`netzwerkfreigaben_werkzeug` checks network shares as a tool
+with generated accounts: “Tools › Network shares …”
+before the separator, “Sign in as” with an account dot without effect on the
+app settings, “NAS address” with “· signed in as <account>”/“· free”
+and another account's name locked, no checkbox about search results,
+the link “Map as storage location …” opens the storage locations prefilled, right
+side with scrolling.
 
-`photos_konten` sucht mit erzeugten Photos-Antworten über zwei Konten (Teil
-M9): beide liefern Treffer mit eigener Konto-ID; ein interner Fehler eines
-Kontos (künstlich ausgelöster `AttributeError`) bricht die Suche nicht ab,
-wird als Fehler mit Art, Datei:Zeile und Attribut gemeldet und erscheint im
-Protokoll als `photos_account_error`.
+`photos_konten` searches two accounts with generated Photos responses:
+both return results with their own account ID; an internal error of one
+account (artificially raised `AttributeError`) does not stop the search,
+is reported as an error with kind, file:line and attribute and appears in the
+log as `photos_account_error`.
 
-`photos_zwei_suchen` startet mit erzeugten Antworten (Universal Search leer,
-Photos mit einem synthetischen Foto nach 0,3 s) zwei Suchen „urlaub“ kurz
-nacheinander, „Ähnliche Begriffe“ an (Teil N1): die erste Photos-Suche wird
-abgebrochen, das Ergebnis der zweiten übernommen (`photos_status`
-„vollständig“, ein Foto), die Suche wird fertig; im Protokoll steht
-`photos_result` mit `count`, `complete`, `errors` und `outcome`
-(`applied`|`stale`). Bericht: `photos_result` (Ergebnisse je Auftrag),
+`photos_zwei_suchen` starts, with generated responses (Universal Search empty,
+Photos with one synthetic photo after 0.3 s), two searches for “urlaub” shortly
+after each other, with “Similar terms” on: the first Photos search is
+canceled, the result of the second is applied (`photos_status`
+`vollständig`, one photo), the search finishes; the log contains
+`photos_result` with `count`, `complete`, `errors` and `outcome`
+(`applied`|`stale`). Report: `photos_result` (results per job),
 `dauer_ms`.
 
-`universal_ausfall` lässt Universal Search mit Fehler 1600 scheitern und
-Drive mit Zeitüberschreitung enden (Teil N2/N4, erzeugte Antworten): die
-Suche wird fertig, die Abschnittszeile „Deine Dateien“ zeigt „Universal Search
-meldet Fehler 1600“, der Knopf unten heißt „Erneut versuchen“ und ist aktiv,
-Drive endet „begrenzt“, die Statuszeile nennt den Fehler. Die echten
-Wartezeiten 2, 5 und 10 s prüft der Modultest (`tests/test_service.py`).
+`universal_ausfall` lets Universal Search fail with error 1600 and
+Drive end with a timeout (generated responses): the
+search finishes, the section row “Your files” shows “Universal Search
+reported error 1600”, the button at the bottom reads “Try again” and is enabled,
+Drive ends as “limited”, and the status line names the error. The real
+waiting times 2, 5 and 10 s are checked by the module test (`tests/test_service.py`).
 
-Auftrag 44, Teil K (Plan 0620, `document_search/testlauf_44_k.py`, erzeugte
-Antworten, ohne Parameter, stellen Dienst, Liste und Sortierung danach her):
+Small fixes (plan 0620, `document_search/testlauf_44_k.py`, generated
+responses, without parameters; the steps restore the service, list and sorting afterwards):
 
 - `k_abbruch_leer` (K1): Suche über den Suchknopf starten, die erste Seite
   bleibt aus, zweiter Klick auf den Knopf („Abbrechen“). Der leere Bereich
