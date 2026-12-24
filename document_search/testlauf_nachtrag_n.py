@@ -115,24 +115,24 @@ def photos_two_searches_step(runner):
         started = monotonic()
         flow.start_search()
         first = progress.photos_id
-        _wait(lambda: service.photos_calls >= 1, 5, lambda: 'Die erste Photos-Suche ist nicht gestartet.')
+        _wait(lambda: service.photos_calls >= 1, 5, lambda: 'The first Photos search did not start.')
         flow.start_search()
         second = progress.photos_id
         if first is None or second is None or first == second:
-            raise AssertionError(f'Zwei Photos-Aufträge erwartet: {first}, {second}')
+            raise AssertionError(f'Expected two Photos jobs: {first}, {second}')
 
         def report():
-            return (f'Suche nicht fertig: läuft={flow.search_running()}, Fotos={progress.photos_status!r}, '
-                    f'Auftrag={progress.photos_id}, Ereignisse={events}')
+            return (f'Search not finished: running={flow.search_running()}, photos={progress.photos_status!r}, job='
+                    f'{progress.photos_id}, events={events}')
 
         _wait(lambda: not flow.search_running() and progress.photos_outcome != 'running', 10, report)
         elapsed = round((monotonic() - started) * 1000, 2)
         applied = [record for record in events if record.get('event') == 'photos_result' and record.get('outcome') == 'applied']
         photos = sum(row_hit.source == 'photos' for row_hit, _ in window.model.rows)
         if progress.photos_outcome != 'complete' or photos != 1 or not applied:
-            raise AssertionError(f'Das Photos-Ergebnis der zweiten Suche muss übernommen werden: {report()}, Fotos={photos}')
+            raise AssertionError(f'The Photos result of the second search must be taken over: {report()}, photos={photos}')
         if applied[-1].get('count') != 1 or applied[-1].get('complete') is not True or applied[-1].get('errors') != 0:
-            raise AssertionError(f'photos_result ohne vollständige Felder: {applied[-1]}')
+            raise AssertionError(f'photos_result without complete fields: {applied[-1]}')
         window.model.clear()
         return {'photos_status': progress.photos_status, 'photos_treffer': photos, 'suche_fertig': True,
                 'photos_result': [record.get('outcome') for record in events if record.get('event') == 'photos_result'],
@@ -153,21 +153,21 @@ def universal_failure_step(runner):
         flow.start_search()
 
         def report():
-            return (f'Suche nicht fertig: läuft={flow.search_running()}, Drive={window.drive.running}/{window.drive.outcome}, '
-                    f'Fehler={progress.universal_error!r}, Status={window.status.text()!r}')
+            return (f'Search not finished: running={flow.search_running()}, Drive={window.drive.running}/'
+                    f'{window.drive.outcome}, error={progress.universal_error!r}, status={window.status.text()!r}')
 
         _wait(lambda: service.searches and not flow.search_running(), 10, report)
         elapsed = round((monotonic() - started) * 1000, 2)
         section = window.proxy.section_status.get('universal', '')
         button = window.more_button
         if not section or '1600' not in progress.universal_error:
-            raise AssertionError(f'Abschnittszeile ohne Hinweis auf Fehler 1600: {section!r}')
+            raise AssertionError(f'Section row without a hint about error 1600: {section!r}')
         if button.property('loadCommand') != 'retry' or not button.isEnabled():
-            raise AssertionError(f'„Erneut versuchen“ fehlt: {button.text()!r}, aktiv={button.isEnabled()}')
+            raise AssertionError(f'“Retry” is missing: {button.text()!r}, active={button.isEnabled()}')
         if window.drive.outcome != 'begrenzt' or 'Zeitüberschreitung' not in window.drive.status:
-            raise AssertionError(f'Drive muss als begrenzt mit Zeitüberschreitung enden: {window.drive.outcome}, {window.drive.status}')
+            raise AssertionError(f'Drive must end as limited with a timeout: {window.drive.outcome}, {window.drive.status}')
         if '1600' not in progress.universal_error:
-            raise AssertionError(f'Statuszeile ohne Hinweis: {window.status.text()!r}')
+            raise AssertionError(f'Status line without a hint: {window.status.text()!r}')
         values = {'suche_fertig': True, 'abschnitt_universal': section, 'knopf': button.text(),
                   'drive': window.drive.outcome, 'hinweis': window.status.text(), 'dauer_ms': elapsed}
         window.model.clear()
@@ -214,15 +214,15 @@ def smb_deviations_step():
         diagnostics.remove_listener(listen)
     expected = {'nas.example.invalid': 'konto-a', '192.0.2.10': 'konto-b', 'nas-alias.example.invalid': None}
     if owners != expected:
-        raise AssertionError(f'Besitzer mit Abweichungen falsch erkannt: {owners}')
+        raise AssertionError(f'Owner with differences detected wrongly: {owners}')
     if close != {'nas.example.invalid': None}:
-        raise AssertionError(f'Zwei ähnliche Konten (Abstand unter 0,2) dürfen keinen Besitzer ergeben: {close}')
+        raise AssertionError(f'Two similar accounts (distance below 0.2) must not give an owner: {close}')
     fields = {'match', 'accounts', 'overlap', 'windows_count', 'nas_count', 'outcome'}
     missing = [sorted(fields - record.keys()) for record in events if fields - record.keys()]
     if len(events) != 4 or missing:
-        raise AssertionError(f'smb_owner ohne Diagnosefelder: {missing or events}')
+        raise AssertionError(f'smb_owner without diagnostic fields: {missing or events}')
     first = next(record for record in events if record['match'] == 'account' and record['windows_count'] == 4)
     if first['overlap'] != 0.8 or first['nas_count'] != 5:
-        raise AssertionError(f'Übereinstimmung falsch gemessen: {first}')
+        raise AssertionError(f'The match was measured wrongly: {first}')
     return {'besitzer': {'abweichend': 'konto-a', 'zweites_konto': 'konto-b', 'unbekannt': 1, 'knapp': None},
             'uebereinstimmung': first['overlap'], 'ereignisse': len(events)}
