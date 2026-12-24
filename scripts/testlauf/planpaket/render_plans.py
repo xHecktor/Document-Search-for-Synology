@@ -38,7 +38,7 @@ def selection_from_private_plan(plan: dict, values: dict[str, str]) -> list[dict
     Neither this function nor the renderer prints the selected names/paths.
     """
     if not isinstance(plan, dict) or plan.get("version") != 1 or not isinstance(plan.get("schritte"), list):
-        raise ValueError("Privater Drive-Auswahlplan hat keine gültige Struktur.")
+        raise ValueError("Private Drive selection plan has no valid structure.")
     steps = plan["schritte"]
     # Accept only the non-mutating GUI steps emitted by labor_d_auswahl.py.
     # This is input validation; the private plan itself is never executed here.
@@ -46,24 +46,24 @@ def selection_from_private_plan(plan: dict, values: dict[str, str]) -> list[dict
                "suchen", "warten_bis", "markiere_mehrere"}
     if any(not isinstance(step, dict) or step.get("aktion") not in allowed
            for step in steps):
-        raise ValueError("Privater Drive-Auswahlplan enthält unzulässige Aktionen.")
+        raise ValueError("Private Drive selection plan contains actions that are not allowed.")
     filters = [step for step in steps if step.get("aktion") == "kennzeichnung"]
     choices = [step for step in steps if step.get("aktion") == "markiere_mehrere"]
     if (len(filters) != 1 or filters[0].get("namen") != [values["LABEL_A"], values["LABEL_B"]]
             or filters[0].get("verknuepfung") != "oder" or len(choices) != 1):
-        raise ValueError("Drive-Auswahlplan passt nicht zur B04/G02-Kennzeichnungsabfrage.")
+        raise ValueError("Drive selection plan does not match the B04/G02 label query.")
     refs = choices[0].get("treffer")
     if not isinstance(refs, list) or len(refs) != 2:
-        raise ValueError("Drive-Auswahlplan muss exakt zwei Referenzen enthalten.")
+        raise ValueError("Drive selection plan must contain exactly two references.")
     for ref in refs:
         if (not isinstance(ref, dict) or set(ref) != {"name", "quelle", "ordner_enthaelt"}
                 or ref["quelle"] != "drive"
                 or any(not isinstance(ref[key], str) or not ref[key].strip()
                        or len(ref[key]) > 4096 or "\x00" in ref[key]
                        for key in ("name", "ordner_enthaelt"))):
-            raise ValueError("Drive-Auswahlreferenzen sind unvollständig.")
+            raise ValueError("Drive selection references are incomplete.")
     if (refs[0]["name"], refs[0]["ordner_enthaelt"]) == (refs[1]["name"], refs[1]["ordner_enthaelt"]):
-        raise ValueError("Drive-Auswahlplan enthält dieselbe Referenz zweimal.")
+        raise ValueError("Drive selection plan contains the same reference twice.")
     return [dict(ref) for ref in refs]
 
 
@@ -74,7 +74,7 @@ def prepare(values: dict, *, external_actions: bool = False,
         or not value.strip() or "\x00" in value or len(value) > 4096
         for key, value in values.items()
     ):
-        raise ValueError("Private Testwerte müssen nichtleere kurze Texte sein.")
+        raise ValueError("Private test values must be short texts and not empty.")
     plans = {}
     required = set()
     for path in sorted(TEMPLATES.glob("*.json")):
@@ -83,10 +83,10 @@ def prepare(values: dict, *, external_actions: bool = False,
         plans[path.name] = json.loads(raw)
     missing = sorted(required - values.keys())
     if missing:
-        raise ValueError("Fehlende private Werte: " + ", ".join(missing))
+        raise ValueError("Missing private values: " + ", ".join(missing))
     unfinished = sorted(key for key in required if values[key].startswith("__") and values[key].endswith("__"))
     if unfinished:
-        raise ValueError("Noch einzutragende private Werte: " + ", ".join(unfinished))
+        raise ValueError("Private values still to be entered: " + ", ".join(unfinished))
 
     for name, plan in plans.items():
         plan = substitute(plan, values)
@@ -100,7 +100,7 @@ def prepare(values: dict, *, external_actions: bool = False,
                 if step["aktion"] != "bildschirmfoto"
             ]
         if SLOT.search(json.dumps(plan, ensure_ascii=False)):
-            raise ValueError(f"Offener Platzhalter in {name}.")
+            raise ValueError(f"Open placeholder in {name}.")
         plans[name] = plan
     if drive_selection_plan is not None:
         refs = selection_from_private_plan(drive_selection_plan, values)
@@ -109,7 +109,7 @@ def prepare(values: dict, *, external_actions: bool = False,
             selections = [step for step in plans[name]["schritte"]
                           if step["aktion"] == "markiere_mehrere"]
             if len(selections) != 1:
-                raise ValueError("B04/G02-Vorlage hat keine eindeutige Mehrfachauswahl.")
+                raise ValueError("B04/G02 template has no unambiguous multiple selection.")
             selections[0]["treffer"] = [dict(ref) for ref in refs]
     return plans
 
@@ -117,26 +117,26 @@ def prepare(values: dict, *, external_actions: bool = False,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--values", type=Path, required=True,
-                        help="Nicht im Repository gespeicherte werte.privat.json")
+                        help="werte.privat.json, not stored in the repository")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--allow-external", action="store_true",
-                        help="Explorer und File Station in Plan E bewusst öffnen")
+                        help="deliberately open Explorer and File Station in plan E")
     parser.add_argument("--drive-selection-plan", type=Path,
-                        help="Lokaler lesender Phase-2-Auswahlplan für B04/G02")
+                        help="local read-only phase 2 selection plan for B04/G02")
     args = parser.parse_args()
 
     output = args.output.expanduser().resolve()
     if inside_git(output):
-        parser.error("Privat generierte Pläne dürfen nicht in einem Git-Checkout liegen.")
+        parser.error("Generated private plans must not be in a Git checkout.")
     if not args.values.is_file():
-        parser.error("Private Wertedatei fehlt; Details siehe README im Planpaket.")
+        parser.error("Private values file missing; see the README in the plan package.")
     try:
         values = json.loads(args.values.read_text(encoding="utf-8-sig"))
         selection = None
         if args.drive_selection_plan is not None:
             private_plan = args.drive_selection_plan.expanduser().resolve()
             if inside_git(private_plan) or private_plan.stat().st_size > 256 * 1024:
-                raise ValueError("Privater Drive-Auswahlplan ist nicht außerhalb des Repositorys.")
+                raise ValueError("Private Drive selection plan is in a repository or larger than 256 KiB.")
             selection = json.loads(private_plan.read_text(encoding="utf-8-sig"))
         plans = prepare(values, external_actions=args.allow_external,
                         drive_selection_plan=selection)
@@ -148,8 +148,8 @@ def main() -> int:
         (output / name).write_text(
             json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-    print(f"{len(plans)} Testpläne erzeugt in: {output}")
-    print("Externe Aktionen:", "bewusst aktiviert" if args.allow_external else "deaktiviert")
+    print(f"{len(plans)} test plans created in: {output}")
+    print("External actions:", "deliberately enabled" if args.allow_external else "disabled")
     return 0
 
 
