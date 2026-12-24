@@ -1,7 +1,7 @@
-"""Liniensymbole 16 px, gezeichnet statt Textzeichen (Punkte, Dreiecke, Pfeile).
+"""Line icons of 16 px, drawn instead of text characters (dots, triangles, arrows).
 
-Jedes Symbol ist eine Folge von Linien in einem 16×16-Raster. Die Farbe kommt
-aus den Tokens; ``icon()`` liefert Normal- und Deaktiviert-Zustand.
+Every icon is a sequence of lines in a 16×16 grid. The colour comes from the
+tokens; ``icon()`` returns the normal and the disabled state.
 """
 
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -22,7 +22,7 @@ def _path(*commands):
             path.addRoundedRect(QRectF(*values[:4]), values[4], values[4])
         elif kind == 'E':
             path.addEllipse(QPointF(values[0], values[1]), values[2], values[2])
-        elif kind == 'A':  # Bogen: Rechteck x,y,w,h, Start, Länge (Grad)
+        elif kind == 'A':  # Arc: rectangle x,y,w,h, start, length (degrees)
             path.arcMoveTo(QRectF(*values[:4]), values[4])
             path.arcTo(QRectF(*values[:4]), values[4], values[5])
     return path
@@ -162,10 +162,9 @@ _ICON_LIMIT = 512
 
 
 def icon(name, widget=None, *, role='text', size=tokens.ICON_SIZE, on_accent=False):
-    """Symbol in den Farben der Palette; je Name, Größe und Farben einmal gezeichnet (Teil Z).
+    """Icon in the colours of the palette, drawn once per name, size and colours.
 
-    Rückgabe ist eine eigene ``QIcon``-Kopie (implizit geteilt): Wer sie verändert, ändert den
-    Zwischenspeicher nicht."""
+    Returns its own ``QIcon`` copy (implicitly shared): changing it does not change the cache."""
     p = tokens.palette(widget)
     normal = p.on_accent if on_accent else getattr(p, role)
     active = p.on_accent if on_accent else p.accent_line
@@ -185,7 +184,7 @@ def icon(name, widget=None, *, role='text', size=tokens.ICON_SIZE, on_accent=Fal
 
 
 def account_dot(key, widget=None, *, size=tokens.DOT_SIZE + 4, ratio=2.0):
-    """Runder Punkt in Kontofarbe als ``QIcon`` (Menüeinträge, Tabellenzellen)."""
+    """Round dot in the account colour as ``QIcon`` (menu entries, table cells)."""
     image = QPixmap(round(size * ratio), round(size * ratio))
     image.setDevicePixelRatio(ratio)
     image.fill(Qt.GlobalColor.transparent)

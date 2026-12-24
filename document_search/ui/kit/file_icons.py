@@ -1,9 +1,9 @@
-"""Dateityp-Symbole: Blatt mit Eselsohr und Typmerkmal, Medien als Bildkarte.
+"""File type icons: a sheet with a folded corner and a mark of the type, media as picture cards.
 
-``file_kind(endung)`` ordnet eine Endung einer Art zu, ``file_pixmap(art,
-widget, size)`` zeichnet sie. Gezeichnet in einem 32er-Raster, damit die
-Merkmale auch bei 16 px erkennbar bleiben. Farben je Art für hell und dunkel;
-Papier und Linie aus den Tokens.
+``file_kind(extension)`` maps an extension to a kind, ``file_pixmap(kind,
+widget, size)`` draws it. Drawn in a grid of 32 so that the marks stay
+recognisable at 16 px. Colours per kind for light and dark; paper and line
+come from the tokens.
 """
 
 from PySide6.QtCore import QObject, QPointF, QRectF, Qt
@@ -37,7 +37,7 @@ KINDS = {
 }
 _BY_EXTENSION = {ext: kind for kind, (_, extensions) in KINDS.items() for ext in extensions}
 
-# Merkmalfarbe je Art: (hell, dunkel)
+# Colour of the mark per kind: (light, dark)
 HUES = {
     'pdf': ('#c62828', '#ff8a80'), 'word': ('#1e5bb8', '#8ab4ff'), 'sheet': ('#1d7a3e', '#7fd6a0'),
     'slides': ('#c9541a', '#ffab7a'), 'text': ('#52657b', '#b1bfd0'), 'image': ('#1d7fa8', '#7fcff0'),
@@ -71,7 +71,7 @@ def _hue(kind, dark):
 
 
 def _page(painter, p, hue):
-    """Blatt 7..25 × 3..29 mit Eselsohr; gibt die Innenfläche zurück."""
+    """Sheet 7..25 × 3..29 with a folded corner; returns the inner area."""
     outline = QPainterPath()
     outline.moveTo(7, 3)
     outline.lineTo(19, 3)
@@ -97,7 +97,7 @@ def _lines(painter, colour, rows, *, left=10.5, right=21.5, width=2.0):
 
 
 def _band(painter, hue, y=19, height=7):
-    """Farbiges Band über die Blattbreite (Typkennung, auch bei 16 px sichtbar)."""
+    """Coloured band across the sheet (mark of the type, visible at 16 px too)."""
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(hue)
     painter.drawRoundedRect(QRectF(4, y, 18, height), 1.5, 1.5)
@@ -156,9 +156,9 @@ def _draw(painter, kind, dark, size=32):
         _lines(painter, ink, ((9, 17), (13, 0)))
         _band(painter, hue)
         if size < 24:
-            return  # Buchstaben erst ab 24 px lesbar; darunter trägt das rote Band.
+            return  # Letters are readable from 24 px on; below that the red band does the work.
         painter.setPen(QPen(QColor('#ffffff'), 1.6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-        # „P“ als Linienzug, damit es ohne Schrift scharf bleibt.
+        # "P" as a line, so that it stays sharp without a font.
         painter.drawLine(QPointF(7.5, 24.7), QPointF(7.5, 20.3))
         painter.drawArc(QRectF(6, 20.3, 3, 2.4), 90 * 16, -180 * 16)
         painter.drawLine(QPointF(12.5, 20.3), QPointF(12.5, 24.7))
