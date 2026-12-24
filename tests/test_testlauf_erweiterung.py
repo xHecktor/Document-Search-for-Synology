@@ -109,7 +109,7 @@ class ExtendedUiTests(unittest.TestCase):
         expected[0],expected[1]=expected[1],expected[0]
         code,report=self.run_steps([step('kontextmenue',erwartet=expected)])
         self.assertEqual(code,1)
-        self.assertIn('Reihenfolge',report['schritte'][0]['fehler']['meldung'])
+        self.assertIn('order',report['schritte'][0]['fehler']['meldung'])
         self.assertTrue(report['schritte'][0]['messwerte']['eintraege'])
 
     def test_unique_folder_selection_and_display_assertions(self):
