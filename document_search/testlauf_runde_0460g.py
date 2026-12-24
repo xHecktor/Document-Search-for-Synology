@@ -107,7 +107,7 @@ def word_line_empty_step(runner):
         field.clear()
         field.setFocus()
         _wait(lambda: line.empty.isVisible() and not field.text(), 3,
-              lambda: f'Leertext erscheint nicht: {line.empty.text()!r}, sichtbar {line.empty.isVisible()}.')
+              lambda: f'The placeholder text does not appear: {line.empty.text()!r}, visible {line.empty.isVisible()}.')
         label, empty = line.label.geometry(), line.empty.geometry()
         values = dict(beschriftung=line.label.text(), leertext=line.empty.text(),
                       oberkante=(label.top(), empty.top()), umbruch=(line.label.wordWrap(), line.empty.wordWrap()),
@@ -115,15 +115,15 @@ def word_line_empty_step(runner):
                       zeile_hoehe=line.height(), zeile_eine_zeile=line.minimumSizeHint().height())
         problems = []
         if abs(label.top() - empty.top()) > 1:
-            problems.append(f'Leertext versetzt (Oberkante {label.top()} ↔ {empty.top()})')
+            problems.append(f'Placeholder text shifted (top edge {label.top()} ↔ {empty.top()})')
         if line.label.wordWrap() or line.empty.wordWrap():
-            problems.append('Beschriftung oder Leertext bricht um')
+            problems.append('Label or placeholder text wraps')
         if empty.width() < line.empty.sizeHint().width():
-            problems.append(f'Leertext abgeschnitten ({empty.width()} < {line.empty.sizeHint().width()} px)')
+            problems.append(f'Placeholder text cut off ({empty.width()} < {line.empty.sizeHint().width()} px)')
         if empty.left() <= label.right():
-            problems.append('Leertext überdeckt die Beschriftung')
+            problems.append('The placeholder text covers the label')
         if line.height() > line.minimumSizeHint().height():
-            problems.append(f'Zeile höher als eine Textzeile ({line.height()} px)')
+            problems.append(f'The line is higher than one text line ({line.height()} px)')
         if problems:
             raise AssertionError('; '.join(problems) + f': {values}')
         return values
@@ -174,13 +174,13 @@ def history_typing_step(runner):
                       offen_beim_warten_ms=seen_open[:5], getippt=typed, pfeil_oeffnet=arrow_opens)
         problems = []
         if typed != 'rech':
-            problems.append(f'Getippt {typed!r} statt „rech“')
+            problems.append(f'Typed {typed!r} instead of “rech”')
         if any(after_keys) or seen_open:
-            problems.append('Liste früherer Suchen beim Tippen offen')
+            problems.append('List of earlier searches open while typing')
         if history and not opened_empty:
-            problems.append('Klick ins leere Feld öffnet die Liste nicht')
+            problems.append('A click in the empty field does not open the list')
         if history and not arrow_opens:
-            problems.append('Pfeil nach unten öffnet die Liste nicht')
+            problems.append('The down arrow does not open the list')
         if problems:
             raise AssertionError('; '.join(problems) + f': {values}')
         return values
@@ -233,22 +233,22 @@ def word_menu_before_search_step(runner):
         target = link()
         QTest.mouseClick(target, Qt.MouseButton.LeftButton, pos=target.rect().center())
         menu = target.menu
-        _wait(lambda: menu is not None and menu.isVisible(), 3, 'Das Menü des Wortes geht nicht auf.')
+        _wait(lambda: menu is not None and menu.isVisible(), 3, 'The menu of the word does not open.')
         action = next(action for action in menu.actions() if action.data() == key)
         menu.setActiveAction(action)
         QTest.keyClick(menu, Qt.Key.Key_Return)
-        _wait(lambda: not menu.isVisible(), 3, 'Das Menü schließt nicht.')
+        _wait(lambda: not menu.isVisible(), 3, 'The menu does not close.')
         wait_ms(300)
 
     if saved[0] is not None and getattr(saved[0], 'background', False):
-        _wait(lambda: saved[0].sources_ready, 120, 'Wörterbücher laden noch.')
+        _wait(lambda: saved[0].sources_ready, 120, 'Dictionaries are still loading.')
     with testlauf_work():
         runtime.dictionary = fixture(runner.directory / 'synthetisches-woertermenue')
     try:
         # A search from the previous step would turn Enter into "Cancel".
         _wait(lambda: not flow.search_running(), PREVIOUS_SEARCH_SECONDS,
-              lambda: f'Suche aus dem Schritt davor läuft noch nach {PREVIOUS_SEARCH_SECONDS} s '
-                      f'(Laden {progress.loading}, Zählung {progress.count_state}).')
+              lambda: f'The search from the previous step is still running after {PREVIOUS_SEARCH_SECONDS} s (loading'
+                      f' {progress.loading}, count {progress.count_state}).')
         runtime.config = replace(runtime.config, spelling_enabled=True, suggest_few=False, include_drive_shared=False)
         _stage_search(runtime, staged)
         state.active = None
@@ -258,29 +258,31 @@ def word_menu_before_search_step(runner):
         QTest.keyClicks(field, 'Rechung')
         # The word with the cursor stays as typed while typing (wavy, "Did you mean").
         _wait(lambda: link() is not None and link().kind == 'typo', 5,
-              lambda: f'„Rechung“ fehlt wellig in der Zeile: {[(l.text_value(), l.kind) for l in word_links(bar)]}')
+              lambda: '“Rechung” with a wavy underline is missing in the line: '
+                      f'{[(l.text_value(), l.kind) for l in word_links(bar)]}')
         choose('meant:Rechnung')
         before = dict(suchauftraege=len(requests), zeile=(link().text_value(), link().kind), feld=field.text(),
                       gelaufen=state.active is not None)
         QTest.keyClick(field, Qt.Key.Key_Return)
         _wait(lambda: own_search_done(1), 5,
-              lambda: f'Enter: eigener Suchauftrag nach 5 s nicht fertig (gewartet auf einen Auftrag an den gestellten '
-                      f'Suchdienst und Ende des Ladens; Aufträge {requests}, Laden {progress.loading}).')
+              lambda: 'Enter: its own search job is not finished after 5 s (waited for a job to the staged search'
+                      f' service and the end of loading; jobs {requests}, loading {progress.loading}).')
         searched = len(requests)
         choose('meant:Rechung')  # "as typed": after the search with this text, closing searches again
         _wait(lambda: own_search_done(searched + 1), 5,
-              lambda: f'Schließen des Menüs nach der Suche: kein neuer Suchauftrag nach 5 s (gewartet auf Auftrag '
-                      f'{searched + 1} an den gestellten Suchdienst; Aufträge {requests}, Laden {progress.loading}).')
+              lambda: f'Closing the menu after the search: no new search job after 5 s (waited for job {searched + 1}'
+                      f' to the staged search service; jobs {requests}, loading {progress.loading}).')
         values = dict(vor_suche=before, enter=requests[searched - 1], nach_suche_beim_schliessen=requests[searched:],
                       zaehlung=progress.count_state, gesperrte_nas_aufrufe=sorted(set(blocked)))
         if progress.count_state == 'pending':
-            raise AssertionError(f'Mit gestellter Suche darf keine Zählung an die NAS gehen: {values}')
+            raise AssertionError(f'With a staged search no count may go to the NAS: {values}')
         if before['suchauftraege'] or before['gelaufen']:
-            raise AssertionError(f'Menüwahl vor der ersten Suche startet eine Suche: {values}')
+            raise AssertionError(f'A menu choice before the first search starts a search: {values}')
         if before['feld'] != 'Rechnung' or before['zeile'] != ('Rechnung', 'choice'):
-            raise AssertionError(f'Wahl unter „Gemeint“ ersetzt im Feld, ohne zu suchen: {values}')
+            raise AssertionError('A choice under “Did you mean” replaces the word in the field without searching: '
+                                 f'{values}')
         if searched != 1 or len(requests) != 2:
-            raise AssertionError(f'Genau eine Suche je Enter und je Schließen nach einer Suche: {values}')
+            raise AssertionError(f'Exactly one search per Enter and per closing after a search: {values}')
         return values
     finally:
         flow.related.clear_spelling()
@@ -322,41 +324,41 @@ def search_button_running_step(runner):
         count = len(staged.requests)
         QTest.keyClick(field, Qt.Key.Key_Return)
         _wait(lambda: len(staged.requests) > count and progress.loading, 5,
-              lambda: f'„{text}“: kein laufender Suchauftrag nach 5 s (gewartet auf Auftrag {count + 1} und '
-                      f'Laden; Aufträge {staged.requests}).')
+              lambda: f'“{text}”: no running search job after 5 s (waited for job {count + 1} and loading; jobs '
+                      f'{staged.requests}).')
 
     _wait(lambda: not flow.search_running(), PREVIOUS_SEARCH_SECONDS,
-          lambda: f'Suche aus dem Schritt davor läuft noch nach {PREVIOUS_SEARCH_SECONDS} s.')
+          lambda: f'The search from the previous step is still running after {PREVIOUS_SEARCH_SECONDS} s.')
     try:
         _stage_search(runtime, staged)
         start('Synthetische Suche Eins')
-        _wait(lambda: window.search_bar.search_button_mode() == 'cancel', 2, lambda: f'Knopf heißt „{button.text()}“ statt „Abbrechen“.')
+        _wait(lambda: window.search_bar.search_button_mode() == 'cancel', 2, lambda: f'The button is named “{button.text()}” instead of “Cancel”.')
         values['unveraendert_knopf'] = button.text()
         count = len(staged.requests)
         click()
-        _wait(lambda: not progress.loading, 5, 'Klick auf „Abbrechen“ beendet das Laden nicht in 5 s.')
+        _wait(lambda: not progress.loading, 5, 'A click on “Cancel” does not end loading within 5 s.')
         values['unveraendert'] = dict(abgebrochen=bool(progress.search_aborted), neue_auftraege=len(staged.requests) - count,
                                       status=window.status.text()[:40])
         if not progress.search_aborted or len(staged.requests) != count:
-            raise AssertionError(f'Text unverändert: Klick muss nur abbrechen: {values}')
+            raise AssertionError(f'Text unchanged: a click must only cancel: {values}')
         start('Synthetische Suche Zwei')
         field.selectAll()
         QTest.keyClicks(field, 'Synthetische Suche Drei')
         _wait(lambda: window.search_bar.search_button_mode() != 'cancel', 2,
-              lambda: f'Text geändert, Knopf heißt nach 2 s noch „{button.text()}“.')
+              lambda: f'Text changed, but the button is still named “{button.text()}” after 2 s.')
         values['geaendert_knopf'] = button.text()
         changed_mode = window.search_bar.search_button_mode()
         count = len(staged.requests)
         running = progress.loading
         click()
         _wait(lambda: len(staged.requests) > count, 5,
-              lambda: f'Text geändert: Klick startet keine neue Suche (gewartet auf Auftrag {count + 1}; '
-                      f'Aufträge {staged.requests}).')
+              lambda: f'Text changed: a click starts no new search (waited for job {count + 1}; jobs '
+                      f'{staged.requests}).')
         values['geaendert'] = dict(lief_beim_klick=running, gesucht=staged.requests[-1],
                                    aktiv=window.search_state.active.query.text if window.search_state.active else None)
         if (changed_mode not in {'search', 'update'}
                 or staged.requests[-1] != 'Synthetische Suche Drei' or not running):
-            raise AssertionError(f'Text geändert: Knopf muss neu suchen: {values}')
+            raise AssertionError(f'Text changed: the button must search again: {values}')
         values['gesperrte_nas_aufrufe'] = sorted(set(staged.blocked))
         return values
     finally:
@@ -396,7 +398,7 @@ def _fake_shares(rows, failing=(), windows_saved=()):
                     raise WindowsShareError(code)
 
         def disconnect(self, connection, *, force=False):
-            raise AssertionError('Der Testlauf entfernt keine Verbindung.')
+            raise AssertionError('The test run removes no connection.')
 
     return Shares(rows)
 
@@ -464,7 +466,7 @@ def network_restart_step(runner):
     def select(path):
         dialog.tree.add_path(path)
         dialog.tree.select_path(path)
-        _wait(lambda: dialog.checked and dialog.prefix() == path, 5, f'{path} wird nicht geprüft.')
+        _wait(lambda: dialog.checked and dialog.prefix() == path, 5, f'{path} is not checked.')
         wait_ms(20)
 
     try:
@@ -483,13 +485,13 @@ def network_restart_step(runner):
         if (before['zustand'] != windows(NetworkShareStateTexts.tr("not connected (%1)"), 'W:') or before['knopf'] != NetworkSharesTexts.tr("Connect")
                 or before['meldung'] or before['adresse_aendern'] or before['entfernen'] != fill(NetworkSharesTexts.tr("Remove %1 …"), 'W:')
                 or before['kaestchen'] != (True, False, True)):
-            problems.append(f'A „nicht verbunden“: {before}')
+            problems.append(f'A “not connected”: {before}')
         QTest.mouseClick(dialog.autostart, Qt.MouseButton.LeftButton, pos=dialog.autostart.rect().center())
         chosen = dialog.config.share_autoconnect
         QTest.mouseClick(dialog.autostart, Qt.MouseButton.LeftButton, pos=dialog.autostart.rect().center())
         values['kaestchen_gespeichert'] = [list(entry) for entry in chosen]
         if chosen != ((nas + 'docker', 'W:'),) or dialog.config.share_autoconnect:
-            problems.append(f'Kästchen speichert Freigabe und Laufwerk je Konto nicht: {chosen}')
+            problems.append(f'The checkbox does not save share and drive per account: {chosen}')
         QTest.mouseClick(dialog.connect_button, Qt.MouseButton.LeftButton, pos=dialog.connect_button.rect().center())
         wait_ms(50)
         values['verbinden_gescheitert'] = after = state()
@@ -500,7 +502,7 @@ def network_restart_step(runner):
                 or reason_text(53) not in after['detail']
                 or after['meldung_art'] != 'warning' or after['meldung'] != unreachable
                 or not after['adresse_aendern']):
-            problems.append(f'C „Verbinden gescheitert“: {after}')
+            problems.append(f'C “Connecting failed”: {after}')
         values['verbinden_aufrufe'] = [(call[2], call[3] != '', call[4]) for call in backend.calls]
         # Sign-in error 1326 → "sign-in needed", no yellow message, no "Change address …".
         select('/login')
@@ -509,20 +511,20 @@ def network_restart_step(runner):
         values['anmeldung_noetig'] = login = state()
         if (login['zustand'] != windows(NetworkShareStateTexts.tr("not connected (%1) · sign-in needed"), 'L:') or login['adresse_aendern']
                 or login['meldung_art'] == 'warning'):
-            problems.append(f'Anmeldefehler 1326: {login}')
+            problems.append(f'Sign-in error 1326: {login}')
         select('/music')
         values['zugeordnet'] = mapped = state()
         if (mapped['kaestchen'] != (True, True, False) or '(/music)' not in mapped['kaestchen_hinweis']
                 or mapped['zustand'] != windows(NetworkShareStateTexts.tr("connected without drive")) or mapped['entfernen'] != NetworkSharesTexts.tr("Remove …")
                 or mapped['in_der_app'] != fill(NetworkSharesTexts.tr("In the app: mapped (%1)"), '/music')):
-            problems.append(f'B „zugeordnet“: {mapped}')
+            problems.append(f'B “assigned”: {mapped}')
         select('/' + LONG_SHARE)
         values['lang'] = long = state()
         if long['zustand'] != windows(NetworkSharesTexts.tr("not connected")) or long['entfernen'] != NetworkSharesTexts.tr("Remove …"):
-            problems.append(f'Lange Freigabe ohne Laufwerk: {long}')
+            problems.append(f'Long share without a drive: {long}')
         for name in ('nicht_verbunden', 'verbinden_gescheitert', 'zugeordnet', 'lang'):
             if values[name]['pfade_in_knoepfen'] or '\\' in values[name]['zustand']:
-                problems.append(f'{name}: Pfad in Knopf oder Zustand')
+                problems.append(f'{name}: path in button or state')
         minimum = dialog.minimumSizeHint()
         dialog.resize(minimum)
         wait_ms(50)
@@ -533,7 +535,7 @@ def network_restart_step(runner):
                                              - button.geometry().topLeft())))]
         values['mindestgroesse'] = dict(breite=dialog.width(), hoehe=dialog.height(), abgeschnitten=cut)
         if cut:
-            problems.append(f'Bei Mindestgröße abgeschnitten: {cut}')
+            problems.append(f'Cut off at the minimum size: {cut}')
         if problems:
             raise AssertionError('; '.join(problems) + f': {values}')
         return values
@@ -615,30 +617,30 @@ def storage_logins_step(runner):
                      StorageAccountsTexts.tr("not connected · %1 of %2 at start").replace('%2', '2').replace('%1', '1')),
                     ('\\\\192.0.2.20', unknown, 'P:, Q:, X:, Y:', StorageAccountsTexts.tr("not connected · none at start"))]
         if shown[1:] != expected or table.columnCount() != 4:
-            problems.append(f'Zeilen weichen von 0451e D ab: {shown}')
+            problems.append(f'The rows are not as designed: {shown}')
         # Account and state fully readable after measuring again.
         wait_ms(50)
         values['gekuerzt'] = clipped = _clipped_cells(table, (1, 3))
         if clipped:
-            problems.append(f'Gekürzt in „Windows-Anmeldungen“: {clipped}')
+            problems.append(f'Shortened in “Windows sign-ins”: {clipped}')
         values['zeilenhoehe'] = heights = sorted({table.rowHeight(row) for row in range(table.rowCount())})
         if heights != [tokens.HEIGHT_ROW]:
-            problems.append(f'Zeilenhöhe verändert: {heights}')
+            problems.append(f'Row height changed: {heights}')
         values['knoepfe'] = buttons = [accounts.access_buttons_for(row) for row in range(table.rowCount())]
         # Buttons as keys, independent of the interface language.
         if (buttons[0] != {'connect': False, 'logout': False, 'manage': True}
                 or buttons[1] != {'connect': True, 'logout': True, 'manage': True}):
-            problems.append(f'Knöpfe unter der Liste: {buttons}')
+            problems.append(f'Buttons below the list: {buttons}')
         if any(button.isDefault() or button.property('primary') for button in
                (accounts.access_connect, accounts.access_logout, accounts.access_manage)):
-            problems.append('Knöpfe der Anmeldungen sind hervorgehoben.')
+            problems.append('The buttons of the sign-ins are highlighted.')
         accounts.access_buttons_for(1)
         QTest.mouseClick(accounts.access_connect, Qt.MouseButton.LeftButton,
                          pos=accounts.access_connect.rect().center())
-        _wait(lambda: len(backend.calls) >= 2, 5, lambda: f'„Verbinden“ ruft Windows nicht auf: {backend.calls}')
+        _wait(lambda: len(backend.calls) >= 2, 5, lambda: f'“Connect” does not call Windows: {backend.calls}')
         values['verbinden'] = calls = [(call[2], bool(call[3]), call[4]) for call in backend.calls]
         if calls != [('W:', True, True), ('Z:', True, True)]:
-            problems.append(f'„Verbinden“ mit Benutzer und Kennwort des Kontos, ohne Abfrage (0461b, 6a): {calls}')
+            problems.append(f'“Connect” with user and password of the account, without a prompt: {calls}')
         # Without a password in the app: ask Windows without user and password; if it refuses, a message.
         dialog.share_passwords = lambda account: None
         count = len(backend.calls)
@@ -648,25 +650,25 @@ def storage_logins_step(runner):
         from .drive.windows_shares import missing_credentials_text, text_of
         expected = text_of(missing_credentials_text('nas.example.invalid', 'synthetic-a'))
         _wait(lambda: dialog.storage_error.text.text() == expected, 5,
-              lambda: f'Lehnt Windows ab, fehlt die Meldung: {dialog.storage_error.text.text()!r}')
+              lambda: f'If Windows rejects the sign-in, the message is missing: {dialog.storage_error.text.text()!r}')
         tried = [(call[2], call[3], call[4]) for call in backend.calls[count:]]
         values['ohne_kennwort'] = dict(aufrufe=tried, meldung=dialog.storage_error.text.text())
         # The message names server, account and both remedies (expected above).
         if tried != [('W:', '', False), ('Z:', '', False)] or values['ohne_kennwort']['meldung'] != expected:
-            problems.append(f'Ohne Kennwort: erst Windows fragen, dann Meldung mit beiden Wegen: {values["ohne_kennwort"]}')
+            problems.append(f'Without a password: ask Windows first, then a message with both ways: {values["ohne_kennwort"]}')
         # Windows has saved credentials → connected, no message.
         saved_in_windows.append('nas.example.invalid')
         count = len(backend.calls)
         QTest.mouseClick(accounts.access_connect, Qt.MouseButton.LeftButton,
                          pos=accounts.access_connect.rect().center())
         _wait(lambda: len(backend.calls) >= count + 2 and dialog.storage_error.isHidden(), 5,
-              lambda: f'Mit Windows-Anmeldedaten: {backend.calls[count:]}, {dialog.storage_error.text.text()!r}')
+              lambda: f'With Windows sign-in data: {backend.calls[count:]}, {dialog.storage_error.text.text()!r}')
         values['windows_anmeldedaten'] = [(call[2], call[3], call[4]) for call in backend.calls[count:]]
         probe = probe_share('Z:\\Ordner', threading.Event(), backend=backend,
                             reader=lambda path, event: (_ for _ in ()).throw(OSError('nicht verbunden')))
         values['pruefstatus'] = probe.text
         if (probe.state, probe.route) != ('disconnected', 'Z:'):
-            problems.append(f'Prüfstatus „{probe.text}“ statt „Z: nicht verbunden“')
+            problems.append(f'Check state “{probe.text}” instead of “Z: not connected”')
         if problems:
             raise AssertionError('; '.join(problems) + f': {values}')
         return values
@@ -687,7 +689,7 @@ def _close_own_dialog(runner, dialog, seconds=5):
     started = monotonic()
     dialog.reject()
     try:
-        _wait(lambda: not dialog.isVisible(), seconds, f'„{dialog.windowTitle()}“ schließt nicht in {seconds} s.')
+        _wait(lambda: not dialog.isVisible(), seconds, f'“{dialog.windowTitle()}” does not close within {seconds} s.')
     finally:
         owned = getattr(runner, 'surface_dialogs', None)
         if owned is not None:
@@ -715,7 +717,7 @@ def autoconnect_step(runner):
     started = monotonic()
     if runner is not None and os.name == 'nt':
         _wait(lambda: share_autoconnect.last_run() is not None, 30,
-              '„Beim Programmstart verbinden“ ist 30 s nach dem Start nicht gelaufen.')
+              '“Connect when the app starts” did not run within 30 s after the start.')
     real = share_autoconnect.last_run()
     values = dict(start=None if real is None else dict(
         anzahl=real['anzahl'], ergebnis=real['ergebnis'], verbunden=real.get('verbunden', 0),
@@ -777,24 +779,26 @@ def autoconnect_step(runner):
                     'X:': 'fehlgeschlagen', 'L:': 'fehlgeschlagen', 'K:': 'ohne_kennwort', 'S:': 'verbunden'}
         problems = []
         if results != expected:
-            problems.append(f'Ziele: {results}')
+            problems.append(f'Targets: {results}')
         # With a password in the app the way is "app" (user and password of the account); without one it is
         # "windows" (without user, without password, not interactive).
         calls = {letter: (user, password) for letter, user, password in values['erzeugt']['aufrufe']}
         wege = values['erzeugt']['wege']
         if any(calls.get(letter) != ('synthetic-a', True) or wege.get(letter) != 'app'
                for letter in ('W:', 'M:', 'Q:', 'P:', 'X:', 'L:')):
-            problems.append(f'Mit Kennwort der App: Benutzer und Kennwort des Kontos (Weg app): {calls}, {wege}')
+            problems.append(f'With the password of the app: user and password of the account (way app): {calls}, '
+                            f'{wege}')
         if any(calls.get(letter) != ('', False) or wege.get(letter) != 'windows' for letter in ('K:', 'S:')):
-            problems.append(f'Ohne Kennwort der App: Windows-Anmeldedaten (Weg windows): {calls}, {wege}')
+            problems.append(f'Without the password of the app: Windows sign-in data (way windows): {calls}, {wege}')
         if values['erzeugt']['ohne_kennwort_gemerkt']:
-            problems.append('Lehnt Windows ab, beim Start still: keine Meldung, kein gemerkter Fehlschlag.')
+            problems.append('If Windows rejects the sign-in, the start stays silent: no message, no remembered'
+                            ' failure.')
         if not unreachable or values['erzeugt']['anmeldung'] != 'anmeldung' \
                 or share_autoconnect.unreachable(nas + 'login', 'L:'):
-            problems.append('53 heißt „nicht erreichbar“, 1326 „Anmeldung nötig“ (0461b, 6b).')
+            problems.append('53 means “not reachable”, 1326 “sign-in needed”.')
         if values['erzeugt']['ende'] != dict(geprueft=len(rows), nicht_verbunden=len(rows) - 1, zuordnungen=3) \
                 or len(events) != len(expected) + 1 or events[-1].get('phase') != 'ende':
-            problems.append(f'Ereignis: {events[-1]}')
+            problems.append(f'Event: {events[-1]}')
         if problems:
             raise AssertionError('; '.join(problems) + f': {values}')
         return values
