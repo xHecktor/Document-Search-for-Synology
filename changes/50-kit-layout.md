@@ -1,0 +1,2 @@
+- Forms and button rows ask each control only once for its width; opening the settings does less layout work.
+- Fix a rare crash while drawing: painters now end before the paint event returns, also when the watchdog for stalls looks at the same moment.

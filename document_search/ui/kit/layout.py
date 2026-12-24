@@ -47,6 +47,10 @@ class ButtonRow(QWidget):
         self.buttons.append(button)
         primary = [b for b in self.buttons if getattr(b, 'primary', False)]
         ordered = [b for b in self.buttons if b not in primary] + primary
+        if ordered[-1] is button:
+            # Already in order: taking every button out and in again only repeats the layout work.
+            self.row.addWidget(button, 0, Qt.AlignmentFlag.AlignVCenter)
+            return button
         for b in ordered:
             self.row.removeWidget(b)
         for b in ordered:
@@ -661,13 +665,13 @@ class _StepBadge(QWidget):
 
     def paintEvent(self, event):
         p = tokens.palette(self)
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(p.color('accent' if self.isEnabled() else 'border'))
-        painter.drawEllipse(self.rect())
-        painter.setPen(p.color('on_accent'))
-        painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, str(self.number))
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(p.color('accent' if self.isEnabled() else 'border'))
+            painter.drawEllipse(self.rect())
+            painter.setPen(p.color('on_accent'))
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, str(self.number))
 
 
 class StepCard(Section):
@@ -753,30 +757,27 @@ class Form(QWidget):
             return 0
         return max(widget.minimumSizeHint().width(), widget.minimumWidth())
 
-    def _row_width(self, entry):
-        field = self._min_width(entry.field)
-        action = self._min_width(entry.action)
-        return max(field + (tokens.SPACE_L + action if action else 0), self._min_width(entry.help))
-
-    def _columns(self):
-        """Mindestbreiten je Spalte: Felder teilen sich Spalte 1, Aktionen Spalte 2."""
-        rows = [e for e in self.rows if not e.label.isHidden()]
-        fields = max((self._min_width(e.field) for e in rows), default=0)
-        acting = [e for e in rows if self._min_width(e.action)]
-        actions = max((self._min_width(e.action) for e in acting), default=0)
-        helps = max((self._min_width(e.help) for e in rows), default=0)
-        return rows, fields, acting, actions, helps
+    def _widths(self):
+        """Minimum widths ``(field, action, help)`` of every visible row, each widget asked once."""
+        return [(self._min_width(e.field), self._min_width(e.action), self._min_width(e.help))
+                for e in self.rows if not e.label.isHidden()]
 
     def _side_by_side_width(self):
-        _, fields, _, actions, helps = self._columns()
+        # The fields share column 1, the actions column 2.
+        widths = self._widths()
+        fields = max((field for field, _, _ in widths), default=0)
+        actions = max((action for _, action, _ in widths), default=0)
+        helps = max((text for _, _, text in widths), default=0)
         values = fields + (tokens.SPACE_L + actions if actions else 0)
         return self.label_width + tokens.SPACE_L + max(values, helps)
 
     def _stacked_width(self):
-        rows, _, acting, actions, helps = self._columns()
-        plain = max((self._min_width(e.field) for e in rows if e not in acting), default=0)
-        paired = max((self._min_width(e.field) for e in acting), default=0)
-        return max(plain, paired + tokens.SPACE_L + actions if acting else 0, helps)
+        widths = self._widths()
+        plain = max((field for field, action, _ in widths if not action), default=0)
+        paired = max((field for field, action, _ in widths if action), default=0)
+        actions = max((action for _, action, _ in widths), default=0)
+        helps = max((text for _, _, text in widths), default=0)
+        return max(plain, paired + tokens.SPACE_L + actions if actions else 0, helps)
 
     def minimumSizeHint(self):
         hint = super().minimumSizeHint()
@@ -1033,17 +1034,17 @@ class SplitterHandle(QSplitterHandle):
 
     def paintEvent(self, event):
         p = tokens.palette(self)
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        active = self.underMouse() or self.hasFocus()
-        painter.fillRect(self.rect(), p.color('selection' if active else 'background'))
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(p.color('accent_line' if active else 'muted'))
-        center = self.rect().center()
-        horizontal = self.orientation() == Qt.Orientation.Horizontal
-        for offset in (-6, 0, 6):
-            x, y = (center.x(), center.y() + offset) if horizontal else (center.x() + offset, center.y())
-            painter.drawEllipse(x - 1, y - 1, 3, 3)
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            active = self.underMouse() or self.hasFocus()
+            painter.fillRect(self.rect(), p.color('selection' if active else 'background'))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(p.color('accent_line' if active else 'muted'))
+            center = self.rect().center()
+            horizontal = self.orientation() == Qt.Orientation.Horizontal
+            for offset in (-6, 0, 6):
+                x, y = (center.x(), center.y() + offset) if horizontal else (center.x() + offset, center.y())
+                painter.drawEllipse(x - 1, y - 1, 3, 3)
 
     def keyPressEvent(self, event):
         horizontal = self.orientation() == Qt.Orientation.Horizontal
@@ -1148,22 +1149,22 @@ class DragFrame(QWidget):
             return
         from PySide6.QtGui import QPen
         p = tokens.palette(self)
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        rect = self.rect().adjusted(0, 0, -1, -1)
-        hover = self.hovered()
-        pen = QPen(p.color('accent_line'), 1)
-        if not hover and not self.hasFocus():
-            pen.setStyle(Qt.PenStyle.DashLine)
-        painter.setPen(pen)
-        painter.setBrush(p.color('selection') if hover else (Qt.GlobalColor.transparent if self.lifted else p.color('card')))
-        painter.drawRoundedRect(rect, tokens.RADIUS, tokens.RADIUS)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(p.color('accent_line' if hover or self.hasFocus() else 'muted'))
-        x = self.GRIP // 2
-        y = self.rect().center().y()
-        for offset in (-6, 0, 6):
-            painter.drawEllipse(x - 1, y + offset - 1, 3, 3)
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            rect = self.rect().adjusted(0, 0, -1, -1)
+            hover = self.hovered()
+            pen = QPen(p.color('accent_line'), 1)
+            if not hover and not self.hasFocus():
+                pen.setStyle(Qt.PenStyle.DashLine)
+            painter.setPen(pen)
+            painter.setBrush(p.color('selection') if hover else (Qt.GlobalColor.transparent if self.lifted else p.color('card')))
+            painter.drawRoundedRect(rect, tokens.RADIUS, tokens.RADIUS)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(p.color('accent_line' if hover or self.hasFocus() else 'muted'))
+            x = self.GRIP // 2
+            y = self.rect().center().y()
+            for offset in (-6, 0, 6):
+                painter.drawEllipse(x - 1, y + offset - 1, 3, 3)
 
     def focusInEvent(self, event):
         super().focusInEvent(event)

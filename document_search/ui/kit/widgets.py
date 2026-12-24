@@ -444,11 +444,11 @@ class StatusDot(QWidget):
         self.update()
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(tokens.color(self, self.state))
-        painter.drawEllipse(1, 1, tokens.DOT_SIZE, tokens.DOT_SIZE)
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(tokens.color(self, self.state))
+            painter.drawEllipse(1, 1, tokens.DOT_SIZE, tokens.DOT_SIZE)
 
 
 class ElidedLabel(QLabel):
@@ -1354,8 +1354,8 @@ class InfoMark(QWidget):
         styled(self, 'info-mark')
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.drawPixmap(0, 0, icons.pixmap('info', tokens.palette(self).muted, size=self.SIZE))
+        with QPainter(self) as painter:
+            painter.drawPixmap(0, 0, icons.pixmap('info', tokens.palette(self).muted, size=self.SIZE))
 
     def kit_refresh(self):
         self.update()
@@ -1473,10 +1473,10 @@ class Choice(QComboBox):
     def paintEvent(self, event):
         super().paintEvent(event)
         # Eigener Pfeil als Liniensymbol, damit hell/dunkel stimmt.
-        painter = QPainter(self)
-        side = tokens.ICON_SIZE
-        image = icons.pixmap('chevron-down', tokens.palette(self).muted if not self.isEnabled() else tokens.palette(self).text)
-        painter.drawPixmap(self.width() - side - tokens.SPACE_S, (self.height() - side) // 2, image)
+        with QPainter(self) as painter:
+            side = tokens.ICON_SIZE
+            image = icons.pixmap('chevron-down', tokens.palette(self).muted if not self.isEnabled() else tokens.palette(self).text)
+            painter.drawPixmap(self.width() - side - tokens.SPACE_S, (self.height() - side) // 2, image)
 
     def wheelEvent(self, event):
         if self.hasFocus():
@@ -1627,16 +1627,16 @@ class CheckBox(QCheckBox):
         if self.checkState() == Qt.CheckState.PartiallyChecked:
             # Teilzustand (z. B. Filter, dessen Treffer ihren Status geändert haben):
             # gefülltes Quadrat statt Haken.
-            painter = QPainter(self)
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(tokens.palette(self).color('accent' if self.isEnabled() else 'muted'))
-            painter.drawRoundedRect(box.center().x() - 3, box.center().y() - 3, 8, 8, 1, 1)
+            with QPainter(self) as painter:
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(tokens.palette(self).color('accent' if self.isEnabled() else 'muted'))
+                painter.drawRoundedRect(box.center().x() - 3, box.center().y() - 3, 8, 8, 1, 1)
         elif self.isChecked():
-            painter = QPainter(self)
-            p = tokens.palette(self)
-            image = icons.pixmap('check', p.on_accent if self.isEnabled() else p.muted, size=12)
-            painter.drawPixmap(box.center().x() - 5, box.center().y() - 5, image)
+            with QPainter(self) as painter:
+                p = tokens.palette(self)
+                image = icons.pixmap('check', p.on_accent if self.isEnabled() else p.muted, size=12)
+                painter.drawPixmap(box.center().x() - 5, box.center().y() - 5, image)
 
 
 class CheckRow(QWidget):
@@ -1767,11 +1767,11 @@ class _CalendarField:
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        painter = QPainter(self)
-        side = tokens.ICON_SIZE
-        p = tokens.palette(self)
-        image = icons.pixmap('calendar', p.text if self.isEnabled() else p.muted)
-        painter.drawPixmap(self.width() - side - tokens.SPACE_S, (self.height() - side) // 2, image)
+        with QPainter(self) as painter:
+            side = tokens.ICON_SIZE
+            p = tokens.palette(self)
+            image = icons.pixmap('calendar', p.text if self.isEnabled() else p.muted)
+            painter.drawPixmap(self.width() - side - tokens.SPACE_S, (self.height() - side) // 2, image)
 
     def wheelEvent(self, event):
         if self.hasFocus():
@@ -1823,11 +1823,11 @@ class Swatch(QWidget):
         return value if value.isValid() else tokens.color(self, 'label_fallback')
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(self.color())
-        painter.drawRoundedRect(self.rect(), tokens.RADIUS, tokens.RADIUS)
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(self.color())
+            painter.drawRoundedRect(self.rect(), tokens.RADIUS, tokens.RADIUS)
 
 
 class ToolGroup(QFrame):
@@ -1937,18 +1937,18 @@ class MenuButton(QPushButton):
         option.text = ''
         option.icon = QIcon()
         option.features &= ~QStyleOptionButton.ButtonFeature.HasMenu
-        painter = QPainter(self)
-        self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
-        p = tokens.palette(self)
-        role = 'on_accent' if self.primary else ('text' if self.isEnabled() else 'muted')
-        painter.setPen(p.color(role))
-        right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S
-        x = tokens.SPACE_L
-        painter.drawText(x, 0, self.width() - x - right, self.height(),
-                         int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
-                         self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right))
-        image = icons.pixmap('chevron-down', p.on_accent if self.primary else p.muted)
-        painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
+        with QPainter(self) as painter:
+            self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
+            p = tokens.palette(self)
+            role = 'on_accent' if self.primary else ('text' if self.isEnabled() else 'muted')
+            painter.setPen(p.color(role))
+            right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S
+            x = tokens.SPACE_L
+            painter.drawText(x, 0, self.width() - x - right, self.height(),
+                             int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
+                             self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right))
+            image = icons.pixmap('chevron-down', p.on_accent if self.primary else p.muted)
+            painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
 
 
 class SplitButton(QFrame):
@@ -2141,22 +2141,22 @@ class StatusButton(QPushButton):
         option.text = ''
         option.icon = QIcon()
         option.features &= ~QStyleOptionButton.ButtonFeature.HasMenu
-        painter = QPainter(self)
-        self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p = tokens.palette(self)
-        x = tokens.SPACE_L
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(tokens.color(self, self.state))
-        painter.drawEllipse(x, (self.height() - tokens.DOT_SIZE) // 2, tokens.DOT_SIZE, tokens.DOT_SIZE)
-        x += tokens.DOT_SIZE + tokens.SPACE_S
-        painter.setPen(p.color('text' if self.isEnabled() else 'muted'))
-        right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S
-        painter.drawText(x, 0, self.width() - x - right, self.height(),
-                         int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
-                         self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right))
-        image = icons.pixmap('chevron-down', p.muted)
-        painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
+        with QPainter(self) as painter:
+            self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p = tokens.palette(self)
+            x = tokens.SPACE_L
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(tokens.color(self, self.state))
+            painter.drawEllipse(x, (self.height() - tokens.DOT_SIZE) // 2, tokens.DOT_SIZE, tokens.DOT_SIZE)
+            x += tokens.DOT_SIZE + tokens.SPACE_S
+            painter.setPen(p.color('text' if self.isEnabled() else 'muted'))
+            right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S
+            painter.drawText(x, 0, self.width() - x - right, self.height(),
+                             int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
+                             self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right))
+            image = icons.pixmap('chevron-down', p.muted)
+            painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
 
 
 class AccountTag(QFrame):
@@ -2242,28 +2242,28 @@ class AccountButton(StatusButton):
         option.text = ''
         option.icon = QIcon()
         option.features &= ~QStyleOptionButton.ButtonFeature.HasMenu
-        painter = QPainter(self)
-        self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p = tokens.palette(self)
-        x = tokens.SPACE_L
-        middle = (self.height() - tokens.DOT_SIZE) // 2
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(tokens.account_color(self, self.account))
-        painter.drawEllipse(x, middle, tokens.DOT_SIZE, tokens.DOT_SIZE)
-        x += tokens.DOT_SIZE + tokens.SPACE_S
-        right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S + self._extra()
-        text = self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right)
-        painter.setPen(p.color('text' if self.isEnabled() else 'muted'))
-        painter.drawText(x, 0, self.width() - x - right, self.height(),
-                         int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), text)
-        if self._extra():
-            dot = x + self.fontMetrics().horizontalAdvance(text) + tokens.SPACE_S
+        with QPainter(self) as painter:
+            self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p = tokens.palette(self)
+            x = tokens.SPACE_L
+            middle = (self.height() - tokens.DOT_SIZE) // 2
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(tokens.color(self, self.state))
-            painter.drawEllipse(dot, middle, tokens.DOT_SIZE, tokens.DOT_SIZE)
-        image = icons.pixmap('chevron-down', p.muted)
-        painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
+            painter.setBrush(tokens.account_color(self, self.account))
+            painter.drawEllipse(x, middle, tokens.DOT_SIZE, tokens.DOT_SIZE)
+            x += tokens.DOT_SIZE + tokens.SPACE_S
+            right = tokens.ICON_SIZE + tokens.SPACE_M + tokens.SPACE_S + self._extra()
+            text = self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width() - x - right)
+            painter.setPen(p.color('text' if self.isEnabled() else 'muted'))
+            painter.drawText(x, 0, self.width() - x - right, self.height(),
+                             int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), text)
+            if self._extra():
+                dot = x + self.fontMetrics().horizontalAdvance(text) + tokens.SPACE_S
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(tokens.color(self, self.state))
+                painter.drawEllipse(dot, middle, tokens.DOT_SIZE, tokens.DOT_SIZE)
+            image = icons.pixmap('chevron-down', p.muted)
+            painter.drawPixmap(self.width() - tokens.ICON_SIZE - tokens.SPACE_M, (self.height() - tokens.ICON_SIZE) // 2, image)
 
 
 class ColorChoice(QWidget):
@@ -2350,26 +2350,26 @@ class ColorChoice(QWidget):
         self.update()
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p = tokens.palette(self)
-        from PySide6.QtGui import QPen
-        for index, key in enumerate(self.keys):
-            rect = self._rect(index)
-            color = tokens.account_color(self, key)
-            if key in self.taken and key != self._value:
-                color.setAlpha(110)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(color)
-            painter.drawEllipse(rect.adjusted(3, 3, -3, -3))
-            if key == self._value:
-                painter.setPen(QPen(p.color('text'), 2))
-                painter.setBrush(Qt.BrushStyle.NoBrush)
-                painter.drawEllipse(rect.adjusted(1, 1, -1, -1))
-            if self.hasFocus() and index == self._focus:
-                painter.setPen(QPen(p.color('accent_line'), 1, Qt.PenStyle.DashLine))
-                painter.setBrush(Qt.BrushStyle.NoBrush)
-                painter.drawRoundedRect(rect.adjusted(-1, -1, 1, 1), tokens.RADIUS, tokens.RADIUS)
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p = tokens.palette(self)
+            from PySide6.QtGui import QPen
+            for index, key in enumerate(self.keys):
+                rect = self._rect(index)
+                color = tokens.account_color(self, key)
+                if key in self.taken and key != self._value:
+                    color.setAlpha(110)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(color)
+                painter.drawEllipse(rect.adjusted(3, 3, -3, -3))
+                if key == self._value:
+                    painter.setPen(QPen(p.color('text'), 2))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawEllipse(rect.adjusted(1, 1, -1, -1))
+                if self.hasFocus() and index == self._focus:
+                    painter.setPen(QPen(p.color('accent_line'), 1, Qt.PenStyle.DashLine))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawRoundedRect(rect.adjusted(-1, -1, 1, 1), tokens.RADIUS, tokens.RADIUS)
 
 
 class Rating(QWidget):
@@ -2480,24 +2480,24 @@ class Rating(QWidget):
     def paintEvent(self, event):
         from PySide6.QtCore import QRectF
         from PySide6.QtGui import QPen
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p = tokens.palette(self)
-        shown = self._hover if self._hover is not None else self._value
-        top = (self.height() - self.STAR) / 2
-        for index in range(self.maximum):
-            rect = QRectF(2 + index * (self.STAR + self.GAP), top, self.STAR, self.STAR)
-            if index < shown:
-                painter.setPen(QPen(p.color('warning'), 1))
-                painter.setBrush(p.color('warning'))
-            else:
-                painter.setPen(QPen(p.color('muted'), 1))
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p = tokens.palette(self)
+            shown = self._hover if self._hover is not None else self._value
+            top = (self.height() - self.STAR) / 2
+            for index in range(self.maximum):
+                rect = QRectF(2 + index * (self.STAR + self.GAP), top, self.STAR, self.STAR)
+                if index < shown:
+                    painter.setPen(QPen(p.color('warning'), 1))
+                    painter.setBrush(p.color('warning'))
+                else:
+                    painter.setPen(QPen(p.color('muted'), 1))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawPath(self.star_path(rect))
+            if self.hasFocus():
+                painter.setPen(QPen(p.color('accent_line'), 1, Qt.PenStyle.DashLine))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawPath(self.star_path(rect))
-        if self.hasFocus():
-            painter.setPen(QPen(p.color('accent_line'), 1, Qt.PenStyle.DashLine))
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), tokens.RADIUS, tokens.RADIUS)
+                painter.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), tokens.RADIUS, tokens.RADIUS)
 
 
 # ---------------------------------------------------------------- Suchfeld und Wortzeile (Entwurf 0452c)
