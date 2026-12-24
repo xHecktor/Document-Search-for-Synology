@@ -57,8 +57,8 @@ class KitSurfaceSteps(FollowupSurfaceSteps, StorageSurfaceSteps):
                 sections = [section.title_label.text() for section in dialog.findChildren(Section)]
                 choice = dialog.values().get('unreadable_action')
                 self.extra['ocr_rueckfrage'] = dict(abschnitte=sections, vorauswahl=choice)
-                protected = OcrDecisionTexts.tr("Protected (%n PDF(s))", "", 3)
-                attachments = OcrDecisionTexts.tr("Attachments (%n PDF(s))", "", 1)
+                protected = OcrDecisionTexts.tr("Protected (%Ln PDF(s))", "", 3)
+                attachments = OcrDecisionTexts.tr("Attachments (%Ln PDF(s))", "", 1)
                 if (protected not in sections or attachments not in sections
                         or choice != 'overlay'):
                     raise AssertionError('Gemeinsame OCR-Rückfrage oder empfohlene Vorauswahl fehlt.')

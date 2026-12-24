@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock,patch
 from PySide6.QtWidgets import QApplication
 from document_search.config.settings import Config
+from document_search.i18n import using_region
 from document_search.drive.paths import ResolvedPath,Availability
 from document_search.search.models import SearchHit
 from document_search.ocr.entry import eligible,confirmation
@@ -51,7 +52,7 @@ class EntryTests(unittest.TestCase):
         self.wait(lambda: dialog.page_preview.pages.count() == 1)
         self.assertEqual(dialog.page_preview.path, dialog.selected().path)
         self.assertEqual(set(dialog.model.marks) & {str(p) for p in paths}, {str(p) for p in paths})
-        self.assertTrue(dialog.sections[2].expanded);self.assertIn('1 files skipped',dialog.status.text())
+        self.assertTrue(dialog.sections[2].expanded);self.assertIn('1 file(s) skipped',dialog.status.text())
         self.assertEqual(dialog.source_skipped,1);self.assertFalse(any(dialog.model.ocr_results));dialog.close()
     def test_smb_entry_forces_new_copy_and_keeps_replace_unselectable(self):
         dialog=self.window.open_pdf_audit();path=str(Path(self.directory.name)/'synthetic-smb.pdf');pdf(Path(path),scan=True)
@@ -98,8 +99,9 @@ class EntryTests(unittest.TestCase):
             self.assertNotIn(word,text)
         self.assertTrue(text.endswith('The NAS index updates later.'))
         signed=(replace(rows[0],signed=True),)
+        self.enterContext(using_region('de_DE'))
         text=confirmation(signed,replace(cfg,ocr_engine='abbyy'),**dict(base,engine='ABBYY',replace_source=True),smb=True,lossy=True,used_pages=20,skipped=1)
-        for phrase in ('recycle bin','signature','lossily','network shares','2 ABBYY page(s)','4478','1 file(s) are skipped'):self.assertIn(phrase,text)
+        for phrase in ('recycle bin','signature','lossily','network shares','2 ABBYY page(s)','4.478','1 file(s) are skipped'):self.assertIn(phrase,text)
         text=confirmation(rows,replace(cfg,ocr_deskew=True),**dict(base,replace_source=True))
         self.assertIn('Deskewing changes',text)
         text=confirmation(rows,replace(cfg,ocr_deskew=True),**dict(base,replace_source=True,mode='redo'))

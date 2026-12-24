@@ -197,9 +197,9 @@ class OcrModelsDialog(DeferredContents,QDialog):
             if not isValid(self) or generation!=self._generation:return
             self.model.set_rows(self.display_rows(rows));self.refilter()
             self.schedule_proof(rows)
-            summary=(OcrModelsTexts.tr("%1 packages · %2 installed or recognized.") if self.key=='paddleocr'
-                     else OcrModelsTexts.tr("%1 languages · %2 installed or recognized."))
-            self.status.setText(error or summary.replace('%1',str(len(self.model.rows))).replace('%2',str(sum(r.installed for r in self.model.rows))))
+            summary=(OcrModelsTexts.tr("%n package(s) · %1 installed or recognized.","",len(self.model.rows)) if self.key=='paddleocr'
+                     else OcrModelsTexts.tr("%n language(s) · %1 installed or recognized.","",len(self.model.rows)))
+            self.status.setText(error or summary.replace('%1',str(sum(r.installed for r in self.model.rows))))
         def finished():
             if not isValid(self) or generation!=self._generation:return
             self._pending=False;self._signature=self.signature();self.refresh()

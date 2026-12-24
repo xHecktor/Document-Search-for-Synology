@@ -60,7 +60,7 @@ def ocr_decision(parent, *, protected=(), unreadable=(0, 0), engine='tesseract',
     intro = ''
     if files:
         if files == 1:
-            subject = OcrDecisionTexts.tr("1 PDF (%n page(s)) looks correct, but its text cannot be read.", "", pages)
+            subject = OcrDecisionTexts.tr("1 PDF (%Ln page(s)) looks correct, but its text cannot be read.", "", pages)
         else:
             subject = (OcrDecisionTexts.tr("%1 PDFs (%2 pages) look correct, but their text cannot be read.")
                        .replace('%1', str(files)).replace('%2', str(pages)))
@@ -68,7 +68,7 @@ def ocr_decision(parent, *, protected=(), unreadable=(0, 0), engine='tesseract',
             "The embedded fonts have no mapping to letters: extracting them yields only control characters. Search (Universal Search and this app) finds nothing in them, and copying returns garbled characters. The visible letters are themselves the broken text, so it cannot simply be replaced.")
     if mismatch_files:
         if mismatch_files == 1:
-            subject = OcrDecisionTexts.tr("1 PDF (%n page(s)) looks correct, but its text does not match the page image (wrongly mapped font or faulty earlier text recognition).", "", mismatch_pages)
+            subject = OcrDecisionTexts.tr("1 PDF (%Ln page(s)) looks correct, but its text does not match the page image (wrongly mapped font or faulty earlier text recognition).", "", mismatch_pages)
         else:
             subject = (OcrDecisionTexts.tr("%1 PDFs (%2 pages) look correct, but their text does not match the page image (wrongly mapped font or faulty earlier text recognition).")
                        .replace('%1', str(mismatch_files)).replace('%2', str(mismatch_pages)))
@@ -99,18 +99,18 @@ def ocr_decision(parent, *, protected=(), unreadable=(0, 0), engine='tesseract',
         if confirmation:
             dialog.section(OcrDecisionTexts.tr("Job and destination"), confirmation)
     if form_files:
-        section = dialog.section(OcrDecisionTexts.tr("Form values (%n PDF(s))", "", form_files),
+        section = dialog.section(OcrDecisionTexts.tr("Form values (%Ln PDF(s))", "", form_files),
                                  OcrDecisionTexts.tr("Form values are not in the page text; search does not find entries."))
         if replacing:
             section.note(OcrDecisionTexts.tr("Choose an OCR copy to merge form values into the page."))
         else:
             section.check('flatten_forms', OcrDecisionTexts.tr("Merge form values into the page"))
     if attachment_files and replacing:
-        section = dialog.section(OcrDecisionTexts.tr("Attachments (%n PDF(s))", "", attachment_files),
+        section = dialog.section(OcrDecisionTexts.tr("Attachments (%Ln PDF(s))", "", attachment_files),
                                  OcrDecisionTexts.tr("The app checks the names and contents of all attachments before saving."))
         section.check('allow_attachment_replace', OcrDecisionTexts.tr("Replace originals with embedded attachments"))
     if protected:
-        section = dialog.section(OcrDecisionTexts.tr("Protected (%n PDF(s))", "", len(protected)))
+        section = dialog.section(OcrDecisionTexts.tr("Protected (%Ln PDF(s))", "", len(protected)))
         section.details(OcrDecisionTexts.tr("Affected files"), [
             f'{result.path} · {protection_label(result)}' for result in protected
         ])

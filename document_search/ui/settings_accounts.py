@@ -172,8 +172,9 @@ class AccountSettings:
         #: %1 is the account's display name.
         self.profile.set_title(AccountSettingsTexts.tr("Account “%1”").replace('%1', name) if account else AccountSettingsTexts.tr("Account"))
         self.main_badge.setVisible(bool(account and account.id == config.main_account_id))
-        #: %1 counts the local mappings, %2 the network share mappings.
-        self.storage_summary.setText(AccountSettingsTexts.tr("%1 local · %2 network shares").replace('%2', str(len(account.smb_mappings)))
+        #: %1 counts the local mappings, %2 is a text such as "2 network shares".
+        self.storage_summary.setText(AccountSettingsTexts.tr("%1 local · %2")
+                                     .replace('%2', AccountSettingsTexts.tr("%n network share(s)", "", len(account.smb_mappings)))
                                      .replace('%1', str(len(account.local_mappings)))
                                      if account else AccountSettingsTexts.tr("No storage locations"))
         managed = bool(self.controller)

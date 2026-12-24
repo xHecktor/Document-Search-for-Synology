@@ -26,7 +26,7 @@ class SourceCountTests(unittest.TestCase):
     def test_known_native_files_survive_unknown_drive_and_filters(self):
         view=CountPresentation(4,2,1,1,visible=3,native_file=42,drive_enabled=True,
                                universal_state='vollständig',drive_state='abgebrochen')
-        self.assertIn('Universal Search: 42 NAS files found',view.heading())
+        self.assertIn('Universal Search: 42 NAS file(s) found',view.heading())
         self.assertIn('Drive, Total unknown',view.heading())
         self.assertIn('Displayed: 3',view.summary())
         self.assertIn('Loaded: 8',view.summary())
@@ -56,7 +56,7 @@ class ResultStatusUiTests(unittest.TestCase):
         w.drive.progress(902,'drive',(w.drive.revision,[(self.hit(3,source='drive'),None)]))
         w.update_load_controls()
         self.assertEqual(w.results_heading.text(),'Search results')
-        self.assertIn('42 files',w.result_status.summary.text())
+        self.assertIn('42 file(s)',w.result_status.summary.text())
         self.assertIn('Drive, Total unknown',w.result_status.extra)
         rows=[(self.hit(3,source='drive'),None)]
         w.drive.completed(902,'drive',(True,DriveResult(tuple(hit for hit,_ in rows),True),(),rows))
@@ -67,7 +67,7 @@ class ResultStatusUiTests(unittest.TestCase):
         self.assertIn('Loaded: 3',w.result_status.summary.text())
         self.assertIn('Hidden: 2',w.result_status.extra)
         self.assertIn('Local result filters',w.result_status.extra)
-        self.assertIn('42 NAS files',w.result_status.extra)
+        self.assertIn('42 NAS file(s)',w.result_status.extra)
     def test_pure_drive_no_spurious_universal_unknown_or_technical_total(self):
         w=self.configure(only_drive=True)
         rows=[(self.hit(1,source='drive'),None)]
@@ -82,7 +82,7 @@ class ResultStatusUiTests(unittest.TestCase):
         w.cancel_search();w.update_load_controls()
         self.assertIn('Universal Search, loading status: canceled',w.result_status.extra)
         self.assertIn('Drive, loading status: failed',w.result_status.extra)
-        self.assertIn('42 NAS files',w.result_status.extra)
+        self.assertIn('42 NAS file(s)',w.result_status.extra)
         w.drive.task=SimpleNamespace(identifier=903,cancelled=threading.Event())
         w.drive.completed(903,'drive',(True,DriveResult((),False,'Treffergrenze'),(),[]))
         self.assertIn('Drive, loading status: limited',w.result_status.extra)
@@ -104,7 +104,7 @@ class ResultStatusUiTests(unittest.TestCase):
         self.assertGreaterEqual(w.result_status.summary.height(), w.result_status.summary.heightForWidth(w.result_status.summary.width()))
         self.assertNotIn('…',w.result_status.summary.text())
         self.assertIn('Displayed:',w.result_status.summary.text())
-        self.assertIn('42 files',w.result_status.summary.text())
+        self.assertIn('42 file(s)',w.result_status.summary.text())
         self.assertEqual(w.results_heading.text(),'Search results')
         self.assertLessEqual(w.results_heading.height(),w.results_heading.fontMetrics().lineSpacing()*2)
         w.set_connection_status('expired');self.app.processEvents()

@@ -82,9 +82,11 @@ class SetupOverview(WorkspaceDialog):
         self.navigation.set_optional(3, True)
         if measured is not None:
             count, sessions, paths = measured
-            #: %1 counts reachable NAS, %2 confirmed sessions, %3 reachable paths.
-            text = SetupOverviewTexts.tr("Checked: %1 NAS reachable, %2 sessions confirmed, %3 paths reachable.")
-            self.notice.setText(text.replace('%1', str(count)).replace('%2', str(sessions)).replace('%3', str(paths)))
+            #: %1 counts reachable NAS, %2 is a text such as "2 sessions confirmed", %3 such as "3 paths reachable".
+            text = SetupOverviewTexts.tr("Checked: %1 NAS reachable, %2, %3.")
+            self.notice.setText(text.replace('%1', str(count))
+                                .replace('%2', SetupOverviewTexts.tr("%n session(s) confirmed", "", sessions))
+                                .replace('%3', SetupOverviewTexts.tr("%n path(s) reachable", "", paths)))
 
     def check(self):
         if self.pending is not None:

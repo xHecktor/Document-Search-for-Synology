@@ -173,7 +173,7 @@ def build(dialog):
 def cache_result(dialog, result):
     count, size = result
     #: %1 counts the saved PDF checks, %2 is their size in MB.
-    dialog.audit_cache_status.setText(SettingsProcessingTexts.tr("Saved PDF checks: %1 files, %2").replace('%1', number(count)).replace('%2', megabytes(size)))
+    dialog.audit_cache_status.setText(SettingsProcessingTexts.tr("Saved PDF checks: %Ln file(s), %1", "", count).replace('%1', megabytes(size)))
 
 
 def build_capacity(dialog, form, config):

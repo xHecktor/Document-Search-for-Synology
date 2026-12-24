@@ -112,7 +112,7 @@ def update_chips(panel):
         if key == 'map_group':
             name = map_photo_name(panel, value[0]) if len(value) == 1 else ''
             chip = Chip(fill(ResultFilterChipTexts.tr('Map photo: %1'), name) if name
-                        else ResultFilterChipTexts.tr('Map group: %n photo(s)', '', len(value)), removable=True)
+                        else ResultFilterChipTexts.tr('Map group: %Ln photo(s)', '', len(value)), removable=True)
             chip.removed.connect(lambda: panel.remove_filter('map_group'))
             _add(panel, chip, key, name)
             continue

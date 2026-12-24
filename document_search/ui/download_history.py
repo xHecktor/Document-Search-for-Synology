@@ -136,7 +136,7 @@ class DownloadHistory(WorkspaceDialog):
                 item.setToolTip(exact_size(entry['size']) if column == 2 else value)
                 self.table.setItem(index, column, item)
         #: %1 is the space used, %2 the maximum; %n counts the files.
-        usage = DownloadHistoryTexts.tr("%1 of %2 used (%n file(s))", '', len(rows))
+        usage = DownloadHistoryTexts.tr("%1 of %2 used (%Ln file(s))", '', len(rows))
         self.usage.setText(usage.replace('%1', gigabytes(used)).replace('%2', gigabytes(maximum)))
         self.progress.setValue(min(self.progress.maximum(), round(used * self.progress.maximum() / maximum)))
         self.table.setVisible(bool(rows))
@@ -254,7 +254,7 @@ class DownloadHistory(WorkspaceDialog):
             if self.closed or self.runtime.service is not service:
                 return
             if failed:
-                text = DownloadHistoryTexts.tr("%n file(s) open and not deleted.", '', failed)
+                text = DownloadHistoryTexts.tr("%Ln file(s) open and not deleted.", '', failed)
                 self.notice.set_text(WARNING, text)
             self.notice.setVisible(bool(failed))
             self.refresh()

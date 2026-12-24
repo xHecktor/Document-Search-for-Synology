@@ -66,6 +66,10 @@ class TransportTexts(QObject):
     pass
 
 
+def one_second_timeout():
+    return TransportTexts.tr("Timeout of the DSM request (timeout: 1 second).")
+
+
 class _AbortWatch:
     """Abnahme L, Punkt 8a: schließt die Verbindung einer wartenden Anfrage, sobald ihr Abbruchsignal
     gesetzt wird (``shutdown`` aus einem anderen Faden, Labor ``abbruch_anfrage.py``, Wissenssammlung 5a).
@@ -730,8 +734,9 @@ class HttpsTransport:
         )
         message = {
             #: %1: timeout in seconds
-            "timeout": deferred(lambda: TransportTexts.tr("Timeout of the DSM request (timeout: %1 seconds)."),
-                                format(timeout, "g")),
+            "timeout": one_second_timeout if timeout == 1 else deferred(
+                lambda: TransportTexts.tr("Timeout of the DSM request (timeout: %1 seconds)."),
+                format(timeout, "g")),
             "tls": lambda: TransportTexts.tr("The TLS certificate or the secure DSM connection is invalid."),
             "network": lambda: TransportTexts.tr("The DSM connection was interrupted or could not be established."),
         }[kind]

@@ -708,7 +708,7 @@ class SearchBar(SubmittedMarks, QWidget):
             sentence += (SearchBarTexts.tr(" with %1 %2")
                          .replace("%2", html.escape(mode_words.get(mode, mode_words["all"]))).replace("%1", text))
             if self.expand_check.isChecked() and self.related_count:
-                sentence += SearchBarTexts.tr(" and %1 related terms").replace("%1", str(self.related_count))
+                sentence += SearchBarTexts.tr(" and %n related term(s)", "", self.related_count)
         if filters:
             and_word = operator_words["and"]
             joined = _join(filters, and_word).replace(f" {and_word} ", f" <b>{and_word}</b> ")

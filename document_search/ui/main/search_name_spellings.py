@@ -61,10 +61,10 @@ def hint_sentence(word, count, *, name=True, content=False):
     """Punkt 10 (S-d) und S-e Punkt 10: Satz über der Liste, wenn nur Schreibweisen etwas finden."""
     start = SearchNameSpellingsTexts.tr("Nothing found for “%1” itself. ").replace("%1", word)
     if name and content:
-        return start + SearchNameSpellingsTexts.tr("%n file(s) with a different spelling in the filename or content.", "", count)
+        return start + SearchNameSpellingsTexts.tr("%Ln file(s) with a different spelling in the filename or content.", "", count)
     if content:
-        return start + SearchNameSpellingsTexts.tr("%n file(s) where the word is split or spelled differently.", "", count)
-    return start + SearchNameSpellingsTexts.tr("%n file(s) with a different spelling in the filename.", "", count)
+        return start + SearchNameSpellingsTexts.tr("%Ln file(s) where the word is split or spelled differently.", "", count)
+    return start + SearchNameSpellingsTexts.tr("%Ln file(s) with a different spelling in the filename.", "", count)
 
 
 def run_one(service, word, variants, query, cancelled, gate):

@@ -34,8 +34,6 @@ def web_texts():
         #: %1 number of photos without place.
         'empty_without': PhotoMapPageTexts.tr("No photos with a place for the current hit filters (%1 without place)"),
         'without_location': PhotoMapPageTexts.tr("Photos without place ›"),
-        #: %1 number of photos without place.
-        'without_location_count': PhotoMapPageTexts.tr("%1 photos without place ›"),
         #: Marker title: %1 photo name.
         'place_guessed': PhotoMapPageTexts.tr("%1 · place guessed"),
         #: Marker title of a group: %1 number of photos.
@@ -43,6 +41,11 @@ def web_texts():
         #: Marker title of a group: %1 number of photos, %2 photos with a guessed place.
         'group_guessed': PhotoMapPageTexts.tr("%1 photos · %2 of them place guessed"),
     }
+
+
+def without_location_text(count):
+    """Button of the map page; the pane sends it with the state, so the count gets the right form."""
+    return PhotoMapPageTexts.tr("%Ln photo(s) without place ›", "", count)
 
 
 def web_script(texts):

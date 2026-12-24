@@ -26,12 +26,12 @@ def confirm_remote_open(window, hits, total_bytes, unknown_sizes=0, *, file_stat
         return 'open'
 
     several = len(hits) != 1
-    name = hits[0].name if not several else OpenConfirmationTexts.tr("%n selected file(s)", "", len(hits))
+    name = hits[0].name if not several else OpenConfirmationTexts.tr("%Ln selected file(s)", "", len(hits))
     if not unknown_sizes:
         size = file_size(total_bytes)
     elif total_bytes:
         #: %1 known size; %n number of files of unknown size.
-        size = OpenConfirmationTexts.tr("%1 known, %n size(s) unknown", "", unknown_sizes).replace(
+        size = OpenConfirmationTexts.tr("%1 known, %Ln size(s) unknown", "", unknown_sizes).replace(
             '%1', file_size(total_bytes))
     else:
         size = OpenConfirmationTexts.tr("Size unknown")

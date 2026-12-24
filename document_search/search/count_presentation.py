@@ -10,6 +10,14 @@ class CountTexts(QObject):
     pass
 
 
+def file_count(count):
+    return CountTexts.tr("%Ln file(s)", "", count)
+
+
+def folder_count(count):
+    return CountTexts.tr("%Ln folder(s)", "", count)
+
+
 @dataclass(frozen=True)
 class CountPresentation:
     files: int
@@ -60,9 +68,9 @@ class CountPresentation:
     @property
     def native_text(self):
         if self.native_file is not None:
-            text = (CountTexts.tr("At least %1 NAS files found")
-                    if self.native_minimum else CountTexts.tr("%1 NAS files found"))
-            return text.replace("%1", number(self.native_file)) + self.original_search_suffix()
+            text = (CountTexts.tr("At least %1 NAS files found").replace("%1", number(self.native_file))
+                    if self.native_minimum else CountTexts.tr("%Ln NAS file(s) found", "", self.native_file))
+            return text + self.original_search_suffix()
         reason = (CountTexts.tr("Counting in progress") if self.count_state == 'pending' else
                   CountTexts.tr("Count canceled") if self.count_canceled else
                   CountTexts.tr("Count failed") if self.count_state == 'unavailable' else
@@ -75,7 +83,7 @@ class CountPresentation:
     @property
     def drive_total_text(self):
         if self.drive_complete:
-            return CountTexts.tr("Total: %1 entries (all pages loaded)").replace("%1", number(self.drive_files + self.drive_folders))
+            return CountTexts.tr("Total: %Ln entries (all pages loaded)", "", self.drive_files + self.drive_folders)
         reason = self.drive_status or CountTexts.tr("completion of all pages not confirmed")
         return CountTexts.tr("Total unknown (%1)").replace("%1", reason)
 
@@ -87,21 +95,21 @@ class CountPresentation:
                          CountTexts.tr("not yet confirmed"))
         if self.universal_applicable:
             lines.append(CountTexts.tr("Universal Search: %1").replace("%1", self.native_text))
-            lines.append(CountTexts.tr("Universal Search loaded: %1 files, %2 folders")
-                         .replace("%2", number(self.folders)).replace("%1", number(self.files)))
+            lines.append(CountTexts.tr("Universal Search loaded: %1, %2")
+                         .replace("%2", folder_count(self.folders)).replace("%1", file_count(self.files)))
             lines.append(CountTexts.tr("Universal Search, loading status: %1")
                          .replace("%1", self.universal_state or default_state))
         if self.drive_enabled or self.drive_files or self.drive_folders:
             scope = self.drive_scope or CountTexts.tr("Shared with me")
-            lines.append(CountTexts.tr("%1: %2 files, %3 folders loaded")
-                         .replace("%3", number(self.drive_folders)).replace("%2", number(self.drive_files)).replace("%1", scope))
+            lines.append(CountTexts.tr("%1: %2, %3 loaded")
+                         .replace("%3", folder_count(self.drive_folders)).replace("%2", file_count(self.drive_files)).replace("%1", scope))
             lines.append(CountTexts.tr("Drive, %1").replace("%1", self.drive_total_text))
             lines.append(CountTexts.tr("Drive, loading status: %1").replace("%1", self.drive_state or default_state))
         if self.photos_status:
-            lines.append(CountTexts.tr("Photos: %1 results, %2")
-                         .replace("%2", self.photos_status).replace("%1", number(self.photos_matches)))
-        lines.append(CountTexts.tr("Loaded: %1 entries · Displayed: %2 · Hidden: %3")
-                     .replace("%3", number(self.hidden)).replace("%2", number(self.visible)).replace("%1", number(self.loaded)))
+            lines.append(CountTexts.tr("Photos: %Ln result(s), %1", "", self.photos_matches)
+                         .replace("%1", self.photos_status))
+        lines.append(CountTexts.tr("Loaded: %Ln entries · Displayed: %1 · Hidden: %2", "", self.loaded)
+                     .replace("%2", number(self.hidden)).replace("%1", number(self.visible)))
         filters = ', '.join(self.local_filters) if self.local_filters else CountTexts.tr("none")
         lines.append(CountTexts.tr("Local result filters: %1").replace("%1", filters))
         return lines
@@ -115,7 +123,7 @@ class CountPresentation:
                  .replace("%2", number(self.loaded)).replace("%1", number(self.visible))]
         if self.universal_applicable and self.searched:
             if self.native_file is not None and not self.native_minimum:
-                value = CountTexts.tr("%1 files").replace("%1", number(self.native_file))
+                value = file_count(self.native_file)
             elif self.native_file is not None or self.native_lower_bound is not None:
                 count = self.native_file if self.native_file is not None else self.native_lower_bound
                 value = CountTexts.tr("at least %1 files").replace("%1", number(count))
