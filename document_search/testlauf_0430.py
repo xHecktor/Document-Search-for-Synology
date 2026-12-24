@@ -77,11 +77,11 @@ def repair_step(runner):
         runner.extra.update(dauer_ms=round((perf_counter() - started) * 1000, 2), faelle=measurements)
         for name, result in measurements.items():
             if result['repariert'] != [1] or result['text'].strip() != expected:
-                raise AssertionError(f'{name}: Zeichenzuordnung wurde nicht vollständig repariert.')
+                raise AssertionError(f'{name}: The character mapping was not repaired completely.')
             if result['textebene'] != ([2] if name == 'gemischt' else []):
-                raise AssertionError(f'{name}: Unerwartete Seiten mit zusätzlicher Textebene.')
+                raise AssertionError(f'{name}: Unexpected pages with an additional text layer.')
             if name != 'gemischt' and result['groessenzuwachs_bytes'] > 4096:
-                raise AssertionError(f'{name}: Die reparierte Datei ist um mehr als 4 KiB gewachsen.')
+                raise AssertionError(f'{name}: The repaired file has grown by more than 4 KiB.')
         return True
 
     runner.wait_for(ready, 90)
@@ -106,7 +106,7 @@ def ocr_policy_step(runner):
                     for paddle in (ready, offline))
     runner.extra.update(selbsttest_bestanden=choices[0], ohne_gepruefte_laufzeit=choices[1])
     if choices != ('paddleocr', 'tesseract'):
-        raise AssertionError('Automatische OCR-Auswahl weicht von der Einstellung ab.')
+        raise AssertionError('The automatic OCR choice differs from the setting.')
 
 
 def thesauri_step(runner):
@@ -160,9 +160,9 @@ def open_thesaurus_step(runner):
     runner.extra.update(openthesaurus_synonyme=actual, installiert=dictionary.status(),
                         verfuegbar=dictionary.available_status())
     if actual != {'Beleg': False, 'Faktura': False, 'Aufstellung': False}:
-        raise AssertionError(f'OpenThesaurus-Vorschläge oder Anhakungen weichen ab: {actual}')
+        raise AssertionError(f'OpenThesaurus suggestions or their checkmarks differ: {actual}')
     if dictionary.status() != dictionary.available_status() or dictionary.status() != '2026-11-26':
-        raise AssertionError('Beide Wörterbuchdaten müssen den Stand der Quelle anzeigen.')
+        raise AssertionError('Both dictionary data sets must show the date of their source.')
 
 
 def append_results_step(runner, step):
@@ -284,17 +284,18 @@ def append_results_step(runner, step):
                                 qt_anteile=load_report(samples_by_part), paint_je_bild=samples,
                                 paint_ziel_unter_30_ms=all(sample['elapsed_ms'] < 30 for sample in samples) if samples else None)
             if model.rowCount() != 3000 or proxy.visible_hits != 3000 or sum(inserted) != 3002 or max(timings) >= 200 or projections or resets or not spans:
-                raise AssertionError('Trefferzahl, Einfügesignale oder Zeitgrenze beim Nachladen weichen ab.')
+                raise AssertionError('The number of results, the insert signals or the time limit differ when loading'
+                                     ' more.')
             if measurements > step.get('suchleiste_neu_gemessen_hoechstens', float('inf')):
-                raise AssertionError(f'Suchleiste {measurements}-mal neu gemessen.')
+                raise AssertionError(f'The search bar was measured again {measurements} time(s).')
             if any(row['elapsed_ms'] > python_limit for row in python_stalls):
-                raise AssertionError(f'Python-Hänger über {python_limit} ms beim Nachladen.')
+                raise AssertionError(f'Python stall above {python_limit} ms while loading more.')
             if any(row['elapsed_ms'] > qt_limit for row in qt_stalls):
-                raise AssertionError(f'Qt-Hänger über {qt_limit} ms beim Nachladen.')
+                raise AssertionError(f'Qt stall above {qt_limit} ms while loading more.')
             if any(row.get('art') not in ('python', 'qt') and row['elapsed_ms'] >= 200 for row in stalls):
-                raise AssertionError('UI-Hänger ab 200 ms beim Nachladen.')
+                raise AssertionError('UI stall of 200 ms or more while loading more.')
             if facet_limit is not None and (facet_count > facet_limit or panel.extension_counts.get('pdf') != 3000):
-                raise AssertionError('Trefferfilter zu oft aufgebaut oder nach der letzten Seite veraltet.')
+                raise AssertionError('The result filters were built too often or are out of date after the last page.')
             return True
         if offset == 2700:
             start = perf_counter()
@@ -313,7 +314,7 @@ def append_results_step(runner, step):
     try:
         with (measure_action_stalls(min(python_limit, qt_limit), heartbeat_ms=10) as events,
               observe_load() as samples_by_part):
-            _wait(ready, 30, 'Die 3000 synthetischen Treffer wurden nicht vollständig angezeigt.')
+            _wait(ready, 30, 'The 3000 synthetic results were not all displayed.')
     finally:
         runner.result_paint_samples = None
         table.deleteLater()
@@ -380,7 +381,7 @@ def dictionary_programs_step(runner):
     english = fixture.translation_languages['en']
     french = fixture.translation_languages['fr']
     if english.isEnabled() or french.isEnabled() or form.findChildren(Button):
-        raise AssertionError('Ungeladene Sprachpaare müssen gesperrt sein. Ladeaktionen gehören in die Programmtabelle.')
+        raise AssertionError('Language pairs that are not loaded must be locked. Load actions belong in the program table.')
     from .ui.kit import tokens
     grids = (english.parentWidget(), fixture.thesaurus_languages['en'].parentWidget())
     runner.extra['sprachspalten'] = []
@@ -394,9 +395,10 @@ def dictionary_programs_step(runner):
             spacing = columns[1].left() - columns[0].right() - 1
             runner.extra['sprachspalten'].append(dict(feld_px=width, breiten_px=widths, abstand_px=spacing))
             if widths != [LANGUAGE_COLUMN_WIDTH] * 2 or columns[0].left() != 0 or spacing != tokens.SPACE_XL:
-                raise AssertionError('Sprachspalten müssen bei jeder Fensterbreite links und gleich breit bleiben.')
+                raise AssertionError('The language columns must stay on the left and equally wide at every window'
+                                     ' width.')
     if any('(nicht geladen)' in item.text() for item in (english, french)):
-        raise AssertionError('Ungeladene Sprachpaare werden nur ausgegraut.')
+        raise AssertionError('Language pairs that are not loaded are only grayed out.')
 
     def prepare_files():
         for name, word, translation in (('de-en', 'Rechnung', 'invoice'), ('en-de', 'invoice', 'Rechnung')):
@@ -428,14 +430,14 @@ def dictionary_programs_step(runner):
             groups = [key for row, key in enumerate(table.keys)
                       if table.table.item(row, 0).data(GROUP_ROLE)]
             if groups != ['group:programs', 'group:dictionaries']:
-                raise AssertionError(f'Gruppen der Programmtabelle weichen ab: {groups}')
+                raise AssertionError(f'The groups of the program table differ: {groups}')
             for key in ('synology', 'libreoffice', 'dictionary', 'office-dictionaries',
                         *(key for key in table.keys if key.startswith('wikdict:'))):
                 table.table.setCurrentCell(table.keys.index(key), 0)
                 if not table.details.values['state'].text():
-                    raise AssertionError('Für jede Zeilenart wird der Zustand im Detailbereich erwartet.')
+                    raise AssertionError('The details area must show the state for every kind of row.')
                 if key == 'office-dictionaries' and not table.primary_action.isHidden():
-                    raise AssertionError('Die LibreOffice-Wörterbuchzeile hat keine Ladeaktion.')
+                    raise AssertionError('The row of the LibreOffice dictionaries has no load action.')
             runner.extra.update(gruppen=groups, zeilen=[table.table.item(row, 0).text()
                                                         for row in range(table.table.rowCount())])
             settings.tabs.set_page('search')
@@ -448,7 +450,7 @@ def dictionary_programs_step(runner):
             selection_label = next(row.label.text() for form in settings.findChildren(Form)
                                    for row in form.rows if row.field is selection)
             if selection_label != SettingsSearchTexts.tr('Choice'):
-                raise AssertionError('Die Kästchenzeile muss links „Auswahl“ heißen.')
+                raise AssertionError('The checkbox row must be named “Choice” on the left.')
             runner.extra['auswahl_beschriftung'] = selection_label
             settings.reject()
             window.finish_settings(settings, settings.result())
@@ -456,15 +458,15 @@ def dictionary_programs_step(runner):
             office_row = synthetic_table.keys.index('office-dictionaries')
             office_installed = synthetic_table.table.item(office_row, 1).text()
             if office_installed != ComponentTableTexts.tr('%n language(s)', '', 4):
-                raise AssertionError('LibreOffice muss die Zahl der Synonymsprachen anzeigen.')
+                raise AssertionError('LibreOffice must show the number of synonym languages.')
             runner.extra['libreoffice_installiert'] = office_installed
             # Dictionary pairs by their keys; the shown names follow the interface language.
             pairs = [key for key in synthetic_table.keys if key.startswith('wikdict:')]
             if sorted(pairs) != ['wikdict:en', 'wikdict:fr']:
-                raise AssertionError('Englisch und Französisch müssen mit Rechtschreibpaket angeboten werden.')
+                raise AssertionError('English and French must be offered with their spelling package.')
             synthetic_table.table.setCurrentCell(synthetic_table.keys.index('wikdict:en'), 0)
             if synthetic_table.primary_action.text() != ComponentTableTexts.tr('Load') or not synthetic_table.remove.isHidden():
-                raise AssertionError('Für ein fehlendes Paar wird nur Laden angeboten.')
+                raise AssertionError('A missing pair only offers loading.')
             synthetic_table.primary_action.click()
             stage = 'install'
             return False
@@ -473,26 +475,26 @@ def dictionary_programs_step(runner):
                 return False
             if (not english.isEnabled() or not english.isChecked()
                     or fixture._runtime.settings_store.load().disabled_translations):
-                raise AssertionError('Das gerade geladene Sprachpaar muss eingeschaltet sein.')
+                raise AssertionError('The language pair just loaded must be switched on.')
             installed_row = synthetic_table.keys.index('wikdict:en')
             if synthetic_table.table.item(installed_row, 1).text() != date_label('2026-11-02'):
-                raise AssertionError('Als installiert gilt der neueste Quellstand der beiden Richtungen.')
+                raise AssertionError('The latest source date of the two directions counts as installed.')
             if (synthetic_table.primary_action.text() != ComponentTableTexts.tr('Update')
                     or synthetic_table.remove.isHidden()
                     or 'CC BY-SA' not in synthetic_table.details.values['origin'].text()
                     or synthetic_table.details.values['size'].text() in ('', '–')
                     or not synthetic_table.details.values['path'].text().endswith('de-en.sqlite3')):
-                raise AssertionError('Beim geladenen Paar fehlen Details oder Aktionen.')
+                raise AssertionError('Details or actions are missing for the loaded pair.')
             english.setChecked(False)
             from .ui.settings_dictionaries import translation_preference
             if translation_preference(fixture) != ('en',):
-                raise AssertionError('Abwählen muss im Einstellungswert erscheinen.')
+                raise AssertionError('Clearing a choice must show in the settings value.')
             dictionary.spelling = ()
             from threading import Event
             with testlauf_work():
                 dictionary.publish_words(dictionary.read_words(('invoice',), Event()))
             if dictionary.language('invoice') != 'en':
-                raise AssertionError('Ein ausschließlich englisches WikDict-Stichwort muss Englisch ergeben.')
+                raise AssertionError('A WikDict headword that is only English must give English.')
             dictionary.spelling = spelling
 
             def request_date(url):
@@ -508,18 +510,18 @@ def dictionary_programs_step(runner):
             if dictionary.checking_updates:
                 return False
             if dictionary.dictionary_updates != {'dictionary', 'en'} or dictionary.status() != '2026-11-01':
-                raise AssertionError('Die Prüfung soll neuere Quellstände erkennen und keine Daten installieren.')
+                raise AssertionError('The check must detect newer source dates and install no data.')
             for key in ('dictionary', 'wikdict:en'):
                 row = synthetic_table.keys.index(key)
                 if synthetic_table.table.item(row, 3).text() != dictionary_state_text('update'):
-                    raise AssertionError('Die Programmtabelle muss neuere Quellstände anzeigen.')
+                    raise AssertionError('The program table must show newer source dates.')
             statuses = {}
             for key, expected in (('wikdict:en', (date_label('2026-11-02'), date_label('2026-11-26'), dictionary_state_text('update'))),
                                   ('wikdict:fr', ('–', date_label('2026-11-25'), dictionary_state_text('not_loaded')))):
                 row = synthetic_table.keys.index(key)
                 statuses[key] = tuple(synthetic_table.table.item(row, col).text() for col in (1, 2, 3))
                 if statuses[key] != expected:
-                    raise AssertionError(f'Quellstände und Zustand für {key} weichen ab: {statuses[key]}')
+                    raise AssertionError(f'Source dates and state for {key} differ: {statuses[key]}')
             runner.extra['wikdict_quellstaende'] = statuses
             change_pair(fixture, 'en', remove=True)
             stage = 'remove'
@@ -528,7 +530,7 @@ def dictionary_programs_step(runner):
             return False
         if (english.isEnabled() or english.isChecked()
                 or 'en' not in fixture._runtime.settings_store.load().disabled_translations):
-            raise AssertionError('Ein entferntes Sprachpaar muss ausgeschaltet und gesperrt sein.')
+            raise AssertionError('A removed language pair must be switched off and locked.')
         runner.extra.update(wikdict_erkannt='en', updates=['OpenThesaurus', 'Deutsch – Englisch'],
                             laden_aktiviert=True, entfernen_deaktiviert=True)
         fixture.deleteLater()
@@ -575,8 +577,9 @@ def spelling_step(runner):
         deadline = monotonic() + 5
         while not predicate():
             if monotonic() >= deadline:
-                raise AssertionError(f'Rechtschreibprüfung oder Testsuche hat nicht geantwortet: {requests}, '
-                                     f'{window.search_input.text()}, {[word.text_value() for word in marked_words()]}, {window.status.text()}')
+                raise AssertionError(f'The spelling check or the test search did not respond: {requests}, '
+                                     f'{window.search_input.text()}, {[word.text_value() for word in marked_words()]}'
+                                     f', {window.status.text()}')
             wait_ms(10)
 
     if dictionary.background:
@@ -600,7 +603,7 @@ def spelling_step(runner):
         wait(lambda: '(Rechnungen OR Rechungen)' in requests and not flow.search_running())
         words = marked_words()
         if [(word.text_value(), word.kind) for word in words] != [('Rechnungen', 'choice')]:
-            raise AssertionError(f'„Rechungen“ muss als „Rechnungen +1“ ersetzt sein: '
+            raise AssertionError('“Rechungen” must be replaced as “Rechnungen +1”: '
                                  f'{[(word.text_value(), word.kind) for word in words]}')
         text = 'Gesucht wird: Rechnungen +1'
         # Only the correction: uncheck "also search for “Rechungen”"; the field stays "Rechnungen".
@@ -611,7 +614,7 @@ def spelling_step(runner):
         menu.aboutToHide.emit()
         wait(lambda: requests[-1:] == ['Rechnungen'] and not flow.search_running())
         if window.search_input.text() != 'Rechnungen':
-            raise AssertionError(f'Das Feld zeigt das Gemeinte: {window.search_input.text()!r}')
+            raise AssertionError(f'The field shows what was meant: {window.search_input.text()!r}')
         bar.word_terms = ('', ())
         window.search_input.clear()  # new input (otherwise the earlier replacement would stay marked)
         window.search_input.setText('Rechnungen')
@@ -620,7 +623,7 @@ def spelling_step(runner):
         flow.start_search()
         wait(lambda: not flow.search_running())
         if any(word.kind in ('typo', 'choice') for word in marked_words()):
-            raise AssertionError(f'Ein bekanntes Wort darf keine Korrektur erhalten: '
+            raise AssertionError('A known word must not get a correction: '
                                  f'{[(word.text_value(), word.kind) for word in marked_words()]}')
         # Typing opens no list; Enter right after the last letter searches, the correction appears in the line
         # afterwards.
@@ -630,9 +633,9 @@ def spelling_step(runner):
         before = len(requests)
         QTest.keyClicks(window.search_input, 'Rechungen')
         if window.completer.popup().isVisible():
-            raise AssertionError('Beim Tippen darf keine Liste aufgehen.')
+            raise AssertionError('No list may open while typing.')
         if len(requests) != before:
-            raise AssertionError('Beim Tippen darf keine Suche ausgeführt werden.')
+            raise AssertionError('No search may run while typing.')
         QTest.keyClick(window.search_input, Qt.Key.Key_Return)
         wait(lambda: len(requests) > before and not flow.search_running())
         wait(lambda: any(word.text_value() == 'Rechnungen' for word in marked_words()))
@@ -644,14 +647,14 @@ def spelling_step(runner):
         flow.start_search()
         wait(lambda: not flow.search_running())
         if any(word.kind in ('typo', 'choice') for word in marked_words()):
-            raise AssertionError('Mit abgeschalteter Rechtschreibung darf die Zeile keine Korrektur zeigen.')
+            raise AssertionError('With spelling switched off, the line must not show a correction.')
         timings = runner.diagnostic_durations.get('spelling_foreground', {})
         measurements = [elapsed for elapsed, count in timings.items()
                         for _ in range(count - previous_timings.get(elapsed, 0))]
         runner.extra.update(hinweis=text, abgefragte_woerter=requests, bekanntes_wort_ohne_hinweis=True,
                             rechtschreibung_vordergrund_ms=measurements)
         if not measurements or max(measurements) > 50:
-            raise AssertionError('Für die Korrekturanzeige werden Vordergrundzeiten bis 50 ms erwartet.')
+            raise AssertionError('The correction display must take at most 50 ms in the foreground.')
     finally:
         flow.related.clear_spelling()
         runtime.dictionary.spelling_engines = {}
