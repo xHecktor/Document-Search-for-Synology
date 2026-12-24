@@ -190,7 +190,7 @@ class NasQuery:
             if self.photo_rating:
                 details.append(NasQueryTexts.tr('Rating from %1').replace('%1', str(self.photo_rating)))
             if self.photo_favorite:
-                details.append(NasQueryTexts.tr('Favourites only'))
+                details.append(NasQueryTexts.tr('Favorites only'))
             terms = ', '.join(details)
             #: Summary of the photo filters: %1 lists them.
             text = NasQueryTexts.tr('Synology Photos · %1').replace('%1', terms) if terms else 'Synology Photos'
@@ -217,8 +217,8 @@ class NasQuery:
                 SummaryItem(
                     "kind",
                     #: %1 is Files or Folders.
-                    NasQueryTexts.tr("Hit type: %1").replace("%1", NasQueryTexts.tr("Files") if self.kind == "files" else NasQueryTexts.tr("Folders")),
-                    tooltip=NasQueryTexts.tr("Hit type is a separate search parameter and cannot go into an OR group."),
+                    NasQueryTexts.tr("Result type: %1").replace("%1", NasQueryTexts.tr("Files") if self.kind == "files" else NasQueryTexts.tr("Folders")),
+                    tooltip=NasQueryTexts.tr("Result type is a separate search parameter and cannot go into an OR group."),
                 )
             )
         if self.extensions:

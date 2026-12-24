@@ -80,7 +80,7 @@ def windows_volume_policy(source):
         windows_bin_state(source)
     except (OSError,ValueError,ConfigurationError):
         return 0,OcrRecycleTexts.tr("Recycle bin setting cannot be verified; the backup file is kept.")
-    return capacity,'Windows-Papierkorb'
+    return capacity,OcrRecycleTexts.tr("Windows recycle bin")
 
 
 def windows_file_availability(source, capacity, reason):

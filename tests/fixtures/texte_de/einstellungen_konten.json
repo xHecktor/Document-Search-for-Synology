@@ -2558,10 +2558,10 @@
     "tables%047other-credentials.cell[4][5]": "Entfernen"
   },
   "legacy_cleanup": {
-    "call.1.text": "1 alte Laboranmeldungen gefunden. Lokal entfernen? Das Labor verwendet künftig die App-Sitzung. Vertrauenswürdige Geräte zusätzlich in DSM widerrufen.",
+    "call.1.text": "1 alte Laboranmeldung gefunden. Lokal entfernen? Das Labor verwendet künftig die App-Sitzung. Vertrauenswürdige Geräte zusätzlich in DSM widerrufen.",
     "call.1.title": "Veraltete Laboranmeldungen",
-    "status.1": "Die Entscheidung zu alten Laboranmeldungenn konnte nicht gespeichert werden.",
-    "status.2": "1 veraltete Laboranmeldungen entfernt."
+    "status.1": "Die Entscheidung zu alten Laboranmeldungen konnte nicht gespeichert werden.",
+    "status.2": "1 veraltete Laboranmeldung entfernt."
   },
   "storage_access_buttons": {
     "row0.connect": "Verbinden",

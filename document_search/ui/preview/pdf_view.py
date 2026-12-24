@@ -176,7 +176,7 @@ class PdfView(QObject):
     def update_page_indicator(self, *_):
         count=self.document.pageCount()
         page=self.pdf.pageNavigator().currentPage()+1 if count else 0
-        self.page_indicator.setText(PdfViewTexts.tr("of %n", "", count) if count else "")
+        self.page_indicator.setText(PdfViewTexts.tr("of %Ln", "", count) if count else "")
         self.page_input.blockSignals(True)
         self.page_input.setMaximum(max(1,count));self.page_input.setValue(max(1,page))
         self.page_input.blockSignals(False)

@@ -17,11 +17,6 @@ from .i18n_language import LANGUAGES, resolve_language
 
 
 TRANSLATIONS = i18n_language.TRANSLATIONS
-LANGUAGE_SETTING_VISIBLE = i18n_language.LANGUAGE_SETTING_VISIBLE
-
-
-def application_language(preference="auto", *, locale=None):
-    return i18n_language.application_language(preference, locale=locale, visible=LANGUAGE_SETTING_VISIBLE)
 
 
 def key_text(*sequences):
@@ -181,7 +176,10 @@ def in_german(function, *text_classes):
 
         def german(source, disambiguation=None, count=-1, _context=text_class.__name__):
             text = translator.translate(_context, source, disambiguation, count) if translator else ""
-            return (text or source).replace("%n", str(count)) if count >= 0 else (text or source)
+            text = text or source
+            if count < 0:
+                return text
+            return text.replace("%Ln", number_region().toString(count)).replace("%n", str(count))
 
         text_class.tr = staticmethod(german)
     try:

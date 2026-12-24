@@ -10,7 +10,8 @@ from document_search.ui.message_dialog import MessageBox
 from .theme import color
 from .kit import (List,SegmentedGroup,Choice,Splitter,ButtonRow,Button,TextField,Section,Heading,Hint,Link,StatusLine,TableWidget,EmptyState,STATE_ROLE)
 from ..search.interpretation import word_operator
-from ..search.related_terms import valid_word
+from ..search.document_languages import GERMAN, DocumentLanguages
+from ..search.related_terms import OPEN_THESAURUS_LANGUAGE, valid_word
 from ..search.term_groups import moved, source_summary, term_groups, word_languages, flat_order
 
 TERM_ROLE = int(Qt.ItemDataRole.UserRole) + 1
@@ -59,6 +60,14 @@ def language_label(code):
  return label
 
 _LANGUAGE_LABELS={}
+_NO_WORDS={}
+
+
+def open_words(dictionary):
+ """Words of OpenThesaurus; none while German is not a language of the documents."""
+ return dictionary.lookup if DocumentLanguages.of(dictionary).german else _NO_WORDS
+
+
 FILTER_DELAY_MS=150
 # Auftrag 44 Runde 2 (6): die Liste zeigt Zeilen schubweise (``fetchMore``); nach jedem Filterlauf legt die
 # Ansicht nur so viele Zeilen aus statt aller (bei 90.000 Zeilen 180.000 Aufrufe von ``rowCount``).
@@ -99,7 +108,7 @@ def ranked_hits(words,names,needle):
 def word_summary(entry,dictionary,word):
  labels={'added':lambda count:TermsDialogTexts.tr('%n added','',count),'excluded':lambda count:TermsDialogTexts.tr('%n excluded','',count)}
  changes=[labels[key](len(entry[key])) for key in ('added','excluded') if entry[key]]
- return ' · '.join(changes) if changes else ', '.join(dictionary.lookup.get(word,())[:4])
+ return ' · '.join(changes) if changes else ', '.join(open_words(dictionary).get(word,())[:4])
 
 class DictionaryModel(QAbstractListModel):
  def __init__(self,dictionary,store,parent=None, *, deferred=False):
@@ -107,9 +116,10 @@ class DictionaryModel(QAbstractListModel):
   if not deferred:
    dictionary.ensure_loaded()
   self.language=''
-  self.set_index(self.build_index({} if deferred else dictionary.lookup, () if deferred else (*store.own_words,*store.entries),
+  self.set_index(self.build_index({} if deferred else open_words(dictionary), () if deferred else (*store.own_words,*self.edited()),
                                   {} if deferred else word_languages(dictionary)))
   self.rows=self.words;self.shown=min(len(self.rows),ROW_BATCH)
+ def edited(self):return self.store.edited(DocumentLanguages.of(self.dictionary))
  @staticmethod
  def build_index(lookup, edited, foreign=None, known=None):
   """Wortliste: OpenThesaurus (Deutsch), bearbeitete und eigene Wörter, Wörter fremder Sprachen (``foreign``)."""
@@ -143,7 +153,7 @@ class DictionaryModel(QAbstractListModel):
   """Sprachen einer Zeile; eigene Wörter ohne Wörterbuch nach der Spracherkennung, sonst keine."""
   known = self.languages.get(word, ())
   if word in self.german:
-   return ('de', *(code for code in known if code != 'de'))
+   return tuple(dict.fromkeys((OPEN_THESAURUS_LANGUAGE, *known)))
   if known:
    return known
   try:
@@ -152,23 +162,23 @@ class DictionaryModel(QAbstractListModel):
    language = ''
   return (language,) if language else ()
  def language_codes(self):
-  codes = {code for codes in self.languages.values() for code in codes} | ({'de'} if self.german else set())
-  return tuple(sorted(codes, key=lambda code: (code != 'de', language_label(code))))
+  codes = {code for codes in self.languages.values() for code in codes} | ({OPEN_THESAURUS_LANGUAGE} if self.german else set())
+  main=DocumentLanguages.of(self.dictionary).unmarked
+  return tuple(sorted(codes, key=lambda code: (code != main, language_label(code))))
  def refilter(self,text='',mode=0,language=None,*,narrow=False):
   if language is not None:self.language=language
   self.beginResetModel()
   self.filter_rows(text, mode, narrow=narrow)
-  if self.language=='de':
-   german=self.german;foreign=self.languages
-   self.rows=tuple(word for word in self.rows if word in german or 'de' in foreign.get(word,()) or word not in foreign and 'de' in self.word_languages(word))
-  elif self.language:
-   self.rows=tuple(word for word in self.rows if self.language in self.languages.get(word,()) or word not in self.languages and self.language in self.word_languages(word))
+  if self.language:
+   language=self.language;foreign=self.languages
+   known=self.german if language==OPEN_THESAURUS_LANGUAGE else ()
+   self.rows=tuple(word for word in self.rows if word in known or language in foreign.get(word,()) or word not in foreign and language in self.word_languages(word))
   self.shown=min(len(self.rows),ROW_BATCH)
   self.endResetModel()
  def filter_rows(self,text,mode,*,narrow=False):
   """Runde 2 (6): ein Durchlauf über Wort und Begriffe (``haystack``, klein, im Speicher statt SQL je Taste);
   wird der Suchtext nur länger (``narrow``), sucht er in den Treffern des vorigen Laufs weiter."""
-  needle=text.casefold();edited=self.store.entries;own=self.store.own_words
+  needle=text.casefold();edited=self.edited();own=self.store.own_words
   if not needle:
    self._last=None
    self.rows=self.words if mode==0 else tuple(word for word in self.words if mode==1 and word in edited or mode==2 and word in own)
@@ -190,7 +200,7 @@ class DictionaryModel(QAbstractListModel):
   """Wort und Begriffe je Zeile klein in einer Zeichenkette (fehlt sie im Verzeichnis, einmal aus ``lookup``)."""
   if self.haystacks is None:
    from itertools import repeat
-   lookup=self.dictionary.lookup
+   lookup=open_words(self.dictionary)
    related=tuple(map(' '.join,map(lookup.get,self.words,repeat(()))))
    unique=dict.fromkeys(related)
    if len(unique)<=len(related)//4:
@@ -208,11 +218,11 @@ class DictionaryModel(QAbstractListModel):
   cache=self._summaries
   if word not in cache:
    terms=[]
-   wikdict=getattr(self.dictionary,'wikdict',None)
+   wikdict=getattr(self.dictionary,'wikdict',None) if DocumentLanguages.of(self.dictionary).german else None
    for code in self.languages.get(word,()):
-    if code=='de' or wikdict is None:continue
+    if code==GERMAN or wikdict is None:continue
     try:
-     for sense in wikdict.meanings(word,code,'de'):
+     for sense in wikdict.meanings(word,code,GERMAN):
       terms.extend(term for term in sense if term not in terms)
     except Exception:
      continue
@@ -292,7 +302,7 @@ class TermsDialog(QDialog):
   self.no_word=EmptyState(TermsDialogTexts.tr('Choose a search word on the left'),TermsDialogTexts.tr('Its terms then appear on the right, ordered by groups.'));column.addWidget(self.no_word,1)
   self.term_area=QWidget();self.term_area.setVisible(False);terms=QVBoxLayout(self.term_area);terms.setContentsMargins(0,0,0,0);terms.setSpacing(column.spacing());column.addWidget(self.term_area,1);outer=column;column=terms
   self.description=Hint(description());column.addWidget(self.description)
-  self.table=TableWidget(0,3,fill=0,fill_min=240,caps={2:140},align={1:'right'},key='related-groups');self.table.setHorizontalHeaderLabels([TermsDialogTexts.tr('Term'),TermsDialogTexts.tr('Last hits'),TermsDialogTexts.tr('State')]);column.addWidget(self.table,1)
+  self.table=TableWidget(0,3,fill=0,fill_min=240,caps={2:140},align={1:'right'},key='related-groups');self.table.setHorizontalHeaderLabels([TermsDialogTexts.tr('Term'),TermsDialogTexts.tr('Last results'),TermsDialogTexts.tr('State')]);column.addWidget(self.table,1)
   self.table.itemChanged.connect(self.term_changed);self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu);self.table.customContextMenuRequested.connect(self.term_menu)
   add=QHBoxLayout();add.addWidget(Hint(TermsDialogTexts.tr('Add term')));self.new_term=TextField();self.new_term.setPlaceholderText(TermsDialogTexts.tr('e.g. holiday flat'));self.new_term.setFixedWidth(320);add.addWidget(self.new_term);button=Button(TermsDialogTexts.tr('Add'));button.clicked.connect(self.add_term);add.addWidget(button);add.addStretch(1);column.addLayout(add);self.new_term.returnPressed.connect(self.add_term)
   self.term_notice=Hint('');column.addWidget(self.term_notice);column=outer
@@ -313,7 +323,7 @@ class TermsDialog(QDialog):
   self._marking=False
   self.list.selectionModel().currentChanged.connect(lambda current,old:None if self._marking else self.select(current.data(Qt.ItemDataRole.UserRole) or ''))
   self.count_tabs()
-  store.changed.connect(self.refresh);self.filter.setCurrentIndex(1 if store.entries else 0);self.refresh()
+  store.changed.connect(self.refresh);self.filter.setCurrentIndex(1 if self.model.edited() else 0);self.refresh()
  def display_word(self):return self.store.own_words.get(self.current_word,self.store.entry(self.current_word)['word'])
  def language_filter(self):return self.language.currentData() or ''
  def refilter(self,*args,later=False):
@@ -346,9 +356,9 @@ class TermsDialog(QDialog):
   """Quellen der Wörter fremder Sprachen; unabhängig von den eigenen Änderungen."""
   status=getattr(self.dictionary,'wikdict_status',{}) or {}
   return (tuple(sorted(status.items())),tuple(getattr(self.dictionary,'disabled_translations',()) or ()),
-          tuple(getattr(self.dictionary,'disabled_thesauri',()) or ()),id(getattr(self.dictionary,'mythes',())))
+          DocumentLanguages.of(self.dictionary),id(getattr(self.dictionary,'mythes',())))
  def index_signature(self):
-  return (id(self.dictionary.lookup), (*self.store.own_words, *self.store.entries), self.foreign_signature(),
+  return (id(open_words(self.dictionary)), (*self.store.own_words, *self.model.edited()), self.foreign_signature(),
           getattr(self, '_foreign_signature', None))
  def foreign_words(self):
   """Wörter fremder Sprachen, sobald gelesen; im Hintergrund in einem eigenen Auftrag (Befund 4, 09.12.).
@@ -375,8 +385,8 @@ class TermsDialog(QDialog):
   self.count_tabs()
   if self._defer_index and not self._painted:
    return
-  lookup = self.dictionary.lookup
-  edited = (*self.store.own_words, *self.store.entries)
+  lookup = open_words(self.dictionary)
+  edited = (*self.store.own_words, *self.model.edited())
   foreign = self.foreign_words()
   signature = self.index_signature()
   if signature != getattr(self, '_index_signature', None):
@@ -424,7 +434,7 @@ class TermsDialog(QDialog):
  def count_tabs(self):
   """Reiter immer mit Zahl, auch bevor die Wortliste geladen ist (Auftrag 44 S, Punkt 3)."""
   #: Filter tab with the number of edited words.
-  self.filter.setItemText(1,TermsDialogTexts.tr('Edited (%1)').replace('%1',str(len(self.store.entries))))
+  self.filter.setItemText(1,TermsDialogTexts.tr('Edited (%1)').replace('%1',str(len(self.model.edited()))))
   #: Filter tab with the number of own words.
   self.filter.setItemText(2,TermsDialogTexts.tr('Own (%1)').replace('%1',str(len(self.store.own_words))))
  def fill_languages(self):
@@ -558,7 +568,7 @@ class TermsDialog(QDialog):
  def add_word(self):
   word=self.new_word.text().strip();key=word.casefold()
   if not valid_word(word):self.word_notice.setText(TermsDialogTexts.tr('Please enter a single search word.'));return
-  if key not in self.dictionary.lookup and key not in self.model.languages and key not in self.store.own_words and key not in self.store.entries:self.store.add_word(word)
+  if key not in open_words(self.dictionary) and key not in self.model.languages and key not in self.store.own_words and key not in self.store.entries:self.store.add_word(word)
   else:self.word_notice.setText(TermsDialogTexts.tr('Search word already exists; selected.'))
   self.show_all();self.refilter()
   self._pending_selection=''

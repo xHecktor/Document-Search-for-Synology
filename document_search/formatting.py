@@ -68,6 +68,8 @@ def number(value, decimals=0, *, grouping=True, trim=False, locale=None):
 def exact_size(value):
     if value is None:
         return FormattingTexts.tr("Size unknown")
+    if value == 1:
+        return FormattingTexts.tr("1 byte")
     return FormattingTexts.tr("%1 bytes").replace("%1", number(value))
 
 

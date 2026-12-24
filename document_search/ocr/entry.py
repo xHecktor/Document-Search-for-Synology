@@ -29,7 +29,7 @@ def confirmation(results,config,*,engine,language,mode,mode_label,replace_source
     actual=[r for r in results if not (mode in {'auto','missing','mixed'} and r.status=='text' and not (r.scant_scan or r.form_pages))]
     fully_skipped=len(results)-len(actual)
     #: %1 lists file names.
-    names=OcrEntryTexts.tr("%n PDF(s): %1","",len(results)).replace('%1',', '.join(Path(r.path).name for r in results[:8])+(' …' if len(results)>8 else ''))
+    names=OcrEntryTexts.tr("%Ln PDF(s): %1","",len(results)).replace('%1',', '.join(Path(r.path).name for r in results[:8])+(' …' if len(results)>8 else ''))
     lines=[names,OcrEntryTexts.tr("Engine: %1").replace('%1',engine),
            OcrEntryTexts.tr("Languages: %1").replace('%1',OcrEntryTexts.tr("Set by the Hot Folder task") if config.ocr_engine=='abbyy' else language),
            OcrEntryTexts.tr("Text layer: %1").replace('%1',mode_label),
@@ -44,7 +44,9 @@ def confirmation(results,config,*,engine,language,mode,mode_label,replace_source
     if smb:notes.append(OcrEntryTexts.tr("On network shares, the recycle bin needs a #recycle folder in the share."))
     if config.ocr_engine=='abbyy':
         pages=sum(r.pages for r in actual)
-        #: %1 is the number of pages left in the reserve.
-        notes.append(OcrEntryTexts.tr("%n ABBYY page(s), remaining reserve: %1 pages. Runs outside the app are not counted.","",pages).replace('%1',str(max(0,config.abbyy_page_reserve-used_pages-pages))))
-    if skipped+fully_skipped:notes.append(OcrEntryTexts.tr("%n file(s) are skipped.","",skipped+fully_skipped))
+        remaining=OcrEntryTexts.tr("%Ln page(s)","",max(0,config.abbyy_page_reserve-used_pages-pages))
+        #: %1 is a text such as "3 ABBYY pages", %2 a text such as "200 pages".
+        notes.append(OcrEntryTexts.tr("%1, remaining reserve: %2. Runs outside the app are not counted.")
+                     .replace('%2',remaining).replace('%1',OcrEntryTexts.tr("%Ln ABBYY page(s)","",pages)))
+    if skipped+fully_skipped:notes.append(OcrEntryTexts.tr("%Ln file(s) are skipped.","",skipped+fully_skipped))
     return '\n'.join(lines)+('\n\n'+'\n'.join(notes) if notes else '')+'\n\n'+OcrEntryTexts.tr("The NAS index updates later.")

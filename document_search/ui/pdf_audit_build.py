@@ -408,7 +408,7 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.cancel = Button(AuditBuildTexts.tr("Cancel job"))
     yield
-    set_enabled(self.cancel, False, AuditBuildTexts.tr("No job that can be cancelled is running."))
+    set_enabled(self.cancel, False, AuditBuildTexts.tr("No job that can be canceled is running."))
     yield
     self.cancel.clicked.connect(self.pause)
     yield

@@ -52,6 +52,8 @@ def keepalive_text(manager):
         stamp = datetime_text(datetime.fromtimestamp(state[1]))
         #: %1 is the date and time DSM ended the session.
         return SettingsStructureTexts.tr("Switched off: DSM ended the session despite requests (%1). New attempt after the next DSM update.").replace('%1', stamp)
+    if state[1] == 60:
+        return SettingsStructureTexts.tr("Active · request every minute while the app was used in the last 30 minutes")
     minutes = number(state[1] / 60, 1, trim=True)
     #: %1 is the interval in minutes, possibly with one decimal.
     return SettingsStructureTexts.tr("Active · request every %1 minutes while the app was used in the last 30 minutes").replace('%1', minutes)

@@ -50,14 +50,23 @@ class DaysValue(QWidget):
         self.editor = NumberField()
         self.editor.setRange(1, 36500)
         self.editor.setValue(int(days) if str(days).isdigit() else 30)
-        #: Unit after the number of days, with its leading space.
-        self.editor.setSuffix(ConditionRowTexts.tr(" days"))
+        self.show_unit()
         self.editor.setAccessibleName(ConditionRowTexts.tr("Number of days up to today"))
         layout.addWidget(self.editor)
         self.unit = None
         self.value_stack = None
         self.was_edited = False
+        self.editor.valueChanged.connect(self.show_unit)
         self.editor.valueChanged.connect(self.mark_edited)
+
+    def show_unit(self, *args):
+        #: Unit after the number 1, with its leading space.
+        one = ConditionRowTexts.tr(" day")
+        #: Unit after the number of days, with its leading space.
+        many = ConditionRowTexts.tr(" days")
+        suffix = one if self.editor.value() == 1 else many
+        if self.editor.suffix() != suffix:
+            self.editor.setSuffix(suffix)
 
     def mark_edited(self, *args):
         self.was_edited = True
@@ -193,7 +202,8 @@ class ConditionRow(Frame):
         self.and_label = QLabel(ConditionRowTexts.tr("and", "range"))
         self.remove = remove_button(ConditionRowTexts.tr("Remove condition"))
         self.removable = removable
-        self.remove.setVisible(removable)
+        if not removable:
+            self.remove.hide()
         self.remove.clicked.connect(lambda: self.remove_requested.emit(self))
         self.row.addWidget(self.field, 3)
         self.row.addWidget(self.operator, 2)

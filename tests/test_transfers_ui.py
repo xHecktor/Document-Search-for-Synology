@@ -186,7 +186,7 @@ class TransferUiTests(unittest.TestCase):
             w.transfers.dialog.close()
             w.transfers.show()
             table = w.transfers.table
-            self.assertEqual(table.item(0, 3).text(), 'Erneut')
+            self.assertEqual(table.item(0, 3).text(), 'Retry')
             self.assertTrue(w.transfers.summary_banner.isVisible())
             w.transfers.action_delegate.triggered.emit(table.model().index(0, 3))
             self.wait(lambda: not w.transfers.busy)

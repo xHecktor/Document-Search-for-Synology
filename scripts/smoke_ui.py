@@ -46,8 +46,8 @@ def main():
         assert "End of results observed" in window.total.text()
         assert window.native_counts is None  # DemoService has no Indicate endpoint.
         assert "unknown" in window.total.text()
-        assert "32 files" in window.total.text()
-        assert "0 folders" in window.total.text()
+        assert "32 file(s)" in window.total.text()
+        assert "0 folder(s)" in window.total.text()
         assert "Technical Search.total: 32" in window.result_status.extra
         window.table.verticalScrollBar().setValue(window.table.verticalScrollBar().maximum())
         assert not window.jobs

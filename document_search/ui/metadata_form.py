@@ -1,4 +1,6 @@
 """Directly selectable metadata in a responsive kit Form, with full paths."""
+import re
+
 from PySide6.QtCore import QObject, Qt,QSettings,QTimer,QEvent
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QMenu,QApplication
 from .layout_store import legacy_layout
@@ -44,8 +46,45 @@ def metadata_label(key):
         'Aufgenommen': MetadataTexts.tr("Taken"),
         'Breite': MetadataTexts.tr("Width"),
         'Höhe': MetadataTexts.tr("Height"),
+        'Photos-Treffergrund': MetadataTexts.tr("Match reason in Photos"),
+        'Besitzer': MetadataTexts.tr("Owner"),
+        'Beschreibung': MetadataTexts.tr("Description"),
+        'Bewertung': MetadataTexts.tr("Rating"),
+        'Kamera': MetadataTexts.tr("Camera"),
+        'Kameramodell': MetadataTexts.tr("Camera model"),
+        'Objektiv': MetadataTexts.tr("Lens"),
+        'Brennweite': MetadataTexts.tr("Focal length"),
+        'Belichtungszeit': MetadataTexts.tr("Exposure time"),
+        'Blende': MetadataTexts.tr("Aperture"),
+        'Ort': MetadataTexts.tr("Place"),
+        'Ort vermutet': MetadataTexts.tr("Place estimated"),
+        'Personen': MetadataTexts.tr("People"),
+        'In Alben': MetadataTexts.tr("In albums"),
+        'Favorit': MetadataTexts.tr("Favorite"),
+        'Aufgenommen (aus Name)': MetadataTexts.tr("Taken (from filename)"),
+        'Jahr': MetadataTexts.tr("Year"),
+        'Dauer (Sekunden)': MetadataTexts.tr("Duration (seconds)"),
+        'Komponist': MetadataTexts.tr("Composer"),
+        'Audio-Abtastrate': MetadataTexts.tr("Audio sample rate"),
+        'Audiobitrate': MetadataTexts.tr("Audio bitrate"),
+        'Videobitrate': MetadataTexts.tr("Video bitrate"),
     }
     return labels.get(key, key)
+
+
+def metadata_value(key, value):
+    """Display text of a value; the Photos search records its match reasons with German prefixes."""
+    if key != 'Photos-Treffergrund':
+        return value
+    kinds = {
+        'Tag': MetadataTexts.tr("Tag: %1"),
+        'Person': MetadataTexts.tr("Person: %1"),
+        'Thema': MetadataTexts.tr("Topic: %1"),
+        'Album': MetadataTexts.tr("Album: %1"),
+        'Ort': MetadataTexts.tr("Place: %1"),
+    }
+    return re.sub(r'(^|, )(Tag|Person|Thema|Album|Ort): ',
+                  lambda match: match[1] + kinds[match[2]].replace('%1', ''), value)
 
 class MetadataItem:
     """Small value adapter retained for metadata producers; no table/editor involved."""

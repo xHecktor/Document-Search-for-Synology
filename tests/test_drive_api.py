@@ -55,10 +55,10 @@ class DriveApiTests(unittest.TestCase):
         drive = api([dict(items=[item(1)])])
         self.assertFalse(drive.search_pages(dict(limit=1), max_hits=1).complete)
         drive = api([dict(items=[item(1)]), dict(items=[item(1)])])
-        self.assertIn("wiederholt", drive.search_pages(dict(limit=1)).reason)
+        self.assertIn("repeats", drive.search_pages(dict(limit=1)).reason)
         drive = api([])
         drive.cancelled.set()
-        self.assertEqual(drive.search_pages({}).reason, "abgebrochen")
+        self.assertEqual(drive.search_pages({}).reason, "canceled")
 
     def test_hit_identity_owner_labels_and_folder_size(self):
         value = item("unique", owner=dict(name="Beispielnutzer"), labels=["7"], modified_time=100)

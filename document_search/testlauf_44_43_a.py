@@ -412,8 +412,7 @@ def run_restart_probe(window, preference, resumed):
             write_report(folder, "sprache-vorher.json", snapshot(window))
             window.started_language_preference = "de" if preference != "de" else "en"
             window.language_restart_probe = preference
-            window.settingsFlow.cached_dialog = SettingsDialog(window.config, window, defer_build=True,
-                                                                 language_preview=True)
+            window.settingsFlow.cached_dialog = SettingsDialog(window.config, window, defer_build=True)
             dialog = window.prepare_settings("general")
             dialog.finished.connect(lambda result: window.finish_settings(dialog, result))
             dialog.show()

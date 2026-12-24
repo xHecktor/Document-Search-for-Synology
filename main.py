@@ -289,7 +289,7 @@ def main():
     from document_search.ui.photo_map_web import initialize_webview
     initialize_webview()
     app = application(sys.argv[:1])
-    from document_search.i18n import application_language, install_translations, resolve_language
+    from document_search.i18n import install_translations, resolve_language
     from document_search.ui.theme import apply_application_style
 
     apply_application_style(app)
@@ -298,7 +298,7 @@ def main():
     app.setApplicationVersion(__version__)
     app.setWindowIcon(QIcon(str(Path(__file__).resolve().parent / "Images/app.png")))
     if args.self_test:
-        install_translations(app, application_language())
+        install_translations(app, resolve_language())
         from document_search.self_test import run
 
         return run(
@@ -332,7 +332,7 @@ def main():
         try:
             migrate(store.path)
         except (SearchError, OSError, ValueError, sqlite3.Error):
-            install_translations(app, application_language())
+            install_translations(app, resolve_language())
             closed = START.vor_dialog()
             if args.startmessung:
                 startmessung_ausgeben(dialog='Altdaten übernehmen', dialog_um=perf_counter(), startbild_zu=closed)
@@ -345,7 +345,7 @@ def main():
     except SearchError as exc:
         config, error = Config(), exc
     diagnostics.configure(store.path.parent / "logs", config.diagnostic_logging)
-    language = resolve_language(config.ui_language) if args.sprachneustart_probe else application_language(config.ui_language)
+    language = resolve_language(config.ui_language)
     install_translations(app, language)
     watchdog = getattr(app, 'ui_watchdog', None)
     # Runde nach 0461 (c): keine native Stapelausgabe mehr (faulthandler beendete das Programm);

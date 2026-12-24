@@ -102,10 +102,12 @@ class StartupErrorTranslationTests(unittest.TestCase):
         import main
         from PySide6.QtWidgets import QApplication
 
+        from document_search import i18n
         from document_search.i18n import install_translations, interface_language
 
         settings = self.folder / "settings.json"
         settings.write_text("{", encoding="utf-8")
+        self.enterContext(patch.object(i18n, "resolve_language", return_value="de"))
         (self.folder / "migration-0360.json").write_text("{}", encoding="utf-8")
         app = QApplication.instance() or QApplication([])
         self.addCleanup(install_translations, app, interface_language())

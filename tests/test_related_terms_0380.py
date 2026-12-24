@@ -127,7 +127,7 @@ class RelatedAcceptanceTests(unittest.TestCase):
    self.app.processEvents()
    search.assert_not_called();self.assertEqual(kinds,[])
   self.assertFalse(any(getattr(job,'kind','')=='related_probe' for job in w.jobs.values()))
-  self.assertEqual(w.search_bar.few_text.text(),'Only 1 results ·')
+  self.assertEqual(w.search_bar.few_text.text(),'Only 1 result(s) ·')
   self.assertEqual(w.few_notice.text_value(),'Enable related terms')
   self.assertFalse(w.few_notice.isHidden())
   self.assertFalse(hasattr(flow.search_progress,'related_probe'))

@@ -6,8 +6,17 @@
 
 With **Automatic** selected, the interface follows the Windows display language.
 Under **Tools → Settings … → General → Language**, choose **English** or
-**Deutsch**. The change takes effect after you restart the app. Dates, numbers
-and file sizes use the Windows regional format independently of this setting.
+**Deutsch**. When you save, the app restarts by itself and restores your search.
+Dates, numbers and file sizes use the Windows regional format independently of
+this setting.
+
+Choose the languages of your documents separately under
+**Settings … → Search → Languages of your documents**. Spell checking, spellings
+and similar terms follow this choice; the interface and text recognition (OCR) do
+not. At least one language stays selected. Translations are available only if
+German is selected. On first start, the app selects the Windows display language,
+plus English if that language is German. Changes apply once you save, without a
+restart.
 
 ## Requirements
 

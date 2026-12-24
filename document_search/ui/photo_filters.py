@@ -86,7 +86,7 @@ def add_local_photos_section(panel, layout, settings=None):
         path = 'result_filters/photos/root/expanded'
         section.set_expanded(settings.value(path, False, type=bool))
         section.toggled.connect(lambda expanded: settings.setValue(path, expanded))
-    checkbox = CheckBox(PhotoFilterTexts.tr("Only hits from Synology Photos"))
+    checkbox = CheckBox(PhotoFilterTexts.tr("Only results from Synology Photos"))
     checkbox.toggled.connect(panel.notify)
     section.add(checkbox)
     panel.photo_facets = {}

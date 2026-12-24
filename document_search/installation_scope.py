@@ -1,4 +1,5 @@
 """Installer scope is app metadata; working data always belongs to the current user."""
+from PySide6.QtCore import QObject
 from document_search import console_process
 
 import json
@@ -36,22 +37,25 @@ def tool_scope(path='',rows=()):
     return ''
 
 
+class InstallationScopeTexts(QObject):
+    pass
+
+
 def scope_arguments(scope):
     return ('--scope',scope) if scope in {'user','machine'} else ()
 
 
 def scope_text(scope):
-    return {'user':'Nur für diesen Benutzer','machine':'Für alle Benutzer, Administratorrechte können erforderlich sein'}.get(scope,'Nicht eindeutig zugeordnet; keine zusätzliche Installation')
+    return {'user':InstallationScopeTexts.tr("For this user only"),'machine':InstallationScopeTexts.tr("For all users, administrator rights may be required")}.get(scope,InstallationScopeTexts.tr("Not clearly assigned; no additional installation"))
 
 
 def app_description():
-    if not getattr(sys,'frozen',False):return 'Git / Quellcode, je Benutzer'
+    if not getattr(sys,'frozen',False):return InstallationScopeTexts.tr("Git / source code, per user")
     return 'Installer · '+scope_text(application_scope())
 
 
 def update_notice():
-    return ('Diese Installation gilt für alle Benutzer. Das Update benötigt Administratorrechte '
-            'und kann eine Windows-UAC-Abfrage auslösen. ' if application_scope()=='machine' else '')
+    return (InstallationScopeTexts.tr("This installation applies to all users. The update needs administrator rights and may trigger a Windows UAC prompt. ") if application_scope()=='machine' else '')
 
 
 def launch_update(path):

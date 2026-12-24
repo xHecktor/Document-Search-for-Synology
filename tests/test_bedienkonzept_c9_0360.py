@@ -88,8 +88,10 @@ class CredentialPanelTests(unittest.TestCase):
         backend.enumerate.return_value=(item,)
         with patch.object(CredentialPanel, 'reload'):
             dialog = SettingsDialog(w.config, w)
+            dialog.tabs.set_page('connection')
+            panel=dialog.credentials
         self.addCleanup(dialog.close)
-        panel=dialog.credentials;panel.factory=lambda:backend;dialog.show()
+        panel.factory=lambda:backend;dialog.show()
         self.wait(lambda:panel.loaded and panel.active is None)
         self.assertEqual(panel.states['device'].text(),'yes')
         with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.No):panel.remove(False,'device')

@@ -68,7 +68,7 @@ class Filters:
             "files",
             "directories",
         }:
-            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid hit type."))
+            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid result type."))
         for key in (
             "extensions",
             "share_prefix",
@@ -114,7 +114,7 @@ class Filters:
         if result.syntax not in {"simple", "boolean"}:
             raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid search syntax."))
         if result.match_source not in {"all", "name", "content", "both", "unknown"}:
-            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid hit source."))
+            raise ConfigurationError(lambda: FiltersErrorTexts.tr("Invalid result source."))
         if (
             not isinstance(result.extra_criteria, (tuple, list))
             or len(result.extra_criteria) > 64

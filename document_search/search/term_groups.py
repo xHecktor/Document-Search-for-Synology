@@ -93,15 +93,17 @@ def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', ext
     """Gruppen zu ``word`` in fester Folge; jeder Begriff steht nur in der ersten Gruppe, in der er vorkommt.
 
     ``extra_own``: weitere eigene Begriffe (Vorgaben ohne Begriffsspeicher)."""
+    from .document_languages import DocumentLanguages
     from .related_terms import word_forms
 
     if dictionary is not None and data is None:
         data = dictionary.word_data(word)
-    language = (getattr(data, 'language', '') or 'de') if data is not None else 'de'
+    languages = DocumentLanguages.of(dictionary)
+    language = getattr(data, 'language', '') or languages.unmarked
 
     def frequency(term, code):
         try:
-            return dictionary.frequency(term, code or 'de') if hasattr(dictionary, 'frequency') else 0
+            return dictionary.frequency(term, code or languages.unmarked) if hasattr(dictionary, 'frequency') else 0
         except Exception:
             return 0
 
@@ -129,9 +131,11 @@ def term_groups(word, dictionary=None, store=None, *, data=None, mode='all', ext
     own.extend(term for term in extra_own if term.casefold() not in {value.casefold() for value in own})
     # Mitgelieferte Vorgaben (``DEFAULT_ADDITIONS``), die niemand selbst hinzugefügt hat, sind Vorschläge wie bis
     # 0.44.0 (hinter den Bedeutungen, nicht vorab angehakt), keine eigenen Begriffe.
-    from .expansion import DEFAULT_ADDITIONS
+    # Ohne Deutsch entfallen sie (``without_builtin``).
+    from .expansion import builtin_additions, without_builtin
     manual = {term.casefold() for term in (store.entry(word).get('manual_added', ()) if store is not None else ())}
-    automatic = {term.casefold() for term in DEFAULT_ADDITIONS.get(word.casefold(), ())} - manual
+    own = without_builtin(word, own, {*manual, *(term.casefold() for term in extra_own)}, languages)
+    automatic = {term.casefold() for term in builtin_additions(word, languages)} - manual
     suggestions = [term for term in own if term.casefold() in automatic]
     own = [term for term in own if term.casefold() not in automatic]
     groups = [TermGroup('own', '', fresh(own, _own))]
@@ -214,9 +218,12 @@ def moved(groups, term, delta=None, *, top=False):
 
 
 def translation_pairs(dictionary):
-    """Eingeschaltete WikDict-Paare (Fremdsprache), wie ``Thesaurus.read_translation_senses`` sie liest."""
+    """Eingeschaltete WikDict-Paare (Fremdsprache), wie ``Thesaurus.read_translation_senses`` sie liest;
+    ohne Deutsch keine."""
+    from .document_languages import DocumentLanguages
+
     wikdict = getattr(dictionary, 'wikdict', None)
-    if wikdict is None:
+    if wikdict is None or not DocumentLanguages.of(dictionary).german:
         return ()
     status = getattr(dictionary, 'wikdict_status', {}) or {}
     offered = tuple(status)
@@ -238,13 +245,13 @@ def word_languages(dictionary):
 
     Deutsch liefert OpenThesaurus (``lookup``); dazu die Kopfwörter der LibreOffice-Thesauri gewählter
     Sprachen und die fremdsprachigen Wörter jedes eingeschalteten WikDict-Paares. Läuft im Hintergrund."""
-    from .spelling_correction import language_selected
+    from .document_languages import DocumentLanguages
 
     result = {}
-    disabled = getattr(dictionary, 'disabled_thesauri', ())
+    languages = DocumentLanguages.of(dictionary)
     for item in getattr(dictionary, 'mythes', ()) or ():
         code = item.language.split('-')[0]
-        if not language_selected(item.language, disabled):
+        if not languages.selected(item.language):
             continue
         try:
             words = item.entries[1]
@@ -261,11 +268,12 @@ def word_languages(dictionary):
 
 def source_summary(dictionary):
     """Zeile „Quellen: …“ unter dem Fenster (Entwurf 0510b, Legende 4)."""
-    from .spelling_correction import language_selected
+    from .document_languages import DocumentLanguages
 
     parts = []
+    languages = DocumentLanguages.of(dictionary)
     try:
-        if dictionary.installed():
+        if languages.german and dictionary.installed():
             from .related_terms import date_label
 
             status = dictionary.status()
@@ -273,9 +281,8 @@ def source_summary(dictionary):
             parts.append(TermGroupTexts.tr('OpenThesaurus, %1').replace('%1', date_label(status)) if status and status != '–' else 'OpenThesaurus')
     except Exception:
         pass
-    disabled = getattr(dictionary, 'disabled_thesauri', ())
-    office = sorted({item.language.split('-')[0] for item in getattr(dictionary, 'mythes', ()) or ()
-                     if language_selected(item.language, disabled)}, key=_language_name)
+    office = sorted({item.language.split('-')[0] for item in languages.select(getattr(dictionary, 'mythes', ()) or ())},
+                    key=_language_name)
     if office:
         #: Source of similar terms: %1 lists the languages of the LibreOffice thesauri.
         parts.append(TermGroupTexts.tr('LibreOffice: %1').replace('%1', ', '.join(_language_name(code) for code in office)))

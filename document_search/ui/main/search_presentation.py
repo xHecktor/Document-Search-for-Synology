@@ -19,6 +19,12 @@ class SearchPresentationTexts(QObject):
     pass
 
 
+def of_results(count):
+    """All results after "of": German needs the dative ("von 5 Treffern")."""
+    #: Used in "Result filters apply to 3 of 5 results." and "3 of 5 results are sorted."
+    return SearchPresentationTexts.tr("%Ln result(s)", "after of", count)
+
+
 RELEVANCE_COLUMN = 5  # Spalte „Relevanz“ (``sort_menu.py``)
 
 
@@ -178,7 +184,7 @@ class SearchPresentation:
         header=getattr(self.controls.results_heading,'pane_header',None)
         if header:
             detail = (SearchPresentationTexts.tr("not searched") if self.controls.search_bar.syntax_blocked is True
-                      else SearchPresentationTexts.tr("%n result(s)", "", self.controls.model.logical_count))
+                      else SearchPresentationTexts.tr("%Ln result(s)", "", self.controls.model.logical_count))
             header.set_detail(detail)
         header=getattr(self.controls.filters,'pane_header',None)
         if header:
@@ -197,8 +203,8 @@ class SearchPresentation:
         selection=self.controls.proxy.filters.availability
         if selection=='all':return SearchPresentationTexts.tr("Applies to loaded results.")
         hidden=max(0,self.controls.model.logical_count-self.controls.proxy.visible_hits)
-        return (SearchPresentationTexts.tr("Availability: %1. %2 loaded entries hidden by active result filters.")
-                .replace("%2", number(hidden)).replace("%1", availability_text(selection)))
+        return (SearchPresentationTexts.tr("Availability: %1. %Ln loaded entries hidden by active result filters.", "", hidden)
+                .replace("%1", availability_text(selection)))
 
     # Abnahme L, Punkt 2, 3, 6, 7 und 9 (Entwurf laden-speicher-0530 A, B, D) ---------------------------
     def end_text(self):
@@ -208,7 +214,7 @@ class SearchPresentation:
         if progress.memory_full:
             return SearchPresentationTexts.tr("incomplete: memory limit reached, narrow the search")
         if progress.nas_end is not None:
-            return SearchPresentationTexts.tr("incomplete: the NAS returns no more results after %1, narrow the search").replace("%1", number(progress.nas_end))
+            return SearchPresentationTexts.tr("incomplete: the NAS returns no more results after %Ln, narrow the search", "", progress.nas_end)
         drive = optional(self.services, 'drive', None)
         return drive.end_message if drive else ""
 
@@ -333,10 +339,12 @@ class SearchPresentation:
         scope = None
         if active_filters and overall>presentation.loaded:
             scope = ('filtered', presentation.loaded, overall)
-            notice = SearchPresentationTexts.tr("Result filters apply to %1 of %2 results.").replace("%2", number(overall)).replace("%1", number(presentation.loaded))
+            #: %2 is a text such as "5 results".
+            notice = SearchPresentationTexts.tr("Result filters apply to %1 of %2.").replace("%2", of_results(overall)).replace("%1", number(presentation.loaded))
         elif sorted_partial and overall>presentation.loaded:
             scope = ('sorted', presentation.loaded, overall)
-            notice = SearchPresentationTexts.tr("%1 of %2 results are sorted.").replace("%2", number(overall)).replace("%1", number(presentation.loaded))
+            #: %1 is a text such as "5 results".
+            notice = SearchPresentationTexts.tr("%Ln of %1 are sorted.", "", presentation.loaded).replace("%1", of_results(overall))
         self.controls.filter_scope_notice.setProperty("scopeState", scope)
         if notice:
             from ..theme import rich_text
@@ -382,7 +390,9 @@ class SearchPresentation:
             tip = SearchPresentationTexts.tr("Loading in progress. See Details for counts by source.")
         else:
             maximum = max(1, presentation.native_file if percentage else files)
-            text = SearchPresentationTexts.tr("%v / %m files (%p%)") if active else SearchPresentationTexts.tr("%v files loaded")
+            #: %v is the progress so far; the progress bar fills it in, like %p.
+            text = (SearchPresentationTexts.tr("%v / %n file(s) (%p%)", "", maximum) if active
+                    else SearchPresentationTexts.tr("%n file(s) loaded", "", original_files))
             tip = SearchPresentationTexts.tr("Universal Search: cached files from the original search, excluding folders and Drive.")
         if progress.format() != text:
             progress.setFormat(text)
@@ -424,7 +434,7 @@ class SearchPresentation:
                 self.controls.result_status.extra+=SearchPresentationTexts.tr("\nEnd of results observed from an empty page; native result count is evaluated independently.")
         hidden=presentation.related_hidden
         if hidden:
-            self.controls.status.setText(SearchPresentationTexts.tr("%1 results, including %2 hidden by Related terms").replace("%2", number(hidden)).replace("%1", number(self.controls.model.logical_count)))
+            self.controls.status.setText(SearchPresentationTexts.tr("%Ln result(s), including %1 hidden by Related terms", "", self.controls.model.logical_count).replace("%1", number(hidden)))
         self.controls.result_status.extra+=self.related.status_details(presentation.universal_applicable)
         self.controls.empty_notice.setVisible(bool(self.controls.empty_notice.text()))
         self.controls.connection_notice.present(

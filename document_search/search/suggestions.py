@@ -272,7 +272,7 @@ def history_filter_description(values):
     """Local, user-facing description; never a log/report serialization."""
     from .result_filters import ResultFilters
     labels=dict(
-        kind=lambda:SuggestionTexts.tr('Hit type'),
+        kind=lambda:SuggestionTexts.tr('Result type'),
         extensions=lambda:SuggestionTexts.tr('File extensions'),
         share_prefix=lambda:SuggestionTexts.tr('Path start'),
         name_all=lambda:SuggestionTexts.tr('Name contains all'),
@@ -282,7 +282,7 @@ def history_filter_description(values):
         max_kb=lambda:SuggestionTexts.tr('Maximum size in KiB'),
         date_from=lambda:SuggestionTexts.tr('Modified from'),
         date_to=lambda:SuggestionTexts.tr('Modified until'),
-        match_source=lambda:SuggestionTexts.tr('Hit source'),
+        match_source=lambda:SuggestionTexts.tr('Result source'),
         categories=lambda:SuggestionTexts.tr('File categories'),
         availability=lambda:SuggestionTexts.tr('Availability'),
         share=lambda:SuggestionTexts.tr('Location'),
@@ -291,7 +291,7 @@ def history_filter_description(values):
         text=lambda:SuggestionTexts.tr('Search in results'),
         shares=lambda:SuggestionTexts.tr('Locations'),
         folders=lambda:SuggestionTexts.tr('Folders'),
-        original_only=lambda:SuggestionTexts.tr('Original hits only'),
+        original_only=lambda:SuggestionTexts.tr('Original results only'),
         exclude_recycle=lambda:SuggestionTexts.tr('Show recycle bin'),
     )
     values=ResultFilters.from_dict(values).to_dict()

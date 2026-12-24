@@ -91,6 +91,8 @@ class SettingsCorrectionsTests(unittest.TestCase):
         dialog.resize(1180, 900)
         dialog.show()
         self.app.processEvents()
+        dialog.tabs.set_page('connection')
+        self.app.processEvents()
         table = dialog.nas_devices.table
         self.assertEqual(table.rowCount(), 1)
         self.assertEqual(table.viewport().height(), table.rowHeight(0))

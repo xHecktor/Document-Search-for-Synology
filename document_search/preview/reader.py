@@ -64,20 +64,20 @@ def text_prefix_preview(data, total, path):
         sample = data[:TEXT_PROBE_BYTES]
         encoding = text_encoding(sample, truncated=total > len(sample))
     if encoding is None:
-        return Preview('message', 'Keine Vorschau für diesen Dateityp')
+        return Preview('message', ReaderTexts.tr("No preview for this file type"))
     try:
         text = codecs.getincrementaldecoder(encoding)().decode(data, final=not truncated)
     except UnicodeDecodeError:
         if encoding != 'utf-8-sig':
-            return Preview('message', 'Keine Vorschau für diesen Dateityp')
+            return Preview('message', ReaderTexts.tr("No preview for this file type"))
         try:
             text = data.decode('cp1252')
         except UnicodeDecodeError:
-            return Preview('message', 'Keine Vorschau für diesen Dateityp')
+            return Preview('message', ReaderTexts.tr("No preview for this file type"))
     if '\0' in text:
         if extension in TEXT_TYPES:
             raise ConfigurationError(lambda: ReaderTexts.tr("The file contains binary data and cannot be shown as text."))
-        return Preview('message', 'Keine Vorschau für diesen Dateityp')
+        return Preview('message', ReaderTexts.tr("No preview for this file type"))
     notice = text_prefix_notice(total) if truncated else ""
     if extension in {'.csv', '.tsv'}:
         from .tabular import parse_table
@@ -223,7 +223,7 @@ def read_preview(path, cancelled, *, office_executable="", online_permission=Non
                 paragraphs = ["".join(element.itertext()) for element in document.iter()
                               if element.tag.rsplit("}", 1)[-1] in {"p", "h"}]
                 return Preview("text", "\n\n".join(paragraphs)[:MAX_TEXT],
-                               "Textvorschau · Für das vollständige Office-Layout LibreOffice in den Einstellungen installieren.")
+                               ReaderTexts.tr("Text preview · Install LibreOffice in the settings for the full Office layout."))
     except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, KeyError, ET.ParseError, RuntimeError):
         raise ConfigurationError(lambda: ReaderTexts.tr("The file cannot be read, is encrypted or contains no supported document.")) from None
 

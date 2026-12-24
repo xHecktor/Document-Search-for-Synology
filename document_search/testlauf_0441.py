@@ -320,7 +320,7 @@ def account_layout_step(runner):
     from .ui.settings_pages import PAGE_KEYS
 
     window = runner.window
-    if list(PAGE_KEYS[:3]) != ['connection', 'accounts', 'storage']:
+    if list(PAGE_KEYS[:4]) != ['general', 'connection', 'accounts', 'storage']:
         raise AssertionError('Die ersten Einstellungen müssen Verbindung, Konten und Speicherorte sein.')
     previous_size = window.size()
     try:
@@ -761,6 +761,7 @@ def nas_management_step():
     from .ui.dialogs import SettingsDialog
     from .ui.kit import DecisionDialog
     from .ui.main.accounts import AccountControls
+    from .ui.main.connection import connection_presentation
     from .ui.main.runtime import Runtime
 
     first = Config(dsm_url='https://first.example.invalid', username='first',
@@ -778,7 +779,8 @@ def nas_management_step():
         window = QMainWindow()
         window._dialogs = SimpleNamespace(pdf_audit_dialog=None)
         window._tasks = SimpleNamespace(action_id=None)
-        window.connection = SimpleNamespace(prompt_otp=lambda *_: None)
+        window.connection = SimpleNamespace(prompt_otp=lambda *_: None,
+                                            presentation=connection_presentation('signed_out'))
         window.transfers = SimpleNamespace(busy=False, source_lock=__import__('threading').Lock(),
                                            source_hits={}, manager=Mock())
         window.transfers.manager.snapshots.return_value = ()

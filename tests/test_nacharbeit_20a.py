@@ -121,7 +121,7 @@ class SyntheticSearchCaptureTests(unittest.TestCase):
   from PySide6.QtTest import QTest
   requests=len(transport.requests);QTest.qWait(200)
   self.assertEqual(len(transport.requests),requests)
-  self.assertEqual(w.search_bar.few_text.text(),'Only 2 results ·')
+  self.assertEqual(w.search_bar.few_text.text(),'Only 2 result(s) ·')
   self.assertEqual(w.few_notice.text_value(),'Enable related terms')
   w.few_notice.clicked.emit()
   self.assertTrue(w.expand_check.isChecked());self.assertTrue(w.few_notice.isHidden())

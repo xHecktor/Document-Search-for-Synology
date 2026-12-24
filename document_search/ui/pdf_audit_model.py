@@ -101,10 +101,9 @@ class AuditModel(AuditMarks,QAbstractTableModel):
                 return '\n'.join(hint_labels(result, full=True))
             parts=[result.path]
             if result.reason:parts.append(reason_text(result.reason))
-            if result.no_text:parts.append(AuditModelTexts.tr("%n page(s) without text", "", len(result.no_text)))
-            if result.sparse:parts.append(AuditModelTexts.tr("%n page(s) with little text", "", len(result.sparse)))
-            #: The German text keeps the plural "Seiten" for every count.
-            if result.unreadable:parts.append(AuditModelTexts.tr("Text not readable (%n page(s))", "", len(result.unreadable)))
+            if result.no_text:parts.append(AuditModelTexts.tr("%Ln page(s) without text", "", len(result.no_text)))
+            if result.sparse:parts.append(AuditModelTexts.tr("%Ln page(s) with little text", "", len(result.sparse)))
+            if result.unreadable:parts.append(AuditModelTexts.tr("Text not readable (%Ln page(s))", "", len(result.unreadable)))
             return '\n'.join(parts)
         if role != Qt.ItemDataRole.DisplayRole:
             return None

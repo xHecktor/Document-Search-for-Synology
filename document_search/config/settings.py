@@ -245,6 +245,8 @@ class Config:
     tesseract_executable: str = ""
     ghostscript_executable: str = ""
     ocr_tessdata: str = ""
+    # Task 43 C: languages of the documents; empty: not set (``search/document_languages.py``).
+    document_languages: tuple = ()
     disabled_thesauri: tuple = ()
     disabled_translations: tuple = ()
     ocr_engine: str = 'auto'
@@ -473,6 +475,10 @@ class Config:
             for code in disabled_translations
         ):
             raise ConfigurationError(lambda: ConfigTexts.tr("Invalid selection of WikDict language pairs."))
+        from ..search.document_languages import is_code
+        document_languages = settings.get('document_languages', ())
+        if not isinstance(document_languages, (list, tuple)) or not all(map(is_code, document_languages)):
+            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid selection of the languages of your documents."))
         def web_access(service):
             key = service + '_web_access'
             url_key = service + '_web_url'
@@ -528,6 +534,7 @@ class Config:
             suggest_few=_boolean(settings, "suggest_few", True),
             synonym_groups=groups,
             disabled_synonym_groups=validate_disabled(settings.get("disabled_synonym_groups",())),
+            document_languages=tuple(dict.fromkeys(document_languages)),
             disabled_thesauri=tuple(dict.fromkeys(disabled_thesauri)),
             disabled_translations=tuple(dict.fromkeys(disabled_translations)),
             preview_default=_text(settings, "preview_default", "auto"),
@@ -661,6 +668,8 @@ class Config:
         }
         values["network_shares"] = {"servers":list(self.network_servers),"not_this_nas":list(self.network_not_this_nas)}
         values["share_autoconnect"] = [{"remote": remote, "local": local} for remote, local in self.share_autoconnect]
+        if self.document_languages:  # not set: the settings file stays without this key
+            values['document_languages'] = self.document_languages
         values["schema_version"] = 2
         values["download_cache_unit"] = "MB"
         for key in ("local_mappings", "smb_mappings"):
@@ -702,7 +711,9 @@ class SettingsStore:
 
     def load(self) -> Config:
         if not self.path.exists():
-            return Config()
+            from ..search.document_languages import first_start_languages
+
+            return Config(document_languages=first_start_languages())
         try:
             raw = self.path.read_bytes()
             values = json.loads(raw.decode("utf-8-sig"))

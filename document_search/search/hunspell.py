@@ -16,6 +16,7 @@ deshalb gelten feste Regeln:
 Fehlt die Bibliothek, gibt es keine Prüfung (keine Rückkehr zum Nachbau in Python); die
 Seite „Programme und Updates“ meldet das (``library_state``).
 """
+from PySide6.QtCore import QObject
 import ctypes
 import ctypes.util
 import hashlib
@@ -95,7 +96,7 @@ def library():
                 if os.name == 'nt':
                     folder = str(Path(candidate).parent)
                     if not Path(candidate).is_file():
-                        errors.append(f'{candidate} fehlt')
+                        errors.append(f'{candidate}: not found')
                         continue
                     os.add_dll_directory(folder)
                     loaded = ctypes.CDLL(candidate)
@@ -105,16 +106,20 @@ def library():
                 return _library
             except (OSError, AttributeError) as error:
                 errors.append(f'{Path(candidate).name}: {error}')
-        _library_error = '; '.join(errors) or 'libhunspell nicht gefunden'
+        _library_error = '; '.join(errors) or 'libhunspell not found'
         return None
+
+
+class HunspellTexts(QObject):
+    pass
 
 
 def library_state():
     """``(bereit, Version, Meldung)`` für „Programme und Updates“."""
     loaded = library()
     if loaded is None:
-        hint = ('Die mitgelieferte Hunspell-Bibliothek fehlt.' if os.name == 'nt' else
-                'Hunspell fehlt: unter macOS „brew install hunspell“, unter Linux das Paket libhunspell-1.7-0.'
+        hint = (HunspellTexts.tr("The bundled Hunspell library is missing.") if os.name == 'nt' else
+                HunspellTexts.tr("Hunspell is missing: use “brew install hunspell” on macOS or the package libhunspell-1.7-0 on Linux.")
                 if sys.platform == 'darwin' or os.name != 'nt' else '')
         return False, '', (hint + ' ' + _library_error).strip()
     if os.name == 'nt':

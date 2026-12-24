@@ -176,7 +176,7 @@ class ToolsController(QObject):
         self.state.update_state = state
         if version is not None:
             self.state.available_version = version
-        message = updates.MESSAGES.get(state, updates.MESSAGES['offline'])
+        message = updates.MESSAGES.get(state, updates.MESSAGES['offline'])()
         available = state == 'available'
         if available and self.state.available_version:
             message = ToolsTexts.tr("Update to version %1 available (installed: %2).").replace("%2", str(__version__)).replace("%1", str(self.state.available_version))

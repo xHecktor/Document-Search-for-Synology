@@ -89,7 +89,7 @@ class SearchesPage(QWidget):
  def __init__(self,saved,history,*,is_history=False,parent=None):
   super().__init__(parent);self.saved=saved;self.history=history;self.is_history=is_history;self.settings=legacy_layout();self.group_rows={}
   layout=QVBoxLayout(self);self.search=TextField();self.search.setPlaceholderText(SearchesPageTexts.tr('Text, name or filter'));filter_row=QHBoxLayout();filter_row.addWidget(QLabel(SearchesPageTexts.tr('Search in the history') if is_history else SearchesPageTexts.tr('Search in saved searches')));filter_row.addWidget(self.search,1);layout.addLayout(filter_row)
-  self.table=SearchTable(0,5,fill=1,align={2:'right',4:'right'},key='my-searches-history' if is_history else 'my-searches-saved');self.table.setShowGrid(False);self.table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter);self.table.setHorizontalHeaderLabels(['',SearchesPageTexts.tr('Search'),SearchesPageTexts.tr('Used'),SearchesPageTexts.tr('Last'),SearchesPageTexts.tr('Hits')]);self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows);self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection);self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+  self.table=SearchTable(0,5,fill=1,align={2:'right',4:'right'},key='my-searches-history' if is_history else 'my-searches-saved');self.table.setShowGrid(False);self.table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter);self.table.setHorizontalHeaderLabels(['',SearchesPageTexts.tr('Search'),SearchesPageTexts.tr('Used'),SearchesPageTexts.tr('Last'),SearchesPageTexts.tr('Results')]);self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows);self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection);self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
   self.table.column_layout().busy=True
   for column,width in ((0,44),(2,90),(3,130),(4,90)):self.table.setColumnWidth(column,width)
   self.table.column_layout().busy=False
@@ -129,7 +129,7 @@ class SearchesPage(QWidget):
    for group,values in grouped.items():
     if values:rows.append((group,len(values)));rows.extend(values)
   visible_entries=[entry for entry in rows if not isinstance(entry,tuple)];sources={snapshot_columns(entry)[2] for entry in visible_entries};mixed_sources=len(sources)>1
-  self.table.setColumnCount(6 if mixed_sources else 5);self.table.setHorizontalHeaderLabels(['',SearchesPageTexts.tr('Name and search') if not self.is_history else SearchesPageTexts.tr('Search'),SearchesPageTexts.tr('Used'),SearchesPageTexts.tr('Last'),SearchesPageTexts.tr('Hits')]+([SearchesPageTexts.tr('Source')] if mixed_sources else []))
+  self.table.setColumnCount(6 if mixed_sources else 5);self.table.setHorizontalHeaderLabels(['',SearchesPageTexts.tr('Name and search') if not self.is_history else SearchesPageTexts.tr('Search'),SearchesPageTexts.tr('Used'),SearchesPageTexts.tr('Last'),SearchesPageTexts.tr('Results')]+([SearchesPageTexts.tr('Source')] if mixed_sources else []))
   self.table.clearSpans();self.table.setRowCount(0);self.table.setRowCount(len(rows));self.group_rows={};saved_identities={history_identity(entry):name for name,entry in self.saved.documents().items()};hidden=False
   for row,entry in enumerate(rows):
    if isinstance(entry,tuple):
@@ -159,7 +159,7 @@ class SearchesPage(QWidget):
    if row not in self.group_rows and item is not None and history_identity(item.data(ENTRY_ROLE)) in selected and not self.table.isRowHidden(row):
     self.table.selectionModel().select(self.table.model().index(row,1),QItemSelectionModel.SelectionFlag.Select|QItemSelectionModel.SelectionFlag.Rows)
   self.table.resizeRowsToContents();self.table.verticalScrollBar().setValue(position);self.table.setVisible(bool(visible_entries));self.empty.setVisible(not visible_entries);self.status.setText(
-   SearchesPageTexts.tr('%n entries. Identical searches with identical filters appear only once in the list. The star remembers a search under Saved.','',len(entries)) if self.is_history
+   SearchesPageTexts.tr('%Ln entries. Identical searches with identical filters appear only once in the list. The star remembers a search under Saved.','',len(entries)) if self.is_history
    else SearchesPageTexts.tr('%n saved searches. Long locations are shortened; the full path is in the tooltip.','',len(entries)))
  def selected(self):return [self.table.item(index.row(),1).data(ENTRY_ROLE) for index in self.table.selectionModel().selectedRows() if index.row() not in self.group_rows and self.table.item(index.row(),1)]
  def clicked(self,row,column):

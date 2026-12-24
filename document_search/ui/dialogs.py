@@ -81,10 +81,9 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
     from .latency import measured_open
 
     @measured_open('einstellungen')
-    def __init__(self, config, parent=None, *, defer_build=False, language_preview=False):
+    def __init__(self, config, parent=None, *, defer_build=False):
         super().__init__(parent)
         self._defer_build=defer_build
-        self.language_preview = language_preview
         self.restart_language = False
         self.started_language_preference = getattr(parent, "started_language_preference", config.ui_language)
         self.setProperty('synchronousLayouts',True)
@@ -408,8 +407,10 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         runtime=getattr(self.parentWidget(),'_runtime',None);store=runtime.related if runtime else None
         count=sum(bool(entry.get('added') or entry.get('excluded')) for entry in store.entries.values()) if store else 0
         own=len(store.own_words) if store else 0
-        #: %1 counts the remembered search words, %n the user's own words among them.
-        self.remembered_count.setText(DialogTexts.tr("%1 search words, %n of them own word(s)",'',own).replace('%1',str(count)))
+        #: %1 is a text such as "3 search words", %2 a text such as "2 of them own words".
+        self.remembered_count.setText(DialogTexts.tr("%1, %2", "remembered search words")
+                                      .replace('%2',DialogTexts.tr("%n of them own word(s)",'',own))
+                                      .replace('%1',DialogTexts.tr("%n search word(s)",'',count)))
         set_enabled(self.remembered_reset,True)
     def reset_remembered_terms(self):
         runtime=getattr(self.parentWidget(),'_runtime',None)
@@ -447,6 +448,14 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         except SearchError as exc:
             self.connection_status.setText(str(exc))
 
+    def language_changes(self):
+        """The interface would load another language; saving then restarts the app by itself."""
+        if 'general' not in self._built_pages:
+            return False
+        from ..i18n_language import resolve_language
+
+        return resolve_language(self.ui_language.currentData()) != resolve_language(self.started_language_preference)
+
     def save(self, *, restart=False):
         try:
             candidate = Config.from_settings(self.collect_values())
@@ -457,5 +466,5 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         except SearchError as exc:
             MessageBox.warning(self, DialogTexts.tr("Check settings"), str(exc))
             return
-        self.restart_language = restart
+        self.restart_language = restart or self.language_changes()
         self.accept()

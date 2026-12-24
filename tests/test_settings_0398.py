@@ -19,7 +19,7 @@ class Settings0398Tests(unittest.TestCase):
   entries=[CredentialMetadata(scope+'/'+str(n),1,'password','https://other.example.invalid','account-'+str(n),created='2026-11-08T12:00:00+00:00') for n in range(8)]
   d.credentials.show_entries(entries+[entries[0]])
   table=d.credentials.other_table;self.assertEqual(table.rowCount(),8);self.assertIn('08.11.2026',table.item(0,3).text());self.assertNotEqual(table.item(0,1).text(),table.item(1,1).text())
-  d.show();self.app.processEvents()
+  d.show();d.tabs.set_page('connection');self.app.processEvents()
   height=table.height()
   self.assertGreater(table.verticalScrollBar().maximum(),0)
   table.scrollToBottom();self.assertEqual(table.verticalScrollBar().value(),table.verticalScrollBar().maximum())

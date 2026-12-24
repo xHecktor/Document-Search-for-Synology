@@ -17,6 +17,10 @@ from ..errors import UserCancelled, SearchError
 from ..formatting import file_size
 from .icons import thumbnail_badge,draw_badge,result_icon,result_icon_spec
 
+class TileTexts(QObject):
+    pass
+
+
 VIEWS = ('compact','snippets','tiles_medium','tiles_large')
 
 
@@ -112,7 +116,7 @@ class TileDelegate(QStyledItemDelegate):
             from .kit import tokens
 
             palette = tokens.palette(self.controller.view)
-            caption = 'Ort vermutet'
+            caption = TileTexts.tr("Place estimated")
             width = option.fontMetrics.horizontalAdvance(caption) + 2 * tokens.SPACE_XS
             badge = QRectF(image_rect.right() - width + 1, image_rect.top(), width, tokens.HEIGHT_CHIP)
             painter.setPen(QColor(palette.warning))
@@ -135,7 +139,7 @@ class TileDelegate(QStyledItemDelegate):
             painter.drawEllipse(rect.left()+n*(dot+margin),y,dot,dot)
         y+=option.fontMetrics.height()
         painter.setPen(text_color if selected else option.palette.color(QPalette.ColorRole.PlaceholderText))
-        size=file_size(hit.size) if not hit.is_dir else 'Ordner'
+        size=file_size(hit.size) if not hit.is_dir else TileTexts.tr("Folder")
         reserved=option.fontMetrics.horizontalAdvance(' · '+size)
         folder=option.fontMetrics.elidedText(hit.share_path.rsplit('/',1)[0],Qt.TextElideMode.ElideMiddle,max(1,rect.width()-reserved))
         painter.drawText(QRect(rect.left(),y,rect.width(),option.fontMetrics.lineSpacing()),Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter,folder+' · '+size)

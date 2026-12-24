@@ -17,6 +17,7 @@ from PySide6.QtCore import QObject
 
 from ..formatting import date_text
 from ..errors import ConfigurationError
+from .document_languages import GERMAN, DocumentLanguages, base_code
 from .interpretation import word_operator
 
 
@@ -51,6 +52,7 @@ DOWNLOAD_PAGE='https://www.openthesaurus.de/about/download'
 DOWNLOAD_URL='https://www.openthesaurus.de/export/OpenThesaurus-Textversion.zip'
 MAX_DOWNLOAD=12*1024*1024
 MAX_TEXT=40*1024*1024
+OPEN_THESAURUS_LANGUAGE=GERMAN
 WORD=re.compile(r'[^\W\d_]+(?:-[^\W\d_]+)*',re.UNICODE)
 
 
@@ -155,7 +157,7 @@ def word_forms(word,*,filename=False,dictionary=None):
     reverse=_replace_spelling(word,umlauts=True)
     bases=[reverse,word] if loaded and reverse!=word and dictionary.has_word(reverse) else [word]
     german_spelling = tuple(source for source in dictionary.spelling
-                            if source.language.split('-')[0] == 'de') if dictionary is not None else ()
+                            if source.language.split('-')[0] == GERMAN) if dictionary is not None else ()
 
     def supported(base, form):
         if not loaded:
@@ -186,6 +188,27 @@ def word_forms(word,*,filename=False,dictionary=None):
         seen.add(key);result.append(form)
         if len(result)==3:break
     return tuple(result)
+
+
+def english_plural(word,*,filename=False,dictionary=None):
+    if not valid_word(word):
+        return ()
+    lower = word.casefold()
+    if lower.endswith(('s', 'x', 'z', 'ch', 'sh')):
+        plural = word + 'es'
+    elif len(lower) > 1 and lower.endswith('y') and lower[-2] not in 'aeiou':
+        plural = word[:-1] + 'ies'
+    else:
+        plural = word + 's'
+    if filename and plural.casefold().startswith(lower):
+        return ()
+    return (plural,)
+
+
+# Word form rules by language; other languages have no word forms.
+WORD_FORM_RULES = {'de': word_forms, 'en': english_plural}
+# Thesaurus packages of a language in order of preference; without an entry the first one that has the word.
+THESAURUS_REGIONS = {'de': ('de-de', 'de-ch')}
 
 
 def atomic_json(path,value):
@@ -230,6 +253,14 @@ class TermsStore(QObject):
     def save(self, *, notify=True):
         atomic_json(self.path,{'schema':2,'entries':self.entries,'own_words':self.own_words,'offered':self.offered,'scores':self.scores,'choices':self.choices})
         if notify:self.changed.emit()
+    def edited(self, languages):
+        """Entries the user sees as edited; the supplied German terms alone count only with German chosen."""
+        if languages.german:
+            return self.entries
+        from .expansion import without_builtin
+        return {word: entry for word, entry in self.entries.items()
+                if entry.get('excluded') or entry.get('order')
+                or without_builtin(word, entry.get('added', ()), entry.get('manual_added', ()), languages)}
     def add_word(self,word):
         if not valid_word(word):raise ConfigurationError(lambda: DictionaryTexts.tr("Please enter a single search word."))
         self.own_words.setdefault(word.casefold(),word);self.save()
@@ -347,6 +378,7 @@ class Thesaurus:
         self._open_senses = {}
         self.disabled_translations = ()
         self.disabled_thesauri = ()
+        self.document_languages = ()
         self.base_path=Path(path);self._active_path=self.base_path;self.lookup=None;self.downloading=False;self.last_error=''
         if background:
             self.lookup = {}
@@ -370,8 +402,14 @@ class Thesaurus:
             dictionary.mythes = discover(executable=config.office_executable)
             dictionary.spelling = discover_spelling(executable=config.office_executable)
         dictionary.disabled_thesauri = config.disabled_thesauri
+        dictionary.document_languages = config.document_languages
         dictionary.disabled_translations = config.disabled_translations
         return dictionary
+
+    @property
+    def languages(self):
+        """Languages of the documents as chosen now."""
+        return DocumentLanguages.of(self)
 
     def invalidate_vocabulary(self):
         self.vocabulary_generation += 1
@@ -424,19 +462,18 @@ class Thesaurus:
                      if path.stem[3:] in SUPPORTED)
         statuses = {code: info for code in codes if (info := self.wikdict.details(code))}
         mythes_sources = [('mythes', (item.data, item.index)) for item in mythes]
-        spelling_sources = [('hunspell', (item.dictionary, item.affix)) for item in spelling]
+        languages = self.languages
+        chosen = languages.select(spelling)
+        spelling_sources = [('hunspell', (item.dictionary, item.affix)) for item in chosen]
         indexes = prepare_indexes(self.vocabulary_directory, (*mythes_sources, *spelling_sources), cancelled)
-        from .spelling_correction import language_selected
 
         # Teil Q12: abgewählte Sprachen werden weder vorbereitet noch geprüft; gefunden bleiben
         # sie für die Sprachkästchen der Seite „Suche“.
         self.found_spelling = tuple(item.language for item in spelling)
         prepared = []
-        for item, key in zip(spelling, spelling_sources):
+        for item, key in zip(chosen, spelling_sources):
             if cancelled.is_set():
                 break
-            if not language_selected(item.language, self.disabled_thesauri):
-                continue
             if key in indexes:
                 # Teil S: geprüft wird mit Hunspell (lädt beim Vorwärmen); der Index dient nur noch
                 # den Wortformen (``derives_suffix``).
@@ -526,12 +563,14 @@ class Thesaurus:
 
     def open_word(self, word):
         from .vocabulary_index import OpenThesaurusWords
+        if not self.languages.german:
+            return VocabularyWord()
         if isinstance(self.lookup, OpenThesaurusWords):
             key = word.lower()
-            return VocabularyWord('de', self.lookup.senses(key), open_thesaurus=True) if key in self.lookup else VocabularyWord()
+            return VocabularyWord(OPEN_THESAURUS_LANGUAGE, self.lookup.senses(key), open_thesaurus=True) if key in self.lookup else VocabularyWord()
         if self.has_word(word):
             senses = self._open_senses.get(word.lower(), (tuple(self.lookup.get(word.lower(), ())),))
-            return VocabularyWord('de', senses, open_thesaurus=True)
+            return VocabularyWord(OPEN_THESAURUS_LANGUAGE, senses, open_thesaurus=True)
         return VocabularyWord()
 
     def dictionary_spelling(self, word):
@@ -556,7 +595,7 @@ class Thesaurus:
                 capital = spelling
         if capital:
             return word if word == capital else capital
-        lookup = self.lookup
+        lookup = self.lookup if self.languages.german else None
         if not lookup:
             return word
         try:
@@ -576,36 +615,39 @@ class Thesaurus:
         open_data = self.open_word(word)
         from .hunspell import known_in
 
+        languages = self.languages
+        first = languages.first
         spelling = self.spelling
         # Teil S1: Sprache eines Wortes = Sprachen, deren Hunspell es annimmt.
-        matches = set(known_in(spelling, word))
+        matches = set(known_in([item for item in spelling if languages.recognizes(item.language)], word))
         headwords = set()
         if not matches:
             covered = {item.language.split('-')[0] for item in spelling}
             for code in tuple(self.wikdict_status):
-                if code not in covered or 'de' not in covered:
-                    headwords.update(self.wikdict.headword(code, word) - covered)
-        exclusive_foreign = bool(headwords) and 'de' not in headwords
+                if code not in covered or first not in covered:
+                    headwords.update(found for found in self.wikdict.headword(code, word) - covered
+                                     if languages.recognizes(found, translated=True))
+        exclusive_foreign = bool(headwords) and first not in headwords
         matches.update(headwords)
         if not exclusive_foreign:
             if not spelling:
-                matches.update(item.language.split('-')[0] for item in self.mythes if item.contains(word))
-            elif not matches and any(item.language.split('-')[0] == 'de' and item.contains(word)
+                matches.update(item.language.split('-')[0] for item in self.mythes
+                               if languages.recognizes(item.language) and item.contains(word))
+            elif not matches and any(item.language.split('-')[0] == first and item.contains(word)
                                      for item in self.mythes):
-                matches.add('de')
+                matches.add(first)
             if open_data.open_thesaurus:
-                matches.add('de')
-        packages = [item for item in self.mythes if item.language.split('-')[0] == 'de'
-                    or (item.language not in self.disabled_thesauri
-                        and item.language.split('-')[0] not in self.disabled_thesauri)]
-        matching = [item for item in packages if item.language.split('-')[0] in matches]
-        open_preferred = 'de' in matches and _dictionary_loaded(self)
-        if 'de' in matches:
-            language = 'de'
-            german = [item for item in matching if item.language.split('-')[0] == 'de']
-            source = next((item for preferred in ('de-de', 'de-ch') for item in german
+                matches.add(open_data.language)
+        matching = [item for item in languages.select(self.mythes) if item.language.split('-')[0] in matches]
+        open_preferred = OPEN_THESAURUS_LANGUAGE in matches and languages.german and _dictionary_loaded(self)
+        if first in matches:
+            language = first
+            own = [item for item in matching if item.language.split('-')[0] == first]
+            regions = THESAURUS_REGIONS.get(first)
+            source = next((item for preferred in regions for item in own
                            if item.language == preferred or item.language.startswith(preferred + '-')),
-                          german[0] if german else None)
+                          None) if regions else next((item for item in own if item.contains(word)), None)
+            source = source or (own[0] if own else None)
         else:
             source = next((item for item in matching if item.contains(word)), matching[0] if matching else None)
             language = source.language.split('-')[0] if source else min(matches, default='')
@@ -630,22 +672,8 @@ class Thesaurus:
         return {term: data.language for sense in data.synonyms for term in sense if valid_word(term)}
 
     def inflections(self, word, *, filename=False, data=None):
-        language = self.language(word, data=data)
-        languages = {language} if language else set()
-        if not languages or 'de' in languages:
-            return word_forms(word, filename=filename, dictionary=self)
-        if 'en' not in languages or not valid_word(word):
-            return ()
-        lower = word.casefold()
-        if lower.endswith(('s', 'x', 'z', 'ch', 'sh')):
-            plural = word + 'es'
-        elif len(lower) > 1 and lower.endswith('y') and lower[-2] not in 'aeiou':
-            plural = word[:-1] + 'ies'
-        else:
-            plural = word + 's'
-        if filename and plural.casefold().startswith(lower):
-            return ()
-        return (plural,)
+        rule = WORD_FORM_RULES.get(base_code(self.language(word, data=data)) or self.languages.unmarked)
+        return rule(word, filename=filename, dictionary=self) if rule else ()
 
     def frequency(self, term, language=''):
         """Teil S8: Häufigkeit eines Begriffs (Anteil je Milliarde) aus der Wortliste seiner Sprache;
@@ -677,7 +705,7 @@ class Thesaurus:
 
     def terms(self,word,store=None, *, data=None, limit=4):
         senses = self.synonym_senses(word, data=data)
-        language = (data.language if data is not None else '') or 'de'
+        language = (data.language if data is not None else '') or self.languages.unmarked
         # Teil S8: Gruppen und Begriffe nach Häufigkeit; gemerkte Wahl und Punkte gehen vor.
         senses = sorted(senses, key=lambda sense: -sum(self.frequency(term, language) for term in sense))
         terms = tuple(dict.fromkeys(term for sense in senses for term in sense if valid_word(term)))
@@ -701,13 +729,13 @@ class Thesaurus:
 
     def translation_pairs(self, source):
         """``(Quelle, Ziel)`` der eingeschalteten Paare für ein Wort der Sprache ``source``."""
-        if not source:
+        if not source or not self.languages.german:  # WikDict has only pairs with German
             return ()
         installed = tuple(self.wikdict_status) if self.background else self.translation_languages()
         languages = tuple(code for code in installed if code not in self.disabled_translations)
-        if source == 'de':
-            return tuple(('de', code) for code in languages)
-        return ((source, 'de'),) if source in languages else ()
+        if source == GERMAN:
+            return tuple((GERMAN, code) for code in languages)
+        return ((source, GERMAN),) if source in languages else ()
 
     def read_unverified_translations(self, word, source):
         """Auftrag 44 B (09.12.): WikDict-Zeilen ohne Bedeutungszuordnung je Zielsprache."""

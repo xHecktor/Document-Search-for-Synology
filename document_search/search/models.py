@@ -126,7 +126,7 @@ class SearchHit:
     @classmethod
     def from_payload(cls, value: dict, *, encoding_diagnostics=None, encoding_query=None, account_username="") -> "SearchHit":
         if not isinstance(value, dict):
-            raise ProtocolError(lambda: ModelsTexts.tr("A DSM search hit is invalid."))
+            raise ProtocolError(lambda: ModelsTexts.tr("A DSM search result is invalid."))
         name = value.get("SYNOMDFSName")
         share = value.get("SYNOMDSharePath")
         path = value.get("SYNOMDPath", "")
@@ -137,10 +137,10 @@ class SearchHit:
             or not share
         ):
             raise ProtocolError(
-                lambda: ModelsTexts.tr("A search hit has no valid name or share path.")
+                lambda: ModelsTexts.tr("A search result has no valid name or share path.")
             )
         if str(is_dir).lower() not in {"y", "n", "true", "false", "1", "0"}:
-            raise ProtocolError(lambda: ModelsTexts.tr("The directory type of a search hit is invalid."))
+            raise ProtocolError(lambda: ModelsTexts.tr("The directory type of a search result is invalid."))
         size = value.get("SYNOMDFSSize")
         if isinstance(size, str) and size.isascii() and size.isdigit():
             size = int(size)

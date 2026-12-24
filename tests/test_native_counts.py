@@ -94,7 +94,7 @@ class NativeCountTests(unittest.TestCase):
                 count_state="confirmed",
             )
             self.assertIn(
-                "1.202 files" if native == 1202 else "348 files",
+                "1.202 file(s)" if native == 1202 else "348 file(s)",
                 widget.summary.text(),
             )
             self.assertNotIn("5.267", widget.summary.text())

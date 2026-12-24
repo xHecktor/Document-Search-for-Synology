@@ -300,7 +300,7 @@ class StorageController(QObject):
             self.dialog.suggestions_status.setText(
                 StorageControllerTexts.tr("NAS query failed; assignments are kept.")
                 if kind == "storage_inventory"
-                else StorageControllerTexts.tr("Assignment not reachable or check cancelled."))
+                else StorageControllerTexts.tr("Assignment not reachable or check canceled."))
 
     def finished(self, identifier):
         self.owned.discard(identifier)

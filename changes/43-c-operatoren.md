@@ -1,1 +1,0 @@
-- Show search functions in the interface language and accept both English and German operator names (task 43 C).

@@ -208,8 +208,10 @@ def account_bindings_step():
         if active.get('192.0.2.5') != 'connected-peer':
             raise AssertionError('Der Benutzer der aktiven SMB-Sitzung geht vor gespeicherten Anmeldedaten.')
         empty_drive, _, _ = drive_database(path.with_name('absent.sqlite'), aliases)
+        from .drive.account_bindings import AccountBindingTexts
+
         missing = Bindings(empty_drive, smb_evidence(remote, (), aliases))
-        if missing.description().count('nicht erkannt') != 2 or path.with_name('absent.sqlite').exists():
+        if missing.description().count(AccountBindingTexts.tr("not detected")) != 2 or path.with_name('absent.sqlite').exists():
             raise AssertionError('Fehlende Bindungen werden nicht als „nicht erkannt“ angezeigt.')
         with closing(sqlite3.connect(path)) as database:
             database.execute('BEGIN EXCLUSIVE')

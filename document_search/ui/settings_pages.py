@@ -25,6 +25,7 @@ ATTRIBUTE_PAGES['external_ocr_recursive']='processing'
 ATTRIBUTE_PAGES.update({field: 'files' for field in FILE_LIMIT_DEFAULTS})
 ATTRIBUTE_PAGES['preview_information']='files'
 ATTRIBUTE_PAGES['dsm_browser']='connection'
+ATTRIBUTE_PAGES['nas_devices']='connection'
 ATTRIBUTE_PAGES['remember_related_choices'] = 'search'
 ATTRIBUTE_PAGES['spelling_enabled'] = 'search'
 ATTRIBUTE_PAGES['name_spellings'] = 'search'
@@ -36,7 +37,7 @@ ATTRIBUTE_PAGES.update({field: 'photos' for field in (
     'photos_show_tags', 'photos_show_people', 'photos_show_places', 'photos_show_concepts', 'photos_show_albums',
 )})
 
-PAGE_KEYS=('connection','accounts','storage','search','photos','files','processing','programs','diagnosis')
+PAGE_KEYS=('general','connection','accounts','storage','search','photos','files','processing','programs','diagnosis')
 
 
 class SettingsLanguageTexts(QObject):
@@ -60,20 +61,17 @@ def page_title(key):
     return titles[key]()
 
 
-def pages_for(dialog):
-    keys=PAGE_KEYS
-    if i18n.LANGUAGE_SETTING_VISIBLE or dialog.language_preview:
-        keys=('general',*keys)
-    return tuple((key,page_title(key)) for key in keys)
+def pages():
+    return tuple((key,page_title(key)) for key in PAGE_KEYS)
 
 
 def initialize(dialog):
     dialog._built_pages=set();dialog._page_hosts={};dialog._building_page=None;dialog._page_builders={};dialog._page_pending=set();dialog._page_errors={}
-    for key,label in pages_for(dialog):
+    for key,label in pages():
         host=QWidget();host.setProperty('pageKey',key)
         dialog._page_hosts[key]=host;dialog.tabs.addTab(host,label)
     dialog.tabs.page_requested.connect(lambda key:request_page(dialog,key))
-    if not dialog._defer_build:ensure_page(dialog,pages_for(dialog)[0][0])
+    if not dialog._defer_build:ensure_page(dialog,pages()[0][0])
 
 def ensure_host(dialog,key):
     host=dialog._page_hosts[key]
@@ -212,15 +210,16 @@ def schedule_page(dialog,key,*,track_opening=True):
 def start_background(dialog):
     dialog._prebuild_requested = True
     if dialog._page_pending:return
-    keys=[key for key,_ in pages_for(dialog)] if dialog._defer_build else ['processing']
+    keys=[key for key,_ in pages()] if dialog._defer_build else ['processing']
     key=next((key for key in keys if key not in dialog._built_pages and key not in dialog._page_errors),None)
     if key:schedule_page(dialog,key)
 
 
 def build_general(dialog):
     layout = dialog._page_hosts["general"].widget().layout()
-    form = Form()
-    layout.addWidget(form)
+    section = Section(SettingsLanguageTexts.tr("Interface"))
+    layout.addWidget(section)
+    form = section.add(Form())
     dialog.ui_language = dialog.choice([
         (SettingsLanguageTexts.tr("Automatic"), "auto"),
         ("English", "en"),
@@ -231,7 +230,9 @@ def build_general(dialog):
     dialog.restart_language_button.setObjectName("restartLanguageButton")
     dialog.restart_language_button.clicked.connect(lambda: dialog.save(restart=True))
     form.add_row(SettingsLanguageTexts.tr("Language"), dialog.ui_language, dialog.restart_language_button,
-                 help_text=SettingsLanguageTexts.tr("The change takes effect after a restart."))
+                 help_text=SettingsLanguageTexts.tr("When the language changes, the app restarts after saving and restores your search."))
+    layout.addStretch()
+
 
 def build_connection(dialog):
     from .kit import CheckGroup, StatusLine
@@ -532,7 +533,7 @@ def build_photos(dialog):
                     help_text=SettingsLanguageTexts.tr("People or topic albums switched off in Photos stay hidden."))
 
     display = group(SettingsLanguageTexts.tr("Display"))
-    dialog.photos_pair_raw = dialog.make_check(SettingsLanguageTexts.tr("Show the same shot as one hit"),
+    dialog.photos_pair_raw = dialog.make_check(SettingsLanguageTexts.tr("Show the same shot as one result"),
                                                 dialog.config.photos_pair_raw)
     display.add_row(SettingsLanguageTexts.tr("DNG and JPG"), dialog.photos_pair_raw)
     dialog.photos_map_provider = Choice(MAP_PROVIDERS)
@@ -540,7 +541,7 @@ def build_photos(dialog):
     dialog.photos_map_provider.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
 
     whatsapp = group(SettingsLanguageTexts.tr("WhatsApp pictures"))
-    dialog.photos_filename_date = dialog.make_check(SettingsLanguageTexts.tr("Use the date from the file name"),
+    dialog.photos_filename_date = dialog.make_check(SettingsLanguageTexts.tr("Use the date from the filename"),
                                                      dialog.config.photos_filename_date)
     dialog.photos_infer_place = dialog.make_check(SettingsLanguageTexts.tr("Guess the place from own GPS photos of the same period"),
                                                   dialog.config.photos_infer_place)
@@ -612,7 +613,7 @@ def load_photo_accounts(dialog):
                 return
             count, stamp = result
             #: %n counts the photos, %1 is the time of the index.
-            note.set_state('ready', SettingsLanguageTexts.tr("Ready"), SettingsLanguageTexts.tr("%n photo(s) in the index, %1", '', count).replace('%1', inventory_stamp(stamp)))
+            note.set_state('ready', SettingsLanguageTexts.tr("Ready"), SettingsLanguageTexts.tr("%Ln photo(s) in the index, %1", '', count).replace('%1', inventory_stamp(stamp)))
 
         submit(dialog, 'photos_index_status', inventory, present)
 
@@ -666,11 +667,8 @@ def collect_values(dialog):
         from .settings_search import chosen_memory
         values['result_memory_mb'] = chosen_memory(dialog)
     if 'search' in dialog._built_pages and 'thesaurus_languages' in dialog.__dict__:
-        changed = {code: option.isChecked() for code, option in dialog.thesaurus_languages.items()
-                   if not option.isHidden() and option.isChecked() != option.property('initial_checked')}
-        disabled = {code for code in dialog.config.disabled_thesauri if code.split('-')[0] not in changed}
-        disabled.update(code for code, checked in changed.items() if not checked)
-        values['disabled_thesauri'] = tuple(sorted(disabled))
+        from .settings_dictionaries import language_preference
+        values['document_languages'], values['disabled_thesauri'] = language_preference(dialog)
     if 'translation_languages' in dialog.__dict__:
         from .settings_dictionaries import translation_preference
         values['disabled_translations'] = translation_preference(dialog)

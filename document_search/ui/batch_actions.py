@@ -17,7 +17,7 @@ from .workers import Task
 from .results_model import PATH_ROLE
 
 
-from ..formatting import file_size as byte_label
+from ..formatting import file_size as byte_label, number
 
 
 
@@ -194,7 +194,7 @@ class BatchActions(QObject):
                 generation, service = w.query_generation, w.service
                 box = MessageDialog(w, BatchActionsTexts.tr("Search results still loading"), ' '.join(reasons),
                                     StandardButton.Yes | StandardButton.Cancel, StandardButton.Cancel,
-                                    captions={StandardButton.Yes: BatchActionsTexts.tr("Load for the %1 visible results").replace("%1", str(len(rows)))})
+                                    captions={StandardButton.Yes: BatchActionsTexts.tr("Load for the %Ln visible result(s)", "", len(rows))})
                 box.exec()
                 accepted = box.chosen == StandardButton.Yes
                 box.deleteLater()
@@ -220,7 +220,8 @@ class BatchActions(QObject):
         self.panel.show()
         self.progress.show()
         self.progress.setRange(0, len(rows))
-        self.progress.setFormat(BatchActionsTexts.tr("%v / %m files checked"))
+        #: %v is the progress so far; the progress bar fills it in.
+        self.progress.setFormat(BatchActionsTexts.tr("%v / %n file(s) checked", "", len(rows)))
         self.progress.setValue(0)
         self.cancel_button.show()
         self.message.setText(BatchActionsTexts.tr("Checking files and sizes; staging has not started yet …"))
@@ -262,7 +263,8 @@ class BatchActions(QObject):
                 self.window.queue_preview()
                 return
             self.progress.setRange(0, len(value.items))
-            self.progress.setFormat(BatchActionsTexts.tr("%v / %m files processed"))
+            #: %v is the progress so far; the progress bar fills it in.
+            self.progress.setFormat(BatchActionsTexts.tr("%v / %n file(s) processed", "", len(value.items)))
             self.progress.setValue(0)
             network = {'drive-download': 'online', 'online-open': 'online', 'smb-open': 'smb'}
             in_scope = tuple(item for item in value.items if item.request in tuple(network)
@@ -317,7 +319,7 @@ class BatchActions(QObject):
             from pathlib import Path
             self.window.files.last_download = Path(preview)
             self.window.files.show_folder.show()
-            self.window.status.setText(BatchActionsTexts.tr("%1 files saved").replace("%1", str(self.succeeded)))
+            self.window.status.setText(BatchActionsTexts.tr("%Ln file(s) saved", "", self.succeeded))
             self.window.status.show()
             preview = None
         self.update_path(item.hit, path)
@@ -374,8 +376,10 @@ class BatchActions(QObject):
         self.active = False
         self.progress.hide()
         self.cancel_button.hide()
-        self.message.setText(BatchActionsTexts.tr("Job complete: %1 successful · %2 failed · %3 already local · %4 skipped · %5 duplicates.").replace("%5", str(plan.duplicates)).replace("%4", str(plan.skipped)).replace("%3", str(plan.local)).replace("%2", str(self.errors)).replace("%1", str(self.succeeded))
-                             + ("\nLetzter Fehler: " + self.last_error if self.last_error else ""))
+        self.message.setText(BatchActionsTexts.tr("Job complete: %1 successful · %2 failed · %3 already local · %4 skipped · %Ln duplicate(s).", "", plan.duplicates)
+                             .replace("%4", number(plan.skipped)).replace("%3", number(plan.local))
+                             .replace("%2", number(self.errors)).replace("%1", number(self.succeeded))
+                             + ("\n" + BatchActionsTexts.tr("Last error: %1").replace("%1", self.last_error) if self.last_error else ""))
         self.plan = None
         self.service = None
         self.row_index = {}
@@ -409,4 +413,9 @@ class BatchActions(QObject):
         files = [hit for hit, path in rows if not hit.is_dir]
         unknown = sum(hit.size is None for hit in files)
         MessageBox.information(self.window, BatchActionsTexts.tr("Selection information"),
-            BatchActionsTexts.tr("%1 files · %2 folders\nKnown file size: %3\n%4 file sizes unknown.").replace("%4", str(unknown)).replace("%3", str(byte_label(sum(hit.size or 0 for hit in files)))).replace("%2", str(len(rows) - len(files))).replace("%1", str(len(files))))
+            #: %1 is a text such as "2 files", %2 such as "3 folders", %4 such as "4 file sizes unknown."
+            BatchActionsTexts.tr("%1 · %2\nKnown file size: %3\n%4")
+            .replace("%4", BatchActionsTexts.tr("%Ln file size(s) unknown.", "", unknown))
+            .replace("%3", byte_label(sum(hit.size or 0 for hit in files)))
+            .replace("%2", BatchActionsTexts.tr("%Ln folder(s)", "", len(rows) - len(files)))
+            .replace("%1", BatchActionsTexts.tr("%Ln file(s)", "", len(files))))

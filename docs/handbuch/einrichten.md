@@ -6,9 +6,17 @@
 
 Mit **Automatisch** folgt die Oberfläche der Windows-Anzeigesprache. Unter
 **Werkzeuge → Einstellungen … → Allgemein → Sprache** kannst du **Deutsch** oder
-**English** wählen. Die Änderung gilt nach dem Neustart der App. Datum, Zahlen
-und Größen werden unabhängig davon nach der in Windows eingestellten Region
+**English** wählen. Beim Speichern startet die App von selbst neu und stellt deine
+Suche wieder her. Datum, Zahlen und Größen werden unabhängig davon nach der in Windows eingestellten Region
 formatiert.
+
+Welche Sprachen deine Dokumente haben, legst du getrennt davon unter
+**Einstellungen … → Suche → Sprachen deiner Dokumente** fest. Danach richten sich
+Rechtschreibung, Schreibweisen und ähnliche Begriffe, nicht aber die Oberfläche
+und nicht die Texterkennung (OCR). Mindestens eine Sprache bleibt ausgewählt.
+Übersetzungen gibt es nur, wenn Deutsch dabei ist. Beim ersten Start wählt die App
+die Windows-Anzeigesprache, bei Deutsch zusätzlich Englisch. Die Änderung gilt
+nach dem Speichern ohne Neustart.
 
 ## Voraussetzungen
 

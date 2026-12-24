@@ -637,7 +637,7 @@ class UiTests(unittest.TestCase):
                 self.window.open_update_dialog()
             self.assertTrue(self.window.update_dialog.install.isEnabled())
             self.assertTrue(dialog.components.primary_action.isEnabled())
-            self.assertIn("verfügbar", dialog.update_status.text())
+            self.assertIn("available", dialog.update_status.text())
             install.assert_not_called()
         self.window.update_checker = lambda: "current"
         self.window.check_updates()
@@ -661,7 +661,7 @@ class UiTests(unittest.TestCase):
         self.assertFalse(hasattr(window, "update_button"))
         with patch.object(window, "check_updates"):
             window.open_update_dialog()
-        self.assertIn("verfügbar", window.update_dialog.status.text())
+        self.assertIn("available", window.update_dialog.status.text())
         self.close_window(window)
 
     def test_split_layout_live_filters_and_saved_query_loading(self):
@@ -1083,6 +1083,7 @@ class UiTests(unittest.TestCase):
         self.assertEqual(
             [dialog.tabs.tabText(i) for i in range(dialog.tabs.count())],
             [
+                "General",
                 "Connection",
                 "Accounts",
                 "Storage locations",

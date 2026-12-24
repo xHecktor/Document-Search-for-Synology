@@ -112,4 +112,4 @@ class CredentialError(SearchError):
 
 class UserCancelled(SearchError):
     def __init__(self):
-        super().__init__(lambda: ErrorTexts.tr("Sign-in cancelled."))
+        super().__init__(lambda: ErrorTexts.tr("Sign-in canceled."))

@@ -59,7 +59,7 @@ class DecisionSection(Section):
         for option in options:
             option_value, text, pros, cons, *rest = option
             best = bool(rest and rest[0])
-            group.add_option(text + (' (empfohlen)' if best else ''), option_value)
+            group.add_option(KitTexts.tr('%1 (recommended)').replace('%1', text) if best else text, option_value)
             lines = [f'+ {line}' for line in pros] + [f'− {line}' for line in cons]
             if lines:
                 group.add_detail(option_value, _plain(Hint('\n'.join(lines))))
@@ -139,8 +139,9 @@ class DecisionDialog(QDialog):
         self._content.setSpacing(tokens.SPACE_M)
         self.intro = _follow_text(Section(title))
         self.text = _plain(Hint(text))
-        self.text.setVisible(bool(text))
+        # First into the section: a visible widget without a parent opens as its own window.
         self.intro.add(self.text)
+        self.text.setVisible(bool(text))
         self._content.addWidget(self.intro)
         self._content.addStretch(1)
         self.scroll = ScrollPane(body, surface='window')

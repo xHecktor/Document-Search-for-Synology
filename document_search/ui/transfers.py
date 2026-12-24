@@ -388,9 +388,12 @@ class Downloads(QObject):
         self.button.setText(TransfersTexts.tr("Downloads: %1").replace("%1", number(len(active))))
         self.button.setToolTip(TransfersTexts.tr("%1 active · %2 failed").replace("%2", number(len(errors))).replace("%1", number(len(active))))
         self.cancel_all.setVisible(bool(active))
-        self.progress_status.setText(TransfersTexts.tr("%1 running, %2 waiting").replace("%2", number(waiting)).replace("%1", number(running)))
+        #: %1 is a text such as "2 running", %2 a text such as "3 waiting".
+        self.progress_status.setText(TransfersTexts.tr("%1, %2", "running and waiting transfers")
+                                     .replace("%2", TransfersTexts.tr("%Ln waiting", "", waiting))
+                                     .replace("%1", TransfersTexts.tr("%Ln running", "", running)))
         if errors or self.preparation_error:
-            self.summary.setText(self.preparation_error or TransfersTexts.tr("%1 transfers failed.").replace("%1", number(len(errors))))
+            self.summary.setText(self.preparation_error or TransfersTexts.tr("%Ln transfer(s) failed.", "", len(errors)))
         self.summary_banner.setVisible(bool(errors or self.preparation_error))
         homogeneous = bool(active) and len({row.state for row in active}) == 1
         known = active if homogeneous and all(row.state in {'downloading', 'copying'} and row.total is not None
@@ -409,10 +412,10 @@ class Downloads(QObject):
             self.empty.setVisible(not rows)
             accounts = {item.id: item for item in self.window.config.accounts}
             for index, row in enumerate(rows):
-                action = (TransfersTexts.tr("Cancel") if row.state not in TERMINAL else 'Erneut' if row.state == 'failed'
+                action = (TransfersTexts.tr("Cancel") if row.state not in TERMINAL else TransfersTexts.tr("Retry") if row.state == 'failed'
                           else (TransfersTexts.tr("Open") if row.access == 'app_cache' else TransfersTexts.tr("Show in folder"))
                           if row.state == 'completed' else '')
-                values = (row.name, 'Zwischenspeicher' if row.access == 'app_cache' else 'Download-Ordner',
+                values = (row.name, TransfersTexts.tr("Cache") if row.access == 'app_cache' else TransfersTexts.tr("Download folder"),
                           self.progress_text(row), action)
                 for column, value in enumerate(values):
                     item = self.table.item(index, column)

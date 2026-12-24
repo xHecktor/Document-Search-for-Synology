@@ -376,7 +376,7 @@ class MapWayTests(unittest.TestCase):
             elif source == 'photoMap.labels()':  # wie map.js: emptyLabel/loadingLabel, empty_shown
                 state = view.web_state_values()
                 empty = bool(state['empty']) and not state['loading']
-                text = 'No photos with a place for the current hit filters' + (
+                text = 'No photos with a place for the current result filters' + (
                     f" ({state['withoutLocation']} without place)" if state['withoutLocation'] else '')
                 view.reply('labels', {'empty': text if empty else '', 'loading': '', 'empty_shown': empty})
         with patch.object(window.service, 'photos_search', return_value=(tuple((hit, None) for hit in hits), True, ())), \
@@ -407,7 +407,7 @@ class MapWayTests(unittest.TestCase):
         self.assertEqual(located['ausserhalb_nach_alle_zeigen'], 0)
         self.assertEqual((unlocated['kartenpunkte'], unlocated['ohne_ort']), (0, 4))
         self.assertTrue(unlocated['hinweis_keine_fotos_mit_ort'])
-        self.assertEqual(unlocated['hinweise_karte']['empty'], 'No photos with a place for the current hit filters (4 without place)')
+        self.assertEqual(unlocated['hinweise_karte']['empty'], 'No photos with a place for the current result filters (4 without place)')
         self.assertIs(unlocated['hinweise_karte']['empty_shown'], True)
         self.assertEqual(located['hinweise_karte'], {'empty': '', 'loading': '', 'empty_shown': False})
         self.assertIn(located['bild_quelle'], ('bildschirm', 'widget'))
@@ -468,14 +468,14 @@ class SpellingLanguagesTests(unittest.TestCase):
     """Teil Q11/Q12 (mit R ausgeliefert, 0460b)."""
 
     def test_language_selection_keeps_german(self):
-        from document_search.search.spelling_correction import language_selected, selected_dictionaries
+        from document_search.search.document_languages import DocumentLanguages
 
-        self.assertTrue(language_selected('de-de', ('de', 'fr')))
-        self.assertFalse(language_selected('fr-fr', ('fr',)))
-        self.assertFalse(language_selected('fr_FR', ('fr-fr',)))
-        self.assertTrue(language_selected('fr-ca', ('fr-fr',)))
+        self.assertTrue(DocumentLanguages(disabled=('de', 'fr')).selected('de-de'))
+        self.assertFalse(DocumentLanguages(disabled=('fr',)).selected('fr-fr'))
+        self.assertFalse(DocumentLanguages(disabled=('fr-fr',)).selected('fr_FR'))
+        self.assertTrue(DocumentLanguages(disabled=('fr-fr',)).selected('fr-ca'))
         items = [SimpleNamespace(language=code) for code in ('de-de', 'en-us', 'fr-fr')]
-        self.assertEqual([item.language for item in selected_dictionaries(items, ('fr',))], ['de-de', 'en-us'])
+        self.assertEqual([item.language for item in DocumentLanguages(disabled=('fr',)).select(items)], ['de-de', 'en-us'])
 
     def test_deselected_language_is_not_checked(self):
         from document_search.testlauf_echter_weg import spelling_languages_step
@@ -576,7 +576,7 @@ class SpellingLanguagesTests(unittest.TestCase):
         option = settings.thesaurus_languages['es']
         self.assertFalse(option.isChecked())
         self.assertTrue(option.isVisible())
-        self.assertIn('Languages for synonyms and spelling',
+        self.assertIn('Languages of your documents',
                       [label.text() for label in settings.findChildren(QLabel)])
 
     def test_step_is_red_while_the_map_is_not_loaded(self):
@@ -729,7 +729,7 @@ class HandCheckE8358ecStepTests(unittest.TestCase):
         from document_search.testlauf_echter_weg import search_words_step
 
         runner = window_runner(self, dictionary=True)
-        region = patch('document_search.search.spelling_correction.user_region', return_value='en-us')
+        region = patch('document_search.search.document_languages.user_region', return_value='en-us')
         region.start()
         self.addCleanup(region.stop)
         corrected = search_words_step(runner, dict(wort='Rechung', weg='suchknopf', aehnliche=True))

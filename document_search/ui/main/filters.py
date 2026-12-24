@@ -309,8 +309,9 @@ class FiltersController(QObject):
         hit, _ = self.selected()
         if hit and hit.labels:
             from ...search.labels import label_names
+            from ..preview.details import labels_caption
             for row in range(self.controls.preview.metadata.rowCount()):
-                if self.controls.preview.metadata.item(row, 0).text() == 'Kennzeichnungen':
+                if self.controls.preview.metadata.item(row, 0).text() == labels_caption():
                     self.controls.preview.metadata.item(row, 1).setText(', '.join(label_names(hit.labels, catalog)))
 
     def label_catalog_failed(self):

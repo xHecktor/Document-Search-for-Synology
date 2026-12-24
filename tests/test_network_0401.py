@@ -20,7 +20,7 @@ class Network0401(unittest.TestCase):
             self.assertEqual([c.args[-1] for c in mpr.WNetAddConnection3W.call_args_list],[9,25])
             self.assertEqual([c.kwargs['code'] for c in log.call_args_list],[5,0])
             mpr.WNetAddConnection3W.side_effect=[1223]
-            with self.assertRaisesRegex(WindowsShareError,'cancelled'):backend.connect(r'\\nas.invalid\home')
+            with self.assertRaisesRegex(WindowsShareError,'canceled'):backend.connect(r'\\nas.invalid\home')
     def test_identity_and_longest(self):
         resolved=known_servers('https://nas.invalid',('192.0.2.9',),resolver=lambda *args:[(0,0,0,0,('192.0.2.8',0))])
         self.assertIn('192.0.2.8',resolved)

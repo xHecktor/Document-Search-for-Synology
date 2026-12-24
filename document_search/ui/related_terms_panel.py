@@ -6,6 +6,7 @@ from .facet_choices import reserve_count_size
 from collections import Counter
 from time import perf_counter
 from .. import diagnostics
+from ..search.document_languages import DocumentLanguages
 from ..search.mythes import language_name
 
 
@@ -46,6 +47,7 @@ class RelatedTermsPanel(QWidget):
         self._unknown = set()
         self._categories = {}
         self._structure = None
+        self.document_languages = DocumentLanguages()  # given by the search flow with ``present``
         self.row_changes = 0
         self.add_button = Link(RelatedTermsTexts.tr('+ Term'))
         self.content.addWidget(self.add_button, 0, Qt.AlignmentFlag.AlignLeft)
@@ -145,8 +147,9 @@ class RelatedTermsPanel(QWidget):
         self.editor.setFocus()
 
     def present(self, variants, counts, excluded=(), remembered=(), running=(), *,
-                preview=False, selected=None, language_labels=None, categories=None):
+                preview=False, selected=None, language_labels=None, categories=None, languages=None):
         self._categories = categories or {}
+        self.document_languages = languages or self.document_languages
         language_labels = language_labels or {}
         query = variants[0].query.text if variants else ''
         if query != self._query:
@@ -182,7 +185,7 @@ class RelatedTermsPanel(QWidget):
                 if (word.casefold(), term.casefold()) not in forbidden:
                     rows.setdefault(key, (None, False))
         metadata = tuple((variant.meaning, variant.fixed) for variant in variants)
-        structure = (tuple(rows.items()), metadata, tuple(language_labels.items()),
+        structure = (self.document_languages.unmarked, tuple(rows.items()), metadata, tuple(language_labels.items()),
                      tuple(self._categories.items()), tuple(sorted(forbidden)))
         if structure != self._structure:
             started = perf_counter()
@@ -302,7 +305,7 @@ class RelatedTermsPanel(QWidget):
             title = ', '.join(terms[:3])
             if meaning.category == 'translation':
                 title = translation_caption(meaning, title)
-            elif meaning.language and meaning.language.split('-')[0] != 'de':
+            elif self.document_languages.marked(meaning.language):
                 title = with_language(title, language_name(meaning.language))
             if header.checkbox.text() != title:
                 header.checkbox.setText(title)

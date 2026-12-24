@@ -248,7 +248,7 @@ def hint(field, operator, table=None):
         return reason() if reason else OperatorStatusTexts.tr("refuted: does not deliver live what the comparison promises")
     if value == SUSPICIOUS:
         reason = SUSPICIOUS_REASONS.get((field, operator))
-        return reason() if reason else OperatorStatusTexts.tr("suspicious: positive probe without anchor hit, not refuted")
+        return reason() if reason else OperatorStatusTexts.tr("suspicious: positive probe without anchor result, not refuted")
     if (field, operator) in NOT_REENCODED:
         return OperatorStatusTexts.tr("new notation since 0.12.0, not yet checked on your NAS for this field")
     return OperatorStatusTexts.tr("not yet checked on your NAS")

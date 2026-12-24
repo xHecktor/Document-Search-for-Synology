@@ -300,7 +300,7 @@ class ServiceTests(unittest.TestCase):
                 result=self.service.preview(item,self.event)
             self.assertEqual(result.content,'Synthetic SMB text');reader.assert_called_once();reader.reset_mock()
             result=self.service.preview(replace(item,share_path='/other/file.txt'),self.event)
-            self.assertIn('Dateiinformationen',result.content);self.assertTrue(result.online);reader.assert_not_called()
+            self.assertIn('File information is available',result.content);self.assertTrue(result.online);reader.assert_not_called()
             for candidate in (replace(item,readable=False),replace(item,is_dir=True)):
                 with self.subTest(candidate=candidate),self.assertRaises(ConfigurationError):self.service.preview(candidate,self.event)
 
@@ -368,7 +368,7 @@ class ServiceTests(unittest.TestCase):
         video=SearchHit.from_payload(hit("clip.mp4","/video/clip.mp4"))
         with patch("document_search.preview.reader.image_preview",return_value=Preview("image","decoded")),patch.object(self.service,"download_to_folder") as download:
             result=self.service.preview(video,self.event)
-        self.assertEqual(result.notice,"Standbild vom NAS");self.assertEqual(requests[0]["full_path"],"/video/clip.mp4")
+        self.assertEqual(result.notice,"Still image from the NAS");self.assertEqual(requests[0]["full_path"],"/video/clip.mp4")
         download.assert_not_called()
 
     def test_online_pdf_uses_metadata_without_reading_or_unconfirmed_nas_thumbnail(self):

@@ -538,7 +538,7 @@ class ResultsProxy(QAbstractProxyModel):
         if role == Qt.ItemDataRole.DisplayRole and column == 0:
             title = self.section_titles[source]
             if source in (SPELLING_SECTION, CONTENT_SPELLING_SECTION):  # S-d/S-e, Punkt 6: Abschnittszeile mit Zahl
-                return title + "    " + ('mindestens ' if source in self.section_minimum else '') + str(self.filtered_counts.get(source, 0))
+                return title + "    " + (ResultsModelTexts.tr("at least %1") if source in self.section_minimum else '%1').replace('%1', str(self.filtered_counts.get(source, 0)))
             if source in self.collapsed:title += f" ({self.filtered_counts.get(source, 0)})"
             return title + "    " + self.section_status.get(source, "")
         if role == Qt.ItemDataRole.DecorationRole and column == 0:
@@ -773,7 +773,7 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         if column == self.ACCOUNT_COLUMN:
             return self.account_value(hit, role)
         if column == self.VARIANT_COLUMN and role in (DISPLAY_ROLE, SORT_ROLE):
-            return ', '.join(('Suchwort' if variant == 0 else self.variant_names.get(variant, hit.variant_text))
+            return ', '.join((ResultsModelTexts.tr("Search word") if variant == 0 else self.variant_names.get(variant, hit.variant_text))
                              for variant in sorted(set(hit.variant_matches or (hit.variant_index,))))
         key = (column, role)
         cells = self._cell_values.get(row)

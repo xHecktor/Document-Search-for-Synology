@@ -37,7 +37,7 @@ class SpecialConditionRow(Frame):
         self.in_group = False
         self.setObjectName('specialConditionRow')
         self.reason = (
-            SpecialConditionTexts.tr('Hit type is a separate search parameter and cannot go into an OR group.')
+            SpecialConditionTexts.tr('Result type is a separate search parameter and cannot go into an OR group.')
             if self.special == 'kind'
             else SpecialConditionTexts.tr('Labels switch the search to Drive and cannot go into an OR group.')
         )
@@ -51,7 +51,7 @@ class SpecialConditionRow(Frame):
         outer.addLayout(self.row)
         self.field = Choice()
         self.field.addItem(
-            SpecialConditionTexts.tr('Hit type')
+            SpecialConditionTexts.tr('Result type')
             if self.special == 'kind'
             else SpecialConditionTexts.tr('Labels (Drive only)'),
             self.special,
@@ -64,7 +64,8 @@ class SpecialConditionRow(Frame):
             combo.setMinimumContentsLength(8)
             combo.setSizeAdjustPolicy(Choice.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.remove = remove_button(SpecialConditionTexts.tr('Remove condition'))
-        self.remove.setVisible(removable)
+        if not removable:
+            self.remove.hide()
         self.remove.clicked.connect(lambda: self.remove_requested.emit(self))
         self.row.addWidget(self.field)
         self.row.addWidget(self.operator)

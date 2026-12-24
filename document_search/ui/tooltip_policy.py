@@ -42,7 +42,8 @@ class ResultTooltipPolicy(QObject):
         # Auftrag 44 Nacharbeit (8), Runde 3 (5): der volle Umfang ist der feste Tooltip der Zeile „Gesucht wird“
         # (``WordLine.set_tooltip``: Zeile, Label, Umfang und „…“).
         line=w.search_bar.interpretation
-        if obj in (preview.metadata.labels.get('Größe'), line, line.label, line.scope, line.more):return False
+        from .preview.details import size_caption
+        if obj in (preview.metadata.labels.get(size_caption()), line, line.label, line.scope, line.more):return False
         if isinstance(obj,QAbstractButton) and len(obj.toolTip())<=160 and '\n' not in obj.toolTip():return False
         QToolTip.hideText()
         w.activity.record('tooltip_blocked',widget=type(obj).__name__,origin=origin,count=len(obj.toolTip()))

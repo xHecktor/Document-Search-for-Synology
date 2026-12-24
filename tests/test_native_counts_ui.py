@@ -221,7 +221,7 @@ class NativeCountUiTests(unittest.TestCase):
         self.backend.release.set()
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
         self.assertEqual(self.window.native_counts.file, 348)
-        self.assertIn('348 files', self.window.result_status.summary.text())
+        self.assertIn('348 file(s)', self.window.result_status.summary.text())
         self.assertEqual(self.window.last_results.page.total, 1527)
 
     def test_editing_the_draft_does_not_change_active_count_context(self):
@@ -301,10 +301,10 @@ class NativeCountUiTests(unittest.TestCase):
             self.assertNotIn("5.279", text)
             self.assertNotIn("abweich", text)
             self.assertNotIn("unvollständig", text)
-        self.assertIn('1.213 files', self.window.total.text())
+        self.assertIn('1.213 file(s)', self.window.total.text())
         self.assertIn('Loaded: 1.214', self.window.result_status.summary.text())
         self.assertIn('Displayed: 1.214', self.window.result_status.summary.text())
-        self.assertIn('1 folders', self.window.total.text())
+        self.assertIn('1 folder(s)', self.window.total.text())
         self.assertIn("5.279", self.window.result_status.extra)
         self.assertIn('End of results observed', self.window.total.text())
 

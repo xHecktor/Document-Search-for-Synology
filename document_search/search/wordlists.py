@@ -12,6 +12,7 @@ Hunspell annimmt; übrige Sprachen: die 50.000 häufigsten. Dazu die Hunspell-St
 Häufigkeit 1. Die ungefilterte Liste steht in der Tabelle ``seen`` (Regel C: nie von selbst
 ersetzen, was dort steht).
 """
+from PySide6.QtCore import QObject
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 import hashlib
@@ -375,7 +376,7 @@ def run_build(job, cancelled, report=lambda phase, percent: None, *, command=Non
         try:
             result = json.loads(request.with_name('result.json').read_text(encoding='utf-8'))
         except (OSError, ValueError):
-            result = {'ok': False, 'error': f'Aufbauprozess endete mit Code {worker.returncode}'}
+            result = {'ok': False, 'error': WordlistTexts.tr("The build process ended with code %1").replace('%1', str(worker.returncode))}
     if not result.get('ok') or not target.is_file():
         raise OSError(result.get('error') or "Build failed")
     return result
@@ -555,6 +556,10 @@ def release_engines(folder):
 STATES = ('wartet', 'laedt', 'baut', 'bereit', 'fehler', 'keine_liste')
 
 
+class WordlistTexts(QObject):
+    pass
+
+
 class Setup:
     """Teil S4: Aufbau aller gewählten Sprachen nacheinander in einem eigenen Thread.
 
@@ -619,7 +624,7 @@ class Setup:
             pending = self.plan()
             if pending and library() is None:
                 for code, _ in pending:
-                    self.states[code].update(zustand='fehler', meldung='Hunspell fehlt; ohne Hunspell kein Aufbau.')
+                    self.states[code].update(zustand='fehler', meldung=WordlistTexts.tr("Hunspell is missing; nothing can be built without it."))
                 return
             for code, item in pending:
                 if self.cancelled.is_set():

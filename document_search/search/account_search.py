@@ -138,7 +138,7 @@ class AccountSearch:
                   lambda _account, service: service.indicate(query, cancelled))
                   if not isinstance(result, SearchError)]
         if len(counts) != len(self.accounts):
-            raise SearchError(lambda: AccountSearchTexts.tr("A confirmed hit count is missing for at least one account."))
+            raise SearchError(lambda: AccountSearchTexts.tr("A confirmed result count is missing for at least one account."))
         return NativeCounts(**{name: sum(getattr(result, name) for result in counts) for name in CATEGORIES})
 
     def drive_search(self, query, cancelled, directory, stop=None):
@@ -167,9 +167,9 @@ class AccountSearch:
         rows = [(replace(hit, merged_identity=proven_paths.get(
                     (hit.merged_identity.split('\0', 1)[0], hit.doc_id), hit.merged_identity)), path)
                 for hit, path in rows]
-        from ..drive.api import MEMORY_REASON
+        from ..drive.api import memory_reason
 
         memory = 'memory' in kinds
         return available, DriveResult(tuple(hit for hit, _ in rows), complete,
-                                      MEMORY_REASON if memory else ', '.join(failures),
+                                      memory_reason() if memory else ', '.join(failures),
                                       kind='memory' if memory else next((kind for kind in kinds if kind), '')), (), tuple(rows)

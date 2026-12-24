@@ -121,7 +121,7 @@ class ChipTests(unittest.TestCase):
         self.assertFalse(hasattr(bar, 'kind_button'))
         self.window.nas_filters.set_kind('files')
         self.assertEqual(self.window.prepared_query().kind, 'files')
-        self.assertEqual([c.item.text for c in self.chips()], ['Hit type: Files'])
+        self.assertEqual([c.item.text for c in self.chips()], ['Result type: Files'])
         self.assertFalse(hasattr(self.window.filters, 'kind') and self.window.filters.kind.isVisible())
 
     def test_field_picker_groups_and_search(self):

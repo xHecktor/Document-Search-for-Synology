@@ -233,7 +233,7 @@ def disabled_reason(widget):
     if 'ocr' in text and has(ThemeTexts.tr("process","button word"),ThemeTexts.tr("start","button word")):
         return ThemeTexts.tr("First mark locally available PDFs for OCR.")
     if has(ThemeTexts.tr("update","button word"),'update'):return ThemeTexts.tr("No confirmed update available, or a job is running.")
-    if has(ThemeTexts.tr("cancel","button word")):return ThemeTexts.tr("No job that can be cancelled is running.")
+    if has(ThemeTexts.tr("cancel","button word")):return ThemeTexts.tr("No job that can be canceled is running.")
     if has(ThemeTexts.tr("stay signed in","button word"),ThemeTexts.tr("keep alive","button word")):
         return ThemeTexts.tr("Not proven yet. Measure it under Diagnosis and development.")
     return ThemeTexts.tr("First select a matching entry or end the running job.")
@@ -485,7 +485,14 @@ class Reason(Hint):
                    if isValid(control) and not control.isEnabled()
                    and not (isinstance(control,QWidget) and control.isHidden())), '')
         self.setText(text)
-        self.setVisible(bool(text))
+        if not text or self.parentWidget() is not None:
+            self.setVisible(bool(text))
+
+    def event(self,event):
+        # Without a parent the text would open as its own window; it appears once it has one.
+        if event.type()==QEvent.Type.ParentChange and self.parentWidget() is not None:
+            self.setVisible(bool(self.text()))
+        return super().event(event)
 
 
 class ButtonRow(KitButtonRow):

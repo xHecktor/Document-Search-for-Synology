@@ -68,6 +68,9 @@ def reload_values(dialog, config):
         if 'connection' in dialog._built_pages:
             from .settings_structure import refresh_connection
             refresh_connection(dialog)
+        if 'search' in dialog._built_pages:
+            from .settings_dictionaries import reload_languages
+            reload_languages(dialog)
         if 'programs' in dialog._built_pages:
             dialog.refresh_program_paths()
             dialog.refresh()

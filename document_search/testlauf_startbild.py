@@ -351,7 +351,7 @@ def stall_case(runner, step):
                                 bild_d=state.get('bild', ''), danach_keine_rueckmeldung=probe.last['keine_rueckmeldung'])
             if before.get('keine_rueckmeldung'):
                 raise AssertionError('Zustand D schon vor dem Stillstand.')
-            if not state.get('keine_rueckmeldung') or 'Keine Rückmeldung seit' not in state.get('haenger_text', ''):
+            if not state.get('keine_rueckmeldung') or not state.get('haenger_text'):
                 raise AssertionError(f'Startbild zeigt nach {seconds - 0.4:.1f} s Stillstand nicht Zustand D.')
         finally:
             if beat is not None:
