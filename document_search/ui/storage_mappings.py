@@ -116,7 +116,7 @@ class StorageMappings:
             button = Button(title)
             button.clicked.connect(callback)
             row.addWidget(button)
-        # Part M2: "Manage network shares …" sits in the "Windows sign-ins" block.
+        # "Manage network shares …" sits in the "Windows sign-ins" block.
         self.network_shares_button = Button(StorageMappingsTexts.tr("Set up network shares …"))
         self.network_shares_button.clicked.connect(self.setup_network_shares)
         row.addWidget(self.network_shares_button)
@@ -129,15 +129,15 @@ class StorageMappings:
         row._button_reason = reason
         layout.addWidget(actions)
         layout.addWidget(reason)
-        # Part M2: no hint line for disabled buttons; the reason is in the tooltip.
+        # No hint line for disabled buttons; the reason is in the tooltip.
         reason.setMaximumHeight(0)
         self.suggestions_status = QLabel(hint_text())
         self.suggestions_status.setWordWrap(True)
         layout.addWidget(self.suggestions_status)
 
     def edit_mapping(self, existing=False, *, prefill=None):
-        """Add or edit a storage location; ``prefill=(folder, path, kind)`` from "Assign as
-        storage location …" of the network shares (part M5)."""
+        """Add or edit a storage location; ``prefill=(folder, path, kind)`` from "Map as
+        storage location …" of the network shares."""
         from .mapping_dialog import MappingDialog
         row = self.mappings.currentRow() if existing else -1
         if existing and row < 0:
@@ -227,7 +227,7 @@ class StorageMappings:
         self.remove_mapping_row(index)
 
     def mark_inherited(self):
-        """Subfolders of an assignment show "via /home" (draft 0451d, mark 3)."""
+        """Subfolders of an assignment show "via /home"."""
         from .kit import tokens
         mapped=[(self.mappings.item(row,0).text().rstrip('/'),row) for row in range(self.mappings.rowCount())
                 if self.mappings.item(row,0) and self.mapping_kind(row) in ('Lokal','SMB') and self.mapping_root(row).strip()]
@@ -312,7 +312,7 @@ class StorageMappings:
                 self.set_mapping_status(row,"checking");self.mappings.item(row,3).setData(STATE_ROLE,"checking")
 
     def set_account_loading(self,name=''):
-        """Account switch (part M2): table greyed out with "read for <account> …" until the answer."""
+        """Account switch: table grayed out with "read for <account> …" until the answer."""
         self.mappings.setEnabled(not name)
         if name:
             #: %1 is an account name.

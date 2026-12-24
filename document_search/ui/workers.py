@@ -9,7 +9,7 @@ from .. import external
 
 
 class TaskEvents(QObject):
-    """Announces every new task, e.g. to the Testlauf runner that records task errors.
+    """Announces every new task, e.g. to the test runner that records task errors.
 
     While ``unobserved`` is above zero (a text snapshot runs, see ``snapshot_isolation``), new tasks are
     marked ``observed = False`` and not announced: their errors belong to invented windows.

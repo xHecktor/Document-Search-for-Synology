@@ -1,6 +1,6 @@
-"""Shared saved/history list matching the 0.39.1 search-window templates."""
+"""Shared saved/history list."""
 from .layout_store import legacy_layout
-from .kit import icons  # Runde S-a1 (3): Gruppenpfeil als Symbol der Zelle
+from .kit import icons  # group arrow as an icon of the cell
 from .kit import Button, TextField
 from datetime import datetime,timedelta
 from PySide6.QtCore import QObject,Qt,Signal,QSettings,QSize,QItemSelectionModel

@@ -24,7 +24,7 @@ class PhotoMapTexts(QObject):
     pass
 
 
-# Runde K: Datei der Kartenansicht; Tests setzen unter Linux eine QML-Datei ohne WebView ein.
+# File of the map view; on Linux, tests use a QML file without WebView.
 MAP_QML = ASSETS / 'map.qml'
 
 
@@ -126,7 +126,7 @@ class PhotoMap(QWidget):
         from .kit import EmptyState
         self.empty_list = EmptyState(PhotoMapTexts.tr("No results match the result filters"),
                                      PhotoMapTexts.tr("Reset the result filters or choose “Photos without place” on the map."))
-        # hidden-adapter: Teil P8 – Hinweis über der Liste neben der Karte, sichtbar nur bei null Treffern.
+        # hidden-adapter: Notice above the list next to the map, visible only with zero results.
         self.empty_list.setParent(self)
         self.empty_list.hide()
         self.splitter.splitterMoved.connect(self.update_empty_list)
@@ -159,8 +159,8 @@ class PhotoMap(QWidget):
         window.model.photoPairsChanged.connect(self.schedule)
         for signal in (window.model.rowsInserted, window.model.rowsRemoved, window.model.modelReset, window.model.dataChanged):
             signal.connect(self.schedule)
-        # Teil R3: Kästchen der Seitenleiste wirken erst nach ``filter_timer`` auf die Liste
-        # (``proxy.set_filters``); die Karte folgt der Liste, nicht dem ersten Signal.
+        # Checkboxes of the sidebar affect the list only after ``filter_timer``
+        # (``proxy.set_filters``); the map follows the list, not the first signal.
         proxy = getattr(window, 'proxy', None)
         if proxy is not None:
             for signal in (proxy.modelReset, proxy.layoutChanged, proxy.rowsInserted, proxy.rowsRemoved):
@@ -212,7 +212,7 @@ class PhotoMap(QWidget):
     MIN_MAP = 320
 
     def enforce_map_size(self):
-        """Teil M6: Karte mindestens 320 px bzw. 40 % der Fläche, auch bei gespeicherter Aufteilung."""
+        """Map at least 320 px or 40 % of the area, even with a stored split."""
         index = self.splitter.indexOf(self.surface)
         sizes = self.splitter.sizes()
         if len(sizes) != 2 or index < 0:
@@ -249,9 +249,9 @@ class PhotoMap(QWidget):
             self.schedule()
             return
         if not self.isVisible():
-            # Beim Programmstart in der Kartenansicht liegt die Karte noch hinter
-            # der Start- oder Ladeseite. Das native WebView2-Fenster entsteht erst,
-            # wenn die Fläche wirklich angezeigt wird (Teil L9).
+            # When the app starts in the map view, the map is still behind the start
+            # or loading page. The native WebView2 window is created only when the
+            # area is really shown.
             if not self.start_pending:
                 diagnostics.event('photo_map_load', state='deferred')
             self.start_pending = True
@@ -291,8 +291,8 @@ class PhotoMap(QWidget):
         self.schedule()
 
     def load_webview(self):
-        # Runde K: asynchron übersetzen. ``setSource`` wartete im Haupt-Thread mit der GIL auf den
-        # QML-Lade-Thread, der bei überschriebenem ``notify`` (Testlauf) die GIL braucht: Deadlock.
+        # Compile asynchronously. ``setSource`` waited in the main thread, holding the GIL, for the
+        # QML loader thread, which needs the GIL when ``notify`` is overridden (test run): deadlock.
         if not self.main_window.closing and self.load_timer.isActive() and self.webview is not None:
             from .qml_loading import load_view
 
@@ -479,7 +479,7 @@ class PhotoMap(QWidget):
         self.update_web_state()
 
     def choose_photo(self, ids):
-        """Klick auf ein Einzelfoto: Liste auf dieses Foto, Foto gewählt und in der Vorschau (Teil L11)."""
+        """Click on a single photo: scroll the list to it, select it and show it in the preview."""
         if not isinstance(ids, (tuple, list)) or len(ids) != 1:
             return
         self.set_group(ids)
@@ -511,9 +511,9 @@ class PhotoMap(QWidget):
             self.set_position('right', save=False)
 
     def show_menu(self, right, bottom):
-        """⋯ in der Karte: natives Menü „Ansicht › Karte“ unter dem Knopf (Teil L10).
+        """⋯ in the map: native menu "View › Map" below the button.
 
-        Ein HTML-Menü endet am Rand der Webansicht und wird abgeschnitten.
+        An HTML menu ends at the edge of the web view and is cut off.
         """
         menu = getattr(self.main_window, 'map_menu', None)
         if menu is None or any(type(value) not in (int, float) or not math.isfinite(value) for value in (right, bottom)):
@@ -553,7 +553,7 @@ class PhotoMap(QWidget):
         elif key == 'bounds' and isinstance(value, list):
             self.set_bounds(value)
         elif key == 'labels' and isinstance(value, dict):
-            # Testlauf (0460c): Texte von emptyLabel und loadingLabel.
+            # Test run (0460): texts of emptyLabel and loadingLabel.
             self.web_labels = {name: str(value.get(name) or '')[:200] for name in ('empty', 'loading')}
             self.web_labels['empty_shown'] = value.get('empty_shown') is True
         elif key == 'events' and isinstance(value, list):
@@ -637,12 +637,12 @@ class PhotoMap(QWidget):
             self.filter_bounds = filters.map_bounds
             self.remember_bounds(bool(self.filter_bounds))
         self.group = filters.map_group
-        self.schedule()  # Teil P8: die Karte folgt den übrigen Trefferfiltern
+        self.schedule()  # the map follows the other result filters
         self.update_web_state()
         self.update_empty_list()
 
-    # Teil P8: in der Kartenansicht bleibt die Karte sichtbar; die Liste daneben zeigt
-    # bei null Treffern einen Hinweis statt einer leeren Tabelle.
+    # In the map view the map stays visible; with zero results the list next to it
+    # shows a notice instead of an empty table.
     keeps_empty_results = True
 
     def update_empty_list(self, *_):
@@ -697,7 +697,7 @@ class PhotoMap(QWidget):
             self.timer.start()
 
     def map_filters(self):
-        """Teil P8: alle Trefferfilter außer dem eigenen der Karte (Ausschnitt, Gruppe, ohne Ort)."""
+        """All result filters except the map's own ones (area, group, without place)."""
         filters = getattr(self.main_window.proxy, 'filters', None)
         if filters is None:
             return None
@@ -732,9 +732,9 @@ class PhotoMap(QWidget):
         self.points = points
         self.without_location = sum(unlocated_photo(hit) for hit, _ in rows)
         self.update_empty_list()
-        # Teil R4: nur echte Zahlen – geladene Foto-Treffer (gefiltert wie die Karte); die
-        # Gesamtzahl ist erst nach dem Laden bekannt (``original_total`` ist die technische
-        # Indexzahl ohne Berechtigungsprüfung und zählt alle Dateien, nicht nur Fotos).
+        # Only real numbers: loaded photo results (filtered like the map); the total is known only
+        # after loading (``original_total`` is the technical index number without a permission
+        # check and counts all files, not only photos).
         self.progress = len(rows), (None if self.loading_points() else len(rows))
         self.update_web_state()
         if self.ready:
@@ -747,7 +747,7 @@ class PhotoMap(QWidget):
                     self.run('photoMap.fitIfUntouched()')
                     self.fit_next = False
                 elif self.follow and points:
-                    # Teil R3: neue Punkte (z. B. nach einem Trefferfilter) bei „Folgt Auswahl“ einpassen.
+                    # With "Follow selection", fit new points (e.g. after a result filter) into the view.
                     self.run('photoMap.fit()')
 
     def thumbnail(self, token):

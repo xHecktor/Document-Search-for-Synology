@@ -122,7 +122,7 @@ class DriveController(QObject):
         service = w.service
         account_search = getattr(getattr(w, '_runtime', None), 'account_search', None)
         directory = dict(w.nas_filters.directory)
-        # Abnahme L, Punkt 6: Drive prüft nach jeder Seite die gemeinsame Speichergrenze des Suchstarts.
+        # After every page Drive checks the shared memory limit of the search start.
         memory = getattr(getattr(w, '_search_progress', None), 'memory', None)
         stop = memory.drive_stop() if memory is not None else None
         from ..search.route_diagnostics import summarized_routes
@@ -257,7 +257,7 @@ class DriveController(QObject):
         universal = view.universal_state if view.universal_applicable else ''
         error = getattr(getattr(w, '_search_progress', None), 'universal_error', '')
         if universal and UNIVERSAL_1600 in str(error).casefold():
-            # Teil N4: vorübergehender Fehler der Universal Search, Wiederholen über „Erneut versuchen“.
+            # Temporary error of Universal Search; repeat it with "Try again".
             universal = DriveControllerTexts.tr("Universal Search reported error 1600")
         statuses = {'universal': universal,
                     'drive': self.outcome_caption() if self.enabled and self.available is not False else '',

@@ -39,8 +39,8 @@ class ResultTooltipPolicy(QObject):
         if obj is table.viewport():
             index=table.indexAt(event.pos())
             if index.isValid() and index.column()==3 and index.data(Qt.ItemDataRole.UserRole) is not None:return False
-        # Auftrag 44 Nacharbeit (8), Runde 3 (5): der volle Umfang ist der feste Tooltip der Zeile „Gesucht wird“
-        # (``WordLine.set_tooltip``: Zeile, Label, Umfang und „…“).
+        # The full scope is the fixed tooltip of the line "Searching for" (``WordLine.set_tooltip``:
+        # line, label, scope and "…").
         line=w.search_bar.interpretation
         from .preview.details import size_caption
         if obj in (preview.metadata.labels.get(size_caption()), line, line.label, line.scope, line.more):return False

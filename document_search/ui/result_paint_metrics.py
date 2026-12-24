@@ -1,4 +1,4 @@
-"""Timers scoped to an individual result viewport paint in the Testlauf."""
+"""Timers scoped to an individual result viewport paint in the test run."""
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
@@ -52,10 +52,10 @@ def measure(key):
 
 
 def measured_view(cls, *, loading=False):
-    """Runde A: Zeichenzeit der Trefferliste über ``paintEvent`` der Ansicht (früher die ``notify``-Hülle).
+    """Drawing time of the result list through the view's ``paintEvent`` (earlier the ``notify`` wrapper).
 
-    Nur mit eingeschalteter Messung (Testlauf) entsteht eine Unterklasse; sonst bleibt ``cls`` unverändert.
-    Gemessen wird, solange ``TestlaufEventMetrics`` diese Ansicht beobachtet (``watch_window``)."""
+    Only with measuring switched on (test run) is a subclass created; otherwise ``cls`` stays unchanged.
+    Time is measured as long as ``TestlaufEventMetrics`` observes this view (``watch_window``)."""
     if not (_enabled or loading):
         return cls
 

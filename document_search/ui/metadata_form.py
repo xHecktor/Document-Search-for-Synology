@@ -201,7 +201,7 @@ class MetadataForm(QWidget):
                 row.label.setToolTip(caption if clipped else "")
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        # Teil P10: Pfade beim Ziehen der Trennleiste sofort umbrechen.
+        # Rewrap paths at once while the splitter is dragged.
         if event.oldSize().width() != event.size().width():
             self.reflow()
             self.reflow_timer.start(0)

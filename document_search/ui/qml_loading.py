@@ -1,27 +1,27 @@
-"""QML ohne Warten im Haupt-Thread laden (Runde K „Karte ohne Deadlock“).
+"""Load QML without waiting in the main thread.
 
-``QQuickView.setSource`` übersetzt eine QML-Datei synchron: Der Haupt-Thread wartet in
-``QQmlTypeLoader::getType`` auf den QML-Lade-Thread und hält dabei die GIL. Ist
-``QApplication.notify`` in Python überschrieben (``QtEventApplication``, Testlauf,
-``SDS_QT_EREIGNISSE=1``), braucht der Lade-Thread für jedes Ereignis die GIL; beide warten
-aufeinander (Gesamttestlauf 06.12., 0440 Schritt 36, py-spy). Seit Runde A misst die Hülle ohne
-``notify``; asynchrones Laden bleibt, damit der Haupt-Thread nicht wartet.
+``QQuickView.setSource`` compiles a QML file synchronously: the main thread waits in
+``QQmlTypeLoader::getType`` for the QML loader thread and holds the GIL meanwhile. When
+``QApplication.notify`` is overridden in Python (``QtEventApplication``, test run,
+``SDS_QT_EREIGNISSE=1``), the loader thread needs the GIL for every event; both wait for
+each other (seen in a full test run, 0440 step 36, with py-spy). The measuring wrapper now works
+without ``notify``; asynchronous loading stays so that the main thread does not wait.
 
-``load_view(view, url, ready=…, failed=…)`` übersetzt die Datei asynchron
-(``QQmlComponent.CompilationMode.Asynchronous``); der Haupt-Thread kehrt in die Ereignisschleife
-zurück und gibt die GIL frei. Erst bei ``Ready`` entsteht das Objekt und kommt in die Ansicht
-(``QQuickView.setContent``); ``rootObject()`` und ``SizeRootObjectToView`` wirken wie bei
-``setSource``. Fehler melden ``failed(text)``.
+``load_view(view, url, ready=…, failed=…)`` compiles the file asynchronously
+(``QQmlComponent.CompilationMode.Asynchronous``); the main thread returns to the event loop
+and releases the GIL. Only at ``Ready`` is the object created and put into the view
+(``QQuickView.setContent``); ``rootObject()`` and ``SizeRootObjectToView`` work as with
+``setSource``. Errors are reported by ``failed(text)``.
 """
 from PySide6.QtCore import QUrl
 from PySide6.QtQml import QQmlComponent
 
 
 def load_view(view, url, *, ready=None, failed=None):
-    """``url`` asynchron in ``view`` (``QQuickView``) laden; gibt die ``QQmlComponent`` zurück.
+    """Load ``url`` asynchronously into ``view`` (``QQuickView``); returns the ``QQmlComponent``.
 
-    ``ready(root)`` kommt mit dem erzeugten Wurzelobjekt, ``failed(text)`` bei Übersetzungs- oder
-    Erzeugungsfehlern. Beides höchstens einmal und nie, wenn ``view`` vorher zerstört wurde."""
+    ``ready(root)`` comes with the created root object, ``failed(text)`` for compile or creation
+    errors. Each at most once, and never when ``view`` was destroyed before."""
     url = url if isinstance(url, QUrl) else QUrl.fromLocalFile(str(url))
     component = QQmlComponent(view.engine(), view)
     done = []
@@ -47,6 +47,6 @@ def load_view(view, url, *, ready=None, failed=None):
     component.statusChanged.connect(finish)
     component.loadUrl(url, QQmlComponent.CompilationMode.Asynchronous)
     if component.status() != QQmlComponent.Status.Loading:
-        # Schon übersetzt (Zwischenspeicher der Engine): ``statusChanged`` kam bereits in ``loadUrl``.
+        # Already compiled (engine cache): ``statusChanged`` was already emitted in ``loadUrl``.
         finish(component.status())
     return component

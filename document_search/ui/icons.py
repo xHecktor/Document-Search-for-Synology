@@ -10,7 +10,7 @@ _SECTION_ICONS = {}
 
 
 def section_icon(name):
-    """Pfeil der Abschnittsköpfe aus dem Baukasten (einmal je Name gezeichnet)."""
+    """Arrow of the section headers from the kit (drawn once per name)."""
     if name not in _SECTION_ICONS:
         from .kit import icons
         _SECTION_ICONS[name] = icons.icon(name)

@@ -152,7 +152,7 @@ class TileController(QObject):
         self.window = window
         self.mode = 'compact'
         self.view = List()
-        self.view.setUniformItemSizes(False)  # Abschnittsköpfe und Kacheln haben unterschiedliche Maße.
+        self.view.setUniformItemSizes(False)  # Section headers and tiles have different sizes.
         self.view.setFont(window.font())
         window.installEventFilter(self)
         self.view.setObjectName('resultTiles')
@@ -215,7 +215,7 @@ class TileController(QObject):
     def tile_mode(self):
         if self.mode != 'map':
             return self.mode
-        # Teil M7: Beim Start in der Kartenansicht gibt es die Karte noch nicht.
+        # When the app starts in the map view, the map does not exist yet.
         photo_map = self.__dict__.get('photo_map')
         if photo_map is not None:
             return photo_map.list_mode

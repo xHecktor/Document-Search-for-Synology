@@ -199,7 +199,7 @@ class ComponentTable(QWidget):
         yield
         if management:
             self.content_layout.addWidget(self.change_notes)
-            # Entwurf 0452e L: Zustand der Wortlisten je Sprache.
+            # State of the word lists per language.
             self.wordlist_table=TableWidget(0,3,fill=2,key='wordlists')
             self.wordlist_table.setHorizontalHeaderLabels([ComponentTableTexts.tr("Language"),ComponentTableTexts.tr("Version", "word list column"),ComponentTableTexts.tr("State")])
             self.wordlist_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -386,7 +386,7 @@ class ComponentTable(QWidget):
         if key == 'wordlists':
             flow = self.wordlist_flow()
             if flow is not None:
-                flow.start_wordlists()  # Teil S4: erneut versuchen (fertige Sprachen bleiben)
+                flow.start_wordlists()  # try again (finished languages stay)
             return
         if key in self.window.tool_updates.active:self.window.tool_updates.cancel(key);return
         state=self.window.tool_updates.states[key]
@@ -652,7 +652,7 @@ class ComponentTable(QWidget):
         return related if hasattr(related, 'start_wordlists') else None
 
     def spelling_details(self, key):
-        """Teil S, Entwurf 0452e L: Hunspell (mitgeliefert) und die Wortlisten je Sprache."""
+        """Hunspell (bundled) and the word lists per language."""
         from .settings_dictionaries import size_label
         from ..search import hunspell, wordlists
         from ..search.mythes import language_name

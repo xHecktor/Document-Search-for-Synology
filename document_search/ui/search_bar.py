@@ -109,7 +109,7 @@ class ModeSelector(MenuButton):
 
 
 class SearchInput(SearchField):
-    """Suchfeld (kit.SearchField, Teil R7) mit Operator-Einträgen im Kontextmenü (3.2)."""
+    """Search field (kit.SearchField) with operator entries in the context menu."""
 
     help_requested = Signal()
     cancel_requested = Signal()
@@ -117,7 +117,7 @@ class SearchInput(SearchField):
 
     def __init__(self, parent=None):
         super().__init__('', parent)
-        # Leeres Feld: jedes Wort gilt beim erneuten Tippen wieder als neu (kit.SearchField.reset_words).
+        # Empty field: when typing again, every word counts as new (kit.SearchField.reset_words).
         self.textChanged.connect(lambda text: None if text else self.reset_words())
         self.setPlaceholderText(SearchBarTexts.tr("Enter search terms, e.g. vacation (Beispielland OR Musterland)"))
         self.setMinimumHeight(SEARCH_HEIGHT)
@@ -147,7 +147,7 @@ class SearchInput(SearchField):
             return
         if matches('history',event):
             self.history_requested.emit();event.accept();return
-        # Teil R7 (0452c, G): Pfeil nach unten öffnet die Liste früherer Suchen.
+        # Arrow down opens the list of earlier searches.
         popup = completer.popup() if completer is not None else None
         if event.key()==Qt.Key.Key_Down and event.modifiers()==Qt.KeyboardModifier.NoModifier and (popup is None or not popup.isVisible()):
             self.history_requested.emit();event.accept();return
@@ -206,10 +206,10 @@ class SearchInput(SearchField):
         return len(self.text().encode('utf-16-le')[:units * 2].decode('utf-16-le', errors='ignore'))
 
     def replace_range(self, start, end, replacement, placeholder=None, *, track=False):
-        """Bereich ersetzen wie Tippen (Runde S-c3, 2): über Auswahl und ``insert``, damit Strg+Z den
-        Befehl in einem Schritt zurücknimmt und Strg+Y ihn wiederholt; ``insert`` meldet ``textEdited``.
-        Ohne Auswahl fasst QLineEdit Tippen und Einfügen an derselben Stelle zu einem Schritt zusammen;
-        ein Sprung des Cursors trennt sie."""
+        """Replace a range as typing does: through the selection and ``insert``, so that Ctrl+Z undoes the
+        command in one step and Ctrl+Y repeats it; ``insert`` emits ``textEdited``.
+        Without a selection, QLineEdit merges typing and inserting at the same place into one step;
+        a jump of the cursor separates them."""
         other = 0 if start else len(self.text())
         if other != start:
             self.setCursorPosition(other)
@@ -220,7 +220,7 @@ class SearchInput(SearchField):
             offset = start + len(replacement[:replacement.rindex(placeholder)].encode('utf-16-le')) // 2
             self.setSelection(offset, len(placeholder.encode('utf-16-le')) // 2)
             if track:
-                # Auftrag 44 Runde 3 (5): eingefügte Platzhalter führt ``kit.SearchField`` (``mark_inserted``).
+                # ``kit.SearchField`` keeps track of inserted placeholders (``mark_inserted``).
                 first = self._python(offset)
                 self.mark_inserted(first, first + len(placeholder))
         else:
@@ -229,7 +229,7 @@ class SearchInput(SearchField):
 
     def insert_pattern(self, pattern, placeholder=None):
         """Insert at the cursor, separated by spaces, and select the placeholder; it counts as an
-        inserted placeholder like the context menu's (Auftrag 44, Runde 2, Punkt 4)."""
+        inserted placeholder like the context menu's."""
         if self.hasSelectedText():
             start = self.selectionStart()
             end = self.selectionEnd()
@@ -243,7 +243,7 @@ class SearchInput(SearchField):
         self.replace_range(start, end, replacement, placeholder, track=True)
 
     def extend_context_menu(self, menu):
-        """Operator-Einträge über den Bearbeiten-Einträgen (kit.SearchField hängt das Wortmenü darüber)."""
+        """Operator entries above the edit entries (kit.SearchField puts the word menu above them)."""
         first = menu.actions()[0] if menu.actions() else None
         for action in self.operator_actions():
             menu.insertAction(first, action)
@@ -292,24 +292,23 @@ class SearchBar(SubmittedMarks, QWidget):
         set_margins(input_column,'flat')
         set_spacing(input_column,compound=True)
         input_column.addWidget(self.search_input)
-        # Auftrag 44 Nacharbeit (1): Syntaxhinweis im schwebenden Kästchen des Feldes
-        # (``SearchField.set_hint``), keine eigene Zeile mehr; Suchleiste und Filterzeile bleiben stehen.
+        # Syntax hint in the field's floating box (``SearchField.set_hint``), no line of
+        # its own any more; search bar and filter row stay in place.
         self._field_parse = (None, None)
         self._typed_names = (None, None)
         self._syntax_marks = ('', ())
         self.syntax_blocked = False
         self.submitted_errors = ('', ())
-        # Nacharbeit (5): mit unverändertem Platzhalter gesucht (Feldtext, Bereiche).
+        # Searched with an unchanged placeholder (field text, ranges).
         self.searched_placeholders = ('', ())
         self.spelling_notice = QWidget()
         spelling_layout = QHBoxLayout(self.spelling_notice)
         set_margins(spelling_layout, 'flat')
         set_spacing(spelling_layout, compound=True)
-        # Teil R7 (Entwurf 0452c): Wörter, Korrekturen und ähnliche Begriffe stehen in der Zeile
-        # „Gesucht wird:“ (``word_line``); „Alle Korrekturen übernehmen“ entfällt. Hier bleibt nur
-        # der Hinweis auf wenige Treffer.
+        # Words, corrections and similar terms are in the line "Searching for:" (``word_line``).
+        # Only the notice about few results stays here.
         spelling_layout.addStretch()
-        # Teil M2: „Nur <n> Treffer ·“ und Link „Ähnliche Begriffe einschalten“, ohne Probesuche.
+        # "Only <n> results ·" and the link "Enable related terms", without a trial search.
         self.few_text = Hint('')
         self.few_text.hide()
         spelling_layout.addWidget(self.few_text)
@@ -331,11 +330,11 @@ class SearchBar(SubmittedMarks, QWidget):
         row.addLayout(self.button_column)
         row.setAlignment(self.button_column,Qt.AlignmentFlag.AlignTop)
         self.sync_control_sizes()
-        # Teil R7 (Entwurf 0452c): eine Zeile „Gesucht wird:“ mit klickbaren Wörtern und gedämpftem
-        # Rest ersetzt den Satz (InterpretationLine) und die Zeile „Suchwörter“. Sie steht wie der
-        # Satz am Ende der Filterzeile.
-        # Auftrag 44 O2 (1, 2): Formel mit eigenen Trennzeichen, höchstens zwei Zeilen, dann „…“ und
-        # die ganze Formel im Tooltip (kit.WordLine).
+        # One line "Searching for:" with clickable words and a muted rest replaces the sentence
+        # (InterpretationLine) and the line "Search words". Like the sentence it stands at the end
+        # of the filter row.
+        # Formula with its own separators, at most two lines, then "…" and the whole formula
+        # in the tooltip (kit.WordLine).
         self.word_line = WordLine(SearchBarTexts.tr("Searching for:"), separator=None, max_lines=2)
         self.word_line.setProperty('flowTail', True)
         self.word_line.setProperty('flowFill', True)
@@ -343,20 +342,20 @@ class SearchBar(SubmittedMarks, QWidget):
         self.word_line.setAccessibleName(SearchBarTexts.tr("Searching for"))
         self.word_line.menu_requested.connect(self.word_requested)
         self.word_formula = None
-        # Auftrag 44 O3 (3): ``(Text, Anzahl)`` der ähnlichen Begriffe, die die Länge nicht mehr zuließ.
+        # ``(text, number)`` of the similar terms that the length no longer allowed.
         self.omitted_terms = ('', 0)
         self.date_spans = {}
         self.sentence = ''
         self.words_provider = None
-        self.words_rendered = None  # Ablauf bindet Menüs und Unterstreichung an die neuen Wörter
+        self.words_rendered = None  # the flow binds menus and underlines to the new words
         self.word_text = ''
         self.word_scope = ''
-        # Auftrag 44 Nacharbeit (8): sichtbar nur Abweichungen von der Voreinstellung; der volle Umfang
-        # steht immer im Tooltip der Zeile (``WordLine.set_tooltip``, Runde 3).
+        # Only deviations from the default are visible; the full scope is always in the
+        # tooltip of the line (``WordLine.set_tooltip``).
         self.default_mode = getattr(config, 'default_mode', 'all') or 'all'
         self.word_scope_full = ''
-        # Abnahme S-d, Punkt 8: setzt ``RelatedFlow`` (Einstellung, Suchbereich, Wörter nach Punkt 2).
-        # Abnahme S-d/S-e, Punkt 8: Teil „Schreibweisen …“ der Zeile „Gesucht wird“ (leer = keiner).
+        # Set by ``RelatedFlow`` (setting, search scope, words): part "Spellings …" of the line
+        # "Searching for" (empty = none).
         self.spellings_note = lambda text, mode, exact_terms=(): ''
         # At most one notice at a time.
         self.notice = Hint()
@@ -373,11 +372,11 @@ class SearchBar(SubmittedMarks, QWidget):
         self.search_input.textChanged.connect(lambda *_: self.timer.start())
         self.search_input.textChanged.connect(self.update_operator_hint)
         self.search_input.cursorPositionChanged.connect(self.update_operator_hint)
-        # Auftrag 44 Nacharbeit (2): Liste der Funktionsnamen beim Tippen eines Wortes in Großbuchstaben.
+        # List of function names while a word is typed in capital letters.
         self.search_input.textChanged.connect(self.clear_function_names)
         self.search_input.textEdited.connect(self.update_function_names)
         self.search_input.cursorPositionChanged.connect(self.follow_function_names)
-        # Auftrag 44 O2 (5, 6): Zeichenpaar am Cursor, alte Operatoren und Platzhalter im Feld.
+        # Pair of characters at the cursor, legacy operators and placeholders in the field.
         self.search_input.textChanged.connect(self.update_field_highlights)
         self.search_input.textChanged.connect(self.drop_submitted_errors)
         self.search_input.inserted_changed.connect(self.update_field_highlights)
@@ -419,7 +418,7 @@ class SearchBar(SubmittedMarks, QWidget):
         texts=(SearchBarTexts.tr("Search"),SearchBarTexts.tr("Cancel"),SearchBarTexts.tr("Search again")) if self.compact else (SearchBarTexts.tr("Search"),SearchBarTexts.tr("Cancel"),SearchBarTexts.tr("Update search"))
         width=max(self.search_button.fontMetrics().horizontalAdvance(text) for text in texts)
         width+=SPACE*2+self.style().pixelMetric(QStyle.PixelMetric.PM_ButtonMargin)*2
-        # Teil P7: Symbol und Abstand zählen mit; je Beschriftung die Breite des Knopfs selbst messen.
+        # Icon and spacing count too; measure the width of the button itself for each caption.
         button=self.search_button
         self.search_button.setFixedWidth(max(width,*(self.button_width(button,text) for text in texts)))
         button.setText(caption)
@@ -449,7 +448,7 @@ class SearchBar(SubmittedMarks, QWidget):
 
     @property
     def interpretation(self):
-        """Früherer Name der Zeile unter der Suche (jetzt ``word_line``)."""
+        """Earlier name of the line below the search (now ``word_line``)."""
         return self.word_line
 
     def eventFilter(self, watched, event):
@@ -459,13 +458,12 @@ class SearchBar(SubmittedMarks, QWidget):
                 self.update_operator_hint()
                 self.update_field_highlights()
             elif event_type == QEvent.Type.FocusOut:
-                # Das Kästchen blendet ``kit.SearchField`` ohne Fokus selbst aus (auch beim Schließen).
+                # Without focus ``kit.SearchField`` hides the box itself (also on closing).
                 self.update_field_highlights()
         return super().eventFilter(watched, event)
 
     def update_operator_hint(self):
-        """Hinweis zur innersten Funktion am Cursor im Kästchen des Feldes, ausgerichtet am Funktionsnamen
-        (Entwurf 0500d, Bild 11 und 12)."""
+        """Hint for the innermost function at the cursor in the field's box, aligned with the function name."""
         from .search_operator_hint import operator_hint_at
 
         field = self.search_input
@@ -475,19 +473,19 @@ class SearchBar(SubmittedMarks, QWidget):
         field.set_hint(hint, anchor)
 
     def operator_hint_text(self):
-        """Angezeigter Hinweis als Klartext (leer, wenn das Kästchen ihn nicht zeigt)."""
+        """Shown hint as plain text (empty when the box does not show it)."""
         return self.search_input.popup_state()['hinweis']
 
     def clear_function_names(self, text):
-        """Text ohne Tippen geändert (``setText``, Verlauf): keine Liste. Tippen meldet ``textEdited``
-        mit demselben Text; die Reihenfolge der beiden Signale spielt so keine Rolle."""
+        """Text changed without typing (``setText``, history): no list. Typing emits ``textEdited``
+        with the same text; this way the order of the two signals does not matter."""
         if text != self._typed_names[0]:
             self._typed_names = (None, None)
             self.search_input.set_completions(())
 
     def update_function_names(self, _signal_text=None):
-        """Runde 2 (2): Text und Cursor aus dem Feld; der Text aus ``textEdited`` kann älter sein, wenn ein
-        früher verbundener Empfänger das Wort schon ersetzt hat (0480/2, „rechung “ → „Rechnung “)."""
+        """Text and cursor from the field; the text from ``textEdited`` can be older when a receiver
+        connected earlier has already replaced the word (0480/2, "rechung " → "Rechnung ")."""
         from .search_operator_hint import completion_at
 
         field = self.search_input
@@ -497,7 +495,7 @@ class SearchBar(SubmittedMarks, QWidget):
         field.set_completions(names, start, end, suffix='(')
 
     def follow_function_names(self, *_):
-        """Verlässt der Cursor das angefangene Wort, schließt die Liste."""
+        """Closes the list when the cursor leaves the word being typed."""
         text, span = self._typed_names
         if span is None:
             return
@@ -521,7 +519,7 @@ class SearchBar(SubmittedMarks, QWidget):
         return len(field.text().encode('utf-16-le')[:field.cursorPosition() * 2].decode('utf-16-le', errors='ignore'))
 
     def update_field_highlights(self):
-        """Auftrag 44 O2 (5, 6): ``pair``, ``operator`` and ``placeholder`` of kit.SearchField."""
+        """``pair``, ``operator`` and ``placeholder`` of kit.SearchField."""
         from .search_pairs import legacy_operators, pair_at
 
         field = self.search_input
@@ -533,7 +531,7 @@ class SearchBar(SubmittedMarks, QWidget):
         inserted = [span for span in self.inserted_placeholders() if span not in searched]
         field.set_highlights('placeholder', [*((span.start, span.end) for span in expression.placeholders), *inserted])
         field.set_highlights('pair', pair_at(expression.tokens, self.field_cursor()) if field.hasFocus() else ())
-        # Auftrag 44 Nacharbeit (6): Funktionsnamen (``ODER(``) fett; alte Schreibweisen bleiben ``operator``.
+        # Function names (``ODER(``) bold; legacy notation stays ``operator``.
         field.set_highlights('function', [(token.span.start, token.span.end) for token in expression.tokens
                                           if token.kind == 'CALL'])
 
@@ -549,7 +547,7 @@ class SearchBar(SubmittedMarks, QWidget):
             marks = self.search_input.text(), ranges
             if marks != self._syntax_marks:
                 self._syntax_marks = marks
-                # Auftrag 44 O2 (3): Fehlerbereich als eigene Art; die Wellenlinie bleibt Tippfehlern.
+                # Error range as a kind of its own; the wavy line is for typing errors only.
                 self.apply_error_marks()
         if blocked != self.syntax_blocked:
             self.syntax_blocked = blocked
@@ -560,10 +558,10 @@ class SearchBar(SubmittedMarks, QWidget):
             self.link(key)
 
     def render_words(self):
-        """Zeile „Gesucht wird:“ neu aufbauen (Wörter über ``words_provider``, sonst wie getippt).
+        """Rebuild the line "Searching for:" (words through ``words_provider``, otherwise as typed).
 
-        Auftrag 44 Nacharbeit (3, 4): Unfertige Eingabe zeigt „(noch keine Suche)“; erst nach dem Abschicken
-        steht die Fehlermeldung als ``error`` statt der Wörter. „Klammer ergänzt“ folgt als ``notice``."""
+        Unfinished input shows "(no search yet)"; only after submitting does the error message appear as
+        ``error`` in place of the words. "Closing parenthesis added" follows as ``notice``."""
         from ..search.expression import parse_expression
         from .search_formula import completion_notices, typed_items
 
@@ -574,7 +572,7 @@ class SearchBar(SubmittedMarks, QWidget):
         notes = []
         searched = self.searched_placeholder_spans()
         if searched and self.search_input.text().strip() == text:
-            # Nacharbeit (5, Entwurf 0500d Bild 15): gesucht ohne den Platzhalter; Formel ohne ihn, Meldung rot.
+            # Searched without the placeholder; formula without it, message in red.
             raw = self.search_input.text()
             lead = len(raw) - len(raw.lstrip())
             notes = [{'text': SearchBarTexts.tr("“%1” is a placeholder and is not searched")
@@ -591,7 +589,7 @@ class SearchBar(SubmittedMarks, QWidget):
             items, empty = [], SearchBarTexts.tr("(no search yet)")
         else:
             if self.words_provider is not None:
-                items = self.words_provider(text)  # setzt ``word_formula``
+                items = self.words_provider(text)  # sets ``word_formula``
             else:
                 items, self.word_formula = typed_items(text)
             if items:
@@ -619,10 +617,10 @@ class SearchBar(SubmittedMarks, QWidget):
             self.show_notice(html.escape(detail), "info")
 
     def show_interpretation(self, segments, query=None, directory=None, source_note="", *, shared_omitted=False):
-        """ "Gesucht wird: …" for search text and NAS filters (round 2, 3.2).
+        """ "Searching for: …" for search text and NAS filters.
 
-        One sentence in the real logic: space and AND read "und", groups
-        "(A oder B)". Dates link to their explanation.
+        One sentence in the real logic: space and AND read "and", groups
+        "(A or B)". Dates link to their explanation.
         """
         from ..search.interpretation import describe, DATE
         from ..search.condition_text import _join, condition_sentence
@@ -632,7 +630,7 @@ class SearchBar(SubmittedMarks, QWidget):
         words = []
         date_links = []
         dates = [s for s in segments if s.kind == DATE]
-        # Teil R7: Datumswörter in der Zeile „Gesucht wird:“ (Stelle im getrimmten Text → Schlüssel, Erklärung).
+        # Date words in the line "Searching for:" (place in the trimmed text → key, explanation).
         raw = self.search_input.text()
         lead = len(raw) - len(raw.lstrip())
         self.date_spans = {(segment.start - lead, segment.end - lead): (f'date:{index}', segment.detail)
@@ -664,7 +662,7 @@ class SearchBar(SubmittedMarks, QWidget):
                 words.append(html.escape(value))
             else:
                 shown = value if value.startswith('"') else SearchBarTexts.tr("“%1”").replace("%1", value)
-                # Teil M2: Zusätze aus der Zeile „Suchwörter“ in Klammern.
+                # Additions from the word line in parentheses.
                 extra = query.word_additions(value) if query is not None and hasattr(query, 'word_additions') else ()
                 if extra:
                     shown += SearchBarTexts.tr(" (or %1)").replace("%1", ", ".join(extra))
@@ -719,12 +717,12 @@ class SearchBar(SubmittedMarks, QWidget):
                   if getattr(self, "draft_query", False) else SearchBarTexts.tr("Searching for: %1."))
         html_text = prefix.replace("%1", sentence)
         self.sentence = QLabelText.plain(html_text)
-        # Teil R7: gedämpfter Rest der Zeile – Suchart, Art, Filter, Quellen (Wörter stehen davor).
+        # Muted rest of the line: search mode, kind, filters, sources (the words come before it).
         mode = query.mode if query is not None else self.mode.currentData()
         mode_words = mode_words.get(mode, mode_words['all'])
         spellings = spellings_off = ''
-        # Abnahme S-d und S-e, Punkt 8 (Entwurf 0520, Legende 1): beim Suchbereich die Schreibweisen.
-        # Runde 2 (5): nur im Tooltip; in der Zeile „ohne Schreibweisen“, wenn „wie getippt“ (zitiert) sie abschaltet.
+        # The spellings go with the search scope.
+        # Only in the tooltip; in the line "without spellings" when "as typed" (quoted) switches them off.
         if text:
             typed = self.search_input.text().strip()
             searched = (getattr(query, 'text', '') or typed).strip()
@@ -738,7 +736,7 @@ class SearchBar(SubmittedMarks, QWidget):
             source = source[1:-1]
         full = [mode_words if text else '', spellings, *rest, source]
         self.word_scope_full = ' · '.join(part for part in full if part)
-        # Auftrag 44 Nacharbeit (8): Suchart und Quellen nur bei Abweichung von der Voreinstellung, kurz.
+        # Search mode and sources only when they differ from the default, in short form.
         shown_mode = ''
         if text and mode != self.default_mode:
             shown_mode = mode_words if mode == 'all' else SearchBarTexts.tr("only %1").replace('%1', mode_words)
@@ -748,7 +746,7 @@ class SearchBar(SubmittedMarks, QWidget):
 
     @staticmethod
     def source_deviation(query, shared_omitted):
-        """Kurzform der Quellen, wenn sie von der Voreinstellung abweichen (sonst leer)."""
+        """Short form of the sources when they differ from the default (otherwise empty)."""
         if query is not None and getattr(query, 'labels', ()):
             return SearchBarTexts.tr("only Synology Drive")
         if shared_omitted:
@@ -760,7 +758,7 @@ class SearchBar(SubmittedMarks, QWidget):
             self.notice.hide()
             self.notice.setText("")
             return
-        # Runde S-a1 (3): Wort statt „✖“/„⚠“ (Zeichen ohne Glyphe kosten unter Windows rund 400 ms).
+        # A word instead of "✖"/"⚠" (characters without a glyph cost about 400 ms on Windows).
         template = {"error": SearchBarTexts.tr("Error: %1"),
                     "warning": SearchBarTexts.tr("Notice: %1"), "info": "%1"}[level]
         self.notice.set_tone({"error":"error", "warning":"warning"}.get(level,"muted"))

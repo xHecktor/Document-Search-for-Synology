@@ -25,7 +25,7 @@ class LicenseInformation(QDialog):
             self.add_text('OpenThesaurus',dictionary.license_path.read_text(encoding='utf-8'))
         hunspell_notes=root/'hunspell'/'README.md'
         if hunspell_notes.exists():
-            # Part S9: bundled Hunspell DLLs with their license texts.
+            # Bundled Hunspell DLLs with their license texts.
             texts=[hunspell_notes.read_text(encoding='utf-8')]+[path.name+'\n\n'+path.read_text(encoding='utf-8',errors='replace')
                                                          for path in sorted((root/'hunspell').glob('*')) if path.name!='README.md']
             self.add_text(LicenseTexts.tr("Hunspell (spelling)"),'\n\n'.join(texts))
@@ -36,7 +36,7 @@ class LicenseInformation(QDialog):
 
             notices=sorted(wordlists.lists_folder(wordlist_base(dictionary)[0]).glob('*.LICENSE.txt'))
             if notices:
-                # Part S3: downloaded word lists (FrequencyWords, CC BY-SA 4.0) like OpenThesaurus.
+                # Downloaded word lists (FrequencyWords, CC BY-SA 4.0) like OpenThesaurus.
                 self.add_text(LicenseTexts.tr("Word lists (FrequencyWords)"),'\n\n'.join(path.read_text(encoding='utf-8',errors='replace')
                                                                        for path in notices))
 

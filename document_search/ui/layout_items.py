@@ -47,7 +47,7 @@ def clear_layout(layout):
 
 
 def release_flow_items(items):
-    # Python-owned items are released when the layout wrapper dies. Do not
+    # Python-owned items are released when the layout wrapper is destroyed. Do not
     # delete them from QObject.destroyed inside Shiboken invalidation.
     while items:
         item=items.pop()

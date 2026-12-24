@@ -116,7 +116,7 @@ class StorageController(QObject):
         self.windows_pending = self.run('storage_windows', discover)
 
     def nas_services(self, config=None):
-        """Dienste aller Konten derselben NAS (für den Home-Abgleich, Teil M1)."""
+        """Services of all accounts of the same NAS (for the home comparison)."""
         config = config or self.config
         accounts = self.window.config.with_account_settings().accounts
         services = {}

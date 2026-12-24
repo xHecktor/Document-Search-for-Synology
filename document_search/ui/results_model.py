@@ -25,7 +25,7 @@ from .results_filter_proxy import FilteredResultsProxy, ResultSortKeys, SORT_ROL
 
 SECTION_ROLE = PATH_ROLE + 1
 SPELLING_SECTION = 'schreibweisen'
-CONTENT_SPELLING_SECTION = 'schreibweisen_inhalt'  # Abnahme S-e, Punkt 6
+CONTENT_SPELLING_SECTION = 'schreibweisen_inhalt'
 
 class ResultsModelTexts(QObject):
     pass
@@ -52,9 +52,9 @@ class ResultsProxy(QAbstractProxyModel):
         super().__init__(parent)
         self.inner = FilteredResultsProxy(self)
         self.sections = False
-        # Abnahme S-d, Punkt 6: Schreibweisen im Dateinamen als erster Abschnitt, nur nach Relevanz.
+        # Spellings in filenames as the first section, only when sorted by relevance.
         self.spellings = False
-        self.section_minimum = set()  # Abnahme S-e, Punkt 9: Abschnitte mit „mindestens“ vor der Zahl
+        self.section_minimum = set()  # sections with "at least" in front of the number
         self.section_titles = {SPELLING_SECTION: ResultsModelTexts.tr("Spellings in filenames"), CONTENT_SPELLING_SECTION: ResultsModelTexts.tr("Spellings in content"), "universal": ResultsModelTexts.tr("Your files"), "drive": ResultsModelTexts.tr("Shared with me"),
                                "photos": ResultsModelTexts.tr("Photos"), "papierkorb": ResultsModelTexts.tr("Recycle bin")}
         self.section_status = {}
@@ -68,7 +68,7 @@ class ResultsProxy(QAbstractProxyModel):
         self.header_positions = ()
         self._source_inserting = False
         self._inserted_source_rows = []
-        self._splitter_data_cache = None  # S-b1: fehlt es, ist getattr am QObject langsam (proxy_ms)
+        self._splitter_data_cache = None  # when missing, getattr on the QObject is slow (proxy_ms)
         self._changing_filter = False
         self.inner.modelReset.connect(self.inner_rebuild)
         self.inner.rowsInserted.connect(self.inserted)
@@ -226,7 +226,7 @@ class ResultsProxy(QAbstractProxyModel):
 
     @property
     def spelling_grouped(self):
-        """S-d, Punkt 6: eigener Abschnitt nur bei Sortierung nach Relevanz; sonst gemeinsame Liste."""
+        """Section of its own only when sorted by relevance; otherwise one common list."""
         return self.spellings and self.inner.sortColumn() in RELEVANCE_COLUMNS
 
     @property
@@ -243,14 +243,14 @@ class ResultsProxy(QAbstractProxyModel):
         return hit.source
 
     def set_section_minimum(self, sections):
-        if set(sections) != self.section_minimum:  # Abnahme S-e, Punkt 9
+        if set(sections) != self.section_minimum:
             self.section_minimum = set(sections)
             for row in self.header_positions:
                 self.dataChanged.emit(self.index(row, 0), self.index(row, 0))
 
     def set_spellings(self, present):
-        """Treffer aus der Variantensuche da (``True``) oder nicht. Kommen die Abschnitte erst damit,
-        fügt der Proxy nur Kopfzeilen ein (Auswahl und Bildlage bleiben, Legende 5)."""
+        """Results from the spelling variants search present (``True``) or not. When the sections appear
+        only then, the proxy just inserts header rows (selection and scroll position stay)."""
         present = bool(present)
         if present == self.spellings:
             return
@@ -537,12 +537,12 @@ class ResultsProxy(QAbstractProxyModel):
             return source
         if role == Qt.ItemDataRole.DisplayRole and column == 0:
             title = self.section_titles[source]
-            if source in (SPELLING_SECTION, CONTENT_SPELLING_SECTION):  # S-d/S-e, Punkt 6: Abschnittszeile mit Zahl
+            if source in (SPELLING_SECTION, CONTENT_SPELLING_SECTION):  # section row with a number
                 return title + "    " + (ResultsModelTexts.tr("at least %1") if source in self.section_minimum else '%1').replace('%1', str(self.filtered_counts.get(source, 0)))
             if source in self.collapsed:title += f" ({self.filtered_counts.get(source, 0)})"
             return title + "    " + self.section_status.get(source, "")
         if role == Qt.ItemDataRole.DecorationRole and column == 0:
-            # Runde S-a1 (3): Pfeil als Symbol der Zelle statt „▸“/„▾“ (Ersatzschrift unter Windows).
+            # Arrow as an icon of the cell instead of "▸"/"▾" (fallback font on Windows).
             return section_icon('chevron-right' if source in self.collapsed else 'chevron-down')
         if role == Qt.ItemDataRole.FontRole:
             font = QFont()
@@ -649,7 +649,7 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         start = len(self.rows)
         memory = getattr(self, 'memory', None)
         if memory is not None:
-            memory.add_rows(rows)  # Abnahme L, Punkt 6: geschätzter Speicher aller Quellen
+            memory.add_rows(rows)  # estimated memory of all sources
         self.beginInsertRows(QModelIndex(), start, start + len(rows) - 1)
         self.rows.extend(rows)
         changed_names = set()

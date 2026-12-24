@@ -1,6 +1,6 @@
 """Comparisons offered per field and their labels in the interface language.
 
-Split from ``condition_row`` (task 43 D1) so the row module stays within its size limit.
+Split from ``condition_row`` so the row module stays within its size limit.
 """
 
 from PySide6.QtCore import QObject

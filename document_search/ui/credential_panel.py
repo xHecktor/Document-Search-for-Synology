@@ -39,7 +39,7 @@ def kind_text(kind):
 
 
 class _Reply(QObject):
-    """Replies of a task, bound to the lifetime of ``receiver`` (round L2).
+    """Replies of a task, bound to the lifetime of ``receiver``.
 
     The relay is a child of the receiver; when the receiver is deleted (settings window closed), Qt
     deletes the relay with it, which disconnects it, and late replies go nowhere. The task itself keeps
@@ -66,8 +66,8 @@ class _Reply(QObject):
 
 
 def submit(owner,operation,completed,failed,finished,*,receiver=None,owner_completed=None):
-    """``receiver``: Widget, an dessen Lebensdauer die Rückmeldungen hängen (Standard ``owner``);
-    ``owner_completed`` meldet das Ergebnis zusätzlich dem Hauptfenster, auch wenn ``receiver`` fehlt."""
+    """``receiver``: widget whose lifetime the replies are bound to (default ``owner``);
+    ``owner_completed`` also reports the result to the main window, even when ``receiver`` is gone."""
     if owner.closing:return None
     owner.request_id+=1;identifier=owner.request_id
     task=Task(identifier,'credential_metadata',operation)

@@ -321,8 +321,8 @@ def build_storage(dialog):
 
     from ..drive.account_bindings import Bindings
     from .kit import Hint, StatusLine
-    # hidden-adapter: the detection text stays readable for diagnosis; part M2 shows the
-    # bindings in the "Windows sign-ins" block instead of a row of their own.
+    # hidden-adapter: the detection text stays readable for diagnosis; the bindings are
+    # in the "Windows sign-ins" block instead of a row of their own.
     dialog.account_binding_status = Hint(Bindings().description(), dialog)
     dialog.account_binding_status.hide()
     dialog.windows_loading=StatusLine(CHECKING,SettingsLanguageTexts.tr("Reading Windows connections …"));layout.addWidget(dialog.windows_loading)

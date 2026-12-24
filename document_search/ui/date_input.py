@@ -1,4 +1,4 @@
-"""Date fields in the format of the system region that also take an ISO date (task 43 D1, 6d).
+"""Date fields in the format of the system region that also take an ISO date.
 
 The display format comes from ``i18n.date_display_format`` (order and separators of
 ``QLocale.system()``). Typing or pasting "2026-03-05" works in every region; the field then

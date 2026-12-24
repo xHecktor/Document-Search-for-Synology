@@ -1,8 +1,8 @@
 """Dictionary and user edits share one live TermsStore; list rows are virtual.
 
-Auftrag 44 B (Entwurf 0510b, Ansicht A): links Wörter aller Sprachen mit Sprache je Zeile und Filter
-„Sprache“; rechts die Gruppen des Menüs am Wort (``search/term_groups.py``) in fester Folge, die
-Reihenfolge in der Gruppe ist der Rang; unten alle Quellen mit „Wörterbücher verwalten …“."""
+On the left the words of all languages with the language in each row and the filter "Language"; on the
+right the groups of the menu at the word (``search/term_groups.py``) in a fixed order, the order within
+a group is the rank; at the bottom all sources with "Manage dictionaries …"."""
 from PySide6.QtCore import QObject,Qt,QAbstractListModel,QModelIndex,QSortFilterProxyModel,Signal,QSize,QRectF
 from PySide6.QtGui import QFont,QPen
 from PySide6.QtWidgets import QDialog, QWidget, QVBoxLayout, QHBoxLayout, QStyledItemDelegate, QStyleOptionViewItem, QStyle, QTableWidgetItem, QMenu, QSizePolicy
@@ -50,7 +50,7 @@ def edited_badge():
 
 
 def language_label(code):
- """Name der Sprache; je Code einmal ermittelt (Nacharbeit 7: ``QLocale`` je Wort hielt beim Öffnen die GIL)."""
+ """Name of the language; determined once per code (``QLocale`` for every word held the GIL on opening)."""
  from PySide6.QtCore import QCoreApplication
  key=(code,getattr(QCoreApplication.instance(),'_sds_language',None))  # one entry per interface language
  label=_LANGUAGE_LABELS.get(key)
@@ -69,15 +69,15 @@ def open_words(dictionary):
 
 
 FILTER_DELAY_MS=150
-# Auftrag 44 Runde 2 (6): die Liste zeigt Zeilen schubweise (``fetchMore``); nach jedem Filterlauf legt die
-# Ansicht nur so viele Zeilen aus statt aller (bei 90.000 Zeilen 180.000 Aufrufe von ``rowCount``).
+# The list shows rows in batches (``fetchMore``); after every filter run the view lays out only that
+# many rows instead of all (with 90,000 rows 180,000 calls of ``rowCount``).
 ROW_BATCH=500
 
 
 def ranked(rows,needle,words,folded):
- """Nacharbeit 7: genau gleiches Wort, Wortanfang, im Wort enthalten, zuletzt nur über Begriffe gefunden;
- in jeder Stufe in der Reihenfolge der Liste. ``words``/``folded`` sind die ganze Liste und ihre klein
- geschriebene Form; alle Schleifen laufen in C (``compress``/``map``), auch bei 150.000 Zeilen."""
+ """Exactly the same word, start of the word, contained in the word, last found only through terms;
+ within each level in the order of the list. ``words``/``folded`` are the whole list and its lowercase
+ form; all loops run in C (``compress``/``map``), even with 150,000 rows."""
  from itertools import chain,compress,filterfalse,repeat
  from operator import contains,not_
  if not needle or len(rows)<2:return rows
@@ -93,8 +93,8 @@ def ranked(rows,needle,words,folded):
  return tuple(chain(starts,compress(named,map(not_,front)),filterfalse(set(named).__contains__,rows)))
 
 def ranked_hits(words,names,needle):
- """Runde 2 (6): Rangfolge wie ``ranked`` für Treffer samt kleiner Form: genau gleich, Wortanfang, im Wort,
- zuletzt nur über Begriffe gefunden; je Stufe in der Reihenfolge der Liste."""
+ """Ranking as in ``ranked`` for matches with their lowercase form: exactly the same, start of the word, in
+ the word, last found only through terms; within each level in the order of the list."""
  from itertools import chain,compress,repeat
  from operator import contains,not_
  inside=list(map(contains,names,repeat(needle)))
@@ -122,7 +122,7 @@ class DictionaryModel(QAbstractListModel):
  def edited(self):return self.store.edited(DocumentLanguages.of(self.dictionary))
  @staticmethod
  def build_index(lookup, edited, foreign=None, known=None):
-  """Wortliste: OpenThesaurus (Deutsch), bearbeitete und eigene Wörter, Wörter fremder Sprachen (``foreign``)."""
+  """Word list: OpenThesaurus (German), edited and own words, words of other languages (``foreign``)."""
   foreign = foreign or {}
   german = frozenset(lookup)
   words = tuple(sorted(german.union(edited, foreign)))
@@ -132,8 +132,8 @@ class DictionaryModel(QAbstractListModel):
   languages = {word: tuple(codes) if len(codes) == 1 else tuple(sorted(codes, key=labels.__getitem__))
                for word, codes in foreign.items()}
   word_text = words if folded == joined else tuple(folded.split('\0'))
-  # Runde 2 (6): Suchtext des Verzeichnisses (Wort und Begriffe, klein) einmal im Hintergrund lesen.
-  # Runde 3 (2): bei gleichem Verzeichnis die Suchtexte des vorigen Aufbaus (``known``) statt erneut lesen.
+  # Read the search text of the directory (word and terms, lowercase) once in the background.
+  # With the same directory, use the search texts of the previous build (``known``) instead of reading again.
   texts = dict(zip(*known)) if known is not None else lookup.search_texts() if hasattr(lookup, 'search_texts') else None
   haystacks = None if texts is None else tuple(map(texts.get, words, word_text))
   return words, folded, word_text, languages, german, haystacks, lookup if haystacks is not None else None
@@ -147,10 +147,10 @@ class DictionaryModel(QAbstractListModel):
   self.index_lookup = rest[3] if len(rest) > 3 else None
   self._last = None
  def known_texts(self, lookup):
-  """Wörter und Suchtexte des Verzeichnisses ``lookup`` aus dem letzten Aufbau, sonst ``None``."""
+  """Words and search texts of the directory ``lookup`` from the last build, otherwise ``None``."""
   return (self.words, self.haystacks) if self.haystacks is not None and self.index_lookup is lookup else None
  def word_languages(self, word):
-  """Sprachen einer Zeile; eigene Wörter ohne Wörterbuch nach der Spracherkennung, sonst keine."""
+  """Languages of a row; own words without a dictionary by language detection, otherwise none."""
   known = self.languages.get(word, ())
   if word in self.german:
    return tuple(dict.fromkeys((OPEN_THESAURUS_LANGUAGE, *known)))
@@ -176,8 +176,8 @@ class DictionaryModel(QAbstractListModel):
   self.shown=min(len(self.rows),ROW_BATCH)
   self.endResetModel()
  def filter_rows(self,text,mode,*,narrow=False):
-  """Runde 2 (6): ein Durchlauf über Wort und Begriffe (``haystack``, klein, im Speicher statt SQL je Taste);
-  wird der Suchtext nur länger (``narrow``), sucht er in den Treffern des vorigen Laufs weiter."""
+  """One pass over word and terms (``haystack``, lowercase, in memory instead of SQL per key press);
+  when the search text only gets longer (``narrow``), it continues in the matches of the previous run."""
   needle=text.casefold();edited=self.edited();own=self.store.own_words
   if not needle:
    self._last=None
@@ -197,21 +197,21 @@ class DictionaryModel(QAbstractListModel):
   rows=ranked_hits(words,names,needle)
   self.rows=rows if mode==0 else tuple(word for word in rows if mode==1 and word in edited or mode==2 and word in own)
  def haystack(self):
-  """Wort und Begriffe je Zeile klein in einer Zeichenkette (fehlt sie im Verzeichnis, einmal aus ``lookup``)."""
+  """Word and terms per row in lowercase in one string (if missing in the directory, once from ``lookup``)."""
   if self.haystacks is None:
    from itertools import repeat
    lookup=open_words(self.dictionary)
    related=tuple(map(' '.join,map(lookup.get,self.words,repeat(()))))
    unique=dict.fromkeys(related)
    if len(unique)<=len(related)//4:
-    # Wiederholte Begriffslisten teilen ihre kleine Form.
+    # Repeated term lists share their lowercase form.
     for value in unique:unique[value]=value.casefold()
     related=map(unique.__getitem__,related)
    else:related='\0'.join(related).casefold().split('\0')
    self.haystacks=tuple(name+' '+terms if terms else name for name,terms in zip(self.word_text,related))
   return self.haystacks
  def summary(self,word,entry):
-  """Zweite Zeile: Änderungen, sonst die ersten Begriffe; für fremde Wörter die deutschen Übersetzungen."""
+  """Second line: changes, otherwise the first terms; for foreign words the German translations."""
   text=word_summary(entry,self.dictionary,word)
   if text or word in self.german or word not in self.languages:
    return text
@@ -236,7 +236,7 @@ class DictionaryModel(QAbstractListModel):
   if target<=shown:return
   self.beginInsertRows(QModelIndex(),shown,target-1);self.shown=target;self.endInsertRows()
  def row_index(self,word):
-  """Zeile von ``word`` (Schlüssel), auch hinter den bisher gezeigten Zeilen."""
+  """Row of ``word`` (key), also behind the rows shown so far."""
   row=self.rows.index(word)
   if row>=self.rowCount():self.fetchMore(until=row)
   return self.index(row)
@@ -250,7 +250,7 @@ class DictionaryModel(QAbstractListModel):
    name=self.store.own_words.get(word,entry['word'])
    return name+'\n'+self.summary(word,entry)+''.join('   '+label for label in self.badges(word))
  def badges(self,word):
-  """Pillen rechts: Sprache(n), dazu „eigenes Wort“ oder „bearbeitet“ (Entwurf 0510b, Legende 1)."""
+  """Badges on the right: language(s), plus "own word" or "edited"."""
   entry=self.store.entry(word)
   badge=own_badge() if word in self.store.own_words else edited_badge() if entry['added'] or entry['excluded'] else ''
   return (*(language_label(code) for code in self.word_languages(word)),*((badge,) if badge else ()))
@@ -285,20 +285,20 @@ class TermsDialog(QDialog):
   self.setWindowTitle(TermsDialogTexts.tr('Manage similar terms'));self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint,True);self.setMinimumSize(1000,640);self.resize(1100,720)
   layout=QVBoxLayout(self);layout.setContentsMargins(16,16,16,16);layout.setSpacing(12);split=Splitter(key='terms-manager');self.splitter=split;layout.addWidget(split,1)
   left=Section(TermsDialogTexts.tr('Search words'));left.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Expanding);left.setMinimumWidth(340);column=left.content;split.addWidget(left)
-  # Befund 2 (09.12.): Umschalter und Filter „Sprache“ je in eigener Zeile, keine gekürzten Beschriftungen.
+  # Switch and filter "Language" each in a row of their own, no shortened captions.
   self.filter=SegmentedGroup((TermsDialogTexts.tr('All'),TermsDialogTexts.tr('Edited'),TermsDialogTexts.tr('Own')));column.addWidget(self.filter)
   self.language=Choice(((TermsDialogTexts.tr('Language: All'),''),));column.addWidget(self.language)
   self.search=TextField();self.search.setPlaceholderText(TermsDialogTexts.tr('Search for a search word or term'));column.addWidget(self.search)
   self.model=DictionaryModel(dictionary,store,self,deferred=self._defer_index);self.list=List()
-  # Runde 4 (1): die Liste sieht das Modell über einen Proxy (ohne Filter, ohne Sortierung, gleiche Zeilen). Er
-  # hält die Zeilenzahl in C++; sonst fragte die Ansicht beim Auslegen nachgeladener Zeilen je Zeile mehrmals
-  # ``rowCount`` in Python (Sprung zu Zeile 95.000: 381.000 Aufrufe, 350 ms hier, 1 bis 3,6 s beim Anwender).
+  # The list sees the model through a proxy (no filter, no sorting, the same rows). It keeps the row
+  # count in C++; otherwise the view asked ``rowCount`` in Python several times per row while laying out rows
+  # loaded later (jump to row 95,000: 381,000 calls, 350 ms in development, 1 to 3.6 s for the user).
   self.rows_view=QSortFilterProxyModel(self);self.rows_view.setSourceModel(self.model);self.list.setModel(self.rows_view);self.list.setItemDelegate(WordDelegate(self.list));self.list.setUniformItemSizes(True);column.addWidget(self.list,1)
   add=QHBoxLayout();self.new_word=TextField();self.new_word.setPlaceholderText(TermsDialogTexts.tr('New search word'));add.addWidget(self.new_word);button=Button(TermsDialogTexts.tr('Add'));button.clicked.connect(self.add_word);add.addWidget(button);column.addLayout(add);self.new_word.returnPressed.connect(self.add_word)
   self.word_notice=Hint('');column.addWidget(self.word_notice)
   right=Section(TermsDialogTexts.tr('Terms'));right.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Expanding);right.setMinimumWidth(620);column=right.content;split.addWidget(right);split.setStretchFactor(0,0);split.setStretchFactor(1,1);split.setSizes([340,720])
   self.heading=Heading('');column.addWidget(self.heading);self.state=StatusLine();self.state.setVisible(False);column.addWidget(self.state)
-  # Auftrag 44 S, Punkt 3 (09.12.): ohne gewähltes Wort ein Hinweis statt der leeren Tabelle.
+  # Without a chosen word a notice instead of the empty table.
   self.no_word=EmptyState(TermsDialogTexts.tr('Choose a search word on the left'),TermsDialogTexts.tr('Its terms then appear on the right, ordered by groups.'));column.addWidget(self.no_word,1)
   self.term_area=QWidget();self.term_area.setVisible(False);terms=QVBoxLayout(self.term_area);terms.setContentsMargins(0,0,0,0);terms.setSpacing(column.spacing());column.addWidget(self.term_area,1);outer=column;column=terms
   self.description=Hint(description());column.addWidget(self.description)
@@ -306,17 +306,17 @@ class TermsDialog(QDialog):
   self.table.itemChanged.connect(self.term_changed);self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu);self.table.customContextMenuRequested.connect(self.term_menu)
   add=QHBoxLayout();add.addWidget(Hint(TermsDialogTexts.tr('Add term')));self.new_term=TextField();self.new_term.setPlaceholderText(TermsDialogTexts.tr('e.g. holiday flat'));self.new_term.setFixedWidth(320);add.addWidget(self.new_term);button=Button(TermsDialogTexts.tr('Add'));button.clicked.connect(self.add_term);add.addWidget(button);add.addStretch(1);column.addLayout(add);self.new_term.returnPressed.connect(self.add_term)
   self.term_notice=Hint('');column.addWidget(self.term_notice);column=outer
-  # Befund 3 (09.12.): Quellen in einer Zeile über die ganze Breite, „Wörterbücher verwalten …“ am Ende.
+  # Sources in one row over the full width, "Manage dictionaries …" at the end.
   sources=QHBoxLayout();self.dictionary_note=Hint(source_summary(dictionary));sources.addWidget(self.dictionary_note,1)
   self.manage_link=Link(TermsDialogTexts.tr('Manage dictionaries …'));self.manage_link.clicked.connect(self.manage_dictionaries);sources.addWidget(self.manage_link);layout.addLayout(sources)
   self.reset_word=Button('');self.reset_word.clicked.connect(self.reset_current);self.reset_word.setVisible(False)
   reset=Button(TermsDialogTexts.tr('Reset all changes …'));reset.clicked.connect(self.reset_all)
   search=Button(TermsDialogTexts.tr('Search with this search word'),primary=True);search.clicked.connect(lambda:(self.search_requested.emit(self.display_word()),self.accept()))
   close=Button(TermsDialogTexts.tr('Close'));close.clicked.connect(self.reject);bottom=ButtonRow([reset,self.reset_word,close,search]);layout.addWidget(bottom)
-  # Nacharbeit 7: Tippen gebündelt, gefiltert wird nach einer kurzen Pause (``FILTER_DELAY_MS``).
+  # Typing is bundled; the filter runs after a short pause (``FILTER_DELAY_MS``).
   from PySide6.QtCore import QTimer
   self.filter_timer=QTimer(self);self.filter_timer.setSingleShot(True);self.filter_timer.setInterval(FILTER_DELAY_MS);self.filter_timer.timeout.connect(self.typed_filter)
-  # Runde 3 (3): das gewählte Wort rechts lädt erst, wenn das Tippen ruht (gebündelt), nicht im Filterlauf.
+  # The chosen word on the right loads only when typing rests (bundled), not during the filter run.
   self.select_timer=QTimer(self);self.select_timer.setSingleShot(True);self.select_timer.setInterval(FILTER_DELAY_MS);self.select_timer.timeout.connect(self.select_shown)
   self.search.textChanged.connect(self.filter_timer.start);self.search.textChanged.connect(self.select_timer.stop);self.filter.currentIndexChanged.connect(self.refilter);self.language.currentIndexChanged.connect(self.refilter)
   self.filter_times=[];self.select_times=[]
@@ -333,13 +333,13 @@ class TermsDialog(QDialog):
   if self.model.rowCount():
    if later:self.mark_row(self.model.index(0));self.select_timer.start()
    else:self.list.setCurrentIndex(self.view_index(self.model.index(0)))
-  # Messwert für den Testlauf (Zeit je Filterlauf in ms; beim Tippen ohne das Laden des Wortes rechts).
+  # Measured value for the test run (time per filter run in ms; when typing, without loading the word on the right).
   self.filter_times=[*self.filter_times[-49:],round((perf_counter()-started)*1000,1)]
  def typed_filter(self):
-  """Runde 3 (3): Filterlauf nach dem Tippen; die erste Zeile ist gewählt, ihr Wort lädt ``select_timer``."""
+  """Filter run after typing; the first row is selected, ``select_timer`` loads its word."""
   self.refilter(later=True)
  def select_shown(self):
-  """Das links gewählte Wort rechts laden (nach der Tipp-Pause); Messwert ``select_times`` in ms."""
+  """Load the word chosen on the left into the right side (after the typing pause); ``select_times`` in ms."""
   from time import perf_counter
   word=self.list.currentIndex().data(Qt.ItemDataRole.UserRole) or ''
   if not word or word==self.current_word:return
@@ -353,7 +353,7 @@ class TermsDialog(QDialog):
    QTimer.singleShot(0, self, self.refresh)
 
  def foreign_signature(self):
-  """Quellen der Wörter fremder Sprachen; unabhängig von den eigenen Änderungen."""
+  """Sources of the words of other languages; independent of the user's own changes."""
   status=getattr(self.dictionary,'wikdict_status',{}) or {}
   return (tuple(sorted(status.items())),tuple(getattr(self.dictionary,'disabled_translations',()) or ()),
           DocumentLanguages.of(self.dictionary),id(getattr(self.dictionary,'mythes',())))
@@ -361,10 +361,10 @@ class TermsDialog(QDialog):
   return (id(open_words(self.dictionary)), (*self.store.own_words, *self.model.edited()), self.foreign_signature(),
           getattr(self, '_foreign_signature', None))
  def foreign_words(self):
-  """Wörter fremder Sprachen, sobald gelesen; im Hintergrund in einem eigenen Auftrag (Befund 4, 09.12.).
+  """Words of other languages, once read; in the background in a job of its own.
 
-  Die deutsche Liste wartet nicht darauf: Sie steht wie bisher sofort, die fremden Wörter kommen dazu.
-  Eigene Spur, damit das Lesen aller Kopfwörter den Pool des Fensters nicht belegt."""
+  The German list does not wait for it: it appears at once as before, the foreign words are added.
+  A lane of its own, so reading all headwords does not occupy the window's pool."""
   signature=self.foreign_signature()
   if signature==getattr(self,'_foreign_signature',None):return self._foreign
   if not self._defer_index:
@@ -406,11 +406,11 @@ class TermsDialog(QDialog):
      known = self.model.known_texts(lookup)
      submit(self, 'dictionary_word_index', lambda event: DictionaryModel.build_index(lookup, edited, foreign, known),
             apply, failed)
-    # Befund 1 (09.12.): rechts sofort neu zeichnen, damit Fenster und Planer dieselbe Reihenfolge zeigen;
-    # die linke Liste folgt, sobald ihr Verzeichnis neu aufgebaut ist.
-    # Runde 3 (2): auch wenn das gezeigte Wort noch angefordert ist (``show_word`` während eines Neuaufbaus);
-    # sonst wirkte Verschieben erst nach dem Neuaufbau (0610/3), seit Runde 2 dauert er länger. Ein anderes
-    # angefordertes Wort (neues Suchwort) wählt erst die neu aufgebaute Liste.
+    # Redraw the right side at once, so the window and the planner show the same order;
+    # the list on the left follows as soon as its directory has been rebuilt.
+    # Also when the shown word is still requested (``show_word`` during a rebuild); otherwise moving a term took
+    # effect only after the rebuild (0610/3), which now takes longer. Another requested word (new search word)
+    # is selected only by the rebuilt list.
     pending=self._pending_selection
     if self.current_word and (not pending or pending.casefold()==self.current_word.casefold()):self.select(self.current_word)
     return
@@ -421,10 +421,10 @@ class TermsDialog(QDialog):
   self.fill_languages()
   self.dictionary_note.setText(source_summary(self.dictionary))
   self.model.refilter(self.search.text(),self.filter.currentIndex(),self.language_filter())
-  # Runde S-b3 (3): das gewählte Wort halten (Liste führt Schlüssel klein, das Menü übergibt „Rechnung“);
-  # steht es nicht im aktuellen Filter, auf „Alle“ schalten. Sonst sprang die Liste zur ersten Zeile.
-  # Runde 3 (1): kommen Wörter im Hintergrund dazu, während getippt wird, bleibt der Suchtext stehen; nur ein
-  # angefordertes Wort („Weitere Begriffe …“) leert ihn. Sonst tippte 0610/6 nach „Ba“ nur noch „d“.
+  # Keep the chosen word (the list has lowercase keys, the menu passes "Rechnung"); if it is not in the
+  # current filter, switch to "All". Otherwise the list jumped to the first row.
+  # When words are added in the background while the user types, the search text stays; only a requested word
+  # ("More terms …") clears it. Otherwise 0610/6 typed only "d" after "Ba".
   key=self.word_key(old)
   if key and key not in self.model.rows and (requested or not self.search.text()):self.show_all()
   if key in self.model.rows:self.mark_row(self.model.row_index(key));self.select(old)
@@ -432,13 +432,13 @@ class TermsDialog(QDialog):
   elif self.model.rowCount():self.list.setCurrentIndex(self.view_index(self.model.index(0)))
   else:self.select('')
  def count_tabs(self):
-  """Reiter immer mit Zahl, auch bevor die Wortliste geladen ist (Auftrag 44 S, Punkt 3)."""
+  """Tabs always with a number, even before the word list is loaded."""
   #: Filter tab with the number of edited words.
   self.filter.setItemText(1,TermsDialogTexts.tr('Edited (%1)').replace('%1',str(len(self.model.edited()))))
   #: Filter tab with the number of own words.
   self.filter.setItemText(2,TermsDialogTexts.tr('Own (%1)').replace('%1',str(len(self.store.own_words))))
  def fill_languages(self):
-  """Filter „Sprache“: Alle und die Sprachen der Wortliste; die Wahl bleibt, solange es die Sprache gibt."""
+  """Filter "Language": all and the languages of the word list; the choice stays as long as the language exists."""
   codes=self.model.language_codes();current=self.language_filter()
   if tuple(self.language.itemData(i) for i in range(1,self.language.count()))==codes:return
   self.language.blockSignals(True)
@@ -448,7 +448,7 @@ class TermsDialog(QDialog):
    self.language.setCurrentIndex(max(0,self.language.findData(current)) if current else 0)
   finally:self.language.blockSignals(False)
  def word_key(self,word):
-  """Schlüssel der linken Liste zu ``word`` ohne Rücksicht auf Groß- und Kleinschreibung, sonst ''."""
+  """Key of the left list for ``word`` regardless of upper and lower case, otherwise ''."""
   if not word:return ''
   from bisect import bisect_left
   words=self.model.words;position=bisect_left(words,word)
@@ -456,17 +456,17 @@ class TermsDialog(QDialog):
   try:return words[self.model.word_text.index(word.casefold())]
   except ValueError:return ''
  def show_all(self):
-  """Filter „Alle“ ohne Suchtext, ohne die Auswahl über ``refilter`` auf die erste Zeile zu setzen."""
+  """Filter "All" without search text, without moving the selection to the first row through ``refilter``."""
   for widget in (self.filter,self.search,self.language):widget.blockSignals(True)
   try:self.filter.setCurrentIndex(0);self.search.clear();self.language.setCurrentIndex(0)
   finally:
    for widget in (self.filter,self.search,self.language):widget.blockSignals(False)
   self.model.refilter('',0,'')
  def view_index(self,index):
-  """Zeile des Modells als Zeile der Liste (``rows_view``); andere Werte unverändert."""
+  """Row of the model as a row of the list (``rows_view``); other values unchanged."""
   return self.rows_view.mapFromSource(index) if index is not None and index.model() is self.model else index
  def mark_row(self,index):
-  """Zeile links wählen (oder keine), ohne ``select`` über das Signal; das Wort bleibt wie übergeben."""
+  """Select a row on the left (or none) without ``select`` through the signal; the word stays as passed."""
   self._marking=True
   try:
    index=self.view_index(index)
@@ -474,7 +474,7 @@ class TermsDialog(QDialog):
    if index is not None:self.list.scrollTo(index)
   finally:self._marking=False
  def show_word(self,word):
-  """„Weitere Begriffe und Bedeutungen …“: ``word`` rechts zeigen und links wählen (auch nach dem Laden)."""
+  """ "More terms and meanings …": show ``word`` on the right and select it on the left (also after loading)."""
   self.select(word);self._pending_selection=word;self.refresh()
  def select(self,word, *, vocabulary_prepared=False):
   if word and self.request_words and not vocabulary_prepared:
@@ -501,7 +501,7 @@ class TermsDialog(QDialog):
    for term in group.terms:
     catalog=group.kind in ('meaning','translation')
     if group.kind=='unverified':
-     # Entscheidung 09.12.: ohne Bedeutungsangabe nie vorab angehakt, nur die gemerkte Wahl zählt.
+     # Without a stated meaning never checked in advance; only the remembered choice counts.
      selected=term.casefold() not in excluded and self.store.choice(word,term) is True
     else:
      selected=term.casefold() not in excluded and (not catalog or self.dictionary.initially_checked(
@@ -521,18 +521,18 @@ class TermsDialog(QDialog):
   self.state.set_state('ready',TermsDialogTexts.tr('%n searched','',counts['searched']),
    #: %1 terms in reserve, %2 excluded terms.
    TermsDialogTexts.tr('%1 in reserve · %2 excluded').replace('%1',str(counts['reserve'])).replace('%2',str(counts['excluded'])))
-  # Befund 4: ohne Wort kein einzelner Punkt; Befund 5: Spalten sofort nach dem Inhalt, „Begriff“ füllt den Rest.
+  # Without a word no single dot; columns right after the content, "Term" fills the rest.
   self.state.setVisible(bool(word));self.heading.setVisible(bool(word));self.term_area.setVisible(bool(word));self.no_word.setVisible(not word)
   columns=self.table.column_layout()
   if columns.user_sized:columns.structure_changed()
   else:columns.fit()
-  # Nacharbeit 7 (Entwurf 0510b): „„Wort“ zurücksetzen“ steht bei jedem gewählten Wort, ohne Änderung gesperrt.
+  # 'Reset "word"' is there for every chosen word, disabled without a change.
   self.reset_word.setText(TermsDialogTexts.tr('Remove search word') if word in self.store.own_words else TermsDialogTexts.tr('Reset “%1”').replace('%1',self.display_word()));self.reset_word.setVisible(bool(word))
   from .theme import set_enabled
   set_enabled(self.reset_word,word in self.store.entries or word in self.store.own_words,TermsDialogTexts.tr('There are no changes for this search word.'))
   self.filling=False
  def term_at(self,row):
-  """``(Begriff, Gruppenart)`` einer Begriffszeile, sonst ``('', '')`` (Gruppenzeile, leer)."""
+  """``(term, group kind)`` of a term row, otherwise ``('', '')`` (group row, empty)."""
   item=self.table.item(row,0)
   term=item.data(TERM_ROLE) if item is not None else None
   return (term,item.data(KIND_ROLE)) if term else ('','')
@@ -548,11 +548,11 @@ class TermsDialog(QDialog):
   else:
    self.store.exclude(self.current_word, term, not checked)
  def term_menu(self,point):
-  """Rechtsklick (Entwurf 0510b, Legende 3): nur innerhalb der Gruppe verschieben; eigene Begriffe entfernen."""
+  """Right-click: move only within the group; remove own terms."""
   menu=self.term_actions(self.table.rowAt(point.y()))
   if menu is not None:menu.exec(self.table.viewport().mapToGlobal(point))
  def term_actions(self,row):
-  """Menü einer Begriffszeile (auch für den Testlauf), sonst ``None``."""
+  """Menu of a term row (also for the test run), otherwise ``None``."""
   term,kind=self.term_at(row)
   if not term:return None
   menu=QMenu(self)

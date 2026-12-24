@@ -1,4 +1,4 @@
-"""Historical measurement helpers; E5 removed the unreachable trial windows.
+"""Historical measurement helpers; the unreachable trial windows were removed.
 
 The measurement and connection-scope rules remain available for stored evidence
 and diagnostics. No application entry point opens the former consent/run dialogs.

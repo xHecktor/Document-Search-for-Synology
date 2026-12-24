@@ -42,7 +42,7 @@ def group_labels():
             CAPTURE: PhotoFilterTexts.tr("Capture")}
 
 
-# Earlier search fields; saved values are turned into check boxes (part L2).
+# Earlier search fields; saved values are turned into check boxes.
 PHOTO_TERMS = (('photo_tag', 'photo_tags'), ('photo_place', 'photo_places'), ('photo_person', 'photo_people'))
 
 
@@ -60,21 +60,21 @@ def group_row(choices, key):
 
 
 def photo_fields():
-    """Alle Felder mit Kästchen im Abschnitt „Photos“ (auch bevor seine Gruppen gebaut sind)."""
+    """All checkbox fields in the "Photos" section (also before its groups are built)."""
     return (*PHOTO_GROUPS, *capture_fields())
 
 
 def add_local_photos_section(panel, layout, settings=None):
-    """Abschnitt „Photos“ nach Entwurf seitenleiste-photos-0450.
+    """The "Photos" section.
 
-    Aufbau wie „Dateitypen“: Gruppenzeilen (Kästchen mit Teilzustand, Anzahl,
-    Pfeil rechts) in einem ``FacetChoices``; die Einträge stehen eine Stufe
-    eingerückt darunter, Orte als Baum. „Aufnahme“ fasst die EXIF-Felder
-    zusammen.
+    Built like "File types": group rows (checkbox with partial state, count, arrow
+    on the right) in one ``FacetChoices``; the entries are indented one level
+    below, places as a tree. "Capture" combines the EXIF fields.
 
-    Runde A (7a): Die Gruppen kosten etwa 95 % des Abschnitts (unter Linux 27 von 29 ms, unter Windows
-    ein Teil der 281 ms beim Anlegen des Trefferfilters, 0500b Schritt 1). Sie entstehen erst beim ersten
-    Aufklappen (``ensure_photo_groups``); bis dahin gelten die Fotofilter aus ``panel.current``.
+    The groups take about 95 % of the section's time (27 of 29 ms on Linux; on Windows
+    part of the 281 ms for creating the result filters, 0500b step 1). They are built only
+    on the first expansion (``ensure_photo_groups``); until then the photo filters from
+    ``panel.current`` apply.
     """
     from .kit import CheckBox, Section
     from PySide6.QtCore import Qt
@@ -104,7 +104,7 @@ def add_local_photos_section(panel, layout, settings=None):
 
 
 def ensure_photo_groups(panel):
-    """Gruppen des Abschnitts „Photos“ bauen, falls noch nicht geschehen; gibt ``panel.photo_groups``."""
+    """Build the groups of the "Photos" section if not done yet; returns ``panel.photo_groups``."""
     if panel.photo_groups is not None:
         return panel.photo_groups
     from ..search.result_filters import PHOTO_FACETS
@@ -121,7 +121,7 @@ def ensure_photo_groups(panel):
         row.set_expanded(settings.value(path, default, type=bool))
         row.expanded.connect(lambda expanded: settings.setValue(path, expanded))
 
-    # Teil M12: kein Trennstrich zwischen Kästchen und Gruppen (kein eigener Abschnitt).
+    # No separator line between checkboxes and groups (not a section of its own).
     groups = FacetChoices(expandable=True, tristate=True, group_rows=True)
     capture = FacetChoices(expandable=True, tristate=True, group_rows=True)
     section.add(groups)

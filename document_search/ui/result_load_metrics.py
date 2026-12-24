@@ -1,4 +1,4 @@
-"""Aggregated measurements while a Testlauf action loads the result table."""
+"""Aggregated measurements while a test-run action loads the result table."""
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps

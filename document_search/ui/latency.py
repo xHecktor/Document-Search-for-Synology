@@ -40,7 +40,7 @@ def run_event_loop(loop):
     return loop.exec()
 
 
-# Runde nach 0461 (d), 0461b (2): ab dieser Dauer (wie ``ui_stall`` selbst) auch die Stapel der anderen Threads.
+# From this duration on (the same as ``ui_stall`` itself) the stacks of the other threads are kept too.
 OTHER_THREADS_AFTER = 0.2
 WATCH_INTERVAL = 0.1
 GIL_WAIT_THRESHOLD = 0.1
@@ -49,10 +49,10 @@ GIL_WAIT_THRESHOLD = 0.1
 class StallWatchdog(QObject):
     """The sampling thread never touches Qt objects or captures frame values.
 
-    Runde nach 0461 (c): Die frühere native Ausgabe über ``faulthandler.dump_traceback_later`` ist
-    entfallen. Sie las die Stapel aller Threads ohne Sperre, während sie liefen, und beendete so
-    das Programm (Ausgabe brach mitten in einer Zeile ab). Einen sicheren Weg dafür gibt es nicht;
-    stattdessen liest dieser Thread die Stapel mit ``sys._current_frames`` unter dem GIL (d).
+    The earlier native output through ``faulthandler.dump_traceback_later`` is gone. It read the
+    stacks of all threads without a lock while they were running, and that ended the program (the
+    output broke off in the middle of a line). There is no safe way to do this; instead, this
+    thread reads the stacks with ``sys._current_frames`` under the GIL.
     """
     def __init__(self, app):
         super().__init__(app)
@@ -63,8 +63,8 @@ class StallWatchdog(QObject):
         self.pause_depth = 0
         self.stall = None
         self.reported_stall = None
-        self.other_threads = None  # (Beginn des Hängers, Stapel der anderen Threads) ab 200 ms
-        # Runde A (7a): letzte verspätete Runde des Wächters; nur sie belegt, dass ein Thread die GIL hielt.
+        self.other_threads = None  # (start of the stall, stacks of the other threads) from 200 ms
+        # Last late round of the watchdog; only this proves that a thread held the GIL.
         self.watch_late_at = None
         self.watch_expected_at = None
         self.lock = threading.Lock()
@@ -85,9 +85,9 @@ class StallWatchdog(QObject):
             sample = self.stall
             if (sample is None and self.last is not None
                     and now - self.last > self.stall_threshold()):
-                # If a Python extension held the GIL, the sampler couldn't run. Runde A (7a): Nur wenn der
-                # Wächter in dieser Zeit selbst zu spät kam; früher galt jeder verpasste Hänger als ``gil``
-                # (0460/0470/0520 „GIL 203 ms“ ohne Halter, Hauptthread blockiert bei freier GIL).
+                # If a Python extension held the GIL, the sampler couldn't run. Only when the watchdog
+                # itself was late in this time; earlier every missed stall counted as ``gil``
+                # (0460/0470/0520: "GIL 203 ms" without a holder, main thread blocked while the GIL was free).
                 expected = self.watch_expected_at
                 late = self.watch_late_at is not None and self.watch_late_at > self.last
                 overdue = expected is not None and self.last <= expected and now - expected > GIL_WAIT_THRESHOLD
@@ -104,7 +104,7 @@ class StallWatchdog(QObject):
                 diagnostics.event('ui_startup_stall', thread_frames=other_threads, **values)
             if elapsed > self.stall_limit_ms:
                 if elapsed >= OTHER_THREADS_AFTER * 1000:
-                    # Während des Hängers gelesen (Wächter-Thread); hielt eine Erweiterung den GIL, jetzt.
+                    # Read during the stall (watchdog thread); if an extension held the GIL, read now.
                     others = (captured[1] if captured and captured[0] == started
                               else startup_stacks(self.thread_id, skip=(self.thread.ident,))[1])
                     values['thread_frames'] = others or other_threads
@@ -118,8 +118,8 @@ class StallWatchdog(QObject):
                 due = (None if self.pause_depth or self.last is None or self.stall is not None
                        else self.last + self.stall_threshold())
             if due is not None:
-                # Runde A (7a): kurz nach der Grenze aufwachen, sonst bleibt ein Hänger knapp darüber
-                # (etwa 203 ms) dem Wächter verborgen, und erst ``beat`` sieht ihn ohne Stapel.
+                # Wake up shortly after the limit; otherwise a stall just above it (about 203 ms)
+                # stays hidden from the watchdog and only ``beat`` sees it, without stacks.
                 interval = min(interval, max(.005, due - time.monotonic() + .003))
             expected = time.monotonic() + interval
             # The GUI can regain the GIL before this worker records its late wake.
@@ -148,7 +148,7 @@ class StallWatchdog(QObject):
                     started = self.stall[0]
                     elapsed = time.monotonic() - started
                     if elapsed >= OTHER_THREADS_AFTER and (self.other_threads is None or self.other_threads[0] != started):
-                        # Runde nach 0461 (d): Stapel der anderen Threads während des Hängers (ohne diesen).
+                        # Stacks of the other threads during the stall (without this one).
                         self.other_threads = (started, startup_stacks(self.thread_id, skip=(threading.get_ident(),))[1])
                     if elapsed >= 5 and self.reported_stall != started:
                         self.reported_stall = started

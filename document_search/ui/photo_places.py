@@ -33,7 +33,7 @@ class PhotoPlaceChoices(QWidget):
         self._row_timer = QTimer(self)
         self._row_timer.setSingleShot(True)
         self._row_timer.timeout.connect(self.add_rows)
-        # Part L2: search field from more than eight places, as in FacetChoices.
+        # Search field from more than eight places, as in FacetChoices.
         self.search = TextField(placeholder=PhotoPlaceTexts.tr("Search places"))
         self.search.setClearButtonEnabled(True)
         self.search.setMaxLength(200)
@@ -156,7 +156,7 @@ class PhotoPlaceChoices(QWidget):
         term = self.search.text().strip().casefold() if searchable else ''
         shown = None
         if term:
-            # Treffer und ihre übergeordneten Orte, damit die Stufe erkennbar bleibt.
+            # Matches and their parent places, so the level stays recognizable.
             shown = set()
             for key in self.rows:
                 if term in key.rsplit(PLACE_SEPARATOR, 1)[-1].casefold():

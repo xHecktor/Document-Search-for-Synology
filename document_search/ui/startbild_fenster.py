@@ -1,8 +1,8 @@
-"""Startbild-Prozess (Auftrag 42 Q-c, Entwurf 0453): ``main.py --startbild - [ordner]``.
+"""Splash screen process: ``main.py --startbild - [folder]``.
 
-Lädt nur ``QApplication`` und ``kit.StartScreen``. Liest Zeilen von der
-Standardeingabe (Protokoll in ``document_search/startbild.py``) und endet bei
-„fertig“, wenn der Kanal schließt oder der beobachtete Prozess nicht mehr läuft.
+Loads only ``QApplication`` and ``kit.StartScreen``. Reads lines from standard
+input (protocol in ``document_search/startbild.py``) and ends at "fertig", when
+the channel closes, or when the observed process is no longer running.
 """
 import json
 import os
@@ -13,7 +13,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject
 
 PID_TAKT_MS = 200
-KANAL_ZU = '\x04'  # vom Lesethread: Kanal geschlossen
+KANAL_ZU = '\x04'  # from the reading thread: channel closed
 
 
 # Product name: the same in every language.
@@ -38,7 +38,7 @@ def step_text(key):
 
 
 def _lesen(signal):
-    """Zeilen von der Standardeingabe; am Ende ``KANAL_ZU``."""
+    """Lines from standard input; ``KANAL_ZU`` at the end."""
     rest = b''
     while True:
         try:
@@ -62,7 +62,7 @@ def _antworten(values):
 
 
 class Startbild:
-    """Steuert ``kit.StartScreen`` nach den Zeilen des Kanals."""
+    """Controls ``kit.StartScreen`` by the lines of the channel."""
 
     def __init__(self, app, ordner, *, version):
         from PySide6.QtCore import QTimer
@@ -77,7 +77,7 @@ class Startbild:
         self.mit_update = False
         self.aktuell = None
         self.verlauf = []
-        self.schluessel = []  # Schrittschlüssel: sprachunabhängig für den Testlauf
+        self.schluessel = []  # step keys: independent of the language, for the test run
         self.beobachter = None
         self.beendet = False
         icon = QIcon(str(startbild.ROOT / 'Images' / 'app.png'))
@@ -92,7 +92,7 @@ class Startbild:
         self.pid_timer.timeout.connect(self.pid_pruefen)
 
     def position(self):
-        """Mittig auf dem Bildschirm des letzten Fensters; Geometrie nur lesen."""
+        """Centered on the screen of the last window; only reads the geometry."""
         from PySide6.QtCore import QPoint, QSettings
         from PySide6.QtGui import QGuiApplication
         from PySide6.QtWidgets import QWidget
@@ -194,7 +194,7 @@ class Startbild:
 
 
 def run(args):
-    """Einstieg ``main.py --startbild <kanal> [<einstellungsordner>]``; Kanal ``-`` ist stdin."""
+    """Entry point ``main.py --startbild <channel> [<settings folder>]``; channel ``-`` is stdin."""
     from .. import startbild
 
     if not 1 <= len(args) <= 2 or args[0] != startbild.KANAL_STDIN:
@@ -221,5 +221,5 @@ def run(args):
     threading.Thread(target=_lesen, args=(kanal.zeile,), name='startbild-kanal', daemon=True).start()
     bild.start()
     app.exec()
-    # Der Lesethread steht in os.read; ohne Aufräumen beenden (nichts zu sichern).
+    # The reading thread is inside os.read; exit without cleanup (nothing to save).
     os._exit(0)

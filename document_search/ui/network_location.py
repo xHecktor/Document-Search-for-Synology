@@ -33,9 +33,9 @@ def measure_latency(url, cancelled, *, resolve=socket.getaddrinfo,
     """Smallest of five TCP connection setups to the configured DSM host.
 
     Waiting for the GIL or the scheduler only ever adds time, so the minimum is
-    the value closest to the real network round trip. ``perf_counter``: unter
-    Python 3.12/Windows löst ``monotonic`` nur 15,6 ms auf (Laptop 20.11.: 0, 15,
-    16, 32 ms statt 6 bis 9 ms)."""
+    the value closest to the real network round trip. ``perf_counter``: under
+    Python 3.12/Windows ``monotonic`` only resolves 15.6 ms (measured on a laptop:
+    0, 15, 16, 32 ms instead of 6 to 9 ms)."""
     if cancelled.is_set():
         return None
     parts = urlsplit(url)
@@ -169,8 +169,8 @@ class NetworkLocation(QObject):
         self.links.start()
         self.recheck.start()
         self.connection_changed(self.window.connection.presentation.state)
-        # Erste Messung erst nach ruhigem Start: der Fensteraufbau hält sonst
-        # den GIL und verlängert die gemessenen Verbindungszeiten.
+        # First measurement only after a quiet start: building the window would
+        # otherwise hold the GIL and lengthen the measured connection times.
         QTimer.singleShot(QUIET_START_MS, self, self.start_measuring)
 
     def start_measuring(self):

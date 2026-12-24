@@ -1,16 +1,15 @@
-"""Aufgaben über Dienst und Konfiguration eines festen Kontos (Teil M5, P1, R1).
+"""Tasks that use the service and configuration of one fixed account.
 
-Fenster, die Ordner der NAS lesen oder Windows-Verbindungen herstellen
-(„Netzwerkfreigaben“, „Speicherort hinzufügen“), arbeiten für genau ein Konto:
-das in „Anmelden als“ bzw. auf der Seite Speicherorte gewählte. Der
-Speicher-Controller liest sein Konto aus dem jeweils registrierten
-Einstellungsfenster; ``AccountScope`` legt es fest und reicht alles andere an
-den Controller weiter.
+Windows that read NAS folders or make Windows connections ("Network shares",
+"Add storage location") work for exactly one account: the one chosen in
+"Sign in as" or on the Storage locations page. The storage controller reads its
+account from the settings window that is currently registered; ``AccountScope``
+fixes the account and passes everything else on to the controller.
 """
 
 
 class AccountScope:
-    """Aufgaben über den Speicher-Controller, Konfiguration und Dienst des gewählten Kontos."""
+    """Tasks through the storage controller, with the configuration and service of the chosen account."""
 
     def __init__(self, controller, window, account_id):
         self.controller = controller
@@ -44,21 +43,21 @@ class AccountScope:
         return self.window._runtime.service_for_account(self.account_id)
 
     def __getattr__(self, name):
-        # Signale und weitere Aufgaben (``bindings_ready``, ``test`` …) bleiben die des Controllers.
+        # Signals and other tasks (``bindings_ready``, ``test`` …) remain those of the controller.
         if name == 'controller':
             raise AttributeError(name)
         return getattr(self.controller, name)
 
 
 def page_account(settings):
-    """Konto, das die Seite Speicherorte zeigt (sonst das der Einstellungen)."""
+    """Account shown by the Storage locations page (otherwise the one of the settings)."""
     accounts = getattr(settings, '__dict__', {}).get('storage_accounts')
     identifier = getattr(accounts, 'identifier', '') if accounts is not None else ''
     return identifier or getattr(getattr(settings, 'config', None), 'account_id', '') or ''
 
 
 def scoped(controller, settings, window, account_id=None):
-    """``AccountScope`` für das gewählte Konto, sobald Hauptfenster und Controller vorhanden sind."""
+    """``AccountScope`` for the chosen account, once the main window and the controller exist."""
     if controller is None or window is None or not hasattr(window, '_runtime') or isinstance(controller, AccountScope):
         return controller
     return AccountScope(controller, window, account_id if account_id is not None else page_account(settings))

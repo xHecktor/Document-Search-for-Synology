@@ -1,4 +1,4 @@
-"""The line "Account: <name> ▾" of the storage location and network share dialogs (part L7)."""
+"""The line "Account: <name> ▾" of the storage location and network share dialogs."""
 from urllib.parse import urlsplit
 
 from PySide6.QtCore import QObject
@@ -23,7 +23,7 @@ def current_account(settings):
 
 
 class AccountLine(QWidget):
-    """Zeigt das Konto, für das der Dialog arbeitet, und erlaubt den Wechsel."""
+    """Shows the account the dialog works for and allows switching it."""
 
     def __init__(self, settings, changed, parent=None):
         super().__init__(parent)
@@ -74,16 +74,16 @@ class AccountLine(QWidget):
 
 
 def foreign_users(settings, config):
-    """Servername → Name des anderen Kontos, dem die Anmeldung gehört (Teil M1).
+    """Server name → name of the other account the sign-in belongs to.
 
-    Der Besitzer kommt aus dem Abgleich von ``\\\\nas.example\\home`` mit den
-    Home-Ordnern der Konten; der Windows-Benutzername zählt nicht. Unbekannte
-    Besitzer gelten nicht als fremd.
+    The owner comes from comparing ``\\\\nas.example\\home`` with the home folders
+    of the accounts; the Windows user name does not count. Unknown owners are not
+    treated as another account.
     """
     accounts = storage_accounts(settings)
     if accounts is None:
         return {}
-    # Teil R9: Adresse ohne Schrägstrich am Ende vergleichen (Seite speichert unter der Kontoadresse).
+    # Compare the address without a trailing slash (the page stores it under the account's address).
     owners = next((value for key, value in accounts.smb_owners.items()
                    if key.rstrip('/') == config.dsm_url.rstrip('/')), {})
     names = {item.id: item.name for item in accounts.config.accounts}

@@ -28,7 +28,7 @@ class ResultFacetView:
     def set_facets(self, values):
         from .photo_filters import photo_fields
 
-        # Runde A (7a): alle Fotofelder, auch solange die Gruppen von „Photos“ noch nicht gebaut sind.
+        # All photo fields, also as long as the groups of "Photos" have not been built.
         signature = values, self.current, tuple(self.show_photo_facet(field, True) for field in photo_fields())
         previous = getattr(self, '_presented_facets', None)
         if previous == signature:
@@ -100,7 +100,7 @@ class ResultFacetView:
         finally:
             self.restoring = False
         if any(self.photo_terms.values()) and self.translate_photo_terms(self.current) != self.current:
-            # Gespeicherte Tag-/Ort-/Personen-Wörter, sobald passende Einträge geladen sind.
+            # Stored tag/place/person words, once matching entries are loaded.
             QTimer.singleShot(0, self, lambda: self.restore(self.translate_photo_terms(self.current)))
         if self.current.extensions and previous_endings != set(self.extension_counts):
             self.update_chips()
@@ -149,7 +149,7 @@ class ResultFacetView:
         from ..search.result_filters import PHOTO_FACETS
 
         if self.photo_groups is None:
-            return  # Runde A (7a): ``ensure_photo_groups`` gleicht beim Bauen ab
+            return  # ``ensure_photo_groups`` syncs when it builds them
         shown = {}
         photo_counts = getattr(self, 'photo_counts', {})
         previous_counts = getattr(self, '_shown_photo_counts', {})
@@ -232,7 +232,7 @@ class ResultFacetView:
                     box.blockSignals(blocked)
 
     def choose_photo_group(self, key):
-        """Klick auf das Kästchen einer Gruppe: alle Einträge wählen, bei voller Auswahl leeren."""
+        """Click on a group's checkbox: select all entries, or clear them when all are selected."""
         from dataclasses import replace
         from PySide6.QtCore import Qt
         from .photo_filters import group_fields
@@ -244,9 +244,9 @@ class ResultFacetView:
                                                for field in fields}))
 
     def translate_photo_terms(self, filters):
-        """Gespeicherte Suchwörter für Tag, Ort, Person als Kästchen übernehmen.
+        """Take over stored search words for tag, place and person as checkboxes.
 
-        Ohne passenden Eintrag bleibt der Wert erhalten und erscheint als Chip.
+        Without a matching entry the value is kept and appears as a chip.
         """
         from dataclasses import replace
         from ..photos.metadata import PLACE_SEPARATOR

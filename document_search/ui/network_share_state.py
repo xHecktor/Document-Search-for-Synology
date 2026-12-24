@@ -1,4 +1,4 @@
-"""Line "In Windows" and the box "Connect at program start" of the network shares window (task 43 D3).
+"""Line "In Windows" and the box "Connect when the app starts" of the network shares window.
 
 Split from ``network_shares_dialog`` to keep that file within its size limit; the dialog mixes it in.
 """
@@ -18,10 +18,10 @@ class ShareStateMixin:
     ``selected_connection``."""
 
     def windows_text(self,row):
-        """Zeile „In Windows“: (Zustand, Wort, Detail); nie ein Pfad (Runde nach 0460g, 5a/5e).
+        """Line "In Windows": (state, word, detail); never a path.
 
-        „nicht verbunden“: Windows hat die Verbindung gespeichert, seit dem Start aber nicht
-        hergestellt (rotes X). „nicht erreichbar“ erst nach einem gescheiterten Verbinden.
+        "not connected": Windows has stored the connection but has not made it since the
+        start (red X). "not reachable" only after connecting has failed.
         """
         local=row.local if row else ''
         if row and not row.connected:
@@ -31,7 +31,7 @@ class ShareStateMixin:
             unreachable=NetworkShareStateTexts.tr("not reachable (%1)").replace('%1',local) if local else NetworkShareStateTexts.tr("not reachable")
             #: %1 drive letter.
             disconnected=NetworkShareStateTexts.tr("not connected (%1)").replace('%1',local) if local else NetworkShareStateTexts.tr("not connected")
-            # Runde nach 0461b (6b): nur Erreichbarkeitsfehler heißen „nicht erreichbar“.
+            # Only reachability errors are called "not reachable".
             if art=='erreichbarkeit':return 'error',unreachable,autoconnect.failure_text(failure)
             #: %1 drive letter.
             if art=='anmeldung':return 'error',(NetworkShareStateTexts.tr("not connected (%1) · sign-in needed").replace('%1',local) if local else NetworkShareStateTexts.tr("not connected · sign-in needed")),autoconnect.failure_text(failure)
@@ -46,7 +46,7 @@ class ShareStateMixin:
         #: %1 server name of the NAS.
         return 'neutral',NetworkShareStateTexts.tr("not connected"),(NetworkShareStateTexts.tr("“Connect” uses %1").replace('%1',address) if address and self.prefix() else '')
     def connection_mapping(self,row):
-        """NAS-Ordner, der über diese Verbindung als Speicherort genutzt wird, oder ``''``."""
+        """NAS folder that is used as a storage location through this connection, or ``''``."""
         if not row:return ''
         remote=row.remote.rstrip('\\').casefold();local=(row.local or '').upper()
         for i,prefix,path in self.mapping_rows():
@@ -57,7 +57,7 @@ class ShareStateMixin:
     def autostart_entries(self):
         return tuple(getattr(self.config,'share_autoconnect',()) or ())
     def update_autostart(self,row):
-        """Kästchen „Beim Programmstart verbinden“ (Entwurf 0451e A/B, Marke 2/4)."""
+        """Checkbox "Connect when the app starts"."""
         own=row if row and not self.foreign_connection(row) else None
         self.autostart_box.setVisible(bool(own))
         if not own:return
@@ -77,6 +77,6 @@ class ShareStateMixin:
         if checked:entries.append((row.remote.rstrip('\\'),(row.local or '').upper()))
         self.persist_autostart(tuple(entries))
     def persist_autostart(self,entries):
-        """Je Konto in den Einstellungen der App speichern (wie die bestätigten Adressen)."""
+        """Store it per account in the app's settings (like the confirmed addresses)."""
         from .share_autostart import persist_choice
         persist_choice(self,entries)

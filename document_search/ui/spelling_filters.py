@@ -1,10 +1,10 @@
-"""Trefferfilter „Schreibweise“ für S-d und S-e (Abnahme S-e, Punkt 7; Entwurf schreibweisen-inhalt-0520 A, B).
+"""Result filter "Spelling" for spellings in filenames and in content.
 
-„wie gesucht“, darunter die Gruppenzeilen „im Dateinamen“ (Schreibweisen von S-d) und „im Inhalt“
-(gefundene Arten von S-e) wie im Abschnitt Photos (``FacetChoices(group_rows=True, tristate=True)``):
-ein Haken an der Gruppe wählt alle Einträge darunter. Alle Haken des Abschnitts gelten als „oder“.
-Gruppe nur mit Funden, Abschnitt nur, wenn S-d oder S-e etwas findet; während der Suche eingeklappt
-mit „wird gesucht …“.
+"as searched", below it the group rows "in filenames" (spellings of the search word) and "in content"
+(kinds that were found) as in the Photos section (``FacetChoices(group_rows=True, tristate=True)``):
+a check mark on the group selects all entries below it. All check marks of the section count as "or".
+A group only with findings, the section only when one of the two finds something; collapsed with
+"searching …" while the search runs.
 """
 from PySide6.QtCore import QObject, Qt, Signal
 
@@ -27,7 +27,7 @@ def title():
 
 
 def group_label(key):
-    """Group rows: spellings in file names (S-d) and kinds found in content (S-e)."""
+    """Group rows: spellings in filenames and kinds found in content."""
     return {NAME: SpellingFilterTexts.tr('in filenames'), CONTENT: SpellingFilterTexts.tr('in content')}[key]
 
 
@@ -68,7 +68,7 @@ def known_keys():
 
 
 def keys_for_labels(labels):
-    """Keys for row labels as a test plan names them in German (Testlauf); other labels stay as they are."""
+    """Keys for row labels as a test plan names them in German (test run); other labels stay as they are."""
     from ..i18n import in_german
 
     german = in_german(lambda: {key_label(key): key for key in known_keys()}, SpellingFilterTexts)
@@ -76,7 +76,7 @@ def keys_for_labels(labels):
 
 
 def group_keys_for_labels(labels):
-    """Keys of group rows a test plan names in German (Testlauf)."""
+    """Keys of group rows a test plan names in German (test run)."""
     from ..i18n import in_german
 
     german = in_german(lambda: {group_label(key): key for key in (NAME, CONTENT)}, SpellingFilterTexts)
@@ -84,7 +84,7 @@ def group_keys_for_labels(labels):
 
 
 def german_title():
-    """The section title in German, as test plans name it (Testlauf)."""
+    """The section title in German, as test plans name it (test run)."""
     from ..i18n import in_german
 
     return in_german(title, SpellingFilterTexts)
@@ -95,8 +95,8 @@ def group_row(choices, key):
 
 
 class SpellingFilters(QObject):
-    """Abschnitt „Schreibweise“: ``section`` gehört in die Seitenleiste; ``changed`` meldet die Haken
-    (Schlüssel: ``as_searched``, Schreibweise aus S-d, ``inhalt:<Art>``)."""
+    """ "Spelling" section: ``section`` belongs in the sidebar; ``changed`` reports the check marks
+    (keys: ``as_searched``, a spelling from filenames, ``inhalt:<kind>``)."""
     changed = Signal(object)
 
     def __init__(self, parent=None):
@@ -121,10 +121,10 @@ class SpellingFilters(QObject):
         self.labels = {}
         self.section.hide()
 
-    # Anzeige ------------------------------------------------------------------------
+    # Display ------------------------------------------------------------------------
     def show(self, summary, counts):
-        """``summary`` ``None``: kein Abschnitt; Text: eingeklappt mit Text; leer: Zahlen je Zeile.
-        ``counts``: ``dict(plain=…, name=…, inhalt=…, order=…)`` mit ``{Schlüssel: Zahl}``."""
+        """``summary`` ``None``: no section; text: collapsed with the text; empty: numbers per row.
+        ``counts``: ``dict(plain=…, name=…, inhalt=…, order=…)`` with ``{key: number}``."""
         section = self.section
         if summary is None or summary:
             self.sync({})
@@ -177,9 +177,9 @@ class SpellingFilters(QObject):
                 box.setCheckState(state)
                 box.blockSignals(blocked)
 
-    # Haken ------------------------------------------------------------------------------
+    # Check marks ------------------------------------------------------------------------
     def choose_group(self, key):
-        """Klick auf „im Dateinamen“ oder „im Inhalt“: alle Einträge wählen, bei voller Auswahl leeren."""
+        """Click on "in filenames" or "in content": select all entries, or clear them when all are selected."""
         choices = self.members[key]
         available = [item for item in choices.checkboxes if item in choices.available]
         clear = bool(available) and all(choices.checkboxes[item].isChecked() for item in available)
@@ -207,21 +207,21 @@ class SpellingFilters(QObject):
             choices.sync({}, ())
         self.update_group_states()
 
-    # Testlauf -----------------------------------------------------------------------------------
+    # Test run -----------------------------------------------------------------------------------
     def label(self, key):
         return self.labels.get(key, key)
 
     def counts_by_key(self):
-        """``{Schlüssel: Zahl}`` aller sichtbaren Einträge (ohne Gruppenzeilen)."""
+        """``{key: number}`` of all visible entries (without group rows)."""
         return {key: int(choices.numbers[key].text()) for choices in self.all_choices()
                 for key in choices.checkboxes if key in choices.available}
 
     def group_keys(self):
-        """Sichtbare Gruppenzeilen (``name``, ``inhalt``)."""
+        """Visible group rows (``name``, ``inhalt``)."""
         return [key for key in (NAME, CONTENT) if key in self.groups.available]
 
     def set_checked_keys(self, keys):
-        """Haken genau bei den Zeilen mit diesen Schlüsseln (wie ein Klick je Zeile)."""
+        """Check exactly the rows with these keys (like one click per row)."""
         keys = set(keys)
         for choices in self.all_choices():
             for key, box in choices.checkboxes.items():

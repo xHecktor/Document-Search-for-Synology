@@ -1,8 +1,8 @@
-"""Ranges for the search field highlights (Auftrag 44 O2, point 5).
+"""Ranges for the search field highlights.
 
 ``pair_at`` finds the bracket or quotation mark pair touching the cursor;
 ``legacy_operators`` lists operators in the earlier notation (``OR``, ``&&``,
-``-Wort``). All ranges count Python characters of the field text.
+``-word``). All ranges count Python characters of the field text.
 """
 
 LEGACY = {'AND', 'OR', 'NOT', 'REQUIRED'}

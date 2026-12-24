@@ -45,7 +45,7 @@ class SortMenu(QObject):
 
     @Slot(int, Qt.SortOrder)
     def sync_sort(self, column, order):
-        # Auftrag 44 K2: ohne Sortierspalte (dritter Klick auf den Kopf) gilt die Relevanz.
+        # Without a sort column (third click on the header) relevance applies.
         column = RELEVANCE if column < 0 else column
         for value, action in self.columns.items():
             action.setChecked(value == column)

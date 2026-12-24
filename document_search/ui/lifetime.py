@@ -1,10 +1,9 @@
-"""Rückmeldungen an die Lebensdauer eines Widgets binden (Runde L2).
+"""Bind replies to the lifetime of a widget.
 
-Eine Funktion (Lambda, Closure), die an ein langlebiges Signal gehängt wird (Hauptfenster,
-Hintergrundaufgaben), bleibt verbunden, wenn das Fenster, dessen Widgets sie anfasst, schon gelöscht
-ist; der nächste Aufruf endet mit ``RuntimeError``. ``connect_for`` verbindet stattdessen mit dem Slot
-eines kleinen Relais, das ein Kind von ``widget`` ist: Qt löscht es mit dem Widget und trennt dabei
-die Verbindung.
+A function (lambda, closure) connected to a long-lived signal (main window, background tasks) stays
+connected when the window whose widgets it touches has already been deleted; the next call ends with
+``RuntimeError``. ``connect_for`` connects to the slot of a small relay instead, which is a child of
+``widget``: Qt deletes it together with the widget and disconnects it at that point.
 """
 from PySide6.QtCore import QObject, Slot
 
@@ -20,7 +19,7 @@ class _Relay(QObject):
 
 
 def connect_for(widget, signal, callback):
-    """``signal`` (ohne Argumente) ruft ``callback`` nur, solange ``widget`` besteht."""
+    """``signal`` (without arguments) calls ``callback`` only as long as ``widget`` exists."""
     relay = _Relay(widget, callback)
     signal.connect(relay.call)
     return relay

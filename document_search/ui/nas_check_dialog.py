@@ -1,4 +1,4 @@
-""""NAS prüfen …": one button for users, developer tools behind a setting (3.9)."""
+""""Check NAS …": one button for users, developer tools behind a setting."""
 from .kit import Button, ProgressBar, TextField
 from .kit import Form, Section, Hint, StatusLine, Banner, ButtonRow
 from .dialog_kit import dialog_layout

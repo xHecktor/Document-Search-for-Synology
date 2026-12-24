@@ -68,7 +68,7 @@ def wordlist_base_of(dictionary):
 
 
 def wordlist_state_text(state):
-    """State of one language as in draft 0452e L ("Ready · 94 MB", "Building … 60 %")."""
+    """State of one language ("Ready · 94 MB", "Building … 60 %")."""
     from .settings_dictionaries import size_label
     kind = state['zustand']
     if kind == 'bereit':
@@ -85,7 +85,7 @@ def wordlist_state_text(state):
 
 
 def spelling_row(key, dictionary, flow):
-    """Rows "Spelling (Hunspell …)" and "Word lists (FrequencyWords)" (draft 0452e L); column 3 is a state key."""
+    """Rows "Spelling (Hunspell …)" and "Word lists (FrequencyWords)"; column 3 is a state key."""
     import os
     from ..search import hunspell
 

@@ -94,7 +94,7 @@ class RelatedTermsPanel(QWidget):
             widget.deleteLater()
         unknown = {word.casefold() for word, _ in words}
         if unknown != self._unknown:
-            # Unbekannte Wörter stehen nur in ihrer eigenen Gruppe mit Korrekturmenü.
+            # Unknown words appear only in their own group with the correction menu.
             self._unknown = unknown
             for (word, term), (line, *_) in self._cache.items():
                 if word == term and line.variant_index == 0:
@@ -165,8 +165,7 @@ class RelatedTermsPanel(QWidget):
         rows = {}
         for index, variant in enumerate(variants):
             if index == 0:
-                # Teil L5 (Entwurf rechtschreibung-0446 Fall E): je Suchwort eine Zeile
-                # statt der ganzen Eingabe als ein Wort.
+                # One row per search word instead of the whole input as one word.
                 from ..search.expansion import expansion_words
                 words = expansion_words(variant.query) or (variant.query.text,)
                 for word in words:
@@ -277,8 +276,8 @@ class RelatedTermsPanel(QWidget):
             if check.toolTip() != tooltip:
                 check.setToolTip(tooltip)
             if index is None or index == 0 and 0 in self.checks:
-                # Weitere Suchwörter (Teil L5): keine eigene Zahl; die Trefferzahl
-                # der Ursprungssuche steht am ersten Suchwort.
+                # Further search words: no number of their own; the result count of the
+                # original search is shown at the first search word.
                 button.hide()
                 count.clear()
                 if index is None:
