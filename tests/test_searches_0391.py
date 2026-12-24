@@ -41,6 +41,20 @@ class SearchesTests(unittest.TestCase):
    self.assertTrue(page.table.item(1,4).textAlignment()&Qt.AlignmentFlag.AlignRight)
    saved.save_query('Steuer',query,ResultFilters());page.refresh();self.assertTrue(page.table.item(1,0).data(STAR_ROLE));self.assertEqual(page.table.item(1,0).toolTip(),'Stop remembering')
 
+ def test_collapsed_group_of_0461_is_taken_over(self):
+  from PySide6.QtCore import QSettings
+  with tempfile.TemporaryDirectory() as folder:
+   root=Path(folder);history=SearchHistory(root/'history.json');history.add_query(NasQuery(text='Rechnung'),ResultFilters())
+   page=SearchesPage(SavedSearches(root/'saved.json'),history,is_history=True);self.addCleanup(page.close)
+   page.settings=QSettings(str(root/'layout.ini'),QSettings.Format.IniFormat)
+   # Version 0.46.1: the key ended in the German heading.
+   page.settings.setValue('my-searches/collapsed/Heute',True);page.refresh()
+   self.assertTrue(page.collapsed('today'));self.assertFalse(page.collapsed('week'))
+   row=next(row for row,group in page.group_rows.items() if group=='today')
+   page.table.cellClicked.emit(row,1)
+   page.settings.sync();stored=QSettings(str(root/'layout.ini'),QSettings.Format.IniFormat)
+   self.assertEqual(stored.allKeys(),['my-searches/collapsed/today']);self.assertFalse(stored.value('my-searches/collapsed/today',type=bool))
+
  def test_multiple_full_paths_have_individual_chips_and_searchable_tooltip(self):
   from document_search.ui.searches_page import filter_chips
   entry=dict(schema=2,nas_query=NasQuery(text='ZOR').to_dict(),result_filters=ResultFilters(folders=('/Beispiel/Archiv/Garten/Vertrag','/Beispiel/Kurs/Abschluss/Notizen')).to_dict())
