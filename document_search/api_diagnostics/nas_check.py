@@ -1,4 +1,4 @@
-""""NAS prüfen": one user-facing run over existing checks (brief 0.12.0, 3.9).
+""""Check NAS": one user-facing run over existing checks.
 
 Nothing new is measured here. The existing read-only checks run in order:
 connection (DSM, catalog, versions, session), native count (Indicate),

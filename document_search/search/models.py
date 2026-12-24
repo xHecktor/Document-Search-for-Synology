@@ -64,11 +64,11 @@ class SearchHit:
     source: str = "universal"
     labels: tuple[str, ...] = ()
     variant_matches: tuple[int,...] = ()
-    # Abnahme S-d, Punkt 5: gefunden über diese Schreibweise im Dateinamen (sonst leer).
-    # Abnahme S-e: bei ``spelling_source == "inhalt"`` die Art („getrennt“, „ue statt ü“ …).
+    # Found through this spelling in the filename (otherwise empty).
+    # With ``spelling_source == "inhalt"`` the kind ("getrennt", "ue statt ü" …).
     spelling: str = ""
     spelling_source: str = ""
-    # Abnahme S-e, Punkt 11: Vorschau „Gefunden als „…“ (Art).“
+    # Preview: Found as "…" (kind).
     spelling_found: str = ""
     spelling_detail: str = ""
 

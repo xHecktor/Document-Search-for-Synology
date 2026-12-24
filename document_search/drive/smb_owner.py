@@ -1,16 +1,16 @@
-"""Welchem Konto gehört eine Windows-SMB-Anmeldung? (Auftrag 42, Teil M1)
+"""Which account does a Windows SMB sign-in belong to?
 
-Windows meldet für eine SMB-Verbindung den Windows-Benutzer (etwa
-„MicrosoftAccount\\…“), nicht den NAS-Benutzer. Deshalb wird je angemeldetem
-Servernamen der Ordner ``\\\\nas.example\\home`` (oberste Ebene, nur Namen) mit dem
-File-Station-Inhalt von ``/home`` jedes Kontos dieser NAS verglichen.
+For an SMB connection Windows reports the Windows user (for example
+"MicrosoftAccount\\…"), not the NAS user. So for each signed-in server name the
+folder ``\\\\nas.example\\home`` (top level, names only) is compared with the
+File Station content of ``/home`` of every account of this NAS.
 
-Teil N5: Windows zeigt dort andere Ordner als File Station (``#recycle``,
-``@eaDir``, Freigaben ohne Leserecht). Namen mit ``#`` oder ``@`` am Anfang
-zählen nicht; Besitzer ist das Konto mit der höchsten Übereinstimmung
-(gemeinsame Namen geteilt durch alle Namen beider Listen) ab 0,8, wenn das
-nächstbeste Konto mindestens 0,2 darunter liegt. Sonst bleibt er unbekannt
-(``None``): anzeigen, nichts sperren, nichts verwerfen.
+Windows shows other folders there than File Station (``#recycle``,
+``@eaDir``, shares without read permission). Names starting with ``#`` or ``@``
+do not count; the owner is the account with the highest overlap
+(common names divided by all names of both lists) from 0.8 if the
+next best account is at least 0.2 lower. Otherwise the owner stays unknown
+(``None``): show it, block nothing, discard nothing.
 """
 import os
 import threading
@@ -19,7 +19,7 @@ from ..errors import SearchError, UserCancelled
 
 
 def windows_home_names(server, cancelled=None):
-    """Ordnernamen in ``\\\\nas.example\\home`` oder ``None``, wenn nicht lesbar."""
+    """Folder names in ``\\\\nas.example\\home`` or ``None`` if not readable."""
     try:
         with os.scandir(f'\\\\{server}\\home') as entries:
             return frozenset(entry.name.casefold() for entry in entries if entry.is_dir())
@@ -28,7 +28,7 @@ def windows_home_names(server, cancelled=None):
 
 
 def nas_home_names(service, cancelled):
-    """Ordnernamen unter ``/home`` des Kontos laut File Station oder ``None``."""
+    """Folder names below ``/home`` of the account according to File Station, or ``None``."""
     names, offset = set(), 0
     try:
         while True:
@@ -48,18 +48,18 @@ MATCH_LEAD = 0.2
 
 
 def comparable(names):
-    """Namen ohne Systemordner (``#recycle``, ``@eaDir`` …)."""
+    """Names without system folders (``#recycle``, ``@eaDir`` …)."""
     return None if names is None else frozenset(name for name in names if not name.startswith(('#', '@')))
 
 
 def overlap(left, right):
-    """Gemeinsame Namen geteilt durch alle Namen beider Listen (0 bis 1)."""
+    """Common names divided by all names of both lists (0 to 1)."""
     union = left | right
     return len(left & right) / len(union) if union else 0.0
 
 
 def owner_match(windows, by_account):
-    """``(Konto oder None, beste Übereinstimmung, bestes Konto)`` nach Teil N5."""
+    """``(account or None, best overlap, best account)`` by the rule in the module docstring."""
     windows = comparable(windows)
     if windows is None:
         return None, 0.0, None
@@ -75,16 +75,16 @@ def owner_match(windows, by_account):
 
 
 def match_owner(windows, by_account):
-    """Konto mit eindeutig höchster Übereinstimmung der Home-Liste oder ``None``."""
+    """Account whose home list has the clearly highest overlap, or ``None``."""
     return owner_match(windows, by_account)[0]
 
 
 def resolve_owners(servers, services, cancelled=None, *, list_windows=windows_home_names, list_nas=nas_home_names):
-    """``{server: account_id | None}`` für die angemeldeten Namen einer NAS.
+    """``{server: account_id | None}`` for the signed-in names of one NAS.
 
-    ``services`` ordnet jedem Konto dieser NAS seinen Dienst zu. Ereignis
-    ``smb_owner`` je Name mit ``match: account|unknown``, ``accounts``,
-    ``overlap``, ``windows_count``, ``nas_count`` und ``outcome`` (ohne Namen).
+    ``services`` maps each account of this NAS to its service. One event
+    ``smb_owner`` per name with ``match: account|unknown``, ``accounts``,
+    ``overlap``, ``windows_count``, ``nas_count`` and ``outcome`` (without names).
     """
     from ..diagnostics import event
 

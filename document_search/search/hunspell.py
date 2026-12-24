@@ -1,20 +1,20 @@
-"""Teil S1: echtes Hunspell (``libhunspell`` 1.7) direkt über ``ctypes``.
+"""Real Hunspell (``libhunspell`` 1.7) directly through ``ctypes``.
 
-Ob ein Wort bekannt ist und wie es geschrieben wird, entscheidet überall diese Stelle
-(``known``/``spelling``). Ein Fehler in ``ctypes`` beendet das Programm ohne Meldung;
-deshalb gelten feste Regeln:
+This module alone decides whether a word is known and how it is spelled
+(``known``/``spelling``). An error in ``ctypes`` ends the program without a message;
+so fixed rules apply:
 
-- Kodierung je Wörterbuch über ``Hunspell_get_dic_encoding``; Wörter, die sich darin
-  nicht darstellen lassen (oder leer, zu lang, mit Nullzeichen sind), gelten ohne Aufruf
-  als unbekannt.
-- Eine Sperre je Wörterbuch: ein Handle verträgt keine gleichzeitigen Aufrufe.
-- Jede Vorschlagsliste wird mit ``Hunspell_free_list`` freigegeben.
-- Pfade unter Windows: die mingw-Version öffnet Dateien in der ANSI-Codepage. Reihenfolge:
-  Pfad in der Codepage (streng), sonst 8.3-Kurzname, sonst Kopie in einen Ordner ohne
-  Sonderzeichen.
+- Encoding per dictionary from ``Hunspell_get_dic_encoding``; words that cannot be
+  represented in it (or are empty, too long or contain null characters) count as
+  unknown without a call.
+- One lock per dictionary: a handle does not tolerate simultaneous calls.
+- Every list of suggestions is freed with ``Hunspell_free_list``.
+- Paths on Windows: the mingw build opens files in the ANSI code page. Order:
+  path in the code page (strict), else the 8.3 short name, else a copy in a folder without
+  special characters.
 
-Fehlt die Bibliothek, gibt es keine Prüfung (keine Rückkehr zum Nachbau in Python); die
-Seite „Programme und Updates“ meldet das (``library_state``).
+If the library is missing, there is no check (no fallback to the Python imitation); the
+page "Programs and updates" reports it (``library_state``).
 """
 from PySide6.QtCore import QObject
 import ctypes
@@ -26,10 +26,10 @@ import shutil
 import sys
 import threading
 
-MAX_LETTERS = 100  # Hunspell prüft höchstens 100 Zeichen (MAXWORDLEN); länger gilt als unbekannt
+MAX_LETTERS = 100  # Hunspell checks at most 100 characters (MAXWORDLEN); longer counts as unknown
 MAX_BYTES = 400
 WINDOWS_DLLS = ('libhunspell-1.7-0.dll', 'libstdc++-6.dll', 'libgcc_s_seh-1.dll', 'libwinpthread-1.dll')
-BUNDLED_VERSION = '1.7.2'  # vendor/hunspell/win64 (MSYS2, siehe licenses/hunspell/README.md)
+BUNDLED_VERSION = '1.7.2'  # vendor/hunspell/win64 (MSYS2, see licenses/hunspell/README.md)
 ENCODINGS = {'iso8859-1': 'iso-8859-1', 'iso8859-15': 'iso-8859-15', 'utf-8': 'utf-8', 'utf8': 'utf-8',
              'microsoft-cp1251': 'cp1251', 'koi8-r': 'koi8-r', 'iso8859-2': 'iso-8859-2',
              'iso8859-7': 'iso-8859-7', 'tis620-2533': 'tis-620'}
@@ -40,7 +40,7 @@ _library_lock = threading.Lock()
 
 
 def application_root():
-    """Ordner mit ``vendor`` (Quellcode) bzw. der gepackten Anwendung (PyInstaller)."""
+    """Folder with ``vendor`` (source code) or that of the packaged application (PyInstaller)."""
     if getattr(sys, 'frozen', False):
         return Path(getattr(sys, '_MEIPASS', Path(sys.executable).parent))
     return Path(__file__).resolve().parents[2]
@@ -51,7 +51,7 @@ def bundled_folder():
 
 
 def library_candidates():
-    """Wo die Bibliothek gesucht wird: Windows mitgeliefert, Linux System, Mac Homebrew."""
+    """Where the library is looked for: Windows bundled, Linux system, Mac Homebrew."""
     if os.name == 'nt':
         return [str(bundled_folder() / WINDOWS_DLLS[0])]
     names = []
@@ -85,7 +85,7 @@ def _declare(library):
 
 
 def library():
-    """Die geladene Bibliothek oder ``None`` (Grund in ``library_state()``)."""
+    """The loaded library or ``None`` (reason in ``library_state()``)."""
     global _library, _library_error
     with _library_lock:
         if _library is not None or _library_error:
@@ -115,7 +115,7 @@ class HunspellTexts(QObject):
 
 
 def library_state():
-    """``(bereit, Version, Meldung)`` für „Programme und Updates“."""
+    """``(ready, version, message)`` for "Programs and updates"."""
     loaded = library()
     if loaded is None:
         hint = (HunspellTexts.tr("The bundled Hunspell library is missing.") if os.name == 'nt' else
@@ -147,7 +147,7 @@ def codec(raw):
 
 
 def short_path(path):
-    """8.3-Kurzname (nur ASCII), falls das Laufwerk Kurznamen führt; sonst ``None``."""
+    """8.3 short name (ASCII only) if the drive keeps short names; otherwise ``None``."""
     try:
         from ctypes import wintypes
         function = ctypes.windll.kernel32.GetShortPathNameW
@@ -167,7 +167,7 @@ def ascii_copy_folder():
 
 
 def native_paths(affix, dictionary, *, copy_folder=None):
-    """Byte-Pfade für ``Hunspell_create``. Unter Windows Codepage, Kurzname oder Kopie."""
+    """Byte paths for ``Hunspell_create``. On Windows code page, short name or copy."""
     affix, dictionary = os.path.abspath(affix), os.path.abspath(dictionary)
     if os.name != 'nt':
         return os.fsencode(affix), os.fsencode(dictionary)
@@ -205,7 +205,7 @@ def native_paths(affix, dictionary, *, copy_folder=None):
 
 
 class Speller:
-    """Ein Hunspell-Wörterbuch mit eigener Sperre."""
+    """One Hunspell dictionary with its own lock."""
 
     def __init__(self, affix, dictionary, *, language='', copy_folder=None):
         self.language = language
@@ -258,13 +258,13 @@ class Speller:
                 self.lib.Hunspell_free_list(self.handle, ctypes.byref(entries), max(0, count))
 
     def known(self, word):
-        """Bekannt heißt: Hunspell nimmt das Wort klein oder mit großem Anfangsbuchstaben an."""
+        """Known means: Hunspell accepts the word in lower case or with a capital first letter."""
         return self.spelling(word) is not None
 
     def spelling(self, word):
-        """Schreibweise eines bekannten Wortes: klein, oder groß (nur groß angenommen);
-        ``None``, wenn unbekannt."""
-        lower = word.lower()  # nicht casefold: „ß“ bliebe sonst nicht „ß“
+        """Spelling of a known word: lower case, or capitalized (if only that is accepted);
+        ``None`` if unknown."""
+        lower = word.lower()  # not casefold: "ß" would not stay "ß"
         if self.check(lower):
             return lower
         capital = lower[:1].upper() + lower[1:]
@@ -301,8 +301,8 @@ def _identity(item):
 
 
 def speller_for(item):
-    """Gemeinsames Hunspell-Objekt je Wörterbuch (``SpellingDictionary``); ``None``, wenn es
-    nicht lädt. Laden einmal je Wörterbuchstand (Labor: 0,2 s für fünf Sprachen)."""
+    """Shared Hunspell object per dictionary (``SpellingDictionary``); ``None`` if it does
+    not load. Loaded once per state of the dictionary (measured: 0.2 s for five languages)."""
     key = _identity(item)
     with _spellers_lock:
         if key in _spellers:
@@ -327,7 +327,7 @@ def loaded(item):
 
 
 def known_in(items, word):
-    """Sprachen (Kürzel) aus ``items``, deren Hunspell ``word`` annimmt."""
+    """Languages (codes) from ``items`` whose Hunspell accepts ``word``."""
     found = []
     for item in items:
         speller = speller_for(item)

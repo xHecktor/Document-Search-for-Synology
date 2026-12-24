@@ -2,7 +2,7 @@
 
 Saved reports, NAS checks and settings hold these words as data. They are compared, never shown:
 the developer report shows English texts (``reports.explain_result``). Replacing them with keys
-needs a migration of stored reports and settings, so they stay as they are (task 43 B7).
+needs a migration of stored reports and settings, so they stay as they are.
 """
 
 UNKNOWN_VERSION = "unbekannt"

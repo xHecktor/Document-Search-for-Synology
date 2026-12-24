@@ -1,4 +1,4 @@
-"""Hints for NAS filters that cannot match or change nothing (round 3, phase 6).
+"""Hints for NAS filters that cannot match or change nothing.
 
 Pure functions, no Qt. Only fields with interval meaning are judged (dates,
 size, duration, numbers) and only the operators exact, range, atleast and

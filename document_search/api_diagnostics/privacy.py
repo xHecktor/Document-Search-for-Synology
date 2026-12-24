@@ -251,7 +251,7 @@ def credential_free(value, secrets=(), depth=0):
     return value
 
 
-# „Diagnose teilen“ (Auftrag 45 P5): bereinigt, bevor Text das Gerät verlässt.
+# "Share diagnosis": cleaned before any text leaves the device.
 FILE_EXTENSIONS = (
     "pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|md|csv|json|xml|html?|eml|msg|zip|7z|rar|"
     "jpe?g|png|gif|bmp|tiff?|heic|webp|svg|mp[34]|mov|avi|mkv|wav|ini|log|db|sqlite|py|exe|msi|lnk"
@@ -282,9 +282,9 @@ def _terms(values, minimum=2):
 
 
 def share_text(text, *, full=False, words=(), users=(), hosts=()):
-    """Text für „Diagnose teilen“: ohne Wahl ``full`` ohne Dateinamen, Pfade, Suchwörter, Hosts und Benutzer.
+    """Text for "Share diagnosis": without the choice ``full`` no filenames, paths, search words, hosts and users.
 
-    Zugangsdaten fehlen immer, auch bei ``full``. Was ersetzt wird, steht in eckigen Klammern
+    Credentials are always left out, even with ``full``. Replacements stand in square brackets
     (``[Pfad]``, ``[Datei]``, ``[Host]``, ``[Adresse]``, ``[E-Mail]``, ``[Benutzer]``, ``[Suchwort]``, ``[Text]``).
     """
     text = str(text or "")

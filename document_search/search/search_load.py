@@ -1,15 +1,15 @@
-"""Abnahme S-e, Punkt 15: Ereignis ``suchlast`` je Suchstart, ohne Qt.
+"""Event ``suchlast`` per search start, without Qt.
 
-``begin()`` (GUI-Thread, je Suchstart aus ``RelatedFlow.prepare``) beginnt einen Bericht und schließt den
-vorigen. Jede Anfrage läuft an ihrer Aufrufstelle in ``request(Art)`` (oder ``bound`` für Aufträge, die im
-GUI-Thread entstehen): Zahl und Summe der Dauer je Art, höchste Zahl gleichzeitiger Anfragen, abgebrochen.
-Wartezeit auf Plätze: ``waited`` (Tor von S-d und S-e) und ``nas_slot_wait`` des Transports, wenn der
-wartende Thread in einer erfassten Anfrage steckt.
+``begin()`` (GUI thread, once per search start from ``RelatedFlow.prepare``) starts a report and closes the
+previous one. Every request runs at its call site inside ``request(kind)`` (or ``bound`` for jobs created in
+the GUI thread): number and total duration per kind, highest number of simultaneous requests, canceled.
+Waiting time for slots: ``waited`` (gate of the searches for spellings in filename and content) and
+``nas_slot_wait`` of the transport if the waiting thread is inside a recorded request.
 
-Der Eintrag geht ins Protokoll, sobald alle Anfragen des Suchstarts fertig oder abgebrochen sind: nach
-``QUIET_S`` ohne laufende Anfrage oder, wenn eine neue Suche beginnt, sobald die letzte alte Anfrage endet.
-Später nachgeladene Seiten desselben Suchstarts ergeben einen weiteren Eintrag mit ``nachtrag``. Nur Zahlen,
-keine Suchwörter, keine Pfade.
+The entry goes to the log as soon as all requests of the search start are finished or canceled: after
+``QUIET_S`` without a running request or, if a new search begins, when the last old request ends.
+Pages of the same search start that load later give another entry with ``nachtrag``. Only numbers,
+no search words, no paths.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import threading
 from time import perf_counter
 
 QUIET_S = 1.0
-# Art → Kürzel der Felder (``seite_anzahl``, ``seite_ms`` …).
+# Kind → short name in the fields (``seite_anzahl``, ``seite_ms`` …).
 KINDS = {'Seite': 'seite', 'Zählung': 'zaehlung', 'Begriff': 'begriff', 'Probe S-c': 'probe_sc', 'S-d': 'sd',
          'S-e A': 'se_a', 'S-e B': 'se_b', 'Fundstelle': 'fundstelle'}
 COUNT_START = 'zaehlung_start_nach_erster_seite_ms'
@@ -32,7 +32,7 @@ _CURRENT = None
 
 
 def request_context():
-    """Art und Abbruchsignal der Anfrage im aktuellen Thread."""
+    """Kind and cancel signal of the request in the current thread."""
     return _REQUEST.get()
 
 
@@ -57,9 +57,9 @@ class SearchLoad:
         self.waited_ms = 0.0
         self.waited_by_kind = {}
         self.aborted = False
-        self.pending = False  # Anfragen seit dem letzten Eintrag
+        self.pending = False  # requests since the last entry
 
-    # Anfragen --------------------------------------------------------------------------------
+    # Requests --------------------------------------------------------------------------------
     @contextmanager
     def request(self, kind, *, cancelled=None):
         started = perf_counter()
@@ -115,9 +115,9 @@ class SearchLoad:
                 self.aborted = True
                 self._settle()
 
-    # Ende ------------------------------------------------------------------------------------
+    # End -------------------------------------------------------------------------------------
     def close(self):
-        """Neue Suche: der Eintrag geht hinaus, sobald die letzte Anfrage dieses Suchstarts endet."""
+        """New search: the entry is written as soon as the last request of this search start ends."""
         with self.lock:
             self.closed = True
             if self.active or self.count_expected:
@@ -163,7 +163,7 @@ class SearchLoad:
         return result
 
     def report_values(self):
-        """Aktuelle Werte für den Testlauf, auch vor der Ausgabe ins Protokoll."""
+        """Current values for the test run, also before the output to the log."""
         with self.lock:
             return self.values() if self.pending else dict(self.last_report)
 
@@ -179,7 +179,7 @@ class SearchLoad:
 
 
 def _listen(record):
-    """``nas_slot_wait`` des Transports dem Bericht der wartenden Anfrage zurechnen."""
+    """Add ``nas_slot_wait`` of the transport to the report of the waiting request."""
     if record.get('event') != 'nas_slot_wait':
         return
     load = _ACTIVE.get()
@@ -188,7 +188,7 @@ def _listen(record):
 
 
 def begin(emit=None, quiet_s=QUIET_S):
-    """Neuer Suchstart (GUI-Thread): neuen Bericht beginnen, den vorigen schließen."""
+    """New search start (GUI thread): begin a new report and close the previous one."""
     global _CURRENT
     from .. import diagnostics
 
@@ -207,7 +207,7 @@ def current():
 
 @contextmanager
 def request(kind, load=None, *, cancelled=None):
-    """Eine Anfrage der Art ``kind`` im Bericht ``load`` (sonst dem des laufenden Suchstarts)."""
+    """A request of the kind ``kind`` in the report ``load`` (otherwise that of the current search start)."""
     load = load or _ACTIVE.get() or current()
     if load is not None:
         with load.request(kind, cancelled=cancelled):
@@ -221,7 +221,7 @@ def request(kind, load=None, *, cancelled=None):
 
 
 def bound(kind, function):
-    """Bericht beim Anlegen festhalten. Bei ``kind=None`` erfasst der Auftrag seine Anfragen selbst."""
+    """Bind the report when the job is created. With ``kind=None`` the job records its requests itself."""
     load = current()
 
     def run(cancelled):

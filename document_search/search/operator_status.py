@@ -10,7 +10,7 @@ The assignment below is reconstructed from the published groups and the
 validator's fixed test order (all Synology operators first, then the own
 operators round robin by position). It reproduces every published total;
 tests/test_operator_status.py checks that. ``from_report`` replaces it with the
-rows of an actual report, for example from "NAS prüfen" on this NAS.
+rows of an actual report, for example from "Check NAS" on this NAS.
 
 Status values: "confirmed" (positive and negative probe passed), "open" (not
 yet decided), "suspicious" (the positive probe did not return the anchor;
@@ -62,7 +62,7 @@ SUSPECT = (
     ("SYNOMDAlbum", "contains"),
     ("SYNOMDDescription", "contains"),
 )
-# Third and fourth own operator ("nicht", "ab", "bis") were not reached within
+# Third and fourth own operator ("not", "from", "until") were not reached within
 # the budget, except these two at the very start of that round.
 REACHED_LATE = (
     ("SYNOMDFSSize", "atleast"),
@@ -139,13 +139,13 @@ LIVE_CONFIRMED_2026_10_17_PACKAGE = (
     ("SYNOMDAlbum", "contains"),
     ("SYNOMDDescription", "contains"),
     ("SYNOMDAcquisitionMake", "contains"),
-    # "enthält nicht" in the new form "* && !wert", measured on the author field.
+    # "does not contain" in the new form "* && !value", measured on the author field.
     ("SYNOMDAuthors", "not"),
 )
-# Fourth live run 18.10.2026 (filter test 1.2.0, 35 files): "enthält nicht" in
-# the form "* && !wert". For every text field the matching file was returned and
+# Fourth live run 18.10.2026 (filter test 1.2.0, 35 files): "does not contain" in
+# the form "* && !value". For every text field the matching file was returned and
 # the excluded one was not, in complete answers. Files without any value in the
-# field are returned as well, which is the meaning of "enthält nicht".
+# field are returned as well, which is the meaning of "does not contain".
 LIVE_CONFIRMED_2026_10_18 = tuple(
     (field, "not")
     for field, (label, kind) in FIELDS.items()
@@ -154,7 +154,7 @@ LIVE_CONFIRMED_2026_10_18 = tuple(
 # Fifth live run 18.10.2026 (filter test 1.3.0, 35 files). Exposure time is one
 # index term per value ("1/125 sec."): a word or the bare fraction finds
 # nothing, "*125*" and "1\/125*" find exactly the matching files. Since then
-# "enthält" sends "*wert*" for this field; the form "*wort*" passed both probes.
+# "contains" sends "*value*" for this field; the form "*word*" passed both probes.
 LIVE_CONFIRMED_2026_10_18_PHOTO = (("SYNOMDExposureTimeString", "contains"),)
 # Same run: order check at public Synology choice bounds. Every bound that
 # separates number from text order returned the text order (f/11.0 before
@@ -162,8 +162,8 @@ LIVE_CONFIRMED_2026_10_18_PHOTO = (("SYNOMDExposureTimeString", "contains"),)
 def _TEXT_COMPARISON():
     return OperatorStatusTexts.tr('refuted: the NAS compares this value as text, not as a number (f/11 before f/2.8). Proven live on 18.10.2026')
 
-# Own number comparisons send "2.8" against the stored text "f/2.8": "genau"
-# and "zwischen" returned nothing, "mindestens" also returned smaller apertures.
+# Own number comparisons send "2.8" against the stored text "f/2.8": "exactly"
+# and "between" returned nothing, "at least" also returned smaller apertures.
 def _APERTURE_NUMBER():
     return OperatorStatusTexts.tr('refuted: the aperture is text on the NAS (“f/2.8”); number comparisons do not match it. Proven live on 18.10.2026')
 
@@ -181,8 +181,8 @@ REFUTED_REASONS = {
 # Findings with a specific reason (callables, like REFUTED_REASONS); shown as hint, never hidden. Empty since
 # the 1.3.0 run decided the last suspicious combinations.
 SUSPICIOUS_REASONS = {}
-# "enthält nicht" was sent as "!wert" until 0.12.0 and returned no hits at all
-# (two runs, every text field). Since then "* && !wert", confirmed live for all
+# "does not contain" was sent as "!value" until 0.12.0 and returned no hits at all
+# (two runs, every text field). Since then "* && !value", confirmed live for all
 # text fields on 17./18.10.2026. Kept empty as a hook for future re-encodings.
 NOT_REENCODED = ()
 
@@ -272,7 +272,7 @@ def from_report(rows, base=None):
     return table
 
 
-# ----- Per-NAS status from "NAS prüfen" (brief 0.12.0, 3.9) ------------------
+# ----- Per-NAS status from "Check NAS" ---------------------------------------
 # Stored locally next to the settings: date, DSM and package version and the
 # status table. Never URL, user name or search words; the key is a hash.
 

@@ -133,7 +133,7 @@ def to_hit(api, space, row, folders, username, use_filename_date):
         captured = named.isoformat()
         fields = (('Aufgenommen (aus Name)', captured),)
     if space == PERSONAL and username:
-        # Auftrag 44 K5: im persönlichen Bereich gehört die Bibliothek dem Konto; ohne weitere Anfrage.
+        # In the personal area the library belongs to the account; no further request needed.
         fields = (*fields, ('Besitzer', username))
     metrics = dict(details.exif)
 
@@ -410,8 +410,8 @@ def search_photos(api, query, *, username, limit, spaces=SPACES, use_filename_da
 
 
 def internal_failure(error):
-    """Unerwarteter Fehler eines Kontos (Teil M9): Ort und Art ins Protokoll, Suche der
-    übrigen Konten läuft weiter. Keine Namen oder Pfade im Ereignis."""
+    """Unexpected error of one account: place and kind go to the log, the search of the
+    other accounts continues. No names or paths in the event."""
     import traceback
     from .. import diagnostics
     from ..errors import ConfigurationError

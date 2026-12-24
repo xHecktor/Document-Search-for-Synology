@@ -74,7 +74,7 @@ def _data(response: dict, *, authentication: bool = False) -> dict:
 
 
 def numeric_doc_id(value):
-    """Abnahme S-e, Punkt 0: ``doc_id`` aus Ziffern als Zahl, alles andere unverändert."""
+    """Return a ``doc_id`` made of digits as a number, everything else unchanged."""
     if isinstance(value, str) and value.isascii() and value.isdigit():
         return int(value)
     return value
@@ -202,7 +202,7 @@ class DsmClient:
             "SYNOMDExtension",
             "SYNOMDFSSize",
             "SYNOMDContentModificationDate",
-            # Abnahme S-d, Punkt 4: Bedingung der Variantensuche (Schreibweisen im Dateinamen).
+            # Condition of the search for spellings in the filename.
             "SYNOMDSearchFileName",
         }
         compound_fields = allowed_fields | {
@@ -566,8 +566,8 @@ class DsmClient:
             "highlight",
             {
                 "full_path": hit.nas_path,
-                # Abnahme S-e, Punkt 0: nur aus Ziffern → als Zahl; als JSON-Zeichenkette antwortet
-                # die NAS mit Code 120 (Labor ``fundstelle_parameter.py``, Wissenssammlung 5a).
+                # Digits only are sent as a number; as a JSON string the NAS answers
+                # with code 120 (measured).
                 "doc_id": numeric_doc_id(hit.doc_id),
                 "keyword": hit.highlight_keyword or keyword,
                 "highlight": {

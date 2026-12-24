@@ -62,8 +62,8 @@ class NasQuery:
     photo_album: str = ""
     photo_rating: int = 0
     photo_favorite: bool = False
-    # Teil M2 (Entwurf suchwoerter-0452): je getipptem Wort die angehakten Begriffe;
-    # gesucht wird das Wort als ODER aller Haken. Leer = wie eingegeben.
+    # The checked terms per typed word; the word is searched
+    # as OR of all checked terms. Empty = as typed.
     word_terms: tuple = ()
     legacy_text: str | None = None
 
@@ -133,7 +133,7 @@ class NasQuery:
 
     @property
     def search_text(self):
-        """Suchtext mit „(Wort OR Begriff …)“ je Wort aus ``word_terms`` (Teil M2)."""
+        """Search text with "(word OR term …)" for each word from ``word_terms``."""
         text = self.legacy_text if self.legacy_text is not None else self.text
         if not self.word_terms:
             return text
@@ -154,7 +154,7 @@ class NasQuery:
         return re.sub(r'"(?:\\.|[^"\\])*"|[^\s()]+', replace_word, text)
 
     def word_additions(self, word):
-        """Zusätzlich gesuchte Begriffe zu einem Wort (ohne das Wort selbst)."""
+        """Additional terms searched for a word (without the word itself)."""
         terms = next((values for key, values in self.word_terms if key.casefold() == word.casefold()), ())
         return tuple(value for value in terms if value.casefold() != word.casefold())
 
@@ -252,7 +252,7 @@ class NasQuery:
             ("content_phrase", lambda: NasQueryTexts.tr("Content phrase")),
         ):
             if getattr(self, key):
-                # Older saved searches only: removable, not created anew (3.3).
+                # Older saved searches only: removable, not created anew.
                 items.append(
                     SummaryItem(
                         key,

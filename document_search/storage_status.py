@@ -50,7 +50,7 @@ NAS_ONLY = replace(STATUSES['online_cloud'], kind='nas_only')
 LOCAL_FALLBACK = replace(STATUSES['synology_pinned'], kind='local_fallback')
 
 def api_readable(hit):
-    # Auftrag 44 K5: Treffer nur aus Synology Photos liegen ebenso unter einem NAS-Pfad (File Station).
+    # Results only from Synology Photos also lie below a NAS path (File Station).
     return bool(hit is not None and hit.readable and hit.source in {'universal','drive','photos'} and hit.share_path.startswith('/'))
 
 

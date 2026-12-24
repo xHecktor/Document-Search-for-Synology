@@ -1,16 +1,16 @@
-"""Teil S2 bis S4: Wortlisten (FrequencyWords 2018) und Vorschlagssuche (SymSpell) je Sprache.
+"""Word lists (FrequencyWords 2018) and suggestion search (SymSpell) per language.
 
-Je gewählter Sprache eine SQLite-Datei mit Wörtern, Häufigkeit (Anteil je Milliarde) und den
-Löschvarianten der Präfixe (SymSpell, Präfix 5, bis 2 Fehler). Nichts davon wird beim Start in
-den Speicher geladen; ``Engine`` liest je Wort nur die nötigen Zeilen.
+Per chosen language one SQLite file with words, frequency (share per billion) and the
+deletion variants of the prefixes (SymSpell, prefix 5, up to 2 errors). None of it is loaded into
+memory at the start; ``Engine`` reads only the rows needed for each word.
 
-Aufbau einmalig und wenn sich Wörterbuch oder Liste ändert, in einem eigenen Prozess
-(gepackt: ``SynologyDocumentSearch.exe --wordlist-worker auftrag.json``, sonst
-``python -m document_search.search.wordlists auftrag.json``); nie über ``multiprocessing``.
-Deutsch und Englisch: volle Liste, nur Wörter, die mindestens dreimal vorkommen und die
-Hunspell annimmt; übrige Sprachen: die 50.000 häufigsten. Dazu die Hunspell-Stämme mit
-Häufigkeit 1. Die ungefilterte Liste steht in der Tabelle ``seen`` (Regel C: nie von selbst
-ersetzen, was dort steht).
+Built once and again when the dictionary or the list changes, in a separate process
+(packaged: ``SynologyDocumentSearch.exe --wordlist-worker job.json``, otherwise
+``python -m document_search.search.wordlists job.json``); never through ``multiprocessing``.
+German and English: full list, only words that occur at least three times and that
+Hunspell accepts; other languages: the 50,000 most frequent ones. In addition the Hunspell stems with
+frequency 1. The unfiltered list is in the table ``seen`` (rule C in ``spelling_correction``: never
+replace automatically what is in it).
 """
 from PySide6.QtCore import QObject
 from contextlib import closing, contextmanager
@@ -27,14 +27,14 @@ from tempfile import TemporaryDirectory
 import threading
 import time
 
-BUILDER_VERSION = 2  # 2: Zeilen von deletes nach Länge und in Stücken (Runde S-a1, Punkt 1)
-CHUNK = 512  # höchstens so viele Wörter je Zeile von deletes
+BUILDER_VERSION = 2  # 2: rows of deletes by length and in chunks
+CHUNK = 512  # at most this many words per row of deletes
 PREFIX = 5
 DISTANCE = 2
 FULL_MIN = 3
 FULL_LANGUAGES = frozenset({'de', 'en'})
 MAX_LIST = 64 * 1024 * 1024
-# Runde S-a1, Punkt 2: fester Commit statt ``master`` (Stand 01.12.2026; alle 24 Prüfsummen geprüft).
+# Fixed commit instead of ``master`` (all 24 checksums checked).
 SOURCE_COMMIT = '525f9b560de45753a5ea01069454e72e9aa541c6'
 BASE_URL = ('https://raw.githubusercontent.com/hermitdave/FrequencyWords/' + SOURCE_COMMIT
             + '/content/2018/{code}/{name}')
@@ -42,7 +42,7 @@ PROJECT_URL = 'https://github.com/hermitdave/FrequencyWords'
 LICENSE_NAME = 'CC BY-SA 4.0'
 LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/'
 ALIASES = {'nb': 'no', 'nn': 'no'}
-# Feste Quellen (Stand 2018, unveränderlich); SHA256, damit Aufbau und Testdaten dieselben Listen sehen.
+# Fixed sources (state of 2018, unchangeable); SHA256 so that the build and test data see the same lists.
 SOURCES = {
     'de': ('de_full.txt', 'a5fc13f4efaaf70fd9226d11295fd3cd4c2264852ee1fad22c0abaf64acec8dc'),
     'en': ('en_full.txt', '7fea67ab954e2c01df6c608c9826e594cf36f8823b3243554f88245fb75dc506'),
@@ -113,8 +113,8 @@ def list_ready(base, code):
 
 
 def download_list(base, code, cancelled, *, opener=None):
-    """Liste herunterladen und prüfen (SHA256), Lizenzdatei daneben; wie OpenThesaurus nur
-    öffentliche Daten, keine Suchwörter."""
+    """Download the list and check it (SHA256), license file next to it; as with OpenThesaurus only
+    public data, no search words."""
     import urllib.request
 
     if code not in SOURCES:
@@ -163,7 +163,7 @@ def remove_lists(base):
 
 
 def engine_path(cache, code, dictionary, affix, source):
-    """Name der Vorschlagssuche: ändert sich mit Wörterbuch, Liste oder Aufbauregeln."""
+    """Name of the suggestion search: changes with the dictionary, the list or the build rules."""
     parts = [BUILDER_VERSION, code, SOURCES.get(code, ('', ''))[1]]
     for path in (dictionary, affix, source):
         path = Path(path)
@@ -188,7 +188,7 @@ def frequency_words(path):
 
 
 def dictionary_stems(dictionary, affix):
-    """Stämme einer Hunspell-``.dic`` (kleingeschrieben), Kodierung aus ``SET`` der ``.aff``."""
+    """Stems of a Hunspell ``.dic`` (lower case), encoding from ``SET`` of the ``.aff``."""
     encoding = 'iso-8859-1'
     with open(affix, 'rb') as stream:
         for line in stream:
@@ -214,7 +214,7 @@ def dictionary_stems(dictionary, affix):
 
 
 class Progress:
-    """Fortschritt des Aufbauprozesses als kleine Datei (Phase, Prozent)."""
+    """Progress of the build process as a small file (phase, percent)."""
 
     def __init__(self, path):
         self.path = Path(path) if path else None
@@ -232,12 +232,12 @@ class Progress:
         try:
             os.replace(staged, self.path)
         except PermissionError:
-            # Windows kann das Ersetzen verweigern, während der Elternprozess den Stand liest.
+            # Windows can refuse the replacement while the parent process reads the state.
             pass
 
 
 def build(job, progress=None):
-    """Aufbau einer Sprache (läuft im eigenen Prozess). ``job``: code, dictionary, affix, source, target."""
+    """Build one language (runs in a separate process). ``job``: code, dictionary, affix, source, target."""
     from symspellpy import SymSpell
 
     from .hunspell import Speller
@@ -283,9 +283,9 @@ def build(job, progress=None):
 
 
 def delete_rows(deletes):
-    """Zeilen der Tabelle ``deletes``: je Schlüssel nach Wortlänge getrennt und in Stücken zu höchstens
-    ``CHUNK`` Wörtern. So liest ``Engine.lookup`` nur Längen im Fehlerabstand, und kein einzelner Aufruf
-    (``split``, ``set.update``) hält die GIL für eine ganze lange Zeile (Runde S-a1, Punkt 1)."""
+    """Rows of the table ``deletes``: per key separated by word length and in chunks of at most
+    ``CHUNK`` words. So ``Engine.lookup`` reads only lengths within the error distance, and no single call
+    (``split``, ``set.update``) holds the GIL for a whole long row."""
     for key, terms in deletes:
         by_length = {}
         for term in terms:
@@ -296,7 +296,7 @@ def delete_rows(deletes):
 
 
 def write_tables(target, words, deletes, seen, metadata, *, progress=None, started=None):
-    """SQLite-Datei der Vorschlagssuche schreiben (atomar über eine Zwischendatei)."""
+    """Write the SQLite file of the suggestion search (atomically through a temporary file)."""
     progress = progress or Progress(None)
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -326,7 +326,7 @@ def write_tables(target, words, deletes, seen, metadata, *, progress=None, start
 
 
 def run_worker(request):
-    """Einstieg des Aufbauprozesses: ``request`` ist eine JSON-Datei mit dem Auftrag."""
+    """Entry point of the build process: ``request`` is a JSON file with the job."""
     request = Path(request)
     job = json.loads(request.read_text(encoding='utf-8'))
     result = request.with_name('result.json')
@@ -334,7 +334,7 @@ def run_worker(request):
         metadata = build(job, Progress(request.with_name('progress.json')))
         result.write_text(json.dumps({'ok': True, **metadata}), encoding='utf-8')
         return 0
-    except Exception as error:  # noqa: BLE001 - der Elternprozess zeigt die Meldung
+    except Exception as error:  # noqa: BLE001 - the parent process shows the message
         result.write_text(json.dumps({'ok': False, 'error': f'{type(error).__name__}: {error}'[:400]}),
                           encoding='utf-8')
         return 1
@@ -347,7 +347,7 @@ def worker_command(request):
 
 
 def run_build(job, cancelled, report=lambda phase, percent: None, *, command=None):
-    """Aufbau in eigenem Prozess starten und abwarten; ``report`` erhält den Fortschritt."""
+    """Start the build in a separate process and wait for it; ``report`` receives the progress."""
     from .. import console_process
 
     target = Path(job['target'])
@@ -393,7 +393,7 @@ class Hit:
 
 
 def _distance():
-    """Damerau-OSA mit Obergrenze (-1 darüber); editdistpy (C) ab Python 3.11, sonst symspellpy."""
+    """Damerau OSA with an upper limit (-1 above it); editdistpy (C) from Python 3.11, otherwise symspellpy."""
     try:
         from editdistpy import damerau_osa
 
@@ -405,15 +405,15 @@ def _distance():
 
 
 class Engine:
-    """SymSpell-Suche aus der SQLite-Datei einer Sprache; eine Verbindung je Thread, nur lesend."""
+    """SymSpell search from the SQLite file of a language; one connection per thread, read only."""
 
     def __init__(self, path, code=''):
         self.path = Path(path)
         self.code = code
         self.local = threading.local()
         self.distance = _distance()
-        # Runde A (6): alle Verbindungen (je Thread eine), damit ``close`` die Datei freigeben kann.
-        # Unter Windows lässt sich eine offene SQLite-Datei nicht löschen (``WinError 32``).
+        # All connections (one per thread), so that ``close`` can release the file.
+        # On Windows an open SQLite file cannot be deleted (``WinError 32``).
         self.connections = []
         self.generation = 0
         self.lock = threading.RLock()
@@ -442,7 +442,7 @@ class Engine:
             yield None if self.retired else self.db()
 
     def close(self):
-        """Nach laufenden Abfragen schließen; spätere Aufrufe dürfen wieder öffnen."""
+        """Close after running queries; later calls may open again."""
         with self.lock:
             self.generation += 1
             connections, self.connections = self.connections, []
@@ -450,13 +450,13 @@ class Engine:
                 connection.close()
 
     def retire(self):
-        """Alte Arbeit darf diese Datei nach der Freigabe nicht erneut öffnen."""
+        """Old work must not open this file again after its release."""
         with self.lock:
             self.retired = True
             self.close()
 
     def open(self):
-        """Vorwärmen (S6): Datei öffnen und die Seiten der Tabellen einmal lesen."""
+        """Warm up: open the file and read the pages of the tables once."""
         with self.reading() as db:
             if db is not None:
                 db.execute('SELECT count FROM words WHERE term=?', ('vorwärmen',)).fetchone()
@@ -478,13 +478,13 @@ class Engine:
         return self.count(word) > 0
 
     def listed(self, word):
-        """Steht ``word`` in der ungefilterten Liste oder in der Vorschlagssuche?"""
+        """Is ``word`` in the unfiltered list or in the suggestion search?"""
         with self.reading() as db:
             return db is not None and (db.execute('SELECT 1 FROM seen WHERE term=?', (word,)).fetchone() is not None
                                        or db.execute('SELECT 1 FROM words WHERE term=?', (word,)).fetchone() is not None)
 
     def lookup(self, word, max_distance=DISTANCE):
-        """Alle Wörter mit höchstens ``max_distance`` Fehlern (Damerau-OSA), wie SymSpell ``ALL``."""
+        """All words with at most ``max_distance`` errors (Damerau OSA), like SymSpell ``ALL``."""
         with self.reading() as db:
             return [] if db is None else self.lookup_in(db, word, max_distance)
 
@@ -498,8 +498,8 @@ class Engine:
         keys = list(keys)
         candidates = set()
         lowest, highest = len(word) - max_distance, len(word) + max_distance
-        # Runde S-a1, Punkt 1: nur Wortlängen im Fehlerabstand, Zeile für Zeile (je höchstens CHUNK
-        # Wörter); zwischen den Zeilen gibt sqlite die GIL frei.
+        # Only word lengths within the error distance, row by row (at most CHUNK words each);
+        # sqlite releases the GIL between the rows.
         for start in range(0, len(keys), 500):
             chunk = keys[start:start + 500]
             for terms, in db.execute(f'SELECT terms FROM deletes WHERE key IN ({",".join("?" * len(chunk))}) '
@@ -524,7 +524,7 @@ _engines_lock = threading.Lock()
 
 
 def engine_for(path, code=''):
-    """Gemeinsame ``Engine`` je Datei (eine Verbindung je Thread)."""
+    """Shared ``Engine`` per file (one connection per thread)."""
     path = Path(path).resolve()
     with _engines_lock:
         engine = _engines.get(path)
@@ -547,7 +547,7 @@ def release_engine_paths(paths):
 
 
 def release_engines(folder):
-    """Engines unter ``folder`` freigeben, bevor der Testordner gelöscht wird."""
+    """Release the engines below ``folder`` before the test folder is deleted."""
     folder = Path(folder).resolve()
     with _engines_lock:
         return sum(_retire_engine(path) for path in list(_engines) if path.is_relative_to(folder))
@@ -561,11 +561,11 @@ class WordlistTexts(QObject):
 
 
 class Setup:
-    """Teil S4: Aufbau aller gewählten Sprachen nacheinander in einem eigenen Thread.
+    """Builds all chosen languages one after another in a thread of its own.
 
-    ``jobs``: ``[(Sprache, SpellingDictionary)]``, Hauptsprache zuerst. Der Zustand je Sprache
-    steht in ``states`` (nur einfache Zuweisungen; die Oberfläche liest ihn per Zeitgeber).
-    Bis eine Sprache „bereit“ ist, gibt es für sie nur bekannt/unbekannt (S4)."""
+    ``jobs``: ``[(language, SpellingDictionary)]``, main language first. The state per language
+    is in ``states`` (only simple assignments; the interface reads it with a timer).
+    Until a language is "bereit" (ready), there is only known/unknown for it."""
 
     def __init__(self, base, cache, jobs, *, download=download_list, builder=run_build):
         self.base, self.cache = Path(base), Path(cache)
@@ -585,7 +585,7 @@ class Setup:
         return engine_path(self.cache, code, item.dictionary, item.affix, list_path(self.base, code))
 
     def plan(self):
-        """Fertige Sprachen sofort melden (ohne Aufbau); gibt die noch offenen zurück."""
+        """Report finished languages at once (without building); returns those still open."""
         pending = []
         for code, item in self.jobs:
             if code not in SOURCES:
@@ -657,7 +657,7 @@ class Setup:
                                     old.unlink(missing_ok=True)
                             except OSError:
                                 pass
-                except Exception as error:  # noqa: BLE001 - Meldung auf der Seite Programme und Updates
+                except Exception as error:  # noqa: BLE001 - message on the page "Programs and updates"
                     state.update(zustand='fehler', phase='', meldung=str(error)[:300] or type(error).__name__)
         finally:
             self.finished_at = time.monotonic()
@@ -667,7 +667,7 @@ class Setup:
                 if state['zustand'] == 'bereit' and state['pfad']}
 
     def summary(self):
-        """Für „Programme und Updates“ und den Testlauf: ``(fertig, gesamt)``."""
+        """For "Programs and updates" and the test run: ``(finished, total)``."""
         counted = [state for state in self.states.values() if state['zustand'] != 'keine_liste']
         return sum(state['zustand'] == 'bereit' for state in counted), len(counted)
 

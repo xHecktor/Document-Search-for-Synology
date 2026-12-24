@@ -9,8 +9,8 @@ from .search.filters import Filters
 
 
 
-# Abnahme L, Punkt 6: die App hat keine feste Treffergrenze mehr. Vergleichswerkzeuge behalten ihre eigene
-# Obergrenze (bisheriger Standard 50.000), ein gestellter Dienst darf sie weiter über ``cache_limit`` setzen.
+# The app has no fixed result limit anymore. Comparison tools keep their own upper limit (the
+# earlier default of 50,000); a stand-in service may still set it through ``cache_limit``.
 TOOL_HIT_LIMIT = 50000
 
 

@@ -1,23 +1,23 @@
-"""Startbild (Auftrag 42 Q-c): Kanal, Lebenszeichen und Startzeiten ohne Qt.
+"""Splash screen: channel, sign of life and start times without Qt.
 
-Das Startbild läuft als eigener Prozess (``main.py --startbild -``, Fenster in
-``ui/startbild_fenster.py``). Es liest einfache Textzeilen von seiner
-Standardeingabe; der Kanal ist eine lokale Pipe, keine Datei und kein Netz.
+The splash screen runs as its own process (``main.py --startbild -``, window in
+``ui/startbild_fenster.py``). It reads simple text lines from its standard
+input; the channel is a local pipe, not a file and not the network.
 
-Zeilen an das Startbild:
+Lines sent to the splash screen:
 
-- ``pid <n>``: Prozess, dessen Ende das Startbild beendet (zuletzt genannter gilt);
-- ``version <text>``: Version der startenden Anwendung (Zustand C nach Update);
-- ``schritt <schluessel> [<textschluessel>]``: Schritt beginnt (``SCHRITTE``); das Startbild zeigt den
-  Text zu ``textschluessel`` (Vorgabe: der Schritt) in seiner Oberflächensprache, einen unbekannten
-  Text unverändert;
-- ``lebt``: Lebenszeichen des Hauptthreads;
-- ``fertig``: Hauptfenster steht oder ein Dialog folgt; das Startbild endet;
-- nur Testlauf: ``zustand`` und ``bild <pfad>``; Antwort als JSON-Zeile auf
-  der Standardausgabe des Startbilds.
+- ``pid <n>``: process whose end closes the splash screen (the last one named counts);
+- ``version <text>``: version of the starting application (state C after an update);
+- ``schritt <schluessel> [<textschluessel>]``: a step begins (``SCHRITTE``); the splash screen shows the
+  text for ``textschluessel`` (default: the step) in its interface language, an unknown
+  text unchanged;
+- ``lebt``: sign of life of the main thread;
+- ``fertig``: the main window is up or a dialog follows; the splash screen ends;
+- test run only: ``zustand`` and ``bild <pfad>``; the answer is a JSON line on
+  the standard output of the splash screen.
 
-Dieses Modul lädt beim Import nur die Standardbibliothek; ``main.py`` nutzt es
-vor den schweren Imports. Nichts hier schreibt ins Protokoll (Q 5).
+On import this module loads only the standard library; ``main.py`` uses it
+before the heavy imports. Nothing here writes to the log.
 """
 import json
 import os
@@ -28,11 +28,11 @@ from pathlib import Path
 KANAL_STDIN = '-'
 ENV_KANAL = 'SDS_STARTBILD_KANAL'
 ENV_PID = 'SDS_STARTBILD_PID'
-ENV_BOOTSTRAP_MS = 'SDS_BOOTSTRAP_MS'  # gleicher Name in startup_clock
+ENV_BOOTSTRAP_MS = 'SDS_BOOTSTRAP_MS'  # same name in startup_clock
 ZEITEN_DATEI = 'startzeiten.json'
 STANDARD_DAUER_S = 3.0
 STILLSTAND_S = 15.0
-# Schlüssel in Reihenfolge; „update“ zählt nur mit, wenn der Bootstrap ihn meldet.
+# Keys in order; "update" counts only if the bootstrap reports it.
 SCHRITTE = ('update', 'laden', 'einstellungen', 'fenster')
 # Text keys of the steps with their English source texts; the start screen process translates them
 # (``ui.startbild_fenster.step_text``). This module loads no Qt and sends only keys.
@@ -43,19 +43,19 @@ TEXTE = {
     'uebernehmen': 'Taking over settings …',
     'fenster': 'Building window …',
 }
-# Ohne Hauptfenster (Prüfaufträge) oder ausdrücklich abgeschaltet: kein Startbild.
+# Without a main window (check jobs) or switched off explicitly: no splash screen.
 OHNE = ('--testlauf', '--ohne-startbild', '--self-test', '--verify-dsm-cases', '--benchmark-dsm-cases',
         '--prepare-only', '--help', '-h')
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def gewuenscht(argv):
-    """Startbild nur für den normalen Fensterstart (Q 2, Q 7)."""
+    """Splash screen only for the normal start with a window."""
     return not any(arg == option or arg.startswith(option + '=') for arg in argv for option in OHNE)
 
 
 def einstellungsordner(argv):
-    """Ordner der Einstellungen aus ``--settings`` (sonst ``None``: Standardort)."""
+    """Folder of the settings from ``--settings`` (otherwise ``None``: default place)."""
     for index, arg in enumerate(argv):
         if arg == '--settings' and index + 1 < len(argv):
             return str(Path(argv[index + 1]).resolve().parent)
@@ -65,7 +65,7 @@ def einstellungsordner(argv):
 
 
 def befehl(ordner=None, executable=None):
-    """Startbild als eigener Prozess der eigenen Anwendung (gepackt: eigene .exe)."""
+    """Splash screen as its own process of this application (packaged: the app's .exe)."""
     executable = executable or sys.executable
     if getattr(sys, 'frozen', False):
         command = [executable, '--startbild', KANAL_STDIN]
@@ -74,7 +74,7 @@ def befehl(ordner=None, executable=None):
     return command + ([ordner] if ordner else [])
 
 
-# Startzeiten: kleine JSON-Datei neben den Einstellungen.
+# Start times: a small JSON file next to the settings.
 
 def zeiten_lesen(ordner):
     try:
@@ -96,7 +96,7 @@ def erwartet(zeiten, schluessel):
 
 
 def zeiten_schreiben(ordner, version, schritte):
-    """Dauer je Schritt (Sekunden) des aktuellen Starts; Fehler bleiben still."""
+    """Duration per step (seconds) of the current start; errors stay silent."""
     old = zeiten_lesen(ordner).get('schritte', {})
     merged = {**old, **{key: round(float(value), 3) for key, value in schritte.items() if key in SCHRITTE}}
     path = Path(ordner) / ZEITEN_DATEI
@@ -112,10 +112,10 @@ def zeiten_schreiben(ordner, version, schritte):
             pass
 
 
-# Prozessbeobachtung im Startbild: endet der beobachtete Prozess, endet das Bild.
+# Watching the process in the splash screen: when the watched process ends, the splash screen ends.
 
 class Beobachter:
-    """Ob ein Prozess noch läuft; unter Windows über ein offenes Prozess-Handle."""
+    """Whether a process is still running; on Windows through an open process handle."""
 
     def __init__(self, pid, *, can_stop=False):
         self.pid = int(pid)
@@ -166,7 +166,7 @@ class Beobachter:
         except PermissionError:
             return True
         try:
-            # Beendet, aber noch nicht abgeholt (Zombie): gilt als beendet.
+            # Ended but not yet reaped (zombie): counts as ended.
             state = Path(f'/proc/{self.pid}/stat').read_text(encoding='utf-8').rsplit(')', 1)[1].split()[0]
             return state not in ('Z', 'X')
         except (OSError, IndexError):
@@ -228,10 +228,10 @@ class Beobachter:
         return self.warten(max(0, deadline - monotonic()))
 
 
-# Schreibende Seite (Hauptprozess und Bootstrap).
+# Writing side (main process and bootstrap).
 
 def _nicht_blockierend(fd):
-    """Schreiben ohne Warten: volle Pipe gilt als geschlossenes Startbild (Q 5)."""
+    """Write without waiting: a full pipe counts as a closed splash screen."""
     try:
         os.set_blocking(fd, False)
         return
@@ -242,7 +242,7 @@ def _nicht_blockierend(fd):
         import ctypes
         import msvcrt
         from ctypes import wintypes
-        mode = wintypes.DWORD(1)  # PIPE_NOWAIT (Python unter 3.12)
+        mode = wintypes.DWORD(1)  # PIPE_NOWAIT (Python before 3.12)
         ctypes.WinDLL('kernel32').SetNamedPipeHandleState(
             wintypes.HANDLE(msvcrt.get_osfhandle(fd)), ctypes.byref(mode), None, None)
     except (OSError, AttributeError, ImportError):
@@ -250,7 +250,7 @@ def _nicht_blockierend(fd):
 
 
 class Kanal:
-    """Zeilen an das Startbild. Fehler beim Schreiben beenden den Kanal still."""
+    """Lines to the splash screen. Errors while writing end the channel silently."""
 
     def __init__(self, fd, *, prozess=None, bild_pid=0):
         self.fd = fd
@@ -259,8 +259,8 @@ class Kanal:
         self.offen = True
         self.lebenszeichen = None
         self._geschlossen = False
-        # Auftrag 44 S: Prüfen und Schreiben unter einer Sperre. Sonst konnte das Lebenszeichen „lebt“
-        # nach „fertig“ schreiben (prüft ``offen``, Hauptthread sendet „fertig“, dann schreibt es).
+        # Check and write under one lock. Otherwise the sign of life could write "lebt" after "fertig"
+        # (it checks ``offen``, the main thread sends "fertig", then it writes).
         self._sperre = threading.RLock()
         _nicht_blockierend(fd)
 
@@ -281,14 +281,14 @@ class Kanal:
         return self.senden(f'schritt {schluessel} {text or schluessel}\n')
 
     def fertig(self):
-        """„fertig“ senden; der Kanal wird danach nicht weiter bedient."""
+        """Send "fertig"; the channel is not used after that."""
         with self._sperre:
             if self.offen:
                 self.senden('fertig\n')
             self.offen = False
         thread = self.lebenszeichen
         if thread is not None and thread.is_alive():
-            thread.beenden()  # der Thread schließt die Pipe selbst
+            thread.beenden()  # the thread closes the pipe itself
         else:
             self.schliessen()
 
@@ -338,7 +338,7 @@ class Kanal:
                     pass
 
     def weitergeben(self):
-        """Kanal an ``main.py`` vererben: (Umgebung, Popen-Argumente)."""
+        """Pass the channel on to ``main.py``: (environment, Popen arguments)."""
         import subprocess
         os.set_inheritable(self.fd, True)
         if os.name == 'nt':
@@ -353,11 +353,11 @@ class Kanal:
 
 
 class Lebenszeichen(threading.Thread):
-    """Sendet jede Sekunde „lebt“, aber nur, wenn sich der Hauptthread bewegt hat (Q 4).
+    """Sends "lebt" every second, but only if the main thread has moved.
 
-    Vergleicht den obersten Rahmen (Objekt, Datei, Zeile) wie ``StallWatchdog``;
-    liest keine Rahmenwerte, schreibt nichts ins Protokoll. Endet mit „fertig“
-    oder beim ersten Schreibfehler und schließt dann die Pipe.
+    Compares the top frame (object, file, line) like ``StallWatchdog``;
+    reads no frame values and writes nothing to the log. Ends with "fertig"
+    or at the first write error and then closes the pipe.
     """
     TAKT_S = 1.0
 
@@ -391,10 +391,10 @@ class Lebenszeichen(threading.Thread):
 
 
 class Dauerzeichen(threading.Thread):
-    """Bootstrap (Runde Q-c1, 3): „lebt“ jede Sekunde, solange git oder pip laufen.
+    """Bootstrap: "lebt" every second while git or pip is running.
 
-    Der Hauptthread wartet dann bewusst auf einen Kindprozess; die Zeitgrenzen
-    dieser Aufrufe sichern gegen echtes Hängen. Schließt die Pipe nicht.
+    The main thread then waits for a child process on purpose; the timeouts
+    of these calls protect against a real hang. Does not close the pipe.
     """
     TAKT_S = 1.0
 
@@ -417,13 +417,13 @@ class Dauerzeichen(threading.Thread):
 
 
 def lebend(kanal):
-    """Kontext für lange Kindprozesse im Bootstrap; ohne Kanal ohne Wirkung."""
+    """Context for long child processes in the bootstrap; without a channel no effect."""
     from contextlib import nullcontext
     return Dauerzeichen(kanal) if kanal is not None else nullcontext()
 
 
 def starten(ordner=None, *, executable=None, antworten=False):
-    """Startbild-Prozess starten; ``None``, wenn das nicht geht (dann ohne Startbild)."""
+    """Start the splash screen process; ``None`` if that fails (then without a splash screen)."""
     import subprocess
     from . import console_process
     read, write = os.pipe()
@@ -440,7 +440,7 @@ def starten(ordner=None, *, executable=None, antworten=False):
 
 
 def aus_umgebung():
-    """Vom Bootstrap geerbter Kanal (Umgebungsvariable); Kinder erben ihn nicht weiter."""
+    """Channel inherited from the bootstrap (environment variable); children do not inherit it further."""
     value = os.environ.pop(ENV_KANAL, '')
     pid = os.environ.pop(ENV_PID, '')
     if not value.isdigit():
@@ -459,21 +459,21 @@ def aus_umgebung():
 
 
 def verbinden(argv, *, version):
-    """Im Hauptprozess vor den schweren Imports: Kanal holen oder Startbild starten."""
+    """In the main process before the heavy imports: take over the channel or start the splash screen."""
     kanal = aus_umgebung()
     if kanal is None and gewuenscht(argv):
         kanal = starten(einstellungsordner(argv))
     if kanal is not None:
-        # Eine Schreibung für pid, Version und ersten Schritt („Programmteile laden …“).
+        # One write for pid, version and the first step ("Loading program parts …").
         kanal.senden(f'pid {os.getpid()}\nversion {version}\nschritt laden\n')
         Lebenszeichen(kanal).start()
     return kanal
 
 
 class Startschritte:
-    """Schritte des Hauptprozesses mit Dauer für ``startzeiten.json`` (Q-c 3).
+    """Steps of the main process with durations for ``startzeiten.json``.
 
-    Der Hauptthread ruft nur ``schritt`` und ``fertig`` (je eine Schreibung).
+    The main thread only calls ``schritt`` and ``fertig`` (one write each).
     """
 
     def __init__(self, kanal, started_at):

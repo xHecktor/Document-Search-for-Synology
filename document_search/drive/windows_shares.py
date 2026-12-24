@@ -63,13 +63,13 @@ def nas_server(address):
 CONNECT_INTERACTIVE = 8
 CONNECT_PROMPT = 16
 CONNECT_UPDATE_PROFILE = 1
-# Zugriff verweigert, falsches Kennwort, Anmeldefehler, Benutzer nicht
-# authentifiziert, abgebrochen: ohne Kennwort fehlt die Anmeldung.
+# Access denied, wrong password, sign-in error, user not
+# authenticated, canceled: without a password the sign-in is missing.
 CREDENTIAL_CODES = frozenset({5, 86, 1223, 1244, 1326})
 
 
 def connect_flags(local, interactive, retry=False):
-    """Flags für ``WNetAddConnection3W``: Abfrage nur mit Kennwort oder ohne Benutzer (Teil P3)."""
+    """Flags for ``WNetAddConnection3W``: prompt only with a password or without a user."""
     flags = CONNECT_UPDATE_PROFILE if local else 0
     if interactive:
         flags |= CONNECT_INTERACTIVE | (CONNECT_PROMPT if retry else 0)
@@ -77,7 +77,7 @@ def connect_flags(local, interactive, retry=False):
 
 
 def missing_credentials_text(server='', account=''):
-    """Runde nach 0461b (12): Beide Wege gescheitert (Windows-Anmeldedaten und Kennwort der App)."""
+    """Both ways failed (Windows credentials and the app's password)."""
     if server and account:
         #: %1 server name, %2 account name.
         text = WindowsShareTexts.tr("Windows has no saved credentials for %1, and the app has no saved password for %2. Connect the share once in Explorer with “Remember my credentials” or choose “Remember password” in the app.")
@@ -93,7 +93,7 @@ def missing_credentials_text(server='', account=''):
 
 
 class MissingPassword(ConfigurationError):
-    """Für das Konto ist kein Kennwort gespeichert; Windows wurde nicht gefragt (oder hat keine Anmeldedaten)."""
+    """No password is saved for the account; Windows was not asked (or has no credentials)."""
 
     def __init__(self, username, server=''):
         self.username = username
@@ -102,7 +102,7 @@ class MissingPassword(ConfigurationError):
             #: %1 user name of the account.
             text = lambda: WindowsShareTexts.tr("The app has no saved password for “%1”, so Windows does not ask. Choose “Remember password” when signing in or connect the share once in Windows with this user.").replace('%1', username)
         else:
-            # Ohne Benutzer verbunden (Weg „windows“, 0461b, 9): kein leeres „Für „““.
+            # Connected without a user (route "windows"): avoid a message with an empty user name.
             text = lambda: missing_credentials_text(server)
         super().__init__(text)
 
@@ -127,10 +127,10 @@ class WindowsShares:
         code=self._mpr().WNetGetConnectionW(ctypes.c_wchar_p(drive),buffer,ctypes.byref(size))
         return buffer.value+rest if code==0 else ''
     def connect(self,remote,local='',*,owner=0,username='',password=None,interactive=None):
-        """Verbindet mit dem Benutzer des gewählten Kontos (Teil L6).
+        """Connects with the user of the chosen account.
 
-        Ohne ``username`` nähme Windows die vorhandene Anmeldung des PCs. Das
-        Kennwort bleibt in diesem Aufruf und erscheint in keinem Protokoll.
+        Without ``username`` Windows would take the existing sign-in of the PC. The
+        password stays in this call and appears in no log.
         """
         if not share_root(remote):raise ConfigurationError(lambda:WindowsShareTexts.tr("Choose a UNC share."))
         if local:
@@ -143,11 +143,11 @@ class WindowsShares:
         resource=Resource(0,1,0,0,local or None,remote,None,None)
         from .. import diagnostics
         self.invalidate_sessions()
-        # Teil P3: Ohne Kennwort des Kontos keine Windows-Abfrage (07:54/07:55
-        # Fehler 1223 nach rund 10 s Abfrage); vorhandene Windows-Anmeldedaten
-        # wirken weiter, sonst folgt eine klare Meldung.
-        # Runde nach 0461b (9): ``interactive=False`` ohne Benutzer und Kennwort verbindet still mit den in
-        # Windows für den Server gespeicherten Anmeldedaten (bzw. der bestehenden Sitzung, kein 1219).
+        # Without a password of the account no Windows prompt (it led to error 1223 after
+        # about 10 s); existing Windows credentials still work, otherwise a clear message
+        # follows.
+        # ``interactive=False`` without user and password connects silently with the credentials
+        # saved in Windows for the server (or the existing session, no error 1219).
         interactive=(password is not None or not username) if interactive is None else bool(interactive)
         for retry in ((False,True) if interactive else (False,)):
             started=time.perf_counter()
@@ -344,10 +344,10 @@ def matching_connection(prefix,connections):
 
 
 def mapping_connection(backend,path):
-    """Windows-Verbindung hinter einem Speicherort, mit Laufwerksbuchstaben (Teil L8).
+    """Windows connection behind a storage location, with drive letter.
 
-    ``disconnect`` trennt über ``local or remote``; ohne Buchstaben bliebe ein
-    Laufwerk wie ``X:`` bestehen.
+    ``disconnect`` disconnects by ``local or remote``; without the letter a drive
+    such as ``X:`` would remain.
     """
     drive,_=ntpath.splitdrive(path)
     remote=backend.resolve(path) if os.name=='nt' or drive and not drive.startswith('\\\\') else path
@@ -373,12 +373,12 @@ def with_server(remote,server):
 
 
 def connect_as_account(backend,remote,local,*,owner=0,username='',password=None,alternatives=(),bound=None):
-    """Verbinden mit dem Kontobenutzer; bei Fehler 1219 über einen freien Namen derselben NAS.
+    """Connect with the account's user; on error 1219 through a free name of the same NAS.
 
-    Windows erlaubt je Servername nur eine Anmeldung. ``alternatives`` sind
-    weitere Namen derselben NAS (IP, bestätigte Namen), ``bound`` ordnet Namen,
-    die einem anderen Konto gehören, dessen Namen zu. Rückgabe: tatsächlicher Pfad und ein
-    Hinweis für den Dialog (leer, wenn der gewählte Name verwendet wurde).
+    Windows allows only one sign-in per server name. ``alternatives`` are further
+    names of the same NAS (IP, confirmed names), ``bound`` maps names that belong to
+    another account to that account's name. Returns the actual path and a note for the
+    dialog (empty if the chosen name was used).
     """
     bound={key.casefold():value for key,value in (bound or {}).items()}
     server=server_of(remote)

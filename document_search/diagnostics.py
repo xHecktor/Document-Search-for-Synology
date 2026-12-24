@@ -62,30 +62,30 @@ FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "que
           "elapsed_ms", "proxy_ms", "cell_ms", "kit_ms", "delegate_ms", "code", "exception", "attempt", "has_error", "unavailable", "cache_count",
           "timeout_seconds", "generation", "state", "frames", "cancelled", "target_version",
           "program", "purpose", "hidden", "occurred_at", "area", "cause", "http_status", "row_key", "source", "widget", "origin", "count", "reason", "field", "routes", "route_details",
-          # Teil N6: Felder der Ereignisse aus Teil L bis N (keine Namen).
+          # Fields of account, share and search events (no names).
           "match", "accounts", "overlap", "windows_count", "nas_count", "complete", "errors",
           "detached", "location", "attribute", "drafts", "delay_seconds",
-          # Teil P3: share_connect.
+          # share_connect.
           "user", "password", "interactive", "letter", "retry_prompt",
-          # Runde nach 0460g (5c): share_autoconnect (drive letter or the key no_drive, never a path).
+          # share_autoconnect (drive letter or the key no_drive, never a path).
           "verbindung", "ergebnis", "anzahl", "verbunden", "fehlgeschlagen", "ohne_kennwort",
-          # Runde nach 0461b (3): search_batch_ready (Zeiten je Block, Zustand und Grund ohne Pfad).
+          # search_batch_ready (times per block, state and reason without a path).
           "own_ms", "route_ms", "route_max_ms", "route_state", "route_reason", "route_part", "route_part_ms",
           "route_parts",
-          # Runde nach 0461b (4, 5, 6b): share_autoconnect, storage_share_unreachable.
+          # share_autoconnect, storage_share_unreachable.
           "geprueft", "nicht_verbunden", "zuordnungen", "art", "freigabe",
-          # Runde nach 0461b (9): share_autoconnect, Weg „app“ oder „windows“.
+          # share_autoconnect, route "app" or "windows".
           "weg",
-          # Teil Q-a: qt_ui_event (Objektname und Fenstertitel).
+          # qt_ui_event (object name and window title).
           "object_name",
-          # Runde A2: Qt-Dispatcher-Signale ohne Empfänger.
+          # Qt dispatcher signals without a receiver.
           "dispatch_from", "dispatch_to",
-          # Teil Q-c: app_ready (Importe, Bootstrap, mit oder ohne Startbild).
+          # app_ready (imports, bootstrap, with or without splash screen).
           "imports_ms", "bootstrap_ms", "startbild",
-          # Abnahme L: Speichergrenze und Abbruch schließt die Verbindung (Punkt 6, 8a).
+          # Memory limit, and closing the connection on cancel.
           "aborted", "open_reads", "used_bytes", "limit_bytes",
           "worker_joined", "active_processes", "total_processes"} | SEARCH_LOAD_FIELDS
-# Teil P3: diese Felder nur als Ja/Nein, nie als Text (kein Kennwort, kein Benutzername).
+# These fields only as yes/no, never as text (no password, no user name).
 BOOLEAN_FIELDS = frozenset({"user", "password"})
 
 

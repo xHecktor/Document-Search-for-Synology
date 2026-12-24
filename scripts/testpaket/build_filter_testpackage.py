@@ -2,9 +2,8 @@
 
 Writes only synthetic files into ``08_erweiterung`` of the package folder and
 merges their rows into TESTMATRIX.json. In an empty folder it starts a new
-package with these files and its own TESTMATRIX.json (round 2, section 6).
-The application calls ``build`` from "Werkzeuge → Entwickler → Testpaket
-erzeugen …"; scripts/testpaket/build_filter_testpackage.py is a generated copy
+package with these files and its own TESTMATRIX.json.
+scripts/testpaket/build_filter_testpackage.py is a generated copy
 for Spyder. Standard library only; runs in Spyder:
 
     python build_filter_testpackage.py "C:\\...\\Synology_Filter_Testpaket"

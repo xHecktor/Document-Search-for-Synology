@@ -15,11 +15,11 @@ _probe = ContextVar('route_probe', default=None)
 
 
 class RouteProbe:
-    """Runde nach 0461b (3): Dauer eines Weges je Treffer, Zustand, Grund und Unteraufrufe (ohne Pfad).
+    """Duration of a route per result, state, reason and sub-calls (without a path).
 
-    Unteraufrufe: ``laufwerkstyp`` (GetDriveTypeW), ``drive_client`` (Zustand der lokalen Datei,
-    Cloud-Dateien), ``pfadpruefung`` (Pfad kanonisieren, auch Netzwerkpfade), ``ablage``
-    (heruntergeladene Kopie), ``einordnung`` (Speicherzustand für Symbol und Filter).
+    Sub-calls: ``laufwerkstyp`` (GetDriveTypeW), ``drive_client`` (state of the local file,
+    cloud files), ``pfadpruefung`` (canonicalize the path, also network paths), ``ablage``
+    (downloaded copy), ``einordnung`` (storage state for icon and filter).
     """
 
     def __init__(self):
@@ -46,7 +46,7 @@ def measure_route():
 
 @contextmanager
 def part(name):
-    """Zeit eines Unteraufrufs dem laufenden Weg zurechnen; ohne Messung nichts."""
+    """Add the time of a sub-call to the current route; does nothing without a measurement."""
     probe = _probe.get()
     if probe is None:
         yield

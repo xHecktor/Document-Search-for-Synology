@@ -1,18 +1,18 @@
-"""Teil S5: Prüfung je fertigem Wort.
+"""Check of each finished word.
 
-1. bekannt (Hunspell, S1) → „bekannt“;
-2. SymSpell in allen gewählten und fertig aufgebauten Sprachen, Hauptsprache zuerst, nach
-   Abstand und Häufigkeit (Anteil je Milliarde);
-3. ohne Vorschlag mit einem Fehler und ab 8 Buchstaben: Teile korrigieren (bekannten Anfang
-   oder Rest abtrennen, den anderen Teil mit höchstens einem Fehler korrigieren, auch mit
-   Fugen-s; Ergebnis muss Hunspell annehmen); nur wenn das nichts liefert, die Vorschläge
-   von Hunspell selbst (klein und groß) in Deutsch (falls gewählt) und der Hauptsprache;
-4. höchstens drei Vorschläge.
+1. known (Hunspell) → "bekannt";
+2. SymSpell in all chosen languages that are fully built, main language first, by
+   distance and frequency (share per billion);
+3. without a suggestion with one error and from 8 letters: correct parts (split off a known
+   beginning or rest, correct the other part with at most one error, also with a
+   linking s; Hunspell must accept the result); only if that gives nothing, the suggestions
+   of Hunspell itself (lower case and capitalized) in German (if chosen) and the main language;
+4. at most three suggestions.
 
-Von selbst ersetzt wird nur nach Regel C: Hauptsprache, genau ein Vorschlag mit einem
-Fehler, das getippte Wort steht in keiner ungefilterten Liste, nie aus Schritt 3.
-Bis eine Sprache aufgebaut ist (S4), gibt es für sie nur „bekannt/unbekannt“.
-Geprüft wird nur im Hintergrund (``spelling_flow``), nie im Hauptthread.
+A word is replaced automatically only under rule C: main language, exactly one suggestion with one
+error, the typed word is in no unfiltered list, never from step 3.
+Until a language is built, there is only "known/unknown" for it.
+Checking runs only in the background (``spelling_flow``), never in the main thread.
 """
 from time import perf_counter
 
@@ -23,13 +23,13 @@ from .interpretation import word_operator
 
 PREFERRED_VARIANTS = {'de': 'de-de', 'en': 'en-us', 'es': 'es-es', 'it': 'it-it', 'fr': 'fr-fr'}
 MAX_CANDIDATES = 3
-PARTS_FROM = 8  # Schritt 3: Teile erst ab 8 Buchstaben
-HUNSPELL_FIRST_FROM = 10  # lange Wörter: Hunspell vor SymSpell mit zwei Fehlern
+PARTS_FROM = 8  # step 3: parts only from 8 letters
+HUNSPELL_FIRST_FROM = 10  # long words: Hunspell before SymSpell with two errors
 
 
 def correction_dictionaries(dictionaries, region=None, main=None):
-    """Je Sprache ein Wörterbuch (Region des Nutzers, sonst die übliche Variante); zuerst die
-    Hauptsprache (Teil R7)."""
+    """One dictionary per language (the user's region, otherwise the usual variant); the
+    main language first."""
     region = document_languages.user_region() if region is None else document_languages.normalized(region)
     main = main or DocumentLanguages(region=region).main
     chosen = {}
@@ -50,18 +50,18 @@ def eligible(text):
 
 
 class Spelling:
-    """Stand der Prüfung für einen Aufruf: Hunspell je Sprache und fertige Vorschlagssuchen.
+    """State of the check for one call: Hunspell per language and finished suggestion searches.
 
-    ``dictionaries``: gewählte ``SpellingDictionary``; ``engines``: ``{Sprache: wordlists.Engine}``
-    der fertig aufgebauten Sprachen. Hunspell lädt beim ersten Zugriff (Vorwärmen, S6).
-    ``languages``: Sprachen der Dokumente (``DocumentLanguages``)."""
+    ``dictionaries``: chosen ``SpellingDictionary`` objects; ``engines``: ``{language: wordlists.Engine}``
+    of the languages that are fully built. Hunspell loads on first access (warming up).
+    ``languages``: languages of the documents (``DocumentLanguages``)."""
 
     def __init__(self, dictionaries, engines=None, *, main=None, region=None, languages=None):
         self.languages = languages or DocumentLanguages(region=region)
         self.main = main or self.languages.main
         self.first = self.languages.first if self.languages.german else self.main
         self.dictionaries = correction_dictionaries(dictionaries, region=region, main=self.main)
-        codes = {self.code(item) for item in self.dictionaries}  # abgewählte Sprachen (Q12) ohne Vorschläge
+        codes = {self.code(item) for item in self.dictionaries}  # deselected languages give no suggestions
         self.engines = dict(sorted(((code, engine) for code, engine in (engines or {}).items() if code in codes),
                                    key=lambda item: (item[0] != self.main, item[0])))
 
@@ -71,7 +71,7 @@ class Spelling:
         return code_for(item.language)
 
     def spellers(self):
-        """``[(Wörterbuch, Hunspell)]`` der geladenen Sprachen; einmal je Stand (im Hintergrund)."""
+        """``[(dictionary, Hunspell)]`` of the loaded languages; once per state (in the background)."""
         from .hunspell import speller_for
 
         loaded = self.__dict__.get('_spellers')
@@ -95,7 +95,7 @@ class Spelling:
         return False
 
     def spelled(self, term, code):
-        """Schreibweise eines Vorschlags nach Hunspell („rechnung“ → „Rechnung“)."""
+        """Spelling of a suggestion according to Hunspell ("rechnung" → "Rechnung")."""
         order = [code] + [self.code(item) for item in self.dictionaries if self.code(item) != code]
         for language in dict.fromkeys(order):
             speller = self.speller(language)
@@ -105,7 +105,7 @@ class Spelling:
         return term
 
     def parts(self, word, cancelled, lookups):
-        """Schritt 3a: Zusammensetzung mit Tippfehler (Labor ``Checker.parts``). Nur Vorschlag, nur Deutsch."""
+        """Step 3, first part: compound word with a typo. Only a suggestion, only German."""
         if not self.languages.german:
             return []
         engine = self.engines.get(GERMAN)
@@ -151,14 +151,14 @@ class Spelling:
         return list(dict.fromkeys(candidate for *_, candidate in found))[:MAX_CANDIDATES]
 
     def provisional(self):
-        """S-b, Punkt 5 (Entwurf 0452e I): Wortlisten der Hauptsprache noch nicht aufgebaut (oder gar
-        keine): bis dahin vorläufige Vorschläge von Hunspell, nichts wird von selbst ersetzt."""
+        """Word lists of the main language not built yet (or none at all):
+        until then provisional suggestions from Hunspell, nothing is replaced automatically."""
         main_present = any(self.code(item) == self.main for item in self.dictionaries)
         return not self.engines or (main_present and self.main not in self.engines)
 
     def hunspell_proposals(self, word, *, provisional=False):
-        """Schritt 3b: Vorschläge von Hunspell selbst, klein und groß, Deutsch (falls gewählt) und Hauptsprache
-        (vorläufig auch ohne fertige Wortliste)."""
+        """Step 3, second part: suggestions of Hunspell itself, lower case and capitalized, German (if chosen)
+        and main language (provisionally also without a finished word list)."""
         proposals = []
         for code in dict.fromkeys((self.first, self.main)):
             speller = self.speller(code) if provisional or code in self.engines else None
@@ -172,8 +172,8 @@ class Spelling:
         return proposals
 
     def check(self, text, cancelled):
-        """Ergebnis ohne Zeitmessung: ``reason``, ``way``, ``candidates`` (klein, mit Sprache),
-        ``unique`` (Regel C), ``timings`` je Sprache in ms."""
+        """Result without timing: ``reason``, ``way``, ``candidates`` (lower case, with language),
+        ``unique`` (rule C), ``timings`` per language in ms."""
         word = text.casefold()
         timings, stages = {}, {}
         result = dict(reason='ungeeignet', way='', candidates=(), unique=False, timings=timings, stage_ms=stages)
@@ -192,7 +192,7 @@ class Spelling:
             result['reason'] = 'bekannt'
             return result
         if self.provisional():
-            # S-b, Punkt 5 (erweitert S4): vorläufige Vorschläge von Hunspell, nie von selbst ersetzt.
+            # Provisional suggestions from Hunspell, never replaced automatically.
             started = perf_counter()
             proposals = self.hunspell_proposals(word, provisional=True)[:MAX_CANDIDATES]
             stages['hunspell_vorschlaege'] = (perf_counter() - started) * 1000
@@ -257,11 +257,11 @@ class Spelling:
 
 
 def word_check(word, spelling, cancelled, *, own_words=(), main=None):
-    """Prüfung eines einzelnen, fertig getippten Wortes (läuft im Hintergrund).
+    """Check of a single, completely typed word (runs in the background).
 
-    Ergebnis: ``reason`` (wie ``spelling_result``), ``candidates`` (höchstens 3, in der
-    Schreibweise des Wörterbuchs), ``unique`` (Regel C), ``way`` (symspell, teile, hunspell),
-    ``elapsed_ms`` und ``route_details``."""
+    Result: ``reason`` (as in ``spelling_result``), ``candidates`` (at most 3, in the
+    spelling of the dictionary), ``unique`` (rule C), ``way`` (symspell, teile, hunspell),
+    ``elapsed_ms`` and ``route_details``."""
     started = perf_counter()
     main = main or getattr(spelling, 'main', None) or DocumentLanguages().main
     result = dict(word=word, reason='eigenes_wort', candidates=(), unique=False, elapsed_ms=0.0, route_details='',
@@ -290,14 +290,14 @@ def word_check(word, spelling, cancelled, *, own_words=(), main=None):
     return result
 
 
-WARM_WORD = 'Wortprobee'  # fest, absichtlich falsch geschrieben, nicht aus Nutzerdaten
+WARM_WORD = 'Wortprobee'  # fixed, misspelled on purpose, not from user data
 
 
 def warm_up(spelling, cancelled, *, word=WARM_WORD):
-    """Teil S6 (ersetzt Q11): Hunspell-Wörterbücher laden und die SQLite-Dateien öffnen.
+    """Load the Hunspell dictionaries and open the SQLite files.
 
-    Gibt ``{Sprache: ms}`` der fertig vorgewärmten Sprachen zurück; bricht ab, sobald
-    ``cancelled`` gesetzt ist."""
+    Returns ``{language: ms}`` of the languages that are warmed up; stops as soon as
+    ``cancelled`` is set."""
     from .hunspell import speller_for
 
     times = {}
@@ -313,7 +313,7 @@ def warm_up(spelling, cancelled, *, word=WARM_WORD):
         if engine is not None:
             try:
                 engine.open()
-            except Exception:  # noqa: BLE001 - kaputte Datei: Sprache bleibt ohne Vorschläge
+            except Exception:  # noqa: BLE001 - broken file: the language stays without suggestions
                 pass
         if not cancelled.is_set():
             times[item.language] = round((perf_counter() - begin) * 1000, 1)

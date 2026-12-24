@@ -1,16 +1,16 @@
-"""Rechenleistung für OCR: PC einmal ermitteln, Empfehlung, Speicherbremse.
+"""Computing power for OCR: determine the PC once, recommendation, memory limiter.
 
-Entscheidung 24.11.2026: Kerne und Arbeitsspeicher einmal ermitteln und
-in den Einstellungen zeigen; „Automatisch“ nimmt die Empfehlung, sonst eine
-eigene Zahl. Vor einem Lauf greift nur die Speicherbremse.
+Cores and RAM are determined once and shown in Settings; "Automatic" uses the
+recommendation, otherwise an own number applies. Before a run only the
+memory limiter intervenes.
 """
 import ctypes
 import os
 
 MB = 1024 ** 2
-RESERVE_MB = 4 * 1024          # Windows, App und andere Programme
-FREE_RESERVE_MB = 1024         # bleibt beim Lauf mindestens frei
-MB_PER_PAGE = 768              # Seitenbild 300 dpi und Tesseract-Prozess
+RESERVE_MB = 4 * 1024          # Windows, the app and other programs
+FREE_RESERVE_MB = 1024         # stays free during the run at least
+MB_PER_PAGE = 768              # page image at 300 dpi and Tesseract process
 MAX_RECOMMENDED = 8
 
 
@@ -19,7 +19,7 @@ def logical_cores():
 
 
 def physical_cores():
-    """Echte Kerne; Hyperthreading bringt Tesseract kaum etwas."""
+    """Physical cores; hyperthreading hardly helps Tesseract."""
     try:
         if os.name == 'nt':
             return _windows_physical_cores()
@@ -98,13 +98,13 @@ def available_memory_mb():
 
 
 def detect():
-    """Einmalige Ermittlung: (physische Kerne, Arbeitsspeicher in MB)."""
+    """Determine once: (physical cores, RAM in MB)."""
     return physical_cores(), total_memory_mb()
 
 
 def recommended(cores, memory_mb):
-    """Kerne minus einer; so viele Seiten, wie neben 4 GB Reserve in den
-    Arbeitsspeicher passen; höchstens acht."""
+    """Cores minus one; as many pages as fit into the RAM next to a 4 GB reserve;
+    at most eight."""
     workers = max(1, (cores or 2) - 1)
     if memory_mb:
         workers = min(workers, max(1, (memory_mb - RESERVE_MB) // MB_PER_PAGE))
@@ -125,7 +125,7 @@ _SPECS = {}
 
 
 def specs(*, again=False, target=None):
-    """Einmal ermittelt und gespeichert; ``again`` ermittelt neu („Neu ermitteln“)."""
+    """Determined once and stored; ``again`` determines anew ("Determine again")."""
     import json
     target = target or _path()
     key = str(target)
@@ -157,8 +157,8 @@ def chosen(config):
 
 
 def for_run(config, available_mb=None):
-    """Seiten für diesen Lauf: Einstellung, gebremst bei wenig freiem Speicher.
-    Ergebnis (Seiten, eingestellt)."""
+    """Pages for this run: the setting, reduced when little memory is free.
+    Result: (pages, configured)."""
     wanted = chosen(config)
     available_mb = available_memory_mb() if available_mb is None else available_mb
     if available_mb is None:

@@ -47,7 +47,7 @@ def category(hit):
     return extension_category(extension)
 
 
-# Synology category -> the sidebar groups it corresponds to (round 2, 3.5).
+# Synology category -> the sidebar groups it corresponds to.
 SYNOLOGY_GROUPS = {
     "document": ("documents", "tables", "presentations"),
     "image": ("images",),

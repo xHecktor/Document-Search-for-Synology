@@ -21,7 +21,7 @@ LEGACY='synology-document-search-labor'
 APP_LABELS=dict((('session','session'),('device','device'),('password','password')))
 
 
-# Messages are translated when shown (task 43 D2a); credential work runs in worker threads.
+# Messages are translated when shown; credential work runs in worker threads.
 class CredentialMetadataTexts(QObject):
     pass
 

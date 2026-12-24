@@ -27,7 +27,7 @@ if sys.argv[1:] == ["--zeichnen-messhuelle"]:
     raise SystemExit(0)
 
 if len(sys.argv) == 4 and sys.argv[1] == "--speicher-messung":
-    # Abnahme L, Punkt 10: Speicher je Treffer in einem frischen Prozess (Testlauf, erfundene Treffer).
+    # Memory per result in a fresh process (test run, invented results).
     from document_search.testlauf_laden import measure_child
 
     raise SystemExit(measure_child(int(sys.argv[2]), int(sys.argv[3])))
@@ -67,7 +67,7 @@ if len(sys.argv) == 3 and sys.argv[1] == "--vocabulary-worker":
     raise SystemExit(run_worker(sys.argv[2]))
 
 if len(sys.argv) == 3 and sys.argv[1] == "--wordlist-worker":
-    # Teil S4: Aufbau der Vorschlagssuche in eigenem Prozess (gepackt über die eigene .exe).
+    # Build the suggestion search in its own process (packaged: through the app's .exe).
     from document_search.search.wordlists import run_worker
     raise SystemExit(run_worker(sys.argv[2]))
 
@@ -76,17 +76,17 @@ if len(sys.argv) == 4 and sys.argv[1] == "--tool-process":
     raise SystemExit(run_job(sys.argv[2], sys.argv[3]))
 
 if len(sys.argv) in (3, 4) and sys.argv[1] == "--startbild":
-    # Auftrag 42 Q-c: Startbild als eigener Prozess; lädt nur QApplication und kit.StartScreen.
+    # Splash screen as its own process; loads only QApplication and kit.StartScreen.
     from document_search.ui.startbild_fenster import run as run_startbild
     raise SystemExit(run_startbild(sys.argv[2:]))
 
-# Auftrag 42 Q-c: Startbild vom Bootstrap übernehmen oder selbst starten (gepackt: eigene .exe),
-# dann „Programmteile laden …“. Testlauf, Prüfaufträge und --ohne-startbild bleiben ohne.
+# Take over the splash screen from the bootstrap or start it here (packaged: the app's .exe), then
+# "Loading program parts …". Test run, check jobs and --ohne-startbild stay without it.
 from document_search import startbild
 from document_search import __version__ as STARTBILD_VERSION
 
 STARTBILD = (startbild.verbinden(sys.argv[1:], version=STARTBILD_VERSION)
-             if __name__ == "__main__" else None)  # Import in Tests startet kein Startbild
+             if __name__ == "__main__" else None)  # importing in tests starts no splash screen
 START = startbild.Startschritte(STARTBILD, STARTED_AT)
 
 from PySide6.QtCore import QObject, QStandardPaths
@@ -125,7 +125,7 @@ def application_class(*, testlauf):
 
 
 def startmessung_ausgeben(**values):
-    """Nur ``--startmessung``: eine JSON-Zeile auf stdout (Zeiten in ``perf_counter``)."""
+    """Only ``--startmessung``: one JSON line on stdout (times in ``perf_counter``)."""
     import json
     try:
         os.write(1, (json.dumps(values, ensure_ascii=False) + "\n").encode("utf-8"))
@@ -137,12 +137,12 @@ STARTMESSUNG_PROTOKOLL = None
 
 
 def startmessung_protokoll(settings):
-    """Runde A, Punkt 5: bei ``--startmessung`` meldet ``faulthandler`` einen Absturz in eine Datei.
+    """With ``--startmessung``, ``faulthandler`` reports a crash to a file.
 
-    Der Testlauf (``update_case``) nennt die Datei im Berichtsordner über ``SDS_STARTMESSUNG_PROTOKOLL``;
-    sonst liegt sie neben den Einstellungen. Wegmarken (``startmessung_marke``) zeigen, wie weit der Start
-    kam. ``faulthandler.enable`` schreibt nur bei einem Absturz (keine Stapelausgabe zur Laufzeit wie das
-    entfernte ``dump_traceback_later``, Runde nach 0461 c)."""
+    The test run (``update_case``) names the file in the report folder through ``SDS_STARTMESSUNG_PROTOKOLL``;
+    otherwise it is next to the settings. Marks (``startmessung_marke``) show how far the start
+    got. ``faulthandler.enable`` writes only on a crash (no stack output at run time like the
+    removed ``dump_traceback_later``, which ended the program)."""
     import faulthandler
 
     global STARTMESSUNG_PROTOKOLL
@@ -168,13 +168,13 @@ def startmessung_marke(text):
 
 
 def startmessung_beenden():
-    """Runde A, Punkt 5: ``--startmessung`` endet nach dem sichtbaren Fenster sofort.
+    """``--startmessung`` ends immediately after the window is visible.
 
-    Unter Windows endet ``os._exit`` über ``ExitProcess``: Es beendet die anderen Threads mitten in ihrer
-    Arbeit und ruft danach die Abmelderoutinen aller DLLs (Qt, Python, COM) mit dem noch lebenden
-    ``QApplication``. Das ist die wahrscheinliche Quelle von ``0xC0000005`` (0500c ``update_lang``,
-    06.12.). ``TerminateProcess`` beendet den Prozess ohne diese Routinen; die Messzeilen stehen schon
-    ungepuffert auf stdout."""
+    On Windows ``os._exit`` ends through ``ExitProcess``: it stops the other threads in the middle of
+    their work and then calls the detach routines of all DLLs (Qt, Python, COM) with the
+    ``QApplication`` still alive. That is the probable source of ``0xC0000005`` (test plan 0500c,
+    ``update_lang``). ``TerminateProcess`` ends the process without these routines; the measurement lines are
+    already on stdout, unbuffered."""
     if os.name == 'nt':
         import ctypes
 
@@ -242,8 +242,8 @@ def main():
     parser.add_argument('--bericht',type=Path,help='Lokaler Ordner für Testlauf-Bericht und Screenshots')
     parser.add_argument('--testlauf-downloadziel-original', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--ohne-startbild', action='store_true', help='Ohne Startbild starten')
-    # Q-c (Testlauf startbild/echt_start): Start bis sichtbares Fenster messen, Werte als JSON-Zeile
-    # ausgeben und sofort enden; ohne Anmeldung, Prüfungen und Speichern.
+    # Test run startbild/echt_start: measure from start to visible window, print the values as a JSON line
+    # and end at once; without sign-in, checks and saving.
     parser.add_argument('--startmessung', action='store_true', help=argparse.SUPPRESS)
     from document_search.setup_extras import parse_selection
     parser.add_argument('--setup-extras',type=parse_selection,help='Optionale Zusatzprogramme im sichtbaren Assistenten anbieten: libreoffice,tesseract,ocrmypdf,paddleocr')
@@ -259,8 +259,8 @@ def main():
     if args.startmessung and (args.testlauf or args.setup_extras or args.self_test or not args.settings):
         parser.error('--startmessung läuft separat und nur mit --settings (eigener Ordner)')
     if args.startmessung:
-        # Runde Q-c1 (1): eigene Prozessnummer zuerst; unter Windows startet python.exe der
-        # virtuellen Umgebung das echte Python als eigenen Prozess.
+        # Own process number first; on Windows the python.exe of the virtual
+        # environment starts the real Python as a separate process.
         startmessung_ausgeben(pid=os.getpid())
         startmessung_protokoll(args.settings)
     if args.testlauf and (args.demo or args.self_test or args.verify_dsm_cases or args.benchmark_dsm_cases):
@@ -324,7 +324,7 @@ def main():
         except OSError:
             pass
     error = None
-    # Q-c 3: „Einstellungen übernehmen …“ nur, wenn die Übernahme alter Daten noch aussteht.
+    # "Taking over settings …" only if old data still has to be taken over.
     START.schritt('einstellungen',
                   'uebernehmen' if not args.demo and not (store.path.parent / 'migration-0360.json').exists() else None)
     if not args.demo:
@@ -348,8 +348,8 @@ def main():
     language = resolve_language(config.ui_language)
     install_translations(app, language)
     watchdog = getattr(app, 'ui_watchdog', None)
-    # Runde nach 0461 (c): keine native Stapelausgabe mehr (faulthandler beendete das Programm);
-    # ui_stall und ui_stall_ongoing schreiben die Stapel aller Threads ins Protokoll.
+    # No native stack output (faulthandler ended the program);
+    # ui_stall and ui_stall_ongoing write the stacks of all threads to the log.
     from document_search.ui.exceptions import install as install_exception_hooks
     install_exception_hooks()
     diagnostics.event(
@@ -423,7 +423,7 @@ def main():
             run_restart_probe(window, args.sprachneustart_probe, bool(args.restore_language_session))
         startmessung_marke('Fenster sichtbar')
         START.fertig()
-        # Q-c 5: Startmessung (zwei Ereignisse je Start), dann Startzeiten für das nächste Startbild.
+        # Start measurement (two events per start), then the start times for the next splash screen.
         ready = startup_clock.app_ready(imports_finished_at=STARTED_AT + imports_elapsed,
                                        window_started_at=window_started_at, startbild=STARTBILD is not None)
         startup_clock.watch_search_ready(window.search_flow_part.connection_checked)

@@ -1,11 +1,11 @@
-"""Startzeitpunkt des Prozesses für Startmessungen (Teil Q).
+"""Start time of the process for start measurements.
 
-``main.py`` setzt ``STARTED_AT`` auf seinen ersten Zeitstempel; ohne ``main.py``
-(Tests) gilt der Zeitpunkt des ersten Imports.
+``main.py`` sets ``STARTED_AT`` to its first timestamp; without ``main.py``
+(tests) the time of the first import counts.
 
-Startmessung (Auftrag 42 Q-c, Punkt 5): höchstens zwei Ereignisse je Start,
-``app_ready`` direkt nach ``window.show()`` und ``search_ready``, sobald die
-Anmeldung bestätigt ist.
+Start measurement: at most two events per start, ``app_ready`` directly
+after ``window.show()`` and ``search_ready`` as soon as the sign-in is
+confirmed.
 """
 import os
 from time import perf_counter
@@ -19,7 +19,7 @@ def elapsed_ms():
 
 
 def app_ready(*, imports_finished_at, window_started_at, startbild=None):
-    """``app_ready`` mit Importen, Aufbau des Fensters, Start bis sichtbar und Bootstrap."""
+    """``app_ready`` with imports, building the window, start until visible, and bootstrap."""
     from . import diagnostics
     now = perf_counter()
     values = dict(imports_ms=round((imports_finished_at - STARTED_AT) * 1000, 1),
@@ -35,7 +35,7 @@ def app_ready(*, imports_finished_at, window_started_at, startbild=None):
 
 
 def watch_search_ready(signal):
-    """``search_ready`` einmal, wenn ``signal`` (Anmeldung bestätigt) zum ersten Mal kommt."""
+    """``search_ready`` once, when ``signal`` (sign-in confirmed) arrives for the first time."""
     state = {'done': False}
 
     def ready(*_):

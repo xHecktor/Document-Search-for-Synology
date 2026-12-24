@@ -152,7 +152,7 @@ def describe(segments, *, words=None, joined_term=None):
     """Parts ``(text, role)`` for the plain-language line, in text order.
 
     Roles: "term", "operator", "group", "date". An implicit AND (space) is shown
-    as "und", as the NAS reads it.
+    as "and", as the NAS reads it.
     """
     from .condition_text import reading_words
 
@@ -171,7 +171,7 @@ def describe(segments, *, words=None, joined_term=None):
         starts_operand = segment.kind in (TERM, PHRASE) or (
             segment.kind == GROUP and segment.text == "("
         ) or (segment.kind == OPERATOR and segment.meaning in ("not", "required"))
-        # "ohne" already reads as a conjunction: "A ohne B", not "A und ohne B".
+        # "without" already reads as a conjunction: "A without B", not "A and without B".
         if starts_operand and previous_operand and segment.meaning != "not":
             parts.append((words["and"], "operator"))
         if segment.kind == OPERATOR:

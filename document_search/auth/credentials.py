@@ -16,7 +16,7 @@ from ..config.accounts import account_id
 from ..errors import ConfigurationError, CredentialError
 
 
-# Messages are translated when shown (task 43 D2a); credential work runs in worker threads.
+# Messages are translated when shown; credential work runs in worker threads.
 class CredentialTexts(QObject):
     pass
 

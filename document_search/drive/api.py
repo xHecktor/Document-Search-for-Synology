@@ -85,8 +85,8 @@ class DriveResult:
     complete: bool = True
     reason: str = ""
     code: int | None = None
-    # Teil N3: Art eines Übertragungsfehlers („timeout“), damit die Suche
-    # ihn wie eine Ausnahme einmal wiederholen kann.
+    # Kind of a transport error ("timeout"), so that the search
+    # can repeat it once like an exception.
     kind: str = ""
 
 
@@ -243,8 +243,8 @@ class DriveApi:
         return True
 
     def search_pages(self, query, *, max_hits=None, progress=None, method="search", stop=None):
-        """Seiten bis zum Ende. Abnahme L, Punkt 6: keine feste Treffergrenze mehr; ``stop(treffer)``
-        prüft nach jeder Seite die Speichergrenze (``ResultMemory.drive_stop``)."""
+        """Pages up to the end, without a fixed result limit; ``stop(hits)``
+        checks the memory limit after each page (``ResultMemory.drive_stop``)."""
         if max_hits is not None and (type(max_hits) is not int or not 1 <= max_hits <= 50000):
             raise ConfigurationError(lambda: ApiTexts.tr("Invalid Drive result limit."))
         values = encode_search(query) if method == "search" else dict(query)

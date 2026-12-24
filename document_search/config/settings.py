@@ -45,8 +45,8 @@ def _number(settings, key, default, lower, upper):
 
 
 def _load_step(settings):
-    """Abnahme L, Punkt 8: Übernahme beim ersten Start. ``preload_results`` aus wird zu 1.000, an zu 0;
-    ``cache_limit`` und ``drive_max_hits`` werden nicht übernommen."""
+    """Migration at the first start. ``preload_results`` off becomes 1,000, on becomes 0;
+    ``cache_limit`` and ``drive_max_hits`` are not taken over."""
     from ..search.result_memory import MAX_LOAD_STEP
 
     if 'load_step' in settings:
@@ -116,7 +116,7 @@ def _network_servers(settings,key="servers"):
 
 
 def _share_autoconnect(settings):
-    """Runde nach 0460g (5c): ``[{remote: '\\\\nas.example\\share', local: 'W:' | ''}]`` je Konto."""
+    """``[{remote: '\\\\nas.example\\share', local: 'W:' | ''}]`` per account."""
     values = settings.get('share_autoconnect', [])
     if not isinstance(values, (list, tuple)) or len(values) > 200:
         raise ConfigurationError(lambda: ConfigTexts.tr("The connections for program start are invalid."))
@@ -206,8 +206,8 @@ class Config:
     storage_pin_strategy: str = "unverified"
     default_mode: str = "all"
     directories_first: bool = False
-    # Abnahme L, Punkt 1 und 6: Treffer je Ladeschritt (0 = alles) und Speicher für Treffer in MB
-    # (None = Standard aus dem Arbeitsspeicher, folgt „Neu ermitteln“ der Texterkennung).
+    # Results per load step (0 = all) and memory for results in MB
+    # (None = default derived from the RAM, follows "Determine again" of the text recognition).
     load_step: int = 0
     result_memory_mb: int | None = None
     diagnostic_logging: bool = True
@@ -223,13 +223,13 @@ class Config:
     history_limit: int = 200
     history_days: int = 180
     spelling_enabled: bool = True
-    # Abnahme S-d, Punkt 11: Schreibweisen im Dateinamen mitsuchen (Standard an).
+    # Also search spellings in the filename (on by default).
     name_spellings: bool = True
-    # Abnahme S-e, Punkt 12: Getrennte Wörter und Umlaute im Inhalt mitsuchen (Standard an).
+    # Also search split words and umlauts in the content (on by default).
     content_spellings: bool = True
     expand_default: bool = False
-    # Teil R7 (Entwurf 0452c): versteckte Einstellungen, holen den ausgeblendeten Knopf
-    # „Ähnliche Begriffe“ (sonst dauerhaft an) bzw. die Auswahl der Suchart zurück.
+    # Hidden settings: they bring back the hidden button "Similar terms"
+    # (otherwise always on) and the choice of the search mode.
     related_button_visible: bool = False
     mode_selector_visible: bool = False
     remember_related_choices: bool = False
@@ -245,7 +245,7 @@ class Config:
     tesseract_executable: str = ""
     ghostscript_executable: str = ""
     ocr_tessdata: str = ""
-    # Task 43 C: languages of the documents; empty: not set (``search/document_languages.py``).
+    # Languages of the documents; empty: not set (``search/document_languages.py``).
     document_languages: tuple = ()
     disabled_thesauri: tuple = ()
     disabled_translations: tuple = ()
@@ -346,7 +346,7 @@ class Config:
         return replace(self, accounts=accounts, **(changes if self.dsm_url == address else {}))
 
     def with_share_autoconnect(self, identifier, entries):
-        """Runde nach 0460g (5c): Verbindungen für den Programmstart eines Kontos ersetzen."""
+        """Replace the connections an account connects when the app starts."""
         entries = tuple(dict.fromkeys((str(remote), str(local).upper()) for remote, local in entries))
         accounts, _ = self._account_settings()
         accounts = tuple(replace(item, share_autoconnect=entries) if item.id == identifier else item for item in accounts)
