@@ -448,6 +448,14 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         except SearchError as exc:
             self.connection_status.setText(str(exc))
 
+    def language_changes(self):
+        """The interface would load another language; saving then restarts the app by itself."""
+        if 'general' not in self._built_pages:
+            return False
+        from ..i18n_language import resolve_language
+
+        return resolve_language(self.ui_language.currentData()) != resolve_language(self.started_language_preference)
+
     def save(self, *, restart=False):
         try:
             candidate = Config.from_settings(self.collect_values())
@@ -458,5 +466,5 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         except SearchError as exc:
             MessageBox.warning(self, DialogTexts.tr("Check settings"), str(exc))
             return
-        self.restart_language = restart
+        self.restart_language = restart or self.language_changes()
         self.accept()

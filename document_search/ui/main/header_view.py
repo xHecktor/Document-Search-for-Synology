@@ -88,9 +88,8 @@ def header_widgets(parent,runtime,preview_position,preview_visible,compact_contr
     parent.startup_updates=StartupUpdates(parent,parent.layout_settings,actions.open_update_dialog)
     view.update_notice=parent.startup_updates.banner
     if demo:
-        for button in (view.login_button, view.logout_button, view.settings_button, view.connection_button):
+        for button in (view.login_button, view.logout_button, view.settings_button):
             button.setVisible(False)
-        view.connection_button.setVisible(True)
         set_enabled(view.connection_button, False)
         view.connection_button.setText(HeaderViewTexts.tr("Demo · no NAS connection"))
     return view

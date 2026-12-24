@@ -485,7 +485,14 @@ class Reason(Hint):
                    if isValid(control) and not control.isEnabled()
                    and not (isinstance(control,QWidget) and control.isHidden())), '')
         self.setText(text)
-        self.setVisible(bool(text))
+        if not text or self.parentWidget() is not None:
+            self.setVisible(bool(text))
+
+    def event(self,event):
+        # Without a parent the text would open as its own window; it appears once it has one.
+        if event.type()==QEvent.Type.ParentChange and self.parentWidget() is not None:
+            self.setVisible(bool(self.text()))
+        return super().event(event)
 
 
 class ButtonRow(KitButtonRow):

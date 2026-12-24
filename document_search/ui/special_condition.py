@@ -64,7 +64,8 @@ class SpecialConditionRow(Frame):
             combo.setMinimumContentsLength(8)
             combo.setSizeAdjustPolicy(Choice.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.remove = remove_button(SpecialConditionTexts.tr('Remove condition'))
-        self.remove.setVisible(removable)
+        if not removable:
+            self.remove.hide()
         self.remove.clicked.connect(lambda: self.remove_requested.emit(self))
         self.row.addWidget(self.field)
         self.row.addWidget(self.operator)
