@@ -55,7 +55,7 @@ class AcceptanceTests(unittest.TestCase):
                 [dict(aktion='treffer_nachladen_3000', kein_haenger_qt_ueber_ms=200)], timeout_s=35)
         step = report['schritte'][0]
         self.assertEqual(code, 1)
-        self.assertIn('Qt-Hänger über 200 ms', step['fehler']['meldung'])
+        self.assertIn('Qt stall above 200 ms', step['fehler']['meldung'])
         self.assertIn(201, [stall['elapsed_ms'] for stall in step['messwerte']['qt_haenger']])
 
     def test_qt_limit_requires_a_positive_integer(self):
@@ -169,7 +169,7 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertTrue(report['beendet'])
         step, following = report['schritte']
-        self.assertIn('Exitcode 2', step['fehler']['meldung'])
+        self.assertIn('exit code 2', step['fehler']['meldung'])
         self.assertEqual(step['folgefehler'][0]['typ'], 'OSError')
         self.assertTrue(following['ok'])
         paths = step['messwerte']['unterprozess_protokolle']
@@ -277,7 +277,7 @@ worker.wait()
         self.assertNotIn('fehler', report)
         failed, following = report['schritte']
         self.assertFalse(failed['ok'])
-        self.assertIn('länger als 1 s', failed['fehler']['meldung'])
+        self.assertIn('longer than 1 s', failed['fehler']['meldung'])
         self.assertEqual(failed['folgefehler'][0]['typ'], 'PermissionError')
         self.assertTrue(following['ok'])
         measurements = failed['messwerte']
