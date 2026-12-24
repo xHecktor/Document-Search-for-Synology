@@ -86,7 +86,7 @@ def opening_data(widget, step):
 def assert_opening(values, name, step):
     limit=step.get('hoechstens_ms')
     if limit is not None and values['oeffnen_ms']>limit:
-        raise AssertionError(f'{name}: Öffnen {values["oeffnen_ms"]:.2f} ms, höchstens {limit} ms.')
+        raise AssertionError(f'{name}: opening took {values["oeffnen_ms"]:.2f} ms, at most {limit} ms.')
 
 
 class WindowSizeSteps:
@@ -122,7 +122,7 @@ class WindowSizeSteps:
         elif name=='lizenzen':
             settings=w.prepare_settings('programs');settings.show_licenses();dialog=settings.license_information
         else:
-            raise AssertionError('Prüffenster für Größenlauf nicht implementiert: '+name)
+            raise AssertionError('The checked window is not implemented for the size run: '+name)
         if settings:
             self.surface_dialogs.add(settings)
             if settings is not dialog:settings.show()
@@ -146,7 +146,7 @@ class WindowSizeSteps:
                         settings.reject();self.surface_dialogs.discard(settings);w.finish_settings(settings,settings.result())
                     self.extra['groessen']=results
                     failures=[row for row in results if row['fehler']]
-                    if failures:raise AssertionError(f'{name}: abgeschnittene oder gekürzte Bedienelemente bei '+', '.join(f'{row["breite"]}×{row["hoehe"]}' for row in failures))
+                    if failures:raise AssertionError(f'{name}: cut off or shortened controls at '+', '.join(f'{row["breite"]}×{row["hoehe"]}' for row in failures))
                     return True
                 if width=='maximiert':dialog.showMaximized()
                 else:dialog.showNormal();dialog.resize(width,height)
