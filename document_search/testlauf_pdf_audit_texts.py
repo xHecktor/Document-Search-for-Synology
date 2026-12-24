@@ -940,14 +940,14 @@ def pdf_audit_texts(*, inspect=None, own=None):
         stack.enter_context(_swap(storage_status, "storage_status", lambda path, hit=None: storage_status.NAS_ONLY))
 
         def capture(name, root):
-            app.processEvents()
-            wait_ms(0)
             # Open jobs are read on a worker; the texts are complete once they are shown.
+            app.processEvents()
             exchange = next((window.exchange for window in app.topLevelWidgets() if isinstance(window, PdfAuditDialog)
                              and window.isVisible()), None)
             if exchange is not None and exchange.reading:
                 _wait_for(lambda: not exchange.reading, name)
-                app.processEvents()
+            app.processEvents()
+            wait_ms(0)
             if inspect is not None:
                 inspect(name, root)
             texts = widget_texts(root, replacements=_replacements(root, directory))
