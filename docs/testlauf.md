@@ -41,8 +41,8 @@ Without `--bericht` a new folder `testlauf-JJJJMMTT-HHMMSS` (date and time) is c
 next to the input file. Git ignores the default folders and `bericht.json`.
 Keep your own report folders outside the repository.
 
-[The small search plan](beispiele/testlauf.json) and
-[the full action catalog as a plan](beispiele/abnahme-beispiel.json)
+[The small search plan](examples/test-run.json) and
+[the full action catalog as a plan](examples/acceptance-example.json)
 use synthetic terms only. For acceptance, adapt the search word,
 filenames and, if needed, folders to existing test files.
 The full plan requires two readable results, one of them a PDF with a
@@ -326,7 +326,7 @@ This does not claim any real run on Windows or a NAS.
 ## Clarifications from 0.27.1 on
 
 Targeted templates for the acceptance of 0.27.1: five small plans under
-[beispiele/abnahme-0271/](beispiele/abnahme-0271/) separate preview, labels,
+[examples/acceptance-0271/](examples/acceptance-0271/) separate preview, labels,
 thumbnails, storage status and the explicitly allowed desktop evidence.
 The synthetic names must match the prepared test files locally.
 No file is created or changed on the NAS.
@@ -433,7 +433,7 @@ the widget class, but contains no tooltip text.
 Local changes are **not checked** by this. A different version or
 missing evidence of origin must not be presented as acceptance of 0.27.2.
 Neither process IDs nor executable paths are exported.
-There are two small schema-checked [plans](beispiele/nacharbeit-0272/).
+There are two small schema-checked [plans](examples/rework-0272/).
 
 
 The status template switches off the document preview with

@@ -60,7 +60,7 @@ Ctrl+click selects search filters for an OR group. If you have selected fewer
 than two or more than eight eligible conditions, the bar next to
 **Join as OR group** explains why the action is unavailable.
 
-[Result filters](trefferfilter.md) narrow down the results already loaded.
+[Result filters](result-filters.md) narrow down the results already loaded.
 Search filters apply to the next query sent to the NAS.
 
 ## My searches and history

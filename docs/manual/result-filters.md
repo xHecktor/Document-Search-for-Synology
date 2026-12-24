@@ -10,7 +10,7 @@ query the NAS again. Press Ctrl+Shift+F to show or hide the sidebar.
 - **NAS folders** filters results by folder.
 - **Show recycle bin** reveals results from the NAS recycle bin, hidden by default.
 - **Availability** filters by storage status. For example, you can show only files
-  already on the PC. See [Preview and opening files](vorschau-und-oeffnen.md#storage-status).
+  already on the PC. See [Preview and opening files](preview-and-opening.md#storage-status).
 - **Result source** filters by source, such as Universal Search or Synology Drive.
 - **More result filters** includes date, size, **Name contains all**,
   **Name contains any**, **Extensions** and more. When collapsed, the row shows

@@ -2,7 +2,7 @@
 
 [Deutsch](../handbuch/vorschau-und-oeffnen.md)
 
-![Main window with search results and preview](../bilder/hauptfenster.png)
+![Main window with search results and preview](../images/main-window.png)
 
 ## Preview
 
@@ -20,7 +20,7 @@ open it in its own window.
 - The **Information** tab shows the path, size, date and storage status.
 
 For large files, select **Load preview** to load the preview. See
-[Size limits](groessengrenzen.md).
+[Size limits](size-limits.md).
 
 ## Storage status
 

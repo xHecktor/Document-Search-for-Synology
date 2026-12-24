@@ -2644,6 +2644,7 @@ gliedern
 gliederung
 globalen
 glossar
+glossary
 glyphe
 glyphnamen
 gmail
@@ -6015,6 +6016,7 @@ trifft
 triggers
 trotz
 trotzdem
+troubleshooting
 truth
 truthful
 tschechisch

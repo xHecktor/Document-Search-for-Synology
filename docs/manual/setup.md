@@ -39,7 +39,7 @@ searches in your Windows user profile.
 The setup guide opens when you first start the app. You can reopen it from
 **Help → Setup guide …**.
 
-![Setup guide at the Connection step](../bilder/einrichtungshilfe.png)
+![Setup guide at the Connection step](../images/setup-assistant.png)
 
 1. Under **Connection**, enter your DSM address as it appears in the browser,
    including `https://` and the port, for example `https://192.0.2.10:5001`.

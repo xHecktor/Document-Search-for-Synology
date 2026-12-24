@@ -1,6 +1,6 @@
 # Wenn etwas nicht klappt
 
-[English](../manual/fehlerbehebung.md)
+[English](../manual/troubleshooting.md)
 
 **Die lokale Einstellungsdatei kann nicht gelesen werden.** Die App zeigt den
 Hinweis beim Start und verwendet Standardeinstellungen für diese Sitzung.

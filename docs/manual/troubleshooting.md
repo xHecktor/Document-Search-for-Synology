@@ -7,7 +7,7 @@ and uses default settings for this session.
 
 **A file is missing.** Check whether the file is in a folder indexed by Universal
 Search (DSM → Universal Search → Indexed folders). New files appear once the NAS
-indexes them. For scanned PDFs, see [PDF audit](pdf-pruefung.md).
+indexes them. For scanned PDFs, see [PDF audit](pdf-check.md).
 
 **The app cannot connect.** The connection button in the lower right shows the
 current status and offers **Sign in**. Check that the DSM address includes
@@ -20,7 +20,7 @@ NAS is reachable through an indirect route, such as the public address. The
 stricter limits for external connections apply.
 
 **The preview shows “Load preview”.** The file exceeds the configured
-[size limit](groessengrenzen.md). Select **Load preview** to load it.
+[size limit](size-limits.md). Select **Load preview** to load it.
 
 **The file was changed.** Select the result again and request the preview again.
 

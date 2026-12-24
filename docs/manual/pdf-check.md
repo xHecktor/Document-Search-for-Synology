@@ -6,7 +6,7 @@ Scanned PDFs often contain no text for Universal Search to find. Open
 **Tools → PDF audit and OCR …** (Ctrl+Shift+O) to find these PDFs and make them
 searchable.
 
-![PDF audit](../bilder/pdf-pruefung.png)
+![PDF audit](../images/pdf-check.png)
 
 ## 1. Select and check PDF files
 

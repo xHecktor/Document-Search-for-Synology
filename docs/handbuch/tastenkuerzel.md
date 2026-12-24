@@ -1,6 +1,6 @@
 # Tastenkürzel
 
-[English](../manual/tastenkuerzel.md)
+[English](../manual/shortcuts.md)
 
 Auch in der App unter **Hilfe → Tastenkürzel**.
 

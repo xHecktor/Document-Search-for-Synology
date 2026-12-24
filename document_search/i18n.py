@@ -43,7 +43,7 @@ def date_display_format(*, with_time=False):
 
     Order and separators come from the short date format of ``QLocale()``, which is
     ``QLocale.system()`` (the Windows region) unless a test sets a default; the interface
-    language does not change them (docs/ui-regeln.md). Day and month get two digits and the
+    language does not change them (docs/ui-rules.md). Day and month get two digits and the
     year four, so empty fields and entered dates read the same way.
     """
     text = _numeric_date_format(date_region())

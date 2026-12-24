@@ -14,10 +14,12 @@ DE_MANUAL = ROOT / 'docs' / 'handbuch'
 EN_MANUAL = ROOT / 'docs' / 'manual'
 README_DE = ROOT / 'README.de.md'
 README_EN = ROOT / 'README.md'
+# German page (the published version 0.47.0 links to docs/handbuch/, so its names stay): English page.
 MANUAL_FILES = {
-    'README.md', 'einrichten.md', 'fehlerbehebung.md', 'groessengrenzen.md',
-    'mehrere-konten.md', 'pdf-pruefung.md', 'suchen.md', 'tastenkuerzel.md',
-    'trefferfilter.md', 'vorschau-und-oeffnen.md',
+    'README.md': 'README.md', 'einrichten.md': 'setup.md', 'fehlerbehebung.md': 'troubleshooting.md',
+    'groessengrenzen.md': 'size-limits.md', 'mehrere-konten.md': 'multiple-accounts.md',
+    'pdf-pruefung.md': 'pdf-check.md', 'suchen.md': 'searching.md', 'tastenkuerzel.md': 'shortcuts.md',
+    'trefferfilter.md': 'result-filters.md', 'vorschau-und-oeffnen.md': 'preview-and-opening.md',
 }
 HEADING = re.compile(r'^(#{1,6})[ \t]+(.+?)\s*$', re.MULTILINE)
 LINK = re.compile(r'\[[^\]\n]*\]\(([^)\s]+)\)')
@@ -48,26 +50,28 @@ def heading_ids(text):
 
 class ManualTests(unittest.TestCase):
     def test_manuals_have_the_same_files(self):
-        for folder in (DE_MANUAL, EN_MANUAL):
+        for folder, names in ((DE_MANUAL, MANUAL_FILES), (EN_MANUAL, MANUAL_FILES.values())):
             with self.subTest(folder=folder.name):
-                self.assertEqual({path.name for path in folder.iterdir()}, MANUAL_FILES)
+                self.assertEqual({path.name for path in folder.iterdir()}, set(names))
 
     def test_manual_page_structure_matches(self):
-        for name in sorted(MANUAL_FILES):
+        for name, english_name in sorted(MANUAL_FILES.items()):
             with self.subTest(page=name):
                 german = (DE_MANUAL / name).read_text(encoding='utf-8')
-                english = (EN_MANUAL / name).read_text(encoding='utf-8')
+                english = (EN_MANUAL / english_name).read_text(encoding='utf-8')
                 self.assertEqual(heading_levels(german), heading_levels(english))
                 self.assertEqual(table_row_counts(german), table_row_counts(english))
 
     def test_manuals_link_to_the_other_language_at_the_top(self):
-        for folder, other in ((DE_MANUAL, EN_MANUAL), (EN_MANUAL, DE_MANUAL)):
-            for name in sorted(MANUAL_FILES):
+        pages = dict(MANUAL_FILES)
+        for folder, other, names in ((DE_MANUAL, EN_MANUAL, pages),
+                                     (EN_MANUAL, DE_MANUAL, {english: german for german, english in pages.items()})):
+            for name, other_name in sorted(names.items()):
                 path = folder / name
                 with self.subTest(page=path.relative_to(ROOT)):
                     lines = path.read_text(encoding='utf-8').splitlines()
                     first_paragraph = next(line for line in lines[1:] if line.strip())
-                    switch = f'../{other.name}/{name}'
+                    switch = f'../{other.name}/{other_name}'
                     self.assertEqual(LINK.findall(first_paragraph), [switch])
                     for target in LINK.findall('\n'.join(lines)):
                         if target != switch:

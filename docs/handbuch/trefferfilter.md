@@ -1,6 +1,6 @@
 # Trefferfilter
 
-[English](../manual/trefferfilter.md)
+[English](../manual/result-filters.md)
 
 Die linke Leiste grenzt die geladenen Treffer ein. Die NAS wird dabei nicht neu
 gefragt, das geht sofort. Strg+Umschalt+F blendet die Leiste ein und aus.
