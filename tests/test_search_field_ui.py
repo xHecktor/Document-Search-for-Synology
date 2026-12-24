@@ -202,7 +202,7 @@ class SearchFieldTests(unittest.TestCase):
         runner = SimpleNamespace(window=self.window, extra={})
         with mock.patch.object(self.window, 'isActiveWindow', return_value=False), \
                 mock.patch.object(self.window, 'activateWindow'):
-            with self.assertRaisesRegex(AssertionError, 'App-Fenster nicht im Vordergrund'):
+            with self.assertRaisesRegex(AssertionError, 'The app window is not in the foreground'):
                 action(runner, step)
         self.assertFalse(runner.extra['aktiv'])
         self.assertNotIn('funktion', runner.extra)
