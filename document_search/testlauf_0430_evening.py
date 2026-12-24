@@ -48,13 +48,13 @@ def typing_step(runner):
             QTest.keyClicks(field, char)
             wait_ms(80)
             if pressed_at is not None:
-                raise AssertionError('Die Eingabe wurde nicht im nächsten Bild sichtbar.')
+                raise AssertionError('The input did not become visible in the next frame.')
             if flow._preview_task is not None:
-                raise AssertionError('Wörterbuchabfrage begann während der Eingabefolge.')
+                raise AssertionError('A dictionary lookup started during the input sequence.')
         longest = round(max(gaps, default=0), 2)
         runner.extra.update(tasten_ms=times, gui_intervall_max_ms=longest, tastabstand_ms=80)
         if max(times) > 50 or longest > 100:
-            raise AssertionError(f'Zeitgrenze für Tasteneingabe oder GUI-Takt überschritten: {times}, {longest} ms.')
+            raise AssertionError(f'Time limit for key input or GUI tick exceeded: {times}, {longest} ms.')
     finally:
         heartbeat.stop()
         heartbeat.deleteLater()
@@ -121,7 +121,7 @@ def meaning_step(runner):
         bar = window.search_bar
         links = word_links(bar)
         if len(links) != 1:
-            raise AssertionError('Mit „Ähnliche Begriffe“ braucht das Wort ein Menü in der Zeile „Suchwörter“.')
+            raise AssertionError('With “Related terms” the word needs a menu in the line “Search words”.')
         links[0].menu_requested.emit()  # the menu is created when it is opened
         menu = links[0].menu
         actions = menu.actions()
@@ -137,9 +137,9 @@ def meaning_step(runner):
         if (not synonym or len(synonym[0].split(', ')) < 2 or not any(action.data() == 'translation' for action in actions)
                 or not 1 <= len(translations) <= 2
                 or not any(action.data() == 'more_terms' for action in actions)):
-            raise AssertionError(f'Bedeutungsgruppen im Menü weichen ab: {headers}, {terms}')
+            raise AssertionError(f'The meaning groups in the menu differ: {headers}, {terms}')
         if [action.data() for action in checks if action.isChecked()]:
-            raise AssertionError('Nichts darf vorab angehakt sein.')
+            raise AssertionError('Nothing may be checked in advance.')
         menu.aboutToShow.emit()
         menu.set_state({'term:Beleg': True, f'remember:{word}': True})
         flow.blockSignals(True)
@@ -149,7 +149,7 @@ def meaning_step(runner):
             flow.blockSignals(False)
         learned = TermsStore(terms_store.path)
         if learned.choice(word, 'Beleg') is not True:
-            raise AssertionError('„Auswahl merken“ muss die Wahl speichern.')
+            raise AssertionError('“Remember choice” must save the choice.')
         runner.extra.update(bedeutungsgruppen=headers, begriffe=terms, gespeicherte_wahl=True)
     finally:
         dictionary.spelling_engines = {}
@@ -191,9 +191,9 @@ def wikdict_reimport_step():
             return response
 
         if not store.needs_reimport('en'):
-            raise AssertionError('Der alte WikDict-Tabellenaufbau wurde nicht erkannt.')
+            raise AssertionError('The old WikDict table layout was not detected.')
         store.reimport_if_needed('en', Event(), opener)
         result = store.meanings('Rechnung', 'de', 'en')
         if store.needs_reimport('en') or not result or result[0].description != 'Gastronomie: Kostenforderung':
-            raise AssertionError('WikDict wurde nicht mit Sachgebiet neu eingelesen.')
+            raise AssertionError('WikDict was not read again with subject areas.')
     return {'alt_erkannt': True, 'neu_eingelesen': True, 'sachgebiet': 'Gastronomie'}
