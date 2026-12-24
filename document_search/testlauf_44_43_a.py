@@ -263,13 +263,13 @@ def window_step(runner, step):
         if pseudo:
             runner.extra.update(result)
             if any(result[key] for key in ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")):
-                raise AssertionError("Die Pseudosprache hat Beanstandungen im Fenster.")
+                raise AssertionError("The pseudo language has complaints in the window.")
         else:
             expected = german_reference()
             runner.extra.update(texte_referenz=expected, texte_aktuell=actual,
                                 unveraendert=actual == expected)
             if actual != expected:
-                raise AssertionError("Sichtbare Texte weichen vom Referenzabzug ab.")
+                raise AssertionError("Visible texts differ from the reference snapshot.")
         return
     with i18n.using_language(QApplication.instance(), "pseudo" if pseudo else "de"):
         result = _dialog(name, runner.window, own=lambda dialog: own_window(runner, dialog))
@@ -277,13 +277,13 @@ def window_step(runner, step):
     if pseudo:
         runner.extra.update(result)
         if any(result[key] for key in ("texte_ohne_klammern", "abgeschnitten_ohne_tooltip", "ausserhalb")):
-            raise AssertionError("Die Pseudosprache hat Beanstandungen im Fenster.")
+            raise AssertionError("The pseudo language has complaints in the window.")
     else:
         actual = sorted(result["texte"].values())
         expected = dialog_reference(name)
         runner.extra.update(texte_0440=expected, texte_aktuell=actual, unveraendert=actual == expected)
         if actual != expected:
-            raise AssertionError("Sichtbare Texte weichen von 0.44.0 ab.")
+            raise AssertionError("Visible texts differ from 0.44.0.")
 
 
 def _dialog(name, parent=None, *, own=None):
@@ -348,14 +348,14 @@ def restart_step(runner, step):
                 while not result.is_file() and child.poll() in (0, None) and monotonic() < deadline:
                     wait_ms(50)
                 if not result.is_file():
-                    raise AssertionError(f"Der Sprachneustart endete vor dem Prüfbericht ({child.returncode}).")
+                    raise AssertionError(f"The language restart ended before the check report ({child.returncode}).")
                 runner.extra.update(json.loads(result.read_text(encoding="utf-8")))
             finally:
                 if child.poll() is None:
                     child.terminate()
                     child.wait(timeout=5)
         if runner.extra.get("fehler") or not runner.extra.get("wiederhergestellt"):
-            raise AssertionError(runner.extra.get("fehler") or "Der Neustart hat den Zustand nicht wiederhergestellt.")
+            raise AssertionError(runner.extra.get("fehler") or "The restart did not restore the state.")
 
 
 def snapshot(window):
@@ -379,7 +379,7 @@ def wait_for_results(window):
         if window.model.rowCount() and not window.search_flow_part.search_running():
             return
         wait_ms(25)
-    raise AssertionError("Die synthetische Suche lieferte keine fertigen Treffer.")
+    raise AssertionError("The synthetic search did not return finished results.")
 
 
 def run_restart_probe(window, preference, resumed):
@@ -420,7 +420,7 @@ def run_restart_probe(window, preference, resumed):
             dialog.ui_language.setCurrentIndex(dialog.ui_language.findData(preference))
             QTest.mouseClick(dialog.restart_language_button, Qt.MouseButton.LeftButton)
             if not window.closing:
-                raise AssertionError("Jetzt neu starten hat den Prozess nicht beendet.")
+                raise AssertionError("Restart now did not end the process.")
         except Exception as error:
             write_report(folder, "sprache-geprueft.json", {"fehler": str(error)})
             window.close()
