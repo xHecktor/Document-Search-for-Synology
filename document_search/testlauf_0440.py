@@ -150,7 +150,7 @@ def account_sessions_step():
 
     def send(transport, api):
         ready.wait(timeout=3)
-        with load.request('Seite') if api == SEARCH_API else nullcontext():
+        with load.request('Page') if api == SEARCH_API else nullcontext():
             return transport.post({'api': api})
 
     with ThreadPoolExecutor(max_workers=6) as pool:

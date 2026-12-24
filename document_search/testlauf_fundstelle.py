@@ -116,7 +116,7 @@ def fixtures(root, step):
         hits.append(SearchHit(
             filename, f'/probe/{index}/{filename}', f'/probe/{index}/{filename}', False, extension='pdf',
             size=file.stat().st_size, doc_id=identifier, snippets=tuple(snippets), variant_text=word,
-            spelling_source='inhalt' if found else '', spelling_found=found, spelling=spelling, spelling_detail=detail,
+            spelling_source='content' if found else '', spelling_found=found, spelling=spelling, spelling_detail=detail,
             match_source='content' if snippets else 'name',
         ))
     return files, hits
@@ -411,7 +411,7 @@ def real_step(runner, step):
             field.selectAll()
             type_text(field, query)
             QTest.keyClick(field, Qt.Key.Key_Return)
-            hit_matches = lambda hit: hit.name == step['datei'] and hit.spelling_source == 'inhalt'
+            hit_matches = lambda hit: hit.name == step['datei'] and hit.spelling_source == 'content'
             _wait(lambda: any(hit_matches(hit) for hit, _ in window.model.rows), 90,
                   f'{step["datei"]} is missing in “Spellings in content”. The test files from plan {step["ordner_wie_plan"]} must be in the NAS index.')
             window.preview_button.setChecked(True)

@@ -9,6 +9,7 @@ from document_search.ui.message_dialog import MessageBox, MessageDialog
 from PySide6.QtTest import QTest
 from . import external, observations
 from .errors import ConfigurationError
+from .testlauf_report import REPORT_NAMES
 from .testlauf_validation import VIEWS, ACTIONS, SORT_COLUMNS
 from .testlauf_widgets import WindowObserver, environment, menu_data, editor_data, rect_data
 
@@ -127,6 +128,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 self.report.data['bestanden']=not self.pending_failure and record['event']=='close_step' and record.get('step')=='destroy_window'
                 self.report.write(self.directory)
     def record_metric(self,kind,identity):
+        kind=REPORT_NAMES.get(kind,kind)
         with self.report.lock:
             self.metrics[kind]+=1
             if kind=='kachel_anfrage':

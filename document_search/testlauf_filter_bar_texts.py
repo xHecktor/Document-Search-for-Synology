@@ -319,8 +319,8 @@ def spelling_counts():
     from .ui.spelling_filters import AS_SEARCHED
 
     content = {CONTENT_PREFIX + SPLIT: 2, CONTENT_PREFIX + spelled_art("ä"): 1}
-    return dict(plain={AS_SEARCHED: 3}, name={"synthetik": 2, "sinthetic": 1}, inhalt=content,
-                order=dict(inhalt=list(content)))
+    return dict(plain={AS_SEARCHED: 3}, name={"synthetik": 2, "sinthetic": 1}, content=content,
+                order=dict(content=list(content)))
 
 
 def measured_filter_bar():
@@ -356,7 +356,7 @@ def foreign_texts():
     from .search import content_spellings as spellings
     from .ui.spelling_filters import art_label
 
-    texts |= {art_label(f"{written} statt {umlaut}") for umlaut in spellings.SPELLED
+    texts |= {art_label(f"{written} instead of {umlaut}") for umlaut in spellings.SPELLED
               for written in (spellings.SPELLED[umlaut], spellings.BASE_LETTER[umlaut])}
     # The snapshot writes dates and versions as placeholders; so must the fragments.
     texts = {widget_texts_normalized(text) for text in texts if text}

@@ -11,6 +11,7 @@ from dataclasses import replace
 from time import perf_counter
 
 from .testlauf_echter_weg import _picture, _wait
+from .testlauf_report_names import OUTCOMES, SECTIONS, in_report
 from .testlauf_suchwoerter import PagedSearch, finish, meant_session
 from .testlauf_wait import wait_ms
 from .testlauf_wie_getippt import PAGE_SLOT_WAIT_MS, _TimedEvents, page_slot_waits, split_1600
@@ -292,7 +293,7 @@ def search_and_settle(session, text, *, wait_spellings=True):
     started = perf_counter()
     QTest.keyClick(field, Qt.Key.Key_Return)
     if not wait_spellings:
-        _wait(lambda: len(staged.pages) > pages and related.name_spelling_state()['status'] != 'wartet', 10,
+        _wait(lambda: len(staged.pages) > pages and related.name_spelling_state()['status'] != 'waiting', 10,
               'The first page of the staged search does not arrive.')
         return None, started
     _wait(lambda: len(staged.pages) > pages and not flow.search_running(), 10, 'The staged search does not end.')
@@ -300,15 +301,16 @@ def search_and_settle(session, text, *, wait_spellings=True):
     if related.name_spelling_state()['plan']:
         _wait(lambda: related.name_spelling_state()['runs'] > before, 10, 'The variant search does not start.')
         entry = related.name_spelling_state()['log'][-1]
-        _wait(lambda: entry['ergebnis'] is not None, 10, 'The variant search does not end.')
+        _wait(lambda: entry['result'] is not None, 10, 'The variant search does not end.')
         _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'The count does not end.')
     wait_ms(80)
     return entry, started
 
 
 def headers(window):
+    """Section rows in the list, with the names of the report."""
     proxy = window.proxy
-    return [proxy.entries[row] for row in proxy.header_positions]
+    return [SECTIONS.get(proxy.entries[row], proxy.entries[row]) for row in proxy.header_positions]
 
 
 def filter_counts(window):
@@ -338,6 +340,8 @@ def set_checks(window, labels):
 
 def state_values(session, step):
     """Shared values after the search."""
+    from .ui.results_model import SPELLING_SECTION
+
     window, related = session['window'], session['related']
     proxy = window.proxy
     rows = window.model.rows
@@ -357,7 +361,7 @@ def state_values(session, step):
         tippen=step['tippen'], normal=sum(not hit.spelling for hit, _ in rows),
         schreibweisen=sum(bool(hit.spelling) for hit, _ in rows), abschnitte=heads,
         abschnitt='schreibweisen' in heads, abschnitt_erst=bool(heads) and heads[0] == 'schreibweisen',
-        abschnitt_titel=title, abschnitt_zahl=proxy.filtered_counts.get('schreibweisen', 0) if heads else 0,
+        abschnitt_titel=title, abschnitt_zahl=proxy.filtered_counts.get(SPELLING_SECTION, 0) if heads else 0,
         # Spellings are in the full scope (tooltip), no longer in the line.
         zeile=bar.word_scope_full, zeile_mit=spelling_scope in {"name", "both"},
         zeile_schreibweisen=spelling_scope,
@@ -421,18 +425,18 @@ def spellings_step(runner, step):
             entry, extra = empty_running_view(session, step)
         elif case == 'text_geaendert':
             entry, _ = search_and_settle(session, step['tippen'], wait_spellings=False)
-            _wait(lambda: related.name_spelling_state()['status'] == 'läuft', 5, 'The variant search is not running.')
+            _wait(lambda: related.name_spelling_state()['status'] == 'running', 5, 'The variant search is not running.')
             entry = related.name_spelling_state()['log'][-1]
             session['field'].setCursorPosition(len(session['field'].text()))
             QTest.keyClicks(session['field'], step['waehrenddessen_tippen'])
-            _wait(lambda: entry['ergebnis'] is not None, 10, 'The variant search does not end.')
+            _wait(lambda: entry['result'] is not None, 10, 'The variant search does not end.')
             wait_ms(80)
-            extra['verworfen'] = entry['ergebnis'] == 'text_geaendert' and not any(
+            extra['verworfen'] = entry['result'] == 'text_changed' and not any(
                 hit.spelling for hit, _ in window.model.rows)
         else:
             entry, _ = search_and_settle(session, step['tippen'])
         values = state_values(session, step)
-        values.update(extra, fall=case, ergebnis=(entry or {}).get('ergebnis'))
+        values.update(extra, fall=case, ergebnis=OUTCOMES.get((entry or {}).get('result')))
         requests = [item for service in session['services'] for item in service.spelling_requests]
         normal_ids = {page['query_id'] for page in staged.pages}
         first_page_end = min((page['ende'] for page in staged.pages if page['offset'] == 0), default=None)
@@ -450,7 +454,7 @@ def spellings_step(runner, step):
             je_konto=len({item['konto'] for item in requests}) == len(session['services']) if requests else False,
             zaehlung_mit_feld=[count['mit_feld'] for count in staged.counts])
         if case == 'doppelt':
-            values['schon_normal'] = (entry or {}).get('schon_normal')
+            values['schon_normal'] = (entry or {}).get('already_normal')
         if case == 'trefferfilter':
             set_checks(window, step['haken'])
             values['angezeigt'] = window.proxy.visible_hits
@@ -525,7 +529,7 @@ def running_view(session, step):
 
     window, related = session['window'], session['related']
     entry, _ = search_and_settle(session, step['tippen'], wait_spellings=False)
-    _wait(lambda: related.name_spelling_state()['status'] == 'läuft', 5, 'The variant search is not running.')
+    _wait(lambda: related.name_spelling_state()['status'] == 'running', 5, 'The variant search is not running.')
     panel = window.filters
     presentation = window.count_presentation()
     summary = presentation.summary()
@@ -542,7 +546,7 @@ def running_view(session, step):
     chosen = window.proxy.mapToSource(index).row() if hasattr(window.proxy, 'mapToSource') else None
     top = table.visualRect(index).top()
     entry = related.name_spelling_state()['log'][-1]
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'The variant search does not end.')
+    _wait(lambda: entry['result'] is not None, 10, 'The variant search does not end.')
     _wait(lambda: window.search_flow_part.search_progress.count_state != 'pending', 10, 'The count does not end.')
     wait_ms(80)
     current = table.currentIndex()
@@ -586,16 +590,16 @@ def empty_running_view(session, step):
         for service in services:
             service.release.set()
     state = related.name_spelling_state()
-    _wait(lambda: state['status'] == 'läuft', 5, 'The variant search is not running.')
+    _wait(lambda: state['status'] == 'running', 5, 'The variant search is not running.')
     during = dict(leer_text_vor_erster_seite=before,
                   leer_laed_vor_erster_seite=loading_before,
                   leer_sucht_waehrenddessen=empty.text.isVisible() and empty.title.isVisible()
                   and empty.text.property("emptyReason") == "spellings",
                   leer_titel_waehrenddessen=empty.title.text() if empty.title.isVisible() else '',
                   leer_text_waehrenddessen=empty.text.text() if empty.text.isVisible() else '',
-                  meinten_sie_waehrenddessen=empty.isVisible() and bool(window.meant_notice.texts()['leer']))
+                  meinten_sie_waehrenddessen=empty.isVisible() and bool(window.meant_notice.texts()['empty']))
     entry = state['log'][-1]
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'The variant search does not end.')
+    _wait(lambda: entry['result'] is not None, 10, 'The variant search does not end.')
     _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'The count does not end.')
     return entry, during
 
@@ -772,7 +776,7 @@ def real_step(runner, step):
         if spellings and related.name_spelling_state()['plan']:
             _wait(lambda: related.name_spelling_state()['runs'] > before, 30, 'The variant search does not start.')
             entry = related.name_spelling_state()['log'][-1]
-            _wait(lambda: entry['ergebnis'] is not None, 60, 'The variant search does not end.')
+            _wait(lambda: entry['result'] is not None, 60, 'The variant search does not end.')
             _wait(lambda: flow.search_progress.count_state != 'pending', 90, 'The count does not end.')
         wait_ms(100)
         presentation = window.count_presentation()
@@ -809,13 +813,13 @@ def real_step(runner, step):
     entry = found['eintrag'] or {}
     records = events.records[mark:]
     retries, retries_comparison = split_1600(events.records, mark)
-    after_ms = round((entry['ende'] - found['erste_seite_at']) * 1000) if entry.get('ende') else None
-    pages = page_slot_waits(records, entry['beginn'], entry['ende']) if entry.get('ende') else []
+    after_ms = round((entry['ended'] - found['erste_seite_at']) * 1000) if entry.get('ended') else None
+    pages = page_slot_waits(records, entry['started'], entry['ended']) if entry.get('ended') else []
     page_max = max((item['wartezeit_ms'] for item in pages), default=0)
     holders = slot_holders(events.records, slots.holds, pages, comparison['anfragen'])
     spelled = [name for name, spelling in found['zeilen'] if spelling]
     values = dict(tippen=step['tippen'], plan=found['plan'], normal=sum(not spelling for _, spelling in found['zeilen']),
-                  schreibweisen=spelled[:20], anfragen=entry.get('anfragen', []), ergebnis=entry.get('ergebnis'),
+                  schreibweisen=spelled[:20], anfragen=in_report(entry.get('requests', [])), ergebnis=OUTCOMES.get(entry.get('result')),
                   abschnitt_nach_ms=after_ms, hinweis=found['hinweis'], abschnitte=found['abschnitte'],
                   zaehlung=found['zaehlung'], fusszeile=found['fusszeile'], mindestens=found['mindestens'],
                   geladene_dateien_hauptsuche=found['geladene_dateien_hauptsuche'],

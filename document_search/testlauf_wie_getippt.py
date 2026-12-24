@@ -12,6 +12,7 @@ from functools import partial
 from time import perf_counter
 
 from .testlauf_echter_weg import _Events, _picture, _wait
+from .testlauf_report_names import OUTCOMES, in_report
 from .testlauf_suchwoerter import PAGE, PagedSearch, close_menu, finish, line, link_of, meant_session, open_menu, type_slowly
 from .testlauf_wait import wait_ms
 
@@ -162,7 +163,7 @@ def settle(session, before, pages, new=None, *, menu_status=''):
     wait_ms(100)
     log = related.typed_probe_log()
     if related.typed_probe_runs() > before:
-        _wait_for_completion(lambda: log[-1]['ergebnis'] is not None, message='The probes do not end.')
+        _wait_for_completion(lambda: log[-1]['result'] is not None, message='The probes do not end.')
         wait_ms(50)
         return log[-1]
     return None
@@ -328,14 +329,14 @@ def offer_step(runner, step):
             type_slowly(field, step['waehrenddessen_tippen'])
             _wait_for_completion(
                 lambda: len(staged.pages) > pages and related.typed_probe_runs() > before
-                and related.typed_probe_log()[-1]['ergebnis'] is not None, message='The probes do not end.')
+                and related.typed_probe_log()[-1]['result'] is not None, message='The probes do not end.')
             wait_ms(100)
             entry = related.typed_probe_log()[-1]
         else:
             entry = search_with_enter(session)
         text = field.text().strip()
         normal_ids = [page['query_id'] for page in staged.pages]
-        values.update(feld=field.text(), zeile=line(bar), ergebnis=entry['ergebnis'] if entry else None,
+        values.update(feld=field.text(), zeile=line(bar), ergebnis=OUTCOMES.get(entry['result']) if entry else None,
                       **probe_values(staged, normal_ids))
         offers = related.typed_offers()
         values['angebote'] = offers
@@ -362,7 +363,7 @@ def offer_step(runner, step):
             link = link_of(bar, 'Rechnung')
             values.update(zeile_tooltip=link.toolTip() if link is not None else '', wellig=field.marks(),
                           gepunktet=field.changed_marks(), band=visible_texts(window, sentence),
-                          meinten_sie=related.unclear_words(text), hinweis=window.meant_notice.texts())
+                          meinten_sie=related.unclear_words(text), hinweis=in_report(window.meant_notice.texts()))
             if step.get('zeile_art') and (item is None or item[1] != step['zeile_art'] or item[2] != '+1'):
                 problems.append(f'Line: “Rechnung” not {step["zeile_art"]} with “+1”: {values["zeile"]}')
             if step.get('zeile_tooltip') and values['zeile_tooltip'] != sentence:
@@ -402,7 +403,7 @@ def offer_step(runner, step):
             values.update(feld=field.text(), markierung=bool(field.marks() or field.changed_marks()),
                           eigene_woerter=sorted(flow.runtime.related.own_words),
                           neu_gesucht=staged.pages[-1]['suchtext'], angebot_danach=bool(related.typed_offers()),
-                          proben_danach=after['ergebnis'] if after else None)
+                          proben_danach=OUTCOMES.get(after['result']) if after else None)
             if field.text() != step['erwartet_feld']:
                 problems.append(f'Field {field.text()!r} instead of {step["erwartet_feld"]!r}')
             if values['markierung'] != step.get('markierung', False):
@@ -427,7 +428,7 @@ def offer_step(runner, step):
                     problems.append(f'Wavy underline after typing again: {values["erneut_wellig"]}')
         elif case in ('ohne_treffer', 'trefferfilter_vorrang'):
             entry = uncheck_also(session, 'Rechnung', 'rechung') if step.get('mitsuchen_aus') else entry
-            values.update(zweite_suche=staged.pages[-1]['suchtext'], ergebnis_zweite=entry['ergebnis'] if entry else None,
+            values.update(zweite_suche=staged.pages[-1]['suchtext'], ergebnis_zweite=OUTCOMES.get(entry['result']) if entry else None,
                           treffer=len(window.model.rows), angebote=related.typed_offers())
             if case == 'trefferfilter_vorrang':
                 window.filters.restore(replace(window.filters.current, extensions='zzz'))
@@ -435,7 +436,7 @@ def offer_step(runner, step):
                 flow.update_load_controls()
                 related.update_meant_notice()
                 wait_ms(200)
-                texts = window.meant_notice.texts()
+                texts = in_report(window.meant_notice.texts())
                 values.update(hinweis=texts, leermeldung=window.empty_notice.text(),
                               leer_grund=window.empty_notice.property("emptyReason"))
                 if texts['leer'] or texts['ueber_liste']:
@@ -448,7 +449,7 @@ def offer_step(runner, step):
             notice = window.meant_notice
             empty = window.connection_notice.empty
             button = notice.button
-            values.update(hinweis=notice.texts(), knopf=button.text() if button is not None else '',
+            values.update(hinweis=in_report(notice.texts()), knopf=button.text() if button is not None else '',
                           knopf_hervorgehoben=bool(getattr(button, 'primary', False)),
                           satz=empty.question.text() if not empty.question.isHidden() else '',
                           zeile_ohne_treffer=line(bar))
@@ -469,7 +470,7 @@ def offer_step(runner, step):
                 QTest.mouseClick(button, Qt.MouseButton.LeftButton)
                 settle(session, before, pages)
                 values.update(feld_nach_klick=field.text(), eigene_woerter=sorted(flow.runtime.related.own_words),
-                              hinweis_nach_klick=window.meant_notice.texts(), neu_gesucht=staged.pages[-1]['suchtext'])
+                              hinweis_nach_klick=in_report(window.meant_notice.texts()), neu_gesucht=staged.pages[-1]['suchtext'])
                 if field.text().strip() != 'angebot rechung' or field.changed_marks() or field.marks():
                     problems.append(f'Click in the empty area: field {field.text()!r}')
                 if 'rechung' not in flow.runtime.related.own_words:
@@ -478,7 +479,7 @@ def offer_step(runner, step):
                     problems.append(f'Follow-up offer after the click: {values["hinweis_nach_klick"]}')
         elif case == 'probe_fehler':
             values.update(meldung=window.status.text() if window.status.isVisible() else '',
-                          modal=QApplication.activeModalWidget() is not None, hinweis=window.meant_notice.texts())
+                          modal=QApplication.activeModalWidget() is not None, hinweis=in_report(window.meant_notice.texts()))
             if values['ergebnis'] != 'probe_fehler':
                 problems.append(f'Reason in the log {values["ergebnis"]!r} instead of “probe_fehler”')
             if step.get('meldung') is False and (values['modal'] or 'Probe' in values['meldung'] or values['hinweis']['leer']):
@@ -668,7 +669,7 @@ def real_step(runner, step):
         first = [(hit.account_id, hit.share_path, hit.name) for hit, _ in window.model.rows[:page['size']]]
         entry = None
         if probes:
-            _wait(lambda: related.typed_probe_runs() > before and related.typed_probe_log()[-1]['ergebnis'] is not None,
+            _wait(lambda: related.typed_probe_runs() > before and related.typed_probe_log()[-1]['result'] is not None,
                   30, 'The probes do not end.')
             entry = related.typed_probe_log()[-1]
         values = dict(erste_seite=first, query_id=page['query_id'], suchtext=page['query'].search_text,
@@ -691,21 +692,21 @@ def real_step(runner, step):
     entry = with_probes['eintrag'] or {}
     probes = [dict(art=kind, query_id=item.get(kind, {}).get('query_id'), dauer_ms=item.get(kind, {}).get('dauer_ms'),
                    liefert=item.get(kind, {}).get('liefert'), fehler=item.get(kind, {}).get('fehler'))
-              for item in entry.get('proben', []) for kind in ('getippt', 'korrektur')]
+              for item in in_report(entry.get('probes', [])) for kind in ('getippt', 'korrektur')]
     records = events.records[mark:]
     retries, comparison = split_1600(events.records, mark)
     waits = [record.get('elapsed_ms') for record in records if record.get('event') == 'nas_slot_wait']
-    offer_ms = round((entry['ende'] - entry['beginn']) * 1000) if entry.get('ende') else None
-    pages = page_slot_waits(records, entry['beginn'], entry['ende']) if entry.get('ende') else []
+    offer_ms = round((entry['ended'] - entry['started']) * 1000) if entry.get('ended') else None
+    pages = page_slot_waits(records, entry['started'], entry['ended']) if entry.get('ended') else []
     page_max = max((page['wartezeit_ms'] for page in pages), default=0)
     values = dict(wort=typed, korrektur_gestellt=fix, suchtext=with_probes['suchtext'], query_id=with_probes['query_id'],
-                  proben=probes, ergebnis=entry.get('ergebnis'), angebot=with_probes['angebot'], angebot_nach_ms=offer_ms,
+                  proben=probes, ergebnis=OUTCOMES.get(entry.get('result')), angebot=with_probes['angebot'], angebot_nach_ms=offer_ms,
                   fehler_1600=len(retries), fehler_1600_vergleich=len(comparison), platz_wartezeit_ms=waits,
                   platz_wartezeit_seiten_ms=pages, platz_wartezeit_seite_hoechstens_ms=page_max,
                   platz_wartezeit_grenze_ms=PAGE_SLOT_WAIT_MS, zeile=with_probes['zeile'],
                   anfragen=sum(record.get('event') == 'search_request' for record in records))
     if with_probes['angebot'] != step['angebot']:
-        problems.append(f'Offer {with_probes["angebot"]} instead of {step["angebot"]} ({entry.get("ergebnis")})')
+        problems.append(f'Offer {with_probes["angebot"]} instead of {step["angebot"]} ({entry.get("result")})')
     if step.get('fehler_1600') is False and retries:
         problems.append(f'Error 1600 in the run with probes: {len(retries)}')
     if page_max > PAGE_SLOT_WAIT_MS:

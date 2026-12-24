@@ -16,14 +16,19 @@ from time import perf_counter
 
 from .search import search_load
 from .testlauf_echter_weg import _picture, _wait
+from .testlauf_report_names import (OUTCOMES, REQUEST_KINDS, SEARCH_LOAD_PARTS, in_report, load_in_report,
+                                    spelling_kind_in_report, spelling_kind_of_plan)
 from .testlauf_schreibweisen import (SpellingSearch, after_actions, filter_counts, headers, planned_filter_counts,
                                      search_and_settle, set_checks, spelling_session)
 from .testlauf_suchwoerter import finish
 from .testlauf_wait import wait_ms
 from .testlauf_wie_getippt import PAGE_SLOT_WAIT_MS, _TimedEvents, page_slot_waits, split_1600
 
+# Kind of request in plans and report → short name of its fields in the report.
+LOAD_FIELDS = {REQUEST_KINDS.get(kind, kind): SEARCH_LOAD_PARTS.get(short, short)
+               for kind, short in search_load.KINDS.items()}
 SECTION_TITLE = 'Schreibweisen im Inhalt'
-CONTENT_SECTION = 'schreibweisen_inhalt'
+CONTENT_SECTION = 'schreibweisen_inhalt'  # as ``headers`` names it
 # German words of the generated dictionary (plan 0520: "überweisung" is a word, "steür" is not; "ein" and "Ladung"
 # are words, so that "ein ladung" is dropped).
 SE_WORDS = {'Überweisung': ['(n)|Zahlung'], 'Steuer': ['(n)|Abgabe'], 'ein': ['(art)|einer'],
@@ -109,7 +114,7 @@ def accept_step(runner, step):
     word = step['wort']
     finding = accept([snippet_marks(step['fundstelle'])], base_forms(word, known), content_variants(word, known))
     values = dict(wort=word, fundstelle=step['fundstelle'], angenommen=finding is not None,
-                  art=finding.art if finding else '', gefunden_als=finding.found if finding else '')
+                  art=spelling_kind_in_report(finding.art) if finding else '', gefunden_als=finding.found if finding else '')
     problems = []
     if values['angenommen'] != step['angenommen']:
         problems.append(f'accepted {values["angenommen"]} instead of {step["angenommen"]}')
@@ -156,7 +161,7 @@ def found_text(word, art):
             if plain in word:
                 return f'die {mark(word.replace(plain, joined).capitalize())} hier'
     for umlaut in 'äöü':
-        if umlaut in word and art in (f'{SPELLED[umlaut]} statt {umlaut}', f'{BASE_LETTER[umlaut]} statt {umlaut}'):
+        if umlaut in word and art in (f'{SPELLED[umlaut]} instead of {umlaut}', f'{BASE_LETTER[umlaut]} instead of {umlaut}'):
             replacement = SPELLED[umlaut] if art.startswith(SPELLED[umlaut]) else BASE_LETTER[umlaut]
             return f'Die {mark(word.replace(umlaut, replacement, 1).capitalize())}-Lieferung'
     middle = SPLIT_AT.get(word, len(word) // 2)
@@ -202,9 +207,9 @@ class ContentSearch(SpellingSearch):
             hits.append(SearchHit(name=name, share_path=path, nas_path=path, is_dir=False, extension='txt',
                                   doc_id=str(500000 + len(hits)), snippets=tuple(snippets)))
 
-        arts = [art for art, count in self.content.items() for _ in range(count)]
+        arts = [spelling_kind_of_plan(name) for name, count in self.content.items() for _ in range(count)]
         if self.total:
-            arts = ['getrennt'] * (self.accepted if self.accepted is not None else self.total)
+            arts = ['split'] * (self.accepted if self.accepted is not None else self.total)
             arts += [''] * (self.total - len(arts))
         for index, art in enumerate(arts):
             number = len(hits) + 1
@@ -216,7 +221,7 @@ class ContentSearch(SpellingSearch):
             else:
                 path = f'/erfunden/se/{word}-{index + 1}.txt'
             snippet = found_text(word, art) if art else 'Text ohne Marken'
-            add(path, [snippet], f'SE {word} {art or "abgelehnt"} {index + 1}.txt')
+            add(path, [snippet], f'SE {word} {spelling_kind_in_report(art) or "abgelehnt"} {index + 1}.txt')
         for index in range(self.missing):
             add(f'/erfunden/se/ohne-{index + 1}.txt', [], f'SE ohne Ausschnitt {index + 1}.txt')
         assert not any(START in name for name in (hit.name for hit in hits))
@@ -351,7 +356,7 @@ def search_settle(session, text, *, wait=True):
     if related.content_spelling_state()['words']:
         _wait(lambda: related.content_spelling_state()['runs'] > before, 10, 'S-e does not start.')
         content = related.content_spelling_state()['log'][-1]
-        _wait(lambda: content['ergebnis'] is not None, 20, 'S-e does not end.')
+        _wait(lambda: content['result'] is not None, 20, 'S-e does not end.')
         _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'The count does not end.')
     wait_ms(80)
     return content, started
@@ -366,6 +371,8 @@ def section_title(window, key):
 
 
 def content_values(session, step):
+    from .ui.results_model import CONTENT_SPELLING_SECTION
+
     window, related = session['window'], session['related']
     proxy = window.proxy
     rows = window.model.rows
@@ -373,7 +380,7 @@ def content_values(session, step):
     hint = window.name_spelling_hint
     empty = window.connection_notice.empty
     presentation = window.count_presentation()
-    line = section_title(window, CONTENT_SECTION)
+    line = section_title(window, CONTENT_SPELLING_SECTION)
     title, _, number = line.partition('    ')
     requests = [item for service in session['services'] for item in service.content_requests]
     bar = window.search_bar
@@ -382,9 +389,9 @@ def content_values(session, step):
     spelling_scope = related.spellings_scope(query.text, query.mode, query.exact_terms)
     return dict(
         tippen=step['tippen'], normal=sum(not hit.spelling for hit, _ in rows),
-        inhalt=sum(hit.spelling_source == 'inhalt' for hit, _ in rows), abschnitte=heads,
+        inhalt=sum(hit.spelling_source == 'content' for hit, _ in rows), abschnitte=heads,
         abschnitt=CONTENT_SECTION in heads, abschnitt_titel=title, abschnitt_zahl_text=number,
-        abschnitt_zahl=proxy.filtered_counts.get(CONTENT_SECTION, 0) if CONTENT_SECTION in heads else 0,
+        abschnitt_zahl=proxy.filtered_counts.get(CONTENT_SPELLING_SECTION, 0) if CONTENT_SECTION in heads else 0,
         zeile=bar.word_scope_full, zeile_schreibweisen=spelling_scope, trefferfilter=filter_counts(window),
         abschnitt_titel_trefferfilter=window.filters.spelling_section.title_label.text(),
         unterzeilen=window.filters.spelling_filters.group_keys(), zaehlung=presentation.native_file,
@@ -394,7 +401,7 @@ def content_values(session, step):
         leerzustand=window.connection_notice.body_stack.currentWidget() is window.connection_notice.empty_scroll,
         leer_text=empty.text.text() if empty.text.isVisible() else '', angezeigt=proxy.visible_hits,
         anfragen_inhalt=len(requests), sortierung=proxy.inner.sortColumn(),
-        ergebnis=(related.content_spelling_state()['log'] or [{}])[-1].get('ergebnis'))
+        ergebnis=OUTCOMES.get((related.content_spelling_state()['log'] or [{}])[-1].get('result')))
 
 
 def compare(values, step, keys, problems):
@@ -445,7 +452,7 @@ def content_step(runner, step):
         return finish(values, [], events, stall_ms=stall_ms)
     problems = []
     names = {'ui_stall', 'name_spellings', 'content_spellings', 'search_request', 'task_start', 'task_finish',
-             'nas_slot_wait', 'suchlast'}
+             'nas_slot_wait', 'search_load'}
     with _TimedEvents(names) as events, content_session(runner, step) as session:
         if case == 'suchlast_ereignis':
             from .search import search_load
@@ -495,13 +502,13 @@ def content_step(runner, step):
             anfragen_je_wort=max(per_word.values(), default=0),
             anfragen_a=sum(item['art'] == 'A' for item in requests),
             zeichen_je_anfrage=max((len(item['suchtext']) for item in requests), default=0),
-            in_zweiter_anfrage=next((item.get('in_b') for item in entry.get('anfragen', ())
-                                     if item.get('wort') == target_word(step['tippen'])), None),
+            in_zweiter_anfrage=next((item.get('in_b') for item in entry.get('requests', ())
+                                     if item.get('word') == target_word(step['tippen'])), None),
             indicate_mit_feld=sum(count['mit_feld'] for count in staged.counts))
         b_requests = [item for item in requests if item['art'] == 'B']
         values['zweite_anfrage'] = b_requests[0]['suchtext'] if b_requests else ''
         if case in ('doppelt',):
-            values.update(schon_normal=entry.get('schon_normal'), schon_dateiname=entry.get('schon_dateiname'))
+            values.update(schon_normal=entry.get('already_normal'), schon_dateiname=entry.get('already_by_name'))
         if case == 'trefferfilter':
             set_checks(window, step['haken'])
             values['angezeigt'] = window.proxy.visible_hits
@@ -539,7 +546,7 @@ def content_step(runner, step):
             values['annahmen'] = len(threads)
         if step.get('bild'):
             values['bild'] = _picture(runner, window, f'schreibweisen-inhalt-{case}')
-        values['ergebnis_eintrag'] = entry.get('ergebnis')
+        values['ergebnis_eintrag'] = OUTCOMES.get(entry.get('result'))
     checks(values, step, case, problems)
     return finish(values, problems, events, stall_ms=stall_ms)
 
@@ -607,7 +614,7 @@ def running_view(session, step):
 
     window, related = session['window'], session['related']
     search_settle(session, step['tippen'], wait=False)
-    _wait(lambda: related.content_spelling_state()['status'] == 'läuft', 5, 'S-e is not running.')
+    _wait(lambda: related.content_spelling_state()['status'] == 'running', 5, 'S-e is not running.')
     panel = window.filters
     section = panel.spelling_section
     during = dict(trefferfilter_wartet=(section.isVisible() and not section.body.isVisible()),
@@ -621,7 +628,7 @@ def running_view(session, step):
     chosen = window.proxy.mapToSource(index).row()
     top = table.visualRect(index).top()
     entry = related.content_spelling_state()['log'][-1]
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'S-e does not end.')
+    _wait(lambda: entry['result'] is not None, 10, 'S-e does not end.')
     wait_ms(80)
     current = table.currentIndex()
     same = current.isValid() and window.proxy.mapToSource(current).row() == chosen
@@ -638,12 +645,12 @@ def empty_running_view(session, step):
     window, related = session['window'], session['related']
     empty = window.connection_notice.empty
     search_settle(session, step['tippen'], wait=False)
-    _wait(lambda: related.content_spelling_state()['status'] == 'läuft', 5, 'S-e is not running.')
+    _wait(lambda: related.content_spelling_state()['status'] == 'running', 5, 'S-e is not running.')
     wait_ms(30)
     during = dict(leer_text_waehrenddessen=empty.text.text() if empty.text.isVisible() else '',
-                  meinten_sie_waehrenddessen=empty.isVisible() and bool(window.meant_notice.texts()['leer']))
+                  meinten_sie_waehrenddessen=empty.isVisible() and bool(window.meant_notice.texts()['empty']))
     entry = related.content_spelling_state()['log'][-1]
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'S-e does not end.')
+    _wait(lambda: entry['result'] is not None, 10, 'S-e does not end.')
     wait_ms(80)
     return entry, during
 
@@ -653,15 +660,15 @@ def changed_text(session, step):
 
     window, related = session['window'], session['related']
     search_settle(session, step['tippen'], wait=False)
-    _wait(lambda: related.content_spelling_state()['status'] == 'läuft', 5, 'S-e is not running.')
+    _wait(lambda: related.content_spelling_state()['status'] == 'running', 5, 'S-e is not running.')
     entry = related.content_spelling_state()['log'][-1]
     field = session['field']
     field.setCursorPosition(len(field.text()))
     QTest.keyClicks(field, step['waehrenddessen_tippen'])
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'S-e does not end.')
+    _wait(lambda: entry['result'] is not None, 10, 'S-e does not end.')
     wait_ms(80)
-    return entry, dict(verworfen=entry['ergebnis'] == 'text_geaendert' and not any(
-        hit.spelling_source == 'inhalt' for hit, _ in window.model.rows))
+    return entry, dict(verworfen=entry['result'] == 'text_changed' and not any(
+        hit.spelling_source == 'content' for hit, _ in window.model.rows))
 
 
 def new_search(session, step):
@@ -675,7 +682,7 @@ def new_search(session, step):
 
     related, staged, field = session['related'], session['staged'], session['field']
     search_settle(session, step['tippen'], wait=False)
-    _wait(lambda: related.content_spelling_state()['status'] == 'läuft', 5, 'S-e is not running.')
+    _wait(lambda: related.content_spelling_state()['status'] == 'running', 5, 'S-e is not running.')
     entry = related.content_spelling_state()['log'][-1]
     wait_ms(step.get('nach_ms', 200))
     pages = len(staged.pages)
@@ -695,7 +702,7 @@ def new_search(session, step):
             if item['beginn'] >= since and old_words & {base.casefold() for base in item['grundformen']}]
     sent += [item for service in session['services'] for item in service.spelling_requests
              if item['beginn'] >= since and old_variants & set(item['wert'].strip('()').split(' OR '))]
-    return entry, dict(gesendet_nach_neuer_suche=len(sent), ergebnis_alt=entry['ergebnis'])
+    return entry, dict(gesendet_nach_neuer_suche=len(sent), ergebnis_alt=OUTCOMES.get(entry['result']))
 
 
 def load_case(session, step):
@@ -763,38 +770,39 @@ def history_values(session, step):
 
 
 def load_metrics(record):
+    """Values per kind of request from an entry with report names (``load_in_report``)."""
     return {'suchlast_wartezeit_je_art_ms': {
-        kind: record.get(f'{short}_wartezeit_ms') for kind, short in search_load.KINDS.items()},
-        search_load.COUNT_START: record.get(search_load.COUNT_START)}
+        kind: record.get(f'{short}_wartezeit_ms') for kind, short in LOAD_FIELDS.items()},
+        'zaehlung_start_nach_erster_seite_ms': record.get('zaehlung_start_nach_erster_seite_ms')}
 
 
 def load_event(events, step, problems):
     """``suchlast_ereignis``: one entry per search start as soon as all requests are finished; only numbers per kind,
     no search words and paths."""
-    from .search.search_load import KINDS, QUIET_S
+    from .search.search_load import QUIET_S
 
     def records():
-        return [record for record in events.records if record.get('event') == 'suchlast'
-                and not record.get('nachtrag')]
+        return [record for record in events.records if record.get('event') == 'search_load'
+                and not record.get('addendum')]
 
     try:
-        _wait(lambda: records(), QUIET_S + 5, 'No event suchlast.')
+        _wait(lambda: records(), QUIET_S + 5, 'No event search_load.')
     except AssertionError as error:
         problems.append(str(error))
         return dict(suchlast=0)
     found = records()
-    record = found[-1]
-    arts = sorted(kind for kind, short in KINDS.items() if record.get(f'{short}_anzahl'))
+    record = load_in_report(found[-1])
+    arts = sorted(kind for kind, short in LOAD_FIELDS.items() if record.get(f'{short}_anzahl'))
     values = dict(suchlast=len(found), suchlast_arten=arts,
-                  suchlast_anzahl={kind: record.get(f'{short}_anzahl') for kind, short in KINDS.items()},
+                  suchlast_anzahl={kind: record.get(f'{short}_anzahl') for kind, short in LOAD_FIELDS.items()},
                   suchlast_gleichzeitig=record.get('gleichzeitig_hoechstens'),
                   suchlast_wartezeit_ms=record.get('wartezeit_ms'), suchlast_abgebrochen=record.get('abgebrochen'))
     values.update(load_metrics(record))
     if len(found) != 1:
-        problems.append(f'{len(found)} entries suchlast for one start of a search')
+        problems.append(f'{len(found)} entries search_load for one start of a search')
     missing = [kind for kind in step.get('arten', ()) if kind not in arts]
     if missing:
-        problems.append(f'suchlast without kinds {missing}: {arts}')
+        problems.append(f'search_load without kinds {missing}: {arts}')
     if any(values['suchlast_wartezeit_je_art_ms'][kind] is None for kind in arts):
         problems.append('The waiting time per kind of request is missing')
     if 'Zählung' in arts and values['zaehlung_start_nach_erster_seite_ms'] is None:
@@ -803,7 +811,7 @@ def load_event(events, step, problems):
         text = repr(record)
         leaked = [word for word in step['tippen'].split() if word in text]
         if leaked or '/erfunden/' in text:
-            problems.append(f'suchlast contains search words or paths: {leaked}')
+            problems.append(f'search_load contains search words or paths: {leaked}')
     return values
 
 
@@ -877,7 +885,7 @@ def real_step(runner, step):
         if spellings and related.content_spelling_state()['words']:
             _wait(lambda: related.content_spelling_state()['runs'] > before, 30, 'S-e does not start.')
             entry = related.content_spelling_state()['log'][-1]
-            _wait(lambda: entry['ergebnis'] is not None, 90, 'S-e does not end.')
+            _wait(lambda: entry['result'] is not None, 90, 'S-e does not end.')
         if spellings:
             _wait(lambda: flow.search_progress.count_state != 'pending', 90, 'The count does not end.')
         wait_ms(100)
@@ -886,7 +894,7 @@ def real_step(runner, step):
                       zeilen=[(hit.name, hit.spelling_source, hit.spelling) for hit, _ in window.model.rows],
                       hinweis=window.name_spelling_hint.text() if window.name_spelling_hint.isVisible() else '',
                       abschnitte=headers(window), fusszeile=window.count_presentation().summary(),
-                      suchlast=load.report_values() if load is not None else {})
+                      suchlast=load_in_report(load.report_values()) if load is not None else {})
         if spellings and step.get('bild'):
             values['bild'] = _picture(runner, window, 'echt-schreibweisen-inhalt')
         flow.cancel_search()
@@ -910,15 +918,15 @@ def real_step(runner, step):
     entry = found['eintrag'] or {}
     records = events.records[mark:]
     retries, _ = split_1600(events.records, mark)
-    after_ms = round((entry['ende'] - found['erste_seite_at']) * 1000) if entry.get('ende') else None
+    after_ms = round((entry['ended'] - found['erste_seite_at']) * 1000) if entry.get('ended') else None
     pages = page_slot_waits(records, found['suche_beginn'], found['suche_ende'])
     page_max = max((item['wartezeit_ms'] for item in pages), default=0)
-    content = [name for name, source, _ in found['zeilen'] if source == 'inhalt']
+    content = [name for name, source, _ in found['zeilen'] if source == 'content']
     stalls = [record.get('elapsed_ms') for record in records if record.get('event') == 'ui_stall'
               and float(record.get('elapsed_ms') or 0) > stall_ms]
     values = dict(tippen=step['tippen'], normal=sum(not spelling for _, _, spelling in found['zeilen']),
-                  inhalt=content[:20], anfragen=entry.get('anfragen', []), ergebnis=entry.get('ergebnis'),
-                  woerterbuch=entry.get('woerterbuch'), abschnitt_nach_ms=after_ms, hinweis=found['hinweis'],
+                  inhalt=content[:20], anfragen=in_report(entry.get('requests', [])), ergebnis=OUTCOMES.get(entry.get('result')),
+                  woerterbuch=entry.get('dictionary'), abschnitt_nach_ms=after_ms, hinweis=found['hinweis'],
                   abschnitte=found['abschnitte'], fusszeile=found['fusszeile'], fehler_1600=len(retries),
                   platz_wartezeit_seiten_ms=pages, platz_wartezeit_seite_hoechstens_ms=page_max,
                   ui_stall_ms=stalls, suchlast=[dict(found['suchlast'], event='suchlast')] if found['suchlast'] else [])
@@ -953,7 +961,7 @@ def real_step(runner, step):
 
 # Test plan -----------------------------------------------------------------------------------------------
 HISTORY_KINDS = ('erste Seite', 'weitere Seiten', 'Probe S-c', 'S-d', 'S-e A', 'S-e B', 'Begriffe')
-LOAD_KINDS = tuple(search_load.KINDS)
+LOAD_KINDS = tuple(LOAD_FIELDS)
 
 
 def validate_step(step, require, text):

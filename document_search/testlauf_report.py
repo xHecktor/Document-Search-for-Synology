@@ -34,6 +34,13 @@ READS = {
 READS |= PHOTO_READS
 
 
+# Names of the application and the names the report (``bericht.json``) uses for them.
+REPORT_NAMES = {
+    # Counters (``observations.count``).
+    'search_bar_measured_again': 'suchleiste_neu_gemessen',
+}
+
+
 def secret_key(key):
     return re.sub(r"[^a-z]", "", str(key).lower()) in SECRET_KEYS
 

@@ -410,7 +410,7 @@ class SearchBar(SubmittedMarks, QWidget):
                 self.search_button.setText(caption)
             return
         self._measured_geometry = geometry
-        observations.count('suchleiste_neu_gemessen')
+        observations.count('search_bar_measured_again')
         self.search_button.setText(caption)
         matching_control_sizes(controls,compact=self.compact)
         from .theme import SPACE

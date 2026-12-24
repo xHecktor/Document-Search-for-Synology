@@ -24,8 +24,8 @@ from .results_filter_proxy import FilteredResultsProxy, ResultSortKeys, SORT_ROL
 
 
 SECTION_ROLE = PATH_ROLE + 1
-SPELLING_SECTION = 'schreibweisen'
-CONTENT_SPELLING_SECTION = 'schreibweisen_inhalt'
+SPELLING_SECTION = 'spellings_in_names'
+CONTENT_SPELLING_SECTION = 'spellings_in_content'
 
 class ResultsModelTexts(QObject):
     pass
