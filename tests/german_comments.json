@@ -228,6 +228,7 @@
  "scripts/rechtschreibung_testdaten.py": 11,
  "scripts/run_test_modules.py": 6,
  "scripts/run_tests.py": 1,
+ "scripts/same_code.py": 1,
  "scripts/smoke_ui.py": 3,
  "scripts/testlauf/planpaket/README.md": 100,
  "scripts/testlauf/planpaket/abnahme-windows-0310.md": 78,
