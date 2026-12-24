@@ -86,6 +86,11 @@ def main(plan, report):
     kept = [(n, s) for n, s in enumerate(data["schritte"], 1) if "echt" not in s["aktion"].split("_")]
     left = [n for n in range(1, len(data["schritte"]) + 1) if n not in {k for k, _ in kept}]
     data["schritte"] = [s for _, s in kept]
+    try:
+        from document_search.ui import layout_store  # noqa: F401
+    except ImportError:  # the older version of the comparison
+        from document_search import snapshot_isolation
+        snapshot_isolation._layout_stores = lambda root: contextlib.nullcontext()
     ORIGINAL = t.OFFLINE_ACTIONS
     t.OFFLINE_ACTIONS = frozenset(s["aktion"] for _, s in kept)
     folder = Path(tempfile.mkdtemp()); file = folder / plan
