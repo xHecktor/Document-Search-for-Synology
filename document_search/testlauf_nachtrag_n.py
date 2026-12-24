@@ -17,7 +17,7 @@ class _FakeService:
 
     # Nur lokale Teile des echten Dienstes (Ablage, Einstellungen); alles mit
     # NAS-Zugriff (Zählung, Photos-Index, Sitzungen) fehlt bewusst.
-    LOCAL = frozenset({'storage', 'config'})
+    LOCAL = frozenset({'storage', 'config', 'resolver'})
 
     def __init__(self, original=None, *, search_error=None, drive_result=None, photos_delay=0.0, photos_hits=()):
         self.original = original

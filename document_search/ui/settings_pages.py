@@ -25,6 +25,7 @@ ATTRIBUTE_PAGES['external_ocr_recursive']='processing'
 ATTRIBUTE_PAGES.update({field: 'files' for field in FILE_LIMIT_DEFAULTS})
 ATTRIBUTE_PAGES['preview_information']='files'
 ATTRIBUTE_PAGES['dsm_browser']='connection'
+ATTRIBUTE_PAGES['nas_devices']='connection'
 ATTRIBUTE_PAGES['remember_related_choices'] = 'search'
 ATTRIBUTE_PAGES['spelling_enabled'] = 'search'
 ATTRIBUTE_PAGES['name_spellings'] = 'search'
