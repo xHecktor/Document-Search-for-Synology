@@ -2100,280 +2100,280 @@ the two place actions with synthetic coordinates.
 `nas_verwalten` checks the assistant, the removal of a NAS and
 the protection of the last NAS in its own temporary configuration.
 
-## Sprache der Oberfläche (Plan 0650, Auftrag 43 Teil A)
+## Interface language (plan 0650)
 
-Im Plankopf kann `sprache` auf `de`, `en` oder `pseudo` gesetzt werden. Vorgabe ist `de`.
-Die vorgeschaltete Zustimmung folgt der normalen App-Sprache. Ein Plan nur mit den drei
-folgenden Aktionen benötigt nach der ausdrücklich erteilten Zustimmung keine NAS-Sitzung.
+In the plan header `sprache` can be set to `de`, `en` or `pseudo`. The default is `de`.
+The consent shown beforehand follows the normal app language. A plan with only the three
+following actions needs no NAS session once consent has been given explicitly.
 
-| Aktion | Parameter | Messwerte und Abnahme |
+| Action | Parameters | Measured values and acceptance |
 | --- | --- | --- |
-| `sprachpruefung` | `fenster` ist `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr`, `filterleiste`, `suchbedingungen`, `pdfpruefung`, `netzdialoge`, `einrichtung`, `einstellungen`, `einstellungen_konten` oder `rest_b` | Öffnet das Fenster in der Pseudosprache und meldet `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` und `ausserhalb`. Alle drei Beanstandungslisten müssen leer sein. Elemente innerhalb eines Scroll-Viewports, die über die Fenstergrenze hinausragen, zählen separat unter `ausserhalb_in_bildlaufbereichen`. |
-| `textvergleich` | dieselben Werte für `fenster` | Öffnet das Fenster auf Deutsch. Für die Dialoge gilt `texte_0440` als Referenz einschließlich Fenstertitel. Die Versionsnummer im Über-Dialog folgt der getesteten Version. Für Vorschau und Hauptfenster vergleicht der Testlauf die Zustände mit `texte_referenz` aus `tests/fixtures/texte_de/`. `unveraendert` muss wahr sein. Das Hauptfenster nutzt einen Demo-Dienst mit erfundenen Treffern und temporären Einstellungen. Für `ocr` gilt `tests/fixtures/texte_de/ocr.json`, für `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, für `suchbedingungen` `tests/fixtures/texte_de/suchbedingungen.json`, für `pdfpruefung` `tests/fixtures/texte_de/pdfpruefung.json`, für `netzdialoge` `tests/fixtures/texte_de/netzdialoge.json`, für `einrichtung` `tests/fixtures/texte_de/einrichtung.json`, für `einstellungen` `tests/fixtures/texte_de/einstellungen.json`, für `einstellungen_konten` `tests/fixtures/texte_de/einstellungen_konten.json`, für `rest_b` `tests/fixtures/texte_de/rest_b.json`. |
-| `sprachneustart` | optional `sprache` mit `en` (Vorgabe), `de` oder `auto` | Startet einen separaten Demo-Prozess mit temporären Einstellungen und deaktiviertem Suchverlauf. Klickt auf „Jetzt neu starten“ und prüft nach dem Prozesswechsel `vorher` und `nachher` mit Fenstergeometrie, eingegebenem Text, ausgeführter Abfrage und Trefferanzahl. Meldet `sprache`, `geladen` und `wiederhergestellt`. |
+| `sprachpruefung` | `fenster` is `testlauf_zustimmung`, `ueber`, `vorschau`, `hauptfenster`, `ocr`, `filterleiste`, `suchbedingungen`, `pdfpruefung`, `netzdialoge`, `einrichtung`, `einstellungen`, `einstellungen_konten` or `rest_b` | Opens the window in the pseudo language and reports `texte`, `texte_ohne_klammern`, `abgeschnitten_ohne_tooltip` and `ausserhalb`. All three lists of objections must be empty. Elements inside a scroll viewport that extend beyond the window edge are counted separately under `ausserhalb_in_bildlaufbereichen`. |
+| `textvergleich` | the same values for `fenster` | Opens the window in German. For the dialogs `texte_0440` is the reference, including window titles. The version number in the About dialog follows the tested version. For the preview and the main window the test run compares the states with `texte_referenz` from `tests/fixtures/texte_de/`. `unveraendert` must be true. The main window uses a demo service with invented results and temporary settings. For `ocr` the reference is `tests/fixtures/texte_de/ocr.json`, for `filterleiste` `tests/fixtures/texte_de/filterleiste.json`, for `suchbedingungen` `tests/fixtures/texte_de/suchbedingungen.json`, for `pdfpruefung` `tests/fixtures/texte_de/pdfpruefung.json`, for `netzdialoge` `tests/fixtures/texte_de/netzdialoge.json`, for `einrichtung` `tests/fixtures/texte_de/einrichtung.json`, for `einstellungen` `tests/fixtures/texte_de/einstellungen.json`, for `einstellungen_konten` `tests/fixtures/texte_de/einstellungen_konten.json`, for `rest_b` `tests/fixtures/texte_de/rest_b.json`. |
+| `sprachneustart` | optional `sprache` with `en` (default), `de` or `auto` | Starts a separate demo process with temporary settings and search history switched off. Clicks “Restart now” and, after the process change, checks `vorher` and `nachher` with window geometry, entered text, executed query and number of results. Reports `sprache`, `geladen` and `wiederhergestellt`. |
 
-Alle Textabzüge (`textvergleich` und `sprachpruefung` für jedes Fenster) laufen im
-gemeinsamen Rahmen `isolated()` aus `document_search/snapshot_isolation.py`: Profil- und
-Programmordner sowie `PATH` zeigen auf einen leeren temporären Ordner, Programmordner und die
-erfundenen Windows-Programmpfade der Abzüge sind nicht lesbar, die Ablage für Spaltenbreiten und
-Trennergrößen und die Ablage früherer Versionen (unter Windows die Registrierung) sind leere Dateien,
-Netz und Registrierung sind gesperrt, Diagnoseereignisse gehen in ein temporäres Protokoll. Zahlen
-stehen im Format der Referenzen („C“), nicht im Format der Region des Rechners. Neue Aufträge der
-Abzugsfenster werden dem Testlauf nicht gemeldet, ihre (erfundenen) Fehler erscheinen also nicht unter
-`ausnahmen` oder `oberflaechenfehler`; die Suchen eines Abzugs haben einen eigenen Lastbericht
-(`suchlast`), der nirgends geschrieben wird. Ein Rechner mit gespeicherten Einstellungen, installierten
-Programmen und Wörterbüchern liefert so dieselben Texte wie ein leerer CI-Rechner; danach ist alles wie
-vorher. `sprachpruefung` misst erst, wenn sich die Geometrie des Fensters nicht mehr ändert, und nennt
-in `text_geometrie` den Messzweig (`branch`) und die benötigte Größe (`needed_width`, `needed_height`).
-`tests/test_snapshot_isolation.py` (mit `_2` und `_3`) prüft jeden Abzug mit leerem und mit einem erfundenen
-vollen Profil neben einem benutzten Hauptfenster, den Fall mit vollem Profil wie im Testlauf in einer
-laufenden Ereignisschleife; `tests/test_snapshot_desktop.py` misst Filterleiste, Suchbedingungen und
-Hauptfenster unter Windows mit dem echten Plattform-Plugin.
+All text snapshots (`textvergleich` and `sprachpruefung` for every window) run in the
+shared frame `isolated()` from `document_search/snapshot_isolation.py`: profile and
+program folders and `PATH` point to an empty temporary folder, program folders and the
+invented Windows program paths of the snapshots are not readable, the store for column widths and
+splitter sizes and the store of earlier versions (under Windows the registry) are empty files,
+network and registry are blocked, diagnostic events go to a temporary log. Numbers
+use the format of the references (“C”), not the regional format of the computer. New jobs of the
+snapshot windows are not reported to the test run, so their (invented) errors do not appear under
+`ausnahmen` or `oberflaechenfehler`; the searches of a snapshot have their own load report
+(`suchlast`), which is not written anywhere. A computer with saved settings, installed
+programs and dictionaries thus delivers the same texts as an empty CI computer; afterwards everything is as
+before. `sprachpruefung` measures only once the geometry of the window no longer changes, and gives
+the measuring branch (`branch`) and the required size (`needed_width`, `needed_height`) in `text_geometrie`.
+`tests/test_snapshot_isolation.py` (with `_2` and `_3`) checks every snapshot with an empty and with an invented
+full profile next to a used main window, the case with the full profile in a
+running event loop as in the test run; `tests/test_snapshot_desktop.py` measures the filter bar, search conditions and
+main window under Windows with the real platform plugin.
 
-Für `ocr` baut der Testlauf offscreen mit erfundenen Daten die OCR-Rückfrage
-vor dem Start (mit und ohne geschützte, unlesbare und abweichende Dateien,
-Formulare, Anhänge, Passwort), „OCR-Sprachmodelle verwalten“ (installiert,
-fehlend, Download läuft, Fehler, leere Auswahl, Pakete), die Ablage, die
-Sprachauswahl und „Nicht abgeschlossene OCR“ auf. Er erfasst die Meldungen aus
-`document_search/ocr` für Fortschritt, Fehler, Zeitlimit, fehlende Programme,
-Programmprüfung sowie Sprach- und Modellzustände. Pfade, Sprachcodes,
-Programmnamen und Zahlen der erfundenen Daten bleiben ohne Pseudoklammern.
+For `ocr` the test run builds the following offscreen with invented data: the OCR confirmation
+before the start (with and without protected, unreadable and differing files,
+forms, attachments, password), “Manage OCR language models” (installed,
+missing, download running, error, empty selection, packages), the filing, the
+language selection and “Unfinished OCR”. It captures the messages from
+`document_search/ocr` for progress, errors, time limit, missing programs,
+program check, and language and model states. Paths, language codes,
+program names and numbers of the invented data stay without pseudo brackets.
 
-Für `filterleiste` startet der Testlauf das Hauptfenster offscreen auf dem
-Demo-Dienst mit erfundenen Treffern (Dateitypen, NAS-Ordner, Trefferquellen,
-Besitzer, Papierkorb) und temporären Einstellungen. Erfasst werden die
-Seitenleiste „Trefferfilter“ vor der ersten Suche, ohne Treffer, mit Treffern,
-mit zugeklappten und aufgeklappten Abschnitten, mit Suchfeld in einer Facette,
-mit mehreren Konten, mit Auswahl in mehreren Facetten, mit Filtern ohne Treffer
-und nach „Zurücksetzen“; die Chips der aktiven Trefferfilter über der Liste; die
-Suchfilter-Chips einzeln, markiert, mit Warnung, ungeprüft, mit Überlauf und
-aufgeklappt; die Filterauswahl mit Synonym und ohne Fund sowie die Kontextmenüs
-einer Facette, eines Chips und einer ODER-Gruppe. Kontextmenüs werden ohne
-`exec()` aufgebaut; der Abzug öffnet kein modales Fenster. Die Texte der
-Suchbedingungen in den Chips und ihre Hinweise, die Feldnamen der
-Filterauswahl, der Abschnitt „Photos“ und der Tooltip zum Aufklappen eines
-NAS-Ordners gehören zu späteren Teilen und bleiben in der Pseudosprache
-ausgenommen. Erfundene Werte wie Endungen, Ordner, Besitzer und Zahlen bleiben
-ohne Pseudoklammern. Vor jeder Aufnahme wartet der Abzug, bis keine
-Filteränderung, keine getippte Endung und keine Facettenzählung mehr aussteht.
+For `filterleiste` the test run starts the main window offscreen on the
+demo service with invented results (file types, NAS folders, result sources,
+owners, recycle bin) and temporary settings. Captured are the
+sidebar “Result filters” before the first search, without results, with results,
+with collapsed and expanded sections, with a search field in a facet,
+with several accounts, with a selection in several facets, with filters without results
+and after “Reset”; the chips of the active result filters above the list; the
+search filter chips single, highlighted, with a warning, unchecked, with overflow and
+expanded; the filter picker with a synonym and without a match, and the context menus
+of a facet, a chip and an OR group. Context menus are built without
+`exec()`; the snapshot opens no modal window. The texts of the
+search conditions in the chips and their hints, the field names of the
+filter picker, the section “Photos” and the tooltip for expanding a
+NAS folder are covered elsewhere and stay excluded in the pseudo
+language. Invented values such as extensions, folders, owners and numbers stay
+without pseudo brackets. Before each capture the snapshot waits until no
+filter change, typed extension or facet count is pending.
 
-Für `suchbedingungen` baut der Testlauf offscreen mit erfundenen Werten und
-ohne NAS „Alle Suchfilter“ auf: leer, mit Bedingungen jeder Feldart
-(Datum, Zeitraum, „in den letzten N Tagen“, Größe, Synology-Kategorie,
-Endungen, Besitzer, Text, Zahl, Dauer, Blende, ODER-Gruppe, ausgeschlossene
-ODER-Gruppe, Treffertyp, Kennzeichnungen), mit den Vergleichsmenüs jeder
-Feldart einschließlich gespeicherter und technischer Vergleiche, mit
-markierten Bedingungen, nach „ODER-Gruppe bilden“ und „Rückgängig“, mit
-aufgeklappter Suchlogik, in der Ansicht „Synology-Code“, mit ungültiger
-Eingabe samt Meldung, mit widersprüchlichen Bedingungen, mit unvollständiger
-Eingabe und an der Grenze von 64 Bedingungen. Dazu kommen der Dialog
-„Suchfilter“ für einzelne Feldarten, „Ähnliche Begriffe verwalten“ mit und
-ohne Vorschläge und ohne Fund, die Auswahl ähnlicher Begriffe der
-Seitenleiste (mit Bedeutungen, Übersetzung, Reserve, Ausschluss, unbekanntem
-Wort, ungültiger Eingabe, Wörterbuchfrage und ausgeschaltet), „Meine Suchen“
-leer und gefüllt mit Verlauf, die Rückfragen beim Löschen, Merken und Leeren,
-„Suche speichern“ mit vergebenem und leerem Namen und die Suchhilfe.
-Meldungen werden aufgezeichnet statt gezeigt; die übrigen Fenster meldet der
-Abzug beim Testlauf-Schritt an. Der Abzug schreibt keine Diagnose-Ereignisse
-`failure`. Erfundene Werte wie Namen, Endungen und Zahlen bleiben ohne
-Pseudoklammern.
+For `suchbedingungen` the test run builds “All search filters” offscreen with invented values and
+without the NAS: empty, with conditions of every field kind
+(date, period, “in the last N days”, size, Synology category,
+extensions, owner, text, number, duration, aperture, OR group, excluded
+OR group, result type, flags), with the comparison menus of every
+field kind including saved and technical comparisons, with
+highlighted conditions, after “Form OR group” and “Undo”, with
+expanded search logic, in the view “Synology code”, with invalid
+input and its message, with contradictory conditions, with incomplete
+input and at the limit of 64 conditions. Added to this are the dialog
+“Search filter” for single field kinds, “Manage similar terms” with and
+without suggestions and without a match, the selection of similar terms in the
+sidebar (with meanings, translation, reserve, exclusion, unknown
+word, invalid input, dictionary question and switched off), “My searches”
+empty and filled with history, the confirmations for deleting, remembering and clearing,
+“Save search” with a taken and an empty name, and the search help.
+Messages are recorded instead of shown; the snapshot registers the other windows
+with the test run step. The snapshot writes no `failure` diagnostic
+events. Invented values such as names, extensions and numbers stay without
+pseudo brackets.
 
-Für `pdfpruefung` öffnet der Testlauf „PDF-Prüfung und OCR“ offscreen mit
-temporären Einstellungen, temporärem Prüfcache und kleinen erzeugten PDFs. Er
-erfasst den leeren Dialog, die Ordnerauswahl, eine laufende Prüfung mit
-Fortschritt, den Abbruch, die Ergebnisse mit allen Ergebnisarten, Hinweisen und
-Schutzarten, die Filter und ihre Menüs, „Keine Treffer“, die Kontextmenüs der
-Ergebnisliste, die Rückfrage „Gründlich prüfen“, die Vorschau einer Seite mit
-Seitenliste, Schritt 3 mit OCR in der App und mit externem Programm (anderes
-Programm und ABBYY-Aufgabe), Übergabe und Ablage mit Erfolg und mit Fehler, die
-Rückgabeliste in allen Zuständen und die OCR-Ergebnisse eines Laufs. Die
-Arbeitsthreads (Prüfung, Auswahlprüfung, OCR, Wiederherstellung, Austausch,
-Probeerkennung) laufen ohne eigenen Thread mit ersetzten Abhängigkeiten; ihre
-Meldungen, die Gründe der PDF-Analyse, Schutz- und Hinweisbezeichnungen sowie
-Titel und Dateifilter der Dateidialoge stehen unter `messages_*`. Synthetische
-Fehler erreichen das Diagnoseprotokoll nicht. Modale Fenster des Abzugs gehören
-zum Testlauf-Schritt. Pfade, Dateinamen, Programmnamen, Datum, Uhrzeit,
-Dateigrößen und Zahlen der erfundenen Daten bleiben ohne Pseudoklammern.
+For `pdfpruefung` the test run opens “PDF check and OCR” offscreen with
+temporary settings, a temporary check cache and small generated PDFs. It
+captures the empty dialog, the folder selection, a running check with
+progress, canceling, the results with all result kinds, hints and
+protection kinds, the filters and their menus, “No results”, the context menus of the
+result list, the confirmation “Check thoroughly”, the preview of a page with
+the page list, step 3 with OCR in the app and with an external program (other
+program and ABBYY task), handoff and filing with success and with an error, the
+return list in all states and the OCR results of a run. The
+worker threads (check, selection check, OCR, recovery, replacement,
+trial recognition) run without their own thread and with replaced dependencies; their
+messages, the reasons of the PDF analysis, protection and hint labels, and
+titles and file filters of the file dialogs are under `messages_*`. Synthetic
+errors do not reach the diagnostic log. Modal windows of the snapshot belong
+to the test run step. Paths, filenames, program names, date, time,
+file sizes and numbers of the invented data stay without pseudo brackets.
 
-Für `netzdialoge` öffnet der Testlauf „Netzwerkfreigaben“, „Speicherort
-hinzufügen/bearbeiten“, „NAS-Ordner auswählen“ (auch als „Netzwerkfreigaben
-einrichten“) und „NAS prüfen“ offscreen mit erfundenen Konten, Freigaben,
-Windows-Verbindungen und Adressen aus den Dokumentationsnetzen. Er erfasst die
-Netzwerkfreigaben beim Lesen, leer, gefunden mit und ohne Laufwerk, mit allen
-Zugriffsrechten, gemerkt und nach gescheitertem Verbinden (nicht erreichbar,
-Anmeldung nötig, anderer Fehler), mit Fehlern (NAS nicht gefunden, geöffnete
-Dateien, ungültige Adresse, belegter Servername, fehlendes Kennwort), mit
-öffentlicher Adresse, Adressfrage, Anmeldung eines anderen Kontos und nach
-Verbinden und Entfernen; die Zuordnung mit Vorschlag aus Synology Drive,
-gültigem, unerreichbarem und unvollständigem Pfad, Konflikt mit einem
-vorhandenen Ziel, Netzwerkfreigabe ohne und mit Verbindung, Verbinden mit
-Hinweis und Fehler, gebundenem Drive Client und ohne Prüfung; den NAS-Ordnerbaum
-beim Laden, mit Unterordnern, leeren Ordnern, Grenze und Ladefehler sowie die
-Einrichtung von Netzwerkfreigaben mit vorhandenen Zuordnungen; „NAS prüfen“ mit
-allen Ampelwerten, Hinweisen zum Prüfstand und den Fehlern des Prüflaufs; dazu
-die Ordnerauswahl der Filterleiste. Aufgaben laufen über einen erfundenen
-Controller im GUI-Thread; Rückfragen, Menüs, Feld- und Dateidialoge werden
-aufgezeichnet statt gezeigt, Meldungsfenster unter `*_prompt_*`, Titel und
-Warnungen der Dateidialoge unter `messages_mapping`. Fenstergrößen und
-Teilerpositionen liegen in temporären Einstellungen. Es wird weder die NAS noch
-ein Windows-Pfad gelesen; synthetische Fehler erreichen das Diagnoseprotokoll
-nicht. Modale Fenster des Abzugs gehören zum Testlauf-Schritt. Pfade,
-Rechnernamen, Adressen, Laufwerksbuchstaben und Kontonamen der erfundenen Daten
-bleiben ohne Pseudoklammern.
+For `netzdialoge` the test run opens “Network shares”, “Add storage
+location” (also for editing), “Choose NAS folder” (also as “Set up network
+shares”) and “Check NAS” offscreen with invented accounts, shares,
+Windows connections and addresses from the documentation networks. It captures the
+network shares while reading, empty, found with and without a drive, with all
+access rights, remembered and after a failed connection (not reachable,
+sign-in needed, other error), with errors (NAS not found, open
+files, invalid address, server name in use, missing password), with a
+public address, address question, sign-in of another account and after
+connecting and removing; the mapping with a suggestion from Synology Drive, a
+valid, unreachable and incomplete path, conflict with an
+existing target, network share without and with a connection, connecting with
+a hint and an error, linked Drive Client and without a check; the NAS folder tree
+while loading, with subfolders, empty folders, limit and loading error, and the
+setup of network shares with existing mappings; “Check NAS” with
+all traffic light values, hints on the check state and the errors of the check run; plus
+the folder selection of the filter bar. Tasks run through an invented
+controller in the GUI thread; confirmations, menus, field and file dialogs are
+recorded instead of shown, message windows under `*_prompt_*`, titles and
+warnings of the file dialogs under `messages_mapping`. Window sizes and
+splitter positions are in temporary settings. Neither the NAS nor
+a Windows path is read; synthetic errors do not reach the diagnostic
+log. Modal windows of the snapshot belong to the test run step. Paths,
+computer names, addresses, drive letters and account names of the invented data
+stay without pseudo brackets.
 
-Für `einrichtung` baut der Testlauf offscreen mit einem Demo-Hauptfenster,
-temporären Einstellungen und erfundenen Werten die Einrichtungshilfe auf: jede
-Seite, die Verbindung während der Prüfung, erreichbar, gescheitert und ohne
-Adresse, die Anmeldung während der Prüfung, gescheitert, mit
-Zwei-Faktor-Rückfrage samt falschem Code und angemeldet, die Zugangswege der
-Konten mit Fehler, die Programme mit verfügbarem Update und die Zusammenfassung
-fertig und mit laufender Programmeinrichtung. Dazu kommen die Übersicht der
-Einrichtung (Stand, geprüft, Prüfung gescheitert, jeder Schritt), der
-Anmeldedialog, Fußzeile und Rückfragen des Einstellungsfensters (ungespeichert,
-ungültig, Frage mit drei Knöpfen vor einer Programmaktion), die Programmseite
-mit Updates und Links, die Programmpfade, die Programmtabelle und die
-Programmverwaltung mit installierten, fehlenden, veralteten, fehlerhaften und
-laufenden Programmen, das Update-Banner beim Start, der Zwischenspeicher leer,
-gefüllt, mit Auswahl, mit nicht gelöschten Dateien und der Rückfrage beim Leeren
-sowie die ABBYY-Verarbeitungsaufgaben ohne und mit Aufgaben. Unter
-`tool_messages` stehen Zustände und Meldungen der Programmprüfung, Installation,
-Aktualisierung und Deinstallation, die Rückfragen vor Installation und
-Deinstallation und die Zusammenfassung der Programmeinrichtung. Die
-Programmzustände kommen aus den echten Prüfungen mit erfundenen Antworten für
-Befehle, Registry und Release-Quellen; Ergebnisse der Arbeitsthreads gehen ohne
-Thread an die Steuerung. Kein Programm, kein Netz und keine NAS werden erreicht,
-synthetische Fehler erreichen das Diagnoseprotokoll nicht. Modale Fenster werden
-aufgezeichnet statt gezeigt, die übrigen gehören zum Testlauf-Schritt.
-Seiten anderer Teile (Speicherorte, Anmeldefelder) werden in den Folgezuständen
-nicht erneut erfasst. Pfade, Programm- und Produktnamen, Versionen, Datum,
-Uhrzeit und Zahlen der erfundenen Daten bleiben ohne Pseudoklammern.
+For `einrichtung` the test run builds the setup assistant offscreen with a demo main window,
+temporary settings and invented values: every
+page, the connection during the check, reachable, failed and without an
+address, the sign-in during the check, failed, with the
+two-factor prompt including a wrong code, and signed in, the access ways of the
+accounts with an error, the programs with an available update, and the summary
+finished and with program setup running. Added to this are the setup
+overview (state, checked, check failed, every step), the
+sign-in dialog, footer and confirmations of the settings window (unsaved,
+invalid, question with three buttons before a program action), the programs page
+with updates and links, the program paths, the program table and the
+program management with installed, missing, outdated, faulty and
+running programs, the update banner at start, the cache empty,
+filled, with a selection, with files not deleted and the confirmation for clearing,
+and the ABBYY processing tasks without and with tasks. Under
+`tool_messages` are states and messages of the program check, installation,
+update and uninstallation, the confirmations before installation and
+uninstallation, and the summary of the program setup. The
+program states come from the real checks with invented answers for
+commands, registry and release sources; results of the worker threads go to the
+controller without a thread. No program, no network and no NAS is reached;
+synthetic errors do not reach the diagnostic log. Modal windows are
+recorded instead of shown, the others belong to the test run step.
+Pages covered by other windows (storage locations, sign-in fields) are not captured
+again in the follow-up states. Paths, program and product names, versions, date,
+time and numbers of the invented data stay without pseudo brackets.
 
-Für `einstellungen` baut der Testlauf offscreen mit einem Demo-Hauptfenster,
-temporären Einstellungen und erfundenen Werten das Einstellungsfenster auf: die
-Navigation als Seitenliste und als kompakte Auswahl mit allen Einträgen, die
-Seiten Allgemein, Verbindung, Suche, Photos, Dateien und Downloads,
-Dokumentenverarbeitung, Programme und Updates sowie Diagnose und Entwicklung mit
-Vorgabewerten und geänderten Werten. Dazu kommen die Sitzung verbunden, mit
-abgeschaltetem Offenhalten und ohne DSM, die Wörterbücher nicht geladen, bereit,
-aus LibreOffice, veraltet, ladend, in Prüfung und mit Fehler (Suchseite und
-Wörterbuchzeilen der Programmtabelle), jede OCR-Engine und jede Voreinstellung
-für OCR-Aufträge, ein PC mit einem Kern und gemessener Dauer, der Bestand der
-PDF-Prüfungen gefüllt und nicht prüfbar mit der Rückfrage beim Leeren, die
-Programmpfade mit offenem, geprüftem und gescheitertem Entwurf, die Diagnose mit
-leerer und gefüllter Fehlerliste samt geteiltem Bericht und ein ungültiger Wert
-mit Meldung. Titel und Dateifilter der Dateidialoge stehen unter `filedialogs`,
-Meldungsfenster unter `dialog`. Hintergrundaufträge laufen ohne Thread mit
-erfundenen Antworten, Zeitgeber sind angehalten, Prozessor, Arbeitsspeicher,
-Browser und Uhrzeit fest. Zahlen stehen im C-Gebietsschema, Pfade ungekürzt mit
-`/`, die Hunspell-Zeile der Wörterbücher (mitgeliefert unter Windows, System unter
-Linux) fehlt im Abzug; so gilt die Referenz auf jedem System. Die Seiten Konten und Speicherorte sowie NAS-Liste und
-Anmeldung der Verbindungsseite gehören zu einem anderen Teil (D2a) und erscheinen
-nur als Navigationseintrag. Kein Programm, kein Netz und keine NAS werden
-erreicht, synthetische Fehler erreichen das Diagnoseprotokoll nicht. Modale
-Fenster werden aufgezeichnet statt gezeigt, die übrigen gehören zum
-Testlauf-Schritt. Pfade, Programm-, Produkt- und Sprachnamen, Versionen, Datum,
-Uhrzeit und Zahlen der erfundenen Daten bleiben ohne Pseudoklammern.
+For `einstellungen` the test run builds the settings window offscreen with a demo main window,
+temporary settings and invented values: the
+navigation as a page list and as a compact selection with all entries, the
+pages General, Connection, Search, Photos, Files and downloads,
+Document processing, Programs and updates, and Diagnosis and development with
+default values and changed values. Added to this are the session connected, with
+keeping it open switched off and without DSM, the dictionaries not loaded, ready,
+from LibreOffice, outdated, loading, being checked and with an error (search page and
+dictionary rows of the program table), every OCR engine and every preset
+for OCR jobs, a PC with one core and a measured duration, the stock of
+PDF checks filled and not checkable with the confirmation for clearing, the
+program paths with an open, a checked and a failed draft, the diagnosis with an
+empty and a filled error list including the shared report, and an invalid value
+with a message. Titles and file filters of the file dialogs are under `filedialogs`,
+message windows under `dialog`. Background jobs run without a thread with
+invented answers, timers are stopped, and processor, memory,
+browser and time are fixed. Numbers use the C locale, paths are unshortened with
+`/`, and the Hunspell row of the dictionaries (bundled under Windows, system under
+Linux) is missing in the snapshot; this way the reference is valid on every system. The pages Accounts and Storage locations as well as the NAS list and
+sign-in of the connection page belong to `einstellungen_konten` and appear
+only as a navigation entry. No program, no network and no NAS is
+reached; synthetic errors do not reach the diagnostic log. Modal
+windows are recorded instead of shown, the others belong to the
+test run step. Paths, program, product and language names, versions, date,
+time and numbers of the invented data stay without pseudo brackets.
 
-Für `einstellungen_konten` baut der Testlauf offscreen mit einem
-Demo-Hauptfenster, temporären Einstellungen und erfundenen Konten die Seiten
-„Konten“, „Verbindung“ und „Speicherorte“ des Einstellungsfensters auf: die
-Kontenliste leer und mit drei Konten (abgelaufene Sitzung, deaktiviertes Konto,
-Kennwort gespeichert, nicht gespeichert und nicht lesbar, Hinweise bei
-ungespeicherten Einstellungen, gescheiterter Aktion und doppeltem Konto), den
-Assistenten „NAS-Konto hinzufügen“ je Schritt mit gültigen und fehlenden
-Angaben, erkannten und nicht erkannten Webadressen, gescheiterter Anmeldung und
-Zwei-Faktor-Feld, die NAS-Seite (erreichbar, in Prüfung, nicht erreichbar, ohne
-Kontoverwaltung, nur eine NAS), die gespeicherten und verwaisten Anmeldungen
-samt Rückfragen und der Bereinigung alter Laboranmeldungen, die Speicherorte
-mit lokalen und Netz-Zuordnungen, jedem Prüfergebnis, den Schritten beim Lesen
-der NAS-Ordner, Fehlern, Windows-Anmeldungen mit ihren Knöpfen und Rückfragen,
-die Kontozeile mit Menü und die Legende der Speichersymbole. Hintergrundaufgaben
-werden mit erfundenen Antworten im GUI-Thread beantwortet; weder NAS noch Netz,
-Windows-Anmeldeinformationsspeicher oder Windows-Verbindungen werden erreicht,
-synthetische Fehler erreichen das Diagnoseprotokoll nicht. Modale Fenster werden
-aufgezeichnet statt gezeigt, die übrigen gehören zum Testlauf-Schritt. Der
-Abschnitt „Gilt für alle NAS und Konten“ der Verbindungsseite gehört zu Teil D2b
-und wird nicht erfasst; dessen Texte in den erfassten Abschnitten zählen nicht als
-fehlende Übersetzung. Adressen, Konto- und Ordnernamen, Pfade, Datum und Uhrzeit
-der erfundenen Daten bleiben ohne Pseudoklammern.
+For `einstellungen_konten` the test run builds the pages
+“Accounts”, “Connection” and “Storage locations” of the settings window offscreen with a
+demo main window, temporary settings and invented accounts: the
+account list empty and with three accounts (expired session, deactivated account,
+password saved, not saved and not readable, hints for
+unsaved settings, a failed action and a duplicate account), the
+assistant “Add NAS account” per step with valid and missing
+entries, recognized and unrecognized web addresses, a failed sign-in and
+the two-factor field, the NAS page (reachable, being checked, not reachable, without
+account management, only one NAS), the saved and orphaned sign-ins
+including confirmations and the cleanup of old lab sign-ins, the storage locations
+with local and network mappings, every check result, the steps while reading
+the NAS folders, errors, Windows sign-ins with their buttons and confirmations,
+the account line with its menu and the legend of the storage icons. Background tasks
+are answered with invented answers in the GUI thread; neither the NAS nor the network,
+the Windows Credential Manager or Windows connections are reached;
+synthetic errors do not reach the diagnostic log. Modal windows are
+recorded instead of shown, the others belong to the test run step. The
+section “Applies to all NAS and accounts” of the connection page belongs to `einstellungen`
+and is not captured; its texts in the captured sections do not count as a
+missing translation. Addresses, account and folder names, paths, date and time
+of the invented data stay without pseudo brackets.
 
-Für `rest_b` baut der Testlauf offscreen die übrigen Fenster aus Teil B von
-Auftrag 43 mit erfundenen Werten auf: die Dateiaktionen (nicht lesbarer Treffer,
-Prüfung des Zugriffswegs, doppelter Auftrag, zu viele Aufträge, Rückfragen zum
-Laden über das Netz, über die Netzwerkfreigabe und bei vollem Zwischenspeicher mit
-File Station, Abbruch und Öffnen, Kopie aus dem Zwischenspeicher, Vorschau- und
-Download-Grenze, fehlender Zugriffsweg, Ordner lokal oder in File Station, Download
-mit „Im Ordner zeigen“), die Fotokarte in einem Demo-Hauptfenster (ohne WebView2,
-ohne Qt Quick, Laden, Fehler beim Laden, eigenes Fenster, Liste ohne passende
-Treffer) samt den Hinweisen in der Karte (mit und ohne Orte, Auswahl außerhalb
-oder ohne Ort), die Fotofilter und die Orte mit und ohne Suchfeld, die
-Tastenkürzel, die Lizenzinformationen mit und ohne Wörterbuch, den verzögerten
-Dialog beim Laden und nach einem Fehler, das Startbild je Schritt, nach einem
-Update und bei übernommenen Einstellungen, die Auswahl der Verfügbarkeit mit
-geänderten Treffern und die Statuszeile beim Schließen des Hauptfensters.
-Aufgaben laufen im GUI-Thread mit erfundenen Antworten, Programme werden nicht
-gestartet, Downloads nicht geschrieben, Netz und NAS nicht erreicht; synthetische
-Fehler erreichen das Diagnoseprotokoll nicht. Rückfragen werden aufgezeichnet statt
-gezeigt, die übrigen Fenster gehören zum Testlauf-Schritt. Dateinamen der
-Lizenztexte, Ortsnamen, Pfade, Programm- und Produktnamen, Versionen und Zahlen
-bleiben ohne Pseudoklammern.
+For `rest_b` the test run builds the remaining windows offscreen
+with invented values: the file actions (unreadable result,
+check of the access way, duplicate job, too many jobs, confirmations for
+loading over the network, over the network share and with a full cache with
+File Station, canceling and opening, copy from the cache, preview and
+download limit, missing access way, folder local or in File Station, download
+with “Show in folder”), the photo map in a demo main window (without WebView2,
+without Qt Quick, loading, error while loading, separate window, list without matching
+results) including the hints in the map (with and without places, selection outside
+or without a place), the photo filters and the places with and without a search field, the
+keyboard shortcuts, the license information with and without a dictionary, the delayed
+dialog while loading and after an error, the splash screen per step, after an
+update and with settings taken over, the availability selection with
+changed results, and the status line when closing the main window.
+Tasks run in the GUI thread with invented answers, programs are not
+started, downloads are not written, network and NAS are not reached; synthetic
+errors do not reach the diagnostic log. Confirmations are recorded instead of
+shown, the other windows belong to the test run step. Filenames of the
+license texts, place names, paths, program and product names, versions and numbers
+stay without pseudo brackets.
 
-Die Fensterprobe zur Zustimmung zeigt einen eigenen Dialog. Der Startdialog des Testlaufs
-wird weiterhin persönlich am Bildschirm bestätigt. Für die Startzeit bleibt `echt_start` in
-Plan 0500c zuständig.
+The window sample for the consent shows its own dialog. The start dialog of the test run
+must still be confirmed in person on the screen. For the start time, `echt_start` in
+plan 0500c remains responsible.
 
-## Pläne ohne NAS im CI (Auftrag 48)
+## Plans without the NAS in CI
 
-Pläne, deren Schritte keine NAS brauchen (`sprachpruefung`, `textvergleich`,
-`sprachneustart`, `zeichnen`), laufen bei jedem Pull Request im CI-Job
-`testlauf-windows` auf einem Windows-Rechner. Fehler fallen so im CI auf und nicht
-erst am Rechner des Eigentümers.
+Plans whose steps need no NAS (`sprachpruefung`, `textvergleich`,
+`sprachneustart`, `zeichnen`) run on every pull request in the CI job
+`testlauf-windows` on a Windows computer. Errors thus show up in CI and not
+only on the owner's computer.
 
-**Plan aufnehmen:** den Dateinamen des Plans aus `tests/fixtures/pruefplaene/` als
-eigene Zeile in `tests/fixtures/pruefplaene/ci-plaene.txt` eintragen; `#` leitet einen
-Kommentar ein. Ein Plan mit einem NAS-Schritt wird abgewiesen, bevor etwas startet
-(`tests/test_pruefplaene_ci.py` prüft die Liste auch unter Linux). Die Liste gehört wie
-die Pläne dem Lead.
+**Adding a plan:** enter the filename of the plan from `tests/fixtures/pruefplaene/` as
+its own line in `tests/fixtures/pruefplaene/ci-plaene.txt`; `#` starts a
+comment. A plan with a NAS step is rejected before anything starts
+(`tests/test_pruefplaene_ci.py` checks the list under Linux too). Like
+the plans, the list belongs to the lead.
 
-**Ablauf:** `tests/test_pruefplaene_ci.py` startet je Plan und Skalierung einen eigenen
-Prozess mit `QT_QPA_PLATFORM=windows` und `QT_SCALE_FACTOR` 1, 1.25 und 1.5. Darin führt
-`run_plan` aus `document_search/testlauf_inprocess.py` den Plan über denselben Läufer aus
-wie `start.cmd --testlauf`, mit `DemoService`. Profil, Einstellungen und Layout-Speicher
-liegen in einem temporären Ordner wie bei `isolated()`; Netz und Registrierung sind
-gesperrt. `run_plan` gibt es nur für Tests: kein Schalter, keine Umgebungsvariable. Die
-Zustimmung von `--testlauf` gilt unverändert.
+**Sequence:** `tests/test_pruefplaene_ci.py` starts a separate process per plan and scaling
+with `QT_QPA_PLATFORM=windows` and `QT_SCALE_FACTOR` 1, 1.25 and 1.5. In it,
+`run_plan` from `document_search/testlauf_inprocess.py` runs the plan through the same runner
+as `start.cmd --testlauf`, with `DemoService`. Profile, settings and layout store
+are in a temporary folder as with `isolated()`; network and registry are
+blocked. `run_plan` exists only for tests: no switch, no environment variable. The
+consent of `--testlauf` still applies unchanged.
 
-Der Test scheitert, wenn ein Schritt ein nicht leeres Feld `fehler` hat, ein Schritt im
-Bericht fehlt oder der Lauf nicht startet. Die Meldung nennt Plan, Skalierung, Schritt und
-Fehler. Unter Linux und ohne `QT_QPA_PLATFORM=windows` (etwa im Job `test`, der offscreen
-läuft) wird er übersprungen. Lokal unter Windows:
+The test fails if a step has a non-empty field `fehler`, a step is missing in the
+report or the run does not start. The message names plan, scaling, step and
+error. Under Linux and without `QT_QPA_PLATFORM=windows` (such as in the job `test`, which runs
+offscreen) it is skipped. Locally under Windows:
 
 ```powershell
 $env:QT_QPA_PLATFORM = 'windows'; $env:SDS_TEST_PATTERN = 'test_pruefplaene_ci.py'
 python scripts/run_tests.py
 ```
 
-Danach ein neues PowerShell-Fenster nehmen oder beide Variablen löschen, sonst gelten sie
-für spätere Starts weiter.
+Afterwards use a new PowerShell window or delete both variables, otherwise they stay in effect
+for later starts.
 
-**Bericht:** je Lauf `build/testlauf-berichte/<plan>/skalierung-<skalierung>/` mit
-`bericht.json`, `diagnostics.log` und `probe.log` (Ausgabe des Prozesses). Im CI lädt der
-Job diese Ordner immer, auch bei Erfolg, als Artefakt `testlauf-berichte` hoch
-(Aufbewahrung 14 Tage; Actions-Lauf → „Artifacts“). Alle Werte darin sind erfunden.
+**Report:** per run `build/testlauf-berichte/<plan>/skalierung-<skalierung>/` with
+`bericht.json`, `diagnostics.log` and `probe.log` (output of the process). In CI the
+job always uploads these folders, even on success, as the artifact `testlauf-berichte`
+(kept for 14 days; Actions run → “Artifacts”). All values in them are invented.
 
-**Abweichungen im CI:** Läuft ein Schritt im CI anders als am Rechner (fehlende Schriften,
-anderer Desktop), wird die Prüfung nicht gelockert. Der Schritt kommt mit Begründung in
-`EXCEPTIONS` in `tests/test_pruefplaene_ci.py` (Plan, Skalierung oder `*`, Schrittnummer),
-die Ursache in die PR-Beschreibung. Schritte einer Ausnahme, die wieder bestehen, nennt der
-Test im Log („remove them from EXCEPTIONS“).
+**Deviations in CI:** if a step behaves differently in CI than on the computer (missing fonts,
+other desktop), the check is not loosened. The step goes with a reason into
+`EXCEPTIONS` in `tests/test_pruefplaene_ci.py` (plan, scaling or `*`, step number),
+the cause into the PR description. The test names steps of an exception that pass again
+in the log (“remove them from EXCEPTIONS”).
 
-Stand Auftrag 48: Der Windows-Runner hat einen Bildschirm von 1024 × 768 Pixeln (bei 125 %
-logisch 819 × 576 verfügbar, bei 150 % 683 × 480), `Set-DisplayResolution` ändert das nicht. Die
-Fenster der Textabzüge sind bis zu 1400 × 850 groß; Qt verkleinert sie auf den Bildschirm. Darum
-stehen für Plan 0650 bei 125 % und 150 % die Fenster mit schmalem Layout, umbrochenen oder
-abgekürzten Texten in der Ausnahmeliste, bei allen Skalierungen `sprachneustart` (das
-wiederhergestellte Fenster passt nicht in die verfügbare Höhe und rückt nach oben). Bei 100 %
-bestehen alle Fensterschritte.
+Current state: the Windows runner has a screen of 1024 × 768 pixels (at 125 %
+819 × 576 logical pixels available, at 150 % 683 × 480); `Set-DisplayResolution` does not change that. The
+windows of the text snapshots are up to 1400 × 850 in size; Qt shrinks them to the screen. For this reason
+the exception list contains, for plan 0650 at 125 % and 150 %, the windows with a narrow layout or with wrapped or
+shortened texts, and at all scalings `sprachneustart` (the
+restored window does not fit into the available height and moves up). At 100 %
+all window steps pass.
 
 ## Startbild und Startmessung (Plan 0500c, Auftrag 42 Q-c)
 
