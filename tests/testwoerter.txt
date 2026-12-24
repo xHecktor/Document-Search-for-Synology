@@ -70,6 +70,7 @@ ablageoption
 ablageordner
 ablauf
 ablaufen
+able
 ablegen
 ablehnen
 abmachung
@@ -80,6 +81,7 @@ abnahmebilder
 abnahmematrix
 abnahmeordner
 abnahmeprotokoll
+aborting
 aboutaction
 aboutdialog
 abq
@@ -137,6 +139,7 @@ accessed
 accessible
 accesstoken
 accidental
+according
 acd
 acec
 acht
@@ -186,6 +189,7 @@ ago
 agpl
 agree
 agreed
+agreement
 agreements
 ahead
 ailleurs
@@ -390,6 +394,7 @@ anzeigetext
 anzeigt
 anzuwenden
 apache
+apart
 apfel
 appdata
 appear
@@ -435,6 +440,7 @@ arity
 armed
 armenisch
 around
+arrangement
 arrival
 arrive
 arrived
@@ -442,6 +448,7 @@ arrives
 artifact
 artifex
 artifexsoftware
+artificial
 arw
 arzt
 arztbericht
@@ -711,6 +718,7 @@ bearer
 beauftragen
 became
 because
+become
 becomes
 bedarf
 bedeutet
@@ -1097,6 +1105,8 @@ changelog
 charprocs
 charts
 chdir
+checkmark
+checkmarks
 checkouts
 chef
 cherokee
@@ -1133,6 +1143,7 @@ codepoint
 codepoints
 codex
 coherent
+collapsing
 collecting
 collector
 collects
@@ -1152,6 +1163,7 @@ compares
 comparing
 compatibility
 compileall
+complaints
 completely
 composed
 compoundflag
@@ -1175,16 +1187,19 @@ conn
 connecting
 connectionstate
 consecutive
+consist
 constants
 constructing
 contain
 containing
 contarct
+continued
 continues
 contract
 contracts
 contradict
 contradicted
+contradicts
 contribute
 controlled
 controllers
@@ -1197,6 +1212,7 @@ copying
 corporate
 correct
 correctly
+costs
 could
 countingsearch
 covering
@@ -1397,15 +1413,18 @@ descriptions
 deselect
 deselected
 deshalb
+designed
 deskew
 deskewing
 desktopicon
 despite
 desselben
 dessen
+detaching
 detailbereich
 detaillierte
 detektor
+determined
 deterministic
 deu
 deut
@@ -1456,6 +1475,7 @@ differs
 digests
 digital
 digitale
+dimmed
 dingue
 directions
 directly
@@ -1464,6 +1484,8 @@ direkt
 direkte
 disable
 disableshutdown
+disappear
+disappeared
 disconnecting
 disconnects
 disguised
@@ -1508,6 +1530,7 @@ doppelt
 doppelte
 dopplung
 dort
+dotted
 doubleclick
 down
 downloadfehler
@@ -1520,6 +1543,7 @@ downloadziele
 downloadübersicht
 dprofiler
 draft
+dragging
 draw
 drehen
 drehung
@@ -1736,6 +1760,7 @@ elides
 ell
 eln
 eltern
+embed
 eml
 emoji
 empfohlen
@@ -1806,6 +1831,7 @@ eof
 epo
 epub
 equ
+equally
 equals
 ereignisdurchlauf
 ereignisfilter
@@ -1958,6 +1984,8 @@ everywhere
 evil
 exactly
 exakt
+exceed
+exceeded
 excerpts
 excludes
 excluding
@@ -1974,6 +2002,7 @@ existiert
 existinginstallation
 expands
 expansions
+expectation
 expects
 experimentally
 experimentell
@@ -1986,6 +2015,7 @@ exportieren
 exportiert
 exportoptions
 expose
+extends
 extensive
 externally
 externe
@@ -2604,6 +2634,7 @@ gnu
 goes
 gom
 google
+got
 gpl
 grafik
 grafikseite
@@ -2615,6 +2646,7 @@ graphs
 graphsplugin
 grau
 gray
+grayed
 grc
 greater
 grenzen
@@ -2626,6 +2658,8 @@ groesste
 gross
 groupclick
 groupdescription
+grow
+grows
 groß
 großbuchstaben
 große
@@ -2717,6 +2751,7 @@ handwerkerrechung
 handwerkerreichung
 handwerkzeug
 hanging
+happen
 happens
 har
 hard
@@ -2802,6 +2837,7 @@ hhii
 hicule
 hid
 hiddenimports
+hiding
 hielten
 hier
 higher
@@ -2901,9 +2937,11 @@ ida
 idempotenz
 identical
 identifiziert
+identify
 identischen
 identischer
 iexplore
+ignores
 ignoriert
 ignoring
 ihn
@@ -2943,6 +2981,7 @@ including
 incompleteness
 inconclusive
 ind
+indented
 independent
 independently
 indexieren
@@ -3020,6 +3059,7 @@ interne
 interner
 internet
 internetzugang
+interruption
 into
 inuktitut
 invariants
@@ -3079,6 +3119,7 @@ jonas
 jpe
 jpn
 jsonl
+jumped
 jumping
 junction
 just
@@ -3721,6 +3762,7 @@ messung
 messwerte
 messwerten
 messzeilen
+met
 metadaten
 metadatenabruf
 metadatenfilter
@@ -3889,6 +3931,7 @@ namensliste
 namenszusatz
 nan
 napp
+narrower
 naschip
 nasszelle
 nativ
@@ -4066,6 +4109,7 @@ noriginal
 normale
 normalen
 normaler
+normally
 norwegisch
 noserror
 notation
@@ -4309,6 +4353,7 @@ over
 overhaul
 overridden
 overwritten
+overwrote
 owning
 owns
 paare
@@ -4467,6 +4512,7 @@ posix
 possible
 postdata
 postinstall
+postpone
 postprocessing
 ppt
 pptx
@@ -4478,16 +4524,21 @@ precedence
 precedes
 precheck
 prefetch
+prefilled
 preliminary
 preload
 preparation
 preparetoinstall
+preselect
 preselected
+preselection
 presented
 preservation
 preserves
 preservesview
 presses
+presumed
+prevent
 previewfilename
 previewheader
 previewtitle
@@ -4508,6 +4559,7 @@ probetexts
 proc
 procedure
 processing
+produced
 production
 productname
 produktionsschritte
@@ -4681,6 +4733,7 @@ quellstände
 quellversion
 querbalken
 questions
+quickly
 quicktimeline
 quitt
 quittung
@@ -4823,6 +4876,7 @@ relevanz
 reliable
 reliably
 relieve
+reloaded
 remain
 remains
 remark
@@ -4843,6 +4897,7 @@ rentenbescheid
 rentenbeschied
 reorganised
 rep
+repainting
 repaints
 reparatur
 reparieren
@@ -4851,6 +4906,7 @@ reparierte
 reparierter
 repeated
 reperatur
+repetition
 repetitions
 replaces
 replies
@@ -4866,8 +4922,10 @@ resettable
 resetting
 resizes
 resizing
+resolution
 respect
 respective
+respond
 responsible
 responsive
 responsiveness
@@ -4875,6 +4933,7 @@ ressourcen
 restartlanguagebutton
 restaurant
 reste
+restrict
 restriction
 rests
 restzeit
@@ -4903,6 +4962,7 @@ richtiges
 richtungen
 riesig
 rigid
+rise
 ritus
 rlaub
 roadmap
@@ -4961,6 +5021,7 @@ rückwirkend
 sachgebiet
 sachmängelhaftung
 sadri
+safely
 safety
 saft
 sagt
@@ -5069,6 +5130,7 @@ scripted
 scrollable
 scrollbarer
 scrollbars
+scrolled
 scrollleftbutton
 scrollrichtung
 scrollrightbutton
@@ -5122,9 +5184,12 @@ sekunden
 selben
 selbst
 selbsttest
+selectable
+selects
 selektoren
 selten
 semantics
+semibold
 semikolon
 sendet
 sends
@@ -5163,8 +5228,10 @@ shiboken
 shims
 shipped
 ships
+shorten
 shorter
 shortly
+shots
 should
 showed
 showing
@@ -5264,6 +5331,7 @@ sohn
 solange
 soll
 solved
+some
 something
 sommer
 sommerreifen
@@ -5496,7 +5564,9 @@ suaheli
 subclassed
 subheading
 subheadings
+submenus
 submitted
+subsection
 substituted
 substitutions
 subtree
@@ -5805,6 +5875,7 @@ thresholds
 throttled
 throttling
 through
+throughput
 tibetisch
 ticked
 tief
@@ -5828,12 +5899,14 @@ tisch
 tit
 titelseite
 tls
+told
 toml
 tomorrow
 ton
 tongaisch
 tonight
 too
+took
 tooldivider
 tooltips
 topf
@@ -5892,6 +5965,7 @@ trifft
 triggers
 trotz
 trotzdem
+truth
 truthful
 tschechisch
 tschuwaschisch
@@ -5990,15 +6064,19 @@ unbestätigt
 uncertainty
 uncheck
 uncheckable
+unclear
 uncommitted
 unconnected
 und
 under
 underline
+underlined
+understandable
 unerwartet
 unerwartete
 unerwarteter
 unerwartetes
+unexpectedly
 ungarisch
 ungeeignet
 ungefilterten
@@ -6025,6 +6103,7 @@ uninstalldelete
 uninstalled
 uninstallrun
 uninterrupted
+uniquely
 universes
 unix
 unklar
@@ -6330,6 +6409,7 @@ viertel
 viertes
 vietnamesisch
 ville
+violated
 violation
 violett
 virtual
@@ -6452,6 +6532,7 @@ wann
 wants
 war
 warf
+warming
 warms
 warmup
 warnfarbe
@@ -6619,6 +6700,7 @@ wrappers
 wrapping
 writes
 wrongly
+wrote
 wsaeconnaborted
 wsaeshutdown
 wscript
