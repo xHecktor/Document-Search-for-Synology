@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtWidgets import QApplication, QWidget
 
 from document_search.config.settings import Config, SettingsStore
@@ -110,6 +110,23 @@ class AuditPreparationTests(StallTests):
             self.wait(lambda: 'fit' in order)
             self.assertEqual(order, ['fit'])
             self.wait(lambda: 'read' in order)
+
+    def test_resize_before_the_first_picture_is_fitted(self):
+        from document_search.ui.pdf_audit_dialog import PdfAuditDialog
+        window, widths, fit = self.window(), [], PdfAuditDialog.fit_steps
+        dialog = self.prepared(window)
+
+        def resizing(part):
+            fit(part)
+            widths.append(part.width())
+            if len(widths) == 1:
+                QTimer.singleShot(0, part, lambda: part.resize(part.width() - 80, part.height()))
+
+        with patch.object(PdfAuditDialog, 'fit_steps', resizing):
+            window.open_pdf_audit()
+            self.wait(lambda: dialog.settled)
+        self.assertEqual(widths[-1], dialog.width())
+        self.assertLess(dialog.width(), widths[0])
 
     def test_jobs_of_an_older_file_are_read_without_the_table_of_inspections(self):
         import sqlite3

@@ -191,10 +191,13 @@ class PdfAuditDialog(WorkspaceDialog):
             self.layout().activate()
             self.fit_steps()
             # A turn of its own: Qt's layout of the new window fills this one.
-            QTimer.singleShot(0, self, present)
+            size = self.size()
+            QTimer.singleShot(0, self, lambda: present(size))
 
-        def present():
+        def present(fitted):
             self._presenting = False
+            if self.size() != fitted:
+                self.fit_steps()
             self.setUpdatesEnabled(True)
             if not self.isVisible():
                 return
