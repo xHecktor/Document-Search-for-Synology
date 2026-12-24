@@ -1,6 +1,6 @@
 """German names of version 0.47.0 and earlier: the only place that still knows them.
 
-Settings, histories, caches, logs and the splash channel use English names since 0.48.0. Readers translate the old
+Later versions write English names to settings, histories, caches, logs and the splash channel. Readers translate the old
 names with these tables once; everything that is written uses the new names. The module loads nothing, because
 ``splash.py`` and the bootstrap need it before the interface.
 """
