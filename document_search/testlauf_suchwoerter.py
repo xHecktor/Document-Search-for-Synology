@@ -94,7 +94,7 @@ def meant_session(runner, *, hits=0, hold=False, ready=True, count_hold=False):
                  expand=bar.expand_check.isChecked(), text=field.text(), active=state.active,
                  nas=flow.controls.nas_filters.base, terms=bar.word_terms, info=bar.word_info,
                  auto_rejected=getattr(bar, 'auto_rejected', None))
-    _wait(lambda: not flow.search_running(), 60, 'Suche aus dem Schritt davor läuft noch.')
+    _wait(lambda: not flow.search_running(), 60, 'The search from the previous step is still running.')
     with testlauf_work():
         dictionary = fixture(runner.directory / ('synthetisches-woertermenue-sb' if ready else 'synthetisch-vorlaeufig'),
                              extra=MEANT_WORDS)
@@ -181,12 +181,12 @@ def open_menu(bar, text):
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
 
-    _wait(lambda: link_of(bar, text) is not None, 5, lambda: f'„{text}“ fehlt in der Zeile: {line(bar)}')
+    _wait(lambda: link_of(bar, text) is not None, 5, lambda: f'“{text}” is missing in the line: {line(bar)}')
     link = link_of(bar, text)
     started = perf_counter()
     QTest.mouseClick(link, Qt.MouseButton.LeftButton, pos=link.rect().center())
     menu = link.menu
-    _wait(lambda: menu is not None and menu.isVisible(), 3, f'Das Menü von „{text}“ geht nicht auf.')
+    _wait(lambda: menu is not None and menu.isVisible(), 3, f'The menu of “{text}” does not open.')
     QApplication.processEvents()
     return menu, round((perf_counter() - started) * 1000, 1)
 
@@ -198,7 +198,7 @@ def click_entry(menu, key):
 
     action = menu._checks.get(key) or next((item for item in menu.actions() if item.data() == key), None)
     if action is None:
-        raise AssertionError(f'Eintrag {key} fehlt im Menü: {[item.text() for item in menu.actions()]}')
+        raise AssertionError(f'Entry {key} is missing in the menu: {[item.text() for item in menu.actions()]}')
     QTest.mouseClick(menu, Qt.MouseButton.LeftButton, pos=menu.actionGeometry(action).center())
     QApplication.processEvents()
 
@@ -209,7 +209,7 @@ def close_menu(menu):
 
     if menu.isVisible():
         QTest.keyClick(menu, Qt.Key.Key_Escape)
-    _wait(lambda: not menu.isVisible(), 3, 'Das Menü schließt nicht.')
+    _wait(lambda: not menu.isVisible(), 3, 'The menu does not close.')
     wait_ms(50)
 
 
@@ -221,7 +221,7 @@ def stalls(events, *, stall_ms=STALL_MS):
 def finish(values, problems, events, *, stall_ms=STALL_MS):
     values['ui_stall_ms'] = stalls(events, stall_ms=stall_ms)
     if values['ui_stall_ms']:
-        problems.append(f'ui_stall über {stall_ms} ms: {values["ui_stall_ms"]}')
+        problems.append(f'ui_stall above {stall_ms} ms: {values["ui_stall_ms"]}')
     if problems:
         raise AssertionError('; '.join(problems) + f': {values}')
     return values
@@ -245,48 +245,48 @@ def replace_step(runner, step):
             type_slowly(field, typed, pause=5)
             started = monotonic()
             QTest.keyClick(field, Qt.Key.Key_Return)
-            _wait(lambda: related.meant_state()['enter'] is not None, 3, 'Enter startet keine Suche.')
+            _wait(lambda: related.meant_state()['enter'] is not None, 3, 'Enter starts no search.')
             enter = dict(related.meant_state()['enter'])
-            _wait(lambda: session['staged'].requests, 3, 'Kein Suchauftrag nach Enter.')
+            _wait(lambda: session['staged'].requests, 3, 'No search job after Enter.')
             values.update(enter=enter, gewartet_ms=enter['gewartet_ms'], feld=field.text(),
                           gesucht=session['staged'].requests[-1][0], bis_suche_ms=round((monotonic() - started) * 1000))
             limit = step.get('enter_wartet_hoechstens_ms', 400)
             if enter['gewartet_ms'] > limit + 50:
-                problems.append(f'Enter wartete {enter["gewartet_ms"]} ms (höchstens {limit})')
+                problems.append(f'Enter waited {enter["gewartet_ms"]} ms (at most {limit})')
             if enter['fertig'] and field.text().strip() != 'Rechnung':
-                problems.append(f'Prüfung fertig, aber nicht ersetzt: {field.text()!r}')
+                problems.append(f'The check is finished but the word was not replaced: {field.text()!r}')
             if not enter['fertig'] and field.marks() == []:
-                problems.append('Prüfung nicht fertig: Korrektur muss angeboten (wellig) sein')
+                problems.append('The check is not finished: the correction must be offered (wavy underline)')
             return finish(values, problems, events)
         type_slowly(field, typed)
         if step.get('cursor_im_wort_unveraendert'):
-            _wait(lambda: related.word_result(typed.strip()) is not None, 5, f'Prüfung von „{typed}“ fehlt.')
+            _wait(lambda: related.word_result(typed.strip()) is not None, 5, f'The check of “{typed}” is missing.')
             wait_ms(100)
             values['feld_mit_cursor'] = field.text()
             if field.text() != typed:
-                problems.append(f'Wort mit dem Cursor ersetzt: {field.text()!r}')
+                problems.append(f'The word with the cursor was replaced: {field.text()!r}')
             if step.get('fokus_weg_ersetzt'):
                 session['bar'].search_button.setFocus() if hasattr(session['bar'], 'search_button') else field.clearFocus()
                 field.clearFocus()
-                _wait(lambda: field.text() != typed, 3, 'Fokus weg: das letzte Wort wird nicht ersetzt.')
+                _wait(lambda: field.text() != typed, 3, 'Focus gone: the last word is not replaced.')
                 values['feld_fokus_weg'] = field.text()
                 if field.text() != 'Rechnung':
-                    problems.append(f'Fokus weg: {field.text()!r} statt „Rechnung“')
+                    problems.append(f'Focus gone: {field.text()!r} instead of “Rechnung”')
             return finish(values, problems, events)
         expected = step.get('erwartet_feld')
-        _wait(lambda: field.text() == expected, 5, lambda: f'Feld {field.text()!r} statt {expected!r}; Zeile {line(bar)}')
+        _wait(lambda: field.text() == expected, 5, lambda: f'Field {field.text()!r} instead of {expected!r}; line {line(bar)}')
         values.update(feld=field.text(), zeile=line(bar), wellig=[field.text()[a:b] for a, b in field.marks()],
                       gepunktet=[(field.text()[a:b], typed_word) for a, b, typed_word in field.changed_marks()],
                       cursor=field.cursorPosition())
         if sorted(values['wellig']) != sorted(step.get('unklar', [])):
-            problems.append(f'wellig {values["wellig"]} statt {step.get("unklar")}')
+            problems.append(f'wavy {values["wellig"]} instead of {step.get("unklar")}')
         wanted = [(new, old) for old, new in step.get('ersetzt', [])]
         if values['gepunktet'] != wanted:
-            problems.append(f'gepunktet {values["gepunktet"]} statt {wanted}')
+            problems.append(f'dotted {values["gepunktet"]} instead of {wanted}')
         tips = [SearchField.changed_tip(typed_word) for _, _, typed_word in field.changed_marks()]
         values['tooltip'] = tips
         if step.get('cursor_bleibt') and field.cursorPosition() != len(field.text()):
-            problems.append(f'Cursor bei {field.cursorPosition()} statt am Ende')
+            problems.append(f'Cursor at {field.cursorPosition()} instead of the end')
         _picture(runner, field, 'suchwoerter-feld')
         back = {}
         for way in step.get('zurueck', []):
@@ -298,19 +298,19 @@ def replace_step(runner, step):
             back[way] = field.text()
             restored = all(old in field.text().split() for old, _ in step.get('ersetzt', []))
             if not restored:
-                problems.append(f'{way}: Getipptes nicht zurück ({field.text()!r})')
+                problems.append(f'{way}: the typed text is not back ({field.text()!r})')
             if step.get('nach_zurueck_wellig'):
                 values.setdefault('nach_zurueck', {})[way] = after = reverted_state(field, related, bar, step)
                 if not after['wellig'] or after['art'] != 'typo':
-                    problems.append(f'{way}: zurückgeholtes Wort nicht wellig mit Menü: {after}')
+                    problems.append(f'{way}: the restored word has no wavy underline with a menu: {after}')
                 if after['gewaehlt'] != after['wort']:
-                    problems.append(f'{way}: unter „Gemeint“ ist nicht „wie getippt“ vorgewählt: {after}')
+                    problems.append(f'{way}: “as typed” is not preselected under “Did you mean”: {after}')
                 if not after['nicht_erneut_ersetzt']:
-                    problems.append(f'{way}: zurückgeholtes Wort wurde noch einmal ersetzt: {after}')
+                    problems.append(f'{way}: the restored word was replaced once more: {after}')
             # Type again for the next way (empty field: nothing counts as decided any more).
             field.clear()
             type_slowly(field, typed)
-            _wait(lambda: field.text() == expected, 5, lambda: f'Erneut getippt: {field.text()!r} statt {expected!r}')
+            _wait(lambda: field.text() == expected, 5, lambda: f'Typed again: {field.text()!r} instead of {expected!r}')
         values['zurueck'] = back
         return finish(values, problems, events)
 
@@ -354,7 +354,7 @@ def meant_step(runner, step):
             other = next(value for value in values['gemeint'] if value not in (choice, menu._meant['typed']))
             click_entry(menu, 'meant:' + other)
             _wait(lambda: any(str(key).startswith('term:') and str(key)[5:] != menu._meant['typed'] for key in menu.state()),
-                  3, f'Ähnliche Begriffe zu „{other}“ fehlen im Menü.')
+                  3, f'Similar terms for “{other}” are missing in the menu.')
             first_term = next(str(key) for key in menu.state() if str(key).startswith('term:') and str(key)[5:] != menu._meant['typed'])
             click_entry(menu, first_term)
             values['vorher'] = dict(gewaehlt=other, angehakt=first_term[5:])
@@ -364,31 +364,31 @@ def meant_step(runner, step):
         values['menue_offen'] = menu.isVisible()
         values['feld'] = field.text()
         if field.text() != step['erwartet_feld']:
-            problems.append(f'Feld {field.text()!r} statt {step["erwartet_feld"]!r}')
+            problems.append(f'Field {field.text()!r} instead of {step["erwartet_feld"]!r}')
         if not menu.isVisible():
-            problems.append('Menü nach der Wahl geschlossen (Klick lässt es offen)')
+            problems.append('The menu closed after the choice (a click leaves it open)')
         if step.get('aehnliche_zu'):
             heading = f'Ähnliche Begriffe zu „{step["aehnliche_zu"]}“'
             _wait(lambda: any(a.data() == ("word_related", step["aehnliche_zu"]) for a in menu.actions()) and any(str(key).startswith('term:') and str(key)[5:] != menu._meant['typed']
                                                                  for key in menu.state()), 5,
-                  lambda: f'{heading} fehlt: {menu_sections(menu)}')
+                  lambda: f'{heading} is missing: {menu_sections(menu)}')
             values['abschnitte'] = menu_sections(menu)
         if step.get('haken_des_vorigen_fallen_weg') and ('term:' + values['vorher']['angehakt']) in menu.state():
-            problems.append(f'Haken „{values["vorher"]["angehakt"]}“ des vorher gewählten Wortes ist noch da')
+            problems.append(f'The checkmark “{values["vorher"]["angehakt"]}” of the word chosen before is still there')
         _picture(runner, menu, 'suchwoerter-gemeint')
         close_menu(menu)
         values['zeile'] = line(bar)
         if step.get('markierung') is False:
             values['markierungen'] = dict(wellig=field.marks(), gepunktet=field.changed_marks())
             if field.marks() or field.changed_marks():
-                problems.append(f'„wie getippt“: keine Markierung erwartet: {values["markierungen"]}')
+                problems.append(f'“as typed”: expected no marking: {values["markierungen"]}')
         if step.get('kein_erneutes_ersetzen'):
             related.offer_replacements(final=True)
             field.clearFocus()
             wait_ms(100)
             values['feld_danach'] = field.text()
             if field.text() != step['erwartet_feld']:
-                problems.append(f'Erneut ersetzt: {field.text()!r}')
+                problems.append(f'Replaced again: {field.text()!r}')
         return finish(values, problems, events)
 
 
@@ -402,7 +402,7 @@ def menu_step(runner, step):
         field, related, bar, window = session['field'], session['related'], session['bar'], session['window']
         type_slowly(field, step['tippen'])
         word = step['wort']
-        _wait(lambda: link_of(bar, word) is not None, 5, lambda: f'„{word}“ fehlt in der Zeile: {line(bar)}')
+        _wait(lambda: link_of(bar, word) is not None, 5, lambda: f'“{word}” is missing in the line: {line(bar)}')
         wait_ms(700)  # wait until the similar terms are planned
         times = []
         for _ in range(8):
@@ -421,36 +421,36 @@ def menu_step(runner, step):
         if step.get('nur_erste_bedeutung'):
             first = next((group for _, group, category in groups if category == 'synonym'), [])
             if not set(synonyms) <= set(first) or len(synonyms) > 4 or len(translations) > 2:
-                problems.append(f'Nicht nur die erste Bedeutung (höchstens 4 und 2): {synonyms}, {translations}')
+                problems.append(f'Not only the first meaning (at most 4 and 2): {synonyms}, {translations}')
         if step.get('plus_zaehlt'):
             click_entry(menu, 'term:' + synonyms[0])
             close_menu(menu)
             link = link_of(bar, word)
             values['plus'] = getattr(link, '_extra', '')
             if values['plus'] != '+2':
-                problems.append(f'„+n“ zählt alles Zusätzliche („mitsuchen“ und Begriff): {values["plus"]!r} statt „+2“')
+                problems.append(f'“+n” counts everything additional (“also search for” and a term): {values["plus"]!r} instead of “+2”')
             menu, _ = open_menu(bar, word)
         if step.get('weitere_oeffnet_fenster'):
             more = next((action for action in menu.actions() if action.data() == 'more_terms'), None)
             if more is None or more.menu() is not None:
-                problems.append('„Weitere Begriffe und Bedeutungen …“ fehlt oder ist ein Untermenü')
+                problems.append('“More terms and meanings …” is missing or is a submenu')
             else:
                 more.trigger()
                 menu.hide()
                 dialog = getattr(window, '_terms_dialog', None)
                 _wait(lambda: dialog is not None or getattr(window, '_terms_dialog', None) is not None, 3,
-                      'Das Fenster „Ähnliche Begriffe“ geht nicht auf.')
+                      'The window “Related terms” does not open.')
                 dialog = getattr(window, '_terms_dialog', None)
                 values['fenster'] = dict(offen=dialog.isVisible(), wort=getattr(dialog, 'current_word', ''))
                 if not dialog.isVisible():
-                    problems.append('Das Fenster „Ähnliche Begriffe“ ist nicht sichtbar')
+                    problems.append('The window “Related terms” is not visible')
                 dialog.close()
         if menu.isVisible():
             close_menu(menu)
         if values['erstes_oeffnen_ms'] > step.get('erstes_oeffnen_hoechstens_ms', 350):
-            problems.append(f'erstes Öffnen {values["erstes_oeffnen_ms"]} ms')
+            problems.append(f'first opening {values["erstes_oeffnen_ms"]} ms')
         if values['median_ms'] > step.get('median_hoechstens_ms', 100):
-            problems.append(f'Öffnen Median {values["median_ms"]} ms')
+            problems.append(f'Opening median {values["median_ms"]} ms')
         return finish(values, problems, events)
 
 
@@ -477,17 +477,17 @@ def terms_window_step(runner, step):
         try:
             store.entries.update(edited)
             type_slowly(field, word + ' ')
-            _wait(lambda: link_of(bar, word) is not None, 5, lambda: f'„{word}“ fehlt in der Zeile: {line(bar)}')
+            _wait(lambda: link_of(bar, word) is not None, 5, lambda: f'“{word}” is missing in the line: {line(bar)}')
             wait_ms(700)  # wait until the similar terms are planned
             menu, _ = open_menu(bar, word)
             more = next((action for action in menu.actions() if action.data() == 'more_terms'), None)
             if more is None:
-                raise AssertionError(f'„Weitere Begriffe und Bedeutungen …“ fehlt: {[a.text() for a in menu.actions()]}')
+                raise AssertionError(f'“More terms and meanings …” is missing: {[a.text() for a in menu.actions()]}')
             more.trigger()
             menu.hide()
-            _wait(lambda: getattr(owner, '_terms_dialog', None) is not None, 3, 'Das Fenster „Ähnliche Begriffe“ geht nicht auf.')
+            _wait(lambda: getattr(owner, '_terms_dialog', None) is not None, 3, 'The window “Related terms” does not open.')
             dialog = owner._terms_dialog
-            _wait(lambda: dialog.model.rowCount() > 0, 10, 'Die Wortliste des Fensters lädt nicht.')
+            _wait(lambda: dialog.model.rowCount() > 0, 10, 'The word list of the window does not load.')
             wait_ms(200)
 
             def selected():
@@ -498,7 +498,7 @@ def terms_window_step(runner, step):
             values = dict(wort=word, bearbeitet=sorted(edited), wort_bearbeitet=word.casefold() in store.entries,
                           geoeffnet=selected())
             if not values['wort_bearbeitet'] and values['geoeffnet']['filter'] != 0:
-                problems.append(f'„{word}“ steht nicht unter „Bearbeitet“: Filter muss „Alle“ sein ({values["geoeffnet"]})')
+                problems.append(f'“{word}” is not under “Edited”: the filter must be “All” ({values["geoeffnet"]})')
             flow.dictionary_changed.emit()
             wait_ms(200)
             values['nach_dictionary_changed'] = selected()
@@ -508,10 +508,10 @@ def terms_window_step(runner, step):
             for name in ('geoeffnet', 'nach_dictionary_changed', 'nach_speicher'):
                 state = values[name]
                 if state['rechts'].casefold() != word.casefold() or str(state['links']).casefold() != word.casefold():
-                    problems.append(f'{name}: „{word}“ nicht gewählt: {state}')
+                    problems.append(f'{name}: “{word}” not chosen: {state}')
             if step.get('bleibt_gewaehlt', True) and any(value.casefold() in (str(values[name]['links']).casefold(), values[name]['rechts'].casefold())
                                                          for value in edited for name in ('geoeffnet', 'nach_dictionary_changed', 'nach_speicher')):
-                problems.append(f'Fenster springt zu einem anderen Wort: {values}')
+                problems.append(f'The window jumps to another word: {values}')
             _picture(runner, dialog, 'begriffe-fenster')
             return finish(values, problems, events)
         finally:
@@ -583,7 +583,7 @@ def meant_notice_step(runner, step):
             close_menu(menu)
             wait_ms(100)
         QTest.keyClick(field, Qt.Key.Key_Return)
-        _wait(lambda: session['staged'].requests and not flow.search_running(), 10, 'Die gestellte Suche endet nicht.')
+        _wait(lambda: session['staged'].requests and not flow.search_running(), 10, 'The staged search does not end.')
         if case == 'trefferfilter_vorrang':
             window.filters.restore(replace(window.filters.current, extensions='zzz'))
             window.proxy.set_filters(replace(window.proxy.filters, extensions='zzz'))
@@ -600,14 +600,15 @@ def meant_notice_step(runner, step):
             curly = word in values['wellig'] or any(item[0] == word and item[1] == 'typo' for item in values['zeile'])
             values['zeile_wellig'] = curly
             if step.get('zeile_wellig') is False and curly:
-                problems.append(f'„{word}“ nach der Wahl wellig: {values["wellig"]}, {values["zeile"]}')
+                problems.append(f'“{word}” has a wavy underline after the choice: {values["wellig"]}, '
+                                f'{values["zeile"]}')
         if variant and step.get('meinten_sie') is False:
             # "Did you mean" does not offer permanently protected words.
             values['knopf'] = notice.button.text() if notice.button is not None else ''
             if texts['leer'] or values['knopf']:
-                problems.append(f'„Meinten Sie“ für dauerhaft gemerktes „{word}“: {texts}')
+                problems.append(f'“Did you mean” for the permanently remembered “{word}”: {texts}')
             if values['zeile_wellig']:
-                problems.append(f'„{word}“ wellig, obwohl gemerkt: {values["zeile"]}')
+                problems.append(f'“{word}” has a wavy underline although it is remembered: {values["zeile"]}')
             _picture(runner, window.results_container if hasattr(window, 'results_container') else window,
                      'meinten-sie-' + variant)
             return finish(values, problems, events)
@@ -616,9 +617,9 @@ def meant_notice_step(runner, step):
             text = field.text()
             values.update(wellig=[text[a:b] for a, b in field.marks()], zeile=line(session['bar']))
             if step.get('kein_hinweis', True) and (texts['ueber_liste'] or texts['leer']):
-                problems.append(f'Mit Treffern kein „Meinten Sie“: {texts}')
+                problems.append(f'With results there must be no “Did you mean”: {texts}')
             if 'reifn' not in values['wellig'] or ('reifn', 'typo', '') not in values['zeile']:
-                problems.append(f'„reifn“ nicht wellig in Feld und Zeile: {values}')
+                problems.append(f'“reifn” has no wavy underline in field and line: {values}')
         elif case == 'ohne_treffer':
             empty = window.connection_notice.empty
             button = notice.button
@@ -629,28 +630,29 @@ def meant_notice_step(runner, step):
                           anmerkung=empty.note.text() if not empty.note.isHidden() else '')
             if (not notice.key or notice.key[0] != 'leer'
                     or not values['frage'] or not values['anmerkung']):
-                problems.append(f'Folgeangebot im leeren Bereich nach 0452g erwartet: {values}')
+                problems.append(f'Expected the follow-up offer in the empty area: {values}')
             wanted = step.get('knopf', 'Reifen')
             if values['knopf'] != wanted or values['knopf_baustein'] != 'Button':
-                problems.append(f'Knopf {values["knopf"]!r} ({values["knopf_baustein"]}) statt „{wanted}“')
+                problems.append(f'Button {values["knopf"]!r} ({values["knopf_baustein"]}) instead of “{wanted}”')
             # Button highlighted; picture before the click.
             if step.get('knopf_hervorgehoben') and not values['knopf_hervorgehoben']:
-                problems.append('Knopf in „Meinten Sie“ nicht hervorgehoben (primary)')
+                problems.append('The button in “Did you mean” is not highlighted (primary)')
             if step.get('bild_vor_klick', not variant):
                 _picture(runner, window.results_container if hasattr(window, 'results_container') else window,
                          'meinten-sie-' + (variant or 'ohne_treffer') + '-vor-klick')
             if button is not None:
                 before = len(session['staged'].requests)
                 QTest.mouseClick(button, Qt.MouseButton.LeftButton)
-                _wait(lambda: len(session['staged'].requests) > before, 5, 'Klick auf den Knopf sucht nicht neu.')
+                _wait(lambda: len(session['staged'].requests) > before, 5, 'A click on the button does not search'
+                                                                           ' again.')
                 values.update(feld=field.text(), neu_gesucht=session['staged'].requests[-1][0])
                 if wanted not in field.text():
-                    problems.append(f'Klick wählt nicht „{wanted}“: {field.text()!r}')
+                    problems.append(f'A click does not choose “{wanted}”: {field.text()!r}')
         else:
             if texts['ueber_liste'] or texts['leer']:
-                problems.append(f'Trefferfilter haben Vorrang, kein „Meinten Sie“: {texts}')
+                problems.append(f'Result filters take precedence, no “Did you mean”: {texts}')
             if not values['leermeldung'] or not window.model.rows or window.proxy.visible_hits:
-                problems.append(f'Meldung der Trefferfilter fehlt: {values["leermeldung"]!r}')
+                problems.append(f'The message of the result filters is missing: {values["leermeldung"]!r}')
             window.filters.restore(ResultFilters())
             window.proxy.set_filters(ResultFilters())
         if case != 'ohne_treffer':
@@ -669,7 +671,7 @@ def setup_hint_step(runner, step):
         typed = step['tippen']
         type_slowly(field, typed)
         word = typed.strip()
-        _wait(lambda: related.word_result(word) is not None, 5, f'Prüfung von „{word}“ fehlt.')
+        _wait(lambda: related.word_result(word) is not None, 5, f'The check of “{word}” is missing.')
         wait_ms(200)
         result = related.word_result(word)
         menu, _ = open_menu(bar, word)
@@ -681,13 +683,13 @@ def setup_hint_step(runner, step):
         provisional = any(a.data() == 'spelling_setup' for a in menu.actions())
         close_menu(menu)
         if field.text() != typed:
-            problems.append(f'Vor dem Aufbau wird nichts ersetzt: {field.text()!r}')
+            problems.append(f'Before the build nothing is replaced: {field.text()!r}')
         if result.get('way') != 'vorlaeufig' or not result.get('candidates'):
-            problems.append(f'Vorläufige Vorschläge von Hunspell erwartet: {result}')
+            problems.append(f'Expected provisional suggestions from Hunspell: {result}')
         if word not in values['wellig']:
-            problems.append(f'Eindeutiger Fall bleibt wellig: {values["wellig"]}')
+            problems.append(f'A clear case keeps its wavy underline: {values["wellig"]}')
         if not provisional:
-            problems.append(f'Hinweis im Menü fehlt: {captions}')
+            problems.append(f'The hint in the menu is missing: {captions}')
         return finish(values, problems, events)
 
 
@@ -706,7 +708,7 @@ def chips_step(runner, step):
             flow.controls.nas_filters.restore(filters)
             window.resize(width, max(old_size.height(), 700))
             type_slowly(field, 'qy zor reifn rechung ')
-            _wait(lambda: link_of(bar, 'Rechnung') is not None, 5, lambda: f'Zeile: {line(bar)}')
+            _wait(lambda: link_of(bar, 'Rechnung') is not None, 5, lambda: f'Line: {line(bar)}')
             wait_ms(300)
             chips = [chip for chip in window.chip_bar.chips if chip.isVisible()]
             words = [link for link in bar.word_line.links()]
@@ -717,11 +719,11 @@ def chips_step(runner, step):
                           abgeschnitten=cut, unsichtbar=hidden, rest_sichtbar=scope.isVisible(),
                           tooltip=bar.word_line.label.toolTip())
             if len(chips) != int(step.get('filter', 2)):
-                problems.append(f'{len(chips)} Chips sichtbar statt {step.get("filter", 2)}')
+                problems.append(f'{len(chips)} chips visible instead of {step.get("filter", 2)}')
             if cut or hidden:
-                problems.append(f'Wörter nicht vollständig sichtbar: {cut or hidden}')
+                problems.append(f'Words not completely visible: {cut or hidden}')
             if not scope.isVisible() and not values['tooltip']:
-                problems.append('Gedämpfter Teil weder sichtbar noch im Tooltip von „Gesucht wird:“')
+                problems.append('The dimmed part is neither visible nor in the tooltip of “Searching for:”')
             _picture(runner, window, f'suchfilter-chips-{width}')
         finally:
             window.resize(old_size)
@@ -740,39 +742,39 @@ def paging_step(runner, step):
         button, status, footer = window.search_button, window.status, window.total
         type_slowly(field, 'rechnung')
         QTest.keyClick(field, Qt.Key.Key_Return)
-        _wait(lambda: window.model.rows, 10, 'Erste Seite kommt nicht.')
+        _wait(lambda: window.model.rows, 10, 'The first page does not arrive.')
         wait_ms(200)
         values = dict(waehrend=dict(knopf=button.text(), zeile_unter_suchleiste=status.text() if status.isVisible() else '',
                                     fusszeile=footer.text(), fortschritt=window.progress.isVisible(),
                                     details_x=details_x(window), details_abstand_rechts=details_gap_right(window)))
         if window.search_bar.search_button_mode() != 'cancel':
-            problems.append(f'Während des Nachladens heißt der Knopf {button.text()!r}')
+            problems.append(f'While loading more the button is named {button.text()!r}')
         if values['waehrend']['zeile_unter_suchleiste']:
-            problems.append(f'Zeile unter der Suchleiste: {values["waehrend"]["zeile_unter_suchleiste"]!r}')
+            problems.append(f'Line below the search bar: {values["waehrend"]["zeile_unter_suchleiste"]!r}')
         if not flow.search_progress.loading or not window.model.rows:
-            problems.append(f'Fußzeile ohne „Weitere Treffer werden geladen …“: {footer.text()!r}')
+            problems.append(f'Footer without “Loading more results …”: {footer.text()!r}')
         # While counting it says "counting …", not "file count unknown".
         counting = step.get('zaehltext_waehrend', 'wird gezählt')
         summary = window.result_status.summary
         values['zaehlung'] = dict(zustand=flow.search_progress.count_state, fusszeile=summary.text())
         if not window.result_status.summary.presentation.counting:
-            problems.append(f'Während der Zählung „{counting}“ erwartet: {values["zaehlung"]}')
+            problems.append(f'Expected “{counting}” during the count: {values["zaehlung"]}')
         session['staged'].count_release.set()
-        _wait(lambda: flow.search_progress.count_state != 'pending', 5, 'Die gestellte Zählung endet nicht.')
+        _wait(lambda: flow.search_progress.count_state != 'pending', 5, 'The staged count does not end.')
         wait_ms(150)
         values['zaehlung'].update(danach=summary.text(), zustand_danach=flow.search_progress.count_state)
         # "Details" at two points of loading with different state texts.
         values['details_x_laden'] = [values['waehrend']['details_x'], details_x(window)]
         if values['zaehlung']['fusszeile'] != values['zaehlung']['danach'] and len(set(values['details_x_laden'])) != 1:
-            problems.append(f'„Details“ rückt beim Laden mit dem Zustandstext: {values["details_x_laden"]}')
+            problems.append(f'“Details” moves with the state text while loading: {values["details_x_laden"]}')
         if window.result_status.summary.presentation.native_file is None or window.result_status.summary.presentation.counting:
-            problems.append(f'Nach der Zählung keine Zahl: {values["zaehlung"]}')
+            problems.append(f'No number after the count: {values["zaehlung"]}')
         # change the text: "Update search"
         type_slowly(field, ' x')
         wait_ms(400)
         values['geaendert'] = button.text()
         if window.search_bar.search_button_mode() != 'update':
-            problems.append(f'Geänderter Text: Knopf {button.text()!r}')
+            problems.append(f'Changed text: button {button.text()!r}')
         for _ in range(2):
             QTest.keyClick(field, Qt.Key.Key_Backspace)
         wait_ms(400)
@@ -783,34 +785,34 @@ def paging_step(runner, step):
                                     meldung=status.text() if status.isVisible() else '', details_x=details_x(window),
                                     details_abstand_rechts=details_gap_right(window))
         if not flow.search_progress.load_halted or not window.more_button.isVisible():
-            problems.append(f'Nach „Abbrechen“: „Laden angehalten“ und „Alle laden“ erwartet: {values["angehalten"]}')
+            problems.append(f'After “Cancel”: expected “Loading stopped” and “Load all”: {values["angehalten"]}')
         if window.connection_notice.aborted:
-            problems.append('„Suche abgebrochen …“ trotz geladener Treffer')
+            problems.append('“Search canceled” although results are loaded')
         # "Load all" until finished
         staged.release.set()
         QTest.mouseClick(window.more_button, Qt.MouseButton.LeftButton)
-        _wait(lambda: not flow.search_running(), 15, 'Nachladen endet nicht.')
+        _wait(lambda: not flow.search_running(), 15, 'Loading more does not end.')
         wait_ms(200)
         values['fertig'] = dict(knopf=button.text(), fusszeile=footer.text(), fortschritt=window.progress.isVisible(),
                                 fortsetzen=window.more_button.isVisible(), treffer=len(window.model.rows),
                                 details_x=details_x(window), details_abstand_rechts=details_gap_right(window))
         if window.progress.isVisible() or window.more_button.isVisible():
-            problems.append(f'Fertig: kein Fortschritt, kein Knopf: {values["fertig"]}')
+            problems.append(f'Finished: no progress, no button: {values["fertig"]}')
         # Right of "Details" the bar spacing, in every state.
         from .ui.kit import tokens
         gaps = {state: values[state]['details_abstand_rechts'] for state in ('waehrend', 'angehalten', 'fertig')}
         if any(gap is not None and gap != tokens.SPACE_S for gap in gaps.values()):
-            problems.append(f'Abstand rechts von „Details“ nicht {tokens.SPACE_S} px: {gaps}')
+            problems.append(f'The margin to the right of “Details” is not {tokens.SPACE_S} px: {gaps}')
         # Pages without a pause; largest gap in the GUI thread and painting time by number of rows.
         values['schnell'] = fast_pages(window, flow, staged, field, pages=FAST_PAGES)
         if values['schnell']['groesste_luecke_ms'] > STALL_MS:
-            problems.append(f'{FAST_PAGES} Seiten ohne Pause: Lücke im GUI-Thread {values["schnell"]["groesste_luecke_ms"]} ms')
+            problems.append(f'{FAST_PAGES} pages without a pause: gap in the GUI thread {values["schnell"]["groesste_luecke_ms"]} ms')
         if values['schnell']['neuzeichnungen'] > values['schnell']['dauer_ms'] / 100 + 2:
-            problems.append(f'Neuzeichnungen beim Nachladen nicht gebündelt: {values["schnell"]}')
+            problems.append(f'Repaints while loading more are not combined: {values["schnell"]}')
         # 200 against 2,000 rows (with 20 the visible part is not full).
         values['zeichnen_ms'] = paint_by_rows(window, flow, staged, field, rows=(200, 2000))
         if values['zeichnen_ms']['2000'] > values['zeichnen_ms']['200'] + 10:
-            problems.append(f'Zeichnen wächst mit der Zeilenzahl: {values["zeichnen_ms"]}')
+            problems.append(f'Drawing grows with the number of rows: {values["zeichnen_ms"]}')
         # cancel before the first page: "Search canceled"
         staged.release.clear()
         staged.hits = 0
@@ -858,7 +860,7 @@ def details_gap_right(window):
 def _paged_search(window, flow, staged, field, hits):
     staged.release.set()
     staged.hits = hits
-    _wait(lambda: not flow.search_running(), 15, 'Suche davor endet nicht.')
+    _wait(lambda: not flow.search_running(), 15, 'The search before does not end.')
     field.clear()
     field.setText('urlaub')
     flow.related.offer_replacements(final=True)
@@ -890,7 +892,7 @@ def fast_pages(window, flow, staged, field, *, pages):
         heartbeat.start()
         started = perf_counter()
         _paged_search(window, flow, staged, field, pages * PAGE)
-        _wait(lambda: not flow.search_running(), 30, 'Nachladen ohne Pause endet nicht.')
+        _wait(lambda: not flow.search_running(), 30, 'Loading more without a pause does not end.')
         ended = perf_counter()
         wait_ms(150)
     finally:
@@ -927,7 +929,7 @@ def paint_by_rows(window, flow, staged, field, *, rows):
     result = {}
     for count in rows:
         _paged_search(window, flow, staged, field, count)
-        _wait(lambda: not flow.search_running(), 30, f'Suche mit {count} Treffern endet nicht.')
+        _wait(lambda: not flow.search_running(), 30, f'A search with {count} results does not end.')
         wait_ms(150)
         result[str(count)] = paint_ms(window.table)
         result[f'zeilen_{count}'] = window.table.model().rowCount()
@@ -949,16 +951,16 @@ def remembered_text_step(runner, step):
         type_slowly(field, step['tippen'])
         wait_ms(700)
         QTest.keyClick(field, Qt.Key.Key_Return)
-        _wait(lambda: recorded and session['staged'].requests and not flow.search_running(), 10, 'Die Suche endet nicht.')
+        _wait(lambda: recorded and session['staged'].requests and not flow.search_running(), 10, 'The search does not end.')
         query = recorded[-1]
         saved = NasQuery.from_dict(query.to_dict())
         values = dict(feld=field.text().strip(), verlauf_text=query.text, zusaetze=[[word, list(terms)] for word, terms in query.word_terms],
                       gesucht=query.search_text, gespeichert_text=saved.text,
                       gespeichert_zusaetze=[[word, list(terms)] for word, terms in saved.word_terms])
         if query.text != field.text().strip():
-            problems.append(f'„Zuletzt gesucht“: {query.text!r} statt Feld {field.text().strip()!r}')
+            problems.append(f'“Recently searched”: {query.text!r} instead of field {field.text().strip()!r}')
         if not query.word_terms or saved.word_terms != query.word_terms or saved.text != query.text:
-            problems.append(f'Zusätze fehlen oder gehen beim Speichern verloren: {values}')
+            problems.append(f'Additions are missing or get lost when saving: {values}')
         if 'rechung' not in query.search_text:
-            problems.append(f'Das Getippte wird nicht mitgesucht: {query.search_text}')
+            problems.append(f'The typed text is not searched too: {query.search_text}')
         return finish(values, problems, events)
