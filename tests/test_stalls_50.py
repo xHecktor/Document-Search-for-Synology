@@ -103,13 +103,17 @@ class AuditPreparationTests(StallTests):
         window, order = self.window(), []
         dialog = self.prepared(window)
         read, fit = PdfAuditDialog.load_last_scan, PdfAuditDialog.fit_steps
+
+        def fitted(part):
+            order.append('fit')
+            QTimer.singleShot(0, part, lambda: order.append('next'))
+            fit(part)
+
         with patch.object(PdfAuditDialog, 'load_last_scan', lambda part: (order.append('read'), read(part))), \
-                patch.object(PdfAuditDialog, 'fit_steps', lambda part: (order.append('fit'), fit(part))):
+                patch.object(PdfAuditDialog, 'fit_steps', fitted):
             window.open_pdf_audit()
-            self.assertEqual(order, [])
-            self.wait(lambda: 'fit' in order)
-            self.assertEqual(order, ['fit'])
             self.wait(lambda: 'read' in order)
+        self.assertEqual(order[:3], ['fit', 'next', 'read'])
 
     def test_resize_before_the_first_picture_is_fitted(self):
         from document_search.ui.pdf_audit_dialog import PdfAuditDialog
