@@ -25,7 +25,7 @@ from document_search.drive.paths import Availability,ResolvedPath
 from document_search.drive.explorer import reveal_files,select_in_folder,ShellSelectionError
 from document_search.thumbnails.cache import cache_key,decode_image
 from document_search.thumbnails.source import load_thumbnail
-from document_search.ui.icons import thumbnail_badge,SYMBOL_LEGEND
+from document_search.ui.icons import thumbnail_badge
 from document_search.errors import UserCancelled,ConfigurationError
 from tests import test_ui as fixture
 from tests.test_pdf_viewer import pages_pdf
@@ -181,8 +181,6 @@ class RepairCoreTests(unittest.TestCase):
         self.assertEqual(thumbnail_badge(hit,None),'online_cloud')  # Readable API result proves the NAS route.
         self.assertEqual(thumbnail_badge(hit,ResolvedPath(r'X:\Beispiel.jpg',True,Availability.CACHED)),'app_cache')
         self.assertEqual(thumbnail_badge(file_hit(),None),'online_cloud')
-        self.assertIn('Nur online',SYMBOL_LEGEND)
-        self.assertNotIn('Personen',SYMBOL_LEGEND)
 
 
 class RepairUiTests(unittest.TestCase):
@@ -398,7 +396,7 @@ class RepairUiTests(unittest.TestCase):
         self.assertIn('Cannot be grouped',label.selection_placeholder.toolTip())
         self.assertLessEqual(label.value.listing.height(),label.value.listing.sizeHintForRow(0)+2*label.value.listing.frameWidth())
         self.assertTrue(ordinary.drive_warning.isVisible())
-        self.assertIn('with a label there are no hits',ordinary.drive_warning.text())
+        self.assertIn('with a label there are no results',ordinary.drive_warning.text())
         self.assertTrue(dialog.buttons.button(__import__('PySide6.QtWidgets',fromlist=['QDialogButtonBox']).QDialogButtonBox.StandardButton.Apply).isEnabled())
         dialog.interaction.summary.set_text('Lange vollständige Bedingung '+('Beispiel und anderer Wert '*30))
         self.assertEqual(dialog.interaction.summary.full.text(),dialog.interaction.summary.full_text)

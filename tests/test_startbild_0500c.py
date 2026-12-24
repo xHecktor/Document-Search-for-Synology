@@ -18,10 +18,18 @@ def environment():
     return dict(os.environ, QT_QPA_PLATFORM=os.environ.get('QT_QPA_PLATFORM', 'offscreen'))
 
 
+def choose_german(folder):
+    """The start screen reads the language from the settings; the references are German on every system."""
+    (Path(folder) / 'settings.json').write_text('{"ui_language": "de"}', encoding='utf-8')
+
+
 class Bild:
     """Startbild-Prozess mit eigenem Kanal (wie der Bootstrap)."""
 
     def __init__(self, ordner=None):
+        self.eigener = tempfile.TemporaryDirectory() if ordner is None else None
+        ordner = self.eigener.name if self.eigener else ordner
+        choose_german(ordner)
         self.process = subprocess.Popen(startbild.befehl(ordner), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         cwd=ROOT, env=environment())
 
@@ -43,6 +51,8 @@ class Bild:
         if self.process.poll() is None:
             self.process.kill()
         self.process.wait(5)
+        if self.eigener:
+            self.eigener.cleanup()
         for stream in (self.process.stdin, self.process.stdout):
             try:
                 stream.close()
@@ -51,6 +61,23 @@ class Bild:
 
 
 class StartbildProzessTests(unittest.TestCase):
+    def test_start_screen_uses_the_language_chosen_in_the_settings(self):
+        from document_search.i18n_language import saved_preference
+
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.assertEqual(saved_preference(folder), 'auto')
+        for text, language in (('{', 'auto'), ('[]', 'auto'), ('{"ui_language": "fr"}', 'auto'), ('{"ui_language": "en"}', 'en')):
+            (Path(folder) / 'settings.json').write_text(text, encoding='utf-8')
+            self.assertEqual(saved_preference(folder), language)
+        kanal = startbild.starten(Path(folder), antworten=True)
+        self.addCleanup(kanal.schliessen)
+        self.addCleanup(kanal.prozess.stdout.close)
+        self.addCleanup(lambda: kanal.prozess.poll() is None and kanal.prozess.kill())
+        kanal.schritt('laden')
+        kanal.senden('zustand\n')
+        state = json.loads(kanal.prozess.stdout.readline())
+        self.assertEqual(state['titel'], 'Starting Document Search for Synology')
+
     def bild(self, ordner=None):
         result = Bild(ordner)
         self.addCleanup(result.close)
@@ -161,7 +188,9 @@ class KanalTests(unittest.TestCase):
     """Punkt 2: Kanal vom Bootstrap an main.py vererben, Startbild selbst starten."""
 
     def test_channel_is_inherited_like_from_bootstrap(self):
-        kanal = startbild.starten(antworten=True)
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        choose_german(folder)
+        kanal = startbild.starten(Path(folder), antworten=True)
         self.assertIsNotNone(kanal)
         process = kanal.prozess
         self.addCleanup(lambda: process.poll() is None and process.kill())
@@ -356,6 +385,7 @@ class HauptprozessSchritteTests(unittest.TestCase):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
         (Path(self.folder.name) / 'migration-0360.json').write_text('{}', encoding='utf-8')
+        choose_german(self.folder.name)
 
     def bild(self):
         kanal = startbild.starten(Path(self.folder.name), antworten=True)

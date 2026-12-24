@@ -49,7 +49,7 @@ class StructureTests(unittest.TestCase):
         self.assertIsInstance(entries[0], OrGroup)
         self.assertIsInstance(entries[1], ConditionRow)
         self.assertEqual(len(dialog.rows()), 3)
-        self.assertEqual(dialog.title.text(), "Hits meet all of the following conditions")
+        self.assertEqual(dialog.title.text(), "Results meet all of the following conditions")
         self.assertEqual(dialog.count_label.text(), "3 condition(s) · 1 OR group(s)")
         self.assertFalse(hasattr(dialog, "advanced_check"))
         self.assertFalse(hasattr(dialog, "table"))

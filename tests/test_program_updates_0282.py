@@ -10,16 +10,8 @@ from unittest.mock import Mock, patch
 
 from document_search import installer_updates as updates
 from document_search.errors import SearchError
-from document_search.updates import check_for_updates,release_notes_placeholder
+from document_search.updates import check_for_updates
 from tests import test_bootstrap as git_fixture
-
-
-class UpdateNotesTests(unittest.TestCase):
-    def test_current_state_has_no_false_loading_error(self):
-        self.assertIn('aktuell',release_notes_placeholder('current'))
-        self.assertNotIn('nicht geladen',release_notes_placeholder('current'))
-        self.assertIn('nicht geladen',release_notes_placeholder('available'))
-        self.assertIn('Updateprüfung',release_notes_placeholder('offline'))
 
 
 class ReleaseSafetyTests(unittest.TestCase):

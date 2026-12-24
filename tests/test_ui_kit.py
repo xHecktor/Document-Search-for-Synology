@@ -228,7 +228,7 @@ class PathTests(unittest.TestCase):
         box = kit.ExampleBox('Rechnung.pdf → Rechnung_OCR.pdf')
         self.assertEqual(box.height(), tokens.HEIGHT_ROW)
         self.assertEqual(box.text(), 'Rechnung.pdf → Rechnung_OCR.pdf')
-        self.assertIn('Beispiel:', box.accessibleName())
+        self.assertIn('Example:', box.accessibleName())
 
 
 class LayoutTests(unittest.TestCase):

@@ -407,7 +407,7 @@ def photo_live_search_step(runner, tag):
 
 def photo_failure_step():
     from .errors import ApiError
-    from .photos.api import PhotosUnavailable
+    from .photos.api import PhotosUnavailable, photo_notice
     from .photos.search import PhotoSearchResult
 
     statuses = {
@@ -415,7 +415,7 @@ def photo_failure_step():
         'verweigert': PhotoSearchResult(complete=False, errors=(ApiError(105),)).status(),
         'leer': PhotoSearchResult().status(),
     }
-    if ('Installation' not in statuses['fehlt'] or 'Leseberechtigung' not in statuses['verweigert']
+    if (photo_notice(PhotosUnavailable()) not in statuses['fehlt'] or photo_notice(ApiError(105)) not in statuses['verweigert']
             or 'Keine passenden Fotos' not in statuses['leer']):
         raise AssertionError('Die drei Photos-Zustände benötigen verständliche Hinweise.')
     return {'fehlerfaelle': len(statuses)}

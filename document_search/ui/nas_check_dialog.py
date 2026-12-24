@@ -33,7 +33,7 @@ def area_label(key, label=""):
     """Name of a check area; ``label`` is the fallback for an unknown area."""
     texts = {
         "connection": lambda: NasCheckTexts.tr("Connection"),
-        "count": lambda: NasCheckTexts.tr("Hit count"),
+        "count": lambda: NasCheckTexts.tr("Result count"),
         "pagination": lambda: NasCheckTexts.tr("Pagination to the end"),
         "filters": lambda: NasCheckTexts.tr("Open filter combinations"),
     }
@@ -66,7 +66,7 @@ class NasCheckDialog(QDialog):
         page_layout.addWidget(self.result_banner)
         layout.addWidget(page,1)
         intro = Hint(NasCheckTexts.tr(
-            "Checks the connection, search function, result retrieval, hit count and search filters including OR groups. The check only reads data and changes no files. If the sign-in is missing, first open the connection status in the main window."))
+            "Checks the connection, search function, result retrieval, result count and search filters including OR groups. The check only reads data and changes no files. If the sign-in is missing, first open the connection status in the main window."))
         intro.setWordWrap(True)
         page_layout.addWidget(intro)
         form = Form()

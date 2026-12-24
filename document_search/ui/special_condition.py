@@ -37,7 +37,7 @@ class SpecialConditionRow(Frame):
         self.in_group = False
         self.setObjectName('specialConditionRow')
         self.reason = (
-            SpecialConditionTexts.tr('Hit type is a separate search parameter and cannot go into an OR group.')
+            SpecialConditionTexts.tr('Result type is a separate search parameter and cannot go into an OR group.')
             if self.special == 'kind'
             else SpecialConditionTexts.tr('Labels switch the search to Drive and cannot go into an OR group.')
         )
@@ -51,7 +51,7 @@ class SpecialConditionRow(Frame):
         outer.addLayout(self.row)
         self.field = Choice()
         self.field.addItem(
-            SpecialConditionTexts.tr('Hit type')
+            SpecialConditionTexts.tr('Result type')
             if self.special == 'kind'
             else SpecialConditionTexts.tr('Labels (Drive only)'),
             self.special,

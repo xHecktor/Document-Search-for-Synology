@@ -316,8 +316,10 @@ def text_preview_case(runner, root):
             raise AssertionError('Der Dateianfang fehlt in der lokalen oder SMB-Vorschau.')
         data['lokal' if local else 'smb'] = preview.notice
     path.write_bytes(b'\0' + b'Binaer')
+    from .preview.reader import ReaderTexts
+
     binary = service.preview(replace(hit, size=path.stat().st_size), Event())
-    if binary.kind != 'message' or binary.online or binary.content != 'Keine Vorschau für diesen Dateityp':
+    if binary.kind != 'message' or binary.online or binary.content != ReaderTexts.tr("No preview for this file type"):
         raise AssertionError('Binärdatei ohne Endung muss den Dateityp-Hinweis anzeigen.')
     runner.extra.update(vorschauen=data, binaer=binary.content)
 

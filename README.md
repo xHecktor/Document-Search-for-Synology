@@ -14,8 +14,6 @@ synced by Synology Drive or only on the NAS.
 > **No release yet.** The first installer will follow soon. Until then the app starts from the
 > source code, see [Ready in three steps](#ready-in-three-steps).
 
-> The user interface is currently German; English is in progress.
-
 ## Why?
 
 Universal Search already indexes everything on the NAS, file names and contents. In the

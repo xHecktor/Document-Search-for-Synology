@@ -78,7 +78,7 @@ def _read_limited(response, limit, *, deadline=None, cancelled=None):
     read = response.read1 if isinstance(response,http.client.HTTPResponse) else response.read
     while True:
         if cancelled is not None and cancelled.is_set():
-            raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download cancelled."))
+            raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download canceled."))
         if time.monotonic()>=deadline:
             raise TimeoutError()
         block=read(min(65536,limit-size+1))
@@ -184,7 +184,7 @@ def _asset_url(asset):
 def download(cancelled,directory,*,expected_version=None):
     temporary=None
     try:
-        if cancelled.is_set():raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download cancelled."))
+        if cancelled.is_set():raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download canceled."))
         version,release=latest()
         if expected_version is not None and version!=expected_version:
             raise SearchError(lambda: InstallerUpdatesTexts.tr("The offered release has changed. Check for updates again."))
@@ -204,7 +204,7 @@ def download(cancelled,directory,*,expected_version=None):
             with _open(_asset_url(installer),access=access,binary=True) as source:
                 read=source.read1 if isinstance(source,http.client.HTTPResponse) else source.read
                 while True:
-                    if cancelled.is_set():raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download cancelled."))
+                    if cancelled.is_set():raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download canceled."))
                     block=read(65536)
                     if not block:break
                     count+=len(block)
@@ -213,7 +213,7 @@ def download(cancelled,directory,*,expected_version=None):
                     output.write(block)
             output.flush()
             os.fsync(output.fileno())
-        if cancelled.is_set():raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download cancelled."))
+        if cancelled.is_set():raise SearchError(lambda: InstallerUpdatesTexts.tr("Update download canceled."))
         if count==0:
             raise SearchError(lambda: InstallerUpdatesTexts.tr("The installer is empty."))
         if digest.hexdigest().lower()!=expected:

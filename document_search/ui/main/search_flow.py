@@ -165,7 +165,7 @@ class SearchFlow(QObject):
         manager=self.runtime.service.sessions() if hasattr(self.runtime.service,'sessions') else None
         from .connection import session_code
         if (session_code(manager)=='offline'
-                or any(value in text.casefold() for value in ('nicht erreichbar','verbindungsfehler','netzwerkfehler'))):
+                or any(value in text.casefold() for value in ('nicht erreichbar','verbindungsfehler','netzwerkfehler','not reachable','cannot reach','connection error','network error'))):
             self.set_connection_status('offline', detail=text)
             return True
         return False

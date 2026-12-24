@@ -412,10 +412,10 @@ class Downloads(QObject):
             self.empty.setVisible(not rows)
             accounts = {item.id: item for item in self.window.config.accounts}
             for index, row in enumerate(rows):
-                action = (TransfersTexts.tr("Cancel") if row.state not in TERMINAL else 'Erneut' if row.state == 'failed'
+                action = (TransfersTexts.tr("Cancel") if row.state not in TERMINAL else TransfersTexts.tr("Retry") if row.state == 'failed'
                           else (TransfersTexts.tr("Open") if row.access == 'app_cache' else TransfersTexts.tr("Show in folder"))
                           if row.state == 'completed' else '')
-                values = (row.name, 'Zwischenspeicher' if row.access == 'app_cache' else 'Download-Ordner',
+                values = (row.name, TransfersTexts.tr("Cache") if row.access == 'app_cache' else TransfersTexts.tr("Download folder"),
                           self.progress_text(row), action)
                 for column, value in enumerate(values):
                     item = self.table.item(index, column)

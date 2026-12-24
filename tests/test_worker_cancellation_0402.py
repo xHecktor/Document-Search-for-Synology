@@ -31,7 +31,7 @@ class Cancellation0402(unittest.TestCase):
         def cancel(event):raise TransferCancelled()
         task,signals,failure,_=self.run_task(cancel)
         self.assertFalse(task.cancelled.is_set());failure.assert_called_once()
-        self.assertIn('Dateiübertragung abgebrochen',signals['failed'].call_args.args[2])
+        self.assertIn('File transfer canceled',signals['failed'].call_args.args[2])
     def test_late_failure_after_dialog_cancellation_is_quiet(self):
         for error in (ConfigurationError('synthetic'),OSError(5,'synthetic')):
             def cancel(event):event.set();raise error

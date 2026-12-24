@@ -55,10 +55,10 @@ def photo_notice_code(error):
 
 def photo_notice(error):
     return {
-        "unavailable": "Synology Photos ist hier nicht verfügbar. Installation und Photos-Version prüfen.",
-        "permission": "Dieses Konto hat keine Leseberechtigung für den Photos-Bereich.",
-        "session": "Für Synology Photos erneut bei DSM anmelden.",
-        "failed": "Synology Photos konnte nicht gelesen werden.",
+        "unavailable": ApiErrorTexts.tr("Synology Photos is unavailable here. Check the installation and Photos version."),
+        "permission": ApiErrorTexts.tr("This account lacks read permission for the Photos area."),
+        "session": ApiErrorTexts.tr("Sign in to DSM again for Synology Photos."),
+        "failed": ApiErrorTexts.tr("Could not read Synology Photos."),
     }[photo_notice_code(error)]
 
 

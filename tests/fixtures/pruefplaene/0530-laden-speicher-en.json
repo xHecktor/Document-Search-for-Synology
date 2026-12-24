@@ -7,8 +7,8 @@
       "aktion": "laden",
       "fall": "ladeschritt_einstellung",
       "zeilen_leistung": [
-        "Hits per load step",
-        "Memory for hits"
+        "Results per load step",
+        "Memory for results"
       ],
       "nicht_mehr": [
         "Drive-Treffergrenze",
@@ -165,9 +165,9 @@
       "fall": "speicher_einstellung",
       "arbeitsspeicher_mb": 16384,
       "standard_mb": 4096,
-      "anzeige": "enough for about 400.000 hits",
+      "anzeige": "enough for about 400.000 results",
       "eingabe_mb": 1024,
-      "anzeige_danach": "enough for about 100.000 hits"
+      "anzeige_danach": "enough for about 100.000 results"
     },
     {
       "aktion": "laden",

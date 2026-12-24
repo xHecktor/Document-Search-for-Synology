@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QWidget, QLayout, QSizePolicy, QVBoxLayout, QLabel
 from ...formatting import datetime_text
 from ..theme import set_enabled
 from ..kit import Button, ElidedLabel, Heading, Hint, ScrollPane, Section, TextView, tokens
-from ..metadata_form import MetadataForm, metadata_label
+from ..metadata_form import MetadataForm, metadata_label, metadata_value
 from ...search.query import positive_terms
 from ...search.filters import modified_datetime
 from .excerpt import ExcerptPresentation, nas_excerpt
@@ -12,6 +12,15 @@ from .excerpt import ExcerptPresentation, nas_excerpt
 
 class DetailsTexts(QObject):
     pass
+
+
+def labels_caption():
+    """Name of the metadata row with the labels, for callers that look the row up."""
+    return DetailsTexts.tr("Labels")
+
+
+def size_caption():
+    return DetailsTexts.tr("Size")
 
 
 def folder_path(path,is_dir=False):
@@ -50,7 +59,7 @@ def preview_size(value, *, exact=False):
 
 
 def source_labels():
-    return {"name":DetailsTexts.tr("File name match"),"content":DetailsTexts.tr("Full text"),"both":DetailsTexts.tr("Name and full text"),"unknown":DetailsTexts.tr("Unassigned")}
+    return {"name":DetailsTexts.tr("Filename match"),"content":DetailsTexts.tr("Full text"),"both":DetailsTexts.tr("Name and full text"),"unknown":DetailsTexts.tr("Unassigned")}
 
 
 class PreviewDetails(QObject):
@@ -255,7 +264,7 @@ class PreviewDetails(QObject):
                 else None
             )
             from ...preview.pdf_metadata import decode_text
-            rows.append((metadata_label(label), datetime_text(date) if date else decode_text(value)+(" px" if label in {"Breite", "Höhe"} else "")))
+            rows.append((metadata_label(label), datetime_text(date) if date else metadata_value(label, decode_text(value))+(" px" if label in {"Breite", "Höhe"} else "")))
         captured=next((row for row in rows if row[0]==metadata_label('Aufgenommen')),None)
         if captured:rows.remove(captured);rows.insert(4,captured)
         self.metadata.full_paths={DetailsTexts.tr("NAS folder"):hit.share_path,DetailsTexts.tr("Windows folder"):path.path if path else ""}

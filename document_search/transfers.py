@@ -49,14 +49,15 @@ def measure_speed(manager, route):
 
 def duration_label(seconds):
     if seconds < 60:
-        return f'ca. {max(1, round(seconds))} s'
+        return TransfersErrorTexts.tr("approx. %1 s").replace("%1", str(max(1, round(seconds))))
     minutes, remainder = divmod(round(seconds), 60)
-    return f'ca. {minutes} min {remainder} s' if remainder else f'ca. {minutes} min'
+    text = TransfersErrorTexts.tr("approx. %1 min %2 s") if remainder else TransfersErrorTexts.tr("approx. %1 min")
+    return text.replace("%2", str(remainder)).replace("%1", str(minutes))
 
 
 class TransferCancelled(UserCancelled):
     def __init__(self):
-        SearchError.__init__(self, 'Dateiübertragung abgebrochen. Keine Teildatei geöffnet.')
+        SearchError.__init__(self, lambda: TransfersErrorTexts.tr("File transfer canceled. No partial file was opened."))
 
 
 TERMINAL = frozenset({'completed', 'failed', 'cancelled'})
@@ -205,7 +206,7 @@ class TransferManager:
                 self.rows[identifier] = replace(self.rows[identifier], state='cancelled', speed=0)
                 self.operations.pop(identifier, None)
         except Exception as error:
-            text = str(error) if isinstance(error, SearchError) else 'Datei konnte nicht übertragen werden. Speicherplatz und Zugriff prüfen.'
+            text = str(error) if isinstance(error, SearchError) else TransfersErrorTexts.tr("The file could not be transferred. Check disk space and access.")
             with self.lock:
                 self.rows[identifier] = replace(self.rows[identifier], state='failed', error=text, speed=0)
                 if isinstance(error, SessionExpired):

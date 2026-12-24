@@ -1,5 +1,6 @@
 """Read-only account evidence for the local Drive client and Windows SMB."""
 
+from PySide6.QtCore import QObject
 from contextlib import closing
 from dataclasses import dataclass, field
 from ipaddress import ip_address
@@ -20,6 +21,10 @@ class DriveTask:
     session_type: int
 
 
+class AccountBindingTexts(QObject):
+    pass
+
+
 @dataclass(frozen=True)
 class Bindings:
     drive_user: str = ''
@@ -29,8 +34,10 @@ class Bindings:
 
     def description(self):
         smb = ', '.join(f'{server}: {user}' for server, user in sorted(self.smb_users.items()))
-        return (f'Synology Drive: {self.drive_user or "nicht erkannt"} · '
-                f'Netzwerkfreigaben (SMB): {smb or "nicht erkannt"}')
+        missing = AccountBindingTexts.tr("not detected")
+        #: %1 and %2 are user names or "not detected".
+        return (AccountBindingTexts.tr("Synology Drive: %1 · Network shares (SMB): %2")
+                .replace('%2', smb or missing).replace('%1', self.drive_user or missing))
 
 
 def _server(address):

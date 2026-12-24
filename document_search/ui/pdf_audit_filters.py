@@ -18,7 +18,7 @@ class AuditFilters(QWidget):
     def __init__(self,dialog):
         super().__init__(dialog);self.dialog=dialog
         layout=QVBoxLayout(self);set_margins(layout,'flat')
-        self.search=TextField();self.search.setPlaceholderText(AuditFilterTexts.tr("Search file name or folder"))
+        self.search=TextField();self.search.setPlaceholderText(AuditFilterTexts.tr("Search filename or folder"))
         self.search.textChanged.connect(self.search_changed)
         self.search.setFixedWidth(320)
         self.row=QWidget();self.flow=FlowLayout(self.row);layout.addWidget(self.row)

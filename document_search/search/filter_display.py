@@ -8,8 +8,8 @@ class FilterDisplayTexts(QObject):
 
 # Values of choice filters; called when shown.
 CHOICES={
- 'kind':{'all':lambda:FilterDisplayTexts.tr('All hits'),'files':lambda:FilterDisplayTexts.tr('Files'),'directories':lambda:FilterDisplayTexts.tr('Folders')},
- 'match_source':{'all':lambda:FilterDisplayTexts.tr('All sources'),'name':lambda:FilterDisplayTexts.tr('File name'),'content':lambda:FilterDisplayTexts.tr('Full text'),'both':lambda:FilterDisplayTexts.tr('Name and content'),'unknown':lambda:FilterDisplayTexts.tr('Not assigned')},
+ 'kind':{'all':lambda:FilterDisplayTexts.tr('All results'),'files':lambda:FilterDisplayTexts.tr('Files'),'directories':lambda:FilterDisplayTexts.tr('Folders')},
+ 'match_source':{'all':lambda:FilterDisplayTexts.tr('All sources'),'name':lambda:FilterDisplayTexts.tr('Filename'),'content':lambda:FilterDisplayTexts.tr('Full text'),'both':lambda:FilterDisplayTexts.tr('Name and content'),'unknown':lambda:FilterDisplayTexts.tr('Not assigned')},
 }
 # Names of the file categories of the hit filters; called when shown.
 CATEGORY_NAMES={

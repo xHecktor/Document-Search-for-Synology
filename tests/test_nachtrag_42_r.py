@@ -376,7 +376,7 @@ class MapWayTests(unittest.TestCase):
             elif source == 'photoMap.labels()':  # wie map.js: emptyLabel/loadingLabel, empty_shown
                 state = view.web_state_values()
                 empty = bool(state['empty']) and not state['loading']
-                text = 'No photos with a place for the current hit filters' + (
+                text = 'No photos with a place for the current result filters' + (
                     f" ({state['withoutLocation']} without place)" if state['withoutLocation'] else '')
                 view.reply('labels', {'empty': text if empty else '', 'loading': '', 'empty_shown': empty})
         with patch.object(window.service, 'photos_search', return_value=(tuple((hit, None) for hit in hits), True, ())), \
@@ -407,7 +407,7 @@ class MapWayTests(unittest.TestCase):
         self.assertEqual(located['ausserhalb_nach_alle_zeigen'], 0)
         self.assertEqual((unlocated['kartenpunkte'], unlocated['ohne_ort']), (0, 4))
         self.assertTrue(unlocated['hinweis_keine_fotos_mit_ort'])
-        self.assertEqual(unlocated['hinweise_karte']['empty'], 'No photos with a place for the current hit filters (4 without place)')
+        self.assertEqual(unlocated['hinweise_karte']['empty'], 'No photos with a place for the current result filters (4 without place)')
         self.assertIs(unlocated['hinweise_karte']['empty_shown'], True)
         self.assertEqual(located['hinweise_karte'], {'empty': '', 'loading': '', 'empty_shown': False})
         self.assertIn(located['bild_quelle'], ('bildschirm', 'widget'))

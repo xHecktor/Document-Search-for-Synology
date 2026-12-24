@@ -59,12 +59,12 @@ class UpdateGeometryTests(unittest.TestCase):
                 self.assertEqual(dialog.install.isEnabled(), state == "available")
                 if state == "private":
                     self.assertEqual("Release page", dialog.release.text())
-                    self.assertIn("privat", dialog.status.text())
-                    self.assertNotIn("aktuell", dialog.status.text())
+                    self.assertIn("private", dialog.status.text())
+                    self.assertNotIn("up to date", dialog.status.text())
                     with patch("PySide6.QtGui.QDesktopServices.openUrl") as opened:
                         dialog.release.click()
                         opened.assert_called_once_with(QUrl(RELEASE_PAGE))
                 if state == "offline":
-                    self.assertIn("nicht möglich", dialog.status.text())
+                    self.assertIn("Cannot check", dialog.status.text())
         finally:
             fixture.UiTests.tearDown(self)

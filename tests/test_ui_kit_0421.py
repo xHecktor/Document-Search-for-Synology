@@ -94,7 +94,7 @@ class DecisionDialogTests(unittest.TestCase):
     def test_values_and_recommended_default(self):
         dialog = self.build()
         self.assertEqual(dialog.values(), {'weg': 'overlay', 'restricted': False, 'password': ''})
-        self.assertIn('(empfohlen)', ' '.join(b.text() for b in dialog.findChildren(kit.RadioButton)))
+        self.assertIn('(recommended)', ' '.join(b.text() for b in dialog.findChildren(kit.RadioButton)))
 
     def test_password_cleared_after_reading(self):
         dialog = self.build()

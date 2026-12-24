@@ -32,13 +32,13 @@ def target_folder(service, source, folder, share_path=''):
         mapping, local, relative = max(matches, key=lambda row: len(PureWindowsPath(row[0].windows_root).parts))
         allowed = getattr(getattr(service, 'resolver', None), 'allow_mapping', None)
         if allowed is not None and not allowed(local, mapping):
-            raise ConfigurationError(lambda: AccountWritesTexts.tr("The Windows access route is not confirmed for the hit's account."))
+            raise ConfigurationError(lambda: AccountWritesTexts.tr("The Windows access route is not confirmed for the result's account."))
         return str(PurePosixPath(mapping.share_prefix).joinpath(*relative.parts))
     parent = PureWindowsPath(source).parent if PureWindowsPath(source).is_absolute() else Path(source).parent
     if share_path and (relative := relative_to(folder, parent)) is not None:
         return str(PurePosixPath(share_path).parent.joinpath(*relative.parts))
     if network_path(folder):
-        raise ConfigurationError(lambda: AccountWritesTexts.tr("The NAS destination folder is not clearly assigned to the hit's account."))
+        raise ConfigurationError(lambda: AccountWritesTexts.tr("The NAS destination folder is not clearly assigned to the result's account."))
     return None
 
 
@@ -66,5 +66,5 @@ def write_checker(runtime, default_account, *, accounts=()):
             except (ConfigurationError, UserCancelled):
                 raise
             except SearchError as error:
-                raise ConfigurationError(lambda: AccountWritesTexts.tr("Write permission in the NAS destination folder could not be checked with the hit's account.")) from error
+                raise ConfigurationError(lambda: AccountWritesTexts.tr("Write permission in the NAS destination folder could not be checked with the result's account.")) from error
     return check

@@ -133,7 +133,7 @@ def build(dialog):
     yield
     dialog.external_ocr_patterns = TextField(config.external_ocr_patterns)
     #: {name} is a placeholder the user types; keep it unchanged.
-    recognition.add_row(SettingsProcessingTexts.tr("Result names"), dialog.external_ocr_patterns, help_text=SettingsProcessingTexts.tr("Separate with semicolons; {name} stands for the file name without .pdf."))
+    recognition.add_row(SettingsProcessingTexts.tr("Result names"), dialog.external_ocr_patterns, help_text=SettingsProcessingTexts.tr("Separate with semicolons; {name} stands for the filename without .pdf."))
     dialog.external_ocr_recursive = CheckBox(SettingsProcessingTexts.tr("Also search subfolders of the return folder")); dialog.external_ocr_recursive.setChecked(config.external_ocr_recursive)
     external.add(dialog.external_ocr_recursive); external.add(Hint(SettingsProcessingTexts.tr("Default for new jobs; can be changed per job in the PDF check, step 3.")))
     yield
@@ -223,7 +223,7 @@ def build_capacity(dialog, form, config):
         dialog.ocr_system = list(capacity.specs(again=True))
         fill(dialog.ocr_parallel.currentData() or 0)
         if 'result_memory_mb' in dialog.__dict__:
-            # Acceptance L, item 6: without an own choice "Memory for hits" follows the new value.
+            # Acceptance L, item 6: without an own choice "Memory for results" follows the new value.
             from .settings_search import refresh_memory
             refresh_memory(dialog, dialog.ocr_system[1])
 

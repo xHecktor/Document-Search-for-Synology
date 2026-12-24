@@ -17,11 +17,6 @@ from .i18n_language import LANGUAGES, resolve_language
 
 
 TRANSLATIONS = i18n_language.TRANSLATIONS
-LANGUAGE_SETTING_VISIBLE = i18n_language.LANGUAGE_SETTING_VISIBLE
-
-
-def application_language(preference="auto", *, locale=None):
-    return i18n_language.application_language(preference, locale=locale, visible=LANGUAGE_SETTING_VISIBLE)
 
 
 def key_text(*sequences):

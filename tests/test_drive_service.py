@@ -60,7 +60,7 @@ class DriveServiceTests(unittest.TestCase):
     def test_missing_label_is_explicit_and_never_looks_like_empty_success(self):
         available, result, _ = self.service.drive_search(NasQuery(labels=("removed",)), self.event)
         self.assertFalse(result.complete)
-        self.assertEqual(result.reason, "Kennzeichnung nicht mehr vorhanden")
+        self.assertEqual(result.reason, "Label no longer exists")
         self.assertFalse(any(c["api"] == FILES_API for c in self.backend.calls))
 
     def test_unavailable_or_denied_is_cached_without_second_login(self):

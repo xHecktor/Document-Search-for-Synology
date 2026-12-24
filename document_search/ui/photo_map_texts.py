@@ -13,7 +13,7 @@ def web_texts():
     return {
         'lang': QLocale().name().split('_')[0] or 'en',
         'title': PhotoMapPageTexts.tr("Photo map"),
-        'map': PhotoMapPageTexts.tr("Map of photo hits"),
+        'map': PhotoMapPageTexts.tr("Map of photo results"),
         #: Map button: fit the map to all photo points.
         'fit': PhotoMapPageTexts.tr("Show all"),
         #: Map toggle: the map follows the selected hit.
@@ -30,9 +30,9 @@ def web_texts():
         'loading': PhotoMapPageTexts.tr("Loading places · %1"),
         #: %1 number of loaded photos, %2 total.
         'loading_total': PhotoMapPageTexts.tr("Loading places · %1 of %2"),
-        'empty': PhotoMapPageTexts.tr("No photos with a place for the current hit filters"),
+        'empty': PhotoMapPageTexts.tr("No photos with a place for the current result filters"),
         #: %1 number of photos without place.
-        'empty_without': PhotoMapPageTexts.tr("No photos with a place for the current hit filters (%1 without place)"),
+        'empty_without': PhotoMapPageTexts.tr("No photos with a place for the current result filters (%1 without place)"),
         'without_location': PhotoMapPageTexts.tr("Photos without place ›"),
         #: Marker title: %1 photo name.
         'place_guessed': PhotoMapPageTexts.tr("%1 · place guessed"),

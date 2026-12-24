@@ -6,7 +6,6 @@ from PySide6.QtCore import QLocale
 
 TRANSLATIONS = Path(__file__).resolve().parents[1] / "translations"
 LANGUAGES = ("en", "de")
-LANGUAGE_SETTING_VISIBLE = False
 
 
 def resolve_language(preference="auto", *, locale=None):
@@ -20,11 +19,15 @@ def resolve_language(preference="auto", *, locale=None):
     return "en"
 
 
-def application_language(preference="auto", *, locale=None, visible=None):
-    """German while the language setting is hidden, otherwise the resolved preference."""
-    if not (LANGUAGE_SETTING_VISIBLE if visible is None else visible):
-        return "de"
-    return resolve_language(preference, locale=locale)
+def saved_preference(folder):
+    """Language chosen in the settings of this folder, for the start screen; "auto" if it cannot be read."""
+    import json
+
+    try:
+        value = json.loads((Path(folder) / "settings.json").read_bytes().decode("utf-8-sig"))["ui_language"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return "auto"
+    return value if value in LANGUAGES else "auto"
 
 
 def install_compiled_catalog(app, language):

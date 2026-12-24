@@ -1421,7 +1421,7 @@
         <translation>Auftrag abbrechen</translation>
     </message>
     <message>
-        <source>No job that can be cancelled is running.</source>
+        <source>No job that can be canceled is running.</source>
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
     <message>
@@ -1567,7 +1567,7 @@
 <context>
     <name>AuditFilterTexts</name>
     <message>
-        <source>Search file name or folder</source>
+        <source>Search filename or folder</source>
         <translation>Dateiname oder Ordner suchen</translation>
     </message>
     <message>
@@ -1724,7 +1724,7 @@
         </translation>
     </message>
     <message>
-        <source>Check of the selection cancelled.</source>
+        <source>Check of the selection canceled.</source>
         <translation>Prüfung der Auswahl abgebrochen.</translation>
     </message>
     <message>
@@ -1753,7 +1753,7 @@
         <translation>%1 · Verfügbare OCR-Sprachen: %2</translation>
     </message>
     <message>
-        <source>OCR cancelled. Completed files and backups are kept.</source>
+        <source>OCR canceled. Completed files and backups are kept.</source>
         <translation>OCR abgebrochen. Abgeschlossene Dateien und Sicherungen bleiben erhalten.</translation>
     </message>
     <message>
@@ -1773,7 +1773,7 @@
         <translation>Probeerkennung abgeschlossen. Original unverändert; temporäre Kopien entfernt.</translation>
     </message>
     <message>
-        <source>Trial recognition cancelled. Original unchanged.</source>
+        <source>Trial recognition canceled. Original unchanged.</source>
         <translation>Probeerkennung abgebrochen. Original unverändert.</translation>
     </message>
     <message>
@@ -1781,7 +1781,7 @@
         <translation>Probeerkennung nicht möglich. Programm, Sprachmodelle und Dateizugriff prüfen.</translation>
     </message>
     <message>
-        <source>External job cancelled. Originals and completed outputs are kept.</source>
+        <source>External job canceled. Originals and completed outputs are kept.</source>
         <translation>Externer Auftrag abgebrochen. Originale und abgeschlossene Ausgaben bleiben erhalten.</translation>
     </message>
     <message>
@@ -1793,7 +1793,7 @@
         <translation>Original wiederhergestellt. Die vorherige Version ist gesichert: %1</translation>
     </message>
     <message>
-        <source>Restore cancelled before the exchange.</source>
+        <source>Restore canceled before the exchange.</source>
         <translation>Wiederherstellung vor dem Austausch abgebrochen.</translation>
     </message>
     <message>
@@ -2008,7 +2008,7 @@
         <translation>OCR-Warteschlange konnte nicht gespeichert werden. %1</translation>
     </message>
     <message>
-        <source>No job that can be cancelled is running.</source>
+        <source>No job that can be canceled is running.</source>
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
     <message>
@@ -2220,7 +2220,7 @@
         <translation>Während der Prüfung oder OCR-Verarbeitung nicht änderbar.</translation>
     </message>
     <message>
-        <source>No job that can be cancelled is running.</source>
+        <source>No job that can be canceled is running.</source>
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
     <message>
@@ -2772,7 +2772,7 @@ Bekannte Dateigröße: %3
 <context>
     <name>ConditionLogicTexts</name>
     <message>
-        <source>%1: %2 and %3 exclude each other. The search returns no hits.</source>
+        <source>%1: %2 and %3 exclude each other. The search returns no results.</source>
         <extracomment>%1 is a field, %2 and %3 are its two conditions.</extracomment>
         <translation>%1: %2 und %3 schließen sich aus. Die Suche liefert keine Treffer.</translation>
     </message>
@@ -2781,7 +2781,7 @@ Bekannte Dateigröße: %3
         <translation>und</translation>
     </message>
     <message>
-        <source>The OR group changes nothing: %1 already fulfils it.</source>
+        <source>The OR group changes nothing: %1 already fulfills it.</source>
         <extracomment>%1 lists the conditions that already fulfil the OR group.</extracomment>
         <translation>Die ODER-Gruppe ändert nichts: %1 erfüllt sie bereits.</translation>
     </message>
@@ -3329,6 +3329,10 @@ Bekannte Dateigröße: %3
         <source>Sign in</source>
         <translation>Anmelden</translation>
     </message>
+    <message>
+        <source>Two-factor sign-in</source>
+        <translation>Zwei-Faktor-Anmeldung</translation>
+    </message>
 </context>
 <context>
     <name>ContentTexts</name>
@@ -3823,7 +3827,7 @@ Bekannte Dateigröße: %3
         <translation>Tatsächlich kodierte criteria_list</translation>
     </message>
     <message>
-        <source>Hits meet all of the following conditions</source>
+        <source>Results meet all of the following conditions</source>
         <translation>Treffer erfüllen alle folgenden Bedingungen</translation>
     </message>
     <message>
@@ -4514,7 +4518,7 @@ Bekannte Dateigröße: %3
         <translation>Größe unbekannt</translation>
     </message>
     <message>
-        <source>File name match</source>
+        <source>Filename match</source>
         <translation>Dateiname passend</translation>
     </message>
     <message>
@@ -4685,11 +4689,11 @@ Bekannte Dateigröße: %3
         <translation>Diagnose teilen</translation>
     </message>
     <message>
-        <source>Share in full (with file names, paths and search words)</source>
+        <source>Share in full (with filenames, paths and search words)</source>
         <translation>Vollständig teilen (mit Dateinamen, Pfaden und Suchwörtern)</translation>
     </message>
     <message>
-        <source>From the log of the last 7 days. Share diagnosis copies state, errors and app version without credentials. File names, paths, search words, host names and user names are replaced unless you choose to share in full.</source>
+        <source>From the log of the last 7 days. Share diagnosis copies state, errors and app version without credentials. Filenames, paths, search words, host names and user names are replaced unless you choose to share in full.</source>
         <translation>Aus dem Protokoll der letzten 7 Tage. „Diagnose teilen“ kopiert Zustand, Fehler und App-Version ohne Zugangsdaten. Dateinamen, Pfade, Suchwörter, Hostnamen und Benutzer werden ersetzt, außer bei „Vollständig teilen“.</translation>
     </message>
     <message>
@@ -4919,11 +4923,43 @@ Bekannte Dateigröße: %3
         <source>Unexpected error (open the log)</source>
         <translation>Unerwarteter Fehler (Protokoll öffnen)</translation>
     </message>
+    <message>
+        <source>A requirement or request could not be confirmed.</source>
+        <translation>Voraussetzung oder Anfrage konnte nicht bestätigt werden.</translation>
+    </message>
+    <message>
+        <source>Network or file access failed.</source>
+        <translation>Netzwerk- oder Dateizugriff fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <source>Invalid value while drawing</source>
+        <translation>Ungültiger Wert bei der Darstellung</translation>
+    </message>
+    <message>
+        <source>Wrong data type while drawing</source>
+        <translation>Unpassender Datentyp bei der Darstellung</translation>
+    </message>
+    <message>
+        <source>Expected value is missing</source>
+        <translation>Erwarteter Wert fehlt</translation>
+    </message>
+    <message>
+        <source>Invalid cell index</source>
+        <translation>Ungültiger Zellindex</translation>
+    </message>
+    <message>
+        <source>File access failed</source>
+        <translation>Dateizugriff fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Unexpected error in the interface</source>
+        <translation>Unerwarteter Fehler in der Oberfläche</translation>
+    </message>
 </context>
 <context>
     <name>DiagnosticJobTexts</name>
     <message>
-        <source>Check cancelled. No sign-in or NAS change was triggered.</source>
+        <source>Check canceled. No sign-in or NAS change was triggered.</source>
         <translation>Prüfung abgebrochen. Keine Anmeldung oder NAS-Änderung ausgelöst.</translation>
     </message>
     <message>
@@ -5611,7 +5647,7 @@ Bekannte Dateigröße: %3
 <context>
     <name>FilterDisplayTexts</name>
     <message>
-        <source>All hits</source>
+        <source>All results</source>
         <translation>Alle Treffer</translation>
     </message>
     <message>
@@ -5627,7 +5663,7 @@ Bekannte Dateigröße: %3
         <translation>Alle Quellen</translation>
     </message>
     <message>
-        <source>File name</source>
+        <source>Filename</source>
         <translation>Dateiname</translation>
     </message>
     <message>
@@ -6222,6 +6258,14 @@ Bekannte Dateigröße: %3
         <source>unlimited</source>
         <translation>unbegrenzt</translation>
     </message>
+    <message>
+        <source>%1 (recommended)</source>
+        <translation>%1 (empfohlen)</translation>
+    </message>
+    <message>
+        <source>Example:</source>
+        <translation>Beispiel:</translation>
+    </message>
 </context>
 <context>
     <name>LabelSelectionTexts</name>
@@ -6493,7 +6537,7 @@ Bekannte Dateigröße: %3
         <translation>Prüfung fehlgeschlagen</translation>
     </message>
     <message>
-        <source>Target check failed or cancelled. Check the path and access rights.</source>
+        <source>Target check failed or canceled. Check the path and access rights.</source>
         <translation>Zielprüfung fehlgeschlagen oder abgebrochen. Pfad und Zugriffsrechte prüfen.</translation>
     </message>
     <message>
@@ -6619,6 +6663,114 @@ Bekannte Dateigröße: %3
     <message>
         <source>Copy all</source>
         <translation>Alle kopieren</translation>
+    </message>
+    <message>
+        <source>Owner</source>
+        <translation>Besitzer</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Beschreibung</translation>
+    </message>
+    <message>
+        <source>Rating</source>
+        <translation>Bewertung</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Camera model</source>
+        <translation>Kameramodell</translation>
+    </message>
+    <message>
+        <source>Lens</source>
+        <translation>Objektiv</translation>
+    </message>
+    <message>
+        <source>Focal length</source>
+        <translation>Brennweite</translation>
+    </message>
+    <message>
+        <source>Exposure time</source>
+        <translation>Belichtungszeit</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>Blende</translation>
+    </message>
+    <message>
+        <source>Place</source>
+        <translation>Ort</translation>
+    </message>
+    <message>
+        <source>Place estimated</source>
+        <translation>Ort vermutet</translation>
+    </message>
+    <message>
+        <source>People</source>
+        <translation>Personen</translation>
+    </message>
+    <message>
+        <source>In albums</source>
+        <translation>In Alben</translation>
+    </message>
+    <message>
+        <source>Favorite</source>
+        <translation>Favorit</translation>
+    </message>
+    <message>
+        <source>Taken (from filename)</source>
+        <translation>Aufgenommen (aus Name)</translation>
+    </message>
+    <message>
+        <source>Year</source>
+        <translation>Jahr</translation>
+    </message>
+    <message>
+        <source>Duration (seconds)</source>
+        <translation>Dauer (Sekunden)</translation>
+    </message>
+    <message>
+        <source>Composer</source>
+        <translation>Komponist</translation>
+    </message>
+    <message>
+        <source>Audio sample rate</source>
+        <translation>Audio-Abtastrate</translation>
+    </message>
+    <message>
+        <source>Audio bitrate</source>
+        <translation>Audiobitrate</translation>
+    </message>
+    <message>
+        <source>Video bitrate</source>
+        <translation>Videobitrate</translation>
+    </message>
+    <message>
+        <source>Match reason in Photos</source>
+        <translation>Photos-Treffergrund</translation>
+    </message>
+    <message>
+        <source>Tag: %1</source>
+        <translation>Tag: %1</translation>
+    </message>
+    <message>
+        <source>Person: %1</source>
+        <translation>Person: %1</translation>
+    </message>
+    <message>
+        <source>Topic: %1</source>
+        <translation>Thema: %1</translation>
+    </message>
+    <message>
+        <source>Album: %1</source>
+        <translation>Album: %1</translation>
+    </message>
+    <message>
+        <source>Place: %1</source>
+        <translation>Ort: %1</translation>
     </message>
 </context>
 <context>
@@ -6890,7 +7042,7 @@ Erkennung offen</translation>
         <translation>Verbindung</translation>
     </message>
     <message>
-        <source>Hit count</source>
+        <source>Result count</source>
         <translation>Trefferzählung</translation>
     </message>
     <message>
@@ -6906,7 +7058,7 @@ Erkennung offen</translation>
         <translation>NAS prüfen</translation>
     </message>
     <message>
-        <source>Checks the connection, search function, result retrieval, hit count and search filters including OR groups. The check only reads data and changes no files. If the sign-in is missing, first open the connection status in the main window.</source>
+        <source>Checks the connection, search function, result retrieval, result count and search filters including OR groups. The check only reads data and changes no files. If the sign-in is missing, first open the connection status in the main window.</source>
         <translation>Prüft Verbindung, Suchfunktion, Ergebnisabruf, Trefferzählung und Suchfilter einschließlich ODER-Gruppen. Die Prüfung liest nur Daten und verändert keine Dateien. Bei fehlender Anmeldung zuerst den Verbindungsstatus im Hauptfenster öffnen.</translation>
     </message>
     <message>
@@ -7172,7 +7324,7 @@ Erkennung offen</translation>
 <context>
     <name>NasQueryDialogTexts</name>
     <message>
-        <source>not available in Drive; with a label there are no hits</source>
+        <source>not available in Drive; with a label there are no results</source>
         <extracomment>Note under a condition whose field Synology Drive lacks while labels are chosen.</extracomment>
         <translation>gibt es in Drive nicht, mit Kennzeichnung keine Treffer</translation>
     </message>
@@ -7269,7 +7421,7 @@ Erkennung offen</translation>
         <translation>Bewertung ab %1</translation>
     </message>
     <message>
-        <source>Favourites only</source>
+        <source>Favorites only</source>
         <translation>Nur Favoriten</translation>
     </message>
     <message>
@@ -7309,7 +7461,7 @@ Erkennung offen</translation>
         <translation>Gespeicherter Suchbereich: %1</translation>
     </message>
     <message>
-        <source>Hit type: %1</source>
+        <source>Result type: %1</source>
         <extracomment>%1 is Files or Folders.</extracomment>
         <translation>Treffertyp: %1</translation>
     </message>
@@ -7322,7 +7474,7 @@ Erkennung offen</translation>
         <translation>Ordner</translation>
     </message>
     <message>
-        <source>Hit type is a separate search parameter and cannot go into an OR group.</source>
+        <source>Result type is a separate search parameter and cannot go into an OR group.</source>
         <translation>Treffertyp ist ein eigener Suchparameter und kann nicht in eine ODER-Gruppe.</translation>
     </message>
     <message>
@@ -8727,11 +8879,11 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>PDFs und eine gültige Ordnerstruktur wählen.</translation>
     </message>
     <message>
-        <source>A source file was changed during the export. Export cancelled.</source>
+        <source>A source file was changed during the export. Export canceled.</source>
         <translation>Eine Quelldatei wurde während des Exports geändert. Export abgebrochen.</translation>
     </message>
     <message>
-        <source>A PDF file cannot be checked completely. Export cancelled.</source>
+        <source>A PDF file cannot be checked completely. Export canceled.</source>
         <translation>Eine PDF-Datei ist nicht vollständig prüfbar. Export abgebrochen.</translation>
     </message>
     <message>
@@ -10134,6 +10286,10 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <source>The original bytes in the Windows recycle bin are not verified; the backup file is kept.</source>
         <translation>Die Originalbytes im Windows-Papierkorb sind nicht nachgewiesen; Sicherungsdatei bleibt erhalten.</translation>
     </message>
+    <message>
+        <source>Windows recycle bin</source>
+        <translation>Windows-Papierkorb</translation>
+    </message>
 </context>
 <context>
     <name>OcrReplacementTexts</name>
@@ -10637,7 +10793,7 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
         <translation>widerlegt: liefert live nicht, was der Vergleich verspricht</translation>
     </message>
     <message>
-        <source>suspicious: positive probe without anchor hit, not refuted</source>
+        <source>suspicious: positive probe without anchor result, not refuted</source>
         <translation>verdächtig: Positivprobe ohne Ankertreffer, nicht widerlegt</translation>
     </message>
     <message>
@@ -12430,7 +12586,7 @@ Für diese Abfrage geliefert: %2</translation>
         <translation>Ordner</translation>
     </message>
     <message>
-        <source>File name</source>
+        <source>Filename</source>
         <translation>Dateiname</translation>
     </message>
     <message>
@@ -12707,6 +12863,14 @@ Für diese Abfrage geliefert: %2</translation>
         <source>Recycle bin</source>
         <translation>Papierkorb</translation>
     </message>
+    <message>
+        <source>at least %1</source>
+        <translation>mindestens %1</translation>
+    </message>
+    <message>
+        <source>Search word</source>
+        <translation>Suchwort</translation>
+    </message>
 </context>
 <context>
     <name>ResultsStatusTexts</name>
@@ -12781,6 +12945,14 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
     <message>
         <source>Close</source>
         <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Displayed: 0 · Loaded: 0</source>
+        <translation>Angezeigt: 0 · Geladen: 0</translation>
+    </message>
+    <message>
+        <source>Displayed: 888.888 · Loaded: 888.888 · US: at least 888.888 files</source>
+        <translation>Angezeigt: 888.888 · Geladen: 888.888 · US: mindestens 888.888 Dateien</translation>
     </message>
 </context>
 <context>
@@ -13574,7 +13746,7 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Suchhilfe schließen (Esc)</translation>
     </message>
     <message>
-        <source>The search asks the index of the NAS. The hit filters on the left then only narrow the loaded hits. Clicking + puts the pattern into the search field.</source>
+        <source>The search asks the index of the NAS. The result filters on the left then only narrow the loaded results. Clicking + puts the pattern into the search field.</source>
         <translation>Die Suche fragt den Index der NAS. Die Trefferfilter links schränken danach nur die geladenen Treffer ein. Klick auf + setzt das Muster ins Suchfeld.</translation>
     </message>
     <message>
@@ -13595,7 +13767,7 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <translation>Datum (englische Angaben)</translation>
     </message>
     <message>
-        <source>“last week” and non-English words such as “gestern” are not recognised. In quotation marks and in wildcard patterns a date stays search text.</source>
+        <source>“last week” and non-English words such as “gestern” are not recognized. In quotation marks and in wildcard patterns a date stays search text.</source>
         <extracomment>The quoted words are examples that the NAS does not understand; keep “gestern” as an example of a non-English word.</extracomment>
         <translation>„last week“ und „gestern“ werden nicht erkannt. In Anführungszeichen und in Platzhaltermustern bleibt ein Datum Suchtext.</translation>
     </message>
@@ -14189,7 +14361,7 @@ Abrufende durch leere Seite beobachtet; native Trefferzahl wird unabhängig ausg
         <translation>Zuletzt</translation>
     </message>
     <message>
-        <source>Hits</source>
+        <source>Results</source>
         <translation>Treffer</translation>
     </message>
     <message>
@@ -14718,7 +14890,7 @@ Lokale Ergebnisfilter
         <translation>Anzeige</translation>
     </message>
     <message>
-        <source>Show the same shot as one hit</source>
+        <source>Show the same shot as one result</source>
         <translation>Derselben Aufnahme als einen Treffer zeigen</translation>
     </message>
     <message>
@@ -14730,7 +14902,7 @@ Lokale Ergebnisfilter
         <translation>WhatsApp-Bilder</translation>
     </message>
     <message>
-        <source>Use the date from the file name</source>
+        <source>Use the date from the filename</source>
         <translation>Datum aus dem Dateinamen verwenden</translation>
     </message>
     <message>
@@ -14834,6 +15006,10 @@ Lokale Ergebnisfilter
     <message>
         <source>As of unknown</source>
         <translation>Stand unbekannt</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>Oberfläche</translation>
     </message>
 </context>
 <context>
@@ -15001,7 +15177,7 @@ Lokale Ergebnisfilter
 <context>
     <name>SpecialConditionTexts</name>
     <message>
-        <source>Hit type is a separate search parameter and cannot go into an OR group.</source>
+        <source>Result type is a separate search parameter and cannot go into an OR group.</source>
         <translation>Treffertyp ist ein eigener Suchparameter und kann nicht in eine ODER-Gruppe.</translation>
     </message>
     <message>
@@ -15009,7 +15185,7 @@ Lokale Ergebnisfilter
         <translation>Kennzeichnung wechselt die Suche auf Drive und kann nicht in eine ODER-Gruppe.</translation>
     </message>
     <message>
-        <source>Hit type</source>
+        <source>Result type</source>
         <translation>Treffertyp</translation>
     </message>
     <message>
@@ -15311,7 +15487,7 @@ Lokale Ergebnisfilter
         <translation>NAS-Abfrage fehlgeschlagen; Zuordnungen bleiben erhalten.</translation>
     </message>
     <message>
-        <source>Assignment not reachable or check cancelled.</source>
+        <source>Assignment not reachable or check canceled.</source>
         <translation>Zuordnung nicht erreichbar oder Prüfung abgebrochen.</translation>
     </message>
 </context>
@@ -15762,7 +15938,7 @@ Lokale Ergebnisfilter
 <context>
     <name>SuggestionTexts</name>
     <message>
-        <source>Hit type</source>
+        <source>Result type</source>
         <translation>Treffertyp</translation>
     </message>
     <message>
@@ -15802,7 +15978,7 @@ Lokale Ergebnisfilter
         <translation>Geändert bis</translation>
     </message>
     <message>
-        <source>Hit source</source>
+        <source>Result source</source>
         <translation>Trefferquelle</translation>
     </message>
     <message>
@@ -15838,7 +16014,7 @@ Lokale Ergebnisfilter
         <translation>Ordner</translation>
     </message>
     <message>
-        <source>Original hits only</source>
+        <source>Original results only</source>
         <translation>Nur ursprüngliche Treffer</translation>
     </message>
     <message>
@@ -16090,7 +16266,7 @@ Lokale Ergebnisfilter
         <translation>Begriff</translation>
     </message>
     <message>
-        <source>Last hits</source>
+        <source>Last results</source>
         <translation>Treffer zuletzt</translation>
     </message>
     <message>
@@ -16230,7 +16406,7 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <source>Test run cancelled: the Qt platform “%1” (QT_QPA_PLATFORM) shows no window, the confirmation would be invisible. Start in a new PowerShell window without QT_QPA_PLATFORM.</source>
+        <source>Test run canceled: the Qt platform “%1” (QT_QPA_PLATFORM) shows no window, the confirmation would be invisible. Start in a new PowerShell window without QT_QPA_PLATFORM.</source>
         <translation>Testlauf abgebrochen: Die Qt-Plattform „%1“ (QT_QPA_PLATFORM) zeigt kein Fenster, die Bestätigung wäre unsichtbar. In einem neuen PowerShell-Fenster ohne QT_QPA_PLATFORM starten.</translation>
     </message>
     <message>
@@ -16382,7 +16558,7 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>abbrechen</translation>
     </message>
     <message>
-        <source>No job that can be cancelled is running.</source>
+        <source>No job that can be canceled is running.</source>
         <translation>Es läuft kein abbrechbarer Auftrag.</translation>
     </message>
     <message>
@@ -17416,6 +17592,18 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <source>Open</source>
         <translation>Öffnen</translation>
     </message>
+    <message>
+        <source>Retry</source>
+        <translation>Erneut</translation>
+    </message>
+    <message>
+        <source>Cache</source>
+        <translation>Zwischenspeicher</translation>
+    </message>
+    <message>
+        <source>Download folder</source>
+        <translation>Download-Ordner</translation>
+    </message>
 </context>
 <context>
     <name>TransportTexts</name>
@@ -17569,7 +17757,7 @@ Ohne Bestätigung innerhalb von 60 Sekunden wird abgebrochen. Nur einen selbst g
         <translation>Windows ist am selben Server bereits mit einem anderen Konto angemeldet. Bestehende Anmeldung verwenden oder die andere Verbindung in Windows trennen.</translation>
     </message>
     <message>
-        <source>Connection cancelled by the user. Connect again if needed.</source>
+        <source>Connection canceled by the user. Connect again if needed.</source>
         <translation>Verbindung durch den Benutzer abgebrochen. Bei Bedarf erneut verbinden.</translation>
     </message>
     <message>
@@ -20249,7 +20437,7 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <translation>Ergebnisnamen</translation>
     </message>
     <message>
-        <source>Separate with semicolons; {name} stands for the file name without .pdf.</source>
+        <source>Separate with semicolons; {name} stands for the filename without .pdf.</source>
         <translation>Mit Semikolon trennen; {name} steht für den Dateinamen ohne .pdf.</translation>
     </message>
     <message>
@@ -20354,15 +20542,15 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
 <context>
     <name>SettingsSearchTexts</name>
     <message>
-        <source>With a number the app loads that many hits and stops; continue with “Next …” or “Load all” in the footer.</source>
+        <source>With a number the app loads that many results and stops; continue with “Next …” or “Load all” in the footer.</source>
         <translation>Bei einer Zahl lädt die App so viele Treffer und hält an; weiter mit „Nächste …“ oder „Alle laden“ in der Fußzeile.</translation>
     </message>
     <message>
-        <source>0 = load all hits in the background</source>
+        <source>0 = load all results in the background</source>
         <translation>0 = alle Treffer im Hintergrund laden</translation>
     </message>
     <message>
-        <source>enough for about %1 hits</source>
+        <source>enough for about %1 results</source>
         <extracomment>%1 is a number of hits with thousands separators.</extracomment>
         <translation>reicht für etwa %1 Treffer</translation>
     </message>
@@ -20428,7 +20616,7 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <translation>Wörter, die du mit „nie mehr markieren“ ausnimmst, stehen in den eigenen Suchwörtern.</translation>
     </message>
     <message>
-        <source>Also search spellings in the file name</source>
+        <source>Also search spellings in the filename</source>
         <translation>Schreibweisen im Dateinamen mitsuchen</translation>
     </message>
     <message>
@@ -20441,7 +20629,7 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <translation>Schreibweisen</translation>
     </message>
     <message>
-        <source>Also searches file names with typos or umlauts written out (for example “kuendigung” for “kündigung”). Also finds “Rech-nung” at the end of a line or “Ueberweisung” in a bank statement when you search for “Rechnung” or “Überweisung”. These hits come a little later and can be hidden in the hit filter.</source>
+        <source>Also searches filenames with typos or umlauts written out (for example “kuendigung” for “kündigung”). Also finds “Rech-nung” at the end of a line or “Ueberweisung” in a bank statement when you search for “Rechnung” or “Überweisung”. These results come a little later and can be hidden in the result filter.</source>
         <translation>Sucht zusätzlich Dateinamen mit Tippfehlern oder umgeschriebenen Umlauten (z. B. „kuendigung“ zu „kündigung“). Findet auch „Rech-nung“ am Zeilenende oder „Ueberweisung“ im Kontoauszug, wenn du „Rechnung“ oder „Überweisung“ suchst. Die Treffer kommen etwas später dazu und lassen sich im Trefferfilter ausblenden.</translation>
     </message>
     <message>
@@ -20469,15 +20657,15 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <translation>Leistung</translation>
     </message>
     <message>
-        <source>Load step, memory for hits</source>
+        <source>Load step, memory for results</source>
         <translation>Ladeschritt, Speicher für Treffer</translation>
     </message>
     <message>
-        <source>Hits per load step</source>
+        <source>Results per load step</source>
         <translation>Treffer je Ladeschritt</translation>
     </message>
     <message>
-        <source>Memory for hits</source>
+        <source>Memory for results</source>
         <translation>Speicher für Treffer</translation>
     </message>
 </context>
@@ -20561,7 +20749,7 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
 <context>
     <name>AvailabilityTexts</name>
     <message numerus="yes">
-        <source>%Ln hit(s) changed their status and stay visible until the next search. Click to apply the filter again.</source>
+        <source>%Ln result(s) changed their status and stay visible until the next search. Click to apply the filter again.</source>
         <translation>
             <numerusform>%Ln Treffer hat seinen Status geändert und bleibt bis zur nächsten Suche sichtbar. Klicken, um den Filter neu anzuwenden.</numerusform>
             <numerusform>%Ln Treffer haben ihren Status geändert und bleiben bis zur nächsten Suche sichtbar. Klicken, um den Filter neu anzuwenden.</numerusform>
@@ -20597,7 +20785,7 @@ Die aktive OCR-Engine wird nach nachgewiesener Entfernung auf Automatisch zurüc
         <translation>Keine lokale Drive-Zuordnung.</translation>
     </message>
     <message>
-        <source>DSM marked this hit as not readable.</source>
+        <source>DSM marked this result as not readable.</source>
         <translation>DSM hat diesen Treffer als nicht lesbar markiert.</translation>
     </message>
     <message>
@@ -20895,22 +21083,22 @@ Installiert am %3</translation>
         <translation>Photos</translation>
     </message>
     <message>
-        <source>Only hits from Synology Photos</source>
+        <source>Only results from Synology Photos</source>
         <translation>Nur Treffer aus Synology Photos</translation>
     </message>
 </context>
 <context>
     <name>PhotoMapTexts</name>
     <message>
-        <source>Map of photo hits</source>
+        <source>Map of photo results</source>
         <translation>Karte der Fototreffer</translation>
     </message>
     <message>
-        <source>No hits match the hit filters</source>
+        <source>No results match the result filters</source>
         <translation>Keine Treffer entsprechen den Trefferfiltern</translation>
     </message>
     <message>
-        <source>Reset the hit filters or choose “Photos without place” on the map.</source>
+        <source>Reset the result filters or choose “Photos without place” on the map.</source>
         <translation>Trefferfilter zurücksetzen oder auf der Karte „Fotos ohne Ort“ wählen.</translation>
     </message>
     <message>
@@ -20944,7 +21132,7 @@ Installiert am %3</translation>
         <translation>Suche</translation>
     </message>
     <message>
-        <source>Hits</source>
+        <source>Results</source>
         <translation>Treffer</translation>
     </message>
     <message>
@@ -20997,7 +21185,7 @@ Installiert am %3</translation>
         <translation>Aktuelle Suche speichern</translation>
     </message>
     <message>
-        <source>Show/hide hit filters</source>
+        <source>Show/hide result filters</source>
         <translation>Trefferfilter ein-/ausblenden</translation>
     </message>
     <message>
@@ -21021,7 +21209,7 @@ Installiert am %3</translation>
         <translation>Vollständigen Pfad oder markierten Text kopieren</translation>
     </message>
     <message>
-        <source>Select all hits</source>
+        <source>Select all results</source>
         <translation>Alle Treffer auswählen</translation>
     </message>
     <message>
@@ -21156,7 +21344,7 @@ Installiert am %3</translation>
         <translation>Fotokarte</translation>
     </message>
     <message>
-        <source>Map of photo hits</source>
+        <source>Map of photo results</source>
         <translation>Karte der Fototreffer</translation>
     </message>
     <message>
@@ -21206,11 +21394,11 @@ Installiert am %3</translation>
         <translation>Orte werden geladen · %1 von %2</translation>
     </message>
     <message>
-        <source>No photos with a place for the current hit filters</source>
+        <source>No photos with a place for the current result filters</source>
         <translation>Keine Fotos mit Ort für die aktuellen Trefferfilter</translation>
     </message>
     <message>
-        <source>No photos with a place for the current hit filters (%1 without place)</source>
+        <source>No photos with a place for the current result filters (%1 without place)</source>
         <extracomment>%1 number of photos without place.</extracomment>
         <translation>Keine Fotos mit Ort für die aktuellen Trefferfilter (%1 ohne Ort)</translation>
     </message>
@@ -21260,7 +21448,7 @@ Installiert am %3</translation>
         <translation>DSM hat keine gültige Sitzung geliefert.</translation>
     </message>
     <message>
-        <source>DSM did not return a valid hit list or total.</source>
+        <source>DSM did not return a valid result list or total.</source>
         <translation>DSM hat keine gültige Trefferliste oder Gesamtzahl geliefert.</translation>
     </message>
     <message>
@@ -21315,6 +21503,10 @@ Installiert am %3</translation>
         <source>DSM returns no valid image preview.</source>
         <translation>DSM liefert keine gültige Bildvorschau.</translation>
     </message>
+    <message>
+        <source>Write permission could not be confirmed.</source>
+        <translation>Schreibrecht konnte nicht bestätigt werden.</translation>
+    </message>
 </context>
 <context>
     <name>FileStationTexts</name>
@@ -21349,6 +21541,10 @@ Installiert am %3</translation>
     <message>
         <source>DSM could not deliver the file right now.</source>
         <translation>DSM konnte die Datei gerade nicht liefern.</translation>
+    </message>
+    <message>
+        <source>The file no longer exists on the NAS (408).</source>
+        <translation>Die Datei ist auf der NAS nicht mehr vorhanden (408).</translation>
     </message>
 </context>
 <context>
@@ -21499,15 +21695,19 @@ Installiert am %3</translation>
         <source>The cached copy was changed during the check. Load the file again.</source>
         <translation>Die Zwischengespeicherte Kopie wurde während der Prüfung verändert. Datei erneut laden.</translation>
     </message>
+    <message>
+        <source>The cache is full. Request the file again and make room.</source>
+        <translation>Der Zwischenspeicher ist voll. Datei erneut anfordern und Platz schaffen.</translation>
+    </message>
 </context>
 <context>
     <name>AccountWritesTexts</name>
     <message>
-        <source>The NAS destination folder is not clearly assigned to the hit&apos;s account.</source>
+        <source>The NAS destination folder is not clearly assigned to the result's account.</source>
         <translation>Der NAS-Zielordner ist dem Trefferkonto nicht eindeutig zugeordnet.</translation>
     </message>
     <message>
-        <source>The Windows access route is not confirmed for the hit&apos;s account.</source>
+        <source>The Windows access route is not confirmed for the result's account.</source>
         <translation>Der Windows-Zugriffsweg ist für das Trefferkonto nicht bestätigt.</translation>
     </message>
     <message>
@@ -21515,7 +21715,7 @@ Installiert am %3</translation>
         <translation>Das Konto für den OCR-Zielordner ist nicht verfügbar.</translation>
     </message>
     <message>
-        <source>Write permission in the NAS destination folder could not be checked with the hit&apos;s account.</source>
+        <source>Write permission in the NAS destination folder could not be checked with the result's account.</source>
         <translation>Schreibrecht im NAS-Zielordner konnte mit dem Trefferkonto nicht geprüft werden.</translation>
     </message>
 </context>
@@ -21530,7 +21730,7 @@ Installiert am %3</translation>
         <translation>Ungültige Drive-Seitengröße oder Position.</translation>
     </message>
     <message>
-        <source>Drive returns an invalid hit.</source>
+        <source>Drive returns an invalid result.</source>
         <translation>Drive liefert einen ungültigen Treffer.</translation>
     </message>
     <message>
@@ -21554,7 +21754,7 @@ Installiert am %3</translation>
         <translation>Ungültige Drive-Dateikennung.</translation>
     </message>
     <message>
-        <source>Invalid Drive hit limit.</source>
+        <source>Invalid Drive result limit.</source>
         <translation>Ungültige Drive-Treffergrenze.</translation>
     </message>
     <message>
@@ -21586,7 +21786,7 @@ Installiert am %3</translation>
         <translation>Ungültige Kennzeichnung.</translation>
     </message>
     <message>
-        <source>Drive returns more hits than requested.</source>
+        <source>Drive returns more results than requested.</source>
         <translation>Drive liefert mehr Treffer als angefordert.</translation>
     </message>
     <message>
@@ -21596,6 +21796,22 @@ Installiert am %3</translation>
     <message>
         <source>Request limit reached</source>
         <translation>Anfragegrenze erreicht</translation>
+    </message>
+    <message>
+        <source>memory limit reached, narrow the search</source>
+        <translation>Speichergrenze erreicht, Suche eingrenzen</translation>
+    </message>
+    <message>
+        <source>Drive repeats the same page</source>
+        <translation>Drive wiederholt dieselbe Seite</translation>
+    </message>
+    <message>
+        <source>result limit reached, narrow the search</source>
+        <translation>Treffergrenze erreicht, Suche eingrenzen</translation>
+    </message>
+    <message>
+        <source>canceled</source>
+        <translation>abgebrochen</translation>
     </message>
 </context>
 <context>
@@ -21611,6 +21827,18 @@ Installiert am %3</translation>
     <message>
         <source>Firefox could not create the profile for this account.</source>
         <translation>Firefox konnte das Profil für dieses Konto nicht anlegen.</translation>
+    </message>
+    <message>
+        <source>The chosen browser is missing. The Windows default is used.</source>
+        <translation>Das gewählte Browserprogramm fehlt. Windows-Standard wird verwendet.</translation>
+    </message>
+    <message>
+        <source>The Windows default browser has no separate profile for the result's account.</source>
+        <translation>Für das Trefferkonto ist im Windows-Standardbrowser kein getrenntes Profil verfügbar.</translation>
+    </message>
+    <message>
+        <source>If the account profile does not exist yet, sign in to DSM there once it is created.</source>
+        <translation>Falls das Kontoprofil noch fehlt, dort nach der Anlage bei DSM anmelden.</translation>
     </message>
 </context>
 <context>
@@ -21737,7 +21965,7 @@ Installiert am %3</translation>
         <translation>Ungültiger Release-Anhang.</translation>
     </message>
     <message>
-        <source>Update download cancelled.</source>
+        <source>Update download canceled.</source>
         <translation>Update-Download abgebrochen.</translation>
     </message>
     <message>
@@ -21826,6 +22054,22 @@ Installiert am %3</translation>
         <source>Synology Photos repeats the same folder page.</source>
         <translation>Synology Photos wiederholt dieselbe Ordnerseite.</translation>
     </message>
+    <message>
+        <source>Synology Photos is unavailable here. Check the installation and Photos version.</source>
+        <translation>Synology Photos ist hier nicht verfügbar. Installation und Photos-Version prüfen.</translation>
+    </message>
+    <message>
+        <source>This account lacks read permission for the Photos area.</source>
+        <translation>Dieses Konto hat keine Leseberechtigung für den Photos-Bereich.</translation>
+    </message>
+    <message>
+        <source>Sign in to DSM again for Synology Photos.</source>
+        <translation>Für Synology Photos erneut bei DSM anmelden.</translation>
+    </message>
+    <message>
+        <source>Could not read Synology Photos.</source>
+        <translation>Synology Photos konnte nicht gelesen werden.</translation>
+    </message>
 </context>
 <context>
     <name>FolderCacheTexts</name>
@@ -21878,6 +22122,14 @@ Installiert am %3</translation>
     <message>
         <source>The Photos search failed internally for one account; the other accounts were searched.</source>
         <translation>Photos-Suche für ein Konto intern fehlgeschlagen; die übrigen Konten wurden gesucht.</translation>
+    </message>
+    <message>
+        <source>%1 (estimated)</source>
+        <translation>%1 (vermutlich)</translation>
+    </message>
+    <message>
+        <source>%1 (date from filename)</source>
+        <translation>%1 (Datum aus Name)</translation>
     </message>
 </context>
 <context>
@@ -22053,6 +22305,14 @@ Installiert am %3</translation>
         <source>The document text cannot be shown safely.</source>
         <translation>Der Dokumenttext kann nicht sicher dargestellt werden.</translation>
     </message>
+    <message>
+        <source>No preview for this file type</source>
+        <translation>Keine Vorschau für diesen Dateityp</translation>
+    </message>
+    <message>
+        <source>Text preview · Install LibreOffice in the settings for the full Office layout.</source>
+        <translation>Textvorschau · Für das vollständige Office-Layout LibreOffice in den Einstellungen installieren.</translation>
+    </message>
 </context>
 <context>
     <name>PreviewProbeTexts</name>
@@ -22068,14 +22328,14 @@ Installiert am %3</translation>
         <translation>Suche für alle beteiligten Konten fehlgeschlagen. Anmeldung in der Kontoliste prüfen.</translation>
     </message>
     <message>
-        <source>A confirmed hit count is missing for at least one account.</source>
+        <source>A confirmed result count is missing for at least one account.</source>
         <translation>Für mindestens ein Konto fehlt eine bestätigte Trefferzahl.</translation>
     </message>
 </context>
 <context>
     <name>CountsTexts</name>
     <message>
-        <source>DSM returns no confirmed native hit count.</source>
+        <source>DSM returns no confirmed native result count.</source>
         <translation>DSM liefert keine bestätigte native Trefferzählung.</translation>
     </message>
 </context>
@@ -22109,7 +22369,7 @@ Installiert am %3</translation>
         <translation>Ungültige Suchfilter.</translation>
     </message>
     <message>
-        <source>Invalid hit type.</source>
+        <source>Invalid result type.</source>
         <translation>Ungültiger Treffertyp.</translation>
     </message>
     <message>
@@ -22121,7 +22381,7 @@ Installiert am %3</translation>
         <translation>Ungültige Suchsyntax.</translation>
     </message>
     <message>
-        <source>Invalid hit source.</source>
+        <source>Invalid result source.</source>
         <translation>Ungültige Trefferquelle.</translation>
     </message>
     <message>
@@ -22152,15 +22412,15 @@ Installiert am %3</translation>
 <context>
     <name>ModelsTexts</name>
     <message>
-        <source>A DSM search hit is invalid.</source>
+        <source>A DSM search result is invalid.</source>
         <translation>Ein DSM-Suchtreffer ist ungültig.</translation>
     </message>
     <message>
-        <source>A search hit has no valid name or share path.</source>
+        <source>A search result has no valid name or share path.</source>
         <translation>Ein Suchtreffer enthält keinen gültigen Namen oder Freigabepfad.</translation>
     </message>
     <message>
-        <source>The directory type of a search hit is invalid.</source>
+        <source>The directory type of a search result is invalid.</source>
         <translation>Der Verzeichnistyp eines Suchtreffers ist ungültig.</translation>
     </message>
 </context>
@@ -22184,7 +22444,7 @@ Installiert am %3</translation>
     </message>
     <message>
         <source>Invalid result filter.</source>
-        <translation>Ungültiger Ergebnisfilter.</translation>
+        <translation>Ungültiger Trefferfilter.</translation>
     </message>
     <message>
         <source>Invalid map group.</source>
@@ -22203,22 +22463,18 @@ Installiert am %3</translation>
         <translation>Ungültiges Aufnahmedatum.</translation>
     </message>
     <message>
-        <source>Invalid hit source.</source>
+        <source>Invalid result source.</source>
         <translation>Ungültige Trefferquelle.</translation>
     </message>
     <message>
         <source>Invalid map area.</source>
         <translation>Ungültiger Kartenausschnitt.</translation>
     </message>
-    <message>
-        <source>Invalid hit filter.</source>
-        <translation>Ungültiger Trefferfilter.</translation>
-    </message>
 </context>
 <context>
     <name>ServiceTexts</name>
     <message>
-        <source>No Windows access available for the hit&apos;s account.</source>
+        <source>No Windows access available for the result's account.</source>
         <translation>Kein Windows-Zugriff für das Trefferkonto verfügbar.</translation>
     </message>
     <message>
@@ -22226,7 +22482,7 @@ Installiert am %3</translation>
         <translation>Die Datei gehört zu einem anderen NAS-Konto.</translation>
     </message>
     <message>
-        <source>This hit cannot be loaded as a file.</source>
+        <source>This result cannot be loaded as a file.</source>
         <translation>Dieser Treffer kann nicht als Datei geladen werden.</translation>
     </message>
     <message>
@@ -22238,19 +22494,19 @@ Installiert am %3</translation>
         <translation>Der Zugriffsweg hat sich geändert. Datei erneut anfordern.</translation>
     </message>
     <message>
-        <source>DSM marked this hit as not readable.</source>
+        <source>DSM marked this result as not readable.</source>
         <translation>DSM hat diesen Treffer als nicht lesbar markiert.</translation>
     </message>
     <message>
-        <source>The hit&apos;s account has no confirmed write permission in the destination folder.</source>
+        <source>The result's account has no confirmed write permission in the destination folder.</source>
         <translation>Das Trefferkonto hat kein bestätigtes Schreibrecht im Zielordner.</translation>
     </message>
     <message>
-        <source>No preview is available for folders or unreadable hits.</source>
+        <source>No preview is available for folders or unreadable results.</source>
         <translation>Für Ordner oder nicht lesbare Treffer ist keine Vorschau verfügbar.</translation>
     </message>
     <message>
-        <source>No full preview is available for this hit.</source>
+        <source>No full preview is available for this result.</source>
         <translation>Für diesen Treffer ist keine vollständige Vorschau verfügbar.</translation>
     </message>
     <message>
@@ -22266,7 +22522,7 @@ Installiert am %3</translation>
         <translation>Die Datei oder Pfadzuordnung wurde verändert. Bitte die Vorschau neu anfordern.</translation>
     </message>
     <message>
-        <source>DSM returns no retrievable match location ID for this hit.</source>
+        <source>DSM returns no retrievable match location ID for this result.</source>
         <translation>Für diesen Treffer liefert DSM keine abrufbare Fundstellenkennung.</translation>
     </message>
     <message>
@@ -22296,6 +22552,34 @@ Installiert am %3</translation>
     <message>
         <source>The file no longer exists.</source>
         <translation>Die Datei ist nicht mehr vorhanden.</translation>
+    </message>
+    <message>
+        <source>Image preview from Synology Photos</source>
+        <translation>Bildvorschau aus Synology Photos</translation>
+    </message>
+    <message>
+        <source>Synology Photos provides no preview.</source>
+        <translation>Synology Photos liefert keine Vorschau.</translation>
+    </message>
+    <message>
+        <source>Still image from the NAS</source>
+        <translation>Standbild vom NAS</translation>
+    </message>
+    <message>
+        <source>Online file. Choose “Load preview” for the document content.</source>
+        <translation>Online-Datei. Für den Dokumentinhalt „Vorschau laden“ wählen.</translation>
+    </message>
+    <message>
+        <source>Image preview from the NAS · the original file is not downloaded.</source>
+        <translation>Bildvorschau vom NAS · Originaldatei wird nicht heruntergeladen.</translation>
+    </message>
+    <message>
+        <source>Label no longer exists</source>
+        <translation>Kennzeichnung nicht mehr vorhanden</translation>
+    </message>
+    <message>
+        <source>%1 · date from filename</source>
+        <translation>%1 · Datum aus Name</translation>
     </message>
 </context>
 <context>
@@ -22383,11 +22667,31 @@ Installiert am %3</translation>
         <source>The transfer job is no longer available.</source>
         <translation>Der Übertragungsauftrag ist nicht mehr verfügbar.</translation>
     </message>
+    <message>
+        <source>File transfer canceled. No partial file was opened.</source>
+        <translation>Dateiübertragung abgebrochen. Keine Teildatei geöffnet.</translation>
+    </message>
+    <message>
+        <source>The file could not be transferred. Check disk space and access.</source>
+        <translation>Datei konnte nicht übertragen werden. Speicherplatz und Zugriff prüfen.</translation>
+    </message>
+    <message>
+        <source>approx. %1 s</source>
+        <translation>ca. %1 s</translation>
+    </message>
+    <message>
+        <source>approx. %1 min %2 s</source>
+        <translation>ca. %1 min %2 s</translation>
+    </message>
+    <message>
+        <source>approx. %1 min</source>
+        <translation>ca. %1 min</translation>
+    </message>
 </context>
 <context>
     <name>DemoTexts</name>
     <message>
-        <source>Demo hits are synthetic and cannot be opened.</source>
+        <source>Demo results are synthetic and cannot be opened.</source>
         <translation>Demo-Treffer sind synthetisch und können nicht geöffnet werden.</translation>
     </message>
 </context>
@@ -22417,12 +22721,80 @@ Installiert am %3</translation>
         <source>The restart could not be started.</source>
         <translation>Der Neustart konnte nicht gestartet werden.</translation>
     </message>
+    <message>
+        <source>An update is available. The program restarts to install it.</source>
+        <translation>Ein Update ist verfügbar. Zur Installation wird das Programm neu gestartet.</translation>
+    </message>
+    <message>
+        <source>The program is up to date.</source>
+        <translation>Das Programm ist aktuell.</translation>
+    </message>
+    <message>
+        <source>Updates need a Git installation and a Git checkout.</source>
+        <translation>Updates benötigen eine Git-Installation und einen Git-Checkout.</translation>
+    </message>
+    <message>
+        <source>Updates are offered only for the main branch.</source>
+        <translation>Updates werden nur für den Branch main angeboten.</translation>
+    </message>
+    <message>
+        <source>There are local changes. The update is blocked to protect them.</source>
+        <translation>Lokale Änderungen vorhanden. Update zum Schutz dieser Änderungen gesperrt.</translation>
+    </message>
+    <message>
+        <source>The local version differs. An automatic update is not possible.</source>
+        <translation>Die lokale Version weicht ab. Ein automatisches Update ist nicht möglich.</translation>
+    </message>
+    <message>
+        <source>Cannot check for updates. Check the internet connection and the GitHub sign-in.</source>
+        <translation>Update-Prüfung nicht möglich. Internetzugang und GitHub-Anmeldung prüfen.</translation>
+    </message>
+    <message>
+        <source>The GitHub repository is private or not accessible to the app. Open GitHub in the browser, sign in and download the update there.</source>
+        <translation>Das GitHub-Repository ist privat oder für die Anwendung nicht zugänglich. Öffne GitHub im Browser, melde dich an und lade das Update dort herunter.</translation>
+    </message>
+    <message>
+        <source>No regular release has been published for this repository yet.</source>
+        <translation>Für dieses Repository wurde noch kein reguläres Release veröffentlicht.</translation>
+    </message>
+    <message>
+        <source>The release cannot be verified clearly. No installable update confirmed.</source>
+        <translation>Das Release kann nicht eindeutig geprüft werden. Kein installierbares Update bestätigt.</translation>
+    </message>
+    <message>
+        <source>The update check reached its time limit. Try again later.</source>
+        <translation>Die Updateprüfung hat ihr Zeitlimit erreicht. Später erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>GitHub currently limits update requests. Try again later.</source>
+        <translation>GitHub begrenzt derzeit die Updateabfragen. Später erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>The main branch must track origin/main. Check the Git settings.</source>
+        <translation>Der Branch main muss origin/main verfolgen. Git-Einstellungen prüfen.</translation>
+    </message>
+    <message>
+        <source>Another start or update is running. Check again later.</source>
+        <translation>Ein anderer Start oder ein Update läuft. Bitte später erneut prüfen.</translation>
+    </message>
 </context>
 <context>
     <name>WindowsSetupTexts</name>
     <message>
         <source>Installation: time limit reached; end the Windows setup in its window if needed.</source>
         <translation>Installation: Zeitlimit erreicht; das Windows-Setup gegebenenfalls in seinem Fenster beenden.</translation>
+    </message>
+    <message>
+        <source>Administrator rights were declined, Ghostscript was not installed.</source>
+        <translation>Administratorrechte abgelehnt, Ghostscript wurde nicht installiert.</translation>
+    </message>
+    <message>
+        <source>Administrator rights were declined, the program was not installed.</source>
+        <translation>Administratorrechte abgelehnt, das Programm wurde nicht installiert.</translation>
+    </message>
+    <message>
+        <source>The program could not be started (Windows error %1).</source>
+        <translation>Das Programm konnte nicht gestartet werden (Windows-Fehler %1).</translation>
     </message>
 </context>
 <context>
@@ -22475,7 +22847,7 @@ Installiert am %3</translation>
         <translation>DSM-Suchanfrage fehlgeschlagen (Code %1).</translation>
     </message>
     <message>
-        <source>Sign-in cancelled.</source>
+        <source>Sign-in canceled.</source>
         <translation>Anmeldung abgebrochen.</translation>
     </message>
 </context>
@@ -22567,6 +22939,156 @@ Installiert am %3</translation>
     <message>
         <source>%1 (as one term)</source>
         <translation>%1 (als zusammenhängender Begriff)</translation>
+    </message>
+</context>
+<context>
+    <name>PhotoMetadataTexts</name>
+    <message>
+        <source>Yes</source>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Nein</translation>
+    </message>
+</context>
+<context>
+    <name>DriveQueryTexts</name>
+    <message>
+        <source>Phrase not exact in Drive, searched as words with AND</source>
+        <translation>Phrase bei Drive nicht exakt, als Wörter mit UND gesucht</translation>
+    </message>
+    <message>
+        <source>search field expression with a colon</source>
+        <translation>Suchfeld-Ausdruck mit Doppelpunkt</translation>
+    </message>
+    <message>
+        <source>older separate content conditions</source>
+        <translation>ältere getrennte Inhaltsbedingungen</translation>
+    </message>
+    <message>
+        <source>Folders: the Drive index can differ from the displayed date</source>
+        <translation>Ordner: Drive-Index kann vom angezeigten Datum abweichen</translation>
+    </message>
+    <message>
+        <source>excluded NAS group</source>
+        <translation>ausgeschlossene NAS-Gruppe</translation>
+    </message>
+    <message>
+        <source>The “%1” filters are unavailable in Drive, results hidden</source>
+        <translation>Filter „%1“ gibt es in Drive nicht, Treffer ausgeblendet</translation>
+    </message>
+    <message>
+        <source>result limit reached, narrow the search</source>
+        <translation>Treffergrenze erreicht, Suche eingrenzen</translation>
+    </message>
+</context>
+<context>
+    <name>AccountBindingTexts</name>
+    <message>
+        <source>not detected</source>
+        <translation>nicht erkannt</translation>
+    </message>
+    <message>
+        <source>Synology Drive: %1 · Network shares (SMB): %2</source>
+        <translation>Synology Drive: %1 · Netzwerkfreigaben (SMB): %2</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkTrustTexts</name>
+    <message>
+        <source>GitHub limits requests; try again in about an hour.</source>
+        <translation>GitHub begrenzt Abfragen; in etwa einer Stunde erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>The certificate of github.com could not be verified.</source>
+        <translation>Zertifikat von github.com konnte nicht geprüft werden.</translation>
+    </message>
+    <message>
+        <source>The connection to GitHub timed out.</source>
+        <translation>Zeitüberschreitung bei der Verbindung zu GitHub.</translation>
+    </message>
+    <message>
+        <source>GitHub responds with HTTP %1.</source>
+        <translation>GitHub antwortet mit HTTP %1.</translation>
+    </message>
+    <message>
+        <source>Network or file access failed.</source>
+        <translation>Netzwerk- oder Dateizugriff fehlgeschlagen.</translation>
+    </message>
+</context>
+<context>
+    <name>InstallationScopeTexts</name>
+    <message>
+        <source>For this user only</source>
+        <translation>Nur für diesen Benutzer</translation>
+    </message>
+    <message>
+        <source>For all users, administrator rights may be required</source>
+        <translation>Für alle Benutzer, Administratorrechte können erforderlich sein</translation>
+    </message>
+    <message>
+        <source>Not clearly assigned; no additional installation</source>
+        <translation>Nicht eindeutig zugeordnet; keine zusätzliche Installation</translation>
+    </message>
+    <message>
+        <source>Git / source code, per user</source>
+        <translation>Git / Quellcode, je Benutzer</translation>
+    </message>
+    <message>
+        <source>This installation applies to all users. The update needs administrator rights and may trigger a Windows UAC prompt. </source>
+        <translation>Diese Installation gilt für alle Benutzer. Das Update benötigt Administratorrechte und kann eine Windows-UAC-Abfrage auslösen. </translation>
+    </message>
+</context>
+<context>
+    <name>HunspellTexts</name>
+    <message>
+        <source>The bundled Hunspell library is missing.</source>
+        <translation>Die mitgelieferte Hunspell-Bibliothek fehlt.</translation>
+    </message>
+    <message>
+        <source>Hunspell is missing: use “brew install hunspell” on macOS or the package libhunspell-1.7-0 on Linux.</source>
+        <translation>Hunspell fehlt: unter macOS „brew install hunspell“, unter Linux das Paket libhunspell-1.7-0.</translation>
+    </message>
+</context>
+<context>
+    <name>PreviewPolicyTexts</name>
+    <message>
+        <source>File information is available. The file size is unknown. Choose “Load preview” to request a preview.</source>
+        <translation>Dateiinformationen verfügbar. Dateigröße unbekannt. Vorschau mit „Vorschau laden“ anfordern.</translation>
+    </message>
+    <message>
+        <source>Large file (%1): choose “Load preview” to request a preview.</source>
+        <translation>Große Datei (%1): Vorschau mit „Vorschau laden“ anfordern.</translation>
+    </message>
+</context>
+<context>
+    <name>ExceptionTexts</name>
+    <message>
+        <source>This column could not be shown. Details are in the diagnostic log.</source>
+        <translation>Diese Spalte konnte nicht dargestellt werden. Einzelheiten stehen im Diagnoseprotokoll.</translation>
+    </message>
+</context>
+<context>
+    <name>TileTexts</name>
+    <message>
+        <source>Place estimated</source>
+        <translation>Ort vermutet</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+</context>
+<context>
+    <name>WordlistTexts</name>
+    <message>
+        <source>Hunspell is missing; nothing can be built without it.</source>
+        <translation>Hunspell fehlt; ohne Hunspell kein Aufbau.</translation>
+    </message>
+    <message>
+        <source>The build process ended with code %1</source>
+        <translation>Aufbauprozess endete mit Code %1</translation>
     </message>
 </context>
 </TS>

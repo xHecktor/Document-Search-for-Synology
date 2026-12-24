@@ -111,7 +111,7 @@ class Preview0399Tests(unittest.TestCase):
         download.assert_not_called()
         self.assertEqual(result.kind, 'image')
         self.assertTrue(result.online)
-        self.assertIn('„Vorschau laden“', result.notice)
+        self.assertIn('“Load preview”', result.notice)
 
     def test_service_limits_use_actual_route_and_explicit_smb_loads_full_preview(self):
         self.enterContext(using_region("de_DE"))

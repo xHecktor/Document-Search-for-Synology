@@ -23,7 +23,7 @@ CANCELLED, NOT_RUNNABLE, INCOMPLETE, NOT_STARTED = "cancelled", "not_runnable", 
 def error_text(key):
     """Displayed message of a job error key; other values pass unchanged."""
     texts = {
-        CANCELLED: lambda: DiagnosticJobTexts.tr("Check cancelled. No sign-in or NAS change was triggered."),
+        CANCELLED: lambda: DiagnosticJobTexts.tr("Check canceled. No sign-in or NAS change was triggered."),
         NOT_RUNNABLE: lambda: DiagnosticJobTexts.tr(
             "Check cannot run. Check the connection, the saved SID and local write permissions."),
         INCOMPLETE: lambda: DiagnosticJobTexts.tr("The check could not be completed."),

@@ -16,7 +16,7 @@ class SearchTests(unittest.TestCase):
   from document_search.search.filter_display import CHOICES,filter_value
   for key,values in CHOICES.items():
    for value,label in values.items():self.assertEqual(filter_value(key,value),label())
-  filters=ResultFilters(kind='files',match_source='name');description=history_filter_description(filters.to_dict());self.assertIn('Hit type: Files',description);self.assertIn('Hit source: File name',description)
+  filters=ResultFilters(kind='files',match_source='name');description=history_filter_description(filters.to_dict());self.assertIn('Result type: Files',description);self.assertIn('Result source: Filename',description)
   entry={'schema':2,'nas_query':NasQuery(text='synthetic',expand=True).to_dict(),'result_filters':filters.to_dict()};self.assertIn('Similar terms',filter_chips(entry));self.assertNotEqual(history_identity(entry),history_identity(dict(entry,nas_query=replace(NasQuery.from_dict(entry['nas_query']),expand=False).to_dict())))
  def test_saved_usage_is_counted_once_and_completion_records_hits(self):
   with tempfile.TemporaryDirectory() as folder:

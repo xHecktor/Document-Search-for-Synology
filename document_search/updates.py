@@ -22,20 +22,20 @@ class UpdatesTexts(QObject):
 
 ROOT = Path(__file__).resolve().parents[1]
 MESSAGES = {
-    "available": "Ein Update ist verfügbar. Zur Installation wird das Programm neu gestartet.",
-    "current": "Das Programm ist aktuell.",
-    "unavailable": "Updates benötigen eine Git-Installation und einen Git-Checkout.",
-    "branch": "Updates werden nur für den Branch main angeboten.",
-    "modified": "Lokale Änderungen vorhanden. Update zum Schutz dieser Änderungen gesperrt.",
-    "diverged": "Die lokale Version weicht ab. Ein automatisches Update ist nicht möglich.",
-    "offline": "Update-Prüfung nicht möglich. Internetzugang und GitHub-Anmeldung prüfen.",
-    "private": "Das GitHub-Repository ist privat oder für die Anwendung nicht zugänglich. Öffne GitHub im Browser, melde dich an und lade das Update dort herunter.",
-    "no_release": "Für dieses Repository wurde noch kein reguläres Release veröffentlicht.",
-    "incomplete": "Das Release kann nicht eindeutig geprüft werden. Kein installierbares Update bestätigt.",
-    "timeout": "Die Updateprüfung hat ihr Zeitlimit erreicht. Später erneut versuchen.",
-    "rate_limited": "GitHub begrenzt derzeit die Updateabfragen. Später erneut versuchen.",
-    "upstream": "Der Branch main muss origin/main verfolgen. Git-Einstellungen prüfen.",
-    "locked": "Ein anderer Start oder ein Update läuft. Bitte später erneut prüfen.",
+    "available": lambda: UpdatesTexts.tr("An update is available. The program restarts to install it."),
+    "current": lambda: UpdatesTexts.tr("The program is up to date."),
+    "unavailable": lambda: UpdatesTexts.tr("Updates need a Git installation and a Git checkout."),
+    "branch": lambda: UpdatesTexts.tr("Updates are offered only for the main branch."),
+    "modified": lambda: UpdatesTexts.tr("There are local changes. The update is blocked to protect them."),
+    "diverged": lambda: UpdatesTexts.tr("The local version differs. An automatic update is not possible."),
+    "offline": lambda: UpdatesTexts.tr("Cannot check for updates. Check the internet connection and the GitHub sign-in."),
+    "private": lambda: UpdatesTexts.tr("The GitHub repository is private or not accessible to the app. Open GitHub in the browser, sign in and download the update there."),
+    "no_release": lambda: UpdatesTexts.tr("No regular release has been published for this repository yet."),
+    "incomplete": lambda: UpdatesTexts.tr("The release cannot be verified clearly. No installable update confirmed."),
+    "timeout": lambda: UpdatesTexts.tr("The update check reached its time limit. Try again later."),
+    "rate_limited": lambda: UpdatesTexts.tr("GitHub currently limits update requests. Try again later."),
+    "upstream": lambda: UpdatesTexts.tr("The main branch must track origin/main. Check the Git settings."),
+    "locked": lambda: UpdatesTexts.tr("Another start or update is running. Check again later."),
 }
 
 
@@ -186,13 +186,6 @@ def restart_for_update(root=ROOT, *, settings_path=None, update=True, applicatio
         message = (lambda: UpdatesTexts.tr("The update restart could not be started.")) if update else (
             lambda: UpdatesTexts.tr("The restart could not be started."))
         raise SearchError(message) from None
-
-
-def release_notes_placeholder(state):
-    """Do not report a failed download if no new release notes were requested."""
-    if state=="current":return "Keine neuen Änderungshinweise. Das Programm ist aktuell."
-    if state=="available":return "Änderungshinweise konnten noch nicht geladen werden."
-    return "Änderungshinweise stehen nach einer erfolgreichen Updateprüfung bereit."
 
 
 def release_notes(version):

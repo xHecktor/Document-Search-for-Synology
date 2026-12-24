@@ -81,10 +81,9 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
     from .latency import measured_open
 
     @measured_open('einstellungen')
-    def __init__(self, config, parent=None, *, defer_build=False, language_preview=False):
+    def __init__(self, config, parent=None, *, defer_build=False):
         super().__init__(parent)
         self._defer_build=defer_build
-        self.language_preview = language_preview
         self.restart_language = False
         self.started_language_preference = getattr(parent, "started_language_preference", config.ui_language)
         self.setProperty('synchronousLayouts',True)

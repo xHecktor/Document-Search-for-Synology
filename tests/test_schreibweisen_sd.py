@@ -355,7 +355,7 @@ class SettingTests(unittest.TestCase):
         source = (ROOT / 'document_search/ui/settings_search.py').read_text(encoding='utf-8')
         self.assertLess(source.index('form.add_row(SettingsSearchTexts.tr("Spelling")'),
                         source.index('form.add_row(SettingsSearchTexts.tr("Spellings")'))
-        self.assertIn('Also search spellings in the file name', source)
+        self.assertIn('Also search spellings in the filename', source)
 
 
 if __name__ == '__main__':

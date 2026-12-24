@@ -45,7 +45,7 @@ NAS and usually return no results. The app warns about them. Press F1 to open
 ## Related terms
 
 **Related terms** expands your search with word forms such as “invoices” and,
-optionally, terms from a dictionary. Each term shows its hit count and can be
+optionally, terms from a dictionary. Each term shows its result count and can be
 toggled separately. Manage your own terms and exclusions under
 **Tools → Manage related terms …**.
 

@@ -118,7 +118,7 @@ class WindowTests(unittest.TestCase):
             dialog.select('spülmaschine')
             table = dialog.table
             self.assertEqual([table.horizontalHeaderItem(column).text() for column in range(3)],
-                             ['Term', 'Last hits', 'State'])
+                             ['Term', 'Last results', 'State'])
             from document_search.ui.kit import GROUP_DETAIL_ROLE
             heads = [(table.item(row, 0).text(), table.item(row, 0).data(GROUP_DETAIL_ROLE))
                      for row in range(table.rowCount()) if not dialog.term_at(row)[0]]

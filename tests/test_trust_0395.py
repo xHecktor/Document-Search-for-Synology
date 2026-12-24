@@ -13,7 +13,7 @@ class TrustTests(unittest.TestCase):
     if valid:self.assertEqual(latest_release(threading.Event())['version'],'10.8.0')
     else:
      with self.assertRaisesRegex(ConfigurationError,'w64'):latest_release(threading.Event())
-  for error,message in ((urllib.error.HTTPError('https://example.invalid/?secret=x',403,'rate limit',{},None),'begrenzt'),(TimeoutError(),'Zeitüberschreitung'),(urllib.error.URLError(ssl.SSLCertVerificationError('secret')),'Zertifikat')):
+  for error,message in ((urllib.error.HTTPError('https://example.invalid/?secret=x',403,'rate limit',{},None),'limits requests'),(TimeoutError(),'timed out'),(urllib.error.URLError(ssl.SSLCertVerificationError('secret')),'certificate')):
    with patch('urllib.request.urlopen',side_effect=error),self.assertRaisesRegex(ConfigurationError,message) as caught:latest_release(threading.Event())
    self.assertNotIn('secret',str(caught.exception));self.assertTrue(caught.exception.cause)
  def test_exact_quoted_subject_and_counterexamples(self):

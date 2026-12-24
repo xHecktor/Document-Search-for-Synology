@@ -15,7 +15,7 @@ class SettingsSearchTexts(QObject):
 
 
 def load_step_help():
-    return SettingsSearchTexts.tr("With a number the app loads that many hits and stops; continue with “Next …” or “Load all” in the footer.")
+    return SettingsSearchTexts.tr("With a number the app loads that many results and stops; continue with “Next …” or “Load all” in the footer.")
 
 
 def build_load_controls(dialog):
@@ -24,7 +24,7 @@ def build_load_controls(dialog):
     # N Punkt 3: Treffer sind Mengen, Tausendertrennzeichen nach der Region („1.000“).
     dialog.load_step = NumberField(0, MAX_LOAD_STEP, config.load_step, grouped=True)
     dialog.load_step.setMaximumWidth(90)
-    dialog.load_step_note = Hint(SettingsSearchTexts.tr("0 = load all hits in the background"), wrap=False)
+    dialog.load_step_note = Hint(SettingsSearchTexts.tr("0 = load all results in the background"), wrap=False)
     from ..ocr import capacity
 
     dialog.result_memory_total = capacity.specs()[1]
@@ -59,7 +59,7 @@ def refresh_memory(dialog, total_mb=None):
     digits = ''.join(ch for ch in text if ch.isdigit())
     value = int(digits) if digits else field.limit() or 0
     #: %1 is a number of hits with thousands separators.
-    dialog.result_memory_hits.setText(SettingsSearchTexts.tr("enough for about %1 hits").replace('%1', number(hits_for_memory(value))))
+    dialog.result_memory_hits.setText(SettingsSearchTexts.tr("enough for about %1 results").replace('%1', number(hits_for_memory(value))))
     gigabytes = max(1, round(dialog.result_memory_total / 1024))
     #: %1 is the memory of this PC in GB.
     dialog.result_memory_help.setText(SettingsSearchTexts.tr("Default: a quarter of the memory (here %1 GB). Loading stops when the limit is reached.").replace('%1', str(gigabytes)))
@@ -131,7 +131,7 @@ def attach_steps(dialog):
     form.add_row(SettingsSearchTexts.tr("Spelling"), dialog.spelling_enabled,
                  help_text=SettingsSearchTexts.tr("Words you exclude with “never mark again” are listed in your own search words."))
     # Abnahme S-d, Punkt 11 (Entwurf suchwoerter-0452f F, Legende 10): direkt unter „Rechtschreibung“.
-    dialog.name_spellings = dialog.make_check(SettingsSearchTexts.tr("Also search spellings in the file name"), config.name_spellings)
+    dialog.name_spellings = dialog.make_check(SettingsSearchTexts.tr("Also search spellings in the filename"), config.name_spellings)
     # Abnahme S-e, Punkt 12 (Entwurf schreibweisen-inhalt-0520 D, Legende 7): zweites Kästchen der Zeile;
     # N Punkt 4: beide Kästchen untereinander in einer Zeile (CheckGroup), Hilfetexte darunter.
     dialog.content_spellings = dialog.make_check(SettingsSearchTexts.tr("Also search split words and umlauts in the content"),
@@ -139,7 +139,7 @@ def attach_steps(dialog):
     dialog.spellings_group = CheckGroup([dialog.name_spellings, dialog.content_spellings], vertical=True)
     #: The examples are German words with a typo, an umlaut written out and a word split at the line end.
     form.add_row(SettingsSearchTexts.tr("Spellings"), dialog.spellings_group,
-                 help_text=SettingsSearchTexts.tr("Also searches file names with typos or umlauts written out (for example “kuendigung” for “kündigung”). Also finds “Rech-nung” at the end of a line or “Ueberweisung” in a bank statement when you search for “Rechnung” or “Überweisung”. These hits come a little later and can be hidden in the hit filter."))
+                 help_text=SettingsSearchTexts.tr("Also searches filenames with typos or umlauts written out (for example “kuendigung” for “kündigung”). Also finds “Rech-nung” at the end of a line or “Ueberweisung” in a bank statement when you search for “Rechnung” or “Überweisung”. These results come a little later and can be hidden in the result filter."))
     from .settings_dictionaries import search_options
     dictionary = getattr(getattr(owner, '_runtime', None), 'dictionary', None)
     dialog.remember_related_choices = dialog.make_check(
@@ -152,14 +152,14 @@ def attach_steps(dialog):
     yield
     # Abnahme L (Entwurf laden-speicher-0530 E): zwei Zeilen statt vier; Drive-Treffergrenze,
     # Max. Treffer im RAM, Erste Treffergruppe und Nachladen entfallen (Legende 7).
-    performance = Section(SettingsSearchTexts.tr("Performance"), collapsible=True, expanded=False, summary=SettingsSearchTexts.tr("Load step, memory for hits"))
+    performance = Section(SettingsSearchTexts.tr("Performance"), collapsible=True, expanded=False, summary=SettingsSearchTexts.tr("Load step, memory for results"))
     layout.addWidget(performance)
     form = Form()
     yield
     performance.add(form)
-    form.add_row(SettingsSearchTexts.tr("Hits per load step"), dialog.load_step, dialog.load_step_note, help_text=load_step_help())
+    form.add_row(SettingsSearchTexts.tr("Results per load step"), dialog.load_step, dialog.load_step_note, help_text=load_step_help())
     yield
-    form.add_row(SettingsSearchTexts.tr("Memory for hits"), dialog.result_memory_mb, dialog.result_memory_hits,
+    form.add_row(SettingsSearchTexts.tr("Memory for results"), dialog.result_memory_mb, dialog.result_memory_hits,
                  help_text=dialog.result_memory_help)
     yield
     layout.addStretch()

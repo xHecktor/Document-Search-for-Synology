@@ -499,7 +499,7 @@ class MappingDialog(DeferredContents,QDialog):
             self.connections_checked+=1
         if identifier == self.identifier:
             self.identifier = None
-            self.set_note(MappingDialogTexts.tr("Target check failed or cancelled. Check the path and access rights."))
+            self.set_note(MappingDialogTexts.tr("Target check failed or canceled. Check the path and access rights."))
 
     def apply(self):
         if self.root.text().strip() != drive_root(self.root.text()):

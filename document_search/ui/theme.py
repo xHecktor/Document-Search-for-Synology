@@ -233,7 +233,7 @@ def disabled_reason(widget):
     if 'ocr' in text and has(ThemeTexts.tr("process","button word"),ThemeTexts.tr("start","button word")):
         return ThemeTexts.tr("First mark locally available PDFs for OCR.")
     if has(ThemeTexts.tr("update","button word"),'update'):return ThemeTexts.tr("No confirmed update available, or a job is running.")
-    if has(ThemeTexts.tr("cancel","button word")):return ThemeTexts.tr("No job that can be cancelled is running.")
+    if has(ThemeTexts.tr("cancel","button word")):return ThemeTexts.tr("No job that can be canceled is running.")
     if has(ThemeTexts.tr("stay signed in","button word"),ThemeTexts.tr("keep alive","button word")):
         return ThemeTexts.tr("Not proven yet. Measure it under Diagnosis and development.")
     return ThemeTexts.tr("First select a matching entry or end the running job.")

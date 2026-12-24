@@ -1,4 +1,5 @@
 """Drive-only translation and bounded set algebra. Finder encoding is untouched."""
+from PySide6.QtCore import QObject
 from dataclasses import dataclass, replace
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 import json
@@ -10,6 +11,10 @@ from ..search.nas_query import thaw
 from ..search.criteria_migration import unified
 from ..search.expression import Group, Phrase, Word, parse_expression
 from ..search.query import compile_word
+
+class DriveQueryTexts(QObject):
+    pass
+
 
 SUPPORTED = {"SYNOMDExtension", "SYNOMDFSSize", "SYNOMDFSCreationDate", "SYNOMDContentModificationDate", "SYNOMDOwnerUserID"}
 
@@ -23,7 +28,7 @@ def text_tree(text, warnings, *, legacy=False):
         if isinstance(node, Phrase):
             words = node.value.split()
             if len(words) > 1:
-                warnings.append("Phrase bei Drive nicht exakt, als Wörter mit UND gesucht")
+                warnings.append(DriveQueryTexts.tr("Phrase not exact in Drive, searched as words with AND"))
             words = [re.sub(r'([()!"&|+\-])', r'\\\1', word) for word in words]
             return ("word", "(" + " AND ".join(words) + ")")
         if isinstance(node, Group):
@@ -80,13 +85,13 @@ def translate(query, directory=None):
     text = getattr(query, 'search_text', query.text)
     tree = text_tree(text, warnings, legacy=getattr(query, 'legacy_text', None) is not None)
     if re.search(r"(?<!\\):", text):
-        unsupported.append("Suchfeld-Ausdruck mit Doppelpunkt")
+        unsupported.append(DriveQueryTexts.tr("search field expression with a colon"))
     if any((query.content_all, query.content_any, query.content_none, query.content_phrase)):
-        unsupported.append("ältere getrennte Inhaltsbedingungen")
+        unsupported.append(DriveQueryTexts.tr("older separate content conditions"))
     def condition(row):
         if "group" in row:
             if row.get("negated"):
-                unsupported.append("ausgeschlossene NAS-Gruppe")
+                unsupported.append(DriveQueryTexts.tr("excluded NAS group"))
                 return ("leaf", {})
             return ("or", *(condition(dict(member)) for member in row["group"]))
         field, operator, value = row["field"], row["operator"], row["value"]
@@ -129,7 +134,7 @@ def translate(query, directory=None):
         if field == "SYNOMDFSSize":
             lower, upper = "min_size", "max_size"
         else:
-            warnings.append("Ordner: Drive-Index kann vom angezeigten Datum abweichen")
+            warnings.append(DriveQueryTexts.tr("Folders: the Drive index can differ from the displayed date"))
             result["time"] = "created_time" if field == "SYNOMDFSCreationDate" else "modified_time"
             lower, upper = "start_date", "end_date"
         for key, number, rounding in ((lower, match[1], ROUND_CEILING), (upper, match[2], ROUND_FLOOR)):
@@ -147,7 +152,7 @@ def translate(query, directory=None):
 
 def execute(api, translation, base, *, max_hits=None, progress=None, max_requests=100, stop=None):
     if translation.unsupported:
-        return DriveResult((), False, "Filter „" + ", ".join(translation.unsupported) + "“ gibt es in Drive nicht, Treffer ausgeblendet")
+        return DriveResult((), False, DriveQueryTexts.tr("The “%1” filters are unavailable in Drive, results hidden").replace("%1", ", ".join(translation.unsupported)))
     cache, reasons, codes, kinds = {}, [], [], []
     def fetch(keyword, filters):
         values = dict(base, **filters, keyword=keyword)
@@ -200,7 +205,7 @@ def execute(api, translation, base, *, max_hits=None, progress=None, max_request
         rows = eval_conditions(list(translation.conditions), {})
     hits = tuple(rows.values())
     if max_hits is not None and len(hits) > max_hits:
-        reasons.append("Treffergrenze erreicht, Suche eingrenzen")
+        reasons.append(DriveQueryTexts.tr("result limit reached, narrow the search"))
         hits = hits[:max_hits]
     return DriveResult(hits, not reasons, "; ".join(dict.fromkeys(reasons)), next((code for code in codes if code is not None), None),
                        next((kind for kind in kinds if kind), ""))

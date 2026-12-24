@@ -87,7 +87,7 @@ def category_labels():
 def source_labels():
     """Captions of the result sources (where the search word was found)."""
     return {
-        "name": ResultFilterLabelTexts.tr("File name"),
+        "name": ResultFilterLabelTexts.tr("Filename"),
         "content": ResultFilterLabelTexts.tr("File content"),
         "unknown": ResultFilterLabelTexts.tr("Not assigned"),
         "both": ResultFilterLabelTexts.tr("Name and full text"),

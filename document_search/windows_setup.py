@@ -31,9 +31,9 @@ class ShellExecuteInfo(ctypes.Structure):
 def start_failure(error, *, ghostscript=False):
     from . import diagnostics
     code = getattr(error, 'winerror', None) or getattr(error, 'errno', None) or -1
-    declined = ('Administratorrechte abgelehnt, Ghostscript wurde nicht installiert.' if ghostscript else
-                'Administratorrechte abgelehnt, das Programm wurde nicht installiert.')
-    text = (declined if code == 1223 else f'Das Programm konnte nicht gestartet werden (Windows-Fehler {code}).')
+    declined = (WindowsSetupTexts.tr("Administrator rights were declined, Ghostscript was not installed.") if ghostscript else
+                WindowsSetupTexts.tr("Administrator rights were declined, the program was not installed."))
+    text = (declined if code == 1223 else WindowsSetupTexts.tr("The program could not be started (Windows error %1).").replace("%1", str(code)))
     failure = ConfigurationError(text)
     failure.code = failure.winerror = code
     failure.diagnostic_reason = text

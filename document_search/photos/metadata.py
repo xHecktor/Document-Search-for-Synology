@@ -1,5 +1,6 @@
 """Read the Photos-specific fields used by the details pane and result filters."""
 
+from PySide6.QtCore import QObject
 from dataclasses import dataclass
 
 PLACE_SEPARATOR = ' · '
@@ -15,6 +16,10 @@ def names(value):
     return tuple(dict.fromkeys(name for item in value[:1000]
                                if isinstance(item, dict)
                                and (name := text(item.get('name') or item.get('display_name')))))
+
+
+class PhotoMetadataTexts(QObject):
+    pass
 
 
 @dataclass(frozen=True)
@@ -40,7 +45,7 @@ class PhotoMetadata:
             ('Bewertung', str(self.rating) if self.rating is not None else ''),
             ('Beschreibung', self.description),
             ('In Alben', ', '.join(self.albums)), ('Vermuteter Ort', self.inferred_place), *self.exif,
-            ('Favorit', 'Ja' if self.favorite else 'Nein' if self.favorite is not None else ''),
+            ('Favorit', PhotoMetadataTexts.tr("Yes") if self.favorite else PhotoMetadataTexts.tr("No") if self.favorite is not None else ''),
         )
         return tuple((label, value) for label, value in values if value)
 

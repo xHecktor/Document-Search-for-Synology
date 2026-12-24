@@ -345,7 +345,7 @@ class DsmClient:
             or len(hits) > size
         ):
             raise ProtocolError(
-                lambda: ClientTexts.tr("DSM did not return a valid hit list or total.")
+                lambda: ClientTexts.tr("DSM did not return a valid result list or total.")
             )
         has_error, unavailable = data.get("has_error", False), data.get("unavail", [])
         if type(has_error) is not bool or not isinstance(unavailable, list):
@@ -477,7 +477,7 @@ class DsmClient:
             {'path': [path], 'additional': ['perm']},version=(2,1))
         try:files=_data(self.transport.post(parameters)).get('files',[])
         except (ApiError,ProtocolError) as error:return dict(readable=True,writable=None,error=str(error),code=getattr(error,'code',-1))
-        if not files:return dict(readable=True,writable=None,error='Schreibrecht konnte nicht bestätigt werden.')
+        if not files:return dict(readable=True,writable=None,error=ClientTexts.tr("Write permission could not be confirmed."))
         perm=files[0].get('additional',{}).get('perm',{})
         return dict(readable=True,writable=perm.get('acl',{}).get('write') if isinstance(perm.get('acl'),dict) else perm.get('write'))
 

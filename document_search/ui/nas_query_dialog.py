@@ -156,7 +156,7 @@ class NasQueryDialog(CriteriaDialog):
             if not hasattr(row,'drive_warning'):
                 from .kit import Hint
                 #: Note under a condition whose field Synology Drive lacks while labels are chosen.
-                row.drive_warning=Hint(NasQueryDialogTexts.tr('not available in Drive; with a label there are no hits'),row,tone='warning')
+                row.drive_warning=Hint(NasQueryDialogTexts.tr('not available in Drive; with a label there are no results'),row,tone='warning')
                 row.drive_warning.setWordWrap(True)
                 from .theme import role
 

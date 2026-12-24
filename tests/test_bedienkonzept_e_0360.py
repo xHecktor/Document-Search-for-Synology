@@ -19,7 +19,7 @@ class ScopeTests(unittest.TestCase):
             root=Path(directory);(root/'installation.json').write_text(json.dumps({'schema':1,'scope':'machine'}), encoding='utf-8')
             with patch.object(scope.sys,'executable',str(root/'Synthetic.exe')),patch.object(scope.sys,'frozen',True,create=True),patch.dict(os.environ,{'LOCALAPPDATA':str(root/'local')}):
                 self.assertEqual(scope.application_scope(),'machine')
-                self.assertIn('Administratorrechte',scope.update_notice())
+                self.assertIn('administrator rights',scope.update_notice())
                 self.assertEqual(data_root(),root/'local/SynologyDocumentSearch')
                 with patch.object(scope.subprocess,'Popen') as process:
                     scope.launch_update(root/'update.exe')
@@ -34,7 +34,7 @@ class ScopeTests(unittest.TestCase):
             self.assertEqual(scope.tool_scope('C:/Synthetic/Other/tool.exe',rows),'')
             self.assertEqual(scope.tool_scope(),'user')
         self.assertEqual(scope.scope_arguments(''),())
-        self.assertIn('Nicht eindeutig',scope.scope_text(''))
+        self.assertIn('Not clearly assigned',scope.scope_text(''))
     def test_office_and_tesseract_commands_use_selected_or_existing_scope_without_execution(self):
         event=threading.Event()
         for kind in ('libreoffice','tesseract'):

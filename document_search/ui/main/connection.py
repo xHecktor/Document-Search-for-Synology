@@ -259,7 +259,7 @@ class ConnectionController(QObject):
         from ..field_dialog import FieldDialog
         from ..kit import TextField
         editor=TextField();editor.setMaxLength(6);editor.setEchoMode(TextField.EchoMode.Password)
-        dialog=FieldDialog(self.controls.dialog_parent,'Zwei-Faktor-Anmeldung',challenge.error,editor,
+        dialog=FieldDialog(self.controls.dialog_parent,ConnectionTexts.tr("Two-factor sign-in"),challenge.error,editor,
             lambda value:'' if len(value)==6 and value.isascii() and value.isdigit() else ConnectionTexts.tr("Enter the six-digit code."))
         dialog.save_button.setText(ConnectionTexts.tr("Sign in"))
         try:

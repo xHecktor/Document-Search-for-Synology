@@ -50,7 +50,7 @@ def encode_search(query):
 
 def to_hit(item):
     if not isinstance(item, dict) or any(not isinstance(item.get(k), str) or not item[k] for k in ("file_id", "name", "display_path")) or item.get("type") not in {"file", "dir"}:
-        raise ProtocolError(lambda: ApiTexts.tr("Drive returns an invalid hit."))
+        raise ProtocolError(lambda: ApiTexts.tr("Drive returns an invalid result."))
     directory = item["type"] == "dir"
     size = item.get("size")
     owner = item.get("owner", "")
@@ -90,7 +90,8 @@ class DriveResult:
     kind: str = ""
 
 
-MEMORY_REASON = "Speichergrenze erreicht, Suche eingrenzen"
+def memory_reason():
+    return ApiTexts.tr("memory limit reached, narrow the search")
 
 
 def items(data):
@@ -245,7 +246,7 @@ class DriveApi:
         """Seiten bis zum Ende. Abnahme L, Punkt 6: keine feste Treffergrenze mehr; ``stop(treffer)``
         prüft nach jeder Seite die Speichergrenze (``ResultMemory.drive_stop``)."""
         if max_hits is not None and (type(max_hits) is not int or not 1 <= max_hits <= 50000):
-            raise ConfigurationError(lambda: ApiTexts.tr("Invalid Drive hit limit."))
+            raise ConfigurationError(lambda: ApiTexts.tr("Invalid Drive result limit."))
         values = encode_search(query) if method == "search" else dict(query)
         limit = values.get("limit", 500)
         found, seen, offset = [], set(), 0
@@ -256,7 +257,7 @@ class DriveApi:
                 data = self.request(method, dict(values, offset=offset, limit=size))
                 page = items(data)
                 if len(page) > size:
-                    raise ProtocolError(lambda: ApiTexts.tr("Drive returns more hits than requested."))
+                    raise ProtocolError(lambda: ApiTexts.tr("Drive returns more results than requested."))
                 accepted = []
                 for item in page:
                     hit = to_hit(item)
@@ -269,14 +270,14 @@ class DriveApi:
                 if len(page) < size:
                     return DriveResult(tuple(found))
                 if not accepted:
-                    return DriveResult(tuple(found), False, "Drive wiederholt dieselbe Seite")
+                    return DriveResult(tuple(found), False, ApiTexts.tr("Drive repeats the same page"))
                 if stop is not None and stop(tuple(accepted)):
-                    return DriveResult(tuple(found), False, MEMORY_REASON, kind="memory")
+                    return DriveResult(tuple(found), False, memory_reason(), kind="memory")
                 if max_hits is not None and len(found) >= max_hits:
-                    return DriveResult(tuple(found), False, "Treffergrenze erreicht, Suche eingrenzen")
+                    return DriveResult(tuple(found), False, ApiTexts.tr("result limit reached, narrow the search"))
                 offset += len(page)
         except UserCancelled:
-            return DriveResult(tuple(found), False, "abgebrochen")
+            return DriveResult(tuple(found), False, ApiTexts.tr("canceled"))
         except SearchError as error:
             return DriveResult(tuple(found), False, str(error), getattr(error, "code", None),
                                getattr(error, "kind", "") if isinstance(error, TransportError) else "")

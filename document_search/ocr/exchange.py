@@ -167,10 +167,10 @@ class ExchangeStore:
                 copy_pdf(path,target,event);owned.append(target)
                 exported_hash=digest(target)
                 if signature(path.stat(follow_symlinks=False))!=signature(info) or digest(path)!=exported_hash:
-                    raise ConfigurationError(OcrExchangeTexts.tr("A source file was changed during the export. Export cancelled."))
+                    raise ConfigurationError(OcrExchangeTexts.tr("A source file was changed during the export. Export canceled."))
                 checked=analyzer(target,event)
                 if checked.status=='uncheckable' or not checked.pages:
-                    raise ConfigurationError(OcrExchangeTexts.tr("A PDF file cannot be checked completely. Export cancelled."))
+                    raise ConfigurationError(OcrExchangeTexts.tr("A PDF file cannot be checked completely. Export canceled."))
                 entries.append(dict(name=candidate.as_posix(),source=str(path),size=info.st_size,
                     mtime_ns=info.st_mtime_ns,sha256=exported_hash,pages=checked.pages,text_status=checked.status,
                     original=replace_path(checked,str(path)).to_dict(), origin=origins.get(str(path))))

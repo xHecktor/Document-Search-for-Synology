@@ -15,7 +15,7 @@ class FileStationTexts(QObject):
 
 class NotFound(ConfigurationError):
     def __init__(self):
-        super().__init__('Die Datei ist auf der NAS nicht mehr vorhanden (408).')
+        super().__init__(lambda: FileStationTexts.tr("The file no longer exists on the NAS (408)."))
 
 
 @dataclass(frozen=True)

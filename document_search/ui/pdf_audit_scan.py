@@ -23,7 +23,7 @@ def busy_reason():
 
 
 def no_job_reason():
-    return AuditScanTexts.tr("No job that can be cancelled is running.")
+    return AuditScanTexts.tr("No job that can be canceled is running.")
 
 
 from dataclasses import dataclass

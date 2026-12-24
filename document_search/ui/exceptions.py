@@ -1,9 +1,14 @@
 """Contain Qt presentation errors without logging document names or values."""
+from PySide6.QtCore import QObject
 import sys
 import threading
 import traceback
 from pathlib import Path
 from .. import diagnostics
+
+
+class ExceptionTexts(QObject):
+    pass
 
 
 def report(exception,*,column=-1):
@@ -119,6 +124,6 @@ class SafePainting:
     def helpEvent(self,event,view,option,index):
         if index.column() in getattr(self,'_failed_columns',()):
             from PySide6.QtWidgets import QToolTip
-            QToolTip.showText(event.globalPos(),'Diese Spalte konnte nicht dargestellt werden. Einzelheiten stehen im Diagnoseprotokoll.',view)
+            QToolTip.showText(event.globalPos(),ExceptionTexts.tr("This column could not be shown. Details are in the diagnostic log."),view)
             return True
         return super().helpEvent(event,view,option,index)
