@@ -149,6 +149,6 @@ class NaturalButtonGuardTests(unittest.TestCase):
   from scripts.layout_capture_guard import layout_errors
   host=QWidget();self.addCleanup(host.close);button=QPushButton('Anmelden',host);layout=QVBoxLayout(host);layout.setContentsMargins(0,0,0,0);layout.addWidget(button)
   host.resize(button.sizeHint().width(),button.sizeHint().height());host.show();self.app.processEvents()
-  self.assertFalse(any('Knopf ' in error for error in layout_errors(host)))
+  self.assertFalse(any('Button ' in error for error in layout_errors(host)))
   host.resize(600,button.sizeHint().height());self.app.processEvents()
-  self.assertTrue(any('Knopf ' in error for error in layout_errors(host)))
+  self.assertTrue(any('Button ' in error for error in layout_errors(host)))
