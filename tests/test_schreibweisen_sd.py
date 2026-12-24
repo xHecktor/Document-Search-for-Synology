@@ -285,7 +285,7 @@ class RealStepTests(unittest.TestCase):
         self.addCleanup(runner.window.close)
         with spelling_session(runner, {'normal': 3, 'varianten': {'urlaubb': 1}}) as session:
             with patch.object(session['staged'], 'indicate', return_value=NativeCounts(0, 0, 0, 0, 0)) as indicate:
-                with self.assertRaisesRegex(AssertionError, r'Zählung kleiner als geladen \(1 < 3\)'):
+                with self.assertRaisesRegex(AssertionError, r'The count is smaller than the loaded results \(1 < 3\)'):
                     real_step(runner, {'tippen': 'urlaub', 'zaehlung_mit_feld': True})
         query = indicate.call_args.args[0]
         self.assertNotIn('SYNOMDSearchFileName', query.search_text)
