@@ -1,5 +1,6 @@
 """Warm the imports needed on the first search and preview after the window is usable."""
 from importlib import import_module
+import sys
 from time import perf_counter
 
 from PySide6.QtCore import QObject, QTimer, Slot
@@ -57,14 +58,28 @@ def schedule_initial_window_tasks(window):
     QTimer.singleShot(0, window, window.network_location.start)
     QTimer.singleShot(QUIET_START_MS, window, lambda: preload_search_modules(window._tasks))
     QTimer.singleShot(2 * QUIET_START_MS, window,
-                      lambda: preload_modules(window._tasks, 'settings_preload', SETTINGS_MODULES))
+                      lambda: preload_settings(window._tasks))
 
 
 def preload_search_modules(tasks):
     preload_modules(tasks, 'search_preload', SEARCH_PREVIEW_MODULES)
 
 
-def preload_modules(tasks, kind, names, ready=None):
+def settings_modules_missing():
+    return any(name not in sys.modules for name in SETTINGS_MODULES)
+
+
+def preload_settings(tasks, ready=None):
+    preload_modules(tasks, 'settings_preload', SETTINGS_MODULES, ready, then=load_spelling_library)
+
+
+def load_spelling_library():
+    """"Programs and updates" shows its state; the first loading reads several files."""
+    from ...search.hunspell import library
+    library()
+
+
+def preload_modules(tasks, kind, names, ready=None, *, then=None):
     """Import on a worker: reading modules from the drive must not stop the interface.
 
     ``ready`` runs in the interface thread, also after a failed import; the window then reports the error itself."""
@@ -82,6 +97,11 @@ def preload_modules(tasks, kind, names, ready=None):
                 count += 1
             except Exception as error:
                 diagnostics.failure(kind, error, name=name)
+        if then is not None and not cancelled.is_set():
+            try:
+                then()
+            except Exception as error:
+                diagnostics.failure(kind, error)
         diagnostics.event(kind, count=count, elapsed_ms=round((perf_counter() - started) * 1000, 2))
 
     tasks.request_id += 1

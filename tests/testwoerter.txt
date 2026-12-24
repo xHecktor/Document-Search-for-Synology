@@ -2884,6 +2884,7 @@ inprocess
 ins
 insbesondere
 insertions
+inspections
 installation
 installationen
 installations

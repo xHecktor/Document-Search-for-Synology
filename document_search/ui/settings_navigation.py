@@ -82,7 +82,9 @@ class SettingsNavigation(QWidget):
         window=self.window()
         key=self.stack.widget(index).property('pageKey') or ''
         prepared=window.__dict__.get('_ready_page_sizes',{}).get(key)==(window.width(),window.height())
-        if self.isVisible() and not prepared and hasattr(window,'prepare_frame'):window.prepare_frame()
+        from .settings_pages import builds_in_steps
+        stepwise=hasattr(window,'_stepwise') and builds_in_steps(window,key)
+        if self.isVisible() and not prepared and not stepwise and hasattr(window,'prepare_frame'):window.prepare_frame()
         import time
         from .latency import OpenMeasurement, _opening
         started=time.perf_counter();tasks=[];token=_opening.set(tasks)

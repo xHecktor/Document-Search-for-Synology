@@ -4,17 +4,29 @@ from .settings_pages import ATTRIBUTE_PAGES, set_file_limits, update_download_di
 from ..config.settings import FILE_LIMIT_DEFAULTS
 
 
-def settle_layout(dialog):
-    """Resolve nested form wrapping before Qt paints the completed page."""
+SETTLE_PASSES = 3
+
+
+def settle_steps(dialog):
+    """Resolve nested form wrapping before Qt paints the completed page, one pass over all layouts per step.
+
+    Ends early when a pass moved nothing: a further pass would compute the same again."""
     from PySide6.QtWidgets import QWidget
+    from shiboken6 import isValid
     host=dialog.tabs.stack.currentWidget()
     widgets=[dialog,dialog.tabs,dialog.tabs.stack,host,*host.findChildren(QWidget)]
     for widget in widgets:widget.ensurePolished()
-    for _ in range(3):
+    before=None
+    for _ in range(SETTLE_PASSES):
+        widgets=[widget for widget in widgets if isValid(widget)]
         for widget in widgets:
             layout=widget.layout()
             if layout is not None:
                 layout.invalidate();layout.activate();layout.setGeometry(widget.rect())
+        after=[QWidget.geometry(widget) for widget in widgets]
+        if after==before:return
+        before=after
+        yield
 
 
 def reload_values(dialog, config):

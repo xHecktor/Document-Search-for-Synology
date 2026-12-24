@@ -146,5 +146,78 @@ class AuditPreparationTests(StallTests):
         self.assertNotIn(threading.get_ident(), threads)
 
 
+class SettingsPageTests(StallTests):
+    def settings(self):
+        window = self.window()
+        window.show()
+        dialog = window.prepare_settings()
+        dialog.show()
+        self.wait(lambda: 'general' in dialog._built_pages and not dialog._frame_pending)
+        self.addCleanup(dialog.hide)
+        return dialog
+
+    def test_click_shows_the_frame_and_the_contents_follow_in_steps(self):
+        from document_search.ui import settings_pages
+        dialog, steps, advance = self.settings(), [], settings_pages.advance_page
+
+        def counted(target, key):
+            steps.append(key)
+            return advance(target, key)
+
+        for key in ('processing', 'programs'):
+            with self.subTest(page=key), patch.object(settings_pages, 'advance_page', counted):
+                steps.clear()
+                dialog.tabs.set_page(key)
+                self.assertEqual(steps, [])
+                host = dialog._page_hosts[key]
+                self.assertIs(dialog.tabs.stack.currentWidget(), host)
+                self.assertTrue(host._loading.isVisible())
+                self.wait(lambda: key in dialog._built_pages and not dialog._frame_pending)
+                self.assertGreater(steps.count(key), 30)
+                self.assertFalse(host._loading.isVisible())
+                self.assertTrue(host.widget().isVisible())
+                self.assertTrue(dialog.updatesEnabled())
+
+    def test_access_to_a_field_completes_its_page_at_once(self):
+        dialog = self.settings()
+        dialog.tabs.set_page('processing')
+        self.assertNotIn('processing', dialog._built_pages)
+        self.assertIsNotNone(dialog.ocr_engine)
+        self.assertIn('processing', dialog._built_pages)
+        self.wait(lambda: not dialog._frame_pending)
+        self.assertTrue(dialog.updatesEnabled())
+
+    def test_page_left_early_is_finished_later(self):
+        dialog = self.settings()
+        dialog.tabs.set_page('processing')
+        dialog.tabs.set_page('general')
+        self.wait(lambda: 'processing' in dialog._built_pages)
+        dialog.tabs.set_page('processing')
+        self.wait(lambda: not dialog._frame_pending)
+        self.assertTrue(dialog.updatesEnabled())
+
+    def test_missing_modules_are_imported_on_a_worker_first(self):
+        from document_search.ui.main import search_preload
+        dialog, threads = self.settings(), []
+        with patch.object(search_preload, 'settings_modules_missing', return_value=True), \
+                patch.object(search_preload, 'import_module', lambda name: threads.append(threading.get_ident())):
+            dialog.tabs.set_page('photos')
+            self.wait(lambda: 'photos' in dialog._built_pages)
+        self.assertEqual(len(threads), len(search_preload.SETTINGS_MODULES))
+        self.assertNotIn(threading.get_ident(), threads)
+
+    def test_settling_ends_when_a_pass_moves_nothing(self):
+        from document_search.ui.settings_session import SETTLE_PASSES, settle_steps
+        dialog = self.settings()
+        self.assertLess(sum(1 for _ in settle_steps(dialog)), SETTLE_PASSES)
+
+    def test_words_of_foreign_languages_are_collected_in_portions(self):
+        from document_search.search import term_groups
+        with patch.object(time, 'sleep') as pause:
+            words = list(term_groups.in_portions(range(3 * term_groups.PORTION + 1)))
+        self.assertEqual(words, list(range(3 * term_groups.PORTION + 1)))
+        self.assertEqual([call.args for call in pause.call_args_list], [(0,)] * 3)
+
+
 if __name__ == '__main__':
     unittest.main()
