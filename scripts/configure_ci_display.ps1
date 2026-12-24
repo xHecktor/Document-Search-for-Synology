@@ -40,4 +40,4 @@ public static class SdsCiDisplay {
     }
 }
 '@
-Write-Output ('::notice title=Native CI-Anzeige::'+[SdsCiDisplay]::Configure())
+Write-Output ('::notice title=Native CI display::'+[SdsCiDisplay]::Configure())
