@@ -165,7 +165,7 @@ def hunspell_binaries():
         path = ROOT / "vendor/hunspell/win64" / name
         expected = manifest.get("../vendor/hunspell/win64/" + name)
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
-            raise RuntimeError(f"Hunspell-DLL fehlt oder weicht ab: {name}")
+            raise RuntimeError(f"Hunspell DLL missing or different: {name}")
         entries.append((str(path), "vendor/hunspell/win64"))
     return entries
 
@@ -179,7 +179,7 @@ def webview2_binaries():
 
     path = Path(PySide6.__file__).parent / "plugins/webview/qtwebview_webview2.dll"
     if not path.is_file():
-        raise RuntimeError(f"WebView2-Plugin fehlt: {path}")
+        raise RuntimeError(f"WebView2 plugin missing: {path}")
     return [(str(path), "PySide6/plugins/webview")]
 
 
