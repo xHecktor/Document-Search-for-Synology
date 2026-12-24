@@ -41,7 +41,6 @@ REQUEST_KINDS = {'Page': 'Seite', 'Count': 'Zählung', 'Term': 'Begriff', 'Match
 SPELLING_KINDS = {'split': 'getrennt', 'umlaut stored differently': 'Umlaut anders gespeichert',
                   'ligature': 'Ligatur', 'l instead of i': 'l statt i', 'i instead of l': 'i statt l',
                   'split at line end': 'getrennt am Zeilenende'}
-# Section rows of the result list.
 SEARCH_LOAD_PARTS = {'page': 'seite', 'count': 'zaehlung', 'term': 'begriff', 'match': 'fundstelle'}
 SEARCH_LOAD_KEYS = {'wait_ms': 'wartezeit_ms', 'max_parallel': 'gleichzeitig_hoechstens', 'canceled': 'abgebrochen',
                     'addendum': 'nachtrag', 'count_start_after_first_page_ms': 'zaehlung_start_nach_erster_seite_ms'}
