@@ -46,7 +46,7 @@ class Main0397Tests(unittest.TestCase):
             for ext in extensions:self.assertNotEqual(file_kind(ext),'file',ext)
     def test_metadata_folders_captured_pixels_and_empty_fragment(self):
         from PySide6.QtWidgets import QLabel
-        info=PreviewDetails(QLabel());hit=SearchHit('photo.jpg','/team/photo.jpg','',False,extension='jpg',metadata=(('Aufgenommen','1700000000'),('Breite','4000'),('Höhe','2252')))
+        info=PreviewDetails(QLabel());hit=SearchHit('photo.jpg','/team/photo.jpg','',False,extension='jpg',metadata=(('Taken','1700000000'),('Width','4000'),('Height','2252')))
         info.show_details(hit,None,'photo');info.show_fragment(dict(total=1,text=''),0)
         values={info.metadata.item(i,0).text():info.metadata.item(i,1).text() for i in range(info.metadata.rowCount())}
         self.assertEqual(values['NAS folder'],'/team/');self.assertEqual(values['Width'],'4000 px');self.assertIn('2023',values['Taken'])

@@ -36,7 +36,7 @@ _DIGITS = re.compile(r"\d+")
 
 def _hit(path, extension="", *, size=1024, source="name", folder=False, owner=""):
     name = path.rsplit("/", 1)[-1]
-    metadata = (("Besitzer", owner),) if owner else ()
+    metadata = (("Owner", owner),) if owner else ()
     return SearchHit(name, path, "", folder, extension, None if folder else size,
                      "2024-01-01 12:00", match_source=source, metadata=metadata)
 

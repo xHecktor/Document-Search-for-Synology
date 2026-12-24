@@ -12,8 +12,8 @@ class MetadataTextTests(unittest.TestCase):
   self.assertEqual(decode_text('Labor fÃ¼r'),'Labor für');self.assertEqual(decode_text('bereits für €'),'bereits für €')
  def test_xmp_precedes_info_and_actual_info_bytes_are_decoded(self):
   writer=PdfWriter();writer.add_blank_page(595,842);writer._info.get_object()[NameObject('/Title')]=ByteStringObject('für Größe €'.encode())
-  out=io.BytesIO();writer.write(out);self.assertIn(('Titel','für Größe €'),read_metadata(out.getvalue()))
-  metadata=DecodedStreamObject();metadata.set_data(b'<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">XMP f\xc3\xbcr Gr\xc3\xb6\xc3\x9fe \xe2\x82\xac</rdf:li></rdf:Alt></dc:title></rdf:Description></rdf:RDF></x:xmpmeta>');metadata[NameObject('/Type')]=NameObject('/Metadata');metadata[NameObject('/Subtype')]=NameObject('/XML');writer._root_object[NameObject('/Metadata')]=writer._add_object(metadata);out=io.BytesIO();writer.write(out);self.assertIn(('Titel','XMP für Größe €'),read_metadata(out.getvalue()))
+  out=io.BytesIO();writer.write(out);self.assertIn(('Title','für Größe €'),read_metadata(out.getvalue()))
+  metadata=DecodedStreamObject();metadata.set_data(b'<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">XMP f\xc3\xbcr Gr\xc3\xb6\xc3\x9fe \xe2\x82\xac</rdf:li></rdf:Alt></dc:title></rdf:Description></rdf:RDF></x:xmpmeta>');metadata[NameObject('/Type')]=NameObject('/Metadata');metadata[NameObject('/Subtype')]=NameObject('/XML');writer._root_object[NameObject('/Metadata')]=writer._add_object(metadata);out=io.BytesIO();writer.write(out);self.assertIn(('Title','XMP für Größe €'),read_metadata(out.getvalue()))
  def test_default_recursion_and_german_zero_size(self):
   self.enterContext(using_region("de_DE"))
   from document_search.config.settings import Config

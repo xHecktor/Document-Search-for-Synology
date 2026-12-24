@@ -12,32 +12,32 @@ class ModelsTexts(QObject):
 
 
 META_FIELDS = {
-    "SYNOMDFSCreationDate": "Erstellt",
-    "SYNOMDContentCreationDate": "Aufgenommen",
-    "SYNOMDLastUsedDate": "Zuletzt verwendet",
-    "SYNOMDAuthors": "Autor",
-    "SYNOMDOwnerUserName": "Besitzer",
-    "SYNOMDCreator": "Programm",
-    "SYNOMDTitle": "Titel",
+    "SYNOMDFSCreationDate": "Created",
+    "SYNOMDContentCreationDate": "Taken",
+    "SYNOMDLastUsedDate": "Last used",
+    "SYNOMDAuthors": "Author",
+    "SYNOMDOwnerUserName": "Owner",
+    "SYNOMDCreator": "Application",
+    "SYNOMDTitle": "Title",
     "SYNOMDAlbum": "Album",
-    "SYNOMDRecordingYear": "Jahr",
+    "SYNOMDRecordingYear": "Year",
     "SYNOMDMusicalGenre": "Genre",
-    "SYNOMDDurationSecond": "Dauer (Sekunden)",
-    "SYNOMDAcquisitionMake": "Kamera",
-    "SYNOMDAcquisitionModel": "Kameramodell",
+    "SYNOMDDurationSecond": "Duration (seconds)",
+    "SYNOMDAcquisitionMake": "Camera",
+    "SYNOMDAcquisitionModel": "Camera model",
     "SYNOMDISOSpeed": "ISO",
-    "SYNOMDExposureTimeString": "Belichtungszeit",
-    "SYNOMDAperture": "Blende",
-    "SYNOMDResolutionWidthDPI": "Breite",
-    "SYNOMDResolutionHeightDPI": "Höhe",
-    "SYNOMDOwnerUserID": "Besitzer-ID",
-    "SYNOMDOwnerGroupID": "Gruppen-ID",
-    "SYNOMDComposer": "Komponist",
-    "SYNOMDAudioSampleRate": "Audio-Abtastrate",
-    "SYNOMDDescription": "Beschreibung",
-    "SYNOMDStarRating": "Bewertung",
-    "SYNOMDAudioBitRate": "Audiobitrate",
-    "SYNOMDVideoBitRate": "Videobitrate",
+    "SYNOMDExposureTimeString": "Exposure time",
+    "SYNOMDAperture": "Aperture",
+    "SYNOMDResolutionWidthDPI": "Width",
+    "SYNOMDResolutionHeightDPI": "Height",
+    "SYNOMDOwnerUserID": "Owner ID",
+    "SYNOMDOwnerGroupID": "Group ID",
+    "SYNOMDComposer": "Composer",
+    "SYNOMDAudioSampleRate": "Audio sample rate",
+    "SYNOMDDescription": "Description",
+    "SYNOMDStarRating": "Rating",
+    "SYNOMDAudioBitRate": "Audio bitrate",
+    "SYNOMDVideoBitRate": "Video bitrate",
     "SYNOMDCodecs": "Codec",
 }
 
@@ -103,7 +103,7 @@ class SearchHit:
             return self.owner_username
         if self.source == 'drive':
             return self.drive_owner
-        return next((value for label, value in self.metadata if label == 'Besitzer'), '')
+        return next((value for label, value in self.metadata if label == 'Owner'), '')
 
     @property
     def result_key(self):

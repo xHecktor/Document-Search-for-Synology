@@ -260,12 +260,12 @@ class PreviewDetails(QObject):
         for label, value in hit.metadata:
             date = (
                 modified_datetime(value)
-                if label in {"Erstellt", "Zuletzt verwendet", "Aufgenommen"}
+                if label in {"Created", "Last used", "Taken"}
                 else None
             )
             from ...preview.pdf_metadata import decode_text
-            rows.append((metadata_label(label), datetime_text(date) if date else metadata_value(label, decode_text(value))+(" px" if label in {"Breite", "Höhe"} else "")))
-        captured=next((row for row in rows if row[0]==metadata_label('Aufgenommen')),None)
+            rows.append((metadata_label(label), datetime_text(date) if date else metadata_value(label, decode_text(value))+(" px" if label in {"Width", "Height"} else "")))
+        captured=next((row for row in rows if row[0]==metadata_label('Taken')),None)
         if captured:rows.remove(captured);rows.insert(4,captured)
         self.metadata.full_paths={DetailsTexts.tr("NAS folder"):hit.share_path,DetailsTexts.tr("Windows folder"):path.path if path else ""}
         self.metadata.setRowCount(len(rows))
@@ -315,11 +315,11 @@ class PreviewDetails(QObject):
         if rows or coordinates:
             form = Form(label_width=80)
             for label, value in rows:
-                if label == 'Vermuteter Ort':
+                if label == 'Estimated location':
                     label = DetailsTexts.tr("Estimated location")
                     form.add_row(label, Chip(value, tone='warning'))
                     continue
-                if label == 'Bewertung':
+                if label == 'Rating':
                     label = DetailsTexts.tr("Rating")
                     form.add_row(label, Rating(int(value)))
                     continue

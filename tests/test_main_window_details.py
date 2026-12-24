@@ -312,8 +312,8 @@ class PhotosOnlyHitTests(unittest.TestCase):
     def test_owner_only_for_personal_space_without_request(self):
         from document_search.photos.api import PERSONAL, SHARED
         personal, shared = self.hit(PERSONAL), self.hit(SHARED)
-        self.assertEqual(dict(personal.metadata).get('Besitzer'), 'synthetisch')
-        self.assertNotIn('Besitzer', dict(shared.metadata))
+        self.assertEqual(dict(personal.metadata).get('Owner'), 'synthetisch')
+        self.assertNotIn('Owner', dict(shared.metadata))
         model = ResultsModel()
         owner = ResultsModel.COLUMNS.index('owner')
         self.assertEqual(model.format_cell(personal, None, owner, False), 'synthetisch')

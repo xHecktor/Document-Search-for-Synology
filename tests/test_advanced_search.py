@@ -66,7 +66,7 @@ class AdvancedSearchTests(unittest.TestCase):
         b.update(SYNOMDAuthors='Müller', SYNOMDISOSpeed=200, additional={'doc_id':'42', 'keyword':'Urlaub'})
         result = self.client(FakeTransport(page([a,b,c,d]))).search('Urlaub')
         self.assertEqual([h.match_source for h in result.hits], ['name', 'content', 'both', 'unknown'])
-        self.assertIn(('Autor', 'Müller'), result.hits[1].metadata)
+        self.assertIn(('Author', 'Müller'), result.hits[1].metadata)
         self.assertEqual(result.hits[1].highlight_keyword, 'Urlaub')
         self.assertTrue(Filters(match_source='content').matches(result.hits[2], None))
         self.assertFalse(Filters(match_source='content').matches(result.hits[0], None))

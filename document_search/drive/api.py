@@ -63,7 +63,7 @@ def to_hit(item):
                   and native_path.startswith('/Drive/') and '..' not in native_path.split('/')
                   and not item.get('team_folder_id'))
     metadata = tuple((label, str(value)[:2048]) for label, value in (
-        ("Besitzer", owner), ("Erstellt", item.get("created_time", ""))) if type(value) in (str, int) and str(value))
+        ("Owner", owner), ("Created", item.get("created_time", ""))) if type(value) in (str, int) and str(value))
     snippets = item.get("content_snippet", item.get("snippet", []))
     if isinstance(snippets, str):
         snippets = [snippets]

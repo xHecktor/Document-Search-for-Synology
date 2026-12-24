@@ -133,7 +133,7 @@ def counts(rows, filters, cancelled=None):
         result['owners'][owner] += int(common if owners is filters and (
             same_types or same_locations or same_sources or same_availability) else owners.matches(hit, path))
         if hit.source == 'drive' and owner != OWNER_UNKNOWN:
-            display = next((value for label, value in hit.metadata if label == 'Besitzer'), '')
+            display = next((value for label, value in hit.metadata if label == 'Owner'), '')
             if display and display != owner:
                 result['owner_names'][owner] = display
         if hit.source == 'drive' and hit.labels:

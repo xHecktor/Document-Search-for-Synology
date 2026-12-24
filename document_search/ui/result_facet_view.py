@@ -145,8 +145,7 @@ class ResultFacetView:
 
     @measure_load('facetten_photos')
     def sync_photo_facets(self):
-        from .photo_filters import CAPTURE, PHOTO_GROUPS, capture_fields, group_labels
-        from ..search.result_filters import PHOTO_FACETS
+        from .photo_filters import CAPTURE, PHOTO_GROUPS, capture_fields, capture_labels, group_labels
 
         if self.photo_groups is None:
             return  # ``ensure_photo_groups`` syncs when it builds them
@@ -172,7 +171,7 @@ class ResultFacetView:
             top[CAPTURE] = len(exif)
         old_exif, old_top = getattr(self, '_shown_photo_groups', ({}, {}))
         if exif != old_exif:
-            self.photo_capture.sync(exif, (), PHOTO_FACETS, capture_fields(), update_selection=False)
+            self.photo_capture.sync(exif, (), capture_labels(), capture_fields(), update_selection=False)
         if top != old_top:
             self.photo_groups.sync(top, (), group_labels(), (*PHOTO_GROUPS, CAPTURE), update_selection=False)
         if pending:

@@ -40,12 +40,12 @@ class PhotoMetadata:
 
     def rows(self):
         values = (
-            ('Tags', ', '.join(self.tags)), ('Ort', ', '.join(self.places)),
-            ('Kamera', self.camera), ('Objektiv', self.lens), ('Personen', ', '.join(self.people)),
-            ('Bewertung', str(self.rating) if self.rating is not None else ''),
-            ('Beschreibung', self.description),
-            ('In Alben', ', '.join(self.albums)), ('Vermuteter Ort', self.inferred_place), *self.exif,
-            ('Favorit', PhotoMetadataTexts.tr("Yes") if self.favorite else PhotoMetadataTexts.tr("No") if self.favorite is not None else ''),
+            ('Tags', ', '.join(self.tags)), ('Place', ', '.join(self.places)),
+            ('Camera', self.camera), ('Lens', self.lens), ('People', ', '.join(self.people)),
+            ('Rating', str(self.rating) if self.rating is not None else ''),
+            ('Description', self.description),
+            ('In albums', ', '.join(self.albums)), ('Estimated location', self.inferred_place), *self.exif,
+            ('Favorite', PhotoMetadataTexts.tr("Yes") if self.favorite else PhotoMetadataTexts.tr("No") if self.favorite is not None else ''),
         )
         return tuple((label, value) for label, value in values if value)
 
@@ -71,8 +71,8 @@ def from_item(item):
                 and -90 <= lat <= 90 and -180 <= lon <= 180):
             coordinates = lat, lon
     metrics = []
-    for key, label in (('focal_length', 'Brennweite'), ('exposure_time', 'Belichtungszeit'),
-                       ('aperture', 'Blende'), ('iso', 'ISO')):
+    for key, label in (('focal_length', 'Focal length'), ('exposure_time', 'Exposure time'),
+                       ('aperture', 'Aperture'), ('iso', 'ISO')):
         value = exif.get(key)
         if isinstance(value, str) and value or type(value) in (int, float):
             metrics.append((label, str(value)[:128]))

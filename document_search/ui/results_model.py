@@ -556,19 +556,19 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
     photoPairsChanged = Signal()
     BASE_COLUMNS = ('filename', 'type', 'location', 'size', 'modified', 'relevance', 'route', 'source', 'created', 'owner', 'author')
     EXTRA_FIELDS = tuple(field for field, key in META_FIELDS.items()
-                         if key not in {"Erstellt", "Besitzer", "Autor"})
+                         if key not in {"Created", "Owner", "Author"})
     COLUMNS = BASE_COLUMNS + EXTRA_FIELDS + ("variant", "account")
     VARIANT_COLUMN = COLUMNS.index("variant")
     ACCOUNT_COLUMN = COLUMNS.index("account")
     related_enabled = False
     variant_names = {}
-    NUMERIC = {"Jahr", "Dauer (Sekunden)", "ISO", "Blende", "Belichtungszeit",
-                   "Breite", "Höhe", "Audio-Abtastrate",
-                   "Bewertung", "Audiobitrate", "Videobitrate"}
-    PHOTO = {"Kamera", "Kameramodell", "ISO", "Blende", "Belichtungszeit",
-                 "Breite", "Höhe"}
-    MEDIA = {"Album", "Jahr", "Genre", "Dauer (Sekunden)", "Komponist",
-                 "Audio-Abtastrate", "Audiobitrate", "Videobitrate", "Codec"}
+    NUMERIC = {"Year", "Duration (seconds)", "ISO", "Aperture", "Exposure time",
+                   "Width", "Height", "Audio sample rate",
+                   "Rating", "Audio bitrate", "Video bitrate"}
+    PHOTO = {"Camera", "Camera model", "ISO", "Aperture", "Exposure time",
+                 "Width", "Height"}
+    MEDIA = {"Album", "Year", "Genre", "Duration (seconds)", "Composer",
+                 "Audio sample rate", "Audio bitrate", "Video bitrate", "Codec"}
 
     def __init__(self, parent=None):
         super().__init__(parent)
