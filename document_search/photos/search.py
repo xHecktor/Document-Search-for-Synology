@@ -34,7 +34,7 @@ class PhotoSearchResult:
 
     def status(self):
         if self.complete:
-            return 'vollständig' if self.rows else NO_MATCHING_PHOTOS
+            return 'complete' if self.rows else NO_MATCHING_PHOTOS
         messages = tuple(dict.fromkeys(map(photo_notice, self.errors)))
         return 'unvollständig · ' + ' '.join(messages or ('Treffergrenze erreicht.',))
 

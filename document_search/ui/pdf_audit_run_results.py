@@ -5,6 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QTableWidgetItem
 
+from ..config.legacy_names import LEGACY_SEARCHABLE
 from ..errors import ConfigurationError
 from ..formatting import number
 from ..pdf_audit.analyzer import PdfResult
@@ -68,7 +69,7 @@ def result_label(result):
             parts.append(RunResultTexts.tr("Skipped: text not readable, Tesseract with text layer not available"))
         return ' · '.join(parts)
     # Results saved before the reason key existed hold only the German message.
-    if result.reason == 'searchable' or result.message.startswith('Übersprungen: bereits durchsuchbar'):
+    if result.reason == 'searchable' or result.message.startswith(LEGACY_SEARCHABLE):
         return RunResultTexts.tr("Skipped: already searchable")
     return ocr_message(result)
 

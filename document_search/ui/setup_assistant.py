@@ -216,12 +216,12 @@ class SetupAssistant(WorkspaceDialog):
         if 'ocrmypdf' in selected:
             selected.add('tesseract')
         states = self.window.tool_updates.states
-        programs = {key: dict(vorhanden=bool(states[key].installed), ausgewaehlt=key in selected,
-                              fehler=self.program_error(states[key]))
+        programs = {key: dict(installed=bool(states[key].installed), selected=key in selected,
+                              failed=self.program_error(states[key]))
                     for key in dict.fromkeys((*SETUP_ORDER, *sorted(selected)))}
-        return dict(verbindung=self.connection_checked, verbindungsfehler=self.connection_failed,
-                    anmeldung=self.logged_in, anmeldefehler=self.login_failed,
-                    zuordnungen=mappings, programme=programs)
+        return dict(connected=self.connection_checked, connection_failed=self.connection_failed,
+                    signed_in=self.logged_in, sign_in_failed=self.login_failed,
+                    mappings=mappings, programs=programs)
 
     @staticmethod
     def program_error(info):
@@ -247,10 +247,10 @@ class SetupAssistant(WorkspaceDialog):
     def refresh(self):
         index=self.stack.currentIndex();busy=self.pending is not None
         evidence = self.step_evidence()
-        mapped, programs = evidence['zuordnungen'], evidence['programme']
-        installed = sum(program['vorhanden'] for program in programs.values())
-        errors = any(program['fehler'] for program in programs.values())
-        selected_programs = any(program['ausgewaehlt'] for program in programs.values())
+        mapped, programs = evidence['mappings'], evidence['programs']
+        installed = sum(program['installed'] for program in programs.values())
+        errors = any(program['failed'] for program in programs.values())
+        selected_programs = any(program['selected'] for program in programs.values())
         states = (
             'warnung' if self.connection_failed else 'fertig' if self.connection_checked else 'offen',
             'warnung' if self.login_failed else 'fertig' if self.logged_in else 'offen',

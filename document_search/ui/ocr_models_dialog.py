@@ -12,6 +12,7 @@ from .kit.table import KitDelegate
 from .dialog_kit import dialog_layout,section as content_section
 from shiboken6 import isValid
 from .ocr_model_list import LanguageModel,LanguageProxy
+from ..config.legacy_names import LEGACY_COPIED_MODEL
 from ..ocr.model_inventory import action_text
 from ..tool_states import status_text
 
@@ -251,7 +252,7 @@ class OcrModelsDialog(DeferredContents,QDialog):
         if any(code in chosen for code,name in affected):
             text+=' '+OcrModelsTexts.tr("Contains currently selected OCR languages. They may not be available afterwards.")
         # Inventories of earlier releases mark a copied model only in its German origin text.
-        if row.copied or 'Aus System kopiert' in row.origin:text+=' '+OcrModelsTexts.tr("The original file stays in the system folder.")
+        if row.copied or LEGACY_COPIED_MODEL in row.origin:text+=' '+OcrModelsTexts.tr("The original file stays in the system folder.")
         if MessageBox.question(self,OcrModelsTexts.tr("Remove package") if row.shared else OcrModelsTexts.tr("Remove language model"),text,
                 MessageBox.StandardButton.Yes|MessageBox.StandardButton.No,MessageBox.StandardButton.No)==MessageBox.StandardButton.Yes:
             self.window.tool_updates.remove_language(self.key,row.family if row.shared else row.code)

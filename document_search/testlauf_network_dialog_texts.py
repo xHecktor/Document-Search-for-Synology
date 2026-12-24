@@ -527,7 +527,7 @@ def _mapping_states(capture, own, prompts):
     music = Connection(rf"\\{SERVER}\music", "Z:", "synthetic")
     messages = {}
 
-    def dialog(*, prefix="/music", root="", kind="Lokal", rows=(), drive_user="", accounts=True, controller=True,
+    def dialog(*, prefix="/music", root="", kind="local", rows=(), drive_user="", accounts=True, controller=True,
                mappings=(), locations=()):
         config = _config(network_servers=(ADDRESS,))
         fake = _Controller(_Service(config), config) if controller else None
@@ -576,7 +576,7 @@ def _mapping_states(capture, own, prompts):
         window.failed(identifier, "mapping_wizard", "Synthetic", False)
         show("mapping_check_failed", window)
         # Conflict: the chosen Windows folder is already used; outside a Drive folder.
-        host.add_mapping("/photo", "C:\\Users\\example\\Synthetisch", "Lokal")
+        host.add_mapping("/photo", "C:\\Users\\example\\Synthetisch", "local")
         prompts.answers = ["C:\\Users\\example\\Synthetisch"]
         window.browse_windows()
         show("mapping_duplicate", window)
@@ -716,7 +716,7 @@ def _folder_states(capture, own):
     config = _config()
     host = _Host(config, None)
     host.add_mapping("/music", rf"\\{SERVER}\music", "SMB")
-    host.add_mapping("/Ältere", "C:\\Users\\example", "Lokal")
+    host.add_mapping("/Ältere", "C:\\Users\\example", "local")
     host.add_mapping("/Beispielordner/Teil", rf"\\{SERVER}\Beispielordner\Teil", "SMB")
     host.add_mapping("/extern", "https://nas.example", "Web")
     controller, window = dialog(network=host)

@@ -33,7 +33,7 @@ class SettingsInventoryUiTests(unittest.TestCase):
         self.assertEqual(dialog.mappings.item(0, 3).text(), "Newly detected")
         self.assertEqual(dialog.collect().local_mappings, ())
         dialog.mappings.item(0, 1).setText(r"D:\Pictures")
-        dialog.set_mapping_kind(0,'Lokal')
+        dialog.set_mapping_kind(0,'local')
         self.assertEqual(
             dialog.collect().local_mappings[0].windows_root, r"D:\Pictures"
         )

@@ -529,7 +529,7 @@ def ghostscript_check(event,*,runner=run,finder=discovery.find_tool,configured='
     from .private_temp import private_directory
     from pypdf import PdfReader
     with private_directory(prefix='sds-gs-test-') as folder:
-        root=Path(folder);source=root/'synthetisch.ps';output=root/'synthetisch.pdf'
+        root=Path(folder);source=root/'synthetic.ps';output=root/'synthetic.pdf'
         source.write_text('%!PS\n/Helvetica findfont 20 scalefont setfont 72 720 moveto (SDS 4826) show showpage\n',encoding='ascii')
         code,_=runner([path,'-dSAFER','-dBATCH','-dNOPAUSE','-sDEVICE=pdfwrite','-sOutputFile='+str(output),str(source)],event,timeout=30)
         try:

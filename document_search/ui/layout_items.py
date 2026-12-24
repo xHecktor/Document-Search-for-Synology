@@ -27,7 +27,7 @@ def take_widget(layout,index,*,retire=False):
 
 def take_form_widgets(form,row,*,discard_label=False):
     entry=form.row_of(row) if not isinstance(row,int) else form.rows[row]
-    if entry is None:raise ValueError('Feld ohne Formularzeile')
+    if entry is None:raise ValueError('Field without a form row')
     entry=form.take_row(entry);label,field,action,help_widget=entry.parts()
     for extra in (action,help_widget):
         if extra is not None:extra.hide();extra.deleteLater()

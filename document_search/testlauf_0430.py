@@ -299,7 +299,7 @@ def append_results_step(runner, step):
             return True
         if offset == 2700:
             start = perf_counter()
-            proxy.set_sections(True, {'universal': 'vollständig', 'drive': 'wird geladen'})
+            proxy.set_sections(True, {'universal': 'complete', 'drive': 'loading'})
             grouping_ms.append(round((perf_counter() - start) * 1000, 2))
         rows = tuple(SearchHit(f'Dokument {i:04}.pdf', f'/Synthetisch/Dokument {i:04}.pdf', '', False,
                                extension='pdf', doc_id=str(i), source='drive' if offset >= 2700 else 'universal')

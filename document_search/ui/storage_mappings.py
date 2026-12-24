@@ -89,7 +89,7 @@ class StorageMappings:
         self.storage_empty=EmptyState(StorageMappingsTexts.tr("Reading storage locations …"),'',icon='folder');self.storage_empty.hide();layout.addWidget(self.storage_empty)
         layout.addWidget(self.mappings, 1)
         for kind, mappings in (
-            ("Lokal", config.local_mappings),
+            ("local", config.local_mappings),
             ("SMB", config.smb_mappings),
         ):
             for mapping in mappings:
@@ -148,7 +148,7 @@ class StorageMappings:
             dialog = MappingDialog(self,
                 self.mappings.item(row, 0).text() if row >= 0 and self.mappings.item(row,0).data(Qt.ItemDataRole.UserRole)!='suggestion' else "",
                 self.mapping_root(row) if row >= 0 else "",
-                self.mapping_kind(row) if row >= 0 else "Lokal")
+                self.mapping_kind(row) if row >= 0 else "local")
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         prefix, root, kind = dialog.prefix.text().strip(), dialog.root.text().strip(), dialog.kind.currentData()
@@ -166,7 +166,7 @@ class StorageMappings:
             self.set_mapping_status(row, "target_checked" if getattr(dialog, "accepted_checked", False) else "not_checked_yet")
         self.mappings.setCurrentCell(self.mappings.rowCount()-1 if row<0 else row,0);self.test_mapping()
 
-    def add_mapping(self, prefix="/home/Drive", root="", kind="Lokal"):
+    def add_mapping(self, prefix="/home/Drive", root="", kind="local"):
         index = self.mappings.rowCount()
         self.mappings.insertRow(index)
         self.mappings.setItem(index, 0, QTableWidgetItem(prefix))
@@ -230,11 +230,11 @@ class StorageMappings:
         """Subfolders of an assignment show "via /home"."""
         from .kit import tokens
         mapped=[(self.mappings.item(row,0).text().rstrip('/'),row) for row in range(self.mappings.rowCount())
-                if self.mappings.item(row,0) and self.mapping_kind(row) in ('Lokal','SMB') and self.mapping_root(row).strip()]
+                if self.mappings.item(row,0) and self.mapping_kind(row) in ('local','SMB') and self.mapping_root(row).strip()]
         with QSignalBlocker(self.mappings):
             for row in range(self.mappings.rowCount()):
                 item=self.mappings.item(row,2);prefix=self.mappings.item(row,0).text() if self.mappings.item(row,0) else ''
-                if item is None or self.mapping_kind(row) in ('Lokal','SMB'):continue
+                if item is None or self.mapping_kind(row) in ('local','SMB'):continue
                 parent=max((p for p,_ in mapped if prefix.startswith(p+'/')),key=len,default='')
                 #: %1 is the assigned parent NAS folder.
                 text=StorageMappingsTexts.tr("via %1").replace('%1',parent) if parent else ''
@@ -407,15 +407,15 @@ class StorageMappings:
         values={'local_mappings':[], 'smb_mappings':[]}
         for row in range(self.mappings.rowCount()):
             kind=self.mapping_kind(row);root=self.mapping_root(row).strip()
-            if kind not in ('Lokal','SMB') or not root:continue
-            values['local_mappings' if kind=='Lokal' else 'smb_mappings'].append(dict(share_prefix=self.mappings.item(row,0).text(),windows_root=root))
+            if kind not in ('local','SMB') or not root:continue
+            values['local_mappings' if kind=='local' else 'smb_mappings'].append(dict(share_prefix=self.mappings.item(row,0).text(),windows_root=root))
         values['network_shares']={'servers':list(getattr(self,'network_servers',self.config.network_servers)), 'not_this_nas':list(getattr(self,'network_not_this_nas',self.config.network_not_this_nas))}
         return values
 
 
 def kind_text(kind):
-    """Access type text of a mapping kind key (``Lokal``, ``SMB``; ``—`` is empty)."""
-    return {'Lokal':'Synology Drive','SMB':StorageMappingsTexts.tr("Network share")}.get(kind,'')
+    """Access type text of a mapping kind key (``local``, ``SMB``; ``—`` is empty)."""
+    return {'local':'Synology Drive','SMB':StorageMappingsTexts.tr("Network share")}.get(kind,'')
 
 
 def reading_text():

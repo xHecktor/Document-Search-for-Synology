@@ -558,7 +558,6 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
 
     def check_result_order(self, grouped):
         from .ui.results_model import SECTION_ROLE
-        from .ui.result_sections import section_visible
         p = self.window.proxy
         ranks = {source: rank for rank, source in enumerate(p.ordered_source_rows())}
         heads = []
@@ -572,7 +571,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 if rank <= previous or (grouped and (not heads or p.section_for(p.sourceModel().rows[entry][0]) != heads[-1])):
                     raise AssertionError('The result is in the wrong order or in the wrong section.')
                 previous = rank
-        expected = [key for key in p.section_titles if section_visible(p.filtered_counts.get(key), p.section_status.get(key))]
+        expected = [key for key in p.section_titles if p.shows_section(key, p.filtered_counts.get(key))]
         if heads != (expected if grouped else []):
             raise AssertionError('The section headers do not match the chosen display.')
         self.extra['sortierte_abschnitte'] = grouped

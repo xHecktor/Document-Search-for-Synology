@@ -34,7 +34,7 @@ def load_view(view, url, *, ready=None, failed=None):
             root = component.create(view.rootContext())
             if root is None:
                 if failed is not None:
-                    failed(component.errorString() or 'Objekt nicht erzeugt')
+                    failed(component.errorString() or 'Object not created')
                 return
             view.setContent(url, component, root)
             if ready is not None:

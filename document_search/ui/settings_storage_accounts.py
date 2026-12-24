@@ -195,7 +195,7 @@ class StorageAccounts:
             dialog.mappings.setRowCount(0)
             dialog._probe_inputs.clear()
             dialog.inventory_snapshot = None
-            for kind, field in (('Lokal', 'local_mappings'), ('SMB', 'smb_mappings')):
+            for kind, field in (('local', 'local_mappings'), ('SMB', 'smb_mappings')):
                 for mapping in values[field]:
                     dialog.add_mapping(mapping['share_prefix'], mapping['windows_root'], kind)
         dialog.storage_error.hide()

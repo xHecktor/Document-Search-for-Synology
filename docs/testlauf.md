@@ -1405,7 +1405,7 @@ responses, without parameters; the steps restore the service, list and sorting a
   “Your files” is expected. A section without rows is dropped only in a finished
   state (“complete”, “not requested”, empty, Photos “No matching
   photos …”); error and intermediate states keep the header
-  (`results_model.section_visible`). Report `leerer_abschnitt`: `abschnitte`, `drive_zustand`,
+  (`result_sections.section_visible`). Report `leerer_abschnitt`: `abschnitte`, `drive_zustand`,
   `drive_treffer`, `dauer_ms`.
 
 Plan 0610 (`document_search/testlauf_44_b.py`): window “Manage similar

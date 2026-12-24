@@ -2,11 +2,11 @@
 from ..photos.search import NO_MATCHING_PHOTOS
 
 # Without rows a section is dropped only when its state is final.
-# Error and intermediate states ("failed", "Universal Search reported error 1600", "not available",
-# "canceled", "limited", "in progress"/"running", "not yet confirmed", "incomplete …",
+# Error and intermediate states ("failed", "Universal Search reported error 1600", "unavailable",
+# "cancelled", "limited", "in progress"/"running", "not yet confirmed", "incomplete …",
 # "Loading failed") keep the header. Sources: drive_controller.outcome,
 # search_presentation.universal_state, search_progress.photos_status.
-FINISHED_SECTION_STATES = frozenset({'', 'vollständig', 'noch nicht angefragt', NO_MATCHING_PHOTOS})
+FINISHED_SECTION_STATES = frozenset({'', 'complete', 'not_requested', NO_MATCHING_PHOTOS})
 
 
 def section_visible(rows, status):

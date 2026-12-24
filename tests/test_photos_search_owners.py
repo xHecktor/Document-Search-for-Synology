@@ -84,7 +84,7 @@ class UniversalFailureTests(unittest.TestCase):
         values = universal_failure_step(window_runner(self))
         self.assertEqual(values['abschnitt_universal'], 'Universal Search reported error 1600')
         self.assertEqual(values['knopf'], 'Retry')
-        self.assertEqual(values['drive'], 'begrenzt')
+        self.assertEqual(values['drive'], 'limited')
 
     def test_expansions_never_hold_the_search_open(self):
         from document_search.search.nas_query import NasQuery

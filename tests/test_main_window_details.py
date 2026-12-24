@@ -265,39 +265,39 @@ class EmptySectionTests(unittest.TestCase):
         return inserted, changed, self.heads(proxy)
 
     def test_empty_drive_section_with_complete_state_is_hidden(self):
-        for state in ('vollständig', 'noch nicht angefragt', ''):
+        for state in ('complete', 'not_requested', ''):
             with self.subTest(state=state):
-                for heads in self.paths(['universal'], {'universal': 'vollständig', 'drive': state}):
+                for heads in self.paths(['universal'], {'universal': 'complete', 'drive': state}):
                     self.assertEqual(heads, ['universal'])
 
     def test_empty_drive_section_with_failure_keeps_header(self):
-        for heads in self.paths(['universal'], {'universal': 'vollständig', 'drive': 'fehlgeschlagen'}):
+        for heads in self.paths(['universal'], {'universal': 'complete', 'drive': 'failed'}):
             self.assertEqual(heads, ['universal', 'drive'])
 
     def test_empty_universal_section_with_error_1600_keeps_header(self):
-        statuses = {'universal': 'Universal Search meldet Fehler 1600', 'drive': 'vollständig'}
+        statuses = {'universal': 'Universal Search reported error 1600', 'drive': 'complete'}
         for heads in self.paths(['drive'], statuses):
             self.assertEqual(heads, ['universal', 'drive'])
 
     def test_rule_lists_finished_and_open_states(self):
         from document_search.photos.search import NO_MATCHING_PHOTOS
         from document_search.ui.result_sections import section_visible
-        for state in ('vollständig', 'noch nicht angefragt', '', None, NO_MATCHING_PHOTOS):
+        for state in ('complete', 'not_requested', '', None, NO_MATCHING_PHOTOS):
             self.assertFalse(section_visible(0, state), state)
-        for state in ('fehlgeschlagen', 'Universal Search meldet Fehler 1600', 'nicht verfügbar', 'abgebrochen',
-                      'begrenzt', 'laufend', 'läuft', 'noch nicht bestätigt', 'unvollständig: Zeitüberschreitung',
-                      'unvollständig · Treffergrenze erreicht.', 'Abruf fehlgeschlagen'):
+        for state in ('failed', 'Universal Search reported error 1600', 'unavailable', 'cancelled',
+                      'limited', 'running', 'in progress', 'not yet confirmed', 'incomplete: timeout',
+                      'incomplete · Result limit reached.', 'Loading failed'):
             self.assertTrue(section_visible(0, state), state)
-        self.assertTrue(section_visible(1, 'vollständig'))
+        self.assertTrue(section_visible(1, 'complete'))
 
     def test_header_leaves_with_last_row_when_complete(self):
         model, proxy = self.proxy_with(['universal'])
         model.append_rows([(SearchHit('d.pdf', '/Synthetisch/d.pdf', '', False, 'pdf', 1, '1', doc_id='d',
                                       source='drive'), None)])
-        proxy.set_sections(True, {'universal': 'vollständig', 'drive': 'vollständig'})
+        proxy.set_sections(True, {'universal': 'complete', 'drive': 'complete'})
         self.assertEqual(self.heads(proxy), ['universal', 'drive'])
         proxy.set_filters(ResultFilters(exclude_recycle=False, text='0.pdf'))
-        proxy.set_sections(True, {'universal': 'vollständig', 'drive': 'vollständig'})
+        proxy.set_sections(True, {'universal': 'complete', 'drive': 'complete'})
         self.assertEqual(self.heads(proxy), ['universal'])
 
 

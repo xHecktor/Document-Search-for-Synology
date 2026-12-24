@@ -107,6 +107,7 @@ def migrate(settings_path,*,home=None,root=None):
     for name in ('settings.json','search-history.json','saved-searches.json'):
         backup_file(settings_path if name=='settings.json' else directory/name)
     backup_file(directory/'pdf-audit.sqlite',database=True)
+    from .config.legacy_names import HOME_FOLDERS
     # Existing loaders validate and migrate their actual legacy formats.
     from .search.suggestions import SearchHistory
     from .config.saved_searches import SavedSearches
@@ -121,7 +122,7 @@ def migrate(settings_path,*,home=None,root=None):
         cache=AuditCache(directory/'pdf-audit.sqlite');cache.close()
     home=Path.home() if home is None else Path(home)
     root=data_root() if root is None else Path(root)
-    for old,new in (('SDS-Labor','Labor'),('SDS-Abnahme','Abnahme'),('SDS-Abahme','Abnahme')):
+    for old,new in HOME_FOLDERS:
         copy_verified(home/old,root/new)
     directory.mkdir(parents=True,exist_ok=True)
     with marker.open('x',encoding='utf-8') as output:
