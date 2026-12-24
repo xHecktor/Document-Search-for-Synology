@@ -362,7 +362,7 @@ class InspectionActions(KitSurfaceSteps):
             self.extra.update(wortformen=forms, dauer_ms=(time.perf_counter() - started) * 1000)
             for word, first in expected.items():
                 if next(iter(forms[word]), None) != first:
-                    raise AssertionError(f'Unerwartete Wortformen für {word}: {forms[word]}')
+                    raise AssertionError(f'Unexpected word forms for {word}: {forms[word]}')
         elif action=='trefferfilter':self.result_filter_step(step)
         elif action=='suche_abbrechen':self.cancel_search_step(step)
         elif action=='suchhilfe':
@@ -408,8 +408,8 @@ class InspectionActions(KitSurfaceSteps):
                         expected = [pane.preview_frame, pane.details] if tabbed else []
                         pages = [pane.tabs.widget(i) for i in range(pane.tabs.count())] if pane.tabs.isVisible() else []
                         if pages != expected:
-                            raise AssertionError('Unerwartete Reiter in der Vorschau.')
-                        if gap>8:raise AssertionError(f'Abstand über dem Vorschauinhalt: {gap} px, höchstens 8 px.')
+                            raise AssertionError('Unexpected tabs in the preview.')
+                        if gap>8:raise AssertionError(f'Margin above the preview content: {gap} px, at most 8 px.')
                 finally:
                     if 'breite' in step:pane.setMinimumWidth(old[0]);pane.setMaximumWidth(old[1])
                     if 'informationen' in step or 'reiter' in step:pane.set_information_mode(old[2],save=False)
@@ -435,18 +435,18 @@ class InspectionActions(KitSurfaceSteps):
             if not self.idle():return False
             if 'rows' not in state:
                 started=time.perf_counter()
-                if not w.search_button.isEnabled():raise ConfigurationError('Die Oberfläche erlaubt diesen Suchentwurf nicht.')
+                if not w.search_button.isEnabled():raise ConfigurationError('The interface does not allow this search draft.')
                 w.search_button.click();self.wire_tasks()
                 self.extra['knopf_laufend']=w.search_button.text()
-                if w.search_bar.search_button_mode() != 'cancel':raise AssertionError('Die Suchschaltfläche bietet keinen Abbruch an.')
+                if w.search_bar.search_button_mode() != 'cancel':raise AssertionError('The search button does not offer to cancel.')
                 w.search_button.click()
                 self.extra.update(abgebrochen=w.search_aborted,knopf_danach=w.search_button.text(),status=w.status.text(),
                     dauer_ms=round((time.perf_counter()-started)*1000,2))
-                if not w.search_aborted or w.search_bar.search_button_mode() == 'cancel':raise AssertionError('Suchabbruch wurde nicht übernommen.')
+                if not w.search_aborted or w.search_bar.search_button_mode() == 'cancel':raise AssertionError('Canceling the search had no effect.')
                 state['rows']=tuple(w.model.rows)
                 return False
             self.extra['verspaetete_treffer_verworfen']=tuple(w.model.rows)==state['rows']
-            if not self.extra['verspaetete_treffer_verworfen']:raise AssertionError('Abgebrochene Suche hat nachträglich Treffer ergänzt.')
+            if not self.extra['verspaetete_treffer_verworfen']:raise AssertionError('A canceled search added results afterwards.')
             return True
         self.wait_for(ready,step.get('timeout_s',60))
 
@@ -455,14 +455,14 @@ class InspectionActions(KitSurfaceSteps):
         if step.get('zuruecksetzen'):panel.reset_button.click()
         if area=='dateityp':
             allowed=set(panel.categories.checkboxes)|set(panel.extension_choices.checkboxes)
-            if set(values)-allowed:raise ConfigurationError('Unbekannter Dateityp in geladenen Treffern.')
+            if set(values)-allowed:raise ConfigurationError('Unknown file type in the loaded results.')
             from dataclasses import replace
             endings=set(v for v in values if v not in panel.categories.checkboxes)
             for value in values:
                 if value in panel.categories.checkboxes:endings.update(panel.group_members(value))
             panel.restore(replace(panel.values(),extensions=', '.join(sorted(endings)),categories=tuple(v for v in values if v in panel.categories.checkboxes and not panel.group_members(v))))
         elif area=='nas_ordner':
-            if any(v not in panel.shares.checkboxes and v not in panel.shares.folder_counts for v in values):raise ConfigurationError('Unbekannter NAS-Ordner in geladenen Treffern.')
+            if any(v not in panel.shares.checkboxes and v not in panel.shares.folder_counts for v in values):raise ConfigurationError('Unknown NAS folder in the loaded results.')
             panel.shares.selected_shares={v for v in values if v in panel.shares.checkboxes}
             panel.shares.selected_folders={v for v in values if v in panel.shares.folder_counts}
             panel.shares.excluded_folders.clear();panel.shares.update_states();panel.notify()
@@ -480,12 +480,12 @@ class InspectionActions(KitSurfaceSteps):
                 self.extra['eingegebene_endung'] = panel.extensions.text()
                 self.extra['wirksame_endungen'] = w.proxy.filters.extensions
                 if panel.extensions.text() != ending or w.proxy.filters.extensions != ending.casefold():
-                    raise AssertionError('Die eingegebene Endung wurde aufgeteilt oder nicht übernommen.')
+                    raise AssertionError('The entered extension was split or not taken over.')
             from .testlauf_surface import result_filter_geometry
             self.extra.update(result_filter_geometry(panel),sichtbare_treffer=w.proxy.visible_hits,
                 chips=[panel.chips.itemAt(i).widget().label.text() for i in range(panel.chips.count())],
                 satz=panel.scope.text(),bild=self.surface_picture(panel,'trefferfilter'))
-            if step.get('chips_leer') and self.extra['chips']:raise AssertionError('Trefferfilter enthält unerwartet aktive Chips.')
+            if step.get('chips_leer') and self.extra['chips']:raise AssertionError('The result filters unexpectedly contain active chips.')
             return True
         self.wait_for(ready)
 
@@ -498,7 +498,7 @@ class InspectionActions(KitSurfaceSteps):
         if name=='netzwerkfreigaben':dialog=NetworkSharesDialog(settings,prefix=prefix)
         elif name=='speicherort_bearbeiten':
             rows=[(row,kind) for kind,mappings in (('Lokal',settings.config.local_mappings),('SMB',settings.config.smb_mappings)) for row in mappings if not prefix or row.share_prefix==prefix]
-            if not rows:settings.reject();raise ConfigurationError('Kein gespeicherter Speicherort zum Bearbeiten vorhanden.')
+            if not rows:settings.reject();raise ConfigurationError('There is no saved storage location to edit.')
             row,kind=rows[0];dialog=MappingDialog(settings,row.share_prefix,row.windows_root,kind)
         else:dialog=MappingDialog(settings,prefix)
         self.surface_dialogs.add(dialog);dialog.show()
@@ -519,7 +519,7 @@ class InspectionActions(KitSurfaceSteps):
     def drag_step(self,step):
         w=self.window;split={'liste_vorschau':w.right_splitter,'filter_liste':w.splitter,'vorschau_info':w.preview.splitter}[step['trennleiste']]
         handle=split.handle(1)
-        if not handle.isVisible():raise ConfigurationError('Die angeforderte Trennleiste ist nicht sichtbar.')
+        if not handle.isVisible():raise ConfigurationError('The requested splitter is not visible.')
         @testlauf_work()
         def image():return w.grab().toImage()
         origin=handle.mapToGlobal(handle.rect().center());before=image()
