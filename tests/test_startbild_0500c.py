@@ -496,7 +496,7 @@ class HauptprozessSchritteTests(unittest.TestCase):
         line = main.stdout.readline()
         self.assertTrue(line, 'Migration dialog was not reported.')
         output = json.loads(line)
-        self.assertEqual(output['dialog'], 'Altdaten übernehmen')
+        self.assertEqual(output['dialog'], 'take over old data')
         self.assertIs(output['startbild_zu'], True)
         self.assertIsNotNone(bild.poll(), 'Startbild noch offen, als der Dialog kam.')
 
