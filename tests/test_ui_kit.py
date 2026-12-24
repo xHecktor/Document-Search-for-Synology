@@ -1203,7 +1203,7 @@ class GalleryTests(unittest.TestCase):
         from document_search.ui.kit import gallery
         with tempfile.TemporaryDirectory() as folder:
             paths = gallery.save(folder, width=700)
-            self.assertEqual([p.name for p in paths], ['kit-hell.png', 'kit-dunkel.png', 'kit-galerie.png'])
+            self.assertEqual([p.name for p in paths], ['kit-light.png', 'kit-dark.png', 'kit-gallery.png'])
             for path in paths:
                 self.assertGreater(path.stat().st_size, 10000)
 

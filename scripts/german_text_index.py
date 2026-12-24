@@ -32,7 +32,19 @@ WORDS = frozenset("""
     seine seit sich sind sonst statt steht stehen teil teile testlauf treffer und unten unter vom von vor
     vorher war weil weiter wenn wer werden wie wieder wird wo wurde zeile zeilen zu zum zur zwei zwischen
     auftrag runde punkt schritt schritte datei dateien ordner suche fenster fehler wert werte spalte seite
-    seiten knopf breite
+    seiten knopf breite abnahme abrechnung abweichungen aktion anfrage anfragen anmelden antwortbegrenzung
+    anwenden anzeige arbeitsspeicher aufruf ausgabe auswahl befund befunde begrenzter begriff beispiel
+    bekannt bereiche bericht bestanden bild bilder darstellung dateiname dateityp dateitypen daten dauer
+    dazu dienst echte eingang einrichten einzeln ende endung entwurf erfunden ergebnis ergibt erreichbare
+    erreicht ersetzen erwartet erweitern erweitert erweiterung fehlerbereiche formulare gegebenenfalls gegen
+    gekapselter gemeinsame gemeinsamer genau gestern gleich gleicher gruppenzeilen haben haken importe
+    installationskonfiguration installierte interaktiver kennzeichnungen konto ladeschritt lastexitcode
+    laufen liegt ligatur lokal lokale mehrere meldung methode modell nacharbeit nehmen neue nie notwendig
+    nutzt operatoren optionaler pfadzuordnungen platz prozesse pseudoklammern rechnung regel regeln samt
+    schreibweisen sekunden setzt sichtung siehe sitzung sollwert sonderzeichen sperre standardwert
+    stattdessen suchen suchleiste suchstart testpaket teuerster texte tippen umgebung verantwortung
+    verbindung verbunden vergleich verlangt verwenden vorhandener vorlagen wiederholte wiederholung
+    wortformen zeichen zeichenketten zeichnen ziel zielwort zugeordnet zusammen zustand zutrifft
 """.split())
 WORD = re.compile(r"[^\W\d_]+")
 UMLAUT = re.compile("[\u00e4\u00f6\u00fc\u00c4\u00d6\u00dc\u00df]")

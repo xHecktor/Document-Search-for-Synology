@@ -1,8 +1,8 @@
-"""Stil eines Bausteins: ein Stylesheet je Widget, neu berechnet bei Themenwechsel.
+"""Style of a component: one stylesheet per widget, recalculated when the theme changes.
 
-Nur der Baukasten ruft ``setStyleSheet`` auf. Das eigene Stylesheet eines
-Widgets hat in Qt Vorrang vor dem geerbten Fenster-Stylesheet; Bausteine
-sehen deshalb auch in noch nicht umgestellten Fenstern gleich aus.
+Only the kit calls ``setStyleSheet``. In Qt the own stylesheet of a widget
+wins over the inherited one of the window; components therefore look the
+same in windows that do not use the kit yet.
 """
 
 from PySide6.QtCore import QEvent, QObject
@@ -21,11 +21,11 @@ class _Refresher(QObject):
         return False
 
 
-# Beobachter je Baustein nur, solange irgendwo ein Teilbaum hell/dunkel
-# erzwingt (``set_theme``: Galerie, Tests). In der App folgt das Thema der
-# Systempalette; ein Wechsel kommt einmal über ``paletteChanged`` und frischt
-# alle Bausteine auf. Vorher lief jedes Ereignis jedes Bausteins durch Python
-# (Prüfung 0.40.0: 10 bis 20 Prozent der Aufbauzeit der Einstellungen).
+# One observer per component only while some subtree forces light/dark
+# (``set_theme``: gallery, tests). In the app the theme follows the system
+# palette; a change arrives once through ``paletteChanged`` and refreshes all
+# components. With permanent observers every event of every component went
+# through Python (10 to 20 percent of the time to build the settings).
 _forced_theme = False
 _palette_hooked = False
 
@@ -38,8 +38,8 @@ def _refresh_all():
 
 
 def refresh_tree(root):
-    """Bausteine eines Fensters nach eigenem Palettenwechsel auffrischen
-    (``theme.apply_theme``); nur wo sich hell/dunkel geändert hat."""
+    """Refresh the components of a window after it changed its own palette
+    (``theme.apply_theme``); only where light/dark changed."""
     for widget in [root, *root.findChildren(QWidget)]:
         if widget.property('kit'):
             refresh(widget, theme_only=True)
@@ -53,17 +53,17 @@ def _hook_palette():
     app = QApplication.instance()
     if app is None:
         return
-    # Erst nach der Verteilung der neuen Palette an die Fenster auffrischen.
+    # Refresh only after the new palette has reached the windows.
     from PySide6.QtCore import QTimer
     app.paletteChanged.connect(lambda *_: QTimer.singleShot(0, _refresh_all))
     _palette_hooked = True
 
 
 def protect_layouts(widget):
-    """Eigene Layouts vor ``theme.apply_layouts``/``adopt_button_rows`` schützen.
+    """Protect own layouts from ``theme.apply_layouts``/``adopt_button_rows``.
 
-    ``theme.py`` setzt sonst jeden Abstand auf 8 px, legt Ränder an und fügt
-    Begründungszeilen in Knopfgruppen ein.
+    Otherwise ``theme.py`` sets every spacing to 8 px, adds margins and inserts
+    rows with reasons into button groups.
     """
     from PySide6.QtWidgets import QLayout
     layouts = widget.findChildren(QLayout)
@@ -80,7 +80,7 @@ def protect_layouts(widget):
 
 
 def styled(widget, kind):
-    """Baustein registrieren: Eigenschaft ``kit`` setzen und Stil anwenden."""
+    """Register a component: set the property ``kit`` and apply the style."""
     widget.setProperty('kit', kind)
     protect_layouts(widget)
     _hook_palette()
@@ -91,12 +91,11 @@ def styled(widget, kind):
 
 
 def refresh(widget, theme_only=False):
-    """Stil neu anwenden. ``theme_only``: nur wenn sich hell/dunkel seit dem
-    letzten Anwenden geändert hat (Anzeigen, Umhängen, Palettenwechsel). Ohne
-    diese Prüfung rechnete jedes Umhängen beim Aufbau Stylesheets und Symbole
-    neu; Einstellungen brauchten dadurch spürbar länger zum Öffnen (Sichtung
-    0.39.9). Bausteine rufen ``kit_refresh`` bei eigenen Zustandswechseln
-    selbst auf."""
+    """Apply the style again. ``theme_only``: only if light/dark changed since
+    the last time (showing, reparenting, palette change). Without this check
+    every reparenting while building a window calculated stylesheets and icons
+    again, and the settings took noticeably longer to open. Components call
+    ``kit_refresh`` themselves when their own state changes."""
     if getattr(widget, '_kit_refreshing', False):
         return
     dark = tokens.is_dark(widget)
@@ -124,11 +123,11 @@ def _watch(widget):
 
 
 def set_theme(root, mode):
-    """Hell/dunkel für einen Teilbaum erzwingen (``'light'``, ``'dark'`` oder ``None``).
+    """Force light/dark for a subtree (``'light'``, ``'dark'`` or ``None``).
 
-    Ab dem ersten Aufruf mit ``mode`` beobachten alle Bausteine Anzeigen und
-    Umhängen wieder einzeln, damit später in den Teilbaum gehängte Bausteine
-    das erzwungene Thema übernehmen.
+    From the first call with ``mode`` on, every component watches showing and
+    reparenting itself again, so that components added to the subtree later take
+    over the forced theme.
     """
     global _forced_theme
     root.setProperty(tokens.THEME_PROPERTY, mode)
@@ -153,12 +152,12 @@ def font(widget, size=tokens.FONT_BODY, *, bold=False):
 
 
 def control_sheet(selector, p, *, primary=False, extra='', attention=False):
-    """Gemeinsame Regeln für Knöpfe: Höhe 28, Radius 4, Fokusrahmen.
-    Nebenknöpfe mit ``setCheckable(True)`` zeigen den eingerasteten Zustand in
-    der Auswahlfarbe mit Akzentrand (Prüfung 0.40.0: „Ähnliche Begriffe“).
+    """Common rules for buttons: height 28, radius 4, focus frame.
+    Secondary buttons with ``setCheckable(True)`` show the checked state in the
+    selection colour with an accent border.
 
-    ``attention`` (nur mit ``primary``): Hauptknopf in der Hinweisfarbe, in
-    hell und dunkel gleich (``tokens.ATTENTION``).
+    ``attention`` (only with ``primary``): primary button in the attention
+    colour, the same in light and dark mode (``tokens.ATTENTION``).
     """
     if attention:
         return _attention_sheet(selector, p, extra)
@@ -195,11 +194,10 @@ _LAYOUT_SETTINGS = None
 
 
 def set_layout_settings(settings):
-    """Ablage für Spaltenbreiten und Trennergrößen aller Bausteine ohne eigenes
-    ``settings=`` (App: ``layout.ini`` neben den Einstellungen). Ohne Aufruf
-    gilt wie bisher ``QSettings('SynologyDocumentSearch', 'Layout')``; unter
-    Windows liegt das in der Registrierung und überdauert Neuinstallation und
-    Zurücksetzen (Sichtung 0.39.8)."""
+    """Store for column widths and splitter sizes of all components without
+    their own ``settings=`` (app: ``layout.ini`` next to the settings). Without
+    this call it is ``QSettings('SynologyDocumentSearch', 'Layout')``; on Windows
+    that lies in the registry and survives a new installation and a reset."""
     global _LAYOUT_SETTINGS
     _LAYOUT_SETTINGS = settings
 
@@ -212,11 +210,11 @@ def layout_settings():
 
 
 def web_css(widget=None):
-    """Baukasten-Werte als CSS-Variablen für eingebettete Webinhalte (Karte).
+    """Kit values as CSS variables for embedded web content (map).
 
-    ``:root{--kit-<rolle>:…}`` für alle Farbrollen der aktuellen Palette (hell
-    oder dunkel), dazu Abstände, Höhen, Radius und Schriftgrößen. Die Webseite
-    setzt den Text bei jedem Themenwechsel neu ein; Farben nie in CSS festschreiben.
+    ``:root{--kit-<role>:…}`` for every colour role of the current palette
+    (light or dark), plus spacing, heights, radius and font sizes. The page
+    inserts the text again on every theme change; never write colours into CSS.
     """
     p = tokens.palette(widget)
     values = {'--kit-' + role.replace('_', '-'): getattr(p, role) for role in p.roles()}

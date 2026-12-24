@@ -1,31 +1,31 @@
-"""Tabellen-Voreinstellung: eine Stelle für Aussehen und Spaltenbreitenregel.
+"""Defaults of tables: one place for the look and the rule of column widths.
 
-- keine Gitterlinien, Trennlinie unter jeder Zeile, Zeilen und Kopf 32 px
-- Ausrichtung je Spalte (``align``), Kopf und Zellen gleich
-- Auswahlbalken 3 px links, Gruppenzeilen über alle Spalten (``GROUP_ROLE``)
-- Zustandszellen mit Punkt (``STATE_ROLE``, Wert aus ``tokens.STATES``)
-- Spaltenbreiten (21a Teil 2, 21c 9.0):
-  * jede Tabelle nennt ihre Füllspalte (``fill=``), sonst ``TypeError``
-  * Nicht-Füllspalten erhalten ihre Inhaltsbreite (Kopf und längster Wert,
-    höchstens ``tokens.COLUMN_CONTENT_MAX``); die Füllspalte den Rest
-  * Ziehen eines Randes ändert nur diese Spalte; reicht der Platz nicht,
-    erscheint die waagerechte Bildlaufleiste
-  * die Füllspalte gleicht nur bei Größenänderung der Tabelle aus; sie wächst
-    mit, wird aber nie schmaler als ihre Grundbreite (vom Nutzer gezogen oder
-    gespeichert, sonst Inhalt bzw. ``fill_min``); darunter erscheint die
-    waagerechte Bildlaufleiste (Sichtung 0.39.6)
-  * Doppelklick auf einen Rand: Spalte an den Inhalt anpassen
-  * Kontextmenü des Kopfs: „Spaltenbreiten zurücksetzen“
-  * ``caps={Spalte: px}``: eigene Obergrenze statt ``COLUMN_CONTENT_MAX``
-  * ``widths={Spalte: px}``: feste Ausgangsbreite ohne Messung (Zellwidgets,
-    Aktionsspalten)
-  * ``fill_min``: Mindestbreite der Füllspalte; reicht der Platz nicht,
-    erscheint die waagerechte Bildlaufleiste. Andere Spalten geben keinen
-    Platz ab (Sichtung 0.39.7).
-- ``ActionDelegate``: Knopf in einer Zelle ohne Zellwidget
-- ``ChipDelegate``: Text mit Pillen (und optional Titelzeile) ohne Zellwidgets
-- ``RadioDelegate``: Auswahlpunkt je Zeile, genau einer gewählt (Standard)
-- ``Tree``/``TreeWidget``: Baumansicht mit derselben Voreinstellung
+- no grid lines, a line below every row, rows and header 32 px
+- alignment per column (``align``), the same for header and cells
+- selection bar of 3 px on the left, group rows across all columns (``GROUP_ROLE``)
+- state cells with a dot (``STATE_ROLE``, value from ``tokens.STATES``)
+- column widths:
+  * every table names its fill column (``fill=``), otherwise ``TypeError``
+  * the other columns get the width of their content (header and longest
+    value, at most ``tokens.COLUMN_CONTENT_MAX``), the fill column the rest
+  * dragging an edge changes only this column; if the space does not
+    suffice, the horizontal scroll bar appears
+  * the fill column adapts only when the table changes its size; it grows
+    with it but never gets narrower than its base width (dragged by the user
+    or saved, otherwise the content or ``fill_min``); below that the
+    horizontal scroll bar appears
+  * double click on an edge: fit the column to its content
+  * context menu of the header: "Reset column widths"
+  * ``caps={column: px}``: own limit instead of ``COLUMN_CONTENT_MAX``
+  * ``widths={column: px}``: fixed start width without measuring (cell
+    widgets, action columns)
+  * ``fill_min``: minimum width of the fill column; if the space does not
+    suffice, the horizontal scroll bar appears. Other columns give up no
+    space.
+- ``ActionDelegate``: button in a cell without a cell widget
+- ``ChipDelegate``: text with pills (and an optional title line) without cell widgets
+- ``RadioDelegate``: radio button per row, exactly one checked (default)
+- ``Tree``/``TreeWidget``: tree view with the same defaults
 """
 
 from PySide6.QtCore import QEvent, QModelIndex, QObject, QPoint, QPointF, QRect, QRectF, QSettings, QSize, Qt, QTimer, Signal, Slot
@@ -40,13 +40,13 @@ from .style import styled
 class KitTexts(QObject):
     pass
 
-# Gleicher Wert wie theme.STATE_ROLE, damit bestehende Modelle weiter passen.
+# Same value as theme.STATE_ROLE, so that existing models still fit.
 STATE_ROLE = int(Qt.ItemDataRole.UserRole) + 181
 GROUP_ROLE = int(Qt.ItemDataRole.UserRole) + 182
-# Gedämpfter Zusatz einer Gruppenzeile (Anzahl, „· Bedeutung 1“), normal statt halbfett (Auftrag 44 B).
+# Muted addition of a group row (count, "· Meaning 1"), normal instead of semi-bold.
 GROUP_DETAIL_ROLE = int(Qt.ItemDataRole.UserRole) + 183
-CHIPS_ROLE = int(Qt.ItemDataRole.UserRole) + 183  # Folge von Texten für ChipDelegate
-TITLE_ROLE = int(Qt.ItemDataRole.UserRole) + 184  # fette Titelzeile über dem Text (ChipDelegate)
+CHIPS_ROLE = int(Qt.ItemDataRole.UserRole) + 183  # Sequence of texts for ChipDelegate
+TITLE_ROLE = int(Qt.ItemDataRole.UserRole) + 184  # bold title line above the text (ChipDelegate)
 
 ALIGN = {
     'left': Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
@@ -54,7 +54,7 @@ ALIGN = {
     'center': Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
 }
 CELL_PADDING = tokens.SPACE_M
-SORT_ARROW = 10  # Platz des Sortierpfeils im Spaltenkopf
+SORT_ARROW = 10  # Space for the sort arrow in the column header
 MEASURE_ROWS = 200
 
 
@@ -71,12 +71,12 @@ _NO_ALIGNMENT = Qt.AlignmentFlag(0)
 
 
 class KitDelegate(QStyledItemDelegate):
-    """Zeichnet Zellen nach Voreinstellung; Inhalt bleibt Sache des Modells.
+    """Draws cells with the defaults; the content stays with the model.
 
-    Teil Z: Palette, Farben, Trennlinie und ``kit_dividers`` gelten je Bild
-    (neu bei jedem ``Paint`` des Viewports), gekürzte Texte je Text, Breite und
-    Schrift aus einem Zwischenspeicher; Zustands- und Ausrichtungsbits als
-    Ganzzahlen statt Enum-Verknüpfungen.
+    Palette, colours, line and ``kit_dividers`` hold for one image (new with
+    every ``Paint`` of the viewport), shortened texts come from a cache per text,
+    width and font; state and alignment bits are integers instead of combined
+    enums.
     """
 
     def __init__(self, view):
@@ -94,7 +94,7 @@ class KitDelegate(QStyledItemDelegate):
         return False
 
     def frame(self):
-        """Werte, die innerhalb eines Bildes gleich bleiben."""
+        """Values that stay the same within one image."""
         frame = self._frame
         if frame is None:
             p = tokens.palette(self.view)
@@ -115,8 +115,8 @@ class KitDelegate(QStyledItemDelegate):
         return value
 
     def initStyleOption(self, option, index):
-        # Ohne TextAlignmentRole lässt Qt die Ausrichtung unverändert: Die leere
-        # Ausrichtung als Merker spart die zweite Abfrage der Rolle (Teil Z).
+        # Without TextAlignmentRole Qt keeps the alignment. Remembering the empty
+        # alignment saves the second query of the role.
         option.displayAlignment = _NO_ALIGNMENT
         super().initStyleOption(option, index)
         if not option.displayAlignment.value:
@@ -146,7 +146,7 @@ class KitDelegate(QStyledItemDelegate):
         if stateful:
             dot = tokens.DOT_SIZE
             top = rect.center().y() - dot // 2 + 1
-            # Punkt steht direkt vor dem Text, auch bei rechts/mittig ausgerichteten Spalten.
+            # The dot stands directly before the text, also in right-aligned and centred columns.
             needed = painter.fontMetrics().horizontalAdvance(text) + dot + tokens.SPACE_S
             free = max(0, text_rect.width() - needed)
             horizontal = alignment.value
@@ -164,7 +164,7 @@ class KitDelegate(QStyledItemDelegate):
             styled_option.icon.paint(painter, icon_rect)
             text_rect.setLeft(text_rect.left() + side + tokens.SPACE_S)
         if styled_option.features.value & _HAS_CHECK:
-            # Ankreuzfeld weiterhin vom Stil zeichnen lassen.
+            # The style still draws the check box.
             check = QStyleOptionViewItem(styled_option)
             check.text = ''
             check.icon = type(check.icon)()
@@ -173,8 +173,8 @@ class KitDelegate(QStyledItemDelegate):
             box = style.subElementRect(QStyle.SubElement.SE_ItemViewItemCheckIndicator, check, self.view)
             text_rect.setLeft(max(text_rect.left(), box.right() + tokens.SPACE_S))
         if stateful:
-            # Zustandswort immer in der Zustandsfarbe, auch in markierten Zeilen
-            # und unabhängig davon, ob das Modell eine Vordergrundfarbe setzt.
+            # The word of a state always has the state colour, also in selected rows and
+            # whether or not the model sets a foreground colour.
             painter.setPen(colors[state])
         else:
             foreground = None if selected else index.data(Qt.ItemDataRole.ForegroundRole)
@@ -184,7 +184,7 @@ class KitDelegate(QStyledItemDelegate):
                 painter.setPen(colors['selection_text' if selected else 'text'])
         detail = index.data(GROUP_DETAIL_ROLE) if group else None
         if text and detail:
-            # Titel halbfett, Zusatz normal und gedämpft; reicht der Platz nicht, wird der Titel gekürzt.
+            # Title semi-bold, addition normal and muted; if space is short, the title is shortened.
             normal = QFont(font)
             normal.setWeight(QFont.Weight.Normal)
             gap = tokens.SPACE_M
@@ -215,7 +215,7 @@ class KitDelegate(QStyledItemDelegate):
         return hint
 
     def content_width(self, index):
-        """Breite, die ``paint`` für diese Zelle braucht (gleiche Schrift, gleiche Abstände)."""
+        """Width ``paint`` needs for this cell (same font, same spacing)."""
         from PySide6.QtGui import QFontMetrics
         self.view.ensurePolished()
         option = QStyleOptionViewItem()
@@ -237,12 +237,12 @@ def _looks_like_path(text):
 
 
 class KitHeader(QHeaderView):
-    """Kopf 32 px, fett, Ausrichtung wie die Spalte.
+    """Header of 32 px, bold, aligned like the column.
 
-    Text und Sortierpfeil zeichnet der Kopf selbst: Der Pfeil hat einen
-    eigenen Platz am rechten Rand, der Text endet davor und wird bei Bedarf
-    mit „…“ gekürzt (Sichtung 0.40.0). Unterklassen ändern Text und
-    Ausrichtung wie gewohnt in ``initStyleOptionForIndex``.
+    The header draws text and sort arrow itself: the arrow has its own space at
+    the right edge, the text ends before it and is shortened with "…" if needed.
+    Subclasses change text and alignment as usual in
+    ``initStyleOptionForIndex``.
     """
 
     def __init__(self, view):
@@ -257,7 +257,7 @@ class KitHeader(QHeaderView):
         super().initStyleOptionForIndex(option, logical)
         option.textAlignment = self.view.kit_alignment(logical)
         if self._suppress_label:
-            # Hintergrund und Trennkante zeichnet der Stil, Text und Pfeil ``paint_label``.
+            # The style draws background and edge, ``paint_label`` text and arrow.
             option.text = ''
             option.icon = QIcon()
             option.sortIndicator = option.SortIndicator.None_
@@ -286,8 +286,8 @@ class KitHeader(QHeaderView):
     def paintSection(self, painter, rect, logical):
         super().paintSection(painter, rect, logical)
         self.paint_label(painter, rect, logical)
-        # Dezenter Trennstrich zwischen den Überschriften (Sichtung 0.39.8):
-        # halbe Kopfhöhe, mittig, nicht nach der letzten sichtbaren Spalte.
+        # Subtle line between the headings: half the header height, centred, not
+        # after the last visible column.
         visual = self.visualIndex(logical)
         if not any(not self.isSectionHidden(self.logicalIndex(v)) for v in range(visual + 1, self.count())):
             return
@@ -299,7 +299,7 @@ class KitHeader(QHeaderView):
         painter.restore()
 
     def label_rects(self, rect, logical):
-        """Textbereich und Pfeilbereich einer Spalte (Pfeilbereich leer ohne Sortierung)."""
+        """Text area and arrow area of a column (arrow area empty without sorting)."""
         content = rect.adjusted(CELL_PADDING, 0, -CELL_PADDING, 0)
         if not self.sorted_section(logical):
             return content, QRect()
@@ -337,7 +337,7 @@ class KitHeader(QHeaderView):
         painter.restore()
 
     def label_width(self, logical):
-        """Platz, den Text, Symbol und Sortierpfeil brauchen (für die Spaltenbreite)."""
+        """Space that text, icon and sort arrow need (for the column width)."""
         option = self.label_option(QRect(0, 0, 10000, self.height()), logical)
         width = QFontMetrics(self.label_font()).horizontalAdvance(option.text or '') + CELL_PADDING * 2
         if not option.icon.isNull():
@@ -351,7 +351,7 @@ FILL_BASE_MAX = 420
 
 
 class ColumnLayout(QObject):
-    """Spaltenbreitenregel einer Tabelle (siehe Moduldokumentation)."""
+    """Rule for the column widths of a table (see the module documentation)."""
 
     def __init__(self, view, fill, *, key=None, settings=None, content_max=tokens.COLUMN_CONTENT_MAX,
                  caps=None, widths=None, fill_min=None):
@@ -369,14 +369,14 @@ class ColumnLayout(QObject):
         self.fill_base = None
         self.pending = False
         self.width = None
-        # Zeilen beim letzten Messen (``fit``); unter ``MEASURE_ROWS`` misst
-        # ``content_changed`` neu.
+        # Rows at the last measurement (``fit``); below ``MEASURE_ROWS``
+        # ``content_changed`` measures again.
         self.measured_rows = 0
-        # Inhaltsbreite der Füllspalte; gilt bis zur nächsten Modelländerung.
-        # Ohne Zwischenspeicher misst jede Größenänderung bis zu 200 Zeilen über
-        # den Delegate (Sichtung 0.39.8: Trennleiste der Vorschau ruckelt).
+        # Content width of the fill column; valid until the model changes. Without
+        # the cache every change of size measures up to 200 rows through the delegate,
+        # and dragging the splitter of the preview stutters.
         self._fill_content = None
-        # Nur ein Ziehen mit der Maus am Kopf gilt als Nutzerbreite.
+        # Only dragging the header with the mouse counts as a width of the user.
         self._dragging = False
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
@@ -396,12 +396,12 @@ class ColumnLayout(QObject):
         self.schedule()
 
     def _alive(self):
-        """Beim Abbau kann Qt noch Signale liefern, wenn Python schon aufräumt."""
+        """During teardown Qt can still send signals when Python is already cleaning up."""
         from shiboken6 import isValid
         view = self.__dict__.get('view')
         return view is not None and 'user_sized' in self.__dict__ and isValid(view)
 
-    # Messen
+    # Measuring
     def heading_width(self, column):
         model = self.view.model()
         header = self.view.horizontalHeader()
@@ -440,9 +440,9 @@ class ColumnLayout(QObject):
     def available(self):
         return self.view.viewport().width()
 
-    # Regeln
+    # Rules
     def fit(self):
-        """Ausgangsbreiten: Inhalt für alle außer der Füllspalte, Rest an diese."""
+        """Start widths: content for all but the fill column, which gets the rest."""
         model = self.view.model()
         self.measured_rows = model.rowCount() if model is not None else 0
         header = self.view.horizontalHeader()
@@ -463,14 +463,14 @@ class ColumnLayout(QObject):
         others = sum(header.sectionSize(c) for c in visible)
         if self.fill_min is not None:
             minimum = max(header.minimumSectionSize(), self.fill_min)
-            # Keine andere Spalte gibt Platz ab; fehlt Platz, entsteht die
-            # waagerechte Bildlaufleiste (Sichtung 0.39.7, Speicherort „/hom…üro/“).
+            # No other column gives up space; if space is short, the horizontal scroll
+            # bar appears. Otherwise paths would be cut in the middle.
         else:
             minimum = max(header.minimumSectionSize(), min(self.fill_content(), self.caps.get(self.fill, self.content_max),
                                                            self.content_max // 2))
-        # Grundbreite: vom Nutzer gezogen oder gespeichert, sonst der Inhalt bis
-        # FILL_BASE_MAX. Darunter schrumpft die Füllspalte nie; es entsteht die
-        # waagerechte Bildlaufleiste (Sichtung 0.39.7: Vorschau breiter ziehen).
+        # Base width: dragged by the user or saved, otherwise the content up to
+        # FILL_BASE_MAX. The fill column never shrinks below it; the horizontal
+        # scroll bar appears instead, e.g. when the preview is made wider.
         base = self.fill_base or self.fill_content()
         minimum = max(minimum, base)
         self.busy = True
@@ -480,20 +480,19 @@ class ColumnLayout(QObject):
             self.busy = False
 
     def fill_content(self):
-        """Inhaltsbreite der Füllspalte bis ``FILL_BASE_MAX``, zwischengespeichert."""
+        """Content width of the fill column up to ``FILL_BASE_MAX``, cached."""
         if self._fill_content is None:
             self._fill_content = min(self.content_width(self.fill, limit=False), FILL_BASE_MAX)
         return self._fill_content
 
     def content_changed(self, *args):
-        """Zeilen oder Werte geändert: Inhaltsbreite der Füllspalte verwerfen.
+        """Rows or values changed: discard the content width of the fill column.
 
-        Solange niemand eine Breite gezogen hat und beim letzten Messen weniger
-        als ``MEASURE_ROWS`` Zeilen da waren, werden auch die übrigen Spalten neu
-        gemessen (gebündelt, einmal je Ereignisschleife). Tabellen, die erst nach
-        dem Öffnen gefüllt werden, blieben sonst bei der Breite der Überschrift
-        (Runde nach 0461b, Punkt 10: „nicht verbu…“). Große Tabellen sind nach
-        ``MEASURE_ROWS`` Zeilen fertig gemessen und springen beim Nachladen nicht.
+        As long as nobody has dragged a width and the last measurement saw fewer
+        than ``MEASURE_ROWS`` rows, the other columns are measured again too
+        (bundled, once per event loop). Tables filled only after opening would
+        otherwise keep the width of the heading and cut their values. Large tables
+        are fully measured after ``MEASURE_ROWS`` rows and do not jump while loading.
         """
         self._fill_content = None
         if self._alive() and not self.user_sized and not self.busy and self.measured_rows < MEASURE_ROWS:
@@ -530,7 +529,7 @@ class ColumnLayout(QObject):
         default = header.defaultSectionSize()
         others = [w for c, w in enumerate(widths) if c != self.fill and w > 0]
         if others and all(w == default for w in others):
-            # Bis 0.39.15 gespeicherte Qt-Vorgaben statt Nutzerbreiten: verwerfen.
+            # Up to 0.39.15 defaults of Qt were saved instead of widths of the user: discard them.
             self._settings().remove(self.key)
             return False
         self.busy = True
@@ -541,10 +540,9 @@ class ColumnLayout(QObject):
             self.busy = False
         self.user_sized = True
         if 0 <= self.fill < len(widths):
-            # Gespeicherte Breite der Füllspalte höchstens FILL_BASE_MAX als
-            # Untergrenze: Eine einmal im breiten Fenster gespeicherte Füllspalte
-            # erzwang sonst dauerhaft eine Bildlaufleiste (Sichtung 0.39.8,
-            # „Weitere gespeicherte Anmeldungen“).
+            # Take a saved width of the fill column as lower limit only up to
+            # FILL_BASE_MAX: a fill column once saved in a wide window would otherwise
+            # force a scroll bar forever.
             self.fill_base = min(widths[self.fill], max(FILL_BASE_MAX, self.fill_min or 0))
         self._fill_rest()
         return True
@@ -560,7 +558,7 @@ class ColumnLayout(QObject):
                 self._dragging = False
             return False
         if watched is view and event.type() in (QEvent.Type.Show, QEvent.Type.FontChange, QEvent.Type.StyleChange):
-            # Erst nach dem Polieren gilt die Schrift des Stylesheets.
+            # The font of the stylesheet applies only after polishing.
             if not self.user_sized:
                 self.schedule()
             return False
@@ -579,13 +577,12 @@ class ColumnLayout(QObject):
         if self.busy:
             return
         if not self._dragging:
-            # Breite von Qt oder der App (Spalte ein-/ausblenden, neues Modell),
-            # nicht vom Nutzer: nicht speichern. Sonst galten die Qt-Vorgaben
-            # (100 px) als Nutzerbreiten und wurden dauerhaft wiederhergestellt
-            # (Prüfung 0.39.15: Speicherorte, Sprachmodelle, Meine Suchen).
-            # Für die Füllspalte zusätzlich Sichtung 0.39.8.
+            # The width comes from Qt or the app (column shown or hidden, new model), not
+            # from the user: do not save it. Otherwise the defaults of Qt (100 px) count
+            # as widths of the user and are restored forever. The same holds for the fill
+            # column.
             return
-        # Nutzer zieht: nur diese Spalte ändert sich; nichts wird ausgeglichen.
+        # The user drags: only this column changes, nothing is balanced.
         self.user_sized = True
         if column == self.fill:
             self.fill_base = new
@@ -608,7 +605,7 @@ class ColumnLayout(QObject):
 
     @Slot()
     def structure_changed(self):
-        """Neue Spalten oder neues Modell: Ausgangsbreiten neu, Nutzerbreiten bleiben."""
+        """New columns or a new model: new start widths, widths of the user stay."""
         if not self._alive():
             return
         if not self.user_sized:
@@ -660,11 +657,11 @@ class _TableMixin:
                 f'QTableCornerButton::section{{background:{p.background};border:0;}}')
 
     def group_rows(self, first, last):
-        """Gruppenzeilen zwischen ``first`` und ``last`` (einschließlich).
+        """Group rows between ``first`` and ``last`` (inclusive).
 
-        Kennt das Modell seine Gruppenzeilen selbst, liefert es sie über
-        ``model.group_rows(first, last)``; dann wird nicht jede Zeile nach
-        ``GROUP_ROLE`` gefragt (große Trefferlisten, Auftrag 40/41).
+        If the model knows its group rows, it returns them through
+        ``model.group_rows(first, last)``; then not every row is asked for
+        ``GROUP_ROLE`` (large result lists).
         """
         model = self.model()
         if model is None or last < first:
@@ -684,8 +681,8 @@ class _TableMixin:
             self.setSpan(row, 0, 1, columns)
 
     def add_group_spans(self, parent, first, last):
-        # Angehängte Zeilen: nur diese prüfen. Qt verschiebt vorhandene Spannen
-        # beim Einfügen selbst (Codex-Meldung 21h: 10.000 Treffer, 17 s).
+        # Appended rows: check only these. Qt moves existing spans itself when rows
+        # are inserted; checking all of them took 17 s for 10,000 results.
         model = self.model()
         if model is None or (parent is not None and parent.isValid()):
             return
@@ -699,11 +696,11 @@ class _TableMixin:
 
 def configure(view, *, fill, align=None, key=None, settings=None, selection='rows', multi=False,
               caps=None, widths=None, fill_min=None):
-    """Voreinstellung auf eine ``QTableView``/``QTableWidget`` anwenden.
+    """Apply the defaults to a ``QTableView``/``QTableWidget``.
 
-    ``fill``: Füllspalte (Pflicht). ``align``: ``{Spalte: 'left'|'right'|'center'}``.
-    ``key``: speichert Nutzerbreiten unter ``tables/<key>``.
-    ``caps``, ``widths``, ``fill_min``: siehe Moduldokumentation.
+    ``fill``: fill column (required). ``align``: ``{column: 'left'|'right'|'center'}``.
+    ``key``: saves the widths of the user below ``tables/<key>``.
+    ``caps``, ``widths``, ``fill_min``: see the module documentation.
     """
     if fill is None:
         raise TypeError('Every table names its fill column explicitly (fill=)')
@@ -728,8 +725,8 @@ def configure(view, *, fill, align=None, key=None, settings=None, selection='row
                           else QAbstractItemView.SelectionMode.SingleSelection)
     view.setItemDelegate(KitDelegate(view))
     view._kit_columns = ColumnLayout(view, fill, key=key, settings=settings, caps=caps, widths=widths, fill_min=fill_min)
-    # theme.apply_layouts lässt Tabellen mit eigener Regel in Ruhe: keine
-    # InteractiveColumns, kein zweiter Doppelklick- oder Kontextmenü-Handler.
+    # theme.apply_layouts leaves tables with their own rule alone: no
+    # InteractiveColumns, no second handler for double click or context menu.
     view.setProperty('ownColumns', True)
     view._header_actions = True
     view.reset_column_widths = view._kit_columns.reset
@@ -755,7 +752,7 @@ def _watch_model(view):
 
 
 class Table(_TableMixin, QTableView):
-    """``QTableView`` mit Voreinstellung. ``fill`` ist Pflicht."""
+    """``QTableView`` with defaults. ``fill`` is required."""
 
     def __init__(self, parent=None, *, fill, align=None, key=None, settings=None, selection='rows', multi=False,
                  caps=None, widths=None, fill_min=None):
@@ -770,7 +767,7 @@ class Table(_TableMixin, QTableView):
 
 
 class TableWidget(_TableMixin, QTableWidget):
-    """``QTableWidget`` mit Voreinstellung. ``fill`` ist Pflicht."""
+    """``QTableWidget`` with defaults. ``fill`` is required."""
 
     def __init__(self, rows=0, columns=0, parent=None, *, fill, align=None, key=None, settings=None,
                  selection='rows', multi=False, caps=None, widths=None, fill_min=None):
@@ -780,7 +777,7 @@ class TableWidget(_TableMixin, QTableWidget):
         _watch_model(self)
 
     def set_group_row(self, row, text, detail=''):
-        """Gruppenzeile über alle Spalten; ``detail`` steht gedämpft hinter dem Titel."""
+        """Group row across all columns; ``detail`` stands muted behind the title."""
         from PySide6.QtWidgets import QTableWidgetItem
         item = QTableWidgetItem(text)
         item.setData(GROUP_ROLE, True)
@@ -796,15 +793,15 @@ class TableWidget(_TableMixin, QTableWidget):
 
 
 class ActionDelegate(KitDelegate):
-    """Knopf in einer Tabellenzelle, ohne Zellwidget.
+    """Button in a table cell, without a cell widget.
 
-    ``label`` ist Text oder eine Funktion ``index -> Text`` (leer: kein Knopf)
-    oder ``index -> (Text, Art)``. Art je Zelle: ``'action'`` (Knopf),
-    ``'danger'`` (Knopf mit Warntext), ``'plain'`` (nur gedämpfter Text, kein
-    Knopf, nicht klickbar, z. B. „Extern verwaltet“).
-    Klick oder Leertaste/Eingabe auf der Zelle senden ``triggered(index)``.
-    ``danger=True`` färbt den Text wie ``Button(danger=True)``. Die Spalte
-    braucht keine Messung: ``widths={Spalte: ActionDelegate.width_for(view, Text)}``.
+    ``label`` is a text or a function ``index -> text`` (empty: no button) or
+    ``index -> (text, kind)``. Kind per cell: ``'action'`` (button),
+    ``'danger'`` (button with warning text), ``'plain'`` (muted text only, no
+    button, not clickable, e.g. "Managed externally").
+    A click or space/enter on the cell sends ``triggered(index)``.
+    ``danger=True`` colours the text like ``Button(danger=True)``. The column
+    needs no measurement: ``widths={column: ActionDelegate.width_for(view, text)}``.
     """
     triggered = Signal(QModelIndex)
 
@@ -898,7 +895,7 @@ class ActionDelegate(KitDelegate):
 
 
 class _TreeMixin:
-    """Baum mit Voreinstellung: Zeilen 32 px, keine Linien, Liniensymbole als Pfeile."""
+    """Tree with defaults: rows of 32 px, no lines, line icons as arrows."""
 
     def _kit_setup(self, selection):
         self.setUniformRowHeights(True)
@@ -927,7 +924,7 @@ class _TreeMixin:
                 f'border-bottom:1px solid {p.border};padding:0 {CELL_PADDING}px;font-weight:{tokens.WEIGHT_BOLD};'
                 f'min-height:{tokens.HEIGHT_ROW - 1}px;}}')
 
-    # Schnittstelle für KitDelegate (Zustandspunkt per STATE_ROLE, Markierungsbalken):
+    # Interface for KitDelegate (state dot through STATE_ROLE, selection bar):
     #   tree.setItemDelegateForColumn(1, KitDelegate(tree))
     def kit_alignment(self, column):
         return ALIGN['left']
@@ -951,7 +948,7 @@ class _TreeMixin:
 
 
 class Tree(_TreeMixin, QTreeView):
-    """``QTreeView`` mit Voreinstellung (``selection='single'|'multi'``)."""
+    """``QTreeView`` with defaults (``selection='single'|'multi'``)."""
 
     def __init__(self, parent=None, *, selection='single'):
         QTreeView.__init__(self, parent)
@@ -959,7 +956,7 @@ class Tree(_TreeMixin, QTreeView):
 
 
 class TreeWidget(_TreeMixin, QTreeWidget):
-    """``QTreeWidget`` mit Voreinstellung; Einträge über ``QTreeWidgetItem`` wie gewohnt."""
+    """``QTreeWidget`` with defaults; entries through ``QTreeWidgetItem`` as usual."""
 
     def __init__(self, parent=None, *, selection='single'):
         QTreeWidget.__init__(self, parent)
@@ -978,14 +975,15 @@ def _row_background(painter, p, option, index, view):
 
 
 class ChipDelegate(KitDelegate):
-    """Text mit Pillen in einer Zelle, gezeichnet statt Zellwidgets.
+    """Text with pills in a cell, drawn instead of cell widgets.
 
-    ``DisplayRole``: Text; ``CHIPS_ROLE``: Folge von Pillentexten hinter dem
-    Text, je Pille auch ``(text, 'warning')`` für die Hinweisfarbe (z. B.
-    „vermutlich“, „aus Name“); ``TITLE_ROLE`` (optional): fette Zeile darüber, dann ist die Zeile
-    zweizeilig: ``view.verticalHeader().setDefaultSectionSize(ChipDelegate.TWO_LINES)``.
-    Zellwidgets verdecken Trennlinien und bleiben beim Gruppieren stehen;
-    dieser Baustein nicht.
+    ``DisplayRole``: text; ``CHIPS_ROLE``: sequence of pill texts behind the
+    text, per pill also ``(text, 'warning')`` for the attention colour (e.g.
+    "probably", "from the name"); ``TITLE_ROLE`` (optional): a bold line above,
+    then the row has two lines:
+    ``view.verticalHeader().setDefaultSectionSize(ChipDelegate.TWO_LINES)``.
+    Cell widgets cover the lines and stay behind when rows are grouped; this
+    component does not.
     """
     TWO_LINES = tokens.HEIGHT_ROW + 20
 
@@ -1063,11 +1061,11 @@ class ChipDelegate(KitDelegate):
 
 
 class RadioDelegate(KitDelegate):
-    """Auswahlpunkt je Zeile in einer Spalte; genau einer ist gewählt.
+    """Radio button per row in one column; exactly one is checked.
 
-    Zustand im Modell über ``CheckStateRole`` (``Checked`` = gewählt). Klick
-    oder Leertaste wählt die Zeile, setzt alle anderen Zeilen der Spalte auf
-    ``Unchecked`` und sendet ``chosen(index)``. Vorlesetext: ``label``.
+    State in the model through ``CheckStateRole`` (``Checked`` = chosen). A click
+    or space chooses the row, sets all other rows of the column to
+    ``Unchecked`` and sends ``chosen(index)``. Text for screen readers: ``label``.
     """
     chosen = Signal(QModelIndex)
 
