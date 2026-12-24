@@ -175,6 +175,7 @@ afr
 afrikaans
 against
 agent
+agents
 aggregate
 aggregates
 ago
@@ -412,6 +413,7 @@ arbeitsvetrag
 arbeitszeugnis
 arbitrary
 archaisch
+architecture
 archiv
 are
 arger
@@ -1097,6 +1099,7 @@ combofield
 come
 comes
 comm
+comments
 commits
 commons
 commune
@@ -1390,6 +1393,7 @@ diff
 differ
 different
 differenz
+differs
 digests
 digital
 digitale
@@ -1419,6 +1423,7 @@ docker
 docprops
 docstring
 doctype
+documentation
 documentonfile
 does
 dokument
@@ -1775,6 +1780,7 @@ ergebnisordner
 ergebnisseite
 ergebnissen
 ergebnisspalten
+ergebnisstatus
 ergebnistabelle
 ergebnisvorschau
 ergebniszaehler
@@ -1875,6 +1881,7 @@ euro
 eus
 eva
 even
+evening
 eventual
 eventuell
 ever
@@ -2085,6 +2092,7 @@ five
 flac
 flach
 flache
+flackern
 flaky
 flaum
 flug
@@ -2104,6 +2112,7 @@ folgeseiten
 folgt
 followed
 follows
+followup
 fontbbox
 fontdir
 fontmatrix
@@ -2508,6 +2517,7 @@ glg
 gliedern
 gliederung
 globalen
+glossar
 glyphe
 glyphnamen
 gmail
@@ -3315,6 +3325,7 @@ leaflet
 lease
 least
 leaves
+lebensdauer
 lebenslauf
 leere
 leerem
@@ -3578,6 +3589,7 @@ menüeintrag
 menüreihenfolge
 menüs
 menüwahl
+merging
 merk
 merken
 merkt
@@ -3955,6 +3967,7 @@ noun
 nov
 nowait
 npartial
+nplain
 nprogrammpfad
 nprojekt
 nprüfzeitpunkt
@@ -5066,6 +5079,7 @@ slower
 slowly
 slv
 smallest
+smoke
 snd
 sobald
 sofern
@@ -5715,6 +5729,7 @@ uebernehmen
 uebernommene
 ueberschreiben
 ueberschrift
+uebersetzung
 ueberstand
 uebertragbar
 uebertragungen
@@ -6210,6 +6225,7 @@ wachsen
 wackelig
 wackeliger
 waechst
+waechter
 waegen
 waende
 wagen

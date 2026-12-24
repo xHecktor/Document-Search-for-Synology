@@ -20,3 +20,4 @@ test_startbild_plan_0500c.py  # misst Schließen und Startdauer über eigene Pro
 test_sortierung_34.py  # misst die Zeit bis zum ersten Bild der Einstellungen (400 ms, Auftrag 44 S)
 test_auftrag_41.py  # measures 50 ms typing latency and 100 ms GUI heartbeat limits
 test_auftrag44_v4.py  # Dauer des Sprungs zu einem Wort in 100.000 Wörtern, größter Hänger
+test_measure_ui.py  # measures blocked times of the interface

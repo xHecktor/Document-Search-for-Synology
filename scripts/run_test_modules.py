@@ -215,6 +215,8 @@ def report(module, result, elapsed, verbose, parallel, failed):
         counts = re.findall(r"^Ran (\d+) tests?\b", result.stdout + "\n" + result.stderr, re.MULTILINE)
         count = counts[-1] if counts else "?"
         print(f"ok    {module.name}  ({elapsed:.1f} s, {count} Tests)", flush=True)
+        # Numbers a module wants to show also when it passes (tests/test_measure_ui.py).
+        print_output("".join(line + "\n" for line in result.stdout.splitlines() if line.startswith("MEASURE ")), "")
     if failed and failed[-1][0] == module.name and os.environ.get("GITHUB_ACTIONS") == "true":
         print(f"::error title=Testmodul fehlgeschlagen::{module.name}: {failed[-1][1]}", flush=True)
 

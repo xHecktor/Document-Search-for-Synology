@@ -92,5 +92,11 @@ This repository is public. Every push is visible at once, including work-in-prog
 - Full run before the final commit of a part (mandatory):
   `QT_QPA_PLATFORM=offscreen QT_STYLE_OVERRIDE=Fusion PYTHONFAULTHANDLER=1 python scripts/run_test_modules.py --jobs auto`
 - Time-critical modules are listed in `tests/seriell.txt`.
+- Blocked times of the interface: `python scripts/measure_ui.py`. Windows is several times slower than Linux, so
+  measure there with `test_measure_ui.py` in `tests/ci-modules.txt`; the numbers are in the log of the Windows job.
+- Comments, docstrings and developer documentation are English. `tests/test_german_comments.py` allows only the
+  German lines counted in `tests/german_comments.json`; after translating run
+  `python scripts/german_text_index.py --write`. `python scripts/same_code.py` proves that only comments and
+  docstrings changed.
 - No screenshots or self-review of the UI when a test-run step can check the effect; extend the plan
   instead. Do not load long logs into the context; raw logs stay local.
