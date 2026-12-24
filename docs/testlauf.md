@@ -1664,145 +1664,145 @@ request to the NAS) and leave no traces in the user's settings (search history o
 memory). Typing is key by key, choices are made with the mouse in the open menu.
 Every step is red for a `ui_stall` over 100 ms (`ui_stall_ms`).
 
-- `suchwoerter_ersetzen` (`tippen`; dazu `erwartet_feld`, `unklar`, `ersetzt`,
-  `zurueck` [`ruecktaste`, `strg_z`], `cursor_bleibt`; oder
-  `cursor_im_wort_unveraendert`, `fokus_weg_ersetzt`; oder `enter_sofort`,
-  `enter_wartet_hoechstens_ms`): eindeutige Korrektur ersetzt das fertige Wort
-  im Feld (gepunktet, Tooltip „getippt: …“), unklare Wörter bleiben wellig;
-  Rücktaste direkt danach und Strg+Z holen das Getippte zurück; das Wort mit
-  dem Cursor bleibt, bis das Feld den Fokus verliert; Enter direkt nach dem
-  letzten Buchstaben wartet höchstens 400 ms (`gewartet_ms`). Bild des Feldes.
-  Seit Runde S-b3 `nach_zurueck_wellig`: nach Rücktaste und Strg+Z bleibt das
-  Wort wellig mit Menü in „Gesucht wird“, unter „Gemeint“ ist „wie getippt“
-  vorgewählt, und es wird auch beim Suchen nicht noch einmal ersetzt
-  (`nach_zurueck` je Weg: `wellig`, `art`, `gewaehlt`, `nicht_erneut_ersetzt`).
-- `suchwoerter_gemeint` (`tippen`, `wort`, `waehle` [Wort oder `wie_getippt`],
+- `suchwoerter_ersetzen` (`tippen`; plus `erwartet_feld`, `unklar`, `ersetzt`,
+  `zurueck` [`ruecktaste`, `strg_z`], `cursor_bleibt`; or
+  `cursor_im_wort_unveraendert`, `fokus_weg_ersetzt`; or `enter_sofort`,
+  `enter_wartet_hoechstens_ms`): an unambiguous correction replaces the finished word
+  in the field (dotted, tooltip “typed: …”), unclear words stay wavy;
+  Backspace right after it and Ctrl+Z bring back what was typed; the word with
+  the cursor stays until the field loses focus; Enter right after the
+  last letter waits at most 400 ms (`gewartet_ms`). Screenshot of the field.
+  `nach_zurueck_wellig`: after Backspace and Ctrl+Z the
+  word stays wavy with a menu in “Searching for”, under “Did you mean” “as typed” is
+  preselected, and the word is not replaced again when searching either
+  (`nach_zurueck` per way: `wellig`, `art`, `gewaehlt`, `nicht_erneut_ersetzt`).
+- `suchwoerter_gemeint` (`tippen`, `wort`, `waehle` [word or `wie_getippt`],
   `erwartet_feld`; optional `aehnliche_zu`, `haken_des_vorigen_fallen_weg`,
-  `markierung`, `kein_erneutes_ersetzen`): Wahl unter „Gemeint“ ändert Feld,
-  Zeile und ähnliche Begriffe bei offenem Menü; Haken des vorher gewählten
-  Wortes fallen weg; „wie getippt“ ohne Markierung und ohne erneutes Ersetzen.
+  `markierung`, `kein_erneutes_ersetzen`): a choice under “Did you mean” changes field,
+  line and similar terms while the menu is open; check marks of the previously chosen
+  word are dropped; “as typed” without a mark and without replacing again.
 - `suchwoerter_menue` (`tippen`, `wort`; `nur_erste_bedeutung`,
   `weitere_oeffnet_fenster`, `plus_zaehlt`, `erstes_oeffnen_hoechstens_ms`,
-  `median_hoechstens_ms`): nur die erste Bedeutung (höchstens 4 und 2),
-  „Weitere Begriffe und Bedeutungen …“ öffnet das Fenster, „+n“ zählt
-  „mitsuchen“ und angehakte Begriffe; Öffnen zuerst und im Median gemessen.
+  `median_hoechstens_ms`): only the first meaning (at most 4 and 2),
+  “More terms and meanings …” opens the window, “+n” counts
+  “also search for” and checked terms; opening measured for the first time and as a median.
 - `meinten_sie` (`suche`, `fall` `mit_treffern`, `ohne_treffer`,
-  `trefferfilter_vorrang`; `kein_hinweis`, `knopf`), seit Runde S-b3 nach
-  Entwurf 0452g: mit Treffern kein Hinweis (`kein_hinweis`; das Wort bleibt in
-  Feld und Zeile wellig); ohne Treffer im leeren Bereich „Meinten Sie“, der
-  erste Vorschlag als Knopf (`knopf`, Baustein `Button`) und „Oder einzeln
-  über die Wörter in der Zeile.“ (`EmptyState.set_followup`); Klick auf den
-  Knopf wählt und sucht neu; mit Trefferfiltern nur deren Meldung.
-  Runde S-c3 (nur `fall` `ohne_treffer`): `nach_wie_getippt` mit `waehle`
-  (Wort, Wahl) wählt vor der Suche im Menü am Wort „wie getippt“ mit einem
-  Klick, auch wenn die Wahl schon vorgewählt ist (`choice_confirmed`, S-d
-  Punkt 0; `gewaehlt`). Bei 0 Treffern bietet
-  „Meinten Sie“ das Wort trotzdem an (`knopf`); `zeile_wellig: false`: Feld
-  und Zeile ohne Wellenlinie. `nach_gemerkt`: das Wort ist dauerhaft „wie
-  getippt“ gemerkt; `meinten_sie: false` heißt kein „Meinten Sie“ und keine
-  Wellenlinie. Beide Varianten mit eigenem Begriffsspeicher im
-  Testlauf-Ordner (`begriffe-meinten-sie-<variante>.json`). Bericht dazu
+  `trefferfilter_vorrang`; `kein_hinweis`, `knopf`):
+  with results no hint (`kein_hinweis`; the word stays wavy in
+  field and line); without results “Did you mean” in the empty area, the
+  first suggestion as a button (`knopf`, component `Button`) and “Or choose the words
+  individually in the line.” (`EmptyState.set_followup`); a click on the
+  button chooses it and searches again; with result filters only their message.
+  Only for `fall` `ohne_treffer`: `nach_wie_getippt` with `waehle`
+  (word, choice) chooses “as typed” in the menu at the word with one
+  click before the search, even if the choice is already preselected (`choice_confirmed`;
+  `gewaehlt`). With 0 results
+  “Did you mean” still offers the word (`knopf`); `zeile_wellig: false`: field
+  and line without a wavy line. `nach_gemerkt`: the word is permanently remembered as “as
+  typed”; `meinten_sie: false` means no “Did you mean” and no
+  wavy line. Both variants use their own term store in the
+  test run folder (`begriffe-meinten-sie-<variante>.json`). The report adds
   `variante`, `wellig`, `zeile`, `zeile_wellig`, `suchanfrage`, `gewaehlt`.
-- `operator_rueckgaengig` (`text`, `wort`, `befehle` aus „Ausschließen
-  (NOT)“, „Alternative hinzufügen (OR)“, „Als Phrase“, „Wortanfang (*)“;
-  `strg_z_ein_schritt`, `strg_y`; Runde S-c3): je Befehl `text` ins Feld
-  (ohne Verlauf), Cursor in `wort`, Befehl aus dem Menü des Suchfelds; dann
-  Strg+Z (muss genau `text` ergeben) und Strg+Y (muss wieder den Text nach dem
-  Befehl ergeben). Bericht je Befehl `danach`, `auswahl` (bei OR der
-  Platzhalter „Begriff“), `strg_z`, `strg_y`.
-- `wiederholung_1600` (`fall` `zeitueberschreitung` oder `code_1600`,
-  `serials_steigen`, `query_id_gleich`, `erfolg_nach_versuch`; Abnahme S-d,
-  Punkt 1): `DocumentService.search` mit gestelltem Client und Sitzung, ohne
-  Wartezeit und ohne NAS; die erste Anfrage (bei `code_1600` die ersten
-  `erfolg_nach_versuch`) scheitert. Jede Wiederholung sendet `query_serial` + 1
-  bei gleicher `query_id`. Bericht `serials`, `query_ids`, `wartezeiten_s`.
-- `schreibweisen_varianten` (`wort` mit `enthaelt`, `enthaelt_nicht` oder
-  `suche` mit `woerter`; Abnahme S-d, Punkte 2 und 3): Varianten eines Wortes
-  bzw. die Wörter eines Suchtextes für die Variantensuche
-  (`search/name_spellings.py`), ohne Fenster und ohne NAS.
-- `schreibweisen` (`fall` aus `abschnitt`, `anfragen`, `nur_ein_wort`,
+- `operator_rueckgaengig` (`text`, `wort`, `befehle` from `Ausschließen (NOT)`,
+  `Alternative hinzufügen (OR)`, `Als Phrase`, `Wortanfang (*)`;
+  `strg_z_ein_schritt`, `strg_y`): per command, `text` into the field
+  (without history), cursor in `wort`, command from the menu of the search field; then
+  Ctrl+Z (must give exactly `text`) and Ctrl+Y (must give the text after the
+  command again). Report per command `danach`, `auswahl` (for OR the
+  placeholder `Begriff`), `strg_z`, `strg_y`.
+- `wiederholung_1600` (`fall` `zeitueberschreitung` or `code_1600`,
+  `serials_steigen`, `query_id_gleich`, `erfolg_nach_versuch`):
+  `DocumentService.search` with a mocked client and session, without
+  waiting time and without the NAS; the first request (for `code_1600` the first
+  `erfolg_nach_versuch`) fails. Every retry sends `query_serial` + 1
+  with the same `query_id`. Report `serials`, `query_ids`, `wartezeiten_s`.
+- `schreibweisen_varianten` (`wort` with `enthaelt`, `enthaelt_nicht` or
+  `suche` with `woerter`): variants of a word
+  or the words of a search text for the variant search
+  (`search/name_spellings.py`), without a window and without the NAS.
+- `schreibweisen` (`fall` from `abschnitt`, `anfragen`, `nur_ein_wort`,
   `doppelt`, `wird_gesucht`, `nur_schreibweise`, `leer_waehrend_variantensuche`,
   `leer_ohne_schreibweise`, `trefferfilter`,
   `andere_sortierung`, `keine`, `einstellung_aus`, `nur_inhalt`,
   `text_geaendert`, `kein_neues_suchen`, `zaehlung_zeitlimit`, `fehler`;
-  `tippen`, `normal`, `varianten` als `{Variante: Zahl}`; Abnahme S-d, Punkte
-  4 bis 10): erzeugtes Wörterbuch wie Plan 0480 und gestellter Dienst, der für
-  die normale Suche `normal` Treffer und je Bedingung auf
-  `SYNOMDSearchFileName` je Variante so viele Dateien liefert (keine NAS, die
-  Einstellung gilt nur im Speicher). Fall `anfragen` sucht über zwei gestellte
-  Konten (`je_konto`). Geprüft je nach Fall: `abschnitt_erst`,
-  `abschnitt_titel`, `abschnitt_zahl`, `zeile` (Teil von „Gesucht wird“),
+  `tippen`, `normal`, `varianten` as `{Variante: Zahl}`):
+  generated dictionary as in plan 0480 and a mocked service that delivers
+  `normal` results for the normal search and, per condition on
+  `SYNOMDSearchFileName`, the given number of files per variant (no NAS; the
+  setting applies only in memory). The case `anfragen` searches over two mocked
+  accounts (`je_konto`). Checked depending on the case: `abschnitt_erst`,
+  `abschnitt_titel`, `abschnitt_zahl`, `zeile` (part of “Searching for”),
   `zeile_ohne`, `trefferfilter` (`{Zeile: Zahl}`), `trefferfilter_abschnitt`,
-  `zaehlung` (Fußzeile), `anfragen_size`, `bedingung_feld`,
-  `suchwort_der_variantensuche` (Suche zum Wort mit den Varianten aus
+  `zaehlung` (footer), `anfragen_size`, `bedingung_feld`,
+  `suchwort_der_variantensuche` (search for the word with the variants from
   `varianten`), `eigene_query_id`, `start_nach_erster_seite`, `schon_normal`,
   `trefferfilter_waehrenddessen`, `fusszeile_waehrenddessen`,
-  `auswahl_bleibt` (gleiche Zeile gewählt, an derselben Stelle im Bild; passt
-  die Liste ganz ins Bild, so weit wie möglich: `bildlage_begrenzt`),
-  `hinweis` (Satz über der Liste), `meinten_sie`, `leerzustand`, `leer_text`, `haken` und
-  `haken_danach` mit `angezeigt` und `angezeigt_danach`, `abschnitte` (bei
-  `sortierung`), `zurueck_relevanz`, `anfragen_varianten`, `verworfen` (nach
-  `waehrenddessen_tippen`), `weitere_variantensuchen` (nach `danach`:
-  `blaettern`, `sortieren`, `trefferfilter`), `zaehlung_normal` und
-  „mindestens“ (nach `zaehlung_mit_feld_wirft`), `meldung` und Grund im
-  Protokoll (nach `variantensuche_wirft`). `bild`: Bild des Fensters.
-  Die beiden Fälle mit leerer Hauptsuche prüfen für `leer_text_vor_erster_seite`
-  den Text „Ergebnisse werden geladen …“. Sie messen `leer_titel_waehrenddessen`,
-  `leer_text_waehrenddessen` und `meinten_sie_waehrenddessen` während der
-  Variantensuche. Nach dem Ende zeigen `leerzustand` und `leer_text`, ob
-  die Trefferliste oder wieder die Leermeldung sichtbar ist.
+  `auswahl_bleibt` (same row selected, at the same position on screen; if
+  the whole list fits on screen, as far as possible: `bildlage_begrenzt`),
+  `hinweis` (sentence above the list), `meinten_sie`, `leerzustand`, `leer_text`, `haken` and
+  `haken_danach` with `angezeigt` and `angezeigt_danach`, `abschnitte` (with
+  `sortierung`), `zurueck_relevanz`, `anfragen_varianten`, `verworfen` (after
+  `waehrenddessen_tippen`), `weitere_variantensuchen` (after `danach`:
+  `blaettern`, `sortieren`, `trefferfilter`), `zaehlung_normal` and
+  “at least” (after `zaehlung_mit_feld_wirft`), `meldung` and the reason in the
+  log (after `variantensuche_wirft`). `bild`: screenshot of the window.
+  The two cases with an empty main search check for `leer_text_vor_erster_seite`
+  the text “Loading results …”. They measure `leer_titel_waehrenddessen`,
+  `leer_text_waehrenddessen` and `meinten_sie_waehrenddessen` during the
+  variant search. After the end, `leerzustand` and `leer_text` show whether
+  the result list or again the empty message is visible.
 - `echt_schreibweisen` (`tippen`, `datei`, `normal`, `hinweis`, `fehler_1600`,
   `hoechstens_ms_nach_erster_seite`, `bild`, `sortierung`, `zaehlung_mit_feld`,
-  `hauptsuche_unveraendert`, `platz_wartezeit_seite_hoechstens_ms`; Abnahme
-  S-d, echter Weg): Suche und Variantensuchen an der NAS (nur lesend). `datei`
-  muss über die Schreibweise gefunden sein; kein Fehler 1600; erster Abschnitt
-  höchstens `hoechstens_ms_nach_erster_seite` nach der ersten Seite. Mit
-  `hauptsuche_unveraendert` zuerst dieselbe Suche ohne Variantensuche (erste
-  Seite gleich); `zaehlung_mit_feld`: Zählung mit Feldangabe ohne
-  Zeitüberschreitung; Wartezeit je Seite des Nachladens auf einen Platz
-  höchstens `platz_wartezeit_seite_hoechstens_ms`. Bericht `anfragen` (Wort,
-  `query_id`, Dauer, gelieferte und übernommene Treffer), `abschnitt_nach_ms`,
-  `zaehlung`, `fusszeile`. Runde S-d1: Vor dem gemessenen Lauf wartet der
-  Schritt, bis alle Anfragen des Vergleichslaufs beendet sind (Aufträge mit
-  `task_start` ohne `task_finish`, belegte Plätze), höchstens 60 s; Bericht
-  `vergleich_beendet_nach_ms`, `vergleich_offen` und, wenn noch Anfragen
-  liefen, `vergleich_grund`. Wartet eine Seite des Nachladens länger als
-  100 ms auf einen Platz, nennt `platz_halter` je Seite die Anfragen, die in
-  dieser Zeit Plätze hielten (`nummer`, `art`, `vergleichslauf`). Dafür hüllt
-  der Schritt `HttpsTransport.request_slot` nur für seine Dauer ein; die App
-  bleibt unverändert.
-- `schreibweisen_inhalt_varianten` (`wort` mit `grundformen`, `enthaelt`,
-  `enthaelt_nicht`, `ohne_woerterbuch` oder `suche` mit `woerter`; Abnahme S-e,
-  Punkte 1 und 2, Plan 0520): Grundformen und Varianten eines Wortes
-  (`search/content_spellings.py`) mit dem erzeugten deutschen Wörterbuch
-  (`testlauf_vocabulary.fixture` mit den Wörtern aus `SE_WORDS`) oder ohne
-  Wörterbuch; ohne Fenster und ohne NAS. Varianten mit Leerzeichen stehen als
-  Phrase in Anführungszeichen. Bericht `grundformen`, `varianten` (Zahl),
+  `hauptsuche_unveraendert`, `platz_wartezeit_seite_hoechstens_ms`;
+  real path): search and variant searches on the NAS (read-only). `datei`
+  must be found through the spelling; no error 1600; first section
+  at most `hoechstens_ms_nach_erster_seite` after the first page. With
+  `hauptsuche_unveraendert`, first the same search without the variant search (first
+  page identical); `zaehlung_mit_feld`: count with the field given without a
+  timeout; waiting time for a slot per page of loading more
+  at most `platz_wartezeit_seite_hoechstens_ms`. Report `anfragen` (word,
+  `query_id`, duration, results delivered and accepted), `abschnitt_nach_ms`,
+  `zaehlung`, `fusszeile`. Before the measured run the
+  step waits until all requests of the comparison run have ended (jobs with
+  `task_start` without `task_finish`, occupied slots), at most 60 s; report
+  `vergleich_beendet_nach_ms`, `vergleich_offen` and, if requests were still
+  running, `vergleich_grund`. If a page of loading more waits longer than
+  100 ms for a slot, `platz_halter` names per page the requests that held
+  slots during that time (`nummer`, `art`, `vergleichslauf`). For this the
+  step wraps `HttpsTransport.request_slot` only for its own duration; the app
+  stays unchanged.
+- `schreibweisen_inhalt_varianten` (`wort` with `grundformen`, `enthaelt`,
+  `enthaelt_nicht`, `ohne_woerterbuch` or `suche` with `woerter`;
+  plan 0520): base forms and variants of a word
+  (`search/content_spellings.py`) with the generated German dictionary
+  (`testlauf_vocabulary.fixture` with the words from `SE_WORDS`) or without a
+  dictionary; without a window and without the NAS. Variants with spaces are given as a
+  phrase in quotation marks. Report `grundformen`, `varianten` (count),
   `beispiele`.
-- `schreibweisen_inhalt_annahme` (`wort`, `fundstelle`, `angenommen`, `art`;
-  Punkt 4): Annahme eines Treffers über einen Ausschnitt; im Plan stehen die
-  Marken der NAS als «…». Bericht `art`, `gefunden_als`.
-- `schreibweisen_inhalt` (`fall` aus `abschnitt`, `anfragen`, `zwei_woerter`,
+- `schreibweisen_inhalt_annahme` (`wort`, `fundstelle`, `angenommen`, `art`):
+  accepting a result based on an excerpt; in the plan the
+  markers of the NAS are written as «…». Report `art`, `gefunden_als`.
+- `schreibweisen_inhalt` (`fall` from `abschnitt`, `anfragen`, `zwei_woerter`,
   `zwei_woerter_ohne_fund`, `zwei_woerter_b_voll`, `lang`, `doppelt`,
   `seite_voll`, `wird_gesucht`, `nur_schreibweise`, `leer_waehrend_suche`,
   `trefferfilter`, `vorschau`, `andere_sortierung`, `keine`, `einstellung_aus`,
   `nur_name`, `nur_inhalt`, `text_geaendert`, `kein_neues_suchen`,
   `neue_suche_verwirft`, `zaehlung_ohne_feld`, `suchlast_ereignis`,
   `fundstelle_doc_id`, `fundstelle_nachholen`, `orig_keyword`, `fehler`,
-  `last`; Punkte 0 bis 13 und 15): wie `schreibweisen` (Plan 0490) mit
-  erzeugtem Wörterbuch und gestelltem Dienst, dazu Anfragen A und B im Modus
-  „nur Inhalt“ (keine NAS, Einstellungen nur im Speicher). `inhalt`
-  (`{Art: Zahl}`) gibt je Art so viele Dateien mit passendem Ausschnitt für das
-  Zielwort (`zwirbelquast` bzw. `kraftfahrzeughaftpflichtversicherung`);
-  `dateiname` wie `varianten` in Plan 0490; `schon_normal` und
-  `schon_dateiname`: so viele davon sind schon Treffer der normalen Suche bzw.
-  von S-d; `inhalt_treffer` mit `inhalt_angenommen`: so viele Treffer, davon so
-  viele mit passendem Ausschnitt; `in_zweiter_anfrage` und `b_treffer`: was
-  Anfrage B liefert; `inhalt_ohne_ausschnitt` mit `fundstelle_liefert`:
-  Treffer ohne Ausschnitt und was der Abruf der Fundstelle liefert („Fehler
-  605“ = Fehler); `inhalt_dauer_ms`, `inhaltsuche_wirft`. Geprüft je nach
-  Fall: `abschnitt_titel`, `abschnitt_zahl`, `abschnitt_zahl_text` (z. B.
-  „mindestens 97“), `zeile`, `abschnitt_titel_trefferfilter`, `unterzeilen`,
+  `last`): like `schreibweisen` (plan 0490) with a
+  generated dictionary and a mocked service, plus requests A and B in the mode
+  “content only” (no NAS, settings only in memory). `inhalt`
+  (`{Art: Zahl}`) gives, per kind, that many files with a matching excerpt for the
+  target word (`zwirbelquast` or `kraftfahrzeughaftpflichtversicherung`);
+  `dateiname` like `varianten` in plan 0490; `schon_normal` and
+  `schon_dateiname`: that many of them are already results of the normal search or
+  of the filename spellings; `inhalt_treffer` with `inhalt_angenommen`: that many results, of which that
+  many have a matching excerpt; `in_zweiter_anfrage` and `b_treffer`: what
+  request B delivers; `inhalt_ohne_ausschnitt` with `fundstelle_liefert`:
+  results without an excerpt and what fetching the match delivers (`Fehler 605` =
+  error); `inhalt_dauer_ms`, `inhaltsuche_wirft`. Checked depending on
+  the case: `abschnitt_titel`, `abschnitt_zahl`, `abschnitt_zahl_text` (e.g.
+  “at least 97”), `zeile`, `abschnitt_titel_trefferfilter`, `unterzeilen`,
   `trefferfilter`, `zaehlung`, `fusszeile_mindestens`, `anfragen_size`,
   `modus`, `eigene_query_id`, `start_nach_erster_seite`,
   `nach_schreibweisen_dateiname`, `je_konto`, `anfragen_je_wort`,
@@ -1810,155 +1810,154 @@ Every step is red for a `ui_stall` over 100 ms (`ui_stall_ms`).
   `zweite_anfrage_enthaelt`, `trefferfilter_waehrenddessen`, `auswahl_bleibt`,
   `hinweis`, `meinten_sie`, `leerzustand`, `leer_text_waehrenddessen`,
   `meinten_sie_waehrenddessen`, `haken`/`angezeigt`, `haken_danach`/
-  `angezeigt_danach`, `fundstelle_markiert` und `satz` (Vorschau des
-  `waehlen`-ten Treffers), `abschnitte` (bei `sortierung`),
+  `angezeigt_danach`, `fundstelle_markiert` and `satz` (preview of the
+  result numbered `waehlen`), `abschnitte` (with `sortierung`),
   `zurueck_relevanz`, `anfragen_inhalt`, `verworfen`,
-  `weitere_anfragen_inhalt` (nach `danach`), `gesendet_nach_neuer_suche`
-  (Anfragen von S-d und S-e der alten Suche, nachdem nach `nach_ms` die
-  `neue_suche` begann), `indicate_mit_feld`, `meldung` und Grund im Protokoll,
-  `annahme_im_arbeiter` (`last`). Jeder Fall prüft `ui_stall` gegen
-  `kein_haenger_ueber_ms` aus seinem Planschritt (Standard 100 ms). Fall
-  `suchlast_ereignis`: genau ein Ereignis `suchlast` mit den `arten`, ohne
-  Suchwörter und Pfade. Bericht `suchlast_wartezeit_je_art_ms` und
-  `zaehlung_start_nach_erster_seite_ms`. Fall `fundstelle_doc_id`: `doc_id` mit gestelltem
-  Transport als Zahl gesendet. Fall `orig_keyword`: je Art der Anfrage, ob
-  `orig_keyword` gesendet wird (`service.sends_history` mit den Werten des
-  Aufrufs; weitere Seiten durch Blättern; nicht ausgelöste Arten mit den Werten
-  ihres Aufrufs, Bericht `beobachtet`). `bild`: Bild des Fensters.
+  `weitere_anfragen_inhalt` (after `danach`), `gesendet_nach_neuer_suche`
+  (filename and content spelling requests of the old search, after the
+  `neue_suche` started after `nach_ms`), `indicate_mit_feld`, `meldung` and the reason in the log,
+  `annahme_im_arbeiter` (`last`). Every case checks `ui_stall` against
+  `kein_haenger_ueber_ms` from its plan step (default 100 ms). Case
+  `suchlast_ereignis`: exactly one event `suchlast` with the `arten`, without
+  search words and paths. Report `suchlast_wartezeit_je_art_ms` and
+  `zaehlung_start_nach_erster_seite_ms`. Case `fundstelle_doc_id`: `doc_id` sent as a
+  number, with a mocked transport. Case `orig_keyword`: per kind of request, whether
+  `orig_keyword` is sent (`service.sends_history` with the values of the
+  call; further pages by paging; kinds that were not triggered with the values
+  of their call, report `beobachtet`). `bild`: screenshot of the window.
 - `echt_schreibweisen_inhalt` (`tippen`, `dateien`, `normal`, `hinweis`,
   `fehler_1600`, `hoechstens_ms_nach_erster_seite`, `bild`, `sortierung`,
   `hauptsuche_unveraendert`, `platz_wartezeit_seite_hoechstens_ms`,
-  `kein_haenger_ueber_ms`, `bericht_dauer`; Abnahme S-e, echter Weg): Suche,
-  S-d und S-e an der NAS (nur lesend). `dateien` müssen über S-e gefunden
-  sein; kein Fehler 1600; Abschnitt höchstens `hoechstens_ms_nach_erster_seite`
-  nach der ersten Seite; kein `ui_stall` über `kein_haenger_ueber_ms`. Mit
-  `hauptsuche_unveraendert` zuerst dieselbe Suche ohne Schreibweisen (erste
-  Seite gleich). Die erste und jede nachgeladene Seite wartet höchstens
-  `platz_wartezeit_seite_hoechstens_ms` auf einen Platz. Bericht `anfragen` je Wort
-  (Art A, B oder Fundstelle, Zeichen, Konto, gelieferte Treffer, Wartezeit,
-  Dauer), `abschnitt_nach_ms`, `woerterbuch`, `suchlast`,
+  `kein_haenger_ueber_ms`, `bericht_dauer`; real path): search,
+  filename spellings and content spellings on the NAS (read-only). `dateien` must be found through the
+  content spellings; no error 1600; section at most `hoechstens_ms_nach_erster_seite`
+  after the first page; no `ui_stall` over `kein_haenger_ueber_ms`. With
+  `hauptsuche_unveraendert`, first the same search without spellings (first
+  page identical). The first page and every further page loaded wait at most
+  `platz_wartezeit_seite_hoechstens_ms` for a slot. Report `anfragen` per word
+  (kind A, B or match, characters, account, results delivered, waiting time,
+  duration), `abschnitt_nach_ms`, `woerterbuch`, `suchlast`,
   `suchlast_wartezeit_je_art_ms`, `zaehlung_start_nach_erster_seite_ms`.
-- `begriffe_fenster` (`wort`, `andere_bearbeitet`, `bleibt_gewaehlt`; Runde
-  S-b3): „Weitere Begriffe und Bedeutungen …“ im Menü des Wortes öffnet das
-  Fenster „Ähnliche Begriffe verwalten“ mit dem Wort rechts und links gewählt
-  (ohne Rücksicht auf Groß- und Kleinschreibung; steht es nicht unter
-  „Bearbeitet“, Filter „Alle“); nach `dictionary_changed` und einer Änderung
-  im Begriffsspeicher bleibt es gewählt (`geoeffnet`,
-  `nach_dictionary_changed`, `nach_speicher`). `andere_bearbeitet` gelten
-  nur im Speicher als bearbeitet; der Schritt schreibt nichts in die
-  gemerkten Begriffe. Bild des Fensters.
-- `rechtschreibung_einrichtung` (`tippen`): ohne fertige Wortlisten vorläufige
-  Vorschläge von Hunspell, nichts von selbst ersetzt, Hinweis im Menü.
-- `suchfilter_chips` (`filter`, `breite`): zwei Suchfilter als Chips bei der
-  Fensterbreite; Wörter der Zeile vollständig, gedämpfter Teil sichtbar oder im
-  Tooltip von „Gesucht wird:“. Bild des Fensters.
-- `suchknopf_nachladen`: gestellter Dienst liefert seitenweise und hält ab der
-  zweiten Seite an: „Abbrechen“ oben, keine Zeile unter der Suchleiste,
-  Fußzeile „Weitere Treffer werden geladen …“; geänderter Text „Suche
-  aktualisieren“; „Abbrechen“ während des Nachladens: „Laden angehalten“ und
-  „Fortsetzen“; fertig ohne Fortschritt und Knopf; vor der ersten Seite
-  „Suche abgebrochen“. Seit Runde S-b1 außerdem `schnell`: 20 Seiten ohne
-  Pause (`seiten`, `treffer`, `dauer_ms`, `groesste_luecke_ms` aus einem
-  Herzschlag alle 2 ms, `neuzeichnungen` der Liste); Regel: Lücke höchstens
-  100 ms, höchstens eine Neuzeichnung je 100 ms (plus 2). Und `zeichnen_ms`:
-  Median von sieben vollständigen Neuzeichnungen der Liste bei 200 und 2.000
-  Zeilen (`zeilen_200`, `zeilen_2000`; seit Runde S-b2 200 statt 20, weil
-  bei 20 der sichtbare Bereich nicht voll ist); Regel: 2.000 höchstens 200
-  plus 10 ms. Die Messung selbst zählt nicht als Hänger (`testlauf_work`).
-  Seit Runde S-b3 `zaehltext_waehrend`: der gestellte Dienst hält die Zählung
-  an; solange sie läuft, zeigt die Zusammenfassung „Universal Search: wird
-  gezählt …“ (nicht „Dateizahl unbekannt“), danach die Zahl (`zaehlung`).
-- `gemerkte_suche_text` (`tippen`): „Zuletzt gesucht“ und gespeicherte Suche
-  enthalten den Text des Feldes (das Gemeinte) samt Zusätzen.
+- `begriffe_fenster` (`wort`, `andere_bearbeitet`, `bleibt_gewaehlt`):
+  “More terms and meanings …” in the menu of the word opens the
+  window “Manage similar terms” with the word selected on the right and on the left
+  (ignoring upper and lower case; if it is not under
+  “Edited”, filter “All”); after `dictionary_changed` and a change
+  in the term store it stays selected (`geoeffnet`,
+  `nach_dictionary_changed`, `nach_speicher`). `andere_bearbeitet` count as
+  edited only in memory; the step writes nothing to the
+  remembered terms. Screenshot of the window.
+- `rechtschreibung_einrichtung` (`tippen`): without finished word lists, preliminary
+  suggestions from Hunspell, nothing replaced automatically, hint in the menu.
+- `suchfilter_chips` (`filter`, `breite`): two search filters as chips at the
+  window width; words of the line complete, muted part visible or in the
+  tooltip of “Searching for:”. Screenshot of the window.
+- `suchknopf_nachladen`: the mocked service delivers page by page and holds from the
+  second page on: “Cancel” at the top, no line below the search bar,
+  footer “Loading more results …”; changed text “Update
+  search”; “Cancel” while loading more: “Loading stopped” and
+  a button to continue; when finished, no progress and no button; before the first page
+  “Search canceled”. Also `schnell`: 20 pages without
+  a pause (`seiten`, `treffer`, `dauer_ms`, `groesste_luecke_ms` from a
+  heartbeat every 2 ms, `neuzeichnungen` of the list); rule: gap at most
+  100 ms, at most one repaint per 100 ms (plus 2). And `zeichnen_ms`:
+  median of seven complete repaints of the list with 200 and 2,000
+  rows (`zeilen_200`, `zeilen_2000`; 200 instead of 20, because
+  with 20 the visible area is not full); rule: 2,000 at most the value for 200
+  plus 10 ms. The measurement itself does not count as a stall (`testlauf_work`).
+  `zaehltext_waehrend`: the mocked service holds the count;
+  while it is running, the summary shows “Universal Search:
+  counting …” (not “file count unknown”), then the number (`zaehlung`).
+- `gemerkte_suche_text` (`tippen`): “Recently searched” and a saved search
+  contain the text of the field (what was meant) including additions.
 
-Seit Teil S-c hat `meinten_sie` außerdem `knopf_hervorgehoben` (Knopf mit
-`primary=True`, 0452g G) und `bild_vor_klick`: das Bild ohne Treffer entsteht
-vor dem Klick (`meinten-sie-ohne_treffer-vor-klick`).
+`meinten_sie` also has `knopf_hervorgehoben` (button with
+`primary=True`) and `bild_vor_klick`: the screenshot without results is taken
+before the click (`meinten-sie-ohne_treffer-vor-klick`).
 
-Teil S-c „Wie getippt nehmen“ (Modul `testlauf_wie_getippt.py`, Plan 0481;
-Entwurf `suchwoerter-0452e` H, Legende 1 und 7; mit Treffern kein Band,
-Entscheidung 02.12.). Geprüft wird nur ein Wort, das in dieser
-Suche von selbst ersetzt wurde (Regel C) und beim Suchstart noch ersetzt im
-Feld steht: nach der ersten Seite je Wort zwei Suchen mit `size=1` und
-eigener `query_id` (Getipptes, Korrektur), höchstens drei Wörter. Angebot nur,
-wenn das Getippte liefert und die Korrektur nicht. `wie_getippt_angebot` und
-`wie_getippt_schutz` laufen wie Plan 0480 mit erzeugtem Wörterbuch; der
-gestellte Dienst liefert für eine Suche, wenn eines ihrer Wörter in `liefert`
-steht, und hält Proben (`size=1`) mit `query_id` und Zeit fest. Eigene Wörter
-und gemerkte Begriffe schreibt der Schritt nur in eine Datei im
-Testlauf-Ordner (`begriffe-<Fall>.json`), nie in den Begriffsspeicher des Anwenders. Jeder
-Schritt ist rot bei einem `ui_stall` über 100 ms.
+“Use as typed” (module `testlauf_wie_getippt.py`, plan 0481;
+with results no banner). Only a word that was replaced automatically in this
+search and is still replaced in the field when the search starts is
+checked: after the first page, two searches per word with `size=1` and
+their own `query_id` (typed word, correction), at most three words. An offer appears only
+if the typed word finds something and the correction does not. `wie_getippt_angebot` and
+`wie_getippt_schutz` run like plan 0480 with a generated dictionary; the
+mocked service delivers for a search if one of its words is in `liefert`,
+and records probes (`size=1`) with `query_id` and time. The step writes own words
+and remembered terms only to a file in the
+test run folder (`begriffe-<Fall>.json`), never to the user's term store. Every
+step is red for a `ui_stall` over 100 ms.
 
-- `wie_getippt_angebot` (`fall`, `tippen`, `liefert`, `liefert_nicht`; je Fall
-  die Werte des Plans). Bericht: `proben`, `proben_size`, `query_ids`,
-  `eigene_query_id`, `dauer_ms`, `ergebnis` (Protokoll der Proben:
+- `wie_getippt_angebot` (`fall`, `tippen`, `liefert`, `liefert_nicht`; per case
+  the values of the plan). Report: `proben`, `proben_size`, `query_ids`,
+  `eigene_query_id`, `dauer_ms`, `ergebnis` (log of the probes:
   `angebot`, `kein_angebot`, `probe_fehler`, `text_geaendert`, `neue_suche`,
-  `abgebrochen`), `angebote`, `zeile`, `protokoll`. Fälle:
-  - `angebot`: Zeile „Gesucht wird“ zeigt das ersetzte Wort als `typo` mit
-    „+1“ und dem Satz als Tooltip; Feld unverändert gepunktet; kein Band und
-    kein Hinweis über der Liste (`band`, `hinweis`); das Wort zählt nicht für
-    „Meinten Sie“ (`meinten_sie`); im Menü am Wort zuerst der Satz, unter
-    „Gemeint“ „findet nichts“ und „findet Dateien“, direkt darunter „Wie
-    getippt nehmen“ (`menue`, `menue_unterueberschriften`);
-    `start_nach_erster_seite_ms` (Proben nach der ersten Seite). Bilder
+  `abgebrochen`), `angebote`, `zeile`, `protokoll`. Cases:
+  - `angebot`: the line “Searching for” shows the replaced word as `typo` with
+    “+1” and the sentence as a tooltip; field still dotted; no banner and
+    no hint above the list (`band`, `hinweis`); the word does not count for
+    “Did you mean” in the empty area (`meinten_sie`); in the menu at the word first the sentence, under
+    “Did you mean” “finds nothing” and “finds files”, directly below “Use
+    as typed” (`menue`, `menue_unterueberschriften`);
+    `start_nach_erster_seite_ms` (probes after the first page). Screenshots
     `wie-getippt-zeile`, `wie-getippt-menue`.
-  - `klick` (`weg` `menue`): Feld wird das Getippte ohne Markierung, das Wort
-    steht in den eigenen Wörtern, neue Suche ohne Angebot; erneut getippt wird
-    es nicht ersetzt und nicht wellig (`erneut_feld`, `erneut_wellig`).
-  - `beide_liefern`, `getippt_leer`: zwei Proben, kein Angebot.
-  - `ohne_treffer` (`mitsuchen_aus`, `weg` `leerer_bereich`): „auch ‚…‘
-    mitsuchen“ im Menü abwählen; die neue Suche liefert nichts; im leeren
-    Bereich der Satz und der hervorgehobene Knopf „Wie getippt nehmen“
-    (`satz`, `knopf`, `knopf_hervorgehoben`), Zeile weiter `typo`; Klick wie
-    im Menü. Bild `wie-getippt-ohne-treffer`.
-  - `selbst_gewaehlt` (`waehle` [Wort, Wahl]): unter „Gemeint“ selbst gewählt,
-    keine Proben.
-  - `probe_fehler` (`probe_wirft`): eine Probe scheitert; kein Angebot, keine
-    Meldung, Grund `probe_fehler` im Protokoll.
-  - `text_geaendert` (`probe_dauer_ms`, `waehrenddessen_tippen`): Text ändert
-    sich während der Proben; Ergebnis verworfen.
-  - `trefferfilter_vorrang`: der gestellte Dienst liefert für die normale
-    Suche immer drei Treffer; ein Trefferfilter leert die Liste; nur dessen
-    Meldung, kein Folgeangebot.
-  - `kein_neues_proben` (`danach` aus `blaettern`, `sortieren`,
-    `trefferfilter`): danach keine weiteren Proben (`weitere_proben`).
-    Mit `ohne_proben: true` (Runde S-c2, nur in diesem Fall) derselbe
-    Ablauf mit demselben gestellten Dienst und denselben Seiten, aber Proben
-    aus (`typed_probes_enabled` in `search_typed.py`, danach der alte Wert):
-    kein Angebot erwartet und keins geprüft (mit `angebot: false` rot, falls
-    doch eins kommt), `proben` 0; `ui_stall` über 100 ms rot wie sonst.
-    Bericht wie ohne den Schalter (`ui_stall_ms`, `seiten`, `proben`), dazu
-    `ohne_proben`. Zweck: Vergleich, ob ein Hänger beim Nachladen von den
-    Proben kommt.
+  - `klick` (`weg` `menue`): the field becomes the typed word without a mark, the word
+    is in the own words, new search without an offer; typed again it is
+    not replaced and not wavy (`erneut_feld`, `erneut_wellig`).
+  - `beide_liefern`, `getippt_leer`: two probes, no offer.
+  - `ohne_treffer` (`mitsuchen_aus`, `weg` `leerer_bereich`): deselect “also search
+    for ‘…’” in the menu; the new search delivers nothing; in the empty
+    area the sentence and the highlighted button “Use as typed”
+    (`satz`, `knopf`, `knopf_hervorgehoben`), line still `typo`; click as
+    in the menu. Screenshot `wie-getippt-ohne-treffer`.
+  - `selbst_gewaehlt` (`waehle` [word, choice]): chosen by the user under “Did you mean”,
+    no probes.
+  - `probe_fehler` (`probe_wirft`): a probe fails; no offer, no
+    message, reason `probe_fehler` in the log.
+  - `text_geaendert` (`probe_dauer_ms`, `waehrenddessen_tippen`): the text changes
+    during the probes; result discarded.
+  - `trefferfilter_vorrang`: the mocked service always delivers three results for the normal
+    search; a result filter empties the list; only its
+    message, no follow-up offer.
+  - `kein_neues_proben` (`danach` from `blaettern`, `sortieren`,
+    `trefferfilter`): no further probes afterwards (`weitere_proben`).
+    With `ohne_proben: true` (only in this case) the same
+    sequence with the same mocked service and the same pages, but probes
+    off (`typed_probes_enabled` in `search_typed.py`, then the old value):
+    no offer expected and none checked (with `angebot: false` red if
+    one appears after all), `proben` 0; `ui_stall` over 100 ms red as usual.
+    Report as without the switch (`ui_stall_ms`, `seiten`, `proben`), plus
+    `ohne_proben`. Purpose: a comparison of whether a stall while loading more comes from the
+    probes.
 - `wie_getippt_schutz` (`weg` `auswahl_merken`, `nicht_als_fehler`,
   `angebot`, `nur_wie_getippt`; `tippen`, `neustart`, `ersetzt`, `wellig`):
-  Weg im Menü gehen, dann Neustart (Begriffsspeicher neu von der Platte,
-  Zustände der Suche leer) und noch einmal tippen. Bericht `feld`, `zeile`,
-  `wellig`, `suchanfrage`, `eigene_woerter`. Geschützt heißt: nicht ersetzt,
-  nicht wellig, Feld, Zeile und Suchanfrage nur das Getippte; „wie getippt“
-  ohne „merken“ gilt nur für diese Suche (danach wieder ersetzt). Bild der
-  Suchleiste.
+  follow the way in the menu, then restart (term store read again from disk,
+  search states empty) and type once more. Report `feld`, `zeile`,
+  `wellig`, `suchanfrage`, `eigene_woerter`. Protected means: not replaced,
+  not wavy, field, line and search request only what was typed; “as typed”
+  without remembering it applies only to this search (replaced again afterwards). Screenshot of the
+  search bar.
 - `echt_wie_getippt` (`wort`, `korrektur_gestellt`, `angebot`, `fehler_1600`,
-  `hauptsuche_unveraendert`, `angebot_hoechstens_ms`): echte Konten, nur
-  lesend. Der Schritt stellt die Ersetzung (Feld zeigt `korrektur_gestellt`,
-  getippt war `wort`, „mitsuchen“ an) und sucht; die Proben gehen an die NAS.
-  Mit `hauptsuche_unveraendert` zuerst dieselbe Suche ohne Proben; die erste
-  Seite muss gleich sein (`hauptsuche_gleich`). Bericht: `query_id` der
-  normalen Suche, je Probe `art`, `query_id`, `dauer_ms`, `liefert`,
-  `fehler`; `angebot_nach_ms` (erste Seite bis Ergebnis der Proben),
-  `fehler_1600` (Wiederholungen und Fehler mit Code 1600 im Lauf mit
-  Proben, aus dessen normaler Suche und aus den Proben; gewertet mit
-  `fehler_1600: false`), `fehler_1600_vergleich` (dasselbe für den
-  Vergleichslauf ohne Proben, auch was dessen Aufträge nach seinem Ende
-  noch melden; nicht gewertet, Runde S-c1), `platz_wartezeit_ms` (Ereignis
-  `nas_slot_wait` im Lauf mit Proben: Wartezeit auf einen der vier Plätze je
-  NAS), `platz_wartezeit_seiten_ms` (je Seite des Nachladens, Auftrag
-  `fetch`, deren Wartezeit in die Zeit der Proben fällt: `request`,
-  `wartezeit_ms`, Summe bei mehreren Wartezeiten),
-  `platz_wartezeit_seite_hoechstens_ms` (größter Wert davon; rot über
-  `platz_wartezeit_grenze_ms` = 500, Abnahme S-c Punkt 10), `anfragen`.
+  `hauptsuche_unveraendert`, `angebot_hoechstens_ms`): real accounts,
+  read-only. The step sets up the replacement (the field shows `korrektur_gestellt`,
+  `wort` was typed, “also search for” on) and searches; the probes go to the NAS.
+  With `hauptsuche_unveraendert`, first the same search without probes; the first
+  page must be identical (`hauptsuche_gleich`). Report: `query_id` of the
+  normal search, per probe `art`, `query_id`, `dauer_ms`, `liefert`,
+  `fehler`; `angebot_nach_ms` (first page to the result of the probes),
+  `fehler_1600` (retries and errors with code 1600 in the run with
+  probes, from its normal search and from the probes; judged with
+  `fehler_1600: false`), `fehler_1600_vergleich` (the same for the
+  comparison run without probes, including what its jobs still report after its
+  end; not judged), `platz_wartezeit_ms` (event
+  `nas_slot_wait` in the run with probes: waiting time for one of the four slots per
+  NAS), `platz_wartezeit_seiten_ms` (per page of loading more, job
+  `fetch`, whose waiting time falls into the time of the probes: `request`,
+  `wartezeit_ms`, sum if there are several waiting times),
+  `platz_wartezeit_seite_hoechstens_ms` (largest value of these; red above
+  `platz_wartezeit_grenze_ms` = 500), `anfragen`.
 
-Runde nach 0460g (Auftrag 42, Nachtrag; Modul `testlauf_runde_0460g.py`):
+Module `testlauf_runde_0460g.py`:
 
 - `wortzeile_leer` (Punkt 1, Baukasten a4928670): leert das Suchfeld und
   misst „Gesucht wird:“ und „noch nichts eingegeben“ im Hauptfenster:
