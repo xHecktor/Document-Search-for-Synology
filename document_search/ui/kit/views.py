@@ -303,7 +303,7 @@ class _ListMixin:
 
     def _kit_setup(self, row_height, multi, dividers):
         if row_height not in (tokens.HEIGHT_CONTROL, tokens.HEIGHT_ROW):
-            raise ValueError('Listenzeilen sind 28 oder 32 px hoch')
+            raise ValueError('List rows are 28 or 32 px high')
         self.kit_row_height = row_height
         self.kit_dividers = dividers
         self.setUniformItemSizes(True)
@@ -429,7 +429,7 @@ class StepList(ListWidget):
 
     def set_state(self, index, state):
         if state not in ('offen', 'fertig', 'warnung'):
-            raise ValueError(f'Unbekannter Schrittzustand: {state}')
+            raise ValueError(f'Unknown step state: {state}')
         self.item(index).setData(STEP_STATE_ROLE, state)
 
     def state(self, index):
@@ -500,7 +500,7 @@ class TextView(QTextBrowser):
         styled(self, 'text-view')
         if max_lines is not None:
             if max_lines < 1:
-                raise ValueError('max_lines muss mindestens 1 sein')
+                raise ValueError('max_lines must be at least 1')
             self.setSizePolicy(self.sizePolicy().horizontalPolicy(), QSizePolicy.Policy.Fixed)
             self.document().contentsChanged.connect(self._fit_lines)
         if text:
@@ -657,7 +657,7 @@ class RadioGroup(QWidget):
 
     def add_option(self, text, value):
         if value in self.buttons:
-            raise ValueError(f'Doppelter Wert: {value!r}')
+            raise ValueError(f'Duplicate value: {value!r}')
         button = RadioButton(text, self)
         self.group.addButton(button, len(self._values))
         self.buttons[value] = button
@@ -684,7 +684,7 @@ class RadioGroup(QWidget):
 
     def set_value(self, value):
         if value not in self.buttons:
-            raise ValueError(f'Unbekannter Wert: {value!r}')
+            raise ValueError(f'Unknown value: {value!r}')
         self.buttons[value].setChecked(True)
 
     def button(self, value):

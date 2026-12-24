@@ -706,11 +706,11 @@ def configure(view, *, fill, align=None, key=None, settings=None, selection='row
     ``caps``, ``widths``, ``fill_min``: siehe Moduldokumentation.
     """
     if fill is None:
-        raise TypeError('Jede Tabelle nennt ihre Füllspalte ausdrücklich (fill=)')
+        raise TypeError('Every table names its fill column explicitly (fill=)')
     view._kit_align = dict(align or {})
     for value in view._kit_align.values():
         if value not in ALIGN:
-            raise ValueError(f'Unbekannte Ausrichtung: {value}')
+            raise ValueError(f'Unknown alignment: {value}')
     if not isinstance(view.horizontalHeader(), KitHeader):
         view.setHorizontalHeader(KitHeader(view))
     view.setShowGrid(False)
@@ -822,7 +822,7 @@ class ActionDelegate(KitDelegate):
         else:
             text, kind = value, 'danger' if self.danger else 'action'
         if kind not in ('action', 'danger', 'plain'):
-            raise ValueError(f'Unbekannte Art: {kind}')
+            raise ValueError(f'Unknown kind: {kind}')
         return str(text or ''), kind
 
     def text(self, index):

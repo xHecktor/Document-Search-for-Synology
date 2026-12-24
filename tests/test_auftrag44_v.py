@@ -829,6 +829,34 @@ class TestlaufActionTests(unittest.TestCase):
         self.assertEqual(excluded['gesucht'], 'Strom NOT(Entwurf)')
         self.assertEqual(self.window.search_input.text(), '')
 
+    def test_plan_0600_en_matches_the_english_interface(self):
+        """Every staged step of the English plan; the steps with ``echt_`` need the NAS."""
+        from pathlib import Path
+        from types import SimpleNamespace
+        from document_search import testlauf_44_o1, testlauf_44_o3
+        from document_search.testlauf import load_plan
+
+        folder = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene'
+        german = load_plan(folder / '0600-operatoren-funktion.json')['schritte']
+        plan = load_plan(folder / '0600-operatoren-funktion-en.json')
+        self.assertEqual(plan['sprache'], 'en')
+        self.assertEqual([step['aktion'] for step in plan['schritte'][:len(german)]],
+                         [step['aktion'] for step in german])
+        checked = 0
+        for number, step in enumerate(plan['schritte'], 1):
+            if step['aktion'].startswith('echt_') or step['aktion'] == testlauf_44_o3.MENU:
+                continue
+            with self.subTest(schritt=number, aktion=step['aktion']):
+                module = {'operatoren_funktion': testlauf_44_o1,
+                          testlauf_44_o3.SYNTHETIC: testlauf_44_o3}.get(step['aktion'])
+                if module is None:
+                    self.run_step(**step)
+                else:
+                    module.action(SimpleNamespace(window=self.window, extra={}, report=SimpleNamespace(
+                        remember_private_inputs=lambda *_: None)), step)
+                checked += 1
+        self.assertGreater(checked, 60)
+
     def test_scope_step_only_on_deviation(self):
         default = self.run_step(aktion='operatoren_umfang', suchtext='Strom Rechnung', sichtbar=False,
                                 tooltip='in name or content')

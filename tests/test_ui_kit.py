@@ -2003,7 +2003,7 @@ class LimitFieldTest(unittest.TestCase):
         from document_search.ui.kit import LimitField
         opening = LimitField(None, unlimited=True)
         self.assertIsNone(opening.limit())
-        self.assertEqual(opening.text(), 'unbegrenzt')
+        self.assertEqual(opening.text(), 'unlimited')
         preview = LimitField(50).cap_by(opening)
         self.assertEqual(preview.limit(), 50)
         opening.set_limit(10)
@@ -2014,6 +2014,19 @@ class LimitFieldTest(unittest.TestCase):
         preview.set_limit(80)
         self.assertEqual(preview.limit(), 80)
         self.assertEqual(preview.text(), '80 MB')
+
+    def test_unlimited_word_follows_the_interface_language(self):
+        from PySide6.QtGui import QValidator
+        from document_search.i18n import using_language
+        from document_search.ui.kit import LimitField
+        with using_language(QApplication.instance(), 'de'):
+            field = LimitField(None, unlimited=True)
+            self.assertEqual(field.text(), 'unbegrenzt')
+            self.assertEqual(field.validate('unbegrenzt'[:4], 4)[0], QValidator.State.Intermediate)
+            self.assertEqual(field.validate('Unbegrenzt', 10)[0], QValidator.State.Acceptable)
+            self.assertEqual(field.validate('unlimited', 9)[0], QValidator.State.Invalid)
+            field.setValue(field.valueFromText('unbegrenzt'))
+            self.assertIsNone(field.limit())
 
     def test_without_unlimited(self):
         from document_search.ui.kit import LimitField
