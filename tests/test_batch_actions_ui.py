@@ -237,7 +237,7 @@ class BatchActionsUiTests(unittest.TestCase):
             self.window.batch.start("preview")
             self.wait(lambda: not self.window.batch.active)
         self.assertEqual((self.window.batch.succeeded, self.window.batch.errors), (2, 1))
-        self.assertIn("Datei nicht verfügbar", self.window.batch.message.text())
+        self.assertIn("file not available", self.window.batch.message.text())
 
     def test_cancel_during_first_read_never_starts_later_files(self):
         self.select((0, 1, 2))
