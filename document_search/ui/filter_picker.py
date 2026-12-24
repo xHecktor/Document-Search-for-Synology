@@ -129,16 +129,16 @@ class FieldButton(Button):
         option = QStyleOptionButton()
         self.initStyleOption(option)
         option.text = ''
-        painter = QPainter(self)
-        self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
-        rect = self.rect().adjusted(self.fontMetrics().horizontalAdvance(' '), 0, -2, 0)
-        caption = self.fontMetrics().elidedText(self.caption, Qt.TextElideMode.ElideRight,
-                                               max(1, rect.width() - self.fontMetrics().horizontalAdvance(self.suffix)))
-        painter.setPen(self.palette().color(QPalette.ColorRole.ButtonText))
-        painter.drawText(rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, caption)
-        rect.setLeft(rect.left() + self.fontMetrics().horizontalAdvance(caption))
-        painter.setPen(self.palette().color(QPalette.ColorRole.PlaceholderText))
-        painter.drawText(rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.suffix)
+        with QPainter(self) as painter:
+            self.style().drawControl(QStyle.ControlElement.CE_PushButton, option, painter, self)
+            rect = self.rect().adjusted(self.fontMetrics().horizontalAdvance(' '), 0, -2, 0)
+            caption = self.fontMetrics().elidedText(self.caption, Qt.TextElideMode.ElideRight,
+                                                   max(1, rect.width() - self.fontMetrics().horizontalAdvance(self.suffix)))
+            painter.setPen(self.palette().color(QPalette.ColorRole.ButtonText))
+            painter.drawText(rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, caption)
+            rect.setLeft(rect.left() + self.fontMetrics().horizontalAdvance(caption))
+            painter.setPen(self.palette().color(QPalette.ColorRole.PlaceholderText))
+            painter.drawText(rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.suffix)
 
 
 class FilterPicker(QFrame):

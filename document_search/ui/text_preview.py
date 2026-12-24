@@ -56,15 +56,16 @@ class TextPreview(TextArea):
         super().resizeEvent(event);area=self.contentsRect()
         self.numbers.setGeometry(QRect(area.left(),area.top(),self.number_width(),area.height()))
     def paint_numbers(self,event):
-        painter=QPainter(self.numbers);painter.setFont(self.document().defaultFont())
-        painter.fillRect(event.rect(),color(self,'background'));painter.setPen(color(self,'muted'))
-        block=self.firstVisibleBlock();number=block.blockNumber()
-        top=round(self.blockBoundingGeometry(block).translated(self.contentOffset()).top())
-        while block.isValid() and top<=event.rect().bottom():
-            height=round(self.blockBoundingRect(block).height())
-            if block.isVisible() and top+height>=event.rect().top():
-                painter.drawText(0,top,self.numbers.width()-SPACE,QFontMetrics(self.document().defaultFont()).height(),Qt.AlignmentFlag.AlignRight,str(number+1))
-            top+=height;block=block.next();number+=1
+        with QPainter(self.numbers) as painter:
+            painter.setFont(self.document().defaultFont())
+            painter.fillRect(event.rect(),color(self,'background'));painter.setPen(color(self,'muted'))
+            block=self.firstVisibleBlock();number=block.blockNumber()
+            top=round(self.blockBoundingGeometry(block).translated(self.contentOffset()).top())
+            while block.isValid() and top<=event.rect().bottom():
+                height=round(self.blockBoundingRect(block).height())
+                if block.isVisible() and top+height>=event.rect().top():
+                    painter.drawText(0,top,self.numbers.width()-SPACE,QFontMetrics(self.document().defaultFont()).height(),Qt.AlignmentFlag.AlignRight,str(number+1))
+                top+=height;block=block.next();number+=1
     def changeEvent(self,event):
         super().changeEvent(event)
         if event.type() in (event.Type.FontChange,event.Type.PaletteChange,event.Type.StyleChange) and getattr(self,'_point_size',None) is not None:
