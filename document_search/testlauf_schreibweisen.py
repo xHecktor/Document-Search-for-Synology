@@ -94,7 +94,7 @@ def repeat_step(runner, step):
                   wartezeiten_s=event.delays)
     for key in ('serials_steigen', 'query_id_gleich', 'erfolg_nach_versuch'):
         if key in step and values[key] != step[key]:
-            problems.append(f'{key} {values[key]} statt {step[key]}')
+            problems.append(f'{key} {values[key]} instead of {step[key]}')
     if problems:
         raise AssertionError('; '.join(problems) + f': {values}')
     return values
@@ -111,16 +111,16 @@ def variants_step(runner, step):
         words = spelling_words(step['suche'])
         values.update(suche=step['suche'], woerter=words)
         if words != step['woerter']:
-            problems.append(f'Wörter {words} statt {step["woerter"]}')
+            problems.append(f'Words {words} instead of {step["woerter"]}')
     if 'wort' in step:
         variants = spelling_variants(step['wort'])
         missing = [value for value in step.get('enthaelt', []) if value not in variants]
         wrong = [value for value in step.get('enthaelt_nicht', []) if value in variants]
         values.update(wort=step['wort'], varianten=len(variants), fehlt=missing, falsch=wrong)
         if missing:
-            problems.append(f'Varianten fehlen: {missing}')
+            problems.append(f'Variants are missing: {missing}')
         if wrong:
-            problems.append(f'Unerwartete Varianten: {wrong}')
+            problems.append(f'Unexpected variants: {wrong}')
     if problems:
         raise AssertionError('; '.join(problems) + f': {values}')
     return values
@@ -293,15 +293,15 @@ def search_and_settle(session, text, *, wait_spellings=True):
     QTest.keyClick(field, Qt.Key.Key_Return)
     if not wait_spellings:
         _wait(lambda: len(staged.pages) > pages and related.name_spelling_state()['status'] != 'wartet', 10,
-              'Die erste Seite der gestellten Suche kommt nicht.')
+              'The first page of the staged search does not arrive.')
         return None, started
-    _wait(lambda: len(staged.pages) > pages and not flow.search_running(), 10, 'Die gestellte Suche endet nicht.')
+    _wait(lambda: len(staged.pages) > pages and not flow.search_running(), 10, 'The staged search does not end.')
     entry = None
     if related.name_spelling_state()['plan']:
-        _wait(lambda: related.name_spelling_state()['runs'] > before, 10, 'Die Variantensuche startet nicht.')
+        _wait(lambda: related.name_spelling_state()['runs'] > before, 10, 'The variant search does not start.')
         entry = related.name_spelling_state()['log'][-1]
-        _wait(lambda: entry['ergebnis'] is not None, 10, 'Die Variantensuche endet nicht.')
-        _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'Die Zählung endet nicht.')
+        _wait(lambda: entry['ergebnis'] is not None, 10, 'The variant search does not end.')
+        _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'The count does not end.')
     wait_ms(80)
     return entry, started
 
@@ -381,27 +381,27 @@ def compare(values, step, keys, problems):
     for key in keys:
         if key in states and step.get(key) == states[key][0]:
             if not values.get(states[key][1]):
-                problems.append(f"{key}: {values.get(key)!r} statt {step[key]!r}")
+                problems.append(f"{key}: {values.get(key)!r} instead of {step[key]!r}")
             continue
         if key == "leer_text" and step.get(key) == "Keine Dokumente gefunden. Suchtext ändern oder Suchfilter lockern.":
             if values["leer_grund"] != "no_results" or not values["leer_text"]:
-                problems.append(f"Leerzustand ohne Treffer: {values['leer_text']!r}")
+                problems.append(f"Empty state without results: {values['leer_text']!r}")
             continue
         if key in {"abschnitt_titel", "hinweis"} and key in step and isinstance(step[key], str):
             actual = values.get(key, "")
             if bool(actual) != bool(step[key]):
-                problems.append(f"{key}: {actual!r} statt {step[key]!r}")
+                problems.append(f"{key}: {actual!r} instead of {step[key]!r}")
             continue
         if key == 'trefferfilter_waehrenddessen' and key in step and step[key] == 'wird gesucht …':
             if not values.get('trefferfilter_wartet'):
-                problems.append('Abschnitt Schreibweise zeigt keinen laufenden Abruf.')
+                problems.append('The spelling section shows no running request.')
             continue
         if key == 'trefferfilter' and key in step:
             if values.get(key) != planned_filter_counts(step[key]):
-                problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+                problems.append(f'{key} {values.get(key)!r} instead of {step[key]!r}')
             continue
         if key in step and values.get(key) != step[key]:
-            problems.append(f'{key} {values.get(key)!r} statt {step[key]!r}')
+            problems.append(f'{key} {values.get(key)!r} instead of {step[key]!r}')
 
 
 def spellings_step(runner, step):
@@ -421,11 +421,11 @@ def spellings_step(runner, step):
             entry, extra = empty_running_view(session, step)
         elif case == 'text_geaendert':
             entry, _ = search_and_settle(session, step['tippen'], wait_spellings=False)
-            _wait(lambda: related.name_spelling_state()['status'] == 'läuft', 5, 'Die Variantensuche läuft nicht.')
+            _wait(lambda: related.name_spelling_state()['status'] == 'läuft', 5, 'The variant search is not running.')
             entry = related.name_spelling_state()['log'][-1]
             session['field'].setCursorPosition(len(session['field'].text()))
             QTest.keyClicks(session['field'], step['waehrenddessen_tippen'])
-            _wait(lambda: entry['ergebnis'] is not None, 10, 'Die Variantensuche endet nicht.')
+            _wait(lambda: entry['ergebnis'] is not None, 10, 'The variant search does not end.')
             wait_ms(80)
             extra['verworfen'] = entry['ergebnis'] == 'text_geaendert' and not any(
                 hit.spelling for hit, _ in window.model.rows)
@@ -471,13 +471,13 @@ def spellings_step(runner, step):
             values['zaehlung_normal'] = staged.normal
             values['mindestens'] = values['mindestzahl']
             if any(values['zaehlung_mit_feld']):
-                problems.append(f'Zählung mit Feldangabe gesendet: {values["zaehlung_mit_feld"]}')
+                problems.append(f'A count with a field was sent: {values["zaehlung_mit_feld"]}')
         if case == 'fehler':
             values['meldung'] = bool(flow.search_progress.universal_error)
             values['protokoll'] = any(record.get('event') == 'name_spellings' and record.get('state') == 'error'
                                       for record in events.records)
             if not values['protokoll']:
-                problems.append('Grund des Fehlers fehlt im Protokoll (name_spellings, state error)')
+                problems.append('The reason for the error is missing in the log (name_spellings, state error)')
         if step.get('bild'):
             values['bild'] = _picture(runner, window, f'schreibweisen-{case}')
     checks(values, step, case, problems)
@@ -495,11 +495,11 @@ def checks(values, step, case, problems):
                            'leer_titel_waehrenddessen', 'leer_text_waehrenddessen', 'meinten_sie_waehrenddessen',
                            'leer_text'), problems)
     if case in EMPTY_CASES and not values['leer_laed_vor_erster_seite']:
-        problems.append(f'Vor der ersten Seite: {values["leer_text_vor_erster_seite"]!r}'
-                        ' statt „Ergebnisse werden geladen …“')
+        problems.append(f'Before the first page: {values["leer_text_vor_erster_seite"]!r} instead of “Loading results'
+                        ' …”')
     expected_normal = step.get('normal', 0) if case != 'kein_neues_suchen' else None
     if expected_normal is not None and values['normal'] != expected_normal:
-        problems.append(f'normal {values["normal"]} statt {expected_normal}')
+        problems.append(f'normal {values["normal"]} instead of {expected_normal}')
     spellings = {
         "Schreibweisen im Dateinamen": "name",
         "Schreibweisen im Inhalt": "content",
@@ -507,15 +507,15 @@ def checks(values, step, case, problems):
     }
     wanted = spellings.get(step.get("zeile"))
     if wanted is not None and wanted != values["zeile_schreibweisen"]:
-        problems.append(f'Zeile ohne „{step["zeile"]}“: {values["zeile"]}')
+        problems.append(f'Line without “{step["zeile"]}”: {values["zeile"]}')
     if step.get('zeile_ohne') and values['zeile_mit']:
-        problems.append(f'Zeile nennt die Schreibweisen: {values["zeile"]}')
+        problems.append(f'The line names the spellings: {values["zeile"]}')
     if 'abschnitt' in step and values['abschnitt'] != step['abschnitt']:
-        problems.append(f'abschnitt {values["abschnitt"]} statt {step["abschnitt"]}')
+        problems.append(f'section {values["abschnitt"]} instead of {step["abschnitt"]}')
     if 'abschnitte' in step and bool(values['abschnitte']) != step['abschnitte']:
-        problems.append(f'Abschnitte {values["abschnitte"]} statt {step["abschnitte"]}')
+        problems.append(f'Sections {values["abschnitte"]} instead of {step["abschnitte"]}')
     if 'trefferfilter_abschnitt' in step and (values['trefferfilter'] is not None) != step['trefferfilter_abschnitt']:
-        problems.append(f'Trefferfilter-Abschnitt {values["trefferfilter"]} statt {step["trefferfilter_abschnitt"]}')
+        problems.append(f'Result filter section {values["trefferfilter"]} instead of {step["trefferfilter_abschnitt"]}')
 
 
 def running_view(session, step):
@@ -525,7 +525,7 @@ def running_view(session, step):
 
     window, related = session['window'], session['related']
     entry, _ = search_and_settle(session, step['tippen'], wait_spellings=False)
-    _wait(lambda: related.name_spelling_state()['status'] == 'läuft', 5, 'Die Variantensuche läuft nicht.')
+    _wait(lambda: related.name_spelling_state()['status'] == 'läuft', 5, 'The variant search is not running.')
     panel = window.filters
     presentation = window.count_presentation()
     summary = presentation.summary()
@@ -542,8 +542,8 @@ def running_view(session, step):
     chosen = window.proxy.mapToSource(index).row() if hasattr(window.proxy, 'mapToSource') else None
     top = table.visualRect(index).top()
     entry = related.name_spelling_state()['log'][-1]
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'Die Variantensuche endet nicht.')
-    _wait(lambda: window.search_flow_part.search_progress.count_state != 'pending', 10, 'Die Zählung endet nicht.')
+    _wait(lambda: entry['ergebnis'] is not None, 10, 'The variant search does not end.')
+    _wait(lambda: window.search_flow_part.search_progress.count_state != 'pending', 10, 'The count does not end.')
     wait_ms(80)
     current = table.currentIndex()
     same = current.isValid() and window.proxy.mapToSource(current).row() == chosen
@@ -579,14 +579,14 @@ def empty_running_view(session, step):
         field.setText(step['tippen'])
         QTest.keyClick(field, Qt.Key.Key_Return)
         _wait(lambda: flow.search_progress.loading and flow.search_progress.last_results is None, 5,
-              'Die erste Seite wird nicht abgerufen.')
+              'The first page is not requested.')
         before = empty.text.text() if empty.text.isVisible() else ''
         loading_before = bool(before) and empty.text.property("emptyReason") == "loading"
     finally:
         for service in services:
             service.release.set()
     state = related.name_spelling_state()
-    _wait(lambda: state['status'] == 'läuft', 5, 'Die Variantensuche läuft nicht.')
+    _wait(lambda: state['status'] == 'läuft', 5, 'The variant search is not running.')
     during = dict(leer_text_vor_erster_seite=before,
                   leer_laed_vor_erster_seite=loading_before,
                   leer_sucht_waehrenddessen=empty.text.isVisible() and empty.title.isVisible()
@@ -595,8 +595,8 @@ def empty_running_view(session, step):
                   leer_text_waehrenddessen=empty.text.text() if empty.text.isVisible() else '',
                   meinten_sie_waehrenddessen=empty.isVisible() and bool(window.meant_notice.texts()['leer']))
     entry = state['log'][-1]
-    _wait(lambda: entry['ergebnis'] is not None, 10, 'Die Variantensuche endet nicht.')
-    _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'Die Zählung endet nicht.')
+    _wait(lambda: entry['ergebnis'] is not None, 10, 'The variant search does not end.')
+    _wait(lambda: flow.search_progress.count_state != 'pending', 10, 'The count does not end.')
     return entry, during
 
 
@@ -610,7 +610,7 @@ def after_actions(session, step):
         if action == 'blaettern':
             if window.more_button.isEnabled():
                 window.more_button.click()
-            _wait(lambda: not flow.search_running(), 10, 'Das Nachladen endet nicht.')
+            _wait(lambda: not flow.search_running(), 10, 'Loading more does not end.')
         elif action == 'sortieren':
             window.table.sortByColumn(0, Qt.SortOrder.AscendingOrder)
             wait_ms(50)
@@ -696,7 +696,7 @@ def wait_for_comparison(records, mark, holds, until, seconds=COMPARISON_WAIT_S):
     reason = ''
     if running:
         names = ', '.join(f'{item["nummer"]} ({item["art"]})' for item in running)
-        reason = f'Nach {seconds} s liefen noch Anfragen des Vergleichslaufs: {names}.'
+        reason = f'After {seconds} s requests of the comparison run were still running: {names}.'
     return elapsed, running, reason
 
 
@@ -726,8 +726,8 @@ def slot_holders(records, holds, pages, comparison=(), threshold=HOLDER_REPORT_M
 
 
 def _holder_text(item):
-    return ', '.join(f'{holder["nummer"]} ({holder["art"]}{", Vergleichslauf" if holder["vergleichslauf"] else ""})'
-                     for holder in item['halter']) or 'keine erfasst'
+    return ', '.join(f'{holder["nummer"]} ({holder["art"]}{", comparison run" if holder["vergleichslauf"] else ""})'
+                     for holder in item['halter']) or 'none recorded'
 
 
 def real_step(runner, step):
@@ -755,25 +755,25 @@ def real_step(runner, step):
 
     def run(spellings):
         related.name_spellings_enabled = spellings
-        _wait(lambda: not flow.search_running(), 60, 'Suche aus dem Schritt davor läuft noch.')
+        _wait(lambda: not flow.search_running(), 60, 'The search from the previous step is still running.')
         field.clear()
         field.setText(step['tippen'])
         before = related.name_spelling_state()['runs']
         flow.start_search()
         state = related.typed_state()
-        _wait(lambda: state.get('first_page_at') is not None, 60, 'Die erste Seite kommt nicht.')
+        _wait(lambda: state.get('first_page_at') is not None, 60, 'The first page does not arrive.')
         first_page = state['first_page_at']
         _wait(lambda: flow.search_progress.first_visible_page_at is not None or not flow.search_running(), 60,
-              'Die erste Seite erscheint nicht in der Liste.')
+              'The first page does not appear in the list.')
         page = flow.search_progress.first_search_request
         first = [(hit.account_id, hit.share_path, hit.name) for hit, _ in window.model.rows[:page['size']]
                  if not hit.spelling]
         entry = None
         if spellings and related.name_spelling_state()['plan']:
-            _wait(lambda: related.name_spelling_state()['runs'] > before, 30, 'Die Variantensuche startet nicht.')
+            _wait(lambda: related.name_spelling_state()['runs'] > before, 30, 'The variant search does not start.')
             entry = related.name_spelling_state()['log'][-1]
-            _wait(lambda: entry['ergebnis'] is not None, 60, 'Die Variantensuche endet nicht.')
-            _wait(lambda: flow.search_progress.count_state != 'pending', 90, 'Die Zählung endet nicht.')
+            _wait(lambda: entry['ergebnis'] is not None, 60, 'The variant search does not end.')
+            _wait(lambda: flow.search_progress.count_state != 'pending', 90, 'The count does not end.')
         wait_ms(100)
         presentation = window.count_presentation()
         loaded_files = sum(hit.source == 'universal' and not hit.is_dir and not hit.spelling
@@ -830,32 +830,32 @@ def real_step(runner, step):
     if found.get('bild'):
         values['bild'] = found['bild']
     if 'datei' in step and step['datei'] not in spelled:
-        problems.append(f'„{step["datei"]}“ nicht über die Schreibweise gefunden: {spelled[:10]}')
+        problems.append(f'“{step["datei"]}” not found by the spelling: {spelled[:10]}')
     if 'normal' in step and values['normal'] != step['normal']:
-        problems.append(f'normal {values["normal"]} statt {step["normal"]}')
+        problems.append(f'normal {values["normal"]} instead of {step["normal"]}')
     if step.get('hinweis') and not values['hinweis']:
-        problems.append('Satz über der Liste fehlt')
+        problems.append('The sentence above the list is missing')
     if step.get('fehler_1600') is False and retries:
-        problems.append(f'Fehler 1600: {len(retries)}')
+        problems.append(f'Error 1600: {len(retries)}')
     limit = step.get('hoechstens_ms_nach_erster_seite')
     if limit and spelled and (after_ms is None or after_ms > limit):
-        problems.append(f'Abschnitt {after_ms} ms nach der ersten Seite (höchstens {limit} ms)')
+        problems.append(f'Section {after_ms} ms after the first page (at most {limit} ms)')
     if page_max > values['platz_wartezeit_grenze_ms']:
         slow = max(holders, key=lambda item: item['wartezeit_ms'], default=None)
-        problems.append(f'Seite des Nachladens wartet {page_max} ms auf einen Platz'
-                        + (f'; Plätze hielten: {_holder_text(slow)}' if slow else '')
+        problems.append(f'A page loaded later waits {page_max} ms for a slot'
+                        + (f'; slots were held by: {_holder_text(slow)}' if slow else '')
                         + (f' ({comparison["grund"]})' if comparison['grund'] else ''))
     if step.get('zaehlung_mit_feld'):
         # The count with a field no longer exists; the count without a field plus new files is checked against the
         # loaded files.
         count, loaded = values['zaehlung'], values['geladene_dateien_hauptsuche']
         if count is None:
-            problems.append('Zählung fehlt')
+            problems.append('The count is missing')
         if count is not None and count < loaded:
-            problems.append(f'Zählung kleiner als geladen ({count} < {loaded})')
+            problems.append(f'The count is smaller than the loaded results ({count} < {loaded})')
     if without is not None:
         values['hauptsuche_gleich'] = sorted(without['erste_seite']) == sorted(found['erste_seite'])
         values['ohne_variantensuche'] = dict(query_id=without['query_id'], treffer_erste_seite=len(without['erste_seite']))
         if not values['hauptsuche_gleich']:
-            problems.append('Normale Suche liefert mit Variantensuche andere Treffer als ohne')
+            problems.append('The normal search returns other results with the variant search than without')
     return finish(values, problems, events)
