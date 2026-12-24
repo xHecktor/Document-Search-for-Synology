@@ -288,279 +288,277 @@ session. If the session expires, a message says so and asks to sign in again.
 An invalid JSON file also produces an error report if the folder
 is writable.
 
-## Was der Testlauf nicht prüft
+## What the test run does not check
 
-- Sichtbares Flackern und die Dauer weißer Frames benötigen weiterhin eine
-  Bildschirmaufnahme. Der Delegate-Zähler misst nur Bildverlust beim Zeichnen.
-- Ohne `ausfuehren` wird nur die Adresse beziehungsweise Pfadliste geprüft,
-  nicht echtes Explorer-/Browser-Verhalten, Dateiverknüpfungen oder Auswahl
-  in einem externen Programm. Auch mit `ausfuehren` bestätigt der Rekorder nur
-  die Übergabe; das externe Fenster ist anschließend lokal zu prüfen.
-- Taskleisten-Vorschaubilder und Darstellung der nativen Windows-Taskleiste
-  benötigen eine Windows-Abnahme. Das Stilbit-/Besitzerprotokoll ist ein
-  technischer Hinweis und kein Bildschirmnachweis.
-- Offscreen-Tests ersetzen keine reale NAS-Abnahme für Rechte, Laufzeiten,
-  Drive-Bereitstellung und konkrete PDF-/Bilddateien. Eine bildlose Kachel
-  während noch laufender Anfragen ist nicht automatisch ein Cachefehler.
+- Visible flicker and the duration of white frames still need a
+  screen recording. The delegate counter measures only the loss of an image while painting.
+- Without `ausfuehren` only the address or list of paths is checked,
+  not real Explorer/browser behavior, file associations or the selection
+  in an external program. Even with `ausfuehren` the recorder confirms only
+  the handover; the external window must then be checked locally.
+- Taskbar thumbnails and the appearance of the native Windows taskbar
+  need acceptance on Windows. The log of style bits and owners is a
+  technical hint, not proof of what the screen shows.
+- Offscreen tests do not replace acceptance on a real NAS for permissions, run times,
+  how Drive provides files and specific PDF/image files. A tile without an image
+  while requests are still running is not automatically a cache error.
 
-## Lokale Regression
+## Local regression
 
 ```sh
 QT_QPA_PLATFORM=offscreen QT_STYLE_OVERRIDE=Fusion python -m unittest tests.test_testlauf tests.test_testlauf_erweiterung -v
 QT_QPA_PLATFORM=offscreen QT_STYLE_OVERRIDE=Fusion python scripts/run_test_modules.py
 ```
 
-Der Modul-Runner zeigt standardmäßig pro erfolgreichem Modul nur eine Zeile
-mit Dauer und Testzahl. Bei Fehlern oder Zeitüberschreitungen folgt die volle
-Modulausgabe; GitHub-Fehlerannotation und Abschlussliste bleiben erhalten.
-`SDS_TEST_VERBOSE=1` stellt die ausführliche Ausgabe mit Modulüberschriften
-wieder her. Die Gesamtdauer steht vor der unveränderten `Modules:`-Zeile.
+By default the module runner shows only one line per successful module,
+with its duration and number of tests. On errors or timeouts the full
+module output follows; the GitHub error annotation and the final list are kept.
+`SDS_TEST_VERBOSE=1` restores the detailed output with module
+headings. The total duration stands before the unchanged `Modules:` line.
 
-Die Tests bedienen echte Qt-Widgets und verwenden Fake-Transporte. Sie prüfen
-Planvalidierung, Auswahl, Menüreihenfolge, Filterdialoge, Öffnungsrekorder,
-Downloads/Hash/Ablage, PDF-Fundstellen, Miniaturzähler, kurz gezeigte Fenster,
-Aufrufzählung und die vorhandenen CLI-Exitcodes samt Fehler-/Tokenbereinigung.
-Keine echte Windows-/NAS-Ausführung wird damit behauptet.
+The tests operate real Qt widgets and use fake transports. They check
+plan validation, selection, menu order, filter dialogs, the opening recorder,
+downloads/hash/cache, PDF matches, thumbnail counters, briefly shown windows,
+call counting and the existing CLI exit codes including error/token cleaning.
+This does not claim any real run on Windows or a NAS.
 
 
-## Präzisierungen ab 0.27.1
+## Clarifications from 0.27.1 on
 
-Gezielte Vorlagen: Abnahme 0.27.1. Fünf kleine Pläne unter
-[beispiele/abnahme-0271/](beispiele/abnahme-0271/) trennen Vorschau, Kennzeichnungen,
-Miniaturen, Speicherstatus und den ausdrücklich erlaubten Desktopnachweis.
-Die synthetischen Namen müssen lokal zu den vorbereiteten Testdateien passen.
-Es wird keine Datei auf dem NAS erstellt oder geändert.
+Targeted templates for the acceptance of 0.27.1: five small plans under
+[beispiele/abnahme-0271/](beispiele/abnahme-0271/) separate preview, labels,
+thumbnails, storage status and the explicitly allowed desktop evidence.
+The synthetic names must match the prepared test files locally.
+No file is created or changed on the NAS.
 
-Eine absichtlich nicht übertragbare Drive-Bedingung kann ausdrücklich negativ
-abgenommen werden. Diese Form wartet auf das Ende der laufenden Aufträge und
-verlangt einen tatsächlich unvollständigen Zustand mit passendem Grund:
+A Drive condition that deliberately cannot be transferred can explicitly be accepted
+as a negative case. This form waits for the running jobs to end and
+requires an actually incomplete state with a matching reason:
 
 ```json
 {"aktion":"warten_bis","zustand":"unvollstaendig","grund_enthaelt":"gibt es in Drive nicht","timeout_s":600}
 ```
 
-`fertig` bleibt streng: ein unvollständiger Abruf ist ein Fehler. `grund_enthaelt`
-ist nur für `unvollstaendig` erlaubt; `treffer_mindestens` darf dabei nicht stehen.
-Eine vollständige Suche erfüllt die negative Erwartung ebenfalls nicht.
-Als erlaubter UND-Ausdruck dient etwa `Synthetisch AND Dokument`; eine Jahreszahl
-ist wegen der separaten Datumsumschreibung kein geeigneter Ersatz.
+`fertig` stays strict: an incomplete request is an error. `grund_enthaelt`
+is allowed only for `unvollstaendig`; `treffer_mindestens` must not be used with it.
+A complete search does not satisfy the negative expectation either.
+An allowed AND expression is for example `Synthetisch AND Dokument`; a year
+is not a suitable substitute because dates are rewritten separately.
 
-Gleichnamige Treffer werden je Aktion eindeutig gewählt:
+Results with the same name are chosen unambiguously per action:
 
 ```json
 {"aktion":"aktion","name":"oeffnen","treffer":{"name":"Synthetisch PDF.pdf","quelle":"drive","ordner_enthaelt":"/shared-with-me/Synthetisch"}}
 ```
 
-Für Mehrfachauswahl steht dieselbe Referenzform als Liste unter `treffer` zur
-Verfügung. Sie ersetzt dann `namen`. Bei verlorener Auswahl darf der Testlauf
-nur die gesicherten vollständigen Identitäten derselben Suchgeneration
-wiederherstellen. Mehrdeutige Treffer werden abgewiesen. Hintergrund-Pagination
-bewahrt die Auswahl anhand Quelle, vollständigem Share-Pfad und Dokumentkennung.
+For a multiple selection the same form of reference is available as a list under
+`treffer`. It then replaces `namen`. If the selection is lost, the test run may
+restore only the saved complete identities of the same search
+generation. Ambiguous results are rejected. Background pagination
+keeps the selection by source, complete share path and document identifier.
 
-`vorschau_laden` nutzt denselben Bereitstellungsweg wie die Bedienoberfläche.
-Erfolg verlangt `vorschauzustand: geladen` und einen bereiten Text-, Bild- oder
-PDF-Inhalt. `vorschau_details` enthält die anonymisierten Schlüssel `auswahl` und
-`angefragt`, `cache_status`, `widget`, `zustand` sowie bei Fehler den bereinigten
-Fehlertext. `cached` bezeichnet die geprüfte App-Ablage; andere Zustände weisen
-lokale Daten oder Platzhalter aus. Der technische `ui_verlauf` nennt zusätzlich
-Auftrag, Auswahlwechsel, Bereitstellungsweg und Widgetwechsel. Hashschlüssel
-sind nur Korrelationswerte, keine exportierten Dateikennungen.
+`vorschau_laden` provides the file in the same way as the interface.
+Success requires `vorschauzustand: geladen` and ready text, image or
+PDF content. `vorschau_details` contains the anonymized keys `auswahl` and
+`angefragt`, `cache_status`, `widget`, `zustand` and, on errors, the cleaned
+error text. `cached` means the checked app cache; other states indicate
+local data or placeholders. The technical `ui_verlauf` also names the
+job, selection changes, the way the file was provided and widget changes. Hash keys
+are only correlation values, not exported file identifiers.
 
-Bei Doppelklick ist `ereignisziel` die wirksame Einstellung einschließlich
-Strg/Umschalt. Interne Vorschau und Herunterladen benötigen kein externes
-Browser-/Explorer-Ereignis. Geprüft werden tatsächlicher Dokumentinhalt oder
-eine neue Datei im Downloads-Unterordner. Ein bereits gesetzter Bool allein
-bestätigt keine erfolgreiche Vorschau.
+For a double-click, `ereignisziel` is the effective setting including
+Ctrl/Shift. The internal preview and downloading need no external
+browser/Explorer event. What is checked is the actual document content or
+a new file in the downloads subfolder. A boolean that is already set does not
+by itself confirm a successful preview.
 
-Die Desktopaufnahme kann unter Windows auf den Vordergrund warten:
+On Windows the desktop picture can wait for the foreground window:
 
 ```json
 {"aktion":"bildschirmfoto","name":"file-station","vordergrund":"browser","fokussieren":true,"timeout_s":30}
 ```
 
-Erlaubt sind `browser`, `explorer`, `app`. Browser werden über Fensterklasse
-**und** bekannten Prozessnamen erkannt; eine Chromium-Fensterklasse allein
-reicht nicht. `app` muss zum eigenen Prozess gehören. Eine Fokusanforderung
-wird einmal versucht, danach wird bis zum Timeout auf den bestätigten
-Vordergrund gewartet. Der Nachweis bestätigt den Fenstertyp, weder den richtigen
-Browser-Tab noch die File-Station-Dateimarkierung. Deshalb bleibt
-`file_station_markierung_bestaetigt` ausdrücklich `false`; das Bild ist manuell
-zu beurteilen. Ohne Windows wird diese Zusatzprüfung klar abgewiesen.
+Allowed are `browser`, `explorer`, `app`. Browsers are recognized by window class
+**and** known process name; a Chromium window class alone
+is not enough. `app` must belong to the own process. Focus is requested
+once, then the step waits until the timeout for the confirmed
+foreground. The evidence confirms the window type, but neither the right
+browser tab nor the file selection in File Station. That is why
+`file_station_markierung_bestaetigt` explicitly stays `false`; the picture must be
+judged by hand. Without Windows this additional check is clearly rejected.
 
-`netzwerk_zeitgruppen` fasst Aufrufanzahl und Summen der HTTP-Dauern für Suche,
-Miniaturen und Metadaten zusammen. Parallel laufende Dauern sind **keine**
-Wandzeit. `ui_zeitgruppen` misst die kumulierte Wanddauer der UI-Abschlusscallbacks
-für Finder, Drive und Miniaturen; sie ist keine CPU-Auslastungsmessung. Die
-Schrittdauer bleibt die tatsächliche verstrichene Zeit einschließlich Warten.
-Suchstatus und ausstehende Miniaturen bleiben getrennte Messwerte.
+`netzwerk_zeitgruppen` summarizes the number of calls and the sums of HTTP durations for search,
+thumbnails and metadata. Durations running in parallel are **not**
+wall time. `ui_zeitgruppen` measures the accumulated wall time of the UI completion callbacks
+for Finder, Drive and thumbnails; it does not measure CPU load. The
+step duration remains the actual elapsed time including waiting.
+Search status and outstanding thumbnails remain separate measured values.
 
-`kachel_erstmals_sichtbar` zählt neu sichtbare Schlüssel unabhängig vom Cache,
-`lokale_kachel_anfrage` lokale Erzeugungsversuche und `kachel_anfrage`
-NAS-Erzeugungsversuche nach verfehltem Cache. `wiederholte_kachelanfragen` zählt
-identische NAS-Schlüssel erneut, auch über Schrittgrenzen hinweg. Ein neuer
-Dateistand oder eine andere Quelle hat einen anderen Schlüssel. Das erneute
-Zeichnen aus dem Cache ist keine NAS-Anfrage. API-Metadaten werden begrenzt und
-thread-sicher pro Dienst/Sitzung geteilt. Bereits laufende Miniaturanfragen
-werden durch Scrollen oder Größenwechsel nicht erneut gestartet.
+`kachel_erstmals_sichtbar` counts newly visible keys regardless of the cache,
+`lokale_kachel_anfrage` counts local attempts to create a thumbnail and `kachel_anfrage`
+counts attempts through the NAS after a cache miss. `wiederholte_kachelanfragen` counts
+identical NAS keys again, also across steps. A new
+file state or another source has a different key. Painting
+again from the cache is not a NAS request. API metadata is shared per service/session,
+limited and thread-safe. Thumbnail requests already running
+are not started again by scrolling or resizing.
 
-`speicherstatus` enthält für ausgewählte Treffer Quelle, Pfadtyp, konfigurierte
-Drive-Zuordnung, tatsächliche OS-Attribute soweit vorhanden, lokalen Inhalt,
-Online-Merkmal, Pin-Strategie, Pin-Nachweis, exakte Asset-ID und technischen
-Grund. Fehlender Nachweis ist kein Online- oder Anheftungsnachweis. Vollgrün
-verlangt bestätigte Strategie, Drive-Zuordnung und widerspruchsfreie PINNED-
-Attribute. Der alte `local_fallback` bleibt lesbar, erzeugt aber nur die grüne
-Kontur für lokale Daten. Die fünf SVGs aus 0.27.0 bleiben unverändert.
-
-
-## Speicherstatus und Herkunft ab 0.27.2
-
-Die Speicherstatusregel aus dem vorigen historischen Abschnitt ist durch
-Auftrag 12/Anhang 11 ersetzt. Vollgrün kann die **optische**
-lokale Fallback-Darstellung sein; `pin_proven` bleibt dann `false`. Nur ein
-nachgewiesener Cloud-Pin mit Drive-Zuordnung heißt „Dauerhaft lokal“.
-Ein lesbarer API-Treffer ohne bevorzugten lokalen Weg hat die eigene Semantik
-`nas_only`, Asset `online_cloud`, Text „Nur über NAS erreichbar“ und
-`online_placeholder=false`. Das ist kein erfundener Windows-Platzhalter.
-
-`speicherstatus` enthält zusätzlich fachlichen Zustand, Status-/Asset-ID,
-Sync-Kontext, Methode, native Reparse-/Cloud-Werte, aktuelle logische und lokale
-Datenmenge und PinState. Fehlgeschlagene oder widersprüchliche Belege sind
-sichtbar unbestimmt. Die Oberfläche liest beim Zeichnen keine Dateimetadaten.
-`ui_verlauf` kann blockierte Tooltips mit technischen Flächennamen und
-Widget-Klasse nennen, enthält aber keinen Tooltip-Text.
-
-`laufzeit` protokolliert die geladene Anwendungsversion, Herkunft
-(Git-Arbeitsbaum/Python-Quellcode/gepackt) und soweit ermittelbar den Git-Commit.
-Lokale Änderungen werden dadurch **nicht geprüft**. Eine andere Version oder
-ein fehlender Herkunftsnachweis darf nicht als Abnahme von 0.27.2 ausgegeben
-werden. Es werden weder Prozess-IDs noch ausführbare Pfade exportiert.
-Zwei kleine schema-geprüfte [Pläne](beispiele/nacharbeit-0272/) und genaue
-Windows-Vorbedingungen stehen in der Nacharbeit.
+For selected results `speicherstatus` contains the source, path type, configured
+Drive mapping, actual OS attributes where available, local content,
+online attribute, pin strategy, pin evidence, exact asset ID and technical
+reason. Missing evidence proves neither online-only nor pinned. Solid green
+requires a confirmed strategy, Drive mapping and PINNED attributes without
+contradictions. The old `local_fallback` stays readable but only produces the green
+outline for local data. The five SVGs from 0.27.0 stay unchanged.
 
 
-Die Statusvorlage schaltet die Dokumentvorschau mit
-`{"aktion":"einstellung","schluessel":"preview_visible","wert":false}`
-aus. Das bedient den vorhandenen Vorschau-Schalter und ist keine neue
-Synology-/Synchronisations-Einstellung. So kann eine Metadatenabnahme Treffer
-wählen, ohne dadurch automatisch lokale Dokumentinhalte zu laden. Die
-expliziten Vorschau-Schritte bleiben getrennt.
+## Storage status and origin from 0.27.2 on
 
-### Oberflächenprüfung ab 0.39.12
+The storage status rule in the previous, historical section has been
+replaced. Solid green can be the **visual**
+local fallback display; `pin_proven` then stays `false`. Only a
+proven cloud pin with a Drive mapping is called “Always available locally”.
+A readable API result without a preferred local route has its own semantics:
+`nas_only`, asset `online_cloud`, a text saying that it can be reached only through the NAS, and
+`online_placeholder=false`. This is not an invented Windows placeholder.
 
-`{"aktion":"oberflaeche","bereich":"suchhilfe"}` öffnet die echte Suchhilfe,
-misst Inhalt, Kopf/Fuß, Popup und Bildlauf und speichert ein Bild. Weitere
-Bereiche: `verfuegbarkeit`, `dateiinformationen`, `trennleiste`, `speicherorte`,
+`speicherstatus` additionally contains the logical state, status/asset ID,
+sync context, method, native reparse/cloud values, current logical and local
+amount of data and PinState. Failed or contradictory evidence is
+visibly undetermined. The interface reads no file metadata while painting.
+`ui_verlauf` can name blocked tooltips with technical area names and
+the widget class, but contains no tooltip text.
+`laufzeit` logs the loaded application version, its origin
+(Git working tree/Python source code/packaged) and, where it can be determined, the Git commit.
+Local changes are **not checked** by this. A different version or
+missing evidence of origin must not be presented as acceptance of 0.27.2.
+Neither process IDs nor executable paths are exported.
+There are two small schema-checked [plans](beispiele/nacharbeit-0272/).
+
+
+The status template switches off the document preview with
+`{"aktion":"einstellung","schluessel":"preview_visible","wert":false}`.
+This operates the existing preview switch and is not a new
+Synology/synchronization setting. A metadata acceptance can thus select
+results without automatically loading local document contents. The
+explicit preview steps stay separate.
+
+### Interface check from 0.39.12 on
+
+`{"aktion":"oberflaeche","bereich":"suchhilfe"}` opens the real search help,
+measures content, header/footer, popup and scrolling and saves a picture. Other
+areas: `verfuegbarkeit`, `dateiinformationen`, `trennleiste`, `speicherorte`,
 `speicherort`, `netzwerkfreigaben`, `diagnose`.
 
-- `verfuegbarkeit`: optionale `werte` als Liste der Zustandskennungen;
-  `entfernen: true` prüft das × des gemeinsamen Chips. Gemessen werden Chip,
-  geöffneter Seitenleistenabschnitt, Suchfeld, Suchhilfe und Fortschritt.
-- `dateiinformationen`: Rechtecke aller sichtbaren Zeilen, Überlappungen,
-  vollständige Zeilenhöhe und Abstand im Seitenfeld; Fehler lassen den Schritt scheitern.
-- `trennleiste`: vier Bewegungen mit je 180 ms Pause, Bilder und Zeilenrechtecke
-  nach jedem Schritt. Widget-Zeichnen bleibt eingeschaltet. `splitter_drag`
-  nennt Liste, PDF/Vorschau, Informationen, Werkzeugleiste und übrige Köpfe.
-- `speicherort` und `netzwerkfreigaben`: optional `nas_ordner`, sonst der
-  Ordner des markierten Treffers. Öffnet B/C, liest Windows-Zustände und
-  misst Texte, Vorbelegung, Baumhöhe beziehungsweise Laufwerksliste. Schließt
-  anschließend ohne Speichern. Keine Verbindung wird angelegt oder getrennt.
-  Je Spalte stehen `breite`, `benoetigt` und `vollstaendig_lesbar` im Bericht,
-  außerdem `waagerechte_bildlaufleiste`. Eine Bewegung der Trennleiste
-  liefert `baum_vor_trennleiste`, `baumbreite` und `baum_waechst_mit`.
-  `speicherort` wartet auch auf die verzögerte Pfadprüfung und nennt
-  `erreichbar` und `uebernehmen_aktiv`. Mit
-  `"zugriffsart":"netzwerkfreigabe"` wählt der Schritt ausdrücklich SMB;
-  ein fehlender Netzwerkpfad oder eine erfolglose Prüfung lässt ihn scheitern.
-  Für beide Bereiche schließt `"abbruch":true` den Dialog mit ausstehender
-  Prüfung. Der Schritt wartet auf deren Ende und meldet
-  `abgebrochene_pruefungen` und `abbruch_ohne_fehler`; dabei wird kein Bild
-  des geschlossenen Dialogs gespeichert.
-- `speicherorte` öffnet A; `diagnose` öffnet die Diagnose und betätigt
-  „Ordner öffnen“. Externe Wirkung wird wie bei `aktion` aufgezeichnet.
-  Diese Prüfung gibt keine externe Ausführung frei.
+- `verfuegbarkeit`: optional `werte` as a list of state identifiers;
+  `entfernen: true` checks the × of the shared chip. Measured are the chip,
+  the opened sidebar section, search field, search help and progress.
+- `dateiinformationen`: rectangles of all visible rows, overlaps,
+  complete row height and distance in the side panel; errors fail the step.
+- `trennleiste`: four movements with a pause of 180 ms each, pictures and row rectangles
+  after every step. Widget painting stays enabled. `splitter_drag`
+  names the list, PDF/preview, information, toolbar and other headers.
+- `speicherort` and `netzwerkfreigaben`: optional `nas_ordner`, otherwise the
+  folder of the selected result. Opens the storage location dialog or the network shares window, reads Windows states
+  and measures texts, prefilled values, and the tree height or the list of drives. Then closes
+  without saving. No connection is created or disconnected.
+  For each column the report contains `breite`, `benoetigt` and `vollstaendig_lesbar`,
+  also `waagerechte_bildlaufleiste`. Moving the splitter
+  yields `baum_vor_trennleiste`, `baumbreite` and `baum_waechst_mit`.
+  `speicherort` also waits for the delayed path check and reports
+  `erreichbar` and `uebernehmen_aktiv`. With
+  `"zugriffsart":"netzwerkfreigabe"` the step explicitly selects SMB;
+  a missing network path or an unsuccessful check fails it.
+  For both areas `"abbruch":true` closes the dialog while a check is
+  outstanding. The step waits for the check to end and reports
+  `abgebrochene_pruefungen` and `abbruch_ohne_fehler`; no picture
+  of the closed dialog is saved.
+- `speicherorte` opens the storage locations; `diagnose` opens the diagnosis and presses
+  “Open folder”. The external effect is recorded as with `aktion`.
+  This check does not permit external execution.
 
-Jeder Bereich ohne Abbruchprüfung speichert ein Bild; `timeout_s` begrenzt das Warten (Standard
-30 s). `vorschau_laden` wartet nun auf ein gezeichnetes Seitenbild und nennt
-`erstes_seitenbild_gezeichnet`. `scrollen` zählt zusätzlich
-`miniatur_nicht_verfuegbar_404` und `miniaturen_mit_platzhalter`.
-Alle Schritte enthalten `diagnose_ereignisse` und `oberflaechenfehler`:
-zugelassene technische Felder, keine Anfrage- oder Antwortinhalte.
-Windows-Verbindungen ändern, Adressentscheidungen speichern und Beenden
-bleiben Handprüfungen mit Diagnoseereignissen. Die Bestätigung des Testlaufs
-am Bildschirm bleibt erforderlich und wird von keiner Aktion beantwortet.
+Every area without a cancel check saves a picture; `timeout_s` limits the waiting (default
+30 s). `vorschau_laden` waits for a painted page image and reports
+`erstes_seitenbild_gezeichnet`. `scrollen` also counts
+`miniatur_nicht_verfuegbar_404` and `miniaturen_mit_platzhalter`.
+All steps contain `diagnose_ereignisse` and `oberflaechenfehler`:
+allowed technical fields, no request or response contents.
+Changing Windows connections, saving address decisions and quitting
+remain manual checks with diagnostic events. The on-screen confirmation of the test run
+remains required and no action answers it.
 
-## Ergebnisabschnitte und Protokoll prüfen (0.39.13)
+## Checking result sections and the log (0.39.13)
 
-`{"aktion":"abschnitt","quelle":"universal","zustand":"aus"}` klappt
-„Deine Dateien“ ein; `zustand:"ein"` klappt wieder auf. `quelle:"drive"`
-bedient den Drive-Abschnitt. Die Kopfzeile muss in der Abschnittsansicht
-vorhanden sein. Der Schritt betätigt den vorhandenen Klickweg und misst
-`sichtbare_seite` (`liste`, `leerseite`, `startseite`), `kopfzeilen` mit Text
-und Einklappzustand, `trefferfilter_kopf`, `treffer_nach_filtern` und
-`dargestellte_treffer`. Einklappen darf die Filterzahl nicht ändern oder
-vorhandene Treffer hinter der Leerseite verstecken. Eine neue Suche öffnet
-die Abschnitte wieder. Das automatische Aufklappen beim Markieren eines
-Treffers erscheint als `automatisch_aufgeklappte_abschnitte` im Bericht.
+`{"aktion":"abschnitt","quelle":"universal","zustand":"aus"}` collapses
+“Your files”; `zustand:"ein"` expands it again. `quelle:"drive"`
+operates the Drive section. The header row must exist in the sectioned
+view. The step uses the existing click path and measures
+`sichtbare_seite` (`liste`, `leerseite`, `startseite`), `kopfzeilen` with text
+and collapsed state, `trefferfilter_kopf`, `treffer_nach_filtern` and
+`dargestellte_treffer`. Collapsing must not change the filter count or
+hide existing results behind the empty page. A new search opens
+the sections again. Automatic expanding when a result is selected
+appears as `automatisch_aufgeklappte_abschnitte` in the report.
 
 `{"aktion":"protokoll_pruefen","ereignisse":["ui_exception"],"hoechstens":0}`
-prüft die Summe der angegebenen Diagnoseereignisse seit Laufbeginn.
-`ereignis_anzahlen` enthält die Einzelzahlen, `ereignis_anzahl` ihre Summe.
-Die Zählung gilt auch nach Erreichen der Grenze für ausführliche
-Diagnoseeinträge. Überschreiten der Grenze lässt den Schritt scheitern.
-Der Grundplan prüft nach dem Ziehen der Trennleiste und am Laufende.
-`preview_menu_action_removed` und `preview_menu_destroyed` nennen bei
-entfernten Vorschau-Menüaktionen beziehungsweise einem gelöschten Popup
-das betroffene Kommando und Aufrufstellen ohne Pfade oder Dokumentdaten.
+checks the sum of the given diagnostic events since the start of the run.
+`ereignis_anzahlen` contains the individual counts, `ereignis_anzahl` their sum.
+Counting continues after the limit for detailed
+diagnostic entries is reached. Exceeding `hoechstens` fails the step.
+The basic plan checks after dragging the splitter and at the end of the run.
+For removed preview menu actions and a deleted popup,
+`preview_menu_action_removed` and `preview_menu_destroyed` name
+the command concerned and the call sites without paths or document data.
 
-Einrichtungshilfe (Auftrag 22): `{"aktion":"oberflaeche","bereich":"einrichtungshilfe","schritt":1}`
-öffnet über den Hilfe-Aufruf das echte Fenster; `schritt` ist eine ganze Zahl von
-1 bis 5. Erfasst Fenstergröße, Schrittliste samt Erledigung/Optionalität und
-Anklickbarkeit, sichtbare Felder, Knöpfe mit Sperrgrund, Programmbestand und
-Vorauswahl, Bildlauf, Überlappung, Abschneiden, Dauer und Bild. Passwort und
-Zwei-Faktor-Code werden ausschließlich als „gesetzt ja/nein“ ausgegeben. Die
-Aktion prüft keine Verbindung, meldet sich nicht an, installiert nichts und
-schließt ohne Speichern. Der Plan 0399 (Grundprüfung)
-erreicht alle fünf Schritte und prüft anschließend auf `ui_exception`.
+Setup guide: `{"aktion":"oberflaeche","bereich":"einrichtungshilfe","schritt":1}`
+opens the real window through the help entry; `schritt` is an integer from
+1 to 5. Recorded are the window size, the list of steps with done/optional state and
+whether they can be clicked, visible fields, buttons with the reason they are disabled, installed programs and
+preselection, scrolling, overlap, cut-off content, duration and a picture. Password and
+two-factor code are output only as “set yes/no”. The
+action checks no connection, does not sign in, installs nothing and
+closes without saving. Plan 0399 (basic check)
+reaches all five steps and then checks for `ui_exception`.
 
-### Zusätzliche lesende Prüfaktionen (21m)
+### Additional read-only check actions
 
 - `trefferfilter`: `abschnitt` = `dateityp`, `nas_ordner`, `verfuegbarkeit`
-  oder `quelle`, `werte` = Liste der Schlüssel aus den geladenen Treffern
-  (leer setzt den Abschnitt zurück). Meldet sichtbare Treffer, Chips, den
-  Satz unter den Filtern und Zeilenhöhen/Zählerkanten sowie ein Bild.
-- `suchhilfe`: `zustand` = `oeffnen` oder `schliessen`. Beim Öffnen:
-  `search_help_geometry`, Inhaltshöhe, Bildlauf und Bild.
-- `dialog`: `name` = `netzwerkfreigaben`, `speicherort_hinzufuegen` oder
-  `speicherort_bearbeiten`; optional `nas_ordner` und `timeout_s`. Wartet auf
-  Baum und Windows-Verbindungen, meldet Dauer, Baumzustände, Formularwerte
-  bzw. Laufwerksbuchstaben und schließt mit Abbrechen. Bearbeiten benötigt
-  einen passenden gespeicherten Speicherort. Es wird keine Verbindung angelegt.
+  or `quelle`, `werte` = list of keys from the loaded results
+  (empty resets the section). Reports visible results, chips, the
+  sentence below the filters and row heights/counter edges, plus a picture.
+- `suchhilfe`: `zustand` = `oeffnen` or `schliessen`. When opening:
+  `search_help_geometry`, content height, scrolling and a picture.
+- `dialog`: `name` = `netzwerkfreigaben`, `speicherort_hinzufuegen` or
+  `speicherort_bearbeiten`; optional `nas_ordner` and `timeout_s`. Waits for the
+  tree and Windows connections, reports duration, tree states, form values
+  or drive letters and closes with Cancel. Editing needs
+  a matching saved storage location. No connection is created.
 - `trennleiste_ziehen`: `trennleiste` = `liste_vorschau`, `filter_liste`
-  oder `vorschau_info`; `pixel` = Verschiebung (−2000 bis 2000, ohne 0),
-  `schritte` = 2 bis 100, optional `pause_ms` (0 bis 10000, Standard 100).
-  Meldet `splitter_drag`, Bilder während/nach dem Ziehen und Pixelgleichheit
-  außerhalb der betroffenen Trennleistenfläche. Die Leiste muss sichtbar sein.
-- `vorschau_layout`: `wert` = `rechts` oder `unten`, optional `reiter` =
-  `dokument` oder `informationen`; meldet Sichtbarkeit und Bild.
-- `office_folge`: `namen` = 1 bis 100 eindeutige Namen geladener Dateien,
-  optional `pause_ms` und `timeout_s`; lädt nacheinander die Vorschauen und
-  meldet `office_convert` und Dauer bis zur fertigen Ansicht je Datei.
-- `beenden`: nur als letzte Aktion. Schließt über den normalen Schließweg.
-  `close_step`/`close_timeout` werden auch während des Schließens sofort im
-  Bericht unter `schliessen` gesichert. Der bisherige Wächter beendet
-  das Programm nach acht Sekunden. Ist auch sein Python-Thread blockiert,
-  schreibt der native Wächter nach zwölf Sekunden in
-  `logs/close-haenger.txt`. Unter Linux beendet er dabei den Prozess.
-  Unter 64-Bit-Windows beendet ein Betriebssystem-Zeitgeber den Prozess
-  nach vierzehn Sekunden über `TerminateProcess`.
+  or `vorschau_info`; `pixel` = offset (−2000 to 2000, without 0),
+  `schritte` = 2 to 100, optional `pause_ms` (0 to 10000, default 100).
+  Reports `splitter_drag`, pictures during/after dragging and pixel equality
+  outside the affected splitter area. The splitter must be visible.
+- `vorschau_layout`: `wert` = `rechts` or `unten`, optional `reiter` =
+  `dokument` or `informationen`; reports visibility and a picture.
+- `office_folge`: `namen` = 1 to 100 unambiguous names of loaded files,
+  optional `pause_ms` and `timeout_s`; loads the previews one after another and
+  reports `office_convert` and the duration until the view is ready for each file.
+- `beenden`: only as the last action. Closes through the normal closing path.
+  `close_step`/`close_timeout` are saved in the report under `schliessen`
+  immediately, even while closing. The existing watchdog ends
+  the program after eight seconds. If its Python thread is blocked too,
+  the native watchdog writes to `logs/close-haenger.txt` after
+  twelve seconds. On Linux it also ends the process.
+  On 64-bit Windows an operating system timer ends the process
+  after fourteen seconds through `TerminateProcess`.
 
-Rückfragen werden als `MessageDialog` erkannt: Nur die bekannten
-Ladefragen der Datei-/Vorschauaktion werden bestätigt. „Adresse der NAS“
-wird mit „Später“ beantwortet (`adressfrage` mit Text und Antwort).
-Unerwartete Fragen werden abgelehnt und als Schrittfehler gemeldet. Nach
-Fehlern schließt der Testlauf neu geöffnete Fenster samt Rückfragen vor dem
-nächsten Schritt (`geschlossen_nach_fehler`). Die Einwilligungsfrage vor
-Beginn bleibt unverändert und wird von keiner Aktion beantwortet.
+Confirmation questions are recognized as `MessageDialog`: only the known
+loading questions of the file/preview action are confirmed. “NAS address”
+is answered with “Later” (`adressfrage` with text and answer).
+Unexpected questions are declined and reported as step errors. After
+errors the test run closes newly opened windows including questions before the
+next step (`geschlossen_nach_fehler`). The consent question before the
+start stays unchanged and no action answers it.
 
 ### Oberflächenprüfung der Baukasten-Umstellung (21m)
 
