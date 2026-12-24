@@ -50,9 +50,9 @@ def _related(runner):
     flow = window.search_flow_part
     runtime = flow.runtime
     if runtime.dictionary is None or not runtime.config.spelling_enabled:
-        raise AssertionError('Rechtschreibprüfung ist im Testlauf aus (Wörterbuch fehlt oder Einstellung „Rechtschreibung“ aus).')
+        raise AssertionError('The spelling check is off in the test run (dictionary missing or the setting “Spelling” is off).')
     if getattr(runtime.dictionary, 'background', False):
-        _wait(lambda: runtime.dictionary.sources_ready, 120, 'Die Wörterbücher werden nicht fertig geladen.')
+        _wait(lambda: runtime.dictionary.sources_ready, 120, 'The dictionaries do not finish loading.')
     return flow.related
 
 
@@ -69,7 +69,7 @@ def spelling_settled(related):
 
 def await_spelling_settled(related, seconds=120):
     _wait(lambda: spelling_settled(related), seconds,
-          lambda: f'Rechtschreibung nach {seconds} s nicht bereit: {related.wordlist_report()}')
+          lambda: f'Spelling not ready after {seconds} s: {related.wordlist_report()}')
 
 
 def setup_step(runner, step):
@@ -77,7 +77,7 @@ def setup_step(runner, step):
     related = _related(runner)
     started = monotonic()
     limit = float(step.get('warten_s', 900))
-    _wait(lambda: related.wordlist_setup() is not None, 30, 'Der Aufbau der Wortlisten startet nicht.')
+    _wait(lambda: related.wordlist_setup() is not None, 30, 'The word lists do not start to build.')
     setup = related.wordlist_setup()
     while setup.running() and monotonic() - started < limit:
         runner.extra['wortlisten'] = related.wordlist_report()
@@ -86,11 +86,11 @@ def setup_step(runner, step):
     report = related.wordlist_report()
     values = dict(wartezeit_s=round(monotonic() - started, 1), **report)
     if setup.running():
-        raise AssertionError(f'Wortlisten nach {limit:.0f} s nicht fertig: {values}')
+        raise AssertionError(f'Word lists not finished after {limit:.0f} s: {values}')
     open_languages = [f"{code} ({state['zustand']}{': ' + state['meldung'] if state['meldung'] else ''})"
                       for code, state in report['sprachen'].items() if state['zustand'] not in ('bereit', 'keine_liste')]
     if open_languages or not report['gesamt']:
-        raise AssertionError(f'Wortlisten nicht bereit: {", ".join(open_languages) or "keine Sprache"}: {values}')
+        raise AssertionError(f'Word lists not ready: {", ".join(open_languages) or "no language"}: {values}')
     return values
 
 
@@ -141,7 +141,7 @@ def cases_step(runner, step):
                 result = None
                 if eligible(typed):
                     _wait(lambda: related.word_result(typed) is not None, WAIT_PER_WORD_S,
-                          f'Für „{typed}“ kommt kein Ergebnis der Prüfung.')
+                          f'No result of the check arrives for “{typed}”.')
                     result = related.word_result(typed)
                 candidates = [value.casefold() for value in (result or {}).get('candidates', ())]
                 stages = (result or {}).get('stage_ms', {})
@@ -170,17 +170,17 @@ def cases_step(runner, step):
                   zeit_max_ms=max(times) if times else None, ui_stall_ms=stalls, woerter=rows)
     problems = []
     if name != 'richtig' and hits < step.get('mindestens', 0):
-        problems.append(f'nur {hits}/{len(rows)} unter den ersten drei (mindestens {step["mindestens"]})')
+        problems.append(f'only {hits}/{len(rows)} among the first three (at least {step["mindestens"]})')
     limit = step.get('falsch_ersetzt', step.get('falsch_ersetzt_hoechstens'))
     if limit is not None and len(wrong) > limit:
-        problems.append(f'{len(wrong)} falsch von selbst ersetzt (höchstens {limit}): {", ".join(wrong)}')
+        problems.append(f'{len(wrong)} replaced wrongly without being asked (at most {limit}): {", ".join(wrong)}')
     if 'markiert_hoechstens' in step and len(marked) > step['markiert_hoechstens']:
-        problems.append(f'{len(marked)} richtige Wörter markiert: {", ".join(marked)}')
+        problems.append(f'{len(marked)} correct words marked: {", ".join(marked)}')
     if times and (_median(times) > MEDIAN_MS or max(times) > MAXIMUM_MS):
-        problems.append(f'Zeit je Wort: Median {_median(times):.0f} ms, Maximum {max(times):.0f} ms '
-                        f'(höchstens {MEDIAN_MS}/{MAXIMUM_MS})')
+        problems.append(f'Time per word: median {_median(times):.0f} ms, maximum {max(times):.0f} ms (at most '
+                        f'{MEDIAN_MS}/{MAXIMUM_MS})')
     if stalls:
-        problems.append(f'ui_stall beim Tippen: {stalls} ms')
+        problems.append(f'ui_stall while typing: {stalls} ms')
     if problems:
         raise AssertionError('; '.join(problems) + f': {values}')
     return values
