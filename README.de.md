@@ -11,9 +11,6 @@ ob es lokal liegt, über Synology Drive synchronisiert wird oder nur auf der NAS
 
 ![Hauptfenster mit Suche nach „Rechnung“, Trefferliste und PDF-Vorschau](docs/bilder/hauptfenster.png)
 
-> **Noch kein Release.** Der erste Installer folgt in Kürze. Bis dahin startet die App aus dem
-> Quellcode, siehe [In drei Schritten startklar](#in-drei-schritten-startklar).
-
 ## Warum?
 
 Universal Search indexiert auf der NAS schon alles, Dateinamen und Inhalte. Im
@@ -67,9 +64,9 @@ unterwegs. Die App erkennt selbst, wo du gerade bist.
 
 ## In drei Schritten startklar
 
-1. **Installieren:** Sobald es ein Release gibt, den Installer aus den
+1. **Installieren:** Den Installer aus den
    [Releases](https://github.com/xHecktor/Document-Search-for-Synology/releases/latest) laden und starten; Python oder Git sind nicht nötig.
-   Bis dahin: Python 3.12 (64 Bit) von python.org installieren, dieses Repository laden
+   Oder aus dem Quellcode: Python 3.12 (64 Bit) von python.org installieren, dieses Repository laden
    (grüner Knopf **Code** → **Download ZIP** oder `git clone`) und `start.cmd` starten. Der
    erste Start richtet alles Weitere ein.
 2. **Mit der NAS verbinden:** Die Einrichtungshilfe fragt nach DSM-Adresse und

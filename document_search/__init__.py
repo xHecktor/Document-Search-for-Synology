@@ -1,3 +1,3 @@
 """Standalone Synology Document Search application."""
 
-__version__ = "0.46.11"
+__version__ = "0.47.0"
