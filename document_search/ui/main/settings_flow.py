@@ -254,17 +254,17 @@ class SettingsFlow:
                 self.runtime.dictionary.document_languages = dialog.config.document_languages
                 self.runtime.dictionary.disabled_thesauri = dialog.config.disabled_thesauri
                 self.runtime.dictionary.disabled_translations = dialog.config.disabled_translations
-                if previous_config.office_executable != dialog.config.office_executable:
-                    flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
-                    if flow is not None:
-                        flow.related.load_sources(include_open=False)
-                elif any(getattr(previous_config, field) != getattr(dialog.config, field)
-                         for field in ('document_languages', 'disabled_thesauri')):
+                if any(getattr(previous_config, field) != getattr(dialog.config, field)
+                       for field in ('document_languages', 'disabled_thesauri')):
                     # Teil Q12: gewählte Sprachen neu vorbereiten (und vorwärmen), abgewählte freigeben.
                     self.runtime.dictionary.invalidate_vocabulary()
                     flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
                     if flow is not None:
                         flow.related.cancel_content_spellings('sprachen_geaendert')
+                        flow.related.load_sources(include_open=False)
+                elif previous_config.office_executable != dialog.config.office_executable:
+                    flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
+                    if flow is not None:
                         flow.related.load_sources(include_open=False)
                 elif previous_config.disabled_translations != dialog.config.disabled_translations:
                     self.runtime.dictionary.invalidate_vocabulary()
