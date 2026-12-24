@@ -1959,147 +1959,146 @@ step is red for a `ui_stall` over 100 ms.
 
 Module `testlauf_runde_0460g.py`:
 
-- `wortzeile_leer` (Punkt 1, Baukasten a4928670): leert das Suchfeld und
-  misst „Gesucht wird:“ und „noch nichts eingegeben“ im Hauptfenster:
-  gleiche Oberkante (`oberkante`), kein Umbruch (`umbruch`), Leertext nicht
-  abgeschnitten (`leertext_breite`: Breite, Bedarf), Zeile eine Textzeile
-  hoch (`zeile_hoehe`).
-- `verlauf_beim_tippen` (Punkt 2): Feld leeren, hineinklicken (öffnet die
-  Liste früherer Suchen, `leer_geklickt_offen`), „rech“ tippen – bei offener
-  Liste an die Liste wie unter Windows. Rot, wenn die Liste nach einer Taste
-  (`offen_nach_taste`) oder in den 2,5 s danach (`offen_beim_warten_ms`,
-  Ergebnis der Rechtschreibprüfung) offen ist. Pfeil nach unten öffnet sie
-  weiterhin (`pfeil_oeffnet`). Ursache 0460g: Qt ruft nach jedem Tastendruck
-  selbst `completer.complete()` auf, nach `textEdited`; die beim Klick
-  gefüllte Liste ging wieder auf. Ohne Verlauf (Einstellung aus) werden
-  Klick und Pfeil nicht gefordert.
-- `wortmenue_vor_suche` (Punkt 3): erzeugtes Wörterbuch, Suchdienst zählt
-  nur. „Rechung“ tippen, Menü des Wortes per Klick öffnen, unter „Gemeint“
-  „Rechnung“ mit Enter wählen (schließt): kein Suchauftrag, Feld „Rechnung“
-  (seit S-b ersetzt), Zeile „Rechnung“ (`vor_suche`). Dann Enter im Feld: eine
-  Suche (`enter`); danach Menü erneut, „Rechung · wie getippt“ mit Enter: genau
-  eine Suche beim Schließen (`nach_suche_beim_schliessen`). Die zuletzt gelaufene Suche des
-  Fensters wird für den Schritt beiseitegelegt und danach zurückgesetzt.
-  Seit der Runde nach 0461 wartet der Schritt zuerst auf das Ende einer
-  vorigen Suche und danach nur auf den eigenen Suchauftrag (nicht auf
-  Zählung oder Fotos). Der gestellte Suchdienst reicht Such-, Zähl-, Foto-
-  und Vorschauaufrufe nie an die NAS weiter (`gesperrte_nas_aufrufe`,
-  `zaehlung` „unavailable“); Suche über weitere Konten und Fotosuche sind
-  für den Schritt aus. 0461 zählte an der echten NAS, weil der gestellte
-  Dienst jeden Namen weiterreichte.
-- `suchknopf_laufende_suche` (Runde nach 0461b, Punkt 1): gestellter
-  Suchdienst, der jede Suche offen hält (keine Anfrage an die NAS). Fall
-  „unverändert“: Suche läuft, Text gleich → Knopf „Abbrechen“, Klick bricht
-  ab, kein neuer Auftrag (`unveraendert`). Fall „geändert“: Suche läuft,
-  anderer Text getippt → Knopf „Suchen“ bzw. „Suche aktualisieren“/„Neu
-  suchen“, Klick startet die neue Suche wie Enter (`geaendert`:
-  `lief_beim_klick`, `gesucht`). Leerer oder unvollständiger Text kann nicht
-  neu suchen; dann bleibt „Abbrechen“.
-- `netzwerk_neustart` (Punkt 5a–5c, 5e; Entwurf 0451e A–C): Fenster
-  „Netzwerkfreigaben“ mit erzeugten Verbindungen, nichts wird in Windows
-  verbunden oder entfernt. „docker“ (W:, nach dem Neustart nicht verbunden):
-  „In Windows: nicht verbunden (W:)“, Knopf „Verbinden“, „W: entfernen …“,
-  keine gelbe Meldung, kein „Adresse ändern …“, Kästchen „Beim Programmstart
-  verbinden“ frei; zweimal angeklickt speichert und löscht es Freigabe und
-  Laufwerk je Konto (`kaestchen_gespeichert`). Klick auf „Verbinden“ scheitert
-  erzeugt (Fehler 53): „nicht erreichbar (W:)“, Detail „Verbinden um HH:MM
-  fehlgeschlagen: Netzwerkpfad nicht gefunden“, gelbe Meldung „Windows
-  erreicht …“, „Adresse ändern …“ sichtbar; verbunden wird mit Benutzer und
-  ohne Kennwort (`verbinden_aufrufe`). Seit 0461b: „login“ (L:) scheitert
-  erzeugt mit 1326 → „In Windows: nicht verbunden (L:) · Anmeldung nötig“,
-  keine gelbe Meldung, kein „Adresse ändern …“ (`anmeldung_noetig`). „music“ (zugeordnet, ohne Laufwerk):
-  Kästchen angehakt und gesperrt mit Hinweis „Wird als Speicherort genutzt
-  (/music) …“, „Entfernen …“, „In der App: zugeordnet (/music)“. Freigabe
-  mit 60 Zeichen ohne Laufwerk: „In Windows: nicht verbunden“ ohne Klammer.
-  Rot bei einem Pfad in einem Knopf oder Zustand und bei abgeschnittenen
-  Knöpfen in Mindestgröße (`mindestgroesse`).
-- `speicherorte_anmeldungen` (Punkt 5d, Entwurf 0451e D): Seite
-  Speicherorte mit erzeugten, nicht verbundenen Anmeldungen. Erwartet
-  `\\nas…` „unbekannt“, „W:, Z:“, „nicht verbunden · 1 von 2 beim Start“
-  (W: angehakt) und `\\192.0.2.20` mit vier Laufwerken „keine beim
-  Start“; vier Spalten, Zeilenhöhe 32 (`zeilenhoehe`). Je Zeile gewählt die
-  Knöpfe darunter (`knoepfe`): Drive Client „Verbinden“ und „Abmelden …“
-  gesperrt; nicht verbundene Anmeldung beide frei; keiner hervorgehoben.
-  Klick auf „Verbinden“ ruft das erzeugte Backend ohne Abfrage für W: und Z:
-  auf, mit Benutzer und Kennwort des Kontos (`verbinden`, seit 0461b). Ohne
-  Kennwort im Schlüsselbund (seit 0461b, 9): erst Windows ohne Benutzer und
-  Kennwort fragen; lehnt es ab, seit 0461b (12) Meldung „Windows hat für
-  <Server> keine Anmeldedaten gespeichert, und in der App ist für <Konto>
-  kein Kennwort gespeichert. Die Freigabe einmal im Explorer mit
-  „Anmeldedaten speichern“ verbinden oder in der App „Kennwort merken“
-  wählen.“ (`ohne_kennwort`);
-  hat Windows Anmeldedaten, verbunden ohne Meldung
-  (`windows_anmeldedaten`). Seit 0461b, 10 öffnet der Schritt die Seite vor
-  dem Füllen (wie die App) und ist rot, wenn „Konto“ oder „Zustand“ gekürzt
-  sind (`gekuerzt`). Seit 0461b (11) meldet der Schritt die Einstellungen
-  (modal) als eigenes Fenster an (`surface_dialogs`), schließt sie am Ende und
-  wartet, bis sie weg sind (`geschlossen` in ms); ebenso `netzwerk_neustart`. Prüfstatus einer Zuordnung über ein nicht verbundenes
-  Laufwerk: „Z: nicht verbunden“ (`pruefstatus`).
-- `netzwerk_programmstart` (Punkt 5c; Runde nach 0461b, 4 und 6): Seit 0461b
-  verbindet der Start mit Benutzer und Kennwort des Kontos aus dem
-  Schlüsselbund (ohne Kennwort still `ohne_kennwort`, kein Aufruf); als
-  „zugeordnet“ zählen auch ein Synology-Drive-Ziel auf dem Laufwerk (`Q:\Drive`)
-  und ein UNC-Ziel über einen anderen Namen derselben NAS (IP). Das Ereignis
-  mit `phase` „ende“ nennt zusätzlich `geprueft`, `nicht_verbunden` und
-  `zuordnungen`. Ein Fehler 1326 heißt „Anmeldung nötig“, 53 „nicht
-  erreichbar“. Seit Punkt 9 der Runde nach 0461b: ohne Kennwort der App
-  verbindet der Start ohne Benutzer und Kennwort, nicht interaktiv, mit den
-  in Windows gespeicherten Anmeldedaten (`weg` „windows“, sonst „app“); erst
-  wenn Windows ablehnt, gilt `ohne_kennwort` (K: lehnt ab, S: hat
-  Anmeldedaten, `wege`). Unter Windows die Zusammenfassung von
-  „Beim Programmstart verbinden“ dieses Starts (`start`: Anzahl, Ergebnis,
-  je Verbindung Laufwerk, Ergebnis, Code, Dauer; wartet bis 30 s). Danach
-  Regeln mit erzeugten Verbindungen (`erzeugt`): angehakte und zugeordnete
-  nicht verbundene werden verbunden, verbundene und nicht gewählte nicht,
-  fehlendes Kennwort still übersprungen (`ohne_kennwort`), ein Fehlschlag
-  merkt „nicht erreichbar“; ein Ereignis `share_autoconnect` je Verbindung
-  und eines mit `phase` „ende“.
+- `wortzeile_leer`: clears the search field and
+  measures “Searching for:” and “nothing entered yet” in the main window:
+  same top edge (`oberkante`), no wrapping (`umbruch`), empty text not
+  cut off (`leertext_breite`: width, required width), line one text line
+  high (`zeile_hoehe`).
+- `verlauf_beim_tippen`: clear the field, click into it (opens the
+  list of earlier searches, `leer_geklickt_offen`), type “rech”; while the
+  list is open, into the list as under Windows. Red if the list is open after a key
+  (`offen_nach_taste`) or in the 2.5 s after it (`offen_beim_warten_ms`,
+  result of the spelling check). Arrow down still opens it
+  (`pfeil_oeffnet`). Cause of the earlier bug: Qt itself calls
+  `completer.complete()` after every key press, after `textEdited`; the list filled by the
+  click opened again. Without history (setting off),
+  click and arrow are not required.
+- `wortmenue_vor_suche`: generated dictionary, the search service only
+  counts. Type “Rechung”, open the menu of the word with a click, choose
+  “Rechnung” under “Did you mean” with Enter (closes): no search job, field “Rechnung”
+  (already replaced), line “Rechnung” (`vor_suche`). Then Enter in the field: one
+  search (`enter`); then the menu again, “Rechung · as typed” with Enter: exactly
+  one search on closing (`nach_suche_beim_schliessen`). The last search run by the
+  window is set aside for the step and restored afterwards.
+  The step first waits for the end of a
+  previous search and after that only for its own search job (not for
+  counting or photos). The mocked search service never passes search, count, photo
+  and preview calls on to the NAS (`gesperrte_nas_aufrufe`,
+  `zaehlung` “unavailable”); search over further accounts and photo search are
+  off for the step. An earlier version counted on the real NAS because the mocked
+  service passed on every name.
+- `suchknopf_laufende_suche`: mocked
+  search service that keeps every search open (no request to the NAS). Case
+  “unchanged”: search running, same text → button “Cancel”, the click
+  cancels, no new job (`unveraendert`). Case “changed”: search running,
+  other text typed → button “Search” or “Update search”/“Search
+  again”, the click starts the new search like Enter (`geaendert`:
+  `lief_beim_klick`, `gesucht`). Empty or incomplete text cannot
+  start a new search; then “Cancel” stays.
+- `netzwerk_neustart`: window
+  “Network shares” with generated connections; nothing is
+  connected or removed in Windows. “docker” (W:, not connected after the restart):
+  “In Windows: not connected (W:)”, button “Connect”, “Remove W: …”,
+  no yellow message, no “Change address …”, checkbox “Connect when the app
+  starts” enabled; clicked twice, it saves and deletes share and
+  drive per account (`kaestchen_gespeichert`). A click on “Connect” fails
+  artificially (error 53): “not reachable (W:)”, detail “Connecting at HH:MM
+  failed: network path not found”, yellow message “Windows
+  cannot reach …”, “Change address …” visible; the connection uses the user and
+  no password (`verbinden_aufrufe`). “login” (L:) fails
+  artificially with 1326 → “In Windows: not connected (L:) · sign-in needed”,
+  no yellow message, no “Change address …” (`anmeldung_noetig`). “music” (mapped, without a drive):
+  checkbox checked and disabled with the hint “Used as a storage location
+  (/music) …”, “Remove …”, “In the app: mapped (/music)”. A share
+  with 60 characters without a drive: “In Windows: not connected” without parentheses.
+  Red if a path appears in a button or state, and if buttons are cut
+  off at the minimum size (`mindestgroesse`).
+- `speicherorte_anmeldungen`: Storage locations
+  page with generated sign-ins that are not connected. Expected:
+  `\\nas…` “unknown”, “W:, Z:”, “not connected · 1 of 2 at start”
+  (W: checked) and `\\192.0.2.20` with four drives “none at
+  start”; four columns, row height 32 (`zeilenhoehe`). For each selected row the
+  buttons below (`knoepfe`): Drive Client “Connect” and “Sign out …”
+  disabled; for a sign-in that is not connected both enabled; none highlighted.
+  A click on “Connect” calls the generated backend without a prompt for W: and Z:,
+  with the user and password of the account (`verbinden`). Without a
+  password in the keyring: first ask Windows without user and
+  password; if it refuses, the message “Windows has no saved credentials for
+  <Server>, and the app has no saved password for <Konto>. Connect the share once in Explorer with
+  ‘Remember my credentials’ or choose ‘Remember password’ in the app.”
+  (`ohne_kennwort`);
+  if Windows has credentials, connected without a message
+  (`windows_anmeldedaten`). The step opens the page before
+  filling it (like the app) and is red if “Account” or “State” are shortened
+  (`gekuerzt`). The step registers the settings window
+  (modal) as its own window (`surface_dialogs`), closes it at the end and
+  waits until it is gone (`geschlossen` in ms); so does `netzwerk_neustart`. Check status of a mapping over a drive that is not
+  connected: “Z: not connected” (`pruefstatus`).
+- `netzwerk_programmstart`: the start
+  connects with the user and password of the account from the
+  keyring (without a password silently `ohne_kennwort`, no call); a
+  Synology Drive target on the drive (`Q:\Drive`)
+  and a UNC target through another name of the same NAS (IP) also count as “mapped”. The event
+  with `phase` “ende” additionally gives `geprueft`, `nicht_verbunden` and
+  `zuordnungen`. Error 1326 means “sign-in needed”, 53 “not
+  reachable”. Without a password in the app
+  the start connects without user and password, not interactively, with the
+  credentials saved in Windows (`weg` “windows”, otherwise “app”); only
+  when Windows refuses does `ohne_kennwort` apply (K: refuses, S: has
+  credentials, `wege`). Under Windows the summary of
+  “Connect when the app starts” for this start (`start`: count, result,
+  per connection drive, result, code, duration; waits up to 30 s). Then
+  rules with generated connections (`erzeugt`): checked and mapped
+  ones that are not connected are connected, connected and unselected ones are not,
+  a missing password is skipped silently (`ohne_kennwort`), a failure
+  remembers “not reachable”; one `share_autoconnect` event per connection
+  and one with `phase` “ende”.
 
-`begriffe_unveraendert` (letzter Schritt der Pläne 0400, 0430, 0440)
-vergleicht den Begriffsspeicher des Anwenders (eigene Wörter, bearbeitete Begriffe,
-Merk-Auswahlen) mit dem Stand beim Start des Testlaufs (Teil P4). Was ein
-Schritt hinzugefügt hat, wird entfernt und als Fehler gemeldet; der Bericht
-nennt nur Anzahlen, keine Wörter.
+`begriffe_unveraendert` (last step of the plans 0400, 0430, 0440)
+compares the user's term store (own words, edited terms,
+remembered selections) with the state at the start of the test run. Whatever a
+step added is removed and reported as an error; the report
+gives only counts, no words.
 
-`diagnose_teilen` (Auftrag 45 P5) legt erfundene Fehlereinträge mit Pfad,
-Freigabe, Datei, Host, Adresse, E-Mail und zitiertem Suchtext an, öffnet
-Einstellungen → Diagnose und klickt „Diagnose teilen“: der Text in der
-Zwischenablage beginnt mit der App-Version, enthält keinen dieser Werte und
-keinen Benutzernamen des Geräts, dafür die Platzhalter `[Pfad]`, `[Datei]`,
-`[Host]`, `[Adresse]`, `[E-Mail]` und `[Text]`. Danach mit „Vollständig teilen“:
-der Pfad steht drin, und die Wahl ist anschließend wieder aus. Zwischenablage
-und Fehlerliste werden wiederhergestellt; der Bericht nennt nur Anzahlen
-(`diagnose_bereinigt_lecks`, `diagnose_platzhalter_fehlen`) und Wahrheitswerte.
+`diagnose_teilen` creates invented error entries with path,
+share, file, host, address, email and quoted search text, opens
+Settings → Diagnosis and clicks “Share diagnosis”: the text in the
+clipboard starts with the app version, contains none of these values and
+no user name of the device, but the placeholders `[Pfad]`, `[Datei]`,
+`[Host]`, `[Adresse]`, `[E-Mail]` and `[Text]`. Then with “Share in full”:
+the path is included, and the option is off again afterwards. The clipboard
+and the error list are restored; the report gives only counts
+(`diagnose_bereinigt_lecks`, `diagnose_platzhalter_fehlen`) and booleans.
 
-`speicherorte_kontowechsel` legt unter Konto B eine Zuordnung an, wechselt zu
-A, lädt die Einstellungen neu und wechselt zurück: die Zuordnung ist da und
-ungespeichert; die Fußzeile nennt „Ungespeichert: Konto B (1 Zuordnung)“,
-Speichern schreibt beide Konten, Abbrechen verwirft alle Entwürfe (Teil M3).
+`speicherorte_kontowechsel` creates a mapping under account B, switches to
+A, reloads the settings and switches back: the mapping is there and
+unsaved; the footer shows “Unsaved: account B (1 mapping)”,
+saving writes both accounts, canceling discards all drafts.
 
-`smb_besitzer` prüft mit erzeugten Diensten die Zuordnung einer
-SMB-Anmeldung zu einem Konto (Teil M1): `\\name\home` wird mit dem
-File-Station-Inhalt von `/home` jedes Kontos derselben NAS verglichen; ein
-Windows-Benutzer wie „MicrosoftAccount\x“ spielt keine Rolle, ohne eindeutigen
-Treffer bleibt der Besitzer unbekannt und nichts wird gesperrt.
+`smb_besitzer` checks with generated services how an
+SMB sign-in is assigned to an account: `\\name\home` is compared with the
+File Station contents of `/home` of every account of the same NAS; a
+Windows user such as “MicrosoftAccount\x” does not matter; without an unambiguous
+match the owner stays unknown and nothing is blocked.
 
-`netzwerkfreigabe_konto` prüft mit erzeugtem Windows-Backend: Verbinden mit
-Benutzer und Kennwort des Kontos, bei Fehler 1219 über einen freien Namen
-derselben NAS mit Hinweis, sonst die Meldung „Windows erlaubt je Servername
-nur eine Anmeldung …“; eine Verbindung eines anderen Kontos erscheint im
-Ordnerbaum als „verbunden als <Benutzer>“. Die echte Windows-Verbindung bleibt
-Handprüfung. Der Schritt `dialog` meldet zusätzlich `konto` (Zeile „Konto:“).
+`netzwerkfreigabe_konto` checks with a generated Windows backend: connecting with
+the user and password of the account, on error 1219 through a free name of
+the same NAS with a hint, otherwise the message “Windows allows only one
+sign-in per server name …”; a connection of another account appears in the
+folder tree as “connected as <Benutzer>”. The real Windows connection remains a
+manual check. The step `dialog` additionally reports `konto` (line “Account:”).
 
-`karten_ansicht` beginnt immer in der Listenansicht (`start_ansicht` im
-Bericht); der Start in der Kartenansicht ist Gegenstand von `karten_start`.
-Zusätzlich: Kartenmenü nach `kartenkopf-0447` Fall C (`kartenmenue`), ⋯ öffnet
-das native Menü, Klick auf ein Einzelfoto filtert die Liste auf dieses Foto
-(Chip „Kartenfoto: <Dateiname>“).
+`karten_ansicht` always starts in the list view (`start_ansicht` in the
+report); starting in the map view is covered by `karten_start`.
+In addition: map menu (`kartenmenue`), ⋯ opens
+the native menu, a click on a single photo filters the list to this photo
+(chip “Map photo: <Dateiname>”).
 
-`rechtschreibung_einstellungen` prüft die gespeicherte Einstellung und
-die beiden Ortsaktionen mit synthetischen Koordinaten.
+`rechtschreibung_einstellungen` checks the saved setting and
+the two place actions with synthetic coordinates.
 
-`nas_verwalten` prüft den Assistenten, das Entfernen einer NAS und
-den Schutz der letzten NAS in einer eigenen temporären Konfiguration.
+`nas_verwalten` checks the assistant, the removal of a NAS and
+the protection of the last NAS in its own temporary configuration.
 
 ## Sprache der Oberfläche (Plan 0650, Auftrag 43 Teil A)
 
