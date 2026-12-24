@@ -38,13 +38,13 @@ class SelectionAndDownloads(unittest.TestCase):
     def test_missing_ambiguous_and_filtered_references_have_distinct_private_safe_reasons(self):
         rows=self.add_hits(1,source='drive');name=rows[0][0].name
         code,report=self.run_steps([step('markiere_treffer',name='Synthetisch fehlt')])
-        self.assertEqual(code,1);self.assertIn('nicht geladen',report['schritte'][0]['fehler']['meldung'])
+        self.assertEqual(code,1);self.assertIn('not loaded',report['schritte'][0]['fehler']['meldung'])
         self.window.model.append_rows([(replace(rows[0][0],share_path='/synthetic/other/'+name,doc_id='drive:other'),None)])
         code,report=self.run_steps([step('markiere_treffer',name=name,quelle='drive')])
-        self.assertEqual(code,1);self.assertIn('mehrdeutig',report['schritte'][0]['fehler']['meldung'])
+        self.assertEqual(code,1);self.assertIn('ambiguous',report['schritte'][0]['fehler']['meldung'])
         self.window.apply_filters(ResultFilters(extensions='pdf'))
         code,report=self.run_steps([step('markiere_treffer',name=name,quelle='drive')])
-        self.assertEqual(code,1);self.assertIn('Ergebnisfilter ausgeschlossen',report['schritte'][0]['fehler']['meldung'])
+        self.assertEqual(code,1);self.assertIn('excluded by the result filters',report['schritte'][0]['fehler']['meldung'])
         self.assertNotIn(name,report['schritte'][0]['fehler']['meldung'])
 
     def test_two_downloads_write_distinct_files_and_recomputed_digests(self):
