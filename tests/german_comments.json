@@ -54,7 +54,7 @@
  "document_search/search/search_load.py": 19,
  "document_search/search/service.py": 23,
  "document_search/search/spelling_correction.py": 39,
- "document_search/search/term_groups.py": 35,
+ "document_search/search/term_groups.py": 32,
  "document_search/search/vocabulary_index.py": 2,
  "document_search/search/wikdict.py": 8,
  "document_search/search/wordlists.py": 49,

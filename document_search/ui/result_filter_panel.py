@@ -1,71 +1,28 @@
 """Only local metadata filters; no authentication or NAS query controls."""
-from ..i18n import date_placeholder
-from .kit import Button, Choice, TextField
-from .photo_filters import PHOTO_TERMS, add_local_photos_section
-from .result_filter_labels import SOURCE_KEYS, category_labels, extension_label, fill, filter_labels, source_labels
-from .kit import Form, PaneHeader, Section, tokens
-from .theme import LinkButton
-from .theme import set_margins, set_spacing
-from .theme import set_enabled
-
 from dataclasses import replace
-from PySide6.QtCore import QObject, Qt, Signal, QDate,QSize
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QStackedWidget
-from ..search.result_filters import ResultFilters
-from .result_facet_view import ResultFacetView
-from ..search.filters import Filters
+
+from PySide6.QtCore import QDate, QObject, Qt, QTimer, Signal
+from PySide6.QtWidgets import QLabel, QStackedWidget, QVBoxLayout, QWidget
+
+from ..i18n import date_placeholder
 from ..search.facets import CATEGORIES
-from .facet_choices import FacetChoices, ExtensionSelection, reserve_count_size
-from .scrolling import scroll_parent
-from PySide6.QtCore import QTimer
+from ..search.filters import Filters
+from ..search.result_filters import ResultFilters
 from .date_input import DateField
-from .kit import DateTimeField,DecimalField
-from .kit import NumberField, CheckBox, Hint
+from .facet_choices import ExtensionSelection, FacetChoices, reserve_count_size
+from .kit import Button, Choice, Hint, PaneHeader, Section, TextField, tokens
+from .photo_filters import PHOTO_TERMS, add_local_photos_section
+from .result_facet_view import ResultFacetView
+from .result_filter_labels import SOURCE_KEYS, category_labels, extension_label, fill, filter_labels, source_labels
+from .result_filter_sections import Collapsible, StepwiseSections, facet_equivalent
+from .theme import set_enabled, set_margins, set_spacing
 
 
 class ResultFilterTexts(QObject):
     pass
 
 
-class Collapsible(Section):
-    def __init__(self,title,parent=None,expanded=False,summary_wrap=False):
-        super().__init__(title,parent=parent,collapsible=True,expanded=expanded,summary_wrap=summary_wrap,flat=True)
-        self.form=Form(label_width=110);self.content.addWidget(self.form)
-
-
-def facet_equivalent(dimension, key):
-    if dimension == "category":
-        if key == "directories":
-            return {"kind": "directories"}
-        extensions = CATEGORIES.get(key, ("", set()))[1]
-        if not extensions:
-            return None
-        return {
-            "condition": dict(
-                field="SYNOMDExtension",
-                operator="exact",
-                value=", ".join(sorted(extensions)),
-                end="",
-            )
-        }
-    return {
-        "condition": dict(field="SYNOMDExtension", operator="exact", value=key, end="")
-    }
-
-
-#: Attributes of ``ResultFilterPanel`` that exist after its filter sections are built.
-SECTION_PARTS = frozenset('''
-    account_choice account_section availability availability_section captured_enabled captured_enabled_row
-    captured_from captured_to categories created_enabled created_enabled_row created_from created_to
-    date_from date_to dates_enabled dates_enabled_row drive_label_choices drive_label_row extension_choices
-    extension_groups extensions extra include_recycle kind match_source max_bytes min_bytes more_types
-    name_all name_any name_none original_only original_only_row owner_choices owner_row photo_capture
-    photo_facets photo_groups photo_settings photos_only photos_section recycle_count recycle_row
-    share_prefix shares source_section spelling_filters spelling_section storage_section types_section
-'''.split())
-
-
-class ResultFilterPanel(QWidget, ResultFacetView):
+class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
     changed = Signal(object)
     nas_requested = Signal(object)
     spelling_choice_changed = Signal(object)  # Abnahme S-d/S-e, Punkt 7: Haken unter „Schreibweise“
@@ -165,77 +122,6 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         """Without a filter there is neither a chip nor "Reset"."""
         from .result_filter_chips import show_chip_count
         show_chip_count(self, 0)
-
-    def __getattr__(self, name):
-        """A widget of the filter sections is needed before its step: build the rest now."""
-        building = self.__dict__.get('_building')
-        if building is None or name not in SECTION_PARTS or building.gi_running:
-            raise AttributeError(name)
-        self.complete()
-        return object.__getattribute__(self, name)
-
-    @property
-    def built(self):
-        return self._building is None
-
-    def complete(self):
-        while self.build_next():
-            pass
-
-    def build_next(self):
-        """Build one part of the hidden filter sections; ``False`` when nothing is left."""
-        building = self._building
-        if building is None or building.gi_running:
-            return False
-        restoring, self.restoring = self.restoring, True
-        try:
-            next(building)
-            return True
-        except StopIteration:
-            self._building = None
-            self.finish_body()
-            return False
-        finally:
-            self.restoring = restoring
-
-    def finish_body(self):
-        """Show the current values in the new widgets; nobody is told, because no value changes."""
-        from .theme import adopt_later_part
-        adopt_later_part(self.body_widget)
-        blocked = self.blockSignals(True)
-        try:
-            self.restore(self.current)
-            self.set_search_accounts(self.search_accounts)
-            if self._photos_later is not None:
-                self.set_photos_present(*self._photos_later)
-        finally:
-            self.blockSignals(blocked)
-        self.sidebar_stack.updateGeometry()  # the hidden page does not announce its size
-        self.order_focus()
-
-    def order_focus(self):
-        """Tab reaches the sections after the text field, also if other widgets were created before them."""
-        sections = []
-        widget = self.nextInFocusChain()
-        while widget is not self:
-            if widget.focusPolicy() != Qt.FocusPolicy.NoFocus and self.body_widget.isAncestorOf(widget):
-                sections.append(widget)
-            widget = widget.nextInFocusChain()
-        before = self.text
-        for widget in sections:
-            QWidget.setTabOrder(before, widget)
-            before = widget
-
-    def schedule_build(self):
-        """Build the rest in the event loop, one part per turn, and wait while the user types."""
-        import time
-        activity = getattr(self.window(), 'activity', None)
-        if self._building is None:
-            return
-        if activity is not None and time.monotonic() - activity.last_input_at < .35:
-            QTimer.singleShot(100, self, self.schedule_build)
-        elif self.build_next():
-            QTimer.singleShot(0, self, self.schedule_build)
 
     def _body_steps(self):
         layout_settings = self._layout_settings
@@ -626,6 +512,10 @@ class ResultFilterPanel(QWidget, ResultFacetView):
     def notify(self, *args):
         if self.restoring:
             return
+        if not self.built:
+            # Only the text field exists before the sections; they are filled from ``current``.
+            self.current = replace(self.current, text=self.text.text())
+            self.complete()
         self.extension_timer.stop()
         self.update_group_states(self.selected_endings())
         self.current = self.values()
@@ -884,29 +774,6 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         from .result_filter_chips import update_chips
 
         update_chips(self)
-
-    def focus_availability(self):
-        self.show_sidebar();self.reveal_body()
-        self.availability_section.set_expanded(True)
-        area=scroll_parent(self)
-        if area:area.ensureWidgetVisible(self.availability_section)
-
-    def focus_storage(self):
-        self.show_sidebar()
-        self.reveal_body()
-        area=scroll_parent(self)
-        if area:area.ensureWidgetVisible(self.shares)
-
-    def show_sidebar(self):
-        button=getattr(self.window(),'filter_button',None)
-        if button is not None:button.setChecked(True)
-
-    def focus_types(self):
-        self.show_sidebar()
-        self.reveal_body()
-        area=scroll_parent(self)
-        if area:area.ensureWidgetVisible(self.types_section)
-        self.types_section.setFocus()
 
     def remove_member(self, key, member):
         value = getattr(self.current, key)

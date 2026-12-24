@@ -7,6 +7,10 @@ class DeferredTexts(QObject):
     pass
 
 
+def loading_hint(parent):
+    return Hint(DeferredTexts.tr("Checking …"),parent=parent)
+
+
 class DeferredContents:
     _content_fields = frozenset()
 
@@ -14,7 +18,7 @@ class DeferredContents:
         self._content_steps=iter(steps);self._build_complete=False
         self._building_contents=False;self._contents_scheduled=False
         self._contents_error=None
-        self._contents_hint=Hint(DeferredTexts.tr("Checking …"),parent=self)
+        self._contents_hint=loading_hint(self)
         self.layout().addWidget(self._contents_hint)
         self.setEnabled(False)
 

@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
 
 from document_search.config.settings import Config, SettingsStore
 from document_search.ui.demo import DemoService
@@ -250,7 +250,8 @@ class MainWindowTests(StallTests):
         self.assertEqual(filters.values(), filters.current)
 
     def test_deferred_attributes_are_listed_completely(self):
-        from document_search.ui.result_filter_panel import ResultFilterPanel, SECTION_PARTS
+        from document_search.ui.result_filter_panel import ResultFilterPanel
+        from document_search.ui.result_filter_sections import SECTION_PARTS
         panel = ResultFilterPanel(None, stepwise=True)
         self.addCleanup(panel.deleteLater)
         before = set(panel.__dict__)
@@ -277,32 +278,32 @@ class MainWindowTests(StallTests):
         self.assertFalse(panel.reset_button.isHidden())
 
     def test_tab_order_of_the_sections_follows_the_text_field(self):
-        window = self.window()
+        window, pairs = self.window(), []
         filters = window.filters
-        filters.complete()
-        order, widget = [], filters.text
-        while widget is not window:
-            order.append(widget)
-            widget = widget.nextInFocusChain()
-        places = [order.index(part) for part in (filters.categories.checkboxes['documents'], filters.original_only,
-                                                 window.splitter.handle(1), window.right_splitter.handle(1))]
+        with patch.object(QWidget, 'setTabOrder', lambda *pair: pairs.append(pair)):
+            filters.complete()
+        order = [second for _, second in pairs]
+        self.assertIs(pairs[0][0], filters.text)
+        self.assertEqual([first for first, _ in pairs[1:]], order[:-1])
+        places = [order.index(part) for part in (
+            filters.categories.checkboxes['documents'], filters.categories.checkboxes['directories'],
+            filters.extension_groups['documents'].more, filters.extension_groups['documents'].search,
+            filters.extension_groups['tables'].search, filters.include_recycle, filters.photos_only,
+            filters.original_only, filters.name_all)]
         self.assertEqual(places, sorted(places))
 
     def test_style_sheet_is_set_before_the_areas_exist(self):
         """Setting it at the end styled every widget of the window a second time."""
         from document_search.ui import main_window
-        sheets, apply = [], main_window.apply_theme
+        parts, set_sheet = [], main_window.MainWindow.setStyleSheet
 
-        def counted(window):
-            before = window.styleSheet()
-            apply(window)
-            sheets.append((before, window.styleSheet()))
+        def counted(window, sheet):
+            parts.append(window.centralWidget())
+            set_sheet(window, sheet)
 
-        with patch.object(main_window, 'apply_theme', counted):
+        with patch.object(main_window.MainWindow, 'setStyleSheet', counted, create=True):
             self.window()
-        self.assertEqual(len(sheets), 1)
-        self.assertTrue(sheets[0][0])
-        self.assertEqual(*sheets[0])
+        self.assertEqual(parts, [None])
 
     def test_containers_get_their_place_before_their_content(self):
         """Moving a finished area into another container makes Qt measure all of it again."""

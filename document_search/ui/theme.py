@@ -350,11 +350,10 @@ def compact_number_input(spin, longest_text):
     spin.setFixedWidth(spin.fontMetrics().horizontalAdvance(longest_text) + 24)
 
 
-def apply_colors(window):
-    """Palette and style sheet of a window.
+def apply_theme(window,*,colors_only=False):
+    """A window with many widgets calls this with ``colors_only`` before it creates them.
 
-    A window with many widgets calls this before it creates them: setting the sheet afterwards styles all of them
-    again. ``apply_theme`` then finds the same sheet and leaves it."""
+    Setting the style sheet afterwards styles all of them again; the final call finds the same colors and leaves it."""
     window.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
     palette=QPalette(window.palette())
     palette.setColor(QPalette.ColorRole.Link,color(window,'selection_line'))
@@ -367,7 +366,11 @@ def apply_colors(window):
     # Keep Qt's inherited native font. Converting a pixel font back to CSS
     # points applies a second DPI conversion on Windows (notably offscreen
     # and mixed-DPI screens) and can double every child's text metrics.
-    sheet=f"""
+    colors=(background,card,border,text,muted,p.accent_line,p.on_accent)
+    if getattr(window,'_theme_colors',None)!=colors or not window.styleSheet():
+        window._theme_colors=colors
+        window.setStyleSheet(
+            f"""
     QMainWindow,QDialog {{ background:{background}; }}
     QMenuBar {{ background:{background}; color:{text}; padding:2px; border-bottom:1px solid {border}; }}
     QMenuBar::item {{ padding:4px 8px; background:transparent; }}
@@ -380,11 +383,8 @@ def apply_colors(window):
     QSplitter::handle {{ background:{border}; }}
     QSplitter::handle:focus {{ background:{p.accent_line}; }}
     """
-    if window.styleSheet()!=sheet:window.setStyleSheet(sheet)
-
-
-def apply_theme(window):
-    apply_colors(window)
+        )
+    if colors_only:return
     from PySide6.QtWidgets import QLabel
     for label in window.findChildren(QLabel):
         text=label.text()

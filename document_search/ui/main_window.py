@@ -47,8 +47,7 @@ class MainWindow(QMainWindow):
     ):
         super().__init__()
         self._filters_scheduled=False
-        from .theme import apply_colors
-        apply_colors(self)
+        apply_theme(self,colors_only=True)
         self.started_language_preference = config.ui_language
         from .main.state import FilterState,QueryState,PreviewState,SearchProgress,ResultState,LegacyServices
         self._filter_state=FilterState()

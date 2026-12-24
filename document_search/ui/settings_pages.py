@@ -189,8 +189,8 @@ def build_visible(dialog,key):
     import time
     host=ensure_host(dialog,key)
     if '_loading' not in host.__dict__:
-        from .deferred_dialog import DeferredTexts
-        host._loading=Hint(DeferredTexts.tr("Checking …"),parent=host)
+        from .deferred_dialog import loading_hint
+        host._loading=loading_hint(host)
         host._loading.move(tokens.SPACE_XL,tokens.SPACE_XL);host._loading.adjustSize();host._loading.show()
     if key in dialog._stepwise:return
     dialog._stepwise.add(key)
