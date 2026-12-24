@@ -136,7 +136,7 @@ class SpellingSettledTests(unittest.TestCase):
 
         QApplication.instance() or QApplication([])
         related, _ = self.related([True], [False])
-        with self.assertRaisesRegex(AssertionError, "nicht bereit: {'laeuft': True}"):
+        with self.assertRaisesRegex(AssertionError, "not ready after .* s: {'laeuft': True}"):
             await_spelling_settled(related, seconds=.05)
 
 
@@ -166,7 +166,7 @@ class SpellingSettledTests(unittest.TestCase):
             engines = {code: wordlists.engine_for(path, code) for code, path in sources.items()}
             spelling = spelling_correction.Spelling(dictionaries, main='de')
             related = SimpleNamespace(spelling_inputs=lambda: (None, (), spelling))
-            with self.assertRaisesRegex(AssertionError, 'Häufigkeitslisten'):
+            with self.assertRaisesRegex(AssertionError, 'Frequency lists'):
                 prepared_vocabulary_spelling(related)
             spelling = spelling_correction.Spelling(dictionaries, engines, main='de')
             prepared = prepared_vocabulary_spelling(related)
