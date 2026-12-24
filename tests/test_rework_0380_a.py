@@ -96,7 +96,7 @@ class ConnectionNoticeTests(unittest.TestCase):
   with patch.object(w.drive,'action',wraps=w.drive.action) as action:
    w.close();self.app.processEvents()
    self.assertTrue(w.closing)
-   self.assertNotIn('ablage_aufraeumen',[call.args[0] for call in action.call_args_list])
+   self.assertNotIn('downloads_cleanup',[call.args[0] for call in action.call_args_list])
 
 
 class SyntheticSearchCaptureTests(unittest.TestCase):

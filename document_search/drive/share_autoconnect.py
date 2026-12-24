@@ -14,6 +14,7 @@ from datetime import datetime
 
 from PySide6.QtCore import QObject
 
+from ..config.legacy_names import SHARE_NO_DRIVE
 from ..errors import SearchError, UserCancelled
 from ..formatting import time_text
 from .windows_shares import MissingPassword, share_root, text_of
@@ -42,16 +43,14 @@ REASONS = {
     1311: lambda: ShareAutoconnectTexts.tr("no logon server"),
 }
 # Key of the reason "no password saved" in a remembered failure.
-MISSING_LOGIN = 'kein_kennwort'
-# Value of ``verbindung`` in the share_autoconnect events for a connection without a drive letter;
-# versions up to 0.46.5 wrote the German display text.
+MISSING_LOGIN = 'no_password'
+# Value of ``connection`` in the share_autoconnect events for a connection without a drive letter.
 NO_DRIVE = 'no_drive'
-_OLD_NO_DRIVE = 'ohne Laufwerk'
 
 
 def connection_label(value):
-    """Display text of an event's ``verbindung``: the drive letter, or "without drive letter"."""
-    if value in (NO_DRIVE, _OLD_NO_DRIVE):
+    """Display text of an event's ``connection``: the drive letter, or "without drive letter"."""
+    if value in (NO_DRIVE, SHARE_NO_DRIVE):
         return ShareAutoconnectTexts.tr("without drive letter")
     return str(value or '')
 
@@ -89,19 +88,19 @@ REACHABILITY_CODES = frozenset({53, 64, 67, 1203, 1222, 1311})
 
 
 def kind_of(error):
-    """Kind of a connection error: ``erreichbarkeit``, ``anmeldung`` or ``anderer``."""
+    """Kind of a connection error: ``reachability``, ``sign_in`` or ``other``."""
     from .windows_shares import CREDENTIAL_CODES
     code = getattr(error, 'code', None)
     if isinstance(error, MissingPassword) or code in CREDENTIAL_CODES:
-        return 'anmeldung'
-    return 'erreichbarkeit' if code in REACHABILITY_CODES else 'anderer'
+        return 'sign_in'
+    return 'reachability' if code in REACHABILITY_CODES else 'other'
 
 
 def record_failure(remote, local, error, *, source, now=None):
-    """Remember a failed connection (source ``start`` or ``knopf``) with the kind of the error."""
+    """Remember a failed connection (source ``start`` or ``button``) with the kind of the error."""
     moment = now or datetime.now()
-    value = dict(zeit=moment, grund=reason_of(error), code=getattr(error, 'code', None),
-                 quelle=source, art=kind_of(error))
+    value = dict(time=moment, reason=reason_of(error), code=getattr(error, 'code', None),
+                 source=source, kind=kind_of(error))
     with _lock:
         _failures[key_of(remote, local)] = value
     return value
@@ -122,14 +121,14 @@ def failure_for(remote, local=''):
 def unreachable(remote, local=''):
     """Failed because the share was not reachable (only then the yellow message and "Change address …")."""
     failure = failure_for(remote, local)
-    return failure if failure and failure.get('art', 'erreichbarkeit') == 'erreichbarkeit' else None
+    return failure if failure and failure.get('kind', 'reachability') == 'reachability' else None
 
 
 def failure_text(failure):
-    stamp = failure["zeit"]
+    stamp = failure["time"]
     shown_time = time_text(stamp) if isinstance(stamp, datetime) else stamp
     #: %1 time of the attempt, %2 reason.
-    return ShareAutoconnectTexts.tr("Connecting at %1 failed: %2").replace('%2', reason_text(failure["grund"])).replace(
+    return ShareAutoconnectTexts.tr("Connecting at %1 failed: %2").replace('%2', reason_text(failure["reason"])).replace(
         '%1', shown_time)
 
 
@@ -235,7 +234,7 @@ def targets(config, connections):
     for row in connections:
         if row.connected or not share_root(row.remote):
             continue
-        reason = 'zugeordnet' if mapped_prefix(config, row) else 'angehakt' if chosen(config, row) else ''
+        reason = 'mapped' if mapped_prefix(config, row) else 'checked' if chosen(config, row) else ''
         if reason:
             result.append((row, reason))
     return result
@@ -249,11 +248,11 @@ def connect_quietly(backend, connection, username, *, source, record, password=N
     2. Route ``windows``: if the app has no password, without user and password, not interactive. Windows
        takes the credentials saved for the server or the existing session; without a user, a
        different user cannot cause error 1219.
-    3. If Windows refuses (``CREDENTIAL_CODES``), the result is ``ohne_kennwort``: silent at the start; for
+    3. If Windows refuses (``CREDENTIAL_CODES``), the result is ``without_password``: silent at the start; for
        the button the caller records "sign-in needed" and reports it.
     """
     started = time.perf_counter()
-    code, result = 0, 'verbunden'
+    code, result = 0, 'connected'
     route = 'app' if password is not None else 'windows'
     try:
         if route == 'app':
@@ -263,26 +262,26 @@ def connect_quietly(backend, connection, username, *, source, record, password=N
                             interactive=False)
         clear_failure(connection.remote, connection.local)
     except MissingPassword as error:
-        result = 'ohne_kennwort'
+        result = 'without_password'
         if source != 'start':
             record_failure(connection.remote, connection.local, error, source=source)
     except UserCancelled:
         raise
     except SearchError as error:
         code = getattr(error, 'code', None)
-        if route == 'windows' and kind_of(error) == 'anmeldung':
-            result = 'ohne_kennwort'  # Windows has no matching credentials
+        if route == 'windows' and kind_of(error) == 'sign_in':
+            result = 'without_password'  # Windows has no matching credentials
             if source != 'start':
                 record_failure(connection.remote, connection.local, MissingPassword(username), source=source)
         else:
-            result = 'fehlgeschlagen'
+            result = 'failed'
             record_failure(connection.remote, connection.local, error, source=source)
     elapsed = round((time.perf_counter() - started) * 1000, 2)
-    value = dict(verbindung=connection.local or NO_DRIVE, ergebnis=result, code=code, elapsed_ms=elapsed,
-                 weg=route)
-    if result == 'fehlgeschlagen':
-        value['art'] = (failure_for(connection.remote, connection.local) or {}).get('art', '')
-    record('share_autoconnect', quelle=source, **value)
+    value = dict(connection=connection.local or NO_DRIVE, result=result, code=code, elapsed_ms=elapsed,
+                 route=route)
+    if result == 'failed':
+        value['error_kind'] = (failure_for(connection.remote, connection.local) or {}).get('kind', '')
+    record('share_autoconnect', source=source, **value)
     return value
 
 
@@ -313,9 +312,9 @@ def run(config, backend, cancelled=None, *, record=None, passwords=None):
     except UserCancelled:
         raise
     except (SearchError, OSError) as error:
-        summary = dict(anzahl=0, ergebnis='nicht_verfuegbar', code=getattr(error, 'code', None), ergebnisse=[],
+        summary = dict(count=0, result='unavailable', code=getattr(error, 'code', None), results=[],
                        elapsed_ms=round((time.perf_counter() - started) * 1000, 2))
-        record('share_autoconnect', quelle='start', phase='ende', anzahl=0, ergebnis='nicht_verfuegbar',
+        record('share_autoconnect', source='start', phase='end', count=0, result='unavailable',
                code=summary['code'], elapsed_ms=summary['elapsed_ms'])
         with _lock:
             _last_run = summary
@@ -326,20 +325,20 @@ def run(config, backend, cancelled=None, *, record=None, passwords=None):
             break
         username, password = credentials_for(config, row, passwords)
         value = connect_quietly(backend, row, username, password=password, source='start', record=record)
-        value['grund'] = reason
+        value['reason'] = reason
         results.append(value)
     # Connections checked and not connected, number of mappings on Windows targets.
     checked = [row for row in connections if share_root(row.remote)]
-    seen = dict(geprueft=len(checked), nicht_verbunden=sum(not row.connected for row in checked),
-                zuordnungen=sum(len(getattr(account, 'smb_mappings', ())) + len(getattr(account, 'local_mappings', ()))
+    seen = dict(checked=len(checked), not_connected=sum(not row.connected for row in checked),
+                mappings=sum(len(getattr(account, 'smb_mappings', ())) + len(getattr(account, 'local_mappings', ()))
                                 for account in _accounts(config)))
-    counts = {name: sum(item['ergebnis'] == name for item in results)
-              for name in ('verbunden', 'fehlgeschlagen', 'ohne_kennwort')}
-    summary = dict(anzahl=len(results), ergebnis='fehlgeschlagen' if counts['fehlgeschlagen'] else 'ok',
-                   **counts, **seen, ergebnisse=results, elapsed_ms=round((time.perf_counter() - started) * 1000, 2))
-    record('share_autoconnect', quelle='start', phase='ende', anzahl=len(results), ergebnis=summary['ergebnis'],
-           verbunden=counts['verbunden'], fehlgeschlagen=counts['fehlgeschlagen'],
-           ohne_kennwort=counts['ohne_kennwort'], elapsed_ms=summary['elapsed_ms'], **seen)
+    counts = {name: sum(item['result'] == name for item in results)
+              for name in ('connected', 'failed', 'without_password')}
+    summary = dict(count=len(results), result='failed' if counts['failed'] else 'ok',
+                   **counts, **seen, results=results, elapsed_ms=round((time.perf_counter() - started) * 1000, 2))
+    record('share_autoconnect', source='start', phase='end', count=len(results), result=summary['result'],
+           connected=counts['connected'], failed=counts['failed'],
+           without_password=counts['without_password'], elapsed_ms=summary['elapsed_ms'], **seen)
     with _lock:
         _last_run = summary
     return summary

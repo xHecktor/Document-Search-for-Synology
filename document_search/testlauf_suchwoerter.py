@@ -216,7 +216,7 @@ def close_menu(menu):
 
 def stalls(events, *, stall_ms=STALL_MS):
     return [record.get('elapsed_ms') for record in events.records if record.get('event') == 'ui_stall'
-            and record.get('quelle') != 'testlauf' and (record.get('elapsed_ms') or 0) > stall_ms]
+            and record.get('source') != 'testlauf' and (record.get('elapsed_ms') or 0) > stall_ms]
 
 
 def finish(values, problems, events, *, stall_ms=STALL_MS):

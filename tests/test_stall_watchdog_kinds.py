@@ -29,7 +29,7 @@ class StallKindTests(unittest.TestCase):
         wait_ms(120)
 
     def test_short_stall_without_gil_holder_is_not_gil(self):
-        # Before, about every second of these stalls got ``art: gil`` (the watchdog woke only every 100 ms).
+        # Before, about every second of these stalls got ``kind: gil`` (the watchdog woke only every 100 ms).
         for ms in (205, 210, 215, 225):
             QTimer.singleShot(0, lambda ms=ms: block_main_thread(ms))
             wait_ms(350)

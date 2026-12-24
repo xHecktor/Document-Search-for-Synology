@@ -856,7 +856,7 @@ class UiTests(unittest.TestCase):
     def test_settings_ui_round_trip_and_secret_free_local_persistence(self):
         from dataclasses import replace
         dialog = SettingsDialog(replace(self.config,directories_first=True))
-        dialog.add_mapping("/home/Drive", r"C:\Drive", "Lokal")
+        dialog.add_mapping("/home/Drive", r"C:\Drive", "local")
         self.assertFalse(hasattr(dialog,"directories_first"))
         dialog.load_step.setValue(1000)
         dialog.result_memory_mb.set_limit(777)

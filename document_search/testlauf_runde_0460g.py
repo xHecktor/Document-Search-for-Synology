@@ -720,12 +720,12 @@ def autoconnect_step(runner):
               '“Connect when the app starts” did not run within 30 s after the start.')
     real = share_autoconnect.last_run()
     values = dict(start=None if real is None else dict(
-        anzahl=real['anzahl'], ergebnis=real['ergebnis'], verbunden=real.get('verbunden', 0),
-        fehlgeschlagen=real.get('fehlgeschlagen', 0), ohne_kennwort=real.get('ohne_kennwort', 0),
-        dauer_ms=real['elapsed_ms'], verbindungen=[dict(verbindung=share_autoconnect.connection_label(item['verbindung']),
-                                                         ergebnis=item['ergebnis'],
+        anzahl=real['count'], ergebnis=real['result'], verbunden=real.get('connected', 0),
+        fehlgeschlagen=real.get('failed', 0), ohne_kennwort=real.get('without_password', 0),
+        dauer_ms=real['elapsed_ms'], verbindungen=[dict(verbindung=share_autoconnect.connection_label(item['connection']),
+                                                         ergebnis=item['result'],
                                                          code=item['code'], ms=item['elapsed_ms'])
-                                                    for item in real['ergebnisse']]),
+                                                    for item in real['results']]),
         wartezeit_ms=round((monotonic() - started) * 1000))
     nas = '\\\\nas.example.invalid\\'
     rows = (Connection(nas + 'docker', 'W:', remembered=True, connected=False),   # checked
@@ -766,17 +766,19 @@ def autoconnect_step(runner):
     try:
         summary = share_autoconnect.run(config, backend, record=lambda name, **data: events.append(dict(data)),
                                         passwords=passwords)
-        results = {item['verbindung']: item['ergebnis'] for item in summary['ergebnisse']}
+        results = {item['connection']: item['result'] for item in summary['results']}
         unreachable = share_autoconnect.unreachable(nas + 'backup', 'X:')
         login = share_autoconnect.failure_for(nas + 'login', 'L:')
         values['erzeugt'] = dict(ergebnisse=results, aufrufe=[(call[2], call[3], call[4]) for call in backend.calls],
-                                 wege={item['verbindung']: item['weg'] for item in summary['ergebnisse']},
+                                 wege={item['connection']: item['route'] for item in summary['results']},
                                  ereignisse=len(events), nicht_erreichbar=bool(unreachable),
-                                 anmeldung=(login or {}).get('art'), ohne_kennwort_gemerkt=bool(
+                                 anmeldung=(login or {}).get('kind'), ohne_kennwort_gemerkt=bool(
                                      share_autoconnect.failure_for(nas + 'keys', 'K:')),
-                                 ende={key: events[-1].get(key) for key in ('geprueft', 'nicht_verbunden', 'zuordnungen')})
-        expected = {'W:': 'verbunden', 'M:': 'verbunden', 'Q:': 'verbunden', 'P:': 'verbunden',
-                    'X:': 'fehlgeschlagen', 'L:': 'fehlgeschlagen', 'K:': 'ohne_kennwort', 'S:': 'verbunden'}
+                                 ende={key: events[-1].get(name) for key, name in (
+                                     ('geprueft', 'checked'), ('nicht_verbunden', 'not_connected'),
+                                     ('zuordnungen', 'mappings'))})
+        expected = {'W:': 'connected', 'M:': 'connected', 'Q:': 'connected', 'P:': 'connected',
+                    'X:': 'failed', 'L:': 'failed', 'K:': 'without_password', 'S:': 'connected'}
         problems = []
         if results != expected:
             problems.append(f'Targets: {results}')
@@ -793,11 +795,11 @@ def autoconnect_step(runner):
         if values['erzeugt']['ohne_kennwort_gemerkt']:
             problems.append('If Windows rejects the sign-in, the start stays silent: no message, no remembered'
                             ' failure.')
-        if not unreachable or values['erzeugt']['anmeldung'] != 'anmeldung' \
+        if not unreachable or values['erzeugt']['anmeldung'] != 'sign_in' \
                 or share_autoconnect.unreachable(nas + 'login', 'L:'):
             problems.append('53 means “not reachable”, 1326 “sign-in needed”.')
         if values['erzeugt']['ende'] != dict(geprueft=len(rows), nicht_verbunden=len(rows) - 1, zuordnungen=3) \
-                or len(events) != len(expected) + 1 or events[-1].get('phase') != 'ende':
+                or len(events) != len(expected) + 1 or events[-1].get('phase') != 'end':
             problems.append(f'Event: {events[-1]}')
         if problems:
             raise AssertionError('; '.join(problems) + f': {values}')

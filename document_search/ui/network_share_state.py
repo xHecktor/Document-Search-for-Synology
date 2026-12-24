@@ -26,15 +26,15 @@ class ShareStateMixin:
         local=row.local if row else ''
         if row and not row.connected:
             failure=autoconnect.failure_for(row.remote,row.local)
-            art=failure.get('art','erreichbarkeit') if failure else ''
+            kind=failure.get('kind','reachability') if failure else ''
             #: %1 drive letter.
             unreachable=NetworkShareStateTexts.tr("not reachable (%1)").replace('%1',local) if local else NetworkShareStateTexts.tr("not reachable")
             #: %1 drive letter.
             disconnected=NetworkShareStateTexts.tr("not connected (%1)").replace('%1',local) if local else NetworkShareStateTexts.tr("not connected")
             # Only reachability errors are called "not reachable".
-            if art=='erreichbarkeit':return 'error',unreachable,autoconnect.failure_text(failure)
+            if kind=='reachability':return 'error',unreachable,autoconnect.failure_text(failure)
             #: %1 drive letter.
-            if art=='anmeldung':return 'error',(NetworkShareStateTexts.tr("not connected (%1) · sign-in needed").replace('%1',local) if local else NetworkShareStateTexts.tr("not connected · sign-in needed")),autoconnect.failure_text(failure)
+            if kind=='sign_in':return 'error',(NetworkShareStateTexts.tr("not connected (%1) · sign-in needed").replace('%1',local) if local else NetworkShareStateTexts.tr("not connected · sign-in needed")),autoconnect.failure_text(failure)
             if failure:return 'error',disconnected,autoconnect.failure_text(failure)
             return 'error',disconnected,NetworkShareStateTexts.tr("saved, not connected since Windows started")
         if row:

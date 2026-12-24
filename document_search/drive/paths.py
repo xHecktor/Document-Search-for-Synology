@@ -166,14 +166,14 @@ class PathResolver:
         from ..search.route_diagnostics import part
         import time
         started=time.perf_counter()
-        with part('freigabe_pruefen'):
+        with part('share_check'):
             try:reachable=bool(self.root_probe(drive+'\\'))
             except (OSError,ValueError):reachable=False
         with self._root_lock:self._root_state[key]=reachable
         if not reachable:
             from ..diagnostics import event
             unc=drive.startswith('\\\\')
-            event('storage_share_unreachable',freigabe='unc' if unc else 'laufwerk',letter='' if unc else drive.upper(),
+            event('storage_share_unreachable',share_kind='unc' if unc else 'drive',letter='' if unc else drive.upper(),
                   elapsed_ms=round((time.perf_counter()-started)*1000,2))
         return reachable
 
@@ -259,9 +259,9 @@ class PathResolver:
                 if local:
                     from ..search.route_diagnostics import part  # only measures
                     if not self.root_reachable(candidate):continue  # before every access
-                    with part('laufwerkstyp'):allowed=self._local_candidate_allowed(candidate)
+                    with part('drive_type'):allowed=self._local_candidate_allowed(candidate)
                     if not allowed:continue
-                    with part('pfadpruefung'):inside=self._within(mapping,candidate)
+                    with part('path_check'):inside=self._within(mapping,candidate)
                     if not inside:continue
                     with part('drive_client'):state,attributes,native=self._local_evidence(candidate,refresh=refresh)
                     if state==Availability.UNAVAILABLE:continue

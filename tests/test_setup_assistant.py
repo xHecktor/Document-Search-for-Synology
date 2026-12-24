@@ -98,14 +98,14 @@ class SetupAssistantTests(unittest.TestCase):
 
         storage = dialog.storage_page
         path = str(self.window.settings_store.path.parent / 'Synthetisch')
-        storage.add_mapping('/Synthetisch', path, 'Lokal')
+        storage.add_mapping('/Synthetisch', path, 'local')
         storage.mapping_checked('/Synthetisch', path, True)
         self.assertEqual(state(2), 'fertig')
         storage.mapping_checked('/Synthetisch', path, False)
         self.assertEqual(state(2), 'warnung')
 
     def test_close_preserves_storage_and_reopen_uses_shared_table(self):
-        dialog=self.open(step=2);dialog.storage_page.add_mapping('/Synthetic',r'C:\Synthetic','Lokal')
+        dialog=self.open(step=2);dialog.storage_page.add_mapping('/Synthetic',r'C:\Synthetic','local')
         dialog.close();self.dialog=None
         reopened=self.open(step=2)
         self.assertEqual(reopened.storage_page.mapping_root(0),r'C:\Synthetic')
@@ -197,7 +197,7 @@ class SetupAssistantTests(unittest.TestCase):
             runner.start();request.assert_not_called();self.assertFalse(runner.running)
 
     def test_closing_main_window_preserves_storage_edits(self):
-        dialog=self.open(step=2);dialog.storage_page.add_mapping('/Synthetic',r'C:\Synthetic','Lokal')
+        dialog=self.open(step=2);dialog.storage_page.add_mapping('/Synthetic',r'C:\Synthetic','local')
         self.window.closing=True
         try:
             dialog.close()

@@ -460,7 +460,7 @@ class DsmClient:
                 "path": "/" + row["name"],
                 "name": row["name"],
                 "indexed": False,
-                "source": "Für dieses Konto sichtbare FileStation-Freigabe",
+                "source": "FileStation share visible to this account",
             }
             for row in rows
             if isinstance(row, dict)
@@ -498,7 +498,7 @@ class DsmClient:
         if not isinstance(rows, list) or len(rows) > 1000:
             raise ProtocolError(lambda: ClientTexts.tr("DSM returns no valid list of indexed folders."))
         return tuple(
-            {"path": row["path"], "source": "Indizierter NAS-Ordner (physischer Pfad)"}
+            {"path": row["path"], "source": "Indexed NAS folder (physical path)"}
             for row in rows
             if isinstance(row, dict) and isinstance(row.get("path"), str)
         )
@@ -535,7 +535,7 @@ class DsmClient:
             if row.get("path") != child:
                 continue
             folders.append(dict(path=child, name=name,
-                                source="Für dieses Konto sichtbarer FileStation-Ordner"))
+                                source="FileStation folder visible to this account"))
         next_offset = offset + len(rows)
         return dict(path=path, folders=tuple(folders), next_offset=(
             next_offset if rows and next_offset < total and next_offset <= 100000 else None

@@ -32,6 +32,19 @@ READS = {
     ("SYNO.SynologyDrive.Labels", "list"),
 }
 READS |= PHOTO_READS
+# Names of the app in the report: connection of a NAS call.
+CONNECTION_NAMES = {'kind': 'art', 'new': 'neu', 'reused': 'gehalten', 'setup_ms': 'aufbau_ms',
+                    'sent_again': 'neu_gesendet'}
+# Fields of ``storage_diagnosis`` in the report key ``speicherstatus``.
+STORAGE_NAMES = {'local_route_verified': 'lokaler_weg_verifiziert', 'sync_mode': 'synchronisationsmodus',
+                 'evidence_method': 'nachweis_methode', 'sync_evidence': 'synchronisationsnachweis',
+                 'cloud_syncroot_verified': 'cloud_syncroot_verifiziert', 'api_readable': 'api_lesbar',
+                 'smb_verified': 'smb_verifiziert', 'app_cache_valid': 'app_cache_gueltig'}
+
+
+def storage_report(diagnosis):
+    values = {STORAGE_NAMES.get(key, key): value for key, value in diagnosis.items()}
+    return dict(values, quelle=diagnosis['source'])
 
 
 # Names of the application and the names the report (``bericht.json``) uses for them.
@@ -247,7 +260,8 @@ class RecordedTransport:
         # New or kept connection and time until sending (connection setup per request).
         connection = getattr(self.inner, "last_connection", None)
         if isinstance(connection, dict):
-            record["verbindung"] = dict(connection)
+            record["verbindung"] = {CONNECTION_NAMES.get(key, key): CONNECTION_NAMES.get(value, value)
+                                    for key, value in connection.items()}
         if error is not None:
             record["fehler"] = self.report.exception(error)
             record["dsm_code"] = getattr(error, "code", None)

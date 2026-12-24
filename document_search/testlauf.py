@@ -14,7 +14,7 @@ from .ui.latency import run_event_loop, testlauf_work
 
 from .errors import ConfigurationError
 from .config.settings import Config, FILE_LIMIT_DEFAULTS
-from .testlauf_report import SECTION_NAMES, RunReport, RecordedTransport, preview_state, report_names, secret_key
+from .testlauf_report import SECTION_NAMES, RunReport, RecordedTransport, preview_state, report_names, secret_key, storage_report
 from .testlauf_validation import EXTRA_KEYS, validate_extended
 from .testlauf_steps import ExtendedSteps
 from .storage_status import storage_diagnosis,mapping_evidence
@@ -287,7 +287,8 @@ class Testlauf(ExtendedSteps, QObject):
                     vorschauzustand=preview_state(w.preview),
                     ui_verlauf=[report_names(r) for r in w.activity.records if r['number']>self.trace_cursor],
                     ui_zeitgruppen={k:report_names(v) for k,v in w.activity.timings.items()},
-                    speicherstatus=[storage_diagnosis(h,p,mapping_configured=mapping_evidence(getattr(w.service,'resolver',None),h)) for h,p in w.selected_rows()])
+                    speicherstatus=[storage_report(storage_diagnosis(h,p,mapping_configured=mapping_evidence(getattr(w.service,'resolver',None),h)))
+                                    for h,p in w.selected_rows()])
 
     def observe_task(self,task):
         identifier=task.identifier

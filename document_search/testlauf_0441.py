@@ -138,7 +138,7 @@ def storage_accounts_step():
                 receiver.completed(*result)
                 if tree.find_path(share + '/Child') is None:
                     raise AssertionError('Subfolders must come from the chosen account too.')
-                option = wizard.kind.model().item(wizard.kind.findData('Lokal'))
+                option = wizard.kind.model().item(wizard.kind.findData('local'))
                 if account.id == peer.id and (option.isEnabled() or wizard.kind.currentData() != 'SMB'
                                              or 'synthetic-a' not in option.data(Qt.ItemDataRole.ToolTipRole)):
                     raise AssertionError('A Drive binding of another account must preselect SMB and lock Drive.')
@@ -154,7 +154,7 @@ def storage_accounts_step():
             raise AssertionError('The second server name must be assigned to the second account.')
         controls.reload(config)
         controls.select_account(peer.id)
-        dialog.add_mapping('/Peer', 'C:/Synthetic-peer', 'Lokal')
+        dialog.add_mapping('/Peer', 'C:/Synthetic-peer', 'local')
         draft = dialog.collect()
         if draft.account_id != primary.account_id or draft.local_mappings != primary.local_mappings:
             raise AssertionError('The storage choice must not change the active search account.')

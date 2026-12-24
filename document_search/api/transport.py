@@ -82,7 +82,7 @@ class _AbortWatch:
         self.cancelled = cancelled
         self.reading = reading
         self.repeatable = repeatable  # reading method, may be sent again once
-        self.connection = None  # {'art': 'neu'|'gehalten', 'aufbau_ms': …} for the test run
+        self.connection = None  # {'kind': 'new'|'reused', 'setup_ms': …} for the test run
         self.lock = threading.Lock()
         self.sockets = []
         self.closed = False
@@ -420,8 +420,8 @@ class _PooledHTTPSHandler(_WatchedHTTPSHandler):
             latency = round((connected - started) * 1000, 1)
             event('nas_connection', state='reused' if reused else 'new', attempt=attempt, latency_ms=latency)
             if watch is not None:
-                watch.connection = dict(art='gehalten' if reused else 'neu', aufbau_ms=latency,
-                                        **({'neu_gesendet': True} if attempt else {}))
+                watch.connection = dict(kind='reused' if reused else 'new', setup_ms=latency,
+                                        **({'sent_again': True} if attempt else {}))
             connection.owner = watch
             response.pool, response.connection, response.host = self.pool, connection, req.host
             response.url = req.get_full_url()

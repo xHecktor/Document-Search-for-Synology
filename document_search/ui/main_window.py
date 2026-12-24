@@ -429,7 +429,7 @@ class MainWindow(QMainWindow):
         if not demo:
             def cleanup(event):
                 self.service.storage().cleanup()
-            QTimer.singleShot(0,self,lambda:None if self.closing else self.drive.action('ablage_aufraeumen',cleanup,lambda _:None))
+            QTimer.singleShot(0,self,lambda:None if self.closing else self.drive.action('downloads_cleanup',cleanup,lambda _:None))
         from .main.settings_flow import SettingsFlow, SettingsFlowControls
         self.settingsFlow = SettingsFlow(self._controls(SettingsFlowControls), dialogs=self._dialogs, preview_state=self._preview_state, progress=self._search_progress, query_state=self._query_state, runtime=self._runtime, services=self._legacy_services, tool_state=self._tool_state)
         from .main.auxiliary_windows import AuxiliaryWindows, AuxiliaryWindowsControls

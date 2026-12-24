@@ -45,7 +45,7 @@ class NasCheckDialog(QDialog):
 
     from .latency import measured_open
 
-    @measured_open('nas_pruefung')
+    @measured_open('nas_check')
     def __init__(self, service, settings_path, config, parent=None, keyword=""):
         super().__init__(parent)
         self.service, self.settings_path, self.config = service, settings_path, config

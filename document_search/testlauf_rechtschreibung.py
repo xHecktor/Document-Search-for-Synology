@@ -160,7 +160,7 @@ def cases_step(runner, step):
         related.__dict__.pop('_spelling_snapshot', None)
         related.word_results().clear()
     stalls = [record.get('elapsed_ms') for record in events.records if record.get('event') == 'ui_stall'
-              and record.get('quelle') != 'testlauf' and (record.get('elapsed_ms') or 0) > STALL_MS]
+              and record.get('source') != 'testlauf' and (record.get('elapsed_ms') or 0) > STALL_MS]
     times = [row['ms'] for row in rows if row['ms'] is not None]
     hits = sum(row['unter_ersten_drei'] for row in rows)
     wrong = [f"{row['getippt']}→{row['vorschlaege'][0]}" for row in rows

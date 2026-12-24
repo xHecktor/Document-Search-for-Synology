@@ -317,7 +317,7 @@ class DiagnosticTests(unittest.TestCase):
         )
         self.assertEqual(
             clean({"sid": "private", "data": {"SYNOMDFSName": "private"}})["sid"],
-            "[entfernt]",
+            "[removed]",
         )
 
     def test_read_diagnosis_does_not_auto_login_with_saved_password(self):

@@ -66,7 +66,7 @@ def main():
         window.close()
         app.processEvents()
         # Closing continues in the background; until it is finished, the close
-        # watchdog keeps logs/close-haenger.txt open. On Windows the test folder can
+        # watchdog keeps logs/close-hang.txt open. On Windows the test folder can
         # be deleted only after that.
         coordinator = getattr(window, "_close_coordinator", None)
         deadline = time.monotonic() + 20

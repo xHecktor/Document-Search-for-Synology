@@ -150,7 +150,7 @@ class ThemeTexts(QObject):
 def language_state(model):
     if getattr(model,'error',''):
         # Older inventories marked an impossible check only by its German text.
-        from ..tool_states import LEGACY_STATUS
+        from ..config.legacy_names import LEGACY_STATUS
         if getattr(model,'unchecked',False) or model.error.startswith(LEGACY_STATUS['check_impossible']):
             return 'warning',ThemeTexts.tr("Check not possible")
         return 'error',ThemeTexts.tr("Error")

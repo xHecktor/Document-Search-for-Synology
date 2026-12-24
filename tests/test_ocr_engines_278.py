@@ -116,7 +116,7 @@ class AbbyyTests(unittest.TestCase):
         recorder=Mock(return_value=False);external.install(recorder)
         try:
             with patch('subprocess.Popen') as popen:external.open_program('synthetic-program');popen.assert_not_called()
-            recorder.assert_called_once_with('programm','synthetic-program')
+            recorder.assert_called_once_with('program','synthetic-program')
         finally:external.uninstall(recorder)
         with patch('subprocess.Popen') as popen:external.open_program('synthetic-program')
         self.assertEqual(popen.call_args.args[0],['synthetic-program'])

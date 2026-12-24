@@ -64,7 +64,7 @@ class PaddleEngine(OcrEngine):
     @staticmethod
     def version():return importlib.metadata.version('paddleocr')
     @staticmethod
-    def creator_tag(options):return 'PaddleOCR '+PaddleEngine.version()+' lokal'
+    def creator_tag(options):return 'PaddleOCR '+PaddleEngine.version()+' local'
     def __str__(self):return PaddleEngine.creator_tag(None)
     @staticmethod
     def languages(options):return set(os.environ.get('SDS_PADDLE_READY','deu+eng').split('+'))

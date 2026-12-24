@@ -229,8 +229,8 @@ class NetworkRestartTests(unittest.TestCase):
         values = autoconnect_step(None)
         self.assertIsNone(values['start'])
         self.assertEqual(values['erzeugt']['ergebnisse'],
-                         {'W:': 'verbunden', 'M:': 'verbunden', 'Q:': 'verbunden', 'P:': 'verbunden',
-                          'X:': 'fehlgeschlagen', 'L:': 'fehlgeschlagen', 'K:': 'ohne_kennwort', 'S:': 'verbunden'})
+                         {'W:': 'connected', 'M:': 'connected', 'Q:': 'connected', 'P:': 'connected',
+                          'X:': 'failed', 'L:': 'failed', 'K:': 'without_password', 'S:': 'connected'})
         self.assertEqual((values['erzeugt']['wege']['S:'], values['erzeugt']['wege']['W:']), ('windows', 'app'))
 
     def test_setting_is_stored_per_account(self):
@@ -279,8 +279,8 @@ class NetworkRestartTests(unittest.TestCase):
 
         events = []
         summary = share_autoconnect.run(Config(), Broken(), record=lambda name, **data: events.append(data))
-        self.assertEqual((summary['anzahl'], summary['ergebnis']), (0, 'nicht_verfuegbar'))
-        self.assertEqual(events[-1]['phase'], 'ende')
+        self.assertEqual((summary['count'], summary['result']), (0, 'unavailable'))
+        self.assertEqual(events[-1]['phase'], 'end')
 
 
 if __name__ == '__main__':

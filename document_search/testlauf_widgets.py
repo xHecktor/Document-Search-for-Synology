@@ -15,7 +15,10 @@ def rect_data(rect):
 
 def environment(window):
     from .runtime_identity import runtime_identity
-    return dict(laufzeit=runtime_identity(),windows_version=platform.win32_ver() if os.name=='nt' else None,
+    runtime=runtime_identity()
+    runtime=dict({key:value for key,value in runtime.items() if key not in ('origin','local_changes')},
+                 herkunft=runtime['origin'],lokale_aenderungen=runtime['local_changes'])
+    return dict(laufzeit=runtime,windows_version=platform.win32_ver() if os.name=='nt' else None,
                 betriebssystem=platform.system(),
                 bildschirme=[dict(geometrie=rect_data(s.geometry()),skalierung=s.devicePixelRatio(),
                                   dpi=s.logicalDotsPerInch()) for s in QApplication.screens()],

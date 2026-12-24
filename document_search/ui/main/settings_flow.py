@@ -152,7 +152,7 @@ class SettingsFlow:
             self.cached_dialog = dialog
             self.dialogs.cached_settings_dialog = dialog
         from ..latency import OpenMeasurement
-        OpenMeasurement(dialog,'einstellungen',started)
+        OpenMeasurement(dialog,'settings',started)
         dialog._settings_open_started=started
         if dialog.config!=self.runtime.config:
             from ..settings_pages import ensure_page

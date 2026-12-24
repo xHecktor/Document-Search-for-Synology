@@ -77,7 +77,7 @@ def ocr_decision(parent, *, protected=(), unreadable=(0, 0), engine='tesseract',
     if not intro:
         intro = confirmation
     dialog = DecisionDialog(title, intro, parent, accept=accept or OcrDecisionTexts.tr("Start OCR"))
-    OpenMeasurement(dialog, 'pdf_freigabe', started)
+    OpenMeasurement(dialog, 'pdf_permission', started)
     if files or mismatch_files:
         section = dialog.section('')
         force = force_option()

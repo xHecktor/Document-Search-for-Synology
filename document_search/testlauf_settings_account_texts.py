@@ -1018,18 +1018,18 @@ def _connect_results(context, accounts, dialog, host, connection):
             _swap(accounts, "read_windows", lambda: None):
         accounts.access_table.selectRow(server_row)
         accounts.connect_selected()
-        jobs.run(share_autoconnect=[dict(ergebnis="ohne_kennwort", konto="Synthetic B")])
+        jobs.run(share_autoconnect=[dict(result="without_password", account="Synthetic B")])
         capture("storage_connect_without_password", host)
         share_autoconnect.reset()
         try:
-            share_autoconnect.record_failure(connection.remote, connection.local, WindowsShareError(53), source="knopf",
+            share_autoconnect.record_failure(connection.remote, connection.local, WindowsShareError(53), source="button",
                                              now=datetime(2026, 3, 5, 8, 30))
             accounts.connect_selected()
-            jobs.run(share_autoconnect=[dict(ergebnis="fehlgeschlagen", konto="Synthetic B")])
+            jobs.run(share_autoconnect=[dict(result="failed", account="Synthetic B")])
             capture("storage_connect_failed", host)
             share_autoconnect.reset()
             accounts.connect_selected()
-            jobs.run(share_autoconnect=[dict(ergebnis="fehlgeschlagen", konto="Synthetic B")])
+            jobs.run(share_autoconnect=[dict(result="failed", account="Synthetic B")])
             capture("storage_connect_failed_unknown", host)
         finally:
             share_autoconnect.reset()

@@ -125,7 +125,7 @@ def run(service, case_file, report):
             "version": __version__,
             "passed": False,
             "error_type": type(error).__name__,
-            "hint": "Programm lokal anmelden, Einstellungen und Vergleichsfälle prüfen. Keine Anmeldedaten in den Bericht übernehmen.",
+            "hint": "Sign in to the program on this PC, check the settings and the comparison cases. Do not put credentials in the report.",
         }
     Path(report).write_text(
         json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"

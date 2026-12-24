@@ -34,8 +34,8 @@ def drive_root(text):
 class MappingDialog(DeferredContents,QDialog):
     from .latency import measured_open
 
-    @measured_open('speicherort')
-    def __init__(self,settings,prefix="",root="",kind="Lokal"):
+    @measured_open('storage_location')
+    def __init__(self,settings,prefix="",root="",kind="local"):
         super().__init__(settings)
         self.settings = settings
         window = settings.parent()
@@ -64,7 +64,7 @@ class MappingDialog(DeferredContents,QDialog):
 
     _content_fields=frozenset(['account_tag', 'derived_note', 'browse_button', 'buttons', 'check_timer', 'connect_button', 'connection_identifier', 'connection_row', 'connection_state', 'derived_path', 'drive_row', 'kind', 'manual', 'network_row', 'note', 'notice', 'prefix', 'root', 'tree', 'windows_loading', 'windows_progress'])
 
-    def _build_contents(self,settings,prefix="",root="",kind="Lokal"):
+    def _build_contents(self,settings,prefix="",root="",kind="local"):
         window=settings.parent()
         from .kit import Splitter,StatusLine,PathLabel
         from .nas_folder_tree import NasFolderTree
@@ -131,8 +131,8 @@ class MappingDialog(DeferredContents,QDialog):
         yield
         self.prefix.setReadOnly(True)
         form.add_row(MappingDialogTexts.tr("NAS folder"), self.prefix)
-        # The data values 'Lokal' and 'SMB' are stored keys, not display texts.
-        kinds = [(MappingDialogTexts.tr("Synology Drive"), 'Lokal'), (MappingDialogTexts.tr("Network share"), 'SMB')]
+        # The data values 'local' and 'SMB' are stored keys, not display texts.
+        kinds = [(MappingDialogTexts.tr("Synology Drive"), 'local'), (MappingDialogTexts.tr("Network share"), 'SMB')]
         self.kind = Choice(kinds)
         yield
         self.kind.setCurrentIndex(1 if kind == 'SMB' else 0)
@@ -325,23 +325,23 @@ class MappingDialog(DeferredContents,QDialog):
             for row in range(table.rowCount()):
                 nas=table.item(row,0).text();root=self.settings.mapping_root(row);kind=self.settings.mapping_kind(row)
                 if nas==self.prefix.text() and root:exact=(row,root,kind)
-                if kind=='Lokal' and root:
+                if kind=='local' and root:
                     try:local.append(PathMapping(nas,root))
                     except SearchError:pass
         self._candidates=candidates(self.prefix.text(),local,self.settings.__dict__.get('local_locations',()),self.own_rows(self._network_rows))
         self.existing_row=exact[0] if exact else None
         editing=exact or (self._start[0]==self.prefix.text() and self._start[1])
         self.setWindowTitle(MappingDialogTexts.tr("Edit storage location") if editing else MappingDialogTexts.tr("Add storage location"))
-        selected=self._chosen_kind or (exact[2] if exact else self._start[2] if editing else 'Lokal' if self._candidates['Lokal'][0] else 'SMB' if self._candidates['SMB'][0] else 'Lokal')
+        selected=self._chosen_kind or (exact[2] if exact else self._start[2] if editing else 'local' if self._candidates['local'][0] else 'SMB' if self._candidates['SMB'][0] else 'local')
         if drive_blocked:
             selected = 'SMB'
         with QSignalBlocker(self.kind):
             self.kind.clear()
-            for label,key in ((MappingDialogTexts.tr("Synology Drive"),'Lokal'),(MappingDialogTexts.tr("Network share"),'SMB')):
+            for label,key in ((MappingDialogTexts.tr("Synology Drive"),'local'),(MappingDialogTexts.tr("Network share"),'SMB')):
                 target,display=self._candidates[key];self.kind.addItem(label+(' · '+display if display else ''),key)
             if drive_blocked:
                 #: %1 Windows user the Drive Client is signed in with.
-                self.kind.set_option_enabled('Lokal', False, MappingDialogTexts.tr("The Drive Client is bound to “%1”.").replace('%1', drive_user))
+                self.kind.set_option_enabled('local', False, MappingDialogTexts.tr("The Drive Client is bound to “%1”.").replace('%1', drive_user))
             self.kind.setCurrentIndex(max(0,self.kind.findData(selected)))
         target=self._manual_roots.get(selected,self._candidates[selected][0])
         if exact and selected==exact[2]:target=exact[1]
@@ -350,7 +350,7 @@ class MappingDialog(DeferredContents,QDialog):
         connected=bool(self._candidates['SMB'][0])
         letter=getattr(self,'_free_letter','')
         #: %1 free drive letter.
-        self.connect_button.setText(MappingDialogTexts.tr("Choose folder …") if self.kind.currentData()=='Lokal' else
+        self.connect_button.setText(MappingDialogTexts.tr("Choose folder …") if self.kind.currentData()=='local' else
                                     MappingDialogTexts.tr("Network shares …") if connected else MappingDialogTexts.tr("Connect (drive %1) …").replace('%1',letter) if letter else MappingDialogTexts.tr("Connect …"))
         # With Synology Drive, "Choose folder …" is already next to the Windows path; only one button.
         self.connect_button.setVisible(not connected and self.kind.currentData()=='SMB')

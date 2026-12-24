@@ -70,10 +70,10 @@ def copy_verified(source,target):
     copied=snapshot(target)
     if any(copied.get(name)!=value for name,value in before.items()) or snapshot(source)!=before:
         raise OSError("Takeover could not be confirmed. The old folder is kept.")
-    old=source.with_name(source.name+'_alt-'+date.today().isoformat())
+    old=source.with_name(source.name+'_old-'+date.today().isoformat())
     suffix=1
     while old.exists():
-        old=source.with_name(source.name+'_alt-'+date.today().isoformat()+'-'+str(suffix));suffix+=1
+        old=source.with_name(source.name+'_old-'+date.today().isoformat()+'-'+str(suffix));suffix+=1
     source.rename(old)
     return old
 
@@ -107,6 +107,7 @@ def migrate(settings_path,*,home=None,root=None):
     for name in ('settings.json','search-history.json','saved-searches.json'):
         backup_file(settings_path if name=='settings.json' else directory/name)
     backup_file(directory/'pdf-audit.sqlite',database=True)
+    from .config.legacy_names import HOME_FOLDERS
     # Existing loaders validate and migrate their actual legacy formats.
     from .search.suggestions import SearchHistory
     from .config.saved_searches import SavedSearches
@@ -121,7 +122,7 @@ def migrate(settings_path,*,home=None,root=None):
         cache=AuditCache(directory/'pdf-audit.sqlite');cache.close()
     home=Path.home() if home is None else Path(home)
     root=data_root() if root is None else Path(root)
-    for old,new in (('SDS-Labor','Labor'),('SDS-Abnahme','Abnahme'),('SDS-Abahme','Abnahme')):
+    for old,new in HOME_FOLDERS:
         copy_verified(home/old,root/new)
     directory.mkdir(parents=True,exist_ok=True)
     with marker.open('x',encoding='utf-8') as output:

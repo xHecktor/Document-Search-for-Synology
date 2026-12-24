@@ -497,7 +497,7 @@ class InspectionActions(KitSurfaceSteps):
         prefix=step.get('nas_ordner','')
         if name=='netzwerkfreigaben':dialog=NetworkSharesDialog(settings,prefix=prefix)
         elif name=='speicherort_bearbeiten':
-            rows=[(row,kind) for kind,mappings in (('Lokal',settings.config.local_mappings),('SMB',settings.config.smb_mappings)) for row in mappings if not prefix or row.share_prefix==prefix]
+            rows=[(row,kind) for kind,mappings in (('local',settings.config.local_mappings),('SMB',settings.config.smb_mappings)) for row in mappings if not prefix or row.share_prefix==prefix]
             if not rows:settings.reject();raise ConfigurationError('There is no saved storage location to edit.')
             row,kind=rows[0];dialog=MappingDialog(settings,row.share_prefix,row.windows_root,kind)
         else:dialog=MappingDialog(settings,prefix)

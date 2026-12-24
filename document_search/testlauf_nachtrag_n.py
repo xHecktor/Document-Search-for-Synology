@@ -164,7 +164,7 @@ def universal_failure_step(runner):
             raise AssertionError(f'Section row without a hint about error 1600: {section!r}')
         if button.property('loadCommand') != 'retry' or not button.isEnabled():
             raise AssertionError(f'“Retry” is missing: {button.text()!r}, active={button.isEnabled()}')
-        if window.drive.outcome != 'begrenzt' or 'Zeitüberschreitung' not in window.drive.status:
+        if window.drive.outcome != 'limited' or 'Zeitüberschreitung' not in window.drive.status:
             raise AssertionError(f'Drive must end as limited with a timeout: {window.drive.outcome}, {window.drive.status}')
         if '1600' not in progress.universal_error:
             raise AssertionError(f'Status line without a hint: {window.status.text()!r}')

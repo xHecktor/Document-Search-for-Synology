@@ -90,14 +90,14 @@ class CloseProbe:
             raise AssertionError(f'The subprocess took longer than {self.close_limit:g} s to close.')
         if code is None:
             return False
-        trace = self.root / 'logs' / 'close-haenger.txt'
+        trace = self.root / 'logs' / 'close-hang.txt'
         measurements.update(prozess_ende_ms=round(duration * 1000, 2), exitcode=code, close_haenger_datei=trace.exists())
         if self.map_case and not self.start['karte_laedt']:
             raise AssertionError('The start of the map was already completed when closing.')
         if not expected_close_code(code, map_case=self.map_case, platform=sys.platform):
             raise AssertionError(f'Unexpected exit code when closing: {code}.')
         if trace.exists() != self.step['close_haenger_datei']:
-            raise AssertionError('close-haenger.txt is missing or was created unexpectedly.')
+            raise AssertionError('close-hang.txt is missing or was created unexpectedly.')
         if not self.map_case:
             stack = main_thread_stack(trace.read_text(encoding='utf-8', errors='replace'), self.start['thread'])
             function = self.step['stapel_enthaelt_funktion']
@@ -144,7 +144,7 @@ class CloseProbe:
 
     def save_logs(self):
         names = []
-        for relative in ('logs/diagnostics.log', 'logs/close-haenger.txt', 'stderr.txt'):
+        for relative in ('logs/diagnostics.log', 'logs/close-hang.txt', 'stderr.txt'):
             source = self.root / relative
             if source.is_file():
                 shutil.copyfile(source, self.artifacts / source.name)

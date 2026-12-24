@@ -74,7 +74,7 @@ def open_file(path, opener=None):
             from .explorer_window import activate_folder
             if activate_folder(path): return True
         return (opener or os.startfile)(str(path))
-    return dispatch('datei', str(path), execute)
+    return dispatch('file', str(path), execute)
 
 
 def reveal(paths, opener=None):
@@ -86,4 +86,4 @@ def reveal(paths, opener=None):
 def open_program(path):
     """Explicit manual program launch, no document arguments or shell expansion."""
     import subprocess
-    return dispatch('programm',str(path),lambda:console_process.popen([str(path)],stdin=subprocess.DEVNULL, purpose='manual_program', gui=True))
+    return dispatch('program',str(path),lambda:console_process.popen([str(path)],stdin=subprocess.DEVNULL, purpose='manual_program', gui=True))

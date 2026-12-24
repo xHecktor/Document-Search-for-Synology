@@ -160,9 +160,9 @@ class UnreachableShareTests(unittest.TestCase):
         finally:
             diagnostics.remove_listener(records.append)
         unreachable = [record for record in records if record['event'] == 'storage_share_unreachable']
-        self.assertEqual([(record['freigabe'], record['letter']) for record in unreachable], [('laufwerk', 'Z:')] * 2)
+        self.assertEqual([(record['share_kind'], record['letter']) for record in unreachable], [('drive', 'Z:')] * 2)
         ready = next(record for record in records if record['event'] == 'search_batch_ready')
-        self.assertEqual(ready['route_part'], 'freigabe_pruefen')
+        self.assertEqual(ready['route_part'], 'share_check')
 
 
 class RerouteTests(unittest.TestCase):
@@ -195,7 +195,7 @@ if __name__ == '__main__':
 
 
 class WindowsCredentialsTests(unittest.TestCase):
-    """Password of the app, otherwise Windows credentials, only then ohne_kennwort."""
+    """Password of the app, otherwise Windows credentials, only then without_password."""
 
     def test_connect_without_user_stays_quiet_and_reports_missing_password(self):
         from unittest.mock import Mock
@@ -232,12 +232,12 @@ class WindowsCredentialsTests(unittest.TestCase):
                                                     'synthetic', source='start', record=record)
         refused = share_autoconnect.connect_quietly(_fake_shares(rows), rows[0], 'synthetic', source='start',
                                                     record=record)
-        self.assertEqual([(item['weg'], item['ergebnis']) for item in (app, windows, refused)],
-                         [('app', 'verbunden'), ('windows', 'verbunden'), ('windows', 'ohne_kennwort')])
-        self.assertEqual([event['weg'] for event in events], ['app', 'windows', 'windows'])
+        self.assertEqual([(item['route'], item['result']) for item in (app, windows, refused)],
+                         [('app', 'connected'), ('windows', 'connected'), ('windows', 'without_password')])
+        self.assertEqual([event['route'] for event in events], ['app', 'windows', 'windows'])
         self.assertIsNone(share_autoconnect.failure_for(r'\\nas.invalid\home', 'Z:'))  # Start: still
-        share_autoconnect.connect_quietly(_fake_shares(rows), rows[0], 'synthetic', source='knopf', record=record)
-        self.assertEqual(share_autoconnect.failure_for(r'\\nas.invalid\home', 'Z:')['art'], 'anmeldung')
+        share_autoconnect.connect_quietly(_fake_shares(rows), rows[0], 'synthetic', source='button', record=record)
+        self.assertEqual(share_autoconnect.failure_for(r'\\nas.invalid\home', 'Z:')['kind'], 'sign_in')
 
 
 class OwnDialogTests(unittest.TestCase):

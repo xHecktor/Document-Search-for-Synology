@@ -312,7 +312,7 @@ class Downloads(QObject):
                             if not found:
                                 self.window.drive.show_error(TransfersTexts.tr("The file is no longer in the cache."))
 
-                        self.window.drive.action('ablage_oeffnen', open_cached, opened)
+                        self.window.drive.action('downloads_open', open_cached, opened)
                 else:
                     external.reveal((str(row.result),), (source[1] if source else self.window.service).reveal_files)
             except (OSError, ConfigurationError) as error:
@@ -335,7 +335,7 @@ class Downloads(QObject):
 
     def show(self):
         from .latency import OpenMeasurement
-        OpenMeasurement(self.dialog, 'uebertragungen', time.perf_counter())
+        OpenMeasurement(self.dialog, 'transfers', time.perf_counter())
         self.dialog.show()
         self.refresh()
         self.dialog.update()

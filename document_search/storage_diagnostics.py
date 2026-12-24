@@ -7,6 +7,7 @@ from pathlib import Path
 import tempfile
 
 from . import __version__
+from .config.legacy_names import STORAGE_SNAPSHOT_FILE
 from .storage_status import STATUSES,storage_diagnosis
 
 REASONS=frozenset('''native_metadata_missing attributes_changed pin_flags_conflict
@@ -25,9 +26,9 @@ def storage_snapshot(rows):
     for hit,path in rows[:32]:
         diagnosis=storage_diagnosis(hit,path)
         native=getattr(path,'native_storage',None)
-        reason=diagnosis['reason'] if diagnosis['reason'] in REASONS else 'unbestimmt'
-        sample=dict(position=len(samples)+1,quelle=hit.source if hit.source in {'drive','universal'} else 'andere',
-                    ordner=bool(hit.is_dir),status=diagnosis['asset_id'] if diagnosis['asset_id'] in STATUSES else None,grund=reason)
+        reason=diagnosis['reason'] if diagnosis['reason'] in REASONS else 'undetermined'
+        sample=dict(position=len(samples)+1,source=hit.source if hit.source in {'drive','universal'} else 'other',
+                    folder=bool(hit.is_dir),status=diagnosis['asset_id'] if diagnosis['asset_id'] in STATUSES else None,reason=reason)
         for key in ('file_attributes','reparse_tag','cloud_state','cloud_on_disk_bytes','logical_size','cloud_pin_state',
                     'placeholder_mode','placeholder_mode_previous'):
             value=diagnosis.get(key);sample[key]=value if type(value) is int else None
@@ -40,19 +41,20 @@ def storage_snapshot(rows):
             value=getattr(native,key,None);sample[key]=value if type(value) is int else None
         samples.append(sample)
     unknown=[s for s in samples if s['status'] is None]
-    return dict(version=__version__,umfang='zuletzt geprüfter sichtbarer Teilblock',
-                geprueft=len(samples),unbestimmt=len(unknown),ursachen=dict(Counter(s['grund'] for s in unknown)),proben=samples)
+    return dict(version=__version__,scope='last checked visible block',
+                checked=len(samples),undetermined=len(unknown),causes=dict(Counter(s['reason'] for s in unknown)),samples=samples)
 
 
 def write_storage_snapshot(directory,snapshot):
     temporary=None
     try:
         directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-        value=dict(snapshot,erfasst=datetime.now(timezone.utc).isoformat())
-        with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=directory,prefix='speicherstatus-',suffix='.tmp',delete=False) as stream:
+        value=dict(snapshot,recorded_at=datetime.now(timezone.utc).isoformat())
+        with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=directory,prefix='storage-status-',suffix='.tmp',delete=False) as stream:
             temporary=Path(stream.name)
             json.dump(value,stream,ensure_ascii=False,indent=2)
-        os.replace(temporary,directory/'speicherstatus.json')
+        os.replace(temporary,directory/'storage-status.json')
+        (directory/STORAGE_SNAPSHOT_FILE).unlink(missing_ok=True)  # superseded snapshot of an earlier version
         return True
     except (OSError,ValueError,TypeError):return False
     finally:

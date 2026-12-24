@@ -79,7 +79,7 @@ class Close0402(unittest.TestCase):
             coordinator.completed()
             arm.return_value.cancel.assert_called_once_with()
             cancel.assert_called_once_with()
-            self.assertFalse(Path(folder, 'close-haenger.txt').exists())
+            self.assertFalse(Path(folder, 'close-hang.txt').exists())
 
     def test_expected_exit_code_uses_the_defined_byte_of_the_windows_callback(self):
         from document_search.testlauf_schliessen import expected_close_code

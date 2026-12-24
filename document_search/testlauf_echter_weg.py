@@ -248,7 +248,7 @@ def search_words_step(runner, step):
               for record in events.records if record.get('event') == 'spelling_result']
     workers = [record.get('elapsed_ms') for record in events.records if record.get('event') == 'spelling_worker']
     stalls = [record for record in events.records if record.get('event') == 'ui_stall'
-              and record.get('quelle') != 'testlauf']
+              and record.get('source') != 'testlauf']
     line_stalls = [record.get('elapsed_ms') for record in stalls
                    if any(name in str(record.get('frames', '')) for name in LINE_FRAMES)]
     result = dict(weg=way, aehnliche=similar, gesucht=window.search_input.text(), ereignisse=[REASONS.get(reason, reason) for reason in reasons],

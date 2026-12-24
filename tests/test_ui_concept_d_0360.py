@@ -85,7 +85,7 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(cache.load_scan()['total'],1);self.assertEqual(cache.load_marks(),{})
         backup=sqlite3.connect(self.settings.with_name('pdf-audit.sqlite.v0351.bak'));self.addCleanup(backup.close)
         self.assertEqual({r[0] for r in backup.execute('SELECT name FROM sqlite_master WHERE type="table"')},{'checks','last_scan'})
-        old=list(self.home.glob('SDS-Labor_alt-*'));self.assertEqual(len(old),1)
+        old=list(self.home.glob('SDS-Labor_old-*'));self.assertEqual(len(old),1)
         self.assertFalse((self.home/'SDS-Labor').exists())
         for path in (FIXTURES/'SDS-Labor').rglob('*'):
             if path.is_file():
@@ -94,7 +94,7 @@ class MigrationTests(unittest.TestCase):
                 self.assertEqual((self.data/'Labor'/relative).read_bytes(),path.read_bytes())
         saved=(account_data / 'search-history.json').read_bytes();self.migrate()
         self.assertEqual((account_data / 'search-history.json').read_bytes(),saved)
-        self.assertEqual(len(list(self.home.glob('SDS-Labor_alt-*'))),1)
+        self.assertEqual(len(list(self.home.glob('SDS-Labor_old-*'))),1)
     def test_real_startup_runs_migration_before_constructing_the_main_window(self):
         import main
         app=QApplication.instance() or QApplication([])

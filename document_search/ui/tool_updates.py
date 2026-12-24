@@ -530,7 +530,7 @@ class ToolUpdates(QObject):
             dialog.setParent(owner,Qt.WindowType.Dialog)
             dialog.setWindowModality(Qt.WindowModality.NonModal)
             dialog.set_engine(key)
-            measurement=OpenMeasurement(dialog,'ocr_sprachmodelle',started)
+            measurement=OpenMeasurement(dialog,'ocr_models',started)
             for identifier,context in tuple(self.contexts.items()):
                 if context[0]==dialog.key and identifier in self.jobs:measurement.track(self.jobs[identifier])
         dialog.setModal(False);dialog.show();dialog.raise_();dialog.activateWindow()

@@ -9,7 +9,7 @@ from unittest.mock import Mock,patch
 from dataclasses import replace
 from document_search.api.file_station import FileStation,NotFound
 from document_search.api.client import DsmClient,Session
-from document_search.downloads import CacheFull, DownloadStore, last_used, safe_name, copy_to_downloads
+from document_search.downloads import CacheFull, DownloadStore, MARKER, last_used, safe_name, copy_to_downloads
 from document_search.config.settings import Config
 from document_search.drive.paths import PathResolver,Availability
 from document_search.errors import ConfigurationError,TransportError,UserCancelled,SessionExpired
@@ -126,7 +126,7 @@ class DownloadTests(unittest.TestCase):
         self.assertEqual(reserved.read_bytes(),b'{}')
         self.assertIn('ä',safe_name('ä.txt',self.root))
         self.assertLess(len(str(self.root/safe_name('x'*400+'.pdf',self.root))),240)
-        entry=json.loads((self.store.root/self.store.key('universal','/Freigabe/A.txt')/'eintrag.json').read_text(encoding='utf-8'))
+        entry=json.loads((self.store.root/self.store.key('universal','/Freigabe/A.txt')/MARKER).read_text(encoding='utf-8'))
         self.assertNotIn('sid',entry)
         self.assertEqual(entry['source'],'universal')
 
@@ -183,7 +183,7 @@ class DownloadTests(unittest.TestCase):
         pointer = {'scope': store.scope, 'source': 'drive', 'identity': 'old', 'name': path.name,
                    'size': 6, 'nas_size': 6, 'modified': '1', 'loaded': 10,
                    'sha256': sha256(b'legacy').hexdigest()}
-        (folder / 'eintrag.json').write_text(json.dumps(pointer), encoding='utf-8')
+        (folder / MARKER).write_text(json.dumps(pointer), encoding='utf-8')
         self.assertEqual(last_used(store.entries()[0]), 10)
         store.touch('drive', 'old', path)
         self.assertEqual(path.read_bytes(), b'legacy')

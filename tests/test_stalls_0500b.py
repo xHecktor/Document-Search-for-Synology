@@ -125,7 +125,7 @@ class AcceptanceTests(unittest.TestCase):
         self.assertTrue(self.window.isVisible())
         self.assertFalse(self.window.closing)
         paths = blocked['unterprozess_protokolle']
-        self.assertEqual({Path(path).name for path in paths}, {'close-haenger.txt', 'diagnostics.log', 'stderr.txt'})
+        self.assertEqual({Path(path).name for path in paths}, {'close-hang.txt', 'diagnostics.log', 'stderr.txt'})
         self.assertTrue(all((self.runner.directory / path).is_file() for path in paths))
 
     def test_cancelling_the_close_probe_reaps_the_child(self):

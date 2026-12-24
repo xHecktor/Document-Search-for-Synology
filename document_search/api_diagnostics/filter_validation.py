@@ -57,7 +57,7 @@ REASONS = {
     "session_expired": "Session expired; no automatic sign-in",
     "no_existing_session": "No existing DSM session",
     "baseline_unavailable": "Base search not readable",
-    "baseline_timeout": "Ausgangssuche ohne Antwort im Zeitlimit",
+    "baseline_timeout": "Base search without an answer within the time limit",
     "baseline_partial": "Base search incomplete",
     "catalog_unavailable": "API catalog not readable",
     "not_executed": "Not run",

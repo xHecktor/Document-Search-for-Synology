@@ -18,6 +18,10 @@ from .testlauf_actions import InspectionActions as SurfaceSteps
 
 from .testlauf_geometry import WindowSizeSteps
 
+# Kinds of ``external.dispatch`` as report values.
+OPENING_KINDS={'file':'datei','program':'programm'}
+
+
 class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
     def setup_extended(self):
         self.extended_installed=False
@@ -93,7 +97,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
 
     def record_diagnostic(self,record):
         with self.report.lock:
-            if not (record['event']=='ui_stall' and record.get('quelle')=='testlauf'):
+            if not (record['event']=='ui_stall' and record.get('source')=='testlauf'):
                 name = record['event']
                 if name == 'result_table_paint' and getattr(self, 'result_paint_samples', None) is not None:
                     self.result_paint_samples.append({key: record[key] for key in
@@ -141,7 +145,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             # A timed-out or cancelled action loses its permission, even if
             # another explicitly enabled action is already running.
             allowed=allowed and self.active is not None and number==self.active['nummer'] and bool(self.effect_step)
-            record=self.report.clean(dict(art=kind,ziel=target,ausgefuehrt=bool(allowed),schritt=number))
+            record=self.report.clean(dict(art=OPENING_KINDS.get(kind,kind),ziel=target,ausgefuehrt=bool(allowed),schritt=number))
             self.action_events.append(record)
             self.report.data.setdefault('externe_aktionen',[]).append(record)
             return allowed
@@ -557,7 +561,6 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
 
     def check_result_order(self, grouped):
         from .ui.results_model import SECTION_ROLE
-        from .ui.result_sections import section_visible
         p = self.window.proxy
         ranks = {source: rank for rank, source in enumerate(p.ordered_source_rows())}
         heads = []
@@ -571,7 +574,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 if rank <= previous or (grouped and (not heads or p.section_for(p.sourceModel().rows[entry][0]) != heads[-1])):
                     raise AssertionError('The result is in the wrong order or in the wrong section.')
                 previous = rank
-        expected = [key for key in p.section_titles if section_visible(p.filtered_counts.get(key), p.section_status.get(key))]
+        expected = [key for key in p.section_titles if p.shows_section(key, p.filtered_counts.get(key))]
         if heads != (expected if grouped else []):
             raise AssertionError('The section headers do not match the chosen display.')
         self.extra['sortierte_abschnitte'] = grouped
@@ -589,7 +592,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             startup = getattr(self, 'startup_stalls', ())
             stalls = [record for before_paint, record in startup if not before_paint]
             stalls.extend(record for record in self.diagnostic_events
-                          if record['event'] == 'ui_stall' and record.get('quelle') != 'testlauf')
+                          if record['event'] == 'ui_stall' and record.get('source') != 'testlauf')
             count = sum(record.get('elapsed_ms', 0) >= 1000 for record in stalls)
             first_paint = getattr(self.window, 'first_paint_at', None)
             window_started = getattr(self, 'window_started_at', first_paint)

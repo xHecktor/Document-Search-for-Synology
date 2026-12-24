@@ -105,9 +105,9 @@ def summary(catalog):
     catalog = validate_catalog(catalog)
     fields = len({case["field"] for case in catalog["cases"]})
     experimental = sum(case["experimental"] for case in catalog["cases"])
-    text = f"Universal Search · {fields} Felder · {len(catalog['cases'])} Metadaten-Positiv-/Gegenproben ({experimental} experimentell) · geschätzt höchstens {min(catalog['budget']['requests'], 5 + 6*len(catalog['cases']))} Anfragen einschließlich begrenzter Endnachprüfungen · maximal {catalog['budget']['seconds']} Sekunden · ausschließlich vorhandene Sitzung und freigegebene Such-API."
-    details = [f"{case['id']}: {case['field']} / {case['positive']['operator']} gegen {case['negative']['operator']}" for case in catalog["cases"][:5]]
-    return text + "\n" + "\n".join(details) + (f"\n… und {len(catalog['cases'])-5} weitere Fälle." if len(catalog['cases']) > 5 else "")
+    text = f"Universal Search · {fields} fields · {len(catalog['cases'])} positive and negative metadata probes ({experimental} experimental) · estimated at most {min(catalog['budget']['requests'], 5 + 6*len(catalog['cases']))} requests including limited checks of the end · at most {catalog['budget']['seconds']} seconds · only the existing session and the approved search API."
+    details = [f"{case['id']}: {case['field']} / {case['positive']['operator']} against {case['negative']['operator']}" for case in catalog["cases"][:5]]
+    return text + "\n" + "\n".join(details) + (f"\n… and {len(catalog['cases'])-5} more cases." if len(catalog['cases']) > 5 else "")
 
 
 def run_catalog(runner, catalog):

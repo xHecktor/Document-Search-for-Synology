@@ -4,9 +4,13 @@
 that run in worker threads, the key itself (`state_key`, `step_key`, `source_only`).
 Program logic compares `state`, `step` and `source_key`; windows show
 `status_text`, `action_text` and `source_text`, translated in the GUI thread.
-Entries saved by earlier releases carry only the German text, kept in `LEGACY_*`.
+Entries saved by earlier releases carry only the German text, kept in the
+`LEGACY_*` tables of `config/legacy_names.py`.
 """
 from PySide6.QtCore import QObject
+
+from .config.legacy_names import (LEGACY_ACTION, LEGACY_CHECK, LEGACY_FAILED_WORDS, LEGACY_MISMATCH, LEGACY_SOURCE,
+                                  LEGACY_STATUS)
 
 
 class ToolStateTexts(QObject):
@@ -108,38 +112,6 @@ SOURCE = {
     'vendor_download': lambda: ToolStateTexts.tr("Official vendor download"),
 }
 
-# German display texts of earlier releases; identifiers, not shown again.
-LEGACY_STATUS = {
-    'unchecked': 'Nicht geprüft', 'update_unknown': 'Update nicht prüfbar', 'unsupported_version': 'Nicht unterstützte Version',
-    'update_available': 'Update verfügbar', 'current': 'Aktuell', 'confirm_languages': 'Sprachübernahme bestätigen',
-    'present': 'Vorhanden', 'ready': 'Bereit', 'uv_present': 'uv bereits vorhanden', 'uv_ready': 'Voraussetzung uv vorhanden',
-    'error': 'Fehler', 'unknown': 'Unbekannt', 'checking': 'Prüfe', 'missing': 'Fehlt',
-    'not_installed': 'Optional, nicht installiert', 'path_not_found': 'Programmpfad nicht gefunden',
-    'broken': 'Fehlerhafte Installation', 'cancelled': 'Abgebrochen', 'setup_unfinished': 'Einrichtung nicht abgeschlossen',
-    'setup_unconfirmed': 'Einrichtung nicht bestätigt', 'installed_present': 'Installiert, Vorhanden',
-    'preview_check_failed': 'Installiert, Vorschauprüfung fehlgeschlagen', 'not_started': 'Nicht gestartet',
-    'settings_changed': 'Einstellungen geändert, erneut prüfen', 'not_completed': 'Nicht abgeschlossen',
-    'check_cancelled': 'Prüfung abgebrochen', 'function_passed': 'Funktionsprüfung bestanden',
-    'function_failed': 'Funktionsprüfung fehlgeschlagen', 'check_impossible': 'Prüfung nicht möglich',
-    'models_checked': 'Sprachmodelle funktionsgeprüft', 'model_removed': 'Modell entfernt, Funktion erneut prüfen',
-    'demo_unchecked': 'Demomodus, nicht geprüft', 'path_changed': 'Programmpfad geändert, erneut prüfen',
-    'removal_cancelled': 'Deinstallation abgebrochen', 'removal_unconfirmed': 'Deinstallation nicht bestätigt',
-    'runtime_removed_other': 'Ausgewählte Laufzeit entfernt, weitere erkannt', 'uninstalled': 'Deinstalliert',
-    'via_ocr_setup': 'Über OCR-Einrichtung prüfen', 'stopped': 'Weitere Schritte gestoppt',
-    'installing': 'Installiere oder aktualisiere', 'uninstalling': 'Deinstalliere',
-    'installing_models': 'Installiere Sprachmodelle', 'removing_model': 'Entferne Sprachmodell',
-    'checking_release': 'Release prüfen',
-}
-LEGACY_ACTION = {
-    'install': 'Installieren', 'add_languages': 'Sprachen ergänzen', 'upgrade': 'Aktualisieren', 'install_uv': 'uv installieren',
-    'unpin_upgrade': 'Pin lösen und aktualisieren', 'self_test': 'Funktionsprüfung', 'set_up': 'Einrichten',
-}
-LEGACY_SOURCE = {
-    'winget_bound': 'WinGet-Zuordnung', 'isolated_runtime': 'Isolierte Windows-CPU-Laufzeit', 'uv': 'Isoliertes uv-Tool',
-    'uv_pinned': 'Isoliertes uv-Tool mit Versionspin', 'manual': 'Manuell oder benutzerdefiniert',
-    'winget': 'WinGet', 'local_program': 'Lokales Programm', 'registered': 'Registrierte Installation',
-    'vendor_download': 'Offizieller Herstellerdownload',
-}
 FAILED = frozenset({'broken', 'language_check_failed', 'function_check_failed', 'error', 'function_failed',
                     'preview_check_failed', 'not_completed', 'setup_unfinished'})
 
@@ -230,7 +202,7 @@ def has_status(info, *keys):
     state = current_state(info)
     if state:
         return state in keys
-    if 'mismatch' in keys and info.status.startswith('Passt nicht'):
+    if 'mismatch' in keys and info.status.startswith(LEGACY_MISMATCH):
         return True
     texts = {LEGACY_STATUS[key] for key in keys if key in LEGACY_STATUS} | {STATUS[key]() for key in keys if key in STATUS}
     return info.status in texts or info.status in keys
@@ -260,7 +232,7 @@ def failed(info):
     state = current_state(info)
     if state:
         return state in FAILED
-    return any(word in info.status.casefold() for word in ('fehler', 'fehlgeschlagen', 'nicht abgeschlossen'))
+    return any(word in info.status.casefold() for word in LEGACY_FAILED_WORDS)
 
 
 # Labels of `ToolInfo.checks` that program logic reads back. Proofs saved
@@ -280,12 +252,6 @@ CHECK_SOURCE = {
     'model_folder': 'Model folder', 'runtime_folder': 'Runtime folder',
     'abbyy_compression': 'Image compression', 'abbyy_usage': 'App usage 30 days',
     'fine_reader_path': 'FineReader program path', 'hot_folder_path': 'Hot Folder program path',
-}
-LEGACY_CHECK = {
-    'purpose': 'Aufgabe', 'setup': 'Einrichtung',
-    'model_folder': 'Modellordner', 'runtime_folder': 'Laufzeitordner',
-    'abbyy_compression': 'Bildkompression', 'abbyy_usage': 'App-Verbrauch 30 Tage',
-    'fine_reader_path': 'FineReader-Programmpfad', 'hot_folder_path': 'Hot-Folder-Programmpfad',
 }
 
 

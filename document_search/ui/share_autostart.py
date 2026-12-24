@@ -63,7 +63,7 @@ def start(window):
 
     def done(summary):
         window.share_autoconnect_summary = summary
-        if summary.get('verbunden'):
+        if summary.get('connected'):
             connected(window)
         # Open windows show the new state (storage locations, network shares).
         storage = getattr(window, 'storage', None)
@@ -148,4 +148,4 @@ def persist_choice(dialog, entries):
             accounts.config = accounts.config.with_share_autoconnect(identifier, entries)
     except (SearchError, OSError) as error:
         dialog.show_error(error)
-    diagnostics.event('share_autoconnect_choice', anzahl=len(entries))
+    diagnostics.event('share_autoconnect_choice', count=len(entries))

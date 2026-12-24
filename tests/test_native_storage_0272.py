@@ -65,9 +65,9 @@ class NativeStorageTests(unittest.TestCase):
                     self.assertEqual(diagnosis['status_text'],'Always available locally')
                     self.assertFalse(diagnosis['pin_proven'])
                     self.assertFalse(diagnosis['online_placeholder'])
-                    self.assertEqual(diagnosis['synchronisationsmodus'],'unknown')
-                    self.assertEqual(diagnosis['synchronisationsnachweis'],'native_regular_file')
-                    self.assertEqual(diagnosis['cloud_syncroot_verifiziert'],registered)
+                    self.assertEqual(diagnosis['sync_mode'],'unknown')
+                    self.assertEqual(diagnosis['sync_evidence'],'native_regular_file')
+                    self.assertEqual(diagnosis['cloud_syncroot_verified'],registered)
 
     def test_syncroot_registration_does_not_override_placeholder_conflicts(self):
         regular=NativeStorage(attributes=0x20,path_attributes=0x20,reparse_tag=0,
@@ -155,7 +155,7 @@ class NativeStorageTests(unittest.TestCase):
             self.assertEqual(status.icon,'online_cloud');self.assertEqual(status.kind,'nas_only')
             self.assertEqual(status.text,'Online only')
             diagnosis=storage_diagnosis(hit,None)
-            self.assertFalse(diagnosis['online_placeholder']);self.assertTrue(diagnosis['api_lesbar'])
+            self.assertFalse(diagnosis['online_placeholder']);self.assertTrue(diagnosis['api_readable'])
             self.assertNotIn(hit.share_path,str(diagnosis));self.assertNotIn(hit.name,str(diagnosis))
             self.assertIsNone(storage_status(None,replace(hit,readable=False)))
         self.assertIsNone(storage_status(None,replace(hit,source='unknown')))
@@ -201,9 +201,9 @@ class NativeStorageTests(unittest.TestCase):
         from document_search import __version__
         value=runtime_identity()
         self.assertEqual(value['version'],__version__)
-        self.assertIn(value['herkunft'],('Git-Arbeitsbaum','Python-Quellcode','gepackt'))
+        self.assertIn(value['origin'],('Git working tree','Python source','packaged'))
         if value['git_commit']:self.assertRegex(value['git_commit'],r'^[0-9a-f]{40,64}$')
-        self.assertEqual(value['lokale_aenderungen'],'nicht geprüft')
+        self.assertEqual(value['local_changes'],'not checked')
         self.assertNotIn('/workspace',json.dumps(value));self.assertNotIn('X:',json.dumps(value))
 
     def test_native_pin_without_drive_mapping_is_not_a_synology_pin_claim(self):
