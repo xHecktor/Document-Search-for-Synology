@@ -29,7 +29,7 @@ class LatencyTests(unittest.TestCase):
         threading.Event().wait(.45);watch.beat();watch.beat()
         stalls=[record for record in records if record['event']=='ui_stall']
         self.assertEqual(len(stalls),1);self.assertGreater(stalls[0]['elapsed_ms'],250)
-        self.assertEqual(stalls[0]['art'], 'python')
+        self.assertEqual(stalls[0]['kind'], 'python')
         self.assertNotIn(secret,json.dumps(stalls))
         for key in ('frames','end_frames'):
             self.assertLessEqual(len(stalls[0][key].split(';')),12)
@@ -45,7 +45,7 @@ class LatencyTests(unittest.TestCase):
         run_event_loop(SimpleNamespace(exec=partial(QThread.msleep, 450)))
         watch.beat()
         record = next(record for record in records if record['event'] == 'ui_stall')
-        self.assertEqual(record['art'], 'qt')
+        self.assertEqual(record['kind'], 'qt')
         self.assertTrue(record['frames'].startswith('latency.py:run_event_loop:'))
 
     def test_watchdog_reports_while_gui_is_still_blocked(self):
@@ -87,7 +87,7 @@ class LatencyTests(unittest.TestCase):
             release.set()
             worker.join()
         record = next(record for record in records if record['event'] == 'ui_startup_stall')
-        self.assertEqual(record['art'], 'gil')
+        self.assertEqual(record['kind'], 'gil')
         stacks = dict(line.split(': ', 1) for line in record['thread_frames'].splitlines())
         self.assertIn(f'{worker.ident:x}', stacks)
         self.assertTrue(all(len(stack.split(';')) <= 3 for stack in stacks.values()))
@@ -149,10 +149,10 @@ class LatencyTests(unittest.TestCase):
             def __init__(self):super().__init__();self.resize(300,220)
         dialog=Window();self.addCleanup(dialog.close)
         meter=dialog._open_measurement;meter.pending.add('synthetic-check')
-        dialog.show();self.wait_for(lambda:'erstes_bild_ms' in opening_values(dialog))
-        self.assertIn('erstes_bild_ms',opening_values(dialog));self.assertFalse(meter.reported)
+        dialog.show();self.wait_for(lambda:'first_picture_ms' in opening_values(dialog))
+        self.assertIn('first_picture_ms',opening_values(dialog));self.assertFalse(meter.reported)
         meter.done('synthetic-check');self.assertTrue(meter.reported)
-        self.assertGreaterEqual(meter.values['nachladen_ms'],meter.values['erstes_bild_ms'])
+        self.assertGreaterEqual(meter.values['loading_ms'],meter.values['first_picture_ms'])
 
     def test_checks_started_after_construction_delay_only_loading_completion(self):
         from PySide6.QtWidgets import QWidget
@@ -163,7 +163,7 @@ class LatencyTests(unittest.TestCase):
         dialog=Window();self.addCleanup(dialog.close);child=QWidget(dialog)
         gate=threading.Event();self.addCleanup(gate.set)
         submit(child,'synthetic-late-check',lambda cancelled:gate.wait(2),lambda result:None)
-        dialog.show();self.wait_for(lambda:'erstes_bild_ms' in opening_values(dialog))
+        dialog.show();self.wait_for(lambda:'first_picture_ms' in opening_values(dialog))
         self.assertTrue(dialog._open_measurement.pending)
         self.assertFalse(dialog._open_measurement.reported)
         gate.set();self.wait_for(lambda:dialog._open_measurement.reported)
@@ -202,8 +202,8 @@ class LatencyTests(unittest.TestCase):
     def test_idle_processing_build_yields_and_early_click_resumes_once(self):
         dialog=SettingsDialog(Config(),defer_build=True);self.addCleanup(dialog.close)
         self.assertFalse(dialog._built_pages)
-        dialog.show();self.wait_for(lambda:'erstes_bild_ms' in opening_values(dialog))
-        self.assertIn('erstes_bild_ms',opening_values(dialog))
+        dialog.show();self.wait_for(lambda:'first_picture_ms' in opening_values(dialog))
+        self.assertIn('first_picture_ms',opening_values(dialog))
         from document_search.ui.settings_pages import ensure_page,advance_page
         ensure_page(dialog,'connection')
         advance_page(dialog,'processing')

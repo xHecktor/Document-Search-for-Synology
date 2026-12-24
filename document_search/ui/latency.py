@@ -97,9 +97,9 @@ class StallWatchdog(QObject):
             self.other_threads = None
             self.last = now
         if sample is not None:
-            started, frames, other_threads, art = sample
+            started, frames, other_threads, kind = sample
             elapsed = round((now - started) * 1000, 2)
-            values = dict(art=art, elapsed_ms=elapsed, frames=frames, end_frames=stack_locations(self.thread_id))
+            values = dict(kind=kind, elapsed_ms=elapsed, frames=frames, end_frames=stack_locations(self.thread_id))
             if started < self.startup_until and elapsed > 100:
                 diagnostics.event('ui_startup_stall', thread_frames=other_threads, **values)
             if elapsed > self.stall_limit_ms:
@@ -165,16 +165,16 @@ class StallWatchdog(QObject):
         frames = sys._current_frames()
         main = frames.get(self.thread_id)
         if delayed:
-            art = 'gil'
+            kind = 'gil'
         # A missed GUI heartbeat distinguishes a stall from ordinary idle in exec().
         elif main is None or main.f_code is run_event_loop.__code__:
-            art = 'qt'
+            kind = 'qt'
         else:
-            art = 'python'
+            kind = 'python'
         others = ''
         if started < self.startup_until:
             others = other_frame_locations(frames, self.thread_id, self.thread.ident, threading.get_ident())
-        return started, frame_locations(main, 12), others, art
+        return started, frame_locations(main, 12), others, kind
 
     def stall_threshold(self):
         limit = self.stall_limit_ms / 1000
@@ -238,18 +238,18 @@ class OpenMeasurement(QObject):
         if event.type() == QEvent.Type.Resize and self.painted and self.last_size is not None:
             size = (event.size().width(), event.size().height())
             if size != self.last_size:
-                self.sizes.append(dict(breite=size[0], hoehe=size[1]))
+                self.sizes.append(dict(width=size[0], height=size[1]))
                 self.last_size = size
-        if event.type() == QEvent.Type.Show and 'aufbau_ms' not in self.values:
+        if event.type() == QEvent.Type.Show and 'build_ms' not in self.values:
             self.last_size = (watched.width(), watched.height())
             self.initial_size = self.last_size
-            self.values['aufbau_ms'] = self.elapsed()
+            self.values['build_ms'] = self.elapsed()
         elif event.type() == QEvent.Type.Paint and not self.painted:
             self.painted = True
             self.last_size=(watched.width(),watched.height());self.initial_size=self.last_size
             self.sizes.clear()
-            self.values.setdefault('aufbau_ms', self.elapsed())
-            self.values['erstes_bild_ms'] = self.elapsed()
+            self.values.setdefault('build_ms', self.elapsed())
+            self.values['first_picture_ms'] = self.elapsed()
             if watched.__dict__.get('_build_complete') is False:self.pending.add('contents')
             if watched.__dict__.get('_defer_build'):
                 key=watched.tabs.stack.currentWidget().property('pageKey')
@@ -275,7 +275,7 @@ class OpenMeasurement(QObject):
     def finish(self):
         if self.painted and not self.pending and not self.reported:
             self.reported = True
-            self.values['nachladen_ms'] = self.elapsed()
+            self.values['loading_ms'] = self.elapsed()
             diagnostics.event('ui_open', name=self.name, **self.values)
 
 

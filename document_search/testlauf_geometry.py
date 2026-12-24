@@ -69,16 +69,17 @@ def geometry_data(root):
 
 
 def opening_data(widget, step):
+    from .testlauf_report import report_names
     from .ui.latency import opening_values
     values=opening_values(widget)
-    if 'erstes_bild_ms' not in values:return None
-    result=dict(oeffnen_ms=values['erstes_bild_ms'],**values)
+    if 'first_picture_ms' not in values:return None
+    result=dict(oeffnen_ms=values['first_picture_ms'],**report_names(values))
     measurement=widget.__dict__.get('_open_measurement')
     if measurement:
-        result['groessenwechsel']=list(measurement.sizes)
+        result['groessenwechsel']=[report_names(size) for size in measurement.sizes]
         previous=measurement.initial_size if hasattr(measurement,'initial_size') else None
         changes=measurement.sizes
-        widths=([previous[0]] if previous else [])+[size['breite'] for size in changes]
+        widths=([previous[0]] if previous else [])+[size['width'] for size in changes]
         result['breitenwechsel']=sum(a!=b for a,b in zip(widths,widths[1:]))
     return result
 

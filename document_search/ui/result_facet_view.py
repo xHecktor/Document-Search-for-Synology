@@ -24,7 +24,7 @@ class ResultFacetView:
         setting = 'photos_show_' + field.removeprefix('photo_')
         return available and getattr(config, setting, True)
 
-    @measure_load('facetten')
+    @measure_load('facets')
     def set_facets(self, values):
         from .photo_filters import photo_fields
 
@@ -33,7 +33,7 @@ class ResultFacetView:
         previous = getattr(self, '_presented_facets', None)
         if previous == signature:
             return
-        observations.count('trefferfilter_neu_aufgebaut')
+        observations.count('result_filters_rebuilt')
         self._presented_facets = signature
         previous_selection = previous[1] if previous else None
         old_categories, old_extensions, old_shares = self.category_counts, self.extension_counts, self.share_counts
@@ -143,7 +143,7 @@ class ResultFacetView:
             box.setProperty('labelColor', color)
             box.setIcon(color_dot(color))
 
-    @measure_load('facetten_photos')
+    @measure_load('facets_photos')
     def sync_photo_facets(self):
         from .photo_filters import CAPTURE, PHOTO_GROUPS, capture_fields, capture_labels, group_labels
 
@@ -187,7 +187,7 @@ class ResultFacetView:
         self._shown_photo_groups = exif, top
         self.update_photo_states()
 
-    @measure_load('facetten_photos')
+    @measure_load('facets_photos')
     def sync_next_photo_facet(self):
         # Creating checkboxes for several large Photos groups in a single
         # callback can stall the entire GUI. Apply one group per timer tick.

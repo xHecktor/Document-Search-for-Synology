@@ -35,7 +35,7 @@ class UiActivity(QObject):
         allowed={'row_key','source','request','state','widget','origin','count','reason','elapsed_ms'}
         safe={k:v for k,v in values.items() if k in allowed and type(v) in (str,int,float,bool)}
         self.sequence+=1
-        record=dict(nummer=self.sequence,kind=kind,**safe)
+        record=dict(number=self.sequence,kind=kind,**safe)
         self.records.append(record);self.recorded.emit(record)
         event('ui_activity',**record)
 
@@ -64,7 +64,7 @@ def timed_ui(function):
             if activity is not None:
                 elapsed=(time.monotonic()-started)*1000
                 key=function.__qualname__
-                row=activity.timings.setdefault(key,dict(aufrufe=0,summe_ms=0))
-                row['aufrufe']+=1;row['summe_ms']+=elapsed
+                row=activity.timings.setdefault(key,dict(calls=0,total_ms=0))
+                row['calls']+=1;row['total_ms']+=elapsed
                 activity.record('ui_callback',origin=key,elapsed_ms=round(elapsed,3))
     return measured

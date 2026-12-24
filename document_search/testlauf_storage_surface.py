@@ -1,5 +1,6 @@
 """Storage inspection layered on the shared, read-only surface steps."""
 from PySide6.QtWidgets import QDialogButtonBox,QSplitter,QStyleOptionViewItem
+from .testlauf_report import report_names
 from .testlauf_surface import SurfaceSteps
 
 
@@ -86,8 +87,8 @@ class StorageSurfaceSteps(SurfaceSteps):
             if state.get('geometry')!=geometry:state['geometry']=geometry;return False
             if area=='speicherort':
                 measurement=dialog._open_measurement
-                sizes=[measurement.initial_size]+[(row['breite'],row['hoehe']) for row in measurement.sizes]
-                self.extra.update(groessenwechsel=list(measurement.sizes),
+                sizes=[measurement.initial_size]+[(row['width'],row['height']) for row in measurement.sizes]
+                self.extra.update(groessenwechsel=[report_names(size) for size in measurement.sizes],
                     breitenwechsel=sum(a[0]!=b[0] for a,b in zip(sizes,sizes[1:])),
                     hoehenwechsel=sum(a[1]!=b[1] for a,b in zip(sizes,sizes[1:])))
                 if self.extra['breitenwechsel'] or self.extra['hoehenwechsel']>1:raise AssertionError('Storage location: the window size changes after it is shown.')

@@ -9,6 +9,7 @@ from document_search.ui.message_dialog import MessageBox, MessageDialog
 from PySide6.QtTest import QTest
 from . import external, observations
 from .errors import ConfigurationError
+from .testlauf_report import REPORT_NAMES, report_names
 from .testlauf_validation import VIEWS, ACTIONS, SORT_COLUMNS
 from .testlauf_widgets import WindowObserver, environment, menu_data, editor_data, rect_data
 
@@ -127,6 +128,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 self.report.data['bestanden']=not self.pending_failure and record['event']=='close_step' and record.get('step')=='destroy_window'
                 self.report.write(self.directory)
     def record_metric(self,kind,identity):
+        kind=REPORT_NAMES.get(kind,kind)
         with self.report.lock:
             self.metrics[kind]+=1
             if kind=='kachel_anfrage':
@@ -156,7 +158,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 try:
                     self.extra.setdefault('dialoge',[]).append(dict(titel=title,text=dialog.message.text(),antwort='Abbrechen',bestaetigt=False))
                     self.extra['oeffnen_abgebrochen']=True
-                    self.extra['oeffnen_rueckfrage']=dialog.open_request
+                    self.extra['oeffnen_rueckfrage']=report_names(dialog.open_request)
                     self.extra['rueckfrage_knoepfe']=[button.text() for button in dialog.buttons.values()]
                     self.extra['rueckfrage_bild']=self.surface_picture(dialog,'oeffnen-rueckfrage')
                 except Exception as error:self.dialog_error=error
@@ -730,7 +732,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         self.extra.update(ereignis_anzahlen=counts,ereignis_anzahl=total,hoechstens=step['hoechstens'])
         if total>step['hoechstens']:raise AssertionError(f'The log contains {total} events; at most {step["hoechstens"]} expected.')
         if 'erstes_bild_ms' in step:
-            times=[record.get('erstes_bild_ms',0) for record in self.diagnostic_events if record['event']=='ui_open']
+            times=[record.get('first_picture_ms',0) for record in self.diagnostic_events if record['event']=='ui_open']
             maximum=max(times,default=0)
             self.extra['erstes_bild_ms']=maximum
             if maximum>step['erstes_bild_ms']:raise AssertionError(f'First picture: {maximum} ms instead of at most {step["erstes_bild_ms"]}.')

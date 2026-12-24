@@ -122,5 +122,5 @@ class Surface0402(unittest.TestCase):
         client=service.client.return_value;client.thumbnail.side_effect=TransportError('synthetic HTTP 404',status=404)
         with patch('document_search.thumbnails.source.count') as count,patch('document_search.diagnostics.event') as log:
             self.assertIsNone(load_thumbnail(service,SearchHit('synthetic.jpg','/photo/synthetic.jpg','',False,extension='jpg'),None,'tiles_medium',threading.Event()))
-        client.thumbnail.assert_called_once();count.assert_any_call('miniatur_nicht_verfuegbar_404')
+        client.thumbnail.assert_called_once();count.assert_any_call('thumbnail_unavailable_404')
         self.assertEqual(log.call_args.kwargs['api'],'SYNO.Finder.File.Thumbnail')

@@ -414,7 +414,7 @@ class ExtendedUiTests(unittest.TestCase):
         tiles.cache.put(key,image)
         tiles.cache.memory.clear();tiles.cache.bytes=0
         self.assertIsNotNone(tiles.cache.get(key))
-        self.assertEqual(counters.values.get('cache_datentraeger'),1)
+        self.assertEqual(counters.values.get('cache_disk'),1)
         target=QPixmap(300,300);target.fill(Qt.GlobalColor.white)
         painter=QPainter(target)
         option=QStyleOptionViewItem();option.rect=target.rect();option.fontMetrics=tiles.view.fontMetrics()
@@ -423,8 +423,8 @@ class ExtendedUiTests(unittest.TestCase):
         tiles.cache.memory.clear();tiles.cache.bytes=0
         delegate.paint(painter,option,index)
         painter.end()
-        self.assertEqual(counters.values.get('bild_vor_ersatz_geleert'),1)
-        self.assertGreater(counters.values.get('cache_speicher',0),0)
+        self.assertEqual(counters.values.get('image_cleared_before_replacement'),1)
+        self.assertGreater(counters.values.get('cache_memory',0),0)
 
 
 class ValidationTests(unittest.TestCase):

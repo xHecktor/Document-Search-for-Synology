@@ -68,7 +68,7 @@ class ThumbnailCache:
             image = self.memory.get(key)
             if image is not None:
                 self.memory.move_to_end(key)
-                count('cache_speicher', key.rsplit('/', 1)[-1])
+                count('cache_memory', key.rsplit('/', 1)[-1])
             return image
 
     def remember(self,key,image):
@@ -137,7 +137,7 @@ class ThumbnailCache:
             except (OSError,ProtocolError):
                 return None
             self.remember(key,image)
-            count('cache_datentraeger', key.rsplit('/', 1)[-1])
+            count('cache_disk', key.rsplit('/', 1)[-1])
             return image
 
     def put(self,key,image):

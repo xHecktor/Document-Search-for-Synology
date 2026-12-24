@@ -157,7 +157,7 @@ class ResultsProxy(QAbstractProxyModel):
             model.photoPairsChanged.connect(self.project_photo_pairs)
         self.rebuild()
 
-    @measure_load('proxy_sortieren')
+    @measure_load('proxy_sort')
     def sort(self, column, order=Qt.SortOrder.AscendingOrder):
         if column < 0:
             if self.inner.sortColumn() < 0:
@@ -195,7 +195,7 @@ class ResultsProxy(QAbstractProxyModel):
         if not getattr(self.sourceModel(), 'merging_rows', False):
             self.rebuild()
 
-    @measure_load('proxy_projektion')
+    @measure_load('proxy_projection')
     def rebuild(self, *args):
         if self._source_inserting or self._changing_filter:
             return
@@ -293,7 +293,7 @@ class ResultsProxy(QAbstractProxyModel):
         else:
             self.insert_projected_rows(rows)
 
-    @measure_load('proxy_einfuegen')
+    @measure_load('proxy_insert')
     def insert_projected_rows(self, rows):
         if not rows:
             return
@@ -375,7 +375,7 @@ class ResultsProxy(QAbstractProxyModel):
             return section_visible(count, self.section_status.get(key))
         return bool(count) or key in self.open_sections
 
-    @measure_load('abschnitte')
+    @measure_load('sections')
     def set_sections(self, enabled, statuses=None, *, titles=None, open_sections=None):
         previous_statuses = self.section_status
         changed_titles = {key for key, title in (titles or {}).items() if self.section_titles[key] != title}
@@ -618,7 +618,7 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
                 else section + 1
             )
 
-    @measure_load('modell_reset')
+    @measure_load('model_reset')
     def clear(self):
         self.beginResetModel()
         self.rows.clear()
@@ -642,7 +642,7 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         from .result_merging import update_photo_pairs
         update_photo_pairs(self)
 
-    @measure_load('modell_einfuegen')
+    @measure_load('model_insert')
     def insert_rows(self, rows):
         if not rows:
             return

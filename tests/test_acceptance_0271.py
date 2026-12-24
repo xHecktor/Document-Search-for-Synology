@@ -312,7 +312,7 @@ class AcceptanceUiTests(unittest.TestCase):
         text=json.dumps(list(w.activity.records))
         for private in (hit.name,hit.share_path,'PRIVATE-SID'):self.assertNotIn(private,text)
         self.assertTrue(any(r['kind']=='selection' for r in w.activity.records))
-        self.assertTrue(all(row['summe_ms']>=0 for row in w.activity.timings.values()))
+        self.assertTrue(all(row['total_ms']>=0 for row in w.activity.timings.values()))
 
     def test_6500_hits_100_pages_responsive_and_no_unrequested_details_dialog(self):
         import json

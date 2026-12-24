@@ -80,9 +80,9 @@ def confirm_remote_open(window, hits, total_bytes, unknown_sizes=0, *, file_stat
                            captions={StandardButton.Yes: caption,
                                      StandardButton.No: OpenConfirmationTexts.tr("Show in File Station"),
                                      StandardButton.Cancel: OpenConfirmationTexts.tr("Cancel")})
-    dialog.open_request = dict(dateien=len(hits), bekannte_bytes=total_bytes,
-                               unbekannte_groessen=unknown_sizes, grenzen_mb=limits,
-                               grenze_mb=next(iter(limits.values()), None), zwischenspeicher_voll=full)
+    dialog.open_request = dict(files=len(hits), known_bytes=total_bytes,
+                               unknown_sizes=unknown_sizes, limits_mb=limits,
+                               limit_mb=next(iter(limits.values()), None), cache_full=full)
     try:
         dialog.exec()
         return {StandardButton.Yes: 'open', StandardButton.No: 'file_station'}.get(dialog.chosen, 'cancel')

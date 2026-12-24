@@ -34,6 +34,41 @@ READS = {
 READS |= PHOTO_READS
 
 
+# Names of the application and the names the report (``bericht.json``) uses for them.
+REPORT_NAMES = {
+    # Counters (``observations.count``).
+    'cache_memory': 'cache_speicher', 'cache_disk': 'cache_datentraeger', 'windows_thumbnail': 'windows_miniatur',
+    'thumbnail_unavailable_404': 'miniatur_nicht_verfuegbar_404',
+    'result_filters_rebuilt': 'trefferfilter_neu_aufgebaut',
+    'image_cleared_before_replacement': 'bild_vor_ersatz_geleert', 'tile_first_visible': 'kachel_erstmals_sichtbar',
+    'local_tile_request': 'lokale_kachel_anfrage', 'tile_request': 'kachel_anfrage',
+    # Parts of loading the result table (``ui.result_load_metrics``) and their values.
+    'model_insert': 'modell_einfuegen', 'model_reset': 'modell_reset', 'proxy_insert': 'proxy_einfuegen',
+    'proxy_sort': 'proxy_sortieren', 'proxy_projection': 'proxy_projektion',
+    'header_minimum_widths': 'kopf_mindestbreiten', 'column_layout': 'spalten_layout',
+    'column_content_width': 'spalten_inhaltsbreite', 'view_layout': 'ansicht_layout',
+    'view_geometry': 'ansicht_geometrie', 'sections': 'abschnitte', 'section_spans': 'abschnitt_spannen',
+    'paint': 'zeichnen', 'facets': 'facetten', 'facets_photos': 'facetten_photos', 'facets_places': 'facetten_orte',
+    'calls': 'aufrufe', 'total_ms': 'summe_ms',
+    # Opening a window (``ui.latency``) and the trace of the interface (``ui.activity``).
+    'build_ms': 'aufbau_ms', 'first_picture_ms': 'erstes_bild_ms', 'loading_ms': 'nachladen_ms',
+    'width': 'breite', 'height': 'hoehe', 'number': 'nummer',
+    # Question before opening files (``ui.open_confirmation``).
+    'files': 'dateien', 'known_bytes': 'bekannte_bytes', 'unknown_sizes': 'unbekannte_groessen',
+    'limits_mb': 'grenzen_mb', 'limit_mb': 'grenze_mb', 'cache_full': 'zwischenspeicher_voll',
+}
+
+
+def report_names(values):
+    """The same values under the names of the report."""
+    return {REPORT_NAMES.get(key, key): value for key, value in values.items()}
+
+
+def stall_rows(records):
+    """Stall events (``ui_stall``) for the report, which calls their kind ``art``."""
+    return [{'art' if key == 'kind' else key: value for key, value in record.items()} for record in records]
+
+
 def secret_key(key):
     return re.sub(r"[^a-z]", "", str(key).lower()) in SECRET_KEYS
 

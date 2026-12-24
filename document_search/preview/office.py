@@ -170,7 +170,7 @@ def _convert_pdf(data, extension, executable, cancelled, *, reuse_profile=True, 
     version=office_version(str(executable))
     key=hashlib.sha256(data+extension.encode()+version.encode()).hexdigest()
     cache=root/'office-cache';cache.mkdir(exist_ok=True)
-    timings=dict(profile_ms=0.,convert_ms=0.,bytes=len(data),extension=extension,cached=False,mode='einzeln')
+    timings=dict(profile_ms=0.,convert_ms=0.,bytes=len(data),extension=extension,cached=False,mode='single')
     try:
         with entry_lock(root,'office-cache',cancelled):
             target=cache/(key+'.pdf')
@@ -194,7 +194,7 @@ def _convert_pdf(data, extension, executable, cancelled, *, reuse_profile=True, 
                 from .office_service import SERVICE
                 converted=reuse_service and SERVICE.convert(executable,document,output,extension,root,cancelled)
                 if converted:
-                    result=0;timings['mode']='dienst'
+                    result=0;timings['mode']='service'
                 else:
                     result=run_controlled([str(executable),'-env:UserInstallation='+profile.as_uri(),
                     '--headless','--nologo','--nodefault','--norestore','--convert-to',
