@@ -38,7 +38,7 @@ class StorageSurfaceSteps(SurfaceSteps):
             if state.get('cancelled') is not None:
                 if any(task.identifier in self.window.jobs for task in state['cancelled']):return False
                 self.extra['abbruch_ohne_fehler']=not any(r['event'] in ('failure','ui_exception') for r in self.diagnostic_events[self.diagnostic_cursor:])
-                if not self.extra['abbruch_ohne_fehler']:raise AssertionError('Dialogschließen wurde als Fehler protokolliert.')
+                if not self.extra['abbruch_ohne_fehler']:raise AssertionError('Closing the dialog was logged as an error.')
                 return True
             if step.get('zugriffsart')=='netzwerkfreigabe' and not state.get('network'):
                 pending=self.window.jobs.get(dialog.connection_identifier)
@@ -48,7 +48,7 @@ class StorageSurfaceSteps(SurfaceSteps):
                 # counts.
                 offered=getattr(getattr(dialog,'derived_path',None),'full_path','') or ''
                 self.extra['windows_pfad_angeboten']=bool(not dialog.root.text() and offered)
-                if not (dialog.root.text() or offered):raise AssertionError('Für diesen NAS-Ordner fehlt ein Windows-Netzwerkpfad.')
+                if not (dialog.root.text() or offered):raise AssertionError('A Windows network path is missing for this NAS folder.')
             if step.get('abbruch'):
                 if area=='speicherort':
                     dialog.check_timer.stop();dialog.check()
@@ -59,18 +59,18 @@ class StorageSurfaceSteps(SurfaceSteps):
                     if pending is None:dialog.refresh_details(dialog.prefix(),dialog.address.currentText().strip())
                     identifiers=(dialog.pending,dialog.access_pending)
                 tasks=[self.window.jobs[i] for i in identifiers if i in self.window.jobs]
-                if not tasks:raise AssertionError('Keine ausstehende Prüfung zum Abbrechen vorhanden.')
+                if not tasks:raise AssertionError('There is no pending check to cancel.')
                 self.extra['abgebrochene_pruefungen']=[task.kind for task in tasks]
                 settings=dialog.settings;dialog.reject();settings.reject()
                 self.window.finish_settings(settings,settings.result())
                 self.surface_dialogs.discard(dialog);self.surface_dialogs.discard(settings)
-                if not all(task.cancelled.is_set() for task in tasks):raise AssertionError('Dialogschließen hat Prüfungen nicht abgebrochen.')
+                if not all(task.cancelled.is_set() for task in tasks):raise AssertionError('Closing the dialog did not cancel the checks.')
                 state['cancelled']=tasks
                 return False
             if area=='speicherort' and (dialog.check_timer.isActive() or dialog.identifier is not None):return False
             if area=='speicherort' and state.get('clicks',0)<step.get('ordnerklicks',0):
                 items=list(dialog.tree.items())
-                if len(items)<2:raise AssertionError('Mindestens zwei lesbare NAS-Ordner für Ordnerklicks erforderlich.')
+                if len(items)<2:raise AssertionError('At least two readable NAS folders are needed for folder clicks.')
                 current=dialog.tree.currentItem()
                 item=next(item for item in items if item is not current)
                 dialog.tree.setCurrentItem(item)
@@ -90,7 +90,7 @@ class StorageSurfaceSteps(SurfaceSteps):
                 self.extra.update(groessenwechsel=list(measurement.sizes),
                     breitenwechsel=sum(a[0]!=b[0] for a,b in zip(sizes,sizes[1:])),
                     hoehenwechsel=sum(a[1]!=b[1] for a,b in zip(sizes,sizes[1:])))
-                if self.extra['breitenwechsel'] or self.extra['hoehenwechsel']>1:raise AssertionError('Speicherort: Fenstergröße wechselt nach dem Anzeigen.')
+                if self.extra['breitenwechsel'] or self.extra['hoehenwechsel']>1:raise AssertionError('Storage location: the window size changes after it is shown.')
             self.extra['baum_vor_trennleiste']=state['before']
             self.extra['baum_waechst_mit']=dialog.tree.width()>state['before']
             return condition()
@@ -101,10 +101,10 @@ class StorageSurfaceSteps(SurfaceSteps):
             self.extra.update(tree_geometry(widget.tree))
             enough=sum(c['benoetigt'] for c in self.extra['spalten'])<=widget.tree.viewport().width()
             if enough and (self.extra['waagerechte_bildlaufleiste'] or not all(c['vollstaendig_lesbar'] for c in self.extra['spalten'])):
-                raise AssertionError('Die Baumspalten nutzen den verfügbaren Platz nicht vollständig.')
+                raise AssertionError('The tree columns do not use the available space completely.')
             if area=='speicherort':
                 self.extra.update(erreichbar=widget.checked,
                     uebernehmen_aktiv=widget.buttons.button(QDialogButtonBox.StandardButton.Apply).isEnabled())
                 if widget.kind.currentData()=='SMB' and widget.root.text() and not widget.checked:
-                    raise AssertionError('Der Netzwerkpfad ist nicht erreichbar; Übernehmen bleibt gesperrt.')
+                    raise AssertionError('The network path is not reachable; Apply stays locked.')
         return super().surface_picture(widget,area,suffix)
