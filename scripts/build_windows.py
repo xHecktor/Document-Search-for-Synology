@@ -142,8 +142,9 @@ coll=COLLECT(exe,a.binaries,a.datas,strip=False,upx=False,name='SynologyDocument
 def translation_data(build):
     from document_search.i18n import TRANSLATIONS, compile_catalog
 
-    catalog = compile_catalog(TRANSLATIONS / "de.ts", build / "translations/de.qm")
-    return [("translations/de.qm", str(catalog), "DATA")]
+    catalogs = {name: compile_catalog(TRANSLATIONS / f"{name}.ts", build / f"translations/{name}.qm")
+                for name in ("de", "en")}
+    return [(f"translations/{name}.qm", str(catalog), "DATA") for name, catalog in catalogs.items()]
 
 
 def keep_qt_translation(destination):
@@ -191,6 +192,7 @@ REQUIRED_BUNDLE_FILES = (
     "_internal/PySide6/translations/qtbase_en.qm",
     "_internal/vendor/hunspell/win64/libhunspell-1.7-0.dll",
     "_internal/translations/de.qm",
+    "_internal/translations/en.qm",
 )
 
 
