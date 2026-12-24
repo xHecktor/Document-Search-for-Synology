@@ -26,11 +26,11 @@ class MeantNotice:
         self.button = None
 
     def present(self, kind, words, flow):
-        if kind == 'getippt':
+        if kind == 'typed':
             words = [(typed, sentence) for typed, sentence in words if typed and sentence]
         else:
             words = [(word, tuple(candidates)) for word, candidates in words if candidates]
-        key = (kind, tuple(words)) if kind in ('leer', 'getippt') and words else None
+        key = (kind, tuple(words)) if kind in ('meant', 'typed') and words else None
         if key == self.key:
             return
         self.key = key
@@ -38,7 +38,7 @@ class MeantNotice:
             self.button = None
             self.empty.set_followup()
             return
-        if kind == 'getippt':
+        if kind == 'typed':
             typed, sentence = words[0]
             # Sentence as in the menu, highlighted button.
             self.button = Button(offer_action(), primary=True)
@@ -57,4 +57,4 @@ class MeantNotice:
         parts = [empty.question.text() if not empty.question.isHidden() else '',
                  self.button.text() if self.button is not None else '',
                  empty.note.text() if not empty.note.isHidden() else '']
-        return dict(ueber_liste='', leer=' '.join(part for part in parts if part))
+        return dict(above_list='', empty=' '.join(part for part in parts if part))

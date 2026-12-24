@@ -1,4 +1,4 @@
-"""Event ``suchlast`` per search start, without Qt.
+"""Event ``search_load`` per search start, without Qt.
 
 ``begin()`` (GUI thread, once per search start from ``RelatedFlow.prepare``) starts a report and closes the
 previous one. Every request runs at its call site inside ``request(kind)`` (or ``bound`` for jobs created in
@@ -8,7 +8,7 @@ Waiting time for slots: ``waited`` (gate of the searches for spellings in filena
 
 The entry goes to the log as soon as all requests of the search start are finished or canceled: after
 ``QUIET_S`` without a running request or, if a new search begins, when the last old request ends.
-Pages of the same search start that load later give another entry with ``nachtrag``. Only numbers,
+Pages of the same search start that load later give another entry with ``addendum``. Only numbers,
 no search words, no paths.
 """
 from __future__ import annotations
@@ -19,12 +19,12 @@ import threading
 from time import perf_counter
 
 QUIET_S = 1.0
-# Kind → short name in the fields (``seite_anzahl``, ``seite_ms`` …).
-KINDS = {'Seite': 'seite', 'Zählung': 'zaehlung', 'Begriff': 'begriff', 'Probe S-c': 'probe_sc', 'S-d': 'sd',
-         'S-e A': 'se_a', 'S-e B': 'se_b', 'Fundstelle': 'fundstelle'}
-COUNT_START = 'zaehlung_start_nach_erster_seite_ms'
-KINDS_FIELDS = frozenset(f'{short}_{part}' for short in KINDS.values() for part in ('anzahl', 'ms', 'wartezeit_ms'))
-FIELDS = KINDS_FIELDS | {'wartezeit_ms', 'gleichzeitig_hoechstens', 'abgebrochen', 'nachtrag', COUNT_START}
+# Kind → short name in the fields (``page_requests``, ``page_ms`` …).
+KINDS = {'Page': 'page', 'Count': 'count', 'Term': 'term', 'Probe S-c': 'probe_sc', 'S-d': 'sd',
+         'S-e A': 'se_a', 'S-e B': 'se_b', 'Match': 'match'}
+COUNT_START = 'count_start_after_first_page_ms'
+KINDS_FIELDS = frozenset(f'{short}_{part}' for short in KINDS.values() for part in ('requests', 'ms', 'wait_ms'))
+FIELDS = KINDS_FIELDS | {'wait_ms', 'max_parallel', 'canceled', 'addendum', COUNT_START}
 _ACTIVE = ContextVar('search_load_active', default=None)
 _REQUEST = ContextVar('search_load_request', default=(None, None))
 _LOCK = threading.Lock()
@@ -68,7 +68,7 @@ class SearchLoad:
             self.active += 1
             self.peak = max(self.peak, self.active)
             self.pending = True
-            if kind == 'Zählung' and self.first_page_at is not None:
+            if kind == 'Count' and self.first_page_at is not None:
                 self.count_start_ms = round((started - self.first_page_at) * 1000, 1)
                 self.count_expected = False
         token = _ACTIVE.set(self)
@@ -151,13 +151,13 @@ class SearchLoad:
                 self._report()
 
     def values(self):
-        result = dict(wartezeit_ms=round(self.waited_ms, 1), gleichzeitig_hoechstens=self.peak,
-                      abgebrochen=self.aborted, nachtrag=self.reports > 0)
+        result = dict(wait_ms=round(self.waited_ms, 1), max_parallel=self.peak,
+                      canceled=self.aborted, addendum=self.reports > 0)
         for kind, short in KINDS.items():
             count, total = self.kinds.get(kind, (0, 0.0))
-            result[f'{short}_anzahl'] = count
+            result[f'{short}_requests'] = count
             result[f'{short}_ms'] = round(total, 1)
-            result[f'{short}_wartezeit_ms'] = round(self.waited_by_kind.get(kind, 0), 1)
+            result[f'{short}_wait_ms'] = round(self.waited_by_kind.get(kind, 0), 1)
         if self.count_start_ms is not None:
             result[COUNT_START] = self.count_start_ms
         return result
@@ -175,7 +175,7 @@ class SearchLoad:
         emit = self.emit
         if emit is None:
             from ..diagnostics import event as emit
-        emit('suchlast', **values)
+        emit('search_load', **values)
 
 
 def _listen(record):

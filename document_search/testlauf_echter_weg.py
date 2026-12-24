@@ -61,8 +61,8 @@ WAYS = ('suchknopf', 'tippliste_enter', 'enter_vor_anmeldung')
 def _overlap(entries):
     """Highest number of checks running at the same time (at most 1 with one lane).
 
-    Counted by start and end in the thread (``lauf``); waiting time in the lane does not count."""
-    spans = [entry['lauf'] for entry in entries if entry.get('lauf')]
+    Counted by start and end in the thread (``run``); waiting time in the lane does not count."""
+    spans = [entry['run'] for entry in entries if entry.get('run')]
     points = sorted([(start, 1) for start, _ in spans] + [(end, -1) for _, end in spans], key=lambda item: (item[0], item[1]))
     running = peak = 0
     for _, step in points:
@@ -91,7 +91,7 @@ def _inside(path, folder):
 def search_words_step(runner, step):
     """``echt_suchwoerter``: type a word, take the way given by the parameter, then open the menu of the word.
 
-    Rule: if ``spelling_result`` reports "vorschlag", the correction is in the menu.
+    Rule: if ``spelling_result`` reports "suggestion", the correction is in the menu.
     """
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
@@ -104,7 +104,7 @@ def search_words_step(runner, step):
     flow = window.search_flow_part
     bar = window.search_bar
     word, way, similar = step['wort'], step['weg'], bool(step['aehnliche'])
-    # Time rule and the demand for "vorschlag" only with ``zeitregel`` (default true).
+    # Time rule and the demand for a suggestion only with ``zeitregel`` (default true).
     time_rule = bool(step.get('zeitregel', True))
     # Without the user's setting and dictionaries no check ran, and the step was green all the same.
     runtime = flow.runtime
@@ -115,6 +115,7 @@ def search_words_step(runner, step):
         _wait(lambda: dictionary.sources_ready, 120, 'The dictionaries do not finish loading.')
     # Record the state of the dictionaries (folder, languages, warm-up).
     from .search.hunspell import loaded as hunspell_loaded
+    from .testlauf_report_names import REASONS, TRIGGERS, in_report
 
     related = flow.related
     warm_started = monotonic()
@@ -126,9 +127,9 @@ def search_words_step(runner, step):
         gefunden=list(getattr(dictionary, 'found_spelling', ()) or [item.language for item in dictionary.spelling]),
         gewaehlt=[item.language for item in selection],
         vorbereitet=[item.language for item in dictionary.spelling if hunspell_loaded(item)],
-        wortlisten=related.wordlist_report() if hasattr(related, 'wordlist_report') else {},
+        wortlisten=in_report(related.wordlist_report()) if hasattr(related, 'wordlist_report') else {},
         vorgewaermt=list(getattr(dictionary, 'warmed_spelling', ())),
-        vorwaermen=related.warm_report() if hasattr(related, 'warm_report') else {},
+        vorwaermen=in_report(related.warm_report()) if hasattr(related, 'warm_report') else {},
         vorwaermen_wartezeit_ms=round((monotonic() - warm_started) * 1000))
     # A remembered result from an earlier step would skip the check.
     flow.related.spelling_results().clear()
@@ -169,10 +170,10 @@ def search_words_step(runner, step):
             _wait(lambda: related.meant_state().get('enter') is not None, 5,
                   lambda: f'The search does not start ({way}).')
             enter = related.meant_state()['enter']
-            enter_rule = dict(gewartet_ms=enter.get('gewartet_ms'), fertig=enter.get('fertig'),
-                              offen=list(enter.get('offen') or ()),
-                              tastendruck_bis_start_ms=round((enter['gestartet'] - search_started) * 1000, 1))
-            search_started = enter['gestartet']
+            enter_rule = dict(gewartet_ms=enter.get('waited_ms'), fertig=enter.get('done'),
+                              offen=list(enter.get('open') or ()),
+                              tastendruck_bis_start_ms=round((enter['started'] - search_started) * 1000, 1))
+            search_started = enter['started']
             progress = flow.search_progress
 
             def first_page():
@@ -243,14 +244,14 @@ def search_words_step(runner, step):
             if bar.expand_check.isChecked() != expanded:
                 bar.expand_check.click()
     reasons = [record.get('reason') for record in events.records if record.get('event') == 'spelling_result']
-    routes = [dict(grund=record.get('reason'), ms=record.get('elapsed_ms'), sprachen=record.get('route_details', ''))
+    routes = [dict(grund=REASONS.get(record.get('reason'), record.get('reason')), ms=record.get('elapsed_ms'), sprachen=record.get('route_details', ''))
               for record in events.records if record.get('event') == 'spelling_result']
     workers = [record.get('elapsed_ms') for record in events.records if record.get('event') == 'spelling_worker']
     stalls = [record for record in events.records if record.get('event') == 'ui_stall'
               and record.get('quelle') != 'testlauf']
     line_stalls = [record.get('elapsed_ms') for record in stalls
                    if any(name in str(record.get('frames', '')) for name in LINE_FRAMES)]
-    result = dict(weg=way, aehnliche=similar, gesucht=window.search_input.text(), ereignisse=reasons,
+    result = dict(weg=way, aehnliche=similar, gesucht=window.search_input.text(), ereignisse=[REASONS.get(reason, reason) for reason in reasons],
                   zeit_je_sprache=routes, pruefungen_ms=workers, **dictionary_state, menues=menus, bild=picture,
                   zeile_aufbau_ms=line_ms, ui_stall_ms=[record.get('elapsed_ms') for record in stalls],
                   ui_stall_zeile_ms=line_stalls, zeitregel=time_rule, erste_seite_ms=first_page_ms,
@@ -258,16 +259,17 @@ def search_words_step(runner, step):
     # Per word: trigger, duration, result and time relative to the start of the search (ms).
     per_word = []
     for entry in related.word_log()[log_start:]:
-        ende = entry.get('ende')
-        per_word.append(dict(wort=entry['wort'], ausloeser=entry['ausloeser'], dauer_ms=entry['dauer_ms'],
-                             grund=entry['grund'], vorschlaege=entry['vorschlaege'],
-                             beginn_ms=round((entry['beginn'] - search_started) * 1000),
-                             ende_ms=round((ende - search_started) * 1000) if ende else None))
+        ended = entry.get('ended')
+        per_word.append(dict(wort=entry['word'], ausloeser=TRIGGERS.get(entry['trigger'], entry['trigger']),
+                             dauer_ms=entry['duration_ms'], grund=REASONS.get(entry['reason'], entry['reason']),
+                             vorschlaege=entry['suggestions'],
+                             beginn_ms=round((entry['started'] - search_started) * 1000),
+                             ende_ms=round((ended - search_started) * 1000) if ended else None))
     result['woerter'] = per_word
     # Checks run one after another in one lane; the report names stalls (ui_stall_ms) and the time until the last
     # suggestion, from the first key press and relative to the start of the search.
-    proposals = [entry for entry in related.word_log()[log_start:] if entry.get('grund') == 'vorschlag' and entry.get('ende')]
-    last_end = max((entry['ende'] for entry in proposals), default=None)
+    proposals = [entry for entry in related.word_log()[log_start:] if entry.get('reason') == 'suggestion' and entry.get('ended')]
+    last_end = max((entry['ended'] for entry in proposals), default=None)
     result['letzter_vorschlag_ms'] = round((last_end - typed_at) * 1000) if last_end else None
     result['letzter_vorschlag_nach_suchstart_ms'] = round((last_end - search_started) * 1000) if last_end else None
     result['pruefungen_gleichzeitig'] = _overlap(related.word_log()[log_start:])
@@ -302,14 +304,14 @@ def search_words_step(runner, step):
         raise AssertionError(f'Similar terms: {"; ".join(problems)}: {result}')
     if similar:
         _compare_similar_terms(runner, word, menus, result)
-    # Correctly spelled words ("rechnung") report "bekannt", no correction.
-    known = all(reason in ('bekannt', 'eigenes_wort') for reason in reasons)
+    # Correctly spelled words ("rechnung") report "known", no correction.
+    known = all(reason in ('known', 'own_word') for reason in reasons)
     result['richtig_geschrieben'] = known
     if known:
         if any(menu['gemeint'] for menu in menus):
             raise AssertionError(f'“{word}” is known, but the menu shows “Did you mean”: {result}')
         return result
-    if 'vorschlag' not in reasons:
+    if 'suggestion' not in reasons:
         if not time_rule:
             # Known spelling cases ("invioce") without a suggestion are no error.
             result['ohne_vorschlag'] = True
@@ -317,7 +319,7 @@ def search_words_step(runner, step):
         # Misspelled words in the plan need a suggestion.
         raise AssertionError(f'The check reports no suggestion for “{word}”: {result}')
     if not any(menu['gemeint'] for menu in menus):
-        raise AssertionError(f'spelling_result reports “vorschlag”, but no menu shows “Did you mean”: {result}')
+        raise AssertionError(f'spelling_result reports a suggestion, but no menu shows “Did you mean”: {result}')
     return result
 
 
@@ -334,7 +336,7 @@ def _auto_checked_wrongly(related, menus):
         if not checked:
             continue
         found = related.word_result(typed) if typed and hasattr(related, 'word_result') else None
-        unique = bool(found and found.get('unique') and found.get('reason') == 'vorschlag')
+        unique = bool(found and found.get('unique') and found.get('reason') == 'suggestion')
         if not unique:
             reason = found.get('reason') if found else 'without a check'
             wrong.append(f'“{typed}”: {checked} ({reason})')

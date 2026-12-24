@@ -27,6 +27,8 @@ from tempfile import TemporaryDirectory
 import threading
 import time
 
+from ..config.legacy_names import WORDLISTS_FOLDER
+
 BUILDER_VERSION = 2  # 2: rows of deletes by length and in chunks
 CHUNK = 512  # at most this many words per row of deletes
 PREFIX = 5
@@ -70,14 +72,14 @@ SOURCES = {
     'ca': ('ca_50k.txt', '3140bdce43ae1cd40b2dfa2ec1291f4917f477ff7d0573e4b77c6f1bc1d3ffad'),
 }
 LICENSE_TEXT = """FrequencyWords 2018 (Hermit Dave), {name}
-Quelle: {url}
-Projekt: {project}
-Inhalt: Häufigkeitslisten aus OpenSubtitles2018 (http://opus.nlpl.eu/OpenSubtitles2018.php).
-Lizenz des Inhalts: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+Source: {url}
+Project: {project}
+Content: frequency lists from OpenSubtitles2018 (http://opus.nlpl.eu/OpenSubtitles2018.php).
+License of the content: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
 {license}
-Die Liste wird unverändert gespeichert; die App baut daraus lokal eine gefilterte
-Vorschlagssuche (Hunspell-Filter, Häufigkeit je Milliarde) für die Rechtschreibprüfung.
-Geladen: {date}. Es werden keine Suchwörter übertragen.
+The list is stored unchanged; the app builds a filtered suggestion search from it locally
+(Hunspell filter, frequency per billion) for the spelling check.
+Downloaded: {date}. No search words are transmitted.
 """
 
 
@@ -91,7 +93,7 @@ def full_list(code):
 
 
 def lists_folder(base):
-    return Path(base) / 'wortlisten'
+    return Path(base) / WORDLISTS_FOLDER
 
 
 def list_path(base, code):
@@ -245,7 +247,7 @@ def build(job, progress=None):
     progress = progress or Progress(None)
     started = time.perf_counter()
     code = job['code']
-    progress('liste', 1, force=True)
+    progress('list', 1, force=True)
     raw = frequency_words(job['source'])
     if full_list(code):
         speller = Speller(job['affix'], job['dictionary'], language=code)
@@ -261,24 +263,24 @@ def build(job, progress=None):
     else:
         kept = raw
         seen = list(raw)
-    progress('aufbau', 70, force=True)
+    progress('build', 70, force=True)
     engine = SymSpell(max_dictionary_edit_distance=DISTANCE, prefix_length=PREFIX)
     amount = sum(kept.values()) or 1
     for number, (word, count) in enumerate(kept.items()):
         if number % 5000 == 0:
-            progress('aufbau', 70 + 12 * number / max(1, len(kept)))
+            progress('build', 70 + 12 * number / max(1, len(kept)))
         engine.create_dictionary_entry(word, max(2, int(count * 1e9 / amount)))
     stems = 0
     for stem in dictionary_stems(job['dictionary'], job['affix']):
         if len(stem) >= 3 and stem.isalpha() and stem not in kept:
             engine.create_dictionary_entry(stem, 1)
             stems += 1
-    progress('schreiben', 85, force=True)
+    progress('write', 85, force=True)
     metadata = dict(version=BUILDER_VERSION, code=code, words=len(kept), stems=stems, listed=len(seen),
                     full=full_list(code), built=datetime.now(timezone.utc).isoformat())
     metadata = write_tables(Path(job['target']), engine._words.items(), engine._deletes.items(), seen, metadata,
                             progress=progress, started=started)
-    progress('fertig', 100, force=True)
+    progress('done', 100, force=True)
     return metadata
 
 
@@ -311,9 +313,9 @@ def write_tables(target, words, deletes, seen, metadata, *, progress=None, start
                 'CREATE TABLE seen(term TEXT PRIMARY KEY) WITHOUT ROWID;'
                 'CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID;')
             connection.executemany('INSERT INTO words VALUES(?,?)', words)
-            progress('schreiben', 90, force=True)
+            progress('write', 90, force=True)
             connection.executemany('INSERT INTO deletes VALUES(?,?,?,?)', delete_rows(deletes))
-            progress('schreiben', 96, force=True)
+            progress('write', 96, force=True)
             connection.executemany('INSERT OR IGNORE INTO seen VALUES(?)', ((word,) for word in seen))
             metadata = dict(metadata, seconds=round(time.perf_counter() - started, 1) if started else None)
             connection.executemany('INSERT INTO metadata VALUES(?,?)',
@@ -459,9 +461,9 @@ class Engine:
         """Warm up: open the file and read the pages of the tables once."""
         with self.reading() as db:
             if db is not None:
-                db.execute('SELECT count FROM words WHERE term=?', ('vorwärmen',)).fetchone()
-                db.execute('SELECT terms FROM deletes WHERE key=?', ('vorwä',)).fetchone()
-                db.execute('SELECT 1 FROM seen WHERE term=?', ('vorwärmen',)).fetchone()
+                db.execute('SELECT count FROM words WHERE term=?', ('warmup',)).fetchone()
+                db.execute('SELECT terms FROM deletes WHERE key=?', ('warmu',)).fetchone()
+                db.execute('SELECT 1 FROM seen WHERE term=?', ('warmup',)).fetchone()
         return self
 
     def metadata(self):
@@ -553,7 +555,7 @@ def release_engines(folder):
         return sum(_retire_engine(path) for path in list(_engines) if path.is_relative_to(folder))
 
 
-STATES = ('wartet', 'laedt', 'baut', 'bereit', 'fehler', 'keine_liste')
+STATES = ('waiting', 'loading', 'building', 'ready', 'error', 'no_list')
 
 
 class WordlistTexts(QObject):
@@ -565,7 +567,7 @@ class Setup:
 
     ``jobs``: ``[(language, SpellingDictionary)]``, main language first. The state per language
     is in ``states`` (only simple assignments; the interface reads it with a timer).
-    Until a language is "bereit" (ready), there is only known/unknown for it."""
+    Until a language is "ready", there is only known/unknown for it."""
 
     def __init__(self, base, cache, jobs, *, download=download_list, builder=run_build):
         self.base, self.cache = Path(base), Path(cache)
@@ -577,9 +579,9 @@ class Setup:
         self.finished_at = None
         self.states = {}
         for code, item in self.jobs:
-            self.states[code] = dict(sprache=item.language, zustand='wartet' if code in SOURCES else 'keine_liste',
-                                     prozent=0.0, phase='', groesse=0, meldung='', dauer_s=None, pfad='',
-                                     voll=full_list(code))
+            self.states[code] = dict(language=item.language, state='waiting' if code in SOURCES else 'no_list',
+                                     percent=0.0, phase='', size=0, message='', duration_s=None, path='',
+                                     full=full_list(code))
 
     def target(self, code, item):
         return engine_path(self.cache, code, item.dictionary, item.affix, list_path(self.base, code))
@@ -603,8 +605,8 @@ class Setup:
             size = Path(path).stat().st_size
         except OSError:
             size = 0
-        state.update(zustand='bereit', prozent=100.0, phase='', groesse=size, pfad=str(path), dauer_s=seconds,
-                     meldung='')
+        state.update(state='ready', percent=100.0, phase='', size=size, path=str(path), duration_s=seconds,
+                     message='')
 
     def start(self):
         self.started = time.monotonic()
@@ -624,7 +626,7 @@ class Setup:
             pending = self.plan()
             if pending and library() is None:
                 for code, _ in pending:
-                    self.states[code].update(zustand='fehler', meldung=WordlistTexts.tr("Hunspell is missing; nothing can be built without it."))
+                    self.states[code].update(state='error', message=WordlistTexts.tr("Hunspell is missing; nothing can be built without it."))
                 return
             for code, item in pending:
                 if self.cancelled.is_set():
@@ -633,20 +635,20 @@ class Setup:
                 begin = time.monotonic()
                 try:
                     if not list_ready(self.base, code) or digest(list_path(self.base, code)) != SOURCES[code][1]:
-                        state.update(zustand='laedt', phase='laden', prozent=0.0)
+                        state.update(state='loading', phase='download', percent=0.0)
                         if self.download(self.base, code, self.cancelled) is None:
                             return
                     target = self.target(code, item)
                     if not target.is_file():
-                        state.update(zustand='baut', phase='aufbau', prozent=0.0)
+                        state.update(state='building', phase='build', percent=0.0)
 
                         def report(phase, percent, state=state):
-                            state.update(phase=phase, prozent=percent)
+                            state.update(phase=phase, percent=percent)
 
                         job = dict(code=code, dictionary=str(item.dictionary), affix=str(item.affix),
                                    source=str(list_path(self.base, code)), target=str(target))
                         if self.builder(job, self.cancelled, report) is None:
-                            state.update(zustand='wartet', phase='', prozent=0.0)
+                            state.update(state='waiting', phase='', percent=0.0)
                             return
                     self.ready(code, target, round(time.monotonic() - begin, 1))
                     for old in self.cache.glob(f'symspell-{code}-*.sqlite3'):
@@ -658,18 +660,18 @@ class Setup:
                             except OSError:
                                 pass
                 except Exception as error:  # noqa: BLE001 - message on the page "Programs and updates"
-                    state.update(zustand='fehler', phase='', meldung=str(error)[:300] or type(error).__name__)
+                    state.update(state='error', phase='', message=str(error)[:300] or type(error).__name__)
         finally:
             self.finished_at = time.monotonic()
 
     def ready_paths(self):
-        return {code: Path(state['pfad']) for code, state in self.states.items()
-                if state['zustand'] == 'bereit' and state['pfad']}
+        return {code: Path(state['path']) for code, state in self.states.items()
+                if state['state'] == 'ready' and state['path']}
 
     def summary(self):
         """For "Programs and updates" and the test run: ``(finished, total)``."""
-        counted = [state for state in self.states.values() if state['zustand'] != 'keine_liste']
-        return sum(state['zustand'] == 'bereit' for state in counted), len(counted)
+        counted = [state for state in self.states.values() if state['state'] != 'no_list']
+        return sum(state['state'] == 'ready' for state in counted), len(counted)
 
 
 if __name__ == '__main__':

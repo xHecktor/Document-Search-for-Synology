@@ -168,6 +168,20 @@ def reference_text(values):
     return '\n'.join(lines) + '\n'
 
 
+def reference_lines():
+    """Lines of the reference; it was recorded with the German names of the reasons and ways of the word check."""
+    from document_search.testlauf_report_names import CHECK_WAYS, REASONS
+
+    reasons, ways = ({german: name for name, german in table.items()} for table in (REASONS, CHECK_WAYS))
+    lines = []
+    for line in REFERENCE.read_text(encoding='utf-8').splitlines():
+        scenario, part, key, value = json.loads(line)
+        if part not in ('words', 'window') and key not in ('main', 'dictionaries', 'engines'):
+            value[:2] = reasons.get(value[0], value[0]), ways.get(value[1], value[1])
+        lines.append(json.dumps([scenario, part, key, value], ensure_ascii=False))
+    return lines
+
+
 def snapshot(root):
     result = {}
     for name, options in {'open': {}, 'office': dict(open_thesaurus=False),

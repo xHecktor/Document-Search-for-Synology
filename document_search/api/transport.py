@@ -572,7 +572,7 @@ class HttpsTransport:
         if cancelled is None:
             cancelled = search_cancelled
         slots = self._request_slots
-        page = kind == 'Seite'
+        page = kind == 'Page'
         waited_since, acquired = slots.acquire(page, cancelled)
         try:
             if waited_since is not None:

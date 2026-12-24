@@ -54,7 +54,7 @@ def probe_queries(query, start, end, typed, word):
 
 
 def run_probe(service, query, cancelled, gate=None):
-    """One probe: a search with ``size=1`` and its own ``query_id``. ``liefert`` means: at least one result
+    """One probe: a search with ``size=1`` and its own ``query_id``. ``delivers`` means: at least one result
     delivered in one account. If an account is missing and none delivers, the outcome is unclear (error).
     ``gate`` limits the concurrent requests of all probes."""
     import secrets
@@ -81,7 +81,7 @@ def run_probe(service, query, cancelled, gate=None):
             raise SearchError(lambda: SearchTypedTexts.tr("Probe failed for at least one account."))
     else:
         delivered = bool(one(None, service).page.hits)
-    return dict(query_id=query_id, liefert=delivered, dauer_ms=round((perf_counter() - started) * 1000, 1))
+    return dict(query_id=query_id, delivers=delivered, duration_ms=round((perf_counter() - started) * 1000, 1))
 
 
 def run_probes(service, plans, cancelled):
@@ -98,14 +98,14 @@ def run_probes(service, plans, cancelled):
         outcome = {}
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures = {kind: pool.submit(copy_context().run, run_probe, service, plan[kind], cancelled, gate)
-                       for kind in ('getippt', 'korrektur')}
+                       for kind in ('as_typed', 'correction')}
             for kind, future in futures.items():
                 try:
                     outcome[kind] = future.result()
                 except UserCancelled:
                     raise
                 except Exception as error:  # probe: any error means "no offer", never a message
-                    outcome[kind] = dict(fehler=type(error).__name__)
+                    outcome[kind] = dict(error=type(error).__name__)
         results.append(outcome)
         if cancelled.is_set():
             raise UserCancelled()
@@ -149,7 +149,7 @@ class TypedOffers:
     def prepare_typed_offers(self, query):
         """New search: discard the offer and running probes, remember the words for the probes."""
         state = self.typed_state()
-        self.cancel_typed_probes('neue_suche')
+        self.cancel_typed_probes('new_search')
         state['offers'] = None
         state['first_page_at'] = None
         text = self.controls.search_input.text().strip()
@@ -179,46 +179,46 @@ class TypedOffers:
                 typed_query, fix_query = probe_queries(pending['query'], start, end, typed, word)
             except Exception:
                 continue  # the text does not match the request (any more): do not check this word
-            plans.append(dict(getippt=typed_query, korrektur=fix_query, typed=typed, word=word))
+            plans.append(dict(as_typed=typed_query, correction=fix_query, typed=typed, word=word))
         if not plans:
             return
         service = getattr(self.runtime, 'search_service', self.runtime.service)
-        entry = dict(text=pending['text'], woerter=[(plan['typed'], plan['word']) for plan in plans],
-                     beginn=perf_counter(), ende=None, ergebnis=None, proben=[])
+        entry = dict(text=pending['text'], words=[(plan['typed'], plan['word']) for plan in plans],
+                     started=perf_counter(), ended=None, result=None, probes=[])
         state['log'].append(entry)
         state['runs'] += 1
         del state['log'][:-50]
         diagnostics.event('typed_probe', state='start', count=len(plans) * 2)
-        probes = [dict(getippt=plan['getippt'], korrektur=plan['korrektur']) for plan in plans]
+        probes = [dict(as_typed=plan['as_typed'], correction=plan['correction']) for plan in plans]
 
         def publish(results, entry=entry, plans=plans):
             self.typed_probes_done(entry, plans, results)
 
         def failed(_text, entry=entry):
-            self.typed_probe_finished(entry, 'probe_fehler')
+            self.typed_probe_finished(entry, 'probe_error')
 
         operation = bound(None, lambda event: run_probes(service, probes, event))
         task = submit(self.controls.panel, 'typed_probe', operation, publish,
-                      failed, pool=lane(self.controls.panel, 'proben'))
+                      failed, pool=lane(self.controls.panel, 'probes'))
         state['task'] = (task, entry)
 
-    def cancel_typed_probes(self, reason='abgebrochen'):
+    def cancel_typed_probes(self, reason='canceled'):
         state = self.typed_state()
         running = state.get('task')
         state['task'] = None
         if running is not None:
             task, entry = running
             task.cancelled.set()
-            if entry['ergebnis'] is None:
+            if entry['result'] is None:
                 self.typed_probe_finished(entry, reason)
 
     def typed_probe_finished(self, entry, outcome):
         from ... import diagnostics
 
-        if entry['ergebnis'] is None:
-            entry.update(ergebnis=outcome, ende=perf_counter())
+        if entry['result'] is None:
+            entry.update(result=outcome, ended=perf_counter())
             diagnostics.event('typed_probe', state='end', reason=outcome,
-                              elapsed_ms=round((entry['ende'] - entry['beginn']) * 1000, 1))
+                              elapsed_ms=round((entry['ended'] - entry['started']) * 1000, 1))
         running = self.typed_state().get('task')
         if running is not None and running[1] is entry:
             self.typed_state()['task'] = None
@@ -226,25 +226,25 @@ class TypedOffers:
     def typed_probes_done(self, entry, plans, results):
         """In the GUI thread (``submit``): offer only if the typed word delivers and the correction does not."""
         state = self.typed_state()
-        entry['proben'] = [dict(getippt=result.get('getippt', {}), korrektur=result.get('korrektur', {}))
+        entry['probes'] = [dict(as_typed=result.get('as_typed', {}), correction=result.get('correction', {}))
                            for result in results]
-        if entry['ergebnis'] is not None:
+        if entry['result'] is not None:
             return  # already discarded (new search) or canceled
         if self.controls.search_input.text().strip() != entry['text'] or not self.searched_with(entry['text']):
-            self.typed_probe_finished(entry, 'text_geaendert')
+            self.typed_probe_finished(entry, 'text_changed')
             return
         offers = {}
         errors = False
         for plan, result in zip(plans, results):
-            typed_result, fix_result = result.get('getippt', {}), result.get('korrektur', {})
-            if 'fehler' in typed_result or 'fehler' in fix_result:
+            typed_result, fix_result = result.get('as_typed', {}), result.get('correction', {})
+            if 'error' in typed_result or 'error' in fix_result:
                 errors = True
                 continue
-            if typed_result.get('liefert') and not fix_result.get('liefert'):
+            if typed_result.get('delivers') and not fix_result.get('delivers'):
                 offers[plan['typed'].casefold()] = dict(typed=plan['typed'], fix=plan['word'],
                                                         sentence=offer_sentence(plan['typed'], plan['word']))
         state['offers'] = dict(text=entry['text'], words=offers) if offers else None
-        self.typed_probe_finished(entry, 'angebot' if offers else 'probe_fehler' if errors else 'kein_angebot')
+        self.typed_probe_finished(entry, 'offer' if offers else 'probe_error' if errors else 'no_offer')
         if offers:
             self.show_spelling()
 

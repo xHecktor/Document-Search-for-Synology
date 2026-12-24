@@ -31,7 +31,7 @@ def folder_path(path,is_dir=False):
 
 def spelling_sentence(hit):
     """Sentence below the match of a result from "Spellings in content"."""
-    if getattr(hit, 'spelling_source', '') != 'inhalt' or not getattr(hit, 'spelling_found', ''):
+    if getattr(hit, 'spelling_source', '') != 'content' or not getattr(hit, 'spelling_found', ''):
         return ''
     from ...search.content_spellings import I_FOR_L, L_FOR_I, LIGATURE, LINE_END, SPLIT, STORED
 
@@ -203,7 +203,7 @@ class PreviewDetails(QObject):
             self.metadata.setItem(0, 1, QTableWidgetItem(hit.name))
         self.photo_files = None
         self._reset_fundstelle()
-        self.terms = [hit.spelling_found] if getattr(hit, 'spelling_source', '') == 'inhalt' and hit.spelling_found else positive_terms(keyword)
+        self.terms = [hit.spelling_found] if getattr(hit, 'spelling_source', '') == 'content' and hit.spelling_found else positive_terms(keyword)
         self.terms_changed.emit(self.terms)
         self.current_snippets = tuple(text for text in hit.snippets if text.strip()) if hit.readable else ()
         self._waiting_for_match = not self.fundstelle.isHidden() and hit.readable and not hit.is_dir and bool(self.terms)

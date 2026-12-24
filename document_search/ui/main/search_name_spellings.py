@@ -20,7 +20,7 @@ class SearchNameSpellingsTexts(QObject):
     pass
 
 
-WAITING = 'wartet'
+WAITING = 'waiting'
 
 SEARCH_SIZE = 100
 SPELLING_REQUESTS = 2  # concurrent requests of all variant searches (4 slots per NAS, api/transport.py)
@@ -69,7 +69,7 @@ def hint_sentence(word, count, *, name=True, content=False):
 
 def run_one(service, word, variants, query, cancelled, gate):
     """Variant search for one word: the first page per account, only results whose filename contains one of
-    the spellings. Returns ``dict(rows, query_id, dauer_ms, gelieferte)``."""
+    the spellings. Returns ``dict(rows, query_id, duration_ms, delivered, full)``."""
     import secrets
     from dataclasses import replace
 
@@ -120,13 +120,13 @@ def run_one(service, word, variants, query, cancelled, gate):
         delivered, rows = one(None, service)
         full = delivered >= SEARCH_SIZE
     # 100 results delivered: the number in the footer and the section becomes "at least".
-    return dict(rows=rows, query_id=query_id, gelieferte=delivered, voll=full,
-                dauer_ms=round((perf_counter() - started) * 1000, 1))
+    return dict(rows=rows, query_id=query_id, delivered=delivered, full=full,
+                duration_ms=round((perf_counter() - started) * 1000, 1))
 
 
 def run_spellings(service, plans, cancelled):
     """All words, at most ``SPELLING_REQUESTS`` requests at a time. Errors per word stay in the result
-    (``fehler``); the interface shows nothing for them."""
+    (``error``); the interface shows nothing for them."""
     import threading
     from concurrent.futures import ThreadPoolExecutor
     from contextvars import copy_context
@@ -144,7 +144,7 @@ def run_spellings(service, plans, cancelled):
             except UserCancelled:
                 raise
             except Exception as error:  # no section, no message, reason in the log
-                results[word] = dict(rows=[], fehler=f'{type(error).__name__}: {error}'[:200])
+                results[word] = dict(rows=[], error=f'{type(error).__name__}: {error}'[:200])
     if cancelled.is_set():
         raise UserCancelled()
     return results
@@ -166,7 +166,7 @@ class NameSpellings:
     def name_spellings_pending(self):
         status = self.name_spelling_state()['status']
         # If the first page failed, the plan waits for another request.
-        return status == 'läuft' or (status == 'wartet' and (
+        return status == 'running' or (status == 'waiting' and (
             self.search_progress.stalled_offset is None or self.search_progress.loading))
 
     def setup_name_spellings(self):
@@ -180,8 +180,8 @@ class NameSpellings:
     def refresh_spelling_counts(self, *_):
         state = self.name_spelling_state()
         content = self.content_spelling_view()
-        if (state['status'] == 'fertig' and state['found'] or content['status'] == 'fertig' and content['found']) \
-                and content['status'] not in {'wartet', 'läuft'} and state['status'] not in {'wartet', 'läuft'}:
+        if (state['status'] == 'done' and state['found'] or content['status'] == 'done' and content['found']) \
+                and content['status'] not in {'waiting', 'running'} and state['status'] not in {'waiting', 'running'}:
             panel = self.filter_panel()
             if panel is not None and hasattr(panel, 'show_spellings'):
                 panel.show_spellings('', self.spelling_counts())
@@ -236,7 +236,7 @@ class NameSpellings:
     def prepare_name_spellings(self, query):
         """New search: discard what is running, remove section and checkmarks, remember the plan."""
         state = self.name_spelling_state()
-        self.cancel_name_spellings('neue_suche')
+        self.cancel_name_spellings('new_search')
         plan = self.name_spelling_plan(query)
         text = self.controls.search_input.text().strip()
         if query.text != text:
@@ -272,29 +272,29 @@ class NameSpellings:
             self.show_name_spellings(refresh_results=True)
             return
         service = getattr(self.runtime, 'search_service', self.runtime.service)
-        entry = dict(text=pending['text'], woerter=[plan['word'] for plan in plans], beginn=perf_counter(),
-                     ende=None, ergebnis=None, anfragen=[], fehler=[])
+        entry = dict(text=pending['text'], words=[plan['word'] for plan in plans], started=perf_counter(),
+                     ended=None, result=None, requests=[], errors=[])
         state['log'].append(entry)
         state['runs'] += 1
         del state['log'][:-50]
-        state['status'] = 'läuft'
+        state['status'] = 'running'
         diagnostics.event('name_spellings', state='start', count=len(plans))
 
         def publish(results, entry=entry, plans=plans):
             self.name_spellings_done(entry, plans, results)
 
         def failed(text, entry=entry):
-            entry['fehler'].append(text[:200])
-            self.name_spellings_finished(entry, 'fehler')
+            entry['errors'].append(text[:200])
+            self.name_spellings_finished(entry, 'error')
 
         operation = bound(None, lambda event: run_spellings(service, plans, event))
         task = submit(self.controls.panel, 'name_spellings', operation,
-                      publish, failed, pool=lane(self.controls.panel, 'schreibweisen'))
+                      publish, failed, pool=lane(self.controls.panel, 'spellings'))
         state['task'] = (task, entry)
         self.show_name_spellings()
         return task
 
-    def cancel_name_spellings(self, reason='abgebrochen'):
+    def cancel_name_spellings(self, reason='canceled'):
         state = self.name_spelling_state()
         state['pending'] = None
         running, state['task'] = state.get('task'), None
@@ -302,22 +302,22 @@ class NameSpellings:
             task, entry = running
             task.cancelled.set()
             self.name_spellings_finished(entry, reason)
-        if state['status'] in {'wartet', 'läuft'}:
+        if state['status'] in {'waiting', 'running'}:
             state['status'] = ''
             self.show_name_spellings(refresh_results=True)
 
     def name_spellings_finished(self, entry, outcome):
         from ... import diagnostics
 
-        if entry['ergebnis'] is None:
-            entry.update(ergebnis=outcome, ende=perf_counter())
+        if entry['result'] is None:
+            entry.update(result=outcome, ended=perf_counter())
             diagnostics.event('name_spellings', state='end', reason=outcome,
-                              elapsed_ms=round((entry['ende'] - entry['beginn']) * 1000, 1))
+                              elapsed_ms=round((entry['ended'] - entry['started']) * 1000, 1))
         state = self.name_spelling_state()
         running = state.get('task')
         if running is not None and running[1] is entry:
             state['task'] = None
-            if outcome == 'fehler':
+            if outcome == 'error':
                 state['status'] = ''
                 self.show_name_spellings(refresh_results=True)
 
@@ -327,17 +327,17 @@ class NameSpellings:
         from ... import diagnostics
 
         state = self.name_spelling_state()
-        entry['anfragen'] = [dict(wort=word, query_id=value.get('query_id'), dauer_ms=value.get('dauer_ms'),
-                                  gelieferte=value.get('gelieferte'), uebernommen=len(value.get('rows', ())),
-                                  fehler=value.get('fehler', '')) for word, value in results.items()]
-        if entry['ergebnis'] is not None:
+        entry['requests'] = [dict(word=word, query_id=value.get('query_id'), duration_ms=value.get('duration_ms'),
+                                  delivered=value.get('delivered'), taken=len(value.get('rows', ())),
+                                  error=value.get('error', '')) for word, value in results.items()]
+        if entry['result'] is not None:
             return
         if self.controls.search_input.text().strip() != entry['text'] or not self.searched_with(entry['text']):
-            self.name_spellings_finished(entry, 'text_geaendert')
+            self.name_spellings_finished(entry, 'text_changed')
             state['status'] = ''
             self.show_name_spellings(refresh_results=True)
             return
-        errors = [value['fehler'] for value in results.values() if value.get('fehler')]
+        errors = [value['error'] for value in results.values() if value.get('error')]
         for reason in errors:
             diagnostics.event('name_spellings', state='error', reason=reason[:120])
         model = self.controls.model
@@ -353,16 +353,16 @@ class NameSpellings:
                     continue
                 seen.add(key)
                 rows.append((hit, path))
-        entry.update(schon_normal=already, neu=len(rows))
+        entry.update(already_normal=already, new=len(rows))
         state['normal'] = len(normal)
         if errors and not rows:
-            self.name_spellings_finished(entry, 'fehler')
+            self.name_spellings_finished(entry, 'error')
             return
         from collections import Counter
         state['found'] = dict(Counter(hit.spelling for hit, _ in rows))
-        state['minimum'] = any(value.get('voll') for value in results.values())
-        state['status'] = 'fertig'
-        self.name_spellings_finished(entry, 'treffer' if rows else 'keine')
+        state['minimum'] = any(value.get('full') for value in results.values())
+        state['status'] = 'done'
+        self.name_spellings_finished(entry, 'found' if rows else 'none')
         if rows:
             self.add_spelling_rows(rows)
         self.show_name_spellings(refresh_results=True)
@@ -400,16 +400,16 @@ class NameSpellings:
         in the content (keys as in ``results_filter_proxy.spelling_key``)."""
         from collections import Counter
 
-        from ...search.content_spellings import art_order
+        from ...search.content_spellings import kind_order
         from ..results_filter_proxy import CONTENT_PREFIX, spelling_key
 
         counts = Counter(spelling_key(hit) or AS_SEARCHED for hit, _ in self.controls.model.rows)
         plain = {AS_SEARCHED: counts.pop(AS_SEARCHED, 0)}
         content = {key: value for key, value in counts.items() if key.startswith(CONTENT_PREFIX)}
         name = {key: value for key, value in counts.items() if key not in content}
-        ranks = {art: index for index, art in enumerate(art_order())}
+        ranks = {kind: index for index, kind in enumerate(kind_order())}
         order = sorted(content, key=lambda key: (-content[key], ranks.get(key[len(CONTENT_PREFIX):], 99), key))
-        return dict(plain=plain, name=name, inhalt=content, order=dict(inhalt=order))
+        return dict(plain=plain, name=name, content=content, order=dict(content=order))
 
     def spelling_minimum(self):
         """A variant search (filename, or content request A or B) has delivered 100 results."""
@@ -419,10 +419,10 @@ class NameSpellings:
         """Normal search 0, spellings at least 1: the sentence, otherwise ``None``."""
         state = self.name_spelling_state()
         content = self.content_spelling_view()
-        if state['status'] in {'wartet', 'läuft'} or content['status'] in {'wartet', 'läuft'}:
+        if state['status'] in {'waiting', 'running'} or content['status'] in {'waiting', 'running'}:
             return None
-        name_found = sum(state['found'].values()) if state['status'] == 'fertig' else 0
-        content_found = sum(content['found'].values()) if content['status'] == 'fertig' else 0
+        name_found = sum(state['found'].values()) if state['status'] == 'done' else 0
+        content_found = sum(content['found'].values()) if content['status'] == 'done' else 0
         if not (name_found or content_found) or state['normal'] or content.get('normal'):
             return None
         if any(not hit.spelling for hit, _ in self.controls.model.rows):
@@ -439,9 +439,9 @@ class NameSpellings:
         content = self.content_spelling_view()
         panel = self.filter_panel()
         if panel is not None and hasattr(panel, 'show_spellings'):
-            running = state['status'] in {'wartet', 'läuft'} or content['status'] in {'wartet', 'läuft'}
-            found = ((state['status'] == 'fertig' and state['found'])
-                     or (content['status'] == 'fertig' and content['found']))
+            running = state['status'] in {'waiting', 'running'} or content['status'] in {'waiting', 'running'}
+            found = ((state['status'] == 'done' and state['found'])
+                     or (content['status'] == 'done' and content['found']))
             if running:
                 panel.show_spellings(running_caption(), {})
             elif found:

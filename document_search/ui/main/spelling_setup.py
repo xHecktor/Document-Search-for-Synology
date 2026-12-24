@@ -7,13 +7,15 @@ languages (``dictionary.spelling_engines``). Until then a language only has know
 """
 from PySide6.QtCore import QTimer
 
+from ...config.legacy_names import SPELLING_FOLDER
+
 POLL_MS = 300
 
 
 def wordlist_base(dictionary):
     """Lists next to OpenThesaurus (settings folder), built in the cache."""
     folder = dictionary.base_path.parent
-    return folder / 'rechtschreibung', folder / 'cache' / 'rechtschreibung'
+    return folder / SPELLING_FOLDER, folder / 'cache' / SPELLING_FOLDER
 
 
 class SpellingSetupFlow:
@@ -85,8 +87,8 @@ class SpellingSetupFlow:
             dictionary.spelling_engines = ready
             for code in new:
                 state = states[code]
-                diagnostics.event('wordlist_ready', language=state['sprache'], elapsed_ms=round(
-                    (state['dauer_s'] or 0) * 1000), size=state['groesse'])
+                diagnostics.event('wordlist_ready', language=state['language'], elapsed_ms=round(
+                    (state['duration_s'] or 0) * 1000), size=state['size'])
             # New language: check words again (the key contains the finished languages) and warm up.
             self.word_results().clear()
             self.reset_warm_up()
@@ -104,8 +106,8 @@ class SpellingSetupFlow:
         setup = getattr(self, '_wordlist_setup', None)
         states = getattr(dictionary, 'wordlist_states', {}) if dictionary is not None else {}
         done, total = setup.summary() if setup is not None else (0, 0)
-        return dict(laeuft=bool(setup and setup.running()), fertig=done, gesamt=total,
-                    sprachen={code: dict(sprache=state['sprache'], zustand=state['zustand'],
-                                         prozent=state['prozent'], groesse_mb=round(state['groesse'] / 2**20, 1),
-                                         dauer_s=state['dauer_s'], meldung=state['meldung'])
+        return dict(running=bool(setup and setup.running()), done=done, total=total,
+                    languages={code: dict(language=state['language'], state=state['state'],
+                                         percent=state['percent'], size_mb=round(state['size'] / 2**20, 1),
+                                         duration_s=state['duration_s'], message=state['message'])
                               for code, state in states.items()})

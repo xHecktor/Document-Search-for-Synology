@@ -284,8 +284,9 @@ class Testlauf(ExtendedSteps, QObject):
                     **self.result_list_measurements(),
                     vorschau=w.preview.stack.currentWidget().objectName() or type(w.preview.stack.currentWidget()).__name__,
                     vorschauzustand=getattr(w.preview,'preview_state','leer'),
-                    ui_verlauf=[r for r in w.activity.records if r['nummer']>self.trace_cursor],
-                    ui_zeitgruppen={k:dict(v) for k,v in w.activity.timings.items()},
+                    ui_verlauf=[dict({k:v for k,v in r.items() if k!='number'},nummer=r['number'])
+                                 for r in w.activity.records if r['number']>self.trace_cursor],
+                    ui_zeitgruppen={k:dict(aufrufe=v['calls'],summe_ms=v['total_ms']) for k,v in w.activity.timings.items()},
                     speicherstatus=[storage_diagnosis(h,p,mapping_configured=mapping_evidence(getattr(w.service,'resolver',None),h)) for h,p in w.selected_rows()])
 
     def observe_task(self,task):

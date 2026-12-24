@@ -134,7 +134,7 @@ class VariantTests(unittest.TestCase):
         query = NasQuery(text='angebot zwirbelquast', word_terms=(('angebot', ('angebot', 'offerte')),))
         rest = rest_text(query, 'zwirbelquast')
         self.assertEqual(rest, '(angebot OR offerte)')
-        (text,) = query_b([Variant('"zwirbel quast"', 'getrennt', 'zwirbelquast', 'zwirbelquast')], rest, ['zwirbelquast'])
+        (text,) = query_b([Variant('"zwirbel quast"', 'split', 'zwirbelquast', 'zwirbelquast')], rest, ['zwirbelquast'])
         self.assertEqual(text, '("zwirbel quast") (angebot OR offerte) NOT zwirbelquast')
 
 
@@ -147,13 +147,13 @@ class AcceptTests(unittest.TestCase):
         return accept([snippet_marks(fragment)], base_forms(word, known), content_variants(word, known))
 
     def test_accepted(self):
-        cases = [('zwirbelquast', 'der neue «Zwirbel»-\n«quast» für', 'getrennt', 'Zwirbel-quast', 'getrennt am Zeilenende'),
-                 ('zwirbelquast', 'ein «Zwirbel» «quast» in', 'getrennt', 'Zwirbel quast', 'getrennt'),
-                 ('zwirbelquast', 'ein «Zwirbel»\u00ad\n«quasts» in', 'getrennt', 'Zwirbel-quasts', 'getrennt am Zeilenende'),
-                 ('grünzwirbel', 'Das «Gru»\u0308«nzwirbel»-Muster', 'Umlaut anders gespeichert', 'Grünzwirbel',
-                  'Umlaut anders gespeichert'),
-                 ('grünzwirbel', 'Die «Gruenzwirbel»-Lieferung', 'ue statt ü', 'Gruenzwirbel', 'ue statt ü'),
-                 ('zwirbelquast', 'ein «Zwlrbelquast» in', 'l statt i', 'Zwlrbelquast', 'l statt i'),
+        cases = [('zwirbelquast', 'der neue «Zwirbel»-\n«quast» für', 'split', 'Zwirbel-quast', 'split at line end'),
+                 ('zwirbelquast', 'ein «Zwirbel» «quast» in', 'split', 'Zwirbel quast', 'split'),
+                 ('zwirbelquast', 'ein «Zwirbel»\u00ad\n«quasts» in', 'split', 'Zwirbel-quasts', 'split at line end'),
+                 ('grünzwirbel', 'Das «Gru»\u0308«nzwirbel»-Muster', 'umlaut stored differently', 'Grünzwirbel',
+                  'umlaut stored differently'),
+                 ('grünzwirbel', 'Die «Gruenzwirbel»-Lieferung', 'ue instead of ü', 'Gruenzwirbel', 'ue instead of ü'),
+                 ('zwirbelquast', 'ein «Zwlrbelquast» in', 'l instead of i', 'Zwlrbelquast', 'l instead of i'),
                  ('zwirbelquast', 'ein <em>Zwirbel</em> &amp; x', None, None, None)]
         for word, fragment, art, found, detail in cases:
             with self.subTest(fragment=fragment):
@@ -161,7 +161,7 @@ class AcceptTests(unittest.TestCase):
                 if art is None:
                     self.assertIsNone(finding)
                 else:
-                    self.assertEqual((finding.art, finding.found, finding.detail), (art, found, detail))
+                    self.assertEqual((finding.kind, finding.found, finding.detail), (art, found, detail))
 
     def test_rejected(self):
         for word, fragment in (('einladung', 'für «eine» «Ladung» Brennholz'), ('angebot', 'des ersten «Gebots» bleibt'),
@@ -248,7 +248,7 @@ class PlanTests(unittest.TestCase):
 
 
 class SearchLoadTests(unittest.TestCase):
-    """One entry ``suchlast`` per start of a search, only numbers."""
+    """One entry ``search_load`` per start of a search, only numbers."""
 
     def setUp(self):
         from document_search.search import search_load
@@ -264,7 +264,7 @@ class SearchLoadTests(unittest.TestCase):
         from document_search import diagnostics
 
         load = self.load.begin(self.emit, quiet_s=.05)
-        with self.load.request('Seite'):
+        with self.load.request('Page'):
             with self.load.request('S-e A'):
                 diagnostics.event('nas_slot_wait', elapsed_ms=12.5)
         self.load.waited(7.5)
@@ -274,14 +274,14 @@ class SearchLoadTests(unittest.TestCase):
         deadline = threading.Event()
         deadline.wait(.3)
         (record,) = self.records
-        self.assertEqual((record['seite_anzahl'], record['se_a_anzahl'], record['se_b_anzahl'], record['sd_anzahl']),
+        self.assertEqual((record['page_requests'], record['se_a_requests'], record['se_b_requests'], record['sd_requests']),
                          (1, 1, 1, 0))
-        self.assertEqual(record['gleichzeitig_hoechstens'], 2)
-        self.assertEqual(record['wartezeit_ms'], 20.0)
-        self.assertEqual(record['se_a_wartezeit_ms'], 12.5)
-        self.assertEqual(record['seite_wartezeit_ms'], 0)
-        self.assertFalse(record['abgebrochen'])
-        self.assertFalse(record['nachtrag'])
+        self.assertEqual(record['max_parallel'], 2)
+        self.assertEqual(record['wait_ms'], 20.0)
+        self.assertEqual(record['se_a_wait_ms'], 12.5)
+        self.assertEqual(record['page_wait_ms'], 0)
+        self.assertFalse(record['canceled'])
+        self.assertFalse(record['addendum'])
         self.assertTrue(all(type(value) in (int, float, bool) for key, value in record.items() if key != 'event'))
         self.assertTrue(set(record) - {'event'} <= self.load.FIELDS <= diagnostics.FIELDS)
         self.assertIs(self.load.current(), load)
@@ -295,42 +295,42 @@ class SearchLoadTests(unittest.TestCase):
             self.assertEqual(self.records, [])
             raise UserCancelled()
         (record,) = self.records
-        self.assertEqual(record['sd_anzahl'], 1)
-        self.assertTrue(record['abgebrochen'])
+        self.assertEqual(record['sd_requests'], 1)
+        self.assertTrue(record['canceled'])
 
     def test_bound_keeps_the_search_start_of_its_task(self):
         first = self.load.begin(self.emit, quiet_s=0)
-        task = self.load.bound('Zählung', lambda value: value * 2)
+        task = self.load.bound('Count', lambda value: value * 2)
         self.load.begin(self.emit, quiet_s=0)
         self.assertEqual(task(21), 42)
         (record,) = self.records
-        self.assertEqual(record['zaehlung_anzahl'], 1)
+        self.assertEqual(record['count_requests'], 1)
         self.assertIsNot(self.load.current(), first)
 
     def test_later_pages_give_an_additional_entry(self):
         self.load.begin(self.emit, quiet_s=0)
-        with self.load.request('Seite'):
+        with self.load.request('Page'):
             pass
-        with self.load.request('Seite'):
+        with self.load.request('Page'):
             pass
-        self.assertEqual([record['nachtrag'] for record in self.records], [False, True])
+        self.assertEqual([record['addendum'] for record in self.records], [False, True])
 
     def test_waits_for_deferred_count_and_records_its_start(self):
         from unittest.mock import patch
 
         load = self.load.begin(self.emit, quiet_s=0)
         load.expect_count(10.0)
-        with load.request('Seite'):
+        with load.request('Page'):
             pass
         with load.request('S-d'):
             self.load.waited(5)
         self.assertEqual(self.records, [])
         with patch.object(self.load, 'perf_counter', return_value=11.25):
-            with load.request('Zählung'):
+            with load.request('Count'):
                 pass
         (record,) = self.records
-        self.assertEqual(record['sd_wartezeit_ms'], 5.0)
-        self.assertEqual(record['zaehlung_start_nach_erster_seite_ms'], 1250.0)
+        self.assertEqual(record['sd_wait_ms'], 5.0)
+        self.assertEqual(record['count_start_after_first_page_ms'], 1250.0)
 
 
 class RealStepTests(unittest.TestCase):

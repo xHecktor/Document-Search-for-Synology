@@ -24,8 +24,8 @@ from .results_filter_proxy import FilteredResultsProxy, ResultSortKeys, SORT_ROL
 
 
 SECTION_ROLE = PATH_ROLE + 1
-SPELLING_SECTION = 'schreibweisen'
-CONTENT_SPELLING_SECTION = 'schreibweisen_inhalt'
+SPELLING_SECTION = 'spellings_in_names'
+CONTENT_SPELLING_SECTION = 'spellings_in_content'
 
 class ResultsModelTexts(QObject):
     pass
@@ -239,7 +239,7 @@ class ResultsProxy(QAbstractProxyModel):
         if hit.from_photos:
             return "photos"
         if hit.spelling and self.spelling_grouped:
-            return CONTENT_SPELLING_SECTION if hit.spelling_source == 'inhalt' else SPELLING_SECTION
+            return CONTENT_SPELLING_SECTION if hit.spelling_source == 'content' else SPELLING_SECTION
         return hit.source
 
     def set_section_minimum(self, sections):

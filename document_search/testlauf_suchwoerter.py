@@ -11,6 +11,7 @@ from dataclasses import replace
 from time import monotonic, perf_counter
 
 from .testlauf_echter_weg import _Events, _picture, _wait
+from .testlauf_report_names import CHECK_WAYS, in_report
 from .testlauf_wait import wait_ms
 
 STALL_MS = 100  # limit for a stall while typing, opening and choosing
@@ -101,10 +102,10 @@ def meant_session(runner, *, hits=0, hold=False, ready=True, count_hold=False):
     dictionary.sources_ready = True
     if not ready:
         dictionary.spelling_engines = {}
-        dictionary.wordlist_states = {'de': dict(sprache='de-de', zustand='baut', prozent=40.0, groesse=0,
-                                                 meldung='', dauer_s=None, pfad='', voll=True),
-                                      'en': dict(sprache='en-us', zustand='wartet', prozent=0.0, groesse=0,
-                                                 meldung='', dauer_s=None, pfad='', voll=True)}
+        dictionary.wordlist_states = {'de': dict(language='de-de', state='building', percent=40.0, size=0,
+                                                 message='', duration_s=None, path='', full=True),
+                                      'en': dict(language='en-us', state='waiting', percent=0.0, size=0,
+                                                 message='', duration_s=None, path='', full=True)}
     staged = PagedSearch(saved['service'], hits=hits, hold=hold, count_hold=count_hold)
     recorded = []
     history.add_query = lambda query, *args, **kwargs: recorded.append(query) or None
@@ -248,14 +249,16 @@ def replace_step(runner, step):
             _wait(lambda: related.meant_state()['enter'] is not None, 3, 'Enter starts no search.')
             enter = dict(related.meant_state()['enter'])
             _wait(lambda: session['staged'].requests, 3, 'No search job after Enter.')
-            values.update(enter=enter, gewartet_ms=enter['gewartet_ms'], feld=field.text(),
+            values.update(enter=dict(gewartet_ms=enter['waited_ms'], fertig=enter['done'],
+                                     gestartet=enter['started'], offen=enter['open']),
+                          gewartet_ms=enter['waited_ms'], feld=field.text(),
                           gesucht=session['staged'].requests[-1][0], bis_suche_ms=round((monotonic() - started) * 1000))
             limit = step.get('enter_wartet_hoechstens_ms', 400)
-            if enter['gewartet_ms'] > limit + 50:
-                problems.append(f'Enter waited {enter["gewartet_ms"]} ms (at most {limit})')
-            if enter['fertig'] and field.text().strip() != 'Rechnung':
+            if enter['waited_ms'] > limit + 50:
+                problems.append(f'Enter waited {enter["waited_ms"]} ms (at most {limit})')
+            if enter['done'] and field.text().strip() != 'Rechnung':
                 problems.append(f'The check is finished but the word was not replaced: {field.text()!r}')
-            if not enter['fertig'] and field.marks() == []:
+            if not enter['done'] and field.marks() == []:
                 problems.append('The check is not finished: the correction must be offered (wavy underline)')
             return finish(values, problems, events)
         type_slowly(field, typed)
@@ -590,7 +593,7 @@ def meant_notice_step(runner, step):
             flow.update_load_controls()
         wait_ms(200)
         notice = window.meant_notice
-        texts = notice.texts()
+        texts = in_report(notice.texts())
         values = dict(fall=case, suche=step['suche'], hinweis=texts, leermeldung=window.empty_notice.text(),
                       anfragen=len(session['staged'].requests))
         if variant:
@@ -628,7 +631,7 @@ def meant_notice_step(runner, step):
                           knopf_hervorgehoben=bool(getattr(button, 'primary', False)),
                           frage=empty.question.text() if not empty.question.isHidden() else '',
                           anmerkung=empty.note.text() if not empty.note.isHidden() else '')
-            if (not notice.key or notice.key[0] != 'leer'
+            if (not notice.key or notice.key[0] != 'meant'
                     or not values['frage'] or not values['anmerkung']):
                 problems.append(f'Expected the follow-up offer in the empty area: {values}')
             wanted = step.get('knopf', 'Reifen')
@@ -676,7 +679,7 @@ def setup_hint_step(runner, step):
         result = related.word_result(word)
         menu, _ = open_menu(bar, word)
         captions = menu_captions(menu)
-        values = dict(feld=field.text(), weg=result.get('way'), vorschlaege=list(result.get('candidates', ())),
+        values = dict(feld=field.text(), weg=CHECK_WAYS.get(result.get('way'), result.get('way')), vorschlaege=list(result.get('candidates', ())),
                       von_selbst=result.get('unique'), wellig=[field.text()[a:b] for a, b in field.marks()],
                       unterueberschriften=captions)
         _picture(runner, menu, 'rechtschreibung-einrichtung')
@@ -684,7 +687,7 @@ def setup_hint_step(runner, step):
         close_menu(menu)
         if field.text() != typed:
             problems.append(f'Before the build nothing is replaced: {field.text()!r}')
-        if result.get('way') != 'vorlaeufig' or not result.get('candidates'):
+        if result.get('way') != 'preliminary' or not result.get('candidates'):
             problems.append(f'Expected provisional suggestions from Hunspell: {result}')
         if word not in values['wellig']:
             problems.append(f'A clear case keeps its wavy underline: {values["wellig"]}')

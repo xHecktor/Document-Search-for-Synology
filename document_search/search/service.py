@@ -143,7 +143,7 @@ class DocumentService:
         self._photo_albums_lock = threading.Lock()
         self._photo_indexes_checked = None
         self.drive_available = None
-        self._ablage = download_store
+        self._download_store = download_store
         self._browser_links = {}
         self.transfer_manager = None
         self.transfer_registered = None
@@ -495,7 +495,7 @@ class DocumentService:
     def record_route(self,hit,path):
         from ..storage_status import storage_diagnosis,mapping_evidence
         from .route_diagnostics import part, record
-        with part('einordnung'):
+        with part('classification'):
             measured=storage_diagnosis(hit,path,mapping_configured=mapping_evidence(self.resolver,hit))
         state = measured['path_type']
         reason = measured['reason']
@@ -522,10 +522,10 @@ class DocumentService:
                 return self.record_route(hit,route)
             if route and hit.source=='drive' and not route.is_local:route=None
         except ConfigurationError:pass
-        if self._ablage:
+        if self._download_store:
             from .route_diagnostics import part
             identity=hit.file_identity
-            with part('ablage'):path=self.storage().peek(hit.source,identity,hit.size,hit.modified,name=hit.name,cancelled=cancelled)
+            with part('download_store'):path=self.storage().peek(hit.source,identity,hit.size,hit.modified,name=hit.name,cancelled=cancelled)
             if path:return self.record_route(hit,ResolvedPath(str(path),True,Availability.CACHED))
         return self.record_route(hit,route)
 
@@ -543,20 +543,20 @@ class DocumentService:
     @property
     def download_cache_directory(self):
         from ..downloads import cache_directory
-        return self._ablage.root if self._ablage is not None else cache_directory()
+        return self._download_store.root if self._download_store is not None else cache_directory()
 
     def storage(self):
         with self._drive_lock:
             from ..downloads import DownloadStore, account_scope
             scope=account_scope(self.config.dsm_url,self.config.username)
-            if self._ablage is None or self._ablage.scope!=scope:
+            if self._download_store is None or self._download_store.scope!=scope:
                 import hashlib
-                root=self._ablage.root if self._ablage is not None else None
+                root=self._download_store.root if self._download_store is not None else None
                 legacy=hashlib.sha256((self.config.dsm_url+'\0'+self.config.username).encode()).hexdigest()
-                self._ablage = DownloadStore(root,scope=scope,legacy_scopes=(legacy,),days=self.config.download_keep_days,max_mb=self.config.download_cache_mb)
-            self._ablage.days = self.config.download_keep_days
-            self._ablage.max_bytes = self.config.download_cache_mb*1000000
-            return self._ablage
+                self._download_store = DownloadStore(root,scope=scope,legacy_scopes=(legacy,),days=self.config.download_keep_days,max_mb=self.config.download_cache_mb)
+            self._download_store.days = self.config.download_keep_days
+            self._download_store.max_bytes = self.config.download_cache_mb*1000000
+            return self._download_store
 
     def file_station(self, cancelled):
         from ..api.file_station import FileStation
@@ -710,10 +710,10 @@ class DocumentService:
             return copy_to_downloads(path.path, destination, hit.name, cancelled)
 
     def close(self):
-        if self._ablage is not None:
+        if self._download_store is not None:
             # Clean the store actually used by this service. Unsaved or empty
             # connection settings must not create a different account on exit.
-            self._ablage.cleanup(closing=True)
+            self._download_store.cleanup(closing=True)
 
     def browser_lookup(self,hit,cancelled):
         from ..drive.browser_lookup import lookup
@@ -1011,8 +1011,8 @@ class DocumentService:
         is_image = PurePosixPath(hit.name).suffix.lower() in IMAGE_TYPES
         is_video = PurePosixPath(hit.name).suffix.lower() in VIDEO_TYPES
         home = self.network_home
-        if resolved is None or (not resolved.content_available and self._ablage is not None):
-            cached_route = self.route(hit, cancelled) if self._ablage is not None else None
+        if resolved is None or (not resolved.content_available and self._download_store is not None):
+            cached_route = self.route(hit, cancelled) if self._download_store is not None else None
             if cached_route is not None and cached_route.availability == Availability.CACHED:
                 resolved = cached_route
             else:

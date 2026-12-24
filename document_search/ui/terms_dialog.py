@@ -379,7 +379,7 @@ class TermsDialog(QDialog):
      self.refresh()
    def failed(text):
     if self._pending_foreign==signature:self._pending_foreign=None;self._foreign={};self._foreign_signature=signature;self.refresh()
-   submit(self,'dictionary_foreign_words',lambda event:word_languages(dictionary),apply,failed,pool=lane(self,'begriffe-sprachen'))
+   submit(self,'dictionary_foreign_words',lambda event:word_languages(dictionary),apply,failed,pool=lane(self,'term-languages'))
   return getattr(self,'_foreign',{})
  def refresh(self):
   self.count_tabs()

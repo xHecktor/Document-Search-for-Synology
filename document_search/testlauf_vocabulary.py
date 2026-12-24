@@ -8,6 +8,7 @@ from .search.expansion import SearchExpansionPlanner
 from .search.mythes import discover, discover_spelling
 from .search.nas_query import NasQuery
 from .search.related_terms import TermsStore, Thesaurus
+from .testlauf_report_names import CHECK_WAYS, in_report
 
 
 # "reifn" has several corrections (Reifen, rein, Reif: unclear), "rechung" exactly one (Rechnung). "Reihung" is left
@@ -215,7 +216,7 @@ def prepared_vocabulary_spelling(related):
 
 
 def vocabulary_wordlist_report(related, spelling, *, enabled):
-    report = related.wordlist_report()
+    report = in_report(related.wordlist_report())
     languages = {}
     for code, language in sorted(expected_wordlists(spelling).items()):
         entry = report['sprachen'].get(code, {})
@@ -318,7 +319,7 @@ def installed_vocabulary_step(runner):
             forms = dictionary.inflections(word, data=data) if word in {'Urlaub', 'Rechnung'} else ()
             rows[word] = {'wortformen': forms, 'sprache': data.language, 'quelle': 'OpenThesaurus' if data.open_thesaurus else 'LibreOffice/WikDict',
                           'synonyme': synonyms, 'uebersetzungen': translations, 'korrektur': proposal,
-                          'korrektur_weg': checked.get('way', ''),
+                          'korrektur_weg': CHECK_WAYS.get(checked.get('way', ''), checked.get('way', '')),
                           'korrektur_vorschlaege': list(checked.get('candidates', ())),
                           'korrektur_ms': round(correction_ms, 2), 'dauer_ms': round((perf_counter() - start) * 1000, 2)}
             if word == 'Rechnung':
@@ -458,7 +459,7 @@ def installed_vocabulary_step(runner):
             runner.extra['stand'] = 'Prüfwörter werden gelesen'
             measurement_started = now
             task = submit(runner.window, 'begriffe_echt', measure, result.append, lambda _: result.append(None),
-                          pool=lane(runner.window, 'rechtschreibung'))
+                          pool=lane(runner.window, 'spelling'))
         while True:
             try:
                 word, row = progress.get_nowait()

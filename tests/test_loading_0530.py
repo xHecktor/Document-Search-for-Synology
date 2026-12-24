@@ -92,8 +92,8 @@ class PlanTests(unittest.TestCase):
         from document_search.testlauf_laden import loaded, main_search
 
         rows = [(SearchHit('a.pdf', '/a/a.pdf', '', False), None),
-                (SearchHit('b.pdf', '/a/b.pdf', '', False, spelling='getrennt'), None),
-                (SearchHit('c.pdf', '/a/c.pdf', '', False, spelling='ue statt ü', spelling_source='inhalt'), None),
+                (SearchHit('b.pdf', '/a/b.pdf', '', False, spelling='split'), None),
+                (SearchHit('c.pdf', '/a/c.pdf', '', False, spelling='ue instead of ü', spelling_source='content'), None),
                 (SearchHit('d.pdf', '/d.pdf', '', False, source='drive'), None)]
         window = SimpleNamespace(model=SimpleNamespace(rows=rows))
         self.assertEqual((loaded(window), main_search(window)), (3, 1))

@@ -8,7 +8,7 @@ from threading import Event
 import unittest
 
 from document_search.errors import ConfigurationError, UserCancelled
-from document_search.search.wikdict import WikDict
+from document_search.search.wikdict import SOURCE, WikDict, origin_text, source_versions
 
 
 class WikDictTests(unittest.TestCase):
@@ -43,3 +43,16 @@ class WikDictTests(unittest.TestCase):
             with self.assertRaises(UserCancelled):
                 store.install('en', cancelled, opener)
             self.assertEqual(store.path('en').read_bytes(), before)
+
+    def test_origin_of_0_47_0_keeps_its_dates(self):
+        """0.47.0 wrote the date of the data after a German word; a new download writes the English form."""
+        first, second = (f'{SOURCE}{name}.sqlite3' for name in ('de-en', 'en-de'))
+        old = f'{first} · Datenstand 2026-02-01\n{second}'
+        new = f'{first} · data of 2026-02-01\n{second}'
+        for origin in (old, new):
+            self.assertEqual(source_versions(origin), {first: '2026-02-01'})
+            self.assertEqual(origin_text(origin), new)
+        with TemporaryDirectory() as directory:
+            store = WikDict(Path(directory))
+            self.assertEqual(store.check_update('en', old, lambda url: '2026-02-01'), ('2026-02-01', False))
+            self.assertEqual(store.check_update('en', old, lambda url: '2026-03-01'), ('2026-03-01', True))

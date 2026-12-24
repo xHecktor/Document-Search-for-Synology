@@ -22,6 +22,7 @@ offers refuted operators only to conditions that already use them.
 
 from PySide6.QtCore import QObject
 
+from ..config.legacy_names import OPERATOR_STATUSES, OPERATOR_UNKNOWN_VERSION, new_name
 from .criteria import FIELDS, operators_for
 
 CONFIRMED = "confirmed"
@@ -29,8 +30,7 @@ OPEN = "open"
 SUSPICIOUS = "suspicious"
 REFUTED = "refuted"
 STATUSES = (CONFIRMED, OPEN, SUSPICIOUS, REFUTED)
-# Stored values of 0.46.1 and older.
-LEGACY_STATUSES = {"bestätigt": CONFIRMED, "offen": OPEN, "verdächtig": SUSPICIOUS, "widerlegt": REFUTED}
+UNKNOWN_VERSION = "unknown"
 
 
 class OperatorStatusTexts(QObject):
@@ -260,14 +260,16 @@ def from_report(rows, base=None):
     A confirmed row sets "confirmed", a contradictory row "suspicious". Rows that
     stayed undecided keep the previous status.
     """
+    from ..api_diagnostics.values import CONFIRMED as ROW_CONFIRMED, CONTRADICTORY
+
     table = dict(base or STATUS)
     for row in rows:
         key = (row.get("field"), row.get("operator"))
         if key not in table or not row.get("selected", True):
             continue
-        if row.get("status") == "Bestätigt":
+        if row.get("status") == ROW_CONFIRMED:
             table[key] = CONFIRMED
-        elif row.get("status") == "Widersprüchlich" and table[key] != REFUTED:
+        elif row.get("status") == CONTRADICTORY and table[key] != REFUTED:
             table[key] = SUSPICIOUS
     return table
 
@@ -285,6 +287,15 @@ def nas_key(url):
     return hashlib.sha256(str(url).strip().rstrip("/").casefold().encode()).hexdigest()[:24]
 
 
+def _version(value):
+    """A DSM or package version; an unknown one has one value in all files."""
+    return UNKNOWN_VERSION if value in (None, "", UNKNOWN_VERSION, OPERATOR_UNKNOWN_VERSION) else value
+
+
+def _version_text(value):
+    return OperatorStatusTexts.tr("unknown") if value == UNKNOWN_VERSION else str(value)
+
+
 def load_local(path, key, package_version=None):
     """Stored entry for this NAS, with ``stale`` when the package changed."""
     import json
@@ -294,16 +305,18 @@ def load_local(path, key, package_version=None):
         values = json.loads(Path(path).read_text(encoding="utf-8"))
         entry = dict(values[key])
         table = {
-            tuple(name.split("|", 1)): LEGACY_STATUSES.get(value, value)
+            tuple(name.split("|", 1)): new_name(OPERATOR_STATUSES, value)
             for name, value in entry["status"].items()
-            if LEGACY_STATUSES.get(value, value) in STATUSES and tuple(name.split("|", 1)) in STATUS
+            if new_name(OPERATOR_STATUSES, value) in STATUSES and tuple(name.split("|", 1)) in STATUS
         }
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
+    for name in ("dsm_version", "package_version"):
+        if name in entry:
+            entry[name] = _version(entry[name])
     entry["table"] = {**STATUS, **table}
     entry["stale"] = bool(
-        package_version
-        and package_version != "unbekannt"
+        _version(package_version) != UNKNOWN_VERSION
         and entry.get("package_version") != package_version
     )
     return entry
@@ -324,8 +337,8 @@ def save_local(path, key, table, *, date, dsm_version, package_version):
         values = {}
     values[key] = dict(
         date=date,
-        dsm_version=dsm_version,
-        package_version=package_version,
+        dsm_version=_version(dsm_version),
+        package_version=_version(package_version),
         status={f"{field}|{operator}": value for (field, operator), value in table.items()},
     )
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -358,8 +371,8 @@ def active_note():
         #: %1 date of the stored check, %2 the package version at that time.
         return OperatorStatusTexts.tr(
             'Check status of %1 outdated: Universal Search was updated (previously %2). Please run “Check NAS” again.'
-        ).replace("%1", str(entry.get('date'))).replace("%2", str(entry.get('package_version')))
+        ).replace("%1", str(entry.get('date'))).replace("%2", _version_text(entry.get('package_version')))
     #: %1 date of the check, %2 DSM version, %3 Universal Search version.
     return OperatorStatusTexts.tr("Check status of this NAS from %1, DSM %2, Universal Search %3").replace(
-        "%1", str(entry.get('date'))).replace("%2", str(entry.get('dsm_version'))).replace(
-        "%3", str(entry.get('package_version')))
+        "%1", str(entry.get('date'))).replace("%2", _version_text(entry.get('dsm_version'))).replace(
+        "%3", _version_text(entry.get('package_version')))

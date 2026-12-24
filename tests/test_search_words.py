@@ -179,7 +179,7 @@ class RuleTests(unittest.TestCase):
 
         self.field.setText('rechung')
         self.flow.controls.search_state.active = SimpleNamespace(query=NasQuery(text='rechung'))
-        self.flow.check_words('rechung', ['rechung'], trigger='suchstart')
+        self.flow.check_words('rechung', ['rechung'], trigger='search_start')
         self.wait(lambda: self.flow.word_result('rechung') is not None)
         self.flow.offer_replacements(final=True)
         self.assertEqual(self.field.text(), 'rechung')

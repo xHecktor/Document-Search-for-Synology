@@ -163,8 +163,8 @@ class SpellingWayTests(unittest.TestCase):
         flow.word_results().clear()
         text = 'qy zor reifn rechung Rechnung Lager'
         runner.window.search_input.setText(text)
-        flow.check_words(text, text.split(), trigger='wort_fertig')
-        pool = lane(flow.controls.panel, 'rechtschreibung')
+        flow.check_words(text, text.split(), trigger='word_finished')
+        pool = lane(flow.controls.panel, 'spelling')
         self.assertEqual(pool.maxThreadCount(), 1)
         self.assertIn(pool, runner.window.findChildren(QThreadPool), 'quitting waits for the lane')
         from tests.test_ui import UiTests
@@ -553,9 +553,9 @@ class SpellingLanguagesTests(unittest.TestCase):
         for item in dictionary.spelling:
             self.assertIn(item.language + '=', records[0]['route_details'])
         report = related.warm_report()
-        self.assertEqual(report['offen'], [])
-        self.assertEqual(report['pausen'], 1)
-        self.assertEqual(report['neu_geladen'], 1)
+        self.assertEqual(report['open'], [])
+        self.assertEqual(report['pauses'], 1)
+        self.assertEqual(report['reloaded'], 1)
         related.start_warm_up()
         self.assertEqual(len(records), 1)
 
@@ -785,8 +785,8 @@ class RoundClosingTests(unittest.TestCase):
     def test_ambiguous_result_is_never_checked(self):
         from document_search.testlauf_echter_weg import _auto_checked_wrongly
 
-        results = {'rechung': dict(reason='vorschlag', unique=False, candidates=('Rechnung', 'Brechung')),
-                   'reifn': dict(reason='vorschlag', unique=True, candidates=('Reifen',))}
+        results = {'rechung': dict(reason='suggestion', unique=False, candidates=('Rechnung', 'Brechung')),
+                   'reifn': dict(reason='suggestion', unique=True, candidates=('Reifen',))}
         related = SimpleNamespace(word_result=lambda word: results.get(word.casefold()))
         # Replaced automatically means “meant” ≠ “typed” without a choice in the menu.
         menus = [dict(getippt='rechung', gemeint_gewaehlt='Rechnung'),

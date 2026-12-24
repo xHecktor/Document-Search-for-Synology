@@ -74,7 +74,7 @@ class AuxiliaryWindows:
             dialog.search_requested.connect(lambda word: (self.controls.search_input.setText(word), self.controls.expand_check.setChecked(True), self.controls.start_search()))
             owner._terms_dialog = dialog
         dialog.setModal(False)
-        OpenMeasurement(dialog, 'aehnliche_begriffe', started)
+        OpenMeasurement(dialog, 'related_terms', started)
         dialog.show()
         dialog.raise_()
         dialog.activateWindow()

@@ -10,6 +10,7 @@ and ``ui_stall`` while typing. Read-only; the main language applies only for the
 from time import monotonic
 
 from .testlauf_echter_weg import _Events, _wait
+from .testlauf_report_names import CHECK_WAYS, REASONS, in_report, stages_in_report
 from .testlauf_wait import wait_ms
 
 # Fixed cases, taken over as data.
@@ -80,16 +81,16 @@ def setup_step(runner, step):
     _wait(lambda: related.wordlist_setup() is not None, 30, 'The word lists do not start to build.')
     setup = related.wordlist_setup()
     while setup.running() and monotonic() - started < limit:
-        runner.extra['wortlisten'] = related.wordlist_report()
+        runner.extra['wortlisten'] = in_report(related.wordlist_report())
         wait_ms(500)
     related.poll_wordlists()
     report = related.wordlist_report()
-    values = dict(wartezeit_s=round(monotonic() - started, 1), **report)
+    values = dict(wartezeit_s=round(monotonic() - started, 1), **in_report(report))
     if setup.running():
         raise AssertionError(f'Word lists not finished after {limit:.0f} s: {values}')
-    open_languages = [f"{code} ({state['zustand']}{': ' + state['meldung'] if state['meldung'] else ''})"
-                      for code, state in report['sprachen'].items() if state['zustand'] not in ('bereit', 'keine_liste')]
-    if open_languages or not report['gesamt']:
+    open_languages = [f"{code} ({state['state']}{': ' + state['message'] if state['message'] else ''})"
+                      for code, state in report['languages'].items() if state['state'] not in ('ready', 'no_list')]
+    if open_languages or not report['total']:
         raise AssertionError(f'Word lists not ready: {", ".join(open_languages) or "no language"}: {values}')
     return values
 
@@ -144,10 +145,11 @@ def cases_step(runner, step):
                           f'No result of the check arrives for “{typed}”.')
                     result = related.word_result(typed)
                 candidates = [value.casefold() for value in (result or {}).get('candidates', ())]
-                stages = (result or {}).get('stage_ms', {})
+                stages = stages_in_report((result or {}).get('stage_ms', {}))
                 slowest = max(stages, key=stages.get) if stages else None
-                rows.append(dict(getippt=typed, gemeint=meant, grund=(result or {}).get('reason', 'ungeeignet'),
-                                 weg=(result or {}).get('way', ''), vorschlaege=candidates[:3],
+                reason, way = (result or {}).get('reason', 'unsuitable'), (result or {}).get('way', '')
+                rows.append(dict(getippt=typed, gemeint=meant, grund=REASONS.get(reason, reason),
+                                 weg=CHECK_WAYS.get(way, way), vorschlaege=candidates[:3],
                                  unter_ersten_drei=meant in candidates[:3],
                                  von_selbst=bool(result and result.get('unique')),
                                  ms=(result or {}).get('elapsed_ms'), stufen_ms=stages,

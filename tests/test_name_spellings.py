@@ -170,7 +170,7 @@ class _StagedTasks:
             token = REQUEST.set(number)
             try:
                 event('task_start', kind=kind, request=number)
-                with request('Seite' if kind == 'fetch' else kind), self.transport.request_slot(cancelled):
+                with request('Page' if kind == 'fetch' else kind), self.transport.request_slot(cancelled):
                     time.sleep(hold_s)
                 event('task_finish', kind=kind, request=number, cancelled=False)
             finally:

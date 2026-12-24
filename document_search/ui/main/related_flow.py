@@ -241,7 +241,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         from ...search import search_load
         from ...search.expansion import SearchVariant
 
-        search_load.begin()  # event ``suchlast`` once per search start
+        search_load.begin()  # event ``search_load`` once per search start
         self.begin_load_step()
         self.previewing = False
         self.single_inflight.clear()
@@ -351,7 +351,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
 
     def status_details(self, universal_applicable):
         if not self.search_progress.variant_index or not universal_applicable:return ''
-        total=number(self.search_progress.last_results.page.total) if self.search_progress.last_results else 'unbekannt'
+        total=number(self.search_progress.last_results.page.total) if self.search_progress.last_results else RelatedFlowTexts.tr("unknown")
         return RelatedFlowTexts.tr("\nTechnical Search.total for this query: %1\nReturned for this query: %2").replace("%2", number(self.search_progress.variant_count)).replace("%1", total)
 
     def request_page(self,offset,load_all=False):
@@ -630,7 +630,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             offset=0;context=secrets.token_hex(8);serial=0;seen=set()
             while offset<1000 and not event.is_set():
                 serial+=1
-                with search_load.request(RelatedFlowTexts.tr("Term"), cancelled=event):
+                with search_load.request('Term', cancelled=event):
                     page=service.search(variant.query.text,variant.query.mode,offset,event,size=min(100,1000-offset),filters=variant.query,query_id=context,query_serial=serial)
                 if page.page.server_has_error:break
                 if not page.page.hits:break
