@@ -560,289 +560,289 @@ errors the test run closes newly opened windows including questions before the
 next step (`geschlossen_nach_fehler`). The consent question before the
 start stays unchanged and no action answers it.
 
-### Oberflächenprüfung der Baukasten-Umstellung (21m)
+### Interface check of the move to the kit
 
-`oberflaeche` erreicht zusätzlich diese Bereiche:
+`oberflaeche` also reaches these areas:
 
-| `bereich` | Parameter | Erreichbare Ansicht |
+| `bereich` | Parameters | View reached |
 | --- | --- | --- |
-| `hauptfenster` | – | Suchleiste, Chips, Trefferfilter, Liste, Vorschau |
-| `einstellungen` | `seite`: `connection`, `storage`, `search`, `files`, `processing`, `programs`, `diagnosis` | Normale Einstellungsseite, mit Öffnungsdauer; Abbrechen |
-| `meine_suchen` | `reiter`: `gespeichert`, `verlauf` | Beide Reiter, Schließen ohne Änderung |
-| `suchbedingungen` | – | Alle NAS-Filter, Bedienelemente und Zeilendaten |
-| `fenster_pruefen` | `name`: `ocr_sprachmodelle`, `ocr_sprachen`, `ocr_ablage`, `abbyy`, `pdf_pruefung`, `lizenzen`, `nas_pruefung`, `aehnliche_begriffe`, `uebertragungen`, `laufwerkszuordnung` | Normale Fenster bzw. eingebettete Bereiche ihrer Einstellungsseite; keine Start-/Installations-/Speicherknöpfe werden ausgelöst |
+| `hauptfenster` | – | Search bar, chips, result filters, list, preview |
+| `einstellungen` | `seite`: `connection`, `storage`, `search`, `files`, `processing`, `programs`, `diagnosis` | Normal settings page, with opening time; Cancel |
+| `meine_suchen` | `reiter`: `gespeichert`, `verlauf` | Both tabs, closes without a change |
+| `suchbedingungen` | – | All NAS filters, controls and row data |
+| `fenster_pruefen` | `name`: `ocr_sprachmodelle`, `ocr_sprachen`, `ocr_ablage`, `abbyy`, `pdf_pruefung`, `lizenzen`, `nas_pruefung`, `aehnliche_begriffe`, `uebertragungen`, `laufwerkszuordnung` | Normal windows or embedded areas of their settings page; no start, installation or save buttons are triggered |
 
-`ablageformular: true` misst bei `fenster_pruefen` mit `name: "ocr_ablage"`
-und bei `pdf_pruefung` mit Vorschau die geöffneten Ablageoptionen. Der Bericht
-enthält `trennlinien` je Option (Sollwert 0) und prüft die Zeilenzuordnung der
-Ordneraktion sowie der Ordnerstruktur. In der PDF-Prüfung werden interne und
-externe OCR erfasst. `markierungskopf: true` misst dort den leeren Kopftext,
-Tooltip, zugänglichen Namen, Spaltenbreite und das Rechteck des Kästchens.
-Das Kästchen muss vollständig sichtbar sein (`gekuerzt: false`).
+`ablageformular: true` measures the opened storage options for `fenster_pruefen` with `name: "ocr_ablage"`
+and for `pdf_pruefung` with preview. The report
+contains `trennlinien` per option (target value 0) and checks the row assignment of the
+folder action and of the folder structure. In the PDF check, internal and
+external OCR are recorded. `markierungskopf: true` measures there the empty header text,
+tooltip, accessible name, column width and the rectangle of the checkbox.
+The checkbox must be completely visible (`gekuerzt: false`).
 
-Alle `oberflaeche`-Bilder enthalten `bedienelemente`: Klasse, Objektname,
-Text, Baukasten-Kennung (`kit` und `baustein`), Rechteck relativ zum
-geprüften Bereich, `abgeschnitten`, `ueberlappung` (Indizes derselben Liste).
-`fremde_bedienelemente` zählt sichtbare Bedienelemente ohne Baukasten-Kennung;
-Sollwert 0. Verschachtelte Container gelten nicht als Überlappung.
+All `oberflaeche` pictures contain `bedienelemente`: class, object name,
+text, kit identifier (`kit` and `baustein`), rectangle relative to the
+checked area, `abgeschnitten`, `ueberlappung` (indexes in the same list).
+`fremde_bedienelemente` counts visible controls without a kit identifier;
+target value 0. Nested containers do not count as overlap.
 
-Qt-interne Teile werden ausgenommen: Bildlaufleisten, Reiterleisten und
-Kopfzeilen, deren interne Knöpfe sowie eingebettete Zahl-/Datumseditoren
-und Popups/Editoren von `Choice`, Aktionsknöpfe innerhalb von `TextField`
-sowie die internen Knöpfe einer `SegmentedGroup` oder eines `SplitButton`. Die zusammengesetzten
-Bedienelemente selbst werden mit ihrer Baukasten-Kennung erfasst. Die umgebenden Baukasten-Bausteine werden
-weiter erfasst. Normale Beschriftungen sind keine Bedienelemente.
+Parts internal to Qt are excluded: scroll bars, tab bars and
+headers, their internal buttons, embedded number/date editors
+and popups/editors of `Choice`, action buttons inside `TextField`,
+and the internal buttons of a `SegmentedGroup` or a `SplitButton`. The composite
+controls themselves are recorded with their kit identifier. The surrounding kit components are
+still recorded. Normal labels are not controls.
 
-Bei `oberflaeche`/`speicherort` wählt `nas_ordner: "verbunden"` den ersten
-NAS-Ordner mit bestehender Windows-Verbindung. Ohne passende Verbindung
-wird der Schritt als `uebersprungen` mit Grund gemeldet. Damit können die
-Schritte 45 und 48 des Grundplans auf verschiedenen Rechnern laufen.
+For `oberflaeche`/`speicherort`, `nas_ordner: "verbunden"` selects the first
+NAS folder with an existing Windows connection. Without a matching connection
+the step is reported as `uebersprungen` with a reason. This lets
+steps 45 and 48 of the basic plan run on different computers.
 
-Auftrag 27: `oberflaeche` mit `bereich: "fenster_pruefen"` und
-`name: "pdf_freigabe"` öffnet die ausgelagerte PDF-Freigabe mit synthetischen
-Metadaten. Kein Dokument wird gelesen, kein Kennwort gesetzt und keine
-Freigabe bestätigt. `office_folge` wartet vor jeder Vorschau auf den Abschluss
-der Auswahl und eine stabile markierte Datei. Die Messung `ueberlappung`
-berücksichtigt auch die Textrechtecke sichtbarer Beschriftungen.
+`oberflaeche` with `bereich: "fenster_pruefen"` and
+`name: "pdf_freigabe"` opens the separate PDF approval window with synthetic
+metadata. No document is read, no password is set and no
+approval is confirmed. Before every preview `office_folge` waits until
+the selection is finished and the selected file is stable. The `ueberlappung` measurement
+also takes the text rectangles of visible labels into account.
 
-Auftrag 28: `{"aktion":"oberflaeche","bereich":"trefferfilter"}` misst nach
-abgeschlossener Suche die sichtbaren `CheckRow`-Zeilen je Abschnitt:
-`kaestchen_x`, `zaehler_rechts`, `aktion_x`, `aktion_sichtbar`, `hoehe` und
-`ueberschriften` (Panelkoordinaten). `spalten_buendig` prüft Zähler-/Aktionsspalte
-der obersten Zeilen, `abschnitte_buendig` die Überschriften. Unterordner bleiben
-absichtlich eingerückt. Abweichungen lassen den Schritt fehlschlagen; das Bild
-steht im Bericht. Auch `trefferfilter` liefert diese Messwerte.
+`{"aktion":"oberflaeche","bereich":"trefferfilter"}` measures, after a
+completed search, the visible `CheckRow` rows per section:
+`kaestchen_x`, `zaehler_rechts`, `aktion_x`, `aktion_sichtbar`, `hoehe` and
+`ueberschriften` (panel coordinates). `spalten_buendig` checks the counter/action column
+of the topmost rows, `abschnitte_buendig` the headings. Subfolders stay
+indented on purpose. Deviations fail the step; the picture
+is in the report. `trefferfilter` returns these measured values too.
 
-Auftrag 23 / 0.40.0:
+From 0.40.0 on:
 
-- `{"aktion":"suche_abbrechen","timeout_s":60}` wartet zunächst auf Ruhe,
-  startet die eingegebene Suche über die normale Suchschaltfläche und klickt
-  sie unmittelbar erneut als „Abbrechen“. Gemessen werden `knopf_laufend`,
-  `knopf_danach`, `abgebrochen`, `status`, `dauer_ms` und nach Ende aller
-  Anfragen `verspaetete_treffer_verworfen`. Anschließend kann `suchen` die
-  Wiederaufnahme prüfen. Keine Downloads oder OCR-Aufträge werden gestartet.
-- `{"aktion":"oberflaeche","bereich":"trefferstatus"}` öffnet über „Details“
-  den normalen Ergebnisdialog, misst Status-/Detailtexte, Knopf-/Textgeometrie,
-  Fortschrittsbereich und Sichtbarkeit, speichert ein Bild und schließt ihn.
-- Der gemeinsame Plan 0400 enthält Grund-
-  und Einstellungsprüfung sowie Download einer synthetischen Referenz in den
-  Berichtsordner, Ablageliste, Abbruch/Neustart, Phrase, Namensmuster und Foto.
-  Die Zulassungsfrage beim Start bleibt unverändert und muss am Bildschirm
-  bestätigt werden. Der Plan führt keine externen Öffnungen aus.
-- Temporäre OCR-Verzeichnisse melden nach vergeblichem Aufräumen
-  `private_temp_cleanup` mit `code: locked|failed`, Versuchszahl und Dauer;
-  nach einem erfolgreichen Wiederholungsversuch `code: recovered`.
-  Diese Diagnose ersetzt den fachlichen OCR-Status nicht. Im Testlauf werden
-  solche Ereignisse wie die übrigen Diagnose-Ereignisse aufgezeichnet.
+- `{"aktion":"suche_abbrechen","timeout_s":60}` first waits until everything is idle,
+  starts the entered search with the normal search button and immediately
+  clicks the button again as “Cancel”. Measured are `knopf_laufend`,
+  `knopf_danach`, `abgebrochen`, `status`, `dauer_ms` and, after the end of all
+  requests, `verspaetete_treffer_verworfen`. Afterwards `suchen` can check
+  that searching resumes. No downloads or OCR jobs are started.
+- `{"aktion":"oberflaeche","bereich":"trefferstatus"}` opens the normal result dialog
+  through “Details”, measures status/detail texts, button/text geometry,
+  progress area and visibility, saves a picture and closes it.
+- The shared plan 0400 contains the basic
+  and settings checks as well as the download of a synthetic reference into the
+  report folder, the cache list, cancel/restart, phrase, name pattern and photo.
+  The permission question at the start stays unchanged and must be confirmed
+  on screen. The plan performs no external openings.
+- After failing to clean up, temporary OCR directories report
+  `private_temp_cleanup` with `code: locked|failed`, number of attempts and duration;
+  after a successful retry `code: recovered`.
+  This diagnosis does not replace the OCR status itself. In a test run
+  such events are recorded like the other diagnostic events.
 
-`einstellung` mit `schluessel: "expand_default"` und booleschem `wert` bedient
-das Kästchen „Ähnliche Begriffe“, damit `0400.json` auch bei ausgeschalteter
-Nutzervorgabe diesen Abschnitt erreicht. Kein Wörterbuch wird installiert.
+`einstellung` with `schluessel: "expand_default"` and a boolean `wert` operates
+the “Similar terms” checkbox so that `0400.json` reaches this section even if
+the user's default is off. No dictionary is installed.
 
-Auftrag 29 (Handprüfung 0.40.0):
+Manual check for 0.40.0:
 
-- `aktion` mit `name: "oeffnen"` oder `"doppelklick"` akzeptiert
-  `erwarteter_weg: "file_station"|"abbrechen"`. File Station muss die
-  aufgezeichnete URL des markierten Ordners sein; echte Ausführung ist für
-  diese Prüfungen verboten. Abbrechen verlangt die neue Größenrückfrage und
-  darf kein externes Öffnen oder Herunterladen bewirken.
-- Die Rückfrage „Herunterladen und öffnen?“ wird stets mit Abbrechen
-  geschlossen, auch bei einem Aufzeichnungsfehler. Der Bericht enthält
-  `dialoge` (Text, Antwort), `rueckfrage_knoepfe`, `rueckfrage_bild` und
-  `oeffnen_rueckfrage` (Anzahl, bekannte Bytes, unbekannte Größen, Grenze in MB).
-  Die Zulassungsfrage beim Start bleibt unverändert.
+- `aktion` with `name: "oeffnen"` or `"doppelklick"` accepts
+  `erwarteter_weg: "file_station"|"abbrechen"`. File Station must be the
+  recorded URL of the selected folder; real execution is forbidden for
+  these checks. Canceling requires the size confirmation question and
+  must not cause any external opening or download.
+- The question “Download and open?” is always closed with Cancel,
+  even on a recording error. The report contains
+  `dialoge` (text, answer), `rueckfrage_knoepfe`, `rueckfrage_bild` and
+  `oeffnen_rueckfrage` (count, known bytes, unknown sizes, limit in MB).
+  The permission question at the start stays unchanged.
 - `oberflaeche`, `bereich: "fenster_pruefen"`, `name: "oeffnen_rueckfrage"`
-  zeigt denselben Produktionsdialog mit synthetischen Metadaten, ohne NAS-
-  Anfrage. Die Referenzgröße liegt über der aktuell eingestellten Grenze.
-- `trefferfilter` unterstützt `zuruecksetzen: true` (normaler Rücksetzknopf)
-  und `chips_leer: true` (verlangt leere Chips). Seine Zeilen enthalten
-  `text` und `angekreuzt`, auch für „Papierkorb einblenden“. Das gespeicherte
-  `exclude_recycle` und die Einstellung `hide_recycle` behalten ihre Bedeutung.
-- Die zulässige Einstellung `open_download_confirm_mb` setzt nur für diesen
-  Lauf die Rückfragegrenze. Vorgabe 50 MB, 0 bedeutet immer fragen.
-- `dateiinformationen` wartet auf zwei unveränderte Geometrie-Takte vor Bild
-  und Prüfung; `layout_stabil` und `layout_takte` stehen im Bericht.
-- Gemeinsamer Plan: `tests/fixtures/pruefplaene/0400-handpruefung.json`.
-  Vorbereitung der rein synthetischen NAS-Referenzen und native Explorer-
-  Handprüfung beschreibt die Nacharbeit 0.40.0.
+  shows the same production dialog with synthetic metadata, without a NAS
+  request. The reference size is above the limit currently set.
+- `trefferfilter` supports `zuruecksetzen: true` (normal reset button)
+  and `chips_leer: true` (requires empty chips). Its rows contain
+  `text` and `angekreuzt`, also for “Show recycle bin”. The stored
+  `exclude_recycle` and the setting `hide_recycle` keep their meaning.
+- The allowed setting `open_download_confirm_mb` sets the limit for the question
+  for this run only. Default 50 MB; 0 means always ask.
+- `dateiinformationen` waits for two ticks with unchanged geometry before the picture
+  and the check; `layout_stabil` and `layout_takte` are in the report.
+- Shared plan: `tests/fixtures/pruefplaene/0400-handpruefung.json`.
+  It needs purely synthetic NAS references, prepared beforehand, and a manual
+  check in the native Explorer.
 
 
-### Ladezeiten und Fenstergrößen (Auftrag 30)
+### Loading times and window sizes
 
-`oberflaeche` unterstützt `"hoechstens_ms": 300`: geprüft wird ausschließlich
-`oeffnen_ms` vom Beginn des Öffnens bis zum ersten Paint. Die eigentliche
-Messung und das Bildschirmfoto zählen weiter separat zu `dauer_ms`.
-`aufbau_ms` endet bei `show`, `nachladen_ms` nach dem Aufbau und den beim
-Öffnen gestarteten Hintergrundprüfungen. `ui_open` schreibt dieselben Zeiten
-mit dem Seiten-/Fensternamen ins Diagnoseprotokoll. Beim Nachladen erscheint
-„Wird geprüft …“; die Seite meldet Fehler über die bestehenden Diagnoseereignisse.
+`oberflaeche` supports `"hoechstens_ms": 300`: only
+`oeffnen_ms` is checked, from the start of opening to the first paint. The actual
+measurement and the screenshot still count separately towards `dauer_ms`.
+`aufbau_ms` ends at `show`, `nachladen_ms` after the build and the
+background checks started on opening. `ui_open` writes the same times
+with the page/window name to the diagnostic log. While loading more,
+“Checking …” appears; the page reports errors through the existing diagnostic events.
 
-Testlauf-Schritte warten seit der Runde nach 0461b (Punkt 7) über
-`testlauf_wait.wait_ms` (eigene `QEventLoop` mit Timer) statt mit
-`QTest.qWait`. `qWait` gibt die GIL kaum frei und bremste Hintergrund-Threads
-(Laden der Treffer, Rechtschreibung) auf etwa ein Fünftel; Zeiten aus
-Testläufen davor sind deshalb zu hoch. Ein Wächter-Test
-(`tests/test_testlauf_wait.py`) verbietet `qWait(` in `document_search/`.
+Test run steps wait with
+`testlauf_wait.wait_ms` (its own `QEventLoop` with a timer) instead of
+`QTest.qWait`. `qWait` hardly releases the GIL and slowed background threads
+(loading results, spelling) to about a fifth; times from
+test runs before this change (up to plan 0461b) are therefore too high. A guard test
+(`tests/test_testlauf_wait.py`) forbids `qWait(` in `document_search/`.
 
-Der Hängerwächter läuft auch ohne Testlauf. `ui_stall` enthält Dauer und zwei
-Stapelauszüge (höchstens zwölf Stellen, nur Dateiname:Funktion:Zeile).
-Seit der Runde nach 0461 schreiben `ui_stall` (seit 0461b schon ab 200 ms,
-also immer) und `ui_stall_ongoing` (ab 5 s, während des Hängers) zusätzlich
-`thread_frames`: je anderem Thread eine Zeile „Kennung: drei Stellen“ wie
-`ui_startup_stall`, ohne den Wächter selbst.
+The stall watchdog also runs without a test run. `ui_stall` contains the duration and two
+stack excerpts (at most twelve places, only filename:function:line).
+`ui_stall` (already from 200 ms, that is
+always) and `ui_stall_ongoing` (from 5 s, during the stall) also write
+`thread_frames`: for each other thread one line “identifier: three places” as in
+`ui_startup_stall`, without the watchdog itself.
 
-Plan `0500a-haenger-messung.json` (Auftrag 42 Q-a):
+Plan `0500a-haenger-messung.json`:
 
-- `ui_stall` und `ui_startup_stall` führen `art`. `gil` bezeichnet einen
-  verspäteten Wächter, `qt` einen Hänger an der nativen
-  Ereignisschleife mit ausgebliebenem GUI-Takt und `python` einen
-  abgetasteten Python-Aufruf. `gil_wait` erfasst eine Wächter-Verspätung
-  über 100 ms mit der Dauer und den Stapeln der anderen Threads, höchstens
-  einmal pro Sekunde.
-- `qt_dispatch_cycle` protokolliert im Testlauf Abstände ab 100 ms zwischen
-  `aboutToBlock` und `awake` des Qt-Dispatchers. `dispatch_from` und
-  `dispatch_to` nennen die beiden Signale, `elapsed_ms` enthält den
-  Abstand einschließlich möglicher Wartezeit. Für die Hängerbewertung
-  gelten die Takte und Stapel des Wächters. Zeichenzeiten der Trefferliste
-  kommen über `paintEvent` als `result_table_paint`.
-- Nur für gezielte Fehlersuche lässt sich `SDS_QT_EREIGNISSE=1` vor dem
-  Start setzen. Dann erfasst der globale Filter innerhalb und außerhalb
-  des Testlaufs ab 50 ms `qt_ui_event` mit Ereignistyp (`kind`),
-  Empfängerklasse (`widget`), `object_name` und Fenstertitel (`window`).
-  Der Titel des Dialogs „Ordnerinhalt“ wird durch die feste Bezeichnung
-  ersetzt. `ChildAdded`, `ChildPolished`, `Create`, `Polish` und
-  `PolishRequest` werden von der Messung ausgenommen. PySide kann den
-  Empfänger vor Eintritt in den Filter trotzdem als generisches QWidget
-  erzeugen. Das kann beim Aufbau von Python-Widgets Signalverbindungen
-  und damit Klicks stören. Für reguläre Testläufe die Variable weglassen.
-  Im Bericht zeigt `qt_widgetmessung`, ob der Filter aktiv war.
-- `haenger_art` hält für `dauer_ms` den GIL in einem Hintergrund-Thread
-  (`fall: gil`), blockiert einen Qt-Timer (`fall: qt`) oder wartet in einer
-  Python-Funktion (`fall: python`). Der Schritt prüft `art`, für den
-  GIL-Fall den Halter in `gil_wait` (`halter_in_bericht`) und für Python die
-  Funktion im Stapel (`rahmen_enthaelt`). `qt_ereignis: true` prüft den
-  konkreten Timer bei eingeschalteter Widgetmessung. Der Bericht weist über
-  `qt_ereignis_geprueft` aus, ob diese zusätzliche Prüfung lief.
-- `echt_haenger` tippt `tippen` ins Suchfeld, startet die echte Suche
-  und lädt bei `alle_seiten: true` alle Seiten. Danach wählt der Schritt
-  über „Ansicht → Sortieren nach“ die Einträge in `sortieren`. Bei
-  `bericht_haenger_nach_art: true` enthält der Bericht die Anzahl je Art,
-  Stapel, `gil_wait` und Dispatcher-Zeiten. Widget-Zeiten kommen bei
-  eingeschalteter Fehlersuche hinzu. In 0500a gilt für diese
-  Messung keine Hängergrenze. In 0500b prüft `kein_haenger_python_ueber_ms`
-  die Stellen in Suchleiste, Trefferfilter und Sortierung.
-  `kein_haenger_import` prüft die Stapel des Hauptthreads auf
-  `_find_and_load`. Nach dem ersten Anzeigen lädt ein Arbeiter die Module
-  für die erste Suche und Vorschau nach der Ruhezeit der Netzlagenmessung.
-  `suchleiste_neu_gemessen_hoechstens` begrenzt die Neumessungen während des
-  Schritts. `kein_haenger_qt_an: {"update_load_controls": 100}` prüft
-  Qt-Hänger an dieser Funktion in Millisekunden. Der Bericht enthält
-  die Zahl der Neumessungen und die Qt-Hänger über der Grenze.
-- `schliessen_unterprozess` startet ein eigenes Hauptfenster mit temporären
-  Einstellungen. `karte_laedt` öffnet die native Windows-Karte mit
-  synthetischen Treffern und schließt `schliessen_nach_kartenstart_ms`
-  nach dem gemeldeten Kartenstart. Der Schritt prüft
-  `prozess_endet_hoechstens_ms` und das Ausbleiben von `close-haenger.txt`.
-  Ohne sichtbares Windows-Fenster überspringt der Schritt die Kartenprobe.
-  `haupt_thread_blockiert` hält den GIL beim Schließen für `blockieren_s`,
-  prüft `prozess_endet_hoechstens_s` und sucht
-  `stapel_enthaelt_funktion` im Hauptthread-Stapel aus `close-haenger.txt`.
-  Der Bericht nennt die Dauer ab Schließbeginn, den Exitcode und das
-  Ergebnis der Dateiprüfung.
-  Vor dem Aufräumen kopiert der Testlauf die vorhandenen Dateien
-  `diagnostics.log`, `close-haenger.txt` und `stderr.txt` nach
-  `schliessen_<fall>/` im Berichtsordner. Das gilt auch bei Fehler oder
-  Abbruch. Beim Aufräumen beendet er den Prozessbaum und meldet übrig
-  gebliebene Dateien unter `unterprozess_aufraeumreste`. Aufräumfehler stehen
-  beim Schritt und der Plan folgt weiter `bei_fehler`.
-  Schließt das Hauptfenster unerwartet, schreibt der Testlauf unter
-  `unerwartetes_schliessen` das Qt-Ereignis, dessen Herkunft laut Qt,
-  den Hauptthread-Stapel sowie den aktiven Schritt und schließt den Bericht ab.
+- `ui_stall` and `ui_startup_stall` carry `art`. `gil` denotes a
+  delayed watchdog, `qt` a stall in the native
+  event loop with a missing GUI tick, and `python` a
+  sampled Python call. `gil_wait` records a watchdog delay
+  above 100 ms with the duration and the stacks of the other threads, at most
+  once per second.
+- In a test run `qt_dispatch_cycle` logs gaps from 100 ms between
+  `aboutToBlock` and `awake` of the Qt dispatcher. `dispatch_from` and
+  `dispatch_to` name the two signals, `elapsed_ms` contains the
+  gap including possible waiting time. The watchdog's ticks and stacks
+  decide how a stall is rated. Painting times of the result list
+  come through `paintEvent` as `result_table_paint`.
+- Only for targeted troubleshooting, `SDS_QT_EREIGNISSE=1` can be set before the
+  start. The global filter then records, inside and outside
+  the test run, `qt_ui_event` from 50 ms with event type (`kind`),
+  receiver class (`widget`), `object_name` and window title (`window`).
+  The title of the “Folder contents” dialog is replaced by a fixed
+  name. `ChildAdded`, `ChildPolished`, `Create`, `Polish` and
+  `PolishRequest` are excluded from the measurement. PySide can still
+  create the receiver as a generic QWidget before the filter is entered.
+  While Python widgets are being built this can disturb signal connections
+  and therefore clicks. Leave the variable out for regular test runs.
+  In the report `qt_widgetmessung` shows whether the filter was active.
+- `haenger_art` holds the GIL in a background thread for `dauer_ms`
+  (`fall: gil`), blocks a Qt timer (`fall: qt`) or waits in a
+  Python function (`fall: python`). The step checks `art`, for the
+  GIL case the holder in `gil_wait` (`halter_in_bericht`) and for Python the
+  function in the stack (`rahmen_enthaelt`). `qt_ereignis: true` checks the
+  specific timer when widget measurement is on. The report shows in
+  `qt_ereignis_geprueft` whether this additional check ran.
+- `echt_haenger` types `tippen` into the search field, starts the real search
+  and loads all pages with `alle_seiten: true`. The step then chooses
+  the entries in `sortieren` through “View → Sort by”. With
+  `bericht_haenger_nach_art: true` the report contains the count per kind,
+  stacks, `gil_wait` and dispatcher times. Widget times are added when
+  troubleshooting is on. In 0500a no stall limit applies to this
+  measurement. In 0500b `kein_haenger_python_ueber_ms` checks
+  the places in the search bar, result filters and sorting.
+  `kein_haenger_import` checks the main thread's stacks for
+  `_find_and_load`. After the first display a worker loads the modules
+  for the first search and preview once the quiet period of the network location measurement is over.
+  `suchleiste_neu_gemessen_hoechstens` limits the re-measurements during the
+  step. `kein_haenger_qt_an: {"update_load_controls": 100}` checks
+  Qt stalls at this function in milliseconds. The report contains
+  the number of re-measurements and the Qt stalls above the limit.
+- `schliessen_unterprozess` starts its own main window with temporary
+  settings. `karte_laedt` opens the native Windows map with
+  synthetic results and closes `schliessen_nach_kartenstart_ms`
+  after the reported start of the map. The step checks
+  `prozess_endet_hoechstens_ms` and that `close-haenger.txt` is absent.
+  Without a visible Windows window the step skips the map test.
+  `haupt_thread_blockiert` holds the GIL for `blockieren_s` while closing,
+  checks `prozess_endet_hoechstens_s` and looks for
+  `stapel_enthaelt_funktion` in the main thread stack from `close-haenger.txt`.
+  The report gives the duration from the start of closing, the exit code and the
+  result of the file check.
+  Before cleaning up, the test run copies the existing files
+  `diagnostics.log`, `close-haenger.txt` and `stderr.txt` to
+  `schliessen_<fall>/` in the report folder. This also applies on errors or
+  canceling. When cleaning up it ends the process tree and reports files
+  left over under `unterprozess_aufraeumreste`. Cleanup errors are shown
+  at the step and the plan continues to follow `bei_fehler`.
+  If the main window closes unexpectedly, the test run writes under
+  `unerwartetes_schliessen` the Qt event, its origin according to Qt,
+  the main thread stack and the active step, and completes the report.
 
-`search_batch_ready` (je Block von 100 Treffern) nennt seit der Runde nach
-0461b, wo die Zeit nach der Antwort der NAS liegt: `own_ms` (Treffer dem
-Konto zuordnen), `route_ms` (Wege aller Treffer), `route_max_ms` (langsamster
-Weg), `route_state` und `route_reason` des langsamsten Wegs (wie
-`storage_route_summary`, kein Pfad), `route_part` und `route_part_ms` (sein
-teuerster Unteraufruf: `freigabe_pruefen`, `laufwerkstyp`, `pfadpruefung`,
-`drive_client`, `ablage` oder `einordnung`) und `route_parts` (alle
-Unteraufrufe dieses Wegs in ms). Nur gemessen, nichts geändert.
+`search_batch_ready` (per block of 100 results) shows where the time after the
+NAS response is spent: `own_ms` (assigning results to the
+account), `route_ms` (routes of all results), `route_max_ms` (slowest
+route), `route_state` and `route_reason` of the slowest route (as in
+`storage_route_summary`, no path), `route_part` and `route_part_ms` (its
+most expensive sub-call: `freigabe_pruefen`, `laufwerkstyp`, `pfadpruefung`,
+`drive_client`, `ablage` or `einordnung`) and `route_parts` (all
+sub-calls of this route in ms). This only measures and changes nothing.
 
-Seit Punkt 5 der Runde nach 0461b prüft der Resolver die Wurzel eines
-Laufwerks bzw. einer Freigabe einmal je Abruf (`freigabe_pruefen`). Ist sie
-nicht erreichbar, schreibt er `storage_share_unreachable` (`freigabe`
-„laufwerk“ oder „unc“, `letter`, `elapsed_ms`, kein Pfad), und die übrigen
-Treffer dieser Freigabe bekommen ohne neuen Zugriff den Weg ohne Freigabe
-(Browser bzw. Download). Neu geprüft wird bei der nächsten Suche (Seite 0)
-und nach erfolgreichem „Verbinden“; dann bestimmt `storage_reroute` die Wege
-der geladenen Treffer neu (`hits`, `count` = geänderte Wege). Die frühere native Ausgabe nach `ui-stall-stacks.log`
-(`faulthandler.dump_traceback_later`) ist entfallen; sie las fremde Stapel
-ohne Sperre und beendete das Programm.
-`protokoll_pruefen` kann `ui_stall` wie jedes andere Ereignis zählen;
-`"zuruecksetzen": true` startet vor dem Prüfblock einen neuen Zählabschnitt
-für die angegebenen Ereignisse. Der abschließende Schritt ohne Zurücksetzen
-prüft diesen Abschnitt.
+The resolver checks the root of a
+drive or share once per request (`freigabe_pruefen`). If it is
+not reachable, it writes `storage_share_unreachable` (`freigabe`
+`laufwerk` or `unc`, `letter`, `elapsed_ms`, no path), and the other
+results of this share get the route without the share, without a new access
+(browser or download). It is checked again on the next search (page 0)
+and after a successful “Connect”; `storage_reroute` then determines the routes
+of the loaded results again (`hits`, `count` = changed routes). The former native output to `ui-stall-stacks.log`
+(`faulthandler.dump_traceback_later`) has been removed; it read other threads' stacks
+without a lock and ended the program.
+`protokoll_pruefen` can count `ui_stall` like any other event;
+`"zuruecksetzen": true` starts a new counting section
+for the given events before the block to be checked. The final step without a reset
+checks this section.
 
 ```json
 {"aktion":"fenstergroesse","fenster":"einstellungen","seite":"processing","breiten":[1200,900,760,640],"hoehen":[800,560]}
 ```
 
-Die Aktion misst jede Kombination, speichert ein Bild
-`<nr>-<fenster>-<breite>x<hoehe>.png` und stellt die ursprüngliche Größe wieder
-her. Fenster: `hauptfenster`, `einstellungen` (mit `seite`), `speicherort`,
+The action measures every combination, saves a picture
+`<nr>-<fenster>-<breite>x<hoehe>.png` and restores the original size.
+Windows: `hauptfenster`, `einstellungen` (with `seite`), `speicherort`,
 `netzwerkfreigaben`, `laufwerkszuordnung`, `pdf_pruefung`, `ocr_sprachen`,
-`ocr_ablage`, `abbyy`, `lizenzen`. Die Messwerte enthalten angeforderte und
-wirkliche Größe, `mindestgroesse`, `bildlauf_waagerecht`, `abgeschnitten`
-(Name, gekürzter Text, Pixel) und `text_gekuerzt`. Inhalte, die sich regulär
-in einem Bildlaufbereich erreichen lassen, gelten als erreichbar; fehlender
-Bildlauf, Überdeckungen durch Geschwister und unbeabsichtigt gekürzte Labels
-werden beanstandet. Unterhalb der Mindestgröße wird nur aufgezeichnet,
-oberhalb führen Befunde zum Fehler. Alle Kombinationen bleiben im Bericht,
-auch wenn eine davon fehlschlägt.
+`ocr_ablage`, `abbyy`, `lizenzen`. The measured values contain the requested and
+actual size, `mindestgroesse`, `bildlauf_waagerecht`, `abgeschnitten`
+(name, shortened text, pixels) and `text_gekuerzt`. Content that can regularly be
+reached in a scroll area counts as reachable; missing
+scrolling, siblings covering each other and unintentionally shortened labels
+are reported as faults. Below the minimum size values are only recorded,
+above it findings lead to an error. All combinations stay in the report,
+even if one of them fails.
 
-`{"aktion":"oberflaeche","bereich":"speicherort","ordnerklicks":3}` wählt
-drei bereits geladene Ordner über den echten Baum aus. Keine Verbindung wird
-angelegt oder getrennt. `groessenwechsel` enthält alle Änderungen nach dem
-ersten Anzeigen (Breite/Höhe); erwartet werden null `breitenwechsel` und
-höchstens ein `hoehenwechsel`. Mindestens zwei NAS-Ordner müssen lesbar sein.
+`{"aktion":"oberflaeche","bereich":"speicherort","ordnerklicks":3}` selects
+three already loaded folders through the real tree. No connection is
+created or disconnected. `groessenwechsel` contains all changes after the
+first display (width/height); expected are zero `breitenwechsel` and
+at most one `hoehenwechsel`. At least two NAS folders must be readable.
 
-Der Plan `tests/fixtures/pruefplaene/0400-handpruefung.json` enthält die
-Öffnungsgrenzen, einen gesonderten Hänger-Prüfabschnitt sowie die Größenläufe.
-Die Bildschirmbestätigung bleibt unverändert.
-Bei `oberflaeche` → `einstellungen`, `seite: processing`, wird zusätzlich
-auf Verbindung und zurück zur vorbereiteten Dokumentenverarbeitung gewechselt.
-`klick_ms` misst bis zum ersten Paint der Seite; mehr als 150 ms ist ein Fehler.
+The plan `tests/fixtures/pruefplaene/0400-handpruefung.json` contains the
+opening limits, a separate stall check section and the size runs.
+The on-screen confirmation stays unchanged.
+For `oberflaeche` → `einstellungen`, `seite: processing`, the step also
+switches to the connection page and back to the prepared document processing page.
+`klick_ms` measures up to the first paint of the page; more than 150 ms is an error.
 
 
-### Nacharbeit Ladezeiten: zusätzliche Fensterprüfung
+### Loading times: additional window check
 
-Jeder Schritt `oberflaeche` und jede Kombination von `fenstergroesse`
-enthält `fremde_fenster`: sichtbare zusätzliche App-Fenster, die weder
-Hauptfenster, geprüfte Dialoge noch Menüs, Tooltips oder Popups sind.
-Aufgezeichnet werden nur Klasse, Titel, Breite und Höhe, keine Inhalte.
-Eine nicht leere Liste ist ein Fehler.
+Every `oberflaeche` step and every combination of `fenstergroesse`
+contains `fremde_fenster`: visible additional app windows that are neither the
+main window, checked dialogs nor menus, tooltips or popups.
+Only class, title, width and height are recorded, no contents.
+A non-empty list is an error.
 
-Bei Einstellungsseiten wird außerdem `oberer_leerraum` in Pixeln gemessen:
-vom oberen sichtbaren Seitenrand bis zum ersten sichtbaren Abschnitt oder seiner Überschrift.
-Bei 1200 × 800 (oder größer) und maximiert sind mehr als 24 px ein Fehler.
-`fenstergroesse` akzeptiert zusätzlich `"maximiert": true`; nach den
-angegebenen Größen folgt eine maximierte Aufnahme. Danach werden Größe und
-Fensterzustand wiederhergestellt. Der Plan `0400-handpruefung.json`
-prüft dies für alle Einstellungsseiten (Schritte 169–175).
+For settings pages `oberer_leerraum` is also measured in pixels:
+from the top visible edge of the page to the first visible section or its heading.
+At 1200 × 800 (or larger) and maximized, more than 24 px is an error.
+`fenstergroesse` also accepts `"maximiert": true`; a maximized picture follows
+the given sizes. Size and
+window state are then restored. The plan `0400-handpruefung.json`
+checks this for all settings pages (steps 169–175).
 
-In einem per Teilergriff eingeklappten Bereich (0 bis zur bausteineigenen
-Mindestgröße von 40 px) prüft die Geometriemessung keine Inhalte. Die
-Kopfzeilen und Trefferzahlen verwenden bewusst kürzende Baukasten-Labels;
-vollständige Beschriftungen bleiben über zugängliche Beschreibungen und
-die bestehenden Detailaktionen verfügbar. Die Trefferanzeige behält ihre
-bisherige Regel ohne Tooltip-Dump. Sichtbare, ausgeklappte Inhalte werden weiterhin geprüft.
+In an area collapsed with the splitter handle (0 up to the component's own
+minimum size of 40 px) the geometry measurement checks no contents. The
+headers and result counts deliberately use shortening kit labels;
+complete labels stay available through accessible descriptions and
+the existing detail actions. The result count keeps its
+existing rule without a tooltip dump. Visible, expanded contents are still checked.
 
-Der Hängerwächter pausiert nur während eigener synchroner Bild-, Geometrie-
-und Berichtsarbeit des Testlaufs. App-Aufbau und App-Ereignisse bleiben
-überwacht; bestehende App-Hänger werden vor der Pause abgeschlossen. Eine
-verschachtelte Pause wird auch bei Ausnahmen beendet. `protokoll_pruefen`
-zählt App-Hänger; ausdrücklich mit `quelle: testlauf` markierte Hänger
-zählen nicht dazu. Die Grenzwerte 300/250 ms bleiben bestehen.
+The stall watchdog pauses only during the test run's own synchronous picture, geometry
+and report work. Building the app and app events stay
+monitored; existing app stalls are completed before the pause. A
+nested pause is also ended on exceptions. `protokoll_pruefen`
+counts app stalls; stalls explicitly marked with `quelle: testlauf`
+do not count. The limits of 300/250 ms remain.
 
 ### Ereignisfilter und ruhiger Aufbau (Auftrag 32)
 
