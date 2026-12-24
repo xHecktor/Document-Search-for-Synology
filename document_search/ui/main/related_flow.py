@@ -27,6 +27,7 @@ from .search_content_spellings import ContentSpellings
 from .tasks import TaskBus
 from .state import SearchProgress
 from ...formatting import number
+from ...search.document_languages import DocumentLanguages
 from ...search.nas_query import NasQuery
 from ...search.expansion import variant_counts, variant_language_labels
 
@@ -444,6 +445,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         for variant in variants:
             if variant.index not in self.search_progress.fetched_variants:counts[variant.index]=None
             else:counts.setdefault(variant.index,0)
+        panel.document_languages=DocumentLanguages.of(getattr(self.runtime,'dictionary',None))
         panel.present(variants,counts,self.search_progress.excluded_variants,remembered=remembered,running=self.single_inflight,selected={v.index for v in variants} - self.search_progress.excluded_variants,
                       language_labels=labels, categories={(v.source_word, v.related_word): v.category for v in variants})
         count=sum(v.index not in self.search_progress.excluded_variants for v in variants[1:])
@@ -530,7 +532,8 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
                 # Teil S8: Häufigkeiten der Begriffe im Hintergrund lesen (Menü ordnet aus dem Speicher).
                 dictionary.warm_frequencies((variant.related_word, (variant.meaning.language if variant.meaning else '')
                                              or data.get(variant.source_word.casefold(), None) and
-                                             data[variant.source_word.casefold()].language or 'de')
+                                             data[variant.source_word.casefold()].language
+                                             or dictionary.languages.unmarked)
                                             for variant in variants[1:] if variant.related_word)
             return rows, variants, variant_language_labels(dictionary, variants, vocabulary=data)
 
@@ -578,6 +581,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         if labels is None:
             labels = variant_language_labels(getattr(self.runtime, 'dictionary', None), variants, remembered)
         self._preview_labels = labels
+        self.controls.panel.document_languages = DocumentLanguages.of(getattr(self.runtime, 'dictionary', None))
         self.controls.panel.present(variants, {}, excluded, remembered=remembered, preview=True,
                                     language_labels=labels,
                                     categories={(v.source_word, v.related_word): v.category for v in variants})
@@ -597,7 +601,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             self.preview_words=None;self.preview_related()
         self.controls.few_notice.hide()
         self.show_spelling()
-        if checked and self.runtime.dictionary is not None and not self.runtime.dictionary.installed() and not self.runtime.related.offered:
+        if checked and self.runtime.dictionary is not None and DocumentLanguages.of(self.runtime.dictionary).german and not self.runtime.dictionary.installed() and not self.runtime.related.offered:
             self.runtime.related.offered=True;self.runtime.related.save();self.controls.panel.prompt.show()
 
     def download_dictionary(self):

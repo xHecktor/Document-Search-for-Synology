@@ -251,17 +251,20 @@ class SettingsFlow:
                     owner = self.controls.dialog_parent
                     owner.refresh_facets()
                     owner.update_load_controls()
+                self.runtime.dictionary.document_languages = dialog.config.document_languages
                 self.runtime.dictionary.disabled_thesauri = dialog.config.disabled_thesauri
                 self.runtime.dictionary.disabled_translations = dialog.config.disabled_translations
                 if previous_config.office_executable != dialog.config.office_executable:
                     flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
                     if flow is not None:
                         flow.related.load_sources(include_open=False)
-                elif previous_config.disabled_thesauri != dialog.config.disabled_thesauri:
+                elif any(getattr(previous_config, field) != getattr(dialog.config, field)
+                         for field in ('document_languages', 'disabled_thesauri')):
                     # Teil Q12: gewählte Sprachen neu vorbereiten (und vorwärmen), abgewählte freigeben.
                     self.runtime.dictionary.invalidate_vocabulary()
                     flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
                     if flow is not None:
+                        flow.related.cancel_content_spellings('sprachen_geaendert')
                         flow.related.load_sources(include_open=False)
                 elif previous_config.disabled_translations != dialog.config.disabled_translations:
                     self.runtime.dictionary.invalidate_vocabulary()
@@ -273,7 +276,7 @@ class SettingsFlow:
                     if any((getattr(previous_config, name) != getattr(self.runtime.config, name) for name in fields)):
                         QTimer.singleShot(0, self.controls.dialog_parent, lambda k=key: self.services.tool_updates.check(k, updates=False))
                 if any(getattr(previous_config, field) != getattr(dialog.config, field)
-                       for field in ('office_executable', 'disabled_thesauri', 'disabled_translations')):
+                       for field in ('office_executable', 'document_languages', 'disabled_thesauri', 'disabled_translations')):
                     flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
                     if flow is not None:
                         flow.related.store_changed()

@@ -120,7 +120,7 @@ def _median(values):
 
 def cases_step(runner, step):
     """``rechtschreibung_faelle``: feste Fälle über den echten Weg (Tippen ins Suchfeld)."""
-    from .search import spelling_correction
+    from .search import document_languages
     from .search.spelling_correction import eligible
 
     related = _related(runner)
@@ -128,9 +128,9 @@ def cases_step(runner, step):
     window = runner.window
     name = step['satz']
     main = step.get('hauptsprache')
-    previous = spelling_correction.MAIN_OVERRIDE
+    previous = document_languages.MAIN_OVERRIDE
     if main:
-        spelling_correction.MAIN_OVERRIDE = main
+        document_languages.MAIN_OVERRIDE = main
     related.__dict__.pop('_spelling_snapshot', None)
     related.word_results().clear()
     rows = []
@@ -156,7 +156,7 @@ def cases_step(runner, step):
                                  teuerste_stufe=slowest))
             window.search_input.clear()
     finally:
-        spelling_correction.MAIN_OVERRIDE = previous
+        document_languages.MAIN_OVERRIDE = previous
         related.__dict__.pop('_spelling_snapshot', None)
         related.word_results().clear()
     stalls = [record.get('elapsed_ms') for record in events.records if record.get('event') == 'ui_stall'
@@ -166,7 +166,7 @@ def cases_step(runner, step):
     wrong = [f"{row['getippt']}→{row['vorschlaege'][0]}" for row in rows
              if row['von_selbst'] and row['vorschlaege'] and row['vorschlaege'][0] != row['gemeint']]
     marked = [row['getippt'] for row in rows if name == 'richtig' and row['grund'] == 'vorschlag']
-    values = dict(satz=name, hauptsprache=main or spelling_correction.main_language(), faelle=len(rows),
+    values = dict(satz=name, hauptsprache=main or document_languages.DocumentLanguages.of(related.runtime.dictionary).main, faelle=len(rows),
                   unter_ersten_drei=hits, von_selbst=sum(row['von_selbst'] for row in rows),
                   falsch_ersetzt=wrong, markiert=marked, zeit_median_ms=_median(times),
                   zeit_max_ms=max(times) if times else None, ui_stall_ms=stalls, woerter=rows)
