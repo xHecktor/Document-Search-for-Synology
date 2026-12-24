@@ -379,7 +379,7 @@ class BatchActions(QObject):
         self.message.setText(BatchActionsTexts.tr("Job complete: %1 successful · %2 failed · %3 already local · %4 skipped · %Ln duplicate(s).", "", plan.duplicates)
                              .replace("%4", number(plan.skipped)).replace("%3", number(plan.local))
                              .replace("%2", number(self.errors)).replace("%1", number(self.succeeded))
-                             + ("\nLetzter Fehler: " + self.last_error if self.last_error else ""))
+                             + ("\n" + BatchActionsTexts.tr("Last error: %1").replace("%1", self.last_error) if self.last_error else ""))
         self.plan = None
         self.service = None
         self.row_index = {}

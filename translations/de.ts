@@ -2565,6 +2565,10 @@ Bekannte Dateigröße: %3
             <numerusform>%Ln Dateigrößen unbekannt.</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Last error: %1</source>
+        <translation>Letzter Fehler: %1</translation>
+    </message>
 </context>
 <context>
     <name>ChipBarTexts</name>
