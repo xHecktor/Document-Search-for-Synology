@@ -361,7 +361,7 @@ def run(app, report, *, credential_target=None, credential_mode=None):
                     20,
                 )
             except ConfigurationError as error:
-                assert "Code -1" in str(error), str(error)
+                assert "code -1" in str(error).casefold(), str(error)
             else:
                 raise AssertionError("Missing external OCR must fail safely")
             results.update(ocr_optional=True, ocr_worker=True)
