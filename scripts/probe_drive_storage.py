@@ -58,32 +58,32 @@ def bewerte(samples):
 
 def main():
     if os.name != 'nt':
-        print('Die reale Attributmessung muss lokal unter Windows ausgeführt werden.')
+        print('The real attribute measurement must run locally on Windows.')
         return 2
     from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
     app = QApplication.instance() or QApplication([])
     app.setStyle('Fusion')
-    path, _ = QFileDialog.getOpenFileName(None, 'Testdatei im konfigurierten Synology-Drive-Ordner wählen')
+    path, _ = QFileDialog.getOpenFileName(None, 'Choose a test file in the configured Synology Drive folder')
     if not path:
         return 1
-    if QMessageBox.question(None, 'Synology Drive bestätigen',
-        'Liegt diese Testdatei sicher im Synology-Drive-Synchronisierungsordner? '
-        'Die Messung liest nur Dateimetadaten. Es werden weder Inhalte geöffnet '
-        'noch Dateien heruntergeladen oder Einstellungen verändert.',
+    if QMessageBox.question(None, 'Confirm Synology Drive',
+        'Is this test file definitely in the Synology Drive sync folder? '
+        'The measurement reads only file metadata. It opens no contents, '
+        'downloads no files and changes no settings.',
         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
         return 1
     phases = (
-        ('nur_online', 'Setze die Testdatei über Synology Drive auf „Nur online“. '
-                       'Warte, bis der Zustand im Explorer angezeigt wird. Danach auf OK klicken.'),
-        ('lokal_verfuegbar', 'Stelle dieselbe Datei manuell vollständig lokal bereit, ohne sie dauerhaft anzuheften. '
-                            'Warte auf die Synchronisierung. Danach auf OK klicken.'),
-        ('angeheftet', 'Wähle für dieselbe Datei manuell „Dauerhaft auf diesem Gerät behalten“ '
-                      'beziehungsweise die entsprechende Synology-Funktion. Warte auf den Abschluss. Danach auf OK klicken.'),
+        ('nur_online', 'Set the test file to online-only in Synology Drive. '
+                       'Wait until Explorer shows the state. Then click OK.'),
+        ('lokal_verfuegbar', 'Make the same file fully available locally by hand, without pinning it permanently. '
+                            'Wait for the synchronization. Then click OK.'),
+        ('angeheftet', 'For the same file, choose “Always keep on this device” by hand '
+                      'or the matching Synology function. Wait until it is finished. Then click OK.'),
     )
     samples = []
     for phase, text in phases:
-        answer = QMessageBox.question(None, 'Speicherzustand messen', text,
+        answer = QMessageBox.question(None, 'Measure storage state', text,
             QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
         if answer != QMessageBox.StandardButton.Ok:
             return 1
@@ -95,14 +95,14 @@ def main():
                   zustandswechsel_erfolgen_manuell=True,
                   messungen=samples, auswertung=bewerte(samples),
                   hinweis='Technischer lokaler Versuch. Keine automatische Freigabe der neuen Statussymbole.')
-    target, _ = QFileDialog.getSaveFileName(None, 'Bereinigten Metadatenbericht speichern',
+    target, _ = QFileDialog.getSaveFileName(None, 'Save the sanitized metadata report',
         str(Path.home() / 'Downloads' / 'SDS-Speicherattribute.json'), 'JSON (*.json)')
     if not target:
         return 1
     Path(target).write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    QMessageBox.information(None, 'Messung abgeschlossen',
-        'Der Bericht enthält ausschließlich Dateiattribut-Flags und deren Auswertung. '
-        'Dateiname, Pfad, IDs und Inhalte wurden nicht gespeichert.')
+    QMessageBox.information(None, 'Measurement completed',
+        'The report contains only file attribute flags and their evaluation. '
+        'Filename, path, IDs and contents were not saved.')
     return 0
 
 
