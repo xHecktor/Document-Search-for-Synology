@@ -21,7 +21,7 @@ def extract(source: Path) -> dict[str, str]:
     a = lambda name, number, key, index=None: read_step(source, name, number, key, index)
     or_query = a("a01-suche-dialoge", 15, "wert")
     if or_query.count(" OR ") != 1:
-        raise ValueError("Abweichender historischer OR-Test in A01.")
+        raise ValueError("Different historical OR test in A01.")
     words = {
         "SEARCH_GENERAL": a("a01-suche-dialoge", 7, "wert"),
         "SEARCH_SECOND": or_query.split(" OR ", 1)[1],
@@ -44,30 +44,30 @@ def extract(source: Path) -> dict[str, str]:
         "SEARCH_MANY_IMAGES": a("c-ansicht-cache", 2, "wert"),
     }
     if not all(isinstance(value, str) and value for value in words.values()):
-        raise ValueError("Mindestens ein historischer Fixture-Wert ist leer.")
+        raise ValueError("At least one historical fixture value is empty.")
     return words
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, required=True, help="Alter privater Planordner")
-    parser.add_argument("--output", type=Path, required=True, help="Neues privates JSON außerhalb Git")
+    parser.add_argument("--source", type=Path, required=True, help="old private plan folder")
+    parser.add_argument("--output", type=Path, required=True, help="new private JSON outside Git")
     args = parser.parse_args()
     target = args.output.expanduser().resolve()
     if target.exists():
-        parser.error("Ziel existiert bereits; private Einstellungen werden nicht überschrieben.")
+        parser.error("Target already exists; private settings are not overwritten.")
     if any((ancestor / ".git").exists() for ancestor in (target.parent, *target.parent.parents)):
-        parser.error("Private Testwerte dürfen nicht im Git-Checkout liegen.")
+        parser.error("Private test values must not be in the Git checkout.")
     try:
         values = extract(args.source)
     except (OSError, KeyError, IndexError, ValueError) as error:
-        parser.error(f"Historisches Testpaket konnte nicht gelesen werden: {type(error).__name__}")
+        parser.error(f"The historical test package could not be read: {type(error).__name__}")
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("x", encoding="utf-8") as handle:
         json.dump(values, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
-    print("Private Testwerte übernommen, ohne Inhalte auszugeben.")
-    print("PHOTO_FOLDER_HINT muss noch auf einen eindeutigen Ordnerteil gesetzt werden.")
+    print("Private test values taken over without printing contents.")
+    print("PHOTO_FOLDER_HINT must still be set to an unambiguous part of the folder.")
     return 0
 
 
