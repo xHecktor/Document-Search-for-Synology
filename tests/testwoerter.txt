@@ -2705,6 +2705,7 @@ halt
 halten
 handbuch
 handel
+handling
 handpruefung
 handprüfung
 handprüfungswege
