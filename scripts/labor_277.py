@@ -47,16 +47,16 @@ def main():
     parser.add_argument('labor',choices=('u','d','t'))
     parser.add_argument('--suchtext',default='')
     parser.add_argument('--einstellungen',type=Path)
-    parser.add_argument('--referenzen',type=Path,help='Private JSON-Liste mit name und optional ordner_enthaelt, bleibt lokal')
+    parser.add_argument('--referenzen',type=Path,help='private JSON list with name and optionally ordner_enthaelt, stays local')
     parser.add_argument('--ausgabe',type=Path,required=True)
     parser.add_argument('--max-anfragen',type=int,default=10)
     parser.add_argument('--max-sekunden',type=int,default=30)
     args=parser.parse_args()
-    if not 1<=args.max_anfragen<=25 or not 1<=args.max_sekunden<=120:parser.error('Grenzen: 1 bis 25 Anfragen, 1 bis 120 Sekunden.')
+    if not 1<=args.max_anfragen<=25 or not 1<=args.max_sekunden<=120:parser.error('Limits: 1 to 25 requests, 1 to 120 seconds.')
     try:args.ausgabe.resolve().relative_to(ROOT)
     except ValueError:pass
-    else:parser.error('Ausgabe außerhalb des Git-Arbeitsbaums wählen.')
-    if args.labor in ('u','d') and not args.suchtext.strip():parser.error('Ein gezielter Suchtext ist erforderlich.')
+    else:parser.error('Choose an output outside the Git working tree.')
+    if args.labor in ('u','d') and not args.suchtext.strip():parser.error('A specific search text is required.')
     from document_search import diagnostics
     from document_search.config.settings import SettingsStore
     from document_search.ocr.tools import TesseractProvider
@@ -93,7 +93,7 @@ def main():
     finally:timer.cancel();diagnostics.shutdown()
     args.ausgabe.parent.mkdir(parents=True,exist_ok=True)
     args.ausgabe.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    print('Labor abgeschlossen.' if code==0 else 'Labor nicht abgeschlossen; lokalen Aggregatbericht prüfen.')
+    print('Laboratory completed.' if code==0 else 'Laboratory not completed; check the local aggregate report.')
     return code
 
 
