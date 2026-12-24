@@ -390,7 +390,9 @@ class SearchPresentation:
             tip = SearchPresentationTexts.tr("Loading in progress. See Details for counts by source.")
         else:
             maximum = max(1, presentation.native_file if percentage else files)
-            text = SearchPresentationTexts.tr("%v / %m files (%p%)") if active else SearchPresentationTexts.tr("%v files loaded")
+            #: %v is the progress so far; the progress bar fills it in, like %p.
+            text = (SearchPresentationTexts.tr("%v / %n file(s) (%p%)", "", maximum) if active
+                    else SearchPresentationTexts.tr("%n file(s) loaded", "", original_files))
             tip = SearchPresentationTexts.tr("Universal Search: cached files from the original search, excluding folders and Drive.")
         if progress.format() != text:
             progress.setFormat(text)

@@ -179,6 +179,20 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>%v / %n file(s) checked</source>
+        <translation>
+            <numerusform>%v / %n file checked</numerusform>
+            <numerusform>%v / %n files checked</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%v / %n file(s) processed</source>
+        <translation>
+            <numerusform>%v / %n file processed</numerusform>
+            <numerusform>%v / %n files processed</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>%Ln file(s) saved</source>
         <translation>
             <numerusform>%Ln file saved</numerusform>
@@ -824,6 +838,20 @@
         <translation>
             <numerusform>%Ln of %1 is sorted.</numerusform>
             <numerusform>%Ln of %1 are sorted.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%v / %n file(s) (%p%)</source>
+        <translation>
+            <numerusform>%v / %n file (%p%)</numerusform>
+            <numerusform>%v / %n files (%p%)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) loaded</source>
+        <translation>
+            <numerusform>%n file loaded</numerusform>
+            <numerusform>%n files loaded</numerusform>
         </translation>
     </message>
     <message numerus="yes">

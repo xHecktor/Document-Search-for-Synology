@@ -220,7 +220,8 @@ class BatchActions(QObject):
         self.panel.show()
         self.progress.show()
         self.progress.setRange(0, len(rows))
-        self.progress.setFormat(BatchActionsTexts.tr("%v / %m files checked"))
+        #: %v is the progress so far; the progress bar fills it in.
+        self.progress.setFormat(BatchActionsTexts.tr("%v / %n file(s) checked", "", len(rows)))
         self.progress.setValue(0)
         self.cancel_button.show()
         self.message.setText(BatchActionsTexts.tr("Checking files and sizes; staging has not started yet …"))
@@ -262,7 +263,8 @@ class BatchActions(QObject):
                 self.window.queue_preview()
                 return
             self.progress.setRange(0, len(value.items))
-            self.progress.setFormat(BatchActionsTexts.tr("%v / %m files processed"))
+            #: %v is the progress so far; the progress bar fills it in.
+            self.progress.setFormat(BatchActionsTexts.tr("%v / %n file(s) processed", "", len(value.items)))
             self.progress.setValue(0)
             network = {'drive-download': 'online', 'online-open': 'online', 'smb-open': 'smb'}
             in_scope = tuple(item for item in value.items if item.request in tuple(network)

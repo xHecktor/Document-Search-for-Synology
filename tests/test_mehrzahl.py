@@ -69,14 +69,14 @@ class EnglishCatalogTests(unittest.TestCase):
     def test_english_interface_shows_singular_and_plural(self):
         i18n.install_translations(self.app, "en")
         for count, expected in ((0, "0 results"), (1, "1 result"), (2, "2 results")):
-            self.assertEqual(QCoreApplication.translate("SearchPresentationTexts", "%n result(s)", "", count), expected)
+            self.assertEqual(QCoreApplication.translate("SearchPresentationTexts", "%Ln result(s)", "", count), expected)
 
     def test_source_text_appears_without_the_english_catalog(self):
         with TemporaryDirectory() as folder, patch.object(i18n, "TRANSLATIONS", Path(folder)), \
                 patch.object(i18n_language, "TRANSLATIONS", Path(folder)):
             i18n.install_translations(self.app, "en")
             self.assertFalse(i18n_language.install_compiled_catalog(self.app, "en"))
-            self.assertEqual(QCoreApplication.translate("SearchPresentationTexts", "%n result(s)", "", 1), "1 result(s)")
+            self.assertEqual(QCoreApplication.translate("SearchPresentationTexts", "%Ln result(s)", "", 1), "1 result(s)")
 
     def test_start_screen_loads_the_compiled_english_catalog(self):
         with TemporaryDirectory() as folder:
@@ -85,7 +85,7 @@ class EnglishCatalogTests(unittest.TestCase):
             with patch.object(i18n_language, "TRANSLATIONS", Path(folder)):
                 self.assertTrue(i18n_language.install_compiled_catalog(self.app, "en"))
             self.addCleanup(self.app.removeTranslator, self.app._sds_start_translator)
-            self.assertEqual(QCoreApplication.translate("SearchPresentationTexts", "%n result(s)", "", 1), "1 result")
+            self.assertEqual(QCoreApplication.translate("SearchPresentationTexts", "%Ln result(s)", "", 1), "1 result")
 
 
 if __name__ == "__main__":

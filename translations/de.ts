@@ -2473,17 +2473,25 @@
         <source>the selected results</source>
         <translation>die markierten Treffer</translation>
     </message>
-    <message>
-        <source>%v / %m files checked</source>
-        <translation>%v / %m Dateien geprüft</translation>
+    <message numerus="yes">
+        <source>%v / %n file(s) checked</source>
+        <extracomment>%v is the progress so far; the progress bar fills it in.</extracomment>
+        <translation>
+            <numerusform>%v / %n Datei geprüft</numerusform>
+            <numerusform>%v / %n Dateien geprüft</numerusform>
+        </translation>
     </message>
     <message>
         <source>Checking files and sizes; staging has not started yet …</source>
         <translation>Dateien und Größen werden geprüft; noch keine Bereitstellung …</translation>
     </message>
-    <message>
-        <source>%v / %m files processed</source>
-        <translation>%v / %m Dateien bearbeitet</translation>
+    <message numerus="yes">
+        <source>%v / %n file(s) processed</source>
+        <extracomment>%v is the progress so far; the progress bar fills it in.</extracomment>
+        <translation>
+            <numerusform>%v / %n Datei bearbeitet</numerusform>
+            <numerusform>%v / %n Dateien bearbeitet</numerusform>
+        </translation>
     </message>
     <message>
         <source>Selected files opened in File Station.</source>
@@ -14019,13 +14027,20 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <source>Loading in progress. See Details for counts by source.</source>
         <translation>Abruf läuft. Quellenspezifische Zahlen stehen unter Details.</translation>
     </message>
-    <message>
-        <source>%v / %m files (%p%)</source>
-        <translation>%v / %m Dateien (%p%)</translation>
+    <message numerus="yes">
+        <source>%v / %n file(s) (%p%)</source>
+        <extracomment>%v is the progress so far; the progress bar fills it in, like %p.</extracomment>
+        <translation>
+            <numerusform>%v / %n Datei (%p%)</numerusform>
+            <numerusform>%v / %n Dateien (%p%)</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>%v files loaded</source>
-        <translation>%v Dateien geladen</translation>
+    <message numerus="yes">
+        <source>%n file(s) loaded</source>
+        <translation>
+            <numerusform>%n Datei geladen</numerusform>
+            <numerusform>%n Dateien geladen</numerusform>
+        </translation>
     </message>
     <message>
         <source>Universal Search: cached files from the original search, excluding folders and Drive.</source>
