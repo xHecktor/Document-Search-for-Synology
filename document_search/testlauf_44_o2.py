@@ -26,26 +26,26 @@ def _ranges(value, text, *, pairs=False):
 
 def validate_line(step, require):
     action, text = step['aktion'], step.get('suchtext')
-    require(isinstance(text, str) and 0 < len(text) <= MAX_TEXT, f'{action} benötigt einen Suchtext.')
+    require(isinstance(text, str) and 0 < len(text) <= MAX_TEXT, f'{action} needs a search text.')
     if action == 'operatoren_umbruch':
-        require(type(step.get('gekuerzt')) is bool, 'operatoren_umbruch benötigt gekuerzt (true oder false).')
+        require(type(step.get('gekuerzt')) is bool, 'operatoren_umbruch needs gekuerzt (true or false).')
         return
     if action == 'operatoren_paar':
         cursor = step.get('cursor')
-        require(type(cursor) is int and 0 <= cursor <= len(text), 'operatoren_paar benötigt einen Cursor im Suchtext.')
+        require(type(cursor) is int and 0 <= cursor <= len(text), 'operatoren_paar needs a cursor in the search text.')
         require(_ranges(step.get('paar'), text, pairs=True),
-                'operatoren_paar benötigt paar als zwei Zeichenbereiche oder eine leere Liste.')
+                'operatoren_paar needs paar as two character ranges or an empty list.')
         require('alte_operatoren' not in step or _ranges(step['alte_operatoren'], text),
-                'operatoren_paar: alte_operatoren sind Zeichenbereiche im Suchtext.')
+                'operatoren_paar: alte_operatoren are character ranges in the search text.')
         return
     if action == 'operatoren_platzhalter':
         require(_ranges(step.get('platzhalter'), text) and bool(step['platzhalter']),
-                'operatoren_platzhalter benötigt die Zeichenbereiche der Platzhalter.')
+                'operatoren_platzhalter needs the character ranges of the placeholders.')
     require(isinstance(step.get('formel'), str) and len(step['formel']) <= MAX_TEXT * 2,
-            f'{action} benötigt die erwartete Formel (leer, wenn nichts gesucht wird).')
+            f'{action} needs the expected formula (empty if nothing is searched).')
     words = step.get('woerter', [])
     require(isinstance(words, list) and all(isinstance(word, str) and word for word in words),
-            f'{action}: woerter ist eine Liste anklickbarer Wörter.')
+            f'{action}: woerter is a list of clickable words.')
 
 
 def validate(step, require):
@@ -55,33 +55,33 @@ def validate(step, require):
     if step['aktion'] == 'operatoren_fehler':
         text, message, span = step.get('suchtext'), step.get('meldung'), step.get('bereich')
         require(isinstance(text, str) and 0 < len(text) <= MAX_TEXT,
-                'operatoren_fehler benötigt einen Suchtext.')
+                'operatoren_fehler needs a search text.')
         if 'hinweis' in step:
             # Green hint ("Closing parenthesis added") instead of an error, not submitted.
             require(isinstance(step['hinweis'], str) and 0 < len(step['hinweis']) <= 120
                     and 'meldung' not in step and 'bereich' not in step,
-                    'operatoren_fehler: hinweis ohne meldung und bereich.')
+                    'operatoren_fehler: hinweis without meldung and bereich.')
             return
         require(isinstance(message, str) and 0 < len(message) <= 500,
-                'operatoren_fehler benötigt den erwarteten Meldungstext.')
+                'operatoren_fehler needs the expected message text.')
         require(isinstance(span, list) and len(span) == 2 and all(type(value) is int for value in span)
                 and 0 <= span[0] < span[1] <= len(text),
-                'operatoren_fehler benötigt einen Zeichenbereich im Suchtext.')
+                'operatoren_fehler needs a character range in the search text.')
         return
     if step['aktion'] == 'operatoren_argument':
         text, cursor = step.get('suchtext'), step.get('cursor')
         require(isinstance(text, str) and len(text) <= MAX_TEXT and type(cursor) is int and 0 <= cursor <= len(text),
-                'operatoren_argument benötigt Suchtext und einen Cursor im Suchtext.')
+                'operatoren_argument needs a search text and a cursor in the search text.')
         require(all(isinstance(step.get(key), str) and len(step[key]) <= 120 for key in ('funktion', 'fett')),
-                'operatoren_argument benötigt die erwartete Funktion und das fett gezeigte Argument.')
+                'operatoren_argument needs the expected function and the argument shown in bold.')
         return
     examples = step.get('muster')
     require(isinstance(examples, list) and bool(examples)
             and all(isinstance(value, str) and 0 < len(value) <= 120 for value in examples),
-            'operatoren_hilfe benötigt die erwarteten Muster.')
+            'operatoren_hilfe needs the expected patterns.')
     # Ranges of the inserted placeholders in the empty field after "+" of the first row.
     require('platzhalter' not in step or _ranges(step['platzhalter'], 'x' * MAX_TEXT),
-            'operatoren_hilfe: platzhalter sind Zeichenbereiche im Feld nach dem Einfügen.')
+            'operatoren_hilfe: platzhalter are character ranges in the field after the insertion.')
 
 
 def shown_patterns(patterns):
@@ -132,7 +132,7 @@ def action(runner, step):
         expected = shown_patterns(step['muster'])
         if (not help_popup.isVisible() or not all(pattern in buttons for pattern in expected)
                 or note != operator_note() or languages != operator_languages_note()):
-            raise AssertionError('Die Suchhilfe zeigt die Funktionsmuster oder den Hinweis zur alten Schreibweise nicht.')
+            raise AssertionError('The search help does not show the function patterns or the hint about the old notation.')
     finally:
         if opened:
             help_popup.hide()
@@ -157,8 +157,7 @@ def inserted_step(runner, step):
         help_popup.hide()
     runner.extra.update(eingefuegt=pattern, feld=text, platzhalter=spans)
     if spans != shown_spans(step['platzhalter']):
-        raise AssertionError(f'Nach „+“ bei {pattern} stehen die Platzhalter bei {spans}, '
-                             f'erwartet {step["platzhalter"]}.')
+        raise AssertionError(f'After “+” at {pattern} the placeholders are at {spans}, expected {step["platzhalter"]}.')
 
 
 def error_step(runner, step):
@@ -191,13 +190,13 @@ def error_step(runner, step):
         values = dict(vor_dem_abschicken=typed, geometrie_vorher=before)
         problems = []
         if typed['fehler'] or typed['markierungen'] or typed['zeile_unter_suchleiste']:
-            problems.append(f'Meldung oder Markierung vor dem Abschicken: {typed}')
+            problems.append(f'Message or marking before the search is sent: {typed}')
         if 'hinweis' in step:
             values.update(hinweis=typed['hinweise'], formel=line.full_text())
             if not items or items[-1] != {'text': step['hinweis'], 'kind': 'notice'}:
-                problems.append(f'Hinweis {step["hinweis"]!r} nicht als letzter grüner Eintrag: {items}')
+                problems.append(f'Hint {step["hinweis"]!r} is not the last green entry: {items}')
             if moved(before, typed['geometrie']):
-                problems.append('Suchleiste oder Filterzeile verschiebt sich')
+                problems.append('The search bar or the filter row moves')
             _finish(runner, values, problems, 'operatoren_fehler')
             return
         if field.popup_state()['liste']:
@@ -218,11 +217,11 @@ def error_step(runner, step):
                       zeile_unter_suchleiste=notice.text() if notice.isVisible() else '',
                       geometrie_nachher=geometry(window))
         if step['meldung'] not in values['meldung'] or step['bereich'] not in marks or not bar.syntax_blocked:
-            problems.append('Meldung, Fehlerbereich oder Ergebniszustand nicht wie erwartet')
+            problems.append('Message, error range or result state not as expected')
         if values['zeilen'] or values['woerter'] or values['zeile_unter_suchleiste']:
-            problems.append('Treffer, Wörter als Links oder Zeile unter der Suchleiste nach dem Fehler')
+            problems.append('Results, words as links or the line below the search bar after the error')
         if moved(before, typed['geometrie'], values['geometrie_nachher']):
-            problems.append('Suchleiste oder Filterzeile verschiebt sich')
+            problems.append('The search bar or the filter row moves')
         _finish(runner, values, problems, 'operatoren_fehler')
 
 
@@ -252,7 +251,7 @@ def argument_step(runner, step):
         active = bring_to_front(window)
         runner.extra['aktiv'] = active
         if not active:
-            raise AssertionError('App-Fenster nicht im Vordergrund.')
+            raise AssertionError('The app window is not in the foreground.')
         before = geometry(window)
         type_into(window, step['suchtext'], step['cursor'])
         front(window)
@@ -265,9 +264,9 @@ def argument_step(runner, step):
                             liste=state['liste'], lage=state['lage'], geometrie_vorher=before,
                             geometrie_mit_hinweis=geometry(window))
         if (function, bold) != (step['funktion'], step['fett']):
-            raise AssertionError('Die Suchleiste zeigt die Funktion oder das aktuelle Argument nicht wie erwartet.')
+            raise AssertionError('The search bar does not show the function or the current argument as expected.')
         if moved(before, runner.extra['geometrie_mit_hinweis']):
-            raise AssertionError('Suchleiste oder Filterzeile verschiebt sich mit dem Hinweis.')
+            raise AssertionError('The search bar or the filter row moves with the hint.')
 
 
 def show_text(window, text, cursor=None):
@@ -334,27 +333,27 @@ def line_step(runner, step):
         problems = []
         if action in ('operatoren_formel', 'operatoren_platzhalter'):
             if values['formel'] != step['formel'] and not (step['formel'] == '' and not values['sichtbar']):
-                problems.append('Formel')
+                problems.append('formula')
             if 'woerter' in step and values['woerter'] != step['woerter']:
-                problems.append('anklickbare Wörter')
+                problems.append('clickable words')
         if action == 'operatoren_umbruch':
             if values['gekuerzt'] != step['gekuerzt'] or values['zeilen'] > 2:
-                problems.append('Umbruch auf höchstens zwei Zeilen')
+                problems.append('wrapping to at most two lines')
             if values['gekuerzt'] and values['tooltip'] != values['formel']:
-                problems.append('Tooltip mit der ganzen Formel')
+                problems.append('tooltip with the full formula')
         if action == 'operatoren_paar':
             if values['paar'] != step['paar']:
-                problems.append('Zeichenpaar')
+                problems.append('character pair')
             if 'alte_operatoren' in step and values['alte_operatoren'] != step['alte_operatoren']:
-                problems.append('alte Operatoren')
+                problems.append('old operators')
         if action == 'operatoren_platzhalter':
             if values['platzhalter'] != step['platzhalter']:
-                problems.append('Platzhaltermarkierung')
+                problems.append('placeholder marking')
             placeholders = {step['suchtext'][a:b] for a, b in step['platzhalter']}
             if placeholders & set(values['gesucht']) or any(p in values['sichtbar'] for p in placeholders):
-                problems.append('Platzhalter werden mitgesucht')
+                problems.append('placeholders are included in the search')
         if problems:
-            raise AssertionError(f'{action}: {", ".join(problems)} weicht vom Prüfplan ab (Formel {values["formel"]!r}).')
+            raise AssertionError(f'{action}: {", ".join(problems)} differs from the test plan (formula {values["formel"]!r}).')
     finally:
         field.setText(old_text)
         field.setCursorPosition(old_cursor)
