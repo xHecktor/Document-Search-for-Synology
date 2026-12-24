@@ -517,7 +517,7 @@ class ValidationTests(unittest.TestCase):
             from document_search.drive.explorer import select_in_folder
             select_in_folder(['synthetic.txt'])
             url.assert_not_called();start.assert_not_called();process.assert_not_called()
-        self.assertEqual([e[0] for e in events],['browser','datei','explorer','explorer','explorer'])
+        self.assertEqual([e[0] for e in events],['browser','file','explorer','explorer','explorer'])
 
 
 class CounterForTest:

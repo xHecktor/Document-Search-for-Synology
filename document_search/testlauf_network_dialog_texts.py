@@ -35,7 +35,8 @@ FAILED_AT = datetime(2026, 3, 5, 8, 30)
 
 
 def german_reference():
-    return json.loads(BASELINE.read_text(encoding="utf-8"))
+    # The snapshot was taken when the kind of a drive mapping still had a German key; its texts are the same.
+    return json.loads(BASELINE.read_text(encoding="utf-8").replace("choice[Lokal]", "choice[local]"))
 
 
 @contextmanager
