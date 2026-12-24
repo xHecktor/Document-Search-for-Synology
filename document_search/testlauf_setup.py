@@ -40,7 +40,7 @@ def setup_data(dialog):
     }
     for name, (done, warning) in checks.items():
         if states[name] != ('warnung' if warning else 'fertig' if done else 'offen'):
-            raise AssertionError(f'Schrittzustand für {name} entspricht nicht dem App-Zustand.')
+            raise AssertionError(f'The step state for {name} does not match the app state.')
     return dict(schritt=current+1,geometrie=rect_data(dialog.geometry()),modal=dialog.isModal(),
                 schritt_zustaende=states,zustandsgrundlage=evidence,
                 schritte=[dict(text=dialog.navigation.item(i).text(),erledigt=dialog.navigation.state(i) == 'fertig',optional=bool(dialog.navigation.item(i).data(STEP_OPTIONAL_ROLE)),anklickbar=bool(dialog.navigation.item(i).flags()&Qt.ItemFlag.ItemIsEnabled)) for i in range(5)],
