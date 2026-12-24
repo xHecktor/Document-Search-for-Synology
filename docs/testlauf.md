@@ -24,7 +24,7 @@ the tile cache and PDF search can be measured too.
 Example from PowerShell in the source directory:
 
 ```powershell
-.\start.cmd --testlauf .\docs\beispiele\abnahme-beispiel.json --bericht "$env:LOCALAPPDATA\SynologyDocumentSearch\Testlaeufe\abnahme"
+.\start.cmd --testlauf .\docs\examples\acceptance-example.json --bericht "$env:LOCALAPPDATA\SynologyDocumentSearch\Testlaeufe\abnahme"
 $LASTEXITCODE
 ```
 
