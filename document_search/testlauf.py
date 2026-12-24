@@ -51,36 +51,36 @@ def validate_plan(value):
     if isinstance(value, list):
         value = {'schritte':value}
     if not isinstance(value,dict) or set(value)-{'version','schritte','bei_fehler','zweck','sprache'}:
-        raise ConfigurationError('Ungültiger Testlauf-Kopf.')
+        raise ConfigurationError('Invalid test-run header.')
     if 'sprache' in value and value['sprache'] not in ('de', 'en', 'pseudo'):
-        raise ConfigurationError('Testlauf-Sprache benötigt de, en oder pseudo.')
+        raise ConfigurationError('The test-run language must be de, en or pseudo.')
     # Plan 0481 states its purpose in the header (text only, not evaluated).
     if 'zweck' in value and (not isinstance(value['zweck'],str) or len(value['zweck'])>4096):
-        raise ConfigurationError('Ungültiger Testlauf-Kopf.')
+        raise ConfigurationError('Invalid test-run header.')
     if value.get('version',1) != 1 or value.get('bei_fehler','abbrechen') not in ('abbrechen','weiter'):
-        raise ConfigurationError('Ungültige Testlauf-Version oder Fehlerbehandlung.')
+        raise ConfigurationError('Invalid test-run version or error handling.')
     steps=value.get('schritte')
     if not isinstance(steps,list) or not 1 <= len(steps) <= 1000:
-        raise ConfigurationError('Der Testlauf benötigt 1 bis 1000 Schritte.')
+        raise ConfigurationError('The test run needs 1 to 1000 steps.')
     def no_secrets(obj):
         if isinstance(obj,dict):
             if any(secret_key(k) for k in obj):
-                raise ConfigurationError('Anmeldedaten sind in Testlauf-Dateien nicht erlaubt.')
+                raise ConfigurationError('Sign-in data is not allowed in test-run files.')
             for child in obj.values(): no_secrets(child)
         elif isinstance(obj,list):
             for child in obj: no_secrets(child)
     no_secrets(value)
     if any(step.get('aktion')=='beenden' for step in steps[:-1] if isinstance(step,dict)):
-        raise ConfigurationError('beenden ist nur als letzte Aktion erlaubt.')
+        raise ConfigurationError('beenden is only allowed as the last action.')
     for step in steps:
         action=step.get('aktion') if isinstance(step,dict) else None
         if action not in STEP_KEYS or set(step)-STEP_KEYS[action]-{'aktion'}:
-            raise ConfigurationError('Unbekannter Schritt oder unzulässige Schrittparameter.')
+            raise ConfigurationError('Unknown step or step parameters that are not allowed.')
         validate_extended(step)
         if action in ('suchwort','modus') and not isinstance(step.get('wert'),str):
-            raise ConfigurationError('Suchwort und Modus benötigen einen Textwert.')
+            raise ConfigurationError('Search word and mode need a text value.')
         if action == 'modus' and step['wert'] not in ('all','name','content'):
-            raise ConfigurationError('Unbekannter Suchmodus.')
+            raise ConfigurationError('Unknown search mode.')
         if action == 'filter_hinzufuegen':
             from .search.criteria import encode
             encode(dict(field=step.get('feld'),operator=step.get('operator'),value=step.get('wert',''),end=step.get('bis','')))
@@ -88,45 +88,45 @@ def validate_plan(value):
             from .search.nas_query import NasQuery
             keys = set(step) & {'ids', 'namen'}
             if len(keys) != 1 or step.get('verknuepfung','oder') not in ('oder','und'):
-                raise ConfigurationError('Kennzeichnung benötigt entweder IDs oder Namen und ODER oder UND.')
+                raise ConfigurationError('A label needs either IDs or names, and OR or AND.')
             values = step[next(iter(keys))]
             if not isinstance(values, list) or len(values) > 100 or any(not isinstance(v, str) or not v.strip() or len(v) > 512 for v in values):
-                raise ConfigurationError('Kennzeichnung benötigt eine Liste gültiger IDs oder Namen.')
+                raise ConfigurationError('A label needs a list of valid IDs or names.')
             if 'ids' in step:
                 NasQuery(labels=tuple(step['ids']))
         if action == 'speicherort' and (not isinstance(step.get('pfad'),str) or step['pfad'] and not step['pfad'].startswith('/')):
-            raise ConfigurationError('Speicherort benötigt einen NAS-Pfad oder einen leeren Text.')
+            raise ConfigurationError('A storage location needs a NAS path or an empty text.')
         if action in ('screenshot','bildschirmfoto','markiere_treffer'):
             if not isinstance(step.get('name'),str) or not step['name']:
-                raise ConfigurationError('Name fehlt.')
+                raise ConfigurationError('The name is missing.')
         if action in ('screenshot','bildschirmfoto') and (step['name'] in ('.','..') or not re.fullmatch(r'[\w .-]{1,100}', step['name'])):
-            raise ConfigurationError('Screenshot-Name muss ein einfacher Dateiname sein.')
+            raise ConfigurationError('The screenshot name must be a simple filename.')
         if action == 'einstellung':
             if step.get('schluessel') not in SETTINGS:
-                raise ConfigurationError('Diese Einstellung ist im Testlauf nicht freigegeben.')
+                raise ConfigurationError('This setting is not allowed in a test run.')
             Config.from_settings({step['schluessel']:step.get('wert')})
         if 'timeout_s' in step and (type(step['timeout_s']) not in (int,float) or not 0 < step['timeout_s'] <= 3600):
-            raise ConfigurationError('Timeout muss zwischen 0 und 3600 Sekunden liegen.')
+            raise ConfigurationError('The timeout must be between 0 and 3600 seconds.')
         if action == 'warten_bis':
             if 'vergleich' in step and (not step.get('nur_messen') or step['vergleich'] not in {'basis', 'erweitert'}):
-                raise ConfigurationError('Suchvergleich benötigt nur_messen und basis oder erweitert.')
+                raise ConfigurationError('A search comparison needs nur_messen and basis or erweitert.')
             if 'nur_messen' in step and (type(step['nur_messen']) is not bool or 'treffer_mindestens' in step or step.get('zustand', 'fertig') != 'fertig'):
-                raise ConfigurationError('nur_messen gilt nur für die Gesamtdauer einer Suche.')
+                raise ConfigurationError('nur_messen applies only to the total duration of a search.')
             if step.get('zustand','fertig') not in ('fertig','unvollstaendig') or ('treffer_mindestens' in step and (type(step['treffer_mindestens']) is not int or step['treffer_mindestens'] < 0)):
-                raise ConfigurationError('Ungültige Wartebedingung.')
+                raise ConfigurationError('Invalid wait condition.')
             if step.get('zustand')=='unvollstaendig':
                 if not isinstance(step.get('grund_enthaelt'),str) or not step['grund_enthaelt'].strip() or 'treffer_mindestens' in step:
-                    raise ConfigurationError('Unvollständigkeit benötigt grund_enthaelt und keine Trefferanzahl.')
+                    raise ConfigurationError('An incomplete state needs grund_enthaelt and no number of results.')
             elif 'grund_enthaelt' in step:
-                raise ConfigurationError('grund_enthaelt gilt nur für unvollstaendig.')
+                raise ConfigurationError('grund_enthaelt applies only to unvollstaendig.')
         if action == 'pruefe':
             if not set(step)-{'aktion'}:
-                raise ConfigurationError('Mindestens eine Prüfung angeben.')
+                raise ConfigurationError('Give at least one check.')
             if 'abschnitte' in step and (not isinstance(step['abschnitte'],dict) or any(k not in ('universal','drive','papierkorb') or type(v) is not int or v < 0 for k,v in step['abschnitte'].items())):
-                raise ConfigurationError('Abschnittsprüfung benötigt Anzahlen für universal, drive oder papierkorb.')
+                raise ConfigurationError('The section check needs counts for universal, drive or papierkorb.')
             for key in ('name_enthaelt','status_enthaelt'):
                 if key in step and not isinstance(step[key],str):
-                    raise ConfigurationError('Textprüfung benötigt Text.')
+                    raise ConfigurationError('The text check needs text.')
     plan = dict(version=1, bei_fehler=value.get('bei_fehler','abbrechen'), schritte=steps)
     if 'sprache' in value:
         plan['sprache'] = value['sprache']
@@ -136,7 +136,7 @@ def validate_plan(value):
 def load_plan(path):
     path=Path(path)
     if path.stat().st_size > 2*1024*1024:
-        raise ConfigurationError('Testlauf-Datei ist zu groß.')
+        raise ConfigurationError('The test-run file is too large.')
     return validate_plan(json.loads(path.read_text(encoding='utf-8-sig')))
 
 
@@ -147,7 +147,7 @@ def validate_configured_download_plan(plan):
             or steps[0] != {'aktion':'einstellung','schluessel':'include_drive_shared','wert':True}
             or steps[2] != {'aktion':'modus','wert':'name'}
             or steps[3] != {'aktion':'suchen'}):
-        raise ConfigurationError('Das ursprüngliche Downloadziel ist nur für die begrenzte Einzelprüfung zulässig.')
+        raise ConfigurationError('The original download target is allowed only for the limited single check.')
     if (set(steps[1]) != {'aktion','wert'} or steps[1]['aktion'] != 'suchwort'
             or not isinstance(steps[1]['wert'],str) or not 1 <= len(steps[1]['wert']) <= 180
             or set(steps[4]) != {'aktion','zustand','timeout_s'}
@@ -159,7 +159,7 @@ def validate_configured_download_plan(plan):
             or set(steps[6]) != {'aktion','name','timeout_s'}
             or steps[6]['aktion'] != 'aktion' or steps[6]['name'] != 'herunterladen'
             or type(steps[6]['timeout_s']) is not int or not 1 <= steps[6]['timeout_s'] <= 240):
-        raise ConfigurationError('Nur eine eindeutig ausgewählte Drive-Datei darf geladen werden.')
+        raise ConfigurationError('Only one clearly selected Drive file may be loaded.')
 
 
 def make_service(config, report, *, transport_factory=None, secondary=False, **kwargs):
@@ -210,8 +210,8 @@ class Testlauf(ExtendedSteps, QObject):
         self.timer=QTimer(self)
         self.timer.setInterval(20)
         self.timer.timeout.connect(self.tick)
-        self.label=QLabel('Testlauf vorbereitet')
-        self.cancel_button=Button('Testlauf abbrechen')
+        self.label=QLabel('Test run prepared')
+        self.cancel_button=Button('Cancel test run')
         window.statusBar().addPermanentWidget(self.label)
         window.statusBar().addPermanentWidget(self.cancel_button)
         self.cancel_button.clicked.connect(self.cancel)
@@ -323,7 +323,7 @@ class Testlauf(ExtendedSteps, QObject):
         self._failed_tasks.add(identifier)
         if expired:
             self.session_expired = True
-            text = "Sitzung abgelaufen, neu anmelden"
+            text = "Session expired, sign in again"
         with self.report.lock:
             self.report.data.setdefault('oberflaechenfehler',[]).append(dict(art=kind,meldung=self.report.clean(text),sitzung_abgelaufen=expired))
 
@@ -368,11 +368,12 @@ class Testlauf(ExtendedSteps, QObject):
         if native is not None and base_native is not None:
             self.extra['vergleich_massstab'] = 'nas_dateien'
             if native < base_native:
-                raise AssertionError('Erweiterte Suche liefert laut Universal Search weniger Dateien als die Basis.')
+                raise AssertionError('According to Universal Search, the extended search returns fewer files than the'
+                                     ' basic search.')
         elif loaded and base_loaded:
             self.extra['vergleich_massstab'] = 'sichtbare_treffer'
             if result.visible < base_visible:
-                raise AssertionError('Erweiterte Suche liefert weniger sichtbare Treffer als die Basis.')
+                raise AssertionError('The extended search returns fewer visible results than the basic search.')
         else:
             self.extra.update(vergleich_massstab='nur_messen',
                               vergleich_hinweis='Kein Urteil: NAS-Gesamtzahlen fehlen oder sind nur Untergrenzen, '
@@ -409,7 +410,7 @@ class Testlauf(ExtendedSteps, QObject):
                     self.waiting=None
                     self.complete()
                 elif time.monotonic()>=deadline:
-                    raise TimeoutError('Wartebedingung wurde innerhalb des Timeouts nicht erfüllt.')
+                    raise TimeoutError('The wait condition was not met within the timeout.')
                 return
             if self.position>=len(self.plan['schritte']):
                 self.begin_finish()
@@ -420,7 +421,7 @@ class Testlauf(ExtendedSteps, QObject):
             self.report.step_number=self.position+1
             self.active=dict(nummer=self.position+1,aktion=step['aktion'],parameter=step,ok=False)
             self.active_started=time.monotonic()
-            self.label.setText(f"Testlauf {self.position+1}/{len(self.plan['schritte'])}: {step['aktion']}")
+            self.label.setText(f"Test run {self.position+1}/{len(self.plan['schritte'])}: {step['aktion']}")
             self._executing_step=True
             try:
                 self.execute(step)
@@ -492,7 +493,7 @@ class Testlauf(ExtendedSteps, QObject):
                 if not w.search_button.isEnabled():
                     if time.monotonic() >= deadline:
                         reason = w.search_button.toolTip()
-                        raise ConfigurationError(f'Suche nach 15 Sekunden noch gesperrt. {reason}')
+                        raise ConfigurationError(f'Search still blocked after 15 seconds. {reason}')
                     return False
                 self.sorted_pages = self.paging_resets = 0
                 self.search_measurement = (time.monotonic(), self.report.step_number,
@@ -520,7 +521,7 @@ class Testlauf(ExtendedSteps, QObject):
                             elapsed = (time.monotonic() - measurement[0]) * 1000
                             self.extra['erste_treffer_ms'] = round(elapsed, 2)
                             if elapsed >= timeout * 1000:
-                                raise AssertionError('Die ersten sichtbaren Treffer haben das Zeitlimit erreicht.')
+                                raise AssertionError('The first visible results reached the time limit.')
                         return True
                     return False
                 if step.get('nur_messen'):
@@ -556,20 +557,20 @@ class Testlauf(ExtendedSteps, QObject):
                     return True
                 if not self.idle() or self.counting(): return False
                 if self.session_expired:
-                    raise ConfigurationError("Sitzung abgelaufen, neu anmelden")
+                    raise ConfigurationError("Session expired, sign in again")
                 if step.get('zustand')=='unvollstaendig':
                     reasons=[]
                     if w.paused and w.stalled_offset is not None:reasons.append(w.status.text())
                     if w.drive.enabled and w.drive.incomplete:reasons.append(w.drive.status)
                     reason='; '.join(reasons)
                     self.extra.update(suche_vollstaendig=False,grund=reason)
-                    if not reasons:raise AssertionError('Suche ist vollständig, erwartet wurde unvollstaendig.')
-                    if step['grund_enthaelt'].casefold() not in reason.casefold():raise AssertionError('Grund der Unvollständigkeit weicht ab.')
+                    if not reasons:raise AssertionError('The search is complete, but unvollstaendig was expected.')
+                    if step['grund_enthaelt'].casefold() not in reason.casefold():raise AssertionError('The reason for the incomplete state differs.')
                     return True
                 if w.paused and w.stalled_offset is not None:
-                    raise AssertionError('Die Suche wurde durch einen API- oder Sitzungsfehler unterbrochen.')
+                    raise AssertionError('The search was interrupted by an API or session error.')
                 if w.drive.enabled and w.drive.available is not False and w.drive.incomplete:
-                    raise AssertionError('Die Drive-Suche ist unvollständig; siehe Status und API-Bericht.')
+                    raise AssertionError('The Drive search is incomplete; see the status and the API report.')
                 return True
             self.wait_for(ready, timeout + (1 if step.get('nur_messen') else 0))
         elif action=='pruefe':
@@ -577,11 +578,11 @@ class Testlauf(ExtendedSteps, QObject):
             measured=self.measurements()
             for source,count in step.get('abschnitte',{}).items():
                 if measured['abschnitte'][source]!=count:
-                    raise AssertionError(f'Abschnitt {source}: {measured["abschnitte"][source]} statt {count}.')
+                    raise AssertionError(f'Section {source}: {measured["abschnitte"][source]} instead of {count}.')
             if 'name_enthaelt' in step and not any(step['name_enthaelt'] in hit.name for hit in self.filtered_hits()):
-                raise AssertionError('Kein geladener Treffer enthält den erwarteten Namen.')
+                raise AssertionError('No loaded result contains the expected name.')
             if 'status_enthaelt' in step and not any(step['status_enthaelt'] in line for line in measured['statuszeilen']):
-                raise AssertionError('Erwarteter Text fehlt in den Statuszeilen.')
+                raise AssertionError('The expected text is missing in the status lines.')
         elif action=='markiere_treffer':
             self.select_names([step['name']],step)
         elif action=='vorschau_laden':
@@ -591,7 +592,7 @@ class Testlauf(ExtendedSteps, QObject):
             with testlauf_work():
                 w.repaint()
                 if not w.grab().save(str(self.directory/name)):
-                    raise OSError('Screenshot konnte nicht gespeichert werden.')
+                    raise OSError('The screenshot could not be saved.')
             self.active['screenshot']=name
         elif action=='einstellung':
             key=step['schluessel']
@@ -607,7 +608,7 @@ class Testlauf(ExtendedSteps, QObject):
                 w.drive.set_sections_preference(step['wert'], save=False)
                 self.extra['sections'] = w.proxy.sections
                 if w.proxy.sections != step['wert']:
-                    raise AssertionError('Die Abschnittsansicht wurde nicht umgeschaltet.')
+                    raise AssertionError('The section view was not switched.')
                 return
             if key=='hide_recycle':
                 w.filters.include_recycle.setChecked(not step['wert'])
@@ -651,9 +652,9 @@ class Testlauf(ExtendedSteps, QObject):
                 for name in step['namen']:
                     matches = [row['label_id'] for row in rows if row['name'].casefold() == name.casefold()]
                     if not matches:
-                        raise ConfigurationError(f'Kennzeichnung ‚{name}‘ nicht gefunden')
+                        raise ConfigurationError(f'Label “{name}” not found')
                     if len(matches) != 1:
-                        raise ConfigurationError(f'Kennzeichnung ‚{name}‘ ist mehrdeutig')
+                        raise ConfigurationError(f'Label “{name}” is ambiguous')
                     ids.append(matches[0])
                 w.set_label_catalog(rows)
                 self.apply_labels(ids, step)
@@ -662,7 +663,7 @@ class Testlauf(ExtendedSteps, QObject):
                 state['error'] = error
             state['done'] = True
         def failed(identifier, kind, text, expired):
-            state.update(done=True, error=ConfigurationError('Sitzung abgelaufen, neu anmelden' if expired else text))
+            state.update(done=True, error=ConfigurationError('Session expired, sign in again' if expired else text))
         task.signals.completed.connect(ready)
         task.signals.failed.connect(failed)
         task.signals.finished.connect(w.finished)
@@ -679,7 +680,7 @@ class Testlauf(ExtendedSteps, QObject):
         w=self.window
         hit,path=w.selected()
         if hit is None or hit.is_dir or not hit.readable:
-            raise ConfigurationError('Für die Vorschau eine lesbare Datei markieren.')
+            raise ConfigurationError('Mark a readable file for the preview.')
         w.preview_button.setChecked(True)
         w.clear_preview()
         w.preview_timer.stop()
@@ -695,24 +696,24 @@ class Testlauf(ExtendedSteps, QObject):
             self.extra['vorschau_details']=dict(auswahl=row_key(current),angefragt=expected,
                 widget=type(w.preview.stack.currentWidget()).__name__,zustand=state,erstes_seitenbild_gezeichnet=w.preview.pdf.image_painted,
                 cache_status=route.availability.value if route else 'unbekannt')
-            if current is None or row_key(current)!=expected:raise AssertionError('Die Vorschauauswahl hat sich geändert.')
+            if current is None or row_key(current)!=expected:raise AssertionError('The preview selection has changed.')
             failures={i for i in self._failed_tasks-before if self._task_kinds.get(i) in ('file_preview','file_prepare','preview','preview_full','preview_prepare')}
             if failures or state=='fehler':
                 self.extra['vorschau_details']['fehler']=w.preview.message.text()
-                raise AssertionError('Vorschau konnte nicht geladen werden; siehe Vorschauzustand und API-Bericht.')
+                raise AssertionError('The preview could not be loaded; see the preview state and the API report.')
             if w.preview_id is not None or w.preview_timer.isActive():return False
             if not w.preview.content_ready() and state in ('hinweis','leer'):
-                raise AssertionError('Für die markierte Datei wurde keine Dokumentvorschau geliefert.')
+                raise AssertionError('No document preview was returned for the marked file.')
             return w.preview.content_ready() and state=='geladen'
         self.wait_for(ready,step.get('timeout_s',120))
 
     def complete(self):
-        if any(record['event']=='ui_exception' for record in self.diagnostic_events[self.diagnostic_cursor:]):raise AssertionError('Oberflächen-Ausnahme; siehe diagnose_ereignisse.')
+        if any(record['event']=='ui_exception' for record in self.diagnostic_events[self.diagnostic_cursor:]):raise AssertionError('Exception in the interface; see diagnose_ereignisse.')
         if self.active.get('aktion') in ('oberflaeche','fenstergroesse'):
             from .testlauf_window_metrics import foreign_windows
             rows=foreign_windows(self.window,*self.surface_dialogs)
             self.extra['fremde_fenster']=rows
-            if rows:raise AssertionError('Fremde Fenster: '+str(rows))
+            if rows:raise AssertionError('Foreign windows: '+str(rows))
         self.active['ok']=True
         self.record_step()
 
@@ -795,7 +796,7 @@ class Testlauf(ExtendedSteps, QObject):
     def cancel(self):
         if self.done or self.finishing: return
         try:
-            self.abort('Testlauf abgebrochen.')
+            self.abort('Test run canceled.')
         except ReportWriteError as error:
             self.stop_after_write_error(error.__cause__)
 
@@ -819,7 +820,7 @@ class Testlauf(ExtendedSteps, QObject):
             hauptthread_stapel=stack_locations(main_thread().ident),
             schritt=dict(nummer=self.active['nummer'], aktion=self.active['aktion']) if self.active else None)
         try:
-            self.abort('Das Hauptfenster wurde während des Testlaufs geschlossen.')
+            self.abort('The main window was closed during the test run.')
         except ReportWriteError as error:
             self.stop_after_write_error(error.__cause__)
         finally:
@@ -846,13 +847,13 @@ class Testlauf(ExtendedSteps, QObject):
             self.pending_failure=True
         if self.session_expired:
             self.pending_failure = True
-            self.report.data['sitzungsfehler'] = 'Sitzung abgelaufen, neu anmelden'
+            self.report.data['sitzungsfehler'] = 'Session expired, sign in again'
         self.report.data['bestanden']=not self.pending_failure
         self.report.data['beendet']=datetime.now(timezone.utc).isoformat()
         self.report.data['messwerte']=self.measurements()
         self.teardown_extended()
         self.write_report()
-        self.label.setText('Testlauf bestanden' if not self.pending_failure else 'Testlauf fehlgeschlagen')
+        self.label.setText('Test run passed' if not self.pending_failure else 'Test run failed')
         self.cancel_button.setEnabled(False)
         self.window.testlauf_active=False
         if self._task_events_connected:
@@ -875,7 +876,7 @@ def run_cli(app, config, store, source, directory=None, *, configured_download_d
     def startup_failure(error):
         report.data['fehler'] = report.exception(error)
         if sys.stderr is not None:
-            print(f"Testlauf konnte nicht gestartet werden: {report.data['fehler']['meldung']}", file=sys.stderr, flush=True)
+            print(f"The test run could not be started: {report.data['fehler']['meldung']}", file=sys.stderr, flush=True)
         try:
             report.write(target)
         except OSError:
@@ -948,7 +949,7 @@ def run_cli(app, config, store, source, directory=None, *, configured_download_d
             service = service_factory(config)
             session = service.vault().session()
             if session is None:
-                raise ConfigurationError('Keine gespeicherte DSM-Sitzung vorhanden. Zuerst normal in der Anwendung anmelden.')
+                raise ConfigurationError('No saved DSM session. Sign in normally in the application first.')
             plan_report.remember_secrets({'sid': session.sid})
             report.remember_secrets({'sid': session.sid})
         from PySide6.QtCore import QSettings
@@ -1042,7 +1043,7 @@ def run_cli(app, config, store, source, directory=None, *, configured_download_d
             typing = getattr(runner, 'startup_typing', None)
             if window.closing:
                 diagnostics.remove_listener(record_startup)
-                startup_failure(ConfigurationError('Das Hauptfenster wurde beim Start des Testlaufs geschlossen.'))
+                startup_failure(ConfigurationError('The main window was closed while the test run started.'))
                 app.exit(1)
             elif window.jobs or getattr(window, 'first_paint_at', None) is None or (typing is not None and typing.result is None):
                 QTimer.singleShot(25, start_when_checked)
