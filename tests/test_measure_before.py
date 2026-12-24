@@ -25,6 +25,7 @@ class Before(unittest.TestCase):
             done = subprocess.run([sys.executable, 'scripts/measure_ui.py', '--repeat', '5'], cwd=root, timeout=500,
                                   env=dict(os.environ, PYTHONPATH=str(root), PYTHONIOENCODING='utf-8'),
                                   capture_output=True, text=True, encoding='utf-8', errors='replace')
+        print(flush=True)
         for line in done.stdout.splitlines():
             print(f'MEASURE before {line}', flush=True)
         self.assertEqual(done.returncode, 0, done.stderr[-1500:])
