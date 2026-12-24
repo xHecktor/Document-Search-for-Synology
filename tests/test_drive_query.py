@@ -37,7 +37,7 @@ class DriveQueryTests(unittest.TestCase):
         calls, _, translation = self.run_query(NasQuery(text='"zwei Wörter"'))
         self.assertNotIn('"', calls[0]["keyword"])
         self.assertIn("AND", calls[0]["keyword"])
-        self.assertIn("nicht exakt", translation.warnings[0])
+        self.assertIn("not exact", translation.warnings[0])
 
     def test_exclusion_uses_two_positive_queries_and_ids(self):
         for text in ("Urlaub -Rechnung", "Urlaub NOT Rechnung", "Urlaub !Rechnung"):
@@ -71,7 +71,7 @@ class DriveQueryTests(unittest.TestCase):
             calls, result, _ = self.run_query(NasQuery(text="Urlaub", extra_criteria=(row,)))
             self.assertFalse(calls)
             self.assertFalse(result.complete)
-            self.assertIn("ausgeblendet", result.reason)
+            self.assertIn("results hidden", result.reason)
         calls, _, _ = self.run_query(NasQuery(text="Urlaub", extra_criteria=(condition("SYNOMDOwnerUserID", "synology", "123"),)), directory=dict(users=[dict(uid=123, name="Beispielnutzer")]))
         self.assertEqual(calls[0]["custom_owner"], dict(type="user", name="Beispielnutzer"))
 

@@ -376,7 +376,7 @@ class MapWayTests(unittest.TestCase):
             elif source == 'photoMap.labels()':  # wie map.js: emptyLabel/loadingLabel, empty_shown
                 state = view.web_state_values()
                 empty = bool(state['empty']) and not state['loading']
-                text = 'No photos with a place for the current hit filters' + (
+                text = 'No photos with a place for the current result filters' + (
                     f" ({state['withoutLocation']} without place)" if state['withoutLocation'] else '')
                 view.reply('labels', {'empty': text if empty else '', 'loading': '', 'empty_shown': empty})
         with patch.object(window.service, 'photos_search', return_value=(tuple((hit, None) for hit in hits), True, ())), \

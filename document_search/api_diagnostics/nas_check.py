@@ -19,7 +19,7 @@ GREEN, YELLOW, RED, GREY = "grün", "gelb", "rot", "grau"
 # Key, internal name (the window shows a translated name per key) and tests.
 AREAS = (
     ("connection", "Connection", ("dns", "catalog", "versions", "session")),
-    ("count", "Hit count", ("indicate",)),
+    ("count", "Result count", ("indicate",)),
     ("pagination", "Pagination to the end", ("pagination_deep",)),
     ("filters", "Open filter combinations", ()),
 )

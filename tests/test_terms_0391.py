@@ -97,7 +97,7 @@ class TermsTests(unittest.TestCase):
    store.exclude('Urlaub','Ferien',True);self.assertEqual(word_summary(store.entry('urlaub'),dictionary,'urlaub'),'1 added · 1 excluded')
    dialog=TermsDialog(store,dictionary);self.addCleanup(dialog.close);dialog.select('urlaub');dialog.show();apply_theme(dialog);self.app.processEvents()
    self.assertFalse(dialog.table.showGrid())
-   self.assertGreaterEqual(dialog.table.columnWidth(1),dialog.table.horizontalHeader().fontMetrics().horizontalAdvance('Last hits')+16)
+   self.assertGreaterEqual(dialog.table.columnWidth(1),dialog.table.horizontalHeader().fontMetrics().horizontalAdvance('Last results')+16)
    # Auftrag 44 B: die Gruppe „Eigene Begriffe“ nennt die Herkunft; eigene Begriffe bleiben fett.
    row=next(i for i in range(dialog.table.rowCount()) if dialog.term_at(i)==('Auszeit','own'))
    self.assertTrue(dialog.table.item(row,0).font().bold())

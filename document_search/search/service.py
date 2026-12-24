@@ -198,7 +198,7 @@ class DocumentService:
             route = self.resolver.best_readable(hit.share_path, allow_smb=hit.source != 'drive')
             if route is not None:
                 return route
-        raise ConfigurationError(lambda: ServiceTexts.tr("No Windows access available for the hit's account."))
+        raise ConfigurationError(lambda: ServiceTexts.tr("No Windows access available for the result's account."))
 
     def vault(self):
         self.config.require_connection()
@@ -315,7 +315,7 @@ class DocumentService:
                                                               share=self.config.photos_infer_share)
                     if estimate is not None:
                         place, coordinates = estimate
-                        details = replace(details, inferred_place=f'{place} · Datum aus Name', coordinates=coordinates)
+                        details = replace(details, inferred_place=ServiceTexts.tr("%1 · date from filename").replace("%1", place), coordinates=coordinates)
         except (OSError, sqlite3.Error):
             pass
         return details
@@ -454,7 +454,7 @@ class DocumentService:
         if query.labels:
             labels = self.drive_labels(cancelled)
             if set(query.labels) - {row["label_id"] for row in labels}:
-                return True, DriveResult((), False, "Kennzeichnung nicht mehr vorhanden"), ()
+                return True, DriveResult((), False, ServiceTexts.tr("Label no longer exists")), ()
         base = dict(location=None if query.labels else "shared_with_me",
                     enable_content_search=query.mode != "name", content_snippet=query.mode != "name")
         if query.labels:
@@ -570,7 +570,7 @@ class DocumentService:
     def remote_file(self, hit, cancelled, *, max_bytes=None, make_space=False):
         self.own_hit(hit)
         if hit.is_dir or not hit.readable:
-            raise ConfigurationError(lambda: ServiceTexts.tr("This hit cannot be loaded as a file."))
+            raise ConfigurationError(lambda: ServiceTexts.tr("This result cannot be loaded as a file."))
         from ..preview.policy import MAX_DOWNLOAD_BYTES
         limit = MAX_DOWNLOAD_BYTES
         if max_bytes is not None:
@@ -920,7 +920,7 @@ class DocumentService:
     def open(self, hit: SearchHit, *, containing_folder=False, expected_access=None, max_bytes=None):
         self.own_hit(hit)
         if not hit.readable:
-            raise ConfigurationError(lambda: ServiceTexts.tr("DSM marked this hit as not readable."))
+            raise ConfigurationError(lambda: ServiceTexts.tr("DSM marked this result as not readable."))
         if hit.is_dir or containing_folder:
             # Revealing an existing folder is not permission to fetch file data.
             return self.resolver.open(hit.share_path,
@@ -937,7 +937,7 @@ class DocumentService:
         paths = []
         for hit in hits:
             if not hit.readable:
-                raise ConfigurationError(lambda: ServiceTexts.tr("DSM marked this hit as not readable."))
+                raise ConfigurationError(lambda: ServiceTexts.tr("DSM marked this result as not readable."))
             resolved = self.route(hit)
             if resolved is None or resolved.availability != Availability.CACHED:
                 resolved, _ = self.resolver.validated(hit.share_path)
@@ -964,7 +964,7 @@ class DocumentService:
 
     def require_write_folder(self, path, cancelled):
         if self.folder_access(path, cancelled).get('writable') is not True:
-            raise ConfigurationError(lambda: ServiceTexts.tr("The hit's account has no confirmed write permission in the destination folder."))
+            raise ConfigurationError(lambda: ServiceTexts.tr("The result's account has no confirmed write permission in the destination folder."))
 
     def indexed_folders(self, cancelled):
         return self._metadata("indexed_folders", cancelled)
@@ -999,7 +999,7 @@ class DocumentService:
 
         if hit.is_dir or not hit.readable:
             raise ConfigurationError(
-                lambda: ServiceTexts.tr("No preview is available for folders or unreadable hits.")
+                lambda: ServiceTexts.tr("No preview is available for folders or unreadable results.")
             )
         try:
             resolved, _ = self.resolver.validated(hit.share_path)
@@ -1039,22 +1039,22 @@ class DocumentService:
                 raw = self.photos_thumbnail(hit, cancelled, size='xl')
                 if raw:
                     from ..preview.reader import image_preview
-                    return replace(image_preview(raw, cancelled, notice='Bildvorschau aus Synology Photos'),
+                    return replace(image_preview(raw, cancelled, notice=ServiceTexts.tr("Image preview from Synology Photos")),
                                    size=hit.size, mapping_notice=mapping_notice)
             except UserCancelled:
                 raise
             except (SearchError, OSError):
                 pass
             if hit.source == 'photos':
-                return Preview('message', 'Synology Photos liefert keine Vorschau.',
+                return Preview('message', ServiceTexts.tr("Synology Photos provides no preview."),
                                online=True, size=hit.size, transfer_route='nas')
         if remote and hit.source != 'drive' and (is_image or is_video):
             try:
                 result = self._thumbnail(hit, cancelled)
                 if is_video:
-                    result = replace(result, notice='Standbild vom NAS')
+                    result = replace(result, notice=ServiceTexts.tr("Still image from the NAS"))
                 if online or (over_limit and not is_video):
-                    notice = 'Online-Datei. Für den Dokumentinhalt „Vorschau laden“ wählen.'
+                    notice = ServiceTexts.tr("Online file. Choose “Load preview” for the document content.")
                     return replace(result, online=True, notice='\n'.join(filter(None, (result.notice, notice))),
                                    mapping_notice=mapping_notice, size=hit.size, transfer_route='nas')
                 return replace(result, mapping_notice=mapping_notice) if mapping_notice else result
@@ -1116,7 +1116,7 @@ class DocumentService:
                 raise ConfigurationError(lambda: ServiceTexts.tr("No NAS thumbnail is available for this file."))
             try:
                 raw = self.client(session).thumbnail(hit)
-                return image_preview(raw, cancelled, notice="Bildvorschau vom NAS · Originaldatei wird nicht heruntergeladen.")
+                return image_preview(raw, cancelled, notice=ServiceTexts.tr("Image preview from the NAS · the original file is not downloaded."))
             except UserCancelled:
                 raise
             except SearchError as error:
@@ -1135,7 +1135,7 @@ class DocumentService:
         if cancelled.is_set():
             raise UserCancelled()
         if hit.is_dir or not hit.readable:
-            raise ConfigurationError(lambda: ServiceTexts.tr("No full preview is available for this hit."))
+            raise ConfigurationError(lambda: ServiceTexts.tr("No full preview is available for this result."))
         limit = preview_acquisition_limit(hit.name)
         resolved, mapping = self.resolver.validated(hit.share_path)
         if not resolved.is_local:
@@ -1161,7 +1161,7 @@ class DocumentService:
     def highlight(self, hit, keyword, offset, cancelled):
         if not hit.readable or hit.is_dir or not hit.nas_path or not hit.doc_id:
             raise ConfigurationError(
-                lambda: ServiceTexts.tr("DSM returns no retrievable match location ID for this hit.")
+                lambda: ServiceTexts.tr("DSM returns no retrievable match location ID for this result.")
             )
         if cancelled.is_set():
             raise UserCancelled()

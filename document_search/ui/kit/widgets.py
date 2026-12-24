@@ -1152,12 +1152,12 @@ class PathLabel(QLabel):
 
 class ExampleBox(QWidget):
     """Hinterlegte Beispielzeile „Beispiel: Rechnung.pdf → Rechnung_OCR.pdf“."""
-    def __init__(self, text='', parent=None, *, prefix='Beispiel:'):
+    def __init__(self, text='', parent=None, *, prefix=None):
         super().__init__(parent)
         row = QHBoxLayout(self)
         row.setContentsMargins(tokens.SPACE_M, 0, tokens.SPACE_M, 0)
         row.setSpacing(tokens.SPACE_S)
-        self.prefix = QLabel(prefix, self)
+        self.prefix = QLabel(KitTexts.tr('Example:') if prefix is None else prefix, self)
         self.value = PathLabel('', self)
         font(self.value, bold=True)
         row.addWidget(self.prefix)

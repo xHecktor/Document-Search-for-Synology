@@ -29,7 +29,7 @@ PLURAL = {
 }
 # Words behind a placeholder for a name, a path or a sentence: verbs, small words and sentence starts.
 NOT_COUNTED = {
-    "en": {"as", "belongs", "contains", "expects", "forces", "fulfils", "has", "is", "loses", "ms", "processes",
+    "en": {"as", "belongs", "contains", "expects", "forces", "fulfills", "has", "is", "loses", "ms", "processes",
            "stays", "this", "Windows"},
     "de": {"Aktive", "Anmeldedaten", "Die", "Nächster"},
 }
@@ -68,7 +68,7 @@ ALWAYS_PLURAL = {
         ("OcrEngineTexts", "Low free memory: %1 instead of %2 pages at a time"),
         ("PhotoMapPageTexts", "%1 photos"),
         ("PhotoMapPageTexts", "%1 photos · %2 of them place guessed"),
-        ("SettingsSearchTexts", "enough for about %1 hits"),
+        ("SettingsSearchTexts", "enough for about %1 results"),
     },
     "length of a path beyond the Windows limit": {
         ("OcrEngineTexts", "The OCR destination path has %1 characters and exceeds the Windows path limit."),

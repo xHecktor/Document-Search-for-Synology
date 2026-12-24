@@ -57,7 +57,7 @@ class LabelSemanticsTests(unittest.TestCase):
             _, result, _ = self.service.drive_search(query, self.event)
             self.assertFalse(result.complete)
             self.assertFalse(result.hits)
-            self.assertIn('gibt es in Drive nicht', result.reason)
+            self.assertIn('are unavailable in Drive', result.reason)
         self.assertFalse(any(call['api'] == FILES_API for call in self.backend.calls))
 
     def test_or_union_and_and_id_intersection_and_incomplete_operand(self):

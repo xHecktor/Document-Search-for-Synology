@@ -119,7 +119,7 @@ def redundancy(conditions, today=None, directory=None):
             )
             hints.append(
                 #: %1 is a field, %2 and %3 are its two conditions.
-                ConditionLogicTexts.tr("%1: %2 and %3 exclude each other. The search returns no hits.")
+                ConditionLogicTexts.tr("%1: %2 and %3 exclude each other. The search returns no results.")
                 .replace("%1", field_name(field))
                 .replace("%2", _short(low, directory))
                 .replace("%3", _short(high, directory))
@@ -140,6 +140,6 @@ def redundancy(conditions, today=None, directory=None):
             reason = (" " + ConditionLogicTexts.tr("and") + " ").join(_short(m, directory) for m in plain)
             hints.append(
                 #: %1 lists the conditions that already fulfil the OR group.
-                ConditionLogicTexts.tr("The OR group changes nothing: %1 already fulfils it.").replace("%1", reason)
+                ConditionLogicTexts.tr("The OR group changes nothing: %1 already fulfills it.").replace("%1", reason)
             )
     return hints

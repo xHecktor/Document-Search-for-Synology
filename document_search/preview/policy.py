@@ -1,4 +1,5 @@
 """Content limits by actual access route and last measured network location."""
+from PySide6.QtCore import QObject
 from pathlib import Path
 
 from ..config.settings import MEGABYTE, cap_file_limit
@@ -7,6 +8,10 @@ from ..formatting import file_size
 from .reader import MAX_FILE, is_prefix_preview, preview_limit
 
 MAX_DOWNLOAD_BYTES = 2048 * 1024**2
+
+
+class PreviewPolicyTexts(QObject):
+    pass
 
 
 def preview_acquisition_limit(path):
@@ -59,5 +64,5 @@ def automatic_limit(config, route, *, home=False):
 
 def large_notice(size):
     if size is None:
-        return 'Dateiinformationen verfügbar. Dateigröße unbekannt. Vorschau mit „Vorschau laden“ anfordern.'
-    return f'Große Datei ({file_size(size)}): Vorschau mit „Vorschau laden“ anfordern.'
+        return PreviewPolicyTexts.tr("File information is available. The file size is unknown. Choose “Load preview” to request a preview.")
+    return PreviewPolicyTexts.tr("Large file (%1): choose “Load preview” to request a preview.").replace("%1", file_size(size))

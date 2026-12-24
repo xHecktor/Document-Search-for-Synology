@@ -57,7 +57,7 @@ class CountSummary(ElidedLabel):
     font_changed = Signal()
 
     def __init__(self):
-        super().__init__("Angezeigt: 0 · Geladen: 0")
+        super().__init__(ResultsStatusTexts.tr("Displayed: 0 · Loaded: 0"))
         self.presentation = None
         self.setWordWrap(False)
         self.setTextFormat(Qt.TextFormat.PlainText)
@@ -65,7 +65,8 @@ class CountSummary(ElidedLabel):
         self.setAccessibleName(ResultsStatusTexts.tr("Displayed and loaded results, Universal Search and Drive"))
 
     def reserved_width(self):
-        sample = 'Angezeigt: 888.888 · Geladen: 888.888 · US: mindestens 888.888 Dateien'
+        #: Longest expected text; only its width is used.
+        sample = ResultsStatusTexts.tr("Displayed: 888.888 · Loaded: 888.888 · US: at least 888.888 files")
         return self.fontMetrics().horizontalAdvance(sample)
 
     def minimumSizeHint(self):

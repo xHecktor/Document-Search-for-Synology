@@ -302,7 +302,7 @@ class TermsDialog(QDialog):
   self.no_word=EmptyState(TermsDialogTexts.tr('Choose a search word on the left'),TermsDialogTexts.tr('Its terms then appear on the right, ordered by groups.'));column.addWidget(self.no_word,1)
   self.term_area=QWidget();self.term_area.setVisible(False);terms=QVBoxLayout(self.term_area);terms.setContentsMargins(0,0,0,0);terms.setSpacing(column.spacing());column.addWidget(self.term_area,1);outer=column;column=terms
   self.description=Hint(description());column.addWidget(self.description)
-  self.table=TableWidget(0,3,fill=0,fill_min=240,caps={2:140},align={1:'right'},key='related-groups');self.table.setHorizontalHeaderLabels([TermsDialogTexts.tr('Term'),TermsDialogTexts.tr('Last hits'),TermsDialogTexts.tr('State')]);column.addWidget(self.table,1)
+  self.table=TableWidget(0,3,fill=0,fill_min=240,caps={2:140},align={1:'right'},key='related-groups');self.table.setHorizontalHeaderLabels([TermsDialogTexts.tr('Term'),TermsDialogTexts.tr('Last results'),TermsDialogTexts.tr('State')]);column.addWidget(self.table,1)
   self.table.itemChanged.connect(self.term_changed);self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu);self.table.customContextMenuRequested.connect(self.term_menu)
   add=QHBoxLayout();add.addWidget(Hint(TermsDialogTexts.tr('Add term')));self.new_term=TextField();self.new_term.setPlaceholderText(TermsDialogTexts.tr('e.g. holiday flat'));self.new_term.setFixedWidth(320);add.addWidget(self.new_term);button=Button(TermsDialogTexts.tr('Add'));button.clicked.connect(self.add_term);add.addWidget(button);add.addStretch(1);column.addLayout(add);self.new_term.returnPressed.connect(self.add_term)
   self.term_notice=Hint('');column.addWidget(self.term_notice);column=outer

@@ -101,11 +101,11 @@ def plan_browser(config, url, profile_root, *, available=None, windows_default=N
     kind = (windows_default or default_browser()) if choice == 'windows' else choice
     executable = available.get(kind)
     if not executable:
-        notice = ('Das gewählte Browserprogramm fehlt. Windows-Standard wird verwendet.' if choice != 'windows'
-                  else 'Für das Trefferkonto ist im Windows-Standardbrowser kein getrenntes Profil verfügbar.')
+        notice = (BrowserProfilesTexts.tr("The chosen browser is missing. The Windows default is used.") if choice != 'windows'
+                  else BrowserProfilesTexts.tr("The Windows default browser has no separate profile for the result's account."))
         return BrowserPlan(notice=notice)
     profile = 'Default' if standard else 'SDS-' + config.account_id[:20]
-    notice = ('Falls das Kontoprofil noch fehlt, dort nach der Anlage bei DSM anmelden.'
+    notice = (BrowserProfilesTexts.tr("If the account profile does not exist yet, sign in to DSM there once it is created.")
               if choice == 'windows' and not standard else '')
     if standard and kind == 'firefox':
         return BrowserPlan((executable, url))

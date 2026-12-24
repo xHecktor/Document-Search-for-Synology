@@ -104,7 +104,7 @@ class SearchHelpPopup(QFrame):
         head=QHBoxLayout();head.addWidget(Heading(SearchHelpTexts.tr('Search help')))
         subtitle=Hint(SearchHelpTexts.tr('What you type into the search field'));subtitle.setWordWrap(False);head.addWidget(subtitle);head.addStretch()
         close=IconButton('close',SearchHelpTexts.tr('Close search help (Esc)'));close.clicked.connect(self.hide);head.addWidget(close);outer.addLayout(head)
-        intro=Hint(SearchHelpTexts.tr('The search asks the index of the NAS. The hit filters on the left then only narrow the loaded hits. Clicking + puts the pattern into the search field.'))
+        intro=Hint(SearchHelpTexts.tr('The search asks the index of the NAS. The result filters on the left then only narrow the loaded results. Clicking + puts the pattern into the search field.'))
         outer.addWidget(intro)
         self.scroll=HelpList();outer.addWidget(self.scroll,1)
         self.insert_buttons=[];self.help_rows=[]
@@ -123,7 +123,7 @@ class SearchHelpPopup(QFrame):
         self.scroll.add_section(SearchHelpTexts.tr('Date (English terms)'))
         for example,label in dates:self.add_row(example,label,'',example,example)
         #: The quoted words are examples that the NAS does not understand; keep “gestern” as an example of a non-English word.
-        self.scroll.add_note(SearchHelpTexts.tr('“last week” and non-English words such as “gestern” are not recognised. In quotation marks and in wildcard patterns a date stays search text.'))
+        self.scroll.add_note(SearchHelpTexts.tr('“last week” and non-English words such as “gestern” are not recognized. In quotation marks and in wildcard patterns a date stays search text.'))
         self.scroll.add_section(SearchHelpTexts.tr('Size limits'))
         self.scroll.add_note(SearchHelpTexts.tr('“Preview without loading up to” distinguishes “On this PC (Drive folder)”, “Network share (SMB)” and “Must be loaded first”. “Open without asking up to” applies to files that are only online or only on the NAS. The values are in Settings → Files and downloads.'))
         self._anchor=None

@@ -44,7 +44,7 @@ def ask_permission(parent=None):
     platform=invisible_platform()
     if platform:
         #: %1: platform
-        raise ConfigurationError(deferred(lambda: TestRunConsentTexts.tr("Test run cancelled: the Qt platform “%1” (QT_QPA_PLATFORM) shows no window, the confirmation would be invisible. Start in a new PowerShell window without QT_QPA_PLATFORM."), platform))
+        raise ConfigurationError(deferred(lambda: TestRunConsentTexts.tr("Test run canceled: the Qt platform “%1” (QT_QPA_PLATFORM) shows no window, the confirmation would be invisible. Start in a new PowerShell window without QT_QPA_PLATFORM."), platform))
     box=consent_dialog(parent)
     timer=QTimer(box);timer.setSingleShot(True);timer.timeout.connect(box.reject)
     timer.start(60000)

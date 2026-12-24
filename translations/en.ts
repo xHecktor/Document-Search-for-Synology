@@ -1107,10 +1107,10 @@
 <context>
     <name>AvailabilityTexts</name>
     <message numerus="yes">
-        <source>%Ln hit(s) changed their status and stay visible until the next search. Click to apply the filter again.</source>
+        <source>%Ln result(s) changed their status and stay visible until the next search. Click to apply the filter again.</source>
         <translation>
-            <numerusform>%Ln hit changed its status and stays visible until the next search. Click to apply the filter again.</numerusform>
-            <numerusform>%Ln hits changed their status and stay visible until the next search. Click to apply the filter again.</numerusform>
+            <numerusform>%Ln result changed its status and stays visible until the next search. Click to apply the filter again.</numerusform>
+            <numerusform>%Ln results changed their status and stay visible until the next search. Click to apply the filter again.</numerusform>
         </translation>
     </message>
 </context>

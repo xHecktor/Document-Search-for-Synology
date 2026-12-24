@@ -532,7 +532,7 @@ def build_photos(dialog):
                     help_text=SettingsLanguageTexts.tr("People or topic albums switched off in Photos stay hidden."))
 
     display = group(SettingsLanguageTexts.tr("Display"))
-    dialog.photos_pair_raw = dialog.make_check(SettingsLanguageTexts.tr("Show the same shot as one hit"),
+    dialog.photos_pair_raw = dialog.make_check(SettingsLanguageTexts.tr("Show the same shot as one result"),
                                                 dialog.config.photos_pair_raw)
     display.add_row(SettingsLanguageTexts.tr("DNG and JPG"), dialog.photos_pair_raw)
     dialog.photos_map_provider = Choice(MAP_PROVIDERS)
@@ -540,7 +540,7 @@ def build_photos(dialog):
     dialog.photos_map_provider.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
 
     whatsapp = group(SettingsLanguageTexts.tr("WhatsApp pictures"))
-    dialog.photos_filename_date = dialog.make_check(SettingsLanguageTexts.tr("Use the date from the file name"),
+    dialog.photos_filename_date = dialog.make_check(SettingsLanguageTexts.tr("Use the date from the filename"),
                                                      dialog.config.photos_filename_date)
     dialog.photos_infer_place = dialog.make_check(SettingsLanguageTexts.tr("Guess the place from own GPS photos of the same period"),
                                                   dialog.config.photos_infer_place)

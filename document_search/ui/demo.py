@@ -29,7 +29,7 @@ class DemoService:
         return self.resolver.resolve(hit.share_path) if hasattr(self, 'resolver') else None
 
     def open(self, hit, *, containing_folder=False):
-        raise ConfigurationError(lambda: DemoTexts.tr("Demo hits are synthetic and cannot be opened."))
+        raise ConfigurationError(lambda: DemoTexts.tr("Demo results are synthetic and cannot be opened."))
 
     def preview(self, hit, cancelled):
         from ..preview.reader import Preview

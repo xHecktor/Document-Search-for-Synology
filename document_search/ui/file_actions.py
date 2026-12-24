@@ -108,7 +108,7 @@ class FileActions(QObject):
             return
         if not hit:return
         if not hit.readable:
-            w.drive.show_error(FileActionTexts.tr("DSM marked this hit as not readable."));return
+            w.drive.show_error(FileActionTexts.tr("DSM marked this result as not readable."));return
         if w.demo and not hasattr(w.service,'resolver'):
             if operation == 'preview':
                 w.preview_button.setChecked(True)

@@ -128,7 +128,7 @@ class ResultFilters:
         if isinstance(sources, (list, tuple)):
             if any(not isinstance(value, str) or value not in {'name', 'content', 'both', 'unknown'}
                    for value in sources):
-                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid hit source."))
+                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid result source."))
             sources = tuple(dict.fromkeys(sources))
             object.__setattr__(self, 'match_source', sources if len(sources) > 1 else next(iter(sources), 'all'))
         object.__setattr__(
@@ -167,7 +167,7 @@ class ResultFilters:
             maximum = 100_000 if field in PHOTO_FACETS else 100
             if not isinstance(values, (list, tuple)) or len(values) > maximum or any(
                     not isinstance(value, str) or not value or len(value) > 512 for value in values):
-                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid hit filter."))
+                raise ConfigurationError(lambda: ResultFiltersTexts.tr("Invalid result filter."))
             object.__setattr__(self, field, tuple(dict.fromkeys(values)))
         object.__setattr__(self, '_owners', frozenset(self.owners))
         object.__setattr__(self, '_drive_labels', frozenset(self.drive_labels))

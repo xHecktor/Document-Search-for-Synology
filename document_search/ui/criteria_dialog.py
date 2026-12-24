@@ -100,7 +100,7 @@ class CriteriaDialog(QDialog):
         else:
             self.view_selector.hide()
         self.view_selector.currentIndexChanged.connect(self.switch_view)
-        self.title = QLabel(CriteriaDialogTexts.tr("Hits meet all of the following conditions"))
+        self.title = QLabel(CriteriaDialogTexts.tr("Results meet all of the following conditions"))
         self.title.setWordWrap(True)
         self.container = QWidget()
         self.list_layout = QVBoxLayout(self.container)

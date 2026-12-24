@@ -70,7 +70,7 @@ class DetachedMapWindow(WorkspaceDialog):
     def __init__(self, owner, photo_map):
         super().__init__(owner)
         self.photo_map = photo_map
-        self.setWindowTitle(PhotoMapTexts.tr("Map of photo hits"))
+        self.setWindowTitle(PhotoMapTexts.tr("Map of photo results"))
         self.resize(960, 650)
         geometry = owner.layout_settings.value('photo_map/geometry')
         if geometry:
@@ -124,8 +124,8 @@ class PhotoMap(QWidget):
         outer.addWidget(self.notice)
         self.splitter = Splitter(parent=self, key='photo_map/results', settings=window.layout_settings)
         from .kit import EmptyState
-        self.empty_list = EmptyState(PhotoMapTexts.tr("No hits match the hit filters"),
-                                     PhotoMapTexts.tr("Reset the hit filters or choose “Photos without place” on the map."))
+        self.empty_list = EmptyState(PhotoMapTexts.tr("No results match the result filters"),
+                                     PhotoMapTexts.tr("Reset the result filters or choose “Photos without place” on the map."))
         # hidden-adapter: Teil P8 – Hinweis über der Liste neben der Karte, sichtbar nur bei null Treffern.
         self.empty_list.setParent(self)
         self.empty_list.hide()

@@ -29,7 +29,7 @@ class RedundancyTests(unittest.TestCase):
         self.assertEqual(
             redundancy([day("atleast", "2026-10-18"), day("atmost", "2026-10-10")], TODAY),
             ["Modification date: from 18.10.2026 and until 10.10.2026 exclude each other. "
-             "The search returns no hits."],
+             "The search returns no results."],
         )
 
     def test_group_without_effect(self):
@@ -38,7 +38,7 @@ class RedundancyTests(unittest.TestCase):
              {"group": [day("atleast", "2026-10-17"), day("atleast", "2026-10-16")]}],
             TODAY,
         )
-        self.assertEqual(hints, ["The OR group changes nothing: from 18.10.2026 already fulfils it."])
+        self.assertEqual(hints, ["The OR group changes nothing: from 18.10.2026 already fulfills it."])
 
     def test_group_that_narrows_gives_no_hint(self):
         self.assertEqual(

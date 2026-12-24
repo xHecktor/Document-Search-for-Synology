@@ -392,9 +392,9 @@ def search_photos(api, query, *, username, limit, spaces=SPACES, use_filename_da
                             pass
                     if estimate is not None:
                         label, coordinates = estimate
-                        hit = replace(hit, photo_places=(f'{label} (vermutlich)',), photo_coordinates=coordinates,
+                        hit = replace(hit, photo_places=(SearchTexts.tr("%1 (estimated)").replace("%1", label),), photo_coordinates=coordinates,
                                       photo_place_inferred=True,
-                                      metadata=(*hit.metadata, ('Ort vermutet', label + ' (Datum aus Name)')))
+                                      metadata=(*hit.metadata, ('Ort vermutet', SearchTexts.tr("%1 (date from filename)").replace("%1", label))))
                 if labels := reasons.get(identifier):
                     hit = replace(hit,
                                   photo_concepts=tuple(dict.fromkeys(label[7:] for label in labels if label.startswith('Thema: '))),

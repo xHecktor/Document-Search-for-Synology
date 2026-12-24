@@ -282,7 +282,7 @@
   "document_search/search/result_filters:ResultFilters.__post_init__ #4": "Ungültige Verfügbarkeit.",
   "document_search/search/result_filters:ResultFilters.__post_init__ #5": "Ungültiger lokaler Ordnerfilter.",
   "document_search/search/result_filters:ResultFilters.__post_init__ #6": "Ungültiger Kontofilter.",
-  "document_search/search/result_filters:ResultFilters.__post_init__ #7": "Ungültiger Ergebnisfilter.",
+  "document_search/search/result_filters:ResultFilters.__post_init__ #7": "Ungültiger Trefferfilter.",
   "document_search/search/result_filters:ResultFilters.__post_init__ #8": "Ungültige Trefferquelle.",
   "document_search/search/result_filters:ResultFilters.__post_init__ #9": "Ungültige Kartengruppe.",
   "document_search/search/result_filters:ResultFilters.__post_init__ #10": "Ungültiger Kartenausschnitt.",

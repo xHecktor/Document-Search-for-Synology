@@ -14,8 +14,6 @@ ob es lokal liegt, über Synology Drive synchronisiert wird oder nur auf der NAS
 > **Noch kein Release.** Der erste Installer folgt in Kürze. Bis dahin startet die App aus dem
 > Quellcode, siehe [In drei Schritten startklar](#in-drei-schritten-startklar).
 
-> Die Oberfläche ist derzeit Deutsch; Englisch ist in Arbeit.
-
 ## Warum?
 
 Universal Search indexiert auf der NAS schon alles, Dateinamen und Inhalte. Im

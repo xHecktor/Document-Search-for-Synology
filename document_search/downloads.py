@@ -54,7 +54,7 @@ def file_digest(path, cancelled=None):
 
 
 def safe_name(name, directory, *, internal=False):
-    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]','_',name).rstrip(' .') or 'Datei'
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]','_',name).rstrip(' .') or 'file'
     stem = name.split('.')[0].rstrip(' .').upper()
     if stem in {'CON','PRN','AUX','NUL'} or re.fullmatch(r'(COM|LPT)[1-9¹²³]',stem):
         name = '_'+name
@@ -87,7 +87,7 @@ class CacheSpace:
 
 class CacheFull(ConfigurationError):
     def __init__(self):
-        super().__init__('Der Zwischenspeicher ist voll. Datei erneut anfordern und Platz schaffen.')
+        super().__init__(lambda: DownloadsTexts.tr("The cache is full. Request the file again and make room."))
 
 
 def last_used(entry):

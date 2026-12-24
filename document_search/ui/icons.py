@@ -87,10 +87,3 @@ def thumbnail_badge(hit, path):
 def draw_badge(painter, rect, kind):
     from .storage_icons import draw_status_badge
     draw_status_badge(painter, rect, kind)
-
-
-SYMBOL_LEGEND = ('Speicherstatus: Nur online; Lokal verfügbar; Dauerhaft lokal; '
-    'Über Netzwerk erreichbar; In unserer Zwischenspeicher. '
-    'Ohne geprüften Speicherzustand kein Statussymbol. '
-    'Vollgrün zeigt auch verifizierten lokalen Inhalt ohne Pin-Behauptung. '
-    'Herkunft und Kennzeichnungen stehen separat; das Dateitypsymbol bleibt erhalten.')

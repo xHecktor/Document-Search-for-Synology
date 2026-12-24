@@ -342,7 +342,7 @@ class AuditOcr:
         for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
             set_enabled(widget, False, locked_reason())
         self.controls.cancel.show()
-        set_enabled(self.controls.cancel, True, AuditOcrTexts.tr("No job that can be cancelled is running."))
+        set_enabled(self.controls.cancel, True, AuditOcrTexts.tr("No job that can be canceled is running."))
         self.controls.progress.show()
         self.controls.progress.setRange(0, 0)
         self.controls.status.setText(AuditOcrTexts.tr("Checking programs …"))

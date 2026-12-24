@@ -12,7 +12,7 @@ class SearchSettingsTests(unittest.TestCase):
   window=composition(self);dialog=SettingsDialog(window.config,window);self.addCleanup(dialog.close);dialog.tabs.set_page('search');dialog.resize(1200,dialog.height());dialog.show();self.app.processEvents();return dialog
  def test_binding_search_rows_and_disclosure(self):
   dialog=self.dialog();page=dialog.tabs.stack.currentWidget();texts={label.text() for label in page.findChildren(QLabel) if label.isVisibleTo(page)}|{button.text() for button in page.findChildren(QPushButton) if button.isVisibleTo(page)}
-  for expected in ('Search history','Open my searches …','At most entries','Keep (days)','Edited terms','Manage …','Shared with me','Load step, memory for hits'):self.assertIn(expected,texts)
+  for expected in ('Search history','Open my searches …','At most entries','Keep (days)','Edited terms','Manage …','Shared with me','Load step, memory for results'):self.assertIn(expected,texts)
   for retired in ('Anzahl','Tage','Suchverlauf …'):self.assertNotIn(retired,texts)
   self.assertIsInstance(dialog.dictionary_load,Link);self.assertFalse(dialog.save_button.isEnabled())
   nav=dialog.tabs.navigation;self.assertIs(nav.parentWidget(),dialog.tabs)

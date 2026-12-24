@@ -63,7 +63,7 @@ def _text(message):
         'check_failed': lambda: AuditMessageTexts.tr(
             "The PDF check could not be completed. Check the folders and the diagnostic log."),
         'selection_done': lambda: AuditMessageTexts.tr("%Ln selected PDF(s) checked. OCR has not started yet.", "", count),
-        'selection_cancelled': lambda: AuditMessageTexts.tr("Check of the selection cancelled."),
+        'selection_cancelled': lambda: AuditMessageTexts.tr("Check of the selection canceled."),
         'selection_failed': lambda: AuditMessageTexts.tr("The selected PDFs could not be checked completely."),
         #: %1 processed files, %2 skipped files.
         'ocr_done': lambda: AuditMessageTexts.tr("%1 processed, %2 skipped, %Ln error(s)", "", message.values[2]),
@@ -71,18 +71,18 @@ def _text(message):
         'ocr_done_cancelling': lambda: AuditMessageTexts.tr("%1 processed, %2 skipped, %Ln error(s) · cancellation requested", "", message.values[2]),
         #: %1 state of the OCR programs, %2 list of languages.
         'ocr_languages': lambda: AuditMessageTexts.tr("%1 · Available OCR languages: %2"),
-        'ocr_cancelled': lambda: AuditMessageTexts.tr("OCR cancelled. Completed files and backups are kept."),
+        'ocr_cancelled': lambda: AuditMessageTexts.tr("OCR canceled. Completed files and backups are kept."),
         'ocr_failed': lambda: AuditMessageTexts.tr("OCR failed. Check the installation and the diagnostic log."),
         'paddle_failed_checking': lambda: AuditMessageTexts.tr("PaddleOCR failed: %1 Checking Tesseract …"),
         'paddle_fallback': lambda: AuditMessageTexts.tr("Configured fallback to Tesseract."),
         'trial_done': lambda: AuditMessageTexts.tr("Trial recognition complete. Original unchanged; temporary copies removed."),
-        'trial_cancelled': lambda: AuditMessageTexts.tr("Trial recognition cancelled. Original unchanged."),
+        'trial_cancelled': lambda: AuditMessageTexts.tr("Trial recognition canceled. Original unchanged."),
         'trial_failed': lambda: AuditMessageTexts.tr(
             "Trial recognition not possible. Check the program, language models and file access."),
-        'exchange_cancelled': lambda: AuditMessageTexts.tr("External job cancelled. Originals and completed outputs are kept."),
+        'exchange_cancelled': lambda: AuditMessageTexts.tr("External job canceled. Originals and completed outputs are kept."),
         'exchange_failed': lambda: AuditMessageTexts.tr("External job not completed. Check file access and the diagnostic log."),
         'restored': lambda: AuditMessageTexts.tr("Original restored. The previous version is backed up: %1"),
-        'restore_cancelled': lambda: AuditMessageTexts.tr("Restore cancelled before the exchange."),
+        'restore_cancelled': lambda: AuditMessageTexts.tr("Restore canceled before the exchange."),
         'restore_failed': lambda: AuditMessageTexts.tr(
             "Restore not confirmed. Check the proof, unchanged files and access rights; backups are kept."),
     }

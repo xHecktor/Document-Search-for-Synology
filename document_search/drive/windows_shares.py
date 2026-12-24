@@ -32,7 +32,7 @@ ERRORS={
     53:lambda:WindowsShareTexts.tr("NAS not found. Connect in the home network or through a VPN; check DSM → Control Panel → File Services → SMB."),
     67:lambda:WindowsShareTexts.tr("Folder not found. Check the share name and the SMB service in DSM."),
     1219:lambda:WindowsShareTexts.tr("Windows is already signed in to the same server with another account. Use the existing sign-in or disconnect the other connection in Windows."),
-    1223:lambda:WindowsShareTexts.tr("Connection cancelled by the user. Connect again if needed."),
+    1223:lambda:WindowsShareTexts.tr("Connection canceled by the user. Connect again if needed."),
     2401:lambda:WindowsShareTexts.tr("Files or windows are still open."),
     2250:lambda:WindowsShareTexts.tr("No connection with this name."),
 }

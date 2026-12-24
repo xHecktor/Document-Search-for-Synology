@@ -89,7 +89,7 @@ class SearchesPage(QWidget):
  def __init__(self,saved,history,*,is_history=False,parent=None):
   super().__init__(parent);self.saved=saved;self.history=history;self.is_history=is_history;self.settings=legacy_layout();self.group_rows={}
   layout=QVBoxLayout(self);self.search=TextField();self.search.setPlaceholderText(SearchesPageTexts.tr('Text, name or filter'));filter_row=QHBoxLayout();filter_row.addWidget(QLabel(SearchesPageTexts.tr('Search in the history') if is_history else SearchesPageTexts.tr('Search in saved searches')));filter_row.addWidget(self.search,1);layout.addLayout(filter_row)
-  self.table=SearchTable(0,5,fill=1,align={2:'right',4:'right'},key='my-searches-history' if is_history else 'my-searches-saved');self.table.setShowGrid(False);self.table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter);self.table.setHorizontalHeaderLabels(['',SearchesPageTexts.tr('Search'),SearchesPageTexts.tr('Used'),SearchesPageTexts.tr('Last'),SearchesPageTexts.tr('Hits')]);self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows);self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection);self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+  self.table=SearchTable(0,5,fill=1,align={2:'right',4:'right'},key='my-searches-history' if is_history else 'my-searches-saved');self.table.setShowGrid(False);self.table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter);self.table.setHorizontalHeaderLabels(['',SearchesPageTexts.tr('Search'),SearchesPageTexts.tr('Used'),SearchesPageTexts.tr('Last'),SearchesPageTexts.tr('Results')]);self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows);self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection);self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
   self.table.column_layout().busy=True
   for column,width in ((0,44),(2,90),(3,130),(4,90)):self.table.setColumnWidth(column,width)
   self.table.column_layout().busy=False
@@ -129,7 +129,7 @@ class SearchesPage(QWidget):
    for group,values in grouped.items():
     if values:rows.append((group,len(values)));rows.extend(values)
   visible_entries=[entry for entry in rows if not isinstance(entry,tuple)];sources={snapshot_columns(entry)[2] for entry in visible_entries};mixed_sources=len(sources)>1
-  self.table.setColumnCount(6 if mixed_sources else 5);self.table.setHorizontalHeaderLabels(['',SearchesPageTexts.tr('Name and search') if not self.is_history else SearchesPageTexts.tr('Search'),SearchesPageTexts.tr('Used'),SearchesPageTexts.tr('Last'),SearchesPageTexts.tr('Hits')]+([SearchesPageTexts.tr('Source')] if mixed_sources else []))
+  self.table.setColumnCount(6 if mixed_sources else 5);self.table.setHorizontalHeaderLabels(['',SearchesPageTexts.tr('Name and search') if not self.is_history else SearchesPageTexts.tr('Search'),SearchesPageTexts.tr('Used'),SearchesPageTexts.tr('Last'),SearchesPageTexts.tr('Results')]+([SearchesPageTexts.tr('Source')] if mixed_sources else []))
   self.table.clearSpans();self.table.setRowCount(0);self.table.setRowCount(len(rows));self.group_rows={};saved_identities={history_identity(entry):name for name,entry in self.saved.documents().items()};hidden=False
   for row,entry in enumerate(rows):
    if isinstance(entry,tuple):

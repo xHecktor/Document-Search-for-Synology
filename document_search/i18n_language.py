@@ -6,7 +6,7 @@ from PySide6.QtCore import QLocale
 
 TRANSLATIONS = Path(__file__).resolve().parents[1] / "translations"
 LANGUAGES = ("en", "de")
-LANGUAGE_SETTING_VISIBLE = False
+LANGUAGE_SETTING_VISIBLE = True
 
 
 def resolve_language(preference="auto", *, locale=None):

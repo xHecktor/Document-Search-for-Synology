@@ -146,7 +146,7 @@ class AutomaticTransferUiTests(unittest.TestCase):
         w.files.act(hit);self.finish()
         self.assertEqual(len(self.opened),2);self.assertEqual(self.backend.downloads(),1)
         self.assertEqual(len(w.transfers.manager.snapshots()),1)
-        w.transfers.show();self.assertIn('Zwischenspeicher',w.transfers.table.item(0,1).text())
+        w.transfers.show();self.assertIn('Cache',w.transfers.table.item(0,1).text())
     def test_local_file_opens_without_job_or_remote_call(self):
         w=self.window;hit=self.hit();local=Path(self.directory.name)/'Lokal.txt';local.write_bytes(self.payload)
         route=ResolvedPath(str(local),True,Availability.LOCAL)
@@ -199,7 +199,7 @@ class AutomaticTransferUiTests(unittest.TestCase):
         self.assertEqual(self.opened,[]);self.assertEqual(w.transfers.manager.snapshots()[0].state,'cancelled')
         self.assertFalse(self.service.storage().entries())
         self.assertFalse(list(self.service.storage().root.rglob('*.part')))
-        self.assertIn('Dateiübertragung abgebrochen',w.status.text())
+        self.assertIn('File transfer canceled',w.status.text())
     def test_timeout_and_corrupt_lengths_leave_no_valid_cache_or_open_and_allow_retry(self):
         w=self.window;hit=self.hit();self.backend.failure=TransportError('Synthetischer Timeout',kind='timeout')
         w.files.act(hit);self.finish()

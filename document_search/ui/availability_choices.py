@@ -42,7 +42,7 @@ class AvailabilityChoices(FacetChoices):
                 if box.isChecked():
                     box.setCheckState(Qt.CheckState.PartiallyChecked if count else Qt.CheckState.Checked)
             box.setToolTip(
-                AvailabilityTexts.tr("%Ln hit(s) changed their status and stay visible until the next search. Click to apply the filter again.", "", count) if count else labels[key]
+                AvailabilityTexts.tr("%Ln result(s) changed their status and stay visible until the next search. Click to apply the filter again.", "", count) if count else labels[key]
             )
 
     def currentData(self):

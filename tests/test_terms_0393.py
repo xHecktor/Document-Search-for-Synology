@@ -29,7 +29,7 @@ class TermsTests(unittest.TestCase):
    for column in range(table.columnCount()):self.assertGreaterEqual(table.columnWidth(column),header.fontMetrics().horizontalAdvance(table.horizontalHeaderItem(column).text())+16)
    # Auftrag 44 B (Entwurf 0510b): Spalten Begriff, Treffer zuletzt, Zustand; „Entfernen“ für eigene Begriffe
    # steht im Rechtsklick, keine Aktionsspalte und keine Zellwidgets mehr.
-   self.assertEqual([table.horizontalHeaderItem(column).text() for column in range(table.columnCount())],['Term','Last hits','State'])
+   self.assertEqual([table.horizontalHeaderItem(column).text() for column in range(table.columnCount())],['Term','Last results','State'])
    for row in range(table.rowCount()):
     for column in range(table.columnCount()):self.assertIsNone(table.cellWidget(row,column))
    self.assertEqual([dialog.term_at(row) for row in range(table.rowCount()) if dialog.term_at(row)[0]],[('Reise','own'),('Ferien','meaning'),('Auszeit','meaning')])

@@ -44,7 +44,7 @@ class ErrorCorrectionsTests(unittest.TestCase):
 
     def test_uac_declined_and_timeout_close_handle(self):
         error=OSError();error.winerror=1223
-        with self.assertRaisesRegex(ConfigurationError,'Administratorrechte abgelehnt, Ghostscript wurde nicht installiert.'):
+        with self.assertRaisesRegex(ConfigurationError,'Administrator rights were declined, Ghostscript was not installed.'):
             run_elevated(['ghostscript-w64.exe'],threading.Event(),api=SetupApi(error))
         api=SetupApi()
         with patch('document_search.windows_setup.time.monotonic',side_effect=[0,2]),self.assertRaisesRegex(ConfigurationError,'time limit'):

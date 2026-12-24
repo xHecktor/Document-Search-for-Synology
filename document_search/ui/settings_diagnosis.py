@@ -93,12 +93,12 @@ def attach_steps(dialog, page):
     yield
     dialog.errors_empty = Hint(DiagnosisShareTexts.tr("No errors in the last 7 days."))
     errors.add(dialog.errors_empty)
-    dialog.diagnosis_share_full = CheckBox(DiagnosisShareTexts.tr("Share in full (with file names, paths and search words)"), parent=page)
+    dialog.diagnosis_share_full = CheckBox(DiagnosisShareTexts.tr("Share in full (with filenames, paths and search words)"), parent=page)
     dialog.diagnosis_share_full.setObjectName('diagnosisShareFull')
     errors.add(dialog.diagnosis_share_full)
     copy.clicked.connect(lambda: share_diagnosis(dialog))
     yield
-    errors.add(Hint(DiagnosisShareTexts.tr("From the log of the last 7 days. Share diagnosis copies state, errors and app version without credentials. File names, paths, search words, host names and user names are replaced unless you choose to share in full.")))
+    errors.add(Hint(DiagnosisShareTexts.tr("From the log of the last 7 days. Share diagnosis copies state, errors and app version without credentials. Filenames, paths, search words, host names and user names are replaced unless you choose to share in full.")))
     logs.add(logging)
     form = Form()
     yield
@@ -316,6 +316,21 @@ def area_text(area):
     return AREAS[key]() if key in AREAS else area
 
 
+def recorded_reason(reason):
+    """Display text of a reason the diagnostics log records in German."""
+    texts = {
+        'Voraussetzung oder Anfrage konnte nicht bestätigt werden.': DiagnosisShareTexts.tr("A requirement or request could not be confirmed."),
+        'Netzwerk- oder Dateizugriff fehlgeschlagen.': DiagnosisShareTexts.tr("Network or file access failed."),
+        'Ungültiger Wert bei der Darstellung': DiagnosisShareTexts.tr("Invalid value while drawing"),
+        'Unpassender Datentyp bei der Darstellung': DiagnosisShareTexts.tr("Wrong data type while drawing"),
+        'Erwarteter Wert fehlt': DiagnosisShareTexts.tr("Expected value is missing"),
+        'Ungültiger Zellindex': DiagnosisShareTexts.tr("Invalid cell index"),
+        'Dateizugriff fehlgeschlagen': DiagnosisShareTexts.tr("File access failed"),
+        'Unerwarteter Fehler in der Oberfläche': DiagnosisShareTexts.tr("Unexpected error in the interface"),
+    }
+    return texts.get(reason, reason)
+
+
 def friendly_error(entry):
     """(time, area, message) of a diagnostics entry, in the interface language; called when shown."""
     if isinstance(entry, dict):
@@ -327,7 +342,7 @@ def friendly_error(entry):
         if entry.get('reason'):
             area = entry.get('area') or {'tool_install': 'programs', 'search': 'search', 'session_check': 'connection'}.get(
                 kind, kind if kind in ('Ghostscript', 'Programme') else 'app')
-            message = (entry.get('state', '') + ': ' if entry.get('state') else '') + entry['reason']
+            message = (entry.get('state', '') + ': ' if entry.get('state') else '') + recorded_reason(entry['reason'])
             if entry.get('http_status'):
                 message += ' (HTTP ' + str(entry['http_status']) + ')'
             if entry.get('count', 1) > 1:

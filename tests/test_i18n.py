@@ -66,13 +66,15 @@ class TranslationTests(unittest.TestCase):
         store.save(Config(ui_language="de"))
         self.assertEqual(store.load().ui_language, "de")
 
-    def test_hidden_language_setting_keeps_german_on_english_windows(self):
-        self.assertFalse(i18n.LANGUAGE_SETTING_VISIBLE)
-        self.assertEqual(i18n.application_language("auto", locale=QLocale("en_US")), "de")
-        self.assertEqual(i18n.application_language("en", locale=QLocale("en_US")), "de")
-        with patch.object(i18n, "LANGUAGE_SETTING_VISIBLE", True):
-            self.assertEqual(i18n.application_language("auto", locale=QLocale("en_US")), "en")
-            self.assertEqual(i18n.application_language("de", locale=QLocale("en_US")), "de")
+    def test_language_setting_is_visible_and_follows_windows_by_default(self):
+        self.assertTrue(i18n.LANGUAGE_SETTING_VISIBLE)
+        for locale, language in (("en_US", "en"), ("de_DE", "de"), ("de_AT", "de"), ("fr_FR", "en")):
+            with self.subTest(locale=locale):
+                self.assertEqual(i18n.application_language("auto", locale=QLocale(locale)), language)
+        self.assertEqual(i18n.application_language("de", locale=QLocale("en_US")), "de")
+        self.assertEqual(i18n.application_language("en", locale=QLocale("de_DE")), "en")
+        with patch.object(i18n, "LANGUAGE_SETTING_VISIBLE", False):
+            self.assertEqual(i18n.application_language("en", locale=QLocale("en_US")), "de")
 
     def test_missing_and_stale_catalogs_are_compiled_but_warm_start_reuses_the_file(self):
         source = self.catalogs / "de.ts"
