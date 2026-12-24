@@ -110,7 +110,7 @@ class StallValueTests(unittest.TestCase):
             self.assertIsInstance(values['haenger_ms'], float)
             self.assertLess(values['haenger_ms'], 1000)
             self.assertEqual(values['haenger_hoechstens_ms'], 1000)
-            with self.assertRaisesRegex(AssertionError, 'Hänger .* über 1 ms'):
+            with self.assertRaisesRegex(AssertionError, 'Stall of .* above 1 ms'):
                 run_step(runner, 'b_begriffe_echt', {'wort': 'Spülmaschine', 'haenger_hoechstens_ms': 1})
 
 
