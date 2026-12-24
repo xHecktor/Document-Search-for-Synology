@@ -27,7 +27,7 @@ def prepare(name,window,settings,audit,root,settle):
         window.preview.grab();settle(lambda:window.preview.content_ready())
         if name=='dateiinformationen-auswahl':
             table=window.preview.metadata;table.setRowCount(4)
-            for row,(label,value) in enumerate((('Name','synthetic-two-columns-table-form.pdf'),('NAS-Pfad','/Synthetisch/'+('Dokumente/Archiv/SehrLangerPfad/'*7)+'synthetic.pdf'),('Windows-Pfad','C:/Synthetisch/'+('Archiv/LangerOrdnername/'*8)+'synthetic.pdf'),('Speichernachweis','Synthetisch geprüft; '+('Original unverändert, Zugriff bestätigt. '*10)))):
+            for row,(label,value) in enumerate((('Name','synthetic-two-columns-table-form.pdf'),('NAS-Pfad','/Synthetisch/'+('Dokumente/Archiv/SehrLangerPfad/'*7)+'synthetic.pdf'),('Windows-Pfad','C:/Synthetisch/'+('Archiv/LangerOrdnername/'*8)+'synthetic.pdf'),('Speichernachweis','Synthetic check; '+('Original unchanged, access confirmed. '*10)))):
                 table.setItem(row,0,QTableWidgetItem(label));table.setItem(row,1,QTableWidgetItem(value))
             window.preview.details_button.setChecked(True);window.preview.toggle_details(True);window.preview.splitter.setSizes([180,650])
             table.toggle_group(table.item(table.group_row,0));table.setRangeSelected(QTableWidgetSelectionRange(0,0,2,1),True)
@@ -43,9 +43,9 @@ def prepare(name,window,settings,audit,root,settle):
         audit.page_preview.viewer.go_to(2);audit.model.set_pages(result,(1,3,5));audit.page_preview.preview.pdf_display.setCurrentIndex(2)
     if name in {'programm-abbyy-prueffelder','pdf-extern-abbyy-prueffelder'}:
         task=synthetic_task();fields=dict(task.fields);fields['exportName']='Synthetischer_falscher_Name'
-        task=replace(task,fields=tuple(fields.items()),problems=('Ausgabename entspricht nicht dem Quellnamen',))
+        task=replace(task,fields=tuple(fields.items()),problems=('Output name does not match the source name',))
         window.config=replace(window.config,abbyy_task_name=task.name);window.tool_updates.abbyy_tasks=(task,)
-        info=window.tool_updates.states['abbyy'];window.tool_updates.states['abbyy']=replace(info,status='Fehler',message=task.problems[0],checks=(*info.checks,('App-Verbrauch 30 Tage','4600 von 5000 Seiten')))
+        info=window.tool_updates.states['abbyy'];window.tool_updates.states['abbyy']=replace(info,status='error',message=task.problems[0],checks=(*info.checks,('App usage 30 days','4600 of 5000 pages')))
         window.tool_updates.changed.emit()
         if name.startswith('programm-'):
             settings.tabs.set_page('programs');settings.components.table.setCurrentCell(settings.components.keys.index('abbyy'),0);settings.components.abbyy_tasks.refresh()
@@ -53,10 +53,10 @@ def prepare(name,window,settings,audit,root,settle):
             settings.components.information_scroll.ensureWidgetVisible(settings.components.abbyy_tasks.details)
         else:
             audit.ocr_route.setCurrentIndex(1);audit.sections[1].set_expanded(False);audit.sections[2].set_expanded(True)
-            audit.exchange.tasks={task.name:task};audit.exchange.method.clear();audit.exchange.method.addItem('Anderes Programm','other');audit.exchange.method.addItem('ABBYY Hot Folder: '+task.name,task.name);audit.exchange.method.setCurrentIndex(1)
+            audit.exchange.tasks={task.name:task};audit.exchange.method.clear();audit.exchange.method.addItem('Other program','other');audit.exchange.method.addItem('ABBYY Hot Folder: '+task.name,task.name);audit.exchange.method.setCurrentIndex(1)
     if name=='pdf-ersetzen-mit-bak':
         audit.sections[1].set_expanded(False);audit.sections[2].set_expanded(True);audit.ocr_route.setCurrentIndex(0);audit.ocr_destination.setCurrentIndex(audit.ocr_destination.findData(True))
-        audit.recycle_original.setText('Sicherung: synthetic-scan.pdf.pre-ocr-….bak neben dem Original (kein Papierkorb gefunden)')
+        audit.recycle_original.setText('Backup: synthetic-scan.pdf.pre-ocr-….bak next to the original (no recycle bin found)')
     if name=='hauptfenster-ausschluss':
         window._runtime.related.add('Rechnung','Quittung');window._runtime.related.exclude('Rechnung','Beleg',True)
         window.expand_check.setChecked(True);window.search_input.setText('Rechnung');window.start_search();settle(lambda:not window.jobs and not window.prefetch_pending)
