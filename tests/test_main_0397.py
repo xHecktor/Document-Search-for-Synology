@@ -50,7 +50,7 @@ class Main0397Tests(unittest.TestCase):
         info.show_details(hit,None,'photo');info.show_fragment(dict(total=1,text=''),0)
         values={info.metadata.item(i,0).text():info.metadata.item(i,1).text() for i in range(info.metadata.rowCount())}
         self.assertEqual(values['NAS folder'],'/team/');self.assertEqual(values['Width'],'4000 px');self.assertIn('2023',values['Taken'])
-        self.assertTrue(info.fundstelle.isHidden());self.assertIsInstance(info.widget,ScrollPane)
+        self.assertTrue(info.match_section.isHidden());self.assertIsInstance(info.widget,ScrollPane)
     def test_related_before_search_and_old_page_does_not_replace_draft(self):
         w=composition(self);w.expand_check.setChecked(True);w.search_input.setText('schreibtisch')
         flow=w.search_flow_part.related

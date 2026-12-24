@@ -232,7 +232,7 @@ class PhotoMap(QWidget):
     def log_layout(self):
         container = getattr(self, 'container', None)
         describe = lambda widget: (
-            f'{widget.width()}x{widget.height()}, sichtbar={widget.isVisible()}' if widget is not None else 'fehlt')
+            f'{widget.width()}x{widget.height()}, visible={widget.isVisible()}' if widget is not None else 'missing')
         diagnostics.event('photo_map_layout', mode='detached' if self.detached else 'embedded',
                           phase=self.position, size=describe(self.surface), window_geometry=describe(container),
                           splitter=','.join(str(size) for size in self.splitter.sizes()))

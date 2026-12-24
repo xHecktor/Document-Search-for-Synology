@@ -441,7 +441,7 @@ class RepairUiTests(unittest.TestCase):
     def test_tile_roundtrip_three_screens_cache_and_image_badge_rules(self):
         w=self.window
         from document_search.thumbnails.cache import ThumbnailCache
-        w.tiles.cache=ThumbnailCache(Path(self.directory.name)/'Miniaturen')
+        w.tiles.cache=ThumbnailCache(Path(self.directory.name)/'thumbnails')
         rows=[(replace(file_hit(),doc_id=f'synthetic-{n}',share_path=f'/Bilder/Bild {n}.jpg',name=f'Bild {n}.jpg'),None) for n in range(150)]
         w.model.append_rows(rows)
         loaded=[]
@@ -504,7 +504,7 @@ class RepairUiTests(unittest.TestCase):
     def test_cached_route_retries_only_failed_remote_miniature_with_same_key(self):
         w=self.window
         from document_search.thumbnails.cache import ThumbnailCache
-        w.tiles.cache=ThumbnailCache(Path(self.directory.name)/'Miniaturen')
+        w.tiles.cache=ThumbnailCache(Path(self.directory.name)/'thumbnails')
         hit=replace(file_hit('drive'),extension='pdf',name='Beispiel.pdf')
         w.model.append_rows([(hit,None)])
         local=ResolvedPath(str(Path(self.directory.name)/'Beispiel.pdf'),True,Availability.CACHED)

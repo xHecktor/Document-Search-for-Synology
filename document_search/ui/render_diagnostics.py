@@ -17,19 +17,19 @@ def snapshot(view):
   overview=view.cache.get(view.overview_key(page));old=[key for key in view.cache if key[:2]==(view.generation,page) and key[4]>=0 and key[2:4]!=(round(target.width()*dpr),round(target.height()*dpr))]
   for near,_,key,clip,rectangle in view.tile_keys(page,target,visible,dpr):
    if near:continue
-   image=view.cache.get(key);state='ziel' if image is not None else 'andere Zoomstufe' if old else 'Übersicht' if overview is not None else 'fehlt'
+   image=view.cache.get(key);state='target' if image is not None else 'other_zoom' if old else 'overview' if overview is not None else 'missing'
    if getattr(view,'whole_page_render',False):
-    image=view.cache.get((key[0],page,key[2],key[3],-2,-2));state='ziel' if image is not None else state
+    image=view.cache.get((key[0],page,key[2],key[3],-2,-2));state='target' if image is not None else state
    rows.append(dict(page=page+1,state=state,key=list(key),image=[image.width(),image.height()] if image is not None else None,rect=[round(value*dpr,3) for value in (rectangle.x(),rectangle.y(),rectangle.width(),rectangle.height())],points=[view.page_sizes[page].width(),view.page_sizes[page].height()]))
  return dict(dpr=dpr,zoom=view.zoomFactor(),running=len(view.pending),tiles=rows,tile_ms=list(getattr(view,'render_times',{}).values())[-40:],sharp_ms=getattr(view,'sharp_ms',None))
 
 def paint_overlay(view,painter):
  data=snapshot(view);palette=tokens.palette(view);dpr=data['dpr']
  for tile in data['tiles']:
-  painter.save();painter.setBrush(Qt.BrushStyle.NoBrush);painter.setPen(QPen(palette.color('ready' if tile['state']=='ziel' else 'warning' if tile['state']=='andere Zoomstufe' else 'error'),1));painter.drawRect(QRectF(*(value/dpr for value in tile['rect'])));painter.restore()
- ready=bool(data['tiles']) and all(row['state']=='ziel' for row in data['tiles'])
+  painter.save();painter.setBrush(Qt.BrushStyle.NoBrush);painter.setPen(QPen(palette.color('ready' if tile['state']=='target' else 'warning' if tile['state']=='other_zoom' else 'error'),1));painter.drawRect(QRectF(*(value/dpr for value in tile['rect'])));painter.restore()
+ ready=bool(data['tiles']) and all(row['state']=='target' for row in data['tiles'])
  if ready and view.sharp_ms is None:view.sharp_ms=round((time.perf_counter()-view.render_started)*1000,2)
- painter.save();painter.fillRect(QRectF(8,8,430,32),palette.color('card'));painter.setPen(palette.color('text'));painter.drawText(QRectF(16,8,414,32),Qt.AlignmentFlag.AlignVCenter,f"DPR {data['dpr']:g} · Zoom {data['zoom']:.2f} · {sum(row['state']=='ziel' for row in data['tiles'])}/{len(data['tiles'])} Zielkacheln · {data['running']} Aufträge");painter.restore()
+ painter.save();painter.fillRect(QRectF(8,8,430,32),palette.color('card'));painter.setPen(palette.color('text'));painter.drawText(QRectF(16,8,414,32),Qt.AlignmentFlag.AlignVCenter,f"DPR {data['dpr']:g} · Zoom {data['zoom']:.2f} · {sum(row['state']=='target' for row in data['tiles'])}/{len(data['tiles'])} target tiles · {data['running']} requests");painter.restore()
  from .. import diagnostics
  diagnostics.event('pdf_render',reason=json.dumps(data,separators=(',',':')),count=data['running'])
 
@@ -38,9 +38,9 @@ def save_visible(view,directory):
  for index,key in enumerate(snapshot(view)['tiles']):
   cache_key=tuple(key['key']);image=view.cache.get((*cache_key[:4],-2,-2) if view.whole_page_render else cache_key)
   if image is not None:
-   path=directory/f'render-kachel-{index:03}.png'
+   path=directory/f'render-tile-{index:03}.png'
    if not image.save(str(path)):raise OSError("Tile image could not be saved.")
    paths.append(path)
- path=directory/'render-vorschau.png'
+ path=directory/'render-preview.png'
  if not view.viewport().grab().save(str(path)):raise OSError("Preview image could not be saved.")
- paths.append(path);(directory/'renderdiagnose.json').write_text(json.dumps(snapshot(view),indent=2)+'\n', encoding='utf-8');return paths
+ paths.append(path);(directory/'render-diagnosis.json').write_text(json.dumps(snapshot(view),indent=2)+'\n', encoding='utf-8');return paths

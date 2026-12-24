@@ -59,6 +59,15 @@ REPORT_NAMES = {
 }
 
 
+# States of the preview; reports and plans use the German names.
+PREVIEW_STATES = {'empty': 'leer', 'loading': 'laden', 'loaded': 'geladen', 'notice': 'hinweis', 'error': 'fehler'}
+
+
+def preview_state(preview):
+    state = getattr(preview, 'preview_state', 'empty')
+    return PREVIEW_STATES.get(state, state)
+
+
 def report_names(values):
     """The same values under the names of the report."""
     return {REPORT_NAMES.get(key, key): value for key, value in values.items()}

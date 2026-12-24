@@ -35,7 +35,7 @@ class FundstelleLayoutTests(unittest.TestCase):
 
     def assert_above_metadata(self):
         self.app.processEvents()
-        section = self.pane.info.fundstelle
+        section = self.pane.info.match_section
         heading = self.pane.info.metadata_heading
         self.assertTrue(section.isVisible())
         self.assertTrue(heading.isVisible())
@@ -53,7 +53,7 @@ class FundstelleLayoutTests(unittest.TestCase):
     def test_details_show_name_before_other_metadata_arrives(self):
         self.pane.set_information_mode('beside', save=False)
         self.pane.info.select_hit(self.hit, 'rechnung', loading=True)
-        self.pane.show_message('Vorschau wird geladen …', state='laden')
+        self.pane.show_message('Vorschau wird geladen …', state='loading')
         self.assertEqual(self.pane.metadata.rowCount(), 1)
         self.assertEqual(self.pane.metadata.item(0, 0).text(), 'Name')
         self.assertEqual(self.pane.metadata.item(0, 1).text(), self.hit.name)
@@ -72,7 +72,7 @@ class FundstelleLayoutTests(unittest.TestCase):
         self.assert_above_metadata()
         counter = self.pane.match_counter.text()
         self.pane.details_button.setChecked(False)
-        self.assertFalse(self.pane.info.fundstelle.isVisible())
+        self.assertFalse(self.pane.info.match_section.isVisible())
         self.assertEqual(self.pane.match_counter.text(), counter)
         self.pane.details_button.setChecked(True)
         self.assert_above_metadata()
@@ -103,7 +103,7 @@ class FundstelleLayoutTests(unittest.TestCase):
         self.pane.show_details(self.hit, None, 'rechnung')
         self.pane.set_information_mode('tabs', save=False)
         self.pane.tabs.setCurrentIndex(0)
-        self.assertFalse(self.pane.info.fundstelle.isVisible())
+        self.assertFalse(self.pane.info.match_section.isVisible())
         self.pane.tabs.setCurrentIndex(1)
         self.assertIs(self.pane.tabs.widget(1), self.pane.details)
         self.assert_above_metadata()

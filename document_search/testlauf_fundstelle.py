@@ -45,11 +45,16 @@ EXCERPT_CHECKS = {'stelle_im_ausschnitt_sichtbar', 'aktuelle_stelle_hervorgehobe
                   'stelle_mittig_abweichung_zeilen_hoechstens'}
 
 
+def match_source(info):
+    """Source of the shown match with the name of the plans and the report."""
+    return 'dokument' if info.snippet_source == 'document' else info.snippet_source
+
+
 class FundstelleProbe(QObject):
     def __init__(self, pane):
         super().__init__(pane)
         self.info = pane.info
-        self.section = pane.info.fundstelle
+        self.section = pane.info.match_section
         self.sources = []
         self.ever_shown = self.section.isVisible()
         self.visibility_changes = 0
@@ -57,7 +62,7 @@ class FundstelleProbe(QObject):
         self.info.snippet_changed.connect(self.sample_source)
 
     def sample_source(self):
-        source = self.info.snippet_source
+        source = match_source(self.info)
         if not self.sources or self.sources[-1] != source:
             self.sources.append(source)
 
@@ -188,7 +193,7 @@ def click(button):
 
 
 def pdf_ready(pane):
-    return pane.preview_state == 'geladen' and pane.stack.currentWidget() is pane.pdf and not pane.search_model.searching
+    return pane.preview_state == 'loaded' and pane.stack.currentWidget() is pane.pdf and not pane.search_model.searching
 
 
 def first_match_visible(pane):
@@ -204,7 +209,7 @@ def first_match_visible(pane):
 
 
 def observe(pane, probe):
-    section = pane.info.fundstelle
+    section = pane.info.match_section
     heading = pane.info.metadata_heading
     in_details = pane.details.isAncestorOf(section)
     if in_details:
@@ -219,7 +224,7 @@ def observe(pane, probe):
     counter_right = counter.mapTo(viewport, counter.rect().topRight()).x() if counter.isVisible() else None
     return dict(
         zaehler=pane.match_counter.text(), bereich_zaehler=pane.snippet_counter.text(),
-        quelle_nachher=pane.info.snippet_source, wechsel_nas_dokument=probe.source_switches,
+        quelle_nachher=match_source(pane.info), wechsel_nas_dokument=probe.source_switches,
         bereich_sichtbar=section.isVisible(), bereich_sichtbar_durchgehend=probe.ever_shown and not probe.visibility_changes,
         bereich_ort=location,
         spalte_bildlauf=pane.details.verticalScrollBar().isVisible(),
@@ -329,7 +334,7 @@ def fixture_step(runner, step):
         try:
             with measure_action_stalls(limit, heartbeat_ms=20) as events:
                 select(hits[0])
-                values = dict(fall=step['fall'], quelle_vorher=pane.info.snippet_source,
+                values = dict(fall=step['fall'], quelle_vorher=match_source(pane.info),
                               vorschau_suche_text=pane.local_search.text())
                 name = pane.metadata.labels.get('Name')
                 values['dateiname_beim_laden'] = name.text() if name is not None and name.isVisible() else ''
@@ -347,13 +352,13 @@ def fixture_step(runner, step):
                     wait_ms(50)
 
                 if step.get('einklappen'):
-                    click(pane.info.fundstelle.toggle)
+                    click(pane.info.match_section.toggle)
                 changes = step.get('wechsel', step.get('treffer_wechseln', 0))
                 for number in range(changes):
                     select(hits[(number + 1) % len(hits)])
                     _wait(lambda: pdf_ready(pane), 10, 'A changed PDF did not finish loading.')
                 if step.get('einklappen'):
-                    values['eingeklappt_nach_wechsel'] = not pane.info.fundstelle.expanded
+                    values['eingeklappt_nach_wechsel'] = not pane.info.match_section.expanded
                     values['zaehler_im_kopf'] = pane.snippet_counter.isVisible() and pane.snippet_counter.text() == pane.match_counter.text()
                     with testlauf_work():
                         window.layout_settings.sync()
@@ -377,7 +382,7 @@ def fixture_step(runner, step):
         with fixture_window(root, step, files, hits, runner.window.layout_settings) as restored:
             choose_hit(restored, lambda item: item.doc_id == hits[0].doc_id)
             _wait(lambda: pdf_ready(restored.preview), 10, 'The PDF did not finish loading after the restart.')
-            area = restored.preview.info.fundstelle
+            area = restored.preview.info.match_section
             values['eingeklappt_nach_neustart'] = area.isVisible() and not area.expanded
     check_expectations(step, values, problems)
     values['haenger_rahmen'] = [
@@ -418,7 +423,7 @@ def real_step(runner, step):
             probe = FundstelleProbe(pane)
             if not choose_hit(window, hit_matches):
                 raise AssertionError('The S-e result cannot be selected in the result list.')
-            _wait(lambda: pane.preview_state in ('geladen', 'fehler', 'hinweis') and not pane.search_model.searching,
+            _wait(lambda: pane.preview_state in ('loaded', 'error', 'notice') and not pane.search_model.searching,
                   30, 'The preview of the NAS result is not finished yet.')
             wait_ms(50)
             values = observe(pane, probe)

@@ -162,7 +162,7 @@ class PreviewController(QObject):
         preview = self.controls.preview
         preview.set_online(False)
         preview.info.select_hit(hit, hit.variant_text or optional(self.search_progress, 'keyword', ''), loading=True)
-        preview.show_message(PreviewControlTexts.tr("Loading preview …"), state='laden')
+        preview.show_message(PreviewControlTexts.tr("Loading preview …"), state='loading')
         preview.configure_toolbar()
 
     def present_details(self, hit, path):
@@ -188,7 +188,7 @@ class PreviewController(QObject):
         if not hit or not self.controls.preview_button.isChecked():
             return
         preview = self.controls.preview
-        if preview.info.storage_hit != hit or preview.preview_state != 'laden':
+        if preview.info.storage_hit != hit or preview.preview_state != 'loading':
             self.prepare_preview(hit)
         self.present_details(hit, path)
         preview.full_preview_button.setText(PreviewControlTexts.tr("Load full preview"))
@@ -258,7 +258,7 @@ class PreviewController(QObject):
         self.preview_state.preview_target = hit_identity(hit)
         from ..activity import row_key
         self.services.activity.record('preview_request', row_key=row_key(hit), source=hit.source, request=identifier, state=kind)
-        self.controls.preview.set_state('laden')
+        self.controls.preview.set_state('loading')
         task = Task(identifier, kind, operation)
         task.signals.completed.connect(self.tasks.completed.emit)
         task.signals.failed.connect(self.tasks.failed.emit)
@@ -447,7 +447,7 @@ class PreviewController(QObject):
         if kind in {'preview', 'preview_prepare', 'preview_full'}:
             if identifier == self.preview_state.preview_id:
                 self.preview_state.preview_id = None
-                self.controls.preview.show_message(text, state='fehler')
+                self.controls.preview.show_message(text, state='error')
                 if kind != 'preview':
                     hit, _ = self.selected()
                     if hit:

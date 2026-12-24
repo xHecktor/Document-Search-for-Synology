@@ -70,7 +70,7 @@ class PreviewTests(unittest.TestCase):
         self.assertGreater(self.pane.text.blockCount(),1);self.assertTrue(self.pane.text.numbers.isVisible())
         self.assertTrue(self.visible(self.pane.local_search));self.assertFalse(self.visible(self.pane.zoom_percent))
         self.assertTrue(self.pane.text_matches)
-        self.assertTrue(self.pane.info.fundstelle.isHidden())
+        self.assertTrue(self.pane.info.match_section.isHidden())
         self.pane.text_wrap.setChecked(False);self.pane.font_size.setValue(16)
         self.assertEqual(self.pane.text.lineWrapMode(),self.pane.text.LineWrapMode.NoWrap)
         self.assertEqual(self.pane.text.document().defaultFont().pointSize(),16)

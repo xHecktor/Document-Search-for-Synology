@@ -74,7 +74,7 @@ class PreviewContent(QObject):
         self.next=controls.next
         self.pdf_display=controls.pdf_display
         self.requires_download = False
-        self.display_settings=settings;self.display_key=display_key;self.terms=[];self.preview_state='leer';self._pdf_active=False;self.image_pixmap=None
+        self.display_settings=settings;self.display_key=display_key;self.terms=[];self.preview_state='empty';self._pdf_active=False;self.image_pixmap=None
     def clear_document(self):
         self.requires_download = False
         self._pdf_active=False;self._table_active=False;self.clear_requested.emit();self.image_pixmap=None
@@ -98,7 +98,7 @@ class PreviewContent(QObject):
         return current is self.csv_table or current is self.text and bool(self.text.toPlainText())
 
 
-    def show_message(self, message, *, state='hinweis'):
+    def show_message(self, message, *, state='notice'):
         self.clear_document()
         self.message.setText(message)
         self.stack.setCurrentWidget(self.message)
@@ -117,7 +117,7 @@ class PreviewContent(QObject):
         self.clear_document()
         self.text.set_page_mode(preview.kind == 'text' and preview.awaiting_pages)
         if transition is not None:self.parent().pdf_part.restore_from_text=transition
-        self.set_state("laden")
+        self.set_state("loading")
         self.title.setObjectName("previewFilename")
         self.title.setText(name)
         self.title.setToolTip("")
@@ -141,7 +141,7 @@ class PreviewContent(QObject):
             self.toolbar_changed.emit()
         elif preview.kind == "text":
             if not preview.content:
-                self.show_message(ContentTexts.tr("The file contains no text that can be displayed."),state="hinweis")
+                self.show_message(ContentTexts.tr("The file contains no text that can be displayed."),state="notice")
                 return
             self.stack.setCurrentWidget(self.text)
             self.text_requested.emit(preview.content,name)
@@ -161,8 +161,8 @@ class PreviewContent(QObject):
         self.pdf_display_changed(self.pdf_display.currentIndex())
         self.page_changed.emit()
         self.document_shown.emit(preview.kind)
-        if self.content_ready() and not getattr(self.text,'page_mode',False):self.set_state('geladen')
-        elif preview.kind=='message':self.set_state('hinweis')
+        if self.content_ready() and not getattr(self.text,'page_mode',False):self.set_state('loaded')
+        elif preview.kind=='message':self.set_state('notice')
 
 
     def has_local_text(self):

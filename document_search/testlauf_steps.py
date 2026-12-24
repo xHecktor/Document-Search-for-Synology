@@ -9,7 +9,7 @@ from document_search.ui.message_dialog import MessageBox, MessageDialog
 from PySide6.QtTest import QTest
 from . import external, observations
 from .errors import ConfigurationError
-from .testlauf_report import REPORT_NAMES, report_names
+from .testlauf_report import REPORT_NAMES, preview_state, report_names
 from .testlauf_validation import VIEWS, ACTIONS, SORT_COLUMNS
 from .testlauf_widgets import WindowObserver, environment, menu_data, editor_data, rect_data
 
@@ -355,7 +355,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 files=sorted(set((self.directory/'downloads').glob('*'))-existing_downloads)
             self.extra['heruntergeladen']=[dict(name=p.name,groesse=p.stat().st_size,sha256=file_digest(p)) for p in files if p.is_file()]
             self.extra['ereignisziel']=effective
-            self.extra['vorschauzustand']=getattr(w.preview,'preview_state','leer')
+            self.extra['vorschauzustand']=preview_state(w.preview)
             if (name=='herunterladen' or effective=='download') and self.extra['heruntergeladen']:
                 self.extra['ziel']=str(files[-1])
             self.effect_step=False

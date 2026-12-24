@@ -7,6 +7,7 @@ from PySide6.QtCore import QObject,Qt,Signal,QSettings,QSize,QItemSelectionModel
 from PySide6.QtGui import QFont,QPen
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTableWidgetItem, QAbstractItemView, QHeaderView
 from document_search.ui.message_dialog import MessageBox
+from ..config.legacy_names import HISTORY_GROUPS
 from .theme import relative_font,color,selection_bar
 from .kit import TableWidget, Chip, Section, ButtonRow, EmptyState, GROUP_ROLE, ChipDelegate, CHIPS_ROLE, TITLE_ROLE
 from .field_dialog import FieldDialog
@@ -18,8 +19,7 @@ ENTRY_ROLE=int(Qt.ItemDataRole.UserRole)+25
 STAR_ROLE=ENTRY_ROLE+2
 # Settings key of a collapsed history group; the group id follows (today, week, older).
 COLLAPSED_KEY='my-searches/collapsed/'
-# Until 0.46.1 the key ended in the German heading; still read, removed on the next change.
-LEGACY_GROUP_KEYS={'today':'Heute','week':'Diese Woche','older':'Älter'}
+# A key of 0.46.1 and older (``HISTORY_GROUPS``) is still read and removed on the next change.
 
 
 class SearchesPageTexts(QObject):
@@ -165,12 +165,12 @@ class SearchesPage(QWidget):
  def clicked(self,row,column):
   if row in self.group_rows:
    group=self.group_rows[row];collapsed=self.collapsed(group)
-   self.settings.setValue(COLLAPSED_KEY+group,not collapsed);self.settings.remove(COLLAPSED_KEY+LEGACY_GROUP_KEYS[group]);self.refresh();return
+   self.settings.setValue(COLLAPSED_KEY+group,not collapsed);self.settings.remove(COLLAPSED_KEY+HISTORY_GROUPS[group]);self.refresh();return
   if column==0:self.star(row)
  def collapsed(self,group):
   """Whether a history group is collapsed; reads the key of 0.46.1 and older as long as no new one exists."""
   key=COLLAPSED_KEY+group
-  if not self.settings.contains(key):key=COLLAPSED_KEY+LEGACY_GROUP_KEYS[group]
+  if not self.settings.contains(key):key=COLLAPSED_KEY+HISTORY_GROUPS[group]
   return self.settings.value(key,False,type=bool)
  def star(self,row):
   entry=self.table.item(row,1).data(ENTRY_ROLE);matches={history_identity(value):name for name,value in self.saved.documents().items()};name=matches.get(history_identity(entry))

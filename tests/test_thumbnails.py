@@ -71,8 +71,37 @@ class ThumbnailTests(TestCase):
         fresh.disk_limit=0
         fresh.trim()
         self.assertFalse(list(self.root.glob('*.png')))
-        self.assertFalse(list(self.root.glob('.miniatur-*')))
+        self.assertFalse(list(self.root.glob('.thumbnail-*')))
         self.assertNotIn('Beispiel',str(list(self.root.iterdir())))
+
+    def test_folder_of_0470_is_taken_over_once(self):
+        account,key='c'*64,'a'*64
+        for first_use in ('get','remove'):
+            data=self.root/first_use
+            # Version 0.47.0: <data>/Miniaturen/<account>/<key>.png
+            old=data/'Miniaturen'
+            (old/account).mkdir(parents=True)
+            self.image.save(str(old/account/(key+'.png')),'PNG')
+            with patch('document_search.thumbnails.cache.application_data',return_value=data):
+                cache=ThumbnailCache()
+                if first_use=='get':
+                    self.assertEqual(cache.get(account+'/'+key).size(),self.image.size())
+                    cache.put(account+'/'+'b'*64,self.image)
+                    self.assertIsNotNone(ThumbnailCache().get(account+'/'+key))
+                    self.assertIsNotNone(ThumbnailCache().get(account+'/'+'b'*64))
+                else:
+                    cache.remove_account(account)
+                    self.assertFalse(list(data.rglob('*.png')))
+            self.assertEqual([path.name for path in data.iterdir()],['thumbnails'])
+
+    def test_old_folder_next_to_the_new_one_keeps_no_images_of_a_removed_account(self):
+        account,key='c'*64,'a'*64
+        for folder in ('Miniaturen','thumbnails'):
+            (self.root/folder/account).mkdir(parents=True)
+            self.image.save(str(self.root/folder/account/(key+'.png')),'PNG')
+        with patch('document_search.thumbnails.cache.application_data',return_value=self.root):
+            ThumbnailCache().remove_account(account)
+        self.assertFalse(list(self.root.rglob('*.png')))
 
     def test_unusable_data_and_symbolic_cache_path_fail_closed(self):
         for raw in (b'{"success":true}',b'<svg xmlns="http://www.w3.org/2000/svg"><image href="file:///private"/></svg>',b'not an image'):
