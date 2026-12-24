@@ -234,7 +234,7 @@ class WordlistTests(unittest.TestCase):
                                 [('de', SpellingDictionary('de-de', self.dictionary, self.affix))], download=download)
         setup.run()
         self.assertEqual(setup.states['de']['state'], 'error')
-        self.assertIn('nicht erreichbar', setup.states['de']['meldung'])
+        self.assertIn('nicht erreichbar', setup.states['de']['message'])
 
     def test_source_is_a_fixed_commit(self):
         url = wordlists.BASE_URL.format(code='de', name='de_full.txt')
@@ -455,7 +455,7 @@ class ProgramsPageTests(unittest.TestCase):
         done = SimpleNamespace(wordlist_states={'de': state('ready')})
         idle = SimpleNamespace(wordlist_setup=lambda: None)
         self.assertEqual(spelling_row('wordlists', done, idle)[3], 'ready')
-        failed = SimpleNamespace(wordlist_states={'de': state('fehler', meldung='x')})
+        failed = SimpleNamespace(wordlist_states={'de': state('error', message='x')})
         self.assertEqual(spelling_row('wordlists', failed, idle)[3], 'error')
         row = spelling_row('hunspell', done, idle)
         self.assertTrue(row[0].startswith('Spelling (Hunspell, '))

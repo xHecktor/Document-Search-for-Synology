@@ -97,10 +97,10 @@ class TriggerTests(unittest.TestCase):
         self.wait(lambda: window.search_input.text().startswith('Rechnung'))
         # Pause at the end: now the last word too.
         self.wait(lambda: flow.word_result('Team') is not None)
-        before = [entry['wort'] for entry in flow.word_log()]
+        before = [entry['word'] for entry in flow.word_log()]
         window.start_search()
         self.wait(lambda: flow.word_checks().finished_event.is_set())
-        again = [entry['wort'] for entry in flow.word_log()][len(before):]
+        again = [entry['word'] for entry in flow.word_log()][len(before):]
         self.assertNotIn('Rechung', again, f'Geprüfte Wörter werden beim Suchstart nicht neu geprüft: {flow.word_log()}')
         self.assertNotIn('Team', again)
         self.assertEqual(window.search_input.text(), 'Rechnung Team')
@@ -122,9 +122,9 @@ class TriggerTests(unittest.TestCase):
         self.assertLessEqual(flow.meant_state()['enter']['waited_ms'], 450)
         self.assertTrue(flow.meant_state()['enter']['done'])
         # Every check lies before the real start of the search (reference time in the test run).
-        started = flow.meant_state()['enter']['gestartet']
-        before = [entry for entry in flow.word_log() if entry['beginn'] <= started]
-        self.assertTrue(before and all(entry.get('ende') and entry['ende'] <= started for entry in before), flow.word_log())
+        started = flow.meant_state()['enter']['started']
+        before = [entry for entry in flow.word_log() if entry['started'] <= started]
+        self.assertTrue(before and all(entry.get('ended') and entry['ended'] <= started for entry in before), flow.word_log())
         self.assertEqual(window.search_input.text(), 'Rechnung')
         self.assertEqual(window.search_flow_part.controls.search_state.active.query.text, 'Rechnung')
 

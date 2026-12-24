@@ -177,7 +177,7 @@ class SpellingSettledTests(unittest.TestCase):
                 with self.subTest(word=word):
                     result = spelling_correction.word_check(word, prepared, Event())
                     self.assertEqual(result['candidates'][0], expected)
-                    self.assertIn('haeufigkeitslisten', result['stage_ms'])
+                    self.assertIn('frequency_lists', result['stage_ms'])
 
 
 if __name__ == '__main__':

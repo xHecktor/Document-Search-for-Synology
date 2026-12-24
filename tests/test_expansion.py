@@ -41,7 +41,7 @@ class ExpansionTests(unittest.TestCase):
 
     def test_spelling_is_explicit_offline_and_names_not_replaced(self):
         self.assertIn(
-            ("Erika Impfungen", "Rechtschreibung"), spelling("Erika Impfugen")
+            ("Erika Impfungen", "spelling"), spelling("Erika Impfugen")
         )
         self.assertEqual(spelling("Erika Musterfrau"), [])
         self.assertEqual(spelling("Impfpass"), [])
