@@ -140,7 +140,8 @@ def measure():
 
 
 def child(platform):
-    environment = dict(os.environ, QT_QPA_PLATFORM=platform, PYTHONIOENCODING="utf-8")
+    environment = dict(os.environ, QT_QPA_PLATFORM=platform, PYTHONIOENCODING="utf-8",
+                       PYTHONFAULTHANDLER="1")
     if platform == "windows":
         environment.pop("QT_QPA_FONTDIR", None)
     done = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--child"], cwd=ROOT, env=environment,
