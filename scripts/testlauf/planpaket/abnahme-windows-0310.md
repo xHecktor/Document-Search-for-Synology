@@ -1,98 +1,98 @@
-# Windows-Abnahme 0.31.0 nach Auftrag 276
+# Windows acceptance test 0.31.0
 
-**Status 27.10.2026:** Code A–F in `main`, synthetische Codex-Tests bestanden.
-Die hier aufgeführten **realen Windows-, NAS- und Installationsprüfungen sind
-noch nicht durchgeführt**. Keine als bestanden werten, bevor ein Ergebnis je
-Gerät bzw. Teststand vorliegt.
+**Status:** Code A–F is in `main`, synthetic tests have passed.
+The **real Windows, NAS and installation checks listed here have
+not been carried out yet**. Do not count any of them as passed before there is a result per
+device or test state.
 
-## Gemeinsame Voraussetzungen und Trennung
+## Common requirements and separation
 
-- **PC:** Synology Drive ohne Synchronisierung bei Bedarf (Vollsync).
-- **Laptop:** Synology Drive mit Synchronisierung bei Bedarf; bestehende
-  Zustände „online“, „lokal“ und „dauerhaft angeheftet“ separat erfassen.
-- Gleiche App-Quellversion (mindestens 0.31.0), nach Möglichkeit gleicher
-  berechtigter NAS-Benutzer und unveränderte Suchfilter. Der letzte öffentlich
-  verfügbare Installer ist noch 0.18.0; ein Git-Checkout 0.31.0 ist **keine**
-  installierte EXE 0.31.0.
-- Die 17 JSON-Pläne verwenden bereits vorhandene, **nur lesbare** NAS-Treffer.
-  Alle Kopien gehen in einen neuen lokalen Berichtordner. Einzelne Pläne
-  verändern weder Synology-Dateien noch Drive-Pin-Zustände.
-- Installations- und Upgradeszenarien ausschließlich in separater Windows
-  Sandbox/VM oder einem dafür vorgesehenen Testbenutzer mit Sicherung.
-  Nicht auf einem produktiven PC zum Testen vorhandene Programme entfernen.
-- Keine automatische Installation, kein Rücksetzen von Einstellungen und kein
-  erzwungenes Beenden fremder Prozesse. Reale WinGet-/uv-Aktionen verlangen
-  gesonderte bewusste Freigaben; der Testplan führt sie nicht selbst aus.
+- **PC:** Synology Drive without on-demand sync (full sync).
+- **Laptop:** Synology Drive with on-demand sync; record the existing
+  states "online", "local" and "pinned permanently" separately.
+- The same app source version (at least 0.31.0), if possible the same
+  authorized NAS user and unchanged search filters. The last publicly
+  available installer is still 0.18.0; a Git checkout 0.31.0 is **not** an
+  installed EXE 0.31.0.
+- The 17 JSON plans use existing, **read-only** NAS results.
+  All copies go to a new local report folder. The plans
+  change neither Synology files nor Drive pin states.
+- Installation and upgrade scenarios only in a separate Windows
+  Sandbox/VM or with a test user intended for this, with a backup.
+  Do not remove existing programs from a production PC for testing.
+- No automatic installation, no reset of settings and no
+  forced ending of other processes. Real WinGet/uv actions need
+  separate deliberate approvals; the test plan does not run them itself.
 
-## Automatisierter Teil
+## Automated part
 
-Im Repository `scripts/testlauf/planpaket/alle-pruefen.ps1` startet die
-17 JSON-Pläne ohne Rückfragen zwischen den Läufen. Zwei zusätzliche Tests:
+In the repository, `scripts/testlauf/planpaket/alle-pruefen.ps1` starts the
+17 JSON plans without questions between the runs. Additional tests:
 
-| Fall | Automatischer Prüfnachweis | Grenze |
+| Case | Automatic proof | Limit |
 | --- | --- | --- |
-| G01 Drive-PDF zweimal herunterladen | Beide Kopien vorhanden, unterschiedliche Zielnamen, identischer SHA-256 und positive Länge | Keine simulierte langsame Leitung; wartet bis beide fertig sind |
-| G02 Zwei Drive-Dateien gleichzeitig auswählen und herunterladen | Genau zwei verschiedene Kopien mit positivem Umfang und gültigem SHA-256 | Keine Messung der tatsächlichen parallelen Transferdauer |
-| 14 isolierte Regressionsmodule mit `-MitModultests` | Codepfade A–F, Qt-Dialoge und synthetische Fehler | Programme, Registry, Netzwerk/Installer teilweise simuliert |
+| G01 Download a Drive PDF twice | Both copies exist, different target names, identical SHA-256 and positive length | No simulated slow line; waits until both are finished |
+| G02 Select and download two Drive files at the same time | Exactly two different copies with positive size and valid SHA-256 | No measurement of the actual parallel transfer time |
+| 14 isolated regression modules with `-MitModultests` | Code paths A–F, Qt dialogs and synthetic errors | Programs, registry, network/installer partly simulated |
 
-Die Rohberichte bleiben lokal. `pruefe_berichte.py` erzeugt eine begrenzte
-Zusammenfassung ohne Testdateinamen. Fehlende/defekte G-Berichte sind Fehler,
-kein stilles „übersprungen“.
+The raw reports stay local. `pruefe_berichte.py` creates a limited
+summary without test filenames. Missing/broken G reports are errors,
+not a silent "skipped".
 
-## Ergänzende echte Abnahmematrix
+## Additional real acceptance matrix
 
-Die Felder sind pro Teststand als `OK`, `FEHLER`, `OFFEN` oder `NICHT
-ANWENDBAR` zu führen. Ein bloßer automatischer Simulationsnachweis entspricht
-**nicht** `OK` für diese Matrix.
+Record the fields per test state as `OK`, `ERROR`, `OPEN` or `NOT
+APPLICABLE`. A mere automatic simulation does **not**
+count as `OK` for this matrix.
 
-| ID | Reale Prüfung | Erwartetes Ergebnis | Teststand |
+| ID | Real check | Expected result | Test state |
 | --- | --- | --- | --- |
-| A01 | Kleine, große (innerhalb eingestellter Grenze) und mehrere bewusst ausgewählte Dateien laden | Jede Datei korrekt; Fortschritt mit plausiblen Bytes, Größen, Geschwindigkeit und Restzeit, falls bekannt; Abschluss erkennbar | PC + Laptop |
-| A02 | Gedrosselte Verbindung während laufender Übertragung; Suche, Filter, Ansichten, Auswahl und lokale PDF weiter bedienen | GUI bleibt reaktionsfähig, Such-/Vorschauworker laufen unabhängig | PC + Laptop |
-| A03 | Einen laufenden Download, dann einen Auftrag bzw. alle Wartenden abbrechen | Andere Datei bei Einzelabbruch unverändert; keine neuen Teilreste; veröffentlichte fertige Kopien bleiben erhalten | PC + Laptop |
-| A04 | Während eines Transfers Internet/NAS trennen, Sitzung ablaufen lassen, danach erneut testen | Fehler pro Datei sichtbar; weitere freigegebene Aufgaben kontrolliert; keine behauptete Vollständigkeit | PC + Laptop |
-| A05 | Gleiche Datei zweimal bzw. in zwei App-Instanzen laden und gleichen Zielnamen verwenden | Keine beschädigte Dopplung; Zielkonflikte werden mit getrennten Namen gelöst | PC + Laptop |
-| A06 | 200-MiB-Standardgrenze, ausdrücklich höhere zulässige Grenze bis 2048 MiB, zu wenig lokaler Platz | Grenzen gelten und Fehler bleiben nachvollziehbar; kein unbeschränktes Herunterladen | Testgerät mit Testdateien |
-| A07 | App mit Transfer schließen; Wiederstart | Keine offenen temporären Kopien; fertige Dateien vorhanden; kein fälschlich zugesagtes Fortsetzen | PC + Laptop |
-| B01 | Trefferzahlen Universal Search vs. geladene/angezeigte Treffer unter Berechtigungen | Native Zähler separat; technisches `Search.total` nicht mit für Benutzer sichtbarer Summe verwechselt | 1 Gerät, Gegenprobe 2. Gerät |
-| B02 | Drive geteilt, Paginierung, Ausschlussfilter, lokale Eingrenzung und parallele Quelle | Drive-Anteile nicht fälschlich in nativen Gesamtzähler eingerechnet; unvollständiger Zustand erkennbar | 1 Gerät, Gegenprobe bei Differenz |
-| C01 | App-Start offline/online und „Hilfe → Nach Updates suchen“ | Keine blockierende Installation; erkannte Version und Herkunft korrekt, Offline ≠ aktuell | PC + Laptop |
-| C02 | Git-Update aus sauberem/dirty/abweichendem/gesperrtem Testcheckout | Kein Überschreiben lokaler Dateien; unsichere Zustände brechen ab | Separater Git-Testcheckout |
-| C03 | Bereits installierte EXE und echter signierter Release-Installer, falls künftig verfügbar | Prüfung von Versionsgleichheit, Hash, Abbruch und Altversion nach Neustart | Sandbox; derzeit OFFEN mangels neuem Release |
-| D01 | LibreOffice fehlt, vorhanden, aktuell, veraltet und benutzerdefiniert | Korrekte Erkennung; fremde Instanzen nicht ungefragt ersetzt; Angebot nur bei sicherer Herkunft | Windows-Sandbox |
-| D02 | Bestätigte echte LibreOffice-Installation/Aktualisierung | WinGet/UAC/Version und reale synthetische ODT→PDF-Vorschau korrekt; Suche/Download parallel möglich | Windows-Sandbox |
-| E01 | Tesseract fehlt/ist vorhanden; Deutsch und Englisch, Modelle, andere Installation | Version und Sprachpakete korrekt; keine Überschreibung fremder Modelle | Windows-Sandbox |
-| E02 | WinGet-Tesseract und optionales Sprachmodell-Setup, dann OCR eines neu erzeugten Testbilds | Tatsächliche Erkennung in installierter EXE, auch nach PATH-Aktualisierung | Windows-Sandbox |
-| E03 | uv fehlt; bestätigte uv-Einrichtung; isoliertes OCRmyPDF, Version/Pin/Upgrade | Keine Veränderung von Conda, App-venv oder fremden pip/pipx-Tools; echtes synthetisches Bild-PDF wird durchsuchbar | Windows-Sandbox |
-| E04 | Abbruch, Offline/Proxy, Rechte, Dateisperren und lange OCR während Versionscheck | Ehrliche Fehler und offen bleibender Funktionsstatus, keine blockierte Suche | Windows-Sandbox |
-| F01 | Inno-Setup tatsächlich bauen und Neuinstallation mit keiner/einer/mehreren der drei Zusatzoptionen | Abgewählte Komponenten bleiben abgewählt; Kern-App unabhängig installiert; Assistent mit Einzelbestätigungen | Windows-Sandbox |
-| F02 | Alle acht Auswahlkombinationen, besonders OCRmyPDF ohne Tesseract und ohne uv | Voraussetzungen werden gesondert angeboten und können abgelehnt werden | Windows-Sandbox |
-| F03 | Erneutes Setup, App-Upgrade, `/SILENT` und `/VERYSILENT` auch mit `/TASKS` | Keine erneute/heimliche Installation von Fremdprogrammen | Windows-Sandbox |
-| F04 | App deinstallieren | LibreOffice, Tesseract, OCRmyPDF, uv und Sprachmodelle nicht mit entfernt | Windows-Sandbox |
-| F05 | Einrichtungsassistent/Einstellungen bei großer Schrift, ungespeicherten Änderungen und nebenläufigen Vorgängen | Keine abgeschnittenen Steuerelemente; Entwürfe bleiben erhalten; Bedienoberfläche bleibt aktiv | PC/Sandbox |
+| A01 | Load small, large (within the configured limit) and several deliberately selected files | Every file correct; progress with plausible bytes, sizes, speed and remaining time if known; the end is recognizable | PC + laptop |
+| A02 | Throttled connection during a running transfer; keep using search, filters, views, selection and a local PDF | GUI stays responsive, search/preview workers run independently | PC + laptop |
+| A03 | Cancel a running download, then one job or all waiting ones | Other file unchanged when one is canceled; no new partial remains; published finished copies are kept | PC + laptop |
+| A04 | Disconnect internet/NAS during a transfer, let the session expire, then test again | Error visible per file; further approved jobs under control; no claimed completeness | PC + laptop |
+| A05 | Load the same file twice or in two app instances and use the same target name | No damaged duplicate; target conflicts are solved with separate names | PC + laptop |
+| A06 | Default limit of 200 MiB, explicitly higher permitted limit up to 2048 MiB, too little local space | Limits apply and errors stay comprehensible; no unlimited downloading | Test device with test files |
+| A07 | Close the app during a transfer; restart | No open temporary copies; finished files present; no false promise of resuming | PC + laptop |
+| B01 | Result counts Universal Search vs. loaded/shown results under permissions | Native counters separate; technical `Search.total` not confused with the sum visible to the user | 1 device, counter-check on 2nd device |
+| B02 | Drive shared, pagination, exclusion filters, local restriction and parallel source | Drive shares not wrongly counted in the native total; incomplete state recognizable | 1 device, counter-check on a difference |
+| C01 | App start offline/online and "Help → Check for updates" | No blocking installation; detected version and origin correct, offline ≠ up to date | PC + laptop |
+| C02 | Git update from a clean/dirty/diverged/locked test checkout | Local files not overwritten; unsafe states abort | Separate Git test checkout |
+| C03 | EXE already installed and a real signed release installer, if available in future | Check of equal version, hash, cancellation and old version after a restart | Sandbox; currently OPEN for lack of a new release |
+| D01 | LibreOffice missing, present, up to date, outdated and custom | Correct detection; other instances not replaced without asking; offered only if the origin is safe | Windows Sandbox |
+| D02 | Confirmed real LibreOffice installation/update | WinGet/UAC/version and real synthetic ODT→PDF preview correct; search/download possible in parallel | Windows Sandbox |
+| E01 | Tesseract missing/present; German and English, models, another installation | Version and language packs correct; no other models overwritten | Windows Sandbox |
+| E02 | WinGet Tesseract and optional language model setup, then OCR of a newly created test image | Actual recognition in the installed EXE, also after PATH was updated | Windows Sandbox |
+| E03 | uv missing; confirmed uv setup; isolated OCRmyPDF, version/pin/upgrade | Conda, the app's venv and other pip/pipx tools unchanged; a real synthetic image PDF becomes searchable | Windows Sandbox |
+| E04 | Cancellation, offline/proxy, permissions, file locks and long OCR during a version check | Honest errors and functional state that stays open, no blocked search | Windows Sandbox |
+| F01 | Actually build the Inno Setup and a new installation with none/one/several of the three extra options | Deselected components stay deselected; core app installed independently; assistant with individual confirmations | Windows Sandbox |
+| F02 | All eight combinations of the selection, especially OCRmyPDF without Tesseract and without uv | Requirements are offered separately and can be declined | Windows Sandbox |
+| F03 | Setup again, app upgrade, `/SILENT` and `/VERYSILENT` also with `/TASKS` | No repeated/secret installation of other programs | Windows Sandbox |
+| F04 | Uninstall the app | LibreOffice, Tesseract, OCRmyPDF, uv and language models not removed with it | Windows Sandbox |
+| F05 | Setup assistant/settings with large font, unsaved changes and concurrent operations | No cut-off controls; drafts are kept; interface stays active | PC/Sandbox |
 
-## Bekannte Grenzen, die nicht als Fehler ausgelegt werden dürfen
+## Known limits that must not be read as errors
 
-1. Die neue Downloadverwaltung setzt das bekannte NAS-Dateilimit nicht außer Kraft.
-   Ein Download über der eingestellten Größe muss begründet abgewiesen werden.
-2. Bei unbekannter Gesamtlänge gibt es keine seriöse Prozent-/Restzeitangabe;
-   ein Aktivitätsindikator genügt. Ein blockierter NAS-Aufruf kann bis zum
-   konfigurierten Timeout warten, auch nach Abbruch.
-3. `G01` und `G02` prüfen weder laufende Abbruchknöpfe noch den Zustand der
-   Downloadübersicht **während** langsamer Übertragung; dafür A02/A03 real.
-4. Der App-Installer 0.31.0 ist noch nicht als offizielles Release vorhanden;
-   Source-Code-Prüfungen ersetzen weder Inno-Compiler noch Installationstest.
-5. Keine Originaldokumente, vollständigen Logdateien, Screenshots mit Namen,
-   Freigabepfade, IP-Adressen, Sitzungen, Hashlisten persönlicher Dateien oder
-   detaillierte WinGet-Prozesslisten zu GitHub hochladen. Negative Nachweise
-   ebenfalls lokal belassen, bis sie datenschutzkonform abstrahiert sind.
+1. The new download management does not lift the known NAS file limit.
+   A download above the configured size must be rejected with a reason.
+2. If the total length is unknown, no sound percentage/remaining time can be given;
+   an activity indicator is enough. A blocked NAS call can wait until the
+   configured timeout, even after cancellation.
+3. `G01` and `G02` check neither running cancel buttons nor the state of the
+   download overview **during** a slow transfer; use A02/A03 for real for that.
+4. The app installer 0.31.0 does not exist as an official release yet;
+   checks of the source code replace neither the Inno compiler nor an installation test.
+5. Do not upload original documents, complete log files, screenshots with names,
+   share paths, IP addresses, sessions, hash lists of personal files or
+   detailed WinGet process lists to GitHub. Keep negative proofs
+   local as well until they have been made abstract in line with privacy.
 
-## Abnahmeprotokoll ohne personenbezogene Inhalte
+## Acceptance record without personal content
 
-Für jedes Gerät nur App-Version und Quellart, Windows-Version, Test-ID, Status
-und einen knappen technisch anonymisierten Fehlergrund erfassen. Originale
-Bericht-ZIPs bleiben beim jeweiligen Benutzer und werden nicht committed.
-Die automatisch erstellte `pruefergebnis-ohne-inhalte.json` kann intern zur
-Statistik dienen; auch diese erst vor einer Veröffentlichung auf Datenfreiheit
-prüfen. **Freigabe erst nach echten Laptop-/PC-Läufen und separater Installer-
-Sandbox-Abnahme.**
+For each device record only the app version and kind of source, Windows version, test ID, status
+and a short, technically anonymized reason for errors. Original
+report ZIPs stay with the respective user and are not committed.
+The automatically created `pruefergebnis-ohne-inhalte.json` can be used internally for
+statistics; check it for the absence of data as well before publishing
+it. **Release only after real laptop/PC runs and a separate acceptance test of the installer
+in the sandbox.**

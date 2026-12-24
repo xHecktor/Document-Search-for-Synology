@@ -1,7 +1,7 @@
-"""Misst, wie oft die PDF-Vorschau beim Scrollen und Zoomen eine Seite ohne Bild (weiß) zeichnet.
+"""Measure how often the PDF preview draws a page without an image (white) while scrolling and zooming.
 
-Ohne Bildschirm lauffähig (QT_QPA_PLATFORM=offscreen). Ergebnis je Bewegung:
-Frames mit fehlendem Seitenbild / alle Frames.
+Runs without a screen (QT_QPA_PLATFORM=offscreen). Result per movement:
+frames with a missing page image / all frames.
 """
 
 import os
@@ -95,7 +95,7 @@ def main():
         print(f"{name}: {weiss}/{frames} Frames mit fehlendem Seitenbild", flush=True)
     viewer.prepare_close()
     doc.statusChanged.disconnect()
-    os._exit(0)  # Qt-Objekte nicht in zufälliger Reihenfolge abbauen
+    os._exit(0)  # do not tear down Qt objects in random order
 
 
 if __name__ == "__main__":

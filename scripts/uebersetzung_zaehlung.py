@@ -1,16 +1,16 @@
-"""Zählung für die Mehrsprachigkeit (Auftrag 43): Texte der Oberfläche im Code, nur Zahlen.
+"""Count for the translation: texts of the interface in the code, numbers only.
 
-Aufruf: python scripts/uebersetzung_zaehlung.py [Repo]
-Liest nur Quelltext, keine NAS, keine Einstellungen. Ausgabe je Ordner:
-- Texte: Zeichenketten mit Buchstaben als Argument eines Aufrufs der Oberfläche
-  (Qt-Setter, Qt-Elemente, Bausteine des Baukastens) oder eines Schlüsselworts wie text=, tooltip=
-- f-Strings und .format(): werden zu Platzhaltern %1, %2
-- Verkettung mit +: muss zu ganzen Sätzen mit Platzhaltern werden
-- Mehrzahl: Texte mit „(en)“, „(n)“, „(s)“ oder bedingter Ausdruck mit Zahl im Text
-- Satzzeichen angehängt: Verkettung, deren Teil nur aus Satzzeichen besteht
-- Deutsch wirkend: alle übrigen Zeichenketten mit Umlaut oder ß außerhalb von Docstrings
-- Docstrings und Kommentare mit Umlaut oder ß (für englische Kommentare)
-Tests: Module, die Zeichenketten mit Umlaut oder ß vergleichen.
+Usage: python scripts/uebersetzung_zaehlung.py [repo]
+Reads only source code, no NAS, no settings. Output per folder:
+- texts: strings with letters as an argument of an interface call
+  (Qt setters, Qt widgets, components of the kit) or of a keyword such as text=, tooltip=
+- f-strings and .format(): become placeholders %1, %2
+- concatenation with +: must become whole sentences with placeholders
+- plural: texts with "(en)", "(n)", "(s)" or a conditional expression with a number in the text
+- appended punctuation: concatenation with a part that is only punctuation
+- looks German: all other strings with an umlaut or ß outside docstrings
+- docstrings and comments with an umlaut or ß (for English comments)
+Tests: modules that compare strings with an umlaut or ß.
 """
 
 import ast
@@ -63,7 +63,7 @@ def aufrufname(knoten):
 
 
 FARBE = re.compile(r"#[0-9a-fA-F]{3,8}")
-# Erstes Argument ist ein Symbolname, kein Text (Auftrag 43 B1).
+# The first argument is the name of a symbol, not a text.
 SYMBOL_ZUERST = {"IconButton"}
 
 

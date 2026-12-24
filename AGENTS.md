@@ -79,9 +79,9 @@ This repository is public. Every push is visible at once, including work-in-prog
 
 - Before changing a window read `docs/ui-regeln.md` and `document_search/ui/kit/README.md`.
 - Whoever changes a file switches its controls to the kit and lowers the guard list
-  (`docs/ui-regeln.md`, "Umstellen beim Vorbeigehen").
+  (`docs/ui-regeln.md`, "Switching while passing by").
 - Every function with a user interface must be checkable through the test run
-  (`start.cmd --testlauf`) in the same task (`docs/ui-regeln.md`, "Prüfbarkeit über den Testlauf").
+  (`start.cmd --testlauf`) in the same task (`docs/ui-regeln.md`, "Checkable through the test run").
 - User-visible changes update the manual in `docs/handbuch/` in the same task.
 - Only open-source dependencies. Do not tie solutions to Windows APIs where a cross-platform way
   exists.

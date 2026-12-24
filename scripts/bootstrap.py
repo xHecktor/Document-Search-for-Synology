@@ -141,7 +141,7 @@ def environment_python(root):
 
 
 def environment_ready(root):
-    """Auftrag 42 Q-c: Umgebung besteht (.venv mit PySide6) und pip muss nicht laufen."""
+    """The environment exists (.venv with PySide6) and pip does not have to run."""
     environment = root / ".venv"
     if not environment_python(root).exists():
         return False
@@ -158,7 +158,7 @@ def environment_ready(root):
 
 
 def open_start_screen(root, args, application_args):
-    """Startbild vor Update und Umgebung, nur wenn die Umgebung schon besteht (sonst Konsole)."""
+    """Splash screen before update and environment, only if the environment already exists (else console)."""
     if args.prepare_only or not startbild.gewuenscht(application_args) or not environment_ready(root):
         return None
     python = environment_python(root)
@@ -232,27 +232,27 @@ def main(argv=None):
             channel = open_start_screen(ROOT, args, application_args)
             updated = False
             if args.update and not args.no_update:
-                # Runde Q-c1 (3): Lebenszeichen, solange git läuft (Zeitgrenze in _git bleibt).
+                # Signs of life while git is running (the time limit in _git stays).
                 with startbild.lebend(channel):
                     status = update_checkout(ROOT)
                 updated = status == "updated"
                 if status not in {"current", "updated"}:
                     raise SetupError("Update konnte nicht sicher installiert werden. Vorhandene Version bleibt erhalten; mit start.cmd erneut starten.")
                 if channel is not None and not environment_ready(ROOT):
-                    # pip ersetzt gleich Pakete, die das Startbild geladen hat (unter Windows gesperrt):
-                    # Startbild schließen; main.py startet nach der Installation ein eigenes.
+                    # pip is about to replace packages that the splash screen has loaded (locked on Windows):
+                    # close the splash screen; main.py starts its own after the installation.
                     channel.fertig()
                     channel = None
                 elif channel is not None:
                     channel.schritt("laden")
-            with startbild.lebend(channel):  # Runde Q-c1 (3): ebenso während pip und Qt-Probe
+            with startbild.lebend(channel):  # likewise during pip and the Qt probe
                 python = prepare_environment(ROOT, updated=updated)
         if args.prepare_only:
             print("Installation und Update sind bereit.")
             return 0
         print("Document Search for Synology wird gestartet …", flush=True)
         testlauf = any(arg == "--testlauf" or arg.startswith("--testlauf=") for arg in application_args)
-        # Runde Q-c3 (1): --startmessung schreibt Messzeilen auf stdout; dafür wie --testlauf python.exe.
+        # --startmessung writes measurements to stdout and therefore needs python.exe, like --testlauf.
         konsole = testlauf or "--startmessung" in application_args
         if os.name == "nt" and not konsole and python.with_name("pythonw.exe").exists():
             python = python.with_name("pythonw.exe")

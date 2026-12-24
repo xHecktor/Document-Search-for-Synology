@@ -1,4 +1,4 @@
-"""Nur Windows-Dateimetadaten messen; keine Datei lesen, laden oder anheften."""
+"""Measure only Windows file metadata; read, load or pin no file."""
 import json
 import os
 from pathlib import Path

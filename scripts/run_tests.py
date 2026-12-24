@@ -83,7 +83,7 @@ def main():
         for stream in (sys.stdout, sys.stderr):
             if hasattr(stream, "reconfigure"):
                 stream.reconfigure(encoding="utf-8")
-    # Teil S4: Fenstertests laden keine Wortlisten aus dem Netz (Rechner mit LibreOffice).
+    # Window tests load no word lists from the network (computers with LibreOffice).
     os.environ.setdefault("SDS_WORDLISTS_OFFLINE", "1")
     from PySide6.QtWidgets import QApplication
     from acceptance_fonts import configure_application

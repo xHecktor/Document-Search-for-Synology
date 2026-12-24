@@ -156,9 +156,9 @@ def keep_qt_translation(destination):
 
 
 def hunspell_binaries():
-    """Teil S9: die vier Hunspell-DLLs (vendor/hunspell/win64) nach Prüfsumme in licenses/SHA256.json.
+    """The four Hunspell DLLs (vendor/hunspell/win64), verified by their checksum in licenses/SHA256.json.
 
-    Ziel im Bündel: ``vendor/hunspell/win64`` unter ``sys._MEIPASS`` (``hunspell.bundled_folder``)."""
+    Target in the bundle: ``vendor/hunspell/win64`` below ``sys._MEIPASS`` (``hunspell.bundled_folder``)."""
     manifest = json.loads((ROOT / "licenses/SHA256.json").read_text(encoding="utf-8"))
     entries = []
     for name in ("libhunspell-1.7-0.dll", "libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll"):
@@ -171,10 +171,10 @@ def hunspell_binaries():
 
 
 def webview2_binaries():
-    """Teil W7: das WebView2-Plugin der Fotokarte (``QT_WEBVIEW_PLUGIN=webview2``).
+    """The WebView2 plugin of the photo map (``QT_WEBVIEW_PLUGIN=webview2``).
 
-    Die PyInstaller-Hooks sammeln ``PySide6/plugins/webview`` nicht ein; ohne die Datei bleibt die
-    Karte im installierten Programm leer."""
+    The PyInstaller hooks do not collect ``PySide6/plugins/webview``; without the file the
+    map stays empty in the installed program."""
     import PySide6
 
     path = Path(PySide6.__file__).parent / "plugins/webview/qtwebview_webview2.dll"
@@ -183,7 +183,7 @@ def webview2_binaries():
     return [(str(path), "PySide6/plugins/webview")]
 
 
-# Dateien, ohne die das gebaute Programm einen Teil verliert (relativ zum Programmordner).
+# Files without which the built program loses a part (relative to the program folder).
 REQUIRED_BUNDLE_FILES = (
     "_internal/PySide6/plugins/webview/qtwebview_webview2.dll",
     "_internal/PySide6/qml/QtWebView/qmldir",
@@ -197,13 +197,13 @@ REQUIRED_BUNDLE_FILES = (
 
 
 def missing_bundle_files(base):
-    """Pflichtdateien aus ``REQUIRED_BUNDLE_FILES``, die unter ``base`` fehlen."""
+    """Required files of ``REQUIRED_BUNDLE_FILES`` that are missing below ``base``."""
     return [name for name in REQUIRED_BUNDLE_FILES if not (Path(base) / name).is_file()]
 
 
-# Teil W7: Qt-Module, die nur unter GPL 3 (oder kommerziell) stehen. QtQuick und QtWebView
-# (Fotokarte) ziehen über die PySide6-Hooks die gesamte QML-Sammlung mit; die App braucht davon
-# nur QtQuick und QtWebView. Verglichen wird mit dem Zielpfad in Kleinbuchstaben und "/".
+# Qt modules that are available only under GPL 3 (or commercially). Through the PySide6 hooks, QtQuick
+# and QtWebView (photo map) pull in the whole QML collection; the app needs only QtQuick and
+# QtWebView of it. Compared with the target path in lowercase and with "/".
 GPL_ONLY_MARKERS = (
     "virtualkeyboard",
     "qtvkb",
@@ -229,13 +229,13 @@ GPL_ONLY_MARKERS = (
 
 
 def gpl_only(name):
-    """True, wenn ``name`` (Zielpfad im Bündel) zu einem reinen GPL-Modul gehört."""
+    """True if ``name`` (target path in the bundle) belongs to a GPL-only module."""
     normal = str(name).lower().replace("\\", "/")
     return any(marker in normal for marker in GPL_ONLY_MARKERS)
 
 
 def gpl_only_files(base):
-    """Relative Pfade unter ``base``, die nach dem Bau noch zu einem reinen GPL-Modul gehören."""
+    """Relative paths below ``base`` that still belong to a GPL-only module after the build."""
     base = Path(base)
     return sorted(
         path.relative_to(base).as_posix()

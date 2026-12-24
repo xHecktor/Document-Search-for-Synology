@@ -1,15 +1,15 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 
-rem Nur fuer diesen Sammellauf und seine Kindprozesse, kein globaler Schalter.
+rem Only for this batch run and its child processes, not a global switch.
 set "SDS_TESTLAUF_OHNE_PAUSE=1"
 
-rem Im Repository unter scripts\testlauf ablegen. Projektverzeichnis aus
-rem dem Skriptstandort ableiten, nicht aus dem aktuellen Arbeitsordner.
+rem Belongs into scripts\testlauf in the repository. Derive the project directory
+rem from the location of the script, not from the current working folder.
 for %%D in ("%~dp0..\..") do set "SDS_QUELLE=%%~fD"
 
-rem Optional kann der Planordner als erstes Argument angegeben werden.
-rem Ohne Argument den gemeinsamen Abnahmeordner verwenden.
+rem The plan folder can be given as the first argument.
+rem Without an argument use the common acceptance folder.
 set "SDS_PLANORDNER="
 if not "%~1"=="" for %%D in ("%~1") do set "SDS_PLANORDNER=%%~fD"
 if not defined SDS_PLANORDNER if exist "%LOCALAPPDATA%\SynologyDocumentSearch\Abnahme\a01-suche-dialoge.json" set "SDS_PLANORDNER=%LOCALAPPDATA%\SynologyDocumentSearch\Abnahme"
@@ -61,7 +61,7 @@ for %%P in (
   e-extern-sichtbelege
 ) do call :LAUF %%P
 
-rem Ab 0.31: optionale neue sichere Download-Abnahmen. Alte 15er-Pakete bleiben lauffaehig.
+rem Since 0.31: optional safe download checks. Old packages of 15 plans still run.
 if exist "%SDS_PLANORDNER%\g01-drive-einzel-download.json" call :LAUF g01-drive-einzel-download
 if exist "%SDS_PLANORDNER%\g02-drive-mehrfach-download.json" call :LAUF g02-drive-mehrfach-download
 

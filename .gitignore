@@ -37,6 +37,6 @@ bericht.json.tmp
 /work/
 /translations/*.qm
 
-# Rohprotokolle von Testläufen bleiben lokal; ins Repo nur Zusammenfassung (ab 14.11.2026)
+# Raw logs of test runs stay local; only a summary goes into the repository
 docs/test-results/**/*.txt
 docs/test-results/**/*.log

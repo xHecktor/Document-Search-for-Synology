@@ -65,7 +65,7 @@ Type: filesandordirs; Name: "{app}\_internal\PySide6\translations\qtwebengine_lo
 Type: files; Name: "{app}\_internal\PySide6\translations\qtwebengine_*.qm"
 Type: files; Name: "{app}\_internal\PySide6\resources\icudtl.dat"
 Type: files; Name: "{app}\_internal\PySide6\resources\v8_context_snapshot*"
-; Sichtbarer Name seit 0.45 „Document Search for Synology“: Verknüpfungen unter dem alten Namen ersetzen.
+; Visible name since 0.45 "Document Search for Synology": replace shortcuts with the old name.
 Type: files; Name: "{autoprograms}\Synology Document Search.lnk"
 Type: files; Name: "{autodesktop}\Synology Document Search.lnk"; Tasks: desktopicon
 

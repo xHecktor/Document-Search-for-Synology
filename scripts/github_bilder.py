@@ -1,6 +1,6 @@
-"""Bilder für die GitHub-Seite aus erfundenen Beispieldaten (keine NAS, keine echten Dateien).
+"""Images for the GitHub page from invented example data (no NAS, no real files).
 
-Aufruf: QT_QPA_PLATFORM=offscreen python scripts/github_bilder.py <ausgabeordner>
+Usage: QT_QPA_PLATFORM=offscreen python scripts/github_bilder.py <output folder>
 """
 import io
 import sys
@@ -25,7 +25,7 @@ from document_search.ui.theme import apply_application_style
 
 WIDTH, HEIGHT = 1600, 900
 
-# Erfundene Dateien; Namen, Firmen und Orte sind ausgedacht.
+# Invented files; names, companies and places are made up.
 FILES = (
     ('Rechnung Elektro Sonnenschein 2026-0417.pdf', '/home/Drive/Haus/Rechnungen', 'pdf', 184_320, '2026-04-17'),
     ('Rechnung Fahrradwerkstatt Kettenblatt.pdf', '/home/Drive/Fahrrad', 'pdf', 96_256, '2026-06-02'),

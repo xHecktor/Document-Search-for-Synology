@@ -15,6 +15,6 @@ if not errorlevel 1 (
 python "%~dp0scripts\bootstrap.py" %*
 :finished
 set "TASK_START_EXIT=%errorlevel%"
-rem Der Sammeltest wertet Fehler selbst aus und darf nicht auf eine Taste warten.
+rem The batch test evaluates errors itself and must not wait for a key.
 if not "%TASK_START_EXIT%"=="0" if not "%SDS_TESTLAUF_OHNE_PAUSE%"=="1" pause
 exit /b %TASK_START_EXIT%

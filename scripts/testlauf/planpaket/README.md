@@ -1,14 +1,14 @@
-# Wiederholbare Windows-Abnahme mit lokalem NAS-Testprofil
+# Repeatable Windows acceptance test with a local NAS test profile
 
-Die 17 JSON-Vorlagen sind öffentlich teilbar und enthalten **keine echten
-Dateinamen, Besitzer, Freigabeorte, Kennzeichnungsnamen oder Zugangsdaten**.
-Die Vorlagen benutzen Platzhalter wie `{{PHOTO_NAME}}`. Die private Zuordnung
-steht ausschließlich in einer lokalen `werte.privat.json` außerhalb des Repos.
+The 17 JSON templates can be shared publicly and contain **no real
+filenames, owners, share locations, label names or credentials**.
+The templates use placeholders such as `{{PHOTO_NAME}}`. The private mapping
+is only in a local `werte.privat.json` outside the repository.
 
-## Einmalige Vorbereitung unter Windows
+## One-time preparation on Windows
 
-Das bisherige persönliche Planpaket bleibt erhalten. Aus seinem Ordner können
-die zugehörigen privaten Testwerte ohne erneutes Eintippen übernommen werden:
+The existing personal plan package stays as it is. The private test values that belong to it
+can be taken over from its folder without typing them again:
 
 ```powershell
 $repo = Join-Path $HOME 'Document-Search-for-Synology'
@@ -16,119 +16,119 @@ $tool = Join-Path $repo 'scripts\testlauf\planpaket'
 py -3.12 (Join-Path $tool 'migrate_werte.py') --source (Join-Path $env:LOCALAPPDATA 'SynologyDocumentSearch\Abnahme') --output (Join-Path $env:LOCALAPPDATA 'SynologyDocumentSearch\Abnahme\werte.privat.json')
 ```
 
-Die automatisch übernommene Angabe `PHOTO_FOLDER_HINT` steht zunächst auf
-`__ORDNERTEIL_ERGAENZEN__` und muss durch einen eindeutigen Teil des
-Freigabepfades ersetzt werden, damit gleichnamige Bilder nicht zufällig
-verwechselt werden. Bereits bestehende private Wertedateien werden nicht
-überschrieben. Für eine frische Testumgebung gibt es `werte.beispiel.json` als
-**synthetische** Orientierung; seine Namen sind nicht als NAS-Treffer belegt.
+The entry `PHOTO_FOLDER_HINT`, which is taken over automatically, is
+`__ORDNERTEIL_ERGAENZEN__` at first and must be replaced with a unique part of the
+share path, so that images with the same name are not
+mixed up by chance. Existing private value files are not
+overwritten. For a fresh test environment, `werte.beispiel.json` is a
+**synthetic** guide; its names are not proven to be results on a NAS.
 
-## Gesamtabnahme ohne Zwischenbestätigungen
+## Complete acceptance test without confirmations in between
 
 ```powershell
 $repo = Join-Path $HOME 'Document-Search-for-Synology'
 & (Join-Path $repo 'scripts\testlauf\planpaket\alle-pruefen.ps1')
 ```
 
-Der Aufruf erzeugt private Pläne in `%LOCALAPPDATA%\SynologyDocumentSearch\Abnahme\generiert`
-und verwendet den bestehenden `scripts\testlauf\alle-ausfuehren.cmd` im Repo.
-Die 17 Einzeltests laufen nacheinander auch nach Fehlern durch. Der bestehende
-Sammelstarter erzeugt einen ZIP-Bericht und liefert bei Fehlschlägen einen
-Fehler-Exitcode. Das separate, bereits verwendete Testlauf-Profil wird nicht
-gelöscht. Konkrete Berichtdateien und Screenshots können persönliche Daten
-enthalten und gehören **nicht** ins GitHub-Repository.
+The call creates private plans in `%LOCALAPPDATA%\SynologyDocumentSearch\Abnahme\generiert`
+and uses the existing `scripts\testlauf\alle-ausfuehren.cmd` in the repository.
+The 17 individual tests run one after the other, also after errors. The existing
+batch starter creates a ZIP report and returns an
+error exit code after failures. The separate test-run profile that is already in use is not
+deleted. Actual report files and screenshots can contain personal
+data and do **not** belong into the GitHub repository.
 
-Die neuen Pläne `g01-drive-einzel-download` (zweimal dieselbe PDF-Datei) und
-`g02-drive-mehrfach-download` (zwei ausgewählte Drive-Dateien) werden vom
-Sammelstarter **nur ausgeführt, wenn sie im Planordner vorhanden sind**.
-Damit bleibt er mit älteren 15er-Paketen kompatibel. Die Downloads gehen nur
-in den temporären Berichtsordner, nie schreibend auf das NAS. Bei G01 wird
-geprüft, dass zwei unterschiedliche Zielnamen denselben SHA-256-Inhalt haben;
-G02 verlangt zwei Dateien mit unterscheidbaren Zielnamen und gültigen Digests.
-Die private Berichtsauswertung entsteht als `pruefergebnis-ohne-inhalte.json`
-im **lokalen** Berichtsordner und enthält keine Originalnamen, Suchtexte oder
-Pfade. Der Gesamtlauf meldet einen Fehler, wenn ein G-Nachweis fehlt.
+The batch starter runs the plans `g01-drive-einzel-download` (the same PDF file twice) and
+`g02-drive-mehrfach-download` (two selected Drive files)
+**only if they are in the plan folder**.
+This keeps it compatible with older packages of 15 plans. The downloads only go
+to the temporary report folder and never write to the NAS. G01
+checks that two different target names have the same SHA-256 content;
+G02 requires two files with distinguishable target names and valid digests.
+The private evaluation of the reports is written as `pruefergebnis-ohne-inhalte.json`
+to the **local** report folder and contains no original names, search texts or
+paths. The complete run reports an error if a G proof is missing.
 
-Für zusätzliche isolierte Code-Regressionen gegen die aktuelle 0.31-Implementierung:
+For additional isolated code regressions against the current 0.31 implementation:
 
 ```powershell
 & (Join-Path $repo 'scripts\testlauf\planpaket\alle-pruefen.ps1') -MitModultests
 ```
 
-Diese zusätzlichen 14 Module prüfen Downloads, Zählungen, Updates und die
-Zusatzprogramm-Einrichtung **mit simulierten Werkzeugen**. Sie verändern weder
-WinGet-Programme noch NAS-Dokumente und ersetzen keinen praktischen Test.
+These 14 additional modules check downloads, counts, updates and the
+setup of external programs **with simulated tools**. They change neither
+WinGet programs nor NAS documents and do not replace a practical test.
 
-Plan E startet standardmäßig keine externen Explorer-/File-Station-Fenster.
-Eine einmalige bewusste Freigabe für diesen Lauf erfolgt durch
-`-ExterneAktionen` am PowerShell-Aufruf; es gibt keine Zwischenabfragen pro
-Test. Der vorhandene Testlauf-Adapter bleibt für wirklich unerwartete Dialoge
-zuständig und erteilt keine globalen Schreibrechte.
+By default, plan E starts no external Explorer/File Station windows.
+A one-time deliberate approval for this run is given with
+`-ExterneAktionen` in the PowerShell call; there are no questions in between per
+test. The existing test-run adapter remains responsible for really unexpected dialogs
+and grants no global write permissions.
 
-## Nacharbeit 0.31.1: C sowie B04/G02
+## Rework in 0.31.1: C as well as B04/G02
 
-Der C-Massentreffer-Test wechselt und scrollt während des noch laufenden
-Abrufs weiter, ohne dessen vollständigen Abschluss nach starren 120 Sekunden
-als Voraussetzung zu verwenden. Nach dem Suchwechsel müssen die beiden
-nachfolgenden begrenzten Suchen weiterhin vollständig enden.
+The mass-result test C switches and scrolls on while the
+loading is still running and does not require its complete end after a rigid
+120 seconds. After the change of search, the two
+following limited searches must still end completely.
 
-Bei B04/G02 hatte die bisherige kombinierte Kennzeichnungsabfrage eine der
-fest eingetragenen Testdateien ausgeschlossen. Die Phase-2-GUI-Gegenprobe
-bestätigte eine funktionierende Auswahl von zwei tatsächlich vorhandenen
-Drive-Treffern. Deren ausschließlich **lokaler** Auswahlplan
-`%LOCALAPPDATA%\SynologyDocumentSearch\Abnahme\phase2\labor-d-auswahl.privat.json`
-kann beim Erzeugen der B04-/G02-Pläne wiederverwendet werden. Der Renderer
-übernimmt daraus nur die zwei geprüften Namen/Quell-/Ordner-Selektoren und
-prüft die Übereinstimmung mit den privaten OR-Kennzeichnungen. Daten werden
-nicht nach GitHub oder auf das NAS geschrieben.
+For B04/G02, the previous combined label query had excluded one of the
+hard-coded test files. A counter-check in the interface
+confirmed that selecting two Drive results that actually exist
+works. Its selection plan, which exists only **locally**,
+`%LOCALAPPDATA%\SynologyDocumentSearch\Abnahme\phase2\labor-d-auswahl.privat.json`,
+can be reused when the B04/G02 plans are created. The renderer
+takes only the two checked names/source/folder selectors from it and
+checks that they match the private OR labels. No data is
+written to GitHub or to the NAS.
 
-`alle-pruefen.ps1` nutzt die lokale Datei am genannten Pfad, sofern
-vorhanden; ein anderer Speicherort ist über den Parameter
-`-DriveAuswahlplan` möglich. Ohne eine geeignete Datei bleiben die alten,
-nicht zuverlässig erfüllbaren Referenzen aktiv, und es erscheint eine
-Warnung. G02 muss nach dieser Korrektur weiterhin zwei **tatsächlich
-unterschiedliche** Dateien lokal herunterladen und prüfen. Die bestätigte
-Mehrfachauswahl allein ersetzt diesen Downloadnachweis nicht.
+`alle-pruefen.ps1` uses the local file at the path named above if
+it exists; another storage location is possible with the parameter
+`-DriveAuswahlplan`. Without a suitable file the old references, which cannot be
+fulfilled reliably, stay active, and a
+warning appears. After this correction, G02 must still download and check two
+**actually different** files locally. The confirmed
+multiple selection alone does not replace this proof of the download.
 
-## Änderungen gegenüber der Abnahme 0.26
+## Changes since the acceptance test 0.26
 
-- In A04–A08 wird die **erwartete** Unvollständigkeit bei nicht nach Drive
-  übertragbaren NAS-Filtern geprüft. Ein korrekt ausgeschlossener Drive-Anteil
-  ist kein pauschal fehlgeschlagener Suchtest.
-- Die im Protokoll unzulässige `AND`-Suchform in A01 wird nicht erneut als
-  erfolgreiche Abfrage erwartet. Für ungültige Suchsprache ist ein separater
-  UI-Validierungstest notwendig.
-- B01/D/E nutzen einen eindeutigen Foto-Ordnerteil; B04 verwendet einzelne
-  Quellreferenzen für Mehrfachauswahl.
-- Die nicht mehr vorhandene Kontextmenüaktion „Spalten auswählen“ wird nicht
-  länger als Dateikontextaktion erwartet. Die echte Spaltensteuerung wird mit
-  der vorhandenen Aktion `spalten` geprüft.
-- Ein expliziter PDF-/Datei-Vorschaustart erfolgt über `vorschau_laden` statt
-  eines nicht mehr vorhandenen Dateikontextmenüeintrags.
-- Der Bild-/Kachel-Stresstest arbeitet bei umfangreichen Ergebnismengen nach
-  Erreichen einer Mindestzahl bereits während des Nachladens weiter. Ein
-  API-404 beim Thumbnail und ein später nicht bestätigtes Abrufende sind
-  weiter als eigenständige Diagnosebefunde auszuwerten und nicht wegzufiltern.
+- A04–A08 check the **expected** incompleteness for NAS filters that cannot be
+  transferred to Drive. A Drive share that is correctly excluded
+  is not a failed search test as such.
+- The search form `AND` in A01, which the protocol does not allow, is no longer expected
+  to be a successful query. Invalid search language needs a separate
+  validation test of the interface.
+- B01/D/E use a unique part of the photo folder; B04 uses individual
+  source references for multiple selection.
+- The context menu action "Select columns", which no longer exists, is not
+  expected as a file context action any more. The real column control is checked with
+  the existing action `spalten`.
+- The preview of a PDF/file is started explicitly through `vorschau_laden` instead of
+  a file context menu entry that no longer exists.
+- With large result sets, the image/tile stress test continues while results are still loading
+  as soon as a minimum number is reached. An
+  API 404 for the thumbnail and an end of loading that is not confirmed later must
+  still be evaluated as separate diagnostic findings and not be filtered out.
 
-## Datenschutz und Sicherheitsgrenzen
+## Privacy and security limits
 
-Die Werte werden ausschließlich lokal zur Laufzeit eingesetzt. Der Renderer
-verweigert ein Zielverzeichnis innerhalb eines Git-Checkouts. Keine Rohberichte,
-Originaldateien, Bildschirmfotos, Netzwerkmitschnitte oder private Wertedateien
-einchecken. Vor späterer Veröffentlichung des Repos trotzdem Commit-Historie
-und offene PRs auf Altbestände prüfen; `.gitignore` entfernt bereits
-veröffentlichte Geheimnisse nicht rückwirkend.
+The values are inserted only locally at run time. The renderer
+refuses a target directory inside a Git checkout. Do not check in raw reports,
+original files, screenshots, network captures or private value
+files. Before publishing the repository later, still check the commit history
+and open PRs for old data; `.gitignore` does not remove secrets that are already
+published.
 
-Die JSON-Testlauf-Schnittstelle von 0.31 ermöglicht **abgeschlossene** Einzel-
-und Mehrfachdownloads. Sie enthält noch keinen Schritt zum Drosseln eines
-bereits laufenden Transfers, zum Anklicken seines Abbruchknopfs oder zum
-Auslösen echter Drittanbieter-Installationen. Diese Punkte sind ausdrücklich
-in [der Windows-Abnahmematrix](abnahme-windows-0310.md) dokumentiert und
-bleiben bis zum echten Test auf Laptop und PC offen. Insbesondere wird für
-einen Code-Regressionserfolg kein tatsächlicher WinGet-/uv-Installations-
-oder NAS-Netzwerktest behauptet. Der letzte veröffentlichte Windows-Installer
-ist weiterhin 0.18.0, obwohl die Nacharbeit auf dem Quellstand 0.31.1 basiert.
+The JSON test-run interface of 0.31 allows **completed** single
+and multiple downloads. It has no step yet for throttling a
+running transfer, for clicking its cancel button or for
+starting real third-party installations. These points are explicitly
+documented in [the Windows acceptance matrix](abnahme-windows-0310.md) and
+stay open until the real test on laptop and PC. In particular, a successful
+code regression does not claim an actual WinGet/uv installation
+or NAS network test. The last published Windows installer
+is still 0.18.0, although the rework is based on the source state 0.31.1.
 
-Ab 0.36.0 die Testlauf-Schnittstelle unter Einstellungen → Diagnose und Entwicklung
-zulassen und speichern. Jeder gestartete Lauf benötigt zusätzlich deine
-Bestätigung innerhalb von 60 Sekunden. Ohne Zustimmung wird keine Sitzung gelesen.
+From 0.36.0 on, allow the test-run interface under Settings → Diagnosis and development
+and save. Every started run also needs your
+confirmation within 60 seconds. Without consent no session is read.

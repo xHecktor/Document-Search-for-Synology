@@ -1,17 +1,17 @@
-"""Testdaten für Teil S (Rechtschreibung): feste Quellen holen und erwartete Ergebnisse erzeugen.
+"""Test data for the spelling check: fetch fixed sources and create the expected results.
 
-Quellen (geprüft über SHA256, damit Erwartung und Prüfung dieselben Daten sehen):
-LibreOffice-Wörterbücher de_DE_frami und en_US (github.com/LibreOffice/dictionaries) und
+Sources (verified by SHA256, so that expectation and check see the same data):
+LibreOffice dictionaries de_DE_frami and en_US (github.com/LibreOffice/dictionaries) and
 FrequencyWords 2018 (github.com/hermitdave/FrequencyWords, CC BY-SA 4.0).
 
-    python scripts/rechtschreibung_testdaten.py --holen     # Quellen in den Testordner
-    python scripts/rechtschreibung_testdaten.py --erzeugen  # tests/data/rechtschreibung_erwartet.json (nur Claude)
+    python scripts/rechtschreibung_testdaten.py --holen     # sources into the test folder
+    python scripts/rechtschreibung_testdaten.py --erzeugen  # tests/data/rechtschreibung_erwartet.json (lead only)
 
-Testordner: Umgebungsvariable SDS_RECHTSCHREIBUNG_DATEN, sonst ~/.cache/sds-rechtschreibung.
-Aufbau wie eine LibreOffice-Installation (share/extensions/dict-de …), damit
-``discover_spelling([ordner])`` die Wörterbücher findet; Listen unter ``listen/``.
-Die Erwartung stammt aus dem Laborcode (Hunspell direkt,
-volle Listen, Regel C); die App muss sie mit ihrem eigenen Code treffen.
+Test folder: environment variable SDS_RECHTSCHREIBUNG_DATEN, otherwise ~/.cache/sds-rechtschreibung.
+Laid out like a LibreOffice installation (share/extensions/dict-de …), so that
+``discover_spelling([folder])`` finds the dictionaries; lists are under ``listen/``.
+The expectation comes from separate prototype code (Hunspell directly,
+full lists); the app must reach it with its own code.
 """
 import hashlib
 import json
@@ -74,7 +74,7 @@ def fetch():
 
 
 def generate():
-    """Erwartung aus dem Laborcode; Hauptsprache Deutsch und Englisch."""
+    """Expectation from the prototype code; main language German and English."""
     import threading
     from dataclasses import replace
 

@@ -1,49 +1,50 @@
-# Begriffe der Oberfläche
+# Terms of the interface
 
-Ein Name je Sache. Suchfilter ändern die Anfrage; Trefferfilter wirken auf geladene Treffer.
+One name per thing. Search filters change the request; result filters act on loaded results.
+The left column holds the term of the German interface, the second one the English source text.
 
-| Begriff | Bedeutung | Nicht mehr verwenden |
+| German term | English term | Meaning | No longer used |
+| --- | --- | --- | --- |
+| Ähnliche Begriffe | Similar terms | Word forms and words of related meaning that are searched for as well | Synonym, Synonymgruppe, Erweiterung, Variante (in the interface), Feste Begriffe |
+| Suchfilter | Search filters | Restriction that goes to the NAS with the request (new search) | NAS-Filter, NAS-Bedingung |
+| Trefferfilter | Result filters | Restriction of the results already loaded, immediate, without a new request | Ansicht eingrenzen, Eingrenzung, Weitere Eingrenzungen, lokale Filter |
+| Programme | Programs | LibreOffice, Tesseract, OCRmyPDF, PaddleOCR, Ghostscript, ABBYY, the app itself | Zusatzprogramme, Komponenten, OCR-Komponenten |
+| Anmeldung | Sign-in | User account, password, two-factor code, session | Zugang, Zugangseintrag, Gerätetoken (in the interface) |
+| Diesem Gerät vertrauen | Trust this device | DSM device identifier that skips the two-factor prompt on this PC | Gerätetoken, Gerätekennung |
+| Verbindung | Connection | Whether DSM can be reached | (unchanged) |
+| Speicherorte | Storage locations | Mapping of a NAS folder to a Windows folder | Zuordnung (as a page name), Mapping |
+| Zwischenspeicher | Cache | Files cached locally for preview and opening | geladene Dateien |
+| Bereit / Wird geprüft / Fehlt / Fehler / Update verfügbar / Vorhanden | Ready / Checking / Missing / Error / Update available / Present | States of programs and languages | Prüfung offen, Einsatzbereit, Erkannt |
+| PDF-Prüfung | PDF check | Window and process for checking the text of PDFs | (otherwise the word "Prüfung" only as the state "Wird geprüft") |
+| OCR-Kopie | OCR copy | New file `<Name>_OCR.pdf` next to the original | Kopie daneben |
+
+
+## Preview and backup (0.39.0)
+
+| German term | English term | Meaning |
 | --- | --- | --- |
-| Ähnliche Begriffe | Wortformen und bedeutungsverwandte Wörter, die zusätzlich gesucht werden | Synonym, Synonymgruppe, Erweiterung, Variante (in der Oberfläche), Feste Begriffe |
-| Suchfilter | Eingrenzung, die mit der Anfrage an die NAS geht (neue Suche) | NAS-Filter, NAS-Bedingung |
-| Trefferfilter | Eingrenzung der bereits geladenen Treffer, sofort, ohne neue Anfrage | Ansicht eingrenzen, Eingrenzung, Weitere Eingrenzungen, lokale Filter |
-| Programme | LibreOffice, Tesseract, OCRmyPDF, PaddleOCR, Ghostscript, ABBYY, die App selbst | Zusatzprogramme, Komponenten, OCR-Komponenten |
-| Anmeldung | Benutzerkonto, Passwort, Zwei-Faktor-Code, Sitzung | Zugang, Zugangseintrag, Gerätetoken (in der Oberfläche) |
-| Diesem Gerät vertrauen | DSM-Gerätekennung, die die Zwei-Faktor-Abfrage auf diesem PC überspringt | Gerätetoken, Gerätekennung |
-| Verbindung | Erreichbarkeit der DSM | (unverändert) |
-| Speicherorte | Zuordnung NAS-Ordner zu Windows-Ordner | Zuordnung (als Seitenname), Mapping |
-| Zwischenspeicher | lokal zwischengespeicherte Dateien für Vorschau und Öffnen | geladene Dateien |
-| Bereit / Wird geprüft / Fehlt / Fehler / Update verfügbar / Vorhanden | Zustände von Programmen und Sprachen | Prüfung offen, Einsatzbereit, Erkannt |
-| PDF-Prüfung | Fenster und Vorgang für die Textprüfung von PDFs | (Wort „Prüfung“ sonst nur als Zustand „Wird geprüft“) |
-| OCR-Kopie | neue Datei `<Name>_OCR.pdf` neben dem Original | Kopie daneben |
+| Bild / Text / Beides | Image / Text / Both | Original image / positioned text on a white page / original with the text layer marked in yellow |
+| Ganze Seite | Whole page | Complete page; the wheel and the navigation keys move page by page |
+| Zwei Seiten nebeneinander | Two pages side by side | Page 1 alone, then 2+3, 4+5 |
+| In OCR | In OCR | The same checkbox operation in the file list and the page list |
+| Sicherung | Backup | Recycle bin or .bak next to the original; no replacing without a backup |
+| Gemerkte Begriffe | Remembered terms | Added and excluded terms; ↺ brings back an excluded one |
 
 
-## Vorschau und Sicherung (0.39.0)
+## OCR jobs and terms (0.39.1)
 
-| Begriff | Bedeutung |
-| --- | --- |
-| Bild / Text / Beides | Originalbild / Positionstext auf weißer Seite / Original mit gelb markierter Textebene |
-| Ganze Seite | Vollständige Seite, Rad und Navigationstasten blättern seitenweise |
-| Zwei Seiten nebeneinander | Seite 1 einzeln, danach 2+3, 4+5 |
-| In OCR | Gemeinsame Kästchenbedienung der Datei- und Seitenliste |
-| Sicherung | Papierkorb oder .bak neben dem Original; kein Ersetzen ohne Sicherung |
-| Gemerkte Begriffe | Hinzugefügte und ausgeschlossene Begriffe; ↺ holt einen Ausschluss zurück |
+| German term | English term | Meaning |
+| --- | --- | --- |
+| Übergabeordner | Handoff folder | PDF copies without OCR for the external program |
+| Rückgabeordner | Return folder | PDFs with OCR from the external program |
+| Ablage | Filing | Where the app stores checked finished PDFs: replace, next to the original, subfolder or own folder |
+| Ergebnisnamen | Result names | Pattern for recognizing external PDFs, {name} stands for the source filename without .pdf |
+| Fertige automatisch ablegen | File finished results automatically | Switched on per job; always off and locked when replacing |
+| Ähnliche Begriffe verwalten | Manage similar terms | Dictionary, edited and own search words in the shared storage |
+| Gefunden über | Found via | Search word and all similar terms that returned a result |
 
-
-## OCR-Aufträge und Begriffe (0.39.1)
-
-| Begriff | Bedeutung |
-| --- | --- |
-| Übergabeordner | PDF-Kopien ohne OCR für das externe Programm |
-| Rückgabeordner | PDFs mit OCR vom externen Programm |
-| Ablage | Wo die App geprüfte fertige PDFs speichert: ersetzen, daneben, Unterordner oder eigener Ordner |
-| Ergebnisnamen | Muster zur Erkennung externer PDFs, {name} steht für den Quelldateinamen ohne .pdf |
-| Fertige automatisch ablegen | Je Auftrag eingeschaltet; beim Ersetzen immer aus und gesperrt |
-| Ähnliche Begriffe verwalten | Wörterbuch, bearbeitete und eigene Suchwörter im gemeinsamen Speicher |
-| Gefunden über | Suchwort und alle ähnlichen Begriffe, die einen Treffer geliefert haben |
-
-Begrenzung der ähnlichen Begriffe: hinzugefügte Begriffe zuerst, anschließend
-bis zu drei nachgewiesene Wortformen und bis zu vier bewertete Wörterbuchbegriffe
-je Wort. Insgesamt höchstens acht Anfragen einschließlich des Suchworts;
-je zusätzlicher Anfrage höchstens 1.000 Treffer. Exakte, zitierte oder bereits
-boolesche Ausdrücke werden nicht umgeschrieben.
+Limits of the similar terms: added terms first, then
+up to three proven word forms and up to four rated dictionary terms
+per word. At most eight requests in total, including the search word;
+at most 1,000 results per additional request. Exact, quoted or already
+Boolean expressions are not rewritten.

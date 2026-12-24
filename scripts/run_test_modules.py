@@ -1,9 +1,9 @@
 """Run test modules in fresh processes, retaining failures and time limits.
 
-Teil O (Auftrag 42): Auswahl über Argumente (Dateiname, Pfad oder Muster),
-``--jobs N|auto`` für parallele Prozesse, zeitkritische Module aus
-``tests/seriell.txt`` danach einzeln, ``--slowest N`` für die langsamsten
-Module. Ohne Argumente laufen alle Module wie bisher nacheinander.
+Selection through arguments (file name, path or pattern),
+``--jobs N|auto`` for parallel processes, time-critical modules from
+``tests/seriell.txt`` one by one afterwards, ``--slowest N`` for the slowest
+modules. Without arguments all modules run one after the other.
 
 ``--shard K/N`` runs only part K of N. Modules are spread by the durations in
 ``tests/ci-dauer.txt`` (longest first onto the lightest part), so the CI can run
@@ -147,7 +147,7 @@ def shard_modules(modules, index, count, durations):
 
 
 def select_modules(available, requested):
-    """Module zu den Angaben; unbekannte Angaben sind ein Fehler (``ValueError``)."""
+    """Modules for the given names; unknown names are an error (``ValueError``)."""
     if not requested:
         return list(available)
     by_name = {module.name: module for module in available}
@@ -171,7 +171,7 @@ def select_modules(available, requested):
 
 
 def serial_names(root):
-    """Namen aus ``tests/seriell.txt`` (ein Modul je Zeile, Grund nach ``#``)."""
+    """Names from ``tests/seriell.txt`` (one module per line, reason after ``#``)."""
     path = root / "tests/seriell.txt"
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
