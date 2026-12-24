@@ -74,7 +74,7 @@ def main():
             app.processEvents()
             QTest.qWait(20)
         if coordinator is None or coordinator.trace_file is not None:
-            raise RuntimeError("Qt smoke: Schließen nicht abgeschlossen")
+            raise RuntimeError("Qt smoke: closing did not finish")
         assert not window.isVisible()
         print("Qt smoke passed: 32 cached simulated hits, split layout, simulated preview, scrolling, clean shutdown.")
         print("Demo screenshot:", screenshot)
