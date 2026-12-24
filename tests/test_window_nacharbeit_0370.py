@@ -107,11 +107,11 @@ class WindowTests(unittest.TestCase):
         from layout_capture_guard import verify_layout
         window=QWidget();layout=QVBoxLayout(window);button=QPushButton('Zu breit');layout.addWidget(button)
         self.addCleanup(window.close);window.resize(600,300);window.show();self.app.processEvents()
-        with self.assertRaisesRegex(AssertionError,'Knopf'):verify_layout(window)
+        with self.assertRaisesRegex(AssertionError,'Button'):verify_layout(window)
         layout.removeWidget(button);button.hide()
         form=Form();layout.addWidget(form);field=QLineEdit();form.add_row('Testfeld',field);self.app.processEvents()
         field.hide();form.row_of(field).label.show()
-        with self.assertRaisesRegex(AssertionError,'Beschriftung'):verify_layout(window)
+        with self.assertRaisesRegex(AssertionError,'Label'):verify_layout(window)
         # Restore the actual field before Qt delivers deferred form events.
         field.show();self.app.processEvents()
         from types import SimpleNamespace
@@ -122,7 +122,7 @@ class WindowTests(unittest.TestCase):
         other=QTableWidget();other.hide();self.addCleanup(other.close)
         audit=SimpleNamespace(table=table,exchange=SimpleNamespace(table=other),audit_columns=SimpleNamespace(minimum=lambda _:150))
         self.app.processEvents()
-        with self.assertRaisesRegex(AssertionError,'Spaltenkopf'):verify_layout(window,audit=audit)
+        with self.assertRaisesRegex(AssertionError,'Column header'):verify_layout(window,audit=audit)
 
     def test_language_inventory_rebuilds_keep_selection_and_native_brush_values(self):
         from PySide6.QtGui import QBrush
