@@ -8,15 +8,34 @@ SORT_ROLE = int(Qt.ItemDataRole.UserRole) + 1
 
 
 class ResultSortKeys:
-    """Keep row keys in source coordinates, in sync with inserts and updates."""
+    """Sort keys of the rows in source coordinates, in sync with inserts and updates.
+
+    Only the column a proxy sorts by is kept: every further one would be computed again for each loaded page."""
+    #: The keys of these columns depend on nothing but the row itself; each change of a row is announced.
+    LASTING = frozenset(range(6))
+
     def __init__(self, model):
         self.model = model
         self.columns = {}
+        self.users = {}
 
     def for_column(self, column):
+        """Keys for one more user of ``column``; ``release`` ends the use."""
+        self.users[column] = self.users.get(column, 0) + 1
+        keys = self.columns.get(column)
+        if keys is not None and column in self.LASTING:
+            return keys
         keys = self.columns.setdefault(column, [])
         keys[:] = [self.key(row, column) for row in range(len(self.model.rows))]
         return keys
+
+    def release(self, column):
+        users = self.users.get(column, 0) - 1
+        if users > 0:
+            self.users[column] = users
+        else:
+            self.users.pop(column, None)
+            self.columns.pop(column, None)
 
     def inserted(self, start):
         for column, keys in self.columns.items():
@@ -63,12 +82,18 @@ class FilteredResultsProxy(QSortFilterProxyModel):
         self.spelling_choice = frozenset()
         self.availability_at_filter = {}
         self._keys = None
+        self._keys_used = None  # (ResultSortKeys, column) behind ``_keys``
         self._descending = False
         self._column = -1
 
     def prepare_keys(self, model, column, role):
-        self._keys = (model.sort_keys.for_column(column) if model is not None and 0 <= column < model.columnCount()
-                      and role == SORT_ROLE and hasattr(model, 'sort_keys') else None)
+        previous, self._keys_used, self._keys = self._keys_used, None, None
+        if (model is not None and 0 <= column < model.columnCount() and role == SORT_ROLE
+                and hasattr(model, 'sort_keys')):
+            self._keys = model.sort_keys.for_column(column)
+            self._keys_used = model.sort_keys, column
+        if previous is not None:
+            previous[0].release(previous[1])  # after ``for_column``: the same column keeps its keys
 
     def setSourceModel(self, model):
         self.prepare_keys(model, self.sortColumn(), self.sortRole())
@@ -107,6 +132,14 @@ class FilteredResultsProxy(QSortFilterProxyModel):
 
     def sortOrder(self):
         return Qt.SortOrder.DescendingOrder if self._descending else Qt.SortOrder.AscendingOrder
+
+    def source_order(self):
+        """Source rows that pass the filters, in the order of this proxy."""
+        source = self.sourceModel()
+        count = self.rowCount()
+        if source is not None and super().sortColumn() < 0 and count == source.rowCount():
+            return list(range(count))  # nothing filtered or sorted by Qt: no lookup per row
+        return [self.mapToSource(self.index(row, 0)).row() for row in range(count)]
 
     def sorted_source_rows(self, rows):
         keys = self._keys

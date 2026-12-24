@@ -62,7 +62,7 @@ class ResultsProxy(QAbstractProxyModel):
         self.collapsed = set()
         self.labels = {}
         self.entries = []
-        self.source_rows = {}
+        self._source_rows = None
         self.filtered_counts = {}
         self.header_sources = set()
         self.header_positions = ()
@@ -78,6 +78,13 @@ class ResultsProxy(QAbstractProxyModel):
                        self.columnsAboutToBeInserted, self.columnsAboutToBeRemoved, self.columnsAboutToBeMoved,
                        self.layoutChanged):
             signal.connect(self.clear_splitter_cache)
+
+    @property
+    def source_rows(self):
+        """Presentation row of each source row; a sorted page arrives in many parts, so built only when asked for."""
+        if self._source_rows is None:
+            self._source_rows = {source: row for row, source in enumerate(self.entries) if type(source) is int}
+        return self._source_rows
 
     def group_rows(self, first, last):
         """Positions of section headers for ``kit.Table`` (no per-row role query)."""
@@ -168,8 +175,7 @@ class ResultsProxy(QAbstractProxyModel):
         self.inner.sort(column, order)
 
     def ordered_source_rows(self):
-        rows = [self.inner.mapToSource(self.inner.index(r, 0)).row() for r in range(self.inner.rowCount())]
-        return self.inner.sorted_source_rows(rows)
+        return self.inner.sorted_source_rows(self.inner.source_order())
 
     def projection(self):
         source = self.sourceModel()
@@ -216,7 +222,7 @@ class ResultsProxy(QAbstractProxyModel):
         self.entries = entries
         self.header_sources = {entry for entry in entries if isinstance(entry, str)}
         self.header_positions = tuple(row for row, entry in enumerate(entries) if isinstance(entry, str))
-        self.source_rows = {source: row for row, source in enumerate(entries) if type(source) is int}
+        self._source_rows = None
         self.endResetModel()
 
     def project_photo_pairs(self):
@@ -356,8 +362,7 @@ class ResultsProxy(QAbstractProxyModel):
     def insert_entries(self, first, entries):
         self.beginInsertRows(QModelIndex(), first, first + len(entries) - 1)
         self.entries[first:first] = entries
-        self.source_rows.update((source, row) for row, source in enumerate(self.entries[first:], first)
-                                if type(source) is int)
+        self._source_rows = None
         headers = [(row, entry) for row, entry in enumerate(entries, first) if isinstance(entry, str)]
         self.header_sources.update(entry for _, entry in headers)
         self.header_positions = tuple(sorted(
@@ -438,7 +443,7 @@ class ResultsProxy(QAbstractProxyModel):
         del self.entries[row]
         self.header_sources.remove(key)
         self.header_positions = tuple(pos - (pos > row) for pos in self.header_positions if pos != row)
-        self.source_rows.update((entry, pos) for pos, entry in enumerate(self.entries[row:], row) if type(entry) is int)
+        self._source_rows = None
         self.endRemoveRows()
 
     def toggle_section(self, index):
@@ -465,9 +470,8 @@ class ResultsProxy(QAbstractProxyModel):
         return QModelIndex()
 
     def mapFromSource(self, index):
-        if index.isValid() and index.row() in self.source_rows:
-            return self.index(self.source_rows[index.row()], index.column())
-        return QModelIndex()
+        row = self.source_rows.get(index.row()) if index.isValid() else None
+        return QModelIndex() if row is None else self.index(row, index.column())
 
     def flags(self, index):
         row = index.row()
@@ -575,6 +579,7 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         self.rows = []
         self._headers = self.headers()
         self.merging_rows = False
+        self.merged_rows = ()
         self.row_positions = {}
         self.photo_file_positions = {}
         self.photo_primary = {}
@@ -699,7 +704,8 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
             self.clear_cell_values()
 
     def invalidate_cells(self, top, bottom, *_):
-        for row in range(top.row(), bottom.row() + 1):
+        # A merged page announces the range around its changed rows; the rows between them keep their values.
+        for row in self.merged_rows if self.merging_rows else range(top.row(), bottom.row() + 1):
             self._cell_values.pop(row, None)
             self._file_specs.pop(row, None)
             self._label_colors.pop(row, None)

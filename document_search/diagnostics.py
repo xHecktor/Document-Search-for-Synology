@@ -74,6 +74,8 @@ FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "que
           "route_parts",
           # Runde nach 0461b (4, 5, 6b): share_autoconnect, storage_share_unreachable.
           "geprueft", "nicht_verbunden", "zuordnungen", "art", "freigabe",
+          # ui_stall of kind "qt" (task 50): event type, class and kit name of its receiver, timers, focus.
+          "last_event", "receiver", "receiver_kit", "event_age_ms", "timers", "window_active",
           # Runde nach 0461b (9): share_autoconnect, Weg „app“ oder „windows“.
           "weg",
           # Teil Q-a: qt_ui_event (Objektname und Fenstertitel).

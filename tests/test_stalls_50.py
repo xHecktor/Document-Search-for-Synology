@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QApplication, QWidget
 
 from document_search.config.settings import Config, SettingsStore
@@ -327,6 +327,118 @@ class MainWindowTests(StallTests):
         with patch.object(workspace_view, 'ResultFilterPanel', watched):
             self.window()
         self.assertEqual(moves.count, 0)
+
+
+class ResultSortingTests(StallTests):
+    def model(self, names):
+        from document_search.search.models import SearchHit
+        from document_search.ui.results_model import ResultsModel, ResultsProxy, SORT_ROLE
+        self.rows = [(SearchHit(name, f'/docs/{name}', '2024-03-01 10:00:00', False, 'pdf', size), None)
+                     for size, name in enumerate(names)]
+        model, proxy = ResultsModel(), ResultsProxy()
+        model.insert_rows(self.rows)
+        proxy.setSourceModel(model)
+        proxy.setSortRole(SORT_ROLE)
+        return model, proxy
+
+    def test_only_the_sorted_column_keeps_keys(self):
+        from document_search.ui.results_filter_proxy import ResultSortKeys
+        model, proxy = self.model(['b.pdf', 'C.pdf', 'a.pdf'])
+        computed, key = [], ResultSortKeys.key
+
+        def counted(keys, row, column):
+            computed.append((row, column))
+            return key(keys, row, column)
+
+        with patch.object(ResultSortKeys, 'key', counted):
+            proxy.sort(0)
+            self.assertEqual(proxy.entries, [2, 0, 1])
+            proxy.sort(3)
+            self.assertEqual(set(model.sort_keys.columns), {3})
+            computed.clear()
+            proxy.sort(3, Qt.SortOrder.DescendingOrder)
+            self.assertEqual(proxy.entries, [2, 1, 0])
+            self.assertEqual(computed, [])
+            model.insert_rows(self.model(['d.pdf'])[0].rows)
+            self.assertEqual(computed, [(3, 3)])
+            proxy.sort(-1)
+            self.assertEqual(model.sort_keys.columns, {})
+
+    def test_changed_rows_of_a_page_do_not_touch_the_rows_between(self):
+        from dataclasses import replace
+        from document_search.ui.result_merging import append_merged_rows
+        from document_search.ui.results_filter_proxy import ResultSortKeys
+        model, proxy = self.model([f'{letter}.pdf' for letter in reversed('abcdef')])
+        proxy.sort(0)
+        changed, key = [], ResultSortKeys.key
+
+        def counted(keys, row, column):
+            changed.append(row)
+            return key(keys, row, column)
+
+        rows = [(replace(self.rows[row][0], match_source='content'), None) for row in (0, 5)]
+        with patch.object(ResultSortKeys, 'key', counted):
+            append_merged_rows(model, rows, merge_variants=True)
+        self.assertNotEqual(model.rows[0], self.rows[0])
+        self.assertEqual(changed, [0, 5])
+        self.assertEqual(proxy.entries, [5, 4, 3, 2, 1, 0])
+
+    def test_rows_are_located_once_for_a_page_with_many_places(self):
+        model, proxy = self.model([f'{number:03}.pdf' for number in range(0, 100, 2)])
+        proxy.sort(0)
+        proxy.source_rows
+        page = self.model([f'{number:03}.pdf' for number in range(1, 100, 2)])[0].rows
+        inserted = []
+        proxy.rowsInserted.connect(lambda *_: inserted.append(proxy._source_rows))
+        model.insert_rows(page)
+        self.assertGreater(len(inserted), 40)
+        self.assertEqual(set(inserted), {None})
+        names = [model.rows[row][0].name for row in proxy.entries]
+        self.assertEqual(names, sorted(names))
+        self.assertEqual(proxy.source_rows, {source: row for row, source in enumerate(proxy.entries)})
+
+
+class QtStallTests(StallTests):
+    """A stall inside Qt names the last event, its receiver and the timers of the app, never a text or path."""
+    def stall(self, kind):
+        from document_search import diagnostics
+        from document_search.ui.latency import StallWatchdog
+        records = []
+        watch = StallWatchdog(self.app)
+        self.addCleanup(watch.deleteLater)
+        watch.stop()
+        started = time.monotonic() - 1
+        watch.last, watch.stall = started, (started, 'latency.py:run_event_loop:1', '', kind)
+        listener = records.append
+        diagnostics.add_listener(listener)
+        try:
+            watch.beat()
+        finally:
+            diagnostics.remove_listener(listener)
+        return next(record for record in records if record['event'] == 'ui_stall')
+
+    def test_event_receiver_and_timers_are_named(self):
+        from PySide6.QtCore import QEvent
+        from document_search.ui import latency
+        from document_search.ui.kit import Button
+        from document_search.ui.scrolling import install_wheel_routing
+        install_wheel_routing()
+        window = self.window()
+        window.show()
+        button = Button('Private words', parent=window)
+        button.show()
+        self.app.processEvents()
+        self.app.sendEvent(button, QEvent(QEvent.Type.ToolTipChange))
+        self.assertEqual(latency._last_event[1:], (QEvent.Type.ToolTipChange, Button, button.property('kit')))
+        record = self.stall('qt')
+        self.assertEqual((record['last_event'], record['receiver'], record['receiver_kit']),
+                         ('ToolTipChange', 'Button', button.property('kit')))
+        self.assertRegex(record['timers'], r'^\w+:\d+\*?(x\d+)?( \w+:\d+\*?(x\d+)?)*$')
+        self.assertIsInstance(record['window_active'], bool)
+        self.assertNotIn('Private words', str(record))
+
+    def test_python_stalls_stay_as_they_were(self):
+        self.assertNotIn('timers', self.stall('python'))
 
 
 if __name__ == '__main__':

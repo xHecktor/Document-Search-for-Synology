@@ -59,6 +59,8 @@ class Loop:
                     name = f"{path.name}:{frame.f_code.co_name}:{frame.f_lineno}"
                     break
                 frame = frame.f_back
+            # A kept frame keeps its QPainter: painting would go on after ``paintEvent`` and crash Qt.
+            del frame
             self.where[name] += 1
 
     def other_threads(self):

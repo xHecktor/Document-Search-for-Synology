@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
     QCalendarWidget,
 )
 
+from .latency import note_event
+
 
 def scroll_parent(widget):
     parent = widget.parentWidget()
@@ -67,6 +69,7 @@ class WheelRouting(QObject):
                 self.widgets.add(widget)
 
     def eventFilter(self, obj, event):
+        note_event(obj, event)
         if (
             self.forwarding
             or event.type() != QEvent.Type.Wheel

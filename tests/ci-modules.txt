@@ -2,4 +2,4 @@
 # List test modules here, one or more per line (file names or patterns such as test_ocr*).
 # Diagnosis only; empty this file again before the pull request is ready for review.
 test_measure_ui.py
-test_font_times.py
+test_slow_calls.py
