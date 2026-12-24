@@ -63,7 +63,7 @@ def probe_measurement():
                                          text=True, encoding='utf-8', timeout=20)
     value = json.loads(output)
     if type(value) is not bool:
-        raise AssertionError('Messhüllen-Prüfung lieferte keinen Wahrheitswert.')
+        raise AssertionError('The check of the measuring shell returned no truth value.')
     return value
 
 
@@ -78,7 +78,7 @@ def paint_step(runner, step):
         installed = probe_measurement()
         runner.extra['messhuelle_ausserhalb_testlauf'] = installed
         if installed != step['messhuelle_ausserhalb_testlauf']:
-            raise AssertionError(f'Messhülle außerhalb des Testlaufs: {installed}.')
+            raise AssertionError(f'Measuring shell outside the test run: {installed}.')
         return
 
     from .ui.exceptions import PaintWarnings
@@ -90,7 +90,7 @@ def paint_step(runner, step):
             if warnings.count:
                 runner.extra['qt_end_paint_warnungen'] = warnings.count
     if warnings.count:
-        raise AssertionError('Qt meldet einen aktiven Painter am Ende des Zeichnens.')
+        raise AssertionError('Qt reports an active painter at the end of drawing.')
 
 
 def measure_window_paint(runner, step):
@@ -98,7 +98,7 @@ def measure_window_paint(runner, step):
 
     app = QApplication.instance()
     if not measurement_installed() or not hasattr(app, 'watch_window'):
-        raise AssertionError('Für Zeichenzeiten muss die Testlauf-Messung beim Start eingeschaltet sein.')
+        raise AssertionError('For drawing times the test-run measurement must be switched on at the start.')
     config = Config(page_size=100, history_enabled=False, spelling_enabled=False, include_drive_shared=False)
     store = SettingsStore(runner.directory / f'zeichnen-{step["ansicht"]}' / 'settings.json')
     service = DrawingService(config, step['treffer'])
@@ -117,18 +117,18 @@ def measure_window_paint(runner, step):
         app.watch_window(window)
         window.set_result_view(step['ansicht'], save=False)
         window.show()
-        _wait(lambda: getattr(window, "first_paint_at", None) is not None, 10, 'Das Zeichenfenster wurde nicht sichtbar.')
+        _wait(lambda: getattr(window, "first_paint_at", None) is not None, 10, 'The drawing window did not become visible.')
         window.resize(*step['fenster'])
         wait_ms(0)
         size = [window.width(), window.height()]
         if size != step['fenster']:
-            raise AssertionError(f'Zeichenfenster hat {size} statt {step["fenster"]} Pixel.')
+            raise AssertionError(f'The drawing window has {size} instead of {step["fenster"]} pixels.')
         QTest.keyClicks(window.search_input, 'Rechnung')
-        _wait(window.search_button.isEnabled, 10, 'Die gestellte Suche lässt sich nicht starten.')
+        _wait(window.search_button.isEnabled, 10, 'The staged search cannot be started.')
         QTest.mouseClick(window.search_button, Qt.MouseButton.LeftButton)
         _wait(lambda: window.model.rowCount() == step['treffer'] and not window.search_running(),
-              30, lambda: f'Gestellte Suche lieferte {window.model.rowCount()} von {step["treffer"]} Treffern.')
-        _wait(lambda: bool(frames), 10, 'Keine gemessenen Bilder mit Treffern.')
+              30, lambda: f'The staged search returned {window.model.rowCount()} of {step["treffer"]} results.')
+        _wait(lambda: bool(frames), 10, 'No measured pictures with results.')
         wait_ms(100)
 
         first = frames[:step.get('bilder', 40)]
@@ -143,7 +143,7 @@ def measure_window_paint(runner, step):
             runner.extra['ruhe'] = paint_summary(still)
             if step.get('scrollen'):
                 if not scroll_bar.maximum():
-                    raise AssertionError('Die gestellte Trefferliste kann nicht gescrollt werden.')
+                    raise AssertionError('The staged result list cannot be scrolled.')
                 runner.extra['scrollen'] = paint_summary(
                     measure_frames(viewport, frames, step.get('bilder', 40), scroll_bar))
         check_limits(runner.extra, step)
@@ -164,7 +164,7 @@ def measure_frames(viewport, samples, count, scroll_bar=None):
             scroll_bar.triggerAction(action)
         viewport.repaint()
         if len(samples) <= before:
-            raise AssertionError('Das Neuzeichnen der Trefferliste lieferte kein Bild.')
+            raise AssertionError('Repainting the result list produced no picture.')
         results.append(max(samples[before:], key=lambda sample: sample['elapsed_ms']))
     return results
 
@@ -178,8 +178,8 @@ def check_limits(values, step):
             continue
         result = values[key]
         if result['median_ms'] > median_limit:
-            problems.append(f'{key}: Median {result["median_ms"]} ms statt höchstens {median_limit} ms')
+            problems.append(f'{key}: median {result["median_ms"]} ms instead of at most {median_limit} ms')
         if result['hoechstens_ms'] > max_limit:
-            problems.append(f'{key}: Maximum {result["hoechstens_ms"]} ms statt höchstens {max_limit} ms')
+            problems.append(f'{key}: maximum {result["hoechstens_ms"]} ms instead of at most {max_limit} ms')
     if problems:
         raise AssertionError('. '.join(problems))
