@@ -43,13 +43,14 @@ class DocumentPreview(QWidget):
     mapping_requested=Signal()
     open_requested=Signal()
     information_changed=Signal(str)
-    def __init__(self,parent=None,*,inspector=True,state_key='main-preview',settings=None, deferred=False):
+    def __init__(self,parent=None,*,inspector=True,state_key='main-preview',settings=None, deferred=False, owner=None):
+        """``owner``: window whose settings apply, if ``parent`` is only the container inside it."""
         super().__init__(parent)
         self._preview_ready = False
         self._resize_timer = QTimer(self)
         self._resize_timer.setSingleShot(True)
         self._resize_timer.timeout.connect(self.apply_preview_resize)
-        self._build_steps=self._build(parent,inspector,state_key,settings)
+        self._build_steps=self._build(owner or parent,inspector,state_key,settings)
         if not deferred:
             for _ in self.build_steps():pass
 

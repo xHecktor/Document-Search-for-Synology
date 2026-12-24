@@ -356,6 +356,7 @@ class Thesaurus:
         self._vocabulary = {}
         self.vocabulary_generation = 0
         self.sources_ready = False
+        self.sources_waiting = False
         self.program_data = (False, '', '')
         self.wikdict_status = {}
         self.wikdict_details = {}
@@ -448,11 +449,13 @@ class Thesaurus:
             installed, source.status(), source.available_status(),
             source.path.stat().st_size if installed else 0)
 
-    def load_sources(self, executable, cancelled):
+    def load_sources(self, executable, cancelled, *, urgent=False):
+        """``urgent``: build missing word indexes only for the languages of the documents; those of the others
+        are left out until a second call. ``sources_waiting`` tells whether one is needed."""
         import sqlite3
 
         from .mythes import discover, discover_spelling
-        from .vocabulary_index import prepare_indexes
+        from .vocabulary_index import missing_index, prepare_indexes
         from .wikdict import SUPPORTED
 
         mythes = discover(executable=executable)
@@ -465,7 +468,13 @@ class Thesaurus:
         languages = self.languages
         chosen = languages.select(spelling)
         spelling_sources = [('hunspell', (item.dictionary, item.affix)) for item in chosen]
-        indexes = prepare_indexes(self.vocabulary_directory, (*mythes_sources, *spelling_sources), cancelled)
+        wanted = list(zip((*mythes, *chosen), (*mythes_sources, *spelling_sources)))
+        # The worker builds in this order.
+        wanted.sort(key=lambda pair: not languages.urgent(pair[0].language))
+        now = [key for item, key in wanted if not urgent or languages.urgent(item.language)
+               or not missing_index(self.vocabulary_directory, key)]
+        self.sources_waiting = len(now) < len(wanted)
+        indexes = prepare_indexes(self.vocabulary_directory, now, cancelled)
 
         # Teil Q12: abgewählte Sprachen werden weder vorbereitet noch geprüft; gefunden bleiben
         # sie für die Sprachkästchen der Seite „Suche“.
@@ -481,8 +490,8 @@ class Thesaurus:
         return (tuple(replace(item, indexed_path=indexes[key]) for item, key in zip(mythes, mythes_sources) if key in indexes),
                 tuple(prepared), statuses)
 
-    def source_snapshot(self, executable, cancelled):
-        sources = self.load_sources(executable, cancelled)
+    def source_snapshot(self, executable, cancelled, *, urgent=False):
+        sources = self.load_sources(executable, cancelled, urgent=urgent)
         legacy = {code: info for code, info in sources[2].items() if self.wikdict.needs_reimport(code)}
         return sources, legacy
 

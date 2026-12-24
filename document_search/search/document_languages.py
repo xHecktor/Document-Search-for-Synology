@@ -81,6 +81,11 @@ class DocumentLanguages:
     def select(self, dictionaries):
         return tuple(item for item in dictionaries if self.selected(item.language))
 
+    def urgent(self, language):
+        """Whether the search waits for the dictionaries of this language: chosen, or without a choice the main
+        languages. The other installed ones are often about 60 and take minutes."""
+        return base_code(language) in (self.chosen or (self.first, self.main, ENGLISH))
+
     @property
     def german(self):
         """Whether German sources and rules apply (OpenThesaurus, WikDict, compounds, umlauts)."""

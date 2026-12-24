@@ -122,6 +122,14 @@ def index_path(directory, kind, paths):
     return Path(directory) / f'{kind}-{digest}.sqlite3'
 
 
+def missing_index(directory, source):
+    """Whether ``prepare_indexes`` would have to build this ``(kind, paths)``."""
+    try:
+        return not index_path(directory, *source).is_file()
+    except OSError:
+        return False
+
+
 def prepare_indexes(directory, sources, cancelled):
     """Start one worker for all missing indexes, and return only ready paths."""
     targets = {}

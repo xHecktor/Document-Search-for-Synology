@@ -93,10 +93,24 @@ class StepwiseSections:
             self.set_search_accounts(self.search_accounts)
             if self._photos_later is not None:
                 self.set_photos_present(*self._photos_later)
+            if self._spellings_later is not None:
+                self.show_spellings(*self._spellings_later)
         finally:
             self.blockSignals(blocked)
         self.sidebar_stack.updateGeometry()  # the hidden page does not announce its size
         self.order_focus()
+
+    def show_spellings(self, summary, counts):
+        """``summary`` ``None``: no section; text: collapsed with this text; empty: a number per line
+        (``counts`` as for ``SpellingFilters.show``)."""
+        if self.built:
+            self.spelling_filters.show(summary, counts)
+        else:
+            self._spellings_later = summary, counts
+
+    def reset_stale_counts(self):
+        if self.built:
+            self.availability.set_stale_counts({})
 
     def focus_order(self):
         """Fields of the sections from top to bottom; lists inside a row of another list follow that list.

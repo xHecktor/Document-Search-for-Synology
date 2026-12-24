@@ -235,7 +235,7 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     from ..meant_notice import MeantNotice
     parent.meant_notice=MeantNotice(view.connection_notice.empty)
     results_layout.addWidget(view.connection_notice.body_stack,1)
-    view.preview = PreviewPane(view.right_splitter)
+    view.preview = PreviewPane(view.right_splitter, owner=parent)
     view.preview.set_layout(preview_position)
     view.preview.setVisible(preview_button.isChecked())
     view.right_splitter.addWidget(view.preview)

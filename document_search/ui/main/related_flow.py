@@ -168,14 +168,21 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             if repairs:
                 from ..settings_dictionaries import repair_pairs
                 repair_pairs(owner.window(), statuses, repairs)
+            if dictionary.sources_waiting:
+                # The search can already use the languages of the documents; the others follow.
+                read_sources(urgent=False)
+
+        def read_sources(*, urgent):
+            self._source_reads.append(submit(
+                owner, 'vocabulary_sources',
+                lambda event: dictionary.source_snapshot(executable, event, urgent=urgent), publish_sources,
+                lambda _: diagnostics.event('vocabulary_sources_failed')))
 
         self.cancel_source_reads()
         request = self._source_request = object()
         if include_open or not dictionary.installed():
             self._source_reads.append(submit(owner, 'open_thesaurus_read', dictionary.open_thesaurus_snapshot, publish_open))
-        self._source_reads.append(submit(
-            owner, 'vocabulary_sources', lambda event: dictionary.source_snapshot(executable, event), publish_sources,
-            lambda _: diagnostics.event('vocabulary_sources_failed')))
+        read_sources(urgent=True)
 
     def refresh_after_source_load(self):
         text = self.controls.search_input.text().strip()

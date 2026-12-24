@@ -1,4 +1,5 @@
 """Work that made the interface pause runs on a worker or in small steps (task 50); no test measures time."""
+from dataclasses import replace
 from pathlib import Path
 import tempfile
 import threading
@@ -240,6 +241,33 @@ class MainWindowTests(StallTests):
         self.assertGreater(len(steps), 10)
         self.assertTrue(all(painted))
 
+    def test_preview_uses_the_settings_of_the_window(self):
+        window = self.window()
+        self.assertIs(window.preview.display_settings, window.layout_settings)
+
+    def test_preview_follows_the_configured_information_view(self):
+        from document_search.ui.main_window import MainWindow
+        built, create = [], MainWindow.__init__
+
+        def tabs(window, config, *args, **options):
+            built.append(replace(config, preview_information='tabs'))
+            create(window, built[-1], *args, **options)
+
+        with patch.object(MainWindow, '__init__', tabs):
+            window = self.window()
+        self.assertEqual(window.preview.information_mode, 'tabs')
+
+    def test_start_of_a_search_does_not_build_the_sections_at_once(self):
+        window = self.window()
+        filters = window.filters
+        filters.show_spellings('running', {})
+        filters.reset_facets()
+        filters.reset_stale_counts()
+        self.assertFalse(filters.built)
+        filters.complete()
+        self.assertFalse(filters.spelling_section.isHidden())
+        self.assertEqual(filters.spelling_section.summary_text, 'running')
+
     def test_access_to_a_filter_builds_the_sections_at_once(self):
         window, told = self.window(), []
         filters = window.filters
@@ -439,6 +467,120 @@ class QtStallTests(StallTests):
 
     def test_python_stalls_stay_as_they_were(self):
         self.assertNotIn('timers', self.stall('python'))
+
+
+class SmallPointsTests(StallTests):
+    def test_storage_location_dialog_changes_its_height_at_most_once(self):
+        from PySide6.QtCore import QEvent, QObject
+        from PySide6.QtWidgets import QLayout
+        from document_search.ui.mapping_dialog import MappingDialog
+        parent = QWidget()
+        parent.config = Config()
+        self.addCleanup(parent.close)
+        dialog = MappingDialog(parent, '/Beispiel', '', 'SMB')
+        self.addCleanup(dialog.close)
+        heights, minimum = [], []
+
+        class Sizes(QObject):
+            def eventFilter(self, watched, event):
+                if event.type() == QEvent.Type.Resize and event.size().height() != event.oldSize().height():
+                    heights.append(event.size().height())
+                return False
+
+        dialog.show()
+        sizes = Sizes()
+        dialog.installEventFilter(sizes)
+        settle = dialog.setMinimumSize
+        dialog.setMinimumSize = lambda size: (minimum.append(size), settle(size))
+        self.wait(lambda: dialog._build_complete)
+        self.app.processEvents()
+        self.assertLessEqual(len(heights), 1)
+        self.assertEqual(len(minimum), 1)
+        self.assertGreaterEqual(dialog.height(), minimum[0].height())
+        # A later line of text in the contents does not reach the window.
+        self.assertEqual(dialog.layout().sizeConstraint(), QLayout.SizeConstraint.SetNoConstraint)
+
+    def test_check_waits_for_the_first_word_indexes(self):
+        import inspect
+        from document_search import testlauf_nachtrag_p
+        self.assertEqual(testlauf_nachtrag_p.DICTIONARIES_READY_S, 120)
+        self.assertIn('DICTIONARIES_READY_S)', inspect.getsource(testlauf_nachtrag_p))
+
+    def dictionary(self, chosen):
+        """Installed are three languages; indexes are only named, not built."""
+        from types import SimpleNamespace
+        from document_search.search import mythes, vocabulary_index
+        from document_search.search.mythes import MyThes, SpellingDictionary
+        from document_search.search.related_terms import Thesaurus
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root, spelling, thesauri = Path(folder.name), [], []
+        for language in ('fr-fr', 'de-de', 'en-us'):
+            paths = [root / f'{language}.{end}' for end in ('dic', 'aff', 'dat', 'idx')]
+            for path in paths:
+                path.write_text('x', encoding='utf-8')
+            spelling.append(SpellingDictionary(language, *paths[:2]))
+            thesauri.append(MyThes(language, *paths[2:]))
+        requested = []
+
+        def prepare(directory, sources, cancelled):
+            requested.append([Path(paths[0]).name for _, paths in sources])
+            ready = {}
+            for source in sources:
+                ready[source] = target = vocabulary_index.index_path(directory, *source)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.touch()
+            return ready
+
+        for part in (patch.object(mythes, 'discover', lambda **_: tuple(thesauri)),
+                     patch.object(mythes, 'discover_spelling', lambda **_: tuple(spelling)),
+                     patch.object(vocabulary_index, 'prepare_indexes', prepare)):
+            part.start()
+            self.addCleanup(part.stop)
+        dictionary = Thesaurus(root / 'words.txt', background=True)
+        dictionary.document_languages = chosen
+        return SimpleNamespace(source=dictionary, requested=requested)
+
+    def test_indexes_of_the_document_languages_come_first(self):
+        case = self.dictionary(('en',))
+        mythes, spelling, _ = case.source.load_sources('', threading.Event(), urgent=True)
+        self.assertEqual(case.requested, [['en-us.dat', 'en-us.dic']])
+        self.assertEqual([item.language for item in (*mythes, *spelling)], ['en-us', 'en-us'])
+        self.assertTrue(case.source.sources_waiting)
+        mythes, spelling, _ = case.source.load_sources('', threading.Event())
+        self.assertEqual(case.requested[1][:2], ['en-us.dat', 'en-us.dic'])
+        self.assertEqual([item.language for item in mythes], ['fr-fr', 'de-de', 'en-us'])
+        self.assertFalse(case.source.sources_waiting)
+        # Finished indexes need no second pass at the next start.
+        self.assertEqual(len(case.source.load_sources('', threading.Event(), urgent=True)[0]), 3)
+        self.assertFalse(case.source.sources_waiting)
+
+    def test_search_is_released_before_the_other_languages(self):
+        from document_search.ui import deferred
+        case = self.dictionary(('en',))
+        window = self.window()
+        related = window.search_flow_part.related
+        window._runtime.dictionary = case.source
+        reads = []
+
+        def submit(owner, name, operation, done, *failed):
+            task = type('Task', (), {'cancelled': threading.Event()})()
+            if name == 'vocabulary_sources':
+                reads.append((operation, done))
+            return task
+
+        with patch.object(deferred, 'submit', submit), patch.object(related, 'start_wordlists'), \
+                patch.object(related, 'reset_warm_up'):
+            related.load_sources(include_open=False)
+            self.assertFalse(case.source.sources_ready)
+            operation, done = reads.pop()
+            done(operation(threading.Event()))
+            self.assertTrue(case.source.sources_ready)
+            self.assertEqual([item.language for item in case.source.mythes], ['en-us'])
+            operation, done = reads.pop()
+            done(operation(threading.Event()))
+        self.assertEqual(reads, [])
+        self.assertEqual(len(case.source.mythes), 3)
 
 
 if __name__ == '__main__':

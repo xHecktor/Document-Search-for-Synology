@@ -6,7 +6,7 @@ from .dialog_kit import dialog_layout,StandardButtons
 
 from .theme import set_enabled
 from PySide6.QtCore import QObject
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QFileDialog, QDialogButtonBox
+from PySide6.QtWidgets import QDialog, QLayout, QVBoxLayout, QFileDialog, QDialogButtonBox
 from document_search.ui.message_dialog import MessageBox
 
 from ..drive.paths import PathMapping
@@ -57,7 +57,9 @@ class MappingDialog(DeferredContents,QDialog):
         track_window(self)
         self.connection_identifier=None
         self.connections_checked=0  # abgeschlossene Abfragen der Windows-Verbindungen (Testlauf 0460d)
-        dialog_layout(self)
+        # The contents arrive in steps below a loading hint; the window must not follow each of them.
+        dialog_layout(self).setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
+        self._size_settled=False
         self.start_contents(self._build_contents(settings,prefix,root,kind))
         if self.controller is not None:
             self.controller.bindings_ready.connect(self.refresh_binding)
@@ -200,6 +202,15 @@ class MappingDialog(DeferredContents,QDialog):
             self.check_timer.start()
         self.fit_content()
         yield
+
+    def advance_contents(self):
+        complete=super().advance_contents()
+        if complete and not self._size_settled:
+            # Once, after the hint is gone: the only change of size after showing.
+            self._size_settled=True
+            self.layout().activate()
+            self.setMinimumSize(self.layout().totalMinimumSize())
+        return complete
 
     def account_server(self):
         """Name der NAS für dieses Konto (Windows-Block der Seite Speicherorte): eigener, sonst ein freier."""

@@ -108,7 +108,7 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
         self.text.textChanged.connect(self.notify)
         self.scope = QLabel(ResultFilterTexts.tr("No NAS search run yet."), self.body_widget)
         self.scope.setWordWrap(True)
-        self._photos_later = None
+        self._photos_later = self._spellings_later = None
         self.photo_terms = {name: getattr(self.current, name) for name, _ in PHOTO_TERMS}
         self._layout_settings = layout_settings
         self._building = self._body_steps()
@@ -449,11 +449,6 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
                 box = self.account_choice.checkboxes[key]
                 box.setIcon(account_dot(self.accounts[key].color, box))
 
-    def show_spellings(self, summary, counts):
-        """``summary`` ``None``: kein Abschnitt; Text: eingeklappt mit Text; leer: Zahlen je Zeile
-        (``counts`` wie ``SpellingFilters.show``)."""
-        self.spelling_filters.show(summary, counts)
-
     def set_match_sources(self, selection):
         if isinstance(selection, str):
             selection = () if selection == 'all' else (selection,)
@@ -717,6 +712,7 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
         self.empty_reset_button.setVisible(not self.has_results and active)
 
     def reset_facets(self):
+        if not self.built:return  # nothing counted yet
         self.has_results = False
         self.photos_present = False
         self.photos_section.hide()
