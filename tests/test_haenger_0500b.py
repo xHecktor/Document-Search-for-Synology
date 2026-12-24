@@ -1,4 +1,4 @@
-"""Auftrag 42 Q-b: synthetische Schritte aus dem ausgelieferten Prüfplan."""
+"""Synthetic steps from the shipped test plan 0500b."""
 import json
 from pathlib import Path
 import threading

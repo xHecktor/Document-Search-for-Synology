@@ -1,4 +1,4 @@
-"""21g: five visible result rows, no collapsed slack, persisted desired heights."""
+"""Five visible result rows, no collapsed slack, persisted desired heights."""
 import unittest,tempfile
 from pathlib import Path
 from PySide6.QtCore import QSettings,Qt,QPoint

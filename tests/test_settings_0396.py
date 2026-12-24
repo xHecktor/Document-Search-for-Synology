@@ -108,7 +108,7 @@ class SettingsCorrectionsTests(unittest.TestCase):
                 dialog.tabs.setCurrentIndex(index);self.app.processEvents();page=dialog.tabs.widget(index).widget()
                 if dialog.tabs.widget(index).property('pageKey')=='storage':
                     cards = {card.title_label.text(): card for card in page.findChildren(Section)}
-                    # Teil M2 (Entwurf 0451d): "Assignments of <account>".
+                    # "Assignments of <account>".
                     mappings = next(card for title, card in cards.items() if title.startswith('Assignments of'))
                     account = cards['Storage locations']
                     self.assertLess(account.y(), 80)

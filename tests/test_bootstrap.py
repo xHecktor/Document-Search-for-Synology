@@ -303,7 +303,7 @@ class SetupTests(unittest.TestCase):
             self.assertEqual(run.call_args.args[0][0], str(python.with_name('pythonw.exe')))
 
     def test_windows_startmessung_starts_main_with_console_python(self):
-        """Runde Q-c3: ``--startmessung`` braucht stdout (Messzeilen) – python.exe wie ``--testlauf``."""
+        """``--startmessung`` needs stdout (measuring lines): python.exe as with ``--testlauf``."""
         from contextlib import nullcontext
         from types import SimpleNamespace
 

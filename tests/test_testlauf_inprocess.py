@@ -1,4 +1,4 @@
-"""Task 48: ``run_plan`` runs a NAS-free plan inside the test process; the consent of ``run_cli`` stays.
+"""``run_plan`` runs a NAS-free plan inside the test process; the consent of ``run_cli`` stays.
 
 Every value is invented.
 """

@@ -1,4 +1,4 @@
-"""Abnahme S-e „Schreibweisen im Inhalt“ (Entwurf schreibweisen-inhalt-0520): Logik ohne Fenster."""
+"""Spellings in content: rules without a window."""
 import json
 import threading
 import unittest
@@ -12,13 +12,13 @@ from tests.test_client import FakeTransport, hit, page
 
 
 class FundstelleDocIdTests(unittest.TestCase):
-    """Punkt 0: ``doc_id`` nur aus Ziffern geht als Zahl an die NAS."""
+    """A ``doc_id`` of digits only goes to the NAS as a number."""
 
     def test_numeric_doc_id(self):
         self.assertEqual(numeric_doc_id('123456'), 123456)
         self.assertEqual(numeric_doc_id('sd-abc'), 'sd-abc')
         self.assertEqual(numeric_doc_id(''), '')
-        self.assertEqual(numeric_doc_id('١٢'), '١٢')  # keine ASCII-Ziffern
+        self.assertEqual(numeric_doc_id('١٢'), '١٢')  # no ASCII digits
         self.assertIsNone(numeric_doc_id(None))
 
     def test_highlight_sends_digits_as_number(self):
@@ -34,7 +34,7 @@ class FundstelleDocIdTests(unittest.TestCase):
 
 
 class SuchverlaufTests(unittest.TestCase):
-    """Punkt 0b: nur die erste Seite der eigentlichen Suche sendet ``orig_keyword``."""
+    """Only the first page of the actual search sends ``orig_keyword``."""
 
     def setUp(self):
         from pathlib import Path
@@ -84,7 +84,7 @@ def known(word):
 
 
 class VariantTests(unittest.TestCase):
-    """Punkte 1 und 2 ohne Fenster (Wörterbuch als Menge)."""
+    """Variants without a window (dictionary as a set)."""
 
     def variants(self, word, dictionary=True):
         from document_search.search.content_spellings import content_variants
@@ -108,8 +108,8 @@ class VariantTests(unittest.TestCase):
         self.assertIn('grunzwirbel', self.variants('grünzwirbel'))
         self.assertIn('"u berweisung"', self.variants('ueberweisung'))
         self.assertIn('uberweisung', self.variants('ueberweisung'))
-        self.assertNotIn('"an leitung"', self.variants('anleitung'))  # Stoppwort des Index
-        self.assertNotIn('"ein ladung"', self.variants('einladung'))  # beide Teile deutsche Wörter
+        self.assertNotIn('"an leitung"', self.variants('anleitung'))  # stop word of the index
+        self.assertNotIn('"ein ladung"', self.variants('einladung'))  # both parts are German words
         self.assertIn('"einla dung"', self.variants('einladung'))
         self.assertIn('begriﬀe', self.variants('begriffe'))
 
@@ -139,7 +139,7 @@ class VariantTests(unittest.TestCase):
 
 
 class AcceptTests(unittest.TestCase):
-    """Punkt 4: Annahme über die Ausschnitte."""
+    """Acceptance by the snippets."""
 
     def accept(self, word, fragment):
         from document_search.search.content_spellings import accept, base_forms, content_variants, snippet_marks
@@ -185,7 +185,7 @@ def plan_0520(action=None):
 
 
 class PlanTests(unittest.TestCase):
-    """Punkt 14: Plan 0520 ist gültig; jeder Schritt außer Aufbau und echt_* läuft grün mit seinen Werten."""
+    """Test plan 0520 is valid; every step except the setup and echt_* passes with its values."""
 
     def test_plan_is_valid(self):
         from pathlib import Path
@@ -248,7 +248,7 @@ class PlanTests(unittest.TestCase):
 
 
 class SuchlastTests(unittest.TestCase):
-    """Punkt 15: ein Eintrag ``suchlast`` je Suchstart, nur Zahlen."""
+    """One entry ``suchlast`` per start of a search, only numbers."""
 
     def setUp(self):
         from document_search.search import search_load
@@ -334,7 +334,7 @@ class SuchlastTests(unittest.TestCase):
 
 
 class RealStepTests(unittest.TestCase):
-    """``echt_schreibweisen_inhalt`` mit gestelltem Dienst statt NAS (Ablauf und Bericht)."""
+    """``echt_schreibweisen_inhalt`` with a staged service instead of the NAS (sequence and report)."""
 
     def test_real_step_with_staged_service(self):
         from document_search.testlauf_runde_0460g import _stage_search

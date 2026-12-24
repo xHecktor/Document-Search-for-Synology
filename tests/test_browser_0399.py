@@ -1,4 +1,4 @@
-"""21i: exact Drive paths, ambiguity, negative cache and browser account notice."""
+"""Exact Drive paths, ambiguity, negative cache and browser account notice."""
 import threading
 import unittest
 from unittest.mock import Mock,patch

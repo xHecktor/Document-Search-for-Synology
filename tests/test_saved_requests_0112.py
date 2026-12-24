@@ -1,8 +1,8 @@
 """Saved searches written by 0.11.2 load and send the identical NAS request.
 
-One deliberate exception, recorded in the fixture: "enthält nicht" is sent as
+One deliberate exception, recorded in the fixture: “does not contain” is sent as
 "* && !wert" instead of "!wert". The old form returned no hits at all on the
-NAS (live 17.10.2026); the saved condition itself is unchanged.
+NAS (checked on a real NAS); the saved condition itself is unchanged.
 """
 
 import json

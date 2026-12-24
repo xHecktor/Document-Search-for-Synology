@@ -114,7 +114,7 @@ class SearchCancelTests(unittest.TestCase):
         self.assertFalse(w.search_running());self.assertEqual(w.search_button.text(),'Search')
         w.search_input.setText('geändert');w.prepare_query();self.assertEqual(w.search_button.text(),'Search again' if w.search_bar.compact else 'Update search')
         self.begin_blocked();self.assertEqual(w.search_button.text(),'Cancel')
-        # Runde nach 0461b (1): geänderter Text während der Suche → der Knopf sucht neu statt abzubrechen.
+        # Text changed during the search: the button starts a new search instead of canceling.
         w.search_input.setText('weiter geändert');w.prepare_query()
         self.assertEqual(w.search_button.text(),'Search again' if w.search_bar.compact else 'Update search')
         w.search_input.setText('synthetisch');w.prepare_query()

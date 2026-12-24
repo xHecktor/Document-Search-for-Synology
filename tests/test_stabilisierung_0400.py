@@ -46,7 +46,7 @@ class StabilityTests(unittest.TestCase):
         self.assertEqual(code,0,[(r['aktion'],r.get('fehler')) for r in report['schritte']])
         self.assertTrue(self.window.expand_check.isChecked());download.assert_not_called()
         rows=report['schritte'][-1]['messwerte']['zeilen']
-        # Teil M2: kein Abschnitt „Ähnliche Begriffe“ mehr in der Seitenleiste.
+        # No section “Similar terms” in the sidebar any more.
         self.assertFalse(any(r['schluessel']=='related_section' for r in rows))
         with self.assertRaises(ConfigurationError):validate_plan([dict(aktion='einstellung',schluessel='expand_default',wert='ja')])
 

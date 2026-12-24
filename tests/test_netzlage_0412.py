@@ -1,4 +1,4 @@
-"""Netzlage 0.41.2: unbekannte Lage, Schwellen mit Puffer, ruhiger Start."""
+"""Network location in 0.41.2: unknown location, thresholds with a margin, quiet start."""
 import unittest
 
 from PySide6.QtWidgets import QApplication
@@ -113,7 +113,7 @@ class NetworkLocation0412Tests(unittest.TestCase):
 
 
 class HistoryEnterTests(unittest.TestCase):
-    """Windows schickt Tasten bei offener Liste an das Popup (Testlauf 0.41.1, Schritt 242)."""
+    """While the list is open, Windows sends keys to the popup (found in 0.41.1)."""
 
     def setUp(self):
         from PySide6.QtWidgets import QLineEdit

@@ -50,13 +50,13 @@ class Network0401(unittest.TestCase):
         dialog.replace_address('192.0.2.9')
         self.assertEqual(settings.mapping_root(0),r'\\192.0.2.9\home\Drive')
     def test_address_question_is_marked_for_the_testlauf_dialog_guard(self):
-        # Task 43 D3: the Testlauf recognises the question by a property, not by its German title.
+        # The test run recognises the question by a property, not by its German title.
         settings,backend,dialog=self.make();seen=[]
         with patch('document_search.ui.network_shares_dialog.MessageDialog.exec',lambda question:seen.append(question.property('question')) or 0):
             self.assertEqual(dialog.ask_address('192.0.2.9'),'later')
         self.assertEqual(seen,['nas_address'])
     def test_app_state_link_replaces_checkbox(self):
-        # Teil M5 (0451d): kein Kästchen; „In der App“ zeigt den Stand, ohne Zuordnung ein Link.
+        # No checkbox; “In the app” shows the state, or a link without an assignment.
         settings,backend,dialog=self.make();dialog.update_route()
         self.assertTrue(dialog.use_app.isHidden());self.assertFalse(dialog.zuordnen.isHidden())
         settings.add_mapping('/home/Drive',dialog.remote(),'SMB');dialog.update_route()
@@ -111,7 +111,7 @@ class Network0401(unittest.TestCase):
         settings,backend,dialog=self.make();settings.add_mapping('/home',r'\\nas.invalid\home','SMB')
         dialog.present([Connection(r'\\nas.invalid\home','Z:')])
         self.assertEqual(dialog.effective_mapping()[1],r'\\nas.invalid\home\Drive')
-        # Runde nach 0460g (5e, Entwurf 0451e B): Zustand nennt den NAS-Ordner, keinen Windows-Pfad.
+        # The state names the NAS folder, not a Windows path.
         self.assertEqual(dialog.app_state.word.text(),'In the app: mapped (/home)')
         self.assertIsNone(dialog.current_mapping())
 

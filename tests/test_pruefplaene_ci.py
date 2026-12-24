@@ -1,4 +1,4 @@
-"""Task 48: Testlauf plans without NAS on the Windows desktop, at three display scales.
+"""Test plans without NAS on the Windows desktop, at three display scales.
 
 Every plan listed in ``tests/fixtures/pruefplaene/ci-plaene.txt`` runs through
 ``document_search.testlauf_inprocess.run_plan`` (the runner of ``start.cmd --testlauf``
@@ -33,7 +33,7 @@ REPORTS = ROOT / "build" / "testlauf-berichte"
 SCALES = ("1", "1.25", "1.5")
 PROCESS_TIMEOUT_S = 12 * 60
 
-# Steps that behave differently in CI than on a desktop of the maintainer, with the reason.
+# Steps that behave differently in CI than on a real desktop, with the reason.
 # Key: (plan file, scale or "*", step number). Do not loosen the check instead; see docs/testlauf.md.
 # The GitHub Windows runner has a 1024 x 768 desktop (available 1024 x 720; logical 819 x 576 at 125 %,
 # 683 x 480 at 150 %), and Set-DisplayResolution does not change it. The snapshot windows are up to
@@ -117,7 +117,7 @@ def findings(plan, scale, steps, report):
             found.append(f"{plan} at scale {scale}, step {number} ({name}): missing in the report")
         elif step.get("fehler"):
             found.append(f"{plan} at scale {scale}, step {number} ({name}): {_short(step['fehler'])}")
-    # Errors outside the planned steps (e.g. the runner itself, "aktion": "testlauf").
+    # Errors outside the planned steps (e.g. the runner itself, action "testlauf").
     for number, step in done.items():
         if (not isinstance(number, int) or number > len(steps)) and step.get("fehler"):
             found.append(f"{plan} at scale {scale}, step {number} ({step.get('aktion')}): {_short(step['fehler'])}")

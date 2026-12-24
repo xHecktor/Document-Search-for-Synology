@@ -1,8 +1,8 @@
-"""Runde K „Karte ohne Deadlock“: QML asynchron laden, auch wenn ``notify`` in Python überschrieben ist.
+"""Map without a deadlock: load QML asynchronously even when ``notify`` is overridden in Python.
 
-Jeder Fall läuft in einem eigenen Prozess mit Zeitgrenze (``tests/karte_k_probe.py``): Ein Deadlock
-zwischen Haupt-Thread (GIL) und QML-Lade-Thread ließe sich im Testprozess nicht abbrechen. Unter Linux
-fehlt WebView2; statt ``map.qml`` lädt die Karte eine minimale QML-Datei mit ``import QtQuick``.
+Each case runs in a process of its own with a time limit (``tests/karte_k_probe.py``): a deadlock between the main
+thread (GIL) and the QML loader thread could not be stopped in the test process. Linux has no WebView2; instead of
+``map.qml`` the map loads a minimal QML file with ``import QtQuick``.
 """
 import json
 import os
@@ -44,7 +44,7 @@ class AsyncQmlTests(unittest.TestCase):
         values = probe('ansicht', MINIMAL)
         self.assertEqual(values['status'], 'ready', values)
         self.assertTrue(values['root'])
-        self.assertLess(values['zurueck_ms'], 5000)  # load_view kehrt vor dem Übersetzen zurück
+        self.assertLess(values['zurueck_ms'], 5000)  # load_view returns before compiling
 
     def test_view_reports_errors(self):
         values = probe('ansicht', BROKEN)
@@ -68,7 +68,7 @@ class PhotoMapTests(unittest.TestCase):
 
 class NoSynchronousQmlTests(unittest.TestCase):
     def test_no_synchronous_qml_loading_in_the_app(self):
-        # Punkt 1 und 2: kein ``setSource``/``QQmlEngine.load`` auf QML-Dateien außer im Nachstell-Fall der Probe.
+        # No ``setSource``/``QQmlEngine.load`` on QML files except in the reproduction case of the probe.
         import re
 
         pattern = re.compile(r'\.setSource\(\s*QUrl|QQmlApplicationEngine|\.load\(\s*QUrl|QQuickWidget')

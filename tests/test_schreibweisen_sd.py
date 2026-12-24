@@ -1,8 +1,8 @@
-"""Abnahme S-d (Entwurf suchwoerter-0452f): Schreibweisen im Dateinamen.
+"""Spellings in filenames.
 
-Regeln für Wörter und Varianten (ohne Qt), Wiederholung mit ``query_serial`` + 1 und Suchschritte
-aus Plan 0490 mit gestelltem Dienst, einschließlich ``echt_schreibweisen`` mit Vergleichslauf.
-Ohne libhunspell überspringt das Modul die Schritte mit Wörterbuch.
+Rules for words and variants (without Qt), retry with ``query_serial`` + 1, and search steps of test plan 0490 with a
+staged service, including ``echt_schreibweisen`` with a comparison run. Without libhunspell the module skips the steps
+that need a dictionary.
 """
 import json
 from pathlib import Path
@@ -21,7 +21,7 @@ def plan_steps(action):
 
 
 class RuleTests(unittest.TestCase):
-    """Punkte 2, 3, 4 und 9 ohne Fenster."""
+    """Rules without a window."""
 
     def test_words_need_plain_text(self):
         from document_search.search.name_spellings import spelling_words
@@ -29,7 +29,7 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(spelling_words('urlaub "kündigung" 2024 rechnung1 abc'), ['urlaub'])
         self.assertEqual(spelling_words('urlaub (kündigung)'), [])
         self.assertEqual(spelling_words('urlaub kündigung', exact_terms=('urlaub',)), ['kündigung'])
-        self.assertEqual(spelling_words('urlaub yesterday'), ['urlaub'])  # Datumswort aus native_time
+        self.assertEqual(spelling_words('urlaub yesterday'), ['urlaub'])  # date word from native_time
         self.assertEqual(spelling_words('aaaaaa bbbbbbb ccccccccc dddddddd'), ['ccccccccc', 'dddddddd', 'bbbbbbb'])
 
     def test_variants_keep_first_letter_and_rewrite_umlauts_alone(self):
@@ -38,8 +38,8 @@ class RuleTests(unittest.TestCase):
         variants = spelling_variants('Kündigung')
         self.assertTrue(all(value.startswith('k') for value in variants))
         self.assertIn('kuendigung', variants)
-        self.assertNotIn('kündigun', variants)  # Anfang des Worts
-        self.assertNotIn('kuendigng', variants)  # Umlaut nicht mit anderen Arten zusammen
+        self.assertNotIn('kündigun', variants)  # start of the word
+        self.assertNotIn('kuendigng', variants)  # umlaut not together with other kinds
         self.assertIn('kündigng', variants)
         self.assertEqual(spelling_variants('strasse'), sorted(set(spelling_variants('strasse'))))
         self.assertIn('straße', spelling_variants('strasse'))
@@ -87,7 +87,7 @@ class RuleTests(unittest.TestCase):
 
 
 class PlanStepTests(unittest.TestCase):
-    """Jeder Schritt ``schreibweisen`` aus Plan 0490 grün mit den Werten des Plans."""
+    """Every step ``schreibweisen`` of test plan 0490 passes with the values of the plan."""
 
     def run_step(self, step):
         from document_search.testlauf_schreibweisen import spellings_step
@@ -120,7 +120,7 @@ class PlanStepTests(unittest.TestCase):
 
 
 class KeepViewTests(unittest.TestCase):
-    """Legende 5: Kommt der Abschnitt oben dazu, bleibt die gewählte Zeile an ihrer Stelle im Bild."""
+    """When the section is added at the top, the selected row stays at its place on the screen."""
 
     def test_selected_row_stays_in_place(self):
         import os
@@ -149,8 +149,8 @@ class KeepViewTests(unittest.TestCase):
 
 
 class _StagedTasks:
-    """Gestellter Dienst für Runde S-d1: Aufträge wie ``ui/workers.py`` (``task_start``,
-    ``task_finish``, ``REQUEST``), die Plätze eines ``HttpsTransport`` belegen; keine Anfrage an eine NAS."""
+    """Staged service: jobs like ``ui/workers.py`` (``task_start``, ``task_finish``, ``REQUEST``) that occupy slots of
+    an ``HttpsTransport``; no request to a NAS."""
 
     def __init__(self, test, host):
         import threading
@@ -187,8 +187,8 @@ class _StagedTasks:
 
 
 class SlotReportTests(unittest.TestCase):
-    """Runde S-d1: ``echt_schreibweisen`` wartet auf das Ende des Vergleichslaufs (höchstens 60 s,
-    sonst Grund) und nennt die Halter der Plätze, wenn eine Seite länger als 100 ms wartet."""
+    """``echt_schreibweisen`` waits for the end of the comparison run (at most 60 s, otherwise it gives the reason)
+    and names the holders of the slots when a page waits longer than 100 ms."""
 
     def setUp(self):
         import os
@@ -227,7 +227,7 @@ class SlotReportTests(unittest.TestCase):
 
         events, slots = self.events()
         tasks = _StagedTasks(self, 'sd1-warten')
-        tasks.start(76, 'fetch', hold_s=.3)  # abgebrochene Seite, noch „auf der NAS“
+        tasks.start(76, 'fetch', hold_s=.3)  # canceled page, still “on the NAS”
         self.wait_for(lambda: slots.holds)
         mark, ended = len(events.records), perf_counter()
         elapsed, running, reason = wait_for_comparison(events.records, mark, slots.holds, ended, seconds=5)
@@ -274,7 +274,7 @@ class SlotReportTests(unittest.TestCase):
 
 class RealStepTests(unittest.TestCase):
     def test_count_below_loaded_main_search_files_fails(self):
-        """Abnahme S-e, Punkt 9: Indicate ohne Feldangabe plus neue Dateien; zu klein heißt Fehler."""
+        """Indicate without a field plus new files; too small means an error."""
         from unittest.mock import patch
 
         from document_search.search.counts import NativeCounts
@@ -340,7 +340,7 @@ class RealStepTests(unittest.TestCase):
 
 
 class SettingTests(unittest.TestCase):
-    """Punkt 11: Kästchen unter „Rechtschreibung“, Standard an, gespeichert."""
+    """Checkbox under “Spelling”, on by default, saved."""
 
     def test_default_and_round_trip(self):
         from document_search.config.settings import Config

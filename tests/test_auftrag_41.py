@@ -67,7 +67,7 @@ class RoadmapAcceptanceTests(unittest.TestCase):
             self.wait(lambda: window.proxy.visible_hits >= 1,
                       state=lambda: f'visible hits={window.proxy.visible_hits}, jobs={len(window.jobs)}, '
                                     f'search running={flow.search_running()}')
-            # Teil M2: keine zusätzlichen Suchen je ähnlichem Begriff mehr.
+            # No additional searches per similar term any more.
             self.assertEqual([variant.query.text for variant in flow.search_progress.search_variants],
                              ['Rechnung'])
             calls = [call for call in self.backend.calls if call['api'] == SEARCH_API]

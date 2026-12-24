@@ -1,4 +1,4 @@
-"""Auftrag 42, Teil R7: Rechtschreibprüfung je fertig getipptem Wort (Entwurf suchwoerter-0452c)."""
+"""Spelling check for each word once it is typed completely."""
 import unittest
 
 from tests.vocabulary_fixture import VocabularyDirectory
@@ -9,7 +9,7 @@ from tests.test_nachtrag_42_r import window_runner
 
 
 def spelling_for(root, packages, main):
-    """Kleine Wörterbücher (Hunspell) mit Vorschlagssuche (Teil S); ohne libhunspell übersprungen."""
+    """Small dictionaries (Hunspell) with the suggestion search; skipped without libhunspell."""
     from document_search.search import hunspell
     from document_search.search.mythes import SpellingDictionary
     from document_search.search.spelling_correction import Spelling
@@ -45,7 +45,7 @@ class EngineTests(unittest.TestCase):
         self.assertEqual((result['reason'], result['way']), ('vorschlag', 'symspell'))
         several = word_check('reifn', spelling, Event(), main='de')
         self.assertFalse(several['unique'])
-        # Gleicher Abstand in zwei Sprachen: zuerst die Hauptsprache (keine feste Bevorzugung von de).
+        # Same distance in two languages: the main language first (no fixed preference for de).
         (self.root / 'b').mkdir()
         both = spelling_for(self.root / 'b', {'de_DE': ['Tast'], 'en_US': ['test']}, 'en')
         self.assertEqual(word_check('tesst', both, Event(), main='en')['candidates'][0], 'test')
@@ -89,13 +89,13 @@ class TriggerTests(unittest.TestCase):
         flow.word_results().clear()
         window.search_input.setFocus()
         QTest.keyClicks(window.search_input, 'Rechung Team')
-        # „Rechung“ ist fertig (Leerzeichen), „Team“ noch nicht (keine 600 ms Pause).
+        # “Rechung” is finished (space), “Team” is not yet (no pause of 600 ms).
         self.wait(lambda: flow.word_checks().finished_event.is_set() and flow.word_result('Rechung'))
         self.assertIsNone(flow.word_result('Team'))
         self.assertEqual([entry['ausloeser'] for entry in flow.word_log() if entry['wort'] == 'Rechung'], ['wort_fertig'])
-        # Teil S-b (0452e A): fertig und eindeutig, der Cursor steht nicht darin: im Feld ersetzt.
+        # Finished and unambiguous, the cursor is not inside it: replaced in the field.
         self.wait(lambda: window.search_input.text().startswith('Rechnung'))
-        # Pause am Ende: jetzt auch das letzte Wort.
+        # Pause at the end: now the last word too.
         self.wait(lambda: flow.word_result('Team') is not None)
         before = [entry['wort'] for entry in flow.word_log()]
         window.start_search()
@@ -116,12 +116,12 @@ class TriggerTests(unittest.TestCase):
         window.search_input.setFocus()
         QTest.keyClicks(window.search_input, 'Rechung')
         QTest.keyClick(window.search_input, Qt.Key.Key_Return)
-        # Teil S-b (Enter-Regel): Enter meldet das letzte Wort als fertig und wartet höchstens 400 ms.
+        # Enter reports the last word as finished and waits at most 400 ms.
         self.assertEqual([entry['ausloeser'] for entry in flow.word_log() if entry['wort'] == 'Rechung'], ['wort_fertig'])
         self.wait(lambda: flow.meant_state()['enter'] is not None)
         self.assertLessEqual(flow.meant_state()['enter']['gewartet_ms'], 450)
         self.assertTrue(flow.meant_state()['enter']['fertig'])
-        # Runde S-b1: jede Prüfung liegt vor dem echten Start der Suche (Bezugszeit im Testlauf).
+        # Every check lies before the real start of the search (reference time in the test run).
         started = flow.meant_state()['enter']['gestartet']
         before = [entry for entry in flow.word_log() if entry['beginn'] <= started]
         self.assertTrue(before and all(entry.get('ende') and entry['ende'] <= started for entry in before), flow.word_log())
@@ -146,7 +146,7 @@ if __name__ == '__main__':
 
 
 class HiddenControlsTests(unittest.TestCase):
-    """Teil R7 (c): Knopf „Ähnliche Begriffe“ und Auswahl der Suchart ausgeblendet."""
+    """Button “Similar terms” and the choice of the search mode are hidden."""
 
     def test_related_button_hidden_and_always_on_mode_via_menu(self):
         runner = window_runner(self)
@@ -183,7 +183,7 @@ class HiddenControlsTests(unittest.TestCase):
 
 
 class OwnWordTests(unittest.TestCase):
-    """Teil R7 (d): „… als richtig merken“ als Kästchen; abhaken nimmt das Wort heraus."""
+    """“Never mark again” as a checkbox; clearing it takes the word out."""
 
     def test_unchecking_removes_the_own_word(self):
         runner = window_runner(self, dictionary=True)
@@ -204,8 +204,7 @@ class OwnWordTests(unittest.TestCase):
 
 
 class HandCheckE8358ecTests(unittest.TestCase):
-    """Handprüfung e8358ec: gleiche ähnliche Begriffe auf jedem Weg (2), eindeutige Überschriften (3),
-    keine Wortformen unter „Ähnliche Begriffe“ (4)."""
+    """The same similar terms on every way, unique headings, no word forms under “Similar terms”."""
 
     def runner(self):
         from dataclasses import replace
@@ -284,7 +283,7 @@ class HandCheckE8358ecTests(unittest.TestCase):
                           category='' if form or meaning is None else 'synonym', is_word_form=form)
             for index, (term, meaning, form) in enumerate(terms, start=1))))
         flow.preview_words = 'Rechnung'
-        # Auftrag 44 O3 (4): Gruppen aus ``term_groups``; die Bedeutungen kommen aus dem Wörterbuch.
+        # Groups from ``term_groups``; the meanings come from the dictionary.
         from unittest import mock
         senses = mock.patch.object(runner.window._runtime.dictionary, 'synonym_senses', lambda word, data=None: [
             ['Ansatz', 'Berechnung', 'Festsetzung', 'Kalkulation', 'Taxierung', 'Veranschlagung'], ['Faktura']]
@@ -295,7 +294,7 @@ class HandCheckE8358ecTests(unittest.TestCase):
         link = next(link for link in word_links(window.search_bar) if link.property('wordMenu'))
         link.menu_requested.emit()
         menu = link.menu
-        # Teil S-b (0452e C): nur die erste Bedeutung (höchstens vier Begriffe); weitere im Fenster.
+        # Only the first meaning (at most four terms); more in the window.
         captions = menu_captions(menu)
         self.assertEqual(len(captions), len(set(captions)), f'Doppelte Überschriften: {captions}')
         self.assertIn('Ansatz, Berechnung, Festsetzung', captions)

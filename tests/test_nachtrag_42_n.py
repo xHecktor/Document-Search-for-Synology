@@ -1,4 +1,4 @@
-"""Auftrag 42, Nachtrag N (Testlauf 0440k)."""
+"""Photos search, owners of connections and repeated requests in the test run."""
 import ast
 import threading
 import unittest
@@ -19,7 +19,7 @@ def window_runner(case):
     case.app = QApplication.instance()
     window.search_flow_part.related.load_sources = lambda **_: None
     deadline = 50
-    while window.jobs and deadline:  # Hintergrundaufträge beim Start (Ablage) mit dem echten Dienst
+    while window.jobs and deadline:  # background jobs at startup (filing) with the real service
         QTest.qWait(20)
         deadline -= 1
     return SimpleNamespace(window=window)
@@ -51,7 +51,7 @@ class PhotosResultTests(unittest.TestCase):
         with patch.object(window.service, 'photos_search', side_effect=photos):
             flow.start_search()
             self.assertEqual(flow.search_progress.photos_outcome, 'running')
-            flow.search_progress.photos_id = None  # Nummer geht verloren (Befund 0440k)
+            flow.search_progress.photos_id = None  # the number gets lost
             release.set()
             UiTests.wait(self, lambda: flow.search_progress.photos_outcome != 'running' and not window.jobs)
         QApplication.processEvents()
@@ -138,7 +138,7 @@ class SmbOwnerTests(unittest.TestCase):
         self.assertEqual((owner, round(score, 2)), ('a', 0.8))
         self.assertIsNone(match_owner(frozenset({'dokumente', 'fotos'}), {'a': nas}))  # 0,4
         close = frozenset({'archiv', 'dokumente', 'fotos', 'musik', 'rechnungen', 'filme'})
-        self.assertIsNone(match_owner(windows, {'a': nas, 'c': close}))  # 0,8 gegen 0,67
+        self.assertIsNone(match_owner(windows, {'a': nas, 'c': close}))  # 0.8 against 0.67
 
     def test_testlauf_step(self):
         from document_search.testlauf_nachtrag_n import smb_deviations_step
@@ -203,7 +203,7 @@ class DriveTimeoutTests(unittest.TestCase):
             ok, result, _ = service.drive_search(NasQuery(text='Probe'), threading.Event())
         self.assertEqual(probes, [8, 20])
         self.assertTrue(ok)
-        self.assertFalse(result.complete)  # zweite Zeitüberschreitung wird nicht erneut wiederholt
+        self.assertFalse(result.complete)  # the second timeout is not repeated again
 
     def test_search_pages_reports_the_timeout_kind(self):
         from document_search.drive.api import DriveApi

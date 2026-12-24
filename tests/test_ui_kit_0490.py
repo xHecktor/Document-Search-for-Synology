@@ -1,4 +1,4 @@
-"""Baukasten für Entwurf 0452g: EmptyState mit Folgeangebot (Frage, Knopf, Anmerkung)."""
+"""Kit: EmptyState with a follow-up offer (question, button, remark)."""
 import unittest
 
 from PySide6.QtWidgets import QApplication
@@ -30,7 +30,7 @@ class FollowupTests(unittest.TestCase):
         self.assertGreater(state.question.font().pointSizeF(), state.note.font().pointSizeF() - 0.01)
 
     def test_order_after_foreign_insert(self):
-        """Die Anwendung fügt eigene Knöpfe in die Spalte ein (workspace_view.py); Reihenfolge bleibt."""
+        """The application inserts its own buttons into the column (workspace_view.py); the order stays."""
         state = kit.EmptyState('Keine Treffer', 'Keine Dokumente gefunden.')
         foreign = kit.Button('Erneut verbinden')
         state.layout().insertWidget(4, foreign)

@@ -1,4 +1,4 @@
-"""Small invented dictionaries in German, English and French for the languages of the documents (task 43 C).
+"""Small invented dictionaries in German, English and French for the languages of the documents.
 
 ``build`` writes LibreOffice packages (Hunspell and MyThes), OpenThesaurus and two WikDict pairs into a folder;
 ``snapshot`` reads everything the app derives from the document languages into plain JSON values. The reference

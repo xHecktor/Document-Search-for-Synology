@@ -1,4 +1,4 @@
-"""Runde A, Punkt 7b: Wiederverwendete Wörter der Zeile „Gesucht wird:“ tragen kein fremdes Menü."""
+"""Reused words of the line “Searching for:” carry no menu of another word."""
 import unittest
 from types import SimpleNamespace
 
@@ -29,14 +29,14 @@ class ReusedWordMenuTests(unittest.TestCase):
         link.set_menu(menu)
         destroyed = []
         menu.destroyed.connect(lambda *_: destroyed.append(True))
-        # Gleiches Feld, jetzt ein kurzes Wort: kein Menü mehr (``eligible`` ab 4 Buchstaben).
+        # Same field, now a short word: no menu any more (``eligible`` from 4 letters on).
         line.set_words([dict(text='qy', key='w:0:2', kind='plain')])
         self.assertIs(line.links()[0], link)
         flow.bind_word_menus('qy')
         self.assertIsNone(getattr(link, '_word_menu', None))
         self.assertFalse(link.property('wordMenu'))
         self.assertIsNone(link.menu)
-        wait_ms(30)  # ``deleteLater`` wirkt in einer Ereignisschleife
+        wait_ms(30)  # ``deleteLater`` takes effect in an event loop
         self.assertTrue(destroyed, 'Das alte Menü wird freigegeben.')
 
 

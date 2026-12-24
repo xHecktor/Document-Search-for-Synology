@@ -1,4 +1,4 @@
-"""Auftrag 42, Nachtrag P (Testlauf 0440l und Sichtung)."""
+"""Search words, their menu and corrections in the test run."""
 import unittest
 
 from tests.vocabulary_fixture import VocabularyDirectory
@@ -17,7 +17,7 @@ def window_runner(case):
     case.app = QApplication.instance()
     window.search_flow_part.related.load_sources = lambda **_: None
     if window._runtime.dictionary is not None:
-        window._runtime.dictionary.sources_ready = True  # Quellen im Test nicht laden
+        window._runtime.dictionary.sources_ready = True  # do not load sources in the test
     deadline = 75
     while window.jobs and deadline:
         QTest.qWait(20)
@@ -71,7 +71,7 @@ class SearchWordsTests(unittest.TestCase):
         from document_search.testlauf_nachtrag_p import search_words_limits_step
 
         values = search_words_limits_step()
-        # Teil S-b (Abnahme 10): erste Bedeutung (3 Begriffe) und 2 Übersetzungen, Rest im Fenster.
+        # First meaning (3 terms) and 2 translations, the rest in the window.
         self.assertEqual(values['gezeigt'], ['Beleg', 'Quittung', 'Abrechnung', 'invoice', 'bill'])
 
 
@@ -96,7 +96,7 @@ class SpellingTests(unittest.TestCase):
         from document_search.testlauf_nachtrag_p import typing_list_correction_step
 
         values = typing_list_correction_step(window_runner(self))
-        # Teil S-b (0452e A): Korrektur ersetzt beim Suchen im Feld, das Getippte wird mitgesucht.
+        # On search the correction replaces the word in the field, the typed word is searched as well.
         self.assertEqual(values['gesucht'], '(Rechnung OR Rechung)')
         self.assertTrue(values['haken']['meant:Rechnung'] and values['haken']['term:Rechung'])
 

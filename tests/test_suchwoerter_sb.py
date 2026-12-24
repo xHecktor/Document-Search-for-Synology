@@ -1,7 +1,7 @@
-"""Teil S-b (Entwurf suchwoerter-0452e, suchknopf-0453b): Plan-0480-Schritte und Regeln.
+"""Search words and search button: steps of test plan 0480 and rules.
 
-Die Schritte laufen wie im Testlauf mit erzeugtem Wörterbuch und gestelltem Suchdienst; ohne
-libhunspell gibt es keine Prüfung, dann überspringt das Modul die Schritte mit Prüfung.
+The steps run as in the test run with a generated dictionary and a staged search service; without libhunspell there is
+no spelling check, then the module skips the steps that need it.
 """
 import json
 from pathlib import Path
@@ -23,7 +23,7 @@ def needs_hunspell(case):
 
 
 class PlanStepTests(unittest.TestCase):
-    """Jeder Schritt aus Plan 0480 (außer Aufbau und echt_*) grün mit den Werten des Plans."""
+    """Every step of test plan 0480 (except the setup and echt_*) passes with the values of the plan."""
 
     def run_steps(self, action):
         from document_search import testlauf_suchwoerter as steps
@@ -46,7 +46,7 @@ class PlanStepTests(unittest.TestCase):
         self.assertEqual(typed['feld'], 'qy zor reifn Rechnung ')
         self.assertEqual(typed['gepunktet'], [('Rechnung', 'rechung')])
         self.assertEqual(set(typed['zurueck'].values()), {'qy zor reifn rechung '})
-        # Runde S-b3 (2): zurückgeholt bleibt wellig mit Menü, „wie getippt“ vorgewählt, nicht neu ersetzt.
+        # A word taken back stays marked with a wavy line and a menu, “as typed” preselected, not replaced again.
         for way, after in typed['nach_zurueck'].items():
             with self.subTest(way=way):
                 self.assertEqual((after['wellig'], after['art'], after['gewaehlt'], after['nicht_erneut_ersetzt']),
@@ -69,7 +69,7 @@ class PlanStepTests(unittest.TestCase):
 
     def test_did_you_mean(self):
         with_hits, without, filtered = self.run_steps('meinten_sie')
-        # Entwurf 0452g: mit Treffern kein Hinweis; ohne Treffer Frage, Knopf, Anmerkung (EmptyState).
+        # With results no hint; without results question, button, remark (EmptyState).
         self.assertEqual(with_hits['hinweis'], dict(ueber_liste='', leer=''))
         self.assertIn('reifn', with_hits['wellig'])
         self.assertEqual(without['hinweis']['leer'], 'Did you mean Reifen Or choose the words individually in the line.')
@@ -102,18 +102,18 @@ class PlanStepTests(unittest.TestCase):
         self.assertIn('Loading stopped', values['angehalten']['fusszeile'])
         self.assertTrue(values['angehalten']['fortsetzen'])
         self.assertFalse(values['fertig']['fortschritt'])
-        # Auftrag 44 Runde 2 (1): „Details“ bleibt beim Laden trotz anderem Zustandstext; rechts Leistenabstand.
+        # “Details” stays in place while loading despite a different state text; the bar's spacing on the right.
         self.assertNotEqual(values['zaehlung']['fusszeile'], values['zaehlung']['danach'])
         self.assertEqual(len(set(values['details_x_laden'])), 1)
         from document_search.ui.kit import tokens
         for state in ('waehrend', 'angehalten', 'fertig'):
             self.assertIn(values[state]['details_abstand_rechts'], (None, tokens.SPACE_S))
         self.assertIn('Search canceled', values['vor_erster_seite'])
-        # Runde S-b3 (4): während der Zählung „counting …“, danach die Zahl.
+        # “counting …” while counting, then the number.
         self.assertEqual(values['zaehlung']['zustand'], 'pending')
         self.assertIn('Universal Search: counting …', values['zaehlung']['fusszeile'])
         self.assertIn('Universal Search: 150 file(s)', values['zaehlung']['danach'])
-        # Runde S-b1 (2): 20 Seiten ohne Pause, Zeichenzeit unabhängig von der Zeilenzahl.
+        # 20 pages without a pause, drawing time independent of the number of rows.
         fast = values['schnell']
         self.assertEqual(fast['treffer'], 20 * 50)
         self.assertLessEqual(fast['groesste_luecke_ms'], 100, fast)
@@ -193,7 +193,7 @@ class RuleTests(unittest.TestCase):
         dictionary = self.window._runtime.dictionary
         dictionary._frequencies = {('selten', 'de'): 1, ('haeufig', 'de'): 900, ('mittel', 'de'): 50,
                                    ('pur', 'de'): 0, ('sauber', 'de'): 2}
-        # Auftrag 44 O3 (4): das Menü liest die Gruppen aus ``term_groups`` (Wörterbuch), nicht aus den Varianten.
+        # The menu reads the groups from ``term_groups`` (dictionary), not from the variants.
         senses = mock.patch.object(dictionary, 'synonym_senses', lambda word, data=None:
                                    [['selten', 'pur', 'sauber'], ['mittel', 'haeufig']] if word == 'Wort' else [])
         senses.start()
@@ -208,7 +208,7 @@ class RuleTests(unittest.TestCase):
 
 
 class CountTextTests(unittest.TestCase):
-    """Runde S-b3 (4): „file count unknown“ nur nach Fehler oder Zeitüberschreitung."""
+    """“file count unknown” only after an error or a timeout."""
 
     def test_footer_text_follows_the_count_state(self):
         self.enterContext(using_region("de_DE"))
@@ -228,7 +228,7 @@ class CountTextTests(unittest.TestCase):
 
 
 class TermsWindowTests(unittest.TestCase):
-    """Runde S-b3 (3): Wortliste mit kleinen Schlüsseln, Menü übergibt „Rechnung“, „Impfung“ bearbeitet."""
+    """Word list with lowercase keys, the menu passes “Rechnung”, “Impfung” is edited."""
 
     def test_word_is_selected_case_insensitively_and_kept_on_refresh(self):
         from pathlib import Path
@@ -247,7 +247,7 @@ class TermsWindowTests(unittest.TestCase):
         dictionary = fixture(Path(folder.name) / 'wb', extra=MEANT_WORDS)
         dictionary.background = False
         dictionary.ensure_loaded()
-        # Schlüssel klein wie im echten Thesaurus (related_terms.py, Liste links).
+        # Lowercase keys as in the real thesaurus (related_terms.py, list on the left).
         dictionary.lookup = {'impfung': ['Spritze'], 'rechnung': ['Beleg'], 'urlaub': ['Ferien']}
         dialog = TermsDialog(store, dictionary)
         self.addCleanup(dialog.close)
@@ -258,7 +258,7 @@ class TermsWindowTests(unittest.TestCase):
             return dialog.current_word, dialog.list.currentIndex().data(Qt.ItemDataRole.UserRole), dialog.filter.currentIndex()
 
         self.assertEqual(chosen(), ('Rechnung', 'rechnung', 0))
-        dialog.refresh()  # wie dictionary_changed
+        dialog.refresh()  # like dictionary_changed
         self.assertEqual(chosen(), ('Rechnung', 'rechnung', 0))
         store.changed.emit()
         self.assertEqual(chosen(), ('Rechnung', 'rechnung', 0))
@@ -267,7 +267,7 @@ class TermsWindowTests(unittest.TestCase):
 
 
 class PaintCostTests(unittest.TestCase):
-    """Runde S-b1 (2): Zeichnen der Trefferliste ohne langsame Attributsuche am QObject."""
+    """Drawing the result list without the slow attribute lookup on the QObject."""
 
     def test_paint_path_reads_no_missing_attribute(self):
         from PySide6.QtWidgets import QApplication
@@ -275,8 +275,8 @@ class PaintCostTests(unittest.TestCase):
 
         QApplication.instance() or QApplication([])
         proxy, model = ResultsProxy(), ResultsModel()
-        # Fehlt ein Attribut, läuft getattr(..., None) am QObject durch PySides langsame Suche
-        # (je Zelle und Rolle beim Zeichnen); deshalb von Anfang an gesetzt bzw. über vars gelesen.
+        # When an attribute is missing, getattr(..., None) on the QObject goes through PySide's slow lookup (per cell
+        # and role while drawing); so it is set from the start or read through vars.
         self.assertIn('_splitter_data_cache', vars(proxy))
         source = (ROOT / 'document_search/ui/results_model.py').read_text(encoding='utf-8')
         self.assertNotIn("getattr(self,'_splitter_data_cache'", source)

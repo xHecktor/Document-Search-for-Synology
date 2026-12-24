@@ -1,4 +1,4 @@
-"""Abnahme L „Laden und Speicher“ (Plan 0530): jeder Schritt außer ``echt_*`` läuft grün."""
+"""Loading and memory (test plan 0530): every step except ``echt_*`` passes."""
 from contextlib import contextmanager, nullcontext
 import json
 import unittest
@@ -41,7 +41,7 @@ class PlanTests(unittest.TestCase):
         return runner
 
     def test_settings_dialog_is_announced_and_closed(self):
-        """Runde L1, Punkt 1: der Schritt meldet die Einstellungen an und wartet, bis sie zu sind."""
+        """The step registers the settings and waits until they are closed."""
         from PySide6.QtWidgets import QApplication
 
         from document_search.testlauf_laden import load_step
@@ -66,7 +66,7 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(seen and all(title.startswith('Einstellungen') for title in seen))
 
     def test_measurement_failure_keeps_output(self):
-        """Runde L1, Punkt 4: endet der Messprozess mit Fehler, stehen Rückgabe, stdout und stderr im Bericht."""
+        """When the measuring process ends with an error, return code, stdout and stderr are in the report."""
         import subprocess
         from unittest import mock
 
@@ -87,7 +87,7 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(runner.extra['fall'], 'speicher_messung')
 
     def test_main_search_count_leaves_out_spellings(self):
-        """Runde L1, Punkt 5: ``geladen_hauptsuche`` ohne Treffer der Schreibweisen (S-d/S-e) und ohne Drive."""
+        """``geladen_hauptsuche`` without results from spellings and without Drive."""
         from document_search.search.models import SearchHit
         from document_search.testlauf_laden import loaded, main_search
 
@@ -138,7 +138,7 @@ class PlanTests(unittest.TestCase):
                     load_step(runner, step)
 
     def test_connection_steps_like_windows(self):
-        """Runde L1, Punkte 2 und 3: Schritte 24 und 25 ohne Wecken durch ``shutdown`` (wie unter Windows)."""
+        """Steps 24 and 25 when ``shutdown`` does not wake the thread (as on Windows)."""
         import socket
         from unittest import mock
 
@@ -156,7 +156,7 @@ class PlanTests(unittest.TestCase):
         self.assertFalse([row for row in values['schritte'] if row.endswith(': error')])
 
     def test_real_step_with_staged_service(self):
-        """``echt_laden`` mit gestelltem Dienst statt NAS (Ablauf und Bericht)."""
+        """``echt_laden`` with a staged service instead of the NAS (sequence and report)."""
         from dataclasses import replace
 
         from document_search.testlauf_laden import LoadingSearch, real_step
@@ -184,7 +184,7 @@ class PlanTests(unittest.TestCase):
 
 
 class TransportAbortTests(unittest.TestCase):
-    """Punkt 8a ohne Fenster: Abbruch im Handschlag und beim Warten auf die Antwort."""
+    """Without a window: canceling during the handshake and while waiting for the response."""
 
     def test_cancel_closes_a_silent_connection(self):
         import threading
@@ -207,8 +207,8 @@ class TransportAbortTests(unittest.TestCase):
         self.assertEqual(nas_request_slots(transport.base_url).snapshot()[0], 0)
 
     def test_cancel_without_shutdown_wakeup(self):
-        """Runde L1, Punkt 2: wie unter Windows weckt ``shutdown`` den Handschlag nicht; die Zeitscheiben
-        beenden ihn trotzdem in höchstens 300 ms nach dem Abbruchsignal."""
+        """As on Windows, ``shutdown`` does not wake the handshake; the time slices still end it at most 300 ms after
+        the cancel signal."""
         import socket
         import threading
         import time

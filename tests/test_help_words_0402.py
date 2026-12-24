@@ -9,7 +9,7 @@ class HelpWords0402(unittest.TestCase):
         self.assertEqual(rows()[0][:3],('invoice electricity','both words','space means “and”'))
         self.assertTrue(all(row[2]=='very slow, usually without an answer' for row in slow_rows()))
     def test_reference_words(self):
-        # The German help keeps its words (task 43 D1: German stays word for word the same).
+        # The German help keeps its words.
         expected={
             'Rechnung Strom':('beide Wörter','Leerzeichen bedeutet „und“'),
             'ODER(Rechnung; Quittung)':('eines von beiden',''),

@@ -1,4 +1,4 @@
-"""Auftrag 32: filter lifetime, native input, reusable drafts and bounded logs."""
+"""Filter lifetime, native input, reusable drafts and bounded logs."""
 import json
 import tempfile
 import threading

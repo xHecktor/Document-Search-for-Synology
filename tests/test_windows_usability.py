@@ -88,7 +88,7 @@ class MainUsabilityTests(unittest.TestCase):
         w = self.window
         w.show()
         self.assertFalse(w.table.isColumnHidden(9))
-        # Teil R7: „Ähnliche Begriffe“ ist dauerhaft an, daher ist „Gefunden über“ sichtbar.
+        # “Similar terms” is always on, so “Found via” is visible.
         found_via = w.model.VARIANT_COLUMN
         self.assertTrue(all(w.table.isColumnHidden(i) for i in range(11, w.model.columnCount()) if i != found_via))
         entries = []
@@ -153,8 +153,8 @@ class PdfUsabilityTests(unittest.TestCase):
         self.dialog.show()
 
     def tearDown(self):
-        # Auftrag 44 S: auf das Ende des Prüfthreads warten (höchstens 10 s), statt es sofort zu verlangen;
-        # unter Last in der Windows-CI lief er beim Aufräumen noch.
+        # Wait for the end of the checking thread (at most 10 s) instead of requiring it at once; under load in the
+        # Windows CI it was still running during cleanup.
         self.wait()
         self.assertIsNone(self.dialog.worker)
         self.dialog.close()

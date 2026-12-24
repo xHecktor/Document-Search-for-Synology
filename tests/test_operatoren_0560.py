@@ -1,4 +1,4 @@
-"""Plan 0560 on the production Testlauf and generated dictionaries."""
+"""Test plan 0560 on the production test run and generated dictionaries."""
 from dataclasses import replace
 from pathlib import Path
 import unittest
@@ -109,7 +109,7 @@ class OperatorPlanTests(unittest.TestCase):
         self.assertEqual(compile_query('rechnung or angebot'), '(rechnung && or && angebot)')
         self.assertEqual(compile_query('rechnung ODER angebot'), '(rechnung || angebot)')
         self.assertEqual(expansion_words(NasQuery(text='rechnung nicht angebot')), ('rechnung', 'nicht', 'angebot'))
-        # Auftrag 44 O3 (1): Wörter neben NICHT bekommen Begriffe, Wörter unter NICHT nie.
+        # Words next to NICHT get terms, words under NICHT never do.
         self.assertEqual(expansion_words(NasQuery(text='rechnung NICHT angebot')), ('rechnung',))
         related = self.window.search_flow_part.related
         items = related.line_items('rechnung nicht angebot')

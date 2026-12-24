@@ -1,4 +1,4 @@
-"""User-visible error texts of task 43 B7 in German and in the pseudo language.
+"""User-visible error texts in German and in the pseudo language.
 
 ``tests/fixtures/texte_de/fehlertexte.json`` was recorded before the conversion: key
 ``module:Class.function`` (``#n`` for further texts of the same function), value the German text
@@ -126,7 +126,7 @@ class ErrorTextsTest(unittest.TestCase):
         i18n.install_translations(self.app, None)
 
     def test_every_recorded_function_has_a_message_for_each_text(self):
-        # A function may hold more messages: those translated before B7 are not recorded.
+        # A function may hold more messages: those translated before the conversion are not recorded.
         counts = {}
         for key, _, found, number in self.entries:
             location = key.partition(" #")[0]

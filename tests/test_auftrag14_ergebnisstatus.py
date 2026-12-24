@@ -139,8 +139,8 @@ class ResultStatusUiTests(unittest.TestCase):
                     requests.append(receiver)
                 return False
 
-        # Runde N2: Ein- und Ausblenden des Balkens darf die Fußzeile neu ordnen (keine Lücke vor
-        # „Downloads“); Werte und Texte bleiben im festen Platz (Z1).
+        # Showing and hiding the bar may rearrange the footer (no gap before “Downloads”); values and texts stay in
+        # their fixed place.
         progress.show()
         self.app.processEvents()
         self.assertTrue(progress.parentWidget().isVisible())

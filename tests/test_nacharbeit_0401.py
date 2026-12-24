@@ -1,4 +1,4 @@
-"""Acceptance paths and crash reconciliation for Auftrag 36."""
+"""Acceptance paths and crash reconciliation."""
 import tempfile
 import unittest
 from pathlib import Path

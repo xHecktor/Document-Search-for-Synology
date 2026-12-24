@@ -1,4 +1,4 @@
-"""Auftrag 42, Runde nach 0461b (2, 3): Thread-Stapel ab 200 ms, Zeiten je Block."""
+"""Thread stacks from 200 ms on, times per block."""
 import json
 import threading
 import time
@@ -42,7 +42,7 @@ class StallThreadsTests(unittest.TestCase):
                 watch.last = time.monotonic() - .3
             deadline = time.monotonic() + 2
             while watch.other_threads is None and time.monotonic() < deadline:
-                time.sleep(.02)  # ohne Ereignisschleife: der Qt-Takt beendete sonst den Hänger
+                time.sleep(.02)  # without an event loop: otherwise the Qt timer would end the stall
             watch.beat()
         finally:
             diagnostics.remove_listener(records.append)
@@ -99,25 +99,25 @@ class BatchTimingTests(unittest.TestCase):
         self.assertTrue(ready['route_state'] and ready['route_reason'])
         parts = json.loads(ready['route_parts'])
         self.assertIn('einordnung', parts)
-        # Kein Pfad im Ereignis.
+        # No path in the event.
         self.assertNotIn('Synthetic', json.dumps(ready))
         self.assertNotIn('synthetic-1.pdf', json.dumps(ready))
 
 
 class SlowProbe:
-    """Erzeugter Prüfer: jeder Zugriff wartet; Laufwerk Z: ist nicht erreichbar."""
+    """Generated checker: every access waits; drive Z: is not reachable."""
 
     def __init__(self):
         self.calls = []
 
     def __call__(self, path):
         self.calls.append(path)
-        time.sleep(.05)  # deutlich über der übrigen Arbeit je Treffer, auch unter Last
+        time.sleep(.05)  # clearly more than the other work per result, even under load
         return not path.upper().startswith('Z:')
 
 
 class UnreachableShareTests(unittest.TestCase):
-    """Runde nach 0461b (5): eine nicht erreichbare Freigabe je Abruf nur einmal versuchen."""
+    """Try a share that is not reachable only once per retrieval."""
 
     def resolver(self, probe):
         return PathResolver((PathMapping('/home', 'Z:\\'), PathMapping('/archiv', r'C:\Archiv')),
@@ -130,7 +130,7 @@ class UnreachableShareTests(unittest.TestCase):
         self.assertEqual(routes, [None] * 100)
         self.assertEqual(probe.calls, ['Z:\\'])
         self.assertEqual(resolver.unreachable_roots(), ['z:'])
-        resolver.forget_unreachable()  # nächste Suche oder erfolgreiches „Verbinden“
+        resolver.forget_unreachable()  # next search or a successful “Connect”
         resolver.resolve('/home/Drive/synthetic-0.pdf')
         self.assertEqual(probe.calls, ['Z:\\', 'Z:\\'])
 
@@ -153,9 +153,9 @@ class UnreachableShareTests(unittest.TestCase):
         diagnostics.add_listener(records.append)
         try:
             service.search('synthetic', 'all', 0, threading.Event(), size=100)
-            service.search('synthetic', 'all', 100, threading.Event(), size=100)  # Folgeseite: kein neuer Versuch
+            service.search('synthetic', 'all', 100, threading.Event(), size=100)  # next page: no new attempt
             self.assertEqual(probe.calls, ['Z:\\'])
-            service.search('synthetic', 'all', 0, threading.Event(), size=100)  # neue Suche: neu prüfen
+            service.search('synthetic', 'all', 0, threading.Event(), size=100)  # new search: check again
             self.assertEqual(probe.calls, ['Z:\\', 'Z:\\'])
         finally:
             diagnostics.remove_listener(records.append)
@@ -195,7 +195,7 @@ if __name__ == '__main__':
 
 
 class WindowsCredentialsTests(unittest.TestCase):
-    """Runde nach 0461b (9): Kennwort der App, sonst Windows-Anmeldedaten, erst dann ohne_kennwort."""
+    """Password of the app, otherwise Windows credentials, only then ohne_kennwort."""
 
     def test_connect_without_user_stays_quiet_and_reports_missing_password(self):
         from unittest.mock import Mock
@@ -211,10 +211,10 @@ class WindowsCredentialsTests(unittest.TestCase):
                 patch('document_search.diagnostics.event'):
             backend.connect(r'\\nas.invalid\home', 'Z:', username='', password=None, interactive=False)
             arguments = mpr.WNetAddConnection3W.call_args.args
-            self.assertEqual((arguments[2], arguments[3], arguments[4]), (None, None, 1))  # keine Abfrage
+            self.assertEqual((arguments[2], arguments[3], arguments[4]), (None, None, 1))  # no prompt
             with self.assertRaises(MissingPassword):
                 backend.connect(r'\\nas.invalid\home', 'Z:', username='', password=None, interactive=False)
-        self.assertEqual(mpr.WNetAddConnection3W.call_count, 2)  # kein zweiter Versuch mit Abfrage
+        self.assertEqual(mpr.WNetAddConnection3W.call_count, 2)  # no second attempt with a prompt
 
     def test_three_ways(self):
         from document_search.drive import share_autoconnect
@@ -241,7 +241,7 @@ class WindowsCredentialsTests(unittest.TestCase):
 
 
 class OwnDialogTests(unittest.TestCase):
-    """Runde nach 0461b (11): Fenster des Schritts sind beim Testlauf angemeldet und am Ende zu."""
+    """Windows of the step are registered with the test run and closed at the end."""
 
     @classmethod
     def setUpClass(cls):
@@ -257,7 +257,7 @@ class OwnDialogTests(unittest.TestCase):
         runner = SimpleNamespace(surface_dialogs=set())
         unexpected = []
 
-        def watch():  # wie ExtendedSteps.handle_dialog: modales Fenster, das der Schritt nicht angemeldet hat
+        def watch():  # like ExtendedSteps.handle_dialog: a modal window that the step did not register
             dialog = QApplication.activeModalWidget()
             if dialog is not None and dialog not in runner.surface_dialogs:
                 unexpected.append(dialog.windowTitle())
@@ -291,7 +291,7 @@ class OwnDialogTests(unittest.TestCase):
 
 
 class MissingCredentialsTextTests(unittest.TestCase):
-    """Runde nach 0461b (12): beide Abhilfen, kein leeres „Für „““."""
+    """Both remedies, no empty name between the quotation marks."""
 
     def test_without_user_names_server_and_both_remedies(self):
         from document_search.drive.windows_shares import MissingPassword
@@ -301,7 +301,7 @@ class MissingCredentialsTextTests(unittest.TestCase):
         self.assertEqual(text, 'Windows has no saved credentials for nas.example, and the app has no saved password. '
                                'Connect the share once in Explorer with “Remember my credentials” or choose '
                                '“Remember password” in the app.')
-        self.assertIn('“synthetic”', str(MissingPassword('synthetic')))  # mit Benutzer wie Teil P3
+        self.assertIn('“synthetic”', str(MissingPassword('synthetic')))  # with the user name
 
     def test_windows_shares_names_the_server(self):
         from unittest.mock import Mock

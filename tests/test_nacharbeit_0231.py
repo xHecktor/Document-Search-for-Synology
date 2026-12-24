@@ -217,7 +217,7 @@ class RepairUiTests(unittest.TestCase):
         picker.search.setText('nichtvorhanden')
         self.assertTrue(picker.empty.isVisibleTo(picker.container))
         picker.search.setText('date')
-        # The synonym "Date" finds every date field. German words are searched as well (task 43 D1, 6b),
+        # The synonym "Date" finds every date field. German words are searched as well,
         # and "Dateityp" or "Dateigröße" contain "date" too.
         self.assertLessEqual({'SYNOMDContentModificationDate', 'SYNOMDFSCreationDate', 'SYNOMDLastUsedDate'},
                              {b.field for b in picker.options if b.synonym})

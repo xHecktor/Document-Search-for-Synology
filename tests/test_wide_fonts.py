@@ -1,4 +1,4 @@
-"""Filter row with wide fonts (Windows CI, 18.10.2026).
+"""Filter row with wide fonts (Windows CI).
 
 On Windows the filter row needed 836 px at a 640 px screen and hid single chips
 behind "+1". The row now wraps; this checks that structurally.

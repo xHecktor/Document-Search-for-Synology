@@ -1,4 +1,4 @@
-"""Auftrag 42, Teil L (Nachtrag 6): Testlauf-Schritte und Logik offscreen."""
+"""Test run steps and logic, offscreen."""
 import unittest
 from functools import partial
 from unittest.mock import patch
@@ -62,7 +62,7 @@ class MapStartTests(unittest.TestCase):
         self.assertEqual(code, 0, report)
 
     def test_map_start_with_tiles_and_narrow_saved_split(self):
-        # Teil M6/M10: Kacheln neben der Karte, gespeicherte Aufteilung „917,40“ wird begrenzt.
+        # Tiles next to the map: the saved split “917,40” is limited.
         settings = self.window.layout_settings
         settings.setValue('photo_map/list_mode', 'tiles_medium')
         settings.setValue('photo_map/list_position', 'right')
@@ -84,7 +84,7 @@ class MapStartTests(unittest.TestCase):
         self.window.set_result_view(initial, save=False)
 
     def test_tile_mode_before_map_exists(self):
-        # Teil M7: kein AttributeError beim Start in der Kartenansicht.
+        # No AttributeError when starting in the map view.
         tiles = self.window.tiles
         tiles.__dict__.pop('photo_map', None)
         tiles.mode = 'map'
@@ -156,7 +156,7 @@ class SpellingStartTests(unittest.TestCase):
 
     def test_related_terms_per_word_and_shares(self):
         from document_search.testlauf_nachtrag_l import mapping_disconnect_step, share_account_step
-        self.assertEqual(share_account_step()['fremd'], '–')  # Teil R1: fremde Verbindung zählt nicht
+        self.assertEqual(share_account_step()['fremd'], '–')  # a foreign connection does not count
         self.assertEqual(mapping_disconnect_step()['getrennt'], 'X:')
 
 
@@ -169,7 +169,7 @@ class SearchWordsTests(unittest.TestCase):
     def test_search_words_row_and_menu(self):
         from document_search.testlauf_nachtrag_l import search_words_step
         values = search_words_step()
-        # Teil S-b (0452e): „Rechnung“ steht gemeint im Feld, „rechung“ wird mitgesucht.
+        # “Rechnung” is in the field as the meant word, “rechung” is searched as well.
         self.assertEqual(values['gesucht'], 'qy zor reifn (Rechnung OR rechung OR Beleg)')
         self.assertIn('“Rechnung” (or rechung, Beleg)', values['gesucht_wird'])
 

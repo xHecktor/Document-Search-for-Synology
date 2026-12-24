@@ -1,6 +1,6 @@
 """Enforce the Qt translation call form and track remaining literal UI text.
 
-A second count (task 43 B7) tracks German literals outside UI calls: in the arguments of
+A second count tracks German literals outside UI calls: in the arguments of
 ``raise`` and in every string of the report and developer modules listed in GERMAN_MODULES.
 """
 
@@ -47,7 +47,7 @@ GERMAN_MODULES = {
     "document_search/errors.py",
     "document_search/ui/theme.py",
 }
-# The kit belongs to the lead (AGENTS.md); its German texts are reported in the PR of task 43 B7.
+# The kit is maintained separately (AGENTS.md).
 GERMAN_EXCLUDED = ("document_search/ui/kit/",)
 
 

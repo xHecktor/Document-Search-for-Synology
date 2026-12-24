@@ -1,4 +1,4 @@
-"""21i: field removal, debounce, byte migration and related-section visibility."""
+"""Field removal, debounce, byte migration and related-section visibility."""
 import unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
@@ -28,7 +28,7 @@ class Filters0399Tests(unittest.TestCase):
         from types import SimpleNamespace
         self.assertFalse(panel.values().matches(SimpleNamespace(size=1_499_999),None))
     def test_related_terms_section_is_gone_from_the_sidebar(self):
-        # Teil M2 (Entwurf suchwoerter-0452): die Begriffe stehen im Menü je Wort.
+        # The terms are in the menu of each word.
         panel=ResultFilterPanel(None);panel.show();panel.related_panel.present_disabled()
         self.assertFalse(panel.related_section.isVisibleTo(panel))
         panel.related_panel.present([],{});self.assertFalse(panel.related_section.isVisibleTo(panel));panel.close()

@@ -98,7 +98,7 @@ class LiteralSearchUiTests(unittest.TestCase):
 
     def test_bad_phrase_disables_new_search_but_still_shows_help(self):
         w = self.window
-        # Auftrag 44 Nacharbeit (3): „Suchen“ bleibt bedienbar; erst das Abschicken nennt den Fehler.
+        # “Search” stays usable; the error is named only when the search is submitted.
         for text in ('""', '"  "'):
             w.search_input.setText(text)
             w.update_slow_query_notice()

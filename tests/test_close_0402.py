@@ -91,8 +91,8 @@ class Close0402(unittest.TestCase):
         self.assertTrue(expected_close_code(0, map_case=True, platform='win32'))
 
     def test_hung_office_and_pool_and_total_guard(self):
-        # Abnahme L, Punkt 8a: ein hängender Lesezugriff führt nicht mehr zum harten Beenden ('pools');
-        # die hängende Office-Abmeldung (schreibend) und der Gesamtwächter bleiben.
+        # A hanging read no longer leads to a hard exit ('pools'); the hanging Office sign-out (a write) and the overall
+        # watchdog stay.
         for mode,expected in (('pools',{'office_service'}),('total',{'total'})):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as folder:
                 started=time.monotonic()
@@ -139,7 +139,7 @@ class Close0402(unittest.TestCase):
                 encoded = Path(directory, 'bericht.json').read_bytes()
                 self.assertGreater(len(encoded), 4_000_000)
                 self.assertEqual(json.loads(encoded)['bestanden'], terminal == 'destroy_window')
-                # Runde nach 0461b (8): ok steht vor dem Kopieren fest, wahr ohne close_timeout.
+                # ok is decided before copying, true without close_timeout.
                 self.assertIs(json.loads(encoded)['schliessen']['ok'], terminal == 'destroy_window')
 
     def test_office_shutdown_kills_an_unresponsive_owned_process_on_posix(self):

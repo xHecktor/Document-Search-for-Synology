@@ -44,8 +44,8 @@ class CheckMenuChoiceTests(unittest.TestCase):
         self.assertFalse(menu._checks['term:Beleg'].isChecked())
 
     def test_confirming_selected_choice(self):
-        """Runde S-c3: Klick, Leertaste oder Enter auf die schon gewählte Wahl melden
-        ``choice_confirmed``; eine neue Wahl nur ``choice_changed``."""
+        """Click, space or Enter on the choice that is already selected emit ``choice_confirmed``; a new choice only
+        ``choice_changed``."""
         menu, _ = self.menu()
         changes, confirmed = [], []
         menu.choice_changed.connect(lambda group, key: changes.append((group, key)))
@@ -204,7 +204,7 @@ class SearchFieldReplaceTests(unittest.TestCase):
         self.assertEqual(field.changed_at(point), (3, 11, 'rechung'))
         field.setText('qy Rechnungen')
         self.assertEqual(field.changed_marks(), [])
-        field.setText('qy Rechnung')  # dasselbe Wort neu getippt: Punktung bleibt weg (#249)
+        field.setText('qy Rechnung')  # same word typed again: the dotted line stays away (#249)
         self.assertEqual(field.changed_marks(), [])
         self.assertEqual(field.changed_tip('rechung'), 'typed: “rechung” · Ctrl+Z or click: undo')
 

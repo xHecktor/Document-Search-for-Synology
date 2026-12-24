@@ -1,4 +1,4 @@
-"""Runde A, Punkt 6: Die Vorschlagssuche gibt ihre SQLite-Dateien frei (``WinError 32`` in 0440 Schritt 25)."""
+"""The suggestion search releases its SQLite files (``WinError 32`` in test plan 0440, step 25)."""
 import sqlite3
 import tempfile
 import threading
@@ -38,7 +38,7 @@ class EngineReleaseTests(unittest.TestCase):
         for connection in connections:
             with self.assertRaises(sqlite3.ProgrammingError):
                 connection.execute('SELECT 1')
-        # Ein späterer Aufruf im selben Thread öffnet eine neue Verbindung statt der geschlossenen.
+        # A later call in the same thread opens a new connection instead of the closed one.
         self.assertEqual(engine.count('reifen'), 3)
         engine.close()
 
@@ -106,7 +106,8 @@ class SpellingStartStepTests(unittest.TestCase):
 
 
 class SpellingSettledTests(unittest.TestCase):
-    """``begriffe_echt`` (0440/23) und ``rechtschreibung_faelle`` (0470/2) messen erst mit fertiger Prüfung."""
+    """``begriffe_echt`` (test plan 0440, step 23) and ``rechtschreibung_faelle`` (0470, step 2) measure only once the
+    spelling check is ready."""
 
     def related(self, running, warm):
         polled = []

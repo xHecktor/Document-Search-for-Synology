@@ -1,4 +1,4 @@
-"""Synthetic regression coverage for the first 21f corrections."""
+"""Synthetic regression coverage for corrections of error handling."""
 import threading, unittest
 from dataclasses import replace
 from unittest.mock import patch

@@ -1,4 +1,4 @@
-"""Messages outside windows of task 43 part B6 in German and English.
+"""Messages outside windows in German and English.
 
 Workers and stores keep keys or English source texts; the GUI translates them at display time.
 Old German values in existing files and objects are still read.

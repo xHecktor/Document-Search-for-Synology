@@ -1,4 +1,4 @@
-"""Auftrag 42, Runde nach 0461b (7): Testlauf wartet ohne Hintergrund-Threads zu bremsen."""
+"""The test run waits without slowing down background threads."""
 import re
 import threading
 import time
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def background_rate(wait, seconds=.6):
-    """Durchläufe/s eines rechnenden Hintergrund-Threads, während der Hauptthread mit ``wait`` wartet."""
+    """Passes per second of a computing background thread while the main thread waits with ``wait``."""
     stop = threading.Event()
     count = [0]
 
@@ -40,7 +40,7 @@ class WaitTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def test_no_qwait_in_document_search(self):
-        """Wächter: kein ``qWait(`` mehr im Programmcode (Testlauf und App)."""
+        """Guard: no ``qWait(`` in the program code any more (test run and app)."""
         calls = [f'{path.relative_to(ROOT)}:{number}'
                  for path in sorted((ROOT / 'document_search').rglob('*.py'))
                  for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1)

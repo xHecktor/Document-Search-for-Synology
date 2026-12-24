@@ -1,4 +1,4 @@
-"""N3: real searches and exclusive full-height result/empty pages."""
+"""Real searches and exclusive full-height result/empty pages."""
 import unittest
 from PySide6.QtWidgets import QStackedWidget
 from tests import test_ui as fixture

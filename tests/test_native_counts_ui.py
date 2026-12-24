@@ -90,7 +90,7 @@ class NativeCountUiTests(unittest.TestCase):
         )
         self.window.set_connection_status('connected')
         self.window.search_flow_part.maybe_probe_related=lambda:None
-        # Feste Folge von Seitenanfragen: ohne Suche nach Schreibweisen (Abnahme S-d)
+        # Fixed sequence of page requests: without the search for spellings
         self.window.search_flow_part.related.name_spellings_enabled = False
         self.addCleanup(self.dispose)
 

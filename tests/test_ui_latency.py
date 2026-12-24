@@ -79,7 +79,7 @@ class LatencyTests(unittest.TestCase):
             watch.observe_startup()
             with watch.lock:
                 watch.last -= .15
-            # Runde A (7a): ``gil`` nur, wenn der Wächter in der Zeit selbst zu spät kam.
+            # ``gil`` only when the watchdog itself was late during that time.
             watch.watch_late_at = time.monotonic()
             watch.beat()
         finally:
@@ -115,7 +115,7 @@ class LatencyTests(unittest.TestCase):
             self.assertEqual(call.kwargs, dict(elapsed_ms=200., thread_frames='-1: worker.py:worker_function:42'))
 
     def test_no_native_stack_dump_is_armed(self):
-        """Runde nach 0461 (c): faulthandler las fremde Stapel ohne Sperre und beendete das Programm."""
+        """faulthandler read foreign stacks without a lock and ended the program."""
         watch = StallWatchdog(self.app)
         self.addCleanup(watch.stop)
         self.assertFalse(hasattr(watch, 'enable_native_stacks'))

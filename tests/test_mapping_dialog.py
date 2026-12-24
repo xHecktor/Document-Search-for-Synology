@@ -20,7 +20,7 @@ class MappingDialogTests(unittest.TestCase):
         self.dialog = MappingDialog(self.settings)
         self.dialog.show()
         self.app.processEvents()
-        # 0460d: Der Aufbau fragt die Windows-Verbindungen schon ohne Pfad ab; erst danach zählen.
+        # Building the dialog already queries the Windows connections without a path; count only after that.
         self.dialog.finish_contents()
         self.app.processEvents()
         self.window.storage.run.reset_mock()

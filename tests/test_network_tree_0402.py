@@ -22,10 +22,10 @@ class Tree0402(unittest.TestCase):
         dialog.tree.select_path('/music/Child');self.assertFalse(dialog.disconnect_button.isEnabled())
     def test_letterless_and_offline_and_error(self):
         settings,backend,dialog=self.dialog()
-        # Teil M4: nur der Weg, kein Benutzername (Entwurf 0451d).
+        # Only the path, no user name.
         dialog.present([Connection(r'\\nas.invalid\music','','synthetic')]);self.assertEqual(dialog.tree.find_path('/music').text(1),'without drive')
         self.assertNotIn('synthetic',dialog.tree.find_path('/music').toolTip(1))
-        # Runde nach 0460g (5b): „nicht verbunden“ nach dem Neustart warnt nicht; erst ein gescheitertes Verbinden.
+        # “not connected” after the restart does not warn; only a failed connection attempt does.
         from document_search.drive import share_autoconnect
         share_autoconnect.reset();self.addCleanup(share_autoconnect.reset)
         dialog.present([Connection(r'\\nas.invalid\music','U:',remembered=True,connected=False)])

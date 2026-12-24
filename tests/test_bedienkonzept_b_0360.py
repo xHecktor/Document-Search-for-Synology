@@ -22,7 +22,7 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(list(menus), ['File','Search','View','Tools','Help'])
         text = lambda menu:[action.text() for action in menu.actions() if not action.isSeparator()]
         self.assertEqual(text(menus['Search']), ['Search','Cancel search','Save current search …',
-            'Update loaded search','My searches …','Search in'])  # Teil R7: Suchart über das Menü
+            'Update loaded search','My searches …','Search in'])  # search mode through the menu
         filters = next(action for action in menus['View'].actions() if action.text() == 'Result filters')
         self.assertEqual(filters.shortcut().toString(), 'Ctrl+Shift+F')
         self.assertTrue(filters.isCheckable())

@@ -125,7 +125,7 @@ class UiScenarioTests(unittest.TestCase):
         local_copy.write_text('Lokale synthetische Vorschau',encoding='utf-8')
         original_remote=self.service.remote_file
         self.service.remote_file=lambda hit,event,**options: local_copy if hit.source=='universal' else original_remote(hit,event,**options)
-        # Testdurchläufe verwenden eine synthetische NAS und keine gemerkten Windows-Freigaben.
+        # Test runs use a synthetic NAS and no remembered Windows shares.
         with patch('document_search.ui.share_autostart.schedule'):
             self.window=MainWindow(self.config,SettingsStore(self.root/'settings.json'),service=self.service)
             self.window.show()

@@ -1,4 +1,4 @@
-"""Auftrag 44 O3: ähnliche Begriffe in Ausdrücken, Menü am Wort nach term_groups."""
+"""Similar terms in expressions, menu of the word based on term_groups."""
 
 from types import SimpleNamespace
 import unittest
@@ -24,7 +24,7 @@ def planned(text, groups=GROUPS, **options):
 
 
 class FakeDictionary:
-    """Gestelltes Wörterbuch: eine Bedeutung, eine Übersetzung, eine ohne Bedeutungsangabe."""
+    """Staged dictionary: one meaning, one translation, one without a stated meaning."""
 
     def word_data(self, word):
         return SimpleNamespace(language='de')
@@ -68,7 +68,7 @@ class ExpressionExpansionTests(unittest.TestCase):
         terms = {variant.source_word: variant.related_word for variant in variants[1:]}
         self.assertEqual(terms, {'Vertrag': 'Kontrakt', 'Angebot': 'Offerte'})
         texts = [variant.query.text for variant in variants[1:]]
-        self.assertIn('ODER(Kontrakt; Angebot) NICHT(Entwurf)', texts)  # wie getippt, nur das Wort ersetzt
+        self.assertIn('ODER(Kontrakt; Angebot) NICHT(Entwurf)', texts)  # as typed, only the word replaced
         self.assertEqual(compile_query(texts[0], preserve_groups=True)[0], '(')
         self.assertEqual(expansion_words(NasQuery(text='ODER(Vertrag; Angebot) -Entwurf')), ('Vertrag', 'Angebot'))
 
@@ -97,7 +97,7 @@ class ExpressionExpansionTests(unittest.TestCase):
         self.assertEqual(len(variants), 1)
 
     def test_length_is_measured_in_the_users_writing(self):
-        # Plan 0600, Schritt 48: 111 Wörter ohne Operatoren, 997 Zeichen; ein kurzer Begriff passt noch.
+        # Test plan 0600, step 48: 111 words without operators, 997 characters; one short term still fits.
         text = ' '.join(['Vertrag', *(f'Wort{index:03d}x' for index in range(110))])[:997]
         self.assertEqual(len(text), 997)
         variants = planned(text, {'Vertrag': ['Kontrakt', 'Vertragsangelegenheitenverwaltungsunterlagenzusammenstellung']})
@@ -127,8 +127,8 @@ class ExpressionExpansionTests(unittest.TestCase):
 
 
     def test_expression_plans_the_same_terms_as_plain_words(self):
-        # Windows-Lauf 566f2218, Schritt 54: Begriffe je Wort hängen nicht am Ausdruck. Gesucht werden
-        # bestätigte Wortformen und gewählte Begriffe; Bedeutungen ohne Wahl bleiben aus.
+        # Terms per word do not depend on the expression. Confirmed word forms and chosen terms are searched; meanings
+        # nobody chose stay out.
         class Forms(FakeDictionary):
             def inflections(self, word, *, filename=False, data=None):
                 return ('Rechnungen',) if word == 'Rechnung' else ()
@@ -178,7 +178,7 @@ class MenuGroupTests(unittest.TestCase):
 
 
 class WindowMenuTests(unittest.TestCase):
-    """Punkt 2: Wort in einer Funktion mit Menü der ähnlichen Begriffe und Zahl am Wort."""
+    """Word inside a function with the menu of similar terms and the count at the word."""
 
     def test_word_inside_function_offers_terms_and_count(self):
         from dataclasses import replace
@@ -212,7 +212,7 @@ class WindowMenuTests(unittest.TestCase):
 
 
     def test_menu_action_counts_like_outside_functions(self):
-        # Windows-Lauf 566f2218, Schritt 50: „+n“ zählt nur gewählte Begriffe, im Ausdruck wie ohne.
+        # “+n” counts only chosen terms, in an expression as without one.
         from tests.test_nachtrag_42_r import window_runner
 
         runner = window_runner(self, dictionary=True)
@@ -239,7 +239,7 @@ class TestlaufTests(unittest.TestCase):
             action(runner, dict(step, erwartet={'Entwurf': ['Skizze']}))
 
     def test_staged_dictionary_has_only_the_plan_terms(self):
-        # O3 Nacharbeit 2: „Rechnung“ ergibt nicht zusätzlich den mitgelieferten Begriff „Rechnungsbeleg“.
+        # “Rechnung” does not additionally bring in the bundled term “Rechnungsbeleg”.
         found, omitted, _ = plan_terms('ODER(Rechnung; Impfung)', {'Rechnung': ['Beleg'], 'Impfung': ['Spritze']})
         self.assertEqual((found, omitted), ({'Rechnung': ['Beleg'], 'Impfung': ['Spritze']}, 0))
 

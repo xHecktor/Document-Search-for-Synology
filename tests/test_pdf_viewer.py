@@ -79,7 +79,7 @@ class PdfViewerTests(unittest.TestCase):
         view.set_layout(continuous=True)
         view.setZoomFactor(2)
         self.app.processEvents()
-        # Windows kann mit den neuen Rollbalken ein weiteres Resize zustellen.
+        # With the new scrollbars Windows can deliver one more resize.
         self.wait(lambda: not view._resize_layout_pending)
         generation = view.generation
         statuses = []

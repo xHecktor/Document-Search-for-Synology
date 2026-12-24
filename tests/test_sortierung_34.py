@@ -1,4 +1,4 @@
-"""Auftrag 34 regressions with generated result pages and a synthetic credential store."""
+"""Sorting regressions with generated result pages and a synthetic credential store."""
 import gc
 import time
 from threading import Event
@@ -28,7 +28,7 @@ class AppendSortedTests(unittest.TestCase):
     def tearDown(self):
         # The tables above are Python-owned and end up in reference cycles. Collect them
         # here, in the GUI thread: otherwise a garbage collection in a worker thread of a
-        # later test may destroy them there (Windows access violation, task 43 D2a).
+        # later test may destroy them there (Windows access violation).
         gc.collect()
 
     def test_3000_interleaved_hits_without_model_resets(self):
@@ -233,8 +233,8 @@ class WorkspaceTests(unittest.TestCase):
             frames = SettingsFirstFrame(dialog)
             started = time.monotonic()
             dialog.show()
-            # Auftrag 44 S: auf das erste Bild und den Start der Abfrage warten statt fest 400 ms;
-            # die Zeitgrenze gilt für das Bild selbst (``painted_at``), nicht für die Wartezeit.
+            # Wait for the first frame and the start of the query instead of a fixed 400 ms; the time limit applies to
+            # the frame itself (``painted_at``), not to the waiting time.
             wait_for(lambda: frames.painted_at is not None and response)
         self.assertTrue(response)
         self.assertFalse(dialog.credentials.loaded)

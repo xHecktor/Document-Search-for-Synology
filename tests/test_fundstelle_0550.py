@@ -138,8 +138,8 @@ class FundstellePlanTests(unittest.TestCase):
 
     def test_synthetic_steps_from_unmodified_plan(self):
         plan = load_plan(PLAN)
-        # Teil W4: Die 100 ms des Plans gelten für den Testlauf auf dem Rechner des Anwenders. Auf dem Runner
-        # meldet der synthetische Lauf nur Aussetzer ab 1 s, damit Last keinen Schritt rot macht.
+        # The 100 ms of the test plan apply to the test run on the user's computer. On the runner the synthetic run only
+        # reports stalls of 1 s and more, so that load turns no step red.
         english = {
             'Gefunden als „Rech-nung“': 'Found as “Rech-nung”',
             'Stelle nur im NAS-Index gefunden': 'Match found only in the NAS index',

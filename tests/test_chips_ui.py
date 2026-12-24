@@ -1,4 +1,4 @@
-"""NAS chips, presented operators, fast local narrowing and the sidebar (phase 3)."""
+"""NAS chips, presented operators, fast local narrowing and the sidebar."""
 
 import os
 
@@ -84,7 +84,7 @@ class ChipTests(unittest.TestCase):
         self.search()
         self.window.stalled_offset = 1  # incomplete set: no local fast path
         def endings(dialog):
-            # "Dateityp" starts with Synology's categories; endings are second.
+            # The file type starts with Synology's categories; endings are second.
             combo = dialog.rows()[0].operator
             combo.setCurrentIndex(combo.findData("exact"))
             dialog.rows()[0].value.editor.setText("pdf, docx")
@@ -133,7 +133,7 @@ class ChipTests(unittest.TestCase):
         picker.search.setText('camera')
         visible = [button.caption for button in picker.options]
         self.assertEqual(visible, ['Camera', 'Camera model'])
-        # Task 43 D1, 6b: German words find the same fields in every interface language.
+        # German words find the same fields in every interface language.
         picker.search.setText('kamera')
         self.assertEqual([button.caption for button in picker.options], ['Camera', 'Camera model'])
         self.assertEqual(picker.all_button.text(),'Edit all …')
@@ -145,7 +145,7 @@ class ChipTests(unittest.TestCase):
         )
         combo = dialog.rows()[0].operator
         labels = [combo.itemText(i) for i in range(combo.count())]
-        # Live confirmed on 17.10.2026: no marker.
+        # Confirmed on a real NAS: no marker.
         self.assertEqual(labels, ["about (±5 %)", "between", "not between", "at least", "at most"])
         self.assertNotIn("synology_greater", [combo.itemData(i) for i in range(combo.count())])
         aperture = CriteriaDialog(
@@ -340,10 +340,9 @@ class ChipTests(unittest.TestCase):
         self.assertLessEqual(sentence.height(), sentence.maximumHeight())
         self.assertLessEqual(notice.height(), notice.maximumHeight())
         self.assertFalse(notice.toolTip())
-        # Teil R7 (Entwurf 0452c, E): Wörter werden nie gekürzt; höchstens zwei Zeilen, der ganze
-        # Satz steht dann im Tooltip.
-        self.assertFalse(sentence.elided())  # die Formel passt; gekürzt wird nur der gedämpfte Rest
-        # Auftrag 44 O2: Formel, Wörter bleiben anklickbar.
+        # Words are never elided; at most two lines, the whole sentence is then in the tooltip.
+        self.assertFalse(sentence.elided())  # the formula fits; only the muted rest is elided
+        # Formula: words stay clickable.
         self.assertEqual([link.text_value() for link in sentence.links()], ['Urlaub', 'Beispielland', 'Musterland', '2024'])
         self.assertEqual(sentence.full_text(), 'Urlaub · OR(Beispielland; Musterland) · 2024')
         self.assertTrue(sentence.scope.toolTip() or sentence.label.toolTip() or sentence.scope.isVisible())

@@ -1,4 +1,4 @@
-"""21g main-window regressions, using synthetic metadata only."""
+"""Main-window regressions, using synthetic metadata only."""
 import time
 import unittest
 from dataclasses import replace
@@ -54,12 +54,12 @@ class Main0397Tests(unittest.TestCase):
     def test_related_before_search_and_old_page_does_not_replace_draft(self):
         w=composition(self);w.expand_check.setChecked(True);w.search_input.setText('schreibtisch')
         flow=w.search_flow_part.related
-        # Teil W4: auf den Zustand warten statt fest 350 ms (Windows-Runner zu langsam).
+        # Wait for the state instead of a fixed 350 ms (Windows runner too slow).
         deadline=time.monotonic()+5
         while not (flow.previewing and w.filters.related_panel._query=='schreibtisch') and time.monotonic()<deadline:
             QTest.qWait(20)
         self.app.processEvents()
-        self.assertFalse(w.filters.related_panel.isVisibleTo(w.filters))  # Teil M2: nicht in der Seitenleiste
+        self.assertFalse(w.filters.related_panel.isVisibleTo(w.filters))  # not in the sidebar
         self.assertTrue(flow.previewing);self.assertEqual(w.filters.related_panel._query,'schreibtisch')
         flow.refresh_related_panel();self.assertEqual(w.filters.related_panel._query,'schreibtisch')
         self.assertIsInstance(w.saved_button,MenuButton)

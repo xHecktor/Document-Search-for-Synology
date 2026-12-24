@@ -1,4 +1,4 @@
-"""Auftrag 45 P5: „Diagnose teilen“ bereinigt standardmäßig; vollständig nur nach Wahl."""
+"""“Share diagnosis” removes private data by default; in full only when chosen."""
 import os
 import unittest
 from unittest.mock import patch

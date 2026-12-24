@@ -1,4 +1,4 @@
-"""Baukasten: CheckGroup für Kästchen nebeneinander (Vorarbeit Auftrag 42 Nachtrag 3)."""
+"""Kit: CheckGroup for checkboxes side by side."""
 import os
 import unittest
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -54,8 +54,8 @@ class StatusLineToneTests(unittest.TestCase):
 
 
 def tearDownModule():
-    # Eigene Fenster schließen, damit nachfolgende Module im selben Prozess
-    # (Testlauf-Prüfung „Fremde Fenster“) sie nicht sehen.
+    # Close own windows so that later modules in the same process (the test run's check for foreign windows) do not see
+    # them.
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance()
     if app is not None:

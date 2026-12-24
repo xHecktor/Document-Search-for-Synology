@@ -1,4 +1,4 @@
-"""Auftrag 42 Q-c: Plan 0500c über die Produktionsschritte (eigene Prozesse, Temp-Ordner)."""
+"""Test plan 0500c through the production steps (own processes, temporary folders)."""
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -45,7 +45,7 @@ class StartbildPlanTests(unittest.TestCase):
         self.assertEqual(code, 0, [(row.get('fehler'), row.get('messwerte')) for row in results])
         save.assert_not_called()
         self.assertEqual(len(self.backend.calls), before)
-        # Keine Spur der gestarteten Prozesse (das Fenster selbst legt nach 11 s pdf-audit.sqlite an).
+        # No trace of the started processes (after 11 s the window itself creates pdf-audit.sqlite).
         self.assertFalse({'startzeiten.json', 'migration-0360.json', 'logs'} & (set(self.listing()) - set(settings)))
         flow, ends, stall, dialog, update = [row['messwerte'] for row in results]
         self.assertEqual(flow['schritte'], steps[0]['schritte'])
@@ -58,17 +58,17 @@ class StartbildPlanTests(unittest.TestCase):
         self.assertTrue((self.root / 'report' / stall['bild_d']).is_file())
         self.assertTrue(dialog['geschlossen_vor_dialog'])
         self.assertEqual(dialog['dialog'], 'Altdaten übernehmen')
-        # Runde Q-c1: Prozessnummer des echten Prozesses; Lebenszeichen während des Updates.
+        # Process number of the real process; signs of life during the update.
         self.assertTrue(ends['pid_echt'])
         self.assertFalse(update['keine_rueckmeldung'])
         self.assertGreater(update['zustaende_update'], 60)
         self.assertEqual(update['schritte'][:2], ['Update laden …', 'Programmteile laden …'])
         self.assertIn('Schritt 1 von 4', update['update_zaehler_zuletzt'])
         self.assertTrue(update['bootstrap_ms'] >= 20000, update['bootstrap_ms'])
-        # Runde Q-c2: Exitcode und Ende von stderr im Bericht.
+        # Exit code and end of stderr in the report.
         self.assertEqual(update['exitcode'], 0, update['stderr_ende'])
         self.assertIsInstance(update['stderr_ende'], list)
-        # Runde Q-c3: Textzeilen des Bootstraps und Exitcode von main.py.
+        # Text lines of the bootstrap and exit code of main.py.
         self.assertIn('Document Search for Synology wird gestartet …', update['stdout_ende'])
         self.assertEqual(update['exitcode_main'], 0)
 

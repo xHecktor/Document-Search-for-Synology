@@ -1,4 +1,4 @@
-"""Runde A, Punkt 2: ``protokoll_pruefen`` zählt Messereignisse nur, wenn der Plan sie nennt."""
+"""``protokoll_pruefen`` counts measuring events only when the test plan names them."""
 import threading
 import unittest
 from collections import Counter

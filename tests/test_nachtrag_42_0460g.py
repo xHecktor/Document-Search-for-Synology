@@ -1,4 +1,4 @@
-"""Auftrag 42, Runde nach 0460g (01.12.2026): Punkte 1 bis 4."""
+"""Completion list, state of the network shares and the search button in the test run."""
 import unittest
 
 from tests.test_nachtrag_42_r import MapWayTests, window_runner
@@ -49,7 +49,7 @@ class HistoryTypingTests(unittest.TestCase):
         self.assertFalse(window.completer.popup().isVisible())
 
     def test_qt_reopening_after_typing_is_prevented_by_an_empty_model(self):
-        """Ursache: QLineEdit ruft nach ``textEdited`` selbst ``complete()`` mit dem alten Modell auf."""
+        """Cause: after ``textEdited``, QLineEdit calls ``complete()`` itself with the old model."""
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
 
@@ -107,7 +107,7 @@ class MapFieldClearedTests(unittest.TestCase):
 
 
 class Round0461Tests(unittest.TestCase):
-    """Runde nach 0461 (a, b): Testablauf wartet auf die richtige Suche."""
+    """The test sequence waits for the right search."""
     run_map = MapWayTests.run_map
     hits = staticmethod(MapWayTests.hits)
 
@@ -120,7 +120,7 @@ class Round0461Tests(unittest.TestCase):
         flow.search_running = lambda: time.monotonic() < until or original()
 
     def test_map_searches_the_new_text_while_the_previous_search_runs(self):
-        """Runde nach 0461b (1): kein Warten mehr; geänderter Text → Knopf sucht neu, bricht nicht ab."""
+        """No waiting any more; with changed text the button searches again and does not cancel."""
         def previous(window):
             window.search_input.setText('rechnung')
             self.running_until(window, .5)
@@ -160,7 +160,7 @@ class Round0461Tests(unittest.TestCase):
 
 
 class SearchButtonTests(unittest.TestCase):
-    """Runde nach 0461b (1): „Abbrechen“ nur bei unverändertem Text."""
+    """“Cancel” only while the text is unchanged."""
 
     def test_caption_follows_dirty_while_searching(self):
         from PySide6.QtWidgets import QApplication
@@ -194,7 +194,7 @@ class SearchButtonTests(unittest.TestCase):
 
 
 class NetworkRestartTests(unittest.TestCase):
-    """Punkt 5 (Entwurf 0451e): nicht verbunden, nicht erreichbar, Kästchen, Speicherorte, Programmstart."""
+    """Not connected, not reachable, checkbox, storage locations, program start."""
 
     def setUp(self):
         from PySide6.QtWidgets import QApplication
@@ -212,7 +212,7 @@ class NetworkRestartTests(unittest.TestCase):
         self.assertFalse(values['nicht_verbunden']['adresse_aendern'])
         self.assertEqual(values['verbinden_gescheitert']['meldung_art'], 'warning')
         self.assertEqual(values['zugeordnet']['kaestchen'], (True, True, False))
-        self.assertEqual(values['verbinden_aufrufe'], [('W:', True, False)])  # Testfenster ohne Schlüsselbund
+        self.assertEqual(values['verbinden_aufrufe'], [('W:', True, False)])  # test window without a keyring
         self.assertEqual(values['anmeldung_noetig']['zustand'], 'In Windows: not connected (L:) · sign-in needed')
         self.assertFalse(values['anmeldung_noetig']['adresse_aendern'])
 

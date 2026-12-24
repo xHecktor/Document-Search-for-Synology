@@ -1,4 +1,4 @@
-"""Auftrag 42, Teil R (echter Weg, Befunde 0440m)."""
+"""Test run steps that take the same way as the user: search words, network, map."""
 import unittest
 
 from tests.vocabulary_fixture import VocabularyDirectory
@@ -45,14 +45,14 @@ class SpellingWayTests(unittest.TestCase):
                 with self.subTest(way=way, similar=similar):
                     getattr(runner.window.search_flow_part.related, 'spelling_results', dict)().clear()
                     values = search_words_step(runner, dict(wort='Rechung', weg=way, aehnliche=similar))
-                    # Die Tippliste kann ihren Vorschlag aus dem eigenen Zwischenspeicher zeigen;
-                    # entscheidend ist die Korrektur im Menü des Wortes.
-                    # Teil S-b (0452e): Korrekturen stehen unter „Gemeint“; „Rechung“ ist eindeutig und ersetzt.
+                    # The completion list can show its suggestion from its own cache; what counts is the correction in
+                    # the menu of the word.
+                    # Corrections are listed under “Did you mean”; “Rechung” is unambiguous and is replaced.
                     self.assertTrue(any(menu['gemeint'] for menu in values['menues']), values)
                     fallback = way == 'enter_vor_anmeldung' and not values['enter_regel']['fertig']
                     self.assertEqual(values['gesucht'], 'Rechung' if fallback else 'Rechnung', values)
                     self.assertTrue(values['bild'])
-                    # Runde S-b2: eine Spur für die Prüfungen; Bericht nennt die Zeit bis zum letzten Vorschlag.
+                    # One lane for the checks; the report gives the time until the last suggestion.
                     self.assertLessEqual(values['pruefungen_gleichzeitig'], 1, values['woerter'])
                     self.assertIn('letzter_vorschlag_ms', values)
 
@@ -179,7 +179,7 @@ class SpellingWayTests(unittest.TestCase):
         runner = window_runner(self, dictionary=True)
         flow = runner.window.search_flow_part.related
         runner.window.search_input.setText('Rechung')
-        flow.start_spelling(NasQuery(text='Rechung'))  # Tippliste: noch keine Suche aktiv
+        flow.start_spelling(NasQuery(text='Rechung'))  # completion list: no search active yet
         from tests.test_ui import UiTests
         UiTests.wait(self, lambda: flow.spelling_task.finished_event.is_set())
         self.app.processEvents()
@@ -187,7 +187,7 @@ class SpellingWayTests(unittest.TestCase):
         diagnostics.add_listener(lambda record: workers.append(record) if record['event'] == 'spelling_worker' else None)
         runner.window.start_search()
         self.app.processEvents()
-        # Teil S-b (0452e A): die eindeutige Korrektur ersetzt beim Suchen das letzte Wort im Feld.
+        # On search the unambiguous correction replaces the last word in the field.
         self.assertEqual(runner.window.search_input.text(), 'Rechnung')
         self.assertEqual(runner.window.search_input.changed_marks(), [(0, 8, 'Rechung')])
         self.assertEqual(workers, [], 'Das gemerkte Ergebnis braucht keine zweite Prüfung.')
@@ -251,14 +251,14 @@ class NetworkWayTests(unittest.TestCase):
     def test_mapping_dialog_uses_the_account_chosen_on_the_page(self):
         values = self.run_network('speicherort_hinzufuegen')
         second = values['konten'][1]
-        # 0460d: gemessen erst nach dem Aufbau und der Abfrage der Windows-Verbindungen.
+        # Measured only after the dialog is built and the Windows connections are queried.
         for account in values['konten']:
             self.assertGreaterEqual(account['verbindungen_geladen'], 1, account)
             self.assertFalse(account['unvollstaendig'], account)
-        # Teil R9: das Fenster gleicht die Besitzer selbst ab; Konto B sieht den Server als fremd.
+        # The window compares the owners itself; account B sees the server as foreign.
         self.assertEqual(values['konten'][1]['fremde_server'], ['nas.example.invalid'])
         self.assertEqual(values['konten'][0]['fremde_server'], [])
-        # Eigenes Konto: /home ist über Z: verbunden und steht so im Baum (auch ohne gewählten Pfad).
+        # Own account: /home is connected as Z: and appears like that in the tree (even without a selected path).
         self.assertIn(('/home', 'Z:'), [(path, text.split(' ')[0]) for path, text in values['konten'][0]['baum']])
         self.assertFalse(any(text == 'Z:' for _, text in second['baum']), second)
         self.assertIn('childAt', second['klick'])
@@ -267,7 +267,7 @@ class NetworkWayTests(unittest.TestCase):
 
 
 class InterimRunETests(unittest.TestCase):
-    """Befunde 0460e (Teil R9)."""
+    """Foreign servers and the button to choose a folder."""
 
     def test_step_is_red_when_foreign_servers_are_missing(self):
         from unittest.mock import patch
@@ -312,7 +312,7 @@ class InterimRunETests(unittest.TestCase):
 
 
 class InterimRunTests(unittest.TestCase):
-    """Befunde Zwischenlauf 0460a."""
+    """Spelling check in the steps."""
 
     def test_step_is_red_without_spelling_check(self):
         from document_search.testlauf_echter_weg import search_words_step
@@ -364,16 +364,16 @@ class MapWayTests(unittest.TestCase):
         window = runner.window
         original = PhotoMap.start
 
-        def loaded(view):  # geladene Karte (WebView2 nur unter Windows)
+        def loaded(view):  # loaded map (WebView2 on Windows only)
             original(view)
             view.ready = True
 
-        def run(view, source, key=''):  # Karte meldet nach „Alle zeigen“ den Ausschnitt aller Punkte
+        def run(view, source, key=''):  # after “Show all” the map reports the bounds of all points
             if source == 'photoMap.bounds()' and view.points:
                 lats = [point['lat'] for point in view.points]
                 lons = [point['lon'] for point in view.points]
                 view.set_bounds([min(lats), min(lons), max(lats), max(lons)])
-            elif source == 'photoMap.labels()':  # wie map.js: emptyLabel/loadingLabel, empty_shown
+            elif source == 'photoMap.labels()':  # like map.js: emptyLabel/loadingLabel, empty_shown
                 state = view.web_state_values()
                 empty = bool(state['empty']) and not state['loading']
                 text = 'No photos with a place for the current result filters' + (
@@ -424,7 +424,7 @@ class MapWayTests(unittest.TestCase):
         hits += [replace(SearchHit('Scan_ohne.jpg', '/photo/Scan_ohne.jpg', '', False, 'jpg', source='photos'),
                          from_photos=True, photo_tags=('Zz-Scan',))]
         values = self.run_map(hits)
-        self.assertTrue(values['weitere_aufgeklappt'], values)  # das Tag ohne Ort liegt hinter „weitere“
+        self.assertTrue(values['weitere_aufgeklappt'], values)  # the tag without a place is behind “more”
         self.assertEqual(values['faelle']['mit_ort']['kartenpunkte'], 21)
         self.assertEqual(values['faelle']['ohne_ort']['kartenpunkte'], 0)
         self.assertGreater(values['faelle']['ohne_ort']['tag_position'], 6)
@@ -438,10 +438,10 @@ class MapWayTests(unittest.TestCase):
                                    photo_coordinates=(44.0, 11.0)), from_photos=True, photo_tags=('Strand',),
                          photo_places=(f'Beispielland{PLACE_SEPARATOR}Musterregion',)) for i in range(2)]
 
-        def collapse(window):  # Runde R-Abschluss: Orte zugeklappt wie beim Anwender (0460f)
+        def collapse(window):  # places collapsed as on the user's computer
             from document_search.ui.photo_filters import ensure_photo_groups
 
-            ensure_photo_groups(window.filters)  # Runde A (7a): sonst erst beim Aufklappen
+            ensure_photo_groups(window.filters)  # otherwise only when expanded
             group, places = window.filters.photo_facets['photo_places']
             original = window.filters.sync_photo_facets
 
@@ -465,7 +465,7 @@ class MapWayTests(unittest.TestCase):
 
 
 class SpellingLanguagesTests(unittest.TestCase):
-    """Teil Q11/Q12 (mit R ausgeliefert, 0460b)."""
+    """Spelling check in every language and the pause while typing."""
 
     def test_language_selection_keeps_german(self):
         from document_search.search.document_languages import DocumentLanguages
@@ -541,7 +541,7 @@ class SpellingLanguagesTests(unittest.TestCase):
         self.addCleanup(diagnostics.remove_listener, listener)
         related.reset_warm_up()
         self.assertTrue(related.warm_up_running())
-        QTest.keyClicks(runner.window.search_input, 'Re')  # Tippen pausiert
+        QTest.keyClicks(runner.window.search_input, 'Re')  # typing pauses
         self.assertIsNone(related._warm_task)
         self.assertTrue(related.warm_timer.isActive())
         UiTests.wait(self, lambda: not related.warm_up_running())
@@ -608,7 +608,7 @@ class SpellingLanguagesTests(unittest.TestCase):
 
 
 class InterimRunCTests(unittest.TestCase):
-    """Befunde Zwischenlauf 0460c: Vorwärmen nur der kalte erste Zugriff."""
+    """Only the cold first access is warmed up."""
 
     def test_warm_up_runs_no_correction_search(self):
         from threading import Event
@@ -659,7 +659,7 @@ class InterimRunCTests(unittest.TestCase):
         self.assertLess(entry['ende_ms'], 0, 'Vorschlag vor dem Suchen')
 
 class InterimRunC2Tests(unittest.TestCase):
-    """0460c: handle_dialog schließt nur nicht angemeldete Fenster sofort."""
+    """handle_dialog closes only windows that are not registered at once."""
 
     def modal(self):
         from PySide6.QtWidgets import QApplication, QDialog
@@ -685,7 +685,7 @@ class InterimRunC2Tests(unittest.TestCase):
         dialog = self.modal()
         calls = []
         runner = self.runner()
-        runner.dialog_timer = object()  # wie im echten Testlauf: Anmeldung über dialog_inspector
+        runner.dialog_timer = object()  # as in the real test run: registered through dialog_inspector
         inspection = _ModalInspection(runner, QDialog, lambda window, late: calls.append(window) or (None if len(calls) < 3 else {'ok': 1}), 30)
         self.assertIs(runner.dialog_inspector, inspection)
         for _ in range(2):
@@ -722,7 +722,7 @@ class InterimRunC2Tests(unittest.TestCase):
 
 
 class HandCheckE8358ecStepTests(unittest.TestCase):
-    """Handprüfung e8358ec (6): ``echt_suchwoerter`` mit richtig geschriebenem „rechnung“."""
+    """``echt_suchwoerter`` with a correctly spelled “rechnung”."""
 
     def test_correct_word_has_the_same_similar_terms_as_the_correction(self):
         from unittest.mock import patch
@@ -754,7 +754,7 @@ class HandCheckE8358ecStepTests(unittest.TestCase):
 
 
 class ScrollingMenuTests(unittest.TestCase):
-    """Nach e6ab974 (CheckMenu ohne eigenes Stylesheet): lange Menüs rollen über das Stylesheet der App."""
+    """CheckMenu without a stylesheet of its own: long menus scroll through the stylesheet of the app."""
 
     def test_app_stylesheet_makes_menus_scrollable(self):
         from PySide6.QtWidgets import QApplication, QWidget
@@ -770,7 +770,7 @@ class ScrollingMenuTests(unittest.TestCase):
 
 
 class RoundClosingTests(unittest.TestCase):
-    """Runde R-Abschluss: ``zeitregel``, nichts Falsches angehakt, Menüaufbau nach 0452c, erste Ergebnisseite."""
+    """``zeitregel``, nothing ticked wrongly, structure of the menu, first page of results."""
 
     def test_time_rule_parameter_is_validated(self):
         from document_search.errors import ConfigurationError
@@ -788,7 +788,7 @@ class RoundClosingTests(unittest.TestCase):
         results = {'rechung': dict(reason='vorschlag', unique=False, candidates=('Rechnung', 'Brechung')),
                    'reifn': dict(reason='vorschlag', unique=True, candidates=('Reifen',))}
         related = SimpleNamespace(word_result=lambda word: results.get(word.casefold()))
-        # Teil S-b (0452e): von selbst ersetzt heißt „gemeint“ ≠ „getippt“ ohne Wahl im Menü.
+        # Replaced automatically means “meant” ≠ “typed” without a choice in the menu.
         menus = [dict(getippt='rechung', gemeint_gewaehlt='Rechnung'),
                  dict(getippt='reifn', gemeint_gewaehlt='Reifen'),
                  dict(getippt='Team', gemeint_gewaehlt='')]
@@ -819,7 +819,7 @@ class RoundClosingTests(unittest.TestCase):
 
 
 class ForeignConnectionTreeTests(unittest.TestCase):
-    """Runde R-Abschluss (5): Ordner aus Verbindungen eines anderen Kontos nicht im Baum (0460f, sds-test)."""
+    """Folders from connections of another account are not in the tree."""
 
     def test_folders_only_from_foreign_connections_are_not_added_or_are_removed(self):
         from PySide6.QtWidgets import QApplication
@@ -832,10 +832,10 @@ class ForeignConnectionTreeTests(unittest.TestCase):
         self.addCleanup(tree.deleteLater)
         rows = (Connection('\\\\sds-test.example\\photo', 'P:'), Connection('\\\\sds-test.example\\Backup1', ''),
                 Connection('\\\\nas.example.invalid\\music', 'M:'))
-        # Während „wird geprüft …“ (Besitzer noch unbekannt) nimmt der Baum keine Verbindungsordner auf.
+        # During “checking …” (owner still unknown) the tree takes no folders from connections.
         tree.present_connections(rows, loading=True)
         self.assertIsNone(tree.find_path('/photo'))
-        # Früher (vor dem Abgleich) aufgenommene Ordner fallen weg, sobald die Verbindung als fremd erkannt ist.
+        # Folders taken earlier (before the comparison) are dropped once the connection is known to be foreign.
         tree.present_connections(rows, foreign={})
         self.assertIsNotNone(tree.find_path('/photo'))
         tree.present_connections(rows, foreign={'sds-test.example': 'example'})
@@ -843,7 +843,7 @@ class ForeignConnectionTreeTests(unittest.TestCase):
         self.assertIsNone(tree.find_path('/Backup1'))
         self.assertEqual(tree.find_path('/music').text(1), 'M:')
         self.assertIsNotNone(tree.find_path('/home'), 'Ordner aus der Einstellungsseite bleiben')
-        # Ein Ordner, den das NAS selbst liefert, bleibt auch bei fremder Verbindung (ohne Laufwerk).
+        # A folder that the NAS itself delivers stays even with a foreign connection (without a drive).
         tree.add_path('/photo')
         tree.present_connections(rows, foreign={'sds-test.example': 'example'})
         self.assertEqual(tree.find_path('/photo').text(1), '–')

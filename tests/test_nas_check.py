@@ -1,4 +1,4 @@
-""""NAS prüfen": orchestration of existing checks and per-NAS operator status."""
+"""NAS check: orchestration of existing checks and per-NAS operator status."""
 
 import os
 
@@ -24,7 +24,7 @@ class NasCheckTests(unittest.TestCase):
         self.path = Path(self.folder.name) / "operator-status.json"
 
     def test_check_runs_every_area_and_updates_open_combinations(self):
-        # The published state has no open combination left; use the 16.10. one.
+        # The published state has no open combination left; use the reconstructed one.
         operator_status.activate(dict(table=dict(operator_status.RECONSTRUCTED_2026_10_16)))
         backend = FilterBackend()
         report, lights, table = run_check(

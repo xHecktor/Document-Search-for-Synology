@@ -7,10 +7,10 @@ Both must equal the German reference. The pseudo language is checked with the
 full profile. No snapshot may write a diagnosis event or a recent error, and
 the profile itself is never written.
 
-Every snapshot runs next to a used application, as in the Testlauf: an open main
+Every snapshot runs next to a used application, as in the test run: an open main
 window after a search with a search filter and ticked result filters, and a
-stand-in of the Testlauf runner that observes every task. With the full profile
-the snapshot also runs in a slot of a running event loop like a Testlauf step,
+stand-in of the test run runner that observes every task. With the full profile
+the snapshot also runs in a slot of a running event loop like a test run step,
 with the number region of a German computer. No task error of a snapshot may
 reach the runner (``task_exception``, ``task_failed``).
 """
@@ -31,7 +31,7 @@ from document_search.testlauf_wait import wait_ms
 from tests.snapshot_desktop_probe import REGION, RunnerStandIn, bind_runner_slots, in_running_loop, used_application
 from tests.snapshot_profile import full_profile, recorded_layout_values
 
-# Window of the Testlauf step: module, capture function, pseudo measurement.
+# Window of the test run step: module, capture function, pseudo measurement.
 SNAPSHOTS = {
     "testlauf_zustimmung": ("testlauf_44_43_a", "consent_texts", "measured_consent"),
     "ueber": ("testlauf_44_43_a", "about_texts", "measured_about"),
@@ -108,7 +108,7 @@ def _region(name):
 
 
 class _ObservedTasks:
-    """The task errors a Testlauf runner would record while the block runs.
+    """The task errors a test run runner would record while the block runs.
 
     A fresh runner stand-in for every block: the runner wires each task identifier once, and the
     small identifiers of snapshot windows repeat from one snapshot to the next.

@@ -1,4 +1,4 @@
-"""Handprüfung regressions with real controls and synthetic NAS metadata."""
+"""Regressions found by hand in 0.40.0, with real controls and synthetic NAS metadata."""
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock, patch

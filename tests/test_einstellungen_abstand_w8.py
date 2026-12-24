@@ -1,7 +1,7 @@
-"""Teil W8 (09.12.): Sprachen in Einstellungen › Suche halten Abstand zur Trennlinie.
+"""Languages in Settings › Search keep their distance to the divider.
 
-Das Raster für „Sprachen für Synonyme und Rechtschreibung“ und „Übersetzungen“ hält oben denselben
-Abstand wie ``CheckGroup(vertical=True)``; die Bezeichnung steht auf Höhe der ersten Zeile.
+The grids for the languages of synonyms and spelling and for “Translations” keep the same distance at the top as
+``CheckGroup(vertical=True)``; the label is level with the first row.
 """
 import unittest
 
@@ -38,7 +38,7 @@ class LanguageGridSpacingTests(unittest.TestCase):
         divider = form.rows[1].divider
         first = boxes[0]
         first_top = first.mapTo(form, first.rect().topLeft()).y()
-        # Genau der Abstand von ``CheckGroup(vertical=True)``: oben angelegt, nicht in der Zeile zentriert.
+        # Exactly the distance of ``CheckGroup(vertical=True)``: placed at the top, not centered in the row.
         pad = (tokens.HEIGHT_CONTROL + tokens.SPACE_S - first.sizeHint().height()) // 2
         self.assertLessEqual(abs(first_top - (divider.y() + divider.height()) - pad), 1)
         label = form.rows[1].label

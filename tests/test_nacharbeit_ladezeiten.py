@@ -246,7 +246,7 @@ class TestlaufDispatchTests(unittest.TestCase):
         self.addCleanup(native.deleteLater)
         metrics = TestlaufEventMetrics(window)
         event = QEvent(QEvent.Type.LayoutRequest)
-        # Runde A: Bereich beim Beginn der Zustellung (Filter am Anwendungsobjekt), Dauer danach.
+        # Region at the start of the delivery (filter on the application object), duration afterwards.
         regions = [metrics.sidebar_region(receiver, event, event.type()) for receiver in (measured, other, native)]
         self.assertEqual(regions, [dict(name='Trefferfilter', kind='LayoutRequest', widget='QWidget',
                                         size=measured.width() * measured.height()), None, None])

@@ -1,8 +1,8 @@
-"""Teil S-c (Entwurf suchwoerter-0452e H, Legende 1 und 7): Plan-0481-Schritte und Regeln.
+"""“as typed”: steps of test plan 0481 and rules.
 
-Die Schritte laufen wie im Testlauf mit erzeugtem Wörterbuch und gestelltem Suchdienst, der je Wort
-„liefert“ oder „liefert nicht“ meldet (keine NAS); ohne libhunspell gibt es keine Prüfung, dann
-überspringt das Modul die Schritte mit Prüfung.
+The steps run as in the test run with a generated dictionary and a staged search service that reports “yields” or
+“yields nothing” per word (no NAS); without libhunspell there is no spelling check, then the module skips the steps
+that need it.
 """
 import json
 from pathlib import Path
@@ -22,7 +22,7 @@ def plan_steps(action, **match):
 
 
 class PlanStepTests(unittest.TestCase):
-    """Jeder Schritt aus Plan 0481 (außer Aufbau und echt_*) grün mit den Werten des Plans."""
+    """Every step of test plan 0481 (except the setup and echt_*) passes with the values of the plan."""
 
     def run_step(self, step):
         from document_search import testlauf_suchwoerter, testlauf_wie_getippt
@@ -95,8 +95,8 @@ class PlanStepTests(unittest.TestCase):
         self.assertFalse(hasattr(runner.window.search_bar, 'auto_rejected'))
 
     def test_probe_count_without_spelling_queries(self):
-        # Runde A, Punkt 3 (Gesamttestlauf 06.12., 0481): mit S-d an (wie im Testlauf, hier sonst aus) fragen die
-        # Schreibweisen mit ``s…`` je eine Seite ab; gezählt werden nur die Proben ``p…`` aus S-c.
+        # Test plan 0481: with spellings in filenames switched on (as in the test run, off elsewhere here) the spellings
+        # request one page each with ``s…``; only the probes ``p…`` are counted.
         from document_search import testlauf_wie_getippt
 
         original = testlauf_wie_getippt.typed_session
@@ -137,8 +137,8 @@ class PlanStepTests(unittest.TestCase):
         self.assertTrue(values['angebot_bleibt'])
 
     def test_paging_without_probes_for_comparison(self):
-        """Runde S-c2: Schritt ``kein_neues_proben`` mit ``ohne_proben`` aus Plan 0481 – gleicher Ablauf
-        und gleiche Seiten wie mit Proben, keine Probe, kein Angebot, Schalter danach wie vorher."""
+        """Step ``kein_neues_proben`` with ``ohne_proben`` from test plan 0481: same sequence and same pages as with
+        probes, no probe, no offer, the switch afterwards as before."""
         (with_probes,) = plan_steps('wie_getippt_angebot', fall='kein_neues_proben', ohne_proben=None)
         (step,) = plan_steps('wie_getippt_angebot', fall='kein_neues_proben', ohne_proben=True)
         compared = self.run_step(with_probes)
@@ -184,8 +184,8 @@ class PlanStepTests(unittest.TestCase):
         self.assertEqual((values['knopf'], values['knopf_hervorgehoben']), ('Reifen', True))
 
     def test_did_you_mean_after_as_typed_in_this_search(self):
-        """Runde S-c3 (1): „wie getippt“ unter „Gemeint“ gewählt, 0 Treffer → „Meinten Sie“ mit
-        „Reifen“, Zeile ohne Wellenlinie; Klick wählt „Reifen“ und sucht neu."""
+        """“as typed” chosen in the menu, 0 results → “Did you mean” with “Reifen”, line without a wavy line; a click
+        chooses “Reifen” and searches again."""
         (step,) = plan_steps('meinten_sie', nach_wie_getippt=True)
         values = self.run_step(step)
         self.assertEqual((values['knopf'], values['knopf_hervorgehoben'], values['zeile_wellig']), ('Reifen', True, False))
@@ -200,11 +200,11 @@ class PlanStepTests(unittest.TestCase):
         self.assertEqual((values['knopf'], values['hinweis']['leer'], values['zeile_wellig']), ('', '', False))
 
     def test_operator_commands_undo_in_one_step(self):
-        """Runde S-c3 (2): Strg+Z nimmt jeden Befehl in einem Schritt zurück, Strg+Y wiederholt ihn."""
+        """Ctrl+Z takes back each command in one step, Ctrl+Y repeats it."""
         (step,) = plan_steps('operator_rueckgaengig')
         values = self.run_step(step)
         after = {entry['befehl']: entry['danach'] for entry in values['befehle']}
-        # Auftrag 44 Nacharbeit (5): Funktionsform, Platzhalter „Begriff“ (ohne Übersetzung „term“).
+        # Function form, placeholder “term”.
         from document_search.ui.search_bar import SearchBarTexts
         term = SearchBarTexts.tr('term', 'placeholder for an alternative word')
         self.assertEqual(after, {'Ausschließen (NOT)': 'angebot NOT(rechnung)',
@@ -215,7 +215,7 @@ class PlanStepTests(unittest.TestCase):
         self.assertEqual(values['befehle'][1]['auswahl'], term)
 
     def test_whole_plan_in_one_window(self):
-        """Wie im Testlauf: alle Schritte nacheinander im selben Fenster (Zustände bleiben nicht hängen)."""
+        """As in the test run: all steps one after another in the same window (no state is left over)."""
         from document_search import testlauf_suchwoerter, testlauf_wie_getippt
         from document_search.testlauf_actions import SUCHWOERTER_STEPS, WIE_GETIPPT_STEPS
 
@@ -255,15 +255,15 @@ class PlanStepTests(unittest.TestCase):
 
 
 class RealStepTests(unittest.TestCase):
-    """Runde S-c1: ``echt_wie_getippt`` mit gestelltem Dienst statt NAS (Schritt 17 aus Plan 0481).
+    """``echt_wie_getippt`` with a staged service instead of the NAS (step 17 of test plan 0481).
 
-    Der Dienst meldet Fehler 1600 (``search_retry``) und Wartezeiten auf einen Platz (``nas_slot_wait``)
-    so, wie es ``service.py`` und ``transport.py`` im Auftrag der Suche täten."""
+    The service reports error 1600 (``search_retry``) and waits for a slot (``nas_slot_wait``) as ``service.py`` and
+    ``transport.py`` would do in the job of the search."""
 
     def run_real(self, *, retry_in=(), slot_wait_ms=0):
-        """``retry_in``: wo ein Fehler 1600 gemeldet wird (``vergleich``: erste Seite des Laufs ohne
-        Proben; ``probe``: jede Probe; ``nachladen``: Seiten ab der zweiten im Lauf mit Proben).
-        ``slot_wait_ms``: Wartezeit auf einen Platz je Seite des Nachladens."""
+        """``retry_in``: where an error 1600 is reported (``vergleich``: first page of the run without probes;
+        ``probe``: every probe; ``nachladen``: pages from the second on in the run with probes). ``slot_wait_ms``:
+        wait for a slot per page while loading more."""
         from document_search.diagnostics import event
         from document_search.testlauf_runde_0460g import _stage_search
         from document_search.testlauf_suchwoerter import PAGE
@@ -330,8 +330,8 @@ class RealStepTests(unittest.TestCase):
         self.assertIn('Seite des Nachladens wartet während der Proben 700.0 ms auf einen Platz', too_long)
 
     def test_slot_waits_are_assigned_to_pages_and_probe_time(self):
-        """Nur Aufträge ``fetch`` des Laufs, nur Wartezeiten, die in die Zeit der Proben fallen, Summe je
-        Seite; Proben und Zählung (``native_counts``) zählen nicht als Seite."""
+        """Only jobs ``fetch`` of the run, only waits that fall into the time of the probes, sum per page; probes and
+        counting (``native_counts``) do not count as a page."""
         from document_search.testlauf_wie_getippt import page_slot_waits, split_1600
 
         def start(request, kind):
@@ -356,7 +356,7 @@ class RealStepTests(unittest.TestCase):
 
 
 class RuleTests(unittest.TestCase):
-    """Regeln ohne Oberfläche: Probe-Anfragen und Text des Angebots."""
+    """Rules without an interface: probe requests and text of the offer."""
 
     def test_probe_queries_replace_only_the_word(self):
         from document_search.search.nas_query import NasQuery
@@ -413,8 +413,8 @@ class RuleTests(unittest.TestCase):
         self.assertNotEqual(run_probe(Service(1), query, event)['query_id'], found['query_id'])
 
     def test_probe_at_the_service_neither_resets_shares_nor_routes(self):
-        """Probe am echten Dienst: kein ``forget_unreachable`` und kein Weg je Treffer (Nachladen der
-        normalen Suche bleibt unberührt)."""
+        """Probe on the real service: no ``forget_unreachable`` and no path per result (loading more of the normal
+        search is not affected)."""
         import threading
         from unittest.mock import Mock, patch
 

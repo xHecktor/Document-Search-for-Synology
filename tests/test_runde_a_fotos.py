@@ -1,4 +1,4 @@
-"""Runde A, Punkt 7a (0500b Schritt 1): Gruppen im Abschnitt „Photos“ entstehen erst beim Aufklappen."""
+"""Test plan 0500b, step 1: groups in the section “Photos” are only built when expanded."""
 import tempfile
 import unittest
 from dataclasses import replace

@@ -177,7 +177,7 @@ class TestModuleRunner(unittest.TestCase):
                 self.assertIn("::error title=Testmodul fehlgeschlagen::test_timeout.py: timeout", text)
                 self.assertTrue(text.endswith("Modules: 1; failed: [('test_timeout.py', 'timeout')]\n"))
 
-    # Teil O: Auswahl, parallele Ausführung, serielle Liste, langsamste Module.
+    # Selection, parallel run, serial list, slowest modules.
     def test_selection_by_name_path_and_pattern(self):
         for name in ("test_ui_kit_a.py", "test_ui_kit_b.py", "test_other.py"):
             self.module(name)

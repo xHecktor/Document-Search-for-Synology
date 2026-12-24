@@ -1,10 +1,10 @@
-"""Abnahme S-a, Punkt 1: Prüfung der App gegen ``tests/data/rechtschreibung_erwartet.json``.
+"""Checks the spelling check of the app against ``tests/data/rechtschreibung_erwartet.json``.
 
-Daten: ``python scripts/rechtschreibung_testdaten.py --holen`` (LibreOffice de_DE_frami und
-en_US, FrequencyWords 2018). Fehlen sie, überspringt das Modul. Regeln aus der Datei: gleicher erster
-Vorschlag, gleich „unter den ersten drei“, gleich „von selbst“ (Regel C), „bekannt“ gleich, richtige
-Wörter nie markiert; je Hauptsprache Deutsch und Englisch. Die Vorschlagssuche wird wie in der App in
-einem eigenen Prozess aufgebaut (einmalig, danach aus dem Ordner ``aufbau`` der Testdaten).
+Data: ``python scripts/rechtschreibung_testdaten.py --holen`` (LibreOffice de_DE_frami and en_US, FrequencyWords
+2018). The module skips when they are missing. Rules from the file: same first suggestion, same “among the first
+three”, same “automatically”, same “known”, correct words never marked; each with German and with English as main
+language. As in the app, the suggestion search is built in a process of its own (once, afterwards from the folder
+``aufbau`` of the test data).
 """
 import hashlib
 import json
@@ -22,7 +22,7 @@ def data_folder():
 
 
 def prepared():
-    """``(Wörterbücher, {Sprache: Datei})`` aus den Testdaten oder ``None`` (mit Grund)."""
+    """``(dictionaries, {language: file})`` from the test data, or ``None`` (with the reason)."""
     from document_search.search import hunspell, wordlists
     from document_search.search.mythes import discover_spelling
 
@@ -97,7 +97,7 @@ class ExpectedResultsTests(unittest.TestCase):
 
 
 class RealWayTests(unittest.TestCase):
-    """Plan 0470 lokal: ``rechtschreibung_faelle`` über das Suchfeld mit den Testdaten."""
+    """Test plan 0470 locally: ``rechtschreibung_faelle`` through the search field with the test data."""
 
     @classmethod
     def setUpClass(cls):

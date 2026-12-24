@@ -1,4 +1,4 @@
-"""Runde L2: Rückmeldungen von Hintergrundaufgaben nach dem Schließen der Einstellungen."""
+"""Replies of background tasks after the settings were closed."""
 import sys
 import threading
 import unittest
@@ -7,7 +7,7 @@ from tests.waiting import wait_for
 
 
 class _GatedStore:
-    """Anmeldungsliste, die erst nach ``release`` antwortet (erfundene Einträge, keine echten Daten)."""
+    """Sign-in list that answers only after ``release`` (invented entries, no real data)."""
 
     started = threading.Event()
     release = threading.Event()
@@ -48,7 +48,7 @@ class SettingsLifetimeTests(unittest.TestCase):
         wait_for(condition)
 
     def open_close_and_answer(self, fail):
-        """Einstellungen öffnen, sofort schließen und löschen, dann antwortet die Kontenliste."""
+        """Open the settings, close and delete them at once, then the account list answers."""
         from PySide6.QtCore import QCoreApplication, QEvent
         from shiboken6 import isValid
 
@@ -81,8 +81,8 @@ class SettingsLifetimeTests(unittest.TestCase):
         self.open_close_and_answer(fail=True)
 
     def test_window_signals_after_settings_are_deleted(self):
-        """Punkt 2: Wörterbuch (``dictionary_changed``) und Werkzeuge (``tool_updates.changed``) melden sich
-        aus Hintergrundaufgaben; vor und nach dem Löschen der Einstellungen ohne Ausnahme."""
+        """Dictionary (``dictionary_changed``) and tools (``tool_updates.changed``) report from background tasks; no
+        exception before or after the settings are deleted."""
         from PySide6.QtCore import QCoreApplication, QEvent
         from shiboken6 import isValid
 

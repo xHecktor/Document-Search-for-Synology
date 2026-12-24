@@ -14,8 +14,7 @@ class RelatedFilterTests(unittest.TestCase):
     run_steps=Scenario.run_steps
 
     def test_filter_inspection_checks_column_alignment_without_related_section(self):
-        # Teil M2 (Entwurf suchwoerter-0452): „Ähnliche Begriffe“ steht nicht mehr
-        # in der Seitenleiste, sondern im Menü je Wort der Zeile „Suchwörter“.
+        # “Similar terms” is no longer in the sidebar but in the menu of each word of the line “Search words”.
         from document_search.ui.kit import Section
         self.run_steps([dict(aktion='suchwort',wert='Rechnung'),dict(aktion='suchen'),dict(aktion='warten_bis',timeout_s=3)])
         self.window.expand_check.setChecked(True)

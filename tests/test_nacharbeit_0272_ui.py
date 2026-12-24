@@ -24,7 +24,7 @@ class FollowupUiTests(unittest.TestCase):
     def test_similar_option_lives_only_in_mode_menu(self):
         bar=self.window.search_bar
         self.assertFalse(hasattr(bar,'expand_toggle'))
-        # Teil R7: Knopf ausgeblendet und dauerhaft an (versteckte Einstellung holt ihn zurück).
+        # Button hidden and always on (a hidden setting brings it back).
         self.assertNotIn(bar.expand_check,bar.mode.menu_.actions());self.assertFalse(bar.expand_check.isVisibleTo(bar))
         bar.expand_check.setChecked(True);self.assertTrue(bar.expand_check.isChecked())
 
@@ -44,9 +44,9 @@ class FollowupUiTests(unittest.TestCase):
         self.assertFalse(QToolTip.isVisible())
         self.hover(w.search_bar.interpretation)
         self.assertTrue(QToolTip.isVisible())
-        # Auftrag 44 O2 (2): die gekürzte Zeile zeigt die ganze Formel im Tooltip.
+        # The elided line shows the whole formula in the tooltip.
         self.assertTrue(w.search_bar.interpretation.elided())
-        # Auftrag 44 Nacharbeit (8): nach der Formel steht immer der volle Umfang.
+        # The full scope always follows the formula.
         formula, _, scope = QToolTip.text().partition('\n')
         self.assertEqual(formula, ' · '.join(['Synthetisch']*30))
         self.assertIn('in name or content', scope)

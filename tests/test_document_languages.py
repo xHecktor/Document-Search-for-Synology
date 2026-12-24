@@ -1,4 +1,4 @@
-"""Task 43 C: languages of the documents as a separate setting (``document_languages``)."""
+"""Languages of the documents as a separate setting (``document_languages``)."""
 from dataclasses import replace
 import json
 from pathlib import Path

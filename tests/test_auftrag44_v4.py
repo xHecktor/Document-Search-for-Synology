@@ -1,4 +1,4 @@
-"""Auftrag 44, Nacharbeit Runde 4: Springen zu einem Wort im Begriffe-Fenster ohne Hänger; ``haenger_ms``."""
+"""Jump to a word in the terms window without a stall; ``haenger_ms``."""
 import tempfile
 import time
 import unittest
@@ -14,7 +14,7 @@ WORDS = 100000
 
 
 class JumpTests(unittest.TestCase):
-    """Punkt 1: ``show_word`` zu einem Wort in den letzten 10 % von 100.000 Wörtern."""
+    """``show_word`` for a word in the last 10 % of 100,000 words."""
 
     @classmethod
     def setUpClass(cls):
@@ -47,7 +47,7 @@ class JumpTests(unittest.TestCase):
                     elapsed = (time.perf_counter() - started) * 1000
                 self.assertEqual(dialog.list.currentIndex().data(Qt.ItemDataRole.UserRole), word)
                 self.assertEqual(dialog.current_word, word)
-                # Vorher fragte die Liste beim Auslegen je Zeile mehrmals ``rowCount`` (381.074 Aufrufe, 350 ms).
+                # Before, the list asked ``rowCount`` several times per row while laying out (381,074 calls, 350 ms).
                 self.assertLess(counted.call_count, 1000, word)
                 self.assertLess(elapsed, 200, word)
 
@@ -63,7 +63,7 @@ class JumpTests(unittest.TestCase):
 
 
 class StallValueTests(unittest.TestCase):
-    """Testlauf ``b_begriffe_echt``: ``haenger_ms`` und ``haenger_hoechstens_ms``."""
+    """Test run action ``b_begriffe_echt``: ``haenger_ms`` and ``haenger_hoechstens_ms``."""
 
     @classmethod
     def setUpClass(cls):
@@ -103,7 +103,7 @@ class StallValueTests(unittest.TestCase):
             saved = runtime.dictionary
             self.addCleanup(setattr, runtime, 'dictionary', saved)
             dictionary = SyntheticDictionary(Path(folder) / 'synthetisch')
-            dictionary.wikdict.needs_reimport = lambda code: False  # gestellte Paare, nichts neu einzulesen
+            dictionary.wikdict.needs_reimport = lambda code: False  # staged pairs, nothing to import again
             runtime.dictionary = dictionary
             runner = SimpleNamespace(window=window, directory=Path(folder))
             values = run_step(runner, 'b_begriffe_echt', {'wort': 'Spülmaschine'})['begriffe_echt']

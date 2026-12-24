@@ -1,4 +1,4 @@
-"""Auftrag 42 Q-a: Plan 0500a über die Produktionsschritte, mit gestellter NAS."""
+"""Test plan 0500a through the production steps, with a staged NAS."""
 from dataclasses import replace
 import json
 import os
@@ -76,8 +76,7 @@ class PlanTests(unittest.TestCase):
         self.assertIs(qt['qt_ereignis_geprueft'], debug)
         self.assertTrue(any(row['art'] == 'qt' for row in qt['ui_stall']))
         self.assertEqual(qt['ui_startup_stall'], [])
-        # Unter Windows liefert QtDispatchTiming bei diesem Hänger keine Werte.
-        # Die Messung bleibt offen (Roadmap, Thema Hänger).
+        # On Windows QtDispatchTiming gives no values for this stall. The measurement stays open.
         if os.name != 'nt':
             cycles = [row for row in qt['qt_dispatch_cycle'] if row['elapsed_ms'] >= 250]
             self.assertTrue(cycles, qt)
@@ -143,9 +142,9 @@ class QtDispatchTests(unittest.TestCase):
         self.assertNotIn('notify', MeasuredApplication.__dict__)
 
     def test_dispatch_times_user_events_once(self):
-        # Runde A: Filter am Anwendungsobjekt; das Ereignis endet mit dem nächsten Ereignis oder ``aboutToBlock``.
-        # Gemessen werden Zustellungen aus der Ereignisschleife (hier ``qWait``); ein direktes ``sendEvent`` aus
-        # Python, nach dem Python weiterläuft, zählt als Python-Arbeit (``ui_stall`` der Art ``python``).
+        # Filter on the application object; the event ends with the next event or ``aboutToBlock``. Measured are
+        # deliveries from the event loop (here ``qWait``); a direct ``sendEvent`` from Python, after which Python goes
+        # on running, counts as Python work (``ui_stall`` of kind ``python``).
         events = []
 
         class Receiver(QWidget):
@@ -171,7 +170,7 @@ class QtDispatchTests(unittest.TestCase):
         self.assertGreaterEqual(values['elapsed_ms'], 55)
 
     def test_python_work_outside_an_event_is_not_timed(self):
-        # Runde A: Lücke zwischen zwei Ereignissen, in der der zustellende Rahmen weiterläuft, zählt nicht.
+        # The gap between two events in which the delivering frame goes on running does not count.
         QTest.qWait(10)
         with patch('document_search.ui.splitter_metrics.diagnostics.event') as record:
             QCoreApplication.sendEvent(QWidget(), QEvent(QEvent.Type.User))
@@ -180,12 +179,12 @@ class QtDispatchTests(unittest.TestCase):
         self.assertEqual([call for call in record.call_args_list if call.args == ('qt_ui_event',)], [])
 
     def test_no_python_notify_override(self):
-        # Runde A, Punkt 1: keine Python-Überschreibung von ``notify``.
+        # No Python override of ``notify``.
         for cls in (MeasuredApplication, QtEventApplication, TestlaufApplication):
             self.assertNotIn('notify', cls.__dict__)
 
     def test_testlauf_tick_is_not_a_qt_event_but_nested_app_events_are(self):
-        # Runde A, Punkt 2: ``Testlauf.tick`` (Schritt, Bericht) meldet die eigene Zustellung ab.
+        # ``Testlauf.tick`` (step, report) takes its own delivery out of the measurement.
         app = QApplication.instance()
 
         class Slow(QWidget):

@@ -44,13 +44,13 @@ class MigrationTests(unittest.TestCase):
         for key,value in expected.items():
             if key=='smb_fallback':
                 self.assertNotIn(key,config.to_settings());self.assertTrue(config.smb_fallback)
-                continue  # E9: access is configured per mapping; the old global flag is retired.
+                continue  # Access is configured per mapping; the old global flag is retired.
             if key in ('cache_limit', 'drive_max_hits'):
-                self.assertNotIn(key, config.to_settings())  # Abnahme L, Punkt 8: nicht übernommen
+                self.assertNotIn(key, config.to_settings())  # not carried over
                 continue
             if key == 'preload_results':
                 self.assertNotIn(key, config.to_settings())
-                self.assertEqual(config.load_step, 0 if value else 1000)  # Abnahme L, Punkt 8
+                self.assertEqual(config.load_step, 0 if value else 1000)  # the old switch becomes a load step
                 continue
             if key in ('drive_max_download_mb', 'download_confirm_mb'):
                 self.assertNotIn(key, config.to_settings())
@@ -167,7 +167,7 @@ class ConsentTests(unittest.TestCase):
                     self.assertEqual(run_cli(self.app,replace(Config(),testlauf_enabled=enabled),SettingsStore(root/'settings.json'),plan,root/str(enabled)),1)
                     factory.assert_not_called();self.assertEqual(ask.call_count,int(enabled))
         QTimer.singleShot(0,lambda:QApplication.activeModalWidget().reject())
-        with patch('document_search.ui.testlauf_consent.invisible_platform',return_value=''):  # Tests laufen offscreen
+        with patch('document_search.ui.testlauf_consent.invisible_platform',return_value=''):  # tests run offscreen
             self.assertFalse(ask_permission())
     def test_real_dialog_has_60_second_deadline_and_defaults_to_no_and_asks_every_run(self):
         from document_search.ui import testlauf_consent

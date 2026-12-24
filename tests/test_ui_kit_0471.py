@@ -1,4 +1,4 @@
-"""Baukasten nach Runde 0461b: gesperrte Kästchen grau, Spalten nach dem Füllen neu gemessen."""
+"""Kit: disabled checkboxes gray, columns measured again after filling."""
 import unittest
 
 from PySide6.QtCore import QSettings, Qt
@@ -58,7 +58,7 @@ class DisabledCheckTests(unittest.TestCase):
 
         action = menu.add_check('Z:', 'z', checked=True)
         self.assertTrue(any(near(QColor(c), QColor(p.accent), 8) for c in colors(action)))
-        action.setEnabled(False)  # neu gezeichnet über enabledChanged
+        action.setEnabled(False)  # redrawn through enabledChanged
         self.assertFalse(any(near(QColor(c), QColor(p.accent), 8) for c in colors(action)), colors(action))
 
 
@@ -110,7 +110,7 @@ if __name__ == '__main__':
 
 
 def strings_without_docstrings(source):
-    """Zeichenketten eines Moduls ohne Docstrings (erste Anweisung von Modul, Klasse, Funktion)."""
+    """Strings of a module without docstrings (first statement of module, class, function)."""
     import ast
     tree = ast.parse(source)
     docs = set()
@@ -125,7 +125,7 @@ def strings_without_docstrings(source):
 
 
 class FallbackGlyphTests(unittest.TestCase):
-    """Zeichen ohne Glyphe in Segoe UI kosten unter Windows beim ersten Gebrauch rund 400 ms."""
+    """Characters without a glyph in Segoe UI cost around 400 ms on Windows at first use."""
 
     def test_kit_shows_no_fallback_glyphs(self):
         from pathlib import Path
@@ -134,7 +134,7 @@ class FallbackGlyphTests(unittest.TestCase):
         found = []
         for path in sorted(kit_dir.glob('*.py')):
             for line, text in strings_without_docstrings(path.read_text(encoding='utf-8')):
-                if text == FALLBACK_GLYPHS or len(text) == 1:  # Liste selbst, Prüfzeichen in MenuButton
+                if text == FALLBACK_GLYPHS or len(text) == 1:  # the list itself, check mark characters in MenuButton
                     continue
                 if any(glyph in text for glyph in FALLBACK_GLYPHS):
                     found.append(f'{path.name}:{line}')

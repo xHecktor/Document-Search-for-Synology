@@ -1,4 +1,4 @@
-"""Windows Bedienprüfung 0.25.1: synthetic requests and actual Qt state."""
+"""Windows usability check of 0.25.1: synthetic requests and actual Qt state."""
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -259,8 +259,8 @@ class RepairUiTests(unittest.TestCase):
             self.wait(entered.is_set)
             self.assertTrue(w.search_button.isEnabled())
             w.search_input.setText('Zweite')
-            # Runde nach 0461b (1): geänderter Text → derselbe Knopf startet die neue Suche wie Enter;
-            # die alte endet. „Abbrechen“ nur bei unverändertem Text.
+            # Changed text: the same button starts the new search like Enter; the old one ends. “Cancel” only while the
+            # text is unchanged.
             QTest.mouseClick(w.search_button,Qt.MouseButton.LeftButton)
             self.wait(lambda:'Zweite' in events)
             self.assertTrue(events['Erste'].is_set())
@@ -283,7 +283,7 @@ class RepairUiTests(unittest.TestCase):
         header=w.table.horizontalHeader()
         for c in range(w.model.columnCount()):
             self.assertEqual(header.sectionResizeMode(c),QHeaderView.ResizeMode.Interactive)
-        w.table._kit_columns._dragging=True  # wie Ziehen mit der Maus (Baukasten 09.11.2026)
+        w.table._kit_columns._dragging=True  # like dragging with the mouse
         w.table.setColumnWidth(0,w.table.viewport().width()+300)
         w.table._kit_columns._dragging=False
         QTest.qWait(40)
@@ -292,7 +292,7 @@ class RepairUiTests(unittest.TestCase):
         widths=list(w.layout_settings.value('column_widths',[],type=list))
         desired=w.table.columnWidth(0)
         w.resize(1100,800);QTest.qWait(40)
-        self.assertEqual(w.table.columnWidth(0),desired) # Sichtung 0.39.6: gezogene Breite bleibt, Bildlaufleiste statt Schrumpfen
+        self.assertEqual(w.table.columnWidth(0),desired)  # a dragged width stays; a scrollbar instead of shrinking
         self.assertEqual(int(widths[0]),desired)
         for c in range(w.model.columnCount()):
             w.table.setColumnHidden(c,c not in (0,2))

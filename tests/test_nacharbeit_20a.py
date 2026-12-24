@@ -64,7 +64,7 @@ class ConnectionNoticeTests(unittest.TestCase):
   from collections import Counter
   w=composition(self);w.search_input.setText('Rechnung')
   # This presentation-only test injects states independently of the valid
-  # fixture session. Its periodic poll would legitimately restore Verbunden.
+  # fixture session. Its periodic poll would legitimately restore “Connected”.
   w.keepalive_timer.stop()
   w.model.append_rows([(SearchHit('Alt.pdf','/Synthetisch/Alt.pdf','',False),None)])
   for dark in (False,True):
@@ -110,14 +110,14 @@ class SyntheticSearchCaptureTests(unittest.TestCase):
   w=fixture.window;transport=SyntheticTransport();fixture.transport.post=transport.post
   w._runtime.related.add('Rechnung','Beleg');w.expand_check.setChecked(True)
   fixture.search('Rechnung')
-  # Teil M2/N2: der gemerkte Begriff „Beleg“ startet keine Zusatzsuche mehr (nur angehakt
-  # im Menü des Wortes, als ODER); die Suche wird fertig statt auf Erweiterungen zu warten.
+  # The remembered term “Beleg” no longer starts an additional search (only when ticked in the menu of the word, as OR);
+  # the search finishes instead of waiting for expansions.
   self.assertEqual(w.model.rowCount(),32);self.assertFalse(w.search_flow_part.search_running())
   self.assertNotIn('Beleg',' '.join(str(request.get('keyword','')) for request in transport.requests))
   flow=w.search_flow_part;flow.maybe_probe_related=lambda:SearchFlow.maybe_probe_related(flow)
   w.expand_check.setChecked(False);fixture.search('Wartung')
   fixture.wait(lambda:w.few_notice.isVisible())
-  # Teil M2, Punkt 4: keine Probesuche; Text und Link in der Zeile „Suchwörter“.
+  # No trial search; text and link are in the line “Search words”.
   from PySide6.QtTest import QTest
   requests=len(transport.requests);QTest.qWait(200)
   self.assertEqual(len(transport.requests),requests)

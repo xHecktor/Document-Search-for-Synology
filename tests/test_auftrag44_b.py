@@ -1,8 +1,8 @@
-"""Auftrag 44, Teil B: Fenster „Ähnliche Begriffe verwalten“ nach Entwurf 0510b.
+"""The window “Manage similar terms”.
 
-Gruppen wie im Menü am Wort in fester Folge (Wortformen, Bedeutungen, Übersetzungen, eigene Begriffe),
-Rang nur innerhalb einer Gruppe, Planer in derselben Folge, Wörter aller Sprachen mit Filter „Sprache“.
-Alle Wörter sind erfunden oder aus dem Entwurf (keine Nutzerdaten)."""
+Groups in a fixed order as in the menu of the word (word forms, meanings, translations, own terms), rank only within a
+group, planner in the same order, words of all languages with the filter “Language”. All words are invented (no user
+data)."""
 import contextlib
 import os
 import tempfile
@@ -33,7 +33,7 @@ class TermGroupTests(unittest.TestCase):
             store, dictionary = _setup(folder)
             store.add('Spülmaschine', 'Abwasch')
             groups = term_groups('Spülmaschine', dictionary, store)
-            # Entscheidung 09.12.: eigene Begriffe zuerst (wie bis 0.44.0 immer zuerst gesucht).
+            # Own terms first (up to 0.44.0 they were always searched first).
             self.assertEqual([(group.kind, group.title) for group in groups], [
                 ('own', 'Own terms'),
                 ('form', 'Word forms'),
@@ -43,14 +43,14 @@ class TermGroupTests(unittest.TestCase):
                 ('unverified', 'Translation (English), without meaning information'),
             ])
             self.assertEqual(groups[2].number, 1)
-            # „dishwasher“ steht schon zugeordnet; ohne Bedeutungsangabe bleibt nur „washer“.
+            # “dishwasher” is already assigned; only “washer” is left without a stated meaning.
             self.assertEqual(flat_order(groups), ['Abwasch', 'Spülmaschinen', 'Geschirrspüler', 'Geschirrspülmaschine',
                                                   'Abwaschmaschine', 'Spüle', 'Spülbecken', 'dishwasher',
                                                   'dishwashing machine', 'washer'])
 
     def test_default_additions_are_suggestions_unless_added_by_hand(self):
-        """Mitgelieferte Vorgaben („Rechnungsbeleg“) sind wie bis 0.44.0 Vorschläge hinter den Bedeutungen;
-        erst selbst hinzugefügt zählen sie zu „Eigene Begriffe“ (09.12.)."""
+        """Bundled defaults (“Rechnungsbeleg”) are suggestions behind the meanings, as up to 0.44.0; they count as
+        “Own terms” only when the user adds them."""
         from document_search.config.settings import Config
 
         with tempfile.TemporaryDirectory() as folder:
@@ -68,14 +68,14 @@ class TermGroupTests(unittest.TestCase):
     def test_old_rank_is_converted_per_group_and_moving_stays_in_the_group(self):
         with tempfile.TemporaryDirectory() as folder:
             store, dictionary = _setup(folder)
-            # Alter Rang über alle Begriffe: „Abwaschmaschine“ und „dishwashing machine“ vorn.
+            # Old rank across all terms: “Abwaschmaschine” and “dishwashing machine” in front.
             store.reorder('Spülmaschine', ['dishwashing machine', 'Abwaschmaschine', 'Spüle'])
             groups = term_groups('Spülmaschine', dictionary, store)
             self.assertEqual(groups[1].terms, ['Abwaschmaschine', 'Geschirrspüler', 'Geschirrspülmaschine'])
             self.assertEqual(groups[3].terms, ['dishwashing machine', 'dishwasher'])
-            self.assertEqual(groups[0].terms, ['Spülmaschinen'])  # Gruppenfolge bleibt fest
-            self.assertIsNone(moved(groups, 'Abwaschmaschine', -1))  # erste der Gruppe: nicht in die Wortformen
-            self.assertIsNone(moved(groups, 'Geschirrspülmaschine', 1))  # letzte: nicht in die nächste Gruppe
+            self.assertEqual(groups[0].terms, ['Spülmaschinen'])  # the order of the groups stays fixed
+            self.assertIsNone(moved(groups, 'Abwaschmaschine', -1))  # first of the group: not into the word forms
+            self.assertIsNone(moved(groups, 'Geschirrspülmaschine', 1))  # last one: does not move into the next group
             order = moved(groups, 'Geschirrspülmaschine', top=True)
             store.reorder('Spülmaschine', order)
             self.assertEqual(term_groups('Spülmaschine', dictionary, store)[1].terms,
@@ -93,7 +93,7 @@ class TermGroupTests(unittest.TestCase):
             rank = positions(groups)
             self.assertEqual(words, sorted(words, key=lambda term: rank[term.casefold()]))
             self.assertEqual(words[:3], ['Abwasch', 'Spülmaschinen', 'Abwaschmaschine'])
-            # Vier Bedeutungsbegriffe in Gruppenfolge: aus der zweiten Bedeutung nur „Spüle“.
+            # Four meaning terms in group order: only “Spüle” from the second meaning.
             self.assertIn('Spüle', words)
             self.assertNotIn('Spülbecken', words)
 
@@ -122,7 +122,7 @@ class WindowTests(unittest.TestCase):
             from document_search.ui.kit import GROUP_DETAIL_ROLE
             heads = [(table.item(row, 0).text(), table.item(row, 0).data(GROUP_DETAIL_ROLE))
                      for row in range(table.rowCount()) if not dialog.term_at(row)[0]]
-            # Titel halbfett, Anzahl und „· Bedeutung n“ als gedämpfter Zusatz (Baukasten, Entwurf 0510b).
+            # Title semi-bold, count and “· Meaning n” as a muted addition (kit).
             self.assertEqual(heads, [('Own terms', '1'), ('Word forms', '1'),
                                      ('Geschirrspüler, Geschirrspülmaschine, Abwaschmaschine', '3 · Meaning 1'),
                                      ('Spüle, Spülbecken', '2 · Meaning 2'), ('Translation (English) · Haushalt', '2'),
@@ -143,7 +143,7 @@ class WindowTests(unittest.TestCase):
             dialog.select('spülmaschine')
             dialog.move_term('Abwaschmaschine', -1)
             self.assertEqual(dialog.groups[1].terms, ['Geschirrspüler', 'Abwaschmaschine', 'Geschirrspülmaschine'])
-            dialog.move_term('Geschirrspüler', -1)  # erste der Gruppe: bleibt
+            dialog.move_term('Geschirrspüler', -1)  # first of the group: stays
             self.assertEqual(dialog.groups[1].terms[0], 'Geschirrspüler')
             dialog.move_term('dishwashing machine', top=True)
             self.assertEqual(dialog.groups[3].terms, ['dishwashing machine', 'dishwasher'])
@@ -203,7 +203,7 @@ class WindowTests(unittest.TestCase):
 
 
 def open_files_under(folder):
-    """Offene Dateien dieses Prozesses unter ``folder`` (nur wo ``/proc/self/fd`` lesbar ist, sonst leer)."""
+    """Open files of this process below ``folder`` (only where ``/proc/self/fd`` is readable, otherwise empty)."""
     fds = Path('/proc/self/fd')
     if not fds.is_dir():
         return []
@@ -220,7 +220,7 @@ def open_files_under(folder):
 
 
 class FindingsTests(unittest.TestCase):
-    """Befunde aus dem Lauf 09.12.: Rang, Aufbau oben links, Quellenzeile, ohne Wort, Spalten."""
+    """Rank, layout at the top left, source line, no word, columns."""
 
     @classmethod
     def setUpClass(cls):
@@ -228,9 +228,9 @@ class FindingsTests(unittest.TestCase):
 
     @contextlib.contextmanager
     def vocabulary_folder(self):
-        """Nacharbeit 44 (10): erst Fenster und Wörterbuch schließen (``doCleanups``), dann die Engines
-        freigeben, dann löschen. Vorher lief das Löschen am Ende von ``with`` vor den Cleanups, unter
-        Windows war ``symspell-de.sqlite3`` noch geöffnet (WinError 32)."""
+        """Close window and dictionary first (``doCleanups``), then release the engines, then delete. Before, the
+        deletion at the end of ``with`` ran ahead of the cleanups; on Windows ``symspell-de.sqlite3`` was still
+        open (WinError 32)."""
         from tests.vocabulary_fixture import VocabularyDirectory
 
         directory = VocabularyDirectory()
@@ -245,7 +245,7 @@ class FindingsTests(unittest.TestCase):
             directory.cleanup()
 
     def real_dialog(self, folder, lookup=None):
-        """Fenster im Hintergrundbetrieb wie in der App, mit den erzeugten LibreOffice- und Hunspell-Daten."""
+        """Window in background mode as in the app, with the generated LibreOffice and Hunspell data."""
         import threading
 
         from document_search.testlauf_vocabulary import MEANT_WORDS, fixture
@@ -285,7 +285,7 @@ class FindingsTests(unittest.TestCase):
                 menu = dialog.term_actions(next(row for row in range(dialog.table.rowCount())
                                                 if dialog.term_at(row)[0] == term))
                 next(action for action in menu.actions() if action.text() == 'Move down').trigger()
-                # Sofort, ohne auf den Neuaufbau der Wortliste zu warten: Tabelle, Modell und Planer gleich.
+                # At once, without waiting for the word list to be rebuilt: table, model and planner agree.
                 problems = []
                 planned = _planner_follows(dialog, problems)
                 self.assertEqual(problems, [])
@@ -305,7 +305,7 @@ class FindingsTests(unittest.TestCase):
             dialog.select('')
             self.assertFalse(dialog.reset_word.isVisibleTo(dialog))
             self.assertFalse(dialog.state.isVisibleTo(dialog))
-            # Auftrag 44 S, Punkt 3: Hinweis statt leerer Tabelle, Reiter mit Zahl.
+            # A hint instead of an empty table, tabs with a count.
             self.assertTrue(dialog.no_word.isVisibleTo(dialog))
             self.assertFalse(dialog.table.isVisibleTo(dialog))
             self.assertEqual([dialog.filter.itemText(index) for index in range(3)], ['All', 'Edited (0)', 'Own (0)'])
@@ -342,7 +342,7 @@ class FindingsTests(unittest.TestCase):
             dictionary.background = True
             dialog = TermsDialog(store, dictionary)
             self.addCleanup(dialog.close)
-            # Vor dem ersten Bild ist die Wortliste noch nicht geladen; die Reiter tragen trotzdem ihre Zahl.
+            # The word list is not loaded before the first frame; the tabs show their count all the same.
             self.assertEqual(dialog.model.rowCount(), 0)
             self.assertEqual([dialog.filter.itemText(index) for index in range(3)], ['All', 'Edited (1)', 'Own (0)'])
             self.assertTrue(dialog.no_word.isVisibleTo(dialog))
@@ -364,7 +364,7 @@ class FindingsTests(unittest.TestCase):
         terms_dialog.word_languages = slow
         with self.vocabulary_folder() as folder:
             store, dialog = self.real_dialog(folder, {'spülmaschine': ['Geschirrspüler']})
-            # Befund 4 (09.12.): die deutsche Liste steht wie bisher, ohne auf die fremden Wörter zu warten.
+            # The German list appears as before, without waiting for the foreign words.
             self.wait(lambda: 'spülmaschine' in dialog.model.rows, 'Deutsche Wörter warten auf die fremden')
             self.assertNotIn('invoice', dialog.model.words)
             gate.set()
@@ -373,7 +373,7 @@ class FindingsTests(unittest.TestCase):
 
 
 class UnverifiedTranslationTests(unittest.TestCase):
-    """Entscheidung 09.12.: WikDict-Zeilen ohne Bedeutungszuordnung (``is_good = 0``) als eigene Gruppe."""
+    """WikDict rows without an assigned meaning (``is_good = 0``) as a group of their own."""
 
     @classmethod
     def setUpClass(cls):
@@ -405,7 +405,7 @@ class UnverifiedTranslationTests(unittest.TestCase):
 
         store = WikDict(root / 'paare')
         store.path('en').parent.mkdir()
-        # Paar einer älteren Fassung: alle Spalten, aber ohne Zeilen ``is_good = 0`` (keine ``user_version``).
+        # Pair of an older version: all columns, but no rows with ``is_good = 0`` (no ``user_version``).
         with closing(sqlite3.connect(store.path('en'))) as db, db:
             db.execute('CREATE TABLE senses(language, word, translations, score, position, sense_num, sense, importance, is_good)')
         self.assertTrue(store.needs_reimport('en'))
@@ -437,7 +437,7 @@ class UnverifiedTranslationTests(unittest.TestCase):
             groups = term_groups('Spülmaschine', dictionary, store)
             self.assertEqual([(group.kind, group.title, group.terms) for group in groups][-1],
                              ('unverified', 'Translation (English), without meaning information', ['dishwasher', 'dish washer']))
-            # Nicht im Menü am Wort und vom Planer nicht von selbst gesucht.
+            # Not in the menu of the word, and the planner does not search it by itself.
             menu = SearchExpansionPlanner(store=store, dictionary=dictionary, all_suggestions=True).plan(
                 NasQuery(text='Spülmaschine', expand=True))
             self.assertNotIn('dishwasher', [variant.related_word for variant in menu[1:]])
@@ -446,7 +446,7 @@ class UnverifiedTranslationTests(unittest.TestCase):
             dialog.select('spülmaschine')
             row = next(row for row in range(dialog.table.rowCount()) if dialog.term_at(row)[0] == 'dishwasher')
             self.assertEqual(dialog.term_at(row), ('dishwasher', 'unverified'))
-            self.assertEqual(dialog.table.item(row, 0).checkState(), Qt.CheckState.Unchecked)  # nie vorab angehakt
+            self.assertEqual(dialog.table.item(row, 0).checkState(), Qt.CheckState.Unchecked)  # never ticked in advance
             from document_search.ui.terms_dialog import STATE_ID_ROLE
             self.assertEqual(dialog.table.item(row, 2).data(STATE_ID_ROLE), 'reserve')
             self.assertEqual(checked_unverified(dialog.groups, 'Spülmaschine', store), [])
@@ -457,7 +457,7 @@ class UnverifiedTranslationTests(unittest.TestCase):
 
 
 class TestlaufStepTests(unittest.TestCase):
-    """Plan 0610: ``b_begriffe_gruppen`` im echten Fenster mit dem erzeugten Wörterbuch."""
+    """Test plan 0610: ``b_begriffe_gruppen`` in the real window with the generated dictionary."""
 
     def test_groups_step(self):
         from types import SimpleNamespace

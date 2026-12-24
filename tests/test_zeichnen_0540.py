@@ -1,4 +1,4 @@
-"""The production Testlauf dispatches all three steps without creating a NAS service."""
+"""The production test run dispatches all three steps without creating a NAS service."""
 from dataclasses import replace
 import json
 import os

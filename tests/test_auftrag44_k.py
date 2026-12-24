@@ -1,4 +1,4 @@
-"""Auftrag 44, Teil K: kleine Punkte (synthetische Daten)."""
+"""Small behaviors of the main window (synthetic data)."""
 from dataclasses import replace
 import threading
 import unittest
@@ -21,7 +21,7 @@ HIT = SearchHit('Synthetisch.txt', '/Synthetisch/Synthetisch.txt', '', False, 't
 
 
 class AbortedEmptyAreaTests(unittest.TestCase):
-    """K1: Abbruch vor der ersten Seite zeigt „Suche abgebrochen“, nie „Keine Treffer“."""
+    """Canceling before the first page shows “Search canceled”, never “No results”."""
 
     @classmethod
     def setUpClass(cls):
@@ -91,7 +91,7 @@ class AbortedEmptyAreaTests(unittest.TestCase):
 
 
 class ThirdHeaderClickTests(unittest.TestCase):
-    """K2: dritter Klick auf denselben Spaltenkopf sortiert wieder nach Relevanz."""
+    """The third click on the same column header sorts by relevance again."""
 
     @classmethod
     def setUpClass(cls):
@@ -144,7 +144,8 @@ class ThirdHeaderClickTests(unittest.TestCase):
         self.assertIn(SPELLING_SECTION, self.sections())
 
     def test_old_saved_header_state_keeps_third_click(self):
-        """Befund K2 (Windows, 0620/2): Kopfzustand aus einer älteren Version (ohne aufhebbare Sortierung)."""
+        """Windows, test plan 0620 step 2: header state of an older version (without a sort order that can be
+        cleared)."""
         from PySide6.QtWidgets import QTableView
         old = QTableView()
         old.setModel(self.proxy)
@@ -163,7 +164,7 @@ class ThirdHeaderClickTests(unittest.TestCase):
         self.table.show()
         header = self.table.horizontalHeader()
         self.assertTrue(header.isSortIndicatorClearable())
-        self.table.sortByColumn(-1, Qt.SortOrder.AscendingOrder)  # wie Plan 0620 Schritt 2
+        self.table.sortByColumn(-1, Qt.SortOrder.AscendingOrder)  # as test plan 0620 step 2
         orders = []
         for _ in range(3):
             self.click_header(0)
@@ -191,7 +192,7 @@ class ThirdHeaderClickTests(unittest.TestCase):
 
 
 class ResetLayoutSortTests(unittest.TestCase):
-    """Befund K2: nach „Fensterlayout zurücksetzen“ bleibt die Sortierung aufhebbar."""
+    """After “Reset window layout” the sort order can still be cleared."""
 
     @classmethod
     def setUpClass(cls):
@@ -211,7 +212,7 @@ class ResetLayoutSortTests(unittest.TestCase):
 
 
 class MissingMappingHintTests(unittest.TestCase):
-    """K3: der Hinweis nennt die Freigabe und nicht mehr Synology Drive."""
+    """The hint names the share and no longer Synology Drive."""
 
     def test_photo_share_hint_is_general_and_keeps_settings_path(self):
         from document_search.drive.paths import PathResolver
@@ -229,7 +230,7 @@ class MissingMappingHintTests(unittest.TestCase):
 
 
 class EmptySectionTests(unittest.TestCase):
-    """K4 (Befund zu #272): ohne Zeilen entfällt ein Abschnitt nur bei abgeschlossenem Zustand."""
+    """Without rows a section is dropped only when its state is finished (found in #272)."""
 
     @classmethod
     def setUpClass(cls):
@@ -250,8 +251,8 @@ class EmptySectionTests(unittest.TestCase):
                 if proxy.index(row, 0).data(SECTION_ROLE)]
 
     def paths(self, sources, statuses):
-        """Köpfe auf allen drei Wegen: Einschalten (insert_section_headers), Zustandswechsel bei
-        eingeschalteten Abschnitten (set_sections) und Neuaufbau (projection)."""
+        """Headers on all three ways: switching on (insert_section_headers), a change of state while sections are on
+        (set_sections) and rebuilding (projection)."""
         _, proxy = self.proxy_with(sources)
         proxy.set_sections(True, statuses)
         inserted = self.heads(proxy)
@@ -301,7 +302,7 @@ class EmptySectionTests(unittest.TestCase):
 
 
 class PhotosOnlyHitTests(unittest.TestCase):
-    """K5: Treffer nur aus Synology Photos zeigen Speicherzustand und, im persönlichen Bereich, den Besitzer."""
+    """Results only from Synology Photos show the storage state and, in the personal space, the owner."""
 
     def hit(self, space):
         from document_search.photos.search import to_hit
@@ -331,7 +332,7 @@ class PhotosOnlyHitTests(unittest.TestCase):
 
 
 class InvisibleConsentTests(unittest.TestCase):
-    """K6: unter ``QT_QPA_PLATFORM=offscreen`` bricht ``--testlauf`` vor dem Bestätigungsfenster ab."""
+    """With ``QT_QPA_PLATFORM=offscreen``, ``--testlauf`` stops before the confirmation window."""
 
     @classmethod
     def setUpClass(cls):
@@ -378,7 +379,7 @@ class InvisibleConsentTests(unittest.TestCase):
 
 
 class TestlaufStepTests(unittest.TestCase):
-    """Plan 0620: die Aktionen für K1 bis K4 laufen im echten Fenster mit erzeugten Antworten."""
+    """Test plan 0620: its actions run in the real window with generated responses."""
 
     def run_action(self, action):
         from document_search.testlauf_44_k import run_step

@@ -1,4 +1,4 @@
-"""Search field, plain-language reading, help popup and notice line (0.12.0, phase 2)."""
+"""Search field, plain-language reading, help popup and notice line (0.12.0)."""
 
 import os
 
@@ -43,13 +43,13 @@ class SearchFieldTests(unittest.TestCase):
         self.app.processEvents()
 
     def test_brief_example_reads_in_plain_language_after_debounce(self):
-        # Erfundene Orte ohne ähnliche Begriffe, wie die früheren Ortsnamen (Auftrag 45 P1).
+        # Invented places without similar terms.
         self.type("Urlaub AND (Musterstadt OR Musterhausen) NOT Entwurf")
         line = self.window.search_bar.interpretation
         QTest.qWait(320)
         self.app.processEvents()
         self.assertTrue(line.isVisible())
-        # Auftrag 44 O2 (1): Formel, oberste Ebene mit „·“, alte Schreibweise in Funktionsform.
+        # Formula, top level with “·”, old notation in function form.
         self.assertEqual([link.text_value() for link in line.links()], ['Urlaub', 'Musterstadt', 'Musterhausen', 'Entwurf'])
         self.assertEqual(line.full_text(), 'Urlaub · OR(Musterstadt; Musterhausen) · NOT(Entwurf)')
         plain = self.window.search_bar.sentence
@@ -65,7 +65,7 @@ class SearchFieldTests(unittest.TestCase):
         self.type("Urlaub 2024")
         QTest.qWait(320)
         line = self.window.search_bar.interpretation
-        # Teil R7: das Datum ist ein Wort der Zeile; Klick zeigt die Erklärung, der Rest nennt den Filter.
+        # The date is a word of the line; a click shows the explanation, the rest names the filter.
         date = line.link('date:0')
         self.assertIsNotNone(date)
         self.assertIn("2024 → date filter", date.toolTip())
@@ -135,8 +135,8 @@ class SearchFieldTests(unittest.TestCase):
         self.assertFalse(self.transport.requests)
 
     def test_help_insert_counts_as_placeholder(self):
-        """Auftrag 44 Runde 2 (4): „Begriff“ aus der Suchhilfe ist ein eingefügter Platzhalter wie beim
-        Kontextmenü; ``operatoren_hilfe`` meldet die Bereiche mit ``platzhalter``."""
+        """“term” from the search help is an inserted placeholder as from the context menu; ``operatoren_hilfe``
+        reports the ranges with ``platzhalter``."""
         from document_search.testlauf import validate_plan
         from document_search.testlauf_44_o2 import action
 
@@ -220,7 +220,7 @@ class SearchFieldTests(unittest.TestCase):
         values = self.run_line_step(aktion='operatoren_formel', suchtext='Strom (Rechnung OR Angebot) -Entwurf 2024',
                                     formel='Strom · OR(Rechnung; Angebot) · NOT(Entwurf) · 2024',
                                     woerter=['Strom', 'Rechnung', 'Angebot', 'Entwurf', '2024'])
-        # Auftrag 44 Nacharbeit (6): Funktionsname als ``function``, „(“ als eigenes Stück.
+        # Function name as ``function``, “(” as a piece of its own.
         self.assertEqual(values['sichtbar'][:4], ['Strom', '·', 'OR', '('])
         nested = self.run_line_step(aktion='operatoren_formel', suchtext='ODER(Rechnung Strom; NICHT(Entwurf))',
                                     formel='OR(AND(Rechnung; Strom); NOT(Entwurf))')
@@ -303,8 +303,7 @@ class SearchFieldTests(unittest.TestCase):
         self.assertTrue(self.window.search_button.isEnabled())
 
     def test_certain_syntax_errors_block_and_name_the_cause(self):
-        # Auftrag 44 Nacharbeit (3): beim Tippen keine Meldung; das Abschicken sucht nicht und nennt den
-        # Grund rot in „Gesucht wird“.
+        # No message while typing; submitting does not search and gives the reason in red in “Searching for”.
         for text in ("Urlaub)", '""', "Urlaub AND", "NICHT(Entwurf; Kopie)"):
             with self.subTest(text=text):
                 self.window.search_input.setText(text)
@@ -327,7 +326,7 @@ class SearchFieldTests(unittest.TestCase):
                 from document_search.testlauf_44_o2 import show_text
                 show_text(self.window, text)
                 self.assertTrue(self.window.search_button.isEnabled())
-                # Auftrag 44 Nacharbeit (4): grün hinter der Formel statt eigener Zeile.
+                # Green behind the formula instead of a line of its own.
                 self.assertFalse(self.window.slow_query_notice.isVisible())
                 items = self.window.search_bar.word_line.visible_items()
                 self.assertEqual(items[-1], {'text': message, 'kind': 'notice'})
@@ -356,8 +355,8 @@ class SearchFieldTests(unittest.TestCase):
         self.assertFalse(self.transport.requests)
 
     def test_inserted_pattern_undoes_in_one_step(self):
-        """Runde S-c3 (2): Einfügen aus der Hilfe wie Tippen; Strg+Z nimmt es in einem Schritt zurück,
-        Strg+Y wiederholt es, getippter Text davor bleibt."""
+        """Inserting from the help works like typing; Ctrl+Z takes it back in one step, Ctrl+Y repeats it, text typed
+        before stays."""
         field = self.window.search_input
         field.clear()
         field.setFocus()
@@ -373,7 +372,7 @@ class SearchFieldTests(unittest.TestCase):
         self.assertEqual(field.text(), "Urlaub Rechnung OR Begriff")
         field.clear()
         QTest.keyClicks(field, "Urlaub Entwurf")
-        # Auftrag 44 Nacharbeit (5): Beschriftung ohne „(NOT)“, Funktionsform.
+        # Label without “(NOT)”, function form.
         {a.text(): a for a in field.operator_actions()}[SearchBarTexts.tr("Exclude")].trigger()
         self.assertEqual(field.text(), "Urlaub NOT(Entwurf)")
         QTest.keyClick(field, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
@@ -384,7 +383,7 @@ class SearchFieldTests(unittest.TestCase):
         field.setText("Urlaub Entwurf")
         field.setSelection(7, 7)
         actions = {a.text(): a for a in field.operator_actions()}
-        # Auftrag 44 Nacharbeit (5): Beschriftungen ohne „(NOT)“/„(OR)“, Funktionsform, Platzhalter „Begriff“.
+        # Labels without “(NOT)”/“(OR)”, function form, placeholder “term”.
         actions[SearchBarTexts.tr("Exclude")].trigger()
         self.assertEqual(field.text(), "Urlaub NOT(Entwurf)")
         field.setCursorPosition(2)
@@ -411,7 +410,7 @@ class SearchFieldTests(unittest.TestCase):
         self.assertEqual(self.window.prepared_query().mode, "content")
 
     def test_one_notice_at_a_time_with_fixed_priority(self):
-        # Auftrag 44 Nacharbeit (3): Syntaxfehler stehen nach dem Abschicken in „Gesucht wird“, nie hier.
+        # After submitting, syntax errors appear in “Searching for”, never here.
         self.window.search_input.setText("(?rlaub 2024))")
         self.assertFalse(self.window.slow_query_notice.isVisible())
         self.window.search_input.setText("?rlaub 2024")

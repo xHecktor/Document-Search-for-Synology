@@ -1,8 +1,8 @@
-"""Baukasten, Auftrag 44 Nacharbeit nach der Sichtprüfung (Entwurf 0500d).
+"""Kit: SearchField and WordLine for functions in the search text.
 
-SearchField: schwebendes Kästchen am Cursor (Hinweis und Liste der Funktionsnamen) ohne Layoutänderung,
-Markierungsart ``function``. WordLine: ``kind='function'``, Meldungen ``notice``/``error`` in der Zeile,
-gekürzter Umfang mit sichtbarem „…“.
+SearchField: floating box at the cursor (hint and list of function names) without a layout change, kind of mark
+``function``. WordLine: ``kind='function'``, messages ``notice``/``error`` in the line, elided scope with a visible
+“…”.
 """
 import unittest
 
@@ -26,7 +26,7 @@ def settle():
 
 
 class Window:
-    """Fenster mit Suchfeld und einer Zeile darunter, damit Überdecken und Layout messbar sind."""
+    """Window with a search field and a line below it, so that covering and layout can be measured."""
 
     def __init__(self, test, text=''):
         self.root = QWidget()
@@ -82,7 +82,7 @@ class FunctionHighlightTests(unittest.TestCase):
         expected = QFontMetricsF(bold, field).horizontalAdvance('ODER') + \
             QFontMetricsF(field.font(), field).horizontalAdvance('(')
         self.assertAlmostEqual(field.text_x(5) - field.text_x(0), expected, delta=1.0)
-        # Ob fett breiter ist, hängt von der Schrift ab (Windows-CI 10.12.: Segoe UI gleich breit, 41 px).
+        # Whether bold is wider depends on the font (Windows CI: Segoe UI equally wide, 41 px).
         if QFontMetricsF(bold, field).horizontalAdvance('ODER') > QFontMetricsF(field.font(), field).horizontalAdvance('ODER') + 0.5:
             self.assertGreater(field.text_x(5) - field.text_x(0), plain_after)
         field.setCursorPosition(10)
@@ -319,7 +319,7 @@ class PopupTests(unittest.TestCase):
         self.assertTrue(field.popup_state()['sichtbar'])
 
     def test_hint_text_follows_field_theme_not_window(self):
-        """Galerie auf Windows (10.12.): dunkler Teilbaum in hellem Fenster, Text war unsichtbar."""
+        """Gallery on Windows: dark subtree in a light window, the text was invisible."""
         root = QWidget()
         layout = QVBoxLayout(root)
         panel = QWidget()
@@ -344,7 +344,7 @@ class PopupTests(unittest.TestCase):
         kit.set_theme(panel, None)
 
     def test_popup_follows_when_an_ancestor_moves(self):
-        """Galerie auf Windows (10.12.): nach dem Maximieren blieb das Kästchen stehen."""
+        """Gallery on Windows: after maximizing, the box stayed where it was."""
         root = QWidget()
         root.resize(600, 400)
         panel = QWidget(root)
@@ -559,7 +559,7 @@ class ScopeEllipsisTests(unittest.TestCase):
 
 
 class Round3Tests(unittest.TestCase):
-    """Runde 3: Bausteine, die PR #279 gemeldet hat."""
+    """Components reported missing in #279."""
 
     def line(self, width=300):
         root = QWidget()

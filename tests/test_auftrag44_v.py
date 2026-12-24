@@ -1,4 +1,4 @@
-"""Auftrag 44, Nacharbeit nach der Sichtprüfung, Teil App (Zweig V)."""
+"""Search field, function names, result count and the terms window in the app."""
 
 import os
 
@@ -32,7 +32,7 @@ class CompletionRuleTests(unittest.TestCase):
         self.assertEqual(self.names('O'), ('ODER',))
         self.assertEqual(self.names('Strom N'), ('NICHT',))
         self.assertEqual(self.names('U'), ('UND',))
-        # Runde 2 (3): ein vollständiger Name bekommt keine Liste.
+        # A complete name gets no list.
         for text in ('ODER', 'Strom UND', 'NICHT'):
             with self.subTest(text=text):
                 self.assertEqual(self.names(text), ())
@@ -40,7 +40,7 @@ class CompletionRuleTests(unittest.TestCase):
         self.assertEqual(self.names('NIC'), ('NICHT',))
 
     def test_cursor_behind_the_text_is_clamped(self):
-        # Runde 2 (2): Cursor aus einem neueren, längeren Stand als der Text (0480/2).
+        # Cursor from a newer, longer state than the text (test plan 0480, step 2).
         text = 'qy zor reifn rechung '
         self.assertEqual(completion_at(text, len(text) + 1, parse_expression(text).tokens)[0], ())
         for text in ('o', 'Od', 'oder', 'Strom n', '"O', '"Strom O', 'X', 'ODER(', 'Strom ', 'A1O'):
@@ -111,8 +111,8 @@ class SearchBarPopupTests(unittest.TestCase):
         self.assertFalse(self.transport.requests)
 
     def test_older_signal_text_after_a_replaced_word_does_not_crash(self):
-        """Runde 2 (2, 0480/2): Leertaste nach „rechung“; ein früher verbundener Empfänger ersetzt das Wort,
-        dann kommt der ältere Text aus ``textEdited`` mit dem Cursor des neuen, längeren Texts."""
+        """Test plan 0480, step 2: space after “rechung”; a receiver connected earlier replaces the word, then the
+        older text from ``textEdited`` arrives with the cursor of the new, longer text."""
         field = self.focus()
         bar = self.window.search_bar
         field.setText('qy zor reifn Rechnung ')
@@ -133,7 +133,7 @@ class SearchBarPopupTests(unittest.TestCase):
         self.app.processEvents()
         self.assertEqual(field.popup_state()['liste'], [])
         QTest.keyClick(field, Qt.Key.Key_Return)
-        # Enter schickt ab (hier mit der Meldung zum fehlenden Suchbegriff), statt einen Namen einzusetzen.
+        # Enter submits (here with the message about the missing search term) instead of inserting a name.
         self.wait(lambda: self.window.search_bar.shown_errors(), timeout=10)
         self.assertEqual(field.text(), 'Strom UND')
 
@@ -161,7 +161,7 @@ class SearchBarPopupTests(unittest.TestCase):
 
 
 class SubmitErrorTests(unittest.TestCase):
-    """Nacharbeit 3, 4 und 6: Fehler erst beim Abschicken, „Klammer ergänzt“, Funktionsnamen."""
+    """Errors only on submit, “Closing parenthesis added”, function names."""
 
     @classmethod
     def setUpClass(cls):
@@ -230,7 +230,7 @@ class SubmitErrorTests(unittest.TestCase):
 
 
 class PlaceholderTests(unittest.TestCase):
-    """Nacharbeit 5: Kontextmenü fügt Funktionen ein; „Begriff“ ist eingefügter Platzhalter."""
+    """The context menu inserts functions; “term” is an inserted placeholder."""
 
     @classmethod
     def setUpClass(cls):
@@ -318,7 +318,7 @@ class PlaceholderTests(unittest.TestCase):
 
 
 class ScopeTests(unittest.TestCase):
-    """Nacharbeit 8: Umfang sichtbar nur bei Abweichung, voller Umfang immer im Tooltip."""
+    """The scope is visible only when it differs from the default; the full scope is always in the tooltip."""
 
     @classmethod
     def setUpClass(cls):
@@ -329,7 +329,7 @@ class ScopeTests(unittest.TestCase):
     wait = ui_tests.UiTests.wait
 
     def tooltip(self):
-        """Text, den das Tooltip-Ereignis über „Gesucht wird:“ anzeigt."""
+        """Text that the tooltip event over “Searching for:” shows."""
         from PySide6.QtCore import QEvent, QPoint
         from PySide6.QtGui import QHelpEvent
         from PySide6.QtWidgets import QToolTip
@@ -362,7 +362,7 @@ class ScopeTests(unittest.TestCase):
 
 
 class SpellingScopeTests(unittest.TestCase):
-    """Runde 2 (5): Schreibweisen nur im Tooltip; in der Zeile nur „ohne Schreibweisen“ bei Abweichung."""
+    """Spellings only in the tooltip; the line shows only “without spellings” when that differs from the default."""
 
     @classmethod
     def setUpClass(cls):
@@ -375,7 +375,7 @@ class SpellingScopeTests(unittest.TestCase):
     def show(self, mode, exact_terms=()):
         from dataclasses import replace
         bar = self.window.search_bar
-        # „Wie getippt“ zitiert das Wort in der Anfrage; zitierte Wörter bekommen keine Schreibweisen.
+        # “As typed” quotes the word in the request; quoted words get no spellings.
         bar.spellings_note = lambda text, mode, exact_terms=(): '' if '"' in text else 'Schreibweisen in the filename'
         self.window.mode.setCurrentIndex(self.window.mode.findData(mode))
         self.window.search_input.setText('Strom')
@@ -401,7 +401,7 @@ class SpellingScopeTests(unittest.TestCase):
 
 
 class FooterTests(unittest.TestCase):
-    """Runde 2 (1): „Details“ direkt links der Ladeknöpfe; nichts hält Platz, wenn es verborgen ist."""
+    """“Details” directly to the left of the load buttons; nothing holds space while it is hidden."""
 
     @classmethod
     def setUpClass(cls):
@@ -451,7 +451,7 @@ class FooterTests(unittest.TestCase):
                                      window.next_button.mapTo(window, QPoint()).x())
                 if text:
                     self.assertLess(window.load_state.mapTo(window, QPoint()).x(), places[name])
-        # „Details“ rückt nur mit den Ladeknöpfen, nicht mit Zustandstext oder Ladebalken.
+        # “Details” moves only with the load buttons, not with the state text or the loading bar.
         self.assertEqual(places['laden'], places['fertig'])
         self.assertEqual(len({places["angehalten"], places["schritt"], places["unvollstaendig"]}), 1, places)
         self.assertLess(places['angehalten'], places['fertig'])
@@ -459,7 +459,7 @@ class FooterTests(unittest.TestCase):
                  window.more_button]
         xs = [widget.mapTo(window, QPoint()).x() for widget in order]
         self.assertEqual(xs, sorted(xs))
-        # Verborgen hält nichts Platz: ohne Zustandstext reicht die Zählung bis an „Details“.
+        # Hidden parts hold no space: without a state text the count reaches up to “Details”.
         self.present('', False, False)
         summary = window.result_status.summary_slot
         self.assertEqual(summary.mapTo(window, QPoint(summary.width(), 0)).x() + tokens.SPACE_S,
@@ -467,7 +467,7 @@ class FooterTests(unittest.TestCase):
 
 
 class TermsWindowTests(unittest.TestCase):
-    """Nacharbeit 7: Rangfolge, gebündelter Filter, Index ohne lange C-Aufrufe, Knopf „„Wort“ zurücksetzen“."""
+    """Ranking, bundled filter, index without long C calls, button “Reset “word””."""
 
     @classmethod
     def setUpClass(cls):
@@ -538,7 +538,7 @@ class TermsWindowTests(unittest.TestCase):
         terms_dialog._LANGUAGE_LABELS.clear()
 
     def test_rows_shown_in_batches(self):
-        """Runde 2 (6): die Liste legt nach dem Filtern nur ``ROW_BATCH`` Zeilen aus; weitere beim Blättern."""
+        """After filtering the list lays out only ``ROW_BATCH`` rows; more follow while scrolling."""
         import tempfile
         from document_search.ui.terms_dialog import ROW_BATCH
 
@@ -558,7 +558,7 @@ class TermsWindowTests(unittest.TestCase):
             self.assertEqual(dialog.list.currentIndex().data(Qt.ItemDataRole.UserRole), last)
 
     def test_narrowing_finds_the_same_rows_as_a_fresh_filter(self):
-        """Runde 2 (6): wird der Suchtext länger, sucht der Filter in den vorigen Treffern; gleiches Ergebnis."""
+        """When the search text gets longer, the filter searches the previous results; same outcome."""
         import random
         import tempfile
         from document_search.ui.terms_dialog import DictionaryModel
@@ -581,7 +581,7 @@ class TermsWindowTests(unittest.TestCase):
             self.assertEqual(dialog.model.rows, (words[0],))
 
     def test_index_search_text_read_once(self):
-        """Runde 2 (6): Wort und Begriffe aus dem SQLite-Verzeichnis einmal lesen, gefiltert wird im Speicher."""
+        """Read word and terms from the SQLite directory once; filtering happens in memory."""
         import json
         import sqlite3
         import tempfile
@@ -613,12 +613,12 @@ class TermsWindowTests(unittest.TestCase):
 
     @staticmethod
     def thesaurus(words):
-        """Englischer LibreOffice-Thesaurus, nur Kopfwörter."""
+        """English LibreOffice thesaurus, head words only."""
         from types import SimpleNamespace
         return SimpleNamespace(language='en-US', entries=(None, words), contains=lambda word: False)
 
     def sqlite_dictionary(self, folder):
-        """Runde 3: OpenThesaurus als SQLite-Verzeichnis (wie beim Anwender) und fremde Wörter eines Thesaurus."""
+        """OpenThesaurus as an SQLite directory (as on the user's computer) and foreign words of a thesaurus."""
         from pathlib import Path
         from document_search.search.related_terms import Thesaurus
         from document_search.search.vocabulary_index import OpenThesaurusWords, write_index
@@ -638,14 +638,14 @@ class TermsWindowTests(unittest.TestCase):
         dictionary = Dictionary(Path(folder) / 'dict.txt')
         dictionary.lookup = OpenThesaurusWords(target)
         dictionary.disabled_thesauri = ()
-        # Einzelne Buchstaben wie in den LibreOffice-Thesauri: die erste Zeile nach „B“ ist „b“, nach „Ba“ fehlt sie.
+        # Single letters as in the LibreOffice thesauri: the first row after “B” is “b”; after “Ba” it is missing.
         dictionary.mythes = [self.thesaurus(('b', 'r', 'd', 'd and c', 'd flat'))]
         return dictionary
 
     def test_typing_while_foreign_words_arrive_keeps_the_filter(self):
-        """Runde 3 (1), 0610/6: kommen fremde Wörter (eigener Hintergrundauftrag) während des Tippens dazu,
-        leerte ``refresh`` den Suchtext; danach stand nur „d“ im Feld. Erst „Rechnung“, dann in einem neuen
-        Fenster „Bad“, Taste für Taste."""
+        """Test plan 0610, step 6: when foreign words (a background job of their own) arrived while typing,
+        ``refresh`` cleared the search text; then only “d” was left in the field. First “Rechnung”, then “Bad” in a
+        new window, key by key."""
         from document_search.search.related_terms import TermsStore
         from document_search.ui.terms_dialog import TermsDialog
         from tests.vocabulary_fixture import VocabularyDirectory
@@ -664,7 +664,7 @@ class TermsWindowTests(unittest.TestCase):
                 for count, char in enumerate(word, 1):
                     QTest.keyClicks(dialog.search, char)
                     if count == 2:
-                        # Die fremden Wörter kommen an, bevor der gebündelte Filter läuft.
+                        # The foreign words arrive before the bundled filter runs.
                         dictionary.mythes = [self.thesaurus(('b', 'r', 'd', 'd and c', 'd flat', 'd major'))]
                         dialog.refresh()
                     dialog.filter_timer.timeout.emit()
@@ -677,9 +677,9 @@ class TermsWindowTests(unittest.TestCase):
                 dialog.close()
 
     def test_move_works_while_the_index_is_rebuilt(self):
-        """Runde 3 (2), 0610/3: ``show_word`` während eines Neuaufbaus im Hintergrund ließ das Wort angefordert;
-        Verschieben zeichnete das Wort danach nicht neu (vorher wie nachher). Neuaufbau nimmt die Suchtexte des
-        vorigen Aufbaus, statt das Verzeichnis erneut zu lesen."""
+        """Test plan 0610, step 3: ``show_word`` during a rebuild in the background left the word requested; moving a
+        term then did not redraw the word (same before and after). The rebuild takes the search texts of the
+        previous build instead of reading the directory again."""
         from pathlib import Path
         from unittest import mock
         from document_search.search.related_terms import TermsStore
@@ -702,14 +702,14 @@ class TermsWindowTests(unittest.TestCase):
             dictionary = self.sqlite_dictionary(folder)
             dictionary.background = True
             dialog = TermsDialog(TermsStore(Path(folder) / 'terms.json'), dictionary)
-            dictionary.background = False  # Wortdaten ohne Vorbereitung; das Fenster baut weiter im Hintergrund
+            dictionary.background = False  # word data without preparation; the window still builds in the background
             self.addCleanup(dialog.close)
             dialog.show()
             QTest.qWait(50)
             run_jobs()
             run_jobs()
             self.assertIn('spülmaschine', dialog.model.rows)
-            # Fremde Wörter ändern sich: Neuaufbau läuft (Auftrag bleibt offen), dann „Spülmaschine“ zeigen.
+            # Foreign words change: the rebuild runs (its job stays open), then show “Spülmaschine”.
             dictionary.mythes = [self.thesaurus(('b', 'r', 'd', 'd major'))]
             dialog.refresh()
             run_jobs({'dictionary_foreign_words'})
@@ -729,7 +729,7 @@ class TermsWindowTests(unittest.TestCase):
 
 
 class TestlaufActionTests(unittest.TestCase):
-    """Nacharbeit 9: Testlauf-Aktionen über Tasten, Messwerte aus dem Widget-Baum."""
+    """Test run actions through keys, measured values from the widget tree."""
 
     @classmethod
     def setUpClass(cls):
@@ -870,7 +870,7 @@ class TestlaufActionTests(unittest.TestCase):
             self.run_step(aktion='operatoren_umfang', suchtext='Strom', sichtbar=True)
 
     def test_scope_step_spellings_only_in_tooltip(self):
-        """Runde 2 (5): Schreibweisen eingeschaltet → „nur in the filename“ zeigt nur das, Schreibweisen im Tooltip."""
+        """Spellings switched on: “only in the filename” shows just that, spellings are in the tooltip."""
         bar = self.window.search_bar
         bar.spellings_note = lambda text, mode, exact_terms=(): '' if '"' in text else 'Schreibweisen in the filename'
         self.addCleanup(vars(bar).pop, 'spellings_note', None)
@@ -881,7 +881,7 @@ class TestlaufActionTests(unittest.TestCase):
 
 
 class TermsFilterStepTests(unittest.TestCase):
-    """Nacharbeit 9: ``begriffe_filter`` öffnet das Fenster, tippt und misst Rang, Zeit je Taste und Hänger."""
+    """``begriffe_filter`` opens the window, types and measures rank, time per key and stalls."""
 
     def test_rank_times_and_stall(self):
         import tempfile
@@ -911,14 +911,14 @@ class TermsFilterStepTests(unittest.TestCase):
         self.assertEqual(len(values['filter_ms']), 4)
         self.assertGreater(values['woerter'], 2000)
         self.assertGreater(values['haenger_oeffnen_ms'], 0)
-        # Runde 3 (3): Laden des Wortes rechts nach der Tipp-Pause, getrennt gemessen.
+        # Loading the word on the right after the typing pause is measured separately.
         self.assertEqual((values['feld'], values['gewaehlt']), ('test', 'test'))
         self.assertGreater(values['auswahl_ms'], 0)
         self.assertIsInstance(values['speicherbereinigung_ms'], list)
 
 
 class TypedFilterTests(unittest.TestCase):
-    """Runde 3 (3): der Filterlauf beim Tippen lädt das Wort rechts nicht; das geschieht nach der Pause."""
+    """The filter run while typing does not load the word on the right; that happens after the pause."""
 
     @classmethod
     def setUpClass(cls):
@@ -947,7 +947,7 @@ class TypedFilterTests(unittest.TestCase):
                 select.assert_called_once_with('rechnung')
             self.assertEqual(dialog.current_word, 'rechnung')
             self.assertEqual(len(dialog.select_times), 1)
-            # Weitertippen hält das Laden an; Filterwechsel (Reiter) lädt sofort wie bisher.
+            # Typing on holds the loading back; changing the filter (tab) loads at once as before.
             dialog.search.setText('rechnun')
             self.assertFalse(dialog.select_timer.isActive())
             dialog.search.setText('bad')

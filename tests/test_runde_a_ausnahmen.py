@@ -1,4 +1,4 @@
-"""Runde A, Punkt 4: zwei App-Ausnahmen aus dem Gesamttestlauf 06.12. (0440 Schritte 32 und 61)."""
+"""Two exceptions of the app found by test plan 0440 (steps 32 and 61)."""
 import unittest
 from collections import Counter
 from unittest.mock import Mock, patch
@@ -7,8 +7,8 @@ from tests.test_nachtrag_42_r import window_runner
 
 
 class StorageRefreshStandInTests(unittest.TestCase):
-    """``AttributeError`` in ``storage_refresh.py:refresh:23`` (``tippliste_korrektur``): der Platzhalter
-    ``EmptySearch`` hatte kein ``resolver``; ``StorageRefresh`` fragt ihn unter Windows alle 2 s ab."""
+    """``AttributeError`` in ``storage_refresh.py:refresh:23`` (``tippliste_korrektur``): the placeholder
+    ``EmptySearch`` had no ``resolver``; on Windows ``StorageRefresh`` asks for it every 2 s."""
 
     def run_step(self, step):
         from document_search import diagnostics, testlauf_runde_0460g
@@ -31,7 +31,7 @@ class StorageRefreshStandInTests(unittest.TestCase):
         def stage_and_refresh(runtime, service):
             original(runtime, service)
             staged.append(service)
-            runner.window.storage_refresh.refresh()  # wie der Windows-Takt während des Schritts
+            runner.window.storage_refresh.refresh()  # like the Windows timer during the step
 
         with patch.object(testlauf_runde_0460g, '_stage_search', stage_and_refresh):
             step(runner)
@@ -50,8 +50,8 @@ class StorageRefreshStandInTests(unittest.TestCase):
 
 
 class PdfAuditPrebuildTests(unittest.TestCase):
-    """``TypeError`` in ``tools.py:prepare_pdf_audit:82`` (``konto_hinzufuegen``): ``Mock(wraps=store)``
-    lieferte für ``settings_store.path`` einen Mock; der Vorbau 11 s nach dem ersten Bild rechnete damit."""
+    """``TypeError`` in ``tools.py:prepare_pdf_audit:82`` (``konto_hinzufuegen``): ``Mock(wraps=store)`` returned a
+    mock for ``settings_store.path``; the preparation 11 s after the first frame computed with it."""
 
     def test_prebuild_while_the_account_step_holds_the_store(self):
         from document_search.testlauf_0441 import UnsavedStore
@@ -62,7 +62,7 @@ class PdfAuditPrebuildTests(unittest.TestCase):
         store = runtime.settings_store
         self.addCleanup(setattr, runtime, 'settings_store', store)
         runtime.settings_store = Mock(wraps=store)
-        with self.assertRaises(TypeError):  # Befund nachgestellt
+        with self.assertRaises(TypeError):  # failure reproduced
             window.prepare_pdf_audit(layout_settings=window.layout_settings)
         runtime.settings_store = UnsavedStore(store)
         dialog = window.prepare_pdf_audit(layout_settings=window.layout_settings)

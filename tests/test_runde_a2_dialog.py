@@ -1,4 +1,4 @@
-"""Signalverbindungen in einem Python-Dialog unter der Testlauf-Anwendung."""
+"""Signal connections in a Python dialog under the test run application."""
 import os
 from pathlib import Path
 import subprocess

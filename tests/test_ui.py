@@ -101,9 +101,9 @@ class UiTests(unittest.TestCase):
         self.window.set_connection_status('connected')
         # Other UI contracts isolate the optional background suggestion probe.
         self.window.search_flow_part.maybe_probe_related=lambda:None
-        # Abnahme S-d: die Variantensuche (Schreibweisen im Dateinamen) ist eine eigene Anfrage nach der
-        # ersten Seite; Tests mit fester Folge von Antworten schließen sie aus (eigene Tests in
-        # test_schreibweisen_sd; dessen Schritte schalten sie über spelling_session wieder ein).
+        # The search for variants (spellings in filenames) is a request of its own after the first page; tests with a
+        # fixed sequence of responses exclude it (own tests in test_schreibweisen_sd; its steps switch it on again
+        # through spelling_session).
         self.window.search_flow_part.related.name_spellings_enabled=False
 
     def wait(self, predicate, timeout=COMPLETION_TIMEOUT, *, state=None):
@@ -189,7 +189,7 @@ class UiTests(unittest.TestCase):
             [json.loads(r["size"]) for r in self.transport.requests], [2, 100]
         )
         self.assertEqual(self.window.end_state, "observed")
-        # Abnahme L, Punkt 4: kein Laden beim Scrollen.
+        # No loading while scrolling.
         self.window.table.verticalScrollBar().setValue(self.window.table.verticalScrollBar().maximum())
         self.app.processEvents()
         self.assertEqual(len(self.transport.requests), 2)
@@ -222,7 +222,7 @@ class UiTests(unittest.TestCase):
         self.assertEqual(self.window.progress.value(), total)
 
     def test_load_step_caps_last_batch_and_stops_requests(self):
-        # Abnahme L, Punkt 1 und 2: die letzte Seite erreicht den Ladeschritt genau, dann hält die App an.
+        # The last page reaches the load step exactly, then the app stops.
         from dataclasses import replace
 
         self.window.config = replace(self.config, load_step=100)
@@ -248,7 +248,7 @@ class UiTests(unittest.TestCase):
         self.transport.responses = [page([hit()], 2), page([hit("Zwei.pdf")], 2)]
         self.assertTrue(self.window.more_button.isHidden())
         self.assertFalse(self.window.more_button.isEnabled())
-        self.assertFalse(self.window.more_button.sizePolicy().retainSizeWhenHidden())  # Runde N2
+        self.assertFalse(self.window.more_button.sizePolicy().retainSizeWhenHidden())
         self.search()
         self.assertEqual(self.window.model.rowCount(), 1)
         self.assertTrue(self.window.more_button.isVisible())
@@ -259,9 +259,9 @@ class UiTests(unittest.TestCase):
         self.wait(lambda: not self.window.jobs and not self.window.prefetch_pending)
         self.assertEqual(self.window.model.rowCount(), 2)
         self.assertEqual(json.loads(self.transport.requests[1]["from"]), 1)
-        # „Alle laden“ bis zum Ende: danach kein Knopf mehr und kein reservierter Platz (Runde N2).
+        # “Load all” to the end: afterwards no button any more and no reserved space.
         self.assertTrue(self.window.more_button.isHidden())
-        self.assertFalse(self.window.more_button.sizePolicy().retainSizeWhenHidden())  # Runde N2
+        self.assertFalse(self.window.more_button.sizePolicy().retainSizeWhenHidden())
 
     def test_background_failure_keeps_cached_rows_and_resume_uses_same_offset(self):
         self.transport.responses = [
@@ -339,7 +339,7 @@ class UiTests(unittest.TestCase):
     def test_initial_failed_page_can_be_resumed_and_raw_total_is_provisional(self):
         from unittest.mock import patch
 
-        # Teil N4: vier Antworten 1600 (Versuch und drei Wiederholungen), ohne Wartezeit im Test.
+        # Four responses 1600 (attempt and three retries), without waiting time in the test.
         self.transport.responses = [{"success": False, "error": {"code": 1600}}] * 4
         with patch('document_search.search.service.RETRY_1600_SECONDS', (0, 0, 0)):
             self.search()
@@ -1049,9 +1049,8 @@ class UiTests(unittest.TestCase):
         self.assertIs(self.app.focusWidget(), focus)
 
     def test_expansion_variants_do_not_start_additional_searches(self):
-        # Teil M2/N2: ähnliche Begriffe stehen im Menü des Wortes und werden nur
-        # angehakt als ODER in derselben Suche gesucht; keine Zusatzsuche je
-        # Variante, und die Suche wird fertig (vorher blieb sie „läuft“).
+        # Similar terms are in the menu of the word and are searched only when ticked, as OR in the same search; no
+        # additional search per variant, and the search finishes (before, it stayed “running”).
         original = hit("Original.pdf", "/home/Drive/Original.pdf")
         expanded = hit("Nachweis.pdf", "/home/Drive/Nachweis.pdf")
         self.transport.responses = [page([original]), page([original, expanded])]

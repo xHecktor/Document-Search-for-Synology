@@ -1,4 +1,4 @@
-"""O1 examples from Entwurf 0500d and the production parser routes."""
+"""Examples of the function syntax and the production parser routes."""
 
 from datetime import datetime
 import unittest
@@ -85,10 +85,10 @@ class OperatorTests(unittest.TestCase):
     def test_design_examples_with_a_space_before_the_bracket(self):
         runner = SimpleNamespace(extra={})
         for text, name, example in (
-            ('Strom ODER (Rechnung; Abrechnung)', 'ODER', 'ODER(…; …)'),  # Bild 1
-            ('ODER („Vertrag Miete“; Kündigung)', 'ODER', 'ODER(…; …)'),  # Bild 3
-            ('NICHT (Entwurf ; Kopie)', 'NICHT', 'NICHT(…)'),  # Bild 7
-            ('Urlaub ODER (Beispielland; Musterland) NICHT (Camping)', 'ODER', 'ODER(…; …)'),  # Bild 13
+            ('Strom ODER (Rechnung; Abrechnung)', 'ODER', 'ODER(…; …)'),
+            ('ODER („Vertrag Miete“; Kündigung)', 'ODER', 'ODER(…; …)'),
+            ('NICHT (Entwurf ; Kopie)', 'NICHT', 'NICHT(…)'),
+            ('Urlaub ODER (Beispielland; Musterland) NICHT (Camping)', 'ODER', 'ODER(…; …)'),
             ('UND (Rechnung; Abrechnung)', 'UND', 'UND(…; …)'),
             ('ODER(a; OR (b; c))', 'OR', 'ODER(…; …)'),
         ):
@@ -179,7 +179,7 @@ class OperatorTests(unittest.TestCase):
         self.assertEqual(positive_terms(text), ['zwirbelquast', 'grünzwirbel'])
         self.assertEqual(spelling_words(text), [])
         self.assertEqual(content_words(text), [])
-        # Auftrag 44 O3 (1): ähnliche Begriffe gibt es seither auch für Wörter in Funktionen.
+        # Similar terms are also available for words inside functions.
         self.assertEqual(expansion_words(NasQuery(text=text)), ('zwirbelquast', 'grünzwirbel'))
 
     def test_live_step_compares_two_native_counts(self):

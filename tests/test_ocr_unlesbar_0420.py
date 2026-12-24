@@ -439,7 +439,7 @@ class ReadabilityTests(TestCase):
             self.assertEqual(result.overlay_pages, (1,))
 
     def test_unreadable_pages_use_tesseract_when_paddle_is_chosen(self):
-        """Windows-Prüfung 0.42.0: „Automatisch“ wählte PaddleOCR, unlesbare Seiten wurden übersprungen."""
+        """Windows check of 0.42.0: “Automatic” chose PaddleOCR, unreadable pages were skipped."""
         config = replace(Config(), ocr_engine='tesseract', ocr_languages='eng', ocr_pdfa=False,
                          ocr_rotate_pages=False, ocr_deskew=False)
         tools = probe(config, Event())
@@ -455,7 +455,7 @@ class ReadabilityTests(TestCase):
         self.assertFalse(result.skipped_unreadable)
 
     def test_rebuilt_pages_use_the_chosen_engine(self):
-        """Entscheidung 24.11.2026: Neu aufgebaute Seiten erkennt die gewählte Engine, nicht fest Tesseract."""
+        """Rebuilt pages are recognized by the selected engine, not always by Tesseract."""
         config = replace(Config(), ocr_engine='tesseract', ocr_languages='eng', ocr_pdfa=False,
                          ocr_rotate_pages=False, ocr_deskew=False)
         tools = probe(config, Event())
@@ -529,8 +529,8 @@ class ReadabilityTests(TestCase):
                         before = (x, y, width, height) if angle else (x - 20, y - 24, width, height)
                         after = next(word.rect for word in positioned_words(recognized, index)[0] if word.text == 'SYNTHETIC')
                         match = matches[index]
-                        # Lage auf 10 pt genau; Wortbreite und -höhe hängen von der
-                        # Tesseract-Version ab (5.3.4: 121 statt 135 pt), daher 20 pt.
+                        # Position exact to 10 pt; width and height of words depend on the Tesseract version (5.3.4: 121
+                        # instead of 135 pt), hence 20 pt.
                         for expected, actual, delta in zip(before, after, (10, 10, 20, 20)):
                             self.assertAlmostEqual(expected, actual, delta=delta)
                         for expected, actual, delta in zip(before, (match.x(), match.y(), match.width(), match.height()),

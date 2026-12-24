@@ -1,13 +1,12 @@
-"""Runde K: Karte unter überschriebenem ``notify`` laden, im eigenen Prozess.
+"""Load the map while ``notify`` is overridden, in a process of its own.
 
-Aufruf aus ``tests/test_karte_k.py`` mit Zeitgrenze (ein Deadlock lässt sich im selben Prozess nicht
-abbrechen). ``python -m tests.karte_k_probe <art> <qml>``; Ausgabe eine JSON-Zeile.
+Called from ``tests/test_karte_k.py`` with a time limit (a deadlock cannot be stopped inside the same process).
+``python -m tests.karte_k_probe <kind> <qml>``; prints one JSON line.
 
-Arten: ``ansicht`` (``qml_loading.load_view`` in einer ``QQuickView``), ``karte`` (``PhotoMap`` über den
-Testlauf-Schritt ``karten_start`` mit ``TestlaufApplication``), ``setsource`` (altes synchrones
-``setSource``, nur zum Nachstellen des Deadlocks), ``setsource_testlauf`` (dasselbe mit
-``TestlaufApplication``). Seit Runde A überschreibt keine Hülle mehr ``notify``: ``setsource`` und
-``setsource_testlauf`` laufen durch (Test in ``tests/test_runde_a_huelle.py``).
+Kinds: ``ansicht`` (``qml_loading.load_view`` in a ``QQuickView``), ``karte`` (``PhotoMap`` through the test run step
+``karten_start`` with ``TestlaufApplication``), ``setsource`` (the old synchronous ``setSource``, only to reproduce
+the deadlock), ``setsource_testlauf`` (the same with ``TestlaufApplication``). No wrapper overrides ``notify`` any
+more, so ``setsource`` and ``setsource_testlauf`` run through (test in ``tests/test_runde_a_huelle.py``).
 """
 import json
 import os
@@ -77,9 +76,9 @@ def run_map(app, qml):
                           hinweis=view.notice.text(),
                           fehler=[e for e in events if e['name'] == 'photo_map_error'])
             view.shutdown()
-        # Auftrag 44 S: Unter Windows stürzte der Prozess gelegentlich erst beim Abbau des Fensters ab
-        # (``tearDown``, ``delete(window)``, Rückgabe 3), nachdem das Ergebnis feststand. Geprüft wird hier
-        # das Laden der Karte, nicht der Abbau: Ergebnis ausgeben und den Prozess ohne Abbau beenden.
+        # On Windows the process sometimes crashed only while the window was torn down (``tearDown``,
+        # ``delete(window)``, exit code 3), after the result was known. This checks loading the map, not the teardown:
+        # print the result and end the process without tearing down.
         print(json.dumps(result, ensure_ascii=False, default=str), flush=True)
         sys.stderr.flush()
         import shutil

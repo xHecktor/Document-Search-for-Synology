@@ -1,4 +1,4 @@
-"""Auftrag 42, Teil S-a: Hunspell direkt (S1), Wortlisten und Aufbau (S2 bis S4), Prüfung (S5), Entfernen (S7)."""
+"""Hunspell called directly, word lists and their build, the spelling check, removal."""
 import os
 from pathlib import Path
 import re
@@ -28,7 +28,7 @@ def write_dictionary(folder, name, words, *, encoding='utf-8', affix=''):
 
 
 class HunspellCrashTests(unittest.TestCase):
-    """S1: Tests gegen Abstürze (ein Fehler in ctypes beendet das Programm)."""
+    """Tests against crashes (an error in ctypes ends the program)."""
 
     def setUp(self):
         needs_hunspell(self)
@@ -75,7 +75,7 @@ class HunspellCrashTests(unittest.TestCase):
         self.assertFalse(speller.check('a' * 80))
         self.assertIsInstance(speller.suggest('a' * 80), list)
         self.assertEqual(speller.suggest('qqqqqqqqqqqqqqqqqqqq'), [])
-        for _ in range(500):  # jede Liste wird freigegeben (kein Absturz, kein Wachstum ohne Grenze)
+        for _ in range(500):  # every list is freed (no crash, no unlimited growth)
             speller.suggest('rechung')
         self.assertIn('Rechnung', speller.suggest('Rechung'))
 
@@ -166,7 +166,7 @@ class WordlistTests(unittest.TestCase):
         self.assertTrue(target.is_file())
         engine = wordlists.engine_for(target, 'de')
         self.assertEqual([hit.term for hit in engine.lookup('rechung', 1)], ['rechnung'])
-        # Häufigkeit je Milliarde; „brehmer“ nimmt Hunspell nicht an (gefiltert), steht aber in der Liste.
+        # Frequency per billion; Hunspell does not accept “brehmer” (filtered out), but it is in the list.
         self.assertGreater(engine.count('rechnung'), engine.count('reifen'))
         self.assertEqual(engine.count('brehmer'), 0)
         self.assertTrue(engine.listed('brehmer'))
@@ -268,7 +268,7 @@ class WordlistTests(unittest.TestCase):
 
 
 class LookupGilTests(unittest.TestCase):
-    """Runde S-a1, Punkt 1: ``Engine.lookup`` hält die GIL nie lange (Hänger 235 ms beim Anwender)."""
+    """``Engine.lookup`` never holds the GIL for long (it caused a stall of 235 ms for the user)."""
 
     def test_very_long_rows_leave_the_main_thread_free(self):
         import itertools
@@ -279,7 +279,7 @@ class LookupGilTests(unittest.TestCase):
         for size in (2, 3, 4, 5):
             for tail in itertools.islice(itertools.product(letters, repeat=size), 60000):
                 terms.append('aaaaa' + ''.join(tail))
-        # Ein Schlüssel trägt jedes Wort (im alten Format eine Zeile mit über 200.000 Wörtern).
+        # One key carries every word (in the old format one row with more than 200,000 words).
         deletes = [(key, terms) for key in ('aaaaa', 'aaaa', 'aaa')]
         with VocabularyDirectory() as folder:
             target = Path(folder) / 'lang.sqlite3'
@@ -299,7 +299,7 @@ class LookupGilTests(unittest.TestCase):
             last = time.perf_counter()
             thread.start()
             while not done.is_set():
-                time.sleep(.005)  # Zeitgeber im Hauptthread alle 5 ms
+                time.sleep(.005)  # timer in the main thread every 5 ms
                 now = time.perf_counter()
                 gaps.append((now - last) * 1000 - 5)
                 last = now
@@ -315,11 +315,11 @@ class LookupGilTests(unittest.TestCase):
                                    [('rech', [*words[:3], 'rech']), ('rechu', ['brechung'])], (), {})
             hits = {hit.term: hit.distance for hit in wordlists.engine_for(target).lookup('rechung', 2)}
         self.assertEqual((hits.get('rechnung'), hits.get('brechung')), (1, 1))
-        self.assertNotIn('rechnungsbetrag', hits)  # Länge 15: außerhalb des Fehlerabstands
+        self.assertNotIn('rechnungsbetrag', hits)  # length 15: outside the error distance
 
 
 class GlyphTests(unittest.TestCase):
-    """Runde S-a1, Punkt 3: Zeichen ohne Glyphe in Segoe UI kosten unter Windows je rund 400 ms."""
+    """Characters without a glyph in Segoe UI cost around 400 ms each on Windows."""
     FILES = ('ui/pdf_audit_exchange.py', 'ui/searches_page.py', 'ui/search_bar.py', 'ui/chip_bar.py',
              'ui/results_model.py', 'ui/main/filters.py')
 
@@ -344,7 +344,7 @@ class GlyphTests(unittest.TestCase):
 
 
 class CheckRuleTests(unittest.TestCase):
-    """S4/S5: bis zum Aufbau nur bekannt/unbekannt; Regel C; Teile nie von selbst."""
+    """Only known/unknown until the build is done; when a word is replaced automatically; compound parts never are."""
 
     def setUp(self):
         needs_hunspell(self)
@@ -371,7 +371,7 @@ class CheckRuleTests(unittest.TestCase):
         return Spelling((item,), engines, main=main)
 
     def test_until_built_hunspell_proposes_but_never_replaces(self):
-        """S-b, Punkt 5 (erweitert S4): vorläufige Vorschläge von Hunspell, nie von selbst ersetzt."""
+        """Preliminary suggestions from Hunspell, never replaced automatically."""
         from document_search.search.spelling_correction import word_check
 
         spelling = self.spelling(['Rechnung'], ready=False)
@@ -416,7 +416,7 @@ class CheckRuleTests(unittest.TestCase):
 
 
 class RemovedSearchTests(unittest.TestCase):
-    """S7: Kandidatensuche durch Ausprobieren, Frist und Teilergebnis sind weg."""
+    """Finding candidates by trial, the time limit and the partial result are gone."""
 
     def test_no_trial_search_deadline_or_partial_result_left(self):
         patterns = re.compile(r'find_suggestions|find_correction|WORD_SECONDS|CORRECTION_SECONDS|'
@@ -436,7 +436,7 @@ class RemovedSearchTests(unittest.TestCase):
 
 
 class ProgramsPageTests(unittest.TestCase):
-    """Entwurf 0452e L: Zeilen „Rechtschreibung (Hunspell …)“ und „Wortlisten (FrequencyWords)“."""
+    """Rows “Spelling (Hunspell …)” and “Word lists (FrequencyWords)”."""
 
     def test_rows_follow_the_states(self):
         from document_search.ui.component_table import spelling_row, wordlist_state_text

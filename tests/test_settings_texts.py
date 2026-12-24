@@ -37,7 +37,7 @@ class SettingsTextTests(unittest.TestCase):
                 self.assertEqual(differences, {})
 
     def test_snapshot_writes_no_failure_events(self):
-        """Synthetic errors must not count as a surface error in a Testlauf step."""
+        """Synthetic errors must not count as a surface error in a test run step."""
         real = diagnostics.failure, diagnostics.event
         events = []
         recent = len(diagnostics.RECENT_ERRORS)

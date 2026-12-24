@@ -1,4 +1,4 @@
-"""Runde A, Punkt 7a: Hänger knapp über 200 ms gelten nur mit Beleg als ``gil``."""
+"""Stalls just above 200 ms count as ``gil`` only with evidence."""
 import threading
 import time
 import unittest
@@ -12,7 +12,7 @@ from document_search.ui.latency import StallWatchdog
 
 
 def block_main_thread(ms):
-    QThread.msleep(ms)  # gibt die GIL frei; der Hauptthread steht, kein anderer Thread hält sie
+    QThread.msleep(ms)  # releases the GIL; the main thread stands still, no other thread holds it
 
 
 class StallKindTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class StallKindTests(unittest.TestCase):
         wait_ms(120)
 
     def test_short_stall_without_gil_holder_is_not_gil(self):
-        # Früher bekam etwa jeder zweite dieser Hänger ``art: gil`` (Wächter weckte nur alle 100 ms).
+        # Before, about every second of these stalls got ``art: gil`` (the watchdog woke only every 100 ms).
         for ms in (205, 210, 215, 225):
             QTimer.singleShot(0, lambda ms=ms: block_main_thread(ms))
             wait_ms(350)

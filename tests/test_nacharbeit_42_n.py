@@ -1,4 +1,4 @@
-"""Auftrag 42, Nacharbeit N „Bausteine umstellen“ (Nachtrag, Punkte 1 bis 6)."""
+"""Settings, menus and the footer use the components of the kit."""
 import time
 import unittest
 
@@ -9,7 +9,7 @@ from tests.test_nachtrag_42_r import window_runner
 
 
 class GermanLocale:
-    """Region im Test fest deutsch (Tausendertrennzeichen „.“)."""
+    """Region fixed to German in the test (thousands separator “.”)."""
 
     @classmethod
     def setUpClass(cls):
@@ -31,7 +31,7 @@ class FundstelleTests(GermanLocale, unittest.TestCase):
         return details
 
     def test_badge_is_shortened_by_section_with_full_tooltip(self):
-        # Punkt 1: keine eigene Kürzung mehr; Section.set_badge kürzt und setzt den Tooltip.
+        # No eliding of its own any more; Section.set_badge elides and sets the tooltip.
         details = self.details()
         query = 'Kosten der Nebenkostenabrechnung für das Jahr 2024'
         details._user_query = query
@@ -46,7 +46,7 @@ class FundstelleTests(GermanLocale, unittest.TestCase):
         self.assertEqual((badge.text(), badge.toolTip()), ('from the NAS index', 'from the NAS index'))
 
     def test_nas_only_warning_sits_in_the_button_row(self):
-        # Punkt 1: Hinweis über set_footer(…, warning=…), nicht als eigener Hint vor der Knopfzeile.
+        # Hint through set_footer(…, warning=…), not as a separate Hint above the button row.
         from document_search.ui.kit import Hint
 
         details = self.details()
@@ -60,7 +60,6 @@ class FundstelleTests(GermanLocale, unittest.TestCase):
 
 class FooterTests(GermanLocale, unittest.TestCase):
     def test_load_state_is_a_muted_elided_label(self):
-        # Punkt 2.
         from document_search.ui.kit import ElidedLabel
         from document_search.ui.main.view import status_footer
 
@@ -84,7 +83,7 @@ class SettingsTests(GermanLocale, unittest.TestCase):
         return dialog
 
     def test_load_step_and_memory_show_group_separators(self):
-        # Punkt 3: NumberField(grouped=True); LimitField zeigt Tausendertrennzeichen selbst.
+        # NumberField(grouped=True); LimitField shows thousands separators itself.
         dialog = self.dialog(load_step=1000, result_memory_mb=16384)
         self.assertEqual(dialog.load_step.lineEdit().text(), '1.000')
         self.assertEqual(dialog.load_step.value(), 1000)
@@ -96,7 +95,7 @@ class SettingsTests(GermanLocale, unittest.TestCase):
         self.assertEqual(dialog.load_step.value(), 2500)
 
     def test_spellings_are_one_row_with_a_vertical_check_group(self):
-        # Punkt 4: eine Zeile „Schreibweisen“, Kästchen untereinander, Hilfetext bleibt.
+        # One row “Spellings”, checkboxes below each other, the help text stays.
         from document_search.ui.kit import CheckGroup, Form
 
         dialog = self.dialog()
@@ -117,7 +116,7 @@ class SettingsTests(GermanLocale, unittest.TestCase):
 
 class TestlaufSettingsTests(unittest.TestCase):
     def test_preload_results_is_no_longer_a_testlauf_setting(self):
-        # Punkt 5: Pläne 0400/0430 nutzen load_step; die Übernahme alter Nutzereinstellungen bleibt.
+        # Test plans 0400/0430 use load_step; old user settings are still converted.
         from document_search.config.settings import Config
         from document_search.testlauf import SETTINGS
 
@@ -140,7 +139,7 @@ class TestlaufSettingsTests(unittest.TestCase):
 
 class WordMenuTests(unittest.TestCase):
     def test_word_links_get_no_own_connection_and_menu_is_built_on_open(self):
-        # Punkt 6 (Hänger S-b): je Wort keine Verbindung; das Menü entsteht erst beim Öffnen.
+        # No connection per word (it caused a stall); the menu is built only when opened.
         runner = window_runner(self, dictionary=True)
         window = runner.window
         flow = window.search_flow_part.related
@@ -154,11 +153,11 @@ class WordMenuTests(unittest.TestCase):
         signal = SIGNAL('menu_requested()')
         for link in links:
             self.assertIsNone(link.menu)
-            self.assertEqual(link.receivers(signal), 1)  # nur die Weiterleitung der WordLine
+            self.assertEqual(link.receivers(signal), 1)  # only the forwarding of the WordLine
             self.assertTrue(link.accessibleName().endswith(': search term menu'))
-        flow.show_spelling()  # zweiter Aufbau verbindet die Zeile nicht erneut
+        flow.show_spelling()  # building it a second time does not connect the line again
         line = window.search_bar.word_line
-        self.assertEqual(line.receivers(SIGNAL('menu_requested(QString)')), 2)  # SearchBar und Menüs
+        self.assertEqual(line.receivers(SIGNAL('menu_requested(QString)')), 2)  # SearchBar and menus
         link = next(link for link in line.links() if link.property('wordMenu'))
         link.menu_requested.emit()
         self.assertIsNotNone(link.menu)
@@ -167,7 +166,7 @@ class WordMenuTests(unittest.TestCase):
 
 
 class FooterGapTests(unittest.TestCase):
-    """Runde N2 (06.12.): ausgeblendete Elemente der Fußzeile halten keinen Platz vor „Downloads“."""
+    """Hidden elements of the footer hold no space before “Downloads”."""
 
     def window(self):
         from PySide6.QtTest import QTest
@@ -209,7 +208,7 @@ class FooterGapTests(unittest.TestCase):
                     self.assertLess(window.progress.mapTo(window, QPoint()).x(), positions[-1])
         self.assertEqual(*positions)
         window.progress.hide()
-        window.more_button.show()  # am Ende eines Ladeschritts, danach wieder aus
+        window.more_button.show()  # at the end of a load step, then off again
         self.assertLessEqual(self.gap_before_downloads(window), tokens.SPACE_M)
         window.more_button.hide()
         self.assertLessEqual(self.gap_before_downloads(window), tokens.SPACE_M)

@@ -1,4 +1,4 @@
-"""Round 2 acceptance with real clicks: chips, editor, OR groups (section 5)."""
+"""Acceptance with real clicks: chips, editor, OR groups."""
 
 import os
 

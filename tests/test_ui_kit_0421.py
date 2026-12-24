@@ -1,4 +1,4 @@
-"""Baukasten: TabStrip und DecisionDialog (Auftrag 39 vorbereitet)."""
+"""Kit: TabStrip and DecisionDialog."""
 import os
 import unittest
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -123,7 +123,7 @@ class DecisionDialogTests(unittest.TestCase):
 
 
 class DecisionWrapTests(unittest.TestCase):
-    """Prüfung #226: lange Texte brechen um, nichts wird abgeschnitten."""
+    """#226: long texts wrap, nothing is cut off."""
     LONG = ('Diese Dateien trotz Signatur/Signaturfeld verarbeiten; Signaturen verlieren ihre '
             'Gültigkeit. Beim Ersetzen bleibt eine unveränderte Sicherung.')
 
@@ -147,7 +147,7 @@ class DecisionWrapTests(unittest.TestCase):
 
 
 class FormWrapTests(unittest.TestCase):
-    """Prüfung #226: umbrechender Text als Feld nimmt die Feldspalte, keine leere Höhe."""
+    """#226: wrapping text as a field takes the field column, no empty height."""
 
     @classmethod
     def setUpClass(cls):
@@ -187,7 +187,7 @@ class SplitButtonPrimaryTests(unittest.TestCase):
 
 
 class SectionWrapTests(unittest.TestCase):
-    """Abschnitt mit umbrechendem Fremdinhalt: kein leerer Bildlauf (Testlauf 0.42.1, Schritt 249)."""
+    """Section with wrapping foreign content: no empty scrolling (found in 0.42.1)."""
 
     @classmethod
     def setUpClass(cls):
@@ -221,9 +221,9 @@ class SectionWrapTests(unittest.TestCase):
 
 
 class TableGroupRowsTests(unittest.TestCase):
-    """Modell mit bekannten Gruppenzeilen: Spannen ohne Abfrage je Zeile."""
+    """Model with known group rows: spans without a query per row."""
 class AccountKitTests(unittest.TestCase):
-    """Bausteine für mehrere Konten (Vorarbeit Auftrag 42)."""
+    """Components for several accounts."""
 
     @classmethod
     def setUpClass(cls):

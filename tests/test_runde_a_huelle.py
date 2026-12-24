@@ -1,9 +1,9 @@
-"""Runde A, Punkt 1: Mess-Hülle ohne Python-Überschreibung von ``notify``.
+"""Measuring wrapper without a Python override of ``notify``.
 
-Ein Qt-Hilfsthread (QML-Lade-Thread) stellt Ereignisse zu, während der Haupt-Thread im synchronen
-``QQuickView.setSource`` mit der GIL auf ihn wartet. Mit der früheren Hülle (``QtEventApplication.notify``)
-brauchte der Hilfsthread für jedes Ereignis die GIL: Deadlock (K). Jeder Fall läuft in einem eigenen Prozess
-mit Zeitgrenze (Vorbild ``tests/test_karte_k.py``).
+A Qt helper thread (QML loader thread) delivers events while the main thread, holding the GIL, waits for it in the
+synchronous ``QQuickView.setSource``. With the former wrapper (``QtEventApplication.notify``) the helper thread needed
+the GIL for every event: deadlock. Each case runs in a process of its own with a time limit (modeled on
+``tests/test_karte_k.py``).
 """
 import unittest
 

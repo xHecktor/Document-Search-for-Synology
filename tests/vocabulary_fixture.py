@@ -1,4 +1,4 @@
-"""Aufräumen synthetischer Wortlisten nach den Fenstern und ihren Arbeitern."""
+"""Clean up synthetic word lists after the windows and their workers."""
 import time
 from tempfile import TemporaryDirectory
 
@@ -8,8 +8,8 @@ from document_search.search.wordlists import release_engines
 class VocabularyDirectory(TemporaryDirectory):
     def cleanup(self):
         release_engines(self.name)
-        # Auftrag 44 S: Unter Windows hält ein anderer Prozess (Virenscanner der CI) eine eben geschlossene
-        # Datei kurz fest (WinError 32 bei ``logs/close-haenger.txt``). Bis 2 s erneut versuchen.
+        # On Windows another process (virus scanner of the CI) briefly holds a file that was just closed (WinError 32
+        # for ``logs/close-haenger.txt``). Retry for up to 2 s.
         deadline = time.monotonic() + 2
         while True:
             try:

@@ -1,4 +1,4 @@
-"""Auftrag 45 P6: sichtbarer Name „Document Search for Synology“, interne Kennungen unverändert."""
+"""Visible name “Document Search for Synology”, internal identifiers unchanged."""
 from pathlib import Path
 import re
 import unittest
@@ -19,12 +19,12 @@ class VisibleNameTests(unittest.TestCase):
         messages = text.split("[CustomMessages]", 1)[1].split("[Tasks]", 1)[0].splitlines()
         self.assertIn(f"german.LaunchApplication={NEW} starten", messages)
         self.assertIn(f"english.LaunchApplication=Launch {NEW}", messages)
-        # Interne Kennungen: AppId, Installationsordner, Programmdatei, Setup-Sperre.
+        # Internal identifiers: AppId, installation folder, program file, setup lock.
         self.assertIn("AppId={{C370682C-27CD-4B9F-A625-BC0FB6EE7C72}", text)
         self.assertIn(f"DefaultDirName={{autopf}}\\{OLD}", text)
         self.assertIn("SetupMutex=SynologyDocumentSearchSetup", text)
         self.assertIn("{app}\\SynologyDocumentSearch.exe", text)
-        # Alte Startmenü-Verknüpfung wird ersetzt, die alte Desktop-Verknüpfung nur mit neuer Desktop-Verknüpfung.
+        # The old Start menu shortcut is replaced, the old desktop shortcut only with a new desktop shortcut.
         self.assertIn(f'Type: files; Name: "{{autoprograms}}\\{OLD}.lnk"', text)
         self.assertRegex(text, re.escape(f'Type: files; Name: "{{autodesktop}}\\{OLD}.lnk"; Tasks: desktopicon'))
 

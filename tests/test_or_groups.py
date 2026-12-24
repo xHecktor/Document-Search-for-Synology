@@ -1,4 +1,4 @@
-"""OR groups across fields (brief 0.12.0, 3.7 / phase 4)."""
+"""OR groups across fields."""
 
 import os
 

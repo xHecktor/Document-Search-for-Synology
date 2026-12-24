@@ -1,4 +1,4 @@
-"""Singular and plural in both catalogs: every count shows the right form (task 43)."""
+"""Singular and plural in both catalogs: every count shows the right form."""
 
 import ast
 from collections import Counter

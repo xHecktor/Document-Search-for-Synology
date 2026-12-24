@@ -35,7 +35,7 @@ class OcrTextTests(unittest.TestCase):
                 self.assertEqual(differences, {})
 
     def test_snapshot_writes_no_failure_events(self):
-        """The synthetic error cases must not count as surface errors in a Testlauf step."""
+        """The synthetic error cases must not count as surface errors in a test run step."""
         real_failure = diagnostics.failure
         events = []
         recent = len(diagnostics.RECENT_ERRORS)
@@ -52,7 +52,7 @@ class OcrTextTests(unittest.TestCase):
                          german_reference()["messages_engine"]["flow[unexpected]"])
 
     def test_every_modal_window_is_registered_with_the_testlauf_step(self):
-        """The Testlauf dialog watcher rejects modal windows that are not registered."""
+        """The test run dialog watcher rejects modal windows that are not registered."""
         registered = set()
         seen = []
         unregistered = []

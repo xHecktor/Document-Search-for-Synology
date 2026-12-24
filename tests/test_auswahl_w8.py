@@ -1,8 +1,8 @@
-"""Teil W8: Neue Suche mit gewähltem Treffer wirft keine Oberflächen-Ausnahme.
+"""A new search with a selected result raises no interface exception.
 
-Gesamtlauf 09.12. (0490/15, 0520/31 und /35): Beim Zurücksetzen der Trefferliste liefert eine noch
-gewählte Zeile keinen Treffer mehr; ``SelectionKeeper.capture`` brach mit ``AttributeError`` ab.
-Nachgestellt mit den Schritten aus Plan 0520 im selben Fenster, wie im Testlauf.
+Test plans 0490 (step 15) and 0520 (steps 31 and 35): while the result list is reset, a row that is still selected no
+longer yields a result; ``SelectionKeeper.capture`` stopped with ``AttributeError``. Reproduced with the steps of test
+plan 0520 in the same window, as in the test run.
 """
 import json
 from pathlib import Path

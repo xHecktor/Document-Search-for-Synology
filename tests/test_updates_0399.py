@@ -1,4 +1,4 @@
-"""21i: one banner, close semantics and per-version suppression across launches."""
+"""One banner, close semantics and per-version suppression across launches."""
 import tempfile
 import unittest
 from pathlib import Path

@@ -1,39 +1,38 @@
-"""Wächter: Aussehen entsteht nur in ``document_search/ui/kit/``.
+"""Guard: the look is defined only in ``document_search/ui/kit/``.
 
-Außerhalb des Baukastens verboten:
+Forbidden outside the kit:
 
-- ``hex``: Hex-Farben in Zeichenketten (``#1d6a8a``)
-- ``stylesheet``: Aufrufe von ``setStyleSheet``
-- ``glyph``: Textsymbole ``● ○ ◀ ▶ ▲ ▼`` (Liniensymbole aus ``kit.icons``) und Zeichen
-  ohne Glyphe in Segoe UI (``kit.widgets.FALLBACK_GLYPHS``, dazu ``◌``; unter Windows
-  rund 400 ms beim ersten Gebrauch); Docstrings zählen nicht
-- ``table``: ``QTableWidget``/``QTableView`` direkt erzeugt oder abgeleitet
-  (stattdessen ``kit.Table``/``kit.TableWidget`` oder ``kit.configure_table``)
+- ``hex``: hex colors in strings (``#1d6a8a``)
+- ``stylesheet``: calls of ``setStyleSheet``
+- ``glyph``: text symbols ``● ○ ◀ ▶ ▲ ▼`` (use line icons from ``kit.icons``) and characters
+  without a glyph in Segoe UI (``kit.widgets.FALLBACK_GLYPHS``, plus ``◌``; around 400 ms on
+  Windows at first use); docstrings do not count
+- ``table``: ``QTableWidget``/``QTableView`` created or subclassed directly
+  (use ``kit.Table``/``kit.TableWidget`` or ``kit.configure_table``)
 - ``native``: ``QTreeView``/``QTreeWidget``/``QDateEdit``/``QDateTimeEdit``/
-  ``QDoubleSpinBox`` direkt (stattdessen ``kit.Tree``/``TreeWidget``,
+  ``QDoubleSpinBox`` directly (use ``kit.Tree``/``TreeWidget``,
   ``DateField``, ``DateTimeField``, ``DecimalField``)
-- ``window``: Modul mit eigener ``QDialog``/``QMainWindow``-Klasse, das den
-  Baukasten nicht importiert (Auftrag 21d)
-- ``widget``: Qt-Bedienelemente direkt erzeugt oder abgeleitet
+- ``window``: module with its own ``QDialog``/``QMainWindow`` class that does not
+  import the kit
+- ``widget``: Qt controls created or subclassed directly
   (``QPushButton``, ``QToolButton``, ``QCheckBox``, ``QRadioButton``,
   ``QComboBox``, ``QLineEdit``, ``QSpinBox``, ``QProgressBar``, ``QTabWidget``,
   ``QListWidget``, ``QListView``, ``QTextEdit``, ``QTextBrowser``,
-  ``QPlainTextEdit``, ``QScrollArea``, ``QGroupBox``, ``QMessageBox`` samt
+  ``QPlainTextEdit``, ``QScrollArea``, ``QGroupBox``, ``QMessageBox`` and
   ``QMessageBox.question``/``information``/``warning``/``critical``/``about``);
-  stattdessen die Bausteine (Zuordnung in ``kit/README.md``) und
-  ``ui/message_dialog.MessageBox``. Aliasimporte aus dem Baukasten oder aus
-  ``message_dialog`` (``from .kit import CheckBox as QCheckBox``) zählen nicht;
-  maßgeblich ist die letzte Bindung des Namens im Modul (Baukasten Schritt 1,
-  14.11.2026). Wer eine Datei ändert, stellt ihre Bedienelemente mit um und
-  senkt die Liste.
+  use the components (mapping in ``kit/README.md``) and
+  ``ui/message_dialog.MessageBox``. Alias imports from the kit or from
+  ``message_dialog`` (``from .kit import CheckBox as QCheckBox``) do not count;
+  what matters is the last binding of the name in the module.
+  Whoever changes a file converts its controls too and lowers the list.
 
-Ausnahmen mit Begründung stehen in ``ALLOWED`` (Daten, keine Darstellung).
+Exceptions with their reason are in ``ALLOWED`` (data, not presentation).
 
-Bestehende Stellen stehen in ``tests/ui_kit_guard_baseline.json`` (Datei →
-Anzahl je Regel). Die Liste darf nur schrumpfen: mehr Funde als erlaubt
-schlagen fehl, weniger Funde ebenfalls, bis die Liste gesenkt ist.
+Existing places are in ``tests/ui_kit_guard_baseline.json`` (file → count per
+rule). The list may only shrink: more places than allowed fail, and fewer
+places fail as well until the list is lowered.
 
-Liste neu schreiben (nur nach Abbau, nie zum Erlauben neuer Stellen):
+Write the list again (only after removing places, never to allow new ones):
 
     python -m tests.test_ui_kit_guard --update
 """
@@ -59,12 +58,12 @@ WIDGETS = {'QPushButton', 'QToolButton', 'QCheckBox', 'QRadioButton', 'QComboBox
 MESSAGE_CALLS = {'question', 'information', 'warning', 'critical', 'about'}
 NATIVE = {'QTreeView', 'QTreeWidget', 'QDateEdit', 'QDateTimeEdit', 'QDoubleSpinBox'}
 WINDOWS = {'QDialog', 'QMainWindow'}
-# Fundstellen, die keine Darstellung sind (Datei -> Regel -> Anzahl).
+# Matches that are not presentation (file -> rule -> count).
 ALLOWED = {
-    'document_search/drive/api.py': {'hex': 1},  # Ersatzfarbe eines Synology-Labels (Datenwert)
-    # Erfundene Farben der Drive-Kennzeichnungen im Textabzug (Datenwerte, Auftrag 43 D1).
+    'document_search/drive/api.py': {'hex': 1},  # fallback color of a Synology label (data value)
+    # Invented colors of the Drive labels in the text snapshot (data values).
     'document_search/testlauf_search_condition_texts.py': {'hex': 2},
-    # Meldung im Testlauf-Bericht, nennt den Knopf der Karte (Webseite); kein Qt-Text.
+    # Message in the test run report, names the button of the map (web page); not a Qt text.
     'document_search/testlauf_photo_map.py': {'glyph': 1},
 }
 
@@ -83,7 +82,7 @@ def _name(node):
 
 
 def _docstring_lines(source):
-    """Zeilen der Docstrings (Modul, Klasse, Funktion); dort zählt ``glyph`` nicht."""
+    """Lines of docstrings (module, class, function); ``glyph`` does not count there."""
     lines = set()
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
@@ -95,7 +94,7 @@ def _docstring_lines(source):
 
 
 def scan_source(source):
-    """Funde je Regel für einen Quelltext."""
+    """Matches per rule for a source text."""
     found = Counter()
     docstrings = _docstring_lines(source)
     for token in tokenize.generate_tokens(io.StringIO(source).readline):
@@ -130,8 +129,7 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 
 
 def _walk_scope(scope):
-    """Knoten eines Gültigkeitsbereichs; verschachtelte Funktionen werden
-    geliefert, aber nicht betreten."""
+    """Nodes of a scope; nested functions are yielded but not entered."""
     pending = list(ast.iter_child_nodes(scope))
     while pending:
         node = pending.pop(0)
@@ -141,11 +139,9 @@ def _walk_scope(scope):
 
 
 def _bindings(scope, outer=None):
-    """Lokaler Name -> Qt-Bedienelement oder ``None`` (Baukasten, anderes).
-    Je Gültigkeitsbereich gilt die letzte Bindung im Quelltext
-    (``from PySide6… import QMessageBox`` gefolgt von
-    ``from .message_dialog import MessageBox as QMessageBox``); Importe in
-    einer Funktion gelten nur dort."""
+    """Local name -> Qt control or ``None`` (kit, something else). In each scope the last binding in the source
+    applies (``from PySide6… import QMessageBox`` followed by ``from .message_dialog import MessageBox as
+    QMessageBox``); imports inside a function apply only there."""
     imports = sorted((node for node in _walk_scope(scope) if isinstance(node, (ast.Import, ast.ImportFrom))),
                      key=lambda node: (node.lineno, node.col_offset))
     bound = dict(outer or {})

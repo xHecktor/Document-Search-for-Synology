@@ -1,4 +1,4 @@
-"""Regressions from the Windows acceptance run for Auftrag 35."""
+"""Regressions from the Windows acceptance run."""
 from dataclasses import replace
 import gc
 from pathlib import Path
@@ -125,11 +125,9 @@ class SichtungFollowupTests(unittest.TestCase):
             for height in (800, 560):
                 with self.subTest(width=width, height=height):
                     w.resize(width, height)
-                    # Teil M11: Ursache der Ausfälle war der Messzeitpunkt. Nach dem
-                    # Verkleinern laufen Splitter, Vorschaukopf und Werkzeugleiste in
-                    # mehreren Layout-Durchläufen nach; unter Last reichten feste 100 ms
-                    # nicht (Knopf noch an der Stelle der breiteren Leiste). Gemessen wird,
-                    # sobald sich die Geometrie zweimal nacheinander nicht mehr ändert.
+                    # The failures came from the time of measuring. After shrinking, the splitter, the preview header
+                    # and the toolbar settle in several layout passes; under load a fixed 100 ms was not enough (button
+                    # still at the place of the wider bar). Measure once the geometry stays the same twice in a row.
                     previous = None
                     for _ in range(40):
                         QTest.qWait(50)

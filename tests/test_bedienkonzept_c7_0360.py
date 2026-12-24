@@ -66,7 +66,7 @@ class MySearchesTests(unittest.TestCase):
         self.assertIn('PDF',page.table.item(1,1).toolTip().upper())
         with patch.object(w,'start_search') as start,patch.object(w.service,'search') as nas:
             page.table.selectRow(1);page.load(False)
-            from dataclasses import replace  # Teil R7: Verlauf lädt mit ähnlichen Begriffen (Knopf ausgeblendet, an)
+            from dataclasses import replace  # history loads with similar terms (button hidden, switched on)
             self.assertEqual(w.prepared_query(),replace(query,expand=True));self.assertEqual(w.filters.values(),filters)
             self.assertFalse(w.history_drive_shared);start.assert_not_called();nas.assert_not_called()
     def test_quick_list_has_ten_entries_and_all_footer_opens_history_without_erasing_text(self):

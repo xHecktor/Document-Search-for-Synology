@@ -1,4 +1,4 @@
-"""Auftrag 42 Q-c: Startbild-Prozess, Kanal, Lebenszeichen, Startmessung."""
+"""Splash screen process, channel, sign of life, startup measurement."""
 import json
 import os
 from pathlib import Path
@@ -24,7 +24,7 @@ def choose_german(folder):
 
 
 class Bild:
-    """Startbild-Prozess mit eigenem Kanal (wie der Bootstrap)."""
+    """Splash screen process with a channel of its own (like the bootstrap)."""
 
     def __init__(self, ordner=None):
         self.eigener = tempfile.TemporaryDirectory() if ordner is None else None
@@ -95,8 +95,7 @@ class StartbildProzessTests(unittest.TestCase):
         self.assertEqual(state['hinweis'], 'Anmeldung und Prüfungen laufen danach im Hintergrund weiter; '
                                             'suchen kannst du, sobald das Fenster offen ist.')
         self.assertEqual(state['geometrie'][2:], [460, 250])
-        # Wiederholte oder frühere Schritte ändern nichts. Texte älterer Sender (kein Textschlüssel)
-        # erscheinen unverändert.
+        # Repeated or earlier steps change nothing. Texts of older senders (no text key) appear unchanged.
         bild.send('schritt einstellungen Einstellungen lesen …', 'schritt laden',
                   'schritt fenster fenster')
         state = bild.zustand()
@@ -185,7 +184,7 @@ kanal.vor_dialog()
 
 
 class KanalTests(unittest.TestCase):
-    """Punkt 2: Kanal vom Bootstrap an main.py vererben, Startbild selbst starten."""
+    """Pass the channel from the bootstrap on to main.py, start the splash screen itself."""
 
     def test_channel_is_inherited_like_from_bootstrap(self):
         folder = self.enterContext(tempfile.TemporaryDirectory())
@@ -199,7 +198,7 @@ class KanalTests(unittest.TestCase):
         child = subprocess.Popen([sys.executable, '-c', CHILD, str(ROOT), str(process.pid)], stdin=subprocess.PIPE,
                                  env={**environment(), **inherited}, **options)
         self.addCleanup(lambda: child.poll() is None and child.kill())
-        # Die eigene Seite bleibt offen (Abfragen wie im Testlauf); das Kind schreibt über die geerbte.
+        # The own end stays open (queries as in the test run); the child writes through the inherited one.
         deadline = time.monotonic() + 15
         while True:
             self.assertTrue(kanal.senden('zustand\n'))
@@ -215,7 +214,7 @@ class KanalTests(unittest.TestCase):
         child.stdin.write(b'\n')
         child.stdin.flush()
         self.assertEqual(child.wait(10), 0)
-        # vor_dialog wartete auf das Ende des Startbilds (über die geerbte PID).
+        # vor_dialog waited for the end of the splash screen (through the inherited PID).
         self.assertEqual(process.poll(), 0)
         kanal.schliessen()
         process.stdout.close()
@@ -281,7 +280,7 @@ class FakeChannel:
 
 
 class BootstrapTests(unittest.TestCase):
-    """Punkt 2: Startbild vor Update und Umgebung, nur bei bestehender Umgebung."""
+    """Splash screen before the update and the environment, only when the environment exists."""
 
     def setUp(self):
         import hashlib
@@ -351,7 +350,7 @@ class BootstrapTests(unittest.TestCase):
         self.assertTrue(environment[startbild.ENV_BOOTSTRAP_MS].isdigit())
         self.assertEqual(run.call_args.kwargs['pass_fds'], (7,))
         self.assertEqual(channel.finished, 1)
-        # Update ändert die Paketliste: Startbild vor pip schließen, main.py ohne Kanal starten.
+        # The update changes the package list: close the splash screen before pip, start main.py without a channel.
         channel = FakeChannel()
 
         def update(root):
@@ -370,7 +369,7 @@ class BootstrapTests(unittest.TestCase):
 
 
 def run_main(folder, *extra, kanal=None):
-    """main.py --startmessung mit eigenem Einstellungsordner; Kanal wie vom Bootstrap."""
+    """main.py --startmessung with a settings folder of its own; channel as from the bootstrap."""
     inherited, options = kanal.weitergeben() if kanal is not None else ({}, {})
     process = subprocess.Popen([sys.executable, str(ROOT / 'main.py'), '--settings', str(Path(folder) / 'settings.json'),
                                 '--startmessung', *extra], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -379,7 +378,7 @@ def run_main(folder, *extra, kanal=None):
 
 
 class HauptprozessSchritteTests(unittest.TestCase):
-    """Punkt 3: Schritte aus main.py, fertig vor Dialog, Startzeiten."""
+    """Steps from main.py, finished before a dialog, startup times."""
 
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
@@ -399,7 +398,7 @@ class HauptprozessSchritteTests(unittest.TestCase):
         kanal, bild = self.bild()
         main = run_main(self.folder.name, kanal=kanal)
         lines = main.communicate(timeout=120)[0].decode().strip().splitlines()
-        # Runde Q-c1 (1): erste Zeile ist die eigene Prozessnummer.
+        # The first line is its own process number.
         self.assertEqual(json.loads(lines[0]), {'pid': main.pid})
         output = json.loads(lines[-1])
         self.assertEqual(main.returncode, 0)
@@ -416,8 +415,8 @@ class HauptprozessSchritteTests(unittest.TestCase):
 
     def test_step_texts_seen_by_the_start_screen(self):
         kanal, bild = self.bild()
-        # Zeilen von main.py mitlesen und ohne „pid“ und „fertig“ weiterreichen, damit das
-        # Startbild danach noch abgefragt werden kann.
+        # Read the lines of main.py too and pass them on without “pid” and “fertig”, so that the splash screen can still
+        # be queried afterwards.
         read, write = os.pipe()
         proxy = startbild.Kanal(write)
         inherited, options = proxy.weitergeben()
@@ -434,7 +433,7 @@ class HauptprozessSchritteTests(unittest.TestCase):
                 if line != 'fertig' and not line.startswith('pid '):
                     kanal.senden(raw.decode('utf-8'))
         main.communicate(timeout=120)
-        # Der Kanal trägt Schlüssel; das Startbild zeigt sie in der Oberflächensprache.
+        # The channel carries keys; the splash screen shows them in the interface language.
         steps = [line.split(' ')[1:] for line in lines if line.startswith('schritt ')]
         self.assertEqual(steps, [['laden'], ['einstellungen', 'einstellungen'], ['fenster', 'fenster']])
         self.assertEqual(lines[0], f'pid {main.pid}')
@@ -503,7 +502,7 @@ class HauptprozessSchritteTests(unittest.TestCase):
 
 
 class LebenszeichenTests(unittest.TestCase):
-    """Punkt 4: „lebt“ nur bei Bewegung des beobachteten Threads, ohne Protokoll, ohne Warten."""
+    """“lebt” only while the watched thread moves, without a log, without waiting."""
 
     def setUp(self):
         self.patch = unittest.mock.patch.object(startbild.Lebenszeichen, 'TAKT_S', 0.05)
@@ -571,13 +570,13 @@ class LebenszeichenTests(unittest.TestCase):
         beat.start()
         deadline = time.monotonic() + 3
         while beat.is_alive() and time.monotonic() < deadline:
-            sum(range(1000))  # der Hauptthread bewegt sich: der Thread will „lebt“ senden
+            sum(range(1000))  # the main thread moves: the thread wants to send “lebt”
         self.assertFalse(beat.is_alive())
         self.assertFalse(kanal.offen)
 
 
 class DauerzeichenTests(unittest.TestCase):
-    """Runde Q-c1 (3): Bootstrap sendet „lebt“, solange git oder pip laufen."""
+    """The bootstrap sends “lebt” as long as git or pip runs."""
 
     def test_beats_every_tick_while_waiting_and_keeps_pipe(self):
         read, write = os.pipe()
@@ -586,7 +585,7 @@ class DauerzeichenTests(unittest.TestCase):
         kanal = startbild.Kanal(write)
         with unittest.mock.patch.object(startbild.Dauerzeichen, 'TAKT_S', 0.05):
             with startbild.lebend(kanal):
-                time.sleep(0.3)  # Hauptthread steht wie in subprocess.run
+                time.sleep(0.3)  # the main thread stands still as in subprocess.run
         beats = os.read(read, 65536).decode().split()
         self.assertGreaterEqual(beats.count('lebt'), 4)
         self.assertTrue(kanal.offen)
@@ -595,7 +594,7 @@ class DauerzeichenTests(unittest.TestCase):
             pass
 
     def test_enter_and_exit_with_fake_channel(self):
-        """Runde Q-c2: Verlassen von ``lebend`` darf nicht scheitern (3.12: ``join`` → ``Thread._stop``)."""
+        """Leaving ``lebend`` must not fail (3.12: ``join`` → ``Thread._stop``)."""
         class Kanal:
             offen = True
 
@@ -614,9 +613,9 @@ class DauerzeichenTests(unittest.TestCase):
         self.assertFalse(zeichen.is_alive())
 
     def test_no_instance_attribute_shadows_thread_names(self):
-        """Runde Q-c2: Wache auch unter 3.13 – kein eigenes Attribut mit einem Namen aus ``threading.Thread``."""
+        """Guard for 3.13 too: no attribute of our own with a name from ``threading.Thread``."""
         import threading
-        # 3.13 kennt ``_stop`` nicht mehr; die Namen aus 3.11/3.12 halten die Wache dort scharf.
+        # 3.13 no longer has ``_stop``; the names from 3.11/3.12 keep the guard strict there.
         aeltere = {'_stop', '_wait_for_tstate_lock', '_set_tstate_lock', '_reset_internal_locks',
                    '_after_fork', '_tstate_lock', '_is_stopped', '_handle'}
         bekannt = set(dir(threading.Thread)) | aeltere
@@ -657,7 +656,7 @@ class DauerzeichenTests(unittest.TestCase):
 
 
 class UpdateFallTests(unittest.TestCase):
-    """Runde Q-c2: ``update_case`` liest stderr des Bootstraps mit und meldet den Exitcode."""
+    """``update_case`` reads the stderr of the bootstrap too and reports the exit code."""
 
     ABSTURZ = (
         "import json, sys\n"
@@ -665,7 +664,7 @@ class UpdateFallTests(unittest.TestCase):
         "print(json.dumps({'zaehler': 'Schritt 1 von 4', 'schritt': 'Update laden …',"
         " 'schritte': ['Update laden …'], 'keine_rueckmeldung': False}), flush=True)\n"
         "for index in range(5000):\n"
-        "    sys.stderr.write(f'Zeile {index}\\n')\n"  # mehr als ein Pipe-Puffer
+        "    sys.stderr.write(f'Zeile {index}\\n')\n"  # more than one pipe buffer
         "sys.stderr.write('x' * 400 + '\\n')\n"
         "sys.stderr.write(\"TypeError: 'Event' object is not callable\\n\")\n"
         "sys.exit(1)\n")
@@ -706,7 +705,7 @@ class UpdateFallTests(unittest.TestCase):
         "sys.exit(1)\n")
 
     def test_non_json_stdout_lines_land_in_stdout_ende(self):
-        """Runde Q-c3: Nicht-JSON-Zeilen des Bootstraps; ohne stderr nennt der Fehler die letzte stdout-Zeile."""
+        """Lines of the bootstrap that are not JSON; without stderr the error names the last stdout line."""
         from document_search import console_process, testlauf_startbild
 
         original = console_process.popen
@@ -734,7 +733,7 @@ class UpdateFallTests(unittest.TestCase):
 
 
 class StartmessungAbsturzTests(unittest.TestCase):
-    """Runde A, Punkt 5: ``faulthandler`` und Wegmarken von ``main.py --startmessung`` im Berichtsordner."""
+    """``faulthandler`` and waypoints of ``main.py --startmessung`` in the report folder."""
 
     ABSTURZ_NACH_FENSTER = (
         "import faulthandler, json, os, sys\n"
@@ -792,7 +791,7 @@ class StartmessungAbsturzTests(unittest.TestCase):
 
 
 class StartmessungTests(unittest.TestCase):
-    """Punkt 5: app_ready und search_ready, Felder im Protokoll."""
+    """app_ready and search_ready, fields in the log."""
 
     def events(self):
         from document_search import diagnostics

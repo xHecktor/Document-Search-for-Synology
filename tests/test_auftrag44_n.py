@@ -1,8 +1,8 @@
-"""Auftrag 44, Teil N: Verbindung zur NAS halten (``api/transport.py``).
+"""Keep the connection to the NAS (``api/transport.py``).
 
-Örtlicher Server mit HTTP/1.1 und Keep-Alive (ohne TLS: die Verbindungsklasse wird im Test durch
-``http.client.HTTPConnection`` ersetzt; TLS ist die Standardbibliothek). Gezählt werden die angenommenen
-Verbindungen und die Anfragen je Verbindung. Keine NAS, keine Nutzerdaten."""
+Local server with HTTP/1.1 and keep-alive (without TLS: the test replaces the connection class with
+``http.client.HTTPConnection``; TLS is the standard library). Counted are the accepted connections and the requests
+per connection. No NAS, no user data."""
 import http.client
 import http.server
 import json
@@ -30,7 +30,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             close = server.close_next
             server.close_next = False
         if close:
-            # Gegenseite schließt eine gehaltene Verbindung, ohne zu antworten (wie nach Ablauf bei DSM).
+            # The other side closes a kept connection without answering (as DSM does after the timeout).
             self.close_connection = True
             self.connection.shutdown(2)
             return
@@ -78,7 +78,7 @@ class Server(http.server.ThreadingHTTPServer):
 
 
 class PlainConnection(http.client.HTTPConnection):
-    """Ohne TLS für den örtlichen Server; nimmt ``context`` wie ``HTTPSConnection`` an."""
+    """Without TLS for the local server; accepts ``context`` like ``HTTPSConnection``."""
 
     def __init__(self, host, *, timeout=None, context=None):
         super().__init__(host, timeout=timeout)
@@ -98,7 +98,7 @@ class KeepAliveTests(unittest.TestCase):
         return HttpsTransport(self.server.url, timeout=5, account=account)
 
     def test_one_connection_is_reused_across_transports_of_one_account(self):
-        # ``service.client()`` baut je Vorgang einen neuen Transport; die Verbindung bleibt trotzdem.
+        # ``service.client()`` builds a new transport for each operation; the connection stays all the same.
         for _ in range(5):
             self.assertTrue(self.transport().post({'api': 'SYNO.API.Info', 'method': 'query'})['success'])
         self.assertEqual(self.server.accepted, 1)
@@ -136,7 +136,7 @@ class KeepAliveTests(unittest.TestCase):
         self.server.close_next = True
         self.assertTrue(transport.post({'api': 'SYNO.Finder.FileIndexing.Search', 'method': 'search'})['success'])
         self.assertEqual(self.server.accepted, 2)
-        # Die geschlossene Anfrage kam an, aber ohne Antwort; neu gesendet genau einmal.
+        # The closed request arrived but got no answer; sent again exactly once.
         self.assertEqual(sum('method=search' in body for _, body in self.server.requests), 2)
 
     def test_methods_with_effect_are_never_sent_twice(self):
@@ -157,15 +157,14 @@ class KeepAliveTests(unittest.TestCase):
         transport.post({'api': 'SYNO.API.Info', 'method': 'query'})
         pool = transport_module._pool(transport.pool_key)
         (_, connection, _), = pool.idle
-        connection.sock.shutdown(2)  # wie eine von DSM geschlossene ruhende Verbindung
+        connection.sock.shutdown(2)  # like an idle connection closed by DSM
         transport.post({'api': 'SYNO.API.Auth', 'method': 'login'})
         self.assertEqual(self.server.accepted, 2)
         self.assertEqual(sum('method=login' in body for _, body in self.server.requests), 1)
 
     def test_send_failing_before_reaching_nas_is_sent_again_once(self):
-        """Windows-CI 11.12.: ``select`` meldet die geschlossene ruhende Verbindung nicht; das Senden scheitert
-        mit WSAESHUTDOWN (10058) oder WSAECONNABORTED (10053). Nichts kam an, also einmal neu senden, auch
-        Anmelden."""
+        """Windows CI: ``select`` does not report the closed idle connection; sending fails with WSAESHUTDOWN (10058)
+        or WSAECONNABORTED (10053). Nothing arrived, so send again once, sign-in included."""
         for code in (10058, 10053):
             with self.subTest(winerror=code):
                 transport = self.transport()
@@ -229,7 +228,7 @@ class KeepAliveTests(unittest.TestCase):
         self.assertEqual(self.server.accepted, 2)
 
     def test_cancel_also_closes_the_handle_where_shutdown_does_not_wake_the_reader(self):
-        """Nacharbeit 44 (11): Weg wie unter Windows (Handle nach ``shutdown`` schließen) auch hier prüfen."""
+        """Check the way used on Windows (close the handle after ``shutdown``) here too."""
         with mock.patch.object(transport_module, 'CLOSE_AFTER_SHUTDOWN', True):
             self.test_cancel_closes_the_connection_and_it_is_not_reused()
 
@@ -246,7 +245,7 @@ class KeepAliveTests(unittest.TestCase):
         with mock.patch.object(module._AbortWatch, '__init__', record):
             transport.post({'api': 'SYNO.API.Info', 'method': 'query'})
         self.assertEqual([watch.sockets for watch in watches], [[]])
-        watches[0].close()  # z. B. abort_reads beim Schließen kurz nach dem Ende der Anfrage
+        watches[0].close()  # e.g. abort_reads when closing shortly after the end of the request
         transport.post({'api': 'SYNO.API.Info', 'method': 'query'})
         self.assertEqual(transport.last_connection['art'], 'gehalten')
 
@@ -260,7 +259,7 @@ class KeepAliveTests(unittest.TestCase):
     def test_unread_or_failed_responses_close_their_connection(self):
         transport = self.transport()
         with transport.response({'api': 'SYNO.API.Info', 'method': 'query'}) as response:
-            response.read(1)  # nicht ganz gelesen: Verbindung nicht zurück in den Vorrat
+            response.read(1)  # not read completely: the connection does not go back to the pool
         self.assertEqual(transport_module._pool(transport.pool_key).idle, [])
 
     def test_each_request_reports_new_or_reused_connection(self):
@@ -287,7 +286,7 @@ class KeepAliveTests(unittest.TestCase):
         recorded = RecordedTransport(self.transport(), report, account_id='konto-a')
         for _ in range(3):
             recorded.post({'api': 'SYNO.API.Info', 'method': 'query', 'version': '1', 'query': 'all'})
-        report.write('.')  # mit publish wird nichts geschrieben
+        report.write('.')  # with publish nothing is written
         kinds = [row['verbindung']['art'] for row in published[0]['nas_aufrufe']]
         self.assertEqual(kinds, ['neu', 'gehalten', 'gehalten'])
         summary = published[0]['netzwerk_verbindungen']
