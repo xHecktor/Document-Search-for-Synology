@@ -792,7 +792,7 @@ class TestlaufActionTests(unittest.TestCase):
         self.assertFalse(values['suche_gestartet'])
         self.assertEqual(values['geometrie_mit_liste'], values['geometrie_vorher'])
         self.assertEqual(self.run_step(aktion='operatoren_namensliste', suchtext='Strom n', liste=[])['liste'], [])
-        with self.assertRaisesRegex(AssertionError, 'Liste'):
+        with self.assertRaisesRegex(AssertionError, 'List'):
             self.run_step(aktion='operatoren_namensliste', suchtext='"O', liste=['ODER'])
         self.assertFalse(self.transport.requests)
 
@@ -866,7 +866,7 @@ class TestlaufActionTests(unittest.TestCase):
                              angezeigt='in the filename', tooltip='in the filename')
         self.assertGreater(name['umfang_breite'], 0)
         self.assertEqual(self.window.search_bar.mode.currentData(), 'all')
-        with self.assertRaisesRegex(AssertionError, 'sichtbar'):
+        with self.assertRaisesRegex(AssertionError, 'visible'):
             self.run_step(aktion='operatoren_umfang', suchtext='Strom', sichtbar=True)
 
     def test_scope_step_spellings_only_in_tooltip(self):
