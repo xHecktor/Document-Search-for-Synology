@@ -844,267 +844,267 @@ nested pause is also ended on exceptions. `protokoll_pruefen`
 counts app stalls; stalls explicitly marked with `quelle: testlauf`
 do not count. The limits of 300/250 ms remain.
 
-### Ereignisfilter und ruhiger Aufbau (Auftrag 32)
+### Event filters and calm build
 
-`pruefe` mit `anwendungsfilter` prüft die Anzahl der an `QApplication`
-installierten Python-Filter. Der Messwert steht in jedem Schritt. Der Wert
-`1` in 0400-handpruefung Schritt 1 stammt aus der Zeit des globalen
-Fensterbeobachters. Bei diesem Sollwert erwartet der Prüfschritt seit
-Runde A2 im regulären Testlauf null Filter und bei eingeschalteter
-Widgetmessung einen. Der Bericht nennt den Planwert und den geprüften
-Sollwert.
+`pruefe` with `anwendungsfilter` checks the number of Python filters installed
+on `QApplication`. The measured value is in every step. The value
+`1` in step 1 of 0400-handpruefung dates from the time of the global
+window observer. For this target value the check step now
+expects zero filters in a regular test run and one when widget
+measurement is on. The report names the value from the plan and the
+target value that was checked.
 
-`oberflaeche` / `einstellungen` erfasst die ersten drei sichtbaren Abschnitte
-beim ersten Bild und eine Sekunde später (`abschnitte_erstes_bild`,
-`abschnitte_nach_1s`). `verschiebung` ist der größte Unterschied ihrer x-/y-
-Positionen; über 2 px gilt als Fehler. `inhalt_links` nennt die erste
-Kartenkante; bei gleicher Fensterbreite und Schriftgröße müssen alle Seiten
-übereinstimmen. Seiten erscheinen vollständig, der Dialog wird je Sitzung
-wiederverwendet; ein verborgenes Gerüst wird nicht mehr sichtbar nachgeladen.
+`oberflaeche` / `einstellungen` records the first three visible sections
+at the first frame and one second later (`abschnitte_erstes_bild`,
+`abschnitte_nach_1s`). `verschiebung` is the largest difference of their x/y
+positions; more than 2 px is an error. `inhalt_links` names the first
+card edge; with the same window width and font size all pages must
+agree. Pages appear complete, and the dialog is reused within a
+session; a hidden skeleton is no longer filled in visibly.
 
-`vorschau_layout` akzeptiert zusätzlich `informationen: "beside" | "tabs" |
-"auto"` und `breite` (320 bis 2000 px). Beispiel:
+`vorschau_layout` also accepts `informationen: "beside" | "tabs" |
+"auto"` and `breite` (320 to 2000 px). Example:
 `{"aktion":"vorschau_layout","wert":"rechts","informationen":"tabs","breite":600}`.
-Diese lesende Prüfung ändert keine gespeicherte Einstellung. Sie meldet
-`reiter` als Liste der vorhandenen Reiter, `vorschaubreite` und
-`abstand_oben` zwischen Werkzeugleiste und erstem Inhalt (höchstens 8 px).
-Bei 600 px werden für `beside` keine Reiter, für `tabs` und `auto` jeweils
-„Dokument“ und „Informationen“ erwartet. Die vorherige Anordnung und die
-Breitenbegrenzung werden anschließend wiederhergestellt. Der ältere
-Parameter `reiter` fordert für diesen Schritt ausdrücklich eine Reiteransicht an.
+This read-only check changes no stored setting. It reports
+`reiter` as a list of the existing tabs, `vorschaubreite` and
+`abstand_oben` between the toolbar and the first content (at most 8 px).
+At 600 px no tabs are expected for `beside`, and for `tabs` and `auto`
+“Document” and “Information” each time. The previous arrangement and the
+width limit are then restored. For this step the older
+parameter `reiter` explicitly requests a tabbed view.
 
-`protokoll_pruefen` unterstützt `erstes_bild_ms`, z. B.
+`protokoll_pruefen` supports `erstes_bild_ms`, e.g.
 `{"aktion":"protokoll_pruefen","ereignisse":["ui_stall"],"hoechstens":0,"erstes_bild_ms":300}`.
-Die Grenze gilt für die aufgezeichneten `ui_open`-Ereignisse des Laufs.
-Der gemeinsame Plan `tests/fixtures/pruefplaene/0400-handpruefung.json`
-enthält diese Prüfung nach den Fenstergrößenläufen sowie die drei
-Vorschauprüfungen und die Filterzählung als ersten Schritt.
+The limit applies to the `ui_open` events recorded in the run.
+The shared plan `tests/fixtures/pruefplaene/0400-handpruefung.json`
+contains this check after the window size runs, as well as the three
+preview checks and the filter count as the first step.
 
-### Nacharbeit zu Auftrag 33
+### PDF check, storage checks and search header
 
-- `oberflaeche` mit `bereich: "pdf_pruefung"` prüft bei 900 px die sichtbaren
-  Spalten Markierung, Datei und Ordner. Mit `vorschau: true` erfasst der Schritt
-  `ungezeichnet` als Anteil des Fensters in Prozent, `oberkanten` vor und nach
-  Dateiauswahl sowie `verschiebung` des OCR-Kopfs im ersten Bild und nach 1 s.
-  `vorschau_ueberstand_px` misst den Überstand der Vorschau über den rechten
-  Rand des sichtbaren Bereichs. Der Sollwert ist 0.
-  Mit `vorschau: false` misst er `vorschau_sichtbar` und `liste_breite` beim
-  Ausblenden und nach dem Wiederherstellen. Die Beispieldatei und die
-  Layout-Einstellungen für diese Prüfung liegen im Berichtordner.
-- `oberflaeche` mit `bereich: "speicherpruefungen"` zählt in
-  `speicherpruefungen` die Aufgaben beim Öffnen der Einstellungen und nach
-  zwei Wechseln zu „Speicherorte“.
-- `einstellung` mit `schluessel: "sections"` und einem booleschen `wert`
-  ändert die Abschnittsansicht für den Testlauf. `oberflaeche` mit
-  `bereich: "papierkorb"` prüft Zähler, Tooltip und Zuordnung der sichtbaren
-  Papierkorb-Treffer. Fehlen solche Treffer in der NAS-Suche, meldet der Schritt
-  `synthetische_treffer: true` und prüft mit Beispieldaten. `pruefe.abschnitte`
-  versteht zusätzlich `papierkorb`.
-- `oberflaeche` mit `bereich: "suchkopf"` prüft `suchkopf_hoehe` und
-  `satz_zeilen` sowie die Ausrichtung neben den Suchfilterknöpfen.
-  `gekuerzt: true` erwartet zwei Zeilen, Auslassungspunkte und einen Tooltip.
-  Seit Teil R7 misst der Schritt die Zeile „Gesucht wird:“ (kit.WordLine):
-  `satz_zeilen` (höchstens 2), `satz_zeilen_ungekuerzt` (gebrauchte Zeilen),
-  `woerter`, `gekuerzt` (Tooltip mit dem ganzen Satz). Wörter werden nie
-  gekürzt. Rot, wenn mehr als zwei Zeilen gebraucht werden und der Tooltip
-  fehlt; `gekuerzt: true` erwartet zwei Zeilen und den Tooltip.
-- `oberflaeche` mit `bereich: "speicherprotokoll"` prüft die
-  Speicherweg-Zusammenfassungen und die Obergrenze je Vorgang für
-  `storage_route`-Abweichungen.
-- `protokoll_pruefen` akzeptiert `ab_ms`. Mit diesem Filter zählen nur
-  Ereignisse mit einem numerischen `elapsed_ms` ab der angegebenen Dauer.
-  Der Handprüfplan zählt `ui_stall` ab `1000` ms.
+- `oberflaeche` with `bereich: "pdf_pruefung"` checks at 900 px the visible
+  mark, file and folder columns. With `vorschau: true` the step records
+  `ungezeichnet` as a share of the window in percent, `oberkanten` before and after
+  selecting a file, and `verschiebung` of the OCR header in the first frame and after 1 s.
+  `vorschau_ueberstand_px` measures how far the preview extends beyond the right
+  edge of the visible area. The target value is 0.
+  With `vorschau: false` it measures `vorschau_sichtbar` and `liste_breite` when
+  hiding and after restoring. The sample file and the
+  layout settings for this check are in the report folder.
+- `oberflaeche` with `bereich: "speicherpruefungen"` counts in
+  `speicherpruefungen` the tasks when the settings are opened and after
+  switching to “Storage locations” twice.
+- `einstellung` with `schluessel: "sections"` and a boolean `wert`
+  changes the sectioned view for the test run. `oberflaeche` with
+  `bereich: "papierkorb"` checks the counter, tooltip and assignment of the visible
+  recycle bin results. If the NAS search has no such results, the step reports
+  `synthetische_treffer: true` and checks with sample data. `pruefe.abschnitte`
+  also understands `papierkorb`.
+- `oberflaeche` with `bereich: "suchkopf"` checks `suchkopf_hoehe` and
+  `satz_zeilen` and the alignment beside the search filter buttons.
+  `gekuerzt: true` expects two lines, an ellipsis and a tooltip.
+  The step measures the line “Searching for:” (kit.WordLine):
+  `satz_zeilen` (at most 2), `satz_zeilen_ungekuerzt` (lines needed),
+  `woerter`, `gekuerzt` (tooltip with the whole sentence). Words are never
+  shortened. Red if more than two lines are needed and the tooltip
+  is missing; `gekuerzt: true` expects two lines and the tooltip.
+- `oberflaeche` with `bereich: "speicherprotokoll"` checks the
+  storage route summaries and the upper limit per operation for
+  `storage_route` deviations.
+- `protokoll_pruefen` accepts `ab_ms`. With this filter only
+  events with a numeric `elapsed_ms` of at least the given duration count.
+  The manual check plan counts `ui_stall` from `1000` ms.
 
-### Sortierung, Nachladen und Fenster-Vorbau (Auftrag 34)
+### Sorting, loading more and building windows ahead
 
-- `sortieren` verwendet `spalte` (`name`, `datum`, `groesse`, `typ`,
-  `relevanz`, `keine`) und `absteigend` (wahr oder falsch). `keine`
-  verwendet die ursprüngliche Reihenfolge. Jeder Schritt meldet
-  `abschnittskoepfe` und `sortierung`.
-- Der Bericht hält Sortierung, Ansicht und Abschnittseinstellung im
-  `ausgangszustand` fest. Der Lauf startet mit Standardsortierung,
-  Listenansicht und der automatischen Abschnittseinstellung. Anschließend
-  stellt er den Ausgangszustand wieder her.
-- `pruefe` mit `sortierte_abschnitte` prüft die Reihenfolge der Treffer
-  innerhalb der erwarteten Abschnitte (wahr) oder der flachen Liste (falsch).
-  `nachgeladene_seiten_mindestens` verlangt seit dem letzten `suchen` die
-  angegebene Zahl von eingefügten Seiten bei aktiver Sortierung und null
+- `sortieren` uses `spalte` (`name`, `datum`, `groesse`, `typ`,
+  `relevanz`, `keine`) and `absteigend` (true or false). `keine`
+  uses the original order. Every step reports
+  `abschnittskoepfe` and `sortierung`.
+- The report records sorting, view and section setting in
+  `ausgangszustand`. The run starts with the default sorting,
+  list view and the automatic section setting. Afterwards
+  it restores the initial state.
+- `pruefe` with `sortierte_abschnitte` checks the order of the results
+  within the expected sections (true) or the flat list (false).
+  `nachgeladene_seiten_mindestens` requires, since the last `suchen`, the
+  given number of inserted pages with sorting active and zero
   `modell_resets_beim_nachladen`.
-- `oberflaeche` für `einstellungen` wartet mit `vorbau_abwarten: true`
-  höchstens 15 Sekunden vor dem Öffnen auf alle Seiten. Die Wartezeit
-  erscheint als `vorbau_ms`. Der Standardwert ist falsch.
-- `oberflaeche` für `pdf_pruefung` prüft die gespeicherte Vorschauwahl
-  bereits im ersten Bild. `werkzeugleiste_menue` meldet, ob „Ansicht →
-  Vorschau-Werkzeugleiste“ beim Öffnen aktiv ist.
+- With `vorbau_abwarten: true`, `oberflaeche` for `einstellungen` waits
+  at most 15 seconds for all pages before opening. The waiting time
+  appears as `vorbau_ms`. The default is false.
+- `oberflaeche` for `pdf_pruefung` checks the stored preview choice
+  already in the first frame. `werkzeugleiste_menue` reports whether the preview
+  toolbar entry in the “View” menu is active on opening.
 
-### Sichtung 0.40.0
+### Preview header, unreadable text and menus (0.40.0)
 
-- `pruefe` mit `vorschau_kopf: true` erfasst an einer geladenen Datei im
-  Hauptfenster die Kopfhöhe, die sichtbaren Symbole und die beiden linken
-  Kanten. `oberflaeche` `pdf_pruefung` übernimmt eine synthetische PDF über
-  denselben Ablauf wie „Mit OCR verarbeiten …“ und misst Auswahl, Markierung,
-  Vorschauseiten und Dauer der Übergabe. Der Schritt vergleicht den Kopf
-  nach Laden der PDF-Vorschau mit diesen Werten und misst die Oberkanten
-  der drei Bereiche. Mit `unlesbarer_text: true` prüft er eine synthetische
-  PDF ohne ToUnicode auf Dateiergebnis, Ergebnisfilter, Seitenzustand und
-  Umfang der OCR. Wenn Tesseract mit englischem Sprachpaket und
-  `textonly_pdf` verfügbar ist, prüft er auch Ergebnisreiter, Öffnen des
-  eingeklappten Ergebnisabschnitts, Textmodus und sichtbaren OCR-Text.
-  Der Schritt misst außerdem die Seitenzustände und OCR-Vorauswahl bei
-  einem Bild im Seitenstrom, einer Grafikseite und einem Scan mit Kopfzeile.
-  Er prüft Hinweise, Filter, XFA, PDF-Mappen und den unveränderten
-  XML-Anhang der synthetischen OCR-Ergebnisdatei. Er prüft außerdem den
-  Textabgleich an einer vertauschten Schrift und zusätzlichem Bildtext
-  sowie Schätzung, Fortschritt und Abbruch der gründlichen Prüfung.
-- `oberflaeche` mit `bereich: fenster_pruefen` und `name: pdf_freigabe`
-  prüft die gemeinsame OCR-Rückfrage für unlesbaren Text und drei
-  Schutzarten, den Abschnitt für Anhänge bei Originalersatz sowie die
-  Vorauswahl „Textebene darüberlegen“.
-- `oberflaeche` `suchkopf` vergleicht `suchkopf_hoehe` bei leerem und
-  einzeiligem Suchsatz und prüft den unteren Rand mit `abstand_unten`.
-- `oberflaeche` `fenster_pruefen` mit `name: einrichtungshilfe` meldet
-  `schritt_zustaende` und die Zustandsgrundlage für Verbindung, Anmeldung,
-  Speicherorte und ausgewählte Programme.
-- `pruefe` mit `fehlende_endung` prüft nach einer Folgesuche, dass eine
-  ausgewählte Endung mit null Treffern weiterhin wirkt und der zugehörige
-  Haken sichtbar ist. Der Bericht enthält `filter_sichtbar`. Am Ende des
-  Testlaufs werden lokale Trefferfilter zurückgesetzt.
-- `oberflaeche` `hauptfenster` mit `menue_ansicht: true` und
-  `oberflaeche` `pdf_pruefung` erfassen `menue_ansicht` mit Ebene,
-  Eintragsart und Häkchen. `beenden` prüft auf Ausnahmen während des
-  Schließens.
+- `pruefe` with `vorschau_kopf: true` records, for a loaded file in the
+  main window, the header height, the visible icons and the two left
+  edges. `oberflaeche` `pdf_pruefung` hands over a synthetic PDF through
+  the same sequence as “Process with OCR …” and measures selection, mark,
+  preview pages and duration of the handover. The step compares the header
+  after the PDF preview has loaded with these values and measures the top edges
+  of the three areas. With `unlesbarer_text: true` it checks a synthetic
+  PDF without ToUnicode for the file result, result filters, page state and
+  extent of OCR. If Tesseract is available with the English language pack and
+  `textonly_pdf`, it also checks the result tabs, opening the
+  collapsed result section, text mode and visible OCR text.
+  The step also measures the page states and OCR preselection for
+  an image in the page stream, a graphics page and a scan with a header line.
+  It checks hints, filters, XFA, PDF portfolios and the unchanged
+  XML attachment of the synthetic OCR result file. It also checks the
+  text comparison with a swapped font and additional image text,
+  and the estimate, progress and canceling of the thorough check.
+- `oberflaeche` with `bereich: fenster_pruefen` and `name: pdf_freigabe`
+  checks the shared OCR question for unreadable text and three
+  kinds of protection, the section for attachments when the original is replaced, and the
+  preselection “Overlay a text layer”.
+- `oberflaeche` `suchkopf` compares `suchkopf_hoehe` for an empty and a
+  one-line search sentence and checks the bottom margin with `abstand_unten`.
+- `oberflaeche` `fenster_pruefen` with `name: einrichtungshilfe` reports
+  `schritt_zustaende` and what the states are based on for connection, sign-in,
+  storage locations and selected programs.
+- `pruefe` with `fehlende_endung` checks after a follow-up search that a
+  selected extension with zero results still takes effect and that its
+  check mark is visible. The report contains `filter_sichtbar`. At the end of the
+  test run local result filters are reset.
+- `oberflaeche` `hauptfenster` with `menue_ansicht: true` and
+  `oberflaeche` `pdf_pruefung` record `menue_ansicht` with level,
+  kind of entry and check marks. `beenden` checks for exceptions while
+  closing.
 
-### Nachprüfung Auftrag 35
+### Free extension field in the result filters
 
-`pruefe` mit `trefferfilter_leer: true` kontrolliert den Anfangszustand
-einschließlich des freien Endungsfelds. `trefferfilter` mit
-`abschnitt: dateityp`, leerer `werte`-Liste und
-`endung_eingeben: doc` tippt die Endung in das freie Feld. Der Bericht
-enthält den Feldinhalt und die wirksamen Endungen nach der Entprellung.
+`pruefe` with `trefferfilter_leer: true` checks the initial state
+including the free extension field. `trefferfilter` with
+`abschnitt: dateityp`, an empty `werte` list and
+`endung_eingeben: doc` types the extension into the free field. The report
+contains the field content and the effective extensions after debouncing.
 
-### Nacharbeit 0.40.1
+### Search help, limits and synthetic cases (0.40.1)
 
-`pruefe` mit `start_ohne_suchhilfe: true` prüft den noch nicht gebauten
-Suchhilfe-Dialog und zählt UI-Hänger ab 1000 ms seit dem Fensteraufbau.
-`suchkopf` erfasst die Höhe sowie den oberen und unteren Rand.
-`einstellung` setzt die Vorschau- und Öffnungsgrenzen in MB über
-`preview_local_mb`, `preview_smb_mb`, `preview_online_mb` und
+`pruefe` with `start_ohne_suchhilfe: true` checks that the search help dialog
+has not been built yet and counts UI stalls from 1000 ms since the window was built.
+`suchkopf` records the height and the top and bottom margins.
+`einstellung` sets the preview and opening limits in MB through
+`preview_local_mb`, `preview_smb_mb`, `preview_online_mb` and
 `open_download_confirm_mb`.
 
-`nacharbeit_36` benötigt `fall`. Die Prüfdaten liegen im Berichtsordner.
-Die Fälle `verfuegbarkeit` und `groessengrenzen` messen Statuswechsel,
-Teilzustand, Neuanwendung und die vier Grenzwerte. Die Öffnen-Rückfrage
-für den Drive-Platzhalter wird abgebrochen. `zwischenspeicher` und
-`pdf_ordner` zeichnen die Ziele der Fensteraktionen auf. `ocr_fortsetzen`
-prüft die verbliebene Warteschlange, den Ort der Zwischendatei, den
-Schutz einer Sicherung und den Datei-, Seiten- und Gesamtfortschritt. `abbyy_zustaende` prüft die vier Dateizustände,
-die Rückgabe-Anzeige und „Jetzt prüfen“. `programme` misst den
-Programmzustand der Einrichtungshilfe bei synthetisch vorhandenen Programmen.
+`nacharbeit_36` needs `fall`. The test data is in the report folder.
+The cases `verfuegbarkeit` and `groessengrenzen` measure status changes,
+partial state, reapplying and the four limits. The opening question
+for the Drive placeholder is canceled. `zwischenspeicher` and
+`pdf_ordner` record the targets of the window actions. `ocr_fortsetzen`
+checks the remaining queue, the location of the intermediate file, the
+protection of a backup and the file, page and total progress. `abbyy_zustaende` checks the four file states,
+the return display and “Check now”. `programme` measures the
+program state of the setup guide with synthetically present programs.
 
-### Größengrenzen und Downloadfenster ab 0.41.0
+### Size limits and download window from 0.41.0 on
 
-- `pruefe` mit `vorschau_laden_sichtbar` misst Sichtbarkeit, Aktivierung und
-  Text des Knopfes nach Ende der automatischen Vorschau.
-- `nacharbeit_37_38` mit `fall: groessengrenzen` prüft die Einstellungsmatrix,
-  die Sperre, die Vorgaben, den Statushinweis bei 80 ms und die Vorschau
-  für Auf diesem PC, Netzwerkfreigabe und Nur online. Im Heimnetz prüft der
-  Fall außerdem die Vorschau bei einer Öffnen-Grenze von 0 MB.
-- `voller_zwischenspeicher` prüft in derselben Aktion die gemeinsame Rückfrage
-  und ihren Abbruch an einer isolierten Ablage im Berichtsordner.
-- `zwischenspeicher` prüft den Einstieg über die Einstellungen und das Menü
-  „Datei“ sowie das Löschmenü, den Füllbalken und die Maximierung mit
-  synthetischen Dateien im Berichtsordner.
-- `downloads` prüft Spalten, Zeilenaktion, Sichtbarkeit von „Alle abbrechen“,
-  Maximierung und Bereinigung nach Fensterschluss mit synthetischen Aufträgen.
+- `pruefe` with `vorschau_laden_sichtbar` measures visibility, enabled state and
+  text of the button after the automatic preview has ended.
+- `nacharbeit_37_38` with `fall: groessengrenzen` checks the settings matrix,
+  the lock, the defaults, the status hint at 80 ms and the preview
+  for “On this PC”, “Network share” and “Online only”. In the home network the
+  case also checks the preview with an opening limit of 0 MB.
+- `voller_zwischenspeicher` checks, in the same action, the shared question
+  and canceling it, using an isolated cache in the report folder.
+- `zwischenspeicher` checks the entry through the settings and the “File”
+  menu, as well as the delete menu, the fill bar and maximizing with
+  synthetic files in the report folder.
+- `downloads` checks columns, row action, visibility of “Cancel all”,
+  maximizing and cleanup after the window closes, with synthetic jobs.
 
-`einstellung` kann die neun Werte aus der Tabelle und die Zwischenspeicherregeln
-für die Dauer des Testlaufs ändern. Danach gelten wieder die Ausgangswerte.
-Der CLI-Testlauf legt seine lokale Ablage im Berichtsordner an.
+`einstellung` can change the nine values from the table and the cache rules
+for the duration of the test run. Afterwards the initial values apply again.
+The CLI test run creates its local cache in the report folder.
 
-### Nacharbeit 0.41.1
+### Network location, search history and text without an extension (0.41.1)
 
-`nacharbeit_41` prüft den TCP-Verbindungsaufbau und die Beschriftung des
-Verbindungsknopfs mit `netzlage_tcp`. `suchverlauf_alt` prüft die Bereinigung
-eines isolierten Altverlaufs sowie Enter im Suchfeld bei geöffneter Liste.
-`vorschau_ohne_endung` prüft den auf 2 MB begrenzten Textanfang lokal und
-über einen simulierten SMB-Zugriffsweg sowie den Hinweis für eine Binärdatei.
-`pruefe` mit `vorschau_laden_oder_textanfang` akzeptiert bei Online-Text
-den Textanfang oder den aktiven Ladeknopf, abhängig von der Range-Unterstützung.
+`nacharbeit_41` checks setting up the TCP connection and the label of the
+connection button with `netzlage_tcp`. `suchverlauf_alt` checks the cleanup
+of an isolated old history and Enter in the search field with the list open.
+`vorschau_ohne_endung` checks the beginning of the text, limited to 2 MB, locally and
+through a simulated SMB route, and the hint for a binary file.
+For online text, `pruefe` with `vorschau_laden_oder_textanfang` accepts
+the beginning of the text or the enabled load button, depending on Range support.
 
-### Wortformen
+### Word forms
 
-`wortformen_ohne_woerterbuch` prüft die produktive Wortformenfunktion mit synthetischen Suchbegriffen. Der Bericht enthält die erzeugten Formen je Begriff und die Dauer in Millisekunden.
+`wortformen_ohne_woerterbuch` checks the production word form function with synthetic search terms. The report contains the forms generated per term and the duration in milliseconds.
 
-### OCR-Automatik, Zeichenzuordnung und LibreOffice-Thesauri
+### Automatic OCR, character mapping and LibreOffice thesauri
 
-`ocr_automatisch` prüft die Engine-Auswahl mit synthetischen
-Bereitschaftszuständen. `ocr_zeichenzuordnung` erzeugt PDF-Schriften mit
-defekter Zeichenzuordnung und führt den produktiven OCR-Weg in einer
-separaten Testablage aus. Der Schritt meldet je Fall die reparierten
-Seiten, Zeichenabweichung, Dauer und den Größenzuwachs. Er braucht Tesseract
-mit `textonly_pdf` und dem englischen Modell.
+`ocr_automatisch` checks the choice of engine with synthetic
+readiness states. `ocr_zeichenzuordnung` creates PDF fonts with
+a broken character mapping and runs the production OCR path in a
+separate test storage. For each case the step reports the repaired
+pages, character deviation, duration and the increase in size. It needs Tesseract
+with `textonly_pdf` and the English model.
 
-Bei der Reparatur muss der häufigste Zeichenwert mindestens 80 Prozent der
-räumlich zugeordneten Beobachtungen erreichen. Die Stichprobe braucht
-mindestens 20 OCR-Zeichen. Die Ausgabe muss mit der OCR zu mindestens
-96 Prozent übereinstimmen. Sind die Zeichen auch als Wörter in der OCR-
-Textebene verfügbar, gilt dieselbe Schwelle unter Berücksichtigung der
-Wortabstände. Seiten unter der Schwelle erhalten eine zusätzliche Textebene.
+For the repair, the most frequent character value must reach at least 80 percent of the
+spatially assigned observations. The sample needs
+at least 20 OCR characters. The output must agree with the OCR by at least
+96 percent. If the characters are also available as words in the OCR
+text layer, the same threshold applies, taking word spacing into
+account. Pages below the threshold get an additional text layer.
 
-`libreoffice_thesauri` erfasst die gefundenen Sprachpakete, ihre Aktivierung
-und die Verfügbarkeit lokaler Lizenztexte. Der Plan
-`tests/fixtures/pruefplaene/0430-auftrag-41.json` enthält außerdem die
-Einstellungen und dreimal die Prüfung der wiederhergestellten
-Vorschauaufteilung. Für die Prüfung des Stylesheets den vorhandenen Plan
-`0400-handpruefung.json` jeweils mit heller und dunkler Oberfläche starten.
+`libreoffice_thesauri` records the language packs found, whether they are enabled
+and the availability of local license texts. The plan
+`tests/fixtures/pruefplaene/0430-auftrag-41.json` also contains the
+settings and, three times, the check of the restored
+preview split. To check the stylesheet, start the existing plan
+`0400-handpruefung.json` once each with the light and the dark interface.
 
-Unter Windows sucht die App in den registrierten LibreOffice-Installationen
-und den üblichen Programmordnern. Die Installationskonfiguration von
-LibreOffice definiert `BUNDLED_EXTENSIONS` unter `share/extensions`.
-[LibreOffice-Installationskonfiguration](https://github.com/LibreOffice/core/blob/bbb8ea3bc3a1effcd87079572b19df9a41dfb357/instsetoo_native/CustomTarget_setup.mk#L96)
+On Windows the app searches the registered LibreOffice installations
+and the usual program folders. LibreOffice's installation configuration
+defines `BUNDLED_EXTENSIONS` below `share/extensions`.
+[LibreOffice installation configuration](https://github.com/LibreOffice/core/blob/bbb8ea3bc3a1effcd87079572b19df9a41dfb357/instsetoo_native/CustomTarget_setup.mk#L96)
 
-### Nachtrag zu Auftrag 41
+### Dictionary suggestions and WikDict
 
-Der Plan 0430 führt die PDF-Schritte 224 und 225 als Paar aus. Die
-Vorschauprüfung übernimmt den PDF-Anzeigemodus und die Höhe des
-Ergebnisbereichs aus dem vorausgehenden Schritt. Die Messung nennt die
-übernommenen Einstellungen und die Abweichung in Bildschirmpixeln.
+Plan 0430 runs the PDF steps 224 and 225 as a pair. The
+preview check takes over the PDF display mode and the height of the
+result area from the preceding step. The measurement names the
+settings taken over and the deviation in screen pixels.
 
-`woerterbuch_vorschlaege` prüft die Sprachauswahl und Quellenpriorität,
-MyThes-Bedeutungen, ausgeschlossene Kennzeichnungen, gespeicherte
-Anhakungen und WikDict-Übersetzungen in beiden Richtungen mit lokal
-erzeugten Dateien. Die Begriffe im Bericht stammen aus diesen Beispieldaten.
+`woerterbuch_vorschlaege` checks the language selection and source priority,
+MyThes meanings, excluded labels, stored
+check marks and WikDict translations in both directions with locally
+created files. The terms in the report come from this sample data.
 
-WikDict veröffentlicht je Sprachpaar zwei gerichtete SQLite-Datenbanken.
-Die App lädt beide Dateien für ein Paar, prüft die Tabelle
-`translation` und installiert das Paar atomar. Sie sortiert Bedeutungen
-nach `score` und behält die Reihenfolge in `trans_list`. Gemerkte
-Anhakungen haben Vorrang.
+WikDict publishes two directional SQLite databases per language pair.
+The app downloads both files for a pair, checks the table
+`translation` and installs the pair atomically. It sorts meanings
+by `score` and keeps the order in `trans_list`. Remembered
+check marks take precedence.
 
-[WikDict-Downloadseite](https://www.wikdict.com/page/download) ·
-[Export und SQLite-Datenlayout](https://github.com/karlb/wikdict-gen/blob/21d067f/src/generic.py) ·
-[Downloadpfad im Build](https://github.com/karlb/wikdict-gen/blob/21d067f/Makefile#L119)
+[WikDict download page](https://www.wikdict.com/page/download) ·
+[Export and SQLite data layout](https://github.com/karlb/wikdict-gen/blob/21d067f/src/generic.py) ·
+[Download path in the build](https://github.com/karlb/wikdict-gen/blob/21d067f/Makefile#L119)
 
-Für die Handprüfung auf Windows ein englisches LibreOffice-Sprachpaket
-aktivieren, unter „Ähnliche Begriffe“ das Paar Deutsch – Englisch laden,
-die Datenquelle und Lizenz in „Lizenzinformationen“ prüfen und danach
-offline „Rechnung“ und „invoice“ eingeben. Im Suchpanel muss die Gruppe
-„Weitere Vorschläge“ beide Richtungen aus der lokalen Datenbank bereitstellen.
+For the manual check on Windows, enable an English LibreOffice language pack,
+load the pair German – English under “Similar terms”,
+check the data source and license in “License information” and then
+enter “Rechnung” and “invoice” offline. In the search panel the group
+“More suggestions” must provide both directions from the local database.
 
-### Reaktionszeit der Wörterbücher nach dem Nachtrag
+### Response time of the dictionaries
 
-Plan 0430 misst direkt nach dem Start fünf Suchen mit aktivierten ähnlichen
-Begriffen. Vor Suche 1 und 5 werden die Ereigniszähler zurückgesetzt.
-`ui_stall` ab 200 ms und `vocabulary_foreground` ab 50 ms müssen jeweils
-bei null bleiben. Danach prüft der Plan „Ähnliche Begriffe verwalten“ und
-„Programme und Updates“ mit jeweils 800 ms bis zum ersten Bild.
+Directly after the start, plan 0430 measures five searches with similar
+terms enabled. The event counters are reset before searches 1 and 5.
+`ui_stall` from 200 ms and `vocabulary_foreground` from 50 ms must each
+stay at zero. The plan then checks “Manage similar terms” and
+“Programs and updates”, each with 800 ms until the first frame.
 
-Die App lädt die installierten LibreOffice-Wörterbücher nach dem ersten
-Bild im Hintergrund. Der lokale Hunspell-Cache wird bei Änderungen an
-Pfad, Größe oder Änderungszeit der Wörterbuch- oder Affixdatei neu aufgebaut.
-Während des Ladens stehen die bereits verfügbaren deutschen Begriffe zur
-Verfügung. LibreOffice-Pakete und WikDict-Installationsdaten werden im
-Programmfenster aus dem letzten Hintergrund-Ergebnis angezeigt.
+The app loads the installed LibreOffice dictionaries in the background after the first
+frame. The local Hunspell cache is rebuilt when the
+path, size or modification time of the dictionary or affix file changes.
+While loading, the German terms already available can be
+used. LibreOffice packs and WikDict installation data are shown in the
+program window from the last background result.
 
 ### OpenThesaurus und Treffer-Nachladen
 
