@@ -28,7 +28,7 @@ def _picture(runner, widget, name):
     filename = f'{number:02d}-{name}.png'
     with testlauf_work():
         if not widget.grab().save(str(runner.directory / filename)):
-            raise OSError('Bild konnte nicht gespeichert werden.')
+            raise OSError('The picture could not be saved.')
     return filename
 
 
@@ -110,9 +110,9 @@ def search_words_step(runner, step):
     runtime = flow.runtime
     dictionary = runtime.dictionary
     if dictionary is None or not runtime.config.spelling_enabled:
-        raise AssertionError('Rechtschreibprüfung ist im Testlauf aus (Wörterbuch fehlt oder Einstellung „Rechtschreibung“ aus).')
+        raise AssertionError('The spelling check is off in the test run (dictionary missing or the setting “Spelling” is off).')
     if getattr(dictionary, 'background', False):
-        _wait(lambda: dictionary.sources_ready, 120, 'Die Wörterbücher werden nicht fertig geladen.')
+        _wait(lambda: dictionary.sources_ready, 120, 'The dictionaries do not finish loading.')
     # Record the state of the dictionaries (folder, languages, warm-up).
     from .search.hunspell import loaded as hunspell_loaded
 
@@ -167,7 +167,7 @@ def search_words_step(runner, step):
                 QTest.keyClick(window.search_input, Qt.Key.Key_Return)
 
             _wait(lambda: related.meant_state().get('enter') is not None, 5,
-                  lambda: f'Suche startet nicht ({way}).')
+                  lambda: f'The search does not start ({way}).')
             enter = related.meant_state()['enter']
             enter_rule = dict(gewartet_ms=enter.get('gewartet_ms'), fertig=enter.get('fertig'),
                               offen=list(enter.get('offen') or ()),
@@ -186,7 +186,7 @@ def search_words_step(runner, step):
                 return (first_page() and not flow.related.spelling_pending
                         and (task is None or task.finished_event.is_set()))
 
-            _wait(settled, 60, lambda: f'Erste Ergebnisseite oder Rechtschreibprüfung kommt nicht ({way}).')
+            _wait(settled, 60, lambda: f'The first result page or the spelling check does not arrive ({way}).')
             first_page_ms = (round((progress.first_visible_page_at - typed_at) * 1000)
                              if getattr(progress, 'first_visible_page_at', None) and progress.first_visible_page_at >= typed_at
                              else None)
@@ -194,7 +194,7 @@ def search_words_step(runner, step):
                 # Only when the similar terms for the text are planned.
                 text = window.search_input.text().strip()
                 _wait(lambda: getattr(related, 'word_variants', ('', ()))[0] == text, 30,
-                      f'Ähnliche Begriffe für „{text}“ werden nicht geplant.')
+                      f'Similar terms for “{text}” are not planned.')
             wait_ms(200)
             QApplication.processEvents()
             # Measure building the line (menus are created only when they are opened).
@@ -280,26 +280,26 @@ def search_words_step(runner, step):
                 and enter_rule is not None and not enter_rule['fertig']):
             # The Enter rule searched as typed after 400 ms: the suggestion is in the menu at most 2 s later.
             if entry['ende_ms'] is None or entry['ende_ms'] > 2000:
-                late.append(f"{entry['wort']} erst {entry['ende_ms']} ms nach dem Suchstart")
+                late.append(f"{entry['wort']} only {entry['ende_ms']} ms after the start of the search")
         elif entry['ende_ms'] is None or entry['ende_ms'] > 0:
-            late.append(f"{entry['wort']} erst {entry['ende_ms']} ms nach dem Suchstart (Auslöser {entry['ausloeser']})")
+            late.append(f"{entry['wort']} only {entry['ende_ms']} ms after the start of the search (trigger {entry['ausloeser']})")
     result['zu_spaet'] = late
     if late and time_rule:
-        raise AssertionError(f'Vorschlag liegt nicht vor dem Suchen vor: {"; ".join(late)}: {result}')
+        raise AssertionError(f'The suggestion is not available before searching: {"; ".join(late)}: {result}')
     # Always: nothing wrong checked by itself (a partial result never), and the menu is laid out as expected.
     wrong = _auto_checked_wrongly(related, menus)
     if wrong:
-        raise AssertionError(f'Von selbst angehakt ohne eindeutigen Vorschlag: {"; ".join(wrong)}: {result}')
+        raise AssertionError(f'Checked automatically without a clear suggestion: {"; ".join(wrong)}: {result}')
     layout = _menu_layout_problems(menus, similar)
     if layout:
-        raise AssertionError(f'Menüaufbau nicht nach 0452c: {"; ".join(layout)}: {result}')
+        raise AssertionError(f'The menu structure is not as designed: {"; ".join(layout)}: {result}')
     if not reasons:
-        raise AssertionError(f'Für „{word}“ lief keine Rechtschreibprüfung (kein spelling_result): {result}')
+        raise AssertionError(f'No spelling check ran for “{word}” (no spelling_result): {result}')
     if line_stalls:
-        raise AssertionError(f'UI-Hänger beim Aufbau der Zeile „Gesucht wird:“ ({line_stalls} ms): {result}')
+        raise AssertionError(f'UI stall while building the line “Searching for:” ({line_stalls} ms): {result}')
     problems = [problem for menu in menus for problem in menu.get('probleme', ())]
     if problems:
-        raise AssertionError(f'Ähnliche Begriffe: {"; ".join(problems)}: {result}')
+        raise AssertionError(f'Similar terms: {"; ".join(problems)}: {result}')
     if similar:
         _compare_similar_terms(runner, word, menus, result)
     # Correctly spelled words ("rechnung") report "bekannt", no correction.
@@ -307,7 +307,7 @@ def search_words_step(runner, step):
     result['richtig_geschrieben'] = known
     if known:
         if any(menu['gemeint'] for menu in menus):
-            raise AssertionError(f'„{word}“ ist bekannt, das Menü zeigt trotzdem „Gemeint“: {result}')
+            raise AssertionError(f'“{word}” is known, but the menu shows “Did you mean”: {result}')
         return result
     if 'vorschlag' not in reasons:
         if not time_rule:
@@ -315,9 +315,9 @@ def search_words_step(runner, step):
             result['ohne_vorschlag'] = True
             return result
         # Misspelled words in the plan need a suggestion.
-        raise AssertionError(f'Für „{word}“ meldet die Prüfung keinen Vorschlag: {result}')
+        raise AssertionError(f'The check reports no suggestion for “{word}”: {result}')
     if not any(menu['gemeint'] for menu in menus):
-        raise AssertionError(f'spelling_result meldet „vorschlag“, aber kein Menü zeigt „Gemeint“: {result}')
+        raise AssertionError(f'spelling_result reports “vorschlag”, but no menu shows “Did you mean”: {result}')
     return result
 
 
@@ -336,8 +336,8 @@ def _auto_checked_wrongly(related, menus):
         found = related.word_result(typed) if typed and hasattr(related, 'word_result') else None
         unique = bool(found and found.get('unique') and found.get('reason') == 'vorschlag')
         if not unique:
-            reason = found.get('reason') if found else 'ohne Prüfung'
-            wrong.append(f'„{typed}“: {checked} ({reason})')
+            reason = found.get('reason') if found else 'without a check'
+            wrong.append(f'“{typed}”: {checked} ({reason})')
     return wrong
 
 
@@ -349,7 +349,7 @@ def _menu_layout_problems(menus, similar):
         sections = list(menu.get('abschnitte', ()))
         expected = ["word_search", "word_related"] if similar else ["word_search"]
         if menu.get("abschnitt_ids") != expected:
-            problems.append(f'„{menu.get("getippt")}“: {sections}')
+            problems.append(f'“{menu.get("getippt")}”: {sections}')
     return problems
 
 
@@ -394,13 +394,13 @@ def _similar_terms(related, link):
     problems = []
     doubled = sorted({caption for caption in captions if captions.count(caption) > 1})
     if doubled:
-        problems.append(f'doppelte Überschriften {doubled}')
+        problems.append(f'duplicate headings {doubled}')
     titles = [title for title, _, _ in groups]
     if len(titles) != len(set(titles)):
-        problems.append(f'doppelte Gruppen {titles}')
+        problems.append(f'duplicate groups {titles}')
     listed = {term.casefold() for _, terms, _ in groups for term in terms}
     if forms & ({term.casefold() for term in shown} | listed):
-        problems.append(f'Wortformen unter „Ähnliche Begriffe“: {sorted(forms & ({term.casefold() for term in shown} | listed))}')
+        problems.append(f'word forms under “Related terms”: {sorted(forms & ({term.casefold() for term in shown} | listed))}')
     return dict(aehnliche_grundlage=related.planned_spelling(base), aehnliche_ueberschrift=heading,
                 aehnliche_gezeigt=shown, aehnliche_gruppen=[dict(titel=title, begriffe=list(terms))
                                                             for title, terms, _ in groups],
@@ -429,11 +429,11 @@ def _compare_similar_terms(runner, word, menus, result):
         if other_terms != terms or other_base != base:
             missing = sorted(set(other_terms) - set(terms), key=str.casefold)
             extra = sorted(set(terms) - set(other_terms), key=str.casefold)
-            differences.append(f'„{base}“ über „{word}“ weicht von „{other_base}“ über „{other}“ ab '
-                               f'(fehlt: {missing}, zusätzlich: {extra})')
+            differences.append(f'“{base}” by “{word}” differs from “{other_base}” by “{other}” (missing: {missing},'
+                               f' additional: {extra})')
     result['aehnliche_vergleich'] = differences or 'gleich'
     if differences:
-        raise AssertionError(f'Ähnliche Begriffe je Weg verschieden: {"; ".join(differences)}: {result}')
+        raise AssertionError(f'Similar terms differ by way: {"; ".join(differences)}: {result}')
 
 
 def internal_messages():
@@ -457,7 +457,7 @@ def _button(widget, text):
     visible = [button for button in widget.findChildren(Button) if button.text() == text and button.isVisible()]
     if not visible:
         hidden = sum(button.text() == text for button in widget.findChildren(Button))
-        raise AssertionError(f'Kein sichtbarer Knopf „{text}“ auf der Seite Speicherorte ({hidden} versteckt).')
+        raise AssertionError(f'No visible button “{text}” on the storage locations page ({hidden} hidden).')
     return visible[0]
 
 
@@ -502,7 +502,7 @@ def _reachable(button):
     center = button.mapTo(top, button.rect().center())
     hit = top.childAt(center)
     ok = hit is not None and (hit is button or button.isAncestorOf(hit))
-    return ok, f'childAt(Mitte {center.x()},{center.y()}) = {_describe(hit)}' + ('' if ok else ' (nicht der Knopf)')
+    return ok, f'childAt(center {center.x()},{center.y()}) = {_describe(hit)}' + ('' if ok else ' (not the button)')
 
 
 def _describe(widget):
@@ -515,7 +515,7 @@ def _describe(widget):
         names.append(type(current).__name__ + (f'#{current.objectName()}' if current.objectName() else ''))
         current = current.parentWidget()
     title = widget.windowTitle() if widget.isWindow() else ''
-    return ' < '.join(names) + (f' „{title}“' if title else '') + ('' if widget.isVisible() else ' (versteckt)')
+    return ' < '.join(names) + (f' “{title}”' if title else '') + ('' if widget.isVisible() else ' (hidden)')
 
 
 class _ModalInspection:
@@ -545,7 +545,7 @@ class _ModalInspection:
     def __call__(self, dialog):
         if not isinstance(dialog, self.kind):
             self.state['error'] = AssertionError(
-                f'Statt {self.kind.__name__} erscheint {_describe(dialog)}; Knopf: {self.state.get("knopf", "?")}')
+                f'Instead of {self.kind.__name__}, {_describe(dialog)} appears; button: {self.state.get("knopf", "?")}')
             return False
         try:
             result = self.measure(dialog, monotonic() - self.state['started'] > self.seconds)
@@ -579,9 +579,9 @@ class _ModalInspection:
         from PySide6.QtWidgets import QApplication
 
         return AssertionError(
-            f'{self.kind.__name__} öffnet nicht. Geklickt: {self.state.get("knopf", "?")}; '
-            f'beim Knopf angekommen: {", ".join(self.state.get("ereignisse", ())) or "nichts"}; '
-            f'Anmeldung: {self.state["weg"]}; aktives modales Fenster: {_describe(QApplication.activeModalWidget())}')
+            f'{self.kind.__name__} does not open. Clicked: {self.state.get("knopf", "?")}; received by the button: '
+            f'{", ".join(self.state.get("ereignisse", ())) or "nothing"}; sign-in: {self.state["weg"]}; active modal'
+            f' window: {_describe(QApplication.activeModalWidget())}')
 
 
 def network_step(runner, step):
@@ -613,7 +613,7 @@ def network_step(runner, step):
         settings.show()
         try:
             _wait(lambda: settings.__dict__.get('storage_accounts') is not None, 30,
-                  'Die Seite Speicherorte wird nicht aufgebaut.')
+                  'The storage locations page is not built.')
             settings.tabs.set_page('storage')
             choice = settings.storage_accounts.choice
             index = choice.findData(account.id)
@@ -664,12 +664,12 @@ def network_step(runner, step):
                 # "getrennt" no longer exists as a state; buttons without a path.
                 words = [text for _, text in items] + states + [text for row in values['anmeldungen'] for text in row[3:]]
                 if any('getrennt' in text for text in words):
-                    problems.append(f'{account.name}: „getrennt“ statt „nicht verbunden“: {words}')
+                    problems.append(f'{account.name}: “split” instead of “not connected”: {words}')
                 from PySide6.QtWidgets import QAbstractButton
                 paths = [button.text() for button in dialog.findChildren(QAbstractButton)
                          if button.isVisible() and '\\' in button.text()]
                 if paths:
-                    problems.append(f'{account.name}: Pfad in Knopf: {paths}')
+                    problems.append(f'{account.name}: path in the button: {paths}')
                 # If connections of another account exist (home comparison of the window or the page), the list of
                 # foreign servers must not be empty.
                 page_owners = next((value for key, value in settings.storage_accounts.smb_owners.items()
@@ -680,14 +680,14 @@ def network_step(runner, step):
                                 if owner and owner != account.id and server in connected)
                 values['verbindungen_anderer_konten'] = others
                 if others and not foreign:
-                    problems.append(f'{account.name}: fremde_server ist leer, obwohl {len(others)} Verbindung(en) '
-                                    f'eines anderen Kontos bestehen')
+                    problems.append(f'{account.name}: fremde_server is empty although there are {len(others)}'
+                                    ' connection(s) of another account')
                 # Rule: no drive from a connection of another account.
                 letters = {row.local.casefold() for row in rows if row.local and server_of(row.remote) in foreign}
                 for path, text in items:
                     # Drive letters in the text, whatever the interface language.
                     if any(shown.casefold() in letters for shown in re.findall(r'\b[A-Za-z]:', text)):
-                        problems.append(f'{account.name}: {path} zeigt {text} aus einer Verbindung eines anderen Kontos')
+                        problems.append(f'{account.name}: {path} shows {text} from a connection of another account')
                 # No folder that comes only from a foreign connection.
                 known_paths = getattr(tree, 'known_paths', None)
                 if known_paths is not None:
@@ -697,7 +697,7 @@ def network_step(runner, step):
                     stale = [path for path in foreign_only if any(str(item).casefold() == path.casefold() for item, _ in items)]
                     values['fremde_ordner_im_baum'] = len(stale)
                     if stale:
-                        problems.append(f'{account.name}: {len(stale)} Ordner aus Verbindungen eines anderen Kontos im Baum')
+                        problems.append(f'{account.name}: {len(stale)} folders from connections of another account in the tree')
                 # Rule: tree and state do not contradict each other (chosen folder).
                 current = tree.currentItem()
                 if current is not None and states:
@@ -710,16 +710,16 @@ def network_step(runner, step):
                     connected_state = line.state in ('ready', 'warning') and (
                         kind is NetworkSharesDialog or line.state == 'ready')
                     if connected_tree != connected_state:
-                        problems.append(f'{account.name}: Baum „{current.text(1)}“ widerspricht „{word}“')
+                        problems.append(f'{account.name}: tree “{current.text(1)}” contradicts “{word}”')
                 # Rule: no text from ConfigurationError.
                 for text in texts:
                     if any(message in text for message in internal):
-                        problems.append(f'{account.name}: interne Prüfmeldung im Fenster: {text}')
+                        problems.append(f'{account.name}: internal check message in the window: {text}')
                 return values
 
             _wait(lambda: any(button.text() == label and button.isVisible()
                               for button in settings.findChildren(type(settings.network_shares_button))), 30,
-                  f'Knopf „{label}“ wird auf der Seite Speicherorte nicht sichtbar.')
+                  f'Button “{label}” does not become visible on the storage locations page.')
             button = _button(settings, label)
             reachable, hit = _reachable(button)
             inspection = _ModalInspection(runner, kind, measure, 30)
@@ -727,7 +727,7 @@ def network_step(runner, step):
             state['knopf'] = f'{_describe(button)}; {hit}'
             if not reachable:
                 inspection.stop()
-                raise AssertionError(f'Knopf „{label}“ ist nicht anklickbar: {state["knopf"]}')
+                raise AssertionError(f'Button “{label}” cannot be clicked: {state["knopf"]}')
             received = state['ereignisse'] = []
             watcher = _ButtonEvents(received)
             button.installEventFilter(watcher)
@@ -782,7 +782,7 @@ def _screen_picture(runner, widget, name):
         if pixmap is None or pixmap.isNull():
             pixmap, source = widget.grab(), 'widget'
         if not pixmap.save(str(runner.directory / filename)):
-            raise OSError('Bild konnte nicht gespeichert werden.')
+            raise OSError('The picture could not be saved.')
     return filename, source
 
 
@@ -880,7 +880,7 @@ def _map_case(runner, view, panel, box, name, position, problems):
     QTest.mouseClick(box, Qt.MouseButton.LeftButton, pos=box.rect().center())
     try:
         _wait(lambda: not window.filter_timer.isActive() and not view.timer.isActive(), 10,
-              'Trefferfilter oder Karte aktualisieren sich nicht.')
+              'The result filters or the map do not update.')
         wait_ms(200)
         hits = _visible_hits(window)
         located = sum(1 for hit in hits if _located(hit))
@@ -898,23 +898,23 @@ def _map_case(runner, view, panel, box, name, position, problems):
                       hinweise_karte=_map_labels(view),
                       bild_seitenleiste=_picture(runner, panel, f'echt-karte-seitenleiste-{name}'))
         values['bild_karte'], values['bild_quelle'] = _screen_picture(runner, view.surface, f'echt-karte-{name}')
-        label = 'Ort mit Fotos mit Ort' if name == 'mit_ort' else 'Tag ohne Ort'
+        label = 'Place with located photos' if name == 'mit_ort' else 'Tag without a location'
         if len(view.points) + view.without_location != located + unlocated:
-            problems.append(f'{label}: Kartenpunkte plus „ohne Ort“ weichen von den gefilterten Foto-Treffern ab')
+            problems.append(f'{label}: map points plus “without location” differ from the filtered photo results')
         loaded, total = view.progress
         if total is not None and total != loaded:
-            problems.append(f'{label}: Ladeanzeige „{loaded} von {total}“ nutzt keine echte Gesamtzahl')
+            problems.append(f'{label}: the loading indicator “{loaded} of {total}” does not use a real total')
         if values['hinweise_karte'] is None:
-            problems.append(f'{label}: Die Karte meldet die Texte ihrer Hinweise nicht')
+            problems.append(f'{label}: the map does not report the texts of its hints')
         if name == 'ohne_ort':
             # The map reports whether its hint is shown; its text follows the interface language.
             shown = (values['hinweise_karte'] or {}).get('empty_shown') is True
             if view.points or not values['hinweis_keine_fotos_mit_ort'] or not view.without_location \
                     or not shown:
-                problems.append(f'{label}: erwartet 0 Punkte und den Hinweis „Keine Fotos mit Ort …“')
+                problems.append(f'{label}: expected 0 points and the hint “No photos with a place …”')
             return values
         if not view.points:
-            problems.append(f'{label}: keine Kartenpunkte, obwohl Treffer einen Ort haben')
+            problems.append(f'{label}: no map points although results have a location')
             return values
         view.reply('events', [{'type': 'fit'}])
         view.bounds = None
@@ -922,20 +922,20 @@ def _map_case(runner, view, panel, box, name, position, problems):
         try:
             _wait(lambda: view.bounds is not None, 5, '')
         except AssertionError:
-            problems.append(f'{label}: Die Karte meldet nach „Alle zeigen“ keinen Ausschnitt')
+            problems.append(f'{label}: the map reports no visible area after “Show all”')
             return values
         south, west, north, east = view.bounds
         outside = [point for point in view.points
                    if not (south <= point['lat'] <= north and (point['lon'] - west) % 360 <= east - west)]
         values['ausserhalb_nach_alle_zeigen'] = len(outside)
         if outside:
-            problems.append(f'{label}: {len(outside)} Punkte liegen nach „Alle zeigen“ außerhalb des Ausschnitts')
+            problems.append(f'{label}: {len(outside)} points are outside the visible area after “Show all”')
         return values
     finally:
         if box.isChecked():
             QTest.mouseClick(box, Qt.MouseButton.LeftButton, pos=box.rect().center())
             _wait(lambda: not window.filter_timer.isActive() and not view.timer.isActive(), 10,
-                  'Trefferfilter lässt sich nicht zurücksetzen.')
+                  'The result filters cannot be reset.')
 
 
 def map_step(runner, step):
@@ -969,24 +969,26 @@ def map_step(runner, step):
     field.setFocus()
     QTest.keyClicks(field, step['suche'])
     if field.text() != step['suche']:
-        raise AssertionError(f'Suchfeld vor der Suche nicht leer: {field.text()!r} statt {step["suche"]!r}.')
+        raise AssertionError(f'Search field not empty before the search: {field.text()!r} instead of '
+                             f'{step["suche"]!r}.')
     button = window.search_button
     if flow.search_running():
         # The caption follows the state ``dirty`` (250 ms after typing).
         _wait(lambda: window.search_bar.search_button_mode() != 'cancel', 2,
-              lambda: f'Suche läuft, Text geändert, Knopf heißt nach 2 s noch „{button.text()}“.')
+              lambda: f'Search running, text changed, but the button is still named “{button.text()}” after 2 s.')
     caption, loading_at_click = button.text(), flow.search_running()
     if window.search_bar.search_button_mode() not in {'search', 'update'}:
-        raise AssertionError(f'Knopf vor dem Klick „{caption}“ statt „Suchen“ (Suche lief: {loading_at_click}).')
+        raise AssertionError(f'Button before the click “{caption}” instead of “Search” (search was running: '
+                             f'{loading_at_click}).')
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
-    _wait(lambda: not flow.search_running(), 300, 'Die Suche endet nicht.')
+    _wait(lambda: not flow.search_running(), 300, 'The search does not end.')
     active = window.search_state.active
     searched = dict(suchfeld=field.text(), gesucht=active.query.text if active is not None else None,
                     suchtext=active.query.search_text if active is not None else None,
                     knopf=caption, vorige_suche_lief=running_before, lud_beim_klick=loading_at_click,
                     abgebrochen=bool(flow.search_progress.search_aborted))
     if searched['gesucht'] != step['suche'] or searched['abgebrochen']:
-        raise AssertionError(f'Gesucht wurde nicht der Text aus dem Plan: {searched}.')
+        raise AssertionError(f'The text from the plan was not searched: {searched}.')
     views = window.batch.views
     index = views.findData('map')
     if index < 0:
@@ -998,9 +1000,9 @@ def map_step(runner, step):
         view = window.tiles.photo_map
         # Measure only with a loaded map (photo_map_load "ready"), otherwise red.
         _wait(lambda: view.ready, MAP_READY_SECONDS,
-              lambda: f'Karte nicht geladen nach {MAP_READY_SECONDS} s (photo_map_load: '
-                      f'{", ".join(str(record.get("state")) for record in loads.records) or "kein Ereignis"}; '
-                      f'Hinweis: „{view.notice.text()}“).')
+              lambda: f'Map not loaded after {MAP_READY_SECONDS} s (photo_map_load: '
+                      f'{", ".join(str(record.get("state")) for record in loads.records) or "no event"}; hint: “'
+                      f'{view.notice.text()}”).')
     try:
         if panel.photos_section.isHidden():
             return dict(**searched, uebersprungen=True, grund='Keine Fotos in den Treffern.')
@@ -1029,7 +1031,7 @@ def map_step(runner, step):
                 _click_link(choices.more)
                 expanded.append(True)
             _wait(lambda: _tag_box_visible(choices, without_location[1]), 10,
-                  'Das Tag-Kästchen erscheint auch nach „weitere“ nicht.')
+                  'The tag checkbox does not appear even after “more”.')
         if without_location is not None:
             without_location = without_location[0], choices.checkboxes[without_location[1]]
         place_group, places = panel.photo_facets['photo_places']
@@ -1050,11 +1052,11 @@ def map_step(runner, step):
             return False
 
         _wait(place_with_location, PLACE_SECONDS,
-              lambda: f'Kein Kästchen unter „Orte“, dessen Treffer ein Foto mit Ort haben '
-                      f'({found.get("geprueft", 0)} Orte geprüft, {PLACE_SECONDS} s; Stand: {found.get("stand")}; '
-                      f'Treffer mit Ortsnamen: {sum(bool(hit.photo_places) for hit in rows)}, '
-                      f'davon mit Koordinaten: {sum(bool(hit.photo_places) and _located(hit) for hit in rows)}; '
-                      f'Bild: {_picture(runner, panel, "echt-karte-orte-fehlen")}).')
+              lambda: 'No checkbox under “Places” whose results contain a photo with a location ('
+                      f'{found.get("geprueft", 0)} places checked, {PLACE_SECONDS} s; state: {found.get("stand")};'
+                      f' results with place names: {sum(bool(hit.photo_places) for hit in rows)}, of these with'
+                      f' coordinates: {sum(bool(hit.photo_places) and _located(hit) for hit in rows)}; picture: '
+                      f'{_picture(runner, panel, "echt-karte-orte-fehlen")}).')
         with_location = found['value']
         cases = [('mit_ort', with_location)] + ([('ohne_ort', without_location)] if without_location else [])
         values = dict(**searched, karte_geladen=view.ready, tags_geprueft=len(order), orte_geprueft=found.get('geprueft'),
@@ -1073,7 +1075,7 @@ def map_step(runner, step):
     finally:
         if box is not None and box.isChecked():
             QTest.mouseClick(box, Qt.MouseButton.LeftButton, pos=box.rect().center())
-            _wait(lambda: not window.filter_timer.isActive(), 10, 'Trefferfilter lässt sich nicht zurücksetzen.')
+            _wait(lambda: not window.filter_timer.isActive(), 10, 'The result filters cannot be reset.')
         window.set_result_view(initial, save=False)
 
 
@@ -1099,9 +1101,9 @@ def spelling_languages_step(runner, step):
     off = step['abgewaehlt'].casefold()
     word = step.get('wort', 'Rechung')
     if dictionary is None or not runtime.config.spelling_enabled:
-        raise AssertionError('Rechtschreibprüfung ist im Testlauf aus (Wörterbuch fehlt oder Einstellung „Rechtschreibung“ aus).')
+        raise AssertionError('The spelling check is off in the test run (dictionary missing or the setting “Spelling” is off).')
     if getattr(dictionary, 'background', False):
-        _wait(lambda: dictionary.sources_ready, 120, 'Die Wörterbücher werden nicht fertig geladen.')
+        _wait(lambda: dictionary.sources_ready, 120, 'The dictionaries do not finish loading.')
     previous = dictionary.document_languages
     found = sorted({language.split('-')[0] for language in
                     (getattr(dictionary, 'found_spelling', ()) or [item.language for item in dictionary.spelling])})
@@ -1109,7 +1111,7 @@ def spelling_languages_step(runner, step):
     prepared = {base_code(item.language) for item in dictionary.spelling}
     chosen = tuple(code for code in sorted(prepared) if code != off and languages.selected(code))
     if not chosen:
-        raise AssertionError(f'Ohne „{off}“ bleibt keine Sprache mit Wörterbuch übrig (gefunden: {", ".join(found) or "keine"}).')
+        raise AssertionError(f'Without “{off}” no language with a dictionary is left (found: {", ".join(found) or "none"}).')
     dictionary.document_languages = chosen
     main = DocumentLanguages.of(dictionary).first
     try:
@@ -1123,7 +1125,7 @@ def spelling_languages_step(runner, step):
                 task = flow.related.spelling_task
                 return bool(events.records) and (task is None or task.finished_event.is_set())
 
-            _wait(done, 30, f'Für „{word}“ lief keine Rechtschreibprüfung.')
+            _wait(done, 30, f'No spelling check ran for “{word}”.')
         window.search_input.clear()
     finally:
         dictionary.document_languages = previous
@@ -1132,7 +1134,7 @@ def spelling_languages_step(runner, step):
     values = dict(abgewaehlt=off, sprachen=list(chosen), erwartet=main, gefunden=found, geprueft=checked,
                   gruende=[record.get('reason') for record in events.records])
     if any(language.split('-')[0] == off for language in checked):
-        raise AssertionError(f'Abgewählte Sprache „{off}“ wurde trotzdem geprüft: {values}')
+        raise AssertionError(f'The cleared language “{off}” was checked anyway: {values}')
     if not any(language.split('-')[0] == main for language in checked):
-        raise AssertionError(f'„{main}“ fehlt in der Prüfung: {values}')
+        raise AssertionError(f'“{main}” is missing in the check: {values}')
     return values
