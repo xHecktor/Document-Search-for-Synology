@@ -59,6 +59,9 @@ REPORT_NAMES = {
 }
 
 
+# Sections of the result list (``ResultsProxy.section_titles``).
+SECTION_NAMES = {'recycle_bin': 'papierkorb', 'spellings_in_names': 'schreibweisen',
+                 'spellings_in_content': 'schreibweisen_inhalt'}
 # States of the preview; reports and plans use the German names.
 PREVIEW_STATES = {'empty': 'leer', 'loading': 'laden', 'loaded': 'geladen', 'notice': 'hinweis', 'error': 'fehler'}
 

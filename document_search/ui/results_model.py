@@ -56,7 +56,7 @@ class ResultsProxy(QAbstractProxyModel):
         self.spellings = False
         self.section_minimum = set()  # sections with "at least" in front of the number
         self.section_titles = {SPELLING_SECTION: ResultsModelTexts.tr("Spellings in filenames"), CONTENT_SPELLING_SECTION: ResultsModelTexts.tr("Spellings in content"), "universal": ResultsModelTexts.tr("Your files"), "drive": ResultsModelTexts.tr("Shared with me"),
-                               "photos": ResultsModelTexts.tr("Photos"), "papierkorb": ResultsModelTexts.tr("Recycle bin")}
+                               "photos": ResultsModelTexts.tr("Photos"), "recycle_bin": ResultsModelTexts.tr("Recycle bin")}
         self.section_status = {}
         self.open_sections = None
         self.collapsed = set()
@@ -235,7 +235,7 @@ class ResultsProxy(QAbstractProxyModel):
 
     def section_for(self, hit):
         if is_recycle(hit):
-            return "papierkorb"
+            return "recycle_bin"
         if hit.from_photos:
             return "photos"
         if hit.spelling and self.spelling_grouped:

@@ -9,6 +9,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 from shiboken6 import isValid
 
+from .testlauf_report import SECTION_NAMES
 from .ui.latency import testlauf_work
 
 
@@ -611,9 +612,11 @@ class FollowupSurfaceSteps:
             tooltip = panel.include_recycle.toolTip()
             hidden = proxy.filters.exclude_recycle
             headers = [proxy.entries[row] for row in proxy.header_positions]
-            self.extra.update(papierkorb_zaehler=recycle, papierkorb_tooltip=tooltip, abschnittskoepfe=headers,
+            self.extra.update(papierkorb_zaehler=recycle, papierkorb_tooltip=tooltip,
+                              abschnittskoepfe=[SECTION_NAMES.get(key, key) for key in headers],
                               synthetische_treffer=self._recycle_fixture)
-            self.extra['abschnitte'] = {key: proxy.filtered_counts.get(key, 0) for key in proxy.section_titles}
+            self.extra['abschnitte'] = {SECTION_NAMES.get(key, key): proxy.filtered_counts.get(key, 0)
+                                        for key in proxy.section_titles}
             from .ui.result_filter_panel import ResultFilterTexts
             source = (ResultFilterTexts.tr('%Ln result(s) from the recycle bin hidden', '', recycle) if hidden
                       else ResultFilterTexts.tr('%Ln result(s) from the recycle bin shown', '', recycle))
@@ -631,9 +634,9 @@ class FollowupSurfaceSteps:
                 for entry in proxy.entries:
                     if isinstance(entry, str):
                         section = entry
-                    elif is_recycle(model.rows[entry][0]) != (section == 'papierkorb'):
+                    elif is_recycle(model.rows[entry][0]) != (section == 'recycle_bin'):
                         raise AssertionError('Results from the recycle bin were assigned to a wrong section.')
-                if ('papierkorb' in headers) != (not hidden) or proxy.filtered_counts.get('papierkorb', 0) != (0 if hidden else recycle):
+                if ('recycle_bin' in headers) != (not hidden) or proxy.filtered_counts.get('recycle_bin', 0) != (0 if hidden else recycle):
                     raise AssertionError('The visible recycle bin section does not match the counter.')
             return True
         self.wait_for(ready, 30)
