@@ -111,7 +111,7 @@ class RunReport:
 
     def exception(self, error):
         from .errors import SessionExpired
-        message = "Sitzung abgelaufen, neu anmelden" if isinstance(error, SessionExpired) else str(error)
+        message = "Session expired, sign in again" if isinstance(error, SessionExpired) else str(error)
         return self.clean(dict(typ=type(error).__name__, meldung=message,
                                traceback="".join(traceback.format_exception(type(error), error, error.__traceback__))))
 
@@ -174,7 +174,7 @@ class RecordedTransport:
         self.report.remember_secrets(parameters)
         api, method = parameters.get("api"), parameters.get("method")
         if (api, method) not in READS:
-            raise ConfigurationError("Dieser API-Aufruf ist im lesenden Testlauf nicht freigegeben.")
+            raise ConfigurationError("This API call is not allowed in a read-only test run.")
         from .diagnostics import REQUEST
         from . import external
         captured=external.permission.get()
