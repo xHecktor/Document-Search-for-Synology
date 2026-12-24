@@ -1151,6 +1151,7 @@ could
 countingsearch
 covers
 crash
+crashes
 createdesktopicon
 createfolder
 createprofile
@@ -2081,6 +2082,7 @@ filterzeile
 filterzeilen
 filterzähler
 fin
+finalbody
 finanzen
 findet
 finereader
@@ -2523,6 +2525,7 @@ glyphnamen
 gmail
 gmt
 gnu
+goes
 gom
 google
 gpl
@@ -3443,6 +3446,7 @@ lokalen
 lokaler
 lokales
 longer
+looks
 loops
 loslassen
 lossily

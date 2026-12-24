@@ -18,8 +18,9 @@ class ImageCanvas(QWidget):
     def clear(self):self.image=QPixmap();self.update()
     def paintEvent(self,event):
         if self.image.isNull():return
-        painter=QPainter(self);painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-        painter.drawPixmap(self.rect(),self.image)
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            painter.drawPixmap(self.rect(),self.image)
 
 
 class ImagePreview(ScrollPane):

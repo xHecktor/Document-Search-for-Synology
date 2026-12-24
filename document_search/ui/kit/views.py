@@ -119,21 +119,21 @@ class ProgressBar(QProgressBar):
     def paintEvent(self, event):
         self._sync_timer()
         p = tokens.palette(self)
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        radius = self.HEIGHT / 2
-        painter.setBrush(p.color('divider' if self.isEnabled() else 'background'))
-        painter.drawRoundedRect(self.bar_rect(), radius, radius)
-        chunk = self.chunk_rect()
-        if chunk.width() > 0:
-            painter.setBrush(p.color('accent' if self.isEnabled() else 'border'))
-            painter.drawRoundedRect(chunk, radius, radius)
-        if self.text_width():
-            painter.setPen(p.color('muted'))
-            painter.setFont(self.font())
-            area = self.rect().adjusted(self.width() - self.text_width() + tokens.SPACE_M, 0, 0, 0)
-            painter.drawText(area, int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), self.text())
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            radius = self.HEIGHT / 2
+            painter.setBrush(p.color('divider' if self.isEnabled() else 'background'))
+            painter.drawRoundedRect(self.bar_rect(), radius, radius)
+            chunk = self.chunk_rect()
+            if chunk.width() > 0:
+                painter.setBrush(p.color('accent' if self.isEnabled() else 'border'))
+                painter.drawRoundedRect(chunk, radius, radius)
+            if self.text_width():
+                painter.setPen(p.color('muted'))
+                painter.setFont(self.font())
+                area = self.rect().adjusted(self.width() - self.text_width() + tokens.SPACE_M, 0, 0, 0)
+                painter.drawText(area, int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), self.text())
 
     def sizeHint(self):
         hint = super().sizeHint()
@@ -616,11 +616,11 @@ class RadioButton(QRadioButton):
             p = tokens.palette(self)
             box = QRectF(self.indicator_rect())
             dot = 6
-            painter = QPainter(self)
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(p.color('accent' if self.isEnabled() else 'muted'))
-            painter.drawEllipse(box.center(), dot / 2, dot / 2)
+            with QPainter(self) as painter:
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(p.color('accent' if self.isEnabled() else 'muted'))
+                painter.drawEllipse(box.center(), dot / 2, dot / 2)
 
 
 class RadioGroup(QWidget):

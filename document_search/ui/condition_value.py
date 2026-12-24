@@ -100,8 +100,8 @@ class BoundButton(Button):
         self.initStyleOption(option)
         contents = self.style().subElementRect(QStyle.SubElement.SE_PushButtonContents, option, self)
         option.text = self.fontMetrics().elidedText(option.text, Qt.TextElideMode.ElideRight, max(1, contents.width()))
-        painter = QStylePainter(self)
-        painter.drawControl(QStyle.ControlElement.CE_PushButton, option)
+        with QStylePainter(self) as painter:
+            painter.drawControl(QStyle.ControlElement.CE_PushButton, option)
 
 
 class ConditionValue(QWidget):
