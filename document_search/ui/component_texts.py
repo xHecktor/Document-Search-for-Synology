@@ -70,16 +70,16 @@ def wordlist_base_of(dictionary):
 def wordlist_state_text(state):
     """State of one language ("Ready · 94 MB", "Building … 60 %")."""
     from .settings_dictionaries import size_label
-    kind = state['zustand']
-    if kind == 'bereit':
-        return ComponentTexts.tr("Ready · %1").replace('%1', size_label(state.get('groesse', 0)))
-    if kind == 'baut':
-        return ComponentTexts.tr("Building … %1 %").replace('%1', number(state.get('prozent', 0)))
-    if kind == 'laedt':
+    kind = state['state']
+    if kind == 'ready':
+        return ComponentTexts.tr("Ready · %1").replace('%1', size_label(state.get('size', 0)))
+    if kind == 'building':
+        return ComponentTexts.tr("Building … %1 %").replace('%1', number(state.get('percent', 0)))
+    if kind == 'loading':
         return ComponentTexts.tr("Loading …")
-    if kind == 'fehler':
+    if kind == 'error':
         return ComponentTexts.tr("Error")
-    if kind == 'keine_liste':
+    if kind == 'no_list':
         return ComponentTexts.tr("No list available")
     return ComponentTexts.tr("Waiting")
 
@@ -94,17 +94,17 @@ def spelling_row(key, dictionary, flow):
         name = ComponentTexts.tr("Spelling (Hunspell, bundled)") if os.name == 'nt' else ComponentTexts.tr("Spelling (Hunspell, system)")
         return [name, version or '–', '–', 'ready' if ready else 'not_found']
     states = getattr(dictionary, 'wordlist_states', {}) or {}
-    counted = [state for state in states.values() if state['zustand'] != 'keine_liste']
-    done = sum(state['zustand'] == 'bereit' for state in counted)
+    counted = [state for state in states.values() if state['state'] != 'no_list']
+    done = sum(state['state'] == 'ready' for state in counted)
     total = len(counted)
     running = flow is not None and flow.wordlist_setup() is not None and flow.wordlist_setup().running()
     #: %1 counts the languages ready, %n all languages.
     installed = ComponentTexts.tr("%1 of %n language(s)", '', total).replace('%1', number(done)) if total else '–'
-    if any(state['zustand'] == 'fehler' for state in counted) and not running:
+    if any(state['state'] == 'error' for state in counted) and not running:
         status = 'error'
     elif total and done == total:
         status = 'ready'
-    elif running or any(state['zustand'] in ('baut', 'laedt', 'wartet') for state in counted):
+    elif running or any(state['state'] in ('building', 'loading', 'waiting') for state in counted):
         status = 'setting_up'
     else:
         status = 'not_loaded'

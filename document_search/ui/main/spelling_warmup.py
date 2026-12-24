@@ -102,7 +102,7 @@ class SpellingWarmup:
             # Otherwise it was canceled; ``pause_warm_up`` continues later.
 
         task = submit(self.controls.panel, 'spelling_warmup', operation, publish,
-                      lambda _: setattr(self, '_warm_task', None), pool=lane(self.controls.panel, 'rechtschreibung'))
+                      lambda _: setattr(self, '_warm_task', None), pool=lane(self.controls.panel, 'spelling'))
         self.warm_state['starts'] += 1
         self._warm_task = task
 
@@ -122,13 +122,13 @@ class SpellingWarmup:
         dictionary = self.runtime.dictionary
         selection = self.warm_selection()
         warmed = set(getattr(dictionary, 'warmed_spelling', ()) or ())
-        return dict(laeuft=getattr(self, '_warm_task', None) is not None,
-                    fortsetzen_geplant=self.warm_timer.isActive(),
-                    fertig=[item.language for item in selection if item.language in warmed],
-                    offen=[item.language for item in selection if item.language not in warmed],
-                    ms_je_sprache=dict(self.warm_state['times']), starts=self.warm_state['starts'],
-                    neu_geladen=self.warm_state['resets'], pausen=self.warm_state['pauses'],
-                    beendete_laeufe=self.warm_state['finished_runs'])
+        return dict(running=getattr(self, '_warm_task', None) is not None,
+                    resume_planned=self.warm_timer.isActive(),
+                    done=[item.language for item in selection if item.language in warmed],
+                    open=[item.language for item in selection if item.language not in warmed],
+                    ms_per_language=dict(self.warm_state['times']), starts=self.warm_state['starts'],
+                    reloaded=self.warm_state['resets'], pauses=self.warm_state['pauses'],
+                    finished_runs=self.warm_state['finished_runs'])
 
 
 class low_priority:

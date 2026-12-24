@@ -686,23 +686,23 @@ class ComponentTable(QWidget):
         table = self.wordlist_table
         table.setRowCount(len(states))
         for row, (code, state) in enumerate(states.items()):
-            name = (ComponentTableTexts.tr("%1 (full list)").replace('%1', language_name(state['sprache'])) if state.get('voll')
-                    else language_name(state['sprache']))
+            name = (ComponentTableTexts.tr("%1 (full list)").replace('%1', language_name(state['language'])) if state.get('full')
+                    else language_name(state['language']))
             loaded = wordlists.list_ready(wordlist_base_of(dictionary)[0], code) if code in wordlists.SOURCES else False
             cells = [name, ComponentTableTexts.tr("loaded") if loaded else '–', wordlist_state_text(state)]
             for column, text in enumerate(cells):
                 item = table.item(row, column)
                 if item is None or item.text() != text:
                     table.setItem(row, column, QTableWidgetItem(text))
-            table.item(row, 2).setData(STATE_ROLE, {'bereit': 'ready', 'baut': 'checking', 'laedt': 'checking',
-                                                    'fehler': 'error'}.get(state['zustand'], 'neutral'))
-            if state.get('meldung'):
-                table.item(row, 2).setToolTip(state['meldung'])
+            table.item(row, 2).setData(STATE_ROLE, {'ready': 'ready', 'building': 'checking', 'loading': 'checking',
+                                                    'error': 'error'}.get(state['state'], 'neutral'))
+            if state.get('message'):
+                table.item(row, 2).setToolTip(state['message'])
         table.setFixedHeight(table.horizontalHeader().height() + max(1, len(states)) * table.verticalHeader().defaultSectionSize() + 2 * table.frameWidth())
-        errors = [f"{language_name(state['sprache'])}: {state['meldung']}" for state in states.values() if state.get('meldung')]
-        size = sum(state.get('groesse', 0) for state in states.values())
+        errors = [f"{language_name(state['language'])}: {state['message']}" for state in states.values() if state.get('message')]
+        size = sum(state.get('size', 0) for state in states.values())
         base = wordlist_base_of(dictionary)[0]
-        retry = any(state['zustand'] in ('fehler', 'wartet') for state in states.values()) and not (
+        retry = any(state['state'] in ('error', 'waiting') for state in states.values()) and not (
             flow is not None and flow.wordlist_setup() is not None and flow.wordlist_setup().running())
         self.primary_action.setVisible(retry)
         self.primary_action.setText(ComponentTableTexts.tr("Try again"))

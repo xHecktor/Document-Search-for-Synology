@@ -128,7 +128,7 @@ class SpellingFlow:
         text = self.controls.search_input.text().strip()
         if not self.spelling_ready(text):
             return
-        self.check_words(text, [word], trigger='wort_fertig')
+        self.check_words(text, [word], trigger='word_finished')
         self.offer_replacements()
         self.present_words(self.controls.search_input.text().strip())
 
@@ -147,19 +147,19 @@ class SpellingFlow:
             key = self.word_key(word)
             if key in results:
                 continue
-            if trigger == 'wort_fertig':
+            if trigger == 'word_finished':
                 checks.from_typing.add(key)
             if key in checks.tasks:
                 continue
-            entry = dict(wort=word, ausloeser=trigger, beginn=perf_counter(), dauer_ms=None, grund=None,
-                         vorschlaege=0)
+            entry = dict(word=word, trigger=trigger, started=perf_counter(), duration_ms=None, reason=None,
+                         suggestions=0)
             self.word_log().append(entry)
 
             def publish(result, key=key, entry=entry):
                 checks.done(key)
-                entry.update(dauer_ms=result['elapsed_ms'], grund=result['reason'],
-                             vorschlaege=len(result['candidates']), ende=perf_counter())
-                if result['reason'] == 'abgebrochen' or self.tasks.closing or self.word_key(entry['wort']) != key:
+                entry.update(duration_ms=result['elapsed_ms'], reason=result['reason'],
+                             suggestions=len(result['candidates']), ended=perf_counter())
+                if result['reason'] == 'canceled' or self.tasks.closing or self.word_key(entry['word']) != key:
                     return
                 results[key] = result
                 results.move_to_end(key)
@@ -178,10 +178,10 @@ class SpellingFlow:
                 try:
                     return word_check(word, spelling, event, own_words=own_words)
                 finally:
-                    entry['lauf'] = (began, perf_counter())  # measured in the thread (test run: concurrency)
+                    entry['run'] = (began, perf_counter())  # measured in the thread (test run: concurrency)
 
             task = submit(self.controls.panel, 'spelling_word', run, publish, failed,
-                          pool=lane(self.controls.panel, 'rechtschreibung'))
+                          pool=lane(self.controls.panel, 'spelling'))
             checks.add(key, task)
         self.spelling_task = checks
 
@@ -231,7 +231,7 @@ class SpellingFlow:
             self.spelling_ignored_generation = generation
             self.spelling_ignored = set()
         if check:
-            self.check_words(query.text, [word for _, _, word in self.text_words(query.text)], trigger='suchstart')
+            self.check_words(query.text, [word for _, _, word in self.text_words(query.text)], trigger='search_start')
         self.spelling_task = self.word_checks()
         self.present_spelling(query, self.corrections_for(query.text), generation)
 

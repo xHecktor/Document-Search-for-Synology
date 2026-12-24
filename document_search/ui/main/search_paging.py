@@ -157,7 +157,7 @@ class SearchPaging:
         self.search_progress.count_id = self.tasks.request_id
         query = self.search_progress.first_search_request['query']
         # Indicate without a field; the footer adds the spellings.
-        operation = search_load.bound('Zählung', lambda event: service.indicate(query, event))
+        operation = search_load.bound('Count', lambda event: service.indicate(query, event))
         task = Task(self.search_progress.count_id, 'native_counts', operation)
         task.signals.completed.connect(self.tasks.completed.emit)
         task.signals.failed.connect(self.tasks.failed.emit)
@@ -181,7 +181,7 @@ class SearchPaging:
         self.search_progress.universal_error = ''
         self.search_progress.fetch_offset = offset
         filters,query_id,serial=request.query,request.query_id,request.serial
-        task = Task(identifier, 'fetch', search_load.bound('Seite', lambda event: service.search(keyword, mode, offset, event, size=request.size, filters=filters, query_id=query_id, query_serial=serial)))
+        task = Task(identifier, 'fetch', search_load.bound('Page', lambda event: service.search(keyword, mode, offset, event, size=request.size, filters=filters, query_id=query_id, query_serial=serial)))
         task.signals.completed.connect(self.tasks.completed.emit)
         task.signals.failed.connect(self.tasks.failed.emit)
         task.signals.finished.connect(self.tasks.finished.emit)

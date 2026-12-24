@@ -65,7 +65,7 @@ class SearchHit:
     labels: tuple[str, ...] = ()
     variant_matches: tuple[int,...] = ()
     # Found through this spelling in the filename (otherwise empty).
-    # With ``spelling_source == "inhalt"`` the kind ("getrennt", "ue statt ü" …).
+    # With ``spelling_source == "content"`` the kind ("split", "ue instead of ü" …).
     spelling: str = ""
     spelling_source: str = ""
     # Preview: Found as "…" (kind).

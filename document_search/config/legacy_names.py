@@ -17,6 +17,11 @@ SPLASH_STEPS = {'load': 'laden', 'settings': 'einstellungen', 'take_over': 'uebe
 START_TIMES_FILE = 'startzeiten.json'
 START_TIMES_STEPS = 'schritte'
 
+# Folders of the spelling check next to the settings and in the cache. They keep their names: the name of a built
+# suggestion search depends on the path of its list, so moving them would build all languages again.
+SPELLING_FOLDER = 'rechtschreibung'
+WORDLISTS_FOLDER = 'wortlisten'
+
 
 def new_name(table, value):
     """New name for an old one from a table ``{new: old}``; other values unchanged."""

@@ -169,7 +169,7 @@ class MeantWords:
             moved.append((new_start, new_end, typed))
             state['replaced'].add(typed.casefold())
         field.set_changed_marks(moved)
-        state['log'].append(dict(getippt=typed, ersetzt=text, zeit=perf_counter()))
+        state['log'].append(dict(typed=typed, replacement=text, at=perf_counter()))
         self.prune_meant(field.text())
         self.show_spelling()
         return new_start, new_end
@@ -237,8 +237,8 @@ class MeantWords:
 
         Enter finishes the draft. The search button waits for checks started by typing.
 
-        ``meant_state()['enter']``: ``gewartet_ms`` (time waited), ``fertig`` (all words checked) and
-        ``gestartet`` (``perf_counter`` at the real start of the search; reference time for the test run)."""
+        ``meant_state()['enter']``: ``waited_ms`` (time waited), ``done`` (all words checked) and
+        ``started`` (``perf_counter`` at the real start of the search; reference time for the test run)."""
         field = self.controls.search_input
         self.cancel_pending_search()
         if finish_words and hasattr(field, 'finish_all'):
@@ -253,8 +253,8 @@ class MeantWords:
         def go(waited, done):
             if self.tasks.closing:
                 return
-            state['enter'] = dict(gewartet_ms=round(waited, 1), fertig=done, gestartet=perf_counter(),
-                                  offen=waiting() if not done else [])
+            state['enter'] = dict(waited_ms=round(waited, 1), done=done, started=perf_counter(),
+                                  open=waiting() if not done else [])
             start()
 
         if not self.runtime.config.spelling_enabled or not waiting():
@@ -325,8 +325,8 @@ class MeantWords:
     def provisional_hint(self):
         dictionary = getattr(self.runtime, 'dictionary', None)
         states = getattr(dictionary, 'wordlist_states', {}) or {}
-        counted = [state for state in states.values() if state.get('zustand') != 'keine_liste']
-        done = sum(state.get('zustand') == 'bereit' for state in counted)
+        counted = [state for state in states.values() if state.get('state') != 'no_list']
+        done = sum(state.get('state') == 'ready' for state in counted)
         progress = (SearchMeantTexts.tr(" (%1 of %n language(s))", "", len(counted)).replace("%1", str(done)) if counted else "")
         return (SearchMeantTexts.tr("Preliminary suggestions: spelling is being set up%1. Until then, nothing is replaced automatically.").replace("%1", str(progress)))
 
@@ -334,7 +334,7 @@ class MeantWords:
         menu.clear()
         menu._checks.clear()
         typed, word, candidates = context['typed'], context['word'], context['candidates']
-        if context['way'] == 'vorlaeufig':
+        if context['way'] == 'preliminary':
             menu.add_caption(self.provisional_hint()).setData("spelling_setup")
         anchor = menu.addSection(SearchMeantTexts.tr("Search for “%1”").replace("%1", typed))
         anchor.setData("word_search")
@@ -583,8 +583,8 @@ class MeantWords:
         return result
 
     def meant_notice_state(self):
-        """What the empty area offers: ``('', [])``, ``('leer', words)`` ("Did you mean") or
-        ``('getippt', [(typed, sentence)])`` ("Use as typed").
+        """What the empty area offers: ``('', [])``, ``('meant', words)`` ("Did you mean") or
+        ``('typed', [(typed, sentence)])`` ("Use as typed").
 
         With results there is no notice (the word already has a wavy line); with result filters or an
         interrupted connection only their message applies (never both). If both "Did you mean" and
@@ -603,9 +603,9 @@ class MeantWords:
             return '', []
         words = self.unclear_words(text, notice=True)
         if words:
-            return 'leer', words
+            return 'meant', words
         offers = self.typed_offers() if hasattr(self, 'typed_offers') else []
-        return ('getippt', offers[:1]) if offers else ('', [])
+        return ('typed', offers[:1]) if offers else ('', [])
 
     def choose_from_notice(self, word, value):
         """Click in "Did you mean" of the empty area: chooses like the word menu and searches again."""

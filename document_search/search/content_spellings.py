@@ -44,12 +44,12 @@ SOFT_HYPHEN = '­'
 QUERY_LIMIT = 1000  # spread longer queries A over several
 MAX_BASE_POSITIONS = 6  # at most 2**6 forms with umlauts per word
 
-SPLIT = 'getrennt'
-STORED = 'Umlaut anders gespeichert'
-LIGATURE = 'Ligatur'
-L_FOR_I = 'l statt i'
-I_FOR_L = 'i statt l'
-LINE_END = 'getrennt am Zeilenende'
+SPLIT = 'split'
+STORED = 'umlaut stored differently'
+LIGATURE = 'ligature'
+L_FOR_I = 'l instead of i'
+I_FOR_L = 'i instead of l'
+LINE_END = 'split at line end'
 # Between two marked parts only spaces, tab, line break, hyphen with
 # line break, soft hyphen or U+0308.
 SEPARATOR = re.compile(r'[ \t]*(?:[-‐‑‒–][ \t]*\n|\n|­\s*|̈)?[ \t]*')
@@ -58,11 +58,11 @@ TAG = re.compile(r'<[^>]+>')
 
 
 def spelled_art(umlaut):
-    return f'{SPELLED[umlaut]} statt {umlaut}'
+    return f'{SPELLED[umlaut]} instead of {umlaut}'
 
 
 def base_art(umlaut):
-    return f'{BASE_LETTER[umlaut]} statt {umlaut}'
+    return f'{BASE_LETTER[umlaut]} instead of {umlaut}'
 
 
 def art_order():

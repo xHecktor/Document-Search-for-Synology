@@ -1,6 +1,6 @@
 """Check of each finished word.
 
-1. known (Hunspell) → "bekannt";
+1. known (Hunspell) → "known";
 2. SymSpell in all chosen languages that are fully built, main language first, by
    distance and frequency (share per billion);
 3. without a suggestion with one error and from 8 letters: correct parts (split off a known
@@ -176,34 +176,34 @@ class Spelling:
         ``unique`` (rule C), ``timings`` per language in ms."""
         word = text.casefold()
         timings, stages = {}, {}
-        result = dict(reason='ungeeignet', way='', candidates=(), unique=False, timings=timings, stage_ms=stages)
+        result = dict(reason='unsuitable', way='', candidates=(), unique=False, timings=timings, stage_ms=stages)
         if not eligible(text):
             return result
         started = perf_counter()
         spellers = self.spellers()
-        stages['woerterbuecher'] = (perf_counter() - started) * 1000
+        stages['dictionaries'] = (perf_counter() - started) * 1000
         if not spellers:
-            result['reason'] = 'keine_woerterbuecher'
+            result['reason'] = 'no_dictionaries'
             return result
         started = perf_counter()
         known = self.known(text.lower(), timings)
-        stages['bekanntheit'] = (perf_counter() - started) * 1000
+        stages['known'] = (perf_counter() - started) * 1000
         if known:
-            result['reason'] = 'bekannt'
+            result['reason'] = 'known'
             return result
         if self.provisional():
             # Provisional suggestions from Hunspell, never replaced automatically.
             started = perf_counter()
             proposals = self.hunspell_proposals(word, provisional=True)[:MAX_CANDIDATES]
-            stages['hunspell_vorschlaege'] = (perf_counter() - started) * 1000
-            result.update(reason='vorschlag' if proposals else 'kein_vorschlag', way='vorlaeufig',
+            stages['hunspell_suggestions'] = (perf_counter() - started) * 1000
+            result.update(reason='suggestion' if proposals else 'no_suggestion', way='preliminary',
                           candidates=tuple((term, self.main) for term in proposals))
             return result
         found = []
         started = perf_counter()
         for code, engine in self.engines.items():
             if cancelled.is_set():
-                result['reason'] = 'abgebrochen'
+                result['reason'] = 'canceled'
                 return result
             begin = perf_counter()
             for hit in engine.lookup(word, 2):
@@ -212,32 +212,32 @@ class Spelling:
             language = next((item.language for item in self.dictionaries if self.code(item) == code), code)
             timings[language] = timings.get(language, 0) + (perf_counter() - begin) * 1000
         found.sort()
-        stages['haeufigkeitslisten'] = (perf_counter() - started) * 1000
+        stages['frequency_lists'] = (perf_counter() - started) * 1000
         if not found or found[0][0] > 1:
             if len(word) >= PARTS_FROM:
                 started = perf_counter()
                 pieces = self.parts(word, cancelled, {})
-                stages['wortteile'] = (perf_counter() - started) * 1000
+                stages['parts'] = (perf_counter() - started) * 1000
             else:
                 pieces = []
             fallback = []
             if not pieces and not cancelled.is_set():
                 started = perf_counter()
                 fallback = self.hunspell_proposals(word)
-                stages['hunspell_vorschlaege'] = (perf_counter() - started) * 1000
+                stages['hunspell_suggestions'] = (perf_counter() - started) * 1000
             if cancelled.is_set():
-                result['reason'] = 'abgebrochen'
+                result['reason'] = 'canceled'
                 return result
             if pieces or fallback:
                 second = list(dict.fromkeys(row[3] for row in found if row[0] == 2))
                 ordered = (pieces + fallback + second if len(word) >= HUNSPELL_FIRST_FROM
                            else pieces + second + fallback)
                 languages = {row[3]: row[4] for row in found}
-                result.update(reason='vorschlag', way='teile' if pieces else 'hunspell', candidates=tuple(
+                result.update(reason='suggestion', way='parts' if pieces else 'hunspell', candidates=tuple(
                     (term, languages.get(term, self.first)) for term in list(dict.fromkeys(ordered))[:MAX_CANDIDATES]))
                 return result
         if not found:
-            result['reason'] = 'kein_vorschlag'
+            result['reason'] = 'no_suggestion'
             return result
         started = perf_counter()
         best = found[0][0]
@@ -250,8 +250,8 @@ class Spelling:
         unique = False
         if best == 1 and main_near and main_near[0] == near[0] and len({row[3] for row in near}) == 1:
             unique = not any(engine.listed(word) for engine in self.engines.values())
-        stages['rangfolge'] = (perf_counter() - started) * 1000
-        result.update(reason='vorschlag', way='symspell', unique=unique,
+        stages['ranking'] = (perf_counter() - started) * 1000
+        result.update(reason='suggestion', way='symspell', unique=unique,
                       candidates=tuple(list(chosen.items())[:MAX_CANDIDATES]))
         return result
 
@@ -260,16 +260,16 @@ def word_check(word, spelling, cancelled, *, own_words=(), main=None):
     """Check of a single, completely typed word (runs in the background).
 
     Result: ``reason`` (as in ``spelling_result``), ``candidates`` (at most 3, in the
-    spelling of the dictionary), ``unique`` (rule C), ``way`` (symspell, teile, hunspell),
+    spelling of the dictionary), ``unique`` (rule C), ``way`` (symspell, parts, hunspell),
     ``elapsed_ms`` and ``route_details``."""
     started = perf_counter()
     main = main or getattr(spelling, 'main', None) or DocumentLanguages().main
-    result = dict(word=word, reason='eigenes_wort', candidates=(), unique=False, elapsed_ms=0.0, route_details='',
+    result = dict(word=word, reason='own_word', candidates=(), unique=False, elapsed_ms=0.0, route_details='',
                   main=main, way='')
     if word.casefold() in {item.casefold() for item in own_words}:
         return result
     if spelling is None:
-        result['reason'] = 'keine_woerterbuecher'
+        result['reason'] = 'no_dictionaries'
         return result
     checked = spelling.check(word, cancelled)
     casing_started = perf_counter()
@@ -279,9 +279,9 @@ def word_check(word, spelling, cancelled, *, own_words=(), main=None):
     candidates = tuple(dict.fromkeys(candidates))
     stages = checked.get('stage_ms', {})
     if candidates:
-        stages['schreibweise'] = (perf_counter() - casing_started) * 1000
+        stages['casing'] = (perf_counter() - casing_started) * 1000
     route = ', '.join(f'{language}={elapsed:.2f} ms' for language, elapsed in checked['timings'].items()
-                      if language != 'teile')
+                      if language != 'parts')
     result.update(reason=checked['reason'], candidates=candidates, unique=bool(checked['unique'] and candidates),
                   way=checked['way'], elapsed_ms=round((perf_counter() - started) * 1000, 2), route_details=route,
                   stage_ms={stage: round(elapsed, 2) for stage, elapsed in stages.items()})

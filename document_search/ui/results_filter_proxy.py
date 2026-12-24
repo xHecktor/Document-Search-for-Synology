@@ -40,13 +40,13 @@ class ResultSortKeys:
         return hit.variant_index, value
 
 
-CONTENT_PREFIX = 'inhalt:'
+CONTENT_PREFIX = 'content:'
 
 
 def spelling_key(hit):
     """Key in the "Spelling" result filter: '' = as searched, a spelling from filenames or
-    ``inhalt:<kind>``."""
-    if hit.spelling and hit.spelling_source == 'inhalt':
+    ``content:<kind>``."""
+    if hit.spelling and hit.spelling_source == 'content':
         return CONTENT_PREFIX + hit.spelling
     return hit.spelling
 

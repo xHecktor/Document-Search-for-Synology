@@ -18,8 +18,8 @@ class SpellingFilterTexts(QObject):
 
 # Keys of the rows; the labels are built in the interface language when shown.
 AS_SEARCHED = 'as_searched'
-NAME, CONTENT = 'name', 'inhalt'
-CONTENT_PREFIX = 'inhalt:'  # as results_filter_proxy.CONTENT_PREFIX
+NAME, CONTENT = 'name', 'content'
+CONTENT_PREFIX = 'content:'  # as results_filter_proxy.CONTENT_PREFIX
 
 
 def title():
@@ -46,7 +46,7 @@ def art_label(art):
     for umlaut in spellings.SPELLED:
         for written in (spellings.SPELLED[umlaut], spellings.BASE_LETTER[umlaut]):
             #: Kind of spelling: %1 is written in place of the umlaut %2, as in "ae instead of ä".
-            labels[f'{written} statt {umlaut}'] = SpellingFilterTexts.tr('%1 instead of %2').replace(
+            labels[f'{written} instead of {umlaut}'] = SpellingFilterTexts.tr('%1 instead of %2').replace(
                 '%1', written).replace('%2', umlaut)
     return labels.get(art, art)
 
@@ -96,7 +96,7 @@ def group_row(choices, key):
 
 class SpellingFilters(QObject):
     """ "Spelling" section: ``section`` belongs in the sidebar; ``changed`` reports the check marks
-    (keys: ``as_searched``, a spelling from filenames, ``inhalt:<kind>``)."""
+    (keys: ``as_searched``, a spelling from filenames, ``content:<kind>``)."""
     changed = Signal(object)
 
     def __init__(self, parent=None):
@@ -124,7 +124,7 @@ class SpellingFilters(QObject):
     # Display ------------------------------------------------------------------------
     def show(self, summary, counts):
         """``summary`` ``None``: no section; text: collapsed with the text; empty: numbers per row.
-        ``counts``: ``dict(plain=…, name=…, inhalt=…, order=…)`` with ``{key: number}``."""
+        ``counts``: ``dict(plain=…, name=…, content=…, order=…)`` with ``{key: number}``."""
         section = self.section
         if summary is None or summary:
             self.sync({})
@@ -217,7 +217,7 @@ class SpellingFilters(QObject):
                 for key in choices.checkboxes if key in choices.available}
 
     def group_keys(self):
-        """Visible group rows (``name``, ``inhalt``)."""
+        """Visible group rows (``name``, ``content``)."""
         return [key for key in (NAME, CONTENT) if key in self.groups.available]
 
     def set_checked_keys(self, keys):
