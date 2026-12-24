@@ -48,14 +48,12 @@ class AuditDialogTexts(QObject):
     pass
 
 
-def summary_pdfs(count):
-    #: Count in a title or summary; German always uses the plural "PDFs" here.
-    return AuditDialogTexts.tr("%n PDF(s)", "summary", count)
+def count_pdfs(count):
+    return AuditDialogTexts.tr("%Ln PDF(s)", "", count)
 
 
-def summary_pages(count):
-    #: Count in a title or summary; German always uses the plural "Seiten" here.
-    return AuditDialogTexts.tr("%n page(s)", "summary", count)
+def count_pages(count):
+    return AuditDialogTexts.tr("%Ln page(s)", "", count)
 
 class OcrStack(QStackedWidget):
     """Inactive OCR routes must not reserve their larger form height."""
@@ -449,9 +447,8 @@ class PdfAuditDialog(WorkspaceDialog):
         if hasattr(self,'ocr_route') and self.ocr_route.currentData()=='external':values=[AuditDialogTexts.tr("External via exchange folder")]
         if hasattr(self,'exchange'):
             ready=sum(bool(job['ready']) for job in self.exchange.jobs)
-            #: German keeps the singular "externer Auftrag" for every count.
             if ready:values.append(AuditDialogTexts.tr("%n external job(s) ready", "", ready))
-        self.sections[2].set_title(AuditDialogTexts.tr("OCR · %1 · %2").replace('%2', summary_pages(pages)).replace('%1', summary_pdfs(len(marked))))
+        self.sections[2].set_title(AuditDialogTexts.tr("OCR · %1 · %2").replace('%2', count_pages(pages)).replace('%1', count_pdfs(len(marked))))
         self.sections[2].toggle.setToolTip(' · '.join(values))
         roots=[self.roots.item(index).text() for index in range(self.roots.count())]
         folders=', '.join(Path(root).name for root in roots[:2])+(' …' if len(roots)>2 else '')
@@ -460,19 +457,19 @@ class PdfAuditDialog(WorkspaceDialog):
         if self.last_check_at:
             stamp = self.last_check_at
             shown = datetime_text(stamp) if isinstance(stamp, datetime) else stamp
-            title += [summary_pdfs(len(self.model.rows)), shown]
+            title += [count_pdfs(len(self.model.rows)), shown]
         self.sections[0].set_title(' · '.join(title))
         whole=(self.ocr_engine.currentData() or self.config.ocr_engine)=='abbyy'
         custom=any(self.model.marks.get(result.path) is not None for result in marked)
         if hasattr(self,'whole_file_hint'):
             self.whole_file_hint.setText(AuditDialogTexts.tr("ABBYY processes whole files. The adjusted page selection is not applied.") if whole and custom else '')
             self.whole_file_hint.setVisible(whole and custom)
-        self.result_count.setText(AuditDialogTexts.tr("%1 shown · %2 marked · %3").replace('%3', summary_pages(pages))
-                                  .replace('%2', summary_pdfs(len(marked))).replace('%1', str(self.proxy.rowCount())))
+        self.result_count.setText(AuditDialogTexts.tr("%1 shown · %2 marked · %3").replace('%3', count_pages(pages))
+                                  .replace('%2', count_pdfs(len(marked))).replace('%1', str(self.proxy.rowCount())))
         self.run_results.update_check_count()
-        if hasattr(self,'mark_all'):self.mark_all.setToolTip(AuditDialogTexts.tr("Mark all %n shown PDF(s)", "", self.proxy.rowCount()))
-        pdf_count = AuditDialogTexts.tr("%n PDF(s)", "", len(marked))
-        page_count = AuditDialogTexts.tr("%n page(s)", "", pages)
+        if hasattr(self,'mark_all'):self.mark_all.setToolTip(AuditDialogTexts.tr("Mark all %Ln shown PDF(s)", "", self.proxy.rowCount()))
+        pdf_count = count_pdfs(len(marked))
+        page_count = count_pages(pages)
         self.ocr_button.setText(AuditDialogTexts.tr("Start OCR (%1, %2)").replace('%2', page_count).replace('%1', pdf_count))
         unreadable = sum(len(set(self.model.pages_for(result)) & (set(result.unreadable) | set(result.mismatch))) for result in marked)
         note = AuditDialogTexts.tr("Marked: %1 · %2, %3 of them with unreadable text")

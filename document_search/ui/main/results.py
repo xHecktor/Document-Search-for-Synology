@@ -211,7 +211,7 @@ class ResultsController(QObject):
         if rows:
             values = [hit.name if kind == 'name' else folder_path(path.path if path else hit.share_path,hit.is_dir) if kind=='folder' else hit.share_path if kind == 'nas' else path.path if path else hit.share_path for hit, path in rows]
             QApplication.clipboard().setText('\n'.join(values))
-            self.controls.status.setText(ResultsTexts.tr("%1 entries copied.").replace("%1", str(len(values))))
+            self.controls.status.setText(ResultsTexts.tr("%Ln entries copied.", "", len(values)))
 
     def context_menu(self, position, view=None):
         view = view or self.controls.table

@@ -194,8 +194,8 @@ class AuditScan:
         from .kit import DecisionDialog
 
         known = sum(bool(row.text_page and not row.compared) for row in self.controls.model.rows)
-        #: German keeps "PDFs" and "Sekunden" for every count.
-        estimate = (AuditScanTexts.tr("Estimated additional time for %n PDF(s) with text: about %1 seconds.", "", known).replace('%1', str(3 * known))
+        #: %1 is at least 3.
+        estimate = (AuditScanTexts.tr("Estimated additional time for %Ln PDF(s) with text: about %1 seconds.", "", known).replace('%1', str(3 * known))
                     if known else AuditScanTexts.tr("Estimated additional time: about 3 seconds per PDF with text, about 5 minutes for 100 PDFs."))
         return DecisionDialog(AuditScanTexts.tr("Check thoroughly (slower)"), estimate, self.controls.dialog_parent,
                               accept=AuditScanTexts.tr("Check thoroughly"))
@@ -285,9 +285,10 @@ class AuditScan:
         if isinstance(worker, FileAuditThread):
             self.select_direct_results()
             if not worker.cancelled.is_set() and self.audit_state.source_skipped:
-                #: %1 checked PDFs, %2 skipped files.
-                self.controls.status.setText(AuditScanTexts.tr("%1 selected PDFs checked. %2 files skipped: protected or not readable. OCR has not started yet.")
-                                             .replace('%2', str(self.audit_state.source_skipped)).replace('%1', str(self.controls.model.rowCount())))
+                #: %1 is a text such as "2 selected PDFs", %2 a text such as "3 files".
+                self.controls.status.setText(AuditScanTexts.tr("%1 checked. %2 skipped: protected or not readable. OCR has not started yet.")
+                                             .replace('%2', AuditScanTexts.tr("%Ln file(s)", "", self.audit_state.source_skipped))
+                                             .replace('%1', AuditScanTexts.tr("%Ln selected PDF(s)", "", self.controls.model.rowCount())))
         for widget in (self.controls.start, self.controls.clear, self.controls.add, self.controls.remove, self.controls.smb, self.controls.csv, self.controls.ocr_button, self.controls.ocr_probe, self.controls.ocr_language):
             set_enabled(widget, True, busy_reason())
         set_enabled(self.controls.cancel, False, no_job_reason())

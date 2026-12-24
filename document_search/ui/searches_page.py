@@ -159,7 +159,7 @@ class SearchesPage(QWidget):
    if row not in self.group_rows and item is not None and history_identity(item.data(ENTRY_ROLE)) in selected and not self.table.isRowHidden(row):
     self.table.selectionModel().select(self.table.model().index(row,1),QItemSelectionModel.SelectionFlag.Select|QItemSelectionModel.SelectionFlag.Rows)
   self.table.resizeRowsToContents();self.table.verticalScrollBar().setValue(position);self.table.setVisible(bool(visible_entries));self.empty.setVisible(not visible_entries);self.status.setText(
-   SearchesPageTexts.tr('%n entries. Identical searches with identical filters appear only once in the list. The star remembers a search under Saved.','',len(entries)) if self.is_history
+   SearchesPageTexts.tr('%Ln entries. Identical searches with identical filters appear only once in the list. The star remembers a search under Saved.','',len(entries)) if self.is_history
    else SearchesPageTexts.tr('%n saved searches. Long locations are shortened; the full path is in the tooltip.','',len(entries)))
  def selected(self):return [self.table.item(index.row(),1).data(ENTRY_ROLE) for index in self.table.selectionModel().selectedRows() if index.row() not in self.group_rows and self.table.item(index.row(),1)]
  def clicked(self,row,column):

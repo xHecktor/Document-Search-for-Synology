@@ -14,7 +14,7 @@ from ..photos.map_tiles import MapTiles
 from ..search.result_filters import map_photo_id, unlocated_photo
 from ..thumbnails.source import load_thumbnail
 from .kit import Hint, Splitter, web_css
-from .photo_map_texts import web_script, web_texts
+from .photo_map_texts import web_script, web_texts, without_location_text
 from .photo_map_web import ASSETS, PhotoMapService
 from .result_merging import projected_photo_rows
 from .workspace_window import WorkspaceDialog
@@ -455,7 +455,8 @@ class PhotoMap(QWidget):
     def web_state_values(self):
         return dict(follow=self.follow, crop=self.only_bounds, group=self.group,
                      position=self.position, listMode=self.list_mode, detached=self.detached is not None,
-                     withoutLocation=self.without_location, loading=self.loading_points(), progress=self.progress,
+                     withoutLocation=self.without_location,
+                     withoutLocationText=without_location_text(self.without_location), loading=self.loading_points(), progress=self.progress,
                      empty=not self.points and bool(self.main_window.model.rows),
                      tileContact=bool(self.main_window.config.photos_tile_contact))
 

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QDialog
 from document_search.ui.message_dialog import MessageBox
 from ..pdf_audit.cache import AuditCache
 from ..errors import ConfigurationError
+from ..formatting import number
 from ..config.settings import Config
 from ..ocr.queue import OcrQueue
 
@@ -373,7 +374,7 @@ class AuditOcr:
         self.controls.show_details()
         self.controls.progress.setRange(0, max(total, 1))
         self.controls.progress.setValue(count)
-        self.controls.progress.setFormat(AuditOcrTexts.tr("%1 of %2 OCR files processed").replace('%1', str(count)).replace('%2', str(total)))
+        self.controls.progress.setFormat(AuditOcrTexts.tr("%1 of %Ln OCR file(s) processed", "", total).replace('%1', number(count)))
 
     def open_ocr(self):
         result = self.controls.selected()

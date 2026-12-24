@@ -6,6 +6,7 @@ from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QTableWidgetItem
 
 from ..errors import ConfigurationError
+from ..formatting import number
 from ..pdf_audit.analyzer import PdfResult
 from .kit import Banner, Button, STATE_ROLE, TabStrip, TableWidget
 from .theme import set_enabled
@@ -44,10 +45,10 @@ def result_label(result):
         ordinary = len(set(result.processed_pages) - set(result.overlay_pages) - set(result.rebuilt_pages) - set(result.flattened_pages) - set(result.repaired_pages))
         parts = [
             phrase() for phrase, count in (
-                (lambda: RunResultTexts.tr("Unreadable text overlaid (%n page(s))", "", overlay), overlay),
-                (lambda: RunResultTexts.tr("Pages rebuilt (%n page(s))", "", rebuilt), rebuilt),
-                (lambda: RunResultTexts.tr("Text added (%n page(s))", "", ordinary), ordinary),
-                (lambda: RunResultTexts.tr("Form values taken over (%n page(s))", "", flattened), flattened)) if count
+                (lambda: RunResultTexts.tr("Unreadable text overlaid (%Ln page(s))", "", overlay), overlay),
+                (lambda: RunResultTexts.tr("Pages rebuilt (%Ln page(s))", "", rebuilt), rebuilt),
+                (lambda: RunResultTexts.tr("Text added (%Ln page(s))", "", ordinary), ordinary),
+                (lambda: RunResultTexts.tr("Form values taken over (%Ln page(s))", "", flattened), flattened)) if count
         ]
         if result.repaired_pages:
             repaired = ', '.join(map(str, result.repaired_pages))
@@ -164,12 +165,14 @@ class RunResults:
         skipped = sum(result.status == 'skipped' for result in self.rows)
         errors = len(self.rows) - success - skipped
         if errors:
-            #: %1 PDFs, %2 processed, %3 skipped, %4 errors.
-            text = RunResultTexts.tr("OCR complete: %1 PDFs · %2 processed · %3 skipped · %4 errors. Select a row to check the result in the preview.")
+            #: %1 processed, %2 skipped, %3 is a text such as "2 errors".
+            text = (RunResultTexts.tr("OCR complete: %Ln PDF(s) · %1 processed · %2 skipped · %3. Select a row to check the result in the preview.",
+                                      "", len(self.rows)).replace('%3', RunResultTexts.tr("%Ln error(s)", "", errors)))
         else:
-            #: %1 PDFs, %2 processed, %3 skipped.
-            text = RunResultTexts.tr("OCR complete: %1 PDFs · %2 processed · %3 skipped. Select a row to check the result in the preview.")
-        text = text.replace('%4', str(errors)).replace('%3', str(skipped)).replace('%2', str(success)).replace('%1', str(len(self.rows)))
+            #: %1 processed, %2 skipped.
+            text = RunResultTexts.tr("OCR complete: %Ln PDF(s) · %1 processed · %2 skipped. Select a row to check the result in the preview.",
+                                     "", len(self.rows))
+        text = text.replace('%2', number(skipped)).replace('%1', number(success))
         self.banner.set_text(ERROR if errors else READY, text)
         self.banner.show()
         self.dialog.open_section(1)

@@ -1,5 +1,5 @@
 """External OCR lives inside audit step 3, using the same job lifecycle."""
-from ..formatting import datetime_text
+from ..formatting import datetime_text, number
 from .kit import Hint
 from .kit import Button, CheckBox, Choice, TextField
 from PySide6.QtGui import QBrush
@@ -39,11 +39,11 @@ def completion_summary(rows,automatic):
     finished=waiting+sum(row.status=='imported' for row in rows)
     if not finished:return ExchangeTexts.tr("0 of %1 done.").replace('%1',str(total))
     if waiting:
-        #: %1 finished files, %2 all files, %3 files waiting to be filed.
-        text=ExchangeTexts.tr("%1 of %2 done, %3 waiting for “File results”.").replace('%3',str(waiting))
+        #: %1 finished files, %2 all files; the count is the files waiting to be filed.
+        text=ExchangeTexts.tr("%1 of %2 done, %Ln waiting for “File results”.","",waiting)
     elif automatic:text=ExchangeTexts.tr("%1 of %2 done, filed automatically.")
     else:text=ExchangeTexts.tr("%1 of %2 done, filed.")
-    return text.replace('%2',str(total)).replace('%1',str(finished))
+    return text.replace('%2',number(total)).replace('%1',number(finished))
 
 
 
@@ -383,9 +383,8 @@ class ExchangePanel(QWidget):
         if handed:
             caption=ExchangeTexts.tr("Hand off to ABBYY") if task else ExchangeTexts.tr("Copy to handoff folder")
         else:
-            #: German keeps "PDFs" for every count.
-            caption=(ExchangeTexts.tr("Hand off to ABBYY (%n PDF(s))","",len(self.dialog.model.marked_results())) if task
-                     else ExchangeTexts.tr("Copy to handoff folder (%n PDF(s))","",len(self.dialog.model.marked_results())))
+            caption=(ExchangeTexts.tr("Hand off to ABBYY (%Ln PDF(s))","",len(self.dialog.model.marked_results())) if task
+                     else ExchangeTexts.tr("Copy to handoff folder (%Ln PDF(s))","",len(self.dialog.model.marked_results())))
         self.export_button.setText(caption)
         # Round S-a1 (3): check mark as a kit icon instead of a text glyph (no fallback font on Windows).
         from .kit import icons
@@ -460,7 +459,7 @@ class ExchangePanel(QWidget):
                 if usage:usage.settle(stamp,0)
                 raise
         def done(job):
-            self.exported_paths.update(str(row.path) for row in rows);self.auto_file.setChecked(not bool(self.destination.currentData()));self.reload_jobs();self.status.setText(ExchangeTexts.tr("%1 PDFs exported. Results are recognized automatically.").replace('%1',str(job['count'])))
+            self.exported_paths.update(str(row.path) for row in rows);self.auto_file.setChecked(not bool(self.destination.currentData()));self.reload_jobs();self.status.setText(ExchangeTexts.tr("%Ln PDF(s) exported. Results are recognized automatically.","",job['count']))
         self.start(operation,ExchangeTexts.tr("Export complete. Results are recognized automatically."),done)
     def poll(self):
         if self.stopped or not self.dialog.isVisible() or self.dialog.worker or self.poll_worker:return
@@ -517,7 +516,7 @@ class ExchangePanel(QWidget):
         from .ocr_decision import ocr_decision, permissions_for, protected_file
         protected = tuple(row.original for row in ready if row.original and protected_file(row.original))
         if protected or replace_source:
-            text = ExchangeTexts.tr("Replace %1 originals? The originals are kept in the recycle bin or as a .bak backup next to the file.").replace('%1', str(len(ready))) if replace_source else ''
+            text = ExchangeTexts.tr("Replace %Ln original(s)? The originals are kept in the recycle bin or as a .bak backup next to the file.", "", len(ready)) if replace_source else ''
             decision = ocr_decision(self, protected=protected, confirmation=text, accept=ExchangeTexts.tr("File results"),
                                     attachment_files=sum(bool(row.original and row.original.attachments) for row in ready),
                                     replacing=replace_source)

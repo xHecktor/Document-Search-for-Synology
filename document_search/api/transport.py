@@ -730,7 +730,8 @@ class HttpsTransport:
         )
         message = {
             #: %1: timeout in seconds
-            "timeout": deferred(lambda: TransportTexts.tr("Timeout of the DSM request (timeout: %1 seconds)."),
+            "timeout": deferred(lambda: (TransportTexts.tr("Timeout of the DSM request (timeout: 1 second).") if timeout == 1
+                                         else TransportTexts.tr("Timeout of the DSM request (timeout: %1 seconds).")),
                                 format(timeout, "g")),
             "tls": lambda: TransportTexts.tr("The TLS certificate or the secure DSM connection is invalid."),
             "network": lambda: TransportTexts.tr("The DSM connection was interrupted or could not be established."),

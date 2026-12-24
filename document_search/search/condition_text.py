@@ -204,7 +204,7 @@ def describe(condition, directory=None):
         return category_text(condition["value"])
     key = presented_key(condition)
     if key == "last_days":
-        return ConditionTexts.tr("%1 in the last %2 days").replace("%2", condition["relative_days"]).replace("%1", name)
+        return ConditionTexts.tr("%1 in the last %Ln day(s)", "", int(condition["relative_days"])).replace("%1", name)
     label = next(
         (lab for k, lab, op in presented_operators(field) if k == key), None
     )
