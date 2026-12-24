@@ -202,7 +202,8 @@ class ConditionRow(Frame):
         self.and_label = QLabel(ConditionRowTexts.tr("and", "range"))
         self.remove = remove_button(ConditionRowTexts.tr("Remove condition"))
         self.removable = removable
-        self.remove.setVisible(removable)
+        if not removable:
+            self.remove.hide()
         self.remove.clicked.connect(lambda: self.remove_requested.emit(self))
         self.row.addWidget(self.field, 3)
         self.row.addWidget(self.operator, 2)

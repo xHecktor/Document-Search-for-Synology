@@ -139,8 +139,9 @@ class DecisionDialog(QDialog):
         self._content.setSpacing(tokens.SPACE_M)
         self.intro = _follow_text(Section(title))
         self.text = _plain(Hint(text))
-        self.text.setVisible(bool(text))
+        # First into the section: a visible widget without a parent opens as its own window.
         self.intro.add(self.text)
+        self.text.setVisible(bool(text))
         self._content.addWidget(self.intro)
         self._content.addStretch(1)
         self.scroll = ScrollPane(body, surface='window')

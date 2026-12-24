@@ -14562,8 +14562,8 @@ Lokale Ergebnisfilter
         <translation>Sprache</translation>
     </message>
     <message>
-        <source>The change takes effect after a restart.</source>
-        <translation>Die Änderung wird nach dem Neustart wirksam.</translation>
+        <source>When the language changes, the app restarts after saving and restores your search.</source>
+        <translation>Wechselt die Sprache, startet die App nach dem Speichern neu und stellt deine Suche wieder her.</translation>
     </message>
     <message>
         <source>Connection</source>

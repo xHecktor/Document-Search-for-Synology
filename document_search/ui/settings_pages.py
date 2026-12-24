@@ -229,7 +229,7 @@ def build_general(dialog):
     dialog.restart_language_button.setObjectName("restartLanguageButton")
     dialog.restart_language_button.clicked.connect(lambda: dialog.save(restart=True))
     form.add_row(SettingsLanguageTexts.tr("Language"), dialog.ui_language, dialog.restart_language_button,
-                 help_text=SettingsLanguageTexts.tr("The change takes effect after a restart."))
+                 help_text=SettingsLanguageTexts.tr("When the language changes, the app restarts after saving and restores your search."))
     layout.addStretch()
 
 
