@@ -3417,6 +3417,7 @@ loadinglabel
 loadstate
 localappdata
 locales
+localhost
 locally
 lockern
 locks
@@ -5075,6 +5076,7 @@ software
 sohn
 solange
 soll
+some
 something
 sommer
 sommerreifen
@@ -5284,6 +5286,7 @@ structural
 structurally
 struktur
 strukturänderung
+stubbed
 studentin
 studentinnen
 stufe
@@ -5449,6 +5452,7 @@ takte
 takten
 takts
 talb
+talk
 tam
 tamil
 tamilisch
@@ -5594,6 +5598,7 @@ thoroughly
 those
 three
 through
+throwaway
 tibetisch
 ticked
 tief
