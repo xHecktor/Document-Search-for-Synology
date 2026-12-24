@@ -68,9 +68,9 @@ def fetch():
         with urllib.request.urlopen(url, timeout=120) as response:
             target.write_bytes(response.read())
         if digest(target) != expected:
-            raise SystemExit(f'{name}: Prüfsumme weicht ab (Quelle geändert); Claude erzeugt die Erwartung neu.')
-        print('geholt:', name)
-    print('Testdaten bereit:', base)
+            raise SystemExit(f'{name}: checksum differs (source changed); the expected results must be created again.')
+        print('fetched:', name)
+    print('Test data ready:', base)
 
 
 def generate():
@@ -90,8 +90,8 @@ def generate():
     indexes = prepare_indexes(base / 'index', sources, threading.Event())
     dictionaries = [replace(item, indexed_path=indexes[key]) for item, key in zip(raw, sources)]
     if not all(hasattr(item, 'prepare_correction') for item in dictionaries):
-        raise SystemExit('--erzeugen braucht den Laborcode mit dem alten Nachbau (Stand vor S-a, '
-                         'z. B. git worktree add ../labor b1c808f). --holen und die Tests laufen auf jedem Stand.')
+        raise SystemExit('--erzeugen needs the prototype code with the old reimplementation '
+                         '(e.g. git worktree add ../labor b1c808f). --holen and the tests run on every revision.')
     for item in dictionaries:
         item.prepare_correction()
     spell = {item.language.split('-')[0]: lab.DirectHunspell(item.affix, item.dictionary, item.language)
@@ -135,7 +135,7 @@ def generate():
     for main, rows in result['hauptsprachen'].items():
         print(main, {name: (sum(row['unter_ersten_drei'] for row in items), len(items),
                             sum(row['von_selbst'] for row in items)) for name, items in rows.items()})
-    print('geschrieben:', EXPECTED)
+    print('written:', EXPECTED)
 
 
 if __name__ == '__main__':
