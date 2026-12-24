@@ -1,6 +1,0 @@
-- Languages of the documents are a separate setting (task 43 C): Settings → Search → "Languages of your documents" (`document_languages`). Spell checking, spellings, word forms, synonyms and translations follow this choice, independent of the interface language and of text recognition (OCR). German is one language among others and can be switched off; the last selected language cannot.
-- Existing settings files behave as before until the selection is changed and saved. On first start, the app selects the Windows display language, plus English if that language is German, or English if the language is unknown.
-- Without German, OpenThesaurus, the supplied German terms and the WikDict translations (always pairs with German) are not used. Files, saved terms and the choice of translations are kept.
-- Changes apply after saving without a restart; running checks for the previous selection are discarded.
-- The settings dialog shows the saved languages again after closing it without saving.
-- Test run: the step `rechtschreibung_sprachen` can also switch off `de`.

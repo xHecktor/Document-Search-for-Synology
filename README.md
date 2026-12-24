@@ -11,9 +11,6 @@ synced by Synology Drive or only on the NAS.
 
 ![Main window with a search for "Rechnung", the result list and a PDF preview](docs/bilder/hauptfenster.png)
 
-> **No release yet.** The first installer will follow soon. Until then the app starts from the
-> source code, see [Ready in three steps](#ready-in-three-steps).
-
 ## Why?
 
 Universal Search already indexes everything on the NAS, file names and contents. In the
@@ -63,9 +60,9 @@ app detects where you are.
 
 ## Ready in three steps
 
-1. **Install:** once there is a release, get the installer from the
-   [releases](https://github.com/xHecktor/Document-Search-for-Synology/releases/latest) and run it; Python or Git are not needed. Until then:
-   install Python 3.12 (64-bit) from python.org, download this repository (green **Code**
+1. **Install:** get the installer from the
+   [releases](https://github.com/xHecktor/Document-Search-for-Synology/releases/latest) and run it; Python or Git are not needed.
+   To start from the source code instead: install Python 3.12 (64-bit) from python.org, download this repository (green **Code**
    button → **Download ZIP**, or `git clone`) and run `start.cmd`. The first start sets up
    everything else.
 2. **Connect to the NAS:** the setup assistant asks for the DSM address and user account.

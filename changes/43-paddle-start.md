@@ -1,1 +1,0 @@
-- Fix the PaddleOCR self-test, which ran again at every start for about ten seconds after an app update; a passed test now holds until the program, its models or the app version change.

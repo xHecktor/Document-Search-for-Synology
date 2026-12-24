@@ -1,2 +1,0 @@
-- Display dates, times, numbers and file sizes in the Windows regional format independently of the interface language (task 43 C).
-- Keep search condition values editable with either decimal separator and accept ISO dates in every region.

@@ -1,6 +1,0 @@
-- The interface is available in English and German. Settings → General → Language is visible; "Automatic" follows the Windows display language, any language other than German gets English (task 43).
-- Translate the remaining German texts of the English interface: preview notices, Synology Drive and Photos messages, metadata names, transfers, update messages, program installation errors and recorded reasons in the error list. The German interface is unchanged.
-- The start screen follows the language chosen in the settings.
-- Fix places that compared German display texts and therefore did not work in English: label names in the preview, the size tooltip and the detection of connection errors.
-- `tests/test_german_index.py` lists every German text in the app outside the translation calls; a new one fails the test.
-- Use the same words throughout the English interface: "result" instead of "hit", "filename", "canceled".

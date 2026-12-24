@@ -1,2 +1,0 @@
-- Show the right singular and plural for every count in German and English, for example “1 Seite” and “2 Seiten”, “1 page” and “2 pages” (task 43). English gets its own small catalog for these forms.
-- Correct two typing errors in the German interface (lab sign-ins, device trust).

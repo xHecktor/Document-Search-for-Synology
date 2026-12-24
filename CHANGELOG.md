@@ -3,6 +3,44 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published. Changes not yet collected for a release are in `changes/`.
 
+## 0.47.0
+
+- The interface is available in English and German. Settings → General → Language is visible; "Automatic" follows the Windows display language, any language other than German gets English (task 43).
+- Translate the remaining German texts of the English interface: preview notices, Synology Drive and Photos messages, metadata names, transfers, update messages, program installation errors and recorded reasons in the error list. The German interface is unchanged.
+- The start screen follows the language chosen in the settings.
+- Fix places that compared German display texts and therefore did not work in English: label names in the preview, the size tooltip and the detection of connection errors.
+- `tests/test_german_index.py` lists every German text in the app outside the translation calls; a new one fails the test.
+- Use the same words throughout the English interface: "result" instead of "hit", "filename", "canceled".
+- Error messages use English source texts and the German catalog (task 43 B7): errors of `SearchError` and its subclasses (settings, downloads, cache, DSM, Drive, Photos, preview, updates and installer, search filters, sign-in) are translated when they are shown, not when they are raised; placeholders `%1`, `%2` are filled in afterwards (`errors.deferred`). Connection failures, the restart message and the missing share mapping as well. The German interface is unchanged (`tests/fixtures/texte_de/fehlertexte.json`, `tests/test_fehlertexte_texts.py`).
+- Developer texts are English only: reasons, states and errors of the API diagnosis report, internal exceptions and the file proof of tool checks. Stored values of saved diagnosis reports stay readable (`api_diagnostics/values.py`).
+- Disabled reasons of controls (`ui/theme.py`) compare captions and hints in the interface language and use the German catalog.
+- The error code 1600 of the Universal Search is recognized in German and English messages.
+- The translation guard also counts German literals in `raise` arguments and in the report and developer modules (`tests/translation_guard_german_baseline.json`); the list is empty.
+- Preview and isolated tool workers report failures in the interface language. The startup message for unreadable settings also uses the interface language.
+- Prevent a crash when native windows are destroyed while input filters are active.
+- Languages of the documents are a separate setting (task 43 C): Settings → Search → "Languages of your documents" (`document_languages`). Spell checking, spellings, word forms, synonyms and translations follow this choice, independent of the interface language and of text recognition (OCR). German is one language among others and can be switched off; the last selected language cannot.
+- Existing settings files behave as before until the selection is changed and saved. On first start, the app selects the Windows display language, plus English if that language is German, or English if the language is unknown.
+- Without German, OpenThesaurus, the supplied German terms and the WikDict translations (always pairs with German) are not used. Files, saved terms and the choice of translations are kept.
+- Changes apply after saving without a restart; running checks for the previous selection are discarded.
+- The settings dialog shows the saved languages again after closing it without saving.
+- Test run: the step `rechtschreibung_sprachen` can also switch off `de`.
+- Display dates, times, numbers and file sizes in the Windows regional format independently of the interface language (task 43 C).
+- Keep search condition values editable with either decimal separator and accept ISO dates in every region.
+- Show search functions in the interface language and accept both English and German operator names (task 43 C).
+- Add an English manual alongside the German manual, link matching pages, and open the manual in the active interface language.
+- Offer the Windows installer in English and German, select the language from Windows, and use English as the fallback.
+- Show the right singular and plural for every count in German and English, for example “1 Seite” and “2 Seiten”, “1 page” and “2 pages” (task 43). English gets its own small catalog for these forms.
+- Correct two typing errors in the German interface (lab sign-ins, device trust).
+- Translate "Last error" in the result of a batch job; it was always German before. Testlauf plan `0530-laden-speicher-en.json`: plan 0530 with the English interface (task 43).
+- The size limit field shows and accepts "unlimited" in the interface language; it was always German before. The German interface is unchanged. Developer errors of the UI kit are in English (task 43).
+- Testlauf plan `0600-operatoren-funktion-en.json`: plan 0600 with the English interface. The queries stay as typed in the German plan, so it also covers German operator names in the English interface.
+- Fix the PaddleOCR self-test, which ran again at every start for about ten seconds after an app update; a passed test now holds until the program, its models or the app version change.
+- Saving another interface language restarts the app by itself and restores the search; before, only the button "Restart now" did.
+- Fix small empty windows that flashed up when filter rows, dialogs with a text, notes about disabled buttons or the demo window were built.
+- Fix two steps of the Testlauf that failed since the settings start with "General" (plan 0440).
+- Testlauf plans without NAS run on Windows in CI (task 48): `document_search/testlauf_inprocess.py` (`run_plan`) runs a plan with `DemoService` through the same runner as `start.cmd --testlauf`, in an isolated temporary profile, and writes `bericht.json` and `diagnostics.log`. It is for tests only; the consent of `run_cli` is unchanged.
+- `tests/test_pruefplaene_ci.py` runs every plan of `tests/fixtures/pruefplaene/ci-plaene.txt` at the display scales 1, 1.25 and 1.5 with the `windows` platform plugin and fails on any step with an error; the new CI job `testlauf-windows` keeps the reports as artifact `testlauf-berichte`.
+
 ## 0.46.11 (not released yet)
 
 - Use English source texts and the German catalog for the last places of the guard list (task 43 B6): file actions and the open confirmation, the photo map with its web page (`texts.js` from the app instead of German texts in `map.js`), photo filters and places, keyboard help, license information, close and deferred dialogs, availability choices, splitter, start screen and the migration error. The German interface is unchanged; the guard list is empty.

@@ -1,2 +1,0 @@
-- Saving another interface language restarts the app by itself and restores the search; before, only the button "Restart now" did.
-- Fix small empty windows that flashed up when filter rows, dialogs with a text, notes about disabled buttons or the demo window were built.
