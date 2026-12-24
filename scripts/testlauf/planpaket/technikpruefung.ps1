@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $projekt = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $runner = Join-Path $projekt 'scripts\run_tests.py'
 $lokalPython = Join-Path $projekt '.venv\Scripts\python.exe'
-if (-not (Test-Path -LiteralPath $runner)) { throw 'Testmodul-Starter fehlt.' }
+if (-not (Test-Path -LiteralPath $runner)) { throw 'Test module starter missing.' }
 $module = @(
     'test_downloads.py',
     'test_download_ui.py',
@@ -50,9 +50,9 @@ try {
     $env:QT_QPA_PLATFORM = $oldQt
     $env:QT_STYLE_OVERRIDE = $oldStyle
 }
-Write-Output ("Regression: {0} Module, {1} fehlgeschlagen." -f $module.Count, $fehler.Count)
+Write-Output ("Regression: {0} modules, {1} failed." -f $module.Count, $fehler.Count)
 if ($fehler.Count -gt 0) {
-    foreach ($item in $fehler) { Write-Output "FEHLER $item" }
+    foreach ($item in $fehler) { Write-Output "FAILED $item" }
     exit 1
 }
 exit 0
