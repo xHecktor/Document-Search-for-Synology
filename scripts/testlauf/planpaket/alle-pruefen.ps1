@@ -12,10 +12,10 @@ $render = Join-Path $PSScriptRoot 'render_plans.py'
 $runner = Join-Path $projekt 'scripts\testlauf\alle-ausfuehren.cmd'
 
 if (-not (Test-Path -LiteralPath $runner)) {
-    throw "Sammelstarter fehlt: $runner"
+    throw "Batch starter missing: $runner"
 }
 if (-not (Test-Path -LiteralPath $Werte)) {
-    throw "Private Wertedatei fehlt: $Werte"
+    throw "Private values file missing: $Werte"
 }
 
 $argumente = @($render, '--values', $Werte, '--output', $Ziel)
@@ -23,7 +23,7 @@ if ($ExterneAktionen) { $argumente += '--allow-external' }
 if (Test-Path -LiteralPath $DriveAuswahlplan -PathType Leaf) {
     $argumente += @('--drive-selection-plan', $DriveAuswahlplan)
 } else {
-    Write-Warning 'Kein privater Phase-2-Drive-Auswahlplan vorhanden: B04/G02 nutzen alte Testreferenzen; deren Vorbedingungen sind nicht bestätigt.'
+    Write-Warning 'No private phase 2 Drive selection plan found: B04/G02 use old test references; their preconditions are not confirmed.'
 }
 & py -3.12 @argumente
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -46,7 +46,7 @@ if ($neu.Count -eq 1) {
     & py -3.12 (Join-Path $PSScriptRoot 'pruefe_berichte.py') --berichte $neu[0].FullName
     $berichtExitcode = $LASTEXITCODE
 } else {
-    Write-Error 'Neuer Berichtordner konnte nicht eindeutig erkannt werden.' -ErrorAction Continue
+    Write-Error 'The new report folder could not be identified clearly.' -ErrorAction Continue
 }
 
 $modulExitcode = 0
