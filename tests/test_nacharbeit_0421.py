@@ -201,7 +201,7 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(runner.extra['startimporte_ms'], 3200)
         self.assertEqual(runner.extra['start_gesamt_ms'], 6278)
         runner.startup_stalls.append((False, late))
-        with self.assertRaisesRegex(AssertionError, 'UI-Hänger'):
+        with self.assertRaisesRegex(AssertionError, 'UI stall'):
             runner.check_extended(step)
         runner.startup_stalls.pop()
         runner.window_started_at = painted - 3.1
