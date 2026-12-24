@@ -19,7 +19,7 @@ KEYS = {
 def _text(step, require):
     text = step.get('suchtext')
     require(isinstance(text, str) and 0 < len(text.strip()) and len(text) <= MAX_TEXT,
-            f'{step["aktion"]} benötigt einen Suchtext.')
+            f'{step["aktion"]} needs a search text.')
 
 
 def _terms(value):
@@ -33,18 +33,19 @@ def validate(step, require):
     action = step['aktion']
     if action == SYNTHETIC:
         require(_terms(step.get('begriffe')) and bool(step['begriffe']),
-                'operatoren_begriffe benötigt begriffe: {Wort: [Begriff, …]} als gestelltes Wörterbuch.')
+                'operatoren_begriffe needs begriffe: {word: [term, …]} as a staged dictionary.')
         require(_terms(step.get('erwartet')),
-                'operatoren_begriffe benötigt erwartet: {Wort: [gesuchte Begriffe]} (leere Liste: keine).')
+                'operatoren_begriffe needs erwartet: {word: [terms searched for]} (empty list: none).')
         require('weggelassen' not in step or type(step['weggelassen']) is int and step['weggelassen'] >= 0,
-                'operatoren_begriffe: weggelassen ist eine Zahl ab 0.')
+                'operatoren_begriffe: weggelassen is a number from 0.')
     elif action == MENU:
-        require(isinstance(step.get('wort'), str) and step['wort'], 'operatoren_begriffe_menue benötigt das Wort.')
+        require(isinstance(step.get('wort'), str) and step['wort'], 'operatoren_begriffe_menue needs the word.')
         minimum = step.get('begriffe_mindestens', 1)
         require(type(minimum) is int and 0 <= minimum <= 50,
-                'operatoren_begriffe_menue: begriffe_mindestens ist eine Zahl von 0 bis 50.')
+                'operatoren_begriffe_menue: begriffe_mindestens is a number from 0 to 50.')
         require('zahl' not in step or isinstance(step['zahl'], str) and re.fullmatch(r'(\+\d{1,3})?', step['zahl']),
-                'operatoren_begriffe_menue: zahl ist die Zahl am Wort wie angezeigt, etwa "+1" oder "" für keine.')
+                'operatoren_begriffe_menue: zahl is the number at the word as displayed, for example "+1", or "" for'
+                ' none.')
 
 
 class StagedDictionary:
@@ -107,9 +108,9 @@ def synthetic_step(runner, step):
     expected = {word: terms for word, terms in step['erwartet'].items() if terms}
     problems = [word for word in set(expected) | set(found) if found.get(word, []) != expected.get(word, [])]
     if problems:
-        raise AssertionError(f'operatoren_begriffe: Begriffe für {", ".join(sorted(problems))} weichen ab.')
+        raise AssertionError(f'operatoren_begriffe: the terms for {", ".join(sorted(problems))} differ.')
     if 'weggelassen' in step and omitted != step['weggelassen']:
-        raise AssertionError('operatoren_begriffe: Zahl der weggelassenen Begriffe weicht ab.')
+        raise AssertionError('operatoren_begriffe: the number of omitted terms differs.')
 
 
 def _word_link(window, word):
@@ -159,7 +160,7 @@ def menu_step(runner, step):
         count = count_at_word(window, step['suchtext'], word)
         link = _word_link(window, word)
         if link is None or count is None:
-            raise AssertionError('operatoren_begriffe_menue: Das Wort steht nicht anklickbar in der Formel.')
+            raise AssertionError('operatoren_begriffe_menue: the word is not clickable in the formula.')
         related.word_menu_requested(link.key)
         menu = link.menu
         terms = [action.data()[5:] for action in (menu.actions() if menu is not None else ())
@@ -175,14 +176,14 @@ def menu_step(runner, step):
         runner.extra.update(menue_begriffe=terms, menue_ueberschriften=captions, zahl_am_wort=closed,
                             zahl_ohne_operatoren=plain_count or '', gruppen=[title for title, _, _ in groups])
         if len(terms) < step.get('begriffe_mindestens', 1):
-            raise AssertionError('operatoren_begriffe_menue: Das Menü am Wort zeigt zu wenige ähnliche Begriffe.')
+            raise AssertionError('operatoren_begriffe_menue: the menu at the word shows too few similar terms.')
         if 'Keine ähnlichen Begriffe.' in captions and terms:
-            raise AssertionError('operatoren_begriffe_menue: Das Menü meldet keine Begriffe und zeigt doch welche.')
+            raise AssertionError('operatoren_begriffe_menue: the menu reports no terms and still shows some.')
         if closed != (plain_count or ''):
-            raise AssertionError('operatoren_begriffe_menue: Die Zahl am Wort weicht von derselben Eingabe '
-                                 'ohne Operatoren ab.')
+            raise AssertionError('operatoren_begriffe_menue: the number at the word differs from the same input'
+                                 ' without operators.')
         if 'zahl' in step and closed != step['zahl']:
-            raise AssertionError('operatoren_begriffe_menue: Die Zahl am Wort weicht von der erwarteten ab.')
+            raise AssertionError('operatoren_begriffe_menue: the number at the word differs from the expected one.')
     finally:
         field.setText(old_text)
 
@@ -218,11 +219,11 @@ def live_step(runner, step):
                         begriffe_ohne_operatoren={word: len(without.get(word, ())) for word in words},
                         treffer_ohne_begriffe=plain, treffer_mit_begriffen=wide)
     if any(sorted(found.get(word, ())) != sorted(without.get(word, ())) for word in words):
-        raise AssertionError('Ein Wort bekommt im Ausdruck andere Begriffe als ohne Operatoren.')
+        raise AssertionError('A word gets other terms in the expression than without operators.')
     if not any(found.values()):
-        raise AssertionError('Kein Wort des Ausdrucks bekommt ähnliche Begriffe.')
+        raise AssertionError('No word of the expression gets similar terms.')
     if wide < plain:
-        raise AssertionError('Mit ähnlichen Begriffen meldet die NAS weniger Treffer als ohne.')
+        raise AssertionError('With similar terms the NAS reports fewer results than without.')
 
 
 def action(runner, step):
