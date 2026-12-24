@@ -21,6 +21,13 @@ START_TIMES_STEPS = 'schritte'
 # suggestion search depends on the path of its list, so moving them would build all languages again.
 SPELLING_FOLDER = 'rechtschreibung'
 WORDLISTS_FOLDER = 'wortlisten'
+# Status of the NAS filters in ``operator-status.json`` (until 0.46.1), and an unknown DSM or package version there.
+OPERATOR_STATUSES = {'confirmed': 'bestätigt', 'open': 'offen', 'suspicious': 'verdächtig', 'refuted': 'widerlegt'}
+OPERATOR_UNKNOWN_VERSION = 'unbekannt'
+# Date of the source in the ``origin`` of a WikDict database.
+WIKDICT_SOURCE_DATE = ' · Datenstand '
+# Date of a dictionary as display text (until 0.45).
+DICTIONARY_DATE = 'Stand %d.%m.%Y'
 
 
 def new_name(table, value):

@@ -380,7 +380,7 @@ def _set_dictionary(dictionary, state):
         installed = _stand("2026-02-01")
         dictionary.program_data = (True, installed, installed)
         dictionary.wikdict_status = {"en": "2026-02-01"}
-        origin = "https://example.invalid/en · Datenstand 2026-02-01"
+        origin = "https://example.invalid/en · data of 2026-02-01"
         dictionary.wikdict_details = {"en": ("2026-02-01", "", origin, 4_200_000)}
         dictionary.mythes = (MyThes("fr-FR", Path("synthetic.dat"), Path("synthetic.idx")),)
     if state == "outdated":
@@ -721,7 +721,7 @@ def measured_settings(*, own=None):
 SAMPLE_VALUES = frozenset({
     "tester", "example", "synthetic", "synthetic.dat", URL, ERROR, "Synthetic reason", "kein Kontakt",
     "C:/in/tesseract.exe", "C:/in", "C:/out", "[path]", "[root]", "[labor]", "[abnahme]",
-    "https://example.invalid/en · Datenstand 2026-02-01",
+    "https://example.invalid/en · data of 2026-02-01",
     # Program, product, format and language names are the same in every language.
     "Document Search for Synology", "LibreOffice", "Tesseract", "OCRmyPDF", "PaddleOCR", "Ghostscript",
     "ABBYY FineReader", "OpenThesaurus", "GitHub", "WinGet", "Synology Drive", "Synology Photos", "WikDict",

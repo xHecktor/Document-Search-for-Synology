@@ -15,6 +15,7 @@ import urllib.request
 import zipfile
 from PySide6.QtCore import QObject
 
+from ..config.legacy_names import DICTIONARY_DATE
 from ..formatting import date_text
 from ..errors import ConfigurationError
 from .document_languages import GERMAN, DocumentLanguages, base_code
@@ -36,10 +37,10 @@ def iso_date(value):
 def date_label(value):
     """A dictionary date as shown in the window; called when shown.
 
-    Dates saved by earlier versions as "Stand 05.03.2026" are read as well."""
-    if isinstance(value, str) and value.startswith('Stand '):
+    Dates saved by earlier versions as text (``legacy_names.DICTIONARY_DATE``) are read as well."""
+    if isinstance(value, str) and value.startswith(DICTIONARY_DATE.partition('%')[0]):
         try:
-            value = datetime.strptime(value, 'Stand %d.%m.%Y').date().isoformat()
+            value = datetime.strptime(value, DICTIONARY_DATE).date().isoformat()
         except ValueError:
             return value
     value = iso_date(value)

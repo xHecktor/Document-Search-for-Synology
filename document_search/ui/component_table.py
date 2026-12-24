@@ -598,6 +598,7 @@ class ComponentTable(QWidget):
 
     def dictionary_details(self, key):
         from .settings_dictionaries import LICENSE, office_languages, office_note, size_label
+        from ..search.wikdict import origin_text
         from ..search.mythes import language_name
 
         dictionary = self.window._runtime.dictionary
@@ -634,6 +635,7 @@ class ComponentTable(QWidget):
             loaded, busy = code in dictionary.wikdict_status, code in dictionary.wikdict_loading
             path = dictionary.wikdict.path(code)
             _, source, message, size = dictionary.wikdict_details.get(code, ('', LICENSE, '', 0))
+            message = origin_text(message)
         self.primary_action.show()
         self.primary_action.setText(ComponentTableTexts.tr("Update") if loaded else ComponentTableTexts.tr("Load"))
         set_enabled(self.primary_action, not busy, ComponentTableTexts.tr("This dictionary is already being processed."))

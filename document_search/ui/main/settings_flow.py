@@ -260,7 +260,7 @@ class SettingsFlow:
                     self.runtime.dictionary.invalidate_vocabulary()
                     flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)
                     if flow is not None:
-                        flow.related.cancel_content_spellings('sprachen_geaendert')
+                        flow.related.cancel_content_spellings('languages_changed')
                         flow.related.load_sources(include_open=False)
                 elif previous_config.office_executable != dialog.config.office_executable:
                     flow = getattr(self.controls.dialog_parent, 'search_flow_part', None)

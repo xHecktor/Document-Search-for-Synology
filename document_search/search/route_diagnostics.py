@@ -18,8 +18,8 @@ class RouteProbe:
     """Duration of a route per result, state, reason and sub-calls (without a path).
 
     Sub-calls: ``laufwerkstyp`` (GetDriveTypeW), ``drive_client`` (state of the local file,
-    cloud files), ``pfadpruefung`` (canonicalize the path, also network paths), ``ablage``
-    (downloaded copy), ``einordnung`` (storage state for icon and filter).
+    cloud files), ``pfadpruefung`` (canonicalize the path, also network paths), ``download_store``
+    (downloaded copy), ``classification`` (storage state for icon and filter).
     """
 
     def __init__(self):

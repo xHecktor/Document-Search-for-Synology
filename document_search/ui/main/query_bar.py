@@ -352,7 +352,7 @@ class QueryBarController(QObject):
                 start, end = start + leading, end + leading
                 for candidate in candidates:
                     replacement = text[:start] + candidate + text[end:]
-                    replacements.append((replacement, 'Rechtschreibung',
+                    replacements.append((replacement, 'spelling',
                                          {'spelling': (text, replacement), 'edit': (start, end, candidate),
                                           'origins': ((text[start:end], tuple(candidates)),)}))
             proposals = replacements[:4 if len(corrections) > 1 else 3] + proposals

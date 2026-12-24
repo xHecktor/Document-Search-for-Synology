@@ -4,13 +4,13 @@ from functools import lru_cache
 
 CATEGORIES = {
     "documents": (
-        "Dokumente",
+        "Documents",
         {"pdf", "doc", "docx", "odt", "rtf", "txt", "md", "epub"},
     ),
-    "tables": ("Tabellen", {"xls", "xlsx", "ods", "csv", "tsv"}),
-    "presentations": ("Präsentationen", {"ppt", "pptx", "odp", "key"}),
+    "tables": ("Tables", {"xls", "xlsx", "ods", "csv", "tsv"}),
+    "presentations": ("Presentations", {"ppt", "pptx", "odp", "key"}),
     "images": (
-        "Bilder",
+        "Images",
         {
             "jpg",
             "jpeg",
@@ -28,8 +28,8 @@ CATEGORIES = {
     ),
     "audio": ("Audio", {"mp3", "wav", "flac", "aac", "m4a", "ogg", "wma"}),
     "video": ("Video", {"mp4", "mkv", "mov", "avi", "wmv", "webm", "m4v"}),
-    "other": ("Weitere Dateien", set()),
-    "directories": ("Ordner", set()),
+    "other": ("Other files", set()),
+    "directories": ("Folders", set()),
 }
 
 

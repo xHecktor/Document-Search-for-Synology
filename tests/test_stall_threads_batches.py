@@ -98,7 +98,7 @@ class BatchTimingTests(unittest.TestCase):
         self.assertGreaterEqual(ready['route_part_ms'], 80)
         self.assertTrue(ready['route_state'] and ready['route_reason'])
         parts = json.loads(ready['route_parts'])
-        self.assertIn('einordnung', parts)
+        self.assertIn('classification', parts)
         # No path in the event.
         self.assertNotIn('Synthetic', json.dumps(ready))
         self.assertNotIn('synthetic-1.pdf', json.dumps(ready))

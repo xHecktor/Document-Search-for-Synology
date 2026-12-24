@@ -351,7 +351,7 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
 
     def status_details(self, universal_applicable):
         if not self.search_progress.variant_index or not universal_applicable:return ''
-        total=number(self.search_progress.last_results.page.total) if self.search_progress.last_results else 'unbekannt'
+        total=number(self.search_progress.last_results.page.total) if self.search_progress.last_results else RelatedFlowTexts.tr("unknown")
         return RelatedFlowTexts.tr("\nTechnical Search.total for this query: %1\nReturned for this query: %2").replace("%2", number(self.search_progress.variant_count)).replace("%1", total)
 
     def request_page(self,offset,load_all=False):

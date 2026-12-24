@@ -765,7 +765,7 @@ account), `route_ms` (routes of all results), `route_max_ms` (slowest
 route), `route_state` and `route_reason` of the slowest route (as in
 `storage_route_summary`, no path), `route_part` and `route_part_ms` (its
 most expensive sub-call: `freigabe_pruefen`, `laufwerkstyp`, `pfadpruefung`,
-`drive_client`, `ablage` or `einordnung`) and `route_parts` (all
+`drive_client`, `download_store` or `classification`) and `route_parts` (all
 sub-calls of this route in ms). This only measures and changes nothing.
 
 The resolver checks the root of a
