@@ -146,13 +146,13 @@ def _layout(dialog, problems):
                   quellen_hoehe=dialog.dictionary_note.height(),
                   zeile=dialog.dictionary_note.fontMetrics().lineSpacing())
     if abs(sum(widths) - values['sichtbar']) > 2:
-        problems.append(f'Spalten füllen die Tabelle nicht: {widths} in {values["sichtbar"]} px')
+        problems.append(f'The columns do not fill the table: {widths} in {values["sichtbar"]} px')
     if widths[2] < values['zustand_noetig']:
-        problems.append(f'Spalte „Zustand“ zu schmal: {widths[2]} statt {values["zustand_noetig"]} px')
+        problems.append(f'Column “State” too narrow: {widths[2]} instead of {values["zustand_noetig"]} px')
     if dialog.filter.width() < dialog.filter.sizeHint().width():
-        problems.append(f'Umschalter gekürzt: {values["umschalter"]}')
+        problems.append(f'Switch shortened: {values["umschalter"]}')
     if values['quellen_hoehe'] > values['zeile'] * 1.5:
-        problems.append(f'Quellenzeile umbrochen: {values["quellen_hoehe"]} px')
+        problems.append(f'Source line wrapped: {values["quellen_hoehe"]} px')
     return values
 
 
@@ -163,11 +163,11 @@ def _without_word(dialog, problems):
                   hinweis=dialog.no_word.isVisibleTo(dialog) and dialog.no_word.title.text(),
                   tabelle=dialog.table.isVisibleTo(dialog), zuruecksetzen=dialog.reset_word.isVisibleTo(dialog))
     if not all(text.endswith(')') for text in values['reiter'][1:]):
-        problems.append(f'Reiter ohne Zahl: {values["reiter"]}')
+        problems.append(f'Tab without a number: {values["reiter"]}')
     from .ui.terms_dialog import TermsDialogTexts
 
     if values['hinweis'] != TermsDialogTexts.tr('Choose a search word on the left') or values['tabelle'] or values['zuruecksetzen']:
-        problems.append(f'Ohne Wort: {values}')
+        problems.append(f'Without a word: {values}')
     return values
 
 
@@ -190,10 +190,10 @@ def _checked(dialog, term):
 def _check_order(dialog, problems):
     kinds = [KINDS.index(group.kind) for group in dialog.groups]
     if kinds != sorted(kinds):
-        problems.append(f'Gruppenfolge nicht fest: {[group.kind for group in dialog.groups]}')
+        problems.append(f'The group order is not fixed: {[group.kind for group in dialog.groups]}')
     terms = [term.casefold() for group in dialog.groups for term in group.terms]
     if len(terms) != len(set(terms)):
-        problems.append('Ein Begriff steht in mehr als einer Gruppe')
+        problems.append('A term is in more than one group')
 
 
 def _action(dialog, term, label):
@@ -228,7 +228,7 @@ def _languages(dialog, problems, sample=50):
         result[code] = len(rows)
         wrong = [word for word in rows[:sample] if code not in dialog.model.word_languages(word)]
         if wrong:
-            problems.append(f'{choice.itemText(index)}: Zeilen ohne diese Sprache {wrong[:5]}')
+            problems.append(f'{choice.itemText(index)}: rows without this language {wrong[:5]}')
     choice.setCurrentIndex(0)
     return result
 
@@ -245,9 +245,9 @@ def _planner_follows(dialog, problems):
     words = [variant.related_word for variant in planned[1:]]
     known = [word for word in words if word.casefold() in rank]
     if known != sorted(known, key=lambda word: rank[word.casefold()]):
-        problems.append(f'Planer folgt nicht der Reihenfolge im Fenster: {words}, Fenster {shown[:12]}')
+        problems.append(f'The planner does not follow the order in the window: {words}, window {shown[:12]}')
     if positions(dialog.groups) and [term for term in sorted(positions(dialog.groups), key=positions(dialog.groups).get)] != shown:
-        problems.append('Fenster zeigt nicht die Gruppen aus term_groups')
+        problems.append('The window does not show the groups from term_groups')
     return words
 
 
@@ -259,26 +259,26 @@ def groups_step(runner):
         store.add('Spülmaschine', 'Abwasch')
         dialog.show_word('Spülmaschine')
         _wait(lambda: dialog.current_word.casefold() == 'spülmaschine' and dialog.groups, 5,
-              'Das Fenster zeigt „Spülmaschine“ nicht.')
+              'The window does not show “Spülmaschine”.')
         values = dict(gruppen=_groups(dialog), zustand=_states(dialog), quellen=dialog.dictionary_note.text())
         expected = ['own', 'form', 'meaning:Geschirrspüler, Geschirrspülmaschine, Abwaschmaschine',
                     'meaning:Spüle, Spülbecken', 'translation:en:Haushalt', 'unverified:en:']
         if [group['kennung'] for group in values['gruppen']] != expected:
-            problems.append(f'Gruppen: {[group["kennung"] for group in values["gruppen"]]}')
+            problems.append(f'Groups: {[group["kennung"] for group in values["gruppen"]]}')
         _check_order(dialog, problems)
         if values['zustand'].get('washer') != 'reserve' or _checked(dialog, 'washer'):
-            problems.append('„washer“ (ohne Bedeutungsangabe) ist vorab angehakt oder nicht in Reserve')
+            problems.append('“washer” (without a meaning) is checked in advance or not in reserve')
         values['ohne_wort'] = _without_word(dialog, problems)
         values['sprachen'] = _languages(dialog, problems)
         if values['sprachen'] != {'de': 2, 'en': 2}:
-            problems.append(f'Filter „Sprache“: {values["sprachen"]}')
+            problems.append(f'Filter “Language”: {values["sprachen"]}')
         dialog.show_word('Spülmaschine')
         values['erste_nach_oben'] = _action(dialog, 'Geschirrspüler', 'Move up')
         values['verschoben'] = _action(dialog, 'Abwaschmaschine', 'Move up')
         values['nach_verschieben'] = next(terms for title, terms in _shown(dialog) if title.startswith('Geschirrspüler'))
         if values['erste_nach_oben'] or not values['verschoben'] or values['nach_verschieben'] != [
                 'Geschirrspüler', 'Abwaschmaschine', 'Geschirrspülmaschine']:
-            problems.append(f'Rang in der Gruppe: {values}')
+            problems.append(f'Rank in the group: {values}')
         values['planer'] = _planner_follows(dialog, problems)
         values['aufbau'] = _layout(dialog, problems)
         _picture(runner, dialog, 'begriffe-gruppen-b')
@@ -336,11 +336,11 @@ def real_step(runner, step=None):
     limit = (step or {}).get('haenger_hoechstens_ms', STALL_LIMIT_MS)
     problems = []
     with _Stalls() as stalls, _window(runner, 'b-echt') as (store, dialog):
-        _wait(lambda: dialog.model.rowCount() > 0, 60, 'Die Wortliste des Fensters lädt nicht.')
+        _wait(lambda: dialog.model.rowCount() > 0, 60, 'The word list of the window does not load.')
         dialog.show_word(word)
         _wait(lambda: dialog.current_word.casefold() == word.casefold()
               and any(group.kind != 'form' for group in dialog.groups), 30,
-              lambda: f'Keine Bedeutungen oder Übersetzungen zu „{word}“: {_groups(dialog)}')
+              lambda: f'No meanings or translations for “{word}”: {_groups(dialog)}')
         values = dict(wort=word, gruppen=[dict(art=group['art'], titel=group['titel'], anzahl=len(group['begriffe']))
                                           for group in _groups(dialog)],
                       quellen=dialog.dictionary_note.text(), woerter=len(dialog.model.words))
@@ -351,7 +351,7 @@ def real_step(runner, step=None):
         checked = [term for group in dialog.groups if group.kind == 'unverified' for term in group.terms
                    if _checked(dialog, term)]
         if checked:
-            problems.append(f'Ohne Bedeutungsangabe vorab angehakt: {checked[:5]}')
+            problems.append(f'Checked in advance without a meaning: {checked[:5]}')
         wikdict = getattr(dialog.dictionary, 'wikdict', None)
         values['neu_einlesen_offen'] = sorted(code for code in getattr(dialog.dictionary, 'wikdict_status', {}) or {}
                                               if wikdict is not None and wikdict.needs_reimport(code))
@@ -368,9 +368,9 @@ def real_step(runner, step=None):
             values['gruppe'] = group.title
             values['nach_verschieben'] = after[index][:3]
             if values['erste_nach_oben'] or not values['verschoben'] or after[index][1] != first:
-                problems.append(f'Rang in der Gruppe „{group.title}“: vorher {before[index][:3]}, nachher {after[index][:3]}')
+                problems.append(f'Rank in the group “{group.title}”: before {before[index][:3]}, after {after[index][:3]}')
             if [terms for i, terms in enumerate(after) if i != index] != [terms for i, terms in enumerate(before) if i != index]:
-                problems.append('Verschieben hat andere Gruppen geändert')
+                problems.append('Moving changed other groups')
         values['planer'] = _planner_follows(dialog, problems)[:8]
         values['aufbau'] = _layout(dialog, problems)
         with stalls.pause():
@@ -378,7 +378,7 @@ def real_step(runner, step=None):
     values['haenger_ms'] = stalls.value()
     values['haenger_hoechstens_ms'] = limit
     if values['haenger_ms'] > limit:
-        problems.append(f'Hänger {values["haenger_ms"]} ms über {limit} ms')
+        problems.append(f'Stall of {values["haenger_ms"]} ms, above {limit} ms')
     if problems:
         raise AssertionError('; '.join(problems) + f' ({values})')
     return {'begriffe_echt': values}
