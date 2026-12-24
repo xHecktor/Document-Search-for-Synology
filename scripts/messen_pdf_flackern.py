@@ -87,12 +87,12 @@ def main():
         viewer.setZoomFactor(zoom[0])
 
     for name, schritt in (
-        ("Scrollen 40 px je Schritt", lambda: bar.setValue(bar.value() + 40)),
-        ("Zurückscrollen über Gesehenes", lambda: bar.setValue(bar.value() - 40)),
-        ("Zoom in 5-%-Schritten", zoom_schritt),
+        ("Scrolling 40 px per step", lambda: bar.setValue(bar.value() + 40)),
+        ("Scrolling back over pages already seen", lambda: bar.setValue(bar.value() - 40)),
+        ("Zoom in 5% steps", zoom_schritt),
     ):
         weiss, frames = messen(viewer, schritt)
-        print(f"{name}: {weiss}/{frames} Frames mit fehlendem Seitenbild", flush=True)
+        print(f"{name}: {weiss}/{frames} frames with a missing page image", flush=True)
     viewer.prepare_close()
     doc.statusChanged.disconnect()
     os._exit(0)  # do not tear down Qt objects in random order
