@@ -243,7 +243,7 @@ class PlanTests(unittest.TestCase):
                     values = content.content_step(runner, step)
                     self.assertEqual(values['fall'], step['fall'])
             step = next(step for step in steps if step['fall'] == 'zwei_woerter_b_voll')
-            with self.assertRaisesRegex(AssertionError, r'ui_stall über 50 ms: \[80\]'):
+            with self.assertRaisesRegex(AssertionError, r'ui_stall above 50 ms: \[80\]'):
                 content.content_step(runner, dict(step, kein_haenger_ueber_ms=50))
 
 
