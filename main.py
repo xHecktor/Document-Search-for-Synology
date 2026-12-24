@@ -178,26 +178,26 @@ def startmessung_beenden():
     if os.name == 'nt':
         import ctypes
 
-        startmessung_marke('Ende über TerminateProcess')
+        startmessung_marke('End through TerminateProcess')
         kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
         kernel32.GetCurrentProcess.restype = ctypes.c_void_p
         kernel32.TerminateProcess.argtypes = (ctypes.c_void_p, ctypes.c_uint)
         kernel32.TerminateProcess(kernel32.GetCurrentProcess(), 0)
-    startmessung_marke('Ende über os._exit')
+    startmessung_marke('End through os._exit')
     os._exit(0)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Document Search for Synology – eigenständige Qt-Anwendung"
+        description="Document Search for Synology – standalone Qt application"
     )
     parser.add_argument(
-        "--demo", action="store_true", help="Offline mit simulierten Treffern starten"
+        "--demo", action="store_true", help="start offline with simulated results"
     )
     parser.add_argument(
         "--settings",
         type=Path,
-        help="Alternative nicht geheime lokale Einstellungsdatei",
+        help="another non-secret local settings file",
     )
     parser.add_argument("--self-test", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--restore-language-session", help=argparse.SUPPRESS)
@@ -212,20 +212,20 @@ def main():
     parser.add_argument(
         "--verify-dsm-cases",
         type=Path,
-        help="Lokale DSM-Vergleichsfälle (keine Geheimnisse)",
+        help="local DSM comparison cases (no secrets)",
     )
     parser.add_argument(
         "--verify-dsm-report",
         type=Path,
-        help="Metadatenbericht des lokalen DSM-Vergleichs",
+        help="metadata report of the local DSM comparison",
     )
     parser.add_argument(
         "--benchmark-dsm-cases",
         type=Path,
-        help="Lesender Search/Indicate-Laufzeitvergleich mit bestehender Sitzung",
+        help="read-only Search/Indicate run-time comparison with an existing session",
     )
     parser.add_argument(
-        "--benchmark-dsm-report", type=Path, help="Bereinigter JSON-Laufzeitbericht"
+        "--benchmark-dsm-report", type=Path, help="cleaned JSON run-time report"
     )
     parser.add_argument(
         "--benchmark-mode", choices=["both", "sequential", "parallel"], default="both"
@@ -235,36 +235,36 @@ def main():
     parser.add_argument(
         "--benchmark-cancel-file",
         type=Path,
-        help="Anlegen dieser Datei beendet den Vergleich nach laufenden Requests",
+        help="creating this file ends the comparison after the running requests",
     )
     parser.add_argument('--testlauf', type=Path, action='extend', nargs='+',
-                        help='Lesende UI-Testläufe aus einer oder mehreren JSON-Dateien ausführen')
-    parser.add_argument('--bericht',type=Path,help='Lokaler Ordner für Testlauf-Bericht und Screenshots')
+                        help='run read-only UI test runs from one or more JSON files')
+    parser.add_argument('--bericht',type=Path,help='local folder for the test-run report and screenshots')
     parser.add_argument('--testlauf-downloadziel-original', action='store_true', help=argparse.SUPPRESS)
-    parser.add_argument('--ohne-startbild', action='store_true', help='Ohne Startbild starten')
+    parser.add_argument('--ohne-startbild', action='store_true', help='start without a splash screen')
     # Test run startbild/echt_start: measure from start to visible window, print the values as a JSON line
     # and end at once; without sign-in, checks and saving.
     parser.add_argument('--startmessung', action='store_true', help=argparse.SUPPRESS)
     from document_search.setup_extras import parse_selection
-    parser.add_argument('--setup-extras',type=parse_selection,help='Optionale Zusatzprogramme im sichtbaren Assistenten anbieten: libreoffice,tesseract,ocrmypdf,paddleocr')
+    parser.add_argument('--setup-extras',type=parse_selection,help='offer optional programs in the visible assistant: libreoffice,tesseract,ocrmypdf,paddleocr')
     args = parser.parse_args()
     if args.sprachneustart_probe and (not args.demo or not args.settings or args.startmessung):
-        parser.error("--sprachneustart-probe benötigt Demo und eigene Einstellungen")
+        parser.error("--sprachneustart-probe needs the demo and separate settings")
     if args.setup_extras and (args.demo or args.self_test or args.testlauf or args.verify_dsm_cases or args.benchmark_dsm_cases):
-        parser.error('--setup-extras separat und ohne Demo oder Prüfauftrag starten')
+        parser.error('start --setup-extras separately, without the demo or a check job')
     if args.bericht and not args.testlauf:
-        parser.error('--bericht benötigt --testlauf')
+        parser.error('--bericht needs --testlauf')
     if args.testlauf_downloadziel_original and not args.testlauf:
-        parser.error('--testlauf-downloadziel-original benötigt --testlauf')
+        parser.error('--testlauf-downloadziel-original needs --testlauf')
     if args.startmessung and (args.testlauf or args.setup_extras or args.self_test or not args.settings):
-        parser.error('--startmessung läuft separat und nur mit --settings (eigener Ordner)')
+        parser.error('--startmessung runs separately and only with --settings (own folder)')
     if args.startmessung:
         # Own process number first; on Windows the python.exe of the virtual
         # environment starts the real Python as a separate process.
         startmessung_ausgeben(pid=os.getpid())
         startmessung_protokoll(args.settings)
     if args.testlauf and (args.demo or args.self_test or args.verify_dsm_cases or args.benchmark_dsm_cases):
-        parser.error('--testlauf benötigt eine vorhandene echte DSM-Sitzung und läuft separat')
+        parser.error('--testlauf needs an existing real DSM session and runs separately')
     if args.benchmark_dsm_cases and (
         not args.benchmark_dsm_report
         or args.verify_dsm_cases
@@ -272,10 +272,10 @@ def main():
         or args.self_test
     ):
         parser.error(
-            "Benchmark benötigt --benchmark-dsm-report und darf nicht mit Demo, Selbsttest oder Verifikation kombiniert werden"
+            "the benchmark needs --benchmark-dsm-report and cannot be combined with the demo, self-test or verification"
         )
     if args.self_test and args.self_test_report is None:
-        parser.error("--self-test-report erforderlich")
+        parser.error("--self-test-report is required")
     if args.testlauf:
         from document_search.ui.result_paint_metrics import enable_measurement
         enable_measurement()
@@ -335,7 +335,7 @@ def main():
             install_translations(app, resolve_language())
             closed = START.vor_dialog()
             if args.startmessung:
-                startmessung_ausgeben(dialog='Altdaten übernehmen', dialog_um=perf_counter(), startbild_zu=closed)
+                startmessung_ausgeben(dialog='take over old data', dialog_um=perf_counter(), startbild_zu=closed)
             from document_search.ui.message_dialog import MessageBox as QMessageBox
             QMessageBox.critical(None, MigrationTexts.tr("Take over old data"),
                 MigrationTexts.tr("The old data could not be taken over safely. Old files are kept. Check the working folder and write permissions and start the app again. The app does not start with empty substitute values."))
@@ -374,7 +374,7 @@ def main():
             )
         if args.verify_dsm_cases:
             if not args.verify_dsm_report:
-                parser.error("--verify-dsm-report erforderlich")
+                parser.error("--verify-dsm-report is required")
             from document_search.search.service import DocumentService
             from document_search.verification import run
 
@@ -400,7 +400,7 @@ def main():
         from document_search.ui.layout_migration import initialize_layout
         initialize_layout(QSettings(str(store.path.with_name("layout.ini")),QSettings.Format.IniFormat))
         START.schritt('fenster')
-        startmessung_marke('Fenster wird gebaut')
+        startmessung_marke('Building window')
         window_started_at = perf_counter()
         window = window_class(
             config,
@@ -421,7 +421,7 @@ def main():
             from document_search.testlauf_44_43_a import run_restart_probe
 
             run_restart_probe(window, args.sprachneustart_probe, bool(args.restore_language_session))
-        startmessung_marke('Fenster sichtbar')
+        startmessung_marke('Window visible')
         START.fertig()
         # Start measurement (two events per start), then the start times for the next splash screen.
         ready = startup_clock.app_ready(imports_finished_at=STARTED_AT + imports_elapsed,
