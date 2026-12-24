@@ -244,7 +244,7 @@ def _draw(painter, kind, dark, size=32):
 
 def file_pixmap(kind, widget=None, *, size=20, ratio=2.0, dark=None):
     if kind not in KINDS:
-        raise KeyError(f'Unbekannte Dateiart: {kind}')
+        raise KeyError(f'Unknown file kind: {kind}')
     dark = tokens.is_dark(widget) if dark is None else dark
     image = QPixmap(round(size * ratio), round(size * ratio))
     image.setDevicePixelRatio(ratio)

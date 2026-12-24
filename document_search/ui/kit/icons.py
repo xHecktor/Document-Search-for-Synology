@@ -141,7 +141,7 @@ NAMES = tuple(sorted(SHAPES))
 
 def pixmap(name, color, *, size=tokens.ICON_SIZE, ratio=2.0):
     if name not in SHAPES:
-        raise KeyError(f'Unbekanntes Symbol: {name}')
+        raise KeyError(f'Unknown icon: {name}')
     image = QPixmap(round(size * ratio), round(size * ratio))
     image.setDevicePixelRatio(ratio)
     image.fill(Qt.GlobalColor.transparent)
@@ -173,7 +173,7 @@ def icon(name, widget=None, *, role='text', size=tokens.ICON_SIZE, on_accent=Fal
     cached = _ICONS.get(key)
     if cached is None:
         if name not in SHAPES:
-            raise KeyError(f'Unbekanntes Symbol: {name}')
+            raise KeyError(f'Unknown icon: {name}')
         cached = QIcon()
         cached.addPixmap(pixmap(name, normal, size=size), QIcon.Mode.Normal)
         cached.addPixmap(pixmap(name, p.muted, size=size), QIcon.Mode.Disabled)

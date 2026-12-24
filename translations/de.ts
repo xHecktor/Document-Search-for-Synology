@@ -6104,6 +6104,10 @@ Bekannte Dateigröße: %3
         <source>Searching for:</source>
         <translation>Gesucht wird:</translation>
     </message>
+    <message>
+        <source>unlimited</source>
+        <translation>unbegrenzt</translation>
+    </message>
 </context>
 <context>
     <name>LabelSelectionTexts</name>

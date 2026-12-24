@@ -736,9 +736,8 @@ SAMPLE_VALUES = frozenset({
 
 
 def foreign_key(key):
-    # Qt translates the standard buttons of QDialogButtonBox with its own catalog; the kit's limit
-    # field words "unlimited" itself (kit owned by the lead, reported in the PR).
-    return "/QDialogButtonBox/" in key or "/LimitField" in key
+    # Qt translates the standard buttons of QDialogButtonBox with its own catalog.
+    return "/QDialogButtonBox/" in key
 
 
 _NUMBER = re.compile(r"[\d.,:/\s×–-]+(?: ?(?:Bytes|KB|MB|GB|kB|%|s))?")

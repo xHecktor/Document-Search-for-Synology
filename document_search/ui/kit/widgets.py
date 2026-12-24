@@ -75,7 +75,7 @@ class Hint(QLabel):
 
     def _checked(self, tone):
         if tone not in self.TONES:
-            raise ValueError(f'Unbekannter Ton: {tone}')
+            raise ValueError(f'Unknown tone: {tone}')
         return tone
 
     def set_tone(self, tone):
@@ -97,7 +97,7 @@ class Button(QPushButton):
     """
     def __init__(self, text='', parent=None, *, primary=False, icon=None, danger=False):
         if primary and danger:
-            raise ValueError('Ein destruktiver Knopf ist nie der Hauptknopf')
+            raise ValueError('A destructive button is never the primary button')
         super().__init__(text, parent)
         self.primary = primary
         self.danger = danger
@@ -121,7 +121,7 @@ class Button(QPushButton):
         Nur für ``primary=True``; Ersatz für ``QPushButton#searchButton[dirty="true"]``.
         """
         if attention and not self.primary:
-            raise ValueError('Nur ein Hauptknopf kann hervorgehoben werden')
+            raise ValueError('Only a primary button can be highlighted')
         if bool(attention) != self.attention:
             self.attention = bool(attention)
             refresh(self)
@@ -245,7 +245,7 @@ class IconButton(QToolButton):
     """Symbolknopf 28 × 28 mit Liniensymbol 16 px. Beschriftung ist Pflicht."""
     def __init__(self, icon, label, parent=None, *, checkable=False, size=tokens.HEIGHT_CONTROL):
         if not label:
-            raise ValueError('IconButton braucht eine Beschriftung (Tooltip und Vorlesetext)')
+            raise ValueError('IconButton needs a label (tooltip and accessible name)')
         super().__init__(parent)
         self.icon_name = icon
         self.setToolTip(label)
@@ -310,7 +310,7 @@ class SegmentedGroup(QWidget):
         self.compact = compact
         self.options = tuple(options)
         if len(self.options) < 2:
-            raise ValueError('SegmentedGroup braucht mindestens zwei Optionen')
+            raise ValueError('SegmentedGroup needs at least two options')
         self.group = QButtonGroup(self)
         self.group.setExclusive(True)
         row = QHBoxLayout(self)
@@ -439,7 +439,7 @@ class StatusDot(QWidget):
 
     def set_state(self, state):
         if state not in tokens.STATES:
-            raise ValueError(f'Unbekannter Zustand: {state}')
+            raise ValueError(f'Unknown state: {state}')
         self.state = state
         self.update()
 
@@ -471,7 +471,7 @@ class ElidedLabel(QLabel):
 
     def set_tone(self, tone):
         if tone is not None and tone not in Hint.TONES:
-            raise ValueError(f'Unbekannter Ton: {tone}')
+            raise ValueError(f'Unknown tone: {tone}')
         if tone == self.tone:
             return
         self.tone = tone
@@ -948,7 +948,7 @@ class Chip(QWidget):
     def __init__(self, text, parent=None, *, removable=True, selected=False, tone='default'):
         super().__init__(parent)
         if tone not in self.TONES:
-            raise ValueError(f'tone muss einer von {self.TONES} sein')
+            raise ValueError(f'tone must be one of {self.TONES}')
         self.selected = selected
         self.tone = tone
         row = QHBoxLayout(self)
@@ -979,7 +979,7 @@ class Chip(QWidget):
 
     def set_tone(self, tone):
         if tone not in self.TONES:
-            raise ValueError(f'tone muss einer von {self.TONES} sein')
+            raise ValueError(f'tone must be one of {self.TONES}')
         self.tone = tone
         styled(self, 'chip')
 
@@ -1260,7 +1260,6 @@ class LimitField(NumberField):
     Höchstwert den Eintrag „unbegrenzt“ (``limit()`` liefert dann ``None``).
     ``set_ceiling(mb)`` begrenzt den Höchstwert von außen, z. B. auf den Wert
     eines anderen Felds (``cap_by``); ein höherer Wert wird dabei gesenkt."""
-    UNLIMITED = 'unbegrenzt'
     limit_changed = Signal()
 
     def __init__(self, value=0, parent=None, *, maximum=100000, unlimited=False):
@@ -1271,12 +1270,17 @@ class LimitField(NumberField):
         self.set_limit(value)
         self.valueChanged.connect(lambda _value: self.limit_changed.emit())
 
+    @staticmethod
+    def unlimited_text():
+        #: Size limit field without an upper limit; also typed by the user.
+        return KitTexts.tr('unlimited')
+
     def _is_unlimited_value(self, value):
         return self._unlimited and self._ceiling is None and value > self._maximum
 
     def textFromValue(self, value):
         if self._is_unlimited_value(value):
-            return self.UNLIMITED
+            return self.unlimited_text()
         return f'{self.locale().toString(int(value))} MB'
 
     def _number(self, text):
@@ -1299,8 +1303,9 @@ class LimitField(NumberField):
         if not clean:
             return QValidator.State.Intermediate, text, position
         if not clean[0].isdigit():
-            if self._unlimited and self._ceiling is None and self.UNLIMITED.startswith(clean):
-                state = QValidator.State.Acceptable if clean == self.UNLIMITED else QValidator.State.Intermediate
+            word = self.unlimited_text().lower()
+            if self._unlimited and self._ceiling is None and word.startswith(clean):
+                state = QValidator.State.Acceptable if clean == word else QValidator.State.Intermediate
                 return state, text, position
             return QValidator.State.Invalid, text, position
         if not clean.isdigit():
@@ -1317,7 +1322,7 @@ class LimitField(NumberField):
         """``None`` setzt „unbegrenzt“ (nur mit ``unlimited=True``)."""
         if value is None:
             if not self._unlimited:
-                raise ValueError('Dieses Feld kennt kein „unbegrenzt“.')
+                raise ValueError('This field has no unlimited value.')
             value = self._maximum + 1
         self.setValue(max(0, min(int(value), self.maximum())))
 
@@ -1445,7 +1450,7 @@ class Choice(QComboBox):
         Die aktuelle Auswahl springt nie auf einen gesperrten Eintrag."""
         index = self.findData(value)
         if index < 0:
-            raise ValueError(f'Unbekannter Eintrag: {value!r}')
+            raise ValueError(f'Unknown entry: {value!r}')
         item = self.model().item(index)
         base = item.data(Qt.ItemDataRole.UserRole + 1) or item.text()
         item.setData(base, Qt.ItemDataRole.UserRole + 1)
@@ -1894,7 +1899,7 @@ class MenuButton(QPushButton):
     """
     def __init__(self, text='', menu=None, parent=None, *, primary=False):
         if any(ch in text for ch in ('\u25be', '\u25bc')):
-            raise ValueError('Pfeil nicht in den Text schreiben; MenuButton zeichnet ihn')
+            raise ValueError('Do not put an arrow in the text; MenuButton draws it')
         super().__init__(text, parent)
         self.primary = primary
         self.setFixedHeight(tokens.HEIGHT_CONTROL)
@@ -1907,7 +1912,7 @@ class MenuButton(QPushButton):
 
     def setText(self, text):
         if any(ch in text for ch in ('\u25be', '\u25bc')):
-            raise ValueError('Pfeil nicht in den Text schreiben; MenuButton zeichnet ihn')
+            raise ValueError('Do not put an arrow in the text; MenuButton draws it')
         super().setText(text)
         self.setAccessibleName(text)
         self.updateGeometry()
@@ -1966,7 +1971,7 @@ class SplitButton(QFrame):
 
     def __init__(self, icon, text, menu=None, parent=None, *, primary=False):
         if not text:
-            raise ValueError('SplitButton braucht einen Text')
+            raise ValueError('SplitButton needs a text')
         super().__init__(parent)
         self.primary = bool(primary)
         self.icon_name = icon
@@ -2008,7 +2013,7 @@ class SplitButton(QFrame):
 
     def set_text(self, text):
         if not text:
-            raise ValueError('SplitButton braucht einen Text')
+            raise ValueError('SplitButton needs a text')
         self._text = text
         self.main.setText('' if self._compact else text)
         self.main.setAccessibleName(text)
@@ -2110,7 +2115,7 @@ class StatusButton(QPushButton):
 
     def set_status(self, state, text=None):
         if state not in tokens.STATES:
-            raise ValueError(f'Unbekannter Zustand: {state}')
+            raise ValueError(f'Unknown state: {state}')
         self.state = state
         if text is not None:
             self.setText(text)
@@ -2218,7 +2223,7 @@ class AccountButton(StatusButton):
     def set_status(self, state, text=None):
         # Der Text ist der Kontoname; ``text`` wird hier nicht übernommen.
         if state not in tokens.STATES:
-            raise ValueError(f'Unbekannter Zustand: {state}')
+            raise ValueError(f'Unknown state: {state}')
         self.state = state
         self.update()
         self.updateGeometry()
@@ -2751,7 +2756,7 @@ class SearchField(TextField):
         """Markierungsart ``kind`` (siehe ``HIGHLIGHT_KINDS``) für ``[(start, end), …]`` setzen."""
         self._gui_thread('set_highlights')
         if kind not in self.HIGHLIGHT_KINDS:
-            raise ValueError(f'Unbekannte Markierungsart {kind!r}')
+            raise ValueError(f'Unknown mark kind {kind!r}')
         text = self.text()
         new = tuple((int(start), int(end), text[int(start):int(end)]) for start, end in ranges if int(end) > int(start))
         if new == self._highlights.get(kind, ()):
@@ -2841,7 +2846,7 @@ class SearchField(TextField):
         an ein QObject im GUI-Thread zustellen."""
         from PySide6.QtCore import QThread
         if QThread.currentThread() != self.thread():
-            raise RuntimeError(f'SearchField.{name} nur im GUI-Thread aufrufen')
+            raise RuntimeError(f'SearchField.{name} must be called in the GUI thread')
 
     def replace_word(self, start, end, text, typed=None):
         """Wort ``start:end`` durch ``text`` ersetzen wie eine Bearbeitung: Strg+Z

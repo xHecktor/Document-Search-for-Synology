@@ -1,0 +1,2 @@
+- The size limit field shows and accepts "unlimited" in the interface language; it was always German before. The German interface is unchanged. Developer errors of the UI kit are in English (task 43).
+- Testlauf plan `0600-operatoren-funktion-en.json`: plan 0600 with the English interface. The queries stay as typed in the German plan, so it also covers German operator names in the English interface.

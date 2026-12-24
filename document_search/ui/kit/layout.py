@@ -43,7 +43,7 @@ class ButtonRow(QWidget):
 
     def add(self, button):
         if isinstance(button, Button) and button.primary and any(getattr(b, 'primary', False) for b in self.buttons):
-            raise ValueError('Höchstens ein Hauptknopf je Knopfzeile')
+            raise ValueError('A button row has at most one primary button')
         self.buttons.append(button)
         primary = [b for b in self.buttons if getattr(b, 'primary', False)]
         ordered = [b for b in self.buttons if b not in primary] + primary
@@ -384,7 +384,7 @@ class ScrollPane(QScrollArea):
 
     def __init__(self, widget=None, parent=None, *, surface='card', horizontal=False, resizable=True):
         if surface not in self.SURFACES:
-            raise ValueError(f'Unbekannte Fläche: {surface}')
+            raise ValueError(f'Unknown surface: {surface}')
         super().__init__(parent)
         self.surface = surface
         self.setWidgetResizable(resizable)
@@ -433,7 +433,7 @@ class Frame(QFrame):
 
     def _checked(self, tone):
         if tone not in self.TONES:
-            raise ValueError(f'Unbekannter Ton: {tone}')
+            raise ValueError(f'Unknown tone: {tone}')
         return tone
 
     def set_tone(self, tone):
@@ -1442,7 +1442,7 @@ class Banner(QFrame):
 
     def __init__(self, kind, text, parent=None, *, action=None, closable=False):
         if kind not in self.KINDS:
-            raise ValueError(f'Unbekannte Banner-Art: {kind}')
+            raise ValueError(f'Unknown banner kind: {kind}')
         super().__init__(parent)
         self.kind = kind
         row = QHBoxLayout(self)
@@ -1482,7 +1482,7 @@ class Banner(QFrame):
 
     def set_text(self, kind, text):
         if kind not in self.KINDS:
-            raise ValueError(f'Unbekannte Banner-Art: {kind}')
+            raise ValueError(f'Unknown banner kind: {kind}')
         self.kind = kind
         self.text.setText(text)
         self.setAccessibleName(_plain(text))
@@ -1566,7 +1566,7 @@ class MatrixForm(QWidget):
 
     def add_row(self, label, cells, *, tip=''):
         if len(cells) != len(self.columns):
-            raise ValueError(f'{len(self.columns)} Zellen erwartet, {len(cells)} erhalten.')
+            raise ValueError(f'Expected {len(self.columns)} cells, got {len(cells)}.')
         if self._group_rows:
             divider = QFrame(self)
             divider.setProperty('formDivider', True)
