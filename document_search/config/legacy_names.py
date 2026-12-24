@@ -1,8 +1,8 @@
 """German names of version 0.47.0 and earlier: the only place that still knows them.
 
-Later versions write English names to settings, histories, caches, logs and the splash channel. Readers translate the old
-names with these tables once; everything that is written uses the new names. The module loads nothing, because
-``splash.py`` and the bootstrap need it before the interface.
+Later versions write English names to settings, histories, caches, logs and the splash channel. Readers translate
+the old names with these tables once; everything that is written uses the new names. The module loads nothing,
+because ``splash.py`` and the bootstrap need it before the interface.
 """
 
 # Splash screen: a running bootstrap of 0.47.0 starts the splash screen before the update and passes its
