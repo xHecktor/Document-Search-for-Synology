@@ -57,7 +57,7 @@ class StartbildPlanTests(unittest.TestCase):
         self.assertFalse(stall['danach_keine_rueckmeldung'])
         self.assertTrue((self.root / 'report' / stall['bild_d']).is_file())
         self.assertTrue(dialog['geschlossen_vor_dialog'])
-        self.assertEqual(dialog['dialog'], 'Altdaten übernehmen')
+        self.assertEqual(dialog['dialog'], 'take over old data')
         # Process number of the real process; signs of life during the update.
         self.assertTrue(ends['pid_echt'])
         self.assertFalse(update['keine_rueckmeldung'])

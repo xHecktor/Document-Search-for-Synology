@@ -1,10 +1,10 @@
-# Katalog erfundener Werte (Auftrag 45, Teil P Punkt 7).
-# Je Zeile ein erfundener Name, Ort, Firmenname, Datei- oder Ordnername, Hostname, Benutzer oder
-# Suchwort, das kein gewöhnliches Wort ist; gilt für Tests, Fixtures, Testlauf-Module und Demo-Daten.
-# Ein neuer erfundener Wert kommt im selben PR hierher. Gewöhnliche Wörter (Rechnung, Urlaub) nicht.
-# Zeilen mit „#“ sind Kommentare; Vergleich ohne Groß- und Kleinschreibung.
+# Catalog of invented values.
+# One invented name, place, company, file or folder name, host name, user or search word per line
+# that is not an ordinary word; applies to tests, fixtures, test-run modules and demo data.
+# A new invented value is added here in the same PR. Ordinary words (Rechnung, Urlaub) are not.
+# Lines with "#" are comments; compared without regard to upper and lower case.
 
-# Personen
+# People
 Alice
 Ben
 Ben Beispiel
@@ -32,7 +32,7 @@ Schmidt
 Tom
 Tom Probe
 
-# Orte
+# Places
 Beispielland
 Beispielort
 Beispielregion
@@ -43,7 +43,7 @@ Musterland
 Musterregion
 Musterstadt
 
-# Firmen (Demo-Daten der GitHub-Bilder und Tests)
+# Companies (demo data of the GitHub images and tests)
 Beispielwerk
 Elektro Sonnenschein
 Fahrradwerkstatt Kettenblatt
@@ -53,9 +53,9 @@ Grünzeit
 Pfotenglück
 Tierarzt Pfotenglück
 
-# Koordinaten in Tests: nur erfundene Punkte auf ganzen oder halben Graden, nie aus echten Fotos.
+# Coordinates in tests: only invented points on whole or half degrees, never from real photos.
 
-# Hostnamen
+# Host names
 browser.example.invalid
 changed.example.invalid
 docs.example
@@ -96,7 +96,7 @@ synthetisch.invalid
 test.example
 two.invalid
 
-# Benutzer und Konten
+# Users and accounts
 another-account
 Beispielnutzer
 erika
@@ -122,7 +122,7 @@ synthetic-user
 SyntheticUser
 synthetisch
 
-# Suchwörter, Fahrzeug und absichtliche Tippfehler
+# Search words, vehicle and deliberate typing errors
 beispielblog
 Cish
 Daeteie
@@ -171,7 +171,7 @@ Zwirbelquast
 Zwirbelqusat
 Zwlrbelquast
 
-# Datei- und Ordnernamen
+# File and folder names
 /Beispiel/Archiv/Garten
 /Beispiel/Archiv/Garten/Vertrag
 /Beispiel/Kurs/Abschluss/Notizen
