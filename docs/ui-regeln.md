@@ -49,6 +49,10 @@ Auftrag gelöscht oder ein Baustein fehlt; dann „Fehlende Bausteine“).
   Mehrdeutige Wörter erhalten einen zweiten Parameter wie `AboutTexts.tr("Open", "verb")`.
 - Für Mehrzahl steht `%n` im Quelltext und die Anzahl im dritten Positionsargument,
   etwa `AboutTexts.tr("%n file(s)", "", n)`. Qt wählt die Form passend zur Anzahl.
+  Jeder Quelltext mit Anzahl steht mit Einzahl und Mehrzahl in `translations/de.ts` und
+  `translations/en.ts`; der englische Katalog enthält nur diese Texte. Kann die Anzahl
+  1.000 erreichen, steht `%Ln` statt `%n` (Zahl im Format der Windows-Region).
+  Eine feste Mehrzahl hinter `%1` ist nur mit Grund in `tests/test_mehrzahl.py` erlaubt.
 - Quelltexte sind einzelne Stringliterale. F-Strings, Verkettungen, Schlüsselwortargumente
   wie `n=` und eigene Hilfsfunktionen mit eigenem Übersetzungskontext sind verboten.
   `%1`, `%2` und weitere Platzhalter werden erst nach dem Übersetzen ersetzt.

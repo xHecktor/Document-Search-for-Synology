@@ -51,7 +51,7 @@ class EntryTests(unittest.TestCase):
         self.wait(lambda: dialog.page_preview.pages.count() == 1)
         self.assertEqual(dialog.page_preview.path, dialog.selected().path)
         self.assertEqual(set(dialog.model.marks) & {str(p) for p in paths}, {str(p) for p in paths})
-        self.assertTrue(dialog.sections[2].expanded);self.assertIn('1 files skipped',dialog.status.text())
+        self.assertTrue(dialog.sections[2].expanded);self.assertIn('1 file(s) skipped',dialog.status.text())
         self.assertEqual(dialog.source_skipped,1);self.assertFalse(any(dialog.model.ocr_results));dialog.close()
     def test_smb_entry_forces_new_copy_and_keeps_replace_unselectable(self):
         dialog=self.window.open_pdf_audit();path=str(Path(self.directory.name)/'synthetic-smb.pdf');pdf(Path(path),scan=True)

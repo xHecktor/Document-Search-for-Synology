@@ -174,7 +174,7 @@ class BatchActionsUiTests(unittest.TestCase):
             dialog.assert_called_once()
             self.assertIn('Loading more results', dialog.call_args.args[2])
             self.assertEqual(dialog.call_args.kwargs['captions'][StandardButton.Yes],
-                             "Load for the 3 visible results")
+                             "Load for the 3 visible result(s)")
         self.assertEqual(self.calls, [])
 
         self.window.apply_filters(ResultFilters(name_all="B"))

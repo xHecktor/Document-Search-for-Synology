@@ -155,6 +155,7 @@ adobe
 adress
 adressen
 adressfrage
+adverb
 ady
 adygeisch
 aebe
@@ -861,6 +862,7 @@ bewerbung
 bewertung
 bewusst
 bewusste
+beyond
 bezahlt
 bezeichnung
 beziehungsweise
@@ -1645,6 +1647,7 @@ englischer
 englisches
 enm
 enqueue
+enrs
 ensure
 entbehrliche
 entbehrlichen
@@ -1683,6 +1686,7 @@ eof
 epo
 epub
 equ
+equals
 ereignisdurchlauf
 ereignisfilter
 ereignisnamen
@@ -1897,6 +1901,7 @@ fas
 fatal
 fatcura
 fattura
+faulty
 favorit
 favoriten
 fcfcfc
@@ -2040,6 +2045,7 @@ follows
 fontbbox
 fontdir
 fontmatrix
+forces
 fordert
 foreignapplication
 foreignprogram
@@ -3507,6 +3513,7 @@ mietvertrag
 mietvertragskündigung
 mietvetrag
 migration
+millions
 millisekunden
 mimetype
 mindestgröße
@@ -4080,6 +4087,7 @@ paren
 parenthesis
 park
 parsing
+participle
 party
 paschtu
 passend
@@ -4202,6 +4210,7 @@ praktischen
 pre
 precedence
 precedes
+precheck
 prefetch
 preload
 preparetoinstall
@@ -4918,6 +4927,7 @@ slowenisch
 slower
 slowly
 slv
+smallest
 snd
 sobald
 sofern
@@ -5058,6 +5068,7 @@ stands
 stapelaktion
 stapelfunktion
 starren
+stars
 startbilds
 startdauer
 starter
@@ -5077,6 +5088,7 @@ statuszeile
 stay
 stays
 steckdosen
+steer
 stehen
 steht
 steigen
@@ -6198,6 +6210,7 @@ wortzeile
 would
 wrappers
 writes
+wrongly
 wsaeconnaborted
 wsaeshutdown
 wscript
@@ -6469,6 +6482,8 @@ zählte
 zählung
 zählungen
 zähne
+zäöü
+zäöüß
 zäöüäöüß
 züge
 zügig

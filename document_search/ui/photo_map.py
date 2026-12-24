@@ -455,9 +455,8 @@ class PhotoMap(QWidget):
     def web_state_values(self):
         return dict(follow=self.follow, crop=self.only_bounds, group=self.group,
                      position=self.position, listMode=self.list_mode, detached=self.detached is not None,
-                     withoutLocation=self.without_location,
-                     withoutLocationText=without_location_text(self.without_location), loading=self.loading_points(), progress=self.progress,
-                     empty=not self.points and bool(self.main_window.model.rows),
+                     withoutLocation=self.without_location, withoutLocationText=without_location_text(self.without_location),
+                     loading=self.loading_points(), progress=self.progress, empty=not self.points and bool(self.main_window.model.rows),
                      tileContact=bool(self.main_window.config.photos_tile_contact))
 
     def set_follow(self, enabled, *, save=True):
