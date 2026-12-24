@@ -74,6 +74,43 @@ class AuditPreparationTests(StallTests):
         self.assertEqual(dialog.exchange.jobs, ())
         self.assertFalse(dialog.exchange.store_path.exists())
 
+    def test_late_check_does_not_replace_newer_rows(self):
+        from document_search.ocr.exchange import ReturnRow
+        from document_search.ui import pdf_audit_exchange
+        window = self.window()
+        dialog = window.open_pdf_audit()
+        self.wait(lambda: dialog.settled and dialog.exchange.status.text())
+        release, read = threading.Event(), pdf_audit_exchange.open_jobs
+
+        def late(path):
+            release.wait(30)
+            return read(path)
+
+        exchange = dialog.exchange
+        with patch.object(pdf_audit_exchange, 'open_jobs', late):
+            exchange.poll()
+            self.assertTrue(exchange.reading)
+            exchange.show_rows((ReturnRow('scan.pdf', 'waiting', source='/docs/scan.pdf', job='1'),))
+            release.set()
+            self.wait(lambda: dialog.settled)
+        self.assertEqual([row.name for row in exchange.rows], ['scan.pdf'])
+        exchange.poll()
+        self.wait(lambda: dialog.settled)
+        self.assertEqual(exchange.rows, ())
+
+    def test_opening_fits_once_and_reads_in_a_later_turn(self):
+        from document_search.ui.pdf_audit_dialog import PdfAuditDialog
+        window, order = self.window(), []
+        dialog = self.prepared(window)
+        read, fit = PdfAuditDialog.load_last_scan, PdfAuditDialog.fit_steps
+        with patch.object(PdfAuditDialog, 'load_last_scan', lambda part: (order.append('read'), read(part))), \
+                patch.object(PdfAuditDialog, 'fit_steps', lambda part: (order.append('fit'), fit(part))):
+            window.open_pdf_audit()
+            self.assertEqual(order, [])
+            self.wait(lambda: 'fit' in order)
+            self.assertEqual(order, ['fit'])
+            self.wait(lambda: 'read' in order)
+
     def test_jobs_of_an_older_file_are_read_without_the_table_of_inspections(self):
         import sqlite3
         from contextlib import closing

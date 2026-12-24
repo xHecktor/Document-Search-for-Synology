@@ -171,10 +171,15 @@ class PdfAuditDialog(WorkspaceDialog):
         if not self._build_complete:
             self._build_steps.close()
 
+    def setVisible(self, visible):
+        # Qt resizes the parts before ``showEvent``; heights are fitted once, just before the first picture.
+        if visible and not self.isVisible():
+            self._presenting = True
+        super().setVisible(visible)
+
     def showEvent(self, event):
         self.finish_build()
         self.setUpdatesEnabled(False)
-        # Heights are fitted once, just before the first picture, not for every size on the way there.
         self._presenting = True
         super().showEvent(event)
         reopening = self._shown_once
@@ -182,10 +187,14 @@ class PdfAuditDialog(WorkspaceDialog):
         if reopening:
             self._results_presented = False
 
-        def show_frame():
-            self._presenting = False
+        def fit():
             self.layout().activate()
             self.fit_steps()
+            # A turn of its own: Qt's layout of the new window fills this one.
+            QTimer.singleShot(0, self, present)
+
+        def present():
+            self._presenting = False
             self.setUpdatesEnabled(True)
             if not self.isVisible():
                 return
@@ -194,7 +203,12 @@ class PdfAuditDialog(WorkspaceDialog):
             if not self.worker and (reopening or not self.model.rows):
                 self.load_last_scan()
 
-        QTimer.singleShot(0, self, show_frame)
+        QTimer.singleShot(0, self, fit)
+
+    @property
+    def settled(self):
+        """Shown, and nothing is being read in the background."""
+        return not self._presenting and self.worker is None and not self.exchange.reading
 
     def refresh_ocr_recovery(self):
         if self.isVisible() and not self.closing and not self.worker:

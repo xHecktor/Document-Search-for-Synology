@@ -674,7 +674,7 @@ def _dialog_states(capture, directory, own, recorder, files):
             dialog.setFont(QFont("Sans Serif", 10))
             dialog.resize(*SIZE)
             dialog.show()
-            _wait_for(lambda: dialog.worker is None and dialog.isEnabled(), "empty")
+            _wait_for(lambda: dialog.settled and dialog.isEnabled(), "empty")
             capture("empty", dialog)
 
             files.directory = str(data)
@@ -928,6 +928,7 @@ def pdf_audit_texts(*, inspect=None, own=None):
     states = {}
     recorder = _Recorder()
     files = _FileDialogs()
+    from .ui.pdf_audit_dialog import PdfAuditDialog
     from .ui.message_dialog import MessageBox
 
     with TemporaryDirectory() as directory, ExitStack() as stack:
@@ -941,6 +942,12 @@ def pdf_audit_texts(*, inspect=None, own=None):
         def capture(name, root):
             app.processEvents()
             wait_ms(0)
+            # Open jobs are read on a worker; the texts are complete once they are shown.
+            exchange = next((window.exchange for window in app.topLevelWidgets() if isinstance(window, PdfAuditDialog)
+                             and window.isVisible()), None)
+            if exchange is not None and exchange.reading:
+                _wait_for(lambda: not exchange.reading, name)
+                app.processEvents()
             if inspect is not None:
                 inspect(name, root)
             texts = widget_texts(root, replacements=_replacements(root, directory))

@@ -18,6 +18,16 @@ def wordlist_base(dictionary):
 
 
 class SpellingSetupFlow:
+    def read_sources(self, dictionary, executable, publish, *, urgent=False):
+        """``urgent``: only what the search waits for, the languages of the documents. The others follow."""
+        from ... import diagnostics
+        from ..deferred import submit
+
+        self._source_reads.append(submit(
+            self.controls.panel, 'vocabulary_sources',
+            lambda event: dictionary.source_snapshot(executable, event, urgent=urgent), publish,
+            lambda _: diagnostics.event('vocabulary_sources_failed')))
+
     def wordlist_jobs(self):
         from ...search.document_languages import DocumentLanguages
         from ...search.spelling_correction import correction_dictionaries

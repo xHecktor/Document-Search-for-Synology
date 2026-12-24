@@ -106,7 +106,7 @@ class ExchangePanel(QWidget):
     def _build(self, dialog):
         self.dialog=dialog;self.store_path=Path(dialog.cache_path).parent/'external-ocr.sqlite'
         yield
-        self.rows=();self.jobs=();self.jobs_request=0;self.poll_worker=None;self.stopped=False;self.tasks={};self.exported_paths=set()
+        self.rows=();self.jobs=();self.jobs_request=0;self.rows_shown=0;self.reading=False;self.poll_worker=None;self.stopped=False;self.tasks={};self.exported_paths=set()
         yield
         from PySide6.QtCore import QTimer
 
@@ -368,19 +368,25 @@ class ExchangePanel(QWidget):
         task=self.tasks.get(self.method.currentData())
         return (task.incoming,task.outgoing) if task else (self.folder.text(),self.result_folder.text() or self.folder.text())
     def present_jobs(self,jobs):
-        self.jobs_request+=1
+        self.jobs_request+=1;self.reading=False
         if jobs==self.jobs:return
         self.jobs=jobs;self.refresh()
         if self.dialog.__dict__.get('_build_complete',True):self.dialog.show_details()
     def reload_jobs(self,then=None):
         """Read the open jobs on a worker, then show them and call ``then``; only the latest request counts."""
         from .deferred import submit
-        self.jobs_request+=1;request=self.jobs_request
+        from ..diagnostics import event
+        self.jobs_request+=1;request=self.jobs_request;self.reading=True
+        def ended():
+            if request==self.jobs_request:self.reading=False
+        def failed(_):
+            ended();event('ui_check_failed',kind='exchange_jobs',state='error')
         def ready(jobs):
+            ended()
             if request!=self.jobs_request:return
             self.present_jobs(jobs)
             if then is not None:then()
-        submit(self,'exchange_jobs',lambda cancelled:open_jobs(self.store_path),ready)
+        submit(self,'exchange_jobs',lambda cancelled:open_jobs(self.store_path),ready,failed)
     def refresh(self):
         busy=self.dialog.worker is not None or self.poll_worker is not None
         handed=bool(self.dialog.model.marked_results()) and all(str(row.path) in self.exported_paths for row in self.dialog.model.marked_results())
@@ -475,7 +481,9 @@ class ExchangePanel(QWidget):
         self.start(operation,ExchangeTexts.tr("Export complete. Results are recognized automatically."),done)
     def poll(self):
         if self.stopped or not self.dialog.isVisible() or self.dialog.worker or self.poll_worker:return
-        self.reload_jobs(self.inspect_jobs)
+        shown=self.rows_shown
+        # Rows shown while the jobs were read are newer than this check.
+        self.reload_jobs(lambda:self.inspect_jobs() if shown==self.rows_shown else None)
     def inspect_jobs(self):
         # A check that started meanwhile is no obstacle; an exchange job polls again when it ends.
         if self.stopped or not self.dialog.isVisible() or self.poll_worker or isinstance(self.dialog.worker,ExchangeThread):return
@@ -498,6 +506,7 @@ class ExchangePanel(QWidget):
             from PySide6.QtCore import QTimer
             QTimer.singleShot(0,self.dialog,self.dialog.close)
     def show_rows(self,rows):
+        self.rows_shown+=1
         completed={(row.job,row.source):row for row in self.completed_rows}
         completed.update({(row.job,row.source):row for row in rows if row.status=='imported'})
         self.completed_rows=list(completed.values());self.rows=tuple(row for row in rows if row.status!='imported');all_rows=(*self.completed_rows,*self.rows);self.table.setRowCount(len(all_rows));self.table.setVisible(bool(all_rows));self.table.setMaximumHeight(self.table.horizontalHeader().height()+max(1,min(8,len(all_rows)))*max(34,self.table.fontMetrics().lineSpacing()+16)+8)
