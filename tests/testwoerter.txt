@@ -438,6 +438,7 @@ atleast
 atmost
 atomic
 attachment
+attest
 attribut
 attributen
 attribution
@@ -1315,6 +1316,7 @@ detaillierte
 detektor
 deterministic
 deu
+deut
 deutlich
 deutsche
 deutschem
@@ -2689,6 +2691,7 @@ hotfolder
 hours
 hous
 house
+houses
 how
 href
 hresult
@@ -2870,6 +2873,7 @@ israel
 iss
 ist
 ita
+italian
 italic
 italienisch
 itoken
@@ -3711,6 +3715,7 @@ ndeu
 ndie
 ndiese
 ndiesen
+nds
 neben
 nebeneinander
 nebenkosten
@@ -5639,6 +5644,7 @@ unbekannte
 unbekannter
 unbekanntes
 unbekanntwort
+unbekanntworts
 unberührt
 unbeschränktes
 unbestätigt
@@ -6164,6 +6170,7 @@ wertet
 westfriesisch
 wherechip
 whether
+who
 whose
 wichtig
 widerlegt

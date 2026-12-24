@@ -175,6 +175,11 @@ def search_options(form, dialog, dictionary, flow, *, staged=False):
         offered = offered_languages(dialog.config, dictionary)
         for index, (code, chosen, found) in enumerate(offered):
             option = checkbox(dialog.thesaurus_languages, code, language_name(code), chosen)
+            if option.property('initial_checked') != chosen:  # saved since, or the dialog was opened again
+                blocked = option.blockSignals(True)
+                option.setChecked(chosen)
+                option.blockSignals(blocked)
+                option.setProperty('initial_checked', chosen)
             missing = not found and not searching
             set_enabled(option, True)  # own tooltip; ``refresh_locks`` locks again with the reason
             #: Chosen document language %1 without an installed dictionary.
@@ -226,6 +231,17 @@ def search_options(form, dialog, dictionary, flow, *, staged=False):
     if staged:
         return refresh_steps()
     refresh()
+
+
+def reload_languages(dialog):
+    """The retained dialog opens again: show the saved choice, without edits that were not saved."""
+    if '_refresh_dictionary' not in dialog.__dict__:
+        return
+    for option in dialog.thesaurus_languages.values():
+        option.setProperty('initial_checked', None)
+    for option in dialog.translation_languages.values():
+        option.setProperty('configured_checked', None)
+    dialog._refresh_dictionary()
 
 
 def language_preference(dialog):
