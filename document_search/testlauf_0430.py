@@ -283,7 +283,8 @@ def append_results_step(runner, step):
                                 trefferfilter_pdf=panel.extension_counts.get('pdf', 0),
                                 python_haenger=stall_rows(python_stalls), qt_haenger=stall_rows(qt_stalls),
                                 qt_anteile=report_names({part: report_names(values)
-                                                         for part, values in load_report(samples_by_part).items()}), paint_je_bild=samples,
+                                                         for part, values in load_report(samples_by_part).items()}),
+                                paint_je_bild=samples,
                                 paint_ziel_unter_30_ms=all(sample['elapsed_ms'] < 30 for sample in samples) if samples else None)
             if model.rowCount() != 3000 or proxy.visible_hits != 3000 or sum(inserted) != 3002 or max(timings) >= 200 or projections or resets or not spans:
                 raise AssertionError('The number of results, the insert signals or the time limit differ when loading'

@@ -44,7 +44,8 @@ class SearchesTests(unittest.TestCase):
  def test_collapsed_group_of_0461_is_taken_over(self):
   from PySide6.QtCore import QSettings
   with tempfile.TemporaryDirectory() as folder:
-   root=Path(folder);history=SearchHistory(root/'history.json');history.add_query(NasQuery(text='Rechnung'),ResultFilters())
+   root=Path(folder);history=SearchHistory(root/'history.json')
+   history.add_query(NasQuery(text='Rechnung'),ResultFilters())
    page=SearchesPage(SavedSearches(root/'saved.json'),history,is_history=True);self.addCleanup(page.close)
    page.settings=QSettings(str(root/'layout.ini'),QSettings.Format.IniFormat)
    # Version 0.46.1: the key ended in the German heading.
@@ -53,7 +54,8 @@ class SearchesTests(unittest.TestCase):
    row=next(row for row,group in page.group_rows.items() if group=='today')
    page.table.cellClicked.emit(row,1)
    page.settings.sync();stored=QSettings(str(root/'layout.ini'),QSettings.Format.IniFormat)
-   self.assertEqual(stored.allKeys(),['my-searches/collapsed/today']);self.assertFalse(stored.value('my-searches/collapsed/today',type=bool))
+   self.assertEqual(stored.allKeys(),['my-searches/collapsed/today'])
+   self.assertFalse(stored.value('my-searches/collapsed/today',type=bool))
 
  def test_multiple_full_paths_have_individual_chips_and_searchable_tooltip(self):
   from document_search.ui.searches_page import filter_chips

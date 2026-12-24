@@ -420,7 +420,8 @@ def echt_haenger_step(runner, step):
                 runner.extra.update(stall_report(events.records))
     over_limit, import_stalls, qt_stalls = search_stall_failures(step, events.records)
     if limit is not None:
-        runner.extra.update(python_haenger_ueber_grenze=stall_rows(over_limit), import_haenger=stall_rows(import_stalls))
+        runner.extra.update(python_haenger_ueber_grenze=stall_rows(over_limit),
+                            import_haenger=stall_rows(import_stalls))
     if 'kein_haenger_qt_an' in step:
         runner.extra['qt_haenger_ueber_grenze'] = stall_rows(qt_stalls)
     maximum = step.get('suchleiste_neu_gemessen_hoechstens')

@@ -394,10 +394,12 @@ def search_photos(api, query, *, username, limit, spaces=SPACES, use_filename_da
                         label, coordinates = estimate
                         hit = replace(hit, photo_places=(SearchTexts.tr("%1 (estimated)").replace("%1", label),), photo_coordinates=coordinates,
                                       photo_place_inferred=True,
-                                      metadata=(*hit.metadata, ('Place estimated', SearchTexts.tr("%1 (date from filename)").replace("%1", label))))
+                                      metadata=(*hit.metadata, ('Place estimated',
+                                                 SearchTexts.tr("%1 (date from filename)").replace("%1", label))))
                 if labels := reasons.get(identifier):
                     hit = replace(hit,
-                                  photo_concepts=tuple(dict.fromkeys(label[7:] for label in labels if label.startswith('Topic: '))),
+                                  photo_concepts=tuple(dict.fromkeys(label[7:] for label in labels
+                                                                     if label.startswith('Topic: '))),
                                   photo_albums=tuple(dict.fromkeys(label[7:] for label in labels if label.startswith('Album: '))),
                                   metadata=(*hit.metadata, ('Match reason in Photos', ', '.join(dict.fromkeys(labels)))))
                 found.append(hit)

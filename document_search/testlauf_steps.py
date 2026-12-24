@@ -504,7 +504,8 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         w = self.window
         column = w.proxy.inner.sortColumn()
         return dict(
-            abschnittskoepfe=[SECTION_NAMES.get(w.proxy.entries[row],w.proxy.entries[row]) for row in w.proxy.header_positions],
+            abschnittskoepfe=[SECTION_NAMES.get(w.proxy.entries[row],w.proxy.entries[row])
+                              for row in w.proxy.header_positions],
             sortierung=dict(spalte=next((name for name, index in SORT_COLUMNS.items() if index == column), column),
                             absteigend=w.table.horizontalHeader().sortIndicatorOrder() == Qt.SortOrder.DescendingOrder),
         )
@@ -701,7 +702,9 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         def measure():
             notice=w.connection_notice;page=notice.body_stack.currentWidget()
             self.extra.update(sichtbare_seite='liste' if page is notice.result_widget else 'leerseite' if page is notice.empty_scroll else 'startseite',
-                kopfzeilen=[dict(quelle=SECTION_NAMES.get(w.proxy.entries[row],w.proxy.entries[row]),text=w.proxy.index(row,0).data(),eingeklappt=w.proxy.entries[row] in w.proxy.collapsed) for row in w.proxy.header_positions],
+                kopfzeilen=[dict(quelle=SECTION_NAMES.get(w.proxy.entries[row],w.proxy.entries[row]),
+                    text=w.proxy.index(row,0).data(),eingeklappt=w.proxy.entries[row] in w.proxy.collapsed)
+                    for row in w.proxy.header_positions],
                 trefferfilter_kopf=w.filters.pane_header.detail.text(),treffer_nach_filtern=w.proxy.visible_hits,dargestellte_treffer=len(w.proxy.source_rows))
             if w.proxy.visible_hits!=count:raise AssertionError('Collapsing changes the number after result filters.')
             if count and self.extra['sichtbare_seite']!='liste':raise AssertionError('The result section disappeared behind the empty page.')

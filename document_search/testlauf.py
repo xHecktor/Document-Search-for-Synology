@@ -276,7 +276,8 @@ class Testlauf(ExtendedSteps, QObject):
                     lat, lon = hit.photo_coordinates
                     photos.append(f'{lat:.5f}, {lon:.5f}')
                 self.report.remember_private_inputs(hit.name, hit.share_path, hit.nas_path, *photos)
-        counts={SECTION_NAMES.get(key,key):w.proxy.filtered_counts.get(key,0) for key in ('universal','drive','recycle_bin')}
+        counts={SECTION_NAMES.get(key,key):w.proxy.filtered_counts.get(key,0)
+                for key in ('universal','drive','recycle_bin')}
         statuses=[w.search_bar.sentence,w.status.text(),w.result_status.summary.text(),
                   w.result_status.extra,w.total.text(),w.drive.status,w.preview.message.text()]
         return dict(diagnose_ereignisse=self.diagnostic_events[self.diagnostic_cursor:],oberflaechenfehler=[r for r in self.diagnostic_events[self.diagnostic_cursor:] if r['event'] in ('ui_exception','failure')],abschnitte=counts,geladen=len(w.model.rows),

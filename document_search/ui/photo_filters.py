@@ -143,7 +143,8 @@ def ensure_photo_groups(panel):
             remember(row, key)
             if key == CAPTURE:
                 continue
-            choices = PhotoPlaceChoices() if key == 'photo_places' else FacetChoices(staged=True, search_label=labels[key])
+            choices = (PhotoPlaceChoices() if key == 'photo_places'
+                       else FacetChoices(staged=True, search_label=labels[key]))
             choices.changed.connect(panel.notify)
             owner.bodies[key].layout().addWidget(choices)
             facets[key] = row, choices
