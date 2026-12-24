@@ -220,7 +220,7 @@ class OpeningTests(unittest.TestCase):
         with patch('document_search.testlauf_surface.metadata_geometry',return_value=changing):
             code,report=self.run_steps([dict(aktion='oberflaeche',bereich='dateiinformationen')])
         self.assertEqual(code,1)
-        self.assertIn('überlappen',report['schritte'][0]['fehler']['meldung'])
+        self.assertIn('overlaps',report['schritte'][0]['fehler']['meldung'])
 
     def test_confirmation_is_inspectable_without_nas_and_filter_reset_asserts_empty_chips(self):
         before=list(self.backend.calls)
