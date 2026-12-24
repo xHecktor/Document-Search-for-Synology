@@ -42,7 +42,7 @@ class EngineTests(unittest.TestCase):
         result = word_check('Rechung', spelling, Event(), main='de')
         self.assertEqual(result['candidates'], ('Rechnung',))
         self.assertTrue(result['unique'])
-        self.assertEqual((result['reason'], result['way']), ('vorschlag', 'symspell'))
+        self.assertEqual((result['reason'], result['way']), ('suggestion', 'symspell'))
         several = word_check('reifn', spelling, Event(), main='de')
         self.assertFalse(several['unique'])
         # Same distance in two languages: the main language first (no fixed preference for de).
@@ -58,13 +58,13 @@ class EngineTests(unittest.TestCase):
         cancelled = Event()
         cancelled.set()
         result = word_check('Rechung', spelling, cancelled, main='de')
-        self.assertEqual((result['reason'], result['candidates'], result['unique']), ('abgebrochen', (), False))
+        self.assertEqual((result['reason'], result['candidates'], result['unique']), ('canceled', (), False))
 
     def test_own_words_are_not_checked(self):
         from document_search.search.spelling_correction import word_check
 
         result = word_check('Rechung', None, Event(), own_words=('rechung',))
-        self.assertEqual((result['reason'], result['candidates']), ('eigenes_wort', ()))
+        self.assertEqual((result['reason'], result['candidates']), ('own_word', ()))
 
 
 class TriggerTests(unittest.TestCase):
@@ -92,7 +92,7 @@ class TriggerTests(unittest.TestCase):
         # “Rechung” is finished (space), “Team” is not yet (no pause of 600 ms).
         self.wait(lambda: flow.word_checks().finished_event.is_set() and flow.word_result('Rechung'))
         self.assertIsNone(flow.word_result('Team'))
-        self.assertEqual([entry['ausloeser'] for entry in flow.word_log() if entry['wort'] == 'Rechung'], ['wort_fertig'])
+        self.assertEqual([entry['trigger'] for entry in flow.word_log() if entry['word'] == 'Rechung'], ['word_finished'])
         # Finished and unambiguous, the cursor is not inside it: replaced in the field.
         self.wait(lambda: window.search_input.text().startswith('Rechnung'))
         # Pause at the end: now the last word too.
@@ -117,10 +117,10 @@ class TriggerTests(unittest.TestCase):
         QTest.keyClicks(window.search_input, 'Rechung')
         QTest.keyClick(window.search_input, Qt.Key.Key_Return)
         # Enter reports the last word as finished and waits at most 400 ms.
-        self.assertEqual([entry['ausloeser'] for entry in flow.word_log() if entry['wort'] == 'Rechung'], ['wort_fertig'])
+        self.assertEqual([entry['trigger'] for entry in flow.word_log() if entry['word'] == 'Rechung'], ['word_finished'])
         self.wait(lambda: flow.meant_state()['enter'] is not None)
-        self.assertLessEqual(flow.meant_state()['enter']['gewartet_ms'], 450)
-        self.assertTrue(flow.meant_state()['enter']['fertig'])
+        self.assertLessEqual(flow.meant_state()['enter']['waited_ms'], 450)
+        self.assertTrue(flow.meant_state()['enter']['done'])
         # Every check lies before the real start of the search (reference time in the test run).
         started = flow.meant_state()['enter']['gestartet']
         before = [entry for entry in flow.word_log() if entry['beginn'] <= started]
@@ -227,7 +227,7 @@ class HandCheckE8358ecTests(unittest.TestCase):
             dictionary.lookup = dictionary.parse('Ansatz;Berechnung;Kalkulation;Rechnung\nFaktura;Rechnung\n')
             self.assertEqual(dictionary.dictionary_spelling('rechnung'), 'Rechnung')
             self.assertEqual(dictionary.dictionary_spelling('Rechnung'), 'Rechnung')
-            self.assertEqual(dictionary.dictionary_spelling('urlaub'), 'urlaub', 'unbekannt: wie getippt')
+            self.assertEqual(dictionary.dictionary_spelling('urlaub'), 'urlaub', 'unknown: as typed')
             self.assertEqual(dictionary.dictionary_spelling('rechnung,'), 'rechnung,')
             if hunspell.library() is None:
                 self.skipTest('libhunspell fehlt')
@@ -235,7 +235,7 @@ class HandCheckE8358ecTests(unittest.TestCase):
             (root / 'de_DE.dic').write_text('2\nHaus\nund\n', encoding='utf-8')
             (root / 'de_DE.aff').write_text('SET UTF-8\n', encoding='utf-8')
             dictionary.spelling = (SpellingDictionary('de-de', root / 'de_DE.dic', root / 'de_DE.aff'),)
-            self.assertEqual(dictionary.dictionary_spelling('und'), 'und', 'klein angenommen: bleibt')
+            self.assertEqual(dictionary.dictionary_spelling('und'), 'und', 'accepted in lower case: stays')
             self.assertEqual(dictionary.dictionary_spelling('haus'), 'Haus', 'Stamm des Rechtschreib-Wörterbuchs')
             query = dictionary_spellings(NasQuery(text='haus "rechnung" rechnung', expand=True), dictionary)
             self.assertEqual(query.text, 'Haus "rechnung" Rechnung', 'Phrasen bleiben, wie getippt')

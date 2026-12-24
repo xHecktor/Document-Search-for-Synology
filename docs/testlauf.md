@@ -1547,7 +1547,7 @@ read-only, one screenshot per step of only the window or menu concerned):
   the report gives `letzter_vorschlag_ms` (from the first key press),
   `letzter_vorschlag_nach_suchstart_ms` and `pruefungen_gleichzeitig`
   (at most 1). The step does not wait for the warm-up.
-  Rule: if `spelling_result` reports `vorschlag`, a correction is in one
+  Rule: if `spelling_result` reports `suggestion`, a correction is in one
   of the menus. Measured: events, menu entries per word, screenshot of the menu.
   Also `zeit_je_sprache` (`route_details` per check),
   `pruefungen_ms`, `woerterbuchordner` (relative to `~`), `testlauf_ordner`
@@ -1556,7 +1556,7 @@ read-only, one screenshot per step of only the window or menu concerned):
   `vorwaermen_wartezeit_ms`. `vorwaermen` names finished and open languages,
   `ms_je_sprache`, starts, reloads, pauses caused by typing and ended runs.
   Correctly spelled words are covered too
-  (“rechnung” in plan 0460): if all checks report `bekannt`, this is
+  (“rechnung” in plan 0460): if all checks report `known`, this is
   not an error (`richtig_geschrieben`), but then no menu may
   show a correction. With “Similar terms” the step waits until the
   terms for the text are planned, expands the further terms with a click
@@ -1571,7 +1571,7 @@ read-only, one screenshot per step of only the window or menu concerned):
   `ui_stall_ms` and `ui_stall_zeile_ms`; red if the interface stalls while building
   the line. In addition:
   - `zeitregel` (default true): only with it do the time rule (the suggestion
-    is there before the search) and the requirement `vorschlag` for
+    is there before the search) and the requirement of a suggestion for
     misspelled words apply. Plan 0460 sets it to false; a word
     without a suggestion is then listed as `ohne_vorschlag` in the report, late
     suggestions under `zu_spaet`.
@@ -1818,7 +1818,7 @@ Every step is red for a `ui_stall` over 100 ms (`ui_stall_ms`).
   `neue_suche` started after `nach_ms`), `indicate_mit_feld`, `meldung` and the reason in the log,
   `annahme_im_arbeiter` (`last`). Every case checks `ui_stall` against
   `kein_haenger_ueber_ms` from its plan step (default 100 ms). Case
-  `suchlast_ereignis`: exactly one event `suchlast` with the `arten`, without
+  `suchlast_ereignis`: exactly one event `search_load` with the `arten`, without
   search words and paths. Report `suchlast_wartezeit_je_art_ms` and
   `zaehlung_start_nach_erster_seite_ms`. Case `fundstelle_doc_id`: `doc_id` sent as a
   number, with a mocked transport. Case `orig_keyword`: per kind of request, whether
@@ -2121,7 +2121,7 @@ network and registry are blocked, diagnostic events go to a temporary log. Numbe
 use the format of the references (“C”), not the regional format of the computer. New jobs of the
 snapshot windows are not reported to the test run, so their (invented) errors do not appear under
 `ausnahmen` or `oberflaechenfehler`; the searches of a snapshot have their own load report
-(`suchlast`), which is not written anywhere. A computer with saved settings, installed
+(`search_load`), which is not written anywhere. A computer with saved settings, installed
 programs and dictionaries thus delivers the same texts as an empty CI computer; afterwards everything is as
 before. `sprachpruefung` measures only once the geometry of the window no longer changes, and gives
 the measuring branch (`branch`) and the required size (`needed_width`, `needed_height`) in `text_geometrie`.

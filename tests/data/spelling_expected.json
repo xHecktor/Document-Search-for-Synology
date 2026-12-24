@@ -23,7 +23,7 @@
     {
      "typed": "rechung",
      "meant": "rechnung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "rechnung",
       "brechung",
@@ -35,7 +35,7 @@
     {
      "typed": "reifn",
      "meant": "reifen",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "rein",
       "reifen",
@@ -47,7 +47,7 @@
     {
      "typed": "urlab",
      "meant": "urlaub",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "urlaub"
      ],
@@ -57,7 +57,7 @@
     {
      "typed": "abrechnug",
      "meant": "abrechnung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "abrechnung"
      ],
@@ -67,7 +67,7 @@
     {
      "typed": "steuererklärng",
      "meant": "steuererklärung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "steuererklärung"
      ],
@@ -87,7 +87,7 @@
     {
      "typed": "addresse",
      "meant": "adresse",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "address",
       "adresse",
@@ -99,7 +99,7 @@
     {
      "typed": "standart",
      "meant": "standard",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "standard",
       "standort",
@@ -111,7 +111,7 @@
     {
      "typed": "reperatur",
      "meant": "reparatur",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "reparatur"
      ],
@@ -121,7 +121,7 @@
     {
      "typed": "maschiene",
      "meant": "maschine",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "maschine"
      ],
@@ -131,7 +131,7 @@
     {
      "typed": "thermin",
      "meant": "termin",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "termin",
       "therein",
@@ -143,7 +143,7 @@
     {
      "typed": "vertag",
      "meant": "vertrag",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "vertrag",
       "verlag",
@@ -155,7 +155,7 @@
     {
      "typed": "versicherrung",
      "meant": "versicherung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "versicherung"
      ],
@@ -165,7 +165,7 @@
     {
      "typed": "quitung",
      "meant": "quittung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "quittung"
      ],
@@ -175,7 +175,7 @@
     {
      "typed": "kündigumg",
      "meant": "kündigung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "kündigung"
      ],
@@ -185,7 +185,7 @@
     {
      "typed": "überweissung",
      "meant": "überweisung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "überweisung"
      ],
@@ -195,7 +195,7 @@
     {
      "typed": "kontoauzug",
      "meant": "kontoauszug",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "kontoauszug"
      ],
@@ -205,7 +205,7 @@
     {
      "typed": "lieferschien",
      "meant": "lieferschein",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "lieferschein"
      ],
@@ -215,7 +215,7 @@
     {
      "typed": "bescheinigng",
      "meant": "bescheinigung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "bescheinigung"
      ],
@@ -225,7 +225,7 @@
     {
      "typed": "zeugniss",
      "meant": "zeugnis",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "zeugnis",
       "zeugnisse"
@@ -236,7 +236,7 @@
     {
      "typed": "bewerbumg",
      "meant": "bewerbung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "bewerbung"
      ],
@@ -246,7 +246,7 @@
     {
      "typed": "mitvertrag",
      "meant": "mietvertrag",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -254,7 +254,7 @@
     {
      "typed": "garantiee",
      "meant": "garantie",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "garantiere",
       "garantie",
@@ -278,7 +278,7 @@
     {
      "typed": "invioce",
      "meant": "invoice",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "invoice"
      ],
@@ -288,7 +288,7 @@
     {
      "typed": "recieve",
      "meant": "receive",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "receive",
       "relieve"
@@ -299,7 +299,7 @@
     {
      "typed": "adress",
      "meant": "address",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "dress",
       "address",
@@ -311,7 +311,7 @@
     {
      "typed": "seperate",
      "meant": "separate",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "separate"
      ],
@@ -321,7 +321,7 @@
     {
      "typed": "definately",
      "meant": "definitely",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "definitely"
      ],
@@ -331,7 +331,7 @@
     {
      "typed": "occured",
      "meant": "occurred",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "occurred"
      ],
@@ -341,7 +341,7 @@
     {
      "typed": "calender",
      "meant": "calendar",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "calendar",
       "kalender"
@@ -352,7 +352,7 @@
     {
      "typed": "insurence",
      "meant": "insurance",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "insurance",
       "insurgence"
@@ -363,7 +363,7 @@
     {
      "typed": "contarct",
      "meant": "contract",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "contact",
       "contract"
@@ -374,7 +374,7 @@
     {
      "typed": "warrenty",
      "meant": "warranty",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "warranty"
      ],
@@ -386,7 +386,7 @@
     {
      "typed": "kontoauzug",
      "meant": "kontoauszug",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "kontoauszug"
      ],
@@ -406,7 +406,7 @@
     {
      "typed": "lieferschien",
      "meant": "lieferschein",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "lieferschein"
      ],
@@ -427,7 +427,7 @@
     {
      "typed": "stromrechung",
      "meant": "stromrechnung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "stromrechnung"
      ],
@@ -437,7 +437,7 @@
     {
      "typed": "reifenwechesl",
      "meant": "reifenwechsel",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "reifenwechsel"
      ],
@@ -447,7 +447,7 @@
     {
      "typed": "winterrifen",
      "meant": "winterreifen",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "winterreifen"
      ],
@@ -457,7 +457,7 @@
     {
      "typed": "versicherugsvertrag",
      "meant": "versicherungsvertrag",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "versicherungsvertrag"
      ],
@@ -467,7 +467,7 @@
     {
      "typed": "steuererklärng",
      "meant": "steuererklärung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "steuererklärung"
      ],
@@ -477,7 +477,7 @@
     {
      "typed": "zahnarztrechnug",
      "meant": "zahnarztrechnung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "zahnarztrechnung"
      ],
@@ -487,7 +487,7 @@
     {
      "typed": "hausratversicherng",
      "meant": "hausratversicherung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "hausratversicherung"
      ],
@@ -507,7 +507,7 @@
     {
      "typed": "mietvetrag",
      "meant": "mietvertrag",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "mietvertrag"
      ],
@@ -548,7 +548,7 @@
     {
      "typed": "arbeitsvetrag",
      "meant": "arbeitsvertrag",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "arbeitsvertrag"
      ],
@@ -558,7 +558,7 @@
     {
      "typed": "kaufvetrag",
      "meant": "kaufvertrag",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "kaufvertrag",
       "kaufbetrag"
@@ -569,7 +569,7 @@
     {
      "typed": "gehaltsabrechung",
      "meant": "gehaltsabrechnung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "gehaltsabrechnung"
      ],
@@ -579,7 +579,7 @@
     {
      "typed": "rentenbeschied",
      "meant": "rentenbescheid",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "rentenbescheid"
      ],
@@ -591,7 +591,7 @@
     {
      "typed": "stromrechnungsnachzahlung",
      "meant": "stromrechnungsnachzahlung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -599,7 +599,7 @@
     {
      "typed": "nebenkostenabrechnung",
      "meant": "nebenkostenabrechnung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -607,7 +607,7 @@
     {
      "typed": "kfz-versicherung",
      "meant": "kfz-versicherung",
-     "reason": "ungeeignet",
+     "reason": "unsuitable",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -615,7 +615,7 @@
     {
      "typed": "reifenwechsel",
      "meant": "reifenwechsel",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -623,7 +623,7 @@
     {
      "typed": "winterreifen",
      "meant": "winterreifen",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -631,7 +631,7 @@
     {
      "typed": "urlaubsfotos",
      "meant": "urlaubsfotos",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -639,7 +639,7 @@
     {
      "typed": "steuerbescheid",
      "meant": "steuerbescheid",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -647,7 +647,7 @@
     {
      "typed": "mietvertragskündigung",
      "meant": "mietvertragskündigung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -655,7 +655,7 @@
     {
      "typed": "photovoltaikanlage",
      "meant": "photovoltaikanlage",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -663,7 +663,7 @@
     {
      "typed": "kontoauszüge",
      "meant": "kontoauszüge",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -671,7 +671,7 @@
     {
      "typed": "handwerkerrechnung",
      "meant": "handwerkerrechnung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -679,7 +679,7 @@
     {
      "typed": "lohnsteuerbescheinigung",
      "meant": "lohnsteuerbescheinigung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -687,7 +687,7 @@
     {
      "typed": "garagenmietvertrag",
      "meant": "garagenmietvertrag",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -695,7 +695,7 @@
     {
      "typed": "hausratversicherung",
      "meant": "hausratversicherung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -703,7 +703,7 @@
     {
      "typed": "zahnarztrechnung",
      "meant": "zahnarztrechnung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -711,7 +711,7 @@
     {
      "typed": "gaszählerstand",
      "meant": "gaszählerstand",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -719,7 +719,7 @@
     {
      "typed": "rechnungen",
      "meant": "rechnungen",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -727,7 +727,7 @@
     {
      "typed": "reifen",
      "meant": "reifen",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -735,7 +735,7 @@
     {
      "typed": "urlaub",
      "meant": "urlaub",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -743,7 +743,7 @@
     {
      "typed": "quittung",
      "meant": "quittung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -751,7 +751,7 @@
     {
      "typed": "garantie",
      "meant": "garantie",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -759,7 +759,7 @@
     {
      "typed": "invoice",
      "meant": "invoice",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -767,7 +767,7 @@
     {
      "typed": "receipt",
      "meant": "receipt",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -775,7 +775,7 @@
     {
      "typed": "warranty",
      "meant": "warranty",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -787,7 +787,7 @@
     {
      "typed": "rechung",
      "meant": "rechnung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "rechnung",
       "brechung",
@@ -799,7 +799,7 @@
     {
      "typed": "reifn",
      "meant": "reifen",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "rein",
       "reifen",
@@ -811,7 +811,7 @@
     {
      "typed": "urlab",
      "meant": "urlaub",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "urlaub"
      ],
@@ -821,7 +821,7 @@
     {
      "typed": "abrechnug",
      "meant": "abrechnung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "abrechnung"
      ],
@@ -831,7 +831,7 @@
     {
      "typed": "steuererklärng",
      "meant": "steuererklärung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "steuererklärung"
      ],
@@ -851,7 +851,7 @@
     {
      "typed": "addresse",
      "meant": "adresse",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "address",
       "adresse",
@@ -863,7 +863,7 @@
     {
      "typed": "standart",
      "meant": "standard",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "standard",
       "standort",
@@ -875,7 +875,7 @@
     {
      "typed": "reperatur",
      "meant": "reparatur",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "reparatur"
      ],
@@ -885,7 +885,7 @@
     {
      "typed": "maschiene",
      "meant": "maschine",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "maschine"
      ],
@@ -895,7 +895,7 @@
     {
      "typed": "thermin",
      "meant": "termin",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "termin",
       "therein",
@@ -907,7 +907,7 @@
     {
      "typed": "vertag",
      "meant": "vertrag",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "vertrag",
       "verlag",
@@ -919,7 +919,7 @@
     {
      "typed": "versicherrung",
      "meant": "versicherung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "versicherung"
      ],
@@ -929,7 +929,7 @@
     {
      "typed": "quitung",
      "meant": "quittung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "quittung"
      ],
@@ -939,7 +939,7 @@
     {
      "typed": "kündigumg",
      "meant": "kündigung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "kündigung"
      ],
@@ -949,7 +949,7 @@
     {
      "typed": "überweissung",
      "meant": "überweisung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "überweisung"
      ],
@@ -959,7 +959,7 @@
     {
      "typed": "kontoauzug",
      "meant": "kontoauszug",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "kontoauszug"
      ],
@@ -969,7 +969,7 @@
     {
      "typed": "lieferschien",
      "meant": "lieferschein",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "lieferschein"
      ],
@@ -979,7 +979,7 @@
     {
      "typed": "bescheinigng",
      "meant": "bescheinigung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "bescheinigung"
      ],
@@ -989,7 +989,7 @@
     {
      "typed": "zeugniss",
      "meant": "zeugnis",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "zeugnis",
       "zeugnisse"
@@ -1000,7 +1000,7 @@
     {
      "typed": "bewerbumg",
      "meant": "bewerbung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "bewerbung"
      ],
@@ -1010,7 +1010,7 @@
     {
      "typed": "mitvertrag",
      "meant": "mietvertrag",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1018,7 +1018,7 @@
     {
      "typed": "garantiee",
      "meant": "garantie",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "garantiere",
       "garantie",
@@ -1042,7 +1042,7 @@
     {
      "typed": "invioce",
      "meant": "invoice",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "invoice"
      ],
@@ -1052,7 +1052,7 @@
     {
      "typed": "recieve",
      "meant": "receive",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "receive",
       "relieve"
@@ -1063,7 +1063,7 @@
     {
      "typed": "adress",
      "meant": "address",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "dress",
       "address",
@@ -1075,7 +1075,7 @@
     {
      "typed": "seperate",
      "meant": "separate",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "separate"
      ],
@@ -1085,7 +1085,7 @@
     {
      "typed": "definately",
      "meant": "definitely",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "definitely"
      ],
@@ -1095,7 +1095,7 @@
     {
      "typed": "occured",
      "meant": "occurred",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "occurred"
      ],
@@ -1105,7 +1105,7 @@
     {
      "typed": "calender",
      "meant": "calendar",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "calendar",
       "kalender"
@@ -1116,7 +1116,7 @@
     {
      "typed": "insurence",
      "meant": "insurance",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "insurance",
       "insurgence"
@@ -1127,7 +1127,7 @@
     {
      "typed": "contarct",
      "meant": "contract",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "contact",
       "contract"
@@ -1138,7 +1138,7 @@
     {
      "typed": "warrenty",
      "meant": "warranty",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "warranty"
      ],
@@ -1150,7 +1150,7 @@
     {
      "typed": "kontoauzug",
      "meant": "kontoauszug",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "kontoauszug"
      ],
@@ -1170,7 +1170,7 @@
     {
      "typed": "lieferschien",
      "meant": "lieferschein",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "lieferschein"
      ],
@@ -1191,7 +1191,7 @@
     {
      "typed": "stromrechung",
      "meant": "stromrechnung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "stromrechnung"
      ],
@@ -1201,7 +1201,7 @@
     {
      "typed": "reifenwechesl",
      "meant": "reifenwechsel",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "reifenwechsel"
      ],
@@ -1211,7 +1211,7 @@
     {
      "typed": "winterrifen",
      "meant": "winterreifen",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "winterreifen"
      ],
@@ -1221,7 +1221,7 @@
     {
      "typed": "versicherugsvertrag",
      "meant": "versicherungsvertrag",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "versicherungsvertrag"
      ],
@@ -1231,7 +1231,7 @@
     {
      "typed": "steuererklärng",
      "meant": "steuererklärung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "steuererklärung"
      ],
@@ -1241,7 +1241,7 @@
     {
      "typed": "zahnarztrechnug",
      "meant": "zahnarztrechnung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "zahnarztrechnung"
      ],
@@ -1251,7 +1251,7 @@
     {
      "typed": "hausratversicherng",
      "meant": "hausratversicherung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "hausratversicherung"
      ],
@@ -1271,7 +1271,7 @@
     {
      "typed": "mietvetrag",
      "meant": "mietvertrag",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "mietvertrag"
      ],
@@ -1312,7 +1312,7 @@
     {
      "typed": "arbeitsvetrag",
      "meant": "arbeitsvertrag",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "arbeitsvertrag"
      ],
@@ -1322,7 +1322,7 @@
     {
      "typed": "kaufvetrag",
      "meant": "kaufvertrag",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "kaufvertrag",
       "kaufbetrag"
@@ -1333,7 +1333,7 @@
     {
      "typed": "gehaltsabrechung",
      "meant": "gehaltsabrechnung",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "gehaltsabrechnung"
      ],
@@ -1343,7 +1343,7 @@
     {
      "typed": "rentenbeschied",
      "meant": "rentenbescheid",
-     "reason": "vorschlag",
+     "reason": "suggestion",
      "suggestions": [
       "rentenbescheid"
      ],
@@ -1355,7 +1355,7 @@
     {
      "typed": "stromrechnungsnachzahlung",
      "meant": "stromrechnungsnachzahlung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1363,7 +1363,7 @@
     {
      "typed": "nebenkostenabrechnung",
      "meant": "nebenkostenabrechnung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1371,7 +1371,7 @@
     {
      "typed": "kfz-versicherung",
      "meant": "kfz-versicherung",
-     "reason": "ungeeignet",
+     "reason": "unsuitable",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1379,7 +1379,7 @@
     {
      "typed": "reifenwechsel",
      "meant": "reifenwechsel",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1387,7 +1387,7 @@
     {
      "typed": "winterreifen",
      "meant": "winterreifen",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1395,7 +1395,7 @@
     {
      "typed": "urlaubsfotos",
      "meant": "urlaubsfotos",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1403,7 +1403,7 @@
     {
      "typed": "steuerbescheid",
      "meant": "steuerbescheid",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1411,7 +1411,7 @@
     {
      "typed": "mietvertragskündigung",
      "meant": "mietvertragskündigung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1419,7 +1419,7 @@
     {
      "typed": "photovoltaikanlage",
      "meant": "photovoltaikanlage",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1427,7 +1427,7 @@
     {
      "typed": "kontoauszüge",
      "meant": "kontoauszüge",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1435,7 +1435,7 @@
     {
      "typed": "handwerkerrechnung",
      "meant": "handwerkerrechnung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1443,7 +1443,7 @@
     {
      "typed": "lohnsteuerbescheinigung",
      "meant": "lohnsteuerbescheinigung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1451,7 +1451,7 @@
     {
      "typed": "garagenmietvertrag",
      "meant": "garagenmietvertrag",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1459,7 +1459,7 @@
     {
      "typed": "hausratversicherung",
      "meant": "hausratversicherung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1467,7 +1467,7 @@
     {
      "typed": "zahnarztrechnung",
      "meant": "zahnarztrechnung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1475,7 +1475,7 @@
     {
      "typed": "gaszählerstand",
      "meant": "gaszählerstand",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1483,7 +1483,7 @@
     {
      "typed": "rechnungen",
      "meant": "rechnungen",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1491,7 +1491,7 @@
     {
      "typed": "reifen",
      "meant": "reifen",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1499,7 +1499,7 @@
     {
      "typed": "urlaub",
      "meant": "urlaub",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1507,7 +1507,7 @@
     {
      "typed": "quittung",
      "meant": "quittung",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1515,7 +1515,7 @@
     {
      "typed": "garantie",
      "meant": "garantie",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1523,7 +1523,7 @@
     {
      "typed": "invoice",
      "meant": "invoice",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1531,7 +1531,7 @@
     {
      "typed": "receipt",
      "meant": "receipt",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false
@@ -1539,7 +1539,7 @@
     {
      "typed": "warranty",
      "meant": "warranty",
-     "reason": "bekannt",
+     "reason": "known",
      "suggestions": [],
      "among_first_three": false,
      "automatic": false

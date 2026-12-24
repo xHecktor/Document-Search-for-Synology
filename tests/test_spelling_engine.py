@@ -214,15 +214,15 @@ class WordlistTests(unittest.TestCase):
         with patch.dict(wordlists.SOURCES, {'de': ('de_full.txt', '0' * 64)}), \
                 patch.object(wordlists, 'digest', return_value='0' * 64):
             setup = wordlists.Setup(base, cache, [('de', item), ('xx', french)], download=download, builder=build)
-            self.assertEqual(setup.states['xx']['zustand'], 'keine_liste')
+            self.assertEqual(setup.states['xx']['state'], 'no_list')
             setup.run()
-            self.assertEqual(setup.states['de']['zustand'], 'bereit', setup.states)
+            self.assertEqual(setup.states['de']['state'], 'ready', setup.states)
             self.assertEqual(setup.summary(), (1, 1))
             self.assertEqual(set(setup.ready_paths()), {'de'})
             again = wordlists.Setup(base, cache, [('de', item)], download=download,
                                     builder=lambda *_: self.fail('fertige Sprache nicht neu aufbauen'))
             again.run()
-            self.assertEqual(again.states['de']['zustand'], 'bereit')
+            self.assertEqual(again.states['de']['state'], 'ready')
 
     def test_setup_error_is_reported_per_language(self):
         from document_search.search.mythes import SpellingDictionary
@@ -233,7 +233,7 @@ class WordlistTests(unittest.TestCase):
         setup = wordlists.Setup(self.root / 'l', self.root / 'c',
                                 [('de', SpellingDictionary('de-de', self.dictionary, self.affix))], download=download)
         setup.run()
-        self.assertEqual(setup.states['de']['zustand'], 'fehler')
+        self.assertEqual(setup.states['de']['state'], 'error')
         self.assertIn('nicht erreichbar', setup.states['de']['meldung'])
 
     def test_source_is_a_fixed_commit(self):
@@ -376,9 +376,9 @@ class CheckRuleTests(unittest.TestCase):
 
         spelling = self.spelling(['Rechnung'], ready=False)
         self.assertTrue(spelling.provisional())
-        self.assertEqual(word_check('Rechnung', spelling, Event())['reason'], 'bekannt')
+        self.assertEqual(word_check('Rechnung', spelling, Event())['reason'], 'known')
         result = word_check('Rechung', spelling, Event())
-        self.assertEqual((result['reason'], result['way'], result['unique']), ('vorschlag', 'vorlaeufig', False))
+        self.assertEqual((result['reason'], result['way'], result['unique']), ('suggestion', 'preliminary', False))
         self.assertEqual(result['candidates'][0], 'Rechnung')
 
     def test_rule_c_never_replaces_a_listed_word(self):
@@ -403,7 +403,7 @@ class CheckRuleTests(unittest.TestCase):
 
         spelling = self.spelling(['strom/C', 'rechnung/C', 'garten/C'])
         result = word_check('stromrechnug', spelling, Event())
-        self.assertEqual(result['way'], 'teile', result)
+        self.assertEqual(result['way'], 'parts', result)
         self.assertFalse(result['unique'])
 
     def test_at_most_three_candidates_and_typed_capital_kept(self):
@@ -441,18 +441,18 @@ class ProgramsPageTests(unittest.TestCase):
     def test_rows_follow_the_states(self):
         from document_search.ui.component_table import spelling_row, wordlist_state_text
 
-        state = lambda kind, **extra: dict(dict(sprache='de-de', zustand=kind, prozent=0.0, groesse=0, meldung='',
+        state = lambda kind, **extra: dict(dict(language='de-de', state=kind, percent=0.0, size=0, message='',
                                                 voll=True), **extra)
-        dictionary = SimpleNamespace(wordlist_states={'de': state('bereit', groesse=94 * 2**20),
-                                                      'en': state('bereit'), 'es': state('baut', prozent=60.0),
-                                                      'fr': state('wartet'), 'it': state('wartet')})
+        dictionary = SimpleNamespace(wordlist_states={'de': state('ready', size=94 * 2**20),
+                                                      'en': state('ready'), 'es': state('building', percent=60.0),
+                                                      'fr': state('waiting'), 'it': state('waiting')})
         flow = SimpleNamespace(wordlist_setup=lambda: SimpleNamespace(running=lambda: True))
         self.assertEqual(spelling_row('wordlists', dictionary, flow),
                          ['Word lists (FrequencyWords)', '2 of 5 language(s)', 'As of 2018', 'setting_up'])
-        self.assertEqual(wordlist_state_text(state('baut', prozent=60.0)), 'Building … 60 %')
-        self.assertTrue(wordlist_state_text(state('bereit', groesse=94 * 2**20)).startswith('Ready · '))
-        self.assertEqual(wordlist_state_text(state('wartet')), 'Waiting')
-        done = SimpleNamespace(wordlist_states={'de': state('bereit')})
+        self.assertEqual(wordlist_state_text(state('building', percent=60.0)), 'Building … 60 %')
+        self.assertTrue(wordlist_state_text(state('ready', size=94 * 2**20)).startswith('Ready · '))
+        self.assertEqual(wordlist_state_text(state('waiting')), 'Waiting')
+        done = SimpleNamespace(wordlist_states={'de': state('ready')})
         idle = SimpleNamespace(wordlist_setup=lambda: None)
         self.assertEqual(spelling_row('wordlists', done, idle)[3], 'ready')
         failed = SimpleNamespace(wordlist_states={'de': state('fehler', meldung='x')})
@@ -485,9 +485,9 @@ class TestlaufTests(unittest.TestCase):
 
         running = [True, True, False]
         setup = SimpleNamespace(running=lambda: running.pop(0) if len(running) > 1 else running[0])
-        report = dict(laeuft=False, fertig=2, gesamt=2, sprachen={
-            'de': dict(sprache='de-de', zustand='bereit', prozent=100.0, groesse_mb=94.0, dauer_s=60.0, meldung=''),
-            'en': dict(sprache='en-us', zustand='bereit', prozent=100.0, groesse_mb=20.0, dauer_s=6.0, meldung='')})
+        report = dict(running=False, done=2, total=2, languages={
+            'de': dict(language='de-de', state='ready', percent=100.0, size_mb=94.0, duration_s=60.0, message=''),
+            'en': dict(language='en-us', state='ready', percent=100.0, size_mb=20.0, duration_s=6.0, message='')})
         related = SimpleNamespace(wordlist_setup=lambda: setup, wordlist_report=lambda: report,
                                   poll_wordlists=lambda: None)
         runtime = SimpleNamespace(dictionary=SimpleNamespace(background=False), config=SimpleNamespace(spelling_enabled=True))
@@ -498,7 +498,7 @@ class TestlaufTests(unittest.TestCase):
             values = steps.setup_step(runner, dict(warten_s=5))
         self.assertEqual((values['fertig'], values['gesamt']), (2, 2))
         self.assertIn('wartezeit_s', values)
-        report['sprachen']['en']['zustand'] = 'fehler'
+        report['languages']['en']['state'] = 'error'
         with patch.object(steps, 'wait_ms', lambda ms: None), self.assertRaises(AssertionError):
             steps.setup_step(runner, dict(warten_s=5))
 

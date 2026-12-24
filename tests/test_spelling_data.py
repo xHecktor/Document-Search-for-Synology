@@ -79,11 +79,11 @@ class ExpectedResultsTests(unittest.TestCase):
                     problems.append((name, row['typed'], 'among the first three', found, row['suggestions']))
                 if candidates[:1] != [value.casefold() for value in row['suggestions'][:1]]:
                     problems.append((name, row['typed'], 'first suggestion', found, row['suggestions']))
-                if (result['reason'] == 'bekannt') != (row['reason'] == 'bekannt'):
+                if (result['reason'] == 'known') != (row['reason'] == 'known'):
                     problems.append((name, row['typed'], 'known', found, row['reason']))
                 if result['unique'] != row['automatic']:
                     problems.append((name, row['typed'], 'automatic', found, row['automatic']))
-                if name == 'correct' and result['reason'] not in ('bekannt', 'ungeeignet'):
+                if name == 'correct' and result['reason'] not in ('known', 'unsuitable'):
                     problems.append((name, row['typed'], 'correct word marked', found, row['reason']))
         self.assertEqual(problems, [])
         print(f'\nspelling_expected.json, main language {main}: {len(times)} words checked, '

@@ -48,6 +48,9 @@ SOURCES = {
         '7fea67ab954e2c01df6c608c9826e594cf36f8823b3243554f88245fb75dc506'),
 }
 EXPECTED = ROOT / 'tests' / 'data' / 'spelling_expected.json'
+# The prototype code names its reasons in German.
+PROTOTYPE_REASONS = {'bekannt': 'known', 'ungeeignet': 'unsuitable', 'vorschlag': 'suggestion',
+                     'kein_vorschlag': 'no_suggestion'}
 
 
 def folder():
@@ -126,7 +129,7 @@ def generate():
             rows[name] = []
             for typed, right in items:
                 outcome = checker(typed)
-                rows[name].append({'typed': typed, 'meant': right, 'reason': outcome['reason'],
+                rows[name].append({'typed': typed, 'meant': right, 'reason': PROTOTYPE_REASONS.get(outcome['reason'], outcome['reason']),
                                    'suggestions': outcome['candidates'],
                                    'among_first_three': right.casefold() in outcome['candidates'],
                                    'automatic': bool(outcome['unique_c'])})

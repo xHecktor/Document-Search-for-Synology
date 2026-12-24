@@ -149,8 +149,8 @@ def run_word(service, plan, known, cancelled, gate):
                                     (account, target, hit, finding, text, (snippet,)))
     in_b = None
     if accepted and rest:
-        used = {item[3].art: None for item in accepted.values()}
-        chosen = [variant for variant in variants if variant.art in used]
+        used = {item[3].kind: None for item in accepted.values()}
+        chosen = [variant for variant in variants if variant.kind in used]
         in_b = set()
         for text in query_b(chosen, rest, bases):
             for account, target, hits in ask('B', text):
@@ -167,7 +167,7 @@ def run_word(service, plan, known, cancelled, gate):
                 path = None
         if account is not None:
             hit, path = account_row(hit, account, path)
-        rows.append((replace(hit, spelling=finding.art, spelling_source=CONTENT, spelling_found=finding.found,
+        rows.append((replace(hit, spelling=finding.kind, spelling_source=CONTENT, spelling_found=finding.found,
                              spelling_detail=finding.detail, highlight_keyword=text, snippets=tuple(snippets),
                              match_source='content'), path))
     return dict(rows=rows, requests=requests, fetched=fetched, full=full, query_id=query_id,

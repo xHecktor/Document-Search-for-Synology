@@ -57,26 +57,26 @@ MARK = re.compile(re.escape(START) + r'(.*?)' + re.escape(END), re.S)
 TAG = re.compile(r'<[^>]+>')
 
 
-def spelled_art(umlaut):
+def spelled_kind(umlaut):
     return f'{SPELLED[umlaut]} instead of {umlaut}'
 
 
-def base_art(umlaut):
+def base_kind(umlaut):
     return f'{BASE_LETTER[umlaut]} instead of {umlaut}'
 
 
-def art_order():
+def kind_order():
     """Order of the kinds in the result filter."""
-    return (SPLIT, *(spelled_art(u) for u in 'äöü'), *(base_art(u) for u in 'äöü'), L_FOR_I, I_FOR_L,
+    return (SPLIT, *(spelled_kind(u) for u in 'äöü'), *(base_kind(u) for u in 'äöü'), L_FOR_I, I_FOR_L,
             LIGATURE, STORED)
 
 
 @dataclass(frozen=True)
 class Variant:
-    """One spelling: ``text`` as in the query (a phrase in quotation marks), ``art`` (kind),
+    """One spelling: ``text`` as in the query (a phrase in quotation marks), ``kind``,
     ``base`` (base form), ``word`` (word from ``content_words``)."""
     text: str
-    art: str
+    kind: str
     base: str
     word: str
 
@@ -146,8 +146,8 @@ def _ligature_variants(base):
 def _letter_variants(base):
     for index, letter in enumerate(base):
         if letter in BASE_LETTER:
-            yield base[:index] + SPELLED[letter] + base[index + 1:], spelled_art(letter)
-            yield base[:index] + BASE_LETTER[letter] + base[index + 1:], base_art(letter)
+            yield base[:index] + SPELLED[letter] + base[index + 1:], spelled_kind(letter)
+            yield base[:index] + BASE_LETTER[letter] + base[index + 1:], base_kind(letter)
         elif letter == 'i':
             yield base[:index] + 'l' + base[index + 1:], L_FOR_I
         elif letter == 'l':
@@ -162,11 +162,11 @@ def content_variants(word, known=None):
     for base in bases:
         candidates = [*_split_variants(base, known), *_stored_variants(base), *_ligature_variants(base)]
         if known is not None:
-            candidates += [(text, art) for text, art in _letter_variants(base) if not known(text)]
-        for text, art in candidates:
+            candidates += [(text, kind) for text, kind in _letter_variants(base) if not known(text)]
+        for text, kind in candidates:
             if text.strip('"') in bases or text in found:
                 continue
-            found[text] = Variant(text, art, base, word)
+            found[text] = Variant(text, kind, base, word)
     return list(found.values())
 
 
@@ -223,7 +223,7 @@ def query_b(variants, rest, bases, limit=QUERY_LIMIT):
 @dataclass(frozen=True)
 class Finding:
     """Accepted match: kind (result filter), text of "Found as", kind for the preview."""
-    art: str
+    kind: str
     found: str
     detail: str
 
@@ -257,7 +257,7 @@ def accept(snippets, bases, variants):
     """``Finding`` for the first snippet that shows a spelling as a separate word; otherwise
     ``None``. ``bases`` are the base forms, ``variants`` the searched ``Variant`` objects."""
     bases = [normalized(base) for base in bases]
-    singles = [(normalized(item.bare), item.art) for item in variants if not item.phrase]
+    singles = [(normalized(item.bare), item.kind) for item in variants if not item.phrase]
     singles.sort(key=lambda pair: -len(pair[0]))
     for fragment in snippets or ():
         if not isinstance(fragment, str):
@@ -277,9 +277,9 @@ def accept(snippets, bases, variants):
             free_left = not _letter(before(start))
             if free_left and not _letter(after(end)):
                 folded = normalized(inner)
-                for value, art in singles:
+                for value, kind in singles:
                     if folded.startswith(value) and folded[len(value):] in ENDINGS:
-                        return Finding(art, inner, art)
+                        return Finding(kind, inner, kind)
             if number + 1 < len(marks) and free_left:
                 start2, end2, inner2 = marks[number + 1]
                 between = text[end:start2]

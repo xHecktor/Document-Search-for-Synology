@@ -276,7 +276,7 @@ class FrameTests(unittest.TestCase):
             self.assertEqual(running.kinds["Seite"][0], 1)
             self.assertTrue(snapshot.closed)
             self.assertFalse(running.closed)
-            self.assertEqual([event for event in events if event.get("event") == "suchlast"], [])
+            self.assertEqual([event for event in events if event.get("event") == "search_load"], [])
             self.assertEqual(reported, [])
         finally:
             TASK_EVENTS.created.disconnect(announced.append)

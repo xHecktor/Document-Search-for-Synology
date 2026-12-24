@@ -400,14 +400,14 @@ class NameSpellings:
         in the content (keys as in ``results_filter_proxy.spelling_key``)."""
         from collections import Counter
 
-        from ...search.content_spellings import art_order
+        from ...search.content_spellings import kind_order
         from ..results_filter_proxy import CONTENT_PREFIX, spelling_key
 
         counts = Counter(spelling_key(hit) or AS_SEARCHED for hit, _ in self.controls.model.rows)
         plain = {AS_SEARCHED: counts.pop(AS_SEARCHED, 0)}
         content = {key: value for key, value in counts.items() if key.startswith(CONTENT_PREFIX)}
         name = {key: value for key, value in counts.items() if key not in content}
-        ranks = {art: index for index, art in enumerate(art_order())}
+        ranks = {kind: index for index, kind in enumerate(kind_order())}
         order = sorted(content, key=lambda key: (-content[key], ranks.get(key[len(CONTENT_PREFIX):], 99), key))
         return dict(plain=plain, name=name, content=content, order=dict(content=order))
 

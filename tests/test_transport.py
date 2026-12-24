@@ -23,7 +23,7 @@ class TransportTests(unittest.TestCase):
 
         def background():
             try:
-                with request('Fundstelle', cancelled=cancelled), accounts[3].request_slot(None):
+                with request('Match', cancelled=cancelled), accounts[3].request_slot(None):
                     sent.set()
             except UserCancelled:
                 rejected.set()
@@ -43,7 +43,7 @@ class TransportTests(unittest.TestCase):
                 timeout = threading.Timer(1, cancelled.set)
                 timeout.start()
                 try:
-                    bound('Seite', page)(cancelled)
+                    bound('Page', page)(cancelled)
                 finally:
                     timeout.cancel()
             finally:

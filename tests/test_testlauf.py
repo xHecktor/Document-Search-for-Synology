@@ -342,11 +342,11 @@ class UiScenarioTests(unittest.TestCase):
 
         def poll():
             current.update(states[min(len(ticks), len(states) - 1)])
-            spelling.engines = {code: object() for code, state in current.items() if state == 'bereit'}
+            spelling.engines = {code: object() for code, state in current.items() if state == 'ready'}
             ticks.append(current.copy())
 
         def sources():
-            return dict(sprachen={code: {'zustand': state} for code, state in current.items()})
+            return dict(languages={code: {'state': state} for code, state in current.items()})
 
         submit = deferred.submit
 
@@ -366,9 +366,9 @@ class UiScenarioTests(unittest.TestCase):
 
     def test_installed_vocabulary_waits_for_delayed_wordlists_and_reports_wait(self):
         code, step, ticks, measured = self.run_installed_vocabulary_with([
-            {'de': 'wartet', 'en': 'wartet'},
-            {'de': 'bereit', 'en': 'baut'},
-            {'de': 'bereit', 'en': 'bereit'},
+            {'de': 'waiting', 'en': 'waiting'},
+            {'de': 'ready', 'en': 'building'},
+            {'de': 'ready', 'en': 'ready'},
         ])
         self.assertEqual(code, 0, step.get('fehler'))
         self.assertTrue(step['ok'])
@@ -381,7 +381,7 @@ class UiScenarioTests(unittest.TestCase):
                          {'de': 'fertig', 'en': 'fertig'})
 
     def test_installed_vocabulary_names_the_missing_language(self):
-        code, step, _, measured = self.run_installed_vocabulary_with([{'de': 'bereit', 'en': 'fehler'}])
+        code, step, _, measured = self.run_installed_vocabulary_with([{'de': 'ready', 'en': 'error'}])
         self.assertEqual(code, 1)
         self.assertIn('are missing: en', step['fehler']['meldung'])
         self.assertEqual(measured, [])

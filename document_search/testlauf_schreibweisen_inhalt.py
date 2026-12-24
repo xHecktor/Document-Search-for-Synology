@@ -114,7 +114,7 @@ def accept_step(runner, step):
     word = step['wort']
     finding = accept([snippet_marks(step['fundstelle'])], base_forms(word, known), content_variants(word, known))
     values = dict(wort=word, fundstelle=step['fundstelle'], angenommen=finding is not None,
-                  art=spelling_kind_in_report(finding.art) if finding else '', gefunden_als=finding.found if finding else '')
+                  art=spelling_kind_in_report(finding.kind) if finding else '', gefunden_als=finding.found if finding else '')
     problems = []
     if values['angenommen'] != step['angenommen']:
         problems.append(f'accepted {values["angenommen"]} instead of {step["angenommen"]}')
