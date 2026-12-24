@@ -101,15 +101,15 @@ def _vocabulary_example(root, dictionary):
     store = TermsStore(root / 'choices.json')
     planner = SearchExpansionPlanner(dictionary=dictionary, store=store)
     if dictionary.terms('Team') != ('Mannschaft',) or dictionary.language('Teams') != 'de':
-        raise AssertionError('Deutsch hat bei gleichem Suchwort Vorrang.')
+        raise AssertionError('German takes precedence for the same search word.')
     dictionary.lookup = dictionary.parse('Team;Gruppe')
     if dictionary.terms('Team') != ('Gruppe',):
-        raise AssertionError('OpenThesaurus hat Vorrang vor LibreOffice.')
+        raise AssertionError('OpenThesaurus takes precedence over LibreOffice.')
     query = NasQuery(text='holiday', expand=True)
     synonyms = {variant.related_word: not variant.excluded for variant in planner.plan(query)
                 if variant.category == 'synonym'}
     if list(synonyms.items()) != [('vacation', False), ('break', False), ('festival', False)]:
-        raise AssertionError(f'Unerwartete Synonyme und Anhakung: {synonyms}')
+        raise AssertionError(f'Unexpected synonyms and checkmarks: {synonyms}')
     store.choose('holiday', 'festival', True)
     store.choose('holiday', 'vacation', False)
     restored_store = TermsStore(store.path)
@@ -118,7 +118,7 @@ def _vocabulary_example(root, dictionary):
                for variant in restored.plan(query) if variant.category}
     if not learned['festival'] or learned['vacation'] or any(
             not variant.excluded for variant in planner.plan(query) if variant.category):
-        raise AssertionError('Die Synonymauswahl muss nur bei eingeschaltetem Merken gelten.')
+        raise AssertionError('The choice of synonyms must apply only while remembering is switched on.')
     translations = {}
     panel = RelatedTermsPanel()
     try:
@@ -137,7 +137,7 @@ def _vocabulary_example(root, dictionary):
 
             expected = RelatedTermsTexts.tr('More suggestions (%1)').split('%1')[0]
             if group.isHidden() or group.expanded or not title.startswith(expected):
-                raise AssertionError('Genau eine Gruppe für weitere Vorschläge muss eingeklappt sein.')
+                raise AssertionError('Exactly one group for more suggestions must be collapsed.')
             previous_rows = panel.row_changes
             old_checks = panel.checks.copy()
             panel.content.activate()
@@ -149,12 +149,12 @@ def _vocabulary_example(root, dictionary):
             panel.content.activate()
             if (previous_position != panel.add_button.pos() or panel.row_changes != previous_rows
                     or panel.checks != old_checks):
-                raise AssertionError('Trefferseiten haben Zeilen oder die Position von + Begriff geändert.')
+                raise AssertionError('Result pages changed rows or the position of + term.')
             if word != 'holiday':
                 translations[word] = {item.related_word: panel.checks[item.index][0].isChecked()
                                       for item in variants if item.category == 'translation'}
         if translations != {'Rechnung': {'invoice': False, 'calculation': False}, 'invoice': {'Rechnung': False}}:
-            raise AssertionError(f'Unerwartete Übersetzungen: {translations}')
+            raise AssertionError(f'Unexpected translations: {translations}')
         return {'sprache_team': dictionary.language('Team'), 'synonyme': synonyms,
                 'gemerkt': learned, 'uebersetzungen': translations, 'gruppen_eingeklappt': True,
                 'hinzufuegen_position': [previous_position.x(), previous_position.y()],
@@ -210,7 +210,7 @@ def prepared_vocabulary_spelling(related):
     spelling = related.spelling_inputs()[2]
     missing = expected_wordlists(spelling).keys() - spelling.engines.keys()
     if missing:
-        raise AssertionError('Häufigkeitslisten für die Korrektur fehlen: ' + ', '.join(sorted(missing)))
+        raise AssertionError('Frequency lists for the correction are missing: ' + ', '.join(sorted(missing)))
     return spelling
 
 
@@ -325,21 +325,21 @@ def installed_vocabulary_step(runner):
                 rows[word]['faktura_nachweis'] = faktura_evidence(dictionary, cancelled)
             progress.put((word, rows[word]))
             if word == 'Urlaub' and any(form.casefold() == 'urlauber' for form in forms):
-                failures.append('Urlaub: Urlauber ist keine Beugungsform')
+                failures.append('Urlaub: Urlauber is not an inflected form')
             if word == 'Rechnung' and not any(form.casefold() == 'rechnungen' for form in forms):
-                failures.append('Rechnung: Rechnungen fehlt als Beugungsform')
+                failures.append('Rechnung: Rechnungen is missing as an inflected form')
             # Report suggestion and duration separately (a combined message did not say which of the two was wrong).
             if word in corrections and proposal != corrections[word]:
-                failures.append(f'{word}: Korrektur {proposal!r} statt {corrections[word]!r}')
+                failures.append(f'{word}: correction {proposal!r} instead of {corrections[word]!r}')
             elif word in corrections and correction_ms > WORD_MS:
-                failures.append(f'{word}: Dauer {correction_ms:.0f} ms (höchstens {WORD_MS})')
+                failures.append(f'{word}: duration {correction_ms:.0f} ms (at most {WORD_MS})')
             if word in expected_languages and data.language != expected_languages[word]:
-                failures.append(f'{word}: Sprache')
+                failures.append(f'{word}: language')
             if word in expected_translations:
                 language, terms = expected_translations[word]
                 actual = {term.casefold() for group in translations if group['sprache'] == language for term in group['woerter']}
                 if not actual & terms:
-                    failures.append(f'{word}: Übersetzung')
+                    failures.append(f'{word}: translation')
         if cancelled.is_set():
             return report, [], failures
 
@@ -351,7 +351,7 @@ def installed_vocabulary_step(runner):
                 if variant.meaning is not None:
                     groups.setdefault(variant.meaning, []).append(variant.related_word)
                     if not variant.excluded:
-                        failures.append(f'{query}: Vorschlag vorab angewählt')
+                        failures.append(f'{query}: suggestion selected in advance')
             report[query + ' Gruppen'] = [
                 {'suchwort': meaning.word, 'sprache': meaning.language,
                  'ueberschrift': translation_caption(meaning, ', '.join(terms)) if meaning.category == 'translation' else ', '.join(terms),
@@ -360,10 +360,10 @@ def installed_vocabulary_step(runner):
             if query == 'Urlaub' and any(
                     meaning.category == 'translation' and ':' not in meaning.description and meaning.topic
                     for meaning in groups):
-                failures.append('Urlaub: eine Beschreibung wurde als Sachgebiet angezeigt')
+                failures.append('Urlaub: a description was shown as a subject area')
             if query == 'Rechnung invoice' and any(meaning.category == 'synonym' and
                     meaning.language != {'Rechnung': 'de', 'invoice': 'en'}.get(meaning.word) for meaning in groups):
-                failures.append('Rechnung invoice: Synonyme vermischt')
+                failures.append('Rechnung invoice: synonyms mixed up')
 
         started = perf_counter()
         text = 'qy zor reifn rechung'
@@ -372,30 +372,30 @@ def installed_vocabulary_step(runner):
         duration = perf_counter() - started
         report['mehrwortkorrektur'] = {'markiert': len(marked), 'dauer_ms': round(duration * 1000, 2)}
         if marked != [7, 13]:
-            failures.append(f'qy zor reifn rechung: markiert an {marked} statt [7, 13]')
+            failures.append(f'qy zor reifn rechung: marked at {marked} instead of [7, 13]')
         elif duration * 1000 > 2 * WORD_MS:
-            failures.append(f'qy zor reifn rechung: Dauer {duration * 1000:.0f} ms (höchstens {2 * WORD_MS})')
+            failures.append(f'qy zor reifn rechung: duration {duration * 1000:.0f} ms (at most {2 * WORD_MS})')
 
         senses = [{term.casefold() for term in group} for group in rows['Rechnung']['synonyme']]
         if len(senses) < 4 or not any('liquidation' in group and 'formel' not in group for group in senses) or not (
                 any('zeche' in group for group in senses) and any('formel' in group for group in senses)) or any(
                     {'zeche', 'formel'} <= group for group in senses):
-            failures.append('Rechnung: Synonymgruppen')
+            failures.append('Rechnung: synonym groups')
         for topic, term in [('handel', 'invoice'), ('gastronomie', 'check'), ('mathematik', 'arithmetic')]:
             if not any(group['ueberschrift'].casefold().startswith(topic + ' · englisch:') and
                        term in group['begriffe'] for group in report['Rechnung Gruppen']):
-                failures.append(f'Rechnung: Sachgebiet {topic}')
+                failures.append(f'Rechnung: subject area {topic}')
         if 'en' in thesauri and not any('bill' in group for group in rows['invoice']['synonyme']):
-            failures.append('invoice: Synonym bill')
+            failures.append('invoice: synonym bill')
         if any('present' in group for group in rows['Gift']['synonyme']):
-            failures.append('Gift: englisches Synonym')
+            failures.append('Gift: English synonym')
         return report, [], failures
 
     def ready():
         if not result:
             return False
         if result[0] is None:
-            raise AssertionError('Die installierten Wörterbücher konnten nicht gelesen werden.')
+            raise AssertionError('The installed dictionaries could not be read.')
         report, missing, failures = result[0]
         runner.extra.update(report)
         if missing:
@@ -413,7 +413,7 @@ def installed_vocabulary_step(runner):
             if not dictionary.sources_ready or len(dictionary.program_data) < 4:
                 runner.extra['stand'] = 'Wörterbuchindizes werden vorbereitet'
                 if now - source_started >= VOCABULARY_SOURCES_WAIT_S:
-                    raise TimeoutError(f'Wörterbuchquellen sind nach {VOCABULARY_SOURCES_WAIT_S} s noch nicht bereit.')
+                    raise TimeoutError(f'The dictionary sources are not ready after {VOCABULARY_SOURCES_WAIT_S} s.')
                 return False
             if wordlists_started is None:
                 wordlists_started = now
@@ -426,7 +426,7 @@ def installed_vocabulary_step(runner):
             missing = [code for code, item in wordlists['sprachen'].items() if item['zustand'] == 'fehlt']
             if missing:
                 runner.extra['stand'] = 'Wortlisten fehlen'
-                raise AssertionError('Häufigkeitslisten für die Korrektur fehlen: ' + ', '.join(missing))
+                raise AssertionError('Frequency lists for the correction are missing: ' + ', '.join(missing))
             waiting = [code for code, item in wordlists['sprachen'].items() if item['zustand'] == 'im_aufbau']
             if waiting:
                 wordlists_ready = None
@@ -434,7 +434,7 @@ def installed_vocabulary_step(runner):
                 runner.extra['stand'] = 'Wortlisten werden aufgebaut'
                 if now - wordlists_started >= VOCABULARY_WORDLIST_WAIT_S:
                     codes = ', '.join(waiting)
-                    raise TimeoutError(f'Häufigkeitslisten nach {VOCABULARY_WORDLIST_WAIT_S} s nicht bereit: {codes}')
+                    raise TimeoutError(f'Frequency lists not ready after {VOCABULARY_WORDLIST_WAIT_S} s: {codes}')
                 return False
             if wordlists_ready is None:
                 wordlists_ready = now
@@ -444,7 +444,7 @@ def installed_vocabulary_step(runner):
                 runner.extra['stand'] = 'WikDict wird eingelesen'
                 runner.extra['wikdict_wird_eingelesen'] = sorted(dictionary.wikdict_loading)
                 if now - wikdict_started >= VOCABULARY_SOURCES_WAIT_S:
-                    raise TimeoutError(f'WikDict ist nach {VOCABULARY_SOURCES_WAIT_S} s noch nicht bereit.')
+                    raise TimeoutError(f'WikDict is not ready after {VOCABULARY_SOURCES_WAIT_S} s.')
                 return False
             runner.extra.pop('wikdict_wird_eingelesen', None)
             if warmup_started is None:
@@ -452,7 +452,7 @@ def installed_vocabulary_step(runner):
             if related.warm_up_running():
                 runner.extra['stand'] = 'Rechtschreibung wird vorgewärmt'
                 if now - warmup_started >= VOCABULARY_WARMUP_WAIT_S:
-                    raise TimeoutError(f'Vorwärmen nach {VOCABULARY_WARMUP_WAIT_S} s nicht fertig.')
+                    raise TimeoutError(f'Warming up is not finished after {VOCABULARY_WARMUP_WAIT_S} s.')
                 return False
             spelling = prepared_vocabulary_spelling(related)
             runner.extra['stand'] = 'Prüfwörter werden gelesen'
@@ -474,7 +474,7 @@ def installed_vocabulary_step(runner):
             return ready()
         if now - measurement_started >= VOCABULARY_MEASURE_WAIT_S:
             task.cancelled.set()
-            raise TimeoutError(f'Die Messung der Prüfwörter hat {VOCABULARY_MEASURE_WAIT_S} s überschritten.')
+            raise TimeoutError(f'The measurement of the check words exceeded {VOCABULARY_MEASURE_WAIT_S} s.')
         return False
 
     runner.wait_for(await_sources, 2 * VOCABULARY_SOURCES_WAIT_S + VOCABULARY_WORDLIST_WAIT_S
