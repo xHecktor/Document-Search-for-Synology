@@ -26,13 +26,13 @@ def private_root(value):
     path=safe_path(Path(value).expanduser().absolute())
     resolved=path.resolve()
     if resolved==Path(resolved.anchor) or resolved==Path.home().resolve() or resolved==ROOT or ROOT in resolved.parents:
-        raise ConfigurationError('Separaten privaten Testordner außerhalb des Repositorys wählen.')
+        raise ConfigurationError('Choose a separate private test folder outside the repository.')
     return path
 
 
 def prepare(value):
     root=private_root(value)
-    if root.exists() and any(root.iterdir()):raise ConfigurationError('Für die Vorbereitung einen leeren Testordner verwenden. Nichts überschrieben.')
+    if root.exists() and any(root.iterdir()):raise ConfigurationError('Use an empty test folder for the preparation. Nothing was overwritten.')
     root.mkdir(parents=True,exist_ok=True);protect_directory(root)
     incoming=root/'Eingang';outgoing=root/'Ausgabe'
     incoming.mkdir();outgoing.mkdir();protect_directory(incoming);protect_directory(outgoing)
@@ -55,9 +55,9 @@ def prepare(value):
 
 def verify(value,timeout=180,*,clock=time.monotonic,wait=time.sleep):
     root=private_root(value);marker=safe_path(root/MARKER)
-    if not marker.is_file() or marker.stat().st_size>1024:raise ConfigurationError('Kein eigener isolierter Prüfauftrag erkannt.')
+    if not marker.is_file() or marker.stat().st_size>1024:raise ConfigurationError('No isolated check prepared by this script found.')
     data=json.loads(marker.read_text(encoding='utf-8'))
-    if data!={'schema':1,'sample':SAMPLE,'expected':list(EXPECTED)}:raise ConfigurationError('Der Prüfbeleg stimmt nicht überein.')
+    if data!={'schema':1,'sample':SAMPLE,'expected':list(EXPECTED)}:raise ConfigurationError('The check marker does not match.')
     target=safe_path(root/'Ausgabe'/SAMPLE)
     start=clock();deadline=start+max(0,min(timeout,600));stable=None
     while True:
@@ -80,9 +80,9 @@ def verify(value,timeout=180,*,clock=time.monotonic,wait=time.sleep):
 
 
 def main(argv=None):
-    parser=argparse.ArgumentParser(description='Isolierte synthetische Hot-Folder-Prüfung, keine produktive ABBYY-Automatik')
+    parser=argparse.ArgumentParser(description='Isolated synthetic Hot Folder check, not a productive ABBYY automation')
     parser.add_argument('aktion',choices=('vorbereiten','pruefen'))
-    parser.add_argument('ordner',help='Privater leerer Testordner außerhalb des Klons')
+    parser.add_argument('ordner',help='private empty test folder outside the clone')
     parser.add_argument('--zeitlimit',type=int,default=180)
     args=parser.parse_args(argv)
     try:
@@ -90,7 +90,7 @@ def main(argv=None):
         print(json.dumps(result,ensure_ascii=False,indent=2))
         return 0 if result['status'] in {'vorbereitet','synthetische_ocr_bestaetigt'} else 1
     except (OSError,ValueError,ConfigurationError):
-        print('Prüfung nicht abgeschlossen. Isolierten Ordner, Berechtigung und Vorbereitung prüfen.',file=sys.stderr)
+        print('Check not completed. Check the isolated folder, permissions and preparation.',file=sys.stderr)
         return 1
 
 
