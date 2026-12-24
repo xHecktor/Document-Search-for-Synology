@@ -2662,111 +2662,111 @@ placeholders alone give an empty `formel`. The step also measures
 `anfrage`, `gesucht` and `fehler` like `operatoren_funktion`; a placeholder in
 `gesucht` or in the visible line makes the step fail.
 
-### Auftrag 44 · Nacharbeit nach der Sichtprüfung (Teil App, Pläne 0600 und 0610)
+### Suggestion list, context menu, scope and term filter (plans 0600 and 0610)
 
-Echter Weg mit Tasten; Feldtext, Cursor und Fokus danach wie vorher. Geometrie
-wie bei `operatoren_argument` (`suchleiste`, `filterzeile`: `y`, `hoehe`,
+Real path with keys; field text, cursor and focus afterwards as before. Geometry
+as for `operatoren_argument` (`suchleiste`, `filterzeile`: `y`, `hoehe`,
 `sichtbar`).
 
-`operatoren_namensliste` (Punkt 2) tippt `suchtext` und erwartet `liste`, die
-angebotenen Funktionsnamen (leer, wenn keine Liste erscheint; nur bei Wörtern
-aus Großbuchstaben außerhalb von Anführungszeichen). Optional `waehlen`
-(`enter` oder `tab`) wählt den markierten Namen; `danach` ist dann der
-erwartete Feldtext, etwa `Strom NICHT(` für `Strom N`. Bericht: `liste`,
-`gewaehlt`, `lage`, `geometrie_vorher`, `geometrie_mit_liste`, nach der Wahl
+`operatoren_namensliste` types `suchtext` and expects `liste`, the
+function names offered (empty if no list appears; only for words
+in capital letters outside quotation marks). Optional `waehlen`
+(`enter` or `tab`) chooses the highlighted name; `danach` is then the
+expected field text, such as `Strom NICHT(` for `Strom N`. Report: `liste`,
+`gewaehlt`, `lage`, `geometrie_vorher`, `geometrie_mit_liste`, after the choice
 `danach`, `hinweis`, `liste_danach`, `fokus_im_feld`, `suche_gestartet`
-(Enter in der Liste darf keine Suche starten), `geometrie_danach`.
+(Enter in the list must not start a search), `geometrie_danach`.
 
-`operatoren_kontextmenue` (Punkt 5) tippt `suchtext`, setzt den Cursor mit ←
-auf `cursor` (ein Wort), öffnet das Kontextmenü an der Cursorstelle
-(Rechtsklick-Ereignis) und wählt `eintrag` mit Enter: `alternative`
-(„Alternative hinzufügen“, `ODER(Wort; Begriff)`) oder `ausschliessen`
-(„Ausschließen“, `NICHT(Wort)`). Optional `text` (Feldtext danach),
-`platzhalter` (Bereiche der eingefügten, unveränderten Platzhalter im Feldtext)
-und `gesucht` (Suchtext ohne Platzhalter, wie er an die NAS ginge). Bericht:
-`eintraege` (Beschriftungen des Menüs, ohne „(OR)“/„(NOT)“), `text`,
-`auswahl` (der Platzhalter ist ausgewählt), `platzhalter`, `markiert`
-(`highlights('placeholder')`), `gesucht`, `gesucht_woerter` (ohne
-Platzhalter). Beispiel: `Strom Rechnung`, Cursor 8, `alternative` ergibt
+`operatoren_kontextmenue` types `suchtext`, moves the cursor with ←
+to `cursor` (a word), opens the context menu at the cursor position
+(right-click event) and chooses `eintrag` with Enter: `alternative`
+(“Add alternative”, `ODER(Wort; Begriff)`) or `ausschliessen`
+(“Exclude”, `NICHT(Wort)`). Optional `text` (field text afterwards),
+`platzhalter` (ranges of the inserted, unchanged placeholders in the field text)
+and `gesucht` (search text without placeholders, as it would go to the NAS). Report:
+`eintraege` (labels of the menu, without “(OR)”/“(NOT)”), `text`,
+`auswahl` (the placeholder is selected), `platzhalter`, `markiert`
+(`highlights('placeholder')`), `gesucht`, `gesucht_woerter` (without
+placeholders). Example: `Strom Rechnung`, cursor 8, `alternative` gives
 `Strom ODER(Rechnung; Begriff)`, `platzhalter` `[[21, 28]]`, `gesucht`
 `Strom ODER(Rechnung)`.
 
-`operatoren_umfang` (Punkt 8) stellt optional `modus` (`all`, `name`,
-`content`) ein, tippt `suchtext`, wartet die Tipp-Pause ab und erwartet
-`sichtbar`: der Umfang in „Gesucht wird“ erscheint nur bei Abweichung von der
-Voreinstellung. Optional `angezeigt` (Textstück des sichtbaren Umfangs, etwa
-`im Dateinamen`) und `tooltip` (Textstück des Tooltips über „Gesucht wird:“,
-etwa `in Name oder Inhalt`). Der Tooltip kommt aus einem Tooltip-Ereignis wie
-beim Verweilen mit der Maus und darf nie leer sein. „Schreibweisen im …“ steht
-nur im Tooltip; in der Zeile ist es ein Fehler (Runde 2, 5). Bericht: `umfang`
+`operatoren_umfang` optionally sets `modus` (`all`, `name`,
+`content`), types `suchtext`, waits for the typing pause and expects
+`sichtbar`: the scope in “Searching for” appears only if it differs from the
+default. Optional `angezeigt` (part of the visible scope text, such as
+`im Dateinamen`) and `tooltip` (part of the tooltip over “Searching for:”,
+such as `in Name oder Inhalt`). The tooltip comes from a tooltip event as
+when hovering with the mouse and must never be empty. “Spellings in …” appears
+only in the tooltip; in the line it is an error. Report: `umfang`
 (`WordLine.scope_state()`), `tooltip_text`, `tooltip_angezeigt`,
 `zeile_breite`, `umfang_breite`, `modus`, `voreinstellung`.
 
-`begriffe_filter` (Punkt 7) öffnet „Ähnliche Begriffe verwalten“ mit dem
-Wörterbuch der App und einem eigenen Begriffsspeicher und misst
-`haenger_oeffnen_ms`: größte Lücke eines Herzschlags alle 5 ms vom Öffnen,
-bis die Wortliste steht (Grenze `oeffnen_hoechstens_ms`, Standard 100). Dann
-tippt er `suchwort` Taste für Taste ins Filterfeld; `je_taste_ms` ist je Taste
-die Zeit des Tastendrucks plus des gebündelten Filterlaufs danach
-(`filter_ms`, Grenze `je_taste_hoechstens_ms`, Standard 100). `rang` ist die
-Stelle des genau gleichen Wortes in der gefilterten Liste (erwartet Standard
-1). Bericht außerdem `woerter`, `treffer` und `erste` (die ersten fünf Zeilen).
-Seit Runde 2 (6) zeigt die Liste Zeilen schubweise (`ROW_BATCH`, je 500);
-`woerter` und `treffer` zählen die ganze gefilterte Liste, nicht die gezeigten
-Zeilen.
-Seit Runde 3 (3) lädt das Fenster das gewählte Wort rechts erst nach der
-Tipp-Pause; `filter_ms` und `je_taste_ms` enthalten es nicht mehr. Der Schritt
-wartet nach der letzten Taste darauf und meldet `auswahl_ms` (Laden des
-gewählten Wortes), `speicherbereinigung_ms` (Dauer jedes Sammellaufs der
-Generation 2 während des Tippens), `feld` (Text im Filterfeld; weicht er von
-`suchwort` ab, scheitert der Schritt) und `gewaehlt`.
+`begriffe_filter` opens “Manage similar terms” with the
+dictionary of the app and its own term store and measures
+`haenger_oeffnen_ms`: largest gap of a heartbeat every 5 ms from opening
+until the word list is complete (limit `oeffnen_hoechstens_ms`, default 100). Then
+it types `suchwort` key by key into the filter field; `je_taste_ms` is, per key,
+the time of the key press plus the combined filter run after it
+(`filter_ms`, limit `je_taste_hoechstens_ms`, default 100). `rang` is the
+position of the exactly equal word in the filtered list (expected default
+1). The report also has `woerter`, `treffer` and `erste` (the first five rows).
+The list shows rows in batches (`ROW_BATCH`, 500 each);
+`woerter` and `treffer` count the whole filtered list, not the rows
+shown.
+The window loads the selected word on the right only after the
+typing pause; `filter_ms` and `je_taste_ms` do not contain it. The step
+waits for it after the last key and reports `auswahl_ms` (loading the
+selected word), `speicherbereinigung_ms` (duration of each generation 2
+garbage collection while typing), `feld` (text in the filter field; if it differs from
+`suchwort`, the step fails) and `gewaehlt`.
 
-`suchknopf_nachladen` (Runde 2, 1; ersetzt Punkt 12 der Runde 1) meldet
-`details_x` (x-Lage von „Details“ im Fenster) und `details_abstand_rechts`
-(px vom rechten Rand von „Details“ bis zum nächsten sichtbaren Element rechts
-in derselben Zeile: Ladeknöpfe, sonst Ordner/„Downloads“; `null`, wenn dort
-nichts steht) in `waehrend`, `angehalten` und `fertig`. Der Abstand muss in
-jedem Zustand der Leistenabstand `tokens.SPACE_S` sein. `details_x_laden`
-sind zwei Lagen während des Ladens mit verschiedenem Zustandstext (während
-und nach der Zählung); sie müssen gleich sein. „Details“ rückt nur, wenn die
-Ladeknöpfe erscheinen oder verschwinden. `laden` mit `fall`
-`fusszeile_schmal` misst `luecke_vor_downloads` wie vor Punkt 12.
+`suchknopf_nachladen` reports
+`details_x` (x position of “Details” in the window) and `details_abstand_rechts`
+(px from the right edge of “Details” to the next visible element on the right
+in the same row: loading buttons, otherwise folder/“Downloads”; `null` if
+there is nothing) in `waehrend`, `angehalten` and `fertig`. The distance must be
+the bar spacing `tokens.SPACE_S` in every state. `details_x_laden`
+are two positions while loading with different state texts (during
+and after the count); they must be equal. “Details” moves only when the
+loading buttons appear or disappear. `laden` with `fall`
+`fusszeile_schmal` still measures `luecke_vor_downloads`.
 
-### Auftrag 44 · O3 Ähnliche Begriffe in Ausdrücken (Plan 0600)
+### Similar terms in expressions (plan 0600)
 
-`operatoren_begriffe` plant `suchtext` mit einem gestellten Wörterbuch:
-`begriffe` ist `{Wort: [Begriff, …]}` (als eigene Begriffe, ohne Wortformen).
-Der Schritt erwartet `erwartet` als `{Wort: [gesuchte Begriffe]}`; eine leere
-Liste heißt „keine Begriffe“, etwa für ein Wort unter `NICHT`. Optional
-`weggelassen`: Zahl der Begriffe, die die Grenze von 1024 Zeichen nicht mehr
-zuließ. Der Bericht enthält `gesucht` und `weggelassen`. Beispiel:
-`ODER(Vertrag; Angebot) NICHT(Entwurf)` mit
+`operatoren_begriffe` plans `suchtext` with a mocked dictionary:
+`begriffe` is `{Wort: [Begriff, …]}` (as own terms, without word forms).
+The step expects `erwartet` as `{Wort: [gesuchte Begriffe]}`; an empty
+list means “no terms”, such as for a word under `NICHT`. Optional
+`weggelassen`: number of terms that the limit of 1024 characters no longer
+allowed. The report contains `gesucht` and `weggelassen`. Example:
+`ODER(Vertrag; Angebot) NICHT(Entwurf)` with
 `{"Vertrag": ["Kontrakt"], "Angebot": ["Offerte"], "Entwurf": ["Skizze"]}`
-erwartet `{"Vertrag": ["Kontrakt"], "Angebot": ["Offerte"], "Entwurf": []}`.
+expects `{"Vertrag": ["Kontrakt"], "Angebot": ["Offerte"], "Entwurf": []}`.
 
-`operatoren_begriffe_menue` setzt `suchtext` ins Suchfeld, wartet bis zu 20 s
-auf die Planung und öffnet das Menü des Wortes `wort` in der Formelzeile. Der
-Schritt erwartet mindestens `begriffe_mindestens` (Standard 1) ähnliche
-Begriffe im Menü. Der Bericht enthält `menue_begriffe`,
-`menue_ueberschriften`, `zahl_am_wort`, `zahl_ohne_operatoren` und `gruppen`
-(Überschriften nach `term_groups`, eigene Begriffe zuerst, ohne Übersetzungen
-ohne Bedeutungsangabe). Er braucht das eingerichtete Wörterbuch.
-`zahl_am_wort` ist der Zusatz „+n“ am Wort wie angezeigt, gelesen nach fertiger
-Planung und nach dem Schließen des Menüs; `zahl_ohne_operatoren` derselbe Wert,
-wenn nur die Wörter des Ausdrucks ohne Operatoren im Feld stehen. „+n“ zählt
-die im Menü angehakten Begriffe (und das Getippte eines ersetzten Wortes),
-nicht die geplanten Wortformen; ohne Wahl ist es leer, mit und ohne Funktion.
-Der Schritt scheitert, wenn beide Werte abweichen. Optional `zahl`: erwartete
-Zahl am Wort als Text wie angezeigt, etwa `"+1"` oder `""` für keine.
+`operatoren_begriffe_menue` puts `suchtext` into the search field, waits up to 20 s
+for the planning and opens the menu of the word `wort` in the formula line. The
+step expects at least `begriffe_mindestens` (default 1) similar
+terms in the menu. The report contains `menue_begriffe`,
+`menue_ueberschriften`, `zahl_am_wort`, `zahl_ohne_operatoren` and `gruppen`
+(headings by `term_groups`, own terms first, without translations
+without meaning information). It needs the installed dictionary.
+`zahl_am_wort` is the addition “+n” at the word as displayed, read after finished
+planning and after closing the menu; `zahl_ohne_operatoren` is the same value
+when only the words of the expression are in the field, without operators. “+n” counts
+the terms checked in the menu (and what was typed for a replaced word),
+not the planned word forms; without a choice it is empty, with and without a function.
+The step fails if the two values differ. Optional `zahl`: expected
+number at the word as text as displayed, such as `"+1"` or `""` for none.
 
-`echt_operatoren_begriffe` plant `suchtext` mit dem Wörterbuch und dem
-Begriffsspeicher der App und zählt über zwei lesende Finder-Zählanfragen den
-Suchtext ohne und mit `ODER(Wort; Begriff …)` je Wort. Der Bericht enthält
-`woerter`, `begriffe` (Zahl je Wort), `begriffe_ohne_operatoren` (dieselben
-Wörter ohne Operatoren geplant, Zahl je Wort), `treffer_ohne_begriffe` und
-`treffer_mit_begriffen`. Gesucht werden je Wort bestätigte Wortformen sowie
-eigene und gewählte Begriffe; Bedeutungen und Übersetzungen ohne Wahl im Menü
-bleiben aus. Ein Wort ohne solche Begriffe bekommt darum auch ohne Operatoren
-keine. Der Schritt scheitert, wenn ein Wort im Ausdruck andere Begriffe
-bekommt als ohne Operatoren, wenn kein Wort Begriffe bekommt oder wenn die
-Trefferzahl mit Begriffen kleiner ist. Vorgabe: `ODER(Rechnung; Angebot)`.
+`echt_operatoren_begriffe` plans `suchtext` with the dictionary and the
+term store of the app and, with two read-only Finder count requests, counts the
+search text without and with `ODER(Wort; Begriff …)` per word. The report contains
+`woerter`, `begriffe` (number per word), `begriffe_ohne_operatoren` (the same
+words planned without operators, number per word), `treffer_ohne_begriffe` and
+`treffer_mit_begriffen`. Per word the search uses confirmed word forms as well as
+own and chosen terms; meanings and translations not chosen in the menu
+stay off. A word without such terms therefore gets
+none without operators either. The step fails if a word in the expression gets other terms
+than without operators, if no word gets terms, or if the
+number of results with terms is smaller. Default: `ODER(Rechnung; Angebot)`.
