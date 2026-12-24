@@ -1,14 +1,12 @@
-"""Testlauf ``startbild`` Fall ``update_lang`` (Runde Q-c1, 3): echter Bootstrap, gestelltes Update.
+"""Test run ``startbild``, case ``update_lang``: real bootstrap, staged update.
 
-Aufruf nur aus dem Testlauf:
-``python -m document_search.testlauf_update_lang <sekunden> --update <App-Argumente>``.
-Der Update-Schritt ruft kein git auf, sondern wartet ``<sekunden>`` und meldet „aktuell“:
-ohne Netz, ohne Änderung am Checkout. Alles andere ist der echte Bootstrap. Fehlt die
-virtuelle Umgebung (Entwicklung, Linux-Tests), gilt das laufende Python als Umgebung.
+Called only from the test run: ``python -m document_search.testlauf_update_lang <seconds> --update <app arguments>``.
+The update step calls no git but waits ``<seconds>`` and reports "aktuell": no network, no change to the checkout.
+Everything else is the real bootstrap. If the virtual environment is missing (development, Linux tests), the running
+Python counts as the environment.
 
-Das Startbild bekommt eine Antwortleitung; ein Thread fragt alle 250 ms ``zustand`` ab
-und reicht die Antworten an die eigene Standardausgabe weiter, wo auch ``main.py
---startmessung`` schreibt. Nur Standardbibliothek.
+The splash screen gets an answer pipe; a thread asks for ``zustand`` every 250 ms and passes the answers on to its
+own standard output, where ``main.py --startmessung`` also writes. Standard library only.
 """
 import importlib.util
 import json
@@ -49,7 +47,7 @@ def run(argv):
     spec.loader.exec_module(bootstrap)
 
     def update_checkout(root):
-        time.sleep(seconds)  # gestellter git-Aufruf
+        time.sleep(seconds)  # staged git call
         print('Die Version ist aktuell.', flush=True)
         return 'current'
 
@@ -74,8 +72,8 @@ def run(argv):
     bootstrap.startbild.starten = starten
     _ausgeben({'stellung': {'umgebung': environment, 'update_s': seconds}})
     code = bootstrap.main(argv[1:])
-    # Runde Q-c3 (3): Python unter Windows macht aus SystemExit-Werten ab 2**31 den Exitcode -1
-    # (32-Bit-long, gh-125842); der Testlauf bekommt den Wert von main.py daher auch als Zeile.
+    # Python on Windows turns SystemExit values from 2**31 on into exit code -1 (32-bit long, gh-125842); the test
+    # run therefore also gets the value of main.py as a line.
     _ausgeben({'bootstrap_ende': {'exitcode': code}})
     return code
 

@@ -1,5 +1,5 @@
-"""Testlauf-Schritte zu Auftrag 42, Teil L (ohne Karte), mit erzeugten Daten."""
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+"""Test-run steps with generated data: spelling, photo sidebar, storage locations, network shares and search words."""
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from .ui.main.search_words import word_links
 from threading import Event
 from time import monotonic
@@ -17,7 +17,7 @@ def wait_events(condition, seconds=3.0):
 
 
 def spelling_start_step():
-    """L3: Eine Prüfung während des Wörterbuchladens wird danach nachgeholt."""
+    """A check requested while the dictionaries are loading is made up for afterwards."""
     from pathlib import Path
     from tempfile import TemporaryDirectory
     from types import SimpleNamespace
@@ -36,10 +36,10 @@ def spelling_start_step():
         store = TermsStore(Path(folder) / 'begriffe.json')
         bar = SearchBar(Config(), window_width=1024)
         bar.layout().addWidget(bar.spelling_notice)
-        panel = RelatedTermsPanel(bar)  # Teil M3: mit Elternteil, kein fremdes Fenster
+        panel = RelatedTermsPanel(bar)  # with a parent, no foreign window
         state = SimpleNamespace(active=SimpleNamespace(query=NasQuery(text=query)))
         controls = RelatedControls(panel, bar, bar.few_notice, None, None, state, bar.search_input, bar.spelling_notice)
-        # Teil S: Prüfung nur mit Hunspell und fertiger Vorschlagssuche (kleines synthetisches Deutsch).
+        # Check only with Hunspell and a finished suggestion search (small synthetic German).
         from .search.mythes import SpellingDictionary
         from .testlauf_vocabulary import fixture_engines
 
@@ -64,22 +64,22 @@ def spelling_start_step():
             flow.resume_spelling()
             if flow.spelling_task is None:
                 raise AssertionError('Nach dem Laden der Wörterbücher wurde die Prüfung nicht nachgeholt.')
-            # Teil R7: Ergebnisse kommen je Wort; erst vergleichen, wenn alle Wörter geprüft sind.
+            # Results arrive per word; compare only when all words are checked.
             if not wait_events(lambda: flow.spelling_result is not None and flow.spelling_task.finished_event.is_set()):
                 raise AssertionError('Die Zeile „Meintest du“ erscheint nach dem Laden nicht.')
-            # Teil S-b (Enter-Regel): nach dem Suchstart kommen die Ergebnisse spät; sie werden nur
-            # angeboten (wellig), nicht ersetzt.
+            # Enter rule: after the search has started the results arrive late; they are only offered (wavy), not
+            # used as a replacement.
             words = [link.text_value() for link in word_links(bar) if link.kind == 'typo']
             if [word.casefold() for word in words] != ['reifn', 'rechung'] or bar.search_input.text() != query:
                 raise AssertionError(f'Die Zeile „Gesucht wird:“ zeigt {words} statt zweier Angebote '
                                      f'(Feld {bar.search_input.text()!r}).')
-            # Geänderte Eingabe: eine alte, zurückgestellte Anfrage verfällt.
+            # Changed input: an old, postponed request lapses.
             dictionary.sources_ready = False
             flow.start_spelling(NasQuery(text='rechung alt'))
             bar.search_input.setText('etwas anderes')
             dictionary.sources_ready = True
             flow.resume_spelling()
-            # Teil R7: ``spelling_task`` bündelt die Prüfungen je Wort; „nachgeholt“ hieße, es läuft eine.
+            # ``spelling_task`` bundles the checks per word; "made up for" would mean that one is running.
             stale = flow.spelling_task is not None and not flow.spelling_task.finished_event.is_set()
             if stale:
                 raise AssertionError('Eine veraltete Anfrage darf nicht nachgeholt werden.')
@@ -88,9 +88,9 @@ def spelling_start_step():
         finally:
             if flow.spelling_task is not None:
                 flow.spelling_task.cancelled.set()
-                # Runde A (6): Im Gesamtlauf ist der Pool belegt (Wortlisten, frühere Schritte); erst
-                # nach dem Ende der Prüfung die Dateien schließen, sonst bleibt ``symspell-de.sqlite3``
-                # offen und Windows kann den Ordner nicht löschen (``WinError 32``).
+                # In a full run the pool is busy (word lists, earlier steps); close the files only after the check
+                # has ended, otherwise ``symspell-de.sqlite3`` stays open and Windows cannot delete the folder
+                # (``WinError 32``).
                 wait_events(flow.spelling_task.finished_event.is_set, 10.0)
             from .search.wordlists import release_engines
 
@@ -100,7 +100,7 @@ def spelling_start_step():
 
 
 def photo_sidebar_step():
-    """L1/L2: Seitenleiste „Photos“ nach seitenleiste-photos-0450 und 0450b (Fall B)."""
+    """The "Photos" part of the sidebar: groups, checkboxes and chips."""
     from pathlib import Path
     from tempfile import TemporaryDirectory
 
@@ -150,7 +150,7 @@ def photo_sidebar_step():
             groups = panel.photo_groups
             shown_groups = [key for key in groups.entries if not groups.entries[key].isHidden()]
             captions = [group_row(groups, key).checkbox.text() for key in shown_groups]
-            # Schlüssel statt deutscher Beschriftungen; die Beschriftung muss zur Gruppe gehören.
+            # Keys instead of German captions; the caption must belong to the group.
             labels = group_labels()
             if shown_groups != ['photo_places', 'photo_people', 'photo_tags', CAPTURE] \
                     or captions != [labels[key] for key in shown_groups]:
@@ -216,7 +216,7 @@ def photo_sidebar_step():
                 raise AssertionError(f'Ohne Suchwort gelten wieder sechs Einträge und „6 weitere“ ({shown}, {person_choices.more.text()}).')
             result.update(kein_trennstrich=True, gruppen=shown_groups, einrueckung_px=indent, suchfeld='Personen durchsuchen',
                           gekuerzt_auf=len(visible), haken_setzt_filter=True)
-            # Gespeicherte Suchwörter: Treffer werden zu Kästchen, sonst bleibt der Chip.
+            # Saved search words: matches become checkboxes, otherwise the chip stays.
             panel.restore(ResultFilters(photo_tag='urlaub', photo_person='Niemand Bekannt'))
             values = panel.values()
             if values.photo_tags != ('Urlaub',) or values.photo_tag or values.photo_person != 'Niemand Bekannt':
@@ -240,7 +240,7 @@ def photo_sidebar_step():
 
 
 class FakeShares:
-    """Erzeugtes Windows-Backend: zeichnet Verbinden und Trennen nur auf."""
+    """Generated Windows backend: only records connecting and disconnecting."""
 
     def __init__(self, connections=(), resolved=None, occupied=None):
         self.rows = tuple(connections)
@@ -275,7 +275,7 @@ class FakeShares:
 
 
 def mapping_disconnect_step():
-    """L8: „Zuordnung entfernen“ trennt den Laufwerksbuchstaben, nicht nur den UNC-Pfad."""
+    """"Remove assignment" disconnects the drive letter, not only the UNC path."""
     from .drive.windows_shares import Connection, mapping_connection
 
     backend = FakeShares((Connection('\\\\nas.example.invalid\\home', 'Y:'),),
@@ -292,8 +292,8 @@ def mapping_disconnect_step():
 
 
 def share_account_step():
-    """L6/L7: Netzwerkfreigabe mit dem Benutzer des Kontos, Ausweichname bei Fehler 1219,
-    fremde Verbindung als „verbunden als <Benutzer>“. Erzeugtes Backend, keine Windows-Änderung."""
+    """Network share with the user of the account, alternative name on error 1219, foreign connection as "connected
+    as <user>". Generated backend, no change to Windows."""
     from types import SimpleNamespace
 
     from .drive.windows_shares import Connection, WindowsShareTexts, connect_as_account, server_of, text_of
@@ -306,7 +306,7 @@ def share_account_step():
     backend.failure = lambda path: server_of(path) == 'nas.example.invalid'
     used, note = connect_as_account(backend, remote, 'X:', username='konto-b', password='example-geheim',
                                     alternatives=('192.0.2.10',), bound={'nas.example.invalid': 'konto-a'})
-    # Task 43 D3: the note is translated when it is shown.
+    # The note is translated when it is shown.
     note = text_of(note)
     if used != '\\\\192.0.2.10\\home\\Fotos' or not note or 'konto-a' not in note:
         raise AssertionError(f'Ausweichname nicht verwendet: {used} / {note}')
@@ -328,7 +328,7 @@ def share_account_step():
         tree.present_connections((Connection('\\\\nas.example.invalid\\home', 'X:'),),
                                  foreign={'nas.example.invalid': 'konto-a'})
         state = tree.find_path('/home').text(1)
-        # Teil R1: eine Verbindung eines anderen Kontos erscheint gar nicht (vorher „X:“ ohne Benutzer).
+        # A connection of another account does not appear at all (before: "X:" without a user).
         if state != '–' or 'konto-a' in state:
             raise AssertionError(f'Der Ordnerbaum zeigt keine Verbindung eines anderen Kontos: „{state}“.')
         tree.present_connections((Connection('\\\\nas.example.invalid\\home', 'X:'),), foreign={})
@@ -347,8 +347,8 @@ def share_account_step():
 
 
 def suggestion_rows_step(window):
-    """L4, seit Teil R7 (Entwurf 0452c, G): Die Liste früherer Suchen kommt nur auf Wunsch und enthält
-    keine Korrekturen („Meinten Sie“ entfällt); Tippen öffnet keine Liste und schließt eine offene."""
+    """The list of earlier searches opens only on request and contains no corrections; typing opens no list and
+    closes an open one."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -392,7 +392,7 @@ def suggestion_rows_step(window):
 
 
 def smb_owner_step():
-    """M1: Besitzer einer SMB-Anmeldung über den Home-Abgleich, nicht über den Windows-Benutzer."""
+    """Owner of an SMB sign-in through the home comparison, not through the Windows user."""
     from types import SimpleNamespace
     from threading import Event
 
@@ -431,7 +431,7 @@ def smb_owner_step():
 
 
 def storage_switch_step():
-    """M3: Ungespeicherte Zuordnungen bleiben beim Kontowechsel und nach einem Neuladen erhalten."""
+    """Unsaved assignments are kept when the account changes and after a reload."""
     from dataclasses import replace
 
     from PySide6.QtWidgets import QApplication
@@ -484,7 +484,7 @@ def storage_switch_step():
 
 
 def storage_page_step():
-    """M2: Einstellungen › Speicherorte nach Entwurf 0451d, Fenster 1."""
+    """Settings › Storage locations: list, buttons and texts."""
     from dataclasses import replace
 
     from PySide6.QtWidgets import QApplication
@@ -511,10 +511,10 @@ def storage_page_step():
             DriveTask('home', '/', r'C:\Users\Beispiel\SynologyDrive', False, 1),),
             known_servers=frozenset({'nas.example.invalid', '192.0.2.20'})))
         table = accounts.access_table
-        # Runde nach 0460g (5d, Entwurf 0451e D): Zeile wählen, Knöpfe unter der Liste (keine Knopfspalte).
+        # Choose a row, buttons below the list (no button column).
         rows = [tuple(table.item(row, column).text() for column in range(4)) for row in range(table.rowCount())]
         buttons = [accounts.access_buttons_for(row) for row in range(table.rowCount())]
-        # Task 43 D2a: texts in the interface language, buttons as keys.
+        # Texts in the interface language, buttons as keys.
         from .ui.settings_storage_accounts import StorageAccountsTexts
         expected = [('Synology Drive Client', primary.accounts[0].name, '–',
                      StorageAccountsTexts.tr("Folder: %1").replace('%1', 'C:\\Users\\…\\SynologyDrive')),
@@ -561,7 +561,7 @@ def storage_page_step():
 
 
 def mapping_dialog_step():
-    """M4: „Speicherort hinzufügen“ nach 0451d, Fenster 2: Konto fest, Baum nur Weg, direkt verbinden."""
+    """"Add storage location": fixed account, tree as the only way, connect directly."""
     from dataclasses import replace
     from threading import Event
     from types import SimpleNamespace
@@ -613,7 +613,7 @@ def mapping_dialog_step():
         if hasattr(wizard, 'account_line') or wizard.account_tag.text() != 'Konto B · nas.example.invalid':
             raise AssertionError('Das Konto muss fest als „Konto B · nas.example.invalid“ stehen, ohne Auswahl.')
         texts = {item.data(0, 256): item.text(1) for item in wizard.tree.items()}
-        # Teil R1: Z: gehört zur Anmeldung von Konto A (fremd) und zählt für Konto B nicht.
+        # Z: belongs to the sign-in of account A (foreign) and does not count for account B.
         if texts.get('/home') != '–' or texts.get('/music') != '–':
             raise AssertionError(f'Die Spalte „In Windows“ zeigt keine Verbindung eines anderen Kontos: {texts}')
         wizard.kind.setCurrentIndex(wizard.kind.findData('SMB'))
@@ -648,7 +648,7 @@ def mapping_dialog_step():
 
 
 def shares_tool_step(window=None):
-    """M5: Netzwerkfreigaben als Werkzeug nach 0451d, Fenster 3 (erzeugte Konten und Verbindungen)."""
+    """Network shares as a tool (generated accounts and connections)."""
     from dataclasses import replace
     from types import SimpleNamespace
 
@@ -709,7 +709,7 @@ def shares_tool_step(window=None):
         if owner.config is not config:
             raise AssertionError('„Anmelden als“ darf keine Einstellungen der App ändern.')
         dialog.account_choice.setCurrentIndex(dialog.account_choice.findData(peer.id))
-        # Teil P1: der Baum gehört nach dem Wechsel Konto B; der Ordner kommt aus dessen Liste.
+        # After the change the tree belongs to account B; the folder comes from that account's list.
         dialog.tree.add_path('/music')
         dialog.tree.select_path('/music')
         dialog.assign_mapping()
@@ -725,7 +725,7 @@ def shares_tool_step(window=None):
 
 
 def photos_accounts_step():
-    """M9: Photos-Suche über zwei Konten; ein interner Fehler eines Kontos bricht die Suche nicht ab."""
+    """Photos search over two accounts; an internal error of one account does not stop the search."""
     from dataclasses import replace
     from threading import Event
     from time import time
@@ -769,11 +769,11 @@ class _Sense(list):
 
 
 class StandInDictionary:
-    """Gestelltes Wörterbuch (Auftrag 44 O3): das Menü am Wort liest ``term_groups``, nicht die Varianten.
+    """Staged dictionary: the menu at the word reads ``term_groups``, not the variants.
 
-    ``senses``: ``{Wort: [[Begriff, …], …]}`` Bedeutungen; ``translations``: ``{Wort: [(Sprache, [Begriff, …]), …]}``."""
+    ``senses``: ``{word: [[term, …], …]}`` meanings; ``translations``: ``{word: [(language, [term, …]), …]}``."""
 
-    spelling = ()  # keine Rechtschreibwörterbücher
+    spelling = ()  # no spelling dictionaries
 
     def __init__(self, senses, translations=None):
         self.senses, self.translations = senses, translations or {}
@@ -809,11 +809,11 @@ def search_words_flow():
     store = TermsStore(Path(mkdtemp()) / 'begriffe.json')
     bar = SearchBar(Config(), window_width=1024)
     bar.layout().addWidget(bar.spelling_notice)
-    panel = RelatedTermsPanel(bar)  # Teil M3: mit Elternteil, kein fremdes Fenster
+    panel = RelatedTermsPanel(bar)  # with a parent, no foreign window
     controls = RelatedControls(panel, bar, bar.few_notice, None, None, SimpleNamespace(active=None),
                                bar.search_input, bar.spelling_notice)
-    # Runde K: eigener Aufgabenbus statt ``None``; ``pause_warm_up`` (Teil R) liest ``tasks.closing``, sobald
-    # eine Wahl im Menü das Wort im Feld ersetzt (``textEdited``, Teil S-b).
+    # Own task bus instead of ``None``; ``pause_warm_up`` reads ``tasks.closing`` as soon as a choice in the menu
+    # replaces the word in the field (``textEdited``).
     from PySide6.QtCore import QThreadPool
 
     from .ui.main.tasks import TaskBus
@@ -828,7 +828,7 @@ def search_words_flow():
 
 
 def search_words_step():
-    """M2: Zeile „Suchwörter:“ mit Menü je Wort nach Entwurf suchwoerter-0452."""
+    """Line "Searching for:" with a menu per word."""
     from types import SimpleNamespace
 
     from .search.condition_text import describe_query
@@ -840,9 +840,9 @@ def search_words_step():
     flow, bar, panel, events = search_words_flow()
     result = {}
     try:
-        # Teil R7 (Entwurf 0452c): eine Zeile „Gesucht wird:“ mit allen Wörtern; Tippfehler mit
-        # mehreren Vorschlägen wellig und mit ▾, im Feld unterstrichen; „Alle Korrekturen
-        # übernehmen“ entfällt; der Knopf „Ähnliche Begriffe“ ist aus der Sicht genommen und an.
+        # One line "Searching for:" with all words; typing errors with several suggestions are wavy and marked with
+        # ▾, underlined in the field; there is no "accept all corrections"; the button "Similar terms" is taken out
+        # of view and is on.
         bar.expand_check.setChecked(True)
         bar.search_input.setText(query)
         flow.spelling_result = (query, corrections)
@@ -866,13 +866,13 @@ def search_words_step():
         flow.word_variants = (query, variants)
         flow.show_spelling()
         links = word_links(bar)
-        # Auftrag 44 O3: Menügruppen aus ``term_groups``; das Wörterbuch nur, solange das Menü offen ist.
+        # Menu groups from ``term_groups``; the dictionary only while the menu is open.
         flow.runtime.dictionary = StandInDictionary({'Rechnung': [['Beleg', 'Quittung'], ['Faktura']]},
                                                     {'Rechnung': [('en', ['invoice'])]})
-        links[3].menu_requested.emit()  # Menü entsteht beim Öffnen (0460e, Punkt 5)
+        links[3].menu_requested.emit()  # the menu is created when it is opened
         menu = links[3].menu
         from .ui.main.search_words import menu_captions, menu_section_ids, menu_sections
-        # Entwurf 0452e B: unklar, „wie getippt“ gewählt – unter „Ähnliche Begriffe“ nur der Hinweis.
+        # Unclear, "as typed" chosen: under "Similar terms" only the hint.
         sections, captions = menu_sections(menu), menu_captions(menu)
         meant = [str(key)[6:] for key in menu.state() if str(key).startswith('meant:')]
         if (menu_section_ids(menu) != ["word_search", "word_related"]
@@ -882,7 +882,7 @@ def search_words_step():
                 or any(action.text() == 'Beleg' for action in menu.actions())):
             raise AssertionError(f'Offener Tippfehler: „Gemeint“ und Hinweis erwartet: {sections}, {captions}, {meant}')
         result['offen_hinweis'] = True
-        # Entwurf 0452e D: Wahl unter „Gemeint“ ändert Feld und Zeile sofort; vor der ersten Suche keine Suche.
+        # A choice under "Did you mean" changes field and line at once; before the first search it starts no search.
         menu.aboutToShow.emit()
         before = len(events)
         menu._select(menu._checks['meant:Rechnung'])
@@ -906,7 +906,7 @@ def search_words_step():
         result['unterueberschriften'] = captions
         text = bar.search_input.text().strip()
         flow.controls.search_state.active = SimpleNamespace(query=NasQuery(text=text))
-        # Ein Haken mehr, eine Suche beim Schließen (Suche mit diesem Text lief).
+        # One more check mark, one search on closing (a search with this text had run).
         link = next(link for link in word_links(bar) if link.text_value() == 'Rechnung')
         link.menu_requested.emit()
         menu = link.menu
@@ -924,14 +924,14 @@ def search_words_step():
                 or '(Rechnung OR rechung OR Beleg)' not in searched.search_text):
             raise AssertionError(f'„Rechnung +2“ in der Zeile: {link.text_value()}, {searched.search_text}, {sentence}')
         result.update(gesucht=searched.search_text, gesucht_wird=sentence)
-        # Gespeicherte Suche mit Haken laden; ältere ohne Zusätze.
+        # Load a saved search with check marks; an older one without additions.
         saved = NasQuery.from_dict(searched.to_dict())
         older = searched.to_dict()
         older.pop('word_terms')
         if saved.word_terms != searched.word_terms or NasQuery.from_dict(older).word_terms:
             raise AssertionError('Gespeicherte Suchen müssen die Haken je Wort halten.')
-        # Enter auf „Reifen“: wählt und schließt; nach einer Suche mit diesem Text sucht das Schließen neu.
-        flow.spelling_result = (text, ((7, 12, ('Reifen', 'reifen', 'Reif')),))  # Prüfung zum neuen Text
+        # Enter on "Reifen": chooses and closes; after a search with this text, closing searches again.
+        flow.spelling_result = (text, ((7, 12, ('Reifen', 'reifen', 'Reif')),))  # check of the new text
         reifn = word_links(bar)[2]
         reifn.menu_requested.emit()
         reifn.menu.aboutToShow.emit()
@@ -947,7 +947,7 @@ def search_words_step():
             raise AssertionError(f'Wahl „Reifen“: Feld {text}, Zeile {(changed.text_value(), changed.kind)}, '
                                  f'Suchen {len(events) - before}')
         result.update(nur_vorschlag=True, feld_ersetzt=True, gespeichert=True)
-        # Wenige Treffer: kein Ereignis ``related_probe``, nur Text und Link (Punkt 4).
+        # Few results: no event ``related_probe``, only text and link.
         bar.expand_check.setChecked(False)
         tasks = []
         flow.related_task = lambda kind, *_: tasks.append(kind)
@@ -957,7 +957,7 @@ def search_words_step():
         flow.maybe_probe_related()
         if tasks or bar.few_text.isHidden() or bar.few_notice.isHidden():
             raise AssertionError(f'Wenige Treffer ohne Probesuche erwartet: {tasks}, {bar.few_text.text()}')
-        # Seitenleiste ohne Abschnitt „Ähnliche Begriffe“ (Punkt 5).
+        # Sidebar without a section "Similar terms".
         from .ui.kit import Section
         from .ui.result_filter_panel import ResultFilterPanel
         sidebar = ResultFilterPanel(None)

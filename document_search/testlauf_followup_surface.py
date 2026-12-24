@@ -1,5 +1,5 @@
 """Read-only acceptance checks for PDF audit, search and storage."""
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 import time
 from pathlib import Path
 
@@ -543,7 +543,7 @@ class FollowupSurfaceSteps:
         def ready():
             if w.search_bar.timer.isActive() or not self.idle():
                 return False
-            # Teil R7: die Zeile „Gesucht wird:“ ändert ihre Höhe beim Darstellen; erst das Layout nachziehen.
+            # The line "Searching for:" changes its height when it is shown; update the layout first.
             from PySide6.QtCore import QCoreApplication, QEvent
             QCoreApplication.sendPostedEvents(None, int(QEvent.Type.LayoutRequest))
             line = w.search_bar.interpretation
@@ -551,18 +551,18 @@ class FollowupSurfaceSteps:
             height = w.search_area.height()
             offset = max(abs(button.mapTo(w,QPoint()).y() - line.mapTo(w,QPoint()).y()) for button in buttons)
             right = all(button.mapTo(w,button.rect().topRight()).x() < line.mapTo(w,QPoint()).x() for button in buttons)
-            # Auftrag 44 O2: Zeilen und Kürzung liest die Zeile selbst (kit.WordLine, höchstens zwei Zeilen).
+            # The line itself reads rows and shortening (kit.WordLine, at most two rows).
             step_height = max(1, line.minimumSizeHint().height())
             line_count = min(2, -(-line.heightForWidth(max(line.width(), 1)) // step_height))
             self.extra.update(suchkopf_hoehe=height, satz_zeilen=line_count,
                               oberkanten_abstand=offset, satz_rechts=right, gekuerzt=bool(line.toolTip()))
-            # Teil R7 (Entwurf 0452c): Zeile „Gesucht wird:“ statt Satz; Wörter nie gekürzt, höchstens
-            # zwei Zeilen, sonst der ganze Satz im Tooltip.
+            # Line "Searching for:"; words are never shortened, at most two rows, otherwise the whole sentence is in
+            # the tooltip.
             needed = 3 if line.elided() else line_count
             self.extra.update(satz_breite=line.contentsRect().width(), satz_zeilen_ungekuerzt=needed,
                               woerter=[link.text_value() for link in line.links()] if hasattr(line, 'links') else [])
-            # Teil P9: die Zeile „Suchwörter“ gehört zum Suchbereich; der Rand unten
-            # zählt bis zur letzten sichtbaren Zeile.
+            # The line of search words belongs to the search area; the bottom edge counts up to the last visible
+            # row.
             notice = getattr(w.search_bar, 'spelling_notice', None)
             words = bool(notice is not None and notice.isVisible() and w.search_area.isAncestorOf(notice))
             rows = [*buttons, line, *((notice,) if words else ())]

@@ -1,16 +1,16 @@
-"""Warten im Testlauf, ohne Hintergrund-Threads zu bremsen (Auftrag 42, Runde nach 0461b, Punkt 7).
+"""Waiting in the test run without slowing down background threads.
 
-``QTest.qWait`` gibt die GIL kaum frei: Mit einem rechnenden Hintergrund-Thread kamen dort 161.000
-Durchläufe/s an, mit ``QEventLoop`` und Timer 790.000, mit ``time.sleep`` 888.000 (PySide 6.10.3).
-Das Laden der Treffer (``route`` je Treffer im Hintergrund) war deshalb nur in Testläufen langsam.
-``wait_ms`` verarbeitet wie ``qWait`` Ereignisse, wartet aber in einer eigenen Ereignisschleife.
+``QTest.qWait`` hardly releases the GIL: with a computing background thread it reached 161,000 passes/s, with
+``QEventLoop`` and a timer 790,000, with ``time.sleep`` 888,000 (PySide 6.10.3). Loading the results (``route`` per
+result in the background) was therefore slow only in test runs. ``wait_ms`` processes events like ``qWait`` but waits
+in its own event loop.
 """
 from PySide6.QtCore import QCoreApplication, QEventLoop, QTimer
 from .ui.latency import run_event_loop
 
 
 def wait_ms(ms):
-    """``ms`` Millisekunden warten und dabei Ereignisse verarbeiten (Ersatz für ``QTest.qWait``)."""
+    """Wait ``ms`` milliseconds while processing events (replacement for ``QTest.qWait``)."""
     ms = max(0, int(ms))
     if QCoreApplication.instance() is None:
         import time

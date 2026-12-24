@@ -1,5 +1,5 @@
 """Read-only acceptance actions using production controls and measured events."""
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from .ui.latency import testlauf_work
 import time
 from PySide6.QtCore import QPoint, Qt
@@ -134,7 +134,7 @@ class InspectionActions(KitSurfaceSteps):
             from .testlauf_44_o2 import action as operator_ui_step
             operator_ui_step(self, step)
         elif action in ('operatoren_namensliste', 'operatoren_kontextmenue', 'operatoren_umfang', 'begriffe_filter'):
-            # Auftrag 44 Nacharbeit (9): echter Weg mit Tasten, Messwerte aus dem Widget-Baum.
+            # Real way with keys, measured values from the widget tree.
             from .testlauf_44_v import action as rework_44_step
             rework_44_step(self, step)
         elif action in ('operatoren_begriffe', 'operatoren_begriffe_menue', 'echt_operatoren_begriffe'):
@@ -144,19 +144,19 @@ class InspectionActions(KitSurfaceSteps):
             from .testlauf_echter_weg import network_step
             self.extra.update(network_step(self, step))
         elif action in WIE_GETIPPT_STEPS:
-            # Teil S-c (Plan 0481): „Wie getippt nehmen“; echt_* mit Proben an die NAS (nur lesend).
+            # "Use as typed" (plan 0481); echt_* with probes to the NAS (read-only).
             from . import testlauf_wie_getippt as wie_getippt
             self.extra.update(getattr(wie_getippt, WIE_GETIPPT_STEPS[action])(self, step))
         elif action in SCHREIBWEISEN_STEPS:
-            # Abnahme S-d (Plan 0490): Schreibweisen im Dateinamen; echt_* an die NAS (nur lesend).
+            # Spellings in filenames (plan 0490); echt_* on the NAS (read-only).
             from . import testlauf_schreibweisen as schreibweisen
             self.extra.update(getattr(schreibweisen, SCHREIBWEISEN_STEPS[action])(self, step))
         elif action in LADEN_STEPS:
-            # Abnahme L (Plan 0530): Laden und Speicher; echt_* an die NAS (nur lesend).
+            # Loading and memory (plan 0530); echt_* on the NAS (read-only).
             from . import testlauf_laden as laden
             self.extra.update(getattr(laden, LADEN_STEPS[action])(self, step))
         elif action in SCHREIBWEISEN_INHALT_STEPS:
-            # Abnahme S-e (Plan 0520): Schreibweisen im Inhalt; echt_* an die NAS (nur lesend).
+            # Spellings in the content (plan 0520); echt_* on the NAS (read-only).
             from . import testlauf_schreibweisen_inhalt as schreibweisen_inhalt
             self.extra.update(getattr(schreibweisen_inhalt, SCHREIBWEISEN_INHALT_STEPS[action])(self, step))
         elif action in ('fundstelle', 'echt_fundstelle'):
@@ -165,7 +165,7 @@ class InspectionActions(KitSurfaceSteps):
             measure = testlauf_fundstelle.fixture_step if action == 'fundstelle' else testlauf_fundstelle.real_step
             self.extra.update(measure(self, step))
         elif action in SUCHWOERTER_STEPS:
-            # Teil S-b (Plan 0480): erzeugtes Wörterbuch, gestellter Suchdienst, keine Spuren.
+            # Search words (plan 0480): generated dictionary, staged search service, no traces.
             from . import testlauf_suchwoerter as suchwoerter
             self.extra.update(getattr(suchwoerter, SUCHWOERTER_STEPS[action])(self, step))
         elif action == 'rechtschreibung_aufbau':
@@ -179,7 +179,7 @@ class InspectionActions(KitSurfaceSteps):
             self.extra.update(spelling_languages_step(self, step))
         elif action in ('wortzeile_leer', 'verlauf_beim_tippen', 'wortmenue_vor_suche', 'netzwerk_neustart',
                         'speicherorte_anmeldungen', 'netzwerk_programmstart', 'suchknopf_laufende_suche'):
-            # Runde nach 0460g, Punkte 1 bis 3 und 5.
+            # Search line, word menu, typing list and network sign-ins.
             from . import testlauf_runde_0460g as runde
             step_function = {'wortzeile_leer': runde.word_line_empty_step,
                              'verlauf_beim_tippen': runde.history_typing_step,
@@ -204,11 +204,11 @@ class InspectionActions(KitSurfaceSteps):
                        'netzlage': network_location_step}
             measure[action](self, step)
         elif action in ('startbild', 'echt_start'):
-            # Teil Q-c (Plan 0500c): Startbild und Startmessung über eigene Prozesse.
+            # Splash screen and start measurement (plan 0500c) through separate processes.
             from .testlauf_startbild import echt_start_step, startbild_step
             (startbild_step if action == 'startbild' else echt_start_step)(self, step)
         elif action == 'diagnose_teilen':
-            from .testlauf_45_p import share_diagnosis_step  # Auftrag 45 P5
+            from .testlauf_45_p import share_diagnosis_step
             share_diagnosis_step(self)
         elif action == 'begriffe_unveraendert':
             from .testlauf_nachtrag_p import terms_unchanged_step
@@ -220,10 +220,10 @@ class InspectionActions(KitSurfaceSteps):
             from .testlauf_nachtrag_p import connect_without_password_step
             self.extra.update(connect_without_password_step())
         elif action in ('k_abbruch_leer', 'k_dritter_klick', 'k_hinweis_zuordnung', 'k_leerer_abschnitt'):
-            from .testlauf_44_k import run_step  # Auftrag 44 K, Plan 0620
+            from .testlauf_44_k import run_step  # plan 0620
             self.extra.update(run_step(self, action))
         elif action in ('b_begriffe_gruppen', 'b_begriffe_echt'):
-            from .testlauf_44_b import run_step  # Auftrag 44 B, Plan 0610
+            from .testlauf_44_b import run_step  # plan 0610
             self.extra.update(run_step(self, action, step))
         elif action == 'photos_zwei_suchen':
             from .testlauf_nachtrag_n import photos_two_searches_step

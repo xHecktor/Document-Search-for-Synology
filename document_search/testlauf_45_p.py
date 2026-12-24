@@ -1,15 +1,14 @@
-"""Auftrag 45 Teil P5: „Diagnose teilen“ bereinigt standardmäßig.
+""""Share diagnosis" removes personal data by default.
 
-Der Schritt legt erfundene Fehlereinträge an (Pfad, Freigabe, Datei, Host, Adresse, E-Mail,
-zitierter Text), öffnet die Diagnose-Seite und teilt zweimal: ohne Wahl darf keiner dieser
-Werte und kein Kontoname im Text stehen, mit „Vollständig teilen“ steht der Pfad drin, danach
-ist die Wahl wieder aus. Die Zwischenablage wird wiederhergestellt; der Bericht nennt nur
-Anzahlen und Wahrheitswerte, keine Werte.
+The step creates invented error entries (path, share, file, host, address, e-mail, quoted text), opens the diagnosis
+page and shares twice: without the choice none of these values and no account name may be in the text, with "Share in
+full" the path is in it, and afterwards the choice is off again. The clipboard is restored; the report names only
+counts and true/false values, no values.
 """
 import re
 from datetime import datetime
 
-# Erfundene Werte (Katalog tests/erfunden.txt).
+# Invented values (catalog tests/erfunden.txt).
 INVENTED = {
     'pfad': r'C:\Users\example\Beispielordner\Muster Rechnung.pdf',
     'freigabe': r'\\nas-test.example\home\Beispiel\Gartenplan.docx',

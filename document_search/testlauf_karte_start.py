@@ -1,8 +1,7 @@
-"""Testlauf-Schritte zu Teil L9: Kartenansicht beim Start und während der Suche.
+"""Test-run steps for the map view at the start and during the search.
 
-Beide Schritte arbeiten mit erzeugten Treffern im vorhandenen Fenster und
-stellen Treffer, Ansicht und Ladezustand danach wieder her. Es geht keine
-Anfrage an die NAS.
+Both steps work with generated results in the existing window and afterwards restore results, view and loading state.
+No request goes to the NAS.
 """
 import os
 from time import monotonic
@@ -22,7 +21,7 @@ def synthetic_hits(prefix, centers, per_group=3):
 
 
 class MapScenario:
-    """Gemeinsamer Rahmen: Zustand sichern, erzeugte Pakete laden, wiederherstellen."""
+    """Shared frame: save the state, load generated packages, restore."""
 
     def __init__(self, runner):
         self.runner = runner
@@ -69,7 +68,7 @@ class MapScenario:
 
 
 def map_start_step(runner, *, verify_webview=True):
-    """Start in der Kartenansicht: Karte entsteht erst mit der Trefferseite."""
+    """Start in the map view: the map is created only with the result page."""
     window = runner.window
     scenario = MapScenario(runner)
     try:
@@ -92,7 +91,7 @@ def map_start_step(runner, *, verify_webview=True):
         if scenario.page() is not window.tiles.stack or not view.isVisible():
             raise AssertionError('Nach dem ersten Paket muss die Karte statt „Suche läuft“ erscheinen.')
         listing = view.result_list()
-        # Teil M10: die eingestellte Liste (Details oder Kacheln) neben der Karte.
+        # The chosen list (details or tiles) next to the map.
         if view.splitter.indexOf(listing) < 0 or not listing.isVisible():
             raise AssertionError('Die eingestellte Trefferliste neben der Karte fehlt.')
         if view.start_pending:
@@ -143,13 +142,13 @@ def map_start_step(runner, *, verify_webview=True):
 
 
 def map_during_search_step(runner):
-    """Treffer anklicken und Kartengruppen wählen, solange die Suche noch lädt."""
+    """Click results and choose map groups while the search is still loading."""
     from PySide6.QtCore import QItemSelectionModel, Qt
     from PySide6.QtTest import QTest
 
     window = runner.window
     scenario = MapScenario(runner)
-    centers = ((48.0, 11.0), (52.0, 13.0), (51.0, 7.0), (53.0, 10.0), (47.0, 8.0), (45.0, 12.0))  # erfundene Punkte auf ganzen Graden
+    centers = ((48.0, 11.0), (52.0, 13.0), (51.0, 7.0), (53.0, 10.0), (47.0, 8.0), (45.0, 12.0))  # invented, whole degrees
     batches = [synthetic_hits(f'Paket {number + 1}', centers[number * 2:number * 2 + 2]) for number in range(3)]
     proxy = window.proxy
     table = window.table

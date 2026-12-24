@@ -208,7 +208,7 @@ def measure_snapshot(capture, pseudo_defects):
 
 
 def own_window(runner, window):
-    """Register a snapshot window with the Testlauf dialog watcher until it is released."""
+    """Register a snapshot window with the test-run dialog watcher until it is released."""
     runner.surface_dialogs.add(window)
     return lambda: runner.surface_dialogs.discard(window)
 
@@ -287,7 +287,7 @@ def window_step(runner, step):
 
 
 def _dialog(name, parent=None, *, own=None):
-    """Measure the consent or About dialog of the Testlauf step."""
+    """Measure the consent or About dialog of the test-run step."""
     from .text_snapshot import isolated
     from .ui.navigation import about_dialog
     from .ui.testlauf_consent import consent_dialog

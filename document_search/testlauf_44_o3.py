@@ -1,4 +1,4 @@
-"""Plan 0600 measurements for related terms inside expressions (Auftrag 44 O3)."""
+"""Plan 0600 measurements for related terms inside expressions."""
 
 import re
 from threading import Event
@@ -48,7 +48,7 @@ def validate(step, require):
 
 
 class StagedDictionary:
-    """Wörterbuch ohne eigene Einträge für synthetische Schritte."""
+    """Dictionary without own entries for synthetic steps."""
 
     def word_data(self, word):
         return None
@@ -67,10 +67,10 @@ class StagedDictionary:
 
 
 class StagedStore:
-    """Begriffsspeicher nur mit den Begriffen des Plans (O3, Nacharbeit 2).
+    """Store of terms with only the terms of the plan.
 
-    Mit einem Speicher nimmt der Planer die mitgelieferten Begriffe (``DEFAULT_ADDITIONS``, etwa
-    „Rechnungsbeleg“) nicht dazu; ohne ihn ergänzt er sie."""
+    With a store the planner does not add the supplied terms (``DEFAULT_ADDITIONS``, such as "Rechnungsbeleg");
+    without one it adds them."""
 
     def __init__(self, groups):
         self.groups = {word.casefold(): list(terms) for word, terms in groups.items()}
@@ -87,11 +87,11 @@ class StagedStore:
 
 
 def plan_terms(text, groups):
-    """Gesuchte Begriffe je Wort und weggelassene Begriffe mit gestelltem Wörterbuch (eigene Begriffe)."""
+    """Searched terms per word and omitted terms with a staged dictionary (own terms)."""
     from .search.expansion import SearchExpansionPlanner
     from .search.nas_query import NasQuery
 
-    # Gestelltes Wörterbuch: nur die Begriffe des Plans (als eigene Begriffe), keine Wortformen.
+    # Staged dictionary: only the terms of the plan (as own terms), no word forms.
     planner = SearchExpansionPlanner(store=StagedStore(groups), dictionary=StagedDictionary())
     variants = planner.build_plan(NasQuery(text=text, expand=True))
     found = {}
@@ -122,14 +122,14 @@ def _planned(related, word):
 
     deadline = monotonic() + 20
     while monotonic() < deadline and related.related_groups(word) is None:
-        wait_ms(50)  # Planung der ähnlichen Begriffe läuft im Hintergrund
+        wait_ms(50)  # similar terms are planned in the background
 
 
 def count_at_word(window, text, word):
-    """Zahl am Wort („+n“) nach Eingabe von ``text`` und fertiger Planung, ohne Menü geöffnet zu haben.
+    """Number at the word ("+n") after entering ``text`` and finished planning, without having opened the menu.
 
-    „+n“ zählt die im Menü angehakten Begriffe (``SearchBar.word_terms``) und das Getippte ersetzter
-    Wörter, nicht die geplanten Wortformen; ohne Wahl bleibt es leer, mit und ohne Funktion."""
+    "+n" counts the terms checked in the menu (``SearchBar.word_terms``) and the typed form of replaced words, not
+    the planned word forms; without a choice it stays empty, with and without a function."""
     from .testlauf_44_o2 import show_text
 
     show_text(window, text)
@@ -139,10 +139,10 @@ def count_at_word(window, text, word):
 
 
 def menu_step(runner, step):
-    """Menü am Wort in der Formelzeile öffnen und die angebotenen Begriffe lesen (Punkt 2, 4).
+    """Open the menu at the word in the formula line and read the offered terms.
 
-    Die Zahl am Wort wird wie außerhalb von Funktionen nach fertiger Planung und nach dem Schließen
-    des Menüs gelesen und mit demselben Wort ohne Operatoren verglichen."""
+    The number at the word is read as outside functions, after finished planning and after closing the menu, and
+    compared with the same word without operators."""
     from PySide6.QtWidgets import QWidgetAction
     from .search.expansion import expansion_words
     from .search.nas_query import NasQuery
@@ -188,9 +188,9 @@ def menu_step(runner, step):
 
 
 def live_step(runner, step):
-    """ODER(Rechnung; Angebot): je Wort dieselben Begriffe wie ohne Operatoren, Trefferzahl mindestens
-    wie ohne Begriffe. Ein Wort ohne bestätigte Wortform und ohne gewählte Begriffe bekommt in beiden
-    Fällen keine; das liegt nicht am Ausdruck."""
+    """ODER(Rechnung; Angebot): per word the same terms as without operators, number of results at least as high as
+    without terms. A word without a confirmed word form and without chosen terms gets none in both cases; that is
+    not caused by the expression."""
     from .search.expansion import expansion_words
     from .search.nas_query import NasQuery
 

@@ -1,4 +1,4 @@
-"""Synthetic preview states shared by the test suite and Testlauf."""
+"""Synthetic preview states shared by the test suite and the test run."""
 
 import json
 from pathlib import Path

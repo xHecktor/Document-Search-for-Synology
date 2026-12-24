@@ -1,4 +1,4 @@
-"""Read O2 operator assistance from the active widgets."""
+"""Read operator assistance from the active widgets."""
 
 from html import unescape
 import re
@@ -57,7 +57,7 @@ def validate(step, require):
         require(isinstance(text, str) and 0 < len(text) <= MAX_TEXT,
                 'operatoren_fehler benötigt einen Suchtext.')
         if 'hinweis' in step:
-            # Auftrag 44 Nacharbeit (4): grüner Hinweis („Klammer ergänzt“) statt Fehler, nicht abgeschickt.
+            # Green hint ("Closing parenthesis added") instead of an error, not submitted.
             require(isinstance(step['hinweis'], str) and 0 < len(step['hinweis']) <= 120
                     and 'meldung' not in step and 'bereich' not in step,
                     'operatoren_fehler: hinweis ohne meldung und bereich.')
@@ -79,7 +79,7 @@ def validate(step, require):
     require(isinstance(examples, list) and bool(examples)
             and all(isinstance(value, str) and 0 < len(value) <= 120 for value in examples),
             'operatoren_hilfe benötigt die erwarteten Muster.')
-    # Auftrag 44 Runde 2 (4): Bereiche der eingefügten Platzhalter im leeren Feld nach „+“ der ersten Zeile.
+    # Ranges of the inserted placeholders in the empty field after "+" of the first row.
     require('platzhalter' not in step or _ranges(step['platzhalter'], 'x' * MAX_TEXT),
             'operatoren_hilfe: platzhalter sind Zeichenbereiche im Feld nach dem Einfügen.')
 
@@ -87,7 +87,7 @@ def validate(step, require):
 def shown_patterns(patterns):
     """The plan names the German examples of the help; the help shows them in the interface language.
 
-    Each German example maps to the example of the same row (task 43 D1); others stay as given.
+    Each German example maps to the example of the same row; others stay as given.
     """
     from .i18n import in_german
     from .search.expression import OPERATOR_LANGUAGES
@@ -99,8 +99,8 @@ def shown_patterns(patterns):
 
 
 def shown_spans(spans):
-    """Placeholder spans of the plan measure the German placeholder of the first help row ("Begriff");
-    the same span over the placeholder in the interface language is expected (task 43 D1)."""
+    """Placeholder spans of the plan measure the German placeholder of the first help row ("Begriff"); the same span
+    over the placeholder in the interface language is expected."""
     from .i18n import in_german
     from .ui.search_help import SearchHelpTexts, rows
 
@@ -141,8 +141,8 @@ def action(runner, step):
 
 
 def inserted_step(runner, step):
-    """Runde 2 (4): „+“ der ersten Zeile („Begriff“) ins leere Feld; der eingefügte Begriff gilt wie beim
-    Kontextmenü als Platzhalter. Meldet Feldtext und Platzhalterbereiche; Feld danach wie vorher."""
+    """"+" of the first row ("Term") into the empty field; the inserted term counts as a placeholder, as in the
+    context menu. Reports field text and placeholder ranges; afterwards the field is as before."""
     from .testlauf_44_v import kept_field
 
     window = runner.window
@@ -162,10 +162,10 @@ def inserted_step(runner, step):
 
 
 def error_step(runner, step):
-    """Auftrag 44 Nacharbeit (3, 4, 9): tippen ohne Meldung und ohne Markierung; erst Enter zeigt den Fehler
-    rot in „Gesucht wird“, markiert die Stelle, leert die Trefferliste („nicht gesucht“), keine Wörter als
-    Links; Suchleiste und Filterzeile bleiben stehen. Mit ``hinweis`` (z. B. „Klammer ergänzt“): grüner
-    Hinweis am Ende der Formel, kein Fehler, nicht abgeschickt."""
+    """Typing without a message and without marking; only Enter shows the error in red in "Searching for", marks the
+    place, empties the result list ("not searched"), no words as links; search bar and filter row stay in place.
+    With ``hinweis`` (e.g. "Closing parenthesis added"): green hint at the end of the formula, no error, not
+    submitted."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -211,7 +211,7 @@ def error_step(runner, step):
         errors = [item['text'] for item in items if item['kind'] == 'error']
         marks = [list(span) for span in field.highlights('error')]
         header = window.results_heading.pane_header.detail.text()
-        # Auftrag 44 O2 (3): Fehlerbereich als ``error``; ``wellig`` bleibt den Tippfehlern.
+        # Error range as ``error``; ``wellig`` remains for typing errors.
         values.update(meldung=' '.join(errors), arten=[item['kind'] for item in items], markierungen=marks,
                       wellig=[list(span) for span in field.marks()], ergebnisse=header,
                       zeilen=window.model.rowCount(), woerter=visible_words(line),
@@ -227,7 +227,7 @@ def error_step(runner, step):
 
 
 def bring_to_front(window, timeout_ms=1000):
-    """Fenster nach vorn holen und höchstens ``timeout_ms`` warten, bis es aktiv ist."""
+    """Bring the window to the front and wait at most ``timeout_ms`` until it is active."""
     from PySide6.QtCore import QDeadlineTimer, QEventLoop
     from PySide6.QtWidgets import QApplication
 
@@ -242,13 +242,13 @@ def bring_to_front(window, timeout_ms=1000):
 
 
 def argument_step(runner, step):
-    """Auftrag 44 Nacharbeit (1, 9): Text Taste für Taste, Cursor mit ←; Hinweis im schwebenden Kästchen
-    (``popup_state``), Suchleiste und Filterzeile bleiben stehen."""
+    """Text key by key, cursor with ←; hint in the floating box (``popup_state``), search bar and filter row stay in
+    place."""
     from .testlauf_44_v import front, geometry, kept_field, moved, type_into
 
     window = runner.window
     with kept_field(window) as field:
-        # Der Hinweis erscheint nur bei aktivem App-Fenster; die Aktion holt es nach vorn.
+        # The hint appears only while the app window is active; the action brings it to the front.
         active = bring_to_front(window)
         runner.extra['aktiv'] = active
         if not active:
@@ -271,7 +271,8 @@ def argument_step(runner, step):
 
 
 def show_text(window, text, cursor=None):
-    """Text ins Suchfeld, Zeile „Gesucht wird“ ohne Wartezeit aufbauen (wie nach der Tipp-Pause)."""
+    """Put text into the search field and build the line "Searching for" without waiting (as after the pause in
+    typing)."""
     from PySide6.QtWidgets import QApplication
 
     field, bar = window.search_input, window.search_bar
@@ -308,7 +309,7 @@ def line_values(window):
 
 
 def formula_tooltip(line, fixed):
-    """Formel-Teil des Zeilen-Tooltips: ohne den festen Tooltip ``fixed`` (``set_tooltip``, voller Umfang)."""
+    """Formula part of the line tooltip: without the fixed tooltip ``fixed`` (``set_tooltip``, full scope)."""
     tip = line.toolTip()
     if fixed and tip.endswith(fixed):
         tip = tip[:-len(fixed)].rstrip('\n')

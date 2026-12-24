@@ -68,11 +68,11 @@ EXTRA_KEYS = {
     'karten_ansicht': set(),
     'karten_auskoppeln_beim_laden': set(),
     'karten_album': {'album'},
-    # Teil R: Plan 0460 „Echter Weg“ (nur lesend, echte Daten des Anwenders).
+    # Plan 0460, the real way of a user (read-only, the user's real data).
     'echt_netzwerk': {'fenster'},
     'echt_suchwoerter': {'wort', 'aehnliche', 'weg', 'zeitregel'},
     'echt_karte': {'suche'},
-    # Teil Q-a: Hänger einordnen, Plan 0500a.
+    # Classify stalls, plan 0500a.
     'haenger_art': {'fall', 'dauer_ms', 'art', 'halter_in_bericht', 'qt_ereignis', 'rahmen_enthaelt'},
     'echt_haenger': {'tippen', 'alle_seiten', 'sortieren', 'bericht_haenger_nach_art',
                     'kein_haenger_python_ueber_ms', 'kein_haenger_import',
@@ -86,11 +86,11 @@ EXTRA_KEYS = {
     'tls_kontext': {'anfragen', 'kontexte_hoechstens'},
     'netzlage': {'fall', 'messungen_ms', 'aufbauten_je_messung', 'anfragen_laufen', 'erwartet',
                  'schnittstellen_dauer_ms', 'kein_haenger_ueber_ms', 'aenderung_erkannt'},
-    # Teil Q12: abgewählte Sprache (nur im Speicher) wird nicht geprüft.
+    # A deselected language (only in memory) is not checked.
     'rechtschreibung_sprachen': {'abgewaehlt', 'wort'},
-    # Teil S10: Aufbau der Wortlisten und feste Fälle über den echten Weg (Plan 0470).
+    # Building the word lists, and fixed cases through the real way (plan 0470).
     'rechtschreibung_aufbau': {'warten_s'},
-    # Teil S-b: Bedienung nach Entwurf 0452e und 0453b (Plan 0480, erzeugtes Wörterbuch).
+    # Use of the search words (plan 0480, generated dictionary).
     'suchwoerter_ersetzen': {'tippen', 'erwartet_feld', 'unklar', 'ersetzt', 'zurueck', 'cursor_bleibt',
                              'cursor_im_wort_unveraendert', 'fokus_weg_ersetzt', 'enter_sofort',
                              'enter_wartet_hoechstens_ms', 'nach_zurueck_wellig'},
@@ -100,7 +100,7 @@ EXTRA_KEYS = {
                           'erstes_oeffnen_hoechstens_ms', 'median_hoechstens_ms'},
     'meinten_sie': {'suche', 'fall', 'kein_hinweis', 'knopf', 'knopf_hervorgehoben', 'bild_vor_klick',
                     'nach_wie_getippt', 'nach_gemerkt', 'waehle', 'zeile_wellig', 'meinten_sie'},
-    # Teil S-c: „Wie getippt nehmen“ (Plan 0481, Entwurf 0452e H; echt_* mit Proben an die NAS).
+    # "Use as typed" (plan 0481; echt_* with probes to the NAS).
     'wie_getippt_angebot': {'fall', 'ohne_proben', 'tippen', 'liefert', 'liefert_nicht', 'erwartet_text', 'proben', 'proben_size',
                             'eigene_query_id', 'start_nach_erster_seite', 'bild', 'kein_band', 'zeile_art',
                             'zeile_tooltip', 'feld_unveraendert', 'menue_satz', 'menue_notizen', 'menue_aktion',
@@ -112,9 +112,9 @@ EXTRA_KEYS = {
     'wie_getippt_schutz': {'weg', 'tippen', 'neustart', 'ersetzt', 'wellig'},
     'echt_wie_getippt': {'wort', 'korrektur_gestellt', 'angebot', 'fehler_1600', 'hauptsuche_unveraendert',
                          'angebot_hoechstens_ms'},
-    # Runde S-c3 (2): Strg+Z und Strg+Y nach den Befehlen im Menü des Suchfelds.
+    # Ctrl+Z and Ctrl+Y after the commands in the menu of the search field.
     'operator_rueckgaengig': {'text', 'wort', 'befehle', 'strg_z_ein_schritt', 'strg_y'},
-    # Abnahme S-d (Plan 0490): Schreibweisen im Dateinamen.
+    # Spellings in filenames (plan 0490).
     'wiederholung_1600': {'fall', 'serials_steigen', 'query_id_gleich', 'erfolg_nach_versuch'},
     'schreibweisen_varianten': {'wort', 'enthaelt', 'enthaelt_nicht', 'suche', 'woerter'},
     'schreibweisen': {'fall', 'tippen', 'normal', 'varianten', 'sortierung', 'abschnitt_erst', 'abschnitt_titel',
@@ -130,7 +130,7 @@ EXTRA_KEYS = {
     'echt_schreibweisen': {'tippen', 'datei', 'normal', 'hinweis', 'fehler_1600', 'hoechstens_ms_nach_erster_seite',
                            'bild', 'sortierung', 'zaehlung_mit_feld', 'hauptsuche_unveraendert',
                            'platz_wartezeit_seite_hoechstens_ms'},
-    # Abnahme S-e (Plan 0520): Schreibweisen im Inhalt.
+    # Spellings in the content (plan 0520).
     'schreibweisen_inhalt_varianten': {'wort', 'enthaelt', 'enthaelt_nicht', 'grundformen', 'ohne_woerterbuch',
                                        'suche', 'woerter'},
     'schreibweisen_inhalt_annahme': {'wort', 'fundstelle', 'angenommen', 'art'},
@@ -153,7 +153,7 @@ EXTRA_KEYS = {
     'echt_schreibweisen_inhalt': {'tippen', 'dateien', 'normal', 'hinweis', 'fehler_1600',
                                   'hoechstens_ms_nach_erster_seite', 'bild', 'sortierung', 'hauptsuche_unveraendert',
                                   'platz_wartezeit_seite_hoechstens_ms', 'kein_haenger_ueber_ms', 'bericht_dauer'},
-    # Runde S-b3 (3): Begriffsfenster aus „Weitere Begriffe und Bedeutungen …“ hält das Wort.
+    # Terms window from "More terms and meanings …" keeps the word.
     'begriffe_fenster': {'wort', 'andere_bearbeitet', 'bleibt_gewaehlt'},
     'rechtschreibung_einrichtung': {'tippen'},
     'suchfilter_chips': {'filter', 'breite'},
@@ -161,14 +161,14 @@ EXTRA_KEYS = {
     'gemerkte_suche_text': {'tippen'},
     'rechtschreibung_faelle': {'satz', 'mindestens', 'falsch_ersetzt', 'falsch_ersetzt_hoechstens',
                                'markiert_hoechstens', 'hauptsprache'},
-    # Runde nach 0460g (Punkte 1 bis 3).
+    # Search line, word menu, typing list, network sign-ins and search button.
     'wortzeile_leer': set(),
     'verlauf_beim_tippen': set(),
     'wortmenue_vor_suche': set(),
     'netzwerk_neustart': set(),
     'speicherorte_anmeldungen': set(),
     'netzwerk_programmstart': set(),
-    'suchknopf_laufende_suche': set(),  # Runde nach 0461b (1)
+    'suchknopf_laufende_suche': set(),
     'karten_start': set(),
     'karten_waehrend_suche': set(),
     'rechtschreibung_start': set(),
@@ -177,11 +177,11 @@ EXTRA_KEYS = {
     'smb_besitzer': set(),
     'photos_konten': set(),
     'photos_zwei_suchen': set(),
-    'k_abbruch_leer': set(),  # Auftrag 44 K (testlauf_44_k.py)
+    'k_abbruch_leer': set(),  # Canceled search, sorting, assignment hint and empty sections.
     'k_dritter_klick': set(),
     'k_hinweis_zuordnung': set(),
     'k_leerer_abschnitt': set(),
-    'b_begriffe_gruppen': set(),  # Auftrag 44 B (testlauf_44_b.py)
+    'b_begriffe_gruppen': set(),  # Window "Manage similar terms".
     'b_begriffe_echt': {'wort', 'haenger_hoechstens_ms'},
     'universal_ausfall': set(),
     'smb_abweichungen': set(),
@@ -359,7 +359,7 @@ def validate_extended(step):
         require(type(step.get('aehnliche')) is bool, 'echt_suchwoerter benötigt aehnliche (wahr/falsch).')
         require(step.get('weg') in ('suchknopf', 'tippliste_enter', 'enter_vor_anmeldung'),
                 'echt_suchwoerter benötigt weg suchknopf, tippliste_enter oder enter_vor_anmeldung.')
-        # Runde R-Abschluss: Zeitregel und Forderung „vorschlag“ abschaltbar (Plan 0460 bis Teil S).
+        # Time rule and the demand for "vorschlag" can be switched off (plan 0460).
         require(type(step.get('zeitregel', True)) is bool, 'echt_suchwoerter: zeitregel ist wahr oder falsch.')
     if action == 'echt_karte':
         text('suche')
@@ -449,7 +449,7 @@ def validate_extended(step):
         for key in ('knopf_hervorgehoben', 'bild_vor_klick', 'nach_wie_getippt', 'nach_gemerkt', 'zeile_wellig',
                     'meinten_sie'):
             require(type(step.get(key, True)) is bool, f'meinten_sie: {key} ist wahr oder falsch.')
-        # Runde S-c3 (1): nach „wie getippt“ in dieser Suche oder dauerhaft gemerkt, nur ohne Treffer.
+        # After "as typed" in this search or remembered permanently, only without results.
         require(not (step.get('nach_wie_getippt') and step.get('nach_gemerkt')),
                 'meinten_sie: nach_wie_getippt oder nach_gemerkt, nicht beides.')
         require(not (step.get('nach_wie_getippt') or step.get('nach_gemerkt')) or step.get('fall') == 'ohne_treffer',
@@ -481,7 +481,7 @@ def validate_extended(step):
         validate_start_screen(step, require)
     if action in ('laden', 'echt_laden'):
         validate_loading(step, require)
-        return  # ``treffer`` ist hier eine Zahl, keine Trefferreferenz
+        return  # ``treffer`` is a number here, not a result reference
     if action == 'begriffe_fenster':
         text('wort')
         require(isinstance(step.get('andere_bearbeitet', []), list)
@@ -719,7 +719,7 @@ TYPED_FLAGS = ('eigene_query_id', 'start_nach_erster_seite', 'bild', 'kein_band'
 
 
 def validate_typed_offer(step, require, text):
-    """Teil S-c: Schritte ``wie_getippt_angebot``, ``wie_getippt_schutz`` und ``echt_wie_getippt`` (Plan 0481)."""
+    """Steps ``wie_getippt_angebot``, ``wie_getippt_schutz`` and ``echt_wie_getippt`` (plan 0481)."""
     action = step['aktion']
 
     def words(key):
@@ -754,7 +754,7 @@ def validate_typed_offer(step, require, text):
                 'wie_getippt_angebot: menue_notizen ist {Wort: Notiz}.')
         require(all(isinstance(item, str) and item in TYPED_AFTER for item in step.get('danach', [])),
                 f'wie_getippt_angebot: danach aus {", ".join(TYPED_AFTER)}.')
-        # Runde S-c2: Vergleich ohne Proben nur im Ablauf mit Nachladen (Fall kein_neues_proben).
+        # Comparison without probes only in the sequence that loads more pages (case kein_neues_proben).
         require(not step.get('ohne_proben') or step['fall'] == 'kein_neues_proben',
                 'wie_getippt_angebot: ohne_proben nur im Fall kein_neues_proben.')
     elif action == 'wie_getippt_schutz':
@@ -768,8 +768,8 @@ def validate_typed_offer(step, require, text):
 
 
 def validate_spellings(step, require, text):
-    """Abnahme S-d: Schritte ``wiederholung_1600``, ``schreibweisen_varianten``, ``schreibweisen`` und
-    ``echt_schreibweisen`` (Plan 0490)."""
+    """Steps ``wiederholung_1600``, ``schreibweisen_varianten``, ``schreibweisen`` and ``echt_schreibweisen`` (plan
+    0490)."""
     from .testlauf_schreibweisen import AFTER_ACTIONS, REPEAT_CASES, SORTINGS, SPELLING_CASES
 
     action = step['aktion']
@@ -848,19 +848,19 @@ def validate_spellings(step, require, text):
             f'schreibweisen: danach aus {", ".join(AFTER_ACTIONS)}.')
 
 
-# Teil Q-c: Startbild und Startmessung, Plan 0500c.
+# Splash screen and start measurement, plan 0500c.
 START_SCREEN_CASES = ('ablauf', 'hauptprozess_endet', 'haenger', 'dialog_vorher', 'update_lang')
 EXTRA_KEYS.update({
     'startbild': {'fall', 'schritte', 'schliesst_bei_fertig_ms', 'bild', 'schliesst_nach_ms', 'stillstand_s',
                   'zustand', 'geschlossen_vor_dialog',
-                  # Runde Q-c1 (3): Fall update_lang.
+                  # Case update_lang.
                   'update_dauer_s', 'keine_rueckmeldung', 'schritte_beginnen_mit'},
     'echt_start': {'wiederholungen', 'mehrkosten_startbild_hoechstens_ms', 'app_ready'},
 })
 
 
 def validate_start_screen(step, require):
-    """Teil Q-c: ``startbild`` (Fälle aus ``START_SCREEN_CASES``) und ``echt_start``."""
+    """``startbild`` (cases from ``START_SCREEN_CASES``) and ``echt_start``."""
     action = step['aktion']
 
     def number(key, low, high):
@@ -900,7 +900,7 @@ def validate_start_screen(step, require):
         require(key not in step or type(step[key]) is bool, f'startbild: {key} ist wahr oder falsch.')
 
 
-# Abnahme L „Laden und Speicher“ (Plan 0530, Entwurf laden-speicher-0530).
+# Loading and memory (plan 0530).
 LOAD_CASE_KEYS = {
     'ladeschritt_einstellung': {'zeilen_leistung', 'nicht_mehr', 'ladeschritt_standard', 'bild'},
     'ladeschritt': {'ladeschritt', 'treffer', 'geladen', 'seiten', 'fusszeile', 'knoepfe', 'bild', 'klick',
@@ -941,7 +941,7 @@ LOAD_BUTTONS = ('Nächste ', 'Alle laden', 'Erneut versuchen')
 
 
 def validate_loading(step, require):
-    """Abnahme L: ``laden`` (Fälle aus ``LOAD_CASE_KEYS``) und ``echt_laden``."""
+    """``laden`` (cases from ``LOAD_CASE_KEYS``) and ``echt_laden``."""
     from .testlauf_laden import SORTINGS
 
     action = step['aktion']

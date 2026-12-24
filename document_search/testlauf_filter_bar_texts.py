@@ -1,4 +1,4 @@
-"""Synthetic filter-bar states shared by the test suite and Testlauf.
+"""Synthetic filter-bar states shared by the test suite and the test run.
 
 The filter bar is the result-filter sidebar, the active result-filter chips
 above the table, the search-filter chips with their field picker and the
@@ -340,10 +340,10 @@ _BRACKETED = re.compile(r"\[[^\[\]]*\]")
 
 
 def foreign_texts():
-    """Texts the filter bar shows from modules outside this part, in the current language.
+    """Texts the filter bar shows from modules outside this file, in the current language.
 
-    "Photos" is the title of the photo filters. It stays German until its own part converts it. Field names and condition texts
-    come from the catalog since task 43 D1.
+    "Photos" is the title of the photo filters. It stays German for now. Field names and condition texts
+    come from the catalog.
     """
     texts = {"Photos", SAMPLE_NOTE}
     # The filter picker also finds fields by their German words and shows the hit after " · ".

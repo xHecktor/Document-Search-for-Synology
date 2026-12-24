@@ -44,8 +44,8 @@ class StorageSurfaceSteps(SurfaceSteps):
                 pending=self.window.jobs.get(dialog.connection_identifier)
                 if pending is not None and (not step.get('abbruch') or pending.kind=='mapping_connections'):return False
                 dialog.kind.setCurrentIndex(dialog.kind.findData('SMB'));state['network']=True
-                # Teil P9: seit M4 bleibt das Feld leer, wenn der Name einem anderen Konto
-                # gehört; dann zählt der angebotene Pfad (derived_path).
+                # The field stays empty if the name belongs to another account; then the offered path (derived_path)
+                # counts.
                 offered=getattr(getattr(dialog,'derived_path',None),'full_path','') or ''
                 self.extra['windows_pfad_angeboten']=bool(not dialog.root.text() and offered)
                 if not (dialog.root.text() or offered):raise AssertionError('Für diesen NAS-Ordner fehlt ein Windows-Netzwerkpfad.')

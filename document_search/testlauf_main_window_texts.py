@@ -1,4 +1,4 @@
-"""Synthetic main-window states shared by the test suite and Testlauf."""
+"""Synthetic main-window states shared by the test suite and the test run."""
 
 import json
 from contextlib import ExitStack, contextmanager
@@ -73,7 +73,7 @@ class SnapshotService(DemoService):
 def _quiet_failures():
     """Keep the synthetic search error out of the real diagnostics (log, RECENT_ERRORS).
 
-    Testlauf counts a ``failure`` event during a step as a surface error. The search
+    The test run counts a ``failure`` event during a step as a surface error. The search
     worker reports through its own imported name, so both references are replaced.
     """
     from . import diagnostics

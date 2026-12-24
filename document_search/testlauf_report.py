@@ -125,7 +125,7 @@ class RunReport:
                 group=groups.setdefault(row.get('zeitgruppe','metadaten'),dict(aufrufe=0,summe_ms=0))
                 group['aufrufe']+=1;group['summe_ms']+=row.get('dauer_ms',0)
             self.data['netzwerk_zeitgruppen']=groups
-            # Auftrag 44 N: wie oft eine Verbindung neu aufgebaut oder gehalten wurde, mit Aufbauzeit.
+            # How often a connection was newly set up or kept, with the time to set it up.
             connections={}
             for row in self.data['nas_aufrufe']:
                 connection=row.get('verbindung')
@@ -196,7 +196,7 @@ class RecordedTransport:
         record['zeitgruppe']=('miniatur' if 'Thumbnail' in api or record['methode']=='get_thumbnail' else 'suche' if api.endswith('.Search') or api=='SYNO.SynologyDrive.Files' and record['methode']=='search' else 'metadaten')
         record["dauer_ms"] = round((time.monotonic() - started) * 1000, 3)
         record["http_status"] = getattr(self.inner, "last_http_status", None)
-        # Auftrag 44 N: neue oder gehaltene Verbindung und Zeit bis zum Senden (Verbindungsaufbau je Anfrage).
+        # New or kept connection and time until sending (connection setup per request).
         connection = getattr(self.inner, "last_connection", None)
         if isinstance(connection, dict):
             record["verbindung"] = dict(connection)

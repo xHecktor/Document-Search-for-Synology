@@ -1,4 +1,4 @@
-"""Synthetic PDF check windows and PDF check messages shared by the test suite and Testlauf.
+"""Synthetic PDF check windows and PDF check messages shared by the test suite and the test run.
 
 Every value is invented: no NAS, no OCR program and no user settings are read. The
 dialog runs with temporary settings, a temporary cache and small generated PDFs.
@@ -49,7 +49,7 @@ def _swap(target, name, value):
 
 @contextmanager
 def _owned(own, window):
-    """Register a window with the current Testlauf step while it is shown (see testlauf_ocr_texts)."""
+    """Register a window with the current test-run step while it is shown (see testlauf_ocr_texts)."""
     release = own(window) if own is not None else None
     try:
         yield window
@@ -62,7 +62,7 @@ def _owned(own, window):
 def _quiet_failures():
     """Keep the synthetic worker errors out of the real diagnostics (log, RECENT_ERRORS).
 
-    Testlauf counts a ``failure`` event during a step as a surface error. The workers
+    The test run counts a ``failure`` event during a step as a surface error. The workers
     call ``diagnostics.failure`` through the module, so one replacement covers them.
     """
     from . import diagnostics
@@ -921,7 +921,7 @@ def _decision_text(dialog):
 def pdf_audit_texts(*, inspect=None, own=None):
     """Exercise the PDF check windows and messages with synthetic values and isolated settings.
 
-    ``own`` registers each shown window with a Testlauf runner, see ``_owned``.
+    ``own`` registers each shown window with a test-run runner, see ``_owned``.
     """
     app = QApplication.instance() or QApplication([])
     apply_application_style(app)

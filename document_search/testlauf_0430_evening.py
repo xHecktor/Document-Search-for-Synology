@@ -1,5 +1,5 @@
 """Acceptance actions for draft input and offline dictionary senses."""
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from .ui.main.search_words import word_links
 from time import perf_counter
 
@@ -116,24 +116,23 @@ def meaning_step(runner):
         flow.preview_timer.stop()
         flow.preview_words = None
         flow.preview_related(vocabulary_prepared=True)
-        # Teil M2 (Entwurf suchwoerter-0452): Bedeutungsgruppen stehen im Menü des
-        # Wortes in der Zeile „Suchwörter“, nicht mehr in der Seitenleiste.
+        # Groups of meanings are in the menu of the word in the search line, no longer in the sidebar.
         from .ui.kit import ChoiceLink
         bar = window.search_bar
         links = word_links(bar)
         if len(links) != 1:
             raise AssertionError('Mit „Ähnliche Begriffe“ braucht das Wort ein Menü in der Zeile „Suchwörter“.')
-        links[0].menu_requested.emit()  # Menü entsteht beim Öffnen (0460e, Punkt 5)
+        links[0].menu_requested.emit()  # the menu is created when it is opened
         menu = links[0].menu
         actions = menu.actions()
-        # Teil M3: Bedeutungsgruppen sind Unterüberschriften (``CheckMenu.add_caption``).
+        # Groups of meanings are subheadings (``CheckMenu.add_caption``).
         from .ui.main.search_words import menu_captions
         headers = menu_captions(menu)
         checks = [action for action in actions if action.isCheckable()]
         terms = [action.data()[5:] for action in checks if str(action.data()).startswith('term:')]
         synonym = [header for header in headers if 'Beleg' in header.split(', ')]
-        # Teil S-b (0452e C, Abnahme 10): im Menü nur die erste Bedeutung und höchstens zwei
-        # Übersetzungen; die übrigen Bedeutungen öffnet „Weitere Begriffe und Bedeutungen …“ im Fenster.
+        # The menu shows only the first meaning and at most two translations; "More terms and meanings …" opens the
+        # other meanings in the window.
         translations = [term for term in terms if term in ('invoice', 'bill', 'check', 'arithmetic')]
         if (not synonym or len(synonym[0].split(', ')) < 2 or not any(action.data() == 'translation' for action in actions)
                 or not 1 <= len(translations) <= 2

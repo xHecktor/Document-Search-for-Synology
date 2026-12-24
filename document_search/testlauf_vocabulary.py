@@ -10,8 +10,8 @@ from .search.nas_query import NasQuery
 from .search.related_terms import TermsStore, Thesaurus
 
 
-# Teil S-b (Abnahme S-b, Vorspann): „reifn“ hat mehrere Korrekturen (Reifen, rein, Reif: unklar),
-# „rechung“ genau eine (Rechnung). „Reihung“ entfällt: es liegt einen Fehler neben „rechung“.
+# "reifn" has several corrections (Reifen, rein, Reif: unclear), "rechung" exactly one (Rechnung). "Reihung" is left
+# out: it is one error away from "rechung".
 MEANT_WORDS = {
     'Rechnung': ['(n)|Beleg|Quittung|Abrechnung|Faktura|Zahlungsbeleg', '(n)|Berechnung|Kalkulation'],
     'Reifen': ['(n)|Bereifung|Winterreifen|Sommerreifen|Pneu'],
@@ -22,8 +22,8 @@ MEANT_WORDS = {
 
 
 def fixture(root, *, extra=None):
-    """Erzeugtes Wörterbuch (Deutsch, Englisch, WikDict de-en) ohne Nutzerdaten; ``extra`` ergänzt
-    deutsche Wörter mit Bedeutungen (z. B. ``MEANT_WORDS`` für Teil S-b)."""
+    """Generated dictionary (German, English, WikDict de-en) without user data; ``extra`` adds German words with
+    meanings (e.g. ``MEANT_WORDS``)."""
     folder = root / 'share' / 'extensions' / 'dict-demo'
     folder.mkdir(parents=True, exist_ok=True)
     packages = {
@@ -47,7 +47,7 @@ def fixture(root, *, extra=None):
         (folder / f'{package}.aff').write_text('SET UTF-8\n' + rules, encoding='utf-8')
         (folder / f'{package}.dic').write_text('\n'.join([str(len(stems)), *stems, '']), encoding='utf-8')
     dictionary = Thesaurus(root / 'OpenThesaurus.txt')
-    dictionary.spelling_region = 'de-de'  # Szenarien erwarten deutsche Hauptsprache auch auf en-US-Runnern.
+    dictionary.spelling_region = 'de-de'  # Scenarios expect German as the main language on en-US runners too.
     dictionary.mythes = discover([root])
     dictionary.spelling = tuple(discover_spelling([root]))
     dictionary.spelling_engines = fixture_engines(root, dictionary.spelling)
@@ -64,8 +64,8 @@ def fixture(root, *, extra=None):
 
 
 def fixture_engines(root, spelling):
-    """Teil S: kleine Vorschlagssuche je synthetischer Sprache (ohne Netz, ohne eigenen Prozess);
-    Häufigkeit aus der Wortliste des Wörterbuchs. Ohne libhunspell keine (dann keine Prüfung)."""
+    """Small suggestion search per synthetic language (no network, no separate process); frequency from the word list
+    of the dictionary. Without libhunspell there is none (then no check)."""
     from .search import hunspell, wordlists
 
     if hunspell.library() is None:
@@ -75,7 +75,7 @@ def fixture_engines(root, spelling):
         code = wordlists.code_for(item.language)
         source = root / 'listen' / f'{code}.txt'
         source.parent.mkdir(parents=True, exist_ok=True)
-        # Häufigkeit in der Reihenfolge der .dic (vorn = häufiger), damit Fixtures die Reihenfolge steuern.
+        # Frequency in the order of the .dic file (front = more frequent), so that fixtures control the order.
         lines = Path(item.dictionary).read_text(encoding='utf-8').splitlines()[1:]
         stems = list(dict.fromkeys(line.split('/')[0].casefold() for line in lines if line.strip()))
         source.write_text(''.join(f'{stem} {1000 - index}\n' for index, stem in enumerate(stems)), encoding='utf-8')
@@ -238,7 +238,7 @@ def installed_vocabulary_step(runner):
     from time import perf_counter
 
     from .search.spelling_correction import eligible, warm_up, word_check
-    WORD_MS = 400  # Abnahme S-a: höchstens 400 ms je Wort
+    WORD_MS = 400  # at most 400 ms per word
     from .ui.deferred import lane, submit
     from .ui.related_terms_panel import translation_caption
 
@@ -258,8 +258,8 @@ def installed_vocabulary_step(runner):
     spelling = None
 
     def measure(cancelled):
-        # Runde K: eigener Name; ``spelling`` ist die Prüfung aus ``await_sources`` (S-a, d23ad733). Die
-        # lokale Menge gleichen Namens überdeckte sie, ``word_check`` bekam die Sprachcodes.
+        # Own name; ``spelling`` is the check from ``await_sources``. A local set with the same name hid it, and
+        # ``word_check`` got the language codes.
         hunspell = {item.language.split('-')[0] for item in dictionary.spelling}
         thesauri = {item.language.split('-')[0] for item in dictionary.mythes}
         pairs = set(dictionary.wikdict_status)
@@ -328,7 +328,7 @@ def installed_vocabulary_step(runner):
                 failures.append('Urlaub: Urlauber ist keine Beugungsform')
             if word == 'Rechnung' and not any(form.casefold() == 'rechnungen' for form in forms):
                 failures.append('Rechnung: Rechnungen fehlt als Beugungsform')
-            # Runde A (6): Vorschlag und Dauer getrennt melden (Gesamtlauf 06.12.: nur „Korrektur oder Dauer“).
+            # Report suggestion and duration separately (a combined message did not say which of the two was wrong).
             if word in corrections and proposal != corrections[word]:
                 failures.append(f'{word}: Korrektur {proposal!r} statt {corrections[word]!r}')
             elif word in corrections and correction_ms > WORD_MS:

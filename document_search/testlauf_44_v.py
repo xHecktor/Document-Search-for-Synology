@@ -1,7 +1,7 @@
-"""Auftrag 44, Nacharbeit nach der Sichtprüfung (Teil App, Zweig V): Testlauf-Aktionen.
+"""Test-run actions for the search line with operators and for the filter of the terms window.
 
-Echter Weg mit Tasten (``type_text``, Pfeiltasten, Enter, Tab, Rechtsklick), Messwerte aus dem Widget-Baum.
-Gemeinsam genutzt von ``testlauf_44_o2`` (``operatoren_argument``, ``operatoren_fehler``).
+Real way with keys (``type_text``, arrow keys, Enter, Tab, right-click), measured values from the widget tree. Shared
+with ``testlauf_44_o2`` (``operatoren_argument``, ``operatoren_fehler``).
 """
 
 from contextlib import contextmanager
@@ -70,9 +70,9 @@ def action(runner, step):
     steps[step['aktion']](runner, step)
 
 
-# Gemeinsame Hilfen ----------------------------------------------------------------------------------
+# Shared helpers -------------------------------------------------------------------------------------
 def geometry(window):
-    """Lage und Höhe der Suchleiste und der Filterzeile im Fenster."""
+    """Position and height of the search bar and the filter row in the window."""
     from PySide6.QtCore import QPoint
 
     values = {}
@@ -97,7 +97,7 @@ def front(window):
 
 
 def type_into(window, text, cursor=None):
-    """Feld mit Strg+A und Entf leeren, Text Taste für Taste tippen, Cursor mit ← an ``cursor`` setzen."""
+    """Clear the field with Ctrl+A and Del, type the text key by key, move the cursor to ``cursor`` with ←."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -118,7 +118,7 @@ def type_into(window, text, cursor=None):
 
 
 def typing_pause(window, timeout_ms=3000):
-    """Warten wie nach einer Tipp-Pause: bis der Zeitgeber der Suchleiste abgelaufen ist."""
+    """Wait as after a pause in typing: until the timer of the search bar has run out."""
     from .testlauf_wait import wait_ms
 
     bar = window.search_bar
@@ -130,7 +130,7 @@ def typing_pause(window, timeout_ms=3000):
 
 @contextmanager
 def kept_field(window):
-    """Feldtext, Cursor und Fokus nach der Aktion wie vorher."""
+    """Field text, cursor and focus after the action are the same as before."""
     from PySide6.QtWidgets import QApplication
 
     field = window.search_input
@@ -208,8 +208,8 @@ def _menu_label(entry):
 
 
 def choose_from_context_menu(field, label, timeout_ms=2000):
-    """Rechtsklick an der Cursorstelle, Eintrag im offenen Menü markieren und mit Enter wählen.
-    Gibt die Beschriftungen des Menüs zurück (leer, wenn kein Menü erschien)."""
+    """Right-click at the cursor position, highlight the entry in the open menu and choose it with Enter. Returns the
+    captions of the menu (empty if no menu appeared)."""
     from PySide6.QtCore import QTimer, Qt
     from PySide6.QtGui import QContextMenuEvent
     from PySide6.QtTest import QTest
@@ -287,7 +287,7 @@ def menu_step(runner, step):
 
 # operatoren_umfang -------------------------------------------------------------------------------------
 def shown_tooltip(widget):
-    """Tooltip-Ereignis wie beim Verweilen mit der Maus; angezeigter Text (leer, wenn keiner erscheint)."""
+    """Tooltip event as when the mouse rests; displayed text (empty if none appears)."""
     from PySide6.QtCore import QEvent, QPoint
     from PySide6.QtGui import QHelpEvent
     from PySide6.QtWidgets import QApplication, QToolTip
@@ -323,7 +323,7 @@ def scope_step(runner, step):
             if 'angezeigt' in step and step['angezeigt'] not in state['text']:
                 problems.append(f'Umfang {state["text"]!r} ohne {step["angezeigt"]!r}')
             if 'Schreibweisen im' in state['text']:
-                # Runde 2 (5): Schreibweisen nur im Tooltip, in der Zeile höchstens „ohne Schreibweisen“.
+                # Spellings only in the tooltip, in the line at most "without spellings".
                 problems.append(f'Schreibweisen in der Zeile: {state["text"]!r}')
             if not values['tooltip_angezeigt']:
                 problems.append('Kein Tooltip über „Gesucht wird:“')
@@ -337,9 +337,9 @@ def scope_step(runner, step):
 
 # begriffe_filter ---------------------------------------------------------------------------------------
 def terms_step(runner, step):
-    """Fenster „Ähnliche Begriffe verwalten“ öffnen (Hänger: größte Lücke eines 5-ms-Herzschlags vom Öffnen
-    bis die Wortliste steht), Suchwort Taste für Taste tippen (je Taste: Tastendruck und der gebündelte
-    Filterlauf danach), Rang des genau gleichen Wortes."""
+    """Open the window "Manage similar terms" (stall: largest gap of a 5 ms heartbeat from opening until the word
+    list is there), type the search word key by key (per key: the key press and the bundled filter run after it),
+    rank of the exactly equal word."""
     from PySide6.QtCore import QTimer
 
     from .testlauf_44_b import _window
@@ -360,12 +360,12 @@ def terms_step(runner, step):
         heart.stop()
         beats.append(perf_counter())
         stall = round(max(later - earlier for earlier, later in zip(beats, beats[1:])) * 1000, 1)
-        words = len(dialog.model.rows)  # Runde 2 (6): die Liste zeigt Zeilen schubweise
+        words = len(dialog.model.rows)  # the list shows rows in batches
         dialog.raise_()
         dialog.activateWindow()
         dialog.search.setFocus()
         per_key, filters = [], []
-        # Runde 3 (3): Sammelläufe der Speicherbereinigung (Generation 2) während des Tippens, in ms.
+        # Garbage collection runs (generation 2) while typing, in ms.
         import gc
         collections, started_gc = [], []
 
@@ -388,7 +388,7 @@ def terms_step(runner, step):
                 filtered = dialog.filter_times[-1] if len(dialog.filter_times) > count else 0.0
                 filters.append(filtered)
                 per_key.append(round(pressed + filtered, 1))
-            # Das Wort rechts lädt nach der Tipp-Pause (``select_timer``), getrennt gemessen.
+            # The word on the right loads after the pause in typing (``select_timer``), measured separately.
             selected = len(getattr(dialog, 'select_times', ()))
             limit = perf_counter()
             while getattr(dialog, 'select_timer', None) is not None and dialog.select_timer.isActive() \
@@ -409,7 +409,7 @@ def terms_step(runner, step):
     if per_key and max(per_key) > step.get('je_taste_hoechstens_ms', KEY_MS):
         problems.append(f'Taste bis Filter {max(per_key)} ms')
     if values['feld'] != step['suchwort']:
-        # Runde 3 (1): das Feld verlor beim Tippen Zeichen (fremde Wörter kamen dazu).
+        # The field lost characters while typing (foreign words were added).
         problems.append(f'Filterfeld {values["feld"]!r} statt {step["suchwort"]!r}')
     if rank != step.get('rang', 1):
         problems.append(f'„{step["suchwort"]}“ auf Rang {rank} statt {step.get("rang", 1)} (erste: {values["erste"]})')

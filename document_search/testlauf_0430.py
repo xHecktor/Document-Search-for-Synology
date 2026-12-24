@@ -1,5 +1,5 @@
 """Read-only acceptance checks for the 0.43.0 OCR and dictionary changes."""
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from .ui.main.search_words import word_links
 from .ui.component_table import ComponentTableTexts, dictionary_state_text
 from .search.related_terms import date_label
@@ -458,7 +458,7 @@ def dictionary_programs_step(runner):
             if office_installed != ComponentTableTexts.tr('%n language(s)', '', 4):
                 raise AssertionError('LibreOffice muss die Zahl der Synonymsprachen anzeigen.')
             runner.extra['libreoffice_installiert'] = office_installed
-            # Dictionary pairs by their keys; the shown names follow the interface language (task 43 D1).
+            # Dictionary pairs by their keys; the shown names follow the interface language.
             pairs = [key for key in synthetic_table.keys if key.startswith('wikdict:')]
             if sorted(pairs) != ['wikdict:en', 'wikdict:fr']:
                 raise AssertionError('Englisch und Französisch müssen mit Rechtschreibpaket angeboten werden.')
@@ -561,10 +561,10 @@ def spelling_step(runner):
     previous_timings = runner.diagnostic_durations.get('spelling_foreground', {}).copy()
 
     class EmptySearch(StagedSearch):
-        # Runde A, Punkt 4: Sitzung, Konfiguration und ``resolver`` vom echten Dienst wie ``StagedSearch``;
-        # sonst warf ``StorageRefresh.refresh`` (Windows, alle 2 s) beim Zugriff auf ``service.resolver``.
+        # Session, configuration and ``resolver`` from the real service as in ``StagedSearch``; otherwise
+        # ``StorageRefresh.refresh`` (Windows, every 2 s) raised an error on access to ``service.resolver``.
         def search(self, keyword, mode, offset, event, **options):
-            if not options.get('probe_only'):  # Proben (S-c) und Variantensuchen (S-d) zählen nicht
+            if not options.get('probe_only'):  # probes ("Use as typed") and variant searches (spellings) do not count
                 requests.append(keyword)
             return SearchResults(SearchPage((), 0, offset, 20), (), keyword, mode)
 
@@ -585,11 +585,11 @@ def spelling_step(runner):
         runtime.dictionary = fixture(runner.directory / 'synthetische-rechtschreibung')
     try:
         runtime.config = replace(config, spelling_enabled=True, suggest_few=False, include_drive_shared=False)
-        # Runde K: ohne Fotosuche und Konten (wie ``_stage_search``); sonst ruft die Photos-Aufgabe
-        # ``photos_search`` des Platzhalters auf (AttributeError ``photos_account_error``).
+        # Without photo search and accounts (as in ``_stage_search``); otherwise the Photos task calls
+        # ``photos_search`` of the placeholder (AttributeError ``photos_account_error``).
         _stage_search(runtime, EmptySearch(runtime.service))
-        # Teil S-b (Entwurf 0452e): geprüft wird je fertigem Wort; eine eindeutige Korrektur ersetzt beim
-        # Suchen im Feld („Rechnungen +1“: das Getippte wird mitgesucht).
+        # Each finished word is checked; an unambiguous correction replaces it in the field when searching
+        # ("Rechnungen +1": the typed word is also searched for).
         def checked_word():
             window.search_input.setText('Rechungen')
             window.search_input.finish_all()
@@ -603,8 +603,8 @@ def spelling_step(runner):
             raise AssertionError(f'„Rechungen“ muss als „Rechnungen +1“ ersetzt sein: '
                                  f'{[(word.text_value(), word.kind) for word in words]}')
         text = 'Gesucht wird: Rechnungen +1'
-        # Nur die Korrektur: „auch „Rechungen“ mitsuchen“ abwählen; das Feld bleibt „Rechnungen“.
-        words[0].menu_requested.emit()  # Menü entsteht beim Öffnen (0460e, Punkt 5)
+        # Only the correction: uncheck "also search for “Rechungen”"; the field stays "Rechnungen".
+        words[0].menu_requested.emit()  # the menu is created when it is opened
         menu = words[0].menu
         menu.aboutToShow.emit()
         menu.set_state({'term:Rechungen': False})
@@ -613,7 +613,7 @@ def spelling_step(runner):
         if window.search_input.text() != 'Rechnungen':
             raise AssertionError(f'Das Feld zeigt das Gemeinte: {window.search_input.text()!r}')
         bar.word_terms = ('', ())
-        window.search_input.clear()  # neue Eingabe (sonst bliebe die Ersetzung von eben markiert)
+        window.search_input.clear()  # new input (otherwise the earlier replacement would stay marked)
         window.search_input.setText('Rechnungen')
         window.search_input.finish_all()
         wait(lambda: flow.related.word_result('Rechnungen') is not None)
@@ -622,8 +622,8 @@ def spelling_step(runner):
         if any(word.kind in ('typo', 'choice') for word in marked_words()):
             raise AssertionError(f'Ein bekanntes Wort darf keine Korrektur erhalten: '
                                  f'{[(word.text_value(), word.kind) for word in marked_words()]}')
-        # Tippen öffnet keine Liste („Meinten Sie“ entfällt); Enter direkt nach dem letzten Buchstaben
-        # sucht, die Korrektur kommt danach in die Zeile.
+        # Typing opens no list; Enter right after the last letter searches, the correction appears in the line
+        # afterwards.
         flow.related.word_results().clear()
         window.search_input.clear()
         window.search_input.setFocus()

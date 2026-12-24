@@ -1,5 +1,5 @@
 """Read-only inspection of production dialogs, geometry and live splitter paints."""
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from .ui.latency import testlauf_work
 import posixpath
 from PySide6.QtCore import QPoint,Qt
@@ -85,7 +85,7 @@ class SurfaceSteps:
             stable={}
             def measure():
                 popup=w._help_popup
-                # Erst messen, wenn die nachgelagerte Platzierung gelaufen ist (Geometrie zweimal gleich).
+                # Measure only after the later placement has run (same geometry twice).
                 geometry=popup.geometry().getRect()
                 if stable.get('geometrie')!=geometry:stable['geometrie']=geometry;return False
                 self.extra.update(popup=rect_data(popup.geometry()),inhaltshoehe=popup.content_height(),kopf_fuss=popup.chrome_height(popup.width()),scrollbalken=popup.scroll.verticalScrollBar().isVisible(),bild=self.surface_picture(popup,area))

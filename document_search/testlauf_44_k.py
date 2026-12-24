@@ -1,9 +1,8 @@
-"""Testlauf-Schritte für Auftrag 44, Teil K (Plan 0620, synthetisch).
+"""Test-run steps for a canceled search, sorting, the assignment hint and empty sections (plan 0620, synthetic).
 
-Wie Nachtrag N ersetzen die Schritte für die Dauer der Messung den Suchdienst
-des Fensters durch erzeugte Antworten (keine NAS-Aufrufe, keine echten Namen)
-und stellen Dienst, Einstellungen, Sortierung und Liste danach wieder her.
-Bedient wird wie von Hand: Suchknopf, Klick auf den Spaltenkopf.
+For the duration of the measurement the steps replace the search service of the window with generated answers (no NAS
+calls, no real names) and afterwards restore service, settings, sorting and list. Used as by hand: search button,
+click on the column header.
 """
 from contextlib import contextmanager
 from time import monotonic
@@ -12,7 +11,7 @@ from .testlauf_nachtrag_n import _FakeService, _synthetic_search, _wait
 
 
 class _RowsService(_FakeService):
-    """Universal Search mit festen Treffern; ``hold`` hält die erste Seite bis zum Abbruch fest."""
+    """Universal Search with fixed results; ``hold`` keeps the first page until it is canceled."""
 
     def __init__(self, original, *, hits=(), hold=False, **options):
         super().__init__(original, **options)
@@ -60,7 +59,7 @@ def _sections(window, enabled=True):
 
 
 def aborted_empty_step(runner):
-    """K1: Suche vor der ersten Seite über den Suchknopf abbrechen; der leere Bereich sagt „Suche abgebrochen“."""
+    """Cancel a search before the first page with the search button; the empty area says "Search canceled"."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -88,7 +87,7 @@ def aborted_empty_step(runner):
 
 
 def third_click_step(runner):
-    """K2: drei Klicks auf den Kopf „Dateiname“: aufsteigend, absteigend, Relevanz mit Abschnitten."""
+    """Three clicks on the header "Filename": ascending, descending, relevance with sections."""
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtTest import QTest
     from .ui.results_model import SPELLING_SECTION
@@ -131,7 +130,7 @@ def third_click_step(runner):
 
 
 def mapping_hint_step(runner):
-    """K3: Hinweis ohne lokale Zuordnung für die Freigabe „photo“ (Pfadprüfung, synthetischer Pfad)."""
+    """Hint without a local assignment for the share "photo" (path check, synthetic path)."""
     from .drive.paths import PathResolver, PathsTexts
     from .errors import ConfigurationError
     from .i18n import in_german
@@ -149,7 +148,7 @@ def mapping_hint_step(runner):
 
 
 def empty_section_step(runner):
-    """K4: Suche mit Drive 0 Treffern; „Für mich freigegeben“ erscheint nicht als leerer Abschnitt."""
+    """Search with 0 Drive results; "Shared with me" does not appear as an empty section."""
     from .drive.api import DriveResult
 
     window = runner.window

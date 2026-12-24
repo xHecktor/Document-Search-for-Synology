@@ -1,11 +1,9 @@
-"""Teil S-c: Testlauf-Aktionen für Plan 0481 „Wie getippt nehmen“ (Entwurf suchwoerter-0452e H,
-Legende 1 und 7; mit Treffern kein Band, Entscheidung 02.12.).
+"""Test-run actions for plan 0481 ("Use as typed"; no banner when there are results).
 
-``wie_getippt_angebot`` und ``wie_getippt_schutz`` arbeiten wie Plan 0480 mit erzeugtem Wörterbuch
-(„rechung“ → „Rechnung“ eindeutig), mit einem gestellten Suchdienst, der je Wort „liefert“ oder
-„liefert nicht“ meldet (keine Anfrage an die NAS), und mit einem Begriffsspeicher im
-Testlauf-Ordner (keine Spuren in eigenen Wörtern und gemerkten Begriffen des Anwenders). ``echt_wie_getippt``
-stellt nur die Ersetzung; Suche und Proben gehen an die NAS (nur lesend).
+``wie_getippt_angebot`` and ``wie_getippt_schutz`` work like plan 0480 with a generated dictionary ("rechung" →
+"Rechnung", unambiguous), with a staged search service that reports "delivers" or "does not deliver" per word (no
+request to the NAS), and with a store of terms in the test-run folder (no traces in the user's own words and
+remembered terms). ``echt_wie_getippt`` stages only the replacement; search and probes go to the NAS (read-only).
 """
 import re
 from contextlib import contextmanager
@@ -22,10 +20,10 @@ _wait_for_completion = partial(_wait, seconds=30)
 
 
 class ProbeSearch(PagedSearch):
-    """Gestellter Dienst für S-c: eine Suche liefert, wenn eines ihrer Wörter in ``liefert`` steht.
-    Proben (``size=1``) werden mit ``query_id`` und Zeit festgehalten; ``wirft`` lässt Proben mit
-    diesem Wort scheitern, ``dauer_ms`` hält jede Probe an. ``normal_hits`` liefert für die normale
-    Suche immer so viele Treffer (Fall ``trefferfilter_vorrang``)."""
+    """Staged service for "Use as typed": a search delivers if one of its words is in ``liefert``. Probes
+    (``size=1``) are recorded with ``query_id`` and time; ``wirft`` makes probes with this word fail, ``dauer_ms``
+    delays every probe. ``normal_hits`` always returns this many results for the normal search (case
+    ``trefferfilter_vorrang``)."""
 
     def __init__(self, real, *, liefert=(), wirft='', dauer_ms=0, normal_hits=None, hits=3):
         import threading
@@ -37,7 +35,7 @@ class ProbeSearch(PagedSearch):
         self.dauer_ms = dauer_ms
         self.normal_hits = normal_hits
         self.probes = []
-        self.variant_searches = []  # Runde A, Punkt 3: Schreibweisen (``s…``, S-d/S-e), keine Proben
+        self.variant_searches = []  # spelling searches (``s…``, filename and content), no probes
         self.pages = []
         self.lock = threading.Lock()
 
@@ -50,8 +48,8 @@ class ProbeSearch(PagedSearch):
         delivered = bool(words & self.liefert)
         if options.get('probe_only'):
             record = dict(suchtext=keyword, query_id=options.get('query_id'), size=1, beginn=perf_counter())
-            # Runde A, Punkt 3: Proben aus S-c haben ``p…`` (``search_typed.py``); die Variantensuchen der
-            # Schreibweisen (``s…``, ``search_name_spellings.py``) fragen ebenfalls nur eine Seite ab.
+            # Probes of "Use as typed" have ``p…`` (``search_typed.py``); the variant searches of the spellings
+            # (``s…``, ``search_name_spellings.py``) also request only one page.
             with self.lock:
                 (self.probes if is_probe(record['query_id']) else self.variant_searches).append(record)
             if self.dauer_ms and event is not None and event.wait(self.dauer_ms / 1000):
@@ -63,10 +61,10 @@ class ProbeSearch(PagedSearch):
             hits = (SearchHit(name='Probe.pdf', share_path='/erfunden/probe.pdf', nas_path='/erfunden/probe.pdf',
                               is_dir=False, extension='pdf', doc_id='probe'),) if delivered else ()
             return SearchResults(SearchPage(hits, len(hits), 0, 1), (None,) * len(hits), keyword, mode)
-        # Auftrag 44 S: Zahl je Abfrage übergeben. Über ``self.hits`` allein lieferte unter Last eine neue Suche
-        # die Treffer einer gleichzeitig laufenden älteren (``test_wie_getippt_sc``, „noch 3 Treffer“).
+        # Pass the number per request. Through ``self.hits`` alone, a new search under load returned the results of
+        # an older one running at the same time (``test_wie_getippt_sc``, "noch 3 Treffer").
         total = self.normal_hits if self.normal_hits is not None else self.base_hits if delivered else 0
-        self.hits = total  # für die gestellte Zählung (``indicate``)
+        self.hits = total  # for the staged count (``indicate``)
         record = dict(suchtext=keyword, offset=offset, query_id=options.get('query_id'), beginn=perf_counter())
         result = super().search(keyword, mode, offset, event, _hits=total, **options)
         record['ende'] = perf_counter()
@@ -76,14 +74,14 @@ class ProbeSearch(PagedSearch):
 
 
 def is_probe(query_id):
-    """Abfrage einer Probe aus S-c (``search_typed.py``: ``'p' + token``)."""
+    """Request of a "Use as typed" probe (``search_typed.py``: ``'p' + token``)."""
     return str(query_id or '').startswith('p')
 
 
 @contextmanager
 def typed_session(runner, name, *, liefert=(), wirft='', dauer_ms=0, normal_hits=None, hits=3):
-    """Wie ``meant_session`` (Plan 0480), dazu der gestellte Dienst für Proben und ein eigener
-    Begriffsspeicher im Testlauf-Ordner; danach alles zurück."""
+    """Like ``meant_session`` (plan 0480), plus the staged service for probes and an own store of terms in the
+    test-run folder; everything is restored afterwards."""
     from .search.related_terms import TermsStore
     from .testlauf_runde_0460g import _stage_search
 
@@ -93,7 +91,8 @@ def typed_session(runner, name, *, liefert=(), wirft='', dauer_ms=0, normal_hits
         staged = ProbeSearch(session['staged'].real, liefert=liefert, wirft=wirft, dauer_ms=dauer_ms,
                              normal_hits=normal_hits, hits=hits)
         _stage_search(runtime, staged)
-        # Plan 0481 prüft S-c; der gestellte Dienst hielte Anfragen von S-e (Plan 0520) für Proben.
+        # Plan 0481 checks "Use as typed"; the staged service would take requests of the content spellings (plan
+        # 0520) for probes.
         runtime.config = replace(runtime.config, content_spellings=False)
         path = runner.directory / f'begriffe-{name}.json'
         if path.exists():
@@ -112,8 +111,8 @@ def typed_session(runner, name, *, liefert=(), wirft='', dauer_ms=0, normal_hits
 
 @contextmanager
 def probes_switched(related, enabled):
-    """Runde S-c2: Proben über ``typed_probes_enabled`` (``search_typed.py``) an oder aus; danach der
-    alte Wert (auch der Wert der Klasse, wenn die Instanz keinen eigenen hatte)."""
+    """Switch probes on or off through ``typed_probes_enabled`` (``search_typed.py``); afterwards the old value (also
+    the value of the class if the instance had none of its own)."""
     missing = object()
     saved = related.__dict__.get('typed_probes_enabled', missing)
     related.typed_probes_enabled = enabled
@@ -133,7 +132,7 @@ def reset_typed(related):
 
 
 def search_with_enter(session):
-    """Enter wie ein Anwender; wartet, bis die normale Suche steht und die Proben dieser Suche fertig sind."""
+    """Enter like a user; waits until the normal search has settled and the probes of this search are finished."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -145,9 +144,9 @@ def search_with_enter(session):
 
 
 def settle(session, before, pages, new=None, *, menu_status=''):
-    """Bis die neue normale Suche ihre erste Seite hat, nicht mehr läuft und ihre Proben fertig sind.
-    ``new(suchtext)`` erkennt die Seite der neuen Suche (Auftrag 44 S: unter Last kam vorher noch eine Seite
-    der alten an). Ergebnis: Eintrag des Protokolls der Proben oder ``None`` (keine Proben)."""
+    """Until the new normal search has its first page, is no longer running and its probes are finished.
+    ``new(search_text)`` recognizes the page of the new search (under load a page of the old one still arrived
+    first). Result: entry of the probe log, or ``None`` (no probes)."""
     flow, related, staged = session['flow'], session['related'], session['staged']
     def page_matches():
         return len(staged.pages) > pages and (new is None or new(staged.pages[-1]['suchtext']))
@@ -171,7 +170,7 @@ def settle(session, before, pages, new=None, *, menu_status=''):
 
 
 def menu_view(menu):
-    """Texte des Menüs in Reihenfolge (Abschnitte, Unterüberschriften, Einträge)."""
+    """Texts of the menu in order (sections, subheadings, entries)."""
     from PySide6.QtWidgets import QLabel, QWidgetAction
 
     rows = []
@@ -196,7 +195,7 @@ def click_action(menu, key):
 
 
 def visible_texts(window, sentence):
-    """Sichtbare Beschriftungen im Fenster mit ``sentence`` (Band über der Liste wäre eine)."""
+    """Visible captions in the window with ``sentence`` (a banner above the list would be one)."""
     from PySide6.QtWidgets import QLabel
 
     return [label.text() for label in window.findChildren(QLabel) if label.isVisible() and sentence in label.text()]
@@ -213,16 +212,16 @@ def probe_values(staged, normal_ids):
 
 
 def uncheck_also(session, word, typed):
-    """„auch ‚…‘ mitsuchen“ im Menü am Wort abwählen; das Schließen sucht neu."""
+    """Uncheck "also search for “…”" in the menu at the word; closing searches again."""
     from .testlauf_suchwoerter import click_entry
 
     related, staged = session['related'], session['staged']
     before, pages = related.typed_probe_runs(), len(staged.pages)
     menu, _ = open_menu(session['bar'], word)
     key = 'term:' + typed
-    # Auftrag 44 S: Das Menü baut seine Einträge nach dem Öffnen noch einmal um (Nachladen); ein gemerkter
-    # Eintrag ist dann gelöscht und ein Klick kann ins Leere gehen. Den Eintrag deshalb jedes Mal neu holen,
-    # erst klicken, wenn er drei Runden ruhig unter der Klickstelle liegt, und das Abwählen prüfen.
+    # The menu rebuilds its entries once more after opening (loading more); a remembered entry is then deleted and a
+    # click can miss. So fetch the entry again every time, click only when it has stayed under the click position
+    # for three rounds, and check that it is unchecked.
     from shiboken6 import isValid
 
     last = {}
@@ -287,9 +286,9 @@ def uncheck_also(session, word, typed):
 
 # wie_getippt_angebot --------------------------------------------------------------
 def offer_step(runner, step):
-    """``wie_getippt_angebot`` (Abnahme S-c, Punkte 1 bis 6 und 10). Mit ``ohne_proben`` (Runde S-c2,
-    nur Fall ``kein_neues_proben``) derselbe Ablauf mit ausgeschalteten Proben: kein Angebot erwartet
-    und keins geprüft; ``ui_stall`` gilt wie sonst (Vergleich, ob der Hänger von den Proben kommt)."""
+    """``wie_getippt_angebot``: offer to use the word as typed. With ``ohne_proben`` (only case
+    ``kein_neues_proben``) the same sequence with probes switched off: no offer expected and none checked;
+    ``ui_stall`` applies as usual (comparison whether the stall comes from the probes)."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
@@ -522,10 +521,9 @@ def offer_step(runner, step):
 
 # wie_getippt_schutz -----------------------------------------------------------------
 def protect_step(runner, step):
-    """``wie_getippt_schutz`` (Abnahme S-c, Punkt 7): je Weg mit Neustart (neu geladener
-    Begriffsspeicher, leere Zustände); dauerhaft geschützt nach „Auswahl … merken“ mit „wie getippt“,
-    „nicht mehr als Fehler markieren“ und „Wie getippt nehmen“; „wie getippt“ allein gilt nur für
-    diese Suche."""
+    """``wie_getippt_schutz``: each way with a restart (newly loaded store of terms, empty states); permanently
+    protected after "Remember selection for “…”" with "as typed", "Stop marking “…” as an error" and "Use as
+    typed"; "as typed" alone applies only to this search."""
     from .search.related_terms import TermsStore
     from .testlauf_suchwoerter import click_entry
 
@@ -558,7 +556,7 @@ def protect_step(runner, step):
         values['nach_weg'] = field.text()
         _wait_for_completion(lambda: not flow.search_running(), message='Suche endet nicht.')
         if step.get('neustart', True):
-            # Neustart: Begriffsspeicher neu von der Platte, Zustände der Suche leer.
+            # Restart: store of terms read again from disk, states of the search empty.
             flow.runtime.related = TermsStore(session['store_path'])
             related.word_results().clear()
             for key in ('as_typed', 'replaced', 'reverted', 'auto'):
@@ -584,7 +582,7 @@ def protect_step(runner, step):
         if 'wellig' in step and bool(values['wellig']) != step['wellig']:
             problems.append(f'Wellenlinie nach Neustart: {values["wellig"]}')
         if not step['ersetzt']:
-            # Feld, Zeile und Suchanfrage gleich: nur das Getippte.
+            # Field, line and search request are the same: only the typed text.
             if values['zeile'] != [(word, 'plain', '')] or query.search_text != word:
                 problems.append(f'Zeile oder Suchanfrage weichen ab: {values["zeile"]}, {query.search_text!r}')
         _picture(runner, bar, f'wie-getippt-schutz-{way}')
@@ -592,12 +590,12 @@ def protect_step(runner, step):
 
 
 # echt_wie_getippt -------------------------------------------------------------------
-PAGE_SLOT_WAIT_MS = 500  # Abnahme S-c, Punkt 10 (gelockert nach Testlauf 0481, 02.12.)
+PAGE_SLOT_WAIT_MS = 500  # limit relaxed after the test run of plan 0481
 
 
 class _TimedEvents(_Events):
-    """Wie ``_Events``, dazu die Ankunftszeit je Ereignis (``zeit``, ``perf_counter``): Diagnose-Ereignisse
-    tragen keine Zeit, die Wartezeit auf einen Platz muss aber der Zeit der Proben zugeordnet werden."""
+    """Like ``_Events``, plus the arrival time of each event (``zeit``, ``perf_counter``): diagnostic events carry no
+    time, but the waiting time for a slot must be assigned to the time of the probes."""
 
     def listen(self, record):
         if record.get('event') in self.names:
@@ -606,9 +604,9 @@ class _TimedEvents(_Events):
 
 
 def split_1600(records, mark):
-    """Runde S-c1 (1): Fehler 1600 (``search_retry`` und ``failure`` mit ``code`` 1600) des Laufs mit
-    Proben und des Vergleichslaufs ohne Proben. Zum Vergleichslauf gehört alles vor ``mark`` und alles,
-    was ein dort gestarteter Auftrag (``task_start`` vor ``mark``) danach noch meldet."""
+    """Errors 1600 (``search_retry`` and ``failure`` with ``code`` 1600) of the run with probes and of the comparison
+    run without probes. To the comparison run belongs everything before ``mark`` and everything a task started
+    there (``task_start`` before ``mark``) still reports later."""
     earlier = {record.get('request') for record in records[:mark]
                if record.get('event') == 'task_start' and record.get('request') is not None}
     own, comparison = [], []
@@ -620,10 +618,9 @@ def split_1600(records, mark):
 
 
 def page_slot_waits(records, begin, end):
-    """Runde S-c1 (2): Wartezeit auf einen Platz (``nas_slot_wait``) je Seite des Nachladens (Auftrag
-    der Art ``fetch``), soweit die Wartezeit in die Zeit der Proben (``begin`` bis ``end``) fällt; eine
-    Seite mit mehreren Wartezeiten (Wiederholung) zählt mit deren Summe. Nur Aufträge, deren
-    ``task_start`` in ``records`` liegt."""
+    """Waiting time for a slot (``nas_slot_wait``) per page loaded later (task of kind ``fetch``), as far as the
+    waiting time falls into the time of the probes (``begin`` to ``end``); a page with several waiting times
+    (retry) counts with their sum. Only tasks whose ``task_start`` is in ``records``."""
     kinds = {record['request']: record.get('kind') for record in records
              if record.get('event') == 'task_start' and record.get('request') is not None}
     pages = {}
@@ -639,13 +636,12 @@ def page_slot_waits(records, begin, end):
 
 
 def real_step(runner, step):
-    """``echt_wie_getippt`` (Abnahme S-c, Punkte 9 und 10): Ersetzung gestellt, Suche und Proben an
-    die NAS (nur lesend). Vergleich der ersten Seite mit und ohne Proben, kein Fehler 1600, Angebot
-    höchstens ``angebot_hoechstens_ms`` nach der ersten Seite; Dauer und ``query_id`` je Probe,
-    Wartezeit auf einen Platz je Verbindung. Runde S-c1: Fehler 1600 zählen nur im Lauf mit Proben
-    (normale Suche und Proben), die des Vergleichslaufs stehen ungewertet in ``fehler_1600_vergleich``;
-    eine Seite des Nachladens wartet, solange Proben laufen, höchstens ``PAGE_SLOT_WAIT_MS`` auf einen
-    Platz."""
+    """``echt_wie_getippt``: replacement staged, search and probes on the NAS (read-only). Comparison of the first
+    page with and without probes, no error 1600, offer at most ``angebot_hoechstens_ms`` after the first page;
+    duration and ``query_id`` per probe, waiting time for a slot per connection. Errors 1600 count only in the run
+    with probes (normal search and probes), those of the comparison run are listed without a verdict in
+    ``fehler_1600_vergleich``; while probes are running, a page loaded later waits at most ``PAGE_SLOT_WAIT_MS``
+    for a slot."""
     window = runner.window
     flow = window.search_flow_part
     related = flow.related
@@ -679,7 +675,7 @@ def real_step(runner, step):
         values = dict(erste_seite=first, query_id=page['query_id'], suchtext=page['query'].search_text,
                       bis_erste_seite_ms=round((state['first_page_at'] - started) * 1000), eintrag=entry,
                       angebot=bool(related.typed_offer(typed)), zeile=line(window.search_bar))
-        flow.cancel_search()  # weiteres Nachladen gehört nicht zum Schritt
+        flow.cancel_search()  # loading more pages is not part of the step
         return values
 
     with _TimedEvents(names) as events:
@@ -731,11 +727,11 @@ def real_step(runner, step):
 
 # operator_rueckgaengig --------------------------------------------------------------
 def operator_undo_step(runner, step):
-    """``operator_rueckgaengig`` (Runde S-c3, 2): je Befehl aus dem Menü des Suchfelds („Ausschließen
-    (NOT)“, „Alternative hinzufügen (OR)“, „Als Phrase“, „Wortanfang (*)“) am Wort ``wort`` in ``text``
-    (seit Auftrag 44 Nacharbeit 5 heißen die ersten beiden „Ausschließen“ und „Alternative hinzufügen“):
-    Text nach dem Befehl, nach Strg+Z (``strg_z_ein_schritt``: wieder genau ``text``) und nach Strg+Y
-    (``strg_y``: wieder der Text nach dem Befehl); Auswahl des Platzhalters wie bisher."""
+    """``operator_rueckgaengig``: per command of the search field menu ("Exclude", "Add alternative", "As a phrase",
+    "Word prefix (*)"; the plan calls the first two "Ausschließen (NOT)" and "Alternative hinzufügen (OR)") at the
+    word ``wort`` in ``text``: text after the command, after Ctrl+Z (``strg_z_ein_schritt``: exactly ``text``
+    again) and after Ctrl+Y (``strg_y``: the text after the command again); selection of the placeholder as
+    before."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -744,7 +740,7 @@ def operator_undo_step(runner, step):
     problems = []
     text, word = step['text'], step['wort']
     commands = []
-    # Auftrag 44 Nacharbeit (5): Beschriftung ohne „(NOT)“/„(OR)“, Funktionsform; Plan 0481 nennt die alten.
+    # Caption without "(NOT)"/"(OR)", function form; plan 0481 names the old captions.
     commands_by_name = {
         "Ausschließen (NOT)": "exclude", "Alternative hinzufügen (OR)": "alternative",
         "Als Phrase": "phrase", "Wortanfang (*)": "prefix",
@@ -753,7 +749,7 @@ def operator_undo_step(runner, step):
     with _Events({'ui_stall'}) as events, meant_session(runner) as session:
         field = session['field']
         for label in step['befehle']:
-            field.setText(text)  # Ausgangslage ohne Verlauf (setText leert ihn)
+            field.setText(text)  # starting point without history (setText clears it)
             field.setFocus()
             field.setCursorPosition(text.index(word) + 1)
             command = commands_by_name[label]

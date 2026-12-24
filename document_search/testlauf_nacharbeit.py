@@ -37,7 +37,7 @@ def run_case(runner, case):
         def writable(function, path, _):
             os.chmod(path, stat.S_IWRITE)
             function(path)
-        shutil.rmtree(root, onexc=writable)  # Reste früherer Läufe mit anderer Schrittnummer
+        shutil.rmtree(root, onexc=writable)  # leftovers of earlier runs with another step number
     root.mkdir()
     with testlauf_work():
         actions[case](runner, root)
@@ -282,7 +282,7 @@ def history_case(runner, root):
         window.open_search_history()
         window.accept_suggestion(window.completer.completionModel().index(0, 0))
         from dataclasses import replace as _with
-        # Teil R7: ohne sichtbaren Knopf „Ähnliche Begriffe“ lädt der Verlauf mit expand=True.
+        # Without a visible button "Similar terms" the history loads with expand=True.
         expected = unified(stored_query)
         if not getattr(window.config, 'related_button_visible', True):
             expected = _with(expected, expand=True)
@@ -618,7 +618,7 @@ def programs_case(runner, root):
 
 
 def capacity_case(runner, root):
-    """Einstellungen → Rechenleistung: PC-Werte, Empfehlung, Speicherbedarf, Dauer."""
+    """Settings → Computing power: values of the PC, recommendation, memory needed, duration."""
     from .ocr.capacity import recommended
     from .ui.settings_processing import SettingsProcessingTexts
     window = runner.window

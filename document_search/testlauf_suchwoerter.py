@@ -1,11 +1,10 @@
-"""Teil S-b: Testlauf-Aktionen für Plan 0480 (Entwurf suchwoerter-0452e, suchknopf-0453b).
+"""Test-run actions for plan 0480 (search words, their menu and the search button).
 
-Alle Schritte arbeiten mit einem erzeugten Wörterbuch (``testlauf_vocabulary.fixture`` mit
-``MEANT_WORDS``: „reifn“ hat mehrere Korrekturen, „rechung“ genau eine), mit einem gestellten
-Suchdienst (keine Anfrage an die NAS) und ohne Spuren in den Einstellungen des Anwenders: der Suchverlauf
-schreibt während des Schritts nur in den Speicher, Begriffsspeicher und eigene Wörter bleiben
-unverändert. Getippt wird wie ein Anwender (Taste für Taste), gewählt mit der Maus im offenen Menü.
-Je Schritt im Bericht ``ui_stall_ms`` (Hänger über 100 ms beim Tippen, Öffnen und Wählen).
+All steps work with a generated dictionary (``testlauf_vocabulary.fixture`` with ``MEANT_WORDS``: "reifn" has several
+corrections, "rechung" exactly one), with a staged search service (no request to the NAS) and without traces in the
+user's settings: during the step the search history writes only to memory, the store of terms and own words stay
+unchanged. Typing is done like a user (key by key), choices are made with the mouse in the open menu. Per step the
+report holds ``ui_stall_ms`` (stalls over 100 ms while typing, opening and choosing).
 """
 from contextlib import contextmanager, nullcontext
 from dataclasses import replace
@@ -14,13 +13,13 @@ from time import monotonic, perf_counter
 from .testlauf_echter_weg import _Events, _picture, _wait
 from .testlauf_wait import wait_ms
 
-STALL_MS = 100  # Abnahme S-b, Punkt 9
+STALL_MS = 100  # limit for a stall while typing, opening and choosing
 PAGE = 50
 
 
 class PagedSearch:
-    """Gestellter Suchdienst: ``hits`` erfundene Treffer je Suche, seitenweise; ``hold`` hält jede
-    Seite ab der zweiten an, bis ``release`` gesetzt ist. Alles andere fehlt (keine NAS)."""
+    """Staged search service: ``hits`` invented results per search, page by page; ``hold`` stops every page from the
+    second one until ``release`` is set. Everything else is missing (no NAS)."""
 
     def __init__(self, real, *, hits=0, hold=False, count_hold=False):
         import threading
@@ -31,7 +30,7 @@ class PagedSearch:
         self.release = threading.Event()
         if not hold:
             self.release.set()
-        # Runde S-b3 (4): gestellte Zählung (keine NAS); ``count_hold`` hält sie an, bis freigegeben.
+        # Staged count (no NAS); ``count_hold`` stops it until it is released.
         self.count_release = threading.Event()
         if not count_hold:
             self.count_release.set()
@@ -59,10 +58,10 @@ class PagedSearch:
         from .search.service import SearchResults
 
         if options.get('probe_only'):
-            # Teil S-c: Proben „Wie getippt nehmen“ sind kein Suchauftrag des Schritts (liefern nichts).
+            # Probes of "Use as typed" are no search request of the step (they return nothing).
             self.__dict__.setdefault('probes', []).append(keyword)
             return SearchResults(SearchPage((), 0, offset, 1), (), keyword, mode)
-        # Auftrag 44 S: Trefferzahl je Abfrage (``_hits``), nicht über ``self.hits`` zwischen gleichzeitigen Suchen.
+        # Number of results per request (``_hits``), not through ``self.hits`` between simultaneous searches.
         total = options.pop('_hits', self.hits)
         self.requests.append((keyword, offset))
         while offset and not self.release.is_set():
@@ -79,7 +78,7 @@ class PagedSearch:
 
 @contextmanager
 def meant_session(runner, *, hits=0, hold=False, ready=True, count_hold=False):
-    """Erzeugtes Wörterbuch, gestellter Suchdienst, Verlauf nur im Speicher; danach alles zurück."""
+    """Generated dictionary, staged search service, history only in memory; everything is restored afterwards."""
     from .testlauf_runde_0460g import _restore_text, _stage_search, _unstage_search
     from .testlauf_vocabulary import MEANT_WORDS, fixture
     from .ui.latency import testlauf_work
@@ -177,7 +176,7 @@ def line(bar):
 
 
 def open_menu(bar, text):
-    """Menü eines Wortes der Zeile öffnen (Klick wie ein Anwender); ``(Menü, ms bis offen)``."""
+    """Open the menu of a word in the line (click like a user); ``(menu, ms until open)``."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
@@ -228,9 +227,9 @@ def finish(values, problems, events, *, stall_ms=STALL_MS):
     return values
 
 
-# Punkt 1: Ersetzen im Feld --------------------------------------------------
+# Replacing in the field -----------------------------------------------------
 def replace_step(runner, step):
-    """``suchwoerter_ersetzen`` (Abnahme S-b, Punkt 1; Entwurf 0452e A, Legende 1)."""
+    """``suchwoerter_ersetzen``: replacing typed words with their correction in the field."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -242,7 +241,7 @@ def replace_step(runner, step):
         typed = step['tippen']
         values = dict(getippt=typed)
         if step.get('enter_sofort'):
-            # Enter direkt nach dem letzten Buchstaben: höchstens 400 ms warten.
+            # Enter right after the last letter: wait at most 400 ms.
             type_slowly(field, typed, pause=5)
             started = monotonic()
             QTest.keyClick(field, Qt.Key.Key_Return)
@@ -308,7 +307,7 @@ def replace_step(runner, step):
                     problems.append(f'{way}: unter „Gemeint“ ist nicht „wie getippt“ vorgewählt: {after}')
                 if not after['nicht_erneut_ersetzt']:
                     problems.append(f'{way}: zurückgeholtes Wort wurde noch einmal ersetzt: {after}')
-            # Neu tippen für den nächsten Weg (leeres Feld: nichts gilt mehr als entschieden).
+            # Type again for the next way (empty field: nothing counts as decided any more).
             field.clear()
             type_slowly(field, typed)
             _wait(lambda: field.text() == expected, 5, lambda: f'Erneut getippt: {field.text()!r} statt {expected!r}')
@@ -317,11 +316,11 @@ def replace_step(runner, step):
 
 
 def reverted_state(field, related, bar, step):
-    """Runde S-b3 (2): nach Rücktaste oder Strg+Z bleibt das Wort wellig, mit Menü in „Gesucht wird“,
-    „wie getippt“ vorgewählt, und wird nicht noch einmal von selbst ersetzt."""
+    """After backspace or Ctrl+Z the word stays wavy, with its menu in "Searching for" and "as typed" preselected,
+    and it is not replaced by itself again."""
     word = step['ersetzt'][0][0]
     field.setCursorPosition(len(field.text()))
-    related.offer_replacements(final=True)  # wie Fokus weg oder Suchen: auch dann nicht neu ersetzen
+    related.offer_replacements(final=True)  # as on losing focus or searching: not replaced again then either
     wait_ms(100)
     text = field.text()
     spans = [text[a:b] for a, b in field.marks()]
@@ -334,9 +333,9 @@ def reverted_state(field, related, bar, step):
                 nicht_erneut_ersetzt=word in field.text().split())
 
 
-# Punkt 2: „Gemeint“ -----------------------------------------------------------
+# "Did you mean" in the word menu ----------------------------------------------
 def meant_step(runner, step):
-    """``suchwoerter_gemeint`` (Abnahme S-b, Punkt 2; Entwurf 0452e B, D, E, Legende 2, 4, 5)."""
+    """``suchwoerter_gemeint``: choosing the meant word in the menu."""
     from .ui.main.search_words import menu_sections
 
     problems = []
@@ -351,7 +350,7 @@ def meant_step(runner, step):
         if choice == 'wie_getippt':
             choice = menu._meant['typed']
         if step.get('haken_des_vorigen_fallen_weg'):
-            # erst ein anderes Wort wählen und dessen Begriff anhaken; nach dem Wechsel fehlt der Haken
+            # first choose another word and check one of its terms; after the change the check mark is gone
             other = next(value for value in values['gemeint'] if value not in (choice, menu._meant['typed']))
             click_entry(menu, 'meant:' + other)
             _wait(lambda: any(str(key).startswith('term:') and str(key)[5:] != menu._meant['typed'] for key in menu.state()),
@@ -393,9 +392,9 @@ def meant_step(runner, step):
         return finish(values, problems, events)
 
 
-# Punkt 3: Menü -----------------------------------------------------------------
+# Menu --------------------------------------------------------------------------
 def menu_step(runner, step):
-    """``suchwoerter_menue`` (Abnahme S-b, Punkte 3 und 10; Entwurf 0452e C, Legende 3)."""
+    """``suchwoerter_menue``: content and use of the word menu."""
     from .ui.main.search_words import menu_captions, menu_sections
 
     problems = []
@@ -404,7 +403,7 @@ def menu_step(runner, step):
         type_slowly(field, step['tippen'])
         word = step['wort']
         _wait(lambda: link_of(bar, word) is not None, 5, lambda: f'„{word}“ fehlt in der Zeile: {line(bar)}')
-        wait_ms(700)  # Planung der ähnlichen Begriffe abwarten
+        wait_ms(700)  # wait until the similar terms are planned
         times = []
         for _ in range(8):
             menu, opened = open_menu(bar, word)
@@ -455,12 +454,11 @@ def menu_step(runner, step):
         return finish(values, problems, events)
 
 
-# Runde S-b3 (3): Begriffsfenster hält das Wort -----------------------------------------
+# The terms window keeps the word ------------------------------------------------------
 def terms_window_step(runner, step):
-    """``begriffe_fenster``: „Weitere Begriffe und Bedeutungen …“ öffnet das Fenster mit dem Wort links
-    gewählt (ohne Rücksicht auf Groß- und Kleinschreibung, Filter bei Bedarf „Alle“); Auffrischen
-    (``dictionary_changed``, Änderung im Begriffsspeicher) hält es. Andere Wörter gelten als bearbeitet
-    (nur im Speicher; ``save`` schreibt in diesem Schritt nichts)."""
+    """``begriffe_fenster``: "More terms and meanings …" opens the window with the word selected on the left
+    (ignoring upper and lower case, filter "All" if needed); refreshing (``dictionary_changed``, a change in the
+    store of terms) keeps it. Other words count as edited (only in memory; ``save`` writes nothing in this step)."""
     from PySide6.QtCore import Qt
 
     problems = []
@@ -470,7 +468,7 @@ def terms_window_step(runner, step):
         word = step['wort']
         owner = flow.controls.dialog_parent
         earlier = owner.__dict__.get('_terms_dialog')
-        owner._terms_dialog = None  # frisches Fenster mit dem erzeugten Wörterbuch
+        owner._terms_dialog = None  # fresh window with the generated dictionary
         edited = {value.casefold(): dict(word=value, added=['Testlauf-Begriff'], excluded=[])
                   for value in step.get('andere_bearbeitet', [])}
         saved = {key: store.entries.get(key) for key in edited}
@@ -480,7 +478,7 @@ def terms_window_step(runner, step):
             store.entries.update(edited)
             type_slowly(field, word + ' ')
             _wait(lambda: link_of(bar, word) is not None, 5, lambda: f'„{word}“ fehlt in der Zeile: {line(bar)}')
-            wait_ms(700)  # Planung der ähnlichen Begriffe abwarten
+            wait_ms(700)  # wait until the similar terms are planned
             menu, _ = open_menu(bar, word)
             more = next((action for action in menu.actions() if action.data() == 'more_terms'), None)
             if more is None:
@@ -532,8 +530,8 @@ def terms_window_step(runner, step):
 
 @contextmanager
 def own_terms(runner, name):
-    """Eigener Begriffsspeicher im Testlauf-Ordner (keine Spuren in den gemerkten Begriffen des Anwenders); danach
-    der alte Speicher."""
+    """Own store of terms in the test-run folder (no traces in the user's remembered terms); afterwards the old
+    store."""
     from .search.related_terms import TermsStore
 
     runtime = runner.window.search_flow_part.runtime
@@ -548,14 +546,14 @@ def own_terms(runner, name):
         runtime.related = saved
 
 
-# Punkt 4: „Meinten Sie“ -----------------------------------------------------------
+# Notice "Did you mean" ------------------------------------------------------------
 def meant_notice_step(runner, step):
-    """``meinten_sie`` (Abnahme S-b, Punkt 4; Entwurf 0452g, ersetzt 0452e F und G).
+    """``meinten_sie``: the notice "Did you mean" for misspelled words.
 
-    Runde S-c3 (1): ``nach_wie_getippt`` wählt vor der Suche im Menü am Wort ``waehle`` (Wort, Wahl;
-    „wie getippt“); bei 0 Treffern bietet „Meinten Sie“ das Wort trotzdem an, die Zeile bleibt ohne
-    Wellenlinie (``zeile_wellig``). ``nach_gemerkt``: das Wort ist dauerhaft „wie getippt“ gemerkt
-    (eigener Begriffsspeicher im Testlauf-Ordner); dann kein „Meinten Sie“ (``meinten_sie: false``)."""
+    ``nach_wie_getippt`` chooses ``waehle`` (word, choice; "as typed") in the menu at the word before the search;
+    with 0 results "Did you mean" offers the word all the same, and the line stays without a wavy underline
+    (``zeile_wellig``). ``nach_gemerkt``: the word is remembered permanently "as typed" (own store of terms in the
+    test-run folder); then no "Did you mean" (``meinten_sie: false``)."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -578,8 +576,8 @@ def meant_notice_step(runner, step):
         if step.get('waehle'):
             chosen, value = step['waehle']
             menu, _ = open_menu(bar, chosen)
-            # Abnahme S-d, Punkt 0: ein Klick auf das vorgewählte „wie getippt“ entscheidet
-            # (``CheckMenu.choice_confirmed``); kein Umweg über die Korrektur mehr.
+            # A click on the preselected "as typed" decides (``CheckMenu.choice_confirmed``); no detour through the
+            # correction any more.
             click_entry(menu, 'meant:' + value)
             clicks.append(value)
             close_menu(menu)
@@ -604,7 +602,7 @@ def meant_notice_step(runner, step):
             if step.get('zeile_wellig') is False and curly:
                 problems.append(f'„{word}“ nach der Wahl wellig: {values["wellig"]}, {values["zeile"]}')
         if variant and step.get('meinten_sie') is False:
-            # Runde S-c3 (1): dauerhaft Geschütztes bietet „Meinten Sie“ nicht an.
+            # "Did you mean" does not offer permanently protected words.
             values['knopf'] = notice.button.text() if notice.button is not None else ''
             if texts['leer'] or values['knopf']:
                 problems.append(f'„Meinten Sie“ für dauerhaft gemerktes „{word}“: {texts}')
@@ -614,7 +612,7 @@ def meant_notice_step(runner, step):
                      'meinten-sie-' + variant)
             return finish(values, problems, events)
         if case == 'mit_treffern':
-            # Entwurf 0452g: mit Treffern kein Hinweis; das Wort ist im Feld und in der Zeile wellig.
+            # With results there is no notice; the word is wavy in the field and in the line.
             text = field.text()
             values.update(wellig=[text[a:b] for a, b in field.marks()], zeile=line(session['bar']))
             if step.get('kein_hinweis', True) and (texts['ueber_liste'] or texts['leer']):
@@ -635,7 +633,7 @@ def meant_notice_step(runner, step):
             wanted = step.get('knopf', 'Reifen')
             if values['knopf'] != wanted or values['knopf_baustein'] != 'Button':
                 problems.append(f'Knopf {values["knopf"]!r} ({values["knopf_baustein"]}) statt „{wanted}“')
-            # Teil S-c (8): Knopf hervorgehoben (0452g G); Bild vor dem Klick (Testlauf 0480, 20:46).
+            # Button highlighted; picture before the click.
             if step.get('knopf_hervorgehoben') and not values['knopf_hervorgehoben']:
                 problems.append('Knopf in „Meinten Sie“ nicht hervorgehoben (primary)')
             if step.get('bild_vor_klick', not variant):
@@ -660,9 +658,9 @@ def meant_notice_step(runner, step):
         return finish(values, problems, events)
 
 
-# Punkt 5: Einrichtung ------------------------------------------------------------
+# Setup ---------------------------------------------------------------------------
 def setup_hint_step(runner, step):
-    """``rechtschreibung_einrichtung`` (Abnahme S-b, Punkt 5; Entwurf 0452e I, Legende 8)."""
+    """``rechtschreibung_einrichtung``: the hint to set up the spelling check."""
     from .ui.main.search_words import menu_captions
 
     problems = []
@@ -693,9 +691,9 @@ def setup_hint_step(runner, step):
         return finish(values, problems, events)
 
 
-# Punkt 6: Suchfilter als Chips -------------------------------------------------------
+# Search filters as chips -------------------------------------------------------------
 def chips_step(runner, step):
-    """``suchfilter_chips`` (Abnahme S-b, Punkt 6; Entwurf 0452e J, K, Legende 9)."""
+    """``suchfilter_chips``: search filters shown as chips."""
     from .search.nas_query import NasQuery
 
     problems = []
@@ -730,9 +728,9 @@ def chips_step(runner, step):
         return finish(values, problems, events)
 
 
-# Punkt 7: Suchknopf und Nachladen ----------------------------------------------------
+# Search button and loading more pages ------------------------------------------------
 def paging_step(runner, step):
-    """``suchknopf_nachladen`` (Abnahme S-b, Punkt 7; Entwurf suchknopf-0453b A bis E)."""
+    """``suchknopf_nachladen``: search button and footer while more pages load."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -753,7 +751,7 @@ def paging_step(runner, step):
             problems.append(f'Zeile unter der Suchleiste: {values["waehrend"]["zeile_unter_suchleiste"]!r}')
         if not flow.search_progress.loading or not window.model.rows:
             problems.append(f'Fußzeile ohne „Weitere Treffer werden geladen …“: {footer.text()!r}')
-        # Runde S-b3 (4): solange gezählt wird „wird gezählt …“, nicht „Dateizahl unbekannt“.
+        # While counting it says "counting …", not "file count unknown".
         counting = step.get('zaehltext_waehrend', 'wird gezählt')
         summary = window.result_status.summary
         values['zaehlung'] = dict(zustand=flow.search_progress.count_state, fusszeile=summary.text())
@@ -763,13 +761,13 @@ def paging_step(runner, step):
         _wait(lambda: flow.search_progress.count_state != 'pending', 5, 'Die gestellte Zählung endet nicht.')
         wait_ms(150)
         values['zaehlung'].update(danach=summary.text(), zustand_danach=flow.search_progress.count_state)
-        # Auftrag 44 Runde 2 (1): „Details“ an zwei Zeitpunkten des Ladens mit verschiedenem Zustandstext.
+        # "Details" at two points of loading with different state texts.
         values['details_x_laden'] = [values['waehrend']['details_x'], details_x(window)]
         if values['zaehlung']['fusszeile'] != values['zaehlung']['danach'] and len(set(values['details_x_laden'])) != 1:
             problems.append(f'„Details“ rückt beim Laden mit dem Zustandstext: {values["details_x_laden"]}')
         if window.result_status.summary.presentation.native_file is None or window.result_status.summary.presentation.counting:
             problems.append(f'Nach der Zählung keine Zahl: {values["zaehlung"]}')
-        # Text ändern: „Suche aktualisieren“
+        # change the text: "Update search"
         type_slowly(field, ' x')
         wait_ms(400)
         values['geaendert'] = button.text()
@@ -778,7 +776,7 @@ def paging_step(runner, step):
         for _ in range(2):
             QTest.keyClick(field, Qt.Key.Key_Backspace)
         wait_ms(400)
-        # Abbrechen während des Nachladens
+        # cancel while more pages load
         QTest.mouseClick(button, Qt.MouseButton.LeftButton)
         wait_ms(200)
         values['angehalten'] = dict(knopf=button.text(), fusszeile=footer.text(), fortsetzen=window.more_button.isVisible(),
@@ -788,7 +786,7 @@ def paging_step(runner, step):
             problems.append(f'Nach „Abbrechen“: „Laden angehalten“ und „Alle laden“ erwartet: {values["angehalten"]}')
         if window.connection_notice.aborted:
             problems.append('„Suche abgebrochen …“ trotz geladener Treffer')
-        # „Alle laden“ bis fertig (Abnahme L, Entwurf laden-speicher-0530 B)
+        # "Load all" until finished
         staged.release.set()
         QTest.mouseClick(window.more_button, Qt.MouseButton.LeftButton)
         _wait(lambda: not flow.search_running(), 15, 'Nachladen endet nicht.')
@@ -798,22 +796,22 @@ def paging_step(runner, step):
                                 details_x=details_x(window), details_abstand_rechts=details_gap_right(window))
         if window.progress.isVisible() or window.more_button.isVisible():
             problems.append(f'Fertig: kein Fortschritt, kein Knopf: {values["fertig"]}')
-        # Auftrag 44 Runde 2 (1): rechts neben „Details“ der Leistenabstand, in jedem Zustand.
+        # Right of "Details" the bar spacing, in every state.
         from .ui.kit import tokens
         gaps = {state: values[state]['details_abstand_rechts'] for state in ('waehrend', 'angehalten', 'fertig')}
         if any(gap is not None and gap != tokens.SPACE_S for gap in gaps.values()):
             problems.append(f'Abstand rechts von „Details“ nicht {tokens.SPACE_S} px: {gaps}')
-        # Runde S-b1 (2): Seiten ohne Pause; größte Lücke im GUI-Thread und Zeichenzeit nach Zeilenzahl.
+        # Pages without a pause; largest gap in the GUI thread and painting time by number of rows.
         values['schnell'] = fast_pages(window, flow, staged, field, pages=FAST_PAGES)
         if values['schnell']['groesste_luecke_ms'] > STALL_MS:
             problems.append(f'{FAST_PAGES} Seiten ohne Pause: Lücke im GUI-Thread {values["schnell"]["groesste_luecke_ms"]} ms')
         if values['schnell']['neuzeichnungen'] > values['schnell']['dauer_ms'] / 100 + 2:
             problems.append(f'Neuzeichnungen beim Nachladen nicht gebündelt: {values["schnell"]}')
-        # Runde S-b2: 200 gegen 2.000 Zeilen (bei 20 ist der sichtbare Bereich nicht voll).
+        # 200 against 2,000 rows (with 20 the visible part is not full).
         values['zeichnen_ms'] = paint_by_rows(window, flow, staged, field, rows=(200, 2000))
         if values['zeichnen_ms']['2000'] > values['zeichnen_ms']['200'] + 10:
             problems.append(f'Zeichnen wächst mit der Zeilenzahl: {values["zeichnen_ms"]}')
-        # Abbrechen vor der ersten Seite: „Suche abgebrochen“
+        # cancel before the first page: "Search canceled"
         staged.release.clear()
         staged.hits = 0
         field.clear()
@@ -831,15 +829,15 @@ FAST_PAGES = 20
 
 
 def details_x(window):
-    """x-Lage von „Details“ im Fenster (Auftrag 44 Nacharbeit 12)."""
+    """x position of "Details" in the window."""
     from PySide6.QtCore import QPoint
 
     return window.result_status.details_button.mapTo(window, QPoint(0, 0)).x()
 
 
 def details_gap_right(window):
-    """Runde 2 (1): px vom rechten Rand von „Details“ bis zum nächsten sichtbaren Element rechts in derselben
-    Zeile der Fußzeile (Ladeknöpfe, sonst Ordner/„Downloads“ …); ``None``, wenn rechts nichts steht."""
+    """px from the right edge of "Details" to the next visible element on the right in the same line of the footer
+    (loading buttons, otherwise folder/"Downloads" …); ``None`` if there is nothing on the right."""
     from PySide6.QtCore import QPoint
     from PySide6.QtWidgets import QWidget
 
@@ -868,8 +866,8 @@ def _paged_search(window, flow, staged, field, hits):
 
 
 def fast_pages(window, flow, staged, field, *, pages):
-    """Gestellter Dienst liefert ``pages`` Seiten ohne Pause: größte Lücke im GUI-Thread (Herzschlag
-    alle 2 ms), Zahl der Neuzeichnungen der Liste und Dauer."""
+    """The staged service delivers ``pages`` pages without a pause: largest gap in the GUI thread (heartbeat every 2
+    ms), number of repaints of the list and duration."""
     from time import perf_counter
 
     from PySide6.QtCore import QEvent, QObject, QTimer
@@ -905,7 +903,7 @@ def fast_pages(window, flow, staged, field, *, pages):
 
 
 def paint_ms(view, repeat=7):
-    """Median der Zeit für ein vollständiges Neuzeichnen des sichtbaren Bereichs der Liste."""
+    """Median of the time for a complete repaint of the visible part of the list."""
     from statistics import median
     from time import perf_counter
 
@@ -913,7 +911,7 @@ def paint_ms(view, repeat=7):
 
     viewport = view.viewport()
     times = []
-    # Runde S-b2 (1): die Messung zeichnet mehrmals synchron neu; das ist Arbeit des Testlaufs, kein Hänger.
+    # The measurement repaints several times synchronously; that is work of the test run, not a stall.
     with testlauf_work():
         viewport.repaint()
         for _ in range(repeat):
@@ -924,8 +922,8 @@ def paint_ms(view, repeat=7):
 
 
 def paint_by_rows(window, flow, staged, field, *, rows):
-    """Zeichenzeit der Liste je Zeilenzahl (``{"200": ms, "2000": ms}``); sie hängt nur vom sichtbaren
-    Bereich ab, nicht von der Zahl der geladenen Zeilen."""
+    """Painting time of the list per number of rows (``{"200": ms, "2000": ms}``); it depends only on the visible
+    part, not on the number of loaded rows."""
     result = {}
     for count in rows:
         _paged_search(window, flow, staged, field, count)
@@ -936,10 +934,10 @@ def paint_by_rows(window, flow, staged, field, *, rows):
     return result
 
 
-# Punkt 8: gemerkter Text ----------------------------------------------------------
+# Remembered text ------------------------------------------------------------------
 def remembered_text_step(runner, step):
-    """``gemerkte_suche_text`` (Abnahme S-b, Punkt 8): gespeichert und „Zuletzt gesucht“ steht der Text
-    des Feldes (das Gemeinte) samt Zusätzen. Verlauf nur im Speicher."""
+    """``gemerkte_suche_text``: in saved searches and "Recently searched" stands the text of the field (the meant
+    one) with its additions. History only in memory."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 

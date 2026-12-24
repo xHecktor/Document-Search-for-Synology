@@ -93,8 +93,8 @@ def storage_accounts_step():
         controls.set_smb_owners({'nas.example': primary.account_id, '192.0.2.5': peer.id})
         controls.set_windows_bindings(Bindings('synthetic-a', {'nas.example': 'MicrosoftAccount\\x'},
                                                known_servers=frozenset({'nas.example', '192.0.2.5', 'nas-alias'})))
-        # Runde nach 0460g (5d): „Abmelden …“ unter der Liste, frei bei gewählter Anmeldung.
-        # Task 43 D2a: the button as key, "free" in the interface language.
+        # "Sign out …" below the list, enabled when a sign-in is chosen. The button as key, "free" in the interface
+        # language.
         from .ui.settings_storage_accounts import StorageAccountsTexts
         rows = {table.item(row, 0).text(): (table.item(row, 1).text(), table.item(row, 2).text(),
                                             'logout' if controls.access_buttons_for(row).get('logout') else '')
@@ -203,12 +203,11 @@ def startup_accounts_step():
 
 
 class UnsavedStore:
-    """Einstellungsspeicher des Fensters, der nicht schreibt (``konto_hinzufuegen``).
+    """Settings store of the window that does not write (``konto_hinzufuegen``).
 
-    Runde A, Punkt 4: früher ``Mock(wraps=store)``. Dessen ``path`` war ein Mock; lief während des
-    Schritts der Vorbau des PDF-Prüfdialogs (``main_window.py``, 11 s nach dem ersten Bild), warf
-    ``tools.prepare_pdf_audit`` bei ``path.parent / 'pdf-audit.sqlite'`` einen ``TypeError``. Alles außer
-    ``save`` geht unverändert an den echten Speicher."""
+    Not ``Mock(wraps=store)``: its ``path`` was a mock too; if the PDF check dialog was prebuilt during the step
+    (``main_window.py``, 11 s after the first picture), ``tools.prepare_pdf_audit`` raised a ``TypeError`` at
+    ``path.parent / 'pdf-audit.sqlite'``. Everything except ``save`` goes unchanged to the real store."""
 
     def __init__(self, store):
         self.store = store
@@ -490,11 +489,11 @@ def result_filter_sidebar_step():
             sections = [panel.body_widget.layout().itemAt(i).widget()
                         for i in range(panel.body_widget.layout().count())]
             order = [section_key(panel, widget) for widget in sections if isinstance(widget, Section)]
-            # Abnahme S-e, Punkt 7: ein Abschnitt „Schreibweise“ für Dateiname und Inhalt.
+            # One section "Spelling" for filename and content.
             if order != ['types_section', 'storage_section', 'source_section', 'spelling_section', 'account_section',
                          'photos_section', 'availability_section', 'extra']:
                 raise AssertionError('Die Trefferfilter stehen in der falschen Reihenfolge.')
-            order.remove('spelling_section')  # nur bei einer Suche nach Schreibweisen sichtbar (S-d, S-e)
+            order.remove('spelling_section')  # visible only in a search for spellings (filename, content)
             if not panel.types_section.expanded or not panel.storage_section.expanded or panel.source_section.expanded:
                 raise AssertionError('Die Einklappvorgaben der Trefferfilter stimmen nicht.')
             panel.types_section.set_expanded(False)
@@ -534,7 +533,7 @@ def result_filter_sidebar_step():
                 snapshots.append({'batch': batch, 'kopfzeilen': sidebar_headings(panel)})
                 if batch == 1:
                     from PySide6.QtCore import Qt
-                    # Runde A (7a): Gruppen entstehen beim ersten Aufklappen von „Photos“.
+                    # Groups are created when "Photos" is first expanded.
                     panel.photos_section.set_expanded(True)
                     QApplication.processEvents()
                     group, choices = panel.photo_facets['photo_people']
@@ -638,12 +637,12 @@ def spelling_notice_step():
         store = TermsStore(Path(folder) / 'begriffe.json')
         bar = SearchBar(Config(), window_width=1024)
         bar.layout().addWidget(bar.spelling_notice)
-        panel = RelatedTermsPanel(bar)  # Teil M3: mit Elternteil, kein fremdes Fenster
-        # Runde nach 0460g (3): Menüwahl sucht nur nach einer Suche mit gleichem Text; die lief hier schon.
+        panel = RelatedTermsPanel(bar)  # with a parent, no foreign window
+        # A menu choice searches only after a search with the same text; here one had already run.
         searched = SimpleNamespace(active=SimpleNamespace(query=SimpleNamespace(text='qy zor reifn rechung')))
         controls = RelatedControls(panel, bar, bar.few_notice, None, None, searched,
                                    bar.search_input, bar.spelling_notice)
-        # Runde K: eigener Aufgabenbus statt ``None`` (``pause_warm_up`` liest ``tasks.closing``).
+        # Own task bus instead of ``None`` (``pause_warm_up`` reads ``tasks.closing``).
         from PySide6.QtCore import QThreadPool
 
         from .ui.main.tasks import TaskBus
@@ -663,20 +662,20 @@ def spelling_notice_step():
             return word_links(bar)
 
         def choose(link, state):
-            # Teil M2 (Entwurf suchwoerter-0452): Haken im Menü je Wort, Suche beim Schließen.
+            # Check marks in the menu per word, search on closing.
             link.menu_requested.emit()
             link.menu.aboutToShow.emit()
             link.menu.set_state(state)
             link.menu.aboutToHide.emit()
 
         try:
-            # Teil R7 (Entwurf 0452c): alle Wörter in der Zeile, Tippfehler mit Wahl als „typo“.
+            # All words in the line, typing errors with a choice as "typo".
             words = links()
             typos = [word for word in words if word.kind == 'typo']
             if [word.text_value() for word in typos] != ['reifn', 'rechung']:
                 raise AssertionError(f'Die Zeile muss beide Tippfehler markieren: '
                                      f'{[(word.text_value(), word.kind) for word in words]}')
-            # Teil S-b (0452e D): Wahl unter „Gemeint“ ersetzt im Feld, „reifn“ wird mitgesucht (an).
+            # A choice under "Did you mean" replaces the word in the field, "reifn" is also searched for (on).
             link = typos[0]
             link.menu_requested.emit()
             link.menu.aboutToShow.emit()
@@ -687,10 +686,10 @@ def spelling_notice_step():
                 raise AssertionError(f'Wahl „Reifen“ ersetzt im Feld: {text!r}')
             searched = NasQuery(text=text, word_terms=bar.word_terms[1] if bar.word_terms[0] == text else ()).search_text
             flow.meant_state()['as_typed'].clear()
-            flow.meant_state()['replaced'].clear()  # neue Eingabe: nichts gilt mehr als entschieden
+            flow.meant_state()['replaced'].clear()  # new input: nothing counts as decided any more
             bar.word_terms, bar.word_info = ('', ()), ('', {})
             words = [word for word in links() if word.kind == 'typo']
-            choose(words[0], {'own:reifn': True})  # „… als richtig merken“ ist ein Kästchen
+            choose(words[0], {'own:reifn': True})  # the entry to remember a word as correct is a checkbox
             ignored = word_check('reifn', None, Event(), own_words=store.own_words)['candidates']
             if events[:1] != ['qy zor Reifen rechung'] or searched != 'qy zor (Reifen OR reifn) rechung':
                 raise AssertionError(f'Auswahl muss die Suche auslösen und das Wort mitsuchen: {events}, {searched}')

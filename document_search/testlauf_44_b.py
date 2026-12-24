@@ -1,15 +1,13 @@
-"""Testlauf-Schritte für Auftrag 44, Teil B (Plan 0610): Fenster „Ähnliche Begriffe verwalten“.
+"""Test-run steps for the window "Manage similar terms" (plan 0610).
 
-``b_begriffe_gruppen`` (synthetisch): erzeugtes Wörterbuch mit dem Beispiel aus Entwurf 0510b
-(„Spülmaschine“, erfundene englische und spanische Wörter), eigener Begriffsspeicher im Testlauf-Ordner.
-``b_begriffe_echt``: die Wörterbücher des Anwenders, eigener (leerer) Begriffsspeicher im Testlauf-Ordner, damit
-Verschieben keine Spuren in den gemerkten Begriffen hinterlässt.
+``b_begriffe_gruppen`` (synthetic): generated dictionary with one example ("Spülmaschine", invented English and
+Spanish words), own store of terms in the test-run folder. ``b_begriffe_echt``: the user's dictionaries, own (empty)
+store of terms in the test-run folder, so that moving terms leaves no traces in the remembered terms.
 
-Beide öffnen das Fenster über denselben Weg wie das Menü (``manage_related_terms``), prüfen die
-Gruppenfolge (eigene Begriffe, Wortformen, Bedeutungen, Übersetzungen, Übersetzungen ohne
-Bedeutungsangabe), den Filter „Sprache“ und den
-Rang (Rechtsklick „Nach oben“/„Nach unten“ nur innerhalb der Gruppe, Planer in derselben Folge) und
-stellen Wörterbuch, Begriffsspeicher und Fenster danach wieder her.
+Both open the window the same way as the menu (``manage_related_terms``), check the order of the groups (own terms,
+word forms, meanings, translations, translations without a stated meaning), the filter "Language" and the rank
+(right-click "Move up"/"Move down" only inside the group, planner in the same order) and then restore dictionary,
+store of terms and window.
 """
 from contextlib import contextmanager
 from pathlib import Path
@@ -21,7 +19,7 @@ from .testlauf_echter_weg import _picture, _wait
 
 
 class SyntheticPairs:
-    """WikDict-Ersatz: Paar Deutsch–Englisch mit erfundenen Wörtern."""
+    """Replacement for WikDict: pair German–English with invented words."""
 
     def __init__(self, root):
         self.root = Path(root)
@@ -39,7 +37,7 @@ class SyntheticPairs:
 
 
 class SyntheticDictionary(Thesaurus):
-    """Thesaurus mit festen Wortdaten (Beispiel aus Entwurf 0510b), ohne Hunspell und ohne Dateien."""
+    """Thesaurus with fixed word data, without Hunspell and without files."""
 
     FREQUENCY = {'Geschirrspüler': 50, 'Geschirrspülmaschine': 40, 'Abwaschmaschine': 30, 'Spüle': 5,
                  'Spülbecken': 4, 'dishwasher': 20, 'dishwashing machine': 1}
@@ -62,7 +60,7 @@ class SyntheticDictionary(Thesaurus):
         return VocabularyWord('de' if word.casefold() in self.lookup else '')
 
     def unverified_translations(self, word, *, data=None):
-        # Entscheidung 09.12.: WikDict-Zeilen ohne Bedeutungsangabe („dishwasher“ steht schon zugeordnet).
+        # WikDict rows without a stated meaning ("dishwasher" is already assigned).
         return (('en', ('dishwasher', 'washer')),) if word.casefold() == 'spülmaschine' else ()
 
     def inflections(self, word, *, filename=False, data=None):
@@ -80,7 +78,7 @@ class SyntheticDictionary(Thesaurus):
 
 @contextmanager
 def _window(runner, name, dictionary=None):
-    """Frisches Fenster über ``manage_related_terms`` mit eigenem Begriffsspeicher; danach alles zurück."""
+    """Fresh window through ``manage_related_terms`` with an own store of terms; everything is restored afterwards."""
     from .testlauf_suchwoerter import own_terms
 
     window = runner.window
@@ -105,7 +103,8 @@ def _window(runner, name, dictionary=None):
 
 
 def _groups(dialog):
-    """Gruppen mit Kennung statt Überschrift: Art, bei Bedeutungen der Name, bei Übersetzungen Sprache und Thema."""
+    """Groups with an identifier instead of a heading: kind, for meanings the name, for translations language and
+    topic."""
     def key(group):
         if group.kind == 'meaning':
             return f'meaning:{group.name}'
@@ -118,7 +117,7 @@ def _groups(dialog):
 
 
 def _shown(dialog):
-    """Begriffe je Gruppe so, wie die Tabelle sie zeigt (Befund 1, 09.12.: nicht ``dialog.groups``)."""
+    """Terms per group as the table shows them (not ``dialog.groups``)."""
     from .ui.terms_dialog import KIND_ROLE
 
     table = dialog.table
@@ -134,7 +133,7 @@ def _shown(dialog):
 
 
 def _layout(dialog, problems):
-    """Befunde 2–5 (09.12.): Umschalter ungekürzt, Quellen einzeilig, Spalten füllen, „Zustand“ breit genug."""
+    """Switch not shortened, sources on one line, columns fill the width, "State" wide enough."""
     from .testlauf_wait import wait_ms
 
     wait_ms(100)
@@ -158,7 +157,7 @@ def _layout(dialog, problems):
 
 
 def _without_word(dialog, problems):
-    """Auftrag 44 S, Punkt 3: ohne gewähltes Wort Reiter mit Zahl und Hinweis statt leerer Tabelle."""
+    """Without a chosen word: tabs with number and a hint instead of an empty table."""
     dialog.select('')
     values = dict(reiter=[dialog.filter.itemText(index) for index in range(dialog.filter.count())],
                   hinweis=dialog.no_word.isVisibleTo(dialog) and dialog.no_word.title.text(),
@@ -173,7 +172,7 @@ def _without_word(dialog, problems):
 
 
 def _states(dialog):
-    """Zustand je Begriff als Kennung (searched, reserve, excluded), nicht als Anzeigetext."""
+    """State per term as an identifier (searched, reserve, excluded), not as displayed text."""
     from .ui.terms_dialog import STATE_ID_ROLE
 
     table = dialog.table
@@ -198,9 +197,9 @@ def _check_order(dialog, problems):
 
 
 def _action(dialog, term, label):
-    """Eintrag ``label`` im Rechtsklickmenü der Zeile von ``term`` auslösen (wie von Hand).
+    """Trigger the entry ``label`` in the context menu of the row of ``term`` (as by hand).
 
-    ``label`` ist der englische Quelltext; verglichen wird mit dem Text in der Oberflächensprache.
+    ``label`` is the English source text; it is compared with the text in the interface language.
     """
     from .ui.terms_dialog import TermsDialogTexts
 
@@ -218,7 +217,7 @@ def _action(dialog, term, label):
 
 
 def _languages(dialog, problems, sample=50):
-    """Filter „Sprache“: je Sprache die Zahl der Zeilen; die ersten ``sample`` Zeilen tragen die Sprache."""
+    """Filter "Language": number of rows per language; the first ``sample`` rows carry the language."""
     result = {}
     choice = dialog.language
     dialog.show_all()
@@ -240,7 +239,7 @@ def _planner_follows(dialog, problems):
 
     planned = SearchExpansionPlanner(store=dialog.store, dictionary=dialog.dictionary, management=True).plan(
         NasQuery(text=dialog.display_word(), expand=True))
-    # Befund 1 (09.12.): gegen die Reihenfolge der Tabelle prüfen, nicht gegen das Modell des Fensters.
+    # Check against the order of the table, not against the model of the window.
     shown = [term.casefold() for _, terms in _shown(dialog) for term in terms]
     rank = {term: index for index, term in enumerate(shown)}
     words = [variant.related_word for variant in planned[1:]]
@@ -253,7 +252,7 @@ def _planner_follows(dialog, problems):
 
 
 def groups_step(runner):
-    """``b_begriffe_gruppen``: Gruppen, Filter „Sprache“ und Rang mit dem erzeugten Wörterbuch."""
+    """``b_begriffe_gruppen``: groups, filter "Language" and rank with the generated dictionary."""
     problems = []
     dictionary = SyntheticDictionary(runner.directory / 'synthetisch-begriffe-b')
     with _window(runner, 'b-gruppen', dictionary) as (store, dialog):
@@ -288,13 +287,13 @@ def groups_step(runner):
     return {'begriffe_gruppen': values}
 
 
-# Runde 4 (1): Grenze für Hänger im Schritt ``b_begriffe_echt`` (``haenger_hoechstens_ms``).
+# Limit for stalls in the step ``b_begriffe_echt`` (``haenger_hoechstens_ms``).
 STALL_LIMIT_MS = 1000
 
 
 class _Stalls:
-    """Größter Hänger der Oberfläche (ms): längste Lücke zwischen zwei Takten eines 10-ms-Zeitgebers, solange
-    der Block läuft (Fenster öffnen, Springen zu einem Wort, Verschieben); ``pause`` nimmt Testlauf-Arbeit aus."""
+    """Largest stall of the interface (ms): longest gap between two ticks of a 10 ms timer while the block runs
+    (opening the window, jumping to a word, moving); ``pause`` leaves out work of the test run."""
 
     def __enter__(self):
         from time import perf_counter
@@ -331,9 +330,8 @@ class _Stalls:
 
 
 def real_step(runner, step=None):
-    """``b_begriffe_echt``: dieselben Prüfungen mit den Wörterbüchern des Anwenders für ``wort`` (Standard „Rechnung“).
-    Runde 4 (1): ``haenger_ms`` ist der größte Hänger im Schritt, über ``haenger_hoechstens_ms`` (Standard
-    1000) ein Fehler."""
+    """``b_begriffe_echt``: the same checks with the user's dictionaries for ``wort`` (default "Rechnung").
+    ``haenger_ms`` is the largest stall in the step, above ``haenger_hoechstens_ms`` (default 1000) an error."""
     word = (step or {}).get('wort', 'Rechnung')
     limit = (step or {}).get('haenger_hoechstens_ms', STALL_LIMIT_MS)
     problems = []
@@ -347,7 +345,7 @@ def real_step(runner, step=None):
                                           for group in _groups(dialog)],
                       quellen=dialog.dictionary_note.text(), woerter=len(dialog.model.words))
         _check_order(dialog, problems)
-        # Entscheidung 09.12.: Übersetzungen ohne Bedeutungsangabe als eigene Gruppe, nie vorab angehakt.
+        # Translations without a stated meaning as a separate group, never checked in advance.
         values['ohne_bedeutungsangabe'] = {group.title: list(group.terms[:5]) for group in dialog.groups
                                            if group.kind == 'unverified'}
         checked = [term for group in dialog.groups if group.kind == 'unverified' for term in group.terms

@@ -29,7 +29,7 @@ STEP_KEYS = {
     'screenshot': {'name'}, 'einstellung': {'schluessel','wert'},
 }
 STEP_KEYS.update(EXTRA_KEYS)
-# Aktionen, die mit der Rechtschreib-Einstellung des Anwenders laufen (Plan 0460, Teil R).
+# Actions that run with the user's spelling setting (plan 0460).
 SPELLING_ACTIONS = frozenset({'echt_suchwoerter', 'rechtschreibung_sprachen', 'rechtschreibung_aufbau',
                               'rechtschreibung_faelle', 'suchwoerter_ersetzen', 'suchwoerter_gemeint',
                               'suchwoerter_menue', 'meinten_sie', 'rechtschreibung_einrichtung', 'gemerkte_suche_text',
@@ -38,9 +38,9 @@ SPELLING_ACTIONS = frozenset({'echt_suchwoerter', 'rechtschreibung_sprachen', 'r
                               'schreibweisen_inhalt_varianten', 'schreibweisen_inhalt_annahme',
                               'schreibweisen_inhalt', 'echt_schreibweisen_inhalt', 'echt_fundstelle'})
 
-# Abnahme L, Punkt 8: ``load_step`` und ``result_memory_mb`` ersetzen ``preload_results``, ``cache_limit`` und
-# ``drive_max_hits``. N Punkt 5: Die Pläne 0400 und 0430 setzen ``load_step``; der alte Schlüssel entfällt hier
-# (die Übernahme alter Nutzereinstellungen bleibt in ``config/settings.py``).
+# ``load_step`` and ``result_memory_mb`` replace ``preload_results``, ``cache_limit`` and ``drive_max_hits``. Plans
+# 0400 and 0430 set ``load_step``; the old key is not accepted here (old user settings are still taken over in
+# ``config/settings.py``).
 SETTINGS = {'include_drive_shared','load_step','result_memory_mb','page_size',
             'preview_default','default_zoom','result_view','info_visible','preview_information',
             'timeout_seconds','doubleclick_action','hide_recycle','preview_visible','expand_default','remember_related_choices','sections',
@@ -54,7 +54,7 @@ def validate_plan(value):
         raise ConfigurationError('Ungültiger Testlauf-Kopf.')
     if 'sprache' in value and value['sprache'] not in ('de', 'en', 'pseudo'):
         raise ConfigurationError('Testlauf-Sprache benötigt de, en oder pseudo.')
-    # Teil S-c: Plan 0481 nennt im Kopf seinen Zweck (nur Text, wird nicht ausgewertet).
+    # Plan 0481 states its purpose in the header (text only, not evaluated).
     if 'zweck' in value and (not isinstance(value['zweck'],str) or len(value['zweck'])>4096):
         raise ConfigurationError('Ungültiger Testlauf-Kopf.')
     if value.get('version',1) != 1 or value.get('bei_fehler','abbrechen') not in ('abbrechen','weiter'):
@@ -222,7 +222,7 @@ class Testlauf(ExtendedSteps, QObject):
         self._preview_kinds={}
         self._wired_tasks=set()
         self._task_events_connected=False
-        # Teil P4: Abzug vom Begriffsspeicher des Anwenders; der Plan darf nichts hinterlassen.
+        # Copy of the user's store of terms; the plan must leave nothing behind.
         from .testlauf_nachtrag_p import terms_snapshot
         self.terms_baseline=terms_snapshot(window)
 
@@ -335,10 +335,10 @@ class Testlauf(ExtendedSteps, QObject):
                 and not w.transfers.busy)
 
     def counting(self):
-        """Zählung, Fotos oder Schreibweisen der Suche laufen noch; die Fußzeile zeigt dann noch den Fortschritt.
+        """Count, photos or spellings of the search are still running; the footer then still shows the progress.
 
-        Auftrag 44 S: „fertig“ wartete nur auf die Suche. Kam die Antwort der Zählung danach (Windows-CI),
-        war der Fortschrittsbalken beim nächsten Schritt noch sichtbar (``test_stabilisierung_0400``)."""
+        "Finished" once waited only for the search. If the answer of the count came later (Windows CI), the progress
+        bar was still visible in the next step (``test_stabilisierung_0400``)."""
         flow = getattr(self.window, 'search_flow_part', None)
         progress = getattr(flow, 'search_progress', None)
         if progress is None:
@@ -380,7 +380,7 @@ class Testlauf(ExtendedSteps, QObject):
 
     def tick(self):
         if self.done or self._executing_step: return
-        # Runde A, Punkt 2: der Takt des Testlaufs ist kein Qt-Ereignis der App (``qt_ui_event``).
+        # The tick of the test run is no Qt event of the app (``qt_ui_event``).
         timing = getattr(QApplication.instance(), 'event_timing', None)
         if timing is not None:
             timing.exclude_current()
@@ -959,8 +959,8 @@ def run_cli(app, config, store, source, directory=None, *, configured_download_d
             inspection_layout.setValue(key, saved_layout.value(key))
         startup_stalls, startup_short_stalls, startup_qt = [], [], []
         needs_typing = any(step['aktion'] == 'start_eingabe' for step in plans[index]['schritte'])
-        # Teil R (0460a): „Echter Weg“ prüft mit der eigenen Rechtschreib-Einstellung des Anwenders und
-        # seinen Wörterbüchern; sonst wäre die Prüfung im Testlauf immer aus.
+        # Plan 0460 checks with the user's own spelling setting and dictionaries; otherwise the check would always
+        # be off in the test run.
         needs_spelling = needs_typing or any(step['aktion'] in SPELLING_ACTIONS for step in plans[index]['schritte'])
         window = None
 

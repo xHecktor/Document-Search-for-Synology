@@ -1,16 +1,16 @@
-"""Testlauf-Schritte für Auftrag 42, Nachtrag P (Testlauf 0440l und Sichtung).
+"""Test-run steps for network shares, remembered terms, the typing list, the word menu and the map filters.
 
-Alle Schritte arbeiten mit erzeugten Konten, Diensten und Windows-Backends;
-keine echten Namen, keine Verbindungen, nichts in den Einstellungen des Anwenders.
+All steps work with generated accounts, services and Windows backends; no real names, no connections, nothing in the
+user's settings.
 """
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from .ui.main.search_words import word_links
 from dataclasses import replace
 from types import SimpleNamespace
 
 
 class _Controller:
-    """Speicher-Controller mit Aufgaben im nächsten Ereignisdurchlauf (wie der echte)."""
+    """Storage controller with tasks in the next event loop pass (like the real one)."""
 
     def __init__(self):
         self.next_id = 0
@@ -29,7 +29,7 @@ class _Controller:
                 return
             try:
                 value = operation(Event())
-            except Exception as error:  # Anzeige wie im echten Controller
+            except Exception as error:  # shown as in the real controller
                 receiver.failed(identifier, kind, str(error), False)
                 return
             receiver.completed(identifier, kind, value)
@@ -75,7 +75,7 @@ def _accounts():
 
 
 def network_shares_accounts_step():
-    """P1/P2: „Anmelden als“ wechselt Baum, Zugriffsprüfung, Kennwort und Adresse des Kontos."""
+    """"Sign in as" changes the tree, access check, password and address of the account."""
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QWidget
 
@@ -94,7 +94,7 @@ def network_shares_accounts_step():
     owner.service = services[first]
     owner.storage = _Controller()
     owner._runtime = SimpleNamespace(service_for_account=lambda identifier: services[identifier])
-    # Einstellungsseite mit Bestand und Zuordnungen des ersten Kontos (Liste des Anwenders).
+    # Settings page with the inventory and assignments of the first account (the user's list).
     settings = QWidget(owner)
     settings.config = config
     settings.storage_controller = owner.storage
@@ -126,8 +126,7 @@ def network_shares_accounts_step():
             raise AssertionError(f'Zugriffsprüfung nicht über das gewählte Konto: {services[second].access}')
         if password != 'kennwort-b':
             raise AssertionError('Verbinden muss das Kennwort des gewählten Kontos verwenden.')
-        # Runde nach 0460g (5e): Zustand ohne Pfad, der Name steht gedämpft daneben.
-        # Task 43 D3: expected texts in the interface language.
+        # State without a path, the name is shown muted next to it. Expected texts in the interface language.
         from .ui.network_share_state import NetworkShareStateTexts
         from .ui.network_shares_dialog import NetworkSharesTexts
         from .ui.result_filter_labels import fill
@@ -152,7 +151,7 @@ def network_shares_accounts_step():
 
 
 def connect_without_password_step():
-    """P3: ohne Kennwort keine Windows-Abfrage, klare Meldung; share_connect mit password/interactive."""
+    """Without a password no Windows prompt, a clear message; share_connect with password/interactive."""
     from . import diagnostics
     from .drive.windows_shares import MissingPassword, WindowsShares, connect_flags
 
@@ -210,7 +209,7 @@ TERMS_FIELDS = ('own_words', 'entries', 'choices')
 
 
 def terms_snapshot(window):
-    """Teil P4: Schlüssel des Begriffsspeichers des Anwenders (eigene Wörter, Bearbeitungen, Merk-Auswahlen)."""
+    """Keys of the user's store of terms (own words, edits, remembered selections)."""
     store = getattr(getattr(window, '_runtime', None), 'related', None)
     if store is None:
         return None
@@ -218,10 +217,10 @@ def terms_snapshot(window):
 
 
 def terms_unchanged_step(runner):
-    """P4: Testlauf-Schritte hinterlassen keine eigenen Wörter, Ausnahmen oder Merk-Auswahlen.
+    """Test-run steps leave no own words, exceptions or remembered selections.
 
-    Was seit Beginn des Testlaufs hinzugekommen ist, wird entfernt (nur Hinzugefügtes;
-    nichts, was vorher da war). Bericht nur mit Anzahlen, ohne Wörter.
+    What was added since the start of the test run is removed (only additions; nothing that was there before). The
+    report holds only counts, no words.
     """
     store = getattr(getattr(runner.window, '_runtime', None), 'related', None)
     baseline = getattr(runner, 'terms_baseline', None)
@@ -240,7 +239,7 @@ def terms_unchanged_step(runner):
 
 
 def typing_list_correction_step(runner):
-    """P4: „Meinten Sie“ aus der Tippliste mit Enter; Zeile und Menü behalten getipptes Wort und Korrektur."""
+    """"Did you mean" from the typing list with Enter; line and menu keep the typed word and the correction."""
     from time import monotonic
 
     from PySide6.QtCore import Qt
@@ -261,10 +260,10 @@ def typing_list_correction_step(runner):
     requests = []
 
     class EmptySearch(StagedSearch):
-        # Runde A, Punkt 4: Sitzung, Konfiguration und ``resolver`` vom echten Dienst wie ``StagedSearch``;
-        # sonst warf ``StorageRefresh.refresh`` (Windows, alle 2 s) beim Zugriff auf ``service.resolver``.
+        # Session, configuration and ``resolver`` from the real service as in ``StagedSearch``; otherwise
+        # ``StorageRefresh.refresh`` (Windows, every 2 s) raised an error on access to ``service.resolver``.
         def search(self, keyword, mode, offset, event, **options):
-            if not options.get('probe_only'):  # Teil S-c: Proben zählen nicht als Suche des Schritts
+            if not options.get('probe_only'):  # probes do not count as a search of the step
                 requests.append(keyword)
             return SearchResults(SearchPage((), 0, offset, 20), (), keyword, mode)
 
@@ -284,11 +283,11 @@ def typing_list_correction_step(runner):
         runtime.dictionary = fixture(runner.directory / 'synthetische-tippliste')
     try:
         runtime.config = replace(runtime.config, spelling_enabled=True, suggest_few=False, include_drive_shared=False)
-        # Runde K: ohne Fotosuche und Konten (wie ``_stage_search``); sonst ruft die Photos-Aufgabe
-        # ``photos_search`` des Platzhalters auf (AttributeError ``photos_account_error``).
+        # Without photo search and accounts (as in ``_stage_search``); otherwise the Photos task calls
+        # ``photos_search`` of the placeholder (AttributeError ``photos_account_error``).
         _stage_search(runtime, EmptySearch(runtime.service))
-        # Teil S-b (Entwurf 0452e A): das Wort mit dem Cursor bleibt beim Tippen wie getippt (wellig);
-        # Enter ersetzt die eindeutige Korrektur im Feld und sucht das Getippte mit.
+        # The word with the cursor stays as typed while typing (wavy); Enter replaces the unambiguous correction in
+        # the field and also searches for the typed word.
         flow.related.word_results().clear()
         window.search_input.clear()
         window.search_input.setFocus()
@@ -328,8 +327,8 @@ def typing_list_correction_step(runner):
 
 
 def search_words_limits_step():
-    """P5/P6, seit S-b (Abnahme 10): nur die erste Bedeutung, höchstens 4 Wörterbuchbegriffe und 2
-    Übersetzungen; „Weitere Begriffe und Bedeutungen …“ öffnet das Fenster (kein Aufklappen im Menü)."""
+    """Only the first meaning, at most 4 dictionary terms and 2 translations; "More terms and meanings …" opens the
+    window (nothing expands in the menu)."""
     from PySide6.QtWidgets import QApplication
 
     from .search.expansion import SearchVariant, SuggestionMeaning
@@ -357,14 +356,14 @@ def search_words_limits_step():
         flow.word_variants = (query, tuple(variants))
         flow.show_spelling()
         link = word_links(bar)[0]
-        # Auftrag 44 O3: Menügruppen aus ``term_groups``; das Wörterbuch nur für den Aufbau des Menüs.
+        # Menu groups from ``term_groups``; the dictionary only while the menu is built.
         from .testlauf_nachtrag_l import StandInDictionary
         flow.runtime.dictionary = StandInDictionary({query: [list(terms) for terms in groups]},
                                                     {query: [('en', ['invoice', 'bill', 'facture'])]})
         try:
             link.menu_requested.emit()
         finally:
-            flow.runtime.dictionary = None  # Menü entsteht beim Öffnen (0460e, Punkt 5)
+            flow.runtime.dictionary = None  # the menu is created when it is opened
         menu = link.menu
         menu.popup(bar.mapToGlobal(bar.rect().bottomLeft()))
         QApplication.processEvents()
@@ -393,7 +392,7 @@ def search_words_limits_step():
 
 
 def map_filters_step(runner):
-    """P8: Tag ohne Ort und Kartengruppe – Karte bleibt sichtbar, zeigt nur Fotos der übrigen Trefferfilter."""
+    """Tag without a place and map group: the map stays visible and shows only photos of the other result filters."""
     from PySide6.QtWidgets import QApplication
 
     from .search.models import SearchHit
@@ -459,7 +458,7 @@ def map_filters_step(runner):
 
 
 def search_button_width_step():
-    """P7: „Suche aktualisieren“ passt mit Symbol und Abstand in den Knopf (breit und schmal)."""
+    """"Update search" fits into the button with symbol and spacing (wide and narrow)."""
     from PySide6.QtWidgets import QApplication
 
     from .config.settings import Config

@@ -1,20 +1,18 @@
-"""Teil S10: Testlauf-Aktionen ``rechtschreibung_aufbau`` und ``rechtschreibung_faelle`` (Plan 0470).
+"""Test-run actions ``rechtschreibung_aufbau`` and ``rechtschreibung_faelle`` (plan 0470).
 
-``rechtschreibung_aufbau`` wartet, bis die Wortlisten der gewählten Sprachen aufgebaut sind, und
-meldet Zustand, Dauer und Dateigröße je Sprache sowie die Wartezeit.
-``rechtschreibung_faelle`` tippt die festen Fälle aus dem Labor (``FIXED``, ``DOCUMENT_COMPOUNDS``,
-``RIGHT`` im Laborskript ``vorschlag_probe.py``) wie ein Anwender ins Suchfeld (Wort, Leerzeichen); geprüft
-wird über den echten Weg der App (``SearchField.word_finished`` → Prüfung im Hintergrund). Im
-Bericht: Treffer unter den ersten drei, von selbst ersetzt (Regel C), markierte richtige Wörter,
-Zeit je Wort (Median, Maximum) und ``ui_stall`` beim Tippen. Nur lesend; die Hauptsprache gilt
-nur für die Dauer des Schritts (im Speicher).
+``rechtschreibung_aufbau`` waits until the word lists of the chosen languages are built and reports state, duration
+and file size per language and the waiting time. ``rechtschreibung_faelle`` types fixed cases (``FIXED``,
+``DOCUMENT_COMPOUNDS``, ``RIGHT``) into the search field like a user (word, space); the check goes the real way of
+the app (``SearchField.word_finished`` → check in the background). In the report: hits among the first three,
+replaced by itself (only unambiguous suggestions), correct words that were marked, time per word (median, maximum)
+and ``ui_stall`` while typing. Read-only; the main language applies only for the duration of the step (in memory).
 """
 from time import monotonic
 
 from .testlauf_echter_weg import _Events, _wait
 from .testlauf_wait import wait_ms
 
-# Feste Fälle wie im Labor (Stand 65e373e); Daten, kein Laborcode.
+# Fixed cases, taken over as data.
 FIXED = [('rechung', 'rechnung'), ('reifn', 'reifen'), ('urlab', 'urlaub'), ('abrechnug', 'abrechnung'),
          ('steuererklärng', 'steuererklärung'), ('nebenkostenabrechnug', 'nebenkostenabrechnung'),
          ('addresse', 'adresse'), ('standart', 'standard'), ('reperatur', 'reparatur'), ('maschiene', 'maschine'),
@@ -41,9 +39,9 @@ RIGHT = ['stromrechnungsnachzahlung', 'nebenkostenabrechnung', 'kfz-versicherung
          'zahnarztrechnung', 'gaszählerstand', 'rechnungen', 'reifen', 'urlaub', 'quittung', 'garantie',
          'invoice', 'receipt', 'warranty']
 SETS = {'fest': FIXED, 'dokumentwoerter': DOCUMENT_COMPOUNDS, 'richtig': [(word, word) for word in RIGHT]}
-WAIT_PER_WORD_S = 10  # Wartegrenze je Wort im Schritt (keine Frist der Prüfung)
-STALL_MS = 100  # Abnahme S-a, Punkt 3: kein ui_stall über 100 ms beim Tippen
-# Die Wortprüfung läuft im Hintergrund. Hänger der Oberfläche misst der Plan separat über ui_stall.
+WAIT_PER_WORD_S = 10  # waiting limit per word in the step (no deadline of the check)
+STALL_MS = 100  # no ui_stall over 100 ms while typing
+# The word check runs in the background. The plan measures stalls of the interface separately through ui_stall.
 MEDIAN_MS, MAXIMUM_MS = 100, 400
 
 
@@ -59,9 +57,9 @@ def _related(runner):
 
 
 def spelling_settled(related):
-    """Runde A (6): Wortlisten fertig, eingetragen und vorgewärmt? Der Aufbau endet im Hintergrund;
-    ``dictionary.spelling_engines`` setzt erst ``poll_wordlists`` (alle 300 ms), danach wärmt
-    ``reset_warm_up`` die Wörterbücher vor. Wer vorher misst, prüft ohne Vorschlagssuche oder kalt."""
+    """Are the word lists built, registered and warmed up? The build ends in the background; only ``poll_wordlists``
+    (every 300 ms) sets ``dictionary.spelling_engines``, then ``reset_warm_up`` warms up the dictionaries.
+    Measuring earlier checks without the suggestion search or cold."""
     setup = related.wordlist_setup()
     if setup is not None and setup.running():
         return False
@@ -75,7 +73,7 @@ def await_spelling_settled(related, seconds=120):
 
 
 def setup_step(runner, step):
-    """``rechtschreibung_aufbau``: Zustand je Sprache; wartet bis ``warten_s`` auf das Ende des Aufbaus."""
+    """``rechtschreibung_aufbau``: state per language; waits up to ``warten_s`` for the end of the build."""
     related = _related(runner)
     started = monotonic()
     limit = float(step.get('warten_s', 900))
@@ -97,8 +95,8 @@ def setup_step(runner, step):
 
 
 def type_text(widget, text):
-    """Wie ein Anwender tippen: je Zeichen Taste drücken und loslassen. ``QTest.keyClicks`` kann nur
-    ASCII (Qt prüft das mit einer Zusicherung); Umlaute gehen als Tastenereignis mit Text."""
+    """Type like a user: press and release a key per character. ``QTest.keyClicks`` can only handle ASCII (Qt checks
+    this with an assertion); umlauts are sent as a key event with text."""
     from PySide6.QtCore import QEvent, Qt
     from PySide6.QtGui import QKeyEvent
     from PySide6.QtTest import QTest
@@ -119,7 +117,7 @@ def _median(values):
 
 
 def cases_step(runner, step):
-    """``rechtschreibung_faelle``: feste Fälle über den echten Weg (Tippen ins Suchfeld)."""
+    """``rechtschreibung_faelle``: fixed cases through the real way (typing into the search field)."""
     from .search import document_languages
     from .search.spelling_correction import eligible
 

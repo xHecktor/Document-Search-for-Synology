@@ -1,4 +1,4 @@
-"""Auftrag 42 Z1. Zeichnen der produktiven Trefferliste mit erfundenen Daten."""
+"""Paint the production result list with invented data."""
 import json
 import platform
 from statistics import median

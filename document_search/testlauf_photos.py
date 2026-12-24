@@ -1,4 +1,4 @@
-"""Synthetic folder mapping used by the Testlauf and isolated unit tests."""
+"""Synthetic folder mapping used by the test run and isolated unit tests."""
 
 import json
 from pathlib import PurePosixPath

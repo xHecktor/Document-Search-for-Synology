@@ -56,8 +56,7 @@ def map_step(runner, *, verify_webview=True):
     settings = window.layout_settings
     geometry_key = 'photo_map/geometry'
     saved_geometry = settings.value(geometry_key)
-    # Teil L14: immer aus der Listenansicht starten; der Programmstart in der
-    # Kartenansicht ist Gegenstand von ``karten_start``.
+    # Always start from the list view; starting the program in the map view is the subject of ``karten_start``.
     runner.extra['start_ansicht'] = initial
     window.set_result_view('compact', save=False)
     for mode, segment in (('snippets', 'compact'), ('tiles_large', 'tiles_medium'), ('map', 'map')):
@@ -338,7 +337,7 @@ def selection_step(window, view, hits):
         view.update_points()
         if view.without_location != 2:
             raise AssertionError('Der Link darf nur unverortete Medien zählen.')
-        # Teil L11: Gruppe wählen, dann Einzelfoto außerhalb: Liste zeigt genau dieses Foto.
+        # Choose a group, then a single photo outside it: the list shows exactly this photo.
         view.reply('events', [{'type': 'group', 'ids': [first, second]}])
         single = view.token(hits[3])
         view.reply('events', [{'type': 'photo', 'ids': [single]}])

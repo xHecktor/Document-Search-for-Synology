@@ -1,10 +1,9 @@
-"""Abnahme S-d: Testlauf-Aktionen für Plan 0490 „Schreibweisen im Dateinamen“ (Entwurf suchwoerter-0452f).
+"""Test-run actions for plan 0490 (spellings in filenames).
 
-``wiederholung_1600`` ruft ``DocumentService.search`` mit einem gestellten Client (keine NAS),
-``schreibweisen_varianten`` prüft Wörter und Varianten ohne Fenster, ``schreibweisen`` arbeitet wie
-Plan 0480 mit erzeugtem Wörterbuch und einem gestellten Suchdienst, der je Bedingung auf
-``SYNOMDSearchFileName`` Treffer liefert (keine Anfrage an die NAS, keine Spuren in den
-Einstellungen des Anwenders). ``echt_schreibweisen`` sucht an der NAS (nur lesend).
+``wiederholung_1600`` calls ``DocumentService.search`` with a staged client (no NAS), ``schreibweisen_varianten``
+checks words and variants without a window, ``schreibweisen`` works like plan 0480 with a generated dictionary and a
+staged search service that returns results per condition on ``SYNOMDSearchFileName`` (no request to the NAS, no
+traces in the user's settings). ``echt_schreibweisen`` searches on the NAS (read-only).
 """
 import threading
 from contextlib import contextmanager
@@ -30,7 +29,7 @@ SORTINGS = {'relevanz': 5, 'datum': 4, 'name': 0, 'groesse': 3, 'typ': 1}
 
 # wiederholung_1600 -----------------------------------------------------------------
 class _NoWait(threading.Event):
-    """Wartezeiten der Wiederholung sofort vorbei (festgehalten in ``delays``)."""
+    """Waiting times of the retry pass at once (recorded in ``delays``)."""
 
     def __init__(self):
         super().__init__()
@@ -42,7 +41,7 @@ class _NoWait(threading.Event):
 
 
 class _RepeatClient:
-    """Gestellter Client: die ersten ``failures`` Anfragen scheitern (Zeitüberschreitung oder 1600)."""
+    """Staged client: the first ``failures`` requests fail (timeout or 1600)."""
 
     def __init__(self, case, failures):
         from types import SimpleNamespace
@@ -67,9 +66,9 @@ class _RepeatClient:
 
 
 def repeat_step(runner, step):
-    """``wiederholung_1600`` (Abnahme S-d, Punkt 1): nach Zeitüberschreitung oder 1600 sendet jede
-    Wiederholung ``query_serial`` + 1 bei gleicher ``query_id``. ``DocumentService.search`` mit gestelltem
-    Client und Sitzung, ohne Wartezeit; keine Anfrage an die NAS."""
+    """``wiederholung_1600``: after a timeout or 1600 every retry sends ``query_serial`` + 1 with the same
+    ``query_id``. ``DocumentService.search`` with a staged client and session, without waiting time; no request to
+    the NAS."""
     from types import SimpleNamespace
 
     from .search.service import DocumentService
@@ -103,8 +102,7 @@ def repeat_step(runner, step):
 
 # schreibweisen_varianten ----------------------------------------------------------------
 def variants_step(runner, step):
-    """``schreibweisen_varianten`` (Abnahme S-d, Punkte 2 und 3): Wörter eines Suchtextes oder
-    Varianten eines Wortes (ohne Fenster, ohne NAS)."""
+    """``schreibweisen_varianten``: words of a search text or variants of a word (without a window, without the NAS)."""
     from .search.name_spellings import spelling_variants, spelling_words
 
     problems = []
@@ -130,11 +128,10 @@ def variants_step(runner, step):
 
 # schreibweisen ------------------------------------------------------------------------------
 class SpellingSearch(PagedSearch):
-    """Gestellter Dienst für S-d: die normale Suche liefert ``normal`` Treffer; eine Suche mit
-    Bedingung auf ``SYNOMDSearchFileName`` liefert je Variante aus ``variants`` (``{Variante: Zahl}``)
-    so viele Dateien, deren Name die Variante enthält; die ersten ``already`` davon sind Dateien der
-    normalen Suche. ``Indicate`` mit Feldangabe zählt beides ohne Doppelte. ``release`` kann auch
-    die erste Seite anhalten."""
+    """Staged service for filename spellings: the normal search returns ``normal`` results; a search with a condition
+    on ``SYNOMDSearchFileName`` returns per variant from ``variants`` (``{variant: number}``) that many files
+    whose name contains the variant; the first ``already`` of them are files of the normal search. ``Indicate``
+    with a field counts both without duplicates. ``release`` can also stop the first page."""
 
     def __init__(self, real, *, normal, variants, already=0, delay_ms=0, raises='', count_raises='', name=''):
         super().__init__(real, hits=normal)
@@ -166,7 +163,7 @@ class SpellingSearch(PagedSearch):
             for index in range(count):
                 number = len(hits) + 1
                 if number <= self.already:
-                    path = f'/erfunden/{number}.pdf'  # dieselbe Datei wie Treffer ``number`` der normalen Suche
+                    path = f'/erfunden/{number}.pdf'  # same file as result ``number`` of the normal search
                 else:
                     path = f'/erfunden/sd/{variant}-{index + 1}.txt'
                 hits.append(SearchHit(name=f'{variant.capitalize()} Beispiel {index + 1}.txt', share_path=path,
@@ -230,9 +227,9 @@ def _account(identifier, name):
 
 @contextmanager
 def spelling_session(runner, step):
-    """Wie ``meant_session`` (Plan 0480), dazu der gestellte Dienst für die Variantensuche, die
-    Einstellung aus dem Schritt (nur im Speicher), Sortierung und Suchbereich; danach alles zurück.
-    Fall ``anfragen`` sucht über zwei gestellte Konten (``je_konto``)."""
+    """Like ``meant_session`` (plan 0480), plus the staged service for the variant search, the setting from the step
+    (only in memory), sorting and search scope; everything is restored afterwards. Case ``anfragen`` searches
+    through two staged accounts (``je_konto``)."""
     from PySide6.QtCore import Qt
 
     from .search.account_search import AccountSearch
@@ -255,7 +252,8 @@ def spelling_session(runner, step):
             accounts = AccountSearch(((_account('sd-1', 'Konto 1'), staged), (_account('sd-2', 'Konto 2'), second)))
             runtime.account_search = accounts
             runtime.prepare_account_search = lambda **_: setattr(runtime, 'account_search', accounts)
-        # Plan 0490 prüft S-d allein; S-e (Plan 0520) nur, wenn der Schritt es verlangt.
+        # Plan 0490 checks the filename spellings alone; the content spellings (plan 0520) only if the step asks for
+        # them.
         runtime.config = replace(runtime.config, name_spellings=step.get('einstellung', True),
                                  content_spellings=step.get('inhalt_einstellung', False))
         table = window.table
@@ -281,8 +279,8 @@ def spelling_session(runner, step):
 
 
 def search_and_settle(session, text, *, wait_spellings=True):
-    """Text tippen, mit Enter suchen; warten, bis die erste Seite da ist, die Suche steht, die
-    Variantensuche fertig ist und die Zählung nicht mehr läuft."""
+    """Type text, search with Enter; wait until the first page is there, the search has settled, the variant search
+    is finished and the count is no longer running."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -314,7 +312,7 @@ def headers(window):
 
 
 def filter_counts(window):
-    """Trefferfilter „Schreibweise“: ``{Schlüssel: Zahl}`` (ohne Gruppenzeilen) oder ``None`` (kein Abschnitt)."""
+    """Result filter "Spelling": ``{key: number}`` (without group rows) or ``None`` (no section)."""
     panel = window.filters
     if panel.spelling_section.isHidden():
         return None
@@ -322,7 +320,7 @@ def filter_counts(window):
 
 
 def planned_filter_counts(counts):
-    """``trefferfilter`` eines Plans (deutsche Zeilennamen) als ``{Schlüssel: Zahl}``."""
+    """``trefferfilter`` of a plan (German row names) as ``{key: number}``."""
     from .ui.spelling_filters import keys_for_labels
 
     if counts is None:
@@ -331,7 +329,7 @@ def planned_filter_counts(counts):
 
 
 def set_checks(window, labels):
-    """Haken genau bei diesen Zeilen (deutsche Namen wie im Plan, z. B. „wie gesucht“, „getrennt“)."""
+    """Check exactly these rows (German names as in the plan, e.g. "wie gesucht", "getrennt")."""
     from .ui.spelling_filters import keys_for_labels
 
     window.filters.spelling_filters.set_checked_keys(keys_for_labels(labels))
@@ -339,7 +337,7 @@ def set_checks(window, labels):
 
 
 def state_values(session, step):
-    """Gemeinsame Werte nach der Suche."""
+    """Shared values after the search."""
     window, related = session['window'], session['related']
     proxy = window.proxy
     rows = window.model.rows
@@ -360,7 +358,7 @@ def state_values(session, step):
         schreibweisen=sum(bool(hit.spelling) for hit, _ in rows), abschnitte=heads,
         abschnitt='schreibweisen' in heads, abschnitt_erst=bool(heads) and heads[0] == 'schreibweisen',
         abschnitt_titel=title, abschnitt_zahl=proxy.filtered_counts.get('schreibweisen', 0) if heads else 0,
-        # Auftrag 44 Runde 2 (5): Schreibweisen stehen im vollen Umfang (Tooltip), nicht mehr in der Zeile.
+        # Spellings are in the full scope (tooltip), no longer in the line.
         zeile=bar.word_scope_full, zeile_mit=spelling_scope in {"name", "both"},
         zeile_schreibweisen=spelling_scope,
         trefferfilter=filter_counts(window), zaehlung=presentation.native_file,
@@ -407,7 +405,7 @@ def compare(values, step, keys, problems):
 
 
 def spellings_step(runner, step):
-    """``schreibweisen`` (Abnahme S-d, Punkte 4 bis 10): je ``fall`` eine Suche mit gestelltem Dienst."""
+    """``schreibweisen``: one search with a staged service per ``fall``."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -468,8 +466,8 @@ def spellings_step(runner, step):
         if case == 'kein_neues_suchen':
             values['weitere_variantensuchen'] = after_actions(session, step)
         if case == 'zaehlung_zeitlimit':
-            # Abnahme S-e, Punkt 9: keine Zählung mit Feldangabe mehr; Indicate normal plus neue Dateien,
-            # „mindestens“ nur, wenn eine Variantensuche 100 Treffer geliefert hat (Plan 0490 anpassen).
+            # No count with a field any more; Indicate of the normal search plus new files, "at least" only if a
+            # variant search returned 100 results.
             values['zaehlung_normal'] = staged.normal
             values['mindestens'] = values['mindestzahl']
             if any(values['zaehlung_mit_feld']):
@@ -487,7 +485,7 @@ def spellings_step(runner, step):
 
 
 def checks(values, step, case, problems):
-    """Planwerte gegen die gemessenen Werte."""
+    """Plan values against the measured values."""
     compare(values, step, ('abschnitt_erst', 'abschnitt_titel', 'abschnitt_zahl', 'trefferfilter', 'zaehlung',
                            'anfragen_size', 'bedingung_feld', 'suchwort_der_variantensuche', 'eigene_query_id',
                            'start_nach_erster_seite', 'je_konto', 'schon_normal', 'hinweis', 'meinten_sie',
@@ -521,8 +519,8 @@ def checks(values, step, case, problems):
 
 
 def running_view(session, step):
-    """Fall ``wird_gesucht``: während die Variantensuche läuft Trefferfilter und Fußzeile; Auswahl
-    vorher wählen; danach Auswahl und Lage im Bild vergleichen (Legende 5)."""
+    """Case ``wird_gesucht``: result filters and footer while the variant search is running; select something before;
+    afterwards compare the selection and its position on the screen."""
     from PySide6.QtCore import QItemSelectionModel
 
     window, related = session['window'], session['related']
@@ -551,7 +549,7 @@ def running_view(session, step):
     same = current.isValid() and window.proxy.mapToSource(current).row() == chosen
     after = table.visualRect(current).top() if current.isValid() else None
     bar = table.verticalScrollBar()
-    # Passt die Liste ganz ins Bild, kann sie nicht weiter blättern: dann gilt „so weit wie möglich“.
+    # If the whole list fits on the screen it cannot scroll further: then "as far as possible" applies.
     limited = after is not None and after > top and bar.value() == bar.maximum()
     place = not table.isVisible() or (after is not None and (abs(after - top) <= 1 or limited))
     during['auswahl_bleibt'] = bool(same and place)
@@ -561,14 +559,14 @@ def running_view(session, step):
 
 
 def empty_running_view(session, step):
-    """Den leeren Bereich vor der ersten Seite und während der Variantensuche prüfen."""
+    """Check the empty area before the first page and during the variant search."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
     from .search.name_spellings import spelling_words
 
     window, flow, related = session['window'], session['flow'], session['related']
-    # Ein gestellter, mehrdeutiger Wortbefund macht das Folgeangebot prüfbar.
+    # A staged, ambiguous word result makes the follow-up offer checkable.
     word = next(iter(spelling_words(step['tippen'])), None)
     if word is not None:
         related.word_results()[related.word_key(word)] = dict(candidates=(word + 'e', word + 'en'), unique=False)
@@ -603,7 +601,7 @@ def empty_running_view(session, step):
 
 
 def after_actions(session, step):
-    """Fall ``kein_neues_suchen``: Blättern, Sortieren, Trefferfilter lösen keine Variantensuche aus."""
+    """Case ``kein_neues_suchen``: scrolling, sorting and result filters start no variant search."""
     from PySide6.QtCore import Qt
 
     window, flow = session['window'], session['flow']
@@ -626,14 +624,13 @@ def after_actions(session, step):
 
 
 # echt_schreibweisen -----------------------------------------------------------------------
-COMPARISON_WAIT_S = 60  # Runde S-d1: höchstens so lange auf das Ende des Vergleichslaufs warten
-HOLDER_REPORT_MS = 100  # Runde S-d1: ab dieser Wartezeit einer Seite die Halter der Plätze nennen
+COMPARISON_WAIT_S = 60  # wait at most this long for the end of the comparison run
+HOLDER_REPORT_MS = 100  # from this waiting time of a page on, name the holders of the slots
 
 
 class SlotHolders:
-    """Runde S-d1: hält fest, welche Anfrage (``REQUEST`` des Auftrags) wann einen der Plätze je NAS
-    hält. Ändert die App nicht: ``HttpsTransport.request_slot`` wird nur für die Dauer des Schritts
-    umhüllt und danach zurückgesetzt."""
+    """Records which request (``REQUEST`` of the task) holds one of the slots per NAS at which time. Does not change
+    the app: ``HttpsTransport.request_slot`` is wrapped only for the duration of the step and reset afterwards."""
 
     def __init__(self):
         self.holds = []
@@ -672,9 +669,9 @@ def _task_kinds(records):
 
 
 def comparison_open(records, mark, holds, until):
-    """Anfragen des Vergleichslaufs, die noch laufen: Aufträge mit ``task_start`` vor ``mark`` ohne
-    ``task_finish``, dazu Plätze, die vor ``until`` (Ende des Vergleichslaufs) belegt und noch nicht
-    frei sind. Je Anfrage Nummer und Art."""
+    """Requests of the comparison run that are still running: tasks with ``task_start`` before ``mark`` without
+    ``task_finish``, plus slots taken before ``until`` (end of the comparison run) and not yet free. Number and
+    kind per request."""
     records = list(records)
     started = _task_kinds(records[:mark])
     kinds = _task_kinds(records)
@@ -687,8 +684,8 @@ def comparison_open(records, mark, holds, until):
 
 
 def wait_for_comparison(records, mark, holds, until, seconds=COMPARISON_WAIT_S):
-    """Runde S-d1 (1): wartet, bis alle Anfragen des Vergleichslaufs beendet sind, höchstens
-    ``seconds``. Ergebnis: Wartezeit in ms, noch offene Anfragen und Grund (leer, wenn alle beendet)."""
+    """Waits until all requests of the comparison run have ended, at most ``seconds``. Result: waiting time in ms,
+    requests still open and the reason (empty if all have ended)."""
     started = perf_counter()
     while True:
         running = comparison_open(records, mark, holds, until)
@@ -704,9 +701,8 @@ def wait_for_comparison(records, mark, holds, until, seconds=COMPARISON_WAIT_S):
 
 
 def slot_holders(records, holds, pages, comparison=(), threshold=HOLDER_REPORT_MS):
-    """Runde S-d1 (2): je Seite des Nachladens, die länger als ``threshold`` ms auf einen Platz
-    wartete, die Anfragen, die in dieser Zeit Plätze hielten (Nummer, Art; aus dem Vergleichslauf
-    oder nicht)."""
+    """For each page loaded later that waited longer than ``threshold`` ms for a slot: the requests that held slots
+    during this time (number, kind; from the comparison run or not)."""
     records = list(records)
     kinds = _task_kinds(records)
     comparison = set(comparison)
@@ -735,14 +731,13 @@ def _holder_text(item):
 
 
 def real_step(runner, step):
-    """``echt_schreibweisen`` (Abnahme S-d, echter Weg): Suche und Variantensuchen an der NAS (nur
-    lesend). Datei über die Schreibweise, Satz über der Liste, kein Fehler 1600, erster Abschnitt
-    höchstens ``hoechstens_ms_nach_erster_seite`` nach der ersten Seite; bei ``hauptsuche_unveraendert``
-    Vergleich der ersten Seite ohne Variantensuche, Zählung mit Feldangabe, Wartezeit je Seite.
-    Runde S-d1: vor dem gemessenen Lauf warten, bis alle Anfragen des Vergleichslaufs beendet sind
-    (höchstens ``COMPARISON_WAIT_S``, sonst Grund im Bericht); wartet eine Seite des Nachladens länger
-    als ``HOLDER_REPORT_MS`` auf einen Platz, nennt der Bericht die Anfragen, die die Plätze hielten.
-    Runde S-d3: Die Zählung mit Feldangabe muss die geladenen Dateien der Hauptsuche abdecken."""
+    """``echt_schreibweisen``: search and variant searches on the NAS (read-only). File found through the spelling,
+    sentence above the list, no error 1600, first section at most ``hoechstens_ms_nach_erster_seite`` after the
+    first page; with ``hauptsuche_unveraendert`` comparison of the first page without the variant search, count
+    with a field, waiting time per page. Before the measured run, wait until all requests of the comparison run
+    have ended (at most ``COMPARISON_WAIT_S``, otherwise the reason in the report); if a page loaded later waits
+    longer than ``HOLDER_REPORT_MS`` for a slot, the report names the requests that held the slots. The count with
+    a field must cover the loaded files of the main search."""
     from PySide6.QtCore import Qt
 
     from .ui.result_merging import projected_photo_rows
@@ -851,8 +846,8 @@ def real_step(runner, step):
                         + (f'; Plätze hielten: {_holder_text(slow)}' if slow else '')
                         + (f' ({comparison["grund"]})' if comparison['grund'] else ''))
     if step.get('zaehlung_mit_feld'):
-        # Abnahme S-e, Punkt 9: die Zählung mit Feldangabe entfällt (Labor ``suchlast.py``); geprüft wird
-        # die Zählung ohne Feldangabe plus neue Dateien gegen die geladenen Dateien (Plan 0490 anpassen).
+        # The count with a field no longer exists; the count without a field plus new files is checked against the
+        # loaded files.
         count, loaded = values['zaehlung'], values['geladene_dateien_hauptsuche']
         if count is None:
             problems.append('Zählung fehlt')

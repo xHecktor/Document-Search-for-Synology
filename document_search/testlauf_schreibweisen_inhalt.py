@@ -1,11 +1,13 @@
-"""Abnahme S-e: Testlauf-Aktionen für Plan 0520 „Schreibweisen im Inhalt“ (Entwurf schreibweisen-inhalt-0520).
+"""Test-run actions for plan 0520 (spellings in the content).
 
-``schreibweisen_inhalt_varianten`` und ``schreibweisen_inhalt_annahme`` prüfen Grundformen, Varianten und
-Annahme ohne Fenster mit dem erzeugten Wörterbuch (``testlauf_vocabulary.fixture`` mit ``SE_WORDS``);
-Ausschnitte im Plan tragen «…» als Marken der NAS. ``schreibweisen_inhalt`` arbeitet wie Plan 0490
-(``testlauf_schreibweisen.spelling_session``) mit einem gestellten Suchdienst, der Anfragen A und B im
-Modus „nur Inhalt“ mit Ausschnitten beantwortet (keine Anfrage an die NAS, keine Spuren in den
-Einstellungen des Anwenders). ``echt_schreibweisen_inhalt`` sucht an der NAS (nur lesend).
+``schreibweisen_inhalt_varianten`` and ``schreibweisen_inhalt_annahme`` check base forms, variants and acceptance
+without a window using the generated dictionary (``testlauf_vocabulary.fixture`` with ``SE_WORDS``); excerpts in the
+plan carry «…» as marks of the NAS. ``schreibweisen_inhalt`` works like plan 0490
+(``testlauf_schreibweisen.spelling_session``) with a staged search service that answers requests A and B in the mode
+"content only" with excerpts (no request to the NAS, no traces in the user's settings). ``echt_schreibweisen_inhalt``
+searches on the NAS (read-only).
+
+In this module S-d stands for the spellings in filenames, S-e for the spellings in the content.
 """
 import re
 import threading
@@ -22,8 +24,8 @@ from .testlauf_wie_getippt import PAGE_SLOT_WAIT_MS, _TimedEvents, page_slot_wai
 
 SECTION_TITLE = 'Schreibweisen im Inhalt'
 CONTENT_SECTION = 'schreibweisen_inhalt'
-# Deutsche Wörter des erzeugten Wörterbuchs (Plan 0520: „überweisung“ ist ein Wort, „steür“ nicht;
-# „ein“ und „Ladung“ sind Wörter, damit „ein ladung“ entfällt).
+# German words of the generated dictionary (plan 0520: "überweisung" is a word, "steür" is not; "ein" and "Ladung"
+# are words, so that "ein ladung" is dropped).
 SE_WORDS = {'Überweisung': ['(n)|Zahlung'], 'Steuer': ['(n)|Abgabe'], 'ein': ['(art)|einer'],
             'eine': ['(art)|einer'], 'Ladung': ['(n)|Fracht'], 'Leitung': ['(n)|Kabel'],
             'Einladung': ['(n)|Bitte'], 'Anleitung': ['(n)|Hilfe'], 'Begriffe': ['(n)|Wörter'],
@@ -35,16 +37,16 @@ CASES = ('abschnitt', 'anfragen', 'zwei_woerter', 'zwei_woerter_ohne_fund', 'zwe
          'fundstelle_nachholen', 'orig_keyword', 'fehler', 'last')
 TARGETS = ('zwirbelquast', 'kraftfahrzeughaftpflichtversicherung')
 STALL_MS = 100
-# Trennstelle der Fundstelle wie in den Annahme-Schritten des Plans („der neue «Zwirbel»-\n«quast» für“).
+# Split position of the match as in the acceptance steps of the plan ("der neue «Zwirbel»-\n«quast» für").
 SPLIT_AT = {'zwirbelquast': 7, 'kraftfahrzeughaftpflichtversicherung': 13}
 
 
-# Wörterbuch ----------------------------------------------------------------------------------------
+# Dictionary ---------------------------------------------------------------------------------------
 _KNOWN = {}
 
 
 def known_words(runner):
-    """``Wort → bool`` über das erzeugte deutsche Wörterbuch (einmal je Testlauf aufgebaut)."""
+    """``word → bool`` through the generated German dictionary (built once per test run)."""
     from .search import hunspell
     from .testlauf_vocabulary import MEANT_WORDS, fixture
     from .ui.latency import testlauf_work
@@ -69,8 +71,8 @@ def known_words(runner):
 
 # schreibweisen_inhalt_varianten ----------------------------------------------------------------------
 def variants_step(runner, step):
-    """``schreibweisen_inhalt_varianten`` (Punkte 1 und 2): Wörter eines Suchtextes oder Grundformen und
-    Varianten eines Wortes, mit oder ohne Wörterbuch."""
+    """``schreibweisen_inhalt_varianten``: words of a search text, or base forms and variants of a word, with or
+    without a dictionary."""
     from .search.content_spellings import base_forms, content_variants, content_words
 
     problems, values = [], {}
@@ -100,7 +102,7 @@ def variants_step(runner, step):
 
 # schreibweisen_inhalt_annahme ------------------------------------------------------------------------
 def accept_step(runner, step):
-    """``schreibweisen_inhalt_annahme`` (Punkt 4): Fundstelle aus dem Plan («…» = Marke der NAS)."""
+    """``schreibweisen_inhalt_annahme``: match from the plan («…» = mark of the NAS)."""
     from .search.content_spellings import accept, base_forms, content_variants, snippet_marks
 
     known = known_words(runner)[1]
@@ -118,12 +120,12 @@ def accept_step(runner, step):
     return values
 
 
-# Gestellter Dienst ------------------------------------------------------------------------------------
+# Staged service ---------------------------------------------------------------------------------------
 QUERY = re.compile(r'^\((?P<variants>.*)\)(?P<rest>.*?)(?P<nots>(?: NOT \S+)+)$', re.S)
 
 
 def parse_query(keyword):
-    """Anfrage A oder B: ``(Art, Grundformen, übrige Wörter)``; sonst ``None``."""
+    """Request A or B: ``(kind, base forms, other words)``; otherwise ``None``."""
     match = QUERY.match(keyword or '')
     if match is None:
         return None
@@ -133,7 +135,7 @@ def parse_query(keyword):
 
 
 def found_text(word, art):
-    """Ausschnitt mit Marken, der für ``word`` als ``art`` angenommen wird (Punkt 4)."""
+    """Excerpt with marks that is accepted for ``word`` as ``art``."""
     from .search.content_spellings import BASE_LETTER, I_FOR_L, L_FOR_I, LIGATURE, LIGATURES, SPELLED, STORED
     from .search.highlights import END, START
 
@@ -162,12 +164,12 @@ def found_text(word, art):
 
 
 class ContentSearch(SpellingSearch):
-    """Gestellter Dienst für S-e: wie ``SpellingSearch`` (S-d), dazu Anfragen A und B im Modus „nur
-    Inhalt“. A liefert für das Zielwort je Art aus ``content`` so viele Dateien mit passendem Ausschnitt;
-    die ersten ``already`` sind Dateien der normalen Suche, die nächsten ``by_name`` Dateien von S-d.
-    ``total``/``accepted``: so viele Treffer, davon so viele mit passendem Ausschnitt. ``missing``: Dateien
-    ohne Ausschnitt, deren Fundstelle ``fragments`` liefert („Fehler 605“ = Fehler). B liefert die ersten
-    ``in_b`` Dateien von A (sonst alle), aufgefüllt auf ``b_total``."""
+    """Staged service for S-e: like ``SpellingSearch`` (S-d), plus requests A and B in the mode "content only". A
+    returns for the target word, per kind from ``content``, that many files with a matching excerpt; the first
+    ``already`` are files of the normal search, the next ``by_name`` files of S-d. ``total``/``accepted``: that
+    many results, of which that many have a matching excerpt. ``missing``: files without an excerpt whose match is
+    delivered by ``fragments`` ("Fehler 605" = error). B returns the first ``in_b`` files of A (otherwise all),
+    filled up to ``b_total``."""
 
     def __init__(self, real, *, content=None, target='', content_delay_ms=0, content_raises='', already=0,
                  by_name=0, total=0, accepted=None, missing=0, fragments=(), in_b=None, b_total=0, **options):
@@ -288,8 +290,9 @@ def target_word(text):
 
 @contextmanager
 def content_session(runner, step):
-    """Wie ``spelling_session`` (Plan 0490), mit gestelltem Dienst für S-e, S-e an (außer im Schritt aus),
-    Suchbereich nur Name oder nur Inhalt und erzeugtem Wörterbuch mit ``SE_WORDS``; danach alles zurück."""
+    """Like ``spelling_session`` (plan 0490), with a staged service for S-e, S-e on (unless off in the step), search
+    scope name only or content only and a generated dictionary with ``SE_WORDS``; everything is restored
+    afterwards."""
     from .search.account_search import AccountSearch
     from .testlauf_runde_0460g import _stage_search
     from .testlauf_schreibweisen import _account
@@ -338,7 +341,7 @@ def content_session(runner, step):
 
 
 def search_settle(session, text, *, wait=True):
-    """Text tippen, mit Enter suchen; warten, bis erste Seite, S-d, S-e und Zählung fertig sind."""
+    """Type text, search with Enter; wait until the first page, S-d, S-e and the count are finished."""
     related, flow = session['related'], session['flow']
     before = related.content_spelling_state()['runs']
     entry, started = search_and_settle(session, text, wait_spellings=wait)
@@ -399,7 +402,7 @@ def compare(values, step, keys, problems):
 
     for key in keys:
         if key == 'abschnitt_titel_trefferfilter' and key in step:
-            # Kennung statt Text: der Titel des Abschnitts ist der übersetzte Titel „Schreibweise“.
+            # Identifier instead of text: the title of the section is the translated title "Spelling".
             if values.get(key) != title() or step[key] != german_title():
                 problems.append(f'{key}: {values.get(key)!r} statt {step[key]!r}')
             continue
@@ -432,8 +435,8 @@ def compare(values, step, keys, problems):
 
 
 def content_step(runner, step):
-    """``schreibweisen_inhalt`` (Abnahme S-e, Punkte 0 bis 13 und 15): je ``fall`` eine Suche mit gestelltem
-    Dienst; ``fundstelle_doc_id`` prüft den Abruf der Fundstelle mit gestelltem Transport."""
+    """``schreibweisen_inhalt``: one search with a staged service per ``fall``; ``fundstelle_doc_id`` checks fetching
+    the match with a staged transport."""
     case = step['fall']
     stall_ms = step.get('kein_haenger_ueber_ms', STALL_MS)
     if case == 'fundstelle_doc_id':
@@ -447,7 +450,7 @@ def content_step(runner, step):
         if case == 'suchlast_ereignis':
             from .search import search_load
 
-            search_load.begin()  # Bericht der Suchen davor (Aufbau des Schritts) abschließen
+            search_load.begin()  # finish the report of the earlier searches (setup of the step)
             wait_ms(50)
             del events.records[:]
         window, flow = session['window'], session['flow']
@@ -596,10 +599,10 @@ def checks(values, step, case, problems):
                 problems.append(f'{kind}: orig_keyword {values["orig_keyword"].get(kind)} statt leer')
 
 
-# Fälle mit eigenem Ablauf ------------------------------------------------------------------------------
+# Cases with their own sequence ------------------------------------------------------------------------
 def running_view(session, step):
-    """``wird_gesucht``: während S-e läuft Trefferfilter eingeklappt mit „wird gesucht …“; Auswahl und
-    Lage im Bild bleiben, wenn der Abschnitt dazukommt."""
+    """``wird_gesucht``: while S-e is running, the result filters are collapsed with "searching …"; the selection and
+    its position on the screen stay when the section is added."""
     from PySide6.QtCore import QItemSelectionModel
 
     window, related = session['window'], session['related']
@@ -631,7 +634,7 @@ def running_view(session, step):
 
 
 def empty_running_view(session, step):
-    """``leer_waehrend_suche``: normale Suche leer, S-d und S-e laufen: Leertext ohne „Meinten Sie“."""
+    """``leer_waehrend_suche``: normal search empty, S-d and S-e running: empty text without "Did you mean"."""
     window, related = session['window'], session['related']
     empty = window.connection_notice.empty
     search_settle(session, step['tippen'], wait=False)
@@ -662,8 +665,8 @@ def changed_text(session, step):
 
 
 def new_search(session, step):
-    """``neue_suche_verwirft``: während S-e läuft, nach ``nach_ms`` eine neue Suche; danach geht keine
-    Anfrage von S-d oder S-e mehr hinaus (auch keine, die auf einen Platz wartete)."""
+    """``neue_suche_verwirft``: while S-e is running, a new search after ``nach_ms``; after that no request of S-d or
+    S-e goes out any more (not even one that was waiting for a slot)."""
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
@@ -684,7 +687,7 @@ def new_search(session, step):
     first = min(page['beginn'] for page in staged.pages[pages:])
     wait_ms(max(400, step.get('inhalt_dauer_ms', 0) + 200))
     _wait(lambda: not related.spellings_pending(), 10, 'S-d und S-e der neuen Suche enden nicht.')
-    # Nur Anfragen der alten Suche zählen (die neue Suche „anderes“ hat eigene S-d und S-e).
+    # Count only requests of the old search (the new search "anderes" has its own S-d and S-e).
     old_words = {word.casefold() for word in content_words(step['tippen'])}
     old_variants = {variant for word in old_words for variant in spelling_variants(word)}
     since = min(first, started)
@@ -696,7 +699,7 @@ def new_search(session, step):
 
 
 def load_case(session, step):
-    """``last``: 300 normale Treffer, 100 Treffer im Inhalt; Annahme im Arbeiter, kein Hänger."""
+    """``last``: 300 normal results, 100 results in the content; acceptance in the worker, no stall."""
     from .search import content_spellings
 
     threads = []
@@ -715,8 +718,8 @@ def load_case(session, step):
 
 
 def preview_values(session, step):
-    """``vorschau``: Treffer wählen; „Fundstellen im NAS-Index“ zeigt die markierte Stelle, darunter
-    „Gefunden als „…“ (Art).“"""
+    """``vorschau``: select a result; the matches from the NAS index show the marked place, below it the line "Found
+    as “…” (kind)" is shown."""
     window = session['window']
     proxy = window.proxy
     button = window.preview_button
@@ -741,10 +744,10 @@ def preview_values(session, step):
 
 
 def history_values(session, step):
-    """``orig_keyword`` (Punkt 0b): je Art der Anfrage, ob ``orig_keyword`` gesendet würde (Regel
-    ``service.sends_history`` mit den Werten, mit denen die App den Dienst aufruft). Weitere Seiten
-    werden geblättert; Arten, die der Schritt nicht auslöst, mit den Werten ihres Aufrufs: Proben S-c
-    (``search_typed.py``, ``probe_only=True``), ähnliche Begriffe (``related_pages`` unter ``without_history``)."""
+    """``orig_keyword``: per kind of request, whether ``orig_keyword`` would be sent (rule ``service.sends_history``
+    with the values the app calls the service with). Further pages are loaded by scrolling; kinds the step does
+    not trigger use the values of their call: probes S-c of "Use as typed" (``search_typed.py``,
+    ``probe_only=True``), similar terms (``related_pages`` under ``without_history``)."""
     from .search.service import sends_history
 
     after_actions(session, dict(danach=['blaettern']))
@@ -766,8 +769,8 @@ def load_metrics(record):
 
 
 def load_event(events, step, problems):
-    """``suchlast_ereignis`` (Punkt 15): ein Eintrag je Suchstart, sobald alle Anfragen fertig sind; nur
-    Zahlen je Art, keine Suchwörter und Pfade."""
+    """``suchlast_ereignis``: one entry per search start as soon as all requests are finished; only numbers per kind,
+    no search words and paths."""
     from .search.search_load import KINDS, QUIET_S
 
     def records():
@@ -805,7 +808,7 @@ def load_event(events, step, problems):
 
 
 def doc_id_case(step):
-    """``fundstelle_doc_id`` (Punkt 0): Abruf der Fundstelle mit gestelltem Transport (keine NAS)."""
+    """``fundstelle_doc_id``: fetching the match with a staged transport (no NAS)."""
     import json
 
     from .api.client import DsmClient, Session
@@ -836,10 +839,10 @@ def doc_id_case(step):
 
 # echt_schreibweisen_inhalt ------------------------------------------------------------------------------
 def real_step(runner, step):
-    """``echt_schreibweisen_inhalt`` (echter Weg): Suche, S-d und S-e an der NAS (nur lesend). Dateien über
-    S-e, Satz über der Liste, kein Fehler 1600, Abschnitt höchstens ``hoechstens_ms_nach_erster_seite`` nach
-    der ersten Seite; bei ``hauptsuche_unveraendert`` Vergleich der ersten Seite ohne Schreibweisen und
-    Wartezeit je Seite des Nachladens auf einen Platz."""
+    """``echt_schreibweisen_inhalt``: search, S-d and S-e on the NAS (read-only). Files found through S-e, sentence
+    above the list, no error 1600, section at most ``hoechstens_ms_nach_erster_seite`` after the first page; with
+    ``hauptsuche_unveraendert`` comparison of the first page without spellings and the waiting time for a slot per
+    page loaded later."""
     from PySide6.QtCore import Qt
 
     window = runner.window
@@ -948,13 +951,13 @@ def real_step(runner, step):
     return values
 
 
-# Prüfplan ------------------------------------------------------------------------------------------------
+# Test plan -----------------------------------------------------------------------------------------------
 HISTORY_KINDS = ('erste Seite', 'weitere Seiten', 'Probe S-c', 'S-d', 'S-e A', 'S-e B', 'Begriffe')
 LOAD_KINDS = tuple(search_load.KINDS)
 
 
 def validate_step(step, require, text):
-    """Plan 0520: Schritte ``schreibweisen_inhalt_varianten``, ``…_annahme``, ``schreibweisen_inhalt`` und
+    """Plan 0520: steps ``schreibweisen_inhalt_varianten``, ``…_annahme``, ``schreibweisen_inhalt`` and
     ``echt_schreibweisen_inhalt``."""
     from .testlauf_schreibweisen import AFTER_ACTIONS, SORTINGS
 

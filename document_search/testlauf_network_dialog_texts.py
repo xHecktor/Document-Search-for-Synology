@@ -1,4 +1,4 @@
-"""Synthetic network share, mapping, NAS folder and NAS check windows for tests and Testlauf.
+"""Synthetic network share, mapping, NAS folder and NAS check windows for tests and the test run.
 
 Every value is invented: no NAS, no Windows connection and no user settings are read.
 Background tasks are queued by a fake controller and run in the GUI thread when the
@@ -51,7 +51,7 @@ def _swap(target, name, value):
 
 @contextmanager
 def _owned(own, window):
-    """Register a window with the current Testlauf step while it is shown (see testlauf_ocr_texts)."""
+    """Register a window with the current test-run step while it is shown (see testlauf_ocr_texts)."""
     release = own(window) if own is not None else None
     try:
         yield window
@@ -867,7 +867,7 @@ def _folder_choices(capture, own):
 def network_dialog_texts(*, inspect=None, own=None):
     """Exercise the network and NAS windows with synthetic values and isolated settings.
 
-    ``own`` registers each shown window with a Testlauf runner, see ``_owned``.
+    ``own`` registers each shown window with a test-run runner, see ``_owned``.
     """
     app = QApplication.instance() or QApplication([])
     apply_application_style(app)
@@ -878,7 +878,7 @@ def network_dialog_texts(*, inspect=None, own=None):
 
     def capture(name, root, show=False):
         if show:
-            # Recorded prompts are shown for the capture only; they belong to the Testlauf step.
+            # Recorded prompts are shown for the capture only; they belong to the test-run step.
             with _owned(own, root):
                 root.show()
                 wait_ms(0)

@@ -1,22 +1,21 @@
-"""Testlauf-Schritte für Auftrag 42, Nachtrag N (Testlauf 0440k).
+"""Test-run steps for simultaneous searches, failures of a source and deviating shares.
 
-Die Schritte ersetzen für die Dauer der Messung den Suchdienst des Fensters
-durch erzeugte Antworten (keine NAS-Aufrufe, keine echten Namen) und stellen
-danach Dienst, Einstellungen und Eingaben wieder her.
+For the duration of the measurement the steps replace the search service of the window with generated answers (no NAS
+calls, no real names) and afterwards restore service, settings and input.
 """
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from contextlib import contextmanager
 from dataclasses import replace
 from time import monotonic, sleep
 
 
 class _FakeService:
-    """Erzeugte Antworten für Universal Search, Drive und Photos."""
+    """Generated answers for Universal Search, Drive and Photos."""
 
     drive_available = True
 
-    # Nur lokale Teile des echten Dienstes (Ablage, Einstellungen); alles mit
-    # NAS-Zugriff (Zählung, Photos-Index, Sitzungen) fehlt bewusst.
+    # Only local parts of the real service (storage, settings); everything with NAS access (count, Photos index,
+    # sessions) is missing on purpose.
     LOCAL = frozenset({'storage', 'config', 'resolver'})
 
     def __init__(self, original=None, *, search_error=None, drive_result=None, photos_delay=0.0, photos_hits=()):
@@ -60,7 +59,7 @@ class _FakeService:
 
 @contextmanager
 def _synthetic_search(window, service, *, drive):
-    """Dienst und Einstellungen tauschen; Fenster danach unverändert zurück."""
+    """Swap service and settings; afterwards the window is unchanged."""
     flow = window.search_flow_part
     runtime = flow.runtime
     saved = (runtime.service, runtime.config, runtime.search_all_accounts,
@@ -103,7 +102,7 @@ def _wait(predicate, seconds, message):
 
 
 def photos_two_searches_step(runner):
-    """N1: zwei Suchen kurz nacheinander; das Photos-Ergebnis der zweiten wird übernommen, die Suche wird fertig."""
+    """Two searches shortly after each other; the Photos result of the second one is used, the search finishes."""
     from .search.models import SearchHit
 
     window = runner.window
@@ -141,7 +140,7 @@ def photos_two_searches_step(runner):
 
 
 def universal_failure_step(runner):
-    """N2/N4: Universal Search scheitert (1600), Drive meldet Zeitüberschreitung; die Suche wird fertig mit Hinweis."""
+    """Universal Search fails (1600), Drive reports a timeout; the search finishes with a hint."""
     from .drive.api import DriveResult
     from .errors import ApiError
 
@@ -176,7 +175,7 @@ def universal_failure_step(runner):
 
 
 def smb_deviations_step():
-    """N5: Kontozuordnung mit Abweichungen zwischen Windows und File Station (#recycle, @eaDir, ein fehlender Ordner)."""
+    """Account mapping with differences between Windows and File Station (#recycle, @eaDir, a missing folder)."""
     from threading import Event
 
     from . import diagnostics
@@ -193,7 +192,7 @@ def smb_deviations_step():
             return {'folders': [{'path': '/home/' + name} for name in homes[self.account]], 'next_offset': None}
 
     windows = {
-        # Systemordner und eine Freigabe ohne Leserecht weichen ab; „vorlagen“ fehlt.
+        # System folders and a share without read permission differ; "vorlagen" is missing.
         'nas.example.invalid': frozenset({'#recycle', '@eadir', 'dokumente', 'fotos', 'musik', 'rechnungen'}),
         '192.0.2.10': frozenset({'#recycle', 'projekte'}),
         'nas-alias.example.invalid': frozenset({'andere'}),

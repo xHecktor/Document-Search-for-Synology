@@ -1,9 +1,8 @@
-"""Testlauf-Schritte der Runde nach 0460g (Auftrag 42, Nachtrag; 01.12.2026).
+"""Test-run steps for the search line, the search button and the network sign-ins.
 
-Alle Schritte gehen den Weg wie ein Anwender (Klick, Tasten), bleiben lesend und stellen den
-Zustand des Fensters danach wieder her.
+All steps go the way of a user (click, keys), stay read-only and restore the state of the window afterwards.
 """
-from .testlauf_wait import wait_ms  # Runde nach 0461b (7): statt QTest.qWait
+from .testlauf_wait import wait_ms  # instead of QTest.qWait
 from dataclasses import replace
 from time import monotonic
 
@@ -20,8 +19,8 @@ def _wait(predicate, seconds, message):
         wait_ms(10)
 
 
-# Runde nach 0461 (b): Aufrufe, mit denen der Suchdienst die NAS nach Treffern, Zahlen, Fotos oder
-# Vorschauen fragt. Der gestellte Suchdienst reicht sie nie an den echten weiter.
+# Calls with which the search service asks the NAS for results, counts, photos or previews. The staged search
+# service never passes them on to the real one.
 NAS_REQUESTS = frozenset({'indicate', 'photos_search', 'photos_details', 'highlight', 'preview',
                           'preview_progressive', 'preview_full', 'prepare_full_preview', 'folders', 'locations',
                           'folder_access', 'storage'})
@@ -29,11 +28,11 @@ PREVIOUS_SEARCH_SECONDS = 300
 
 
 class StagedSearch:
-    """Gestellter Suchdienst für einen Schritt (Runde nach 0461/0461b).
+    """Staged search service for one step.
 
-    Zählt Suchaufträge; nur Sitzung und Konfiguration gehen an den echten Dienst. Was die NAS nach
-    Treffern, Zahlen, Fotos oder Vorschauen fragt, fehlt (``hasattr`` ist falsch). ``hold`` lässt
-    jede Suche laufen, bis sie freigegeben oder abgebrochen wird.
+    Counts search requests; only session and configuration go to the real service. Whatever asks the NAS for results,
+    counts, photos or previews is missing (``hasattr`` is false). ``hold`` keeps every search running until it is
+    released or canceled.
     """
 
     def __init__(self, real, *, hold=False):
@@ -59,7 +58,7 @@ class StagedSearch:
         from .search.service import SearchResults
 
         if options.get('probe_only'):
-            # Teil S-c: Proben „Wie getippt nehmen“ zählen nicht als Suchauftrag des Schritts.
+            # Probes of "Use as typed" do not count as a search request of the step.
             self.__dict__.setdefault('probes', []).append(keyword)
             return SearchResults(SearchPage((), 0, offset, 1), (), keyword, mode)
         self.requests.append(keyword)
@@ -75,7 +74,7 @@ SHADOWED = ('prepare_account_search', 'photos_accounts')
 
 
 def _stage_search(runtime, staged):
-    """Suchdienst ersetzen; keine Suche über weitere Konten und keine Fotosuche (echte Dienste)."""
+    """Replace the search service; no search over further accounts and no photo search (real services)."""
     runtime.service = staged
     runtime.prepare_account_search = lambda **_: setattr(runtime, 'account_search', None)
     runtime.photos_accounts = lambda: ()
@@ -95,10 +94,10 @@ def _restore_text(field, text):
 
 
 def word_line_empty_step(runner):
-    """Punkt 1 (Baukasten a4928670): „Gesucht wird:“ und „noch nichts eingegeben“ auf einer Zeile.
+    """"Searching for:" and "nothing entered yet" on one line.
 
-    Gemessen im Hauptfenster: gleiche Oberkante, kein Umbruch, Leertext nicht abgeschnitten, die
-    Zeile ist eine Textzeile hoch.
+    Measured in the main window: same top edge, no line break, empty text not clipped, the line is one text line
+    high.
     """
     window = runner.window
     field = window.search_input
@@ -133,12 +132,12 @@ def word_line_empty_step(runner):
 
 
 def history_typing_step(runner):
-    """Punkt 2 (0452c G, R7): Feld leeren, hineinklicken, „rech“ tippen → Liste früherer Suchen zu.
+    """Clear the field, click into it, type "rech" → the list of earlier searches is closed.
 
-    Ursache 0460g: Qt ruft nach jedem Tastendruck selbst ``completer.complete()`` auf (nach
-    ``textEdited``); die beim Klick ins leere Feld gefüllte Liste ging dadurch wieder auf. Später
-    öffnete das Ergebnis der Rechtschreibprüfung sie erneut. Der Schritt beobachtet die Liste
-    deshalb auch 2,5 s nach dem letzten Buchstaben. Pfeil nach unten öffnet sie weiterhin.
+    Cause of the earlier error: Qt itself calls ``completer.complete()`` after every key press (after
+    ``textEdited``), so the list filled by the click into the empty field opened again. Later the result of the
+    spelling check opened it once more. The step therefore also watches the list for 2.5 s after the last letter. The
+    down arrow still opens it.
     """
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
@@ -157,7 +156,7 @@ def history_typing_step(runner):
         opened_empty = popup.isVisible()
         after_keys = []
         for char in 'rech':
-            # Unter Windows gehen Tasten bei offener Liste an die Liste (QCompleter reicht sie weiter).
+            # On Windows keys go to the list while it is open (QCompleter passes them on).
             QTest.keyClick(popup if popup.isVisible() else field, char)
             wait_ms(20)
             after_keys.append(popup.isVisible())
@@ -191,21 +190,19 @@ def history_typing_step(runner):
 
 
 def word_menu_before_search_step(runner):
-    """Punkt 3: Wahl im Menü eines Wortes sucht erst, wenn mit dem Text schon gesucht wurde.
+    """A choice in the menu of a word searches only if the text was already searched for.
 
-    Erzeugtes Wörterbuch (wie ``tippliste_korrektur``), Suchdienst zählt nur. Tippen „Rechung“,
-    Menü per Klick öffnen, Korrektur „Rechnung“ mit Enter wählen (schließt) → kein Suchauftrag;
-    dann Enter im Feld → eine Suche; danach Menü erneut, getipptes Wort mit Enter → eine Suche
-    beim Schließen. Die zuletzt gelaufene Suche des Fensters wird für den Schritt beiseitegelegt
-    und danach zurückgesetzt.
+    Generated dictionary (as in ``tippliste_korrektur``), the search service only counts. Type "Rechung", open the
+    menu by click, choose the correction "Rechnung" with Enter (closes) → no search request; then Enter in the field
+    → one search; then the menu again, the typed word with Enter → one search on closing. The last search of the
+    window is put aside for the step and restored afterwards.
 
-    Runde nach 0461 (b): Mit gestellter Suche geht keine Anfrage an die NAS, auch keine Zählung.
-    0461 fragte die echte NAS: ``CountingSearch`` reichte über ``__getattr__`` jeden Namen an den
-    echten Dienst weiter, also auch ``indicate``; ``request_native_counts`` prüft nur
-    ``hasattr(service, 'indicate')`` und zählte dann an der NAS (60 s bis Timeout). Gewartet wurde
-    auf ``search_running()``, das die Zählung einschließt. Jetzt sperrt der gestellte Dienst alle
-    Such-, Zähl-, Foto- und Vorschauaufrufe, Mehrkonten- und Fotosuche sind für den Schritt aus,
-    und der Schritt wartet nur auf den eigenen Suchauftrag.
+    With the staged search no request goes to the NAS, not even a count. Version 0461 of the plan asked the real NAS:
+    ``CountingSearch`` passed every name on to the real service through ``__getattr__``, also ``indicate``;
+    ``request_native_counts`` only checks ``hasattr(service, 'indicate')`` and then counted on the NAS (60 s until
+    the timeout). The step waited for ``search_running()``, which includes the count. Now the staged service blocks
+    all search, count, photo and preview calls, multi-account and photo search are off for the step, and the step
+    waits only for its own search request.
     """
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
@@ -226,7 +223,7 @@ def word_menu_before_search_step(runner):
     requests, blocked = staged.requests, staged.blocked
 
     def own_search_done(count):
-        # Nur der eigene Suchauftrag: angekommen und nicht mehr am Laden (keine Zählung, keine Fotos).
+        # Only the own search request: arrived and no longer loading (no count, no photos).
         return len(requests) >= count and not progress.loading and progress.fetch_id is None
 
     def link():
@@ -248,7 +245,7 @@ def word_menu_before_search_step(runner):
     with testlauf_work():
         runtime.dictionary = fixture(runner.directory / 'synthetisches-woertermenue')
     try:
-        # Runde nach 0461 (a, b): eine Suche aus dem Schritt davor würde Enter zu „Abbrechen“ machen.
+        # A search from the previous step would turn Enter into "Cancel".
         _wait(lambda: not flow.search_running(), PREVIOUS_SEARCH_SECONDS,
               lambda: f'Suche aus dem Schritt davor läuft noch nach {PREVIOUS_SEARCH_SECONDS} s '
                       f'(Laden {progress.loading}, Zählung {progress.count_state}).')
@@ -259,7 +256,7 @@ def word_menu_before_search_step(runner):
         field.clear()
         field.setFocus()
         QTest.keyClicks(field, 'Rechung')
-        # Teil S-b (0452e): das Wort mit dem Cursor bleibt beim Tippen wie getippt (wellig, „Gemeint“).
+        # The word with the cursor stays as typed while typing (wavy, "Did you mean").
         _wait(lambda: link() is not None and link().kind == 'typo', 5,
               lambda: f'„Rechung“ fehlt wellig in der Zeile: {[(l.text_value(), l.kind) for l in word_links(bar)]}')
         choose('meant:Rechnung')
@@ -270,7 +267,7 @@ def word_menu_before_search_step(runner):
               lambda: f'Enter: eigener Suchauftrag nach 5 s nicht fertig (gewartet auf einen Auftrag an den gestellten '
                       f'Suchdienst und Ende des Ladens; Aufträge {requests}, Laden {progress.loading}).')
         searched = len(requests)
-        choose('meant:Rechung')  # „wie getippt“: nach der Suche mit diesem Text sucht das Schließen neu
+        choose('meant:Rechung')  # "as typed": after the search with this text, closing searches again
         _wait(lambda: own_search_done(searched + 1), 5,
               lambda: f'Schließen des Menüs nach der Suche: kein neuer Suchauftrag nach 5 s (gewartet auf Auftrag '
                       f'{searched + 1} an den gestellten Suchdienst; Aufträge {requests}, Laden {progress.loading}).')
@@ -297,11 +294,11 @@ def word_menu_before_search_step(runner):
 
 
 def search_button_running_step(runner):
-    """Runde nach 0461b (1): Suchknopf, während eine Suche läuft (gestellter Suchdienst, keine NAS).
+    """Search button while a search is running (staged search service, no NAS).
 
-    Fall „unverändert“: Suche läuft, Text gleich → Knopf „Abbrechen“, Klick bricht ab, kein neuer
-    Auftrag. Fall „geändert“: Suche läuft, anderer Text getippt → Knopf „Suchen“ bzw. „Suche
-    aktualisieren“/„Neu suchen“, Klick startet die neue Suche wie Enter, die alte endet.
+    Case "unchanged": search running, same text → button "Cancel", a click cancels, no new request. Case "changed":
+    search running, other text typed → button "Search" or "Update search"/"Search again", a click starts the new
+    search like Enter, the old one ends.
     """
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
@@ -373,17 +370,17 @@ def search_button_running_step(runner):
         window.search_state.active = saved[2]
 
 
-# Punkt 5: Netzwerk-Anmeldungen nach Windows-Neustart (Entwurf 0451e) ------------------------------
+# Network sign-ins after a Windows restart ---------------------------------------------------------
 
-LONG_SHARE = 'Synthetische-Freigabe-mit-sechzig-Zeichen-ohne-Laufwerk-0460'  # 60 Zeichen
+LONG_SHARE = 'Synthetische-Freigabe-mit-sechzig-Zeichen-ohne-Laufwerk-0460'  # 60 characters
 
 
 def _fake_shares(rows, failing=(), windows_saved=()):
-    """Erzeugtes Windows-Backend: nichts wird in Windows verbunden oder entfernt.
+    """Generated Windows backend: nothing is connected or removed in Windows.
 
-    ``windows_saved``: Teile von Freigaben, für die Windows Anmeldedaten gespeichert hat. Ein Aufruf
-    ohne Benutzer und Kennwort, nicht interaktiv (Weg ``windows``, Runde nach 0461b, 9), gelingt nur
-    dort; sonst lehnt er ab wie ``WindowsShares.connect`` (``MissingPassword``).
+    ``windows_saved``: parts of shares for which Windows has saved credentials. A call without user and password, not
+    interactive (way ``windows``), succeeds only there; otherwise it refuses like ``WindowsShares.connect``
+    (``MissingPassword``).
     """
     from .drive.windows_shares import MissingPassword, WindowsShareError
     from .testlauf_nachtrag_l import FakeShares
@@ -412,13 +409,12 @@ def _clear_failures(rows):
 
 
 def network_restart_step(runner):
-    """5a–5c, 5e im Fenster „Netzwerkfreigaben“ mit erzeugten Verbindungen (Entwurf 0451e A, B, C).
+    """The window "Network shares" with generated connections.
 
-    „nicht verbunden (W:)“: Knopf „Verbinden“, keine gelbe Meldung, kein „Adresse ändern …“, Kästchen
-    frei. Klick auf „Verbinden“ scheitert (erzeugt, Fehler 53): „nicht erreichbar (W:)“ mit Uhrzeit und
-    Grund, gelbe Meldung, „Adresse ändern …“. Zugeordneter Ordner: Kästchen angehakt und gesperrt.
-    Freigabe mit 60 Zeichen ohne Laufwerk: kein Pfad in Knöpfen und Zuständen, bei Mindestgröße kein
-    Knopf abgeschnitten.
+    "not connected (W:)": button "Connect", no yellow message, no "Change address …", checkbox enabled. The click on
+    "Connect" fails (generated, error 53): "not reachable (W:)" with time and reason, yellow message, "Change address
+    …". Assigned folder: checkbox checked and locked. Share with 60 characters without a drive: no path in buttons
+    and states, no button clipped at the minimum size.
     """
     from types import SimpleNamespace
 
@@ -451,7 +447,7 @@ def network_restart_step(runner):
     _clear_failures(rows)
     dialog = NetworkSharesDialog(owner, prefix='/docker', backend=backend, account_id=config.account_id)
     values, problems = {}, []
-    _own_dialog(runner, dialog)  # Runde nach 0461b (11), Regel 7: wie speicherorte_anmeldungen
+    _own_dialog(runner, dialog)  # as in speicherorte_anmeldungen
 
     def state():
         buttons = [button for button in dialog.findChildren(QAbstractButton) if button.isVisible()]
@@ -476,7 +472,7 @@ def network_restart_step(runner):
         dialog.show()
         select('/docker')
         values['nicht_verbunden'] = before = state()
-        # Task 43 D3: expected texts in the interface language.
+        # Expected texts in the interface language.
         from .drive.share_autoconnect import ShareAutoconnectTexts, reason_text
         from .ui.network_share_state import NetworkShareStateTexts
         from .ui.network_shares_dialog import NetworkSharesTexts
@@ -506,7 +502,7 @@ def network_restart_step(runner):
                 or not after['adresse_aendern']):
             problems.append(f'C „Verbinden gescheitert“: {after}')
         values['verbinden_aufrufe'] = [(call[2], call[3] != '', call[4]) for call in backend.calls]
-        # Runde nach 0461b (6b): Anmeldefehler 1326 → „Anmeldung nötig“, keine gelbe Meldung, kein „Adresse ändern …“.
+        # Sign-in error 1326 → "sign-in needed", no yellow message, no "Change address …".
         select('/login')
         QTest.mouseClick(dialog.connect_button, Qt.MouseButton.LeftButton, pos=dialog.connect_button.rect().center())
         wait_ms(50)
@@ -548,7 +544,7 @@ def network_restart_step(runner):
 
 
 def _clipped_cells(table, columns):
-    """Zellen, deren Text samt Zustandspunkt nicht in die Spaltenbreite passt: [(Zeile, Spalte, Text, Breite, Bedarf)]."""
+    """Cells whose text and state dot do not fit into the column width: [(row, column, text, width, needed)]."""
     from PySide6.QtWidgets import QStyleOptionViewItem
 
     clipped = []
@@ -566,11 +562,11 @@ def _clipped_cells(table, columns):
 
 
 def storage_logins_step(runner):
-    """5d auf der Seite Speicherorte (Entwurf 0451e D) mit erzeugten Verbindungen.
+    """The Windows sign-ins on the storage locations page with generated connections.
 
-    Zeilen wählen, Knöpfe darunter frei bzw. gesperrt; nicht verbundene Anmeldung: Konto „unbekannt“,
-    Zustand zählt („1 von 2 beim Start“); ein Name mit vier Laufwerken; Zeilenhöhe unverändert.
-    „Verbinden“ verbindet ohne Abfrage (erzeugtes Backend). Prüfstatus „Z: nicht verbunden“.
+    Choose rows, buttons below enabled or disabled; sign-in that is not connected: account "unknown", the state
+    counts ("1 of 2 at start"); one name with four drives; row height unchanged. "Connect" connects without asking
+    (generated backend). Check state "Z: not connected".
     """
     import threading
 
@@ -591,19 +587,19 @@ def storage_logins_step(runner):
               for share, letter in (('a', 'P:'), ('b', 'Q:'), ('c', 'X:'), ('d', 'Y:'))))
     config = Config.from_settings({'dsm_url': 'https://nas.example.invalid', 'username': 'synthetic-a',
                                    'share_autoconnect': [{'remote': nas + 'docker', 'local': 'W:'}]}).with_account_settings()
-    saved_in_windows = []  # Freigaben mit in Windows gespeicherten Anmeldedaten (0461b, 9)
+    saved_in_windows = []  # shares with credentials saved in Windows
     backend = _fake_shares(rows, windows_saved=saved_in_windows)
     dialog = SettingsDialog(config)
     values, problems = {}, []
-    # Runde nach 0461b (11): Die Einstellungen sind modal. Offen und nicht als eigenes Fenster des Schritts
-    # eingetragen, meldete der Dialog-Wächter des Testlaufs (handle_dialog) sie als unerwartet.
+    # The settings are modal. When they were open and not registered as a window of the step, the dialog watcher of
+    # the test run (handle_dialog) reported them as unexpected.
     _own_dialog(runner, dialog)
     try:
         dialog.share_backend = backend
-        dialog.share_passwords = lambda account: 'kennwort-synthetisch'  # Schlüsselbund (erzeugt)
+        dialog.share_passwords = lambda account: 'kennwort-synthetisch'  # keyring (generated)
         dialog.tabs.set_page('storage')
         accounts = dialog.storage_accounts
-        # Wie in der App: Fenster offen, die Anmeldungen kommen danach aus der Windows-Abfrage (0461b, 10).
+        # As in the app: the window is open, the sign-ins arrive afterwards from the Windows query.
         dialog.show()
         wait_ms(50)
         dialog.windows_connections = rows
@@ -612,7 +608,7 @@ def storage_logins_step(runner):
         table = accounts.access_table
         values['zeilen'] = shown = [tuple(table.item(row, column).text() for column in range(table.columnCount()))
                                     for row in range(table.rowCount())]
-        # Task 43 D2a: texts in the interface language.
+        # Texts in the interface language.
         from .ui.settings_storage_accounts import StorageAccountsTexts
         unknown = StorageAccountsTexts.tr("unknown")
         expected = [('\\\\nas.example.invalid', unknown, 'W:, Z:',
@@ -620,7 +616,7 @@ def storage_logins_step(runner):
                     ('\\\\192.0.2.20', unknown, 'P:, Q:, X:, Y:', StorageAccountsTexts.tr("not connected · none at start"))]
         if shown[1:] != expected or table.columnCount() != 4:
             problems.append(f'Zeilen weichen von 0451e D ab: {shown}')
-        # Runde nach 0461b (10): Konto und Zustand vollständig lesbar (Entwurf 0451e D), nach dem Neumessen.
+        # Account and state fully readable after measuring again.
         wait_ms(50)
         values['gekuerzt'] = clipped = _clipped_cells(table, (1, 3))
         if clipped:
@@ -629,7 +625,7 @@ def storage_logins_step(runner):
         if heights != [tokens.HEIGHT_ROW]:
             problems.append(f'Zeilenhöhe verändert: {heights}')
         values['knoepfe'] = buttons = [accounts.access_buttons_for(row) for row in range(table.rowCount())]
-        # Task 43 D2a: buttons as keys, independent of the interface language.
+        # Buttons as keys, independent of the interface language.
         if (buttons[0] != {'connect': False, 'logout': False, 'manage': True}
                 or buttons[1] != {'connect': True, 'logout': True, 'manage': True}):
             problems.append(f'Knöpfe unter der Liste: {buttons}')
@@ -643,23 +639,22 @@ def storage_logins_step(runner):
         values['verbinden'] = calls = [(call[2], bool(call[3]), call[4]) for call in backend.calls]
         if calls != [('W:', True, True), ('Z:', True, True)]:
             problems.append(f'„Verbinden“ mit Benutzer und Kennwort des Kontos, ohne Abfrage (0461b, 6a): {calls}')
-        # Ohne Kennwort der App (0461b, 9): Windows ohne Benutzer und Kennwort fragen; lehnt es ab,
-        # Meldung wie Teil P3.
+        # Without a password in the app: ask Windows without user and password; if it refuses, a message.
         dialog.share_passwords = lambda account: None
         count = len(backend.calls)
         QTest.mouseClick(accounts.access_connect, Qt.MouseButton.LeftButton,
                          pos=accounts.access_connect.rect().center())
-        # Task 43 D3: the message in the interface language.
+        # The message in the interface language.
         from .drive.windows_shares import missing_credentials_text, text_of
         expected = text_of(missing_credentials_text('nas.example.invalid', 'synthetic-a'))
         _wait(lambda: dialog.storage_error.text.text() == expected, 5,
               lambda: f'Lehnt Windows ab, fehlt die Meldung: {dialog.storage_error.text.text()!r}')
         tried = [(call[2], call[3], call[4]) for call in backend.calls[count:]]
         values['ohne_kennwort'] = dict(aufrufe=tried, meldung=dialog.storage_error.text.text())
-        # Runde nach 0461b (12): Meldung nennt Server, Konto und beide Abhilfen (expected above).
+        # The message names server, account and both remedies (expected above).
         if tried != [('W:', '', False), ('Z:', '', False)] or values['ohne_kennwort']['meldung'] != expected:
             problems.append(f'Ohne Kennwort: erst Windows fragen, dann Meldung mit beiden Wegen: {values["ohne_kennwort"]}')
-        # Windows hat Anmeldedaten gespeichert → verbunden, keine Meldung.
+        # Windows has saved credentials → connected, no message.
         saved_in_windows.append('nas.example.invalid')
         count = len(backend.calls)
         QTest.mouseClick(accounts.access_connect, Qt.MouseButton.LeftButton,
@@ -681,14 +676,14 @@ def storage_logins_step(runner):
 
 
 def _own_dialog(runner, dialog):
-    """Fenster des Schritts beim Testlauf anmelden (``surface_dialogs``), damit der Dialog-Wächter es kennt."""
+    """Register a window of the step with the test run (``surface_dialogs``), so that the dialog watcher knows it."""
     owned = getattr(runner, 'surface_dialogs', None)
     if owned is not None:
         owned.add(dialog)
 
 
 def _close_own_dialog(runner, dialog, seconds=5):
-    """Fenster schließen, warten bis es weg ist, dann abmelden (Runde nach 0461b, 11). Gibt die Wartezeit in ms."""
+    """Close the window, wait until it is gone, then unregister it. Returns the waiting time in ms."""
     started = monotonic()
     dialog.reject()
     try:
@@ -703,14 +698,13 @@ def _close_own_dialog(runner, dialog, seconds=5):
 
 
 def autoconnect_step(runner):
-    """5c: Ergebnis von „Beim Programmstart verbinden“ dieses Starts und Regeln mit erzeugten Verbindungen.
+    """Result of "Connect when the app starts" for this start, and the rules with generated connections.
 
-    Echt (nur unter Windows): Zusammenfassung des Starts (Anzahl, Ergebnis); keine Verbindung wird
-    entfernt. Erzeugt: angehakte und zugeordnete nicht verbundene Verbindungen werden ohne Abfrage mit
-    Benutzer und Kennwort des Kontos verbunden (0461b, 6a); zugeordnet heißt auch ein Drive-Ziel auf
-    dem Laufwerk und ein UNC-Ziel über einen anderen Namen derselben NAS (0461b, 4). Verbundene und
-    nicht gewählte bleiben unberührt, ohne Kennwort wird still übersprungen, 53 setzt „nicht
-    erreichbar“, 1326 „Anmeldung nötig“ (0461b, 6b).
+    Real (Windows only): summary of the start (count, result); no connection is removed. Generated: checked and
+    assigned connections that are not connected are connected without asking, with user and password of the account;
+    a Drive target on the drive and a UNC target through another name of the same NAS also count as assigned.
+    Connected ones and ones that are not chosen stay untouched, without a password they are skipped silently, 53 sets
+    "not reachable", 1326 "sign-in needed".
     """
     import os
 
@@ -732,16 +726,16 @@ def autoconnect_step(runner):
                                                     for item in real['ergebnisse']]),
         wartezeit_ms=round((monotonic() - started) * 1000))
     nas = '\\\\nas.example.invalid\\'
-    rows = (Connection(nas + 'docker', 'W:', remembered=True, connected=False),   # angehakt
-            Connection(nas + 'music', 'M:', remembered=True, connected=False),    # zugeordnet (Laufwerk)
-            Connection(nas + 'home', 'Q:', remembered=True, connected=False),     # 0461b (4): Drive-Ziel Q:\Drive
-            Connection(nas + 'fotos', 'P:', remembered=True, connected=False),    # 0461b (4): UNC über die IP
-            Connection(nas + 'photo', 'Y:', remembered=True, connected=False),    # nicht gewählt
-            Connection(nas + 'archiv', 'Z:', 'synthetic'),                        # schon verbunden
-            Connection(nas + 'backup', 'X:', remembered=True, connected=False),   # angehakt, 53
-            Connection(nas + 'login', 'L:', remembered=True, connected=False),    # angehakt, 1326
-            Connection(nas + 'keys', 'K:', remembered=True, connected=False),     # Konto B, Windows lehnt ab
-            Connection(nas + 'saved', 'S:', remembered=True, connected=False))    # Konto B, Windows hat Anmeldedaten
+    rows = (Connection(nas + 'docker', 'W:', remembered=True, connected=False),   # checked
+            Connection(nas + 'music', 'M:', remembered=True, connected=False),    # assigned (drive)
+            Connection(nas + 'home', 'Q:', remembered=True, connected=False),     # Drive target Q:\Drive
+            Connection(nas + 'fotos', 'P:', remembered=True, connected=False),    # UNC through the IP address
+            Connection(nas + 'photo', 'Y:', remembered=True, connected=False),    # not chosen
+            Connection(nas + 'archiv', 'Z:', 'synthetic'),                        # already connected
+            Connection(nas + 'backup', 'X:', remembered=True, connected=False),   # checked, 53
+            Connection(nas + 'login', 'L:', remembered=True, connected=False),    # checked, 1326
+            Connection(nas + 'keys', 'K:', remembered=True, connected=False),     # account B, Windows refuses
+            Connection(nas + 'saved', 'S:', remembered=True, connected=False))    # account B, Windows has credentials
     from dataclasses import replace as _replace
     from .config.accounts import Account
 
@@ -762,7 +756,7 @@ def autoconnect_step(runner):
     events = []
     asked = []
 
-    def passwords(account):  # Schlüsselbund: Konto A hat ein Kennwort, Konto B nicht
+    def passwords(account):  # keyring: account A has a password, account B has none
         asked.append(account.username)
         return 'kennwort-synthetisch' if account.username == 'synthetic-a' else None
 
@@ -784,8 +778,8 @@ def autoconnect_step(runner):
         problems = []
         if results != expected:
             problems.append(f'Ziele: {results}')
-        # Runde nach 0461b (9): mit Kennwort der App Weg „app“ (Benutzer und Kennwort des Kontos); ohne
-        # Kennwort der App Weg „windows“ (ohne Benutzer, ohne Kennwort, nicht interaktiv).
+        # With a password in the app the way is "app" (user and password of the account); without one it is
+        # "windows" (without user, without password, not interactive).
         calls = {letter: (user, password) for letter, user, password in values['erzeugt']['aufrufe']}
         wege = values['erzeugt']['wege']
         if any(calls.get(letter) != ('synthetic-a', True) or wege.get(letter) != 'app'

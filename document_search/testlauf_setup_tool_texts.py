@@ -1,4 +1,4 @@
-"""Synthetic setup and program windows shared by the test suite and Testlauf.
+"""Synthetic setup and program windows shared by the test suite and the test run.
 
 The snapshot covers the setup assistant on each page with valid and missing
 input, the setup overview, the general dialogs of the settings window, the
@@ -9,7 +9,7 @@ no real program is reached. Program states come from the real providers with
 invented command, registry and release answers; worker results are handed to the
 controllers directly instead of running in the thread pool. Message boxes and
 modal dialogs are recorded instead of shown; non-modal windows are registered
-with the current Testlauf step through ``own``.
+with the current test-run step through ``own``.
 """
 
 from contextlib import ExitStack, contextmanager
@@ -57,7 +57,7 @@ def _swap(target, name, value):
 
 @contextmanager
 def _owned(own, window):
-    """Register a window as a window of the current Testlauf step while it is shown."""
+    """Register a window as a window of the current test-run step while it is shown."""
     release = own(window) if own is not None else None
     try:
         yield window
@@ -265,7 +265,7 @@ def _capture(states, folder, inspect, own):
         # Widget creation, font matching and wrapped rows settle in queued layout passes.
         wait_ms(25)
         if inspect is not None:
-            # Pages of other parts of task 43 are measured with their own windows.
+            # Pages covered by other snapshots are measured with their own windows.
             foreign = [widget for widget in root.findChildren(QWidget)
                        if type(widget).__name__ in FOREIGN_WIDGETS and widget.isVisible()]
             for widget in foreign:
@@ -349,7 +349,7 @@ def _cells(root, texts, replacements):
 
 
 def _outside_scope(key):
-    """The storage page and the login fields belong to other windows of task 43 (D2, D3)."""
+    """The storage page and the login fields are covered by the snapshots of other windows."""
     return "/StoragePage" not in key and "/LoginFields" not in key
 
 
@@ -569,7 +569,7 @@ def _table_states(capture, recorder, window, own):
 
 
 def _program_rows(key):
-    """Rows of the programs group; dictionary rows belong to the search part of task 43."""
+    """Rows of the programs group; dictionary rows are covered by other snapshots."""
     match = re.search(r"\.cell\[(\d+)\]", key)
     return match is None or int(match[1]) <= 8
 
@@ -1222,7 +1222,7 @@ SAMPLE_VALUES = frozenset({
     # License names.
     "MIT", "MPL 2.0", "Apache 2.0",
 })
-# Widgets of other parts of task 43 (D2, D3); the German comparison covers them, the pseudo check does not.
+# Widgets covered by other snapshots; the German comparison covers them, the pseudo check does not.
 FOREIGN_WIDGETS = frozenset({"StoragePage", "LoginFields"})
 
 

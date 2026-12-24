@@ -1,4 +1,4 @@
-"""Auftrag 42 Q-a: synthetische Hänger und Messung am echten Suchweg."""
+"""Synthetic stalls and a measurement on the real search path."""
 from collections import Counter
 from contextlib import contextmanager
 import ctypes

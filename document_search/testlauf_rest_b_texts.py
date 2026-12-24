@@ -1,4 +1,4 @@
-"""Synthetic states of the remaining windows of task 43 part B for tests and Testlauf.
+"""Synthetic states of the remaining windows for tests and the test run.
 
 Covers file actions (success, errors, questions), the photo map with and without places,
 the photo filters, the keyboard shortcuts, the license information, closing the main
@@ -58,7 +58,7 @@ def _swap(target, name, value):
 
 @contextmanager
 def _owned(own, window):
-    """Register a window with the current Testlauf step while it is shown (see testlauf_ocr_texts)."""
+    """Register a window with the current test-run step while it is shown (see testlauf_ocr_texts)."""
     release = own(window) if own is not None else None
     try:
         yield window
@@ -773,9 +773,9 @@ def _start_screen_states(capture, own):
 
 @isolated()
 def rest_b_texts(*, inspect=None, own=None):
-    """Exercise the remaining windows of part B with synthetic values and isolated settings.
+    """Exercise the remaining windows with synthetic values and isolated settings.
 
-    ``own`` registers each shown window with a Testlauf runner, see ``_owned``.
+    ``own`` registers each shown window with a test-run runner, see ``_owned``.
     """
     app = QApplication.instance() or QApplication([])
     apply_application_style(app)
@@ -783,7 +783,7 @@ def rest_b_texts(*, inspect=None, own=None):
 
     def capture(name, root, show=False):
         if show:
-            # Recorded prompts are shown for the capture only; they belong to the Testlauf step.
+            # Recorded prompts are shown for the capture only; they belong to the test-run step.
             with _owned(own, root):
                 root.show()
                 wait_ms(0)

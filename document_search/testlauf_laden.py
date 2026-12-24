@@ -1,13 +1,11 @@
-"""Abnahme L „Laden und Speicher“: Schrittarten ``laden`` und ``echt_laden`` (Plan 0530).
+"""Loading and memory: step kinds ``laden`` and ``echt_laden`` (plan 0530).
 
-Vorlage Entwurf ``laden-speicher-0530`` A bis E. ``laden`` arbeitet mit einem gestellten
-Suchdienst (``LoadingSearch``), der erfundene Treffer seitenweise liefert, an einer Stelle anhalten oder
-scheitern kann und für Drive die echte Seitenschleife ``DriveApi.search_pages`` mit der echten
-Wiederholung ``DriveRetry`` durchläuft. Keine Anfrage an die NAS, keine Spuren in den Einstellungen des Anwenders:
-Ladeschritt und Speichergrenze gelten nur im Speicher und werden nach dem Schritt zurückgesetzt.
-``echt_laden`` sucht an der NAS (nur lesend).
+``laden`` works with a staged search service (``LoadingSearch``) that delivers invented results page by page, can
+stop or fail at one point and for Drive runs through the real page loop ``DriveApi.search_pages`` with the real retry
+``DriveRetry``. No request to the NAS, no traces in the user's settings: load step and memory limit apply only in
+memory and are reset after the step. ``echt_laden`` searches on the NAS (read-only).
 
-Die Fälle (``fall``) stehen in ``CASES``; die Werte jedes Falls gehen in den Bericht.
+The cases (``fall``) are in ``CASES``; the values of each case go into the report.
 """
 from __future__ import annotations
 
@@ -33,18 +31,18 @@ BUTTONS = ('Nächste', 'Alle laden', 'Erneut versuchen')
 SEARCH_TEXT = 'rechnung'
 DRIVE_PAGE = 500
 SETTLE_MS = 150
-# Erfundener Ausschnitt; drei davon machen etwa 3,4 KB je Treffer (Messung 03.12., ``result_memory``).
+# Invented excerpt; three of them make about 3.4 KB per result (measured, ``result_memory``).
 SNIPPET = ('Seite {page} · Die <em>Rechnung</em> {number} für die erfundene Bestellung wurde im Beispielordner '
            'abgelegt, geprüft und mit dem Vermerk „bezahlt“ versehen; Betrag, Datum und Empfänger sind frei '
            'erfunden und gehören zu keinem echten Vorgang.')
 
 
-# Gestellter Dienst ---------------------------------------------------------------------------------
+# Staged service -----------------------------------------------------------------------------------
 class LoadingSearch:
-    """Gestellter Suchdienst: ``hits`` erfundene Treffer der Hauptsuche, ``terms`` Treffer je ähnlichem
-    Begriff. ``hold_at`` hält die Seite ab diesem Versatz an (bis Abbruch oder ``release``), ``fail_at``
-    lässt sie scheitern (``error``: „Code 1600“ oder Zeitüberschreitung). ``drive_hits`` stellt Drive
-    über die echte Seitenschleife; ``drive_fail_at`` lässt Drive ab diesem Versatz scheitern."""
+    """Staged search service: ``hits`` invented results of the main search, ``terms`` results per similar term.
+    ``hold_at`` stops the page from this offset on (until cancel or ``release``), ``fail_at`` makes it fail
+    (``error``: "Code 1600" or timeout). ``drive_hits`` stages Drive through the real page loop; ``drive_fail_at``
+    makes Drive fail from this offset on."""
 
     def __init__(self, real, *, hits=0, terms=None, snippets=1, hold_at=None, fail_at=None, error='',
                  repeats=0, drive_hits=0, drive_fail_at=None, name='Konto'):
@@ -119,7 +117,7 @@ class LoadingSearch:
             raise TransportError('Zeitüberschreitung bei der DSM-Abfrage (Timeout: 8 Sekunden).', kind='timeout')
         count = max(0, min(size or 100, total - offset))
         if not term and self.fail_at is not None:
-            count = min(count, self.fail_at - offset)  # bis zur Stelle liefern, danach scheitert jede Seite
+            count = min(count, self.fail_at - offset)  # deliver up to this point, after that every page fails
         hits = tuple(self.hit(term, number) for number in range(offset, offset + count))
         return SearchResults(SearchPage(hits, total, offset, size or 100), (None,) * len(hits), keyword, mode)
 
@@ -141,7 +139,7 @@ def _drive_api_class():
     from .drive.api import DriveApi
 
     class StagedDrive(DriveApi):
-        """Echte Seitenschleife (``search_pages``) mit erfundenen Drive-Seiten statt der NAS."""
+        """Real page loop (``search_pages``) with invented Drive pages instead of the NAS."""
 
         def __init__(self, stage, cancelled):
             super().__init__(SimpleNamespace(transport=SimpleNamespace(timeout=8)), cancelled)
@@ -168,7 +166,7 @@ def _StagedDrive(stage, cancelled):
     return _drive_api_class()(stage, cancelled)
 
 
-# Sitzung ------------------------------------------------------------------------------------------
+# Session ------------------------------------------------------------------------------------------
 def _account(identifier, name):
     return SimpleNamespace(id=identifier, name=name, username='testlauf', color='grau',
                            dsm_url='https://nas.testlauf.invalid', account_disabled=False)
@@ -176,8 +174,8 @@ def _account(identifier, name):
 
 @contextmanager
 def staged(runner, step, services):
-    """Gestellter Dienst (``services``: ein Dienst oder zwei Konten), Einstellungen nur im Speicher;
-    danach alles zurück (Text, Sortierung, Fenstergröße, Dienst, Konfiguration)."""
+    """Staged service (``services``: one service or two accounts), settings only in memory; everything is restored
+    afterwards (text, sorting, window size, service, configuration)."""
     from .search.account_search import AccountSearch
     from .testlauf_runde_0460g import _restore_text, _stage_search, _unstage_search
 
@@ -232,7 +230,7 @@ def search(window, text=SEARCH_TEXT):
 
 
 def settle(window, seconds=60, what='Die gestellte Suche kommt nicht zur Ruhe.'):
-    """Warten, bis keine Seite, Zählung, Drive- oder Begriffssuche mehr läuft (``SETTLE_MS`` ruhig)."""
+    """Wait until no page, count, Drive or term search is running any more (quiet for ``SETTLE_MS``)."""
     flow = window.search_flow_part
     quiet = [None]
 
@@ -254,9 +252,9 @@ def loaded(window, source=None):
 
 
 def main_search(window):
-    """Runde L1, Punkt 5: Treffer der Hauptsuche (ohne Drive und ohne Schreibweisen aus S-d/S-e).
+    """Results of the main search (without Drive and without results found through other spellings).
 
-    Nur sie zählt der Ladeschritt; Schreibweisen kommen als eigene Anfragen dazu."""
+    The load step counts only these; spellings arrive as separate requests."""
     return sum(hit.source != 'drive' and not hit.spelling for hit, _ in window.model.rows)
 
 
@@ -322,21 +320,21 @@ def compare(problems, values, key, actual, expected):
 def finish(problems, values):
     if problems:
         error = AssertionError('; '.join(problems))
-        error.values = values  # Runde L1, Punkt 4: Messwerte auch im fehlgeschlagenen Schritt
+        error.values = values  # measured values also in a failed step
         raise error
     return values
 
 
 def _keep_values(runner, error, **extra):
-    """Werte eines fehlgeschlagenen Schritts in den Bericht (``record_step`` nach ``fail``)."""
+    """Values of a failed step into the report (``record_step`` after ``fail``)."""
     target = getattr(runner, 'extra', None)
     if isinstance(target, dict):
         target.update(getattr(error, 'values', {}), **extra)
 
 
-# Schritte -----------------------------------------------------------------------------------------
+# Steps --------------------------------------------------------------------------------------------
 def load_step(runner, step):
-    """``laden``: ein Fall aus ``CASES``."""
+    """``laden``: one case from ``CASES``."""
     case = step['fall']
     handler = {'ladeschritt_einstellung': setting_case, 'ladeschritt': step_case, 'abbrechen': cancel_case,
                'kein_scrollen': scroll_case, 'sortieren_teilweise': sort_case,
@@ -362,8 +360,8 @@ def _stage(runner, step, **options):
 
 @contextmanager
 def _settings_dialog(runner, config):
-    """Einstellungen für einen Schritt; Runde L1, Punkt 1: beim Testlauf angemeldet (kein „unerwartetes
-    Dialogfenster“), danach selbst geschlossen und abgewartet, bis das Fenster zu und gelöscht ist."""
+    """Settings for one step; registered with the test run (no "unexpected dialog window"), afterwards closed by the
+    step itself, which waits until the window is closed and deleted."""
     from PySide6.QtCore import QCoreApplication, QEvent
     from shiboken6 import isValid
 
@@ -401,7 +399,7 @@ def _form_rows(dialog, title):
 
 
 def setting_case(runner, step):
-    """Punkt 1 und 8: Zeilen unter Einstellungen › Suche › Leistung, Standard 0."""
+    """Rows in Settings › Search › Performance, default 0."""
     from PySide6.QtWidgets import QApplication, QLabel
 
     from .config.settings import Config
@@ -429,7 +427,7 @@ def setting_case(runner, step):
 
 
 def step_case(runner, step):
-    """Punkt 1 und 2: Ladeschritt, Seiten, Fußzeile, „Nächste N“, „Alle laden“, Begriffe, Konten, Drive."""
+    """Load step, pages, footer, "Next N", "Load all", terms, accounts, Drive."""
     problems, values = [], {}
     if 'konten' in step:
         stages = [_stage(runner, dict(step, treffer=count), name=name) for name, count in step['konten'].items()]
@@ -451,7 +449,8 @@ def step_case(runner, step):
         before = [dict(request) for stage in stages for request in stage.requests]
         if 'seiten' in step:
             compare(problems, values, 'seiten', [request['size'] for request in before], step['seiten'])
-        # Mit Klick ohne ``geladen_danach`` steht ``geladen`` für den Stand nach dem Klick; davor gilt der Schritt.
+        # With a click but without ``geladen_danach``, ``geladen`` stands for the state after the click; before it
+        # the load step applies.
         after_key = 'geladen' if 'klick' in step and 'geladen_danach' not in step else 'geladen_danach'
         if after_key == 'geladen':
             compare(problems, values, 'geladen_vorher', loaded(window), step['ladeschritt'])
@@ -486,7 +485,7 @@ def step_case(runner, step):
 
 
 def cancel_case(runner, step):
-    """Punkt 3: „Abbrechen“ hält an („Laden angehalten“); vorübergehender Fehler: „Erneut versuchen“."""
+    """"Cancel" stops ("Loading stopped"); temporary error: "Retry"."""
     problems, values = [], {}
     if 'fehler_vorubergehend' in step:
         stage = _stage(runner, step, fail_at=20, error=step['fehler_vorubergehend'])
@@ -508,7 +507,7 @@ def cancel_case(runner, step):
 
 
 def scroll_case(runner, step):
-    """Punkt 4: ans Ende der Liste scrollen lädt nichts nach."""
+    """Scrolling to the end of the list loads nothing more."""
     problems, values = [], {}
     stage = _stage(runner, step)
     with staged(runner, step, [stage]) as window:
@@ -527,7 +526,7 @@ def scroll_case(runner, step):
 
 
 def sort_case(runner, step):
-    """Punkt 5: Hinweis „Sortiert sind … von … Treffern. Alle laden“; Umsortieren lädt nichts nach."""
+    """Hint "Sorted: … of … results. Load all"; sorting again loads nothing more."""
     from PySide6.QtCore import Qt
 
     problems, values = [], {}
@@ -560,7 +559,7 @@ def sort_case(runner, step):
 
 
 def memory_setting_case(runner, step):
-    """Punkt 6: Standard 25 % des Arbeitsspeichers (mindestens 512 MB), „reicht für etwa N Treffer“."""
+    """Default 25 % of the memory (at least 512 MB), "enough for about N results"."""
     from unittest.mock import patch
 
     from PySide6.QtTest import QTest
@@ -589,7 +588,7 @@ def memory_setting_case(runner, step):
 
 
 def memory_limit_case(runner, step):
-    """Punkt 6: Speichergrenze erreicht → Laden hört auf, Fußzeile, keine Knöpfe; Drive ebenso."""
+    """Memory limit reached → loading stops, footer, no buttons; the same for Drive."""
     problems, values = [], {}
     stage = _stage(runner, step)
     with staged(runner, step, [stage]) as window:
@@ -614,7 +613,7 @@ def memory_limit_case(runner, step):
 
 
 def nas_end_case(runner, step):
-    """Punkt 7: scheitert eine Seite nach der vorhandenen Wiederholung, endet das Laden dieser Quelle."""
+    """If a page fails after the existing retry, loading from this source ends."""
     problems, values = [], {}
     if 'drive_treffer' in step:
         stage = _stage(runner, step, drive_fail_at=step['drive_scheitert_ab'])
@@ -632,8 +631,8 @@ def nas_end_case(runner, step):
             compare(problems, values, 'drive_wiederholungen', stage.drive_retries, step.get('drive_wiederholungen', 1))
         else:
             values['geladen'] = loaded(window)
-            # Die vorhandene Wiederholung (Universal Search 2, 5, 10 s) liegt im echten Dienst; der gestellte
-            # Dienst scheitert je Anfrage der App einmal. Danach fragt die App an dieser Stelle nicht mehr.
+            # The existing retry (Universal Search 2, 5, 10 s) is in the real service; the staged service fails once
+            # per request of the app. After that the app no longer asks at this point.
             compare(problems, values, 'anfragen_an_der_stelle', len(stage.failures), 1)
             values['wiederholungen_im_dienst'] = step.get('wiederholungen', 0)
             if 'fusszeile' in step:
@@ -645,7 +644,7 @@ def nas_end_case(runner, step):
 
 
 def migration_case(runner, step):
-    """Punkt 8: Übernahme ``preload_results`` → Ladeschritt; ``cache_limit``, ``drive_max_hits`` entfallen."""
+    """Taking over ``preload_results`` → load step; ``cache_limit`` and ``drive_max_hits`` are dropped."""
     from .config.settings import Config
 
     problems, values = [], {}
@@ -658,7 +657,7 @@ def migration_case(runner, step):
 
 
 class SilentServer:
-    """Örtlicher Server, der Verbindungen annimmt und nie antwortet (keine NAS)."""
+    """Local server that accepts connections and never answers (no NAS)."""
 
     def __init__(self, hold_s):
         self.socket = socket.socket()
@@ -693,7 +692,7 @@ class SilentServer:
 
 
 def connection_case(runner, step):
-    """Punkt 8a: Abbrechen schließt die Verbindung; Schließen der App wartet nicht auf Lesezugriffe."""
+    """Cancel closes the connection; closing the app does not wait for reads."""
     from .api.transport import HttpsTransport, nas_request_slots
 
     problems, values = [], {}
@@ -710,7 +709,7 @@ def connection_case(runner, step):
                 with transport.response({'api': 'SYNO.Testlauf.Stumm'}, cancelled=cancelled) as response:
                     response.read()
                 outcome['ergebnis'] = 'Antwort'
-            except Exception as error:  # Ergebnisart geht in den Bericht
+            except Exception as error:  # the kind of result goes into the report
                 outcome['ergebnis'] = type(error).__name__
             outcome['ende'] = time.monotonic()
 
@@ -734,7 +733,7 @@ def connection_case(runner, step):
 
 
 class _StandInService:
-    """Dienst des Ersatzfensters: ``close_session`` meldet ihn ab und schließt ihn (hier ohne Wirkung)."""
+    """Service of the stand-in window: ``close_session`` signs it out and closes it (here without effect)."""
 
     def logout(self):
         pass
@@ -744,8 +743,8 @@ class _StandInService:
 
 
 def close_case(runner, step, transport, server):
-    """Schließen mit hängendem Lesezugriff: ``CloseCoordinator`` mit Ersatzfenster (das Testlauf-Fenster
-    bleibt offen); gemessen bis „bereit zum Schließen“, hartes Beenden wird nur aufgezeichnet."""
+    """Closing with a hanging read: ``CloseCoordinator`` with a stand-in window (the test-run window stays open);
+    measured until "ready to close", a hard exit is only recorded."""
     from PySide6.QtCore import QRunnable, QThreadPool
     from PySide6.QtWidgets import QWidget
 
@@ -754,7 +753,7 @@ def close_case(runner, step, transport, server):
     problems, values = [], {}
     stand_in = QWidget()
     stand_in.transfers = SimpleNamespace(manager=SimpleNamespace(busy=False))
-    stand_in.service = _StandInService()  # hashbar wie ein echter Dienst (Runde L1, Punkt 3)
+    stand_in.service = _StandInService()  # hashable like a real service
     stand_in.config = SimpleNamespace(logout_on_exit=False)
     stand_in.demo = True
     stand_in._runtime = None
@@ -792,7 +791,7 @@ def close_case(runner, step, transport, server):
         if values['beendet_ms'] > step['beendet_hoechstens_ms']:
             problems.append(f'Beendet nach {values["beendet_ms"]} ms statt höchstens {step["beendet_hoechstens_ms"]} ms.')
         compare(problems, values, 'hart_beendet', bool(exits), step.get('hart_beendet', False))
-        # Runde L1, Punkt 3: der Lesezugriff endet abgebrochen, kein Schritt scheitert.
+        # The read ends canceled, no step fails.
         compare(problems, values, 'ergebnis', values['ergebnis'], 'UserCancelled')
         failed = [row for row in steps if row.get('outcome') == 'error' or row['event'] == 'ui_exception']
         if failed:
@@ -806,8 +805,8 @@ def close_case(runner, step, transport, server):
 
 
 def gap_before_downloads(window):
-    """Runde N2: Abstand in px vom rechten Rand des letzten sichtbaren Elements vor „Downloads“ bis „Downloads“
-    (ausgeblendete Elemente halten keinen Platz; höchstens ``tokens.SPACE_M``)."""
+    """Distance in px from the right edge of the last visible element before "Downloads" to "Downloads" (hidden
+    elements keep no space; at most ``tokens.SPACE_M``)."""
     from PySide6.QtCore import QPoint
 
     footer = window.status_footer
@@ -821,7 +820,7 @@ def gap_before_downloads(window):
 
 
 def narrow_case(runner, step):
-    """Punkt 9: Fußzeile bei 900 px: Knöpfe sichtbar und vollständig, keine Überlappung."""
+    """Footer at 900 px: buttons visible and complete, no overlap."""
     problems, values = [], {}
     stage = _stage(runner, step)
     with staged(runner, step, [stage]) as window:
@@ -865,7 +864,7 @@ def narrow_case(runner, step):
 
 
 def process_memory():
-    """Belegter Prozessspeicher in Bytes (Windows: private Bytes; Linux: RSS; sonst Höchstwert)."""
+    """Process memory in use in bytes (Windows: private bytes; Linux: RSS; otherwise the peak value)."""
     if sys.platform == 'win32':
         import ctypes
         from ctypes import wintypes
@@ -880,8 +879,8 @@ def process_memory():
 
         counters = Counters()
         counters.cb = ctypes.sizeof(Counters)
-        # Runde L1, Punkt 4: Rückgabe- und Argumenttypen festlegen; ohne sie wird der Pseudo-Handle (-1) von
-        # ``GetCurrentProcess`` als 32-Bit-Zahl übergeben. ``K32…`` steht in kernel32 (ab Windows 7).
+        # Set the return and argument types; without them the pseudo handle (-1) of ``GetCurrentProcess`` is passed
+        # as a 32-bit number. ``K32…`` is in kernel32 (Windows 7 or later).
         kernel = ctypes.WinDLL('kernel32', use_last_error=True)
         kernel.GetCurrentProcess.restype = wintypes.HANDLE
         kernel.GetCurrentProcess.argtypes = []
@@ -905,24 +904,24 @@ def process_memory():
 
 
 def measure_child(hits, snippets):
-    """``main.py --speicher-messung N S``: frischer Prozess mit dem Hauptfenster (ohne Anzeige, gestellter
-    Dienst, Einstellungen im Zeitordner); lädt N erfundene Treffer mit je S Ausschnitten und schreibt Zuwachs
-    des Prozessspeichers und Schätzung als JSON. Ein frischer Prozess, weil freigegebener Speicher früherer
-    Schritte sonst wiederverwendet wird und den Zuwachs kleiner erscheinen lässt."""
+    """``main.py --speicher-messung N S``: fresh process with the main window (no display, staged service, settings
+    in a temporary folder); loads N invented results with S excerpts each and writes the growth of the process
+    memory and the estimate as JSON. A fresh process, because freed memory of earlier steps would otherwise be
+    reused and make the growth look smaller."""
     import json
     import os
     from pathlib import Path
 
     try:
         values = _measure(hits, snippets)
-    except BaseException as error:  # noqa: BLE001 - Art und Stelle gehen in den Bericht des Testlaufs
+    except BaseException as error:  # noqa: BLE001 - kind and place go into the report of the test run
         import traceback
 
         frames = ';'.join(f'{Path(frame.filename).name}:{frame.name}:{frame.lineno}'
                           for frame in traceback.extract_tb(error.__traceback__)[-6:])
         os.write(1, (json.dumps({'fehler': type(error).__name__, 'stelle': frames}) + '\n').encode('ascii'))
         return 1
-    # Ohne Schließen (``CloseCoordinator``): der Messprozess endet sofort, der Zeitordner wird gelöscht.
+    # Without closing (``CloseCoordinator``): the measuring process ends at once, the temporary folder is deleted.
     os.write(1, (json.dumps(values) + '\n').encode('ascii'))
     return 0
 
@@ -964,7 +963,7 @@ def _measure(hits, snippets):
 
 
 def measurement_case(runner, step):
-    """Punkt 10: Zuwachs des Prozessspeichers beim Laden von N Treffern gegen die Schätzung."""
+    """Growth of the process memory while loading N results against the estimate."""
     import json
     import subprocess
 
@@ -976,7 +975,7 @@ def measurement_case(runner, step):
         main_command('--speicher-messung', str(step['treffer']), str(step.get('ausschnitte_je_treffer', 3))),
         purpose='speicher_messung', stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         encoding='utf-8', errors='replace', timeout=600)
-    # Runde L1, Punkt 4: Ausgaben des Messprozesses (je die letzten 20 Zeilen) gehören zu den Messwerten.
+    # Output of the measuring process (the last 20 lines each) belongs to the measured values.
     lines = (completed.stdout or '').strip().splitlines()
     result = {}
     if lines:
@@ -1004,7 +1003,7 @@ def measurement_case(runner, step):
 
 # echt_laden ---------------------------------------------------------------------------------------
 def real_step(runner, step):
-    """``echt_laden``: an der NAS (nur lesend), Ladeschritt nur im Speicher; danach zurück."""
+    """``echt_laden``: on the NAS (read-only), load step only in memory; reset afterwards."""
     from PySide6.QtCore import Qt
 
     from .testlauf_runde_0460g import _restore_text

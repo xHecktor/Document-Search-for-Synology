@@ -120,7 +120,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 if record['event']=='close_timeout':
                     self.active['fehler']=dict(typ='TimeoutError',meldung='close_timeout')
                     self.pending_failure=True
-                # Runde nach 0461b (8): ok vor dem Kopieren setzen; wahr ohne close_timeout.
+                # Set ok before copying; true without close_timeout.
                 self.active['ok']=record['event']=='close_step' and not self.extra.get('close_timeout')
                 self.active['messwerte']=dict(self.extra)
                 self.report.data['schliessen']=self.report.clean(self.active)
@@ -182,8 +182,8 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
             if not allowed:
                 self.dialog_error=ConfigurationError('Unerwarteter Dialog wurde nicht bestätigt: '+title)
         elif self.dialog_inspector:
-            # 0460c: Ein angemeldeter Inspektor mit ``waits`` bleibt angemeldet und das Fenster
-            # offen, bis er ein Ergebnis liefert (nicht None); erst dann wird geschlossen.
+            # A registered inspector with ``waits`` stays registered and the window stays open until it returns a
+            # result (not None); only then is the window closed.
             inspector=self.dialog_inspector
             done=True
             try:
