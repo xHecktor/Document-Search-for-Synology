@@ -54,7 +54,7 @@ class SurfaceSteps:
     @testlauf_work()
     def surface_picture(self,widget,area,suffix=''):
         name=f'{self.report.step_number:02d}-{area}{suffix}.png'
-        if not widget.grab().save(str(self.directory/name)):raise OSError('Bild konnte nicht gespeichert werden.')
+        if not widget.grab().save(str(self.directory/name)):raise OSError('The picture could not be saved.')
         return name
     def surface_step(self,step):
         w=self.window;area=step['bereich']
@@ -63,7 +63,7 @@ class SurfaceSteps:
                 if w.filter_timer.isActive():return False
                 self.extra.update(result_filter_geometry(w.filters),bild=self.surface_picture(w.filters,area))
                 if not all(self.extra[key] for key in ('kaestchen_buendig','spalten_buendig','abschnitte_buendig')):
-                    raise AssertionError('Trefferfilter: Überschriften oder Zähler-/Aktionsspalten sind nicht bündig.')
+                    raise AssertionError('Result filters: headings or counter and action columns are not aligned.')
                 return True
             self.wait_for(measure)
         elif area=='einrichtungshilfe':
@@ -89,7 +89,7 @@ class SurfaceSteps:
                 geometry=popup.geometry().getRect()
                 if stable.get('geometrie')!=geometry:stable['geometrie']=geometry;return False
                 self.extra.update(popup=rect_data(popup.geometry()),inhaltshoehe=popup.content_height(),kopf_fuss=popup.chrome_height(popup.width()),scrollbalken=popup.scroll.verticalScrollBar().isVisible(),bild=self.surface_picture(popup,area))
-                if popup.height()>popup.content_height()+popup.chrome_height(popup.width()):raise AssertionError('Suchhilfe ist höher als ihr Inhalt mit Kopf/Fuß.')
+                if popup.height()>popup.content_height()+popup.chrome_height(popup.width()):raise AssertionError('The search help is higher than its content with header and footer.')
                 popup.hide();return True
             self.wait_for(measure)
         elif area=='verfuegbarkeit':
@@ -100,7 +100,7 @@ class SurfaceSteps:
                 chips=[w.filters.chips.itemAt(i).widget() for i in range(w.filters.chips.count())]
                 chips=[chip for chip in chips if chip.property(CHIP_KEY)=='availability']
                 self.extra.update(chips=[chip.label.text() for chip in chips],suchfeld_aktiv=w.search_input.isEnabled(),suchhilfe_aktiv=w.search_input.help_action.isEnabled(),fortschritt_sichtbar=w.progress.isVisible())
-                if values and len(chips)!=1:raise AssertionError('Verfügbarkeit muss genau einen Chip haben.')
+                if values and len(chips)!=1:raise AssertionError('Availability must have exactly one chip.')
                 if chips:
                     chips[0].clicked.emit();self.extra['abschnitt_offen']=w.filters.availability_section.expanded
                     if step.get('entfernen'):chips[0].removed.emit();self.extra['nach_entfernen']=w.filters.current.availability
@@ -117,9 +117,10 @@ class SurfaceSteps:
                 if stable.get('geometrie')!=geometry:
                     stable['geometrie']=geometry;return False
                 self.extra.update(geometry,layout_stabil=True,layout_takte=stable['takte']);self.extra['bild']=self.surface_picture(w.preview,area)
-                if not self.extra['zeilen']:raise AssertionError('Zuerst eine Datei mit Informationen markieren.')
-                if self.extra['zeilen_ueberlappung'] or any(not row['vollstaendig'] for row in self.extra['zeilen']):raise AssertionError('Dateiinformationen überlappen oder sind abgeschnitten.')
-                if self.extra['seitenfeld']['abstand_links']<=0:raise AssertionError('Abstand im Seitenfeld fehlt.')
+                if not self.extra['zeilen']:raise AssertionError('Mark a file with information first.')
+                if self.extra['zeilen_ueberlappung'] or any(not row['vollstaendig'] for row in self.extra['zeilen']):raise AssertionError('The file information overlaps or is cut off.')
+                if self.extra['seitenfeld']['abstand_links']<=0:
+                    raise AssertionError('The margin in the side panel is missing.')
                 if previous is not None:pane.tabs.setCurrentWidget(previous)
                 pane.details_button.setChecked(was_enabled)
                 return True
@@ -139,7 +140,7 @@ class SurfaceSteps:
                 if previous is not None:pane.tabs.setCurrentWidget(previous)
                 pane.details_button.setChecked(was_enabled)
             self.extra['bilder']=frames
-            if any(frame['zeilen_ueberlappung'] or not frame['widgets_zeichnen'] for frame in frames):raise AssertionError('Zeichenfehler beim Ziehen der Trennleiste.')
+            if any(frame['zeilen_ueberlappung'] or not frame['widgets_zeichnen'] for frame in frames):raise AssertionError('Drawing error while dragging the splitter.')
         else:
             from .ui.mapping_dialog import MappingDialog
             from .ui.network_shares_dialog import NetworkSharesDialog
