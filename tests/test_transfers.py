@@ -93,7 +93,7 @@ class TransferTests(unittest.TestCase):
         self.assertEqual(sorted(started[:2]), [0, 1])
         self.assertEqual(sorted(started[2:]), [2, 3, 4])
         self.assertEqual([r.state for r in self.manager.snapshots()], ['completed']*4+['failed'])
-        self.assertIn('Limit', self.manager.snapshots()[-1].error)
+        self.assertIn('limit', self.manager.snapshots()[-1].error)
 
     def test_targeted_cancel_waiting_and_whole_group_preserve_completed(self):
         def blocked(event):
