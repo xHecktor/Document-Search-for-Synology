@@ -275,7 +275,7 @@ class InterimRunETests(unittest.TestCase):
 
         with patch.object(MappingDialog, 'foreign', lambda self: {}), \
                 patch('document_search.ui.network_shares_dialog.NetworkSharesDialog.foreign_users', lambda self: {}):
-            with self.assertRaisesRegex(AssertionError, 'fremde_server ist leer'):
+            with self.assertRaisesRegex(AssertionError, 'fremde_server is empty'):
                 NetworkWayTests.run_network(self, 'speicherort_hinzufuegen')
 
     def test_only_one_choose_folder_button_for_synology_drive(self):
@@ -320,7 +320,7 @@ class InterimRunTests(unittest.TestCase):
         runner = window_runner(self, dictionary=True)
         runtime = runner.window._runtime
         runtime.config = replace(runtime.config, spelling_enabled=False)
-        with self.assertRaisesRegex(AssertionError, 'Rechtschreibprüfung ist im Testlauf aus'):
+        with self.assertRaisesRegex(AssertionError, 'The spelling check is off in the test run'):
             search_words_step(runner, dict(wort='Rechung', weg='suchknopf', aehnliche=False))
 
     def test_plan_0460_runs_with_the_users_spelling_setting(self):
@@ -348,7 +348,7 @@ class InterimRunTests(unittest.TestCase):
         app.processEvents()
         self.assertIs(_button(page, 'Hinzufügen …'), shown)
         shown.hide()
-        with self.assertRaisesRegex(AssertionError, r'Kein sichtbarer Knopf .*\(2 versteckt\)'):
+        with self.assertRaisesRegex(AssertionError, r'No visible button .*\(2 hidden\)'):
             _button(page, 'Hinzufügen …')
         page.close()
         page.deleteLater()
@@ -460,7 +460,7 @@ class MapWayTests(unittest.TestCase):
         from unittest.mock import patch
         from document_search import testlauf_echter_weg
         with patch.object(testlauf_echter_weg, 'PLACE_SECONDS', 0.3), \
-                self.assertRaisesRegex(AssertionError, 'Kein Kästchen unter „Orte“'):
+                self.assertRaisesRegex(AssertionError, 'No checkbox under “Places”'):
             self.run_map(self.hits(located_tag=False))
 
 
@@ -590,7 +590,7 @@ class SpellingLanguagesTests(unittest.TestCase):
                                   photo_coordinates=(50.0, 10.0)), from_photos=True, photo_tags=('2009',)) for i in range(2)]
         with patch.object(window.service, 'photos_search', return_value=(tuple((hit, None) for hit in hits), True, ())), \
                 patch.object(testlauf_echter_weg, 'MAP_READY_SECONDS', 0.3):
-            with self.assertRaisesRegex(AssertionError, 'Karte nicht geladen nach 0.3 s'):
+            with self.assertRaisesRegex(AssertionError, 'Map not loaded after 0.3 s'):
                 testlauf_echter_weg.map_step(runner, {'suche': 'Urlaub'})
 
     def test_merging_two_photos_rows_keeps_the_location(self):
@@ -705,7 +705,7 @@ class InterimRunC2Tests(unittest.TestCase):
         runner = self.runner(False)
         ExtendedSteps.handle_dialog(runner)
         self.assertFalse(dialog.isVisible())
-        self.assertIn('Unerwartetes Dialogfenster', str(runner.dialog_error))
+        self.assertIn('Unexpected dialog window', str(runner.dialog_error))
 
     def test_wrong_window_ends_the_registered_measurement(self):
         from document_search.testlauf_echter_weg import _ModalInspection
@@ -718,7 +718,7 @@ class InterimRunC2Tests(unittest.TestCase):
         inspection = _ModalInspection(runner, MappingDialog, lambda window, late: {'ok': 1}, 30)
         ExtendedSteps.handle_dialog(runner)
         self.assertFalse(dialog.isVisible())
-        self.assertIn('Statt MappingDialog erscheint', str(inspection.state['error']))
+        self.assertIn('Instead of MappingDialog', str(inspection.state['error']))
 
 
 class HandCheckE8358ecStepTests(unittest.TestCase):
@@ -749,7 +749,7 @@ class HandCheckE8358ecStepTests(unittest.TestCase):
 
         runner = window_runner(self, dictionary=True)
         runner.similar_terms_seen = {'rechnung': ('rechung', 'Rechnung', ['Beleg'])}
-        with self.assertRaisesRegex(AssertionError, 'Ähnliche Begriffe je Weg verschieden'):
+        with self.assertRaisesRegex(AssertionError, 'Similar terms differ by way'):
             search_words_step(runner, dict(wort='rechnung', weg='suchknopf', aehnliche=True))
 
 
@@ -814,7 +814,7 @@ class RoundClosingTests(unittest.TestCase):
         self.assertTrue(values.get('ohne_vorschlag') or values.get('richtig_geschrieben'), values)
         self.assertFalse(values['zeitregel'])
         self.assertIn('erste_seite_ms', values)
-        with self.assertRaisesRegex(AssertionError, 'keinen Vorschlag'):
+        with self.assertRaisesRegex(AssertionError, 'no suggestion'):
             search_words_step(runner, dict(wort='Xqzvw', weg='suchknopf', aehnliche=False))
 
 
