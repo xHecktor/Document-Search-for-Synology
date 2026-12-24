@@ -41,11 +41,11 @@ class LayoutTests(unittest.TestCase):
   a=QPushButton('Speichern');b=QPushButton('Starten')
   for button in (a,b):button.setFixedWidth(100);button.setProperty('primary',True);layout.addWidget(button)
   window.show();self.app.processEvents()
-  self.assertTrue(any('Mehrere gefüllte' in error for error in layout_errors(window)))
+  self.assertTrue(any('Several filled' in error for error in layout_errors(window)))
   b.setProperty('primary',False);b.move(a.pos())
-  self.assertTrue(any('Überlappung' in error for error in layout_errors(window)))
+  self.assertTrue(any('Overlap' in error for error in layout_errors(window)))
   b.move(-20,50)
-  self.assertTrue(any('Abgeschnitten' in error for error in layout_errors(window)))
+  self.assertTrue(any('Cut off' in error for error in layout_errors(window)))
   window.close()
  def test_settings_and_saved_tables_are_manually_resizable(self):
   from tests.main_parts_fixture import composition
