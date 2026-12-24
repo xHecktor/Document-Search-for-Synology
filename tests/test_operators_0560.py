@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from document_search.testlauf import load_plan
-from tests import test_baukasten_testlauf as setup
+from tests import test_kit_testlauf as setup
 
 
 PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0560-operatoren.json'

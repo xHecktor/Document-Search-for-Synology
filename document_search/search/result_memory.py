@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import threading
 
-# Measured in a fresh process (``main.py --speicher-messung 20000 3``): besides the result object the app keeps
+# Measured in a fresh process (``main.py --memory-measurement 20000 3``): besides the result object the app keeps
 # row data, identifiers and paths per result; growth 7.6 KB per result with 3 snippets, but only 3.6 KB
 # estimated with 2,000 bytes (factor 2.1). So the fixed part is 6,000 instead of 2,000.
 FIXED_BYTES = 6000

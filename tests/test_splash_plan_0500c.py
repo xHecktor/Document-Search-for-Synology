@@ -11,7 +11,7 @@ from tests import test_testlauf as setup
 PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0500c-startbild.json'
 
 
-class StartbildPlanTests(unittest.TestCase):
+class SplashPlanTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from PySide6.QtWidgets import QApplication
@@ -46,7 +46,7 @@ class StartbildPlanTests(unittest.TestCase):
         save.assert_not_called()
         self.assertEqual(len(self.backend.calls), before)
         # No trace of the started processes (after 11 s the window itself creates pdf-audit.sqlite).
-        self.assertFalse({'startzeiten.json', 'migration-0360.json', 'logs'} & (set(self.listing()) - set(settings)))
+        self.assertFalse({'start-times.json', 'migration-0360.json', 'logs'} & (set(self.listing()) - set(settings)))
         flow, ends, stall, dialog, update = [row['messwerte'] for row in results]
         self.assertEqual(flow['schritte'], steps[0]['schritte'])
         self.assertLessEqual(flow['schliesst_nach_fertig_ms'], 500)
@@ -84,7 +84,7 @@ class StartbildPlanTests(unittest.TestCase):
         self.assertIs(values['app_ready']['mit']['startbild'], True)
         self.assertIs(values['app_ready']['ohne']['startbild'], False)
         self.assertEqual(values['app_ready_fehlt'], {'mit': [], 'ohne': []})
-        self.assertFalse({'startzeiten.json', 'migration-0360.json', 'logs'} & (set(self.listing()) - set(before)))
+        self.assertFalse({'start-times.json', 'migration-0360.json', 'logs'} & (set(self.listing()) - set(before)))
 
     def test_plan_rejects_unknown_cases_and_parameters(self):
         flow, ends, stall, dialog, update, real = load_plan(PLAN)['schritte']

@@ -9,7 +9,7 @@ import unittest
 
 from tests.vocabulary_fixture import VocabularyDirectory
 
-from tests.test_nachtrag_42_r import window_runner
+from tests.test_user_way_steps import window_runner
 from document_search.i18n import using_region
 
 ROOT = Path(__file__).resolve().parents[1]

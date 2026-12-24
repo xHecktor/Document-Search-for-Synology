@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 import unittest
 
-from tests.test_nachtrag_42_r import window_runner
+from tests.test_user_way_steps import window_runner
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / 'tests/fixtures/pruefplaene/0520-schreibweisen-inhalt.json'
@@ -22,7 +22,7 @@ def steps():
 
 class SelectionAcrossNewSearchTests(unittest.TestCase):
     def run_chain(self, *cases):
-        from tests.test_suchwoerter_sb import needs_hunspell
+        from tests.test_search_words import needs_hunspell
         from document_search.testlauf_schreibweisen_inhalt import content_step
 
         needs_hunspell(self)

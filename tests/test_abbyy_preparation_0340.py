@@ -11,7 +11,7 @@ from pypdf.generic import DictionaryObject,NameObject,DecodedStreamObject
 from document_search.config.settings import Config
 from document_search.ocr.abbyy import AbbyyProvider,PreparedAbbyyJob,JOB_STATES
 from document_search.errors import ConfigurationError
-from scripts import abbyy_hotfolder_pruefung as probe
+from scripts import abbyy_hotfolder_check as probe
 
 
 class AbbyyPreparationTests(unittest.TestCase):

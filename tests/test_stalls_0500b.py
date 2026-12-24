@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from document_search.testlauf import validate_plan
-from tests import test_baukasten_testlauf as setup
+from tests import test_kit_testlauf as setup
 
 PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0500b-haenger-beheben.json'
 

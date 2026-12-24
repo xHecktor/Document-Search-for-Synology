@@ -52,7 +52,7 @@ task, or a component is missing; then "Missing components").
   Every source text with a count is listed with singular and plural in `translations/de.ts` and
   `translations/en.ts`; the English catalog contains only these texts. If the count can reach
   1,000, use `%Ln` instead of `%n` (number in the format of the Windows region).
-  A fixed plural after `%1` is allowed only with a reason in `tests/test_mehrzahl.py`.
+  A fixed plural after `%1` is allowed only with a reason in `tests/test_plurals.py`.
 - Source texts are single string literals. F-strings, concatenations, keyword arguments
   such as `n=` and your own helper functions with their own translation context are forbidden.
   `%1`, `%2` and further placeholders are replaced only after translating.

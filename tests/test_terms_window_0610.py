@@ -464,7 +464,7 @@ class TestlaufStepTests(unittest.TestCase):
 
         from document_search.testlauf_44_b import run_step
         from document_search.testlauf_validation import EXTRA_KEYS
-        from tests.test_nachtrag_42_n import window_runner
+        from tests.test_photos_search_owners import window_runner
 
         self.assertEqual(EXTRA_KEYS['b_begriffe_echt'], {'wort', 'haenger_hoechstens_ms'})
         with tempfile.TemporaryDirectory() as folder:

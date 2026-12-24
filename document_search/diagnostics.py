@@ -81,7 +81,7 @@ FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "que
           # Qt dispatcher signals without a receiver.
           "dispatch_from", "dispatch_to",
           # app_ready (imports, bootstrap, with or without splash screen).
-          "imports_ms", "bootstrap_ms", "startbild",
+          "imports_ms", "bootstrap_ms", "splash",
           # Memory limit, and closing the connection on cancel.
           "aborted", "open_reads", "used_bytes", "limit_bytes",
           "worker_joined", "active_processes", "total_processes"} | SEARCH_LOAD_FIELDS

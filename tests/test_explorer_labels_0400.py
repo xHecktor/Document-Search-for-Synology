@@ -80,7 +80,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(record.call_args.kwargs['outcome'],'failed')
 
     def test_synthetic_reference_has_real_large_size_and_never_overwrites(self):
-        from scripts.testpaket.handpruefung_0400 import build, LARGE_BYTES, LARGE
+        from scripts.test_package.manual_check_0400 import build, LARGE_BYTES, LARGE
         with tempfile.TemporaryDirectory() as directory:
             folder=build(directory)
             self.assertEqual((folder/LARGE).stat().st_size,LARGE_BYTES)

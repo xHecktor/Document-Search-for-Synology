@@ -3,7 +3,7 @@ from contextlib import closing
 import unittest
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QFont
-from tests import test_auftrag14_ergebnisstatus as status_fixture
+from tests import test_result_status_counts as status_fixture
 from document_search.i18n import using_region
 
 

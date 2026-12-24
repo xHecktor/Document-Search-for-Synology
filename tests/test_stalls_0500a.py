@@ -31,7 +31,7 @@ class InstrumentedQtTests(unittest.TestCase):
         names = [f'{__name__}.{cls.__name__}' for cls in classes]
         result = subprocess.run([sys.executable, '-m', 'unittest', '-v', *names],
                                 cwd=PLAN.parents[3], capture_output=True, text=True,
-                                env=dict(os.environ, SDS_QT_EREIGNISSE=str(int(debug))),
+                                env=dict(os.environ, SDS_QT_EVENTS=str(int(debug))),
                                 encoding='utf-8', timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -133,10 +133,10 @@ class QtDispatchTests(unittest.TestCase):
         cls.app = QApplication.instance() or TestlaufApplication([])
 
     def test_application_selects_native_notify_by_default(self):
-        with patch.dict(os.environ, {'SDS_QT_EREIGNISSE': '0'}):
+        with patch.dict(os.environ, {'SDS_QT_EVENTS': '0'}):
             self.assertIs(application_class(testlauf=False), MeasuredApplication)
             self.assertIs(application_class(testlauf=True), TestlaufApplication)
-        with patch.dict(os.environ, {'SDS_QT_EREIGNISSE': '1'}):
+        with patch.dict(os.environ, {'SDS_QT_EVENTS': '1'}):
             self.assertIs(application_class(testlauf=False), QtEventApplication)
             self.assertIs(application_class(testlauf=True), TestlaufApplication)
         self.assertNotIn('notify', MeasuredApplication.__dict__)

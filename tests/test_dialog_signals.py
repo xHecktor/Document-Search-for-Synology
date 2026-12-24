@@ -18,9 +18,9 @@ from document_search.ui.splitter_metrics import QtEventTiming, TestlaufApplicati
 class DialogProcessTest(unittest.TestCase):
     def test_testlauf_dialog(self):
         # A QApplication cannot be replaced in the test runner's process.
-        env = dict(os.environ, SDS_QT_EREIGNISSE='0')
+        env = dict(os.environ, SDS_QT_EVENTS='0')
         result = subprocess.run(
-            [sys.executable, '-m', 'unittest', 'tests.test_runde_a2_dialog.DialogClicks'],
+            [sys.executable, '-m', 'unittest', 'tests.test_dialog_signals.DialogClicks'],
             cwd=Path(__file__).resolve().parents[1], env=env, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

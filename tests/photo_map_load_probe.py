@@ -1,12 +1,12 @@
 """Load the map while ``notify`` is overridden, in a process of its own.
 
-Called from ``tests/test_karte_k.py`` with a time limit (a deadlock cannot be stopped inside the same process).
-``python -m tests.karte_k_probe <kind> <qml>``; prints one JSON line.
+Called from ``tests/test_photo_map_load.py`` with a time limit (a deadlock cannot be stopped inside the same process).
+``python -m tests.photo_map_load_probe <kind> <qml>``; prints one JSON line.
 
 Kinds: ``ansicht`` (``qml_loading.load_view`` in a ``QQuickView``), ``karte`` (``PhotoMap`` through the test run step
 ``karten_start`` with ``TestlaufApplication``), ``setsource`` (the old synchronous ``setSource``, only to reproduce
 the deadlock), ``setsource_testlauf`` (the same with ``TestlaufApplication``). No wrapper overrides ``notify`` any
-more, so ``setsource`` and ``setsource_testlauf`` run through (test in ``tests/test_runde_a_huelle.py``).
+more, so ``setsource`` and ``setsource_testlauf`` run through (test in ``tests/test_notify_wrapper.py``).
 """
 import json
 import os
@@ -51,7 +51,7 @@ def run_map(app, qml):
 
     from document_search.testlauf_karte_start import map_start_step
     from document_search.ui import photo_map
-    from tests.test_nachtrag_42_r import window_runner
+    from tests.test_user_way_steps import window_runner
 
     case = unittest.TestCase()
     try:

@@ -1,7 +1,7 @@
 """Completion list, state of the network shares and the search button in the test run."""
 import unittest
 
-from tests.test_nachtrag_42_r import MapWayTests, window_runner
+from tests.test_user_way_steps import MapWayTests, window_runner
 
 
 class WordLineEmptyTests(unittest.TestCase):

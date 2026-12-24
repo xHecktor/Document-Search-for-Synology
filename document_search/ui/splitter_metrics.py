@@ -29,7 +29,7 @@ class QtEventApplication(MeasuredApplication):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if environ.get('SDS_QT_EREIGNISSE') == '1':
+        if environ.get('SDS_QT_EVENTS') == '1':
             from .window_input import application_filters
 
             application_filters(self)

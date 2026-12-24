@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication, QScrollArea
 from document_search.search.models import SearchHit
 from document_search.testlauf import load_plan, validate_plan
 from document_search.ui.preview_pane import PreviewPane
-from tests import test_baukasten_testlauf as setup
+from tests import test_kit_testlauf as setup
 
 
 PLAN = Path(__file__).resolve().parents[1] / 'tests/fixtures/pruefplaene/0550-fundstelle.json'

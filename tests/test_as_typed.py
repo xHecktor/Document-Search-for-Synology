@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 import unittest
 
-from tests.test_nachtrag_42_r import window_runner
-from tests.test_suchwoerter_sb import needs_hunspell
+from tests.test_user_way_steps import window_runner
+from tests.test_search_words import needs_hunspell
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / 'tests/fixtures/pruefplaene/0481-wie-getippt.json'
@@ -419,7 +419,7 @@ class RuleTests(unittest.TestCase):
         from unittest.mock import Mock, patch
 
         from tests.test_client import hit, page
-        from tests.test_nachtrag_42_r import window_runner
+        from tests.test_user_way_steps import window_runner
 
         service = window_runner(self).window.service
         backend = service.client_factory(service.vault().session()).transport

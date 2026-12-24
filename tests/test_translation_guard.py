@@ -13,7 +13,7 @@ import sys
 import tokenize
 import unittest
 
-from scripts.uebersetzung_zaehlung import ELEMENTE, Zaehler, aufrufname, kit_namen
+from scripts.count_translations import ELEMENTS, Counts, call_name, kit_names
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -119,9 +119,9 @@ def german_search_display_calls(tree):
             )
 
         for node in nodes:
-            if not isinstance(node, ast.Call) or aufrufname(node) not in _SEARCH_TEXT_ARGUMENTS:
+            if not isinstance(node, ast.Call) or call_name(node) not in _SEARCH_TEXT_ARGUMENTS:
                 continue
-            positions, keywords = _SEARCH_TEXT_ARGUMENTS[aufrufname(node)]
+            positions, keywords = _SEARCH_TEXT_ARGUMENTS[call_name(node)]
             values = [*node.args[positions], *(arg.value for arg in node.keywords if arg.arg in keywords)]
             if any(contains_german(value) for value in values):
                 yield node.lineno
@@ -156,7 +156,7 @@ def violations(source, tree):
         if (isinstance(node, ast.Attribute) and node.attr == "translate"
                 and identifier(node.value) in applications):
             yield node.lineno, "Qt-Übersetzung über die leere Bereichsklasse aufrufen"
-        if not isinstance(node, ast.Call) or aufrufname(node) != "tr":
+        if not isinstance(node, ast.Call) or call_name(node) != "tr":
             continue
         if not isinstance(node.func, ast.Attribute) or identifier(node.func.value) not in contexts:
             yield node.lineno, "tr muss zur leeren Bereichsklasse des Moduls gehören"
@@ -180,7 +180,7 @@ def scan():
     counts = {}
     german_counts = {}
     invalid = []
-    widgets = ELEMENTE | kit_namen(ROOT) | {"MessageDialog", "about_dialog", "add_row"}
+    widgets = ELEMENTS | kit_names(ROOT) | {"MessageDialog", "about_dialog", "add_row"}
     for path in [ROOT / "main.py", *sorted((ROOT / "document_search").rglob("*.py"))]:
         if path.name.startswith("testlauf") and path.parent == ROOT / "document_search":
             continue
@@ -189,10 +189,10 @@ def scan():
             continue
         source = path.read_text(encoding="utf-8-sig")
         tree = ast.parse(source)
-        counter = Zaehler(widgets)
+        counter = Counts(widgets)
         counter.visit(tree)
-        if counter.z["texte"]:
-            counts[relative] = counter.z["texte"]
+        if counter.z["texts"]:
+            counts[relative] = counter.z["texts"]
         if not relative.startswith(GERMAN_EXCLUDED):
             found = german_literals(tree, relative in GERMAN_MODULES)
             if found:

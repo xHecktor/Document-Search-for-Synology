@@ -58,7 +58,7 @@ def measurement_installed():
 def probe_measurement():
     from .testlauf_startbild import main_command
 
-    output = console_process.check_output(main_command('--zeichnen-messhuelle'),
+    output = console_process.check_output(main_command('--painting-measurement-check'),
                                          purpose='zeichnen_messhuelle', stderr=subprocess.DEVNULL,
                                          text=True, encoding='utf-8', timeout=20)
     value = json.loads(output)

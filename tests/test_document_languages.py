@@ -318,7 +318,7 @@ class WindowTests(DictionaryCase):
     """Settings page, saving and switching while the app runs."""
 
     def window(self, *chosen, disabled=()):
-        from tests.test_nachtrag_42_r import window_runner
+        from tests.test_user_way_steps import window_runner
 
         window = window_runner(self).window
         runtime = window._runtime

@@ -1,5 +1,5 @@
 {
- "quellen": {
+ "sources": {
   "share/extensions/dict-de/de_DE_frami.dic": "4ca3c958b0e5545910999bc246f668840bf8ede3df8e5e6790d05edd5a586c38",
   "share/extensions/dict-de/de_DE_frami.aff": "646bf3333ac69c23e9d794533ee5241d6f755c359e8fe10a648f87613743d594",
   "share/extensions/dict-en/en_US.dic": "f0b1a234bd178bdd01875b2a392a9647f888b8fe879f79c52aae62c2759b3647",
@@ -9,1540 +9,1540 @@
   "listen/de_full.txt": "a5fc13f4efaaf70fd9226d11295fd3cd4c2264852ee1fad22c0abaf64acec8dc",
   "listen/en_full.txt": "7fea67ab954e2c01df6c608c9826e594cf36f8823b3243554f88245fb75dc506"
  },
- "hinweis": "Erzeugt mit scripts/rechtschreibung_testdaten.py --erzeugen aus dem Laborcode.",
- "regeln": {
-  "treffer": "erwartet ist in den ersten drei, genau dann wenn hier „unter_ersten_drei“ wahr ist",
-  "erster": "erster Vorschlag gleich „vorschlaege[0]“",
-  "grund": "„bekannt“ gleich; sonst irgendein Vorschlagsgrund",
-  "ersetzen": "„von_selbst“ gleich (Regel C)",
-  "richtig": "nie markiert: Grund „bekannt“ oder „ungeeignet“ (z. B. „kfz-versicherung“ mit Bindestrich)"
+ "note": "Created with scripts/spelling_test_data.py --generate from the prototype code.",
+ "rules": {
+  "top_three": "the right word is among the first three exactly when “among_first_three” is true here",
+  "first": "the first suggestion equals “suggestions[0]”",
+  "reason": "“known” is equal; otherwise any reason for a suggestion",
+  "replace": "“automatic” is equal",
+  "correct": "never marked: reason “known” or “unsuitable” (e.g. a word with a hyphen)"
  },
- "hauptsprachen": {
+ "main_languages": {
   "de": {
-   "fest": [
+   "fixed": [
     {
-     "getippt": "rechung",
-     "gemeint": "rechnung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "rechung",
+     "meant": "rechnung",
+     "reason": "vorschlag",
+     "suggestions": [
       "rechnung",
       "brechung",
       "reihung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "reifn",
-     "gemeint": "reifen",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "reifn",
+     "meant": "reifen",
+     "reason": "vorschlag",
+     "suggestions": [
       "rein",
       "reifen",
       "reif"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "urlab",
-     "gemeint": "urlaub",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "urlab",
+     "meant": "urlaub",
+     "reason": "vorschlag",
+     "suggestions": [
       "urlaub"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "abrechnug",
-     "gemeint": "abrechnung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "abrechnug",
+     "meant": "abrechnung",
+     "reason": "vorschlag",
+     "suggestions": [
       "abrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "steuererklärng",
-     "gemeint": "steuererklärung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "steuererklärng",
+     "meant": "steuererklärung",
+     "reason": "vorschlag",
+     "suggestions": [
       "steuererklärung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "nebenkostenabrechnug",
-     "gemeint": "nebenkostenabrechnung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "nebenkostenabrechnug",
+     "meant": "nebenkostenabrechnung",
+     "reason": "hunspell",
+     "suggestions": [
       "nebenkostenabrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "addresse",
-     "gemeint": "adresse",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "addresse",
+     "meant": "adresse",
+     "reason": "vorschlag",
+     "suggestions": [
       "address",
       "adresse",
       "addresses"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "standart",
-     "gemeint": "standard",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "standart",
+     "meant": "standard",
+     "reason": "vorschlag",
+     "suggestions": [
       "standard",
       "standort",
       "standarte"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "reperatur",
-     "gemeint": "reparatur",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "reperatur",
+     "meant": "reparatur",
+     "reason": "vorschlag",
+     "suggestions": [
       "reparatur"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "maschiene",
-     "gemeint": "maschine",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "maschiene",
+     "meant": "maschine",
+     "reason": "vorschlag",
+     "suggestions": [
       "maschine"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "thermin",
-     "gemeint": "termin",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "thermin",
+     "meant": "termin",
+     "reason": "vorschlag",
+     "suggestions": [
       "termin",
       "therein",
       "thermit"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "vertag",
-     "gemeint": "vertrag",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "vertag",
+     "meant": "vertrag",
+     "reason": "vorschlag",
+     "suggestions": [
       "vertrag",
       "verlag",
       "vermag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "versicherrung",
-     "gemeint": "versicherung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "versicherrung",
+     "meant": "versicherung",
+     "reason": "vorschlag",
+     "suggestions": [
       "versicherung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "quitung",
-     "gemeint": "quittung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "quitung",
+     "meant": "quittung",
+     "reason": "vorschlag",
+     "suggestions": [
       "quittung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "kündigumg",
-     "gemeint": "kündigung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "kündigumg",
+     "meant": "kündigung",
+     "reason": "vorschlag",
+     "suggestions": [
       "kündigung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "überweissung",
-     "gemeint": "überweisung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "überweissung",
+     "meant": "überweisung",
+     "reason": "vorschlag",
+     "suggestions": [
       "überweisung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "kontoauzug",
-     "gemeint": "kontoauszug",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "kontoauzug",
+     "meant": "kontoauszug",
+     "reason": "vorschlag",
+     "suggestions": [
       "kontoauszug"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "lieferschien",
-     "gemeint": "lieferschein",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "lieferschien",
+     "meant": "lieferschein",
+     "reason": "vorschlag",
+     "suggestions": [
       "lieferschein"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "bescheinigng",
-     "gemeint": "bescheinigung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "bescheinigng",
+     "meant": "bescheinigung",
+     "reason": "vorschlag",
+     "suggestions": [
       "bescheinigung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "zeugniss",
-     "gemeint": "zeugnis",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "zeugniss",
+     "meant": "zeugnis",
+     "reason": "vorschlag",
+     "suggestions": [
       "zeugnis",
       "zeugnisse"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "bewerbumg",
-     "gemeint": "bewerbung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "bewerbumg",
+     "meant": "bewerbung",
+     "reason": "vorschlag",
+     "suggestions": [
       "bewerbung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "mitvertrag",
-     "gemeint": "mietvertrag",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "mitvertrag",
+     "meant": "mietvertrag",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "garantiee",
-     "gemeint": "garantie",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "garantiee",
+     "meant": "garantie",
+     "reason": "vorschlag",
+     "suggestions": [
       "garantiere",
       "garantie",
       "garantien"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "rytmus",
-     "gemeint": "rhythmus",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "rytmus",
+     "meant": "rhythmus",
+     "reason": "hunspell",
+     "suggestions": [
       "rhythmus",
       "remus",
       "ritus"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "invioce",
-     "gemeint": "invoice",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "invioce",
+     "meant": "invoice",
+     "reason": "vorschlag",
+     "suggestions": [
       "invoice"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "recieve",
-     "gemeint": "receive",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "recieve",
+     "meant": "receive",
+     "reason": "vorschlag",
+     "suggestions": [
       "receive",
       "relieve"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "adress",
-     "gemeint": "address",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "adress",
+     "meant": "address",
+     "reason": "vorschlag",
+     "suggestions": [
       "dress",
       "address",
       "adresse"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "seperate",
-     "gemeint": "separate",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "seperate",
+     "meant": "separate",
+     "reason": "vorschlag",
+     "suggestions": [
       "separate"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "definately",
-     "gemeint": "definitely",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "definately",
+     "meant": "definitely",
+     "reason": "vorschlag",
+     "suggestions": [
       "definitely"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "occured",
-     "gemeint": "occurred",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "occured",
+     "meant": "occurred",
+     "reason": "vorschlag",
+     "suggestions": [
       "occurred"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "calender",
-     "gemeint": "calendar",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "calender",
+     "meant": "calendar",
+     "reason": "vorschlag",
+     "suggestions": [
       "calendar",
       "kalender"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "insurence",
-     "gemeint": "insurance",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "insurence",
+     "meant": "insurance",
+     "reason": "vorschlag",
+     "suggestions": [
       "insurance",
       "insurgence"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "contarct",
-     "gemeint": "contract",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "contarct",
+     "meant": "contract",
+     "reason": "vorschlag",
+     "suggestions": [
       "contact",
       "contract"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "warrenty",
-     "gemeint": "warranty",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "warrenty",
+     "meant": "warranty",
+     "reason": "vorschlag",
+     "suggestions": [
       "warranty"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     }
    ],
-   "dokumentwoerter": [
+   "document_words": [
     {
-     "getippt": "kontoauzug",
-     "gemeint": "kontoauszug",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "kontoauzug",
+     "meant": "kontoauszug",
+     "reason": "vorschlag",
+     "suggestions": [
       "kontoauszug"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "nebenkostenabrechnug",
-     "gemeint": "nebenkostenabrechnung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "nebenkostenabrechnug",
+     "meant": "nebenkostenabrechnung",
+     "reason": "hunspell",
+     "suggestions": [
       "nebenkostenabrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "lieferschien",
-     "gemeint": "lieferschein",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "lieferschien",
+     "meant": "lieferschein",
+     "reason": "vorschlag",
+     "suggestions": [
       "lieferschein"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "handwerkerrechung",
-     "gemeint": "handwerkerrechnung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "handwerkerrechung",
+     "meant": "handwerkerrechnung",
+     "reason": "hunspell",
+     "suggestions": [
       "handwerkerrechnung",
       "handwerkerreichung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "stromrechung",
-     "gemeint": "stromrechnung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "stromrechung",
+     "meant": "stromrechnung",
+     "reason": "vorschlag",
+     "suggestions": [
       "stromrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "reifenwechesl",
-     "gemeint": "reifenwechsel",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "reifenwechesl",
+     "meant": "reifenwechsel",
+     "reason": "vorschlag",
+     "suggestions": [
       "reifenwechsel"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "winterrifen",
-     "gemeint": "winterreifen",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "winterrifen",
+     "meant": "winterreifen",
+     "reason": "vorschlag",
+     "suggestions": [
       "winterreifen"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "versicherugsvertrag",
-     "gemeint": "versicherungsvertrag",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "versicherugsvertrag",
+     "meant": "versicherungsvertrag",
+     "reason": "vorschlag",
+     "suggestions": [
       "versicherungsvertrag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "steuererklärng",
-     "gemeint": "steuererklärung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "steuererklärng",
+     "meant": "steuererklärung",
+     "reason": "vorschlag",
+     "suggestions": [
       "steuererklärung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "zahnarztrechnug",
-     "gemeint": "zahnarztrechnung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "zahnarztrechnug",
+     "meant": "zahnarztrechnung",
+     "reason": "vorschlag",
+     "suggestions": [
       "zahnarztrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "hausratversicherng",
-     "gemeint": "hausratversicherung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "hausratversicherng",
+     "meant": "hausratversicherung",
+     "reason": "vorschlag",
+     "suggestions": [
       "hausratversicherung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "lohnsteuerbescheinigng",
-     "gemeint": "lohnsteuerbescheinigung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "lohnsteuerbescheinigng",
+     "meant": "lohnsteuerbescheinigung",
+     "reason": "hunspell",
+     "suggestions": [
       "lohnsteuerbescheinigung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "mietvetrag",
-     "gemeint": "mietvertrag",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "mietvetrag",
+     "meant": "mietvertrag",
+     "reason": "vorschlag",
+     "suggestions": [
       "mietvertrag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "garagenmietvetrag",
-     "gemeint": "garagenmietvertrag",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "garagenmietvetrag",
+     "meant": "garagenmietvertrag",
+     "reason": "hunspell",
+     "suggestions": [
       "garagenmietvertrag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "stromrechnugsnachzahlung",
-     "gemeint": "stromrechnungsnachzahlung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "stromrechnugsnachzahlung",
+     "meant": "stromrechnungsnachzahlung",
+     "reason": "hunspell",
+     "suggestions": [
       "stromrechnungsnachzahlung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "heizkostenabrechung",
-     "gemeint": "heizkostenabrechnung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "heizkostenabrechung",
+     "meant": "heizkostenabrechnung",
+     "reason": "hunspell",
+     "suggestions": [
       "heizkostenabrechnung",
       "heizkostenbrechung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "arbeitsvetrag",
-     "gemeint": "arbeitsvertrag",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "arbeitsvetrag",
+     "meant": "arbeitsvertrag",
+     "reason": "vorschlag",
+     "suggestions": [
       "arbeitsvertrag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "kaufvetrag",
-     "gemeint": "kaufvertrag",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "kaufvetrag",
+     "meant": "kaufvertrag",
+     "reason": "vorschlag",
+     "suggestions": [
       "kaufvertrag",
       "kaufbetrag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "gehaltsabrechung",
-     "gemeint": "gehaltsabrechnung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "gehaltsabrechung",
+     "meant": "gehaltsabrechnung",
+     "reason": "vorschlag",
+     "suggestions": [
       "gehaltsabrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "rentenbeschied",
-     "gemeint": "rentenbescheid",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "rentenbeschied",
+     "meant": "rentenbescheid",
+     "reason": "vorschlag",
+     "suggestions": [
       "rentenbescheid"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     }
    ],
-   "richtig": [
+   "correct": [
     {
-     "getippt": "stromrechnungsnachzahlung",
-     "gemeint": "stromrechnungsnachzahlung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "stromrechnungsnachzahlung",
+     "meant": "stromrechnungsnachzahlung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "nebenkostenabrechnung",
-     "gemeint": "nebenkostenabrechnung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "nebenkostenabrechnung",
+     "meant": "nebenkostenabrechnung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "kfz-versicherung",
-     "gemeint": "kfz-versicherung",
-     "grund": "ungeeignet",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "kfz-versicherung",
+     "meant": "kfz-versicherung",
+     "reason": "ungeeignet",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "reifenwechsel",
-     "gemeint": "reifenwechsel",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "reifenwechsel",
+     "meant": "reifenwechsel",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "winterreifen",
-     "gemeint": "winterreifen",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "winterreifen",
+     "meant": "winterreifen",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "urlaubsfotos",
-     "gemeint": "urlaubsfotos",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "urlaubsfotos",
+     "meant": "urlaubsfotos",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "steuerbescheid",
-     "gemeint": "steuerbescheid",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "steuerbescheid",
+     "meant": "steuerbescheid",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "mietvertragskündigung",
-     "gemeint": "mietvertragskündigung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "mietvertragskündigung",
+     "meant": "mietvertragskündigung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "photovoltaikanlage",
-     "gemeint": "photovoltaikanlage",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "photovoltaikanlage",
+     "meant": "photovoltaikanlage",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "kontoauszüge",
-     "gemeint": "kontoauszüge",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "kontoauszüge",
+     "meant": "kontoauszüge",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "handwerkerrechnung",
-     "gemeint": "handwerkerrechnung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "handwerkerrechnung",
+     "meant": "handwerkerrechnung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "lohnsteuerbescheinigung",
-     "gemeint": "lohnsteuerbescheinigung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "lohnsteuerbescheinigung",
+     "meant": "lohnsteuerbescheinigung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "garagenmietvertrag",
-     "gemeint": "garagenmietvertrag",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "garagenmietvertrag",
+     "meant": "garagenmietvertrag",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "hausratversicherung",
-     "gemeint": "hausratversicherung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "hausratversicherung",
+     "meant": "hausratversicherung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "zahnarztrechnung",
-     "gemeint": "zahnarztrechnung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "zahnarztrechnung",
+     "meant": "zahnarztrechnung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "gaszählerstand",
-     "gemeint": "gaszählerstand",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "gaszählerstand",
+     "meant": "gaszählerstand",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "rechnungen",
-     "gemeint": "rechnungen",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "rechnungen",
+     "meant": "rechnungen",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "reifen",
-     "gemeint": "reifen",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "reifen",
+     "meant": "reifen",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "urlaub",
-     "gemeint": "urlaub",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "urlaub",
+     "meant": "urlaub",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "quittung",
-     "gemeint": "quittung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "quittung",
+     "meant": "quittung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "garantie",
-     "gemeint": "garantie",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "garantie",
+     "meant": "garantie",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "invoice",
-     "gemeint": "invoice",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "invoice",
+     "meant": "invoice",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "receipt",
-     "gemeint": "receipt",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "receipt",
+     "meant": "receipt",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "warranty",
-     "gemeint": "warranty",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "warranty",
+     "meant": "warranty",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     }
    ]
   },
   "en": {
-   "fest": [
+   "fixed": [
     {
-     "getippt": "rechung",
-     "gemeint": "rechnung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "rechung",
+     "meant": "rechnung",
+     "reason": "vorschlag",
+     "suggestions": [
       "rechnung",
       "brechung",
       "reihung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "reifn",
-     "gemeint": "reifen",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "reifn",
+     "meant": "reifen",
+     "reason": "vorschlag",
+     "suggestions": [
       "rein",
       "reifen",
       "reif"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "urlab",
-     "gemeint": "urlaub",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "urlab",
+     "meant": "urlaub",
+     "reason": "vorschlag",
+     "suggestions": [
       "urlaub"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "abrechnug",
-     "gemeint": "abrechnung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "abrechnug",
+     "meant": "abrechnung",
+     "reason": "vorschlag",
+     "suggestions": [
       "abrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "steuererklärng",
-     "gemeint": "steuererklärung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "steuererklärng",
+     "meant": "steuererklärung",
+     "reason": "vorschlag",
+     "suggestions": [
       "steuererklärung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "nebenkostenabrechnug",
-     "gemeint": "nebenkostenabrechnung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "nebenkostenabrechnug",
+     "meant": "nebenkostenabrechnung",
+     "reason": "hunspell",
+     "suggestions": [
       "nebenkostenabrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "addresse",
-     "gemeint": "adresse",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "addresse",
+     "meant": "adresse",
+     "reason": "vorschlag",
+     "suggestions": [
       "address",
       "adresse",
       "addresses"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "standart",
-     "gemeint": "standard",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "standart",
+     "meant": "standard",
+     "reason": "vorschlag",
+     "suggestions": [
       "standard",
       "standort",
       "standarte"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "reperatur",
-     "gemeint": "reparatur",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "reperatur",
+     "meant": "reparatur",
+     "reason": "vorschlag",
+     "suggestions": [
       "reparatur"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "maschiene",
-     "gemeint": "maschine",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "maschiene",
+     "meant": "maschine",
+     "reason": "vorschlag",
+     "suggestions": [
       "maschine"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "thermin",
-     "gemeint": "termin",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "thermin",
+     "meant": "termin",
+     "reason": "vorschlag",
+     "suggestions": [
       "termin",
       "therein",
       "thermit"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "vertag",
-     "gemeint": "vertrag",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "vertag",
+     "meant": "vertrag",
+     "reason": "vorschlag",
+     "suggestions": [
       "vertrag",
       "verlag",
       "vermag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "versicherrung",
-     "gemeint": "versicherung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "versicherrung",
+     "meant": "versicherung",
+     "reason": "vorschlag",
+     "suggestions": [
       "versicherung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "quitung",
-     "gemeint": "quittung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "quitung",
+     "meant": "quittung",
+     "reason": "vorschlag",
+     "suggestions": [
       "quittung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "kündigumg",
-     "gemeint": "kündigung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "kündigumg",
+     "meant": "kündigung",
+     "reason": "vorschlag",
+     "suggestions": [
       "kündigung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "überweissung",
-     "gemeint": "überweisung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "überweissung",
+     "meant": "überweisung",
+     "reason": "vorschlag",
+     "suggestions": [
       "überweisung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "kontoauzug",
-     "gemeint": "kontoauszug",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "kontoauzug",
+     "meant": "kontoauszug",
+     "reason": "vorschlag",
+     "suggestions": [
       "kontoauszug"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "lieferschien",
-     "gemeint": "lieferschein",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "lieferschien",
+     "meant": "lieferschein",
+     "reason": "vorschlag",
+     "suggestions": [
       "lieferschein"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "bescheinigng",
-     "gemeint": "bescheinigung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "bescheinigng",
+     "meant": "bescheinigung",
+     "reason": "vorschlag",
+     "suggestions": [
       "bescheinigung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "zeugniss",
-     "gemeint": "zeugnis",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "zeugniss",
+     "meant": "zeugnis",
+     "reason": "vorschlag",
+     "suggestions": [
       "zeugnis",
       "zeugnisse"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "bewerbumg",
-     "gemeint": "bewerbung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "bewerbumg",
+     "meant": "bewerbung",
+     "reason": "vorschlag",
+     "suggestions": [
       "bewerbung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "mitvertrag",
-     "gemeint": "mietvertrag",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "mitvertrag",
+     "meant": "mietvertrag",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "garantiee",
-     "gemeint": "garantie",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "garantiee",
+     "meant": "garantie",
+     "reason": "vorschlag",
+     "suggestions": [
       "garantiere",
       "garantie",
       "garantien"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "rytmus",
-     "gemeint": "rhythmus",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "rytmus",
+     "meant": "rhythmus",
+     "reason": "hunspell",
+     "suggestions": [
       "rhythmus",
       "remus",
       "ritus"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "invioce",
-     "gemeint": "invoice",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "invioce",
+     "meant": "invoice",
+     "reason": "vorschlag",
+     "suggestions": [
       "invoice"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     },
     {
-     "getippt": "recieve",
-     "gemeint": "receive",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "recieve",
+     "meant": "receive",
+     "reason": "vorschlag",
+     "suggestions": [
       "receive",
       "relieve"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "adress",
-     "gemeint": "address",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "adress",
+     "meant": "address",
+     "reason": "vorschlag",
+     "suggestions": [
       "dress",
       "address",
       "adresse"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "seperate",
-     "gemeint": "separate",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "seperate",
+     "meant": "separate",
+     "reason": "vorschlag",
+     "suggestions": [
       "separate"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "definately",
-     "gemeint": "definitely",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "definately",
+     "meant": "definitely",
+     "reason": "vorschlag",
+     "suggestions": [
       "definitely"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "occured",
-     "gemeint": "occurred",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "occured",
+     "meant": "occurred",
+     "reason": "vorschlag",
+     "suggestions": [
       "occurred"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "calender",
-     "gemeint": "calendar",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "calender",
+     "meant": "calendar",
+     "reason": "vorschlag",
+     "suggestions": [
       "calendar",
       "kalender"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "insurence",
-     "gemeint": "insurance",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "insurence",
+     "meant": "insurance",
+     "reason": "vorschlag",
+     "suggestions": [
       "insurance",
       "insurgence"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "contarct",
-     "gemeint": "contract",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "contarct",
+     "meant": "contract",
+     "reason": "vorschlag",
+     "suggestions": [
       "contact",
       "contract"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "warrenty",
-     "gemeint": "warranty",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "warrenty",
+     "meant": "warranty",
+     "reason": "vorschlag",
+     "suggestions": [
       "warranty"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": true
+     "among_first_three": true,
+     "automatic": true
     }
    ],
-   "dokumentwoerter": [
+   "document_words": [
     {
-     "getippt": "kontoauzug",
-     "gemeint": "kontoauszug",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "kontoauzug",
+     "meant": "kontoauszug",
+     "reason": "vorschlag",
+     "suggestions": [
       "kontoauszug"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "nebenkostenabrechnug",
-     "gemeint": "nebenkostenabrechnung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "nebenkostenabrechnug",
+     "meant": "nebenkostenabrechnung",
+     "reason": "hunspell",
+     "suggestions": [
       "nebenkostenabrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "lieferschien",
-     "gemeint": "lieferschein",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "lieferschien",
+     "meant": "lieferschein",
+     "reason": "vorschlag",
+     "suggestions": [
       "lieferschein"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "handwerkerrechung",
-     "gemeint": "handwerkerrechnung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "handwerkerrechung",
+     "meant": "handwerkerrechnung",
+     "reason": "hunspell",
+     "suggestions": [
       "handwerkerrechnung",
       "handwerkerreichung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "stromrechung",
-     "gemeint": "stromrechnung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "stromrechung",
+     "meant": "stromrechnung",
+     "reason": "vorschlag",
+     "suggestions": [
       "stromrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "reifenwechesl",
-     "gemeint": "reifenwechsel",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "reifenwechesl",
+     "meant": "reifenwechsel",
+     "reason": "vorschlag",
+     "suggestions": [
       "reifenwechsel"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "winterrifen",
-     "gemeint": "winterreifen",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "winterrifen",
+     "meant": "winterreifen",
+     "reason": "vorschlag",
+     "suggestions": [
       "winterreifen"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "versicherugsvertrag",
-     "gemeint": "versicherungsvertrag",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "versicherugsvertrag",
+     "meant": "versicherungsvertrag",
+     "reason": "vorschlag",
+     "suggestions": [
       "versicherungsvertrag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "steuererklärng",
-     "gemeint": "steuererklärung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "steuererklärng",
+     "meant": "steuererklärung",
+     "reason": "vorschlag",
+     "suggestions": [
       "steuererklärung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "zahnarztrechnug",
-     "gemeint": "zahnarztrechnung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "zahnarztrechnug",
+     "meant": "zahnarztrechnung",
+     "reason": "vorschlag",
+     "suggestions": [
       "zahnarztrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "hausratversicherng",
-     "gemeint": "hausratversicherung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "hausratversicherng",
+     "meant": "hausratversicherung",
+     "reason": "vorschlag",
+     "suggestions": [
       "hausratversicherung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "lohnsteuerbescheinigng",
-     "gemeint": "lohnsteuerbescheinigung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "lohnsteuerbescheinigng",
+     "meant": "lohnsteuerbescheinigung",
+     "reason": "hunspell",
+     "suggestions": [
       "lohnsteuerbescheinigung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "mietvetrag",
-     "gemeint": "mietvertrag",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "mietvetrag",
+     "meant": "mietvertrag",
+     "reason": "vorschlag",
+     "suggestions": [
       "mietvertrag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "garagenmietvetrag",
-     "gemeint": "garagenmietvertrag",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "garagenmietvetrag",
+     "meant": "garagenmietvertrag",
+     "reason": "hunspell",
+     "suggestions": [
       "garagenmietvertrag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "stromrechnugsnachzahlung",
-     "gemeint": "stromrechnungsnachzahlung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "stromrechnugsnachzahlung",
+     "meant": "stromrechnungsnachzahlung",
+     "reason": "hunspell",
+     "suggestions": [
       "stromrechnungsnachzahlung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "heizkostenabrechung",
-     "gemeint": "heizkostenabrechnung",
-     "grund": "hunspell",
-     "vorschlaege": [
+     "typed": "heizkostenabrechung",
+     "meant": "heizkostenabrechnung",
+     "reason": "hunspell",
+     "suggestions": [
       "heizkostenabrechnung",
       "heizkostenbrechung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "arbeitsvetrag",
-     "gemeint": "arbeitsvertrag",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "arbeitsvetrag",
+     "meant": "arbeitsvertrag",
+     "reason": "vorschlag",
+     "suggestions": [
       "arbeitsvertrag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "kaufvetrag",
-     "gemeint": "kaufvertrag",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "kaufvetrag",
+     "meant": "kaufvertrag",
+     "reason": "vorschlag",
+     "suggestions": [
       "kaufvertrag",
       "kaufbetrag"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "gehaltsabrechung",
-     "gemeint": "gehaltsabrechnung",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "gehaltsabrechung",
+     "meant": "gehaltsabrechnung",
+     "reason": "vorschlag",
+     "suggestions": [
       "gehaltsabrechnung"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     },
     {
-     "getippt": "rentenbeschied",
-     "gemeint": "rentenbescheid",
-     "grund": "vorschlag",
-     "vorschlaege": [
+     "typed": "rentenbeschied",
+     "meant": "rentenbescheid",
+     "reason": "vorschlag",
+     "suggestions": [
       "rentenbescheid"
      ],
-     "unter_ersten_drei": true,
-     "von_selbst": false
+     "among_first_three": true,
+     "automatic": false
     }
    ],
-   "richtig": [
+   "correct": [
     {
-     "getippt": "stromrechnungsnachzahlung",
-     "gemeint": "stromrechnungsnachzahlung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "stromrechnungsnachzahlung",
+     "meant": "stromrechnungsnachzahlung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "nebenkostenabrechnung",
-     "gemeint": "nebenkostenabrechnung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "nebenkostenabrechnung",
+     "meant": "nebenkostenabrechnung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "kfz-versicherung",
-     "gemeint": "kfz-versicherung",
-     "grund": "ungeeignet",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "kfz-versicherung",
+     "meant": "kfz-versicherung",
+     "reason": "ungeeignet",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "reifenwechsel",
-     "gemeint": "reifenwechsel",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "reifenwechsel",
+     "meant": "reifenwechsel",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "winterreifen",
-     "gemeint": "winterreifen",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "winterreifen",
+     "meant": "winterreifen",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "urlaubsfotos",
-     "gemeint": "urlaubsfotos",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "urlaubsfotos",
+     "meant": "urlaubsfotos",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "steuerbescheid",
-     "gemeint": "steuerbescheid",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "steuerbescheid",
+     "meant": "steuerbescheid",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "mietvertragskündigung",
-     "gemeint": "mietvertragskündigung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "mietvertragskündigung",
+     "meant": "mietvertragskündigung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "photovoltaikanlage",
-     "gemeint": "photovoltaikanlage",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "photovoltaikanlage",
+     "meant": "photovoltaikanlage",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "kontoauszüge",
-     "gemeint": "kontoauszüge",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "kontoauszüge",
+     "meant": "kontoauszüge",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "handwerkerrechnung",
-     "gemeint": "handwerkerrechnung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "handwerkerrechnung",
+     "meant": "handwerkerrechnung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "lohnsteuerbescheinigung",
-     "gemeint": "lohnsteuerbescheinigung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "lohnsteuerbescheinigung",
+     "meant": "lohnsteuerbescheinigung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "garagenmietvertrag",
-     "gemeint": "garagenmietvertrag",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "garagenmietvertrag",
+     "meant": "garagenmietvertrag",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "hausratversicherung",
-     "gemeint": "hausratversicherung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "hausratversicherung",
+     "meant": "hausratversicherung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "zahnarztrechnung",
-     "gemeint": "zahnarztrechnung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "zahnarztrechnung",
+     "meant": "zahnarztrechnung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "gaszählerstand",
-     "gemeint": "gaszählerstand",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "gaszählerstand",
+     "meant": "gaszählerstand",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "rechnungen",
-     "gemeint": "rechnungen",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "rechnungen",
+     "meant": "rechnungen",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "reifen",
-     "gemeint": "reifen",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "reifen",
+     "meant": "reifen",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "urlaub",
-     "gemeint": "urlaub",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "urlaub",
+     "meant": "urlaub",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "quittung",
-     "gemeint": "quittung",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "quittung",
+     "meant": "quittung",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "garantie",
-     "gemeint": "garantie",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "garantie",
+     "meant": "garantie",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "invoice",
-     "gemeint": "invoice",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "invoice",
+     "meant": "invoice",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "receipt",
-     "gemeint": "receipt",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "receipt",
+     "meant": "receipt",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     },
     {
-     "getippt": "warranty",
-     "gemeint": "warranty",
-     "grund": "bekannt",
-     "vorschlaege": [],
-     "unter_ersten_drei": false,
-     "von_selbst": false
+     "typed": "warranty",
+     "meant": "warranty",
+     "reason": "bekannt",
+     "suggestions": [],
+     "among_first_three": false,
+     "automatic": false
     }
    ]
   }

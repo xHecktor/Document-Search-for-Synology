@@ -18,7 +18,7 @@ def elapsed_ms():
     return round((perf_counter() - STARTED_AT) * 1000, 1)
 
 
-def app_ready(*, imports_finished_at, window_started_at, startbild=None):
+def app_ready(*, imports_finished_at, window_started_at, splash=None):
     """``app_ready`` with imports, building the window, start until visible, and bootstrap."""
     from . import diagnostics
     now = perf_counter()
@@ -28,8 +28,8 @@ def app_ready(*, imports_finished_at, window_started_at, startbild=None):
     bootstrap = os.environ.pop(ENV_BOOTSTRAP_MS, '')
     if bootstrap.isdigit():
         values['bootstrap_ms'] = int(bootstrap)
-    if startbild is not None:
-        values['startbild'] = bool(startbild)
+    if splash is not None:
+        values['splash'] = bool(splash)
     diagnostics.event('app_ready', **values)
     return values
 

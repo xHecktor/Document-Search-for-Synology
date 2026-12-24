@@ -738,34 +738,34 @@ def _single_window_states(capture, own, directory):
 
 def _start_screen_states(capture, own):
     from . import __version__
-    from .ui.startbild_fenster import Startbild
+    from .ui.splash_window import SplashWindow
 
     app = QApplication.instance()
     icon = app.windowIcon()
     with _swap(app, "quit", lambda: None):
-        screen = Startbild(app, None, version=__version__)
+        screen = SplashWindow(app, None, version=__version__)
     app.setWindowIcon(icon)
     screen.screen._now = lambda: 100.0
     with _owned(own, screen.screen):
         screen.screen.show()
         wait_ms(0)
         capture("start_screen", screen.screen)
-        for key in ("laden", "einstellungen", "fenster"):
-            screen.zeile(f"schritt {key}")
-            capture(f"start_screen_{key}", screen.screen)
-        screen.zeiten = {"version": "0.0.1"}
-        screen.zeile(f"version {__version__}")
+        for key, state in (("load", "laden"), ("settings", "einstellungen"), ("window", "fenster")):
+            screen.line(f"step {key}")
+            capture(f"start_screen_{state}", screen.screen)  # names of the German reference texts
+        screen.times = {"version": "0.0.1"}
+        screen.line(f"version {__version__}")
         capture("start_screen_updated", screen.screen)
         screen.screen.close()
     screen.screen.deleteLater()
     # Settings of an earlier version are taken over: the settings step has its own text.
     with _swap(app, "quit", lambda: None):
-        screen = Startbild(app, None, version=__version__)
+        screen = SplashWindow(app, None, version=__version__)
     app.setWindowIcon(icon)
     screen.screen._now = lambda: 100.0
     with _owned(own, screen.screen):
         screen.screen.show()
-        screen.zeile("schritt einstellungen uebernehmen")
+        screen.line("step settings take_over")
         capture("start_screen_migration", screen.screen)
         screen.screen.close()
     screen.screen.deleteLater()

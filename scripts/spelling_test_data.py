@@ -4,10 +4,10 @@ Sources (verified by SHA256, so that expectation and check see the same data):
 LibreOffice dictionaries de_DE_frami and en_US (github.com/LibreOffice/dictionaries) and
 FrequencyWords 2018 (github.com/hermitdave/FrequencyWords, CC BY-SA 4.0).
 
-    python scripts/rechtschreibung_testdaten.py --holen     # sources into the test folder
-    python scripts/rechtschreibung_testdaten.py --erzeugen  # tests/data/rechtschreibung_erwartet.json (lead only)
+    python scripts/spelling_test_data.py --fetch     # sources into the test folder
+    python scripts/spelling_test_data.py --generate  # tests/data/spelling_expected.json (lead only)
 
-Test folder: environment variable SDS_RECHTSCHREIBUNG_DATEN, otherwise ~/.cache/sds-rechtschreibung.
+Test folder: environment variable SDS_SPELLING_DATA, otherwise ~/.cache/sds-spelling.
 Laid out like a LibreOffice installation (share/extensions/dict-de …), so that
 ``discover_spelling([folder])`` finds the dictionaries; lists are under ``listen/``.
 The expectation comes from separate prototype code (Hunspell directly,
@@ -47,11 +47,11 @@ SOURCES = {
         'https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_full.txt',
         '7fea67ab954e2c01df6c608c9826e594cf36f8823b3243554f88245fb75dc506'),
 }
-EXPECTED = ROOT / 'tests' / 'data' / 'rechtschreibung_erwartet.json'
+EXPECTED = ROOT / 'tests' / 'data' / 'spelling_expected.json'
 
 
 def folder():
-    return Path(os.environ.get('SDS_RECHTSCHREIBUNG_DATEN') or Path.home() / '.cache' / 'sds-rechtschreibung')
+    return Path(os.environ.get('SDS_SPELLING_DATA') or Path.home() / '.cache' / 'sds-spelling')
 
 
 def digest(path):
@@ -90,8 +90,8 @@ def generate():
     indexes = prepare_indexes(base / 'index', sources, threading.Event())
     dictionaries = [replace(item, indexed_path=indexes[key]) for item, key in zip(raw, sources)]
     if not all(hasattr(item, 'prepare_correction') for item in dictionaries):
-        raise SystemExit('--erzeugen needs the prototype code with the old reimplementation '
-                         '(e.g. git worktree add ../labor b1c808f). --holen and the tests run on every revision.')
+        raise SystemExit('--generate needs the prototype code with the old reimplementation '
+                         '(e.g. git worktree add ../labor b1c808f). --fetch and the tests run on every revision.')
     for item in dictionaries:
         item.prepare_correction()
     spell = {item.language.split('-')[0]: lab.DirectHunspell(item.affix, item.dictionary, item.language)
@@ -107,15 +107,16 @@ def generate():
         engines[code], _ = lab.build(item, kept)
         seen.update(short)
         seen.update(word for word, count in full.items() if count >= lab.FULL_MIN)
-    cases = {'fest': lab.FIXED['de'] + lab.FIXED['en'], 'dokumentwoerter': lab.DOCUMENT_COMPOUNDS,
-             'richtig': [(word, word) for word in lab.RIGHT]}
-    result = {'quellen': {name: value[1] for name, value in SOURCES.items()},
-              'hinweis': 'Erzeugt mit scripts/rechtschreibung_testdaten.py --erzeugen aus dem Laborcode.',
-              'regeln': {'treffer': 'erwartet ist in den ersten drei, genau dann wenn hier „unter_ersten_drei“ wahr ist',
-                         'erster': 'erster Vorschlag gleich „vorschlaege[0]“',
-                         'grund': '„bekannt“ gleich; sonst irgendein Vorschlagsgrund',
-                         'ersetzen': '„von_selbst“ gleich (Regel C)'},
-              'hauptsprachen': {}}
+    cases = {'fixed': lab.FIXED['de'] + lab.FIXED['en'], 'document_words': lab.DOCUMENT_COMPOUNDS,
+             'correct': [(word, word) for word in lab.RIGHT]}
+    result = {'sources': {name: value[1] for name, value in SOURCES.items()},
+              'note': 'Created with scripts/spelling_test_data.py --generate from the prototype code.',
+              'rules': {'top_three': 'the right word is among the first three exactly when “among_first_three” is true here',
+                        'first': 'the first suggestion equals “suggestions[0]”',
+                        'reason': '“known” is equal; otherwise any reason for a suggestion',
+                        'replace': '“automatic” is equal',
+                        'correct': 'never marked: reason “known” or “unsuitable” (e.g. a word with a hyphen)'},
+              'main_languages': {}}
     for main in ('de', 'en'):
         ordered = {code: engines[code] for code in sorted(engines, key=lambda code: (code != main, code))}
         checker = lab.HunspellChecker(dictionaries, ordered, spell, main=main)
@@ -125,21 +126,21 @@ def generate():
             rows[name] = []
             for typed, right in items:
                 outcome = checker(typed)
-                rows[name].append({'getippt': typed, 'gemeint': right, 'grund': outcome['reason'],
-                                   'vorschlaege': outcome['candidates'],
-                                   'unter_ersten_drei': right.casefold() in outcome['candidates'],
-                                   'von_selbst': bool(outcome['unique_c'])})
-        result['hauptsprachen'][main] = rows
+                rows[name].append({'typed': typed, 'meant': right, 'reason': outcome['reason'],
+                                   'suggestions': outcome['candidates'],
+                                   'among_first_three': right.casefold() in outcome['candidates'],
+                                   'automatic': bool(outcome['unique_c'])})
+        result['main_languages'][main] = rows
     EXPECTED.parent.mkdir(parents=True, exist_ok=True)
     EXPECTED.write_text(json.dumps(result, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    for main, rows in result['hauptsprachen'].items():
-        print(main, {name: (sum(row['unter_ersten_drei'] for row in items), len(items),
-                            sum(row['von_selbst'] for row in items)) for name, items in rows.items()})
+    for main, rows in result['main_languages'].items():
+        print(main, {name: (sum(row['among_first_three'] for row in items), len(items),
+                            sum(row['automatic'] for row in items)) for name, items in rows.items()})
     print('written:', EXPECTED)
 
 
 if __name__ == '__main__':
-    if '--holen' in sys.argv:
+    if '--fetch' in sys.argv:
         fetch()
-    if '--erzeugen' in sys.argv:
+    if '--generate' in sys.argv:
         generate()

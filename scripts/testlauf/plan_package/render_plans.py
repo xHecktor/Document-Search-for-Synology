@@ -11,7 +11,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parent
-TEMPLATES = ROOT / "vorlagen"
+TEMPLATES = ROOT / "templates"
 SLOT = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 
 
@@ -90,7 +90,7 @@ def prepare(values: dict, *, external_actions: bool = False,
 
     for name, plan in plans.items():
         plan = substitute(plan, values)
-        if name == "e-extern-sichtbelege.json" and not external_actions:
+        if name == "e-external-screenshots.json" and not external_actions:
             # The default unattended run must never launch Explorer/DSM.
             plan["schritte"] = [
                 {**step, "ausfuehren": False}
@@ -104,8 +104,8 @@ def prepare(values: dict, *, external_actions: bool = False,
         plans[name] = plan
     if drive_selection_plan is not None:
         refs = selection_from_private_plan(drive_selection_plan, values)
-        for name in ("b04-laufwerk-papierkorb-mehrfach.json",
-                     "g02-drive-mehrfach-download.json"):
+        for name in ("b04-drive-recycle-bin-multiple.json",
+                     "g02-drive-multiple-download.json"):
             selections = [step for step in plans[name]["schritte"]
                           if step["aktion"] == "markiere_mehrere"]
             if len(selections) != 1:
@@ -117,7 +117,7 @@ def prepare(values: dict, *, external_actions: bool = False,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--values", type=Path, required=True,
-                        help="werte.privat.json, not stored in the repository")
+                        help="values.private.json, not stored in the repository")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--allow-external", action="store_true",
                         help="deliberately open Explorer and File Station in plan E")

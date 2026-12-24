@@ -23,7 +23,7 @@ class _GatedStore:
 
 class SettingsLifetimeTests(unittest.TestCase):
     def setUp(self):
-        from tests.test_nachtrag_42_r import window_runner
+        from tests.test_user_way_steps import window_runner
 
         self.window = window_runner(self).window
         self.addCleanup(self.window.close)

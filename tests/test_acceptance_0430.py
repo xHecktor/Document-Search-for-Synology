@@ -1,7 +1,7 @@
 """Acceptance integration for the bundled 0.43.0 changes."""
 import unittest
 
-from tests import test_nacharbeit_0421 as setup
+from tests import test_rework_0421 as setup
 from tests import test_ui as ui_fixture
 
 

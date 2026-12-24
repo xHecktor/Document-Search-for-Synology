@@ -26,16 +26,16 @@ device or test state.
 
 ## Automated part
 
-In the repository, `scripts/testlauf/planpaket/alle-pruefen.ps1` starts the
+In the repository, `scripts/testlauf/plan_package/check-all.ps1` starts the
 17 JSON plans without questions between the runs. Additional tests:
 
 | Case | Automatic proof | Limit |
 | --- | --- | --- |
 | G01 Download a Drive PDF twice | Both copies exist, different target names, identical SHA-256 and positive length | No simulated slow line; waits until both are finished |
 | G02 Select and download two Drive files at the same time | Exactly two different copies with positive size and valid SHA-256 | No measurement of the actual parallel transfer time |
-| 14 isolated regression modules with `-MitModultests` | Code paths A–F, Qt dialogs and synthetic errors | Programs, registry, network/installer partly simulated |
+| 14 isolated regression modules with `-WithModuleTests` | Code paths A–F, Qt dialogs and synthetic errors | Programs, registry, network/installer partly simulated |
 
-The raw reports stay local. `pruefe_berichte.py` creates a limited
+The raw reports stay local. `check_reports.py` creates a limited
 summary without test filenames. Missing/broken G reports are errors,
 not a silent "skipped".
 
@@ -92,7 +92,7 @@ count as `OK` for this matrix.
 For each device record only the app version and kind of source, Windows version, test ID, status
 and a short, technically anonymized reason for errors. Original
 report ZIPs stay with the respective user and are not committed.
-The automatically created `pruefergebnis-ohne-inhalte.json` can be used internally for
+The automatically created `check-result-without-contents.json` can be used internally for
 statistics; check it for the absence of data as well before publishing
 it. **Release only after real laptop/PC runs and a separate acceptance test of the installer
 in the sandbox.**

@@ -182,7 +182,7 @@ class WindowMenuTests(unittest.TestCase):
 
     def test_word_inside_function_offers_terms_and_count(self):
         from dataclasses import replace
-        from tests.test_nachtrag_42_r import window_runner
+        from tests.test_user_way_steps import window_runner
 
         runner = window_runner(self, dictionary=True)
         window = runner.window
@@ -213,7 +213,7 @@ class WindowMenuTests(unittest.TestCase):
 
     def test_menu_action_counts_like_outside_functions(self):
         # “+n” counts only chosen terms, in an expression as without one.
-        from tests.test_nachtrag_42_r import window_runner
+        from tests.test_user_way_steps import window_runner
 
         runner = window_runner(self, dictionary=True)
         runner.window.expand_check.setChecked(True)

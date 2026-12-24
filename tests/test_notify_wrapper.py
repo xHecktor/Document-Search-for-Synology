@@ -3,11 +3,11 @@
 A Qt helper thread (QML loader thread) delivers events while the main thread, holding the GIL, waits for it in the
 synchronous ``QQuickView.setSource``. With the former wrapper (``QtEventApplication.notify``) the helper thread needed
 the GIL for every event: deadlock. Each case runs in a process of its own with a time limit (modeled on
-``tests/test_karte_k.py``).
+``tests/test_photo_map_load.py``).
 """
 import unittest
 
-from tests.test_karte_k import MINIMAL, probe
+from tests.test_photo_map_load import MINIMAL, probe
 
 
 class HelperThreadTests(unittest.TestCase):

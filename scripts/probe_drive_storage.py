@@ -15,45 +15,45 @@ LINK_TAGS = {0xA0000003, 0xA000000C}
 CLOUD_TAG = 0x9000001A
 
 
-def erfasse(datei, phase, *, lstat=None):
+def record(path, phase, *, lstat=None):
     """The caller keeps the path local; the returned report contains no identity."""
     try:
-        info = (lstat or os.lstat)(datei)
+        info = (lstat or os.lstat)(path)
     except OSError:
-        return dict(phase=phase, bestanden=False, fehler='Dateimetadaten nicht erreichbar')
+        return dict(phase=phase, passed=False, error='File metadata not reachable')
     attributes = getattr(info, 'st_file_attributes', None)
     tag = getattr(info, 'st_reparse_tag', 0)
     if type(attributes) is not int:
-        return dict(phase=phase, bestanden=False, fehler='Windows-Dateiattribute fehlen')
+        return dict(phase=phase, passed=False, error='Windows file attributes missing')
     if not stat.S_ISREG(getattr(info, 'st_mode', 0)) or tag in LINK_TAGS:
-        return dict(phase=phase, bestanden=False, fehler='Keine reguläre Datei oder unzulässige Verknüpfung')
+        return dict(phase=phase, passed=False, error='Not a regular file, or a link that is not allowed')
     cloud_tag = bool(tag) and tag & 0xFFFF0FFF == CLOUD_TAG
     if tag and not cloud_tag or attributes & 0x400 and not tag:
-        return dict(phase=phase, bestanden=False, fehler='Reparse-Eigenschaft nicht eindeutig zugeordnet')
+        return dict(phase=phase, passed=False, error='Reparse property not assigned clearly')
     online = bool(attributes & ONLINE)
     pinned = bool(attributes & PINNED)
     unpinned = bool(attributes & UNPINNED)
-    return dict(phase=phase, bestanden=True, attribute=attributes, attribute_hex=f'0x{attributes:08X}',
-                reparse_tag=tag, online=online, lokal_verfuegbar=not online,
+    return dict(phase=phase, passed=True, attributes=attributes, attributes_hex=f'0x{attributes:08X}',
+                reparse_tag=tag, online=online, locally_available=not online,
                 pinned_flag=pinned, unpinned_flag=unpinned,
-                pinned_lokal_nach_attributen=pinned and not unpinned and not online,
-                widerspruechliche_pin_flags=pinned and unpinned)
+                pinned_local_by_attributes=pinned and not unpinned and not online,
+                contradictory_pin_flags=pinned and unpinned)
 
 
-def bewerte(samples):
+def evaluate(samples):
     phases = {row['phase']: row for row in samples}
-    expected = ('nur_online', 'lokal_verfuegbar', 'angeheftet')
-    valid = all(phases.get(name, {}).get('bestanden') for name in expected)
+    expected = ('online_only', 'locally_available', 'pinned')
+    valid = all(phases.get(name, {}).get('passed') for name in expected)
     if not valid:
-        return dict(aussagekraeftig=False, attribute_unterscheidbar=None,
-                    empfehlung='Messung vervollständigen; keinen Anheftungsstatus behaupten')
+        return dict(meaningful=False, attributes_distinguishable=None,
+                    recommendation='Complete the measurement; claim no pin state')
     online, local, pinned = (phases[name] for name in expected)
-    plausible = (online['online'] and local['lokal_verfuegbar'] and pinned['lokal_verfuegbar']
-                 and not any(row['widerspruechliche_pin_flags'] for row in (online, local, pinned)))
-    distinguishable = plausible and not local['pinned_flag'] and pinned['pinned_lokal_nach_attributen']
-    return dict(aussagekraeftig=plausible, attribute_unterscheidbar=distinguishable if plausible else None,
-                empfehlung=('Attributunterschied in diesem lokalen Versuch beobachtet; manuell prüfen'
-                            if distinguishable else 'Rückfallregel prüfen: nachweislich lokale Dateien als Lokal verfügbar zeigen'))
+    plausible = (online['online'] and local['locally_available'] and pinned['locally_available']
+                 and not any(row['contradictory_pin_flags'] for row in (online, local, pinned)))
+    distinguishable = plausible and not local['pinned_flag'] and pinned['pinned_local_by_attributes']
+    return dict(meaningful=plausible, attributes_distinguishable=distinguishable if plausible else None,
+                recommendation=('Attribute difference observed in this local test; check by hand'
+                            if distinguishable else 'Check the fallback rule: show files proven to be local as available locally'))
 
 
 def main():
@@ -74,11 +74,11 @@ def main():
         QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
         return 1
     phases = (
-        ('nur_online', 'Set the test file to online-only in Synology Drive. '
+        ('online_only', 'Set the test file to online-only in Synology Drive. '
                        'Wait until Explorer shows the state. Then click OK.'),
-        ('lokal_verfuegbar', 'Make the same file fully available locally by hand, without pinning it permanently. '
+        ('locally_available', 'Make the same file fully available locally by hand, without pinning it permanently. '
                             'Wait for the synchronization. Then click OK.'),
-        ('angeheftet', 'For the same file, choose “Always keep on this device” by hand '
+        ('pinned', 'For the same file, choose “Always keep on this device” by hand '
                       'or the matching Synology function. Wait until it is finished. Then click OK.'),
     )
     samples = []
@@ -87,16 +87,16 @@ def main():
             QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
         if answer != QMessageBox.StandardButton.Ok:
             return 1
-        samples.append(erfasse(path, phase))
-    report = dict(werkzeug='09B-Windows-Attributmessung', windows_version=platform.win32_ver(),
-                  synology_drive_ordner_vom_benutzer_bestaetigt=True,
-                  enthaelt_pfade_namen_ids_oder_zugangsdaten=False,
-                  werkzeug_aendert_dateien_oder_synchronisierung=False,
-                  zustandswechsel_erfolgen_manuell=True,
-                  messungen=samples, auswertung=bewerte(samples),
-                  hinweis='Technischer lokaler Versuch. Keine automatische Freigabe der neuen Statussymbole.')
+        samples.append(record(path, phase))
+    report = dict(tool='Windows attribute measurement', windows_version=platform.win32_ver(),
+                  synology_drive_folder_confirmed_by_user=True,
+                  contains_paths_names_ids_or_credentials=False,
+                  tool_changes_files_or_sync=False,
+                  state_changes_are_manual=True,
+                  measurements=samples, evaluation=evaluate(samples),
+                  note='Technical local test. No automatic approval of the new status icons.')
     target, _ = QFileDialog.getSaveFileName(None, 'Save the sanitized metadata report',
-        str(Path.home() / 'Downloads' / 'SDS-Speicherattribute.json'), 'JSON (*.json)')
+        str(Path.home() / 'Downloads' / 'SDS-storage-attributes.json'), 'JSON (*.json)')
     if not target:
         return 1
     Path(target).write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

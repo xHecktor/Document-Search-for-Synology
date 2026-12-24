@@ -31,7 +31,7 @@ def plan_0530(action=None, path=PLAN):
 
 class PlanTests(unittest.TestCase):
     def runner(self):
-        from tests.test_nachtrag_42_r import window_runner
+        from tests.test_user_way_steps import window_runner
 
         runner = window_runner(self)
         runner.window.resize(1400, 800)

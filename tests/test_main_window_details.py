@@ -15,7 +15,7 @@ from PySide6.QtCore import QPoint, QSettings
 from PySide6.QtWidgets import QMenu, QWidget
 from document_search.ui.main.workspace_view import aborted_title, aborted_text
 from tests import test_ui as fixture
-from tests.test_auftrag14_suchabbruch import result
+from tests.test_search_cancel import result
 
 HIT = SearchHit('Synthetisch.txt', '/Synthetisch/Synthetisch.txt', '', False, 'txt', 4, '1', doc_id='synthetic')
 
@@ -383,7 +383,7 @@ class TestlaufStepTests(unittest.TestCase):
 
     def run_action(self, action):
         from document_search.testlauf_44_k import run_step
-        from tests.test_nachtrag_42_n import window_runner
+        from tests.test_photos_search_owners import window_runner
         return run_step(window_runner(self), action)
 
     def test_aborted_empty_area(self):

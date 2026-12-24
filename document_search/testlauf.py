@@ -338,7 +338,7 @@ class Testlauf(ExtendedSteps, QObject):
         """Count, photos or spellings of the search are still running; the footer then still shows the progress.
 
         "Finished" once waited only for the search. If the answer of the count came later (Windows CI), the progress
-        bar was still visible in the next step (``test_stabilisierung_0400``)."""
+        bar was still visible in the next step (``test_stability_0400``)."""
         flow = getattr(self.window, 'search_flow_part', None)
         progress = getattr(flow, 'search_progress', None)
         if progress is None:

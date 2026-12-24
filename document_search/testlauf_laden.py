@@ -905,7 +905,7 @@ def process_memory():
 
 
 def measure_child(hits, snippets):
-    """``main.py --speicher-messung N S``: fresh process with the main window (no display, staged service, settings
+    """``main.py --memory-measurement N S``: fresh process with the main window (no display, staged service, settings
     in a temporary folder); loads N invented results with S excerpts each and writes the growth of the process
     memory and the estimate as JSON. A fresh process, because freed memory of earlier steps would otherwise be
     reused and make the growth look smaller."""
@@ -938,11 +938,11 @@ def _measure(hits, snippets):
     from .ui.demo import DemoService
     from .ui.main_window import MainWindow
 
-    app = QApplication.instance() or QApplication(['speicher-messung'])
+    app = QApplication.instance() or QApplication(['memory-measurement'])
     config = Config(page_size=20, load_step=0, history_enabled=False, spelling_enabled=False,
                     name_spellings=False, content_spellings=False, include_drive_shared=False,
                     result_memory_mb=1024 * 1024)
-    with tempfile.TemporaryDirectory(prefix='speicher-messung-', ignore_cleanup_errors=True) as folder:
+    with tempfile.TemporaryDirectory(prefix='memory-measurement-', ignore_cleanup_errors=True) as folder:
         service = LoadingSearch(DemoService(config), hits=hits, snippets=snippets)
         window = MainWindow(config, SettingsStore(Path(folder) / 'settings.json'), service=service,
                             service_factory=DemoService, demo=True)
@@ -973,7 +973,7 @@ def measurement_case(runner, step):
 
     problems = []
     completed = console_process.run(
-        main_command('--speicher-messung', str(step['treffer']), str(step.get('ausschnitte_je_treffer', 3))),
+        main_command('--memory-measurement', str(step['treffer']), str(step.get('ausschnitte_je_treffer', 3))),
         purpose='speicher_messung', stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         encoding='utf-8', errors='replace', timeout=600)
     # Output of the measuring process (the last 20 lines each) belongs to the measured values.

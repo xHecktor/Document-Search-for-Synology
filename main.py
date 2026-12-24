@@ -20,13 +20,13 @@ if getattr(sys, "frozen", False) and sys.argv[1:2] == ["--wait-restart-pid"]:
     wait_for_exit(int(sys.argv[2]))
     del sys.argv[1:3]
 
-if sys.argv[1:] == ["--zeichnen-messhuelle"]:
+if sys.argv[1:] == ["--painting-measurement-check"]:
     from document_search.testlauf_zeichnen import measurement_installed
 
     os.write(1, b"true\n" if measurement_installed() else b"false\n")
     raise SystemExit(0)
 
-if len(sys.argv) == 4 and sys.argv[1] == "--speicher-messung":
+if len(sys.argv) == 4 and sys.argv[1] == "--memory-measurement":
     # Memory per result in a fresh process (test run, invented results).
     from document_search.testlauf_laden import measure_child
 
@@ -75,19 +75,21 @@ if len(sys.argv) == 4 and sys.argv[1] == "--tool-process":
     from document_search.tool_processes import run_job
     raise SystemExit(run_job(sys.argv[2], sys.argv[3]))
 
-if len(sys.argv) in (3, 4) and sys.argv[1] == "--startbild":
+from document_search.config import legacy_names
+
+if len(sys.argv) in (3, 4) and sys.argv[1] in ("--splash", legacy_names.SPLASH_OPTION):
     # Splash screen as its own process; loads only QApplication and kit.StartScreen.
-    from document_search.ui.startbild_fenster import run as run_startbild
-    raise SystemExit(run_startbild(sys.argv[2:]))
+    from document_search.ui.splash_window import run as run_splash
+    raise SystemExit(run_splash(sys.argv[2:]))
 
 # Take over the splash screen from the bootstrap or start it here (packaged: the app's .exe), then
-# "Loading program parts …". Test run, check jobs and --ohne-startbild stay without it.
-from document_search import startbild
-from document_search import __version__ as STARTBILD_VERSION
+# "Loading program parts …". Test run, check jobs and --no-splash stay without it.
+from document_search import splash
+from document_search import __version__ as APP_VERSION
 
-STARTBILD = (startbild.verbinden(sys.argv[1:], version=STARTBILD_VERSION)
+SPLASH = (splash.connect(sys.argv[1:], version=APP_VERSION)
              if __name__ == "__main__" else None)  # importing in tests starts no splash screen
-START = startbild.Startschritte(STARTBILD, STARTED_AT)
+START = splash.StartSteps(SPLASH, STARTED_AT)
 
 from PySide6.QtCore import QObject, QStandardPaths
 from PySide6.QtGui import QIcon
@@ -121,11 +123,11 @@ def __getattr__(name):
 def application_class(*, testlauf):
     if testlauf:
         return TestlaufApplication
-    return QtEventApplication if environ.get('SDS_QT_EREIGNISSE') == '1' else QApplication
+    return QtEventApplication if environ.get('SDS_QT_EVENTS') == '1' else QApplication
 
 
-def startmessung_ausgeben(**values):
-    """Only ``--startmessung``: one JSON line on stdout (times in ``perf_counter``)."""
+def print_measurement(**values):
+    """Only ``--measure-start``: one JSON line on stdout (times in ``perf_counter``)."""
     import json
     try:
         os.write(1, (json.dumps(values, ensure_ascii=False) + "\n").encode("utf-8"))
@@ -133,32 +135,32 @@ def startmessung_ausgeben(**values):
         pass
 
 
-STARTMESSUNG_PROTOKOLL = None
+START_TRACE = None
 
 
-def startmessung_protokoll(settings):
-    """With ``--startmessung``, ``faulthandler`` reports a crash to a file.
+def open_start_trace(settings):
+    """With ``--measure-start``, ``faulthandler`` reports a crash to a file.
 
-    The test run (``update_case``) names the file in the report folder through ``SDS_STARTMESSUNG_PROTOKOLL``;
-    otherwise it is next to the settings. Marks (``startmessung_marke``) show how far the start
+    The test run (``update_case``) names the file in the report folder through ``SDS_START_TRACE``;
+    otherwise it is next to the settings. Marks (``trace_mark``) show how far the start
     got. ``faulthandler.enable`` writes only on a crash (no stack output at run time like the
     removed ``dump_traceback_later``, which ended the program)."""
     import faulthandler
 
-    global STARTMESSUNG_PROTOKOLL
-    path = Path(environ.get('SDS_STARTMESSUNG_PROTOKOLL') or Path(settings).parent / 'startmessung-faulthandler.txt')
+    global START_TRACE
+    path = Path(environ.get('SDS_START_TRACE') or Path(settings).parent / 'start-trace.txt')
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        STARTMESSUNG_PROTOKOLL = open(path, 'w', encoding='utf-8')
+        START_TRACE = open(path, 'w', encoding='utf-8')
     except OSError:
         return None
-    faulthandler.enable(STARTMESSUNG_PROTOKOLL, all_threads=True)
-    startmessung_marke('Start')
+    faulthandler.enable(START_TRACE, all_threads=True)
+    trace_mark('Start')
     return path
 
 
-def startmessung_marke(text):
-    handle = STARTMESSUNG_PROTOKOLL
+def trace_mark(text):
+    handle = START_TRACE
     if handle is not None:
         try:
             handle.write(f'{round((perf_counter() - STARTED_AT) * 1000)} ms: {text}\n')
@@ -167,8 +169,8 @@ def startmessung_marke(text):
             pass
 
 
-def startmessung_beenden():
-    """``--startmessung`` ends immediately after the window is visible.
+def end_measured_start():
+    """``--measure-start`` ends immediately after the window is visible.
 
     On Windows ``os._exit`` ends through ``ExitProcess``: it stops the other threads in the middle of
     their work and then calls the detach routines of all DLLs (Qt, Python, COM) with the
@@ -178,12 +180,12 @@ def startmessung_beenden():
     if os.name == 'nt':
         import ctypes
 
-        startmessung_marke('End through TerminateProcess')
+        trace_mark('End through TerminateProcess')
         kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
         kernel32.GetCurrentProcess.restype = ctypes.c_void_p
         kernel32.TerminateProcess.argtypes = (ctypes.c_void_p, ctypes.c_uint)
         kernel32.TerminateProcess(kernel32.GetCurrentProcess(), 0)
-    startmessung_marke('End through os._exit')
+    trace_mark('End through os._exit')
     os._exit(0)
 
 
@@ -201,7 +203,7 @@ def main():
     )
     parser.add_argument("--self-test", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--restore-language-session", help=argparse.SUPPRESS)
-    parser.add_argument("--sprachneustart-probe", choices=("auto", "de", "en"), help=argparse.SUPPRESS)
+    parser.add_argument("--language-restart-probe", choices=("auto", "de", "en"), help=argparse.SUPPRESS)
     parser.add_argument("--self-test-report", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--credential-test-target", help=argparse.SUPPRESS)
     parser.add_argument(
@@ -241,28 +243,29 @@ def main():
                         help='run read-only UI test runs from one or more JSON files')
     parser.add_argument('--bericht',type=Path,help='local folder for the test-run report and screenshots')
     parser.add_argument('--testlauf-downloadziel-original', action='store_true', help=argparse.SUPPRESS)
-    parser.add_argument('--ohne-startbild', action='store_true', help='start without a splash screen')
+    parser.add_argument('--no-splash', action='store_true', help='start without a splash screen')
+    parser.add_argument(legacy_names.SPLASH_OFF_OPTION, action='store_true', help=argparse.SUPPRESS)
     # Test run startbild/echt_start: measure from start to visible window, print the values as a JSON line
     # and end at once; without sign-in, checks and saving.
-    parser.add_argument('--startmessung', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--measure-start', action='store_true', help=argparse.SUPPRESS)
     from document_search.setup_extras import parse_selection
     parser.add_argument('--setup-extras',type=parse_selection,help='offer optional programs in the visible assistant: libreoffice,tesseract,ocrmypdf,paddleocr')
     args = parser.parse_args()
-    if args.sprachneustart_probe and (not args.demo or not args.settings or args.startmessung):
-        parser.error("--sprachneustart-probe needs the demo and separate settings")
+    if args.language_restart_probe and (not args.demo or not args.settings or args.measure_start):
+        parser.error("--language-restart-probe needs the demo and separate settings")
     if args.setup_extras and (args.demo or args.self_test or args.testlauf or args.verify_dsm_cases or args.benchmark_dsm_cases):
         parser.error('start --setup-extras separately, without the demo or a check job')
     if args.bericht and not args.testlauf:
         parser.error('--bericht needs --testlauf')
     if args.testlauf_downloadziel_original and not args.testlauf:
         parser.error('--testlauf-downloadziel-original needs --testlauf')
-    if args.startmessung and (args.testlauf or args.setup_extras or args.self_test or not args.settings):
-        parser.error('--startmessung runs separately and only with --settings (own folder)')
-    if args.startmessung:
+    if args.measure_start and (args.testlauf or args.setup_extras or args.self_test or not args.settings):
+        parser.error('--measure-start runs separately and only with --settings (own folder)')
+    if args.measure_start:
         # Own process number first; on Windows the python.exe of the virtual
         # environment starts the real Python as a separate process.
-        startmessung_ausgeben(pid=os.getpid())
-        startmessung_protokoll(args.settings)
+        print_measurement(pid=os.getpid())
+        open_start_trace(args.settings)
     if args.testlauf and (args.demo or args.self_test or args.verify_dsm_cases or args.benchmark_dsm_cases):
         parser.error('--testlauf needs an existing real DSM session and runs separately')
     if args.benchmark_dsm_cases and (
@@ -325,23 +328,23 @@ def main():
             pass
     error = None
     # "Taking over settings …" only if old data still has to be taken over.
-    START.schritt('einstellungen',
-                  'uebernehmen' if not args.demo and not (store.path.parent / 'migration-0360.json').exists() else None)
+    START.step('settings',
+               'take_over' if not args.demo and not (store.path.parent / 'migration-0360.json').exists() else None)
     if not args.demo:
         from document_search.data_migration import migrate
         try:
             migrate(store.path)
         except (SearchError, OSError, ValueError, sqlite3.Error):
             install_translations(app, resolve_language())
-            closed = START.vor_dialog()
-            if args.startmessung:
-                startmessung_ausgeben(dialog='take over old data', dialog_um=perf_counter(), startbild_zu=closed)
+            closed = START.before_dialog()
+            if args.measure_start:
+                print_measurement(dialog='take over old data', dialog_at=perf_counter(), splash_closed=closed)
             from document_search.ui.message_dialog import MessageBox as QMessageBox
             QMessageBox.critical(None, MigrationTexts.tr("Take over old data"),
                 MigrationTexts.tr("The old data could not be taken over safely. Old files are kept. Check the working folder and write permissions and start the app again. The app does not start with empty substitute values."))
             return 1
     try:
-        config = store.load() if not args.demo or args.restore_language_session or args.sprachneustart_probe else Config()
+        config = store.load() if not args.demo or args.restore_language_session or args.language_restart_probe else Config()
     except SearchError as exc:
         config, error = Config(), exc
     diagnostics.configure(store.path.parent / "logs", config.diagnostic_logging)
@@ -399,17 +402,17 @@ def main():
         from PySide6.QtCore import QSettings
         from document_search.ui.layout_migration import initialize_layout
         initialize_layout(QSettings(str(store.path.with_name("layout.ini")),QSettings.Format.IniFormat))
-        START.schritt('fenster')
-        startmessung_marke('Building window')
+        START.step('window')
+        trace_mark('Building window')
         window_started_at = perf_counter()
         window = window_class(
             config,
             store,
             service=DemoService(config) if args.demo else None,
             demo=args.demo,
-            auto_check_updates=not args.demo and not args.setup_extras and not args.startmessung,
-            auto_check_tools=not args.demo and not args.startmessung,
-            check_session_on_start=not args.demo and not args.setup_extras and not args.startmessung,
+            auto_check_updates=not args.demo and not args.setup_extras and not args.measure_start,
+            auto_check_tools=not args.demo and not args.measure_start,
+            check_session_on_start=not args.demo and not args.setup_extras and not args.measure_start,
         )
         if error is not None:
             window.status.setText(str(error))
@@ -417,20 +420,20 @@ def main():
         if language_session is not None:
             session_restore.restore(window, language_session)
         window.show()
-        if args.sprachneustart_probe:
+        if args.language_restart_probe:
             from document_search.testlauf_44_43_a import run_restart_probe
 
-            run_restart_probe(window, args.sprachneustart_probe, bool(args.restore_language_session))
-        startmessung_marke('Window visible')
-        START.fertig()
+            run_restart_probe(window, args.language_restart_probe, bool(args.restore_language_session))
+        trace_mark('Window visible')
+        START.done()
         # Start measurement (two events per start), then the start times for the next splash screen.
         ready = startup_clock.app_ready(imports_finished_at=STARTED_AT + imports_elapsed,
-                                       window_started_at=window_started_at, startbild=STARTBILD is not None)
+                                       window_started_at=window_started_at, splash=SPLASH is not None)
         startup_clock.watch_search_ready(window.search_flow_part.connection_checked)
-        START.sichern(store.path.parent, __version__)
-        if args.startmessung:
-            startmessung_ausgeben(fertig_um=START.fertig_um, schritte=START.dauer, app_ready=ready)
-            startmessung_beenden()
+        START.save(store.path.parent, __version__)
+        if args.measure_start:
+            print_measurement(done_at=START.done_at, steps=START.durations, app_ready=ready)
+            end_measured_start()
         if not args.demo and not args.setup_extras and config.dsm_url:
             from document_search.ui.credential_panel import offer_legacy_cleanup
             from PySide6.QtCore import QTimer
@@ -438,7 +441,7 @@ def main():
         if args.setup_extras:window.open_setup_extras(args.setup_extras)
         return run_event_loop(app)
     finally:
-        START.fertig()
+        START.done()
         from document_search.preview.office_service import shutdown as stop_office
         if watchdog is not None:
             watchdog.stop()

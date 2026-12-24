@@ -3,7 +3,7 @@
 The 17 JSON templates can be shared publicly and contain **no real
 filenames, owners, share locations, label names or credentials**.
 The templates use placeholders such as `{{PHOTO_NAME}}`. The private mapping
-is only in a local `werte.privat.json` outside the repository.
+is only in a local `values.private.json` outside the repository.
 
 ## One-time preparation on Windows
 
@@ -12,47 +12,47 @@ can be taken over from its folder without typing them again:
 
 ```powershell
 $repo = Join-Path $HOME 'Document-Search-for-Synology'
-$tool = Join-Path $repo 'scripts\testlauf\planpaket'
-py -3.12 (Join-Path $tool 'migrate_werte.py') --source (Join-Path $env:LOCALAPPDATA 'SynologyDocumentSearch\Abnahme') --output (Join-Path $env:LOCALAPPDATA 'SynologyDocumentSearch\Abnahme\werte.privat.json')
+$tool = Join-Path $repo 'scripts\testlauf\plan_package'
+py -3.12 (Join-Path $tool 'migrate_values.py') --source (Join-Path $env:LOCALAPPDATA 'SynologyDocumentSearch\Abnahme') --output (Join-Path $env:LOCALAPPDATA 'SynologyDocumentSearch\Abnahme\values.private.json')
 ```
 
 The entry `PHOTO_FOLDER_HINT`, which is taken over automatically, is
-`__ORDNERTEIL_ERGAENZEN__` at first and must be replaced with a unique part of the
+`__ADD_FOLDER_PART__` at first and must be replaced with a unique part of the
 share path, so that images with the same name are not
 mixed up by chance. Existing private value files are not
-overwritten. For a fresh test environment, `werte.beispiel.json` is a
+overwritten. For a fresh test environment, `values.example.json` is a
 **synthetic** guide; its names are not proven to be results on a NAS.
 
 ## Complete acceptance test without confirmations in between
 
 ```powershell
 $repo = Join-Path $HOME 'Document-Search-for-Synology'
-& (Join-Path $repo 'scripts\testlauf\planpaket\alle-pruefen.ps1')
+& (Join-Path $repo 'scripts\testlauf\plan_package\check-all.ps1')
 ```
 
-The call creates private plans in `%LOCALAPPDATA%\SynologyDocumentSearch\Abnahme\generiert`
-and uses the existing `scripts\testlauf\alle-ausfuehren.cmd` in the repository.
+The call creates private plans in `%LOCALAPPDATA%\SynologyDocumentSearch\Abnahme\generated`
+and uses the existing `scripts\testlauf\run-all.cmd` in the repository.
 The 17 individual tests run one after the other, also after errors. The existing
 batch starter creates a ZIP report and returns an
 error exit code after failures. The separate test-run profile that is already in use is not
 deleted. Actual report files and screenshots can contain personal
 data and do **not** belong into the GitHub repository.
 
-The batch starter runs the plans `g01-drive-einzel-download` (the same PDF file twice) and
-`g02-drive-mehrfach-download` (two selected Drive files)
+The batch starter runs the plans `g01-drive-single-download` (the same PDF file twice) and
+`g02-drive-multiple-download` (two selected Drive files)
 **only if they are in the plan folder**.
 This keeps it compatible with older packages of 15 plans. The downloads only go
 to the temporary report folder and never write to the NAS. G01
 checks that two different target names have the same SHA-256 content;
 G02 requires two files with distinguishable target names and valid digests.
-The private evaluation of the reports is written as `pruefergebnis-ohne-inhalte.json`
+The private evaluation of the reports is written as `check-result-without-contents.json`
 to the **local** report folder and contains no original names, search texts or
 paths. The complete run reports an error if a G proof is missing.
 
 For additional isolated code regressions against the current 0.31 implementation:
 
 ```powershell
-& (Join-Path $repo 'scripts\testlauf\planpaket\alle-pruefen.ps1') -MitModultests
+& (Join-Path $repo 'scripts\testlauf\plan_package\check-all.ps1') -WithModuleTests
 ```
 
 These 14 additional modules check downloads, counts, updates and the
@@ -61,7 +61,7 @@ WinGet programs nor NAS documents and do not replace a practical test.
 
 By default, plan E starts no external Explorer/File Station windows.
 A one-time deliberate approval for this run is given with
-`-ExterneAktionen` in the PowerShell call; there are no questions in between per
+`-ExternalActions` in the PowerShell call; there are no questions in between per
 test. The existing test-run adapter remains responsible for really unexpected dialogs
 and grants no global write permissions.
 
@@ -82,9 +82,9 @@ takes only the two checked names/source/folder selectors from it and
 checks that they match the private OR labels. No data is
 written to GitHub or to the NAS.
 
-`alle-pruefen.ps1` uses the local file at the path named above if
+`check-all.ps1` uses the local file at the path named above if
 it exists; another storage location is possible with the parameter
-`-DriveAuswahlplan`. Without a suitable file the old references, which cannot be
+`-DriveSelectionPlan`. Without a suitable file the old references, which cannot be
 fulfilled reliably, stay active, and a
 warning appears. After this correction, G02 must still download and check two
 **actually different** files locally. The confirmed
@@ -123,7 +123,7 @@ The JSON test-run interface of 0.31 allows **completed** single
 and multiple downloads. It has no step yet for throttling a
 running transfer, for clicking its cancel button or for
 starting real third-party installations. These points are explicitly
-documented in [the Windows acceptance matrix](abnahme-windows-0310.md) and
+documented in [the Windows acceptance matrix](acceptance-windows-0310.md) and
 stay open until the real test on laptop and PC. In particular, a successful
 code regression does not claim an actual WinGet/uv installation
 or NAS network test. The last published Windows installer

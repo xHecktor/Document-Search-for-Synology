@@ -172,7 +172,7 @@ class RerouteTests(unittest.TestCase):
         from document_search.drive.paths import Availability, ResolvedPath
         from document_search.search.models import SearchHit
         from document_search.ui.share_autostart import connected
-        from tests.test_nachtrag_42_r import window_runner
+        from tests.test_user_way_steps import window_runner
 
         window = window_runner(self).window
         found = SearchHit('Rechnung.pdf', '/home/Drive/Rechnung.pdf', '', False, 'pdf')

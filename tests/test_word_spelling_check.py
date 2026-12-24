@@ -5,7 +5,7 @@ from tests.vocabulary_fixture import VocabularyDirectory
 from pathlib import Path
 from threading import Event
 
-from tests.test_nachtrag_42_r import window_runner
+from tests.test_user_way_steps import window_runner
 
 
 def spelling_for(root, packages, main):

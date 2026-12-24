@@ -198,8 +198,8 @@ class PlanTests(unittest.TestCase):
                           'echt_schreibweisen_inhalt'})
 
     def runner(self, window=False):
-        from tests.test_nachtrag_42_r import window_runner
-        from tests.test_suchwoerter_sb import needs_hunspell
+        from tests.test_user_way_steps import window_runner
+        from tests.test_search_words import needs_hunspell
 
         needs_hunspell(self)
         runner = window_runner(self)
@@ -339,8 +339,8 @@ class RealStepTests(unittest.TestCase):
     def test_real_step_with_staged_service(self):
         from document_search.testlauf_runde_0460g import _stage_search
         from document_search.testlauf_schreibweisen_inhalt import ContentSearch, content_session, real_step
-        from tests.test_nachtrag_42_r import window_runner
-        from tests.test_suchwoerter_sb import needs_hunspell
+        from tests.test_user_way_steps import window_runner
+        from tests.test_search_words import needs_hunspell
 
         needs_hunspell(self)
         runner = window_runner(self)

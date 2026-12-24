@@ -62,7 +62,7 @@ class ProbeSearch(PagedSearch):
                               is_dir=False, extension='pdf', doc_id='probe'),) if delivered else ()
             return SearchResults(SearchPage(hits, len(hits), 0, 1), (None,) * len(hits), keyword, mode)
         # Pass the number per request. Through ``self.hits`` alone, a new search under load returned the results of
-        # an older one running at the same time (``test_wie_getippt_sc``, "noch 3 Treffer").
+        # an older one running at the same time (``test_as_typed``, "noch 3 Treffer").
         total = self.normal_hits if self.normal_hits is not None else self.base_hits if delivered else 0
         self.hits = total  # for the staged count (``indicate``)
         record = dict(suchtext=keyword, offset=offset, query_id=options.get('query_id'), beginn=perf_counter())

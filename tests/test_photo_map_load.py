@@ -1,6 +1,6 @@
 """Map without a deadlock: load QML asynchronously even when ``notify`` is overridden in Python.
 
-Each case runs in a process of its own with a time limit (``tests/karte_k_probe.py``): a deadlock between the main
+Each case runs in a process of its own with a time limit (``tests/photo_map_load_probe.py``): a deadlock between the main
 thread (GIL) and the QML loader thread could not be stopped in the test process. Linux has no WebView2; instead of
 ``map.qml`` the map loads a minimal QML file with ``import QtQuick``.
 """
@@ -29,7 +29,7 @@ def probe(kind, text):
         env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                    QT_STYLE_OVERRIDE='Fusion', PYTHONFAULTHANDLER='1', PYTHONIOENCODING='utf-8')
         try:
-            done = subprocess.run([sys.executable, '-m', 'tests.karte_k_probe', kind, str(qml)], cwd=ROOT, env=env,
+            done = subprocess.run([sys.executable, '-m', 'tests.photo_map_load_probe', kind, str(qml)], cwd=ROOT, env=env,
                                   capture_output=True, encoding='utf-8', errors='replace', timeout=TIMEOUT_S)
         except subprocess.TimeoutExpired:
             raise AssertionError(f'{kind}: nach {TIMEOUT_S} s keine Antwort (Deadlock beim Laden der QML-Datei?)')

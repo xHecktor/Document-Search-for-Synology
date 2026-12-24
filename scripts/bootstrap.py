@@ -12,7 +12,7 @@ from time import perf_counter
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from document_search import console_process, startbild
+from document_search import console_process, splash
 
 
 class SetupError(Exception):
@@ -182,15 +182,15 @@ def environment_ready(root):
 
 def open_start_screen(root, args, application_args):
     """Splash screen before update and environment, only if the environment already exists (else console)."""
-    if args.prepare_only or not startbild.gewuenscht(application_args) or not environment_ready(root):
+    if args.prepare_only or not splash.wanted(application_args) or not environment_ready(root):
         return None
     python = environment_python(root)
     if python.with_name("pythonw.exe").exists():
         python = python.with_name("pythonw.exe")
-    channel = startbild.starten(startbild.einstellungsordner(application_args), executable=str(python))
+    channel = splash.start_splash(splash.settings_folder(application_args), executable=str(python))
     if channel is not None:
-        channel.senden(f"pid {os.getpid()}\n")
-        channel.schritt("update" if args.update and not args.no_update else "laden")
+        channel.send(f"pid {os.getpid()}\n")
+        channel.step("update" if args.update and not args.no_update else "load")
     return channel
 
 
@@ -257,7 +257,7 @@ def main(argv=None):
             updated = False
             if args.update and not args.no_update:
                 # Signs of life while git is running (the time limit in _git stays).
-                with startbild.lebend(channel):
+                with splash.alive_during(channel):
                     status = update_checkout(ROOT)
                 updated = status == "updated"
                 if status not in {"current", "updated"}:
@@ -266,11 +266,11 @@ def main(argv=None):
                 if channel is not None and not environment_ready(ROOT):
                     # pip is about to replace packages that the splash screen has loaded (locked on Windows):
                     # close the splash screen; main.py starts its own after the installation.
-                    channel.fertig()
+                    channel.done()
                     channel = None
                 elif channel is not None:
-                    channel.schritt("laden")
-            with startbild.lebend(channel):  # likewise during pip and the Qt probe
+                    channel.step("load")
+            with splash.alive_during(channel):  # likewise during pip and the Qt probe
                 python = prepare_environment(ROOT, updated=updated)
         if args.prepare_only:
             announce("Installation and update are ready.",
@@ -279,17 +279,17 @@ def main(argv=None):
         announce("Starting Document Search for Synology …",
                  "Document Search for Synology wird gestartet …")
         testlauf = any(arg == "--testlauf" or arg.startswith("--testlauf=") for arg in application_args)
-        # --startmessung writes measurements to stdout and therefore needs python.exe, like --testlauf.
-        konsole = testlauf or "--startmessung" in application_args
-        if os.name == "nt" and not konsole and python.with_name("pythonw.exe").exists():
+        # --measure-start writes measurements to stdout and therefore needs python.exe, like --testlauf.
+        console = testlauf or "--measure-start" in application_args
+        if os.name == "nt" and not console and python.with_name("pythonw.exe").exists():
             python = python.with_name("pythonw.exe")
         options = {}
         if channel is not None:
-            inherited, options = channel.weitergeben()
+            inherited, options = channel.hand_over()
             environment = {**os.environ, **inherited}
-            environment[startbild.ENV_BOOTSTRAP_MS] = str(round((perf_counter() - started) * 1000))
+            environment[splash.ENV_BOOTSTRAP_MS] = str(round((perf_counter() - started) * 1000))
             options["env"] = environment
-        return run_process([str(python), str(ROOT / "main.py"), *application_args], cwd=ROOT, gui=konsole,
+        return run_process([str(python), str(ROOT / "main.py"), *application_args], cwd=ROOT, gui=console,
                            **options).returncode
     except SetupError as exc:
         print("Error / Fehler:", str(exc), sep="\n")
@@ -300,7 +300,7 @@ def main(argv=None):
         return 1
     finally:
         if channel is not None:
-            channel.fertig()
+            channel.done()
 
 
 if __name__ == "__main__":

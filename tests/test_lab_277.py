@@ -6,7 +6,7 @@ from pathlib import Path
 import threading
 import unittest
 from types import SimpleNamespace
-from scripts.labor_277 import universal,drive
+from scripts.lab_277 import universal,drive
 from document_search.search.models import SearchHit,SearchPage
 
 
@@ -18,8 +18,8 @@ class LaboratoryTests(unittest.TestCase):
             def search(self,text,mode,offset,event,**options):
                 self.calls+=1;return SimpleNamespace(page=SearchPage((hit,),99999,offset,100))
         service=Service();result=universal(service,'synthetic-private-search',threading.Event(),maximum=3)
-        self.assertEqual(service.calls,3);self.assertEqual(result['doppelte_eintraege'],2)
-        self.assertTrue(result['begrenzt']);self.assertNotIn('synthetic-private',json.dumps(result))
+        self.assertEqual(service.calls,3);self.assertEqual(result['duplicate_entries'],2)
+        self.assertTrue(result['limited']);self.assertNotIn('synthetic-private',json.dumps(result))
         event=threading.Event();event.set();service.calls=0
         universal(service,'synthetic',event,maximum=3);self.assertEqual(service.calls,0)
 
@@ -35,11 +35,11 @@ class LaboratoryTests(unittest.TestCase):
             def download(self,*args,**options):raise AssertionError('No file download permitted')
         api=Api();service=SimpleNamespace(drive_api=lambda event:api)
         result=drive(service,'synthetic',threading.Event(),maximum=2,references=[{'name':hit.name},{'name':'synthetic-missing'}])
-        self.assertEqual(api.maximum,2);self.assertEqual(result['referenzen'],{'eindeutig':1,'fehlend':1,'mehrdeutig':0})
+        self.assertEqual(api.maximum,2);self.assertEqual(result['references'],{'unique':1,'missing':1,'ambiguous':0})
         self.assertNotIn('synthetic-private',json.dumps(result))
 
     def test_report_checker_never_accepts_a_failed_step_as_a_pass(self):
-        path=Path(__file__).resolve().parents[1]/'scripts/testlauf/planpaket/pruefe_berichte.py'
+        path=Path(__file__).resolve().parents[1]/'scripts/testlauf/plan_package/check_reports.py'
         spec=importlib.util.spec_from_file_location('synthetic_report_checker',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-        result=module.assess('a01-or-datum',{'bestanden':True,'schritte':[{'ok':False}]})
-        self.assertFalse(result['bestanden'])
+        result=module.assess('a01-or-date',{'bestanden':True,'schritte':[{'ok':False}]})
+        self.assertFalse(result['passed'])

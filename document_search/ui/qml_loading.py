@@ -3,7 +3,7 @@
 ``QQuickView.setSource`` compiles a QML file synchronously: the main thread waits in
 ``QQmlTypeLoader::getType`` for the QML loader thread and holds the GIL meanwhile. When
 ``QApplication.notify`` is overridden in Python (``QtEventApplication``, test run,
-``SDS_QT_EREIGNISSE=1``), the loader thread needs the GIL for every event; both wait for
+``SDS_QT_EVENTS=1``), the loader thread needs the GIL for every event; both wait for
 each other (seen in a full test run, 0440 step 36, with py-spy). The measuring wrapper now works
 without ``notify``; asynchronous loading stays so that the main thread does not wait.
 

@@ -205,8 +205,8 @@ class InspectionActions(KitSurfaceSteps):
             measure[action](self, step)
         elif action in ('startbild', 'echt_start'):
             # Splash screen and start measurement (plan 0500c) through separate processes.
-            from .testlauf_startbild import echt_start_step, startbild_step
-            (startbild_step if action == 'startbild' else echt_start_step)(self, step)
+            from .testlauf_startbild import real_start_step, splash_step
+            (splash_step if action == 'startbild' else real_start_step)(self, step)
         elif action == 'diagnose_teilen':
             from .testlauf_45_p import share_diagnosis_step
             share_diagnosis_step(self)

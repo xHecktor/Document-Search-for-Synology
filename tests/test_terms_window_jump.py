@@ -95,7 +95,7 @@ class StallValueTests(unittest.TestCase):
 
     def test_real_step_reports_and_checks_the_stall(self):
         from document_search.testlauf_44_b import SyntheticDictionary, run_step
-        from tests.test_nachtrag_42_n import window_runner
+        from tests.test_photos_search_owners import window_runner
 
         with tempfile.TemporaryDirectory() as folder:
             window = window_runner(self).window

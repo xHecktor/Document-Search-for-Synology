@@ -1,7 +1,7 @@
-"""Splash screen process: ``main.py --startbild - [folder]``.
+"""Splash screen process: ``main.py --splash - [folder]``.
 
 Loads only ``QApplication`` and ``kit.StartScreen``. Reads lines from standard
-input (protocol in ``document_search/startbild.py``) and ends at "fertig", when
+input (protocol in ``document_search/splash.py``) and ends at "done", when
 the channel closes, or when the observed process is no longer running.
 """
 import json
@@ -12,8 +12,10 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject
 
-PID_TAKT_MS = 200
-KANAL_ZU = '\x04'  # from the reading thread: channel closed
+from ..config.legacy_names import splash_line_from_old
+
+PID_INTERVAL_MS = 200
+CHANNEL_CLOSED = '\x04'  # from the reading thread: channel closed
 
 
 # Product name: the same in every language.
@@ -25,20 +27,20 @@ class StartScreenTexts(QObject):
 
 
 def step_text(key):
-    """Text of a step or text key of the channel (``startbild.TEXTE``) in the interface language."""
+    """Text of a step or text key of the channel (``splash.TEXTS``) in the interface language."""
     texts = {
         'update': StartScreenTexts.tr("Loading update …"),
-        'laden': StartScreenTexts.tr("Loading program parts …"),
-        'einstellungen': StartScreenTexts.tr("Reading settings …"),
+        'load': StartScreenTexts.tr("Loading program parts …"),
+        'settings': StartScreenTexts.tr("Reading settings …"),
         #: Start step when the settings of an earlier version are taken over.
-        'uebernehmen': StartScreenTexts.tr("Taking over settings …"),
-        'fenster': StartScreenTexts.tr("Building window …"),
+        'take_over': StartScreenTexts.tr("Taking over settings …"),
+        'window': StartScreenTexts.tr("Building window …"),
     }
     return texts.get(key)
 
 
-def _lesen(signal):
-    """Lines from standard input; ``KANAL_ZU`` at the end."""
+def _read(signal):
+    """Lines from standard input; ``CHANNEL_CLOSED`` at the end."""
     rest = b''
     while True:
         try:
@@ -51,45 +53,45 @@ def _lesen(signal):
         *lines, rest = rest.split(b'\n')
         for line in lines:
             signal.emit(line.decode('utf-8', 'replace').rstrip('\r'))
-    signal.emit(KANAL_ZU)
+    signal.emit(CHANNEL_CLOSED)
 
 
-def _antworten(values):
+def _answer(values):
     try:
         os.write(1, (json.dumps(values, ensure_ascii=False) + '\n').encode('utf-8'))
     except OSError:
         pass
 
 
-class Startbild:
+class SplashWindow:
     """Controls ``kit.StartScreen`` by the lines of the channel."""
 
-    def __init__(self, app, ordner, *, version):
+    def __init__(self, app, folder, *, version):
         from PySide6.QtCore import QTimer
         from PySide6.QtGui import QIcon
 
-        from .. import startbild
+        from .. import splash
         from .kit import StartScreen
 
         self.app = app
-        self.ordner = ordner
-        self.zeiten = startbild.zeiten_lesen(ordner) if ordner else {}
-        self.mit_update = False
-        self.aktuell = None
-        self.verlauf = []
-        self.schluessel = []  # step keys: independent of the language, for the test run
-        self.beobachter = None
-        self.beendet = False
-        icon = QIcon(str(startbild.ROOT / 'Images' / 'app.png'))
+        self.folder = folder
+        self.times = splash.read_times(folder) if folder else {}
+        self.with_update = False
+        self.current = None
+        self.history = []
+        self.keys = []  # step keys: independent of the language, for the test run
+        self.watch = None
+        self.ended = False
+        icon = QIcon(str(splash.ROOT / 'Images' / 'app.png'))
         app.setWindowIcon(icon)
         #: %1 version number.
         self.screen = StartScreen(PRODUCT, StartScreenTexts.tr("Version %1").replace('%1', version),
-                                  icon=icon, steps=3, stall_after=startbild.STILLSTAND_S,
+                                  icon=icon, steps=3, stall_after=splash.STALL_S,
                                   hint=StartScreenTexts.tr("Sign-in and checks continue in the background afterwards; you can search as soon as the window is open."))
         self.position()
         self.pid_timer = QTimer(self.screen)
-        self.pid_timer.setInterval(PID_TAKT_MS)
-        self.pid_timer.timeout.connect(self.pid_pruefen)
+        self.pid_timer.setInterval(PID_INTERVAL_MS)
+        self.pid_timer.timeout.connect(self.check_pid)
 
     def position(self):
         """Centered on the screen of the last window; only reads the geometry."""
@@ -98,8 +100,8 @@ class Startbild:
         from PySide6.QtWidgets import QWidget
 
         target = None
-        if self.ordner and (Path(self.ordner) / 'layout.ini').is_file():
-            geometry = QSettings(str(Path(self.ordner) / 'layout.ini'), QSettings.Format.IniFormat).value('geometry')
+        if self.folder and (Path(self.folder) / 'layout.ini').is_file():
+            geometry = QSettings(str(Path(self.folder) / 'layout.ini'), QSettings.Format.IniFormat).value('geometry')
             if geometry:
                 probe = QWidget()
                 try:
@@ -116,110 +118,111 @@ class Startbild:
         self.screen.start()
         self.pid_timer.start()
 
-    def zeile(self, line):
-        from .. import startbild
+    def line(self, line):
+        from .. import splash
 
-        if self.beendet:
+        if self.ended:
             return
-        command, _, rest = line.partition(' ')
-        if line == KANAL_ZU:
-            self.ende()
-        elif command == 'pid' and rest.isdigit():
-            if self.beobachter is not None:
-                self.beobachter.schliessen()
-            self.beobachter = startbild.Beobachter(int(rest))
-            self.pid_pruefen()
+        if line == CHANNEL_CLOSED:
+            self.end()
+            return
+        command, _, rest = splash_line_from_old(line).partition(' ')
+        if command == 'pid' and rest.isdigit():
+            if self.watch is not None:
+                self.watch.close()
+            self.watch = splash.ProcessWatch(int(rest))
+            self.check_pid()
         elif command == 'version' and rest:
-            known = self.zeiten.get('version', '')
+            known = self.times.get('version', '')
             if known and known != rest:
                 #: %1 version number after an update.
                 self.screen.set_version(StartScreenTexts.tr("Version %1 · newly installed").replace('%1', rest))
                 self.screen.set_hint(StartScreenTexts.tr("The first start after an update takes longer once."))
             else:
                 self.screen.set_version(StartScreenTexts.tr("Version %1").replace('%1', rest))
-        elif command == 'schritt':
+        elif command == 'step':
             key, _, text = rest.partition(' ')
             # A text key is shown in the interface language, any other text unchanged.
-            self.schritt(key, step_text(text or key) or text)
-        elif command == 'lebt':
+            self.step(key, step_text(text or key) or text)
+        elif command == 'alive':
             self.screen.beat()
-        elif command == 'fertig':
-            self.ende()
-        elif command == 'zustand':
-            _antworten(self.zustand())
-        elif command == 'bild' and rest:
+        elif command == 'done':
+            self.end()
+        elif command == 'state':
+            _answer(self.state())
+        elif command == 'image' and rest:
             ok = self.screen.grab().save(rest)
-            _antworten({**self.zustand(), 'bild': Path(rest).name if ok else ''})
+            _answer({**self.state(), 'image': Path(rest).name if ok else ''})
 
-    def schritt(self, key, text):
-        from .. import startbild
+    def step(self, key, text):
+        from .. import splash
 
-        if key not in startbild.SCHRITTE:
+        if key not in splash.STEPS:
             return
         if key == 'update':
-            self.mit_update = True
-        active = [name for name in startbild.SCHRITTE if name != 'update' or self.mit_update]
-        if key not in active or (self.aktuell in active and active.index(key) <= active.index(self.aktuell)):
+            self.with_update = True
+        active = [name for name in splash.STEPS if name != 'update' or self.with_update]
+        if key not in active or (self.current in active and active.index(key) <= active.index(self.current)):
             return
-        self.aktuell = key
-        self.verlauf.append(text)
-        self.schluessel.append(key)
+        self.current = key
+        self.history.append(text)
+        self.keys.append(key)
         self.screen.steps = len(active)
-        self.screen.set_step(active.index(key) + 1, text, startbild.erwartet(self.zeiten, key))
+        self.screen.set_step(active.index(key) + 1, text, splash.expected_seconds(self.times, key))
 
-    def pid_pruefen(self):
-        if self.beobachter is not None and not self.beobachter.laeuft():
-            self.ende()
+    def check_pid(self):
+        if self.watch is not None and not self.watch.running():
+            self.end()
 
-    def zustand(self):
+    def state(self):
         screen = self.screen
         geometry = screen.geometry()
-        return dict(sichtbar=screen.isVisible(), titel=screen.windowTitle(), version=screen.version.text(),
-                    schritt=screen.status.text(), zaehler=screen.counter.text(), balken=screen.bar.value(),
-                    keine_rueckmeldung=screen.stall.isVisibleTo(screen), haenger_text=screen.stall.text(),
-                    hinweis=screen.hint.text(), schritte=list(self.verlauf),
-                    schluessel=self.aktuell, schluessel_verlauf=list(self.schluessel),
-                    geometrie=[geometry.x(), geometry.y(), geometry.width(), geometry.height()],
-                    beobachtet=self.beobachter.pid if self.beobachter else 0)
+        return dict(visible=screen.isVisible(), title=screen.windowTitle(), version=screen.version.text(),
+                    step=screen.status.text(), counter=screen.counter.text(), bar=screen.bar.value(),
+                    no_response=screen.stall.isVisibleTo(screen), stall_text=screen.stall.text(),
+                    hint=screen.hint.text(), steps=list(self.history),
+                    key=self.current, key_history=list(self.keys),
+                    geometry=[geometry.x(), geometry.y(), geometry.width(), geometry.height()],
+                    watched=self.watch.pid if self.watch else 0)
 
-    def ende(self):
-        if self.beendet:
+    def end(self):
+        if self.ended:
             return
-        self.beendet = True
+        self.ended = True
         self.pid_timer.stop()
-        if self.beobachter is not None:
-            self.beobachter.schliessen()
+        if self.watch is not None:
+            self.watch.close()
         self.screen.finish()
         self.app.quit()
 
 
 def run(args):
-    """Entry point ``main.py --startbild <channel> [<settings folder>]``; channel ``-`` is stdin."""
-    from .. import startbild
+    """Entry point ``main.py --splash <channel> [<settings folder>]``; channel ``-`` is stdin."""
+    from .. import splash
 
-    if not 1 <= len(args) <= 2 or args[0] != startbild.KANAL_STDIN:
+    if not 1 <= len(args) <= 2 or args[0] != splash.CHANNEL_STDIN:
         return 2
     from PySide6.QtCore import QObject, QStandardPaths, Signal
     from PySide6.QtWidgets import QApplication
 
     from .. import __version__
 
-    class Kanal(QObject):
-        zeile = Signal(str)
+    class Channel(QObject):
+        line = Signal(str)
 
     app = QApplication(sys.argv[:1])
     app.setApplicationName('Synology-Document-Search')
     app.setOrganizationName('SynologyDocumentSearch')
-    ordner = args[1] if len(args) == 2 else QStandardPaths.writableLocation(
+    folder = args[1] if len(args) == 2 else QStandardPaths.writableLocation(
         QStandardPaths.StandardLocation.AppLocalDataLocation)
     from ..i18n_language import install_compiled_catalog, resolve_language, saved_preference
 
-    install_compiled_catalog(app, resolve_language(saved_preference(ordner)))
-    bild = Startbild(app, ordner, version=__version__)
-    kanal = Kanal()
-    kanal.zeile.connect(bild.zeile)
-    threading.Thread(target=_lesen, args=(kanal.zeile,), name='startbild-kanal', daemon=True).start()
-    bild.start()
+    install_compiled_catalog(app, resolve_language(saved_preference(folder)))
+    screen = SplashWindow(app, folder, version=__version__)
+    channel = Channel()
+    channel.line.connect(screen.line)
+    threading.Thread(target=_read, args=(channel.line,), name='splash-channel', daemon=True).start()
+    screen.start()
     app.exec()
     # The reading thread is inside os.read; exit without cleanup (nothing to save).
     os._exit(0)

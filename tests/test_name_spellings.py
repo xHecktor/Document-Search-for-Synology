@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 import unittest
 
-from tests.test_nachtrag_42_r import window_runner
-from tests.test_suchwoerter_sb import needs_hunspell
+from tests.test_user_way_steps import window_runner
+from tests.test_search_words import needs_hunspell
 from tests.waiting import wait_for
 
 ROOT = Path(__file__).resolve().parents[1]

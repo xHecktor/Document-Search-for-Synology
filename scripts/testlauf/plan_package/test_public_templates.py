@@ -5,13 +5,13 @@ import tempfile
 import unittest
 
 from render_plans import ROOT, SLOT, prepare, inside_git
-from pruefe_berichte import SINGLE, MULTIPLE, assess, summarize
+from check_reports import SINGLE, MULTIPLE, assess, summarize
 
 
 class PublicPlansTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.values = json.loads((ROOT / "werte.beispiel.json").read_text(encoding="utf-8"))
+        cls.values = json.loads((ROOT / "values.example.json").read_text(encoding="utf-8"))
 
     def test_all_templates_resolve_without_private_data(self):
         plans = prepare(self.values)
@@ -31,14 +31,14 @@ class PublicPlansTests(unittest.TestCase):
             self.assertTrue(all(s["zustand"] == "unvollstaendig" and s["grund_enthaelt"] for s in waits))
 
     def test_external_actions_disabled_unless_explicit(self):
-        regular = prepare(self.values)["e-extern-sichtbelege.json"]["schritte"]
-        enabled = prepare(self.values, external_actions=True)["e-extern-sichtbelege.json"]["schritte"]
+        regular = prepare(self.values)["e-external-screenshots.json"]["schritte"]
+        enabled = prepare(self.values, external_actions=True)["e-external-screenshots.json"]["schritte"]
         self.assertFalse(any(s.get("ausfuehren") for s in regular))
         self.assertFalse(any(s["aktion"] == "bildschirmfoto" for s in regular))
         self.assertEqual(sum(bool(s.get("ausfuehren")) for s in enabled), 2)
 
     def test_c_mass_search_tests_views_without_waiting_for_entire_index(self):
-        steps = prepare(self.values)["c-ansicht-cache.json"]["schritte"]
+        steps = prepare(self.values)["c-view-cache.json"]["schritte"]
         searches = [index for index, step in enumerate(steps) if step["aktion"] == "suchen"]
         self.assertEqual(len(searches), 3)
         mass = steps[searches[0] + 1:searches[1]]
@@ -66,17 +66,17 @@ class PublicPlansTests(unittest.TestCase):
             ]},
         ]}
         plans = prepare(values, drive_selection_plan=selection)
-        for name in ("b04-laufwerk-papierkorb-mehrfach.json",
-                     "g02-drive-mehrfach-download.json"):
+        for name in ("b04-drive-recycle-bin-multiple.json",
+                     "g02-drive-multiple-download.json"):
             choices = [step for step in plans[name]["schritte"]
                        if step["aktion"] == "markiere_mehrere"]
             self.assertEqual(len(choices), 1)
             self.assertEqual(choices[0]["treffer"], selection["schritte"][1]["treffer"])
         # No original private names or full NAS responses are part of the templates.
-        original = prepare(values)["g02-drive-mehrfach-download.json"]
+        original = prepare(values)["g02-drive-multiple-download.json"]
         self.assertEqual(original["schritte"][-3]["aktion"], "markiere_mehrere")
         self.assertNotEqual(original["schritte"][-3]["treffer"],
-                            plans["g02-drive-mehrfach-download.json"]["schritte"][-3]["treffer"])
+                            plans["g02-drive-multiple-download.json"]["schritte"][-3]["treffer"])
 
     def test_invalid_or_stale_private_phase2_selection_fails_closed(self):
         values = self.values
@@ -109,7 +109,7 @@ class PublicPlansTests(unittest.TestCase):
 
     def test_private_photo_target_is_unambiguous_by_folder_hint(self):
         plans = prepare(self.values)
-        for name in ("b01-universal-foto.json", "d-ablage-neustart.json", "e-extern-sichtbelege.json"):
+        for name in ("b01-universal-photo.json", "d-storage-restart.json", "e-external-screenshots.json"):
             selections = [s for s in plans[name]["schritte"]
                           if s["aktion"] == "markiere_treffer" and s.get("quelle") == "universal"]
             self.assertTrue(selections)
@@ -119,10 +119,10 @@ class PublicPlansTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare({})
         with self.assertRaises(ValueError):
-            prepare({**self.values, "PHOTO_FOLDER_HINT": "__ORDNERTEIL_ERGAENZEN__"})
+            prepare({**self.values, "PHOTO_FOLDER_HINT": "__ADD_FOLDER_PART__"})
 
     def test_no_hardcoded_users_in_templates(self):
-        for path in (ROOT / "vorlagen").glob("*.json"):
+        for path in (ROOT / "templates").glob("*.json"):
             text = path.read_text(encoding="utf-8")
             for marker in ("C:\\Users\\", "\\\\volume", "192.168.", "@gmail.", "@outlook."):
                 self.assertNotIn(marker, text, path.name)
@@ -131,7 +131,7 @@ class PublicPlansTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             base = Path(root)
             (base / ".git").mkdir()
-            self.assertTrue(inside_git(base / "abnahme"))
+            self.assertTrue(inside_git(base / "acceptance"))
 
     def test_new_download_plans_only_read_nas_and_write_local_copies(self):
         plans = prepare(self.values)
@@ -149,11 +149,11 @@ class PublicPlansTests(unittest.TestCase):
             return {"aktion": "aktion", "parameter": {"name": "herunterladen"},
                     "messwerte": {"heruntergeladen": list(items)}}
         self.assertTrue(assess(SINGLE, {"bestanden": True,
-                                       "schritte": [step(entry("Original.pdf")), step(entry("Original (2).pdf"))]})["bestanden"])
+                                       "schritte": [step(entry("Original.pdf")), step(entry("Original (2).pdf"))]})["passed"])
         self.assertFalse(assess(SINGLE, {"bestanden": True,
-                                        "schritte": [step(entry("Original.pdf")), step(entry("Original.pdf"))]})["bestanden"])
+                                        "schritte": [step(entry("Original.pdf")), step(entry("Original.pdf"))]})["passed"])
         self.assertTrue(assess(MULTIPLE, {"bestanden": True,
-                                         "schritte": [step(entry("A.pdf"), entry("B.txt"))]})["bestanden"])
+                                         "schritte": [step(entry("A.pdf"), entry("B.txt"))]})["passed"])
 
     def test_summary_never_exposes_private_filename(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -165,7 +165,7 @@ class PublicPlansTests(unittest.TestCase):
                     "messwerte": {"heruntergeladen": [{"name": "SEHR_PRIVATER_NAME.pdf"}]}}]}), encoding="utf-8")
             summary = summarize(root)
             self.assertNotIn("SEHR_PRIVATER_NAME", json.dumps(summary))
-            self.assertEqual(summary["fehlgeschlagen"], 2)
+            self.assertEqual(summary["failed"], 2)
             private_folder = root / "geheime-ordnerkennung"
             private_folder.mkdir()
             (private_folder / "bericht.json").write_text('{"bestanden": true}', encoding="utf-8")

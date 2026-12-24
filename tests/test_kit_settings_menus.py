@@ -5,7 +5,7 @@ import unittest
 from PySide6.QtCore import QLocale, SIGNAL
 from PySide6.QtWidgets import QApplication
 
-from tests.test_nachtrag_42_r import window_runner
+from tests.test_user_way_steps import window_runner
 
 
 class GermanLocale:

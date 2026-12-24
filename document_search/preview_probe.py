@@ -21,7 +21,7 @@ def check_current(owner):
     view=views[-1];data=getattr(view.document,'_sds_pdf_bytes',b'')
     if not data:return
     page=view.pageNavigator().currentPage()+1
-    output=laboratory()/('vorschau-probe-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
+    output=laboratory()/('preview-probe-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
     def operation(cancelled):
         from .ocr.private_temp import private_directory
         from .tool_processes import run

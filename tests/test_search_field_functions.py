@@ -890,7 +890,7 @@ class TermsFilterStepTests(unittest.TestCase):
 
         from document_search.search.related_terms import Thesaurus
         from document_search.testlauf_44_v import action
-        from tests.test_nachtrag_42_n import window_runner
+        from tests.test_photos_search_owners import window_runner
 
         window = window_runner(self).window
         runtime = window.search_flow_part.runtime

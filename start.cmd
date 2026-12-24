@@ -16,5 +16,6 @@ python "%~dp0scripts\bootstrap.py" %*
 :finished
 set "TASK_START_EXIT=%errorlevel%"
 rem The batch test evaluates errors itself and must not wait for a key.
-if not "%TASK_START_EXIT%"=="0" if not "%SDS_TESTLAUF_OHNE_PAUSE%"=="1" pause
+rem The second name is set by a batch test started before the update from 0.47.0.
+if not "%TASK_START_EXIT%"=="0" if not "%SDS_NO_PAUSE%"=="1" if not "%SDS_TESTLAUF_OHNE_PAUSE%"=="1" pause
 exit /b %TASK_START_EXIT%

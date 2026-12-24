@@ -12,7 +12,7 @@ from document_search.drive.paths import PathMapping
 from document_search.drive.share_probe import ShareProbe
 from document_search.ui.kit import STATE_ROLE
 from document_search.ui.settings_pages import PAGE_KEYS
-from tests import test_baukasten_testlauf as scenario
+from tests import test_kit_testlauf as scenario
 from tests.waiting import wait_for
 
 

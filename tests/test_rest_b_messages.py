@@ -109,12 +109,12 @@ class RestBMessagesTest(unittest.TestCase):
                          ("Sichtbarkeit nicht geprüft", "Visibility not checked"))
 
     def test_start_screen_steps(self):
-        from document_search import startbild
-        from document_search.ui.startbild_fenster import step_text
+        from document_search import splash
+        from document_search.ui.splash_window import step_text
 
-        self.assertEqual(startbild.TEXTE["laden"], "Loading program parts …")
-        self.assertEqual(both(lambda: step_text("laden")), ("Programmteile laden …", "Loading program parts …"))
-        self.assertEqual(both(lambda: step_text("uebernehmen")),
+        self.assertEqual(splash.TEXTS["load"], "Loading program parts …")
+        self.assertEqual(both(lambda: step_text("load")), ("Programmteile laden …", "Loading program parts …"))
+        self.assertEqual(both(lambda: step_text("take_over")),
                          ("Einstellungen übernehmen …", "Taking over settings …"))
         self.assertIsNone(step_text("Alter Schritttext"))
 

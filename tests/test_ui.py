@@ -102,7 +102,7 @@ class UiTests(unittest.TestCase):
         # Other UI contracts isolate the optional background suggestion probe.
         self.window.search_flow_part.maybe_probe_related=lambda:None
         # The search for variants (spellings in filenames) is a request of its own after the first page; tests with a
-        # fixed sequence of responses exclude it (own tests in test_schreibweisen_sd; its steps switch it on again
+        # fixed sequence of responses exclude it (own tests in test_name_spellings; its steps switch it on again
         # through spelling_session).
         self.window.search_flow_part.related.name_spellings_enabled=False
 

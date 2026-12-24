@@ -17,7 +17,7 @@ def read_step(source: Path, name: str, number: int, key: str, index: int | None 
 
 
 def extract(source: Path) -> dict[str, str]:
-    # Index positions are from the 15-plan package dated 26 Oct 2026.
+    # File names and index positions are from the 15-plan package dated 26 Oct 2026.
     a = lambda name, number, key, index=None: read_step(source, name, number, key, index)
     or_query = a("a01-suche-dialoge", 15, "wert")
     if or_query.count(" OR ") != 1:
@@ -33,7 +33,7 @@ def extract(source: Path) -> dict[str, str]:
         "TEXT_NAME": a("a02-kennzeichnungen", 7, "name_enthaelt"),
         "PHOTO_STEM": a("b01-universal-foto", 1, "wert"),
         "PHOTO_NAME": a("b01-universal-foto", 5, "name"),
-        "PHOTO_FOLDER_HINT": "__ORDNERTEIL_ERGAENZEN__",
+        "PHOTO_FOLDER_HINT": "__ADD_FOLDER_PART__",
         "DRIVE_PDF_STEM": a("b02-drive-freigabe-pdf", 2, "wert"),
         "DRIVE_PDF_NAME": a("b02-drive-freigabe-pdf", 6, "name"),
         "PDF_SEARCH_WORD": a("b02-drive-freigabe-pdf", 10, "wort"),

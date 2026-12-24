@@ -2,11 +2,11 @@ param()
 
 # Synthetic regression tests, never a third-party installation or a NAS write.
 $ErrorActionPreference = 'Stop'
-$projekt = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-$runner = Join-Path $projekt 'scripts\run_tests.py'
-$lokalPython = Join-Path $projekt '.venv\Scripts\python.exe'
+$project = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+$runner = Join-Path $project 'scripts\run_tests.py'
+$localPython = Join-Path $project '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $runner)) { throw 'Test module starter missing.' }
-$module = @(
+$modules = @(
     'test_downloads.py',
     'test_download_ui.py',
     'test_transfers_ui.py',
@@ -26,21 +26,21 @@ $module = @(
 $oldPattern = $env:SDS_TEST_PATTERN
 $oldQt = $env:QT_QPA_PLATFORM
 $oldStyle = $env:QT_STYLE_OVERRIDE
-$fehler = @()
+$failed = @()
 try {
     $env:QT_QPA_PLATFORM = 'offscreen'
     $env:QT_STYLE_OVERRIDE = 'Fusion'
-    Push-Location $projekt
+    Push-Location $project
     try {
-        foreach ($test in $module) {
+        foreach ($test in $modules) {
             $env:SDS_TEST_PATTERN = $test
             Write-Output "=== Regression $test ==="
-            if (Test-Path -LiteralPath $lokalPython) {
-                & $lokalPython $runner
+            if (Test-Path -LiteralPath $localPython) {
+                & $localPython $runner
             } else {
                 & py -3.12 $runner
             }
-            if ($LASTEXITCODE -ne 0) { $fehler += $test }
+            if ($LASTEXITCODE -ne 0) { $failed += $test }
         }
     } finally {
         Pop-Location
@@ -50,9 +50,9 @@ try {
     $env:QT_QPA_PLATFORM = $oldQt
     $env:QT_STYLE_OVERRIDE = $oldStyle
 }
-Write-Output ("Regression: {0} modules, {1} failed." -f $module.Count, $fehler.Count)
-if ($fehler.Count -gt 0) {
-    foreach ($item in $fehler) { Write-Output "FAILED $item" }
+Write-Output ("Regression: {0} modules, {1} failed." -f $modules.Count, $failed.Count)
+if ($failed.Count -gt 0) {
+    foreach ($item in $failed) { Write-Output "FAILED $item" }
     exit 1
 }
 exit 0

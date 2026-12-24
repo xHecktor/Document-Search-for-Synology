@@ -337,7 +337,7 @@ def restart_step(runner, step):
         settings = folder / "settings.json"
         SettingsStore(settings).save(Config(history_enabled=False, spelling_enabled=False))
         args = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, str(root / "main.py")]
-        args += ["--demo", "--ohne-startbild", "--settings", str(settings), "--sprachneustart-probe", preference]
+        args += ["--demo", "--no-splash", "--settings", str(settings), "--language-restart-probe", preference]
         with (folder / "start.log").open("wb") as log:
             child = console_process.popen(args, cwd=root, stdout=log, stderr=subprocess.STDOUT,
                                           env=dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1"),

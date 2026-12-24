@@ -263,7 +263,7 @@ class TestModuleRunner(unittest.TestCase):
     def test_repository_serial_list_names_existing_modules(self):
         root = Path(runner.__file__).resolve().parents[1]
         names = runner.serial_names(root)
-        self.assertIn("test_nacharbeit_0421.py", names)
+        self.assertIn("test_rework_0421.py", names)
         self.assertLessEqual(names, {path.name for path in (root / "tests").glob("test*.py")})
 
 

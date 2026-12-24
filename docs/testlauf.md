@@ -705,7 +705,7 @@ Plan `0500a-haenger-messung.json`:
   gap including possible waiting time. The watchdog's ticks and stacks
   decide how a stall is rated. Painting times of the result list
   come through `paintEvent` as `result_table_paint`.
-- Only for targeted troubleshooting, `SDS_QT_EREIGNISSE=1` can be set before the
+- Only for targeted troubleshooting, `SDS_QT_EVENTS=1` can be set before the
   start. The global filter then records, inside and outside
   the test run, `qt_ui_event` from 50 ms with event type (`kind`),
   receiver class (`widget`), `object_name` and window title (`window`).
@@ -1171,7 +1171,7 @@ zero results, both search actions and a known word without a hint.
 `woerterbuch_vorschlaege` checks the single suggestion group, the remembered selection
 and the position of “+ Term” while loading more. The program step logs the
 width and spacing of the language columns.
-With `SDS_QT_EREIGNISSE=1`, `qt_sidebar_event` records for layout, resize
+With `SDS_QT_EVENTS=1`, `qt_sidebar_event` records for layout, resize
 and paint events from 12 ms the area of the left column and the
 size of the affected area in square pixels.
 
@@ -2377,23 +2377,23 @@ all window steps pass.
 
 ## Splash screen and start measurement (plan 0500c)
 
-The splash screen is its own process (`main.py --startbild -`) with
+The splash screen is its own process (`main.py --splash -`) with
 `kit.StartScreen`. It reads text lines from its standard input (protocol in
-`document_search/startbild.py`) and ends on `fertig`, when the channel closes
+`document_search/splash.py`) and ends on `done`, when the channel closes
 or when the process from the last `pid` line is no longer running. The test run
 does not start a splash screen itself; the action `startbild` starts it on purpose, keeps
 its own end of the channel open and uses it to query the state
-(`zustand`, `bild`). Except for `haenger`, a real
-`main.py --startmessung` runs alongside with an empty settings folder in a temp folder
+(`state`, `image`). Except for `haenger`, a real
+`main.py --measure-start` runs alongside with an empty settings folder in a temp folder
 (no request to the NAS, no trace in the user's own settings). With
-`--startmessung`, `main.py` ends directly after `window.show()` and reports
-`fertig_um`, the duration per step and `app_ready` as a JSON line.
+`--measure-start`, `main.py` ends directly after `window.show()` and reports
+`done_at`, the duration per step and `app_ready` as a JSON line.
 The first line is `{"pid": …}` with its own process number:
 under Windows the `python.exe` of the virtual environment starts the real
 Python as a separate process; the test run compares and ends that one.
-The channel carries keys (`schritt laden`, `schritt einstellungen uebernehmen`);
+The channel carries keys (`step load`, `step settings take_over`);
 the splash screen shows them in its interface language and shows texts from older senders
-unchanged. Besides the texts (`schritte`), its state reports the keys
+unchanged. Besides the texts (`schritte`), its state in the report holds the keys
 (`schluessel`, `schluessel_verlauf`). Splash screen and test run can run in
 different languages; therefore the keys are compared. The
 German step texts of the test plans (`schritte`, `schritte_beginnen_mit`)
@@ -2426,7 +2426,7 @@ are translated into keys by `testlauf_startbild.step_keys`.
   the running Python counts as the environment (`stellung.umgebung: gestellt`).
 - `echt_start` copies the user's own settings folder without logs,
   cache, browser profiles and map tiles into a temp folder and
-  starts `main.py --startmessung` alternately without (`--ohne-startbild`) and
+  starts `main.py --measure-start` alternately without (`--no-splash`) and
   with the splash screen, `wiederholungen` times each. Measured is the time from process start to
   `window.show()`; median per kind, extra cost at most
   `mehrkosten_startbild_hoechstens_ms`. `app_ready: true` requires
@@ -2510,7 +2510,7 @@ retry `DriveRetry`. `bild`: screenshot of the main window or the settings window
     `luecke_vor_downloads` (px from the last visible element before it), at most
     `tokens.SPACE_M`; hidden parts take up no space.
   - `speicher_messung` (`treffer`, `ausschnitte_je_treffer`,
-    `abweichung_hoechstens_faktor`, `bericht`): `main.py --speicher-messung N S` in a
+    `abweichung_hoechstens_faktor`, `bericht`): `main.py --memory-measurement N S` in a
     fresh process (main window not shown, mocked service, settings in the
     temp folder); in the running test run, memory released by earlier steps would be
     reused. Report `zuwachs_bytes`, `schaetzung_bytes`, per result and
