@@ -118,11 +118,11 @@ class FollowupSurfaceSteps:
             self.extra['ungezeichnet'] = frames.opening
             opening = opening_data(dialog, step)
             if opening is None or frames.opening is None:
-                raise AssertionError('Kein erstes Bild der PDF-Prüfung gemessen.')
+                raise AssertionError('No first picture of the PDF check was measured.')
             self.extra.update(opening)
             assert_opening(opening, 'pdf_pruefung', step)
             if frames.opening:
-                raise AssertionError('Die PDF-Prüfung war im ersten Bild unvollständig.')
+                raise AssertionError('The PDF check was incomplete in the first picture.')
             expected_preview = step.get('vorschau', True)
             preview = dialog.page_preview
             toolbar_enabled = preview.preview.tools.groups_menu.menuAction().isEnabled()
@@ -131,7 +131,7 @@ class FollowupSurfaceSteps:
             self.extra.update(werkzeugleiste_menue=toolbar_enabled,
                               vorschau_erstes_bild=preview.preview.isVisible())
             if toolbar_enabled != expected_preview or preview.preview.isVisible() != expected_preview:
-                raise AssertionError('Vorschau und Werkzeugleistenmenü entsprechen beim Öffnen nicht der Einstellung.')
+                raise AssertionError('Preview and toolbar menu do not match the setting when the dialog opens.')
             if not expected_preview:
                 dialog.preview_action.trigger()
             dialog.resize(900, dialog.height())
@@ -148,11 +148,11 @@ class FollowupSurfaceSteps:
                 check_mark_header(self.extra['markierungskopf'])
             self.extra['schmale_teilung_verworfen'] = not layout.contains(dialog.result_splitter.key)
             if not self.extra['schmale_teilung_verworfen']:
-                raise AssertionError('Die zu schmale gespeicherte Teilung wurde übernommen.')
+                raise AssertionError('The saved split was taken over although it is too narrow.')
             if not expected_preview:
                 preview.detach_preview()
                 if preview.detached is None:
-                    raise AssertionError('Die Vorschau konnte nicht abgelöst werden.')
+                    raise AssertionError('The preview could not be detached.')
                 dialog.preview_action.trigger()
                 wait_ms(30)
                 hidden = self.audit_columns_data(dialog)
@@ -160,9 +160,9 @@ class FollowupSurfaceSteps:
                 self.extra['teilung_ausgeblendet'] = hidden
                 if (preview.detached is not None or hidden['vorschau_sichtbar']
                         or not preview.pages.isVisible() or hidden['liste_breite'] <= before['liste_breite']):
-                    raise AssertionError('Ausblenden gibt die Vorschaufläche für Treffer und Seiten frei.')
+                    raise AssertionError('Hiding must release the preview area for results and pages.')
                 if layout.value(AuditPreview.VISIBLE_KEY, True, type=bool):
-                    raise AssertionError('Die ausgeblendete Vorschau wurde nicht gespeichert.')
+                    raise AssertionError('The hidden preview was not saved.')
                 dialog.preview_action.trigger()
                 wait_ms(30)
                 restored = self.audit_columns_data(dialog)
@@ -174,7 +174,7 @@ class FollowupSurfaceSteps:
                 self.extra.update(teilung_delta_bildschirmpixel=differences, skalierung=scale)
                 if (any(abs(delta) > 1 for delta in differences.values())
                         or not layout.value(AuditPreview.VISIBLE_KEY, False, type=bool)):
-                    raise AssertionError('Die vorherige Vorschauaufteilung wurde nicht wiederhergestellt.')
+                    raise AssertionError('The previous split of the preview was not restored.')
                 return
 
             filename = self.directory / 'pdf-pruefung-beispiel.pdf'
@@ -192,10 +192,10 @@ class FollowupSurfaceSteps:
             while dialog.worker and time.monotonic() < deadline:
                 wait_ms(20)
             if dialog.worker:
-                raise AssertionError('Gespeicherte PDF-Prüfung wird noch geladen.')
+                raise AssertionError('The saved PDF check is still loading.')
             started = time.monotonic()
             if not dialog.accept_files((str(filename),)):
-                raise AssertionError('Die PDF-Prüfung hat die ausgewählte Beispieldatei nicht übernommen.')
+                raise AssertionError('The PDF check did not take over the selected sample file.')
             self.extra['pdf_uebernahme_ms'] = round((time.monotonic() - started) * 1000, 2)
             deadline = started + 5
             while (dialog.worker or not preview.pages.count()) and time.monotonic() < deadline:
@@ -209,7 +209,7 @@ class FollowupSurfaceSteps:
             if (dialog.worker or self.extra['pdf_uebernahme_ms'] >= 1000
                     or preview.path != str(filename)
                     or self.extra['pdf_uebernahme'] != dict(ausgewaehlt=True, markiert=True, vorschauseiten=1)):
-                raise AssertionError('Die Dateiübernahme muss die Beispieldatei zügig auswählen, markieren und anzeigen.')
+                raise AssertionError('Taking over a file must quickly select, mark and show the sample file.')
             if step.get('unlesbarer_text'):
                 dialog.filters.choose('status', 'unreadable')
                 self.extra['lesbarkeit'] = dict(ergebnis=selected.status,
@@ -218,7 +218,8 @@ class FollowupSurfaceSteps:
                                                 seitenzustand=preview.pages.source.state(0))
                 if self.extra['lesbarkeit'] != dict(ergebnis='unreadable', seiten_fuer_ocr=1,
                                                      sichtbare_pdfs=1, seitenzustand='unreadable'):
-                    raise AssertionError('Unlesbare Seite fehlt im Ergebnis, im Filter oder in der Seitenliste.')
+                    raise AssertionError('The unreadable page is missing in the result, in the filter or in the page'
+                                         ' list.')
             from .testlauf_sichtung import compare_preview_heads, preview_head
             audit_head = preview_head(preview.preview)
             main_head = getattr(self, '_main_preview_head', None)
@@ -241,10 +242,10 @@ class FollowupSurfaceSteps:
                 switches.append(dict(weg=route, erstes_bild=frames.ocr_y, nach_1_s=settled, verschiebung=shift))
             self.extra['ocr_wechsel'] = switches
             if any(item['verschiebung'] is None for item in switches):
-                raise AssertionError('Kein erstes Bild beim Wechsel des OCR-Weges gemessen.')
+                raise AssertionError('No first picture was measured when changing the OCR way.')
             self.extra['verschiebung'] = max(item['verschiebung'] for item in switches)
             if self.extra['verschiebung'] > 2:
-                raise AssertionError('Der OCR-Kopf verschiebt sich um mehr als 2 px.')
+                raise AssertionError('The OCR header moves by more than 2 px.')
             if step.get('ablageformular'):
                 from .testlauf_sichtung import check_placement_form, placement_form_data
                 self.extra['ablageformular'] = dict(intern=placement_form_data(dialog.placement),
@@ -288,7 +289,7 @@ class FollowupSurfaceSteps:
         while not ready and time.monotonic() < deadline:
             wait_ms(30)
         if not ready:
-            raise AssertionError('Prüfung von Tesseract hat das Testlauf-Zeitlimit überschritten.')
+            raise AssertionError('The check of Tesseract exceeded the time limit of the test run.')
         tools = ready[0]
         if not tools or not tools.ready or not tools.textonly_pdf:
             self.extra['ocr_beispiel'] = dict(uebersprungen=True, grund='Tesseract mit textonly_pdf und Englisch fehlt.')
@@ -320,7 +321,8 @@ class FollowupSurfaceSteps:
         self.extra['ocr_beispiel'] = values
         if (values['reiter'] != 1 or not values['ergebnis'].startswith('Unlesbaren Text überlagert')
                 or not all(values[key] for key in ('abschnitt_offen', 'vorschau_ergebnis', 'textmodus', 'hinweis', 'lesbar', 'anhaenge_erhalten'))):
-            raise AssertionError('Die OCR-Ergebnisvorschau muss die erkannte Textebene ohne Steuerzeichen anzeigen.')
+            raise AssertionError('The OCR result preview must show the recognized text layer without control'
+                                 ' characters.')
 
     def audit_graphics_examples(self, dialog):
         from .testlauf_pdf_fixtures import graphics_examples
@@ -349,7 +351,8 @@ class FollowupSurfaceSteps:
             header.name: dict(zustand='scant_scan', fuer_ocr=1),
         }
         if measured != expected:
-            raise AssertionError('Scan mit Kopfzeile, eingebettetes Bild und Grafikseite wurden nicht unterschieden.')
+            raise AssertionError('A scan with a header line, an embedded image and a graphics page were not told'
+                                 ' apart.')
 
     def audit_special_examples(self, dialog, invoice):
         from .testlauf_pdf_fixtures import special_examples
@@ -383,7 +386,7 @@ class FollowupSurfaceSteps:
                 or len(models[invoice.name]['hinweise']) != 1 or len(models[form.name]['hinweise']) != 1
                 or models[xfa.name]['markiert'] or models[xfa.name]['grund'] != 'xfa'
                 or models[portfolio.name]['markiert'] or models[portfolio.name]['grund'] != 'collection'):
-            raise AssertionError('Hinweise, Filter oder nicht prüfbare PDF-Sonderfälle stimmen nicht.')
+            raise AssertionError('Hints, filters or special PDF cases that cannot be checked are wrong.')
 
     def audit_comparison_examples(self, dialog):
         from dataclasses import replace
@@ -392,7 +395,7 @@ class FollowupSurfaceSteps:
         from .ui.kit import SplitButton
 
         if not isinstance(dialog.start, SplitButton):
-            raise AssertionError('Die PDF-Prüfung benötigt den geteilten Prüfknopf.')
+            raise AssertionError('The PDF check needs the split check button.')
         choices = [action.text() for action in dialog.start.menu().actions()]
         question = dialog.auditScan.thorough_decision()
         estimate = question.text.text()
@@ -401,7 +404,7 @@ class FollowupSurfaceSteps:
         # Compared with the translated menu entry; the estimate must name a duration.
         if (AuditBuildTexts.tr("Check thoroughly (slower)") not in choices
                 or not any(character.isdigit() for character in estimate)):
-            raise AssertionError('Gründliche Prüfung oder Schätzung fehlt.')
+            raise AssertionError('The thorough check or the estimate is missing.')
         self.extra['gruendliche_pruefung'] = dict(wege=choices, schaetzung=estimate)
 
         config = dialog.config
@@ -415,7 +418,7 @@ class FollowupSurfaceSteps:
             while dialog.worker and time.monotonic() < deadline:
                 wait_ms(30)
             if dialog.worker or len(dialog.model.rows) != 2:
-                raise AssertionError('Synthetischer Textabgleich nicht abgeschlossen.')
+                raise AssertionError('The synthetic text comparison was not completed.')
             wrong_result, extra_result = dialog.model.rows
             measured = dict(abweichung=wrong_result.status, zusaetzlicher_bildtext=bool(extra_result.image_text),
                             seiten_fuer_ocr=len(dialog.model.pages_for(wrong_result)),
@@ -426,7 +429,7 @@ class FollowupSurfaceSteps:
                 return
             if (wrong_result.status != 'mismatch' or measured['seiten_fuer_ocr'] != 1
                     or not measured['zusaetzlicher_bildtext'] or not measured['nur_hinweis']):
-                raise AssertionError('Falsche Textebene und zusätzlicher Bildtext wurden nicht unterschieden.')
+                raise AssertionError('A wrong text layer and additional text in images were not told apart.')
 
             folder = self.directory / 'gruendliche-pruefung'
             folder.mkdir(exist_ok=True)
@@ -437,7 +440,7 @@ class FollowupSurfaceSteps:
             dialog.begin(thorough=True)
             worker = dialog.worker
             if worker is None:
-                raise AssertionError('Die gründliche Prüfung wurde nicht gestartet.')
+                raise AssertionError('The thorough check was not started.')
 
             def cancel(status):
                 stages.append(getattr(status, 'key', status))
@@ -451,7 +454,7 @@ class FollowupSurfaceSteps:
                 wait_ms(30)
             self.extra['gruendliche_pruefung']['abgebrochen'] = event.is_set() and dialog.worker is None
             if not stages or not self.extra['gruendliche_pruefung']['abgebrochen']:
-                raise AssertionError('Gründlicher Abgleich meldet keinen Fortschritt oder lässt sich nicht abbrechen.')
+                raise AssertionError('The thorough comparison reports no progress or cannot be canceled.')
         finally:
             dialog.config = config
 
@@ -489,11 +492,11 @@ class FollowupSurfaceSteps:
     @staticmethod
     def check_audit_columns(values):
         if not values['listen_spalten_sichtbar'] or not values['vorschau_sichtbar']:
-            raise AssertionError('Markierung, Datei, Ordner und Vorschau müssen sichtbar sein.')
+            raise AssertionError('Marking, file, folder and preview must be visible.')
         if values['vorschau_ueberstand_px']:
-            raise AssertionError('Die PDF-Vorschau reicht rechts über den sichtbaren Bereich hinaus.')
+            raise AssertionError('The PDF preview extends beyond the visible area on the right.')
         if any(max(row) - min(row) > 2 for row in values['oberkanten'].values()):
-            raise AssertionError('Köpfe und Inhalte der drei PDF-Bereiche sind nicht bündig.')
+            raise AssertionError('Headers and contents of the three PDF areas are not aligned.')
 
     def storage_open_surface(self):
         w = self.window
@@ -531,8 +534,8 @@ class FollowupSurfaceSteps:
             self.surface_dialogs.discard(settings)
             if inventory_counts != [1, 1, 1] or len(set(counts)) != 1:
                 raise AssertionError(
-                    'Beim Öffnen der Speicherorte muss eine Inventur starten. '
-                    'Beim Seitenwechsel darf innerhalb von fünf Minuten keine weitere Prüfung starten.'
+                    'Opening the storage locations must start an inventory. Changing the page must not start another'
+                    ' check within five minutes.'
                 )
             return True
 
@@ -572,18 +575,19 @@ class FollowupSurfaceSteps:
             top = w.search_input.mapTo(w.search_area, QPoint()).y()
             self.extra.update(abstand_oben=top, abstand_unten=bottom)
             if abs(top - 16) > 2 or abs(top - bottom) > 2:
-                raise AssertionError('Der Suchbereich braucht oben und unten den gleichen Rand von 16 px.')
+                raise AssertionError('The search area needs the same margin of 16 px above and below.')
             if line_count <= 1:
                 heights = self.__dict__.setdefault('_search_header_heights', {})
                 previous = heights.setdefault(words, height)
                 if height != previous or abs(bottom - 16) > 2:
-                    raise AssertionError('Leerer und einzeiliger Suchkopf benötigen denselben Platz und 16 px Rand.')
+                    raise AssertionError('An empty search header and one with a single line need the same space and a'
+                                         ' margin of 16 px.')
             if offset > 2 or not right or line_count > 2:
-                raise AssertionError('Ausrichtung oder Zeilenzahl des Suchkopfs weicht ab.')
+                raise AssertionError('The alignment or the number of lines of the search header differs.')
             if needed > 2 and not line.toolTip():
-                raise AssertionError('Die Zeile „Gesucht wird:“ braucht mehr als zwei Zeilen, aber ohne Tooltip.')
+                raise AssertionError('The line “Searching for:” needs more than two lines, but without a tooltip.')
             if step.get('gekuerzt') and (line_count != 2 or not line.toolTip()):
-                raise AssertionError('Die lange Suche braucht zwei Zeilen und den ganzen Satz im Tooltip.')
+                raise AssertionError('The long search needs two lines and the full sentence in the tooltip.')
             return True
         self.wait_for(ready, 30)
 
@@ -603,7 +607,7 @@ class FollowupSurfaceSteps:
                 proxy, model, panel, expected = self.recycle_fixture()
             recycle = int(panel.recycle_count.text())
             if recycle != expected:
-                raise AssertionError('Der Papierkorb-Zähler weicht von den gefilterten Treffern ab.')
+                raise AssertionError('The recycle bin counter differs from the filtered results.')
             tooltip = panel.include_recycle.toolTip()
             hidden = proxy.filters.exclude_recycle
             headers = [proxy.entries[row] for row in proxy.header_positions]
@@ -614,23 +618,23 @@ class FollowupSurfaceSteps:
             source = (ResultFilterTexts.tr('%Ln result(s) from the recycle bin hidden', '', recycle) if hidden
                       else ResultFilterTexts.tr('%Ln result(s) from the recycle bin shown', '', recycle))
             if not recycle or tooltip != source or panel.include_recycle.isChecked() == hidden:
-                raise AssertionError('Papierkorb-Treffer und passender Tooltip werden benötigt.')
+                raise AssertionError('Results from the recycle bin and a matching tooltip are needed.')
             previous = getattr(self, '_recycle_count', recycle)
             self._recycle_count = recycle
             if previous != recycle:
-                raise AssertionError('Der Papierkorb-Zähler ändert sich beim Ein-/Ausblenden.')
+                raise AssertionError('The recycle bin counter changes when showing or hiding.')
             if not proxy.sections:
                 if headers:
-                    raise AssertionError('Die flache Liste enthält Abschnittsköpfe.')
+                    raise AssertionError('The flat list contains section headers.')
             else:
                 section = None
                 for entry in proxy.entries:
                     if isinstance(entry, str):
                         section = entry
                     elif is_recycle(model.rows[entry][0]) != (section == 'papierkorb'):
-                        raise AssertionError('Papierkorb-Treffer wurden einem falschen Abschnitt zugeordnet.')
+                        raise AssertionError('Results from the recycle bin were assigned to a wrong section.')
                 if ('papierkorb' in headers) != (not hidden) or proxy.filtered_counts.get('papierkorb', 0) != (0 if hidden else recycle):
-                    raise AssertionError('Der sichtbare Papierkorb-Abschnitt stimmt nicht mit dem Zähler überein.')
+                    raise AssertionError('The visible recycle bin section does not match the counter.')
             return True
         self.wait_for(ready, 30)
 
@@ -666,4 +670,4 @@ class FollowupSurfaceSteps:
                                                    for (state, reason), count in details.items()])
         if not summaries or maximum > DETAIL_LIMIT or any(
                 state not in PROBLEM_STATES for state, _ in details):
-            raise AssertionError('Speicherweg-Zusammenfassungen oder Begrenzung der Abweichungen fehlen.')
+            raise AssertionError('Summaries of the storage ways or the limit for differences are missing.')
