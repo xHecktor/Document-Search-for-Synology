@@ -80,11 +80,11 @@ def retry_failed(failed, modules, verbose, environment):
         except subprocess.TimeoutExpired:
             passed = False
         if passed:
-            print(f"wackelig {name}: beim zweiten Lauf bestanden", flush=True)
-            print(f"::warning title=Wackeliger Test::{name} schlug fehl ({code}) und bestand beim zweiten Lauf", flush=True)
+            print(f"unstable {name}: passed on the second run", flush=True)
+            print(f"::warning title=Unstable test::{name} failed ({code}) and passed on the second run", flush=True)
         else:
             remaining.append((name, code))
-            print(f"FEHLER {name}: auch beim zweiten Lauf", flush=True)
+            print(f"FAILED {name}: also on the second run", flush=True)
             if result is not None and not verbose:
                 print_output(result.stdout, result.stderr)
     return remaining
@@ -96,17 +96,17 @@ def jobs_value(text):
     try:
         value = int(text)
     except ValueError:
-        raise argparse.ArgumentTypeError("--jobs erwartet eine Zahl oder „auto“.") from None
+        raise argparse.ArgumentTypeError("--jobs expects a number or “auto”.") from None
     if value < 1:
-        raise argparse.ArgumentTypeError("--jobs muss mindestens 1 sein.")
+        raise argparse.ArgumentTypeError("--jobs must be at least 1.")
     return value
 
 
 def parse_arguments(argv):
-    parser = argparse.ArgumentParser(description="Testmodule in eigenen Prozessen ausführen.")
-    parser.add_argument("modules", nargs="*", help="Dateiname, Pfad oder Muster (z. B. test_ui_kit*); ohne Angabe alle")
-    parser.add_argument("--jobs", type=jobs_value, default=1, help="parallele Prozesse oder „auto“ (Kerne, höchstens 4)")
-    parser.add_argument("--slowest", type=int, default=0, metavar="N", help="die N langsamsten Module mit Sekunden auflisten")
+    parser = argparse.ArgumentParser(description="Run test modules in separate processes.")
+    parser.add_argument("modules", nargs="*", help="file name, path or pattern (e.g. test_ui_kit*); all if omitted")
+    parser.add_argument("--jobs", type=jobs_value, default=1, help="parallel processes or “auto” (cores, at most 4)")
+    parser.add_argument("--slowest", type=int, default=0, metavar="N", help="list the N slowest modules with seconds")
     parser.add_argument("--shard", type=shard_value, default=None, metavar="K/N", help="only part K of N (CI jobs)")
     return parser.parse_args(argv)
 
@@ -166,7 +166,7 @@ def select_modules(available, requested):
         for module in matches:
             chosen[module.name] = module
     if unknown:
-        raise ValueError("Unbekannte Testmodule: " + ", ".join(unknown))
+        raise ValueError("Unknown test modules: " + ", ".join(unknown))
     return [module for module in available if module.name in chosen]
 
 
@@ -203,13 +203,13 @@ def report(module, result, elapsed, verbose, parallel, failed):
     if isinstance(result, subprocess.TimeoutExpired):
         failed.append((module.name, "timeout"))
         if not verbose:
-            print(f"FEHLER {module.name}", flush=True)
+            print(f"FAILED {module.name}", flush=True)
             print_output(result.stdout, result.stderr)
-            print(f"Zeitüberschreitung nach {result.timeout:g} s", flush=True)
+            print(f"Timed out after {result.timeout:g} s", flush=True)
     elif result.returncode:
         failed.append((module.name, result.returncode))
         if not verbose:
-            print(f"FEHLER {module.name}", flush=True)
+            print(f"FAILED {module.name}", flush=True)
             print_output(result.stdout, result.stderr)
     elif not verbose:
         counts = re.findall(r"^Ran (\d+) tests?\b", result.stdout + "\n" + result.stderr, re.MULTILINE)
@@ -218,7 +218,7 @@ def report(module, result, elapsed, verbose, parallel, failed):
         # Numbers a module wants to show also when it passes (tests/test_measure_ui.py).
         print_output("".join(line + "\n" for line in result.stdout.splitlines() if line.startswith("MEASURE ")), "")
     if failed and failed[-1][0] == module.name and os.environ.get("GITHUB_ACTIONS") == "true":
-        print(f"::error title=Testmodul fehlgeschlagen::{module.name}: {failed[-1][1]}", flush=True)
+        print(f"::error title=Test module failed::{module.name}: {failed[-1][1]}", flush=True)
 
 
 def main(argv=None):
@@ -270,7 +270,7 @@ def run_modules(arguments, modules, started, environment):
         Path(os.environ["SDS_DURATIONS_FILE"]).write_text(
             "".join(f"{name} {seconds:.1f}\n" for name, seconds in sorted(durations.items())), encoding="utf-8")
     if arguments.slowest > 0:
-        print(f"Langsamste Module ({min(arguments.slowest, len(durations))}):", flush=True)
+        print(f"Slowest modules ({min(arguments.slowest, len(durations))}):", flush=True)
         for name, seconds in sorted(durations.items(), key=lambda item: item[1], reverse=True)[:arguments.slowest]:
             print(f"  {seconds:7.1f} s  {name}", flush=True)
     print(f"Total duration: {time.perf_counter() - started:.1f} s", flush=True)
