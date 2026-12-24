@@ -685,7 +685,7 @@ class UpdateFallTests(unittest.TestCase):
             with self.assertRaises(AssertionError) as raised:
                 testlauf_startbild.update_case(runner, {'fall': 'update_lang', 'update_dauer_s': 0})
         self.assertEqual(str(raised.exception),
-                         "Bootstrap endete mit Exitcode 1: TypeError: 'Event' object is not callable")
+                         "The bootstrap ended with exit code 1: TypeError: 'Event' object is not callable")
         self.assertEqual(runner.extra['exitcode'], 1)
         tail = runner.extra['stderr_ende']
         self.assertEqual(len(tail), 20)
@@ -720,7 +720,7 @@ class UpdateFallTests(unittest.TestCase):
         with unittest.mock.patch.object(testlauf_startbild.console_process, 'popen', popen):
             with self.assertRaises(AssertionError) as raised:
                 testlauf_startbild.update_case(runner, {'fall': 'update_lang', 'update_dauer_s': 0})
-        self.assertEqual(str(raised.exception), 'Bootstrap endete mit Exitcode 1: '
+        self.assertEqual(str(raised.exception), 'The bootstrap ended with exit code 1: '
                          'Document Search for Synology wird gestartet … (main.py: 0xC0000005)')
         self.assertEqual(runner.extra['stderr_ende'], [])
         tail = runner.extra['stdout_ende']
