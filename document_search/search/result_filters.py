@@ -19,12 +19,10 @@ def map_photo_id(hit):
     return sha256(repr((hit.result_key, hit.account_id)).encode()).hexdigest()[:24]
 
 
-PHOTO_FACETS = {
-    'photo_tags': 'Tags', 'photo_people': 'Personen', 'photo_places': 'Orte',
-    'photo_concepts': 'Themen', 'photo_albums': 'Alben',
-    'photo_camera': 'Kamera', 'photo_lens': 'Objektiv', 'photo_focal_length': 'Brennweite',
-    'photo_exposure': 'Belichtungszeit', 'photo_aperture': 'Blende', 'photo_iso': 'ISO',
-}
+PHOTO_FACETS = (
+    'photo_tags', 'photo_people', 'photo_places', 'photo_concepts', 'photo_albums',
+    'photo_camera', 'photo_lens', 'photo_focal_length', 'photo_exposure', 'photo_aperture', 'photo_iso',
+)
 
 
 @dataclass(frozen=True)
@@ -256,7 +254,7 @@ class ResultFilters:
             return False
         if self.captured_from or self.captured_to:
             from .filters import modified_datetime
-            captured=modified_datetime(dict(hit.metadata).get('Aufgenommen',''))
+            captured=modified_datetime(dict(hit.metadata).get('Taken',''))
             if not captured:return False
             day=captured.astimezone().date().isoformat() if captured.tzinfo else captured.date().isoformat()
             if self.captured_from and day<self.captured_from or self.captured_to and day>self.captured_to:return False

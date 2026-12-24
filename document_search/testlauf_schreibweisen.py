@@ -11,7 +11,8 @@ from dataclasses import replace
 from time import perf_counter
 
 from .testlauf_echter_weg import _picture, _wait
-from .testlauf_report_names import OUTCOMES, SECTIONS, in_report
+from .testlauf_report import SECTION_NAMES
+from .testlauf_report_names import OUTCOMES, in_report
 from .testlauf_suchwoerter import PagedSearch, finish, meant_session
 from .testlauf_wait import wait_ms
 from .testlauf_wie_getippt import PAGE_SLOT_WAIT_MS, _TimedEvents, page_slot_waits, split_1600
@@ -310,7 +311,7 @@ def search_and_settle(session, text, *, wait_spellings=True):
 def headers(window):
     """Section rows in the list, with the names of the report."""
     proxy = window.proxy
-    return [SECTIONS.get(proxy.entries[row], proxy.entries[row]) for row in proxy.header_positions]
+    return [SECTION_NAMES.get(proxy.entries[row], proxy.entries[row]) for row in proxy.header_positions]
 
 
 def filter_counts(window):

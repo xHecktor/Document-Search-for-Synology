@@ -42,7 +42,7 @@ class AcceptanceTiles(unittest.TestCase):
             self.traverse();self.window.set_result_view('tiles_large');self.app.processEvents();self.traverse()
             self.assertEqual(len(loaded),initial)
             self.assertEqual(max(Counter(loaded).values()),1)
-            self.assertNotIn('bild_vor_ersatz_geleert',[kind for kind,key in metrics])
+            self.assertNotIn('image_cleared_before_replacement',[kind for kind,key in metrics])
         finally:observations.set_sink(None)
 
     def test_local_200_prefetch_eight_local_four_network_without_hydration(self):

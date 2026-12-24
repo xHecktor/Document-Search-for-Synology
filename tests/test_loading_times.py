@@ -185,7 +185,7 @@ class ReworkTests(unittest.TestCase):
         while not dialog._build_complete and time.monotonic()<deadline:QTest.qWait(5)
         self.assertTrue(dialog._build_complete)
         self.assertLess(order.index('paint'),order.index('build'))
-        self.assertIn('erstes_bild_ms',dialog._open_measurement.values)
+        self.assertIn('first_picture_ms',dialog._open_measurement.values)
         self.assertFalse(dialog._open_measurement.pending)
         direct=Dialog();self.addCleanup(direct.close)
         self.assertEqual(direct.button.text(),'Fertig');self.assertTrue(direct._build_complete)

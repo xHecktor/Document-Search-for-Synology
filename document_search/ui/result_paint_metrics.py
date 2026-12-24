@@ -59,7 +59,7 @@ def measured_view(cls, *, loading=False):
     if not (_enabled or loading):
         return cls
 
-    @measure_load('zeichnen')
+    @measure_load('paint')
     def paintEvent(self, event):
         # The base view owns the viewport painter. Only time its native paint call.
         from PySide6.QtWidgets import QApplication
@@ -78,9 +78,9 @@ def measured_view(cls, *, loading=False):
             record_result_paint(sample, elapsed)
 
     methods = {
-        'doItemsLayout': 'ansicht_layout', 'updateGeometries': 'ansicht_geometrie',
+        'doItemsLayout': 'view_layout', 'updateGeometries': 'view_geometry',
         'sizeHintForColumn': 'size_hint_for_column', 'sizeHintForRow': 'size_hint_for_row',
-        'update_group_spans': 'abschnitt_spannen', 'add_group_spans': 'abschnitt_spannen',
+        'update_group_spans': 'section_spans', 'add_group_spans': 'section_spans',
     }
     overrides = {name: measure_load(part)(getattr(cls, name)) for name, part in methods.items()}
     return type(f'Measured{cls.__name__}', (cls,), dict(overrides, paintEvent=paintEvent, __module__=__name__))

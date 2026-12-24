@@ -70,7 +70,7 @@ class PreviewTests(unittest.TestCase):
         self.assertGreater(self.pane.text.blockCount(),1);self.assertTrue(self.pane.text.numbers.isVisible())
         self.assertTrue(self.visible(self.pane.local_search));self.assertFalse(self.visible(self.pane.zoom_percent))
         self.assertTrue(self.pane.text_matches)
-        self.assertTrue(self.pane.info.fundstelle.isHidden())
+        self.assertTrue(self.pane.info.match_section.isHidden())
         self.pane.text_wrap.setChecked(False);self.pane.font_size.setValue(16)
         self.assertEqual(self.pane.text.lineWrapMode(),self.pane.text.LineWrapMode.NoWrap)
         self.assertEqual(self.pane.text.document().defaultFont().pointSize(),16)
@@ -83,7 +83,7 @@ class PreviewTests(unittest.TestCase):
         self.assertNotIn('Öffnen',[action.text() for action in self.pane.toolbar.actions() if action.isVisible()])
     def test_technical_fields_are_disclosed_separately_and_do_not_reset_the_document(self):
         from document_search.search.models import SearchHit
-        hit=SearchHit('Synthetisch.txt','/Synthetisch/Synthetisch.txt','',False,metadata=(('Besitzer-ID','synthetic-user'),))
+        hit=SearchHit('Synthetisch.txt','/Synthetisch/Synthetisch.txt','',False,metadata=(('Owner ID','synthetic-user'),))
         self.pane.metadata.expanded=False
         self.pane.show_details(hit,None,'synthetisch')
         self.pane.show_preview(Preview('text','Synthetisch'),hit.name)

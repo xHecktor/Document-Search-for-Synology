@@ -74,10 +74,10 @@ class Surface0402(unittest.TestCase):
         hit=SearchHit('synthetic.docx','/home/'+('long_synthetic_folder/'*12)+'synthetic.docx','',False,extension='docx')
         pane.show_details(hit,None,'needle')
         pane.show_preview(Preview('pdf',pages_pdf([['needle']*15]*3)),hit.name)
-        self.assertFalse(pane.content_ready());self.assertNotEqual(pane.preview_state,'geladen')
+        self.assertFalse(pane.content_ready());self.assertNotEqual(pane.preview_state,'loaded')
         deadline=time.monotonic()+4
         while not pane.content_ready() and time.monotonic()<deadline:QTest.qWait(10)
-        self.assertTrue(pane.pdf.image_painted);self.assertEqual(pane.preview_state,'geladen')
+        self.assertTrue(pane.pdf.image_painted);self.assertEqual(pane.preview_state,'loaded')
         code,report=self.run_steps([dict(aktion='oberflaeche',bereich='dateiinformationen'),dict(aktion='oberflaeche',bereich='trennleiste'),dict(aktion='spalten')])
         self.assertEqual(code,0,report)
         self.assertGreater(len(report['schritte'][0]['messwerte']['zeilen']),5)
@@ -122,5 +122,5 @@ class Surface0402(unittest.TestCase):
         client=service.client.return_value;client.thumbnail.side_effect=TransportError('synthetic HTTP 404',status=404)
         with patch('document_search.thumbnails.source.count') as count,patch('document_search.diagnostics.event') as log:
             self.assertIsNone(load_thumbnail(service,SearchHit('synthetic.jpg','/photo/synthetic.jpg','',False,extension='jpg'),None,'tiles_medium',threading.Event()))
-        client.thumbnail.assert_called_once();count.assert_any_call('miniatur_nicht_verfuegbar_404')
+        client.thumbnail.assert_called_once();count.assert_any_call('thumbnail_unavailable_404')
         self.assertEqual(log.call_args.kwargs['api'],'SYNO.Finder.File.Thumbnail')

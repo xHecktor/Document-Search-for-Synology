@@ -45,7 +45,7 @@ class PhotoPlaceChoices(QWidget):
     def checked_values(self):
         return tuple(key for key in self._order if key in self.selected)
 
-    @measure_load('facetten_orte')
+    @measure_load('facets_places')
     def sync(self, counts, selected):
         selected = set(selected)
         keys = set(counts) | selected
@@ -97,7 +97,7 @@ class PhotoPlaceChoices(QWidget):
             if row.arrow.isHidden() == expandable:
                 row.set_expandable(expandable)
 
-    @measure_load('facetten_orte')
+    @measure_load('facets_places')
     def add_rows(self):
         # New CheckRows must be created in the GUI thread. Yield between batches
         # so a large result page cannot build the entire place tree in one turn.

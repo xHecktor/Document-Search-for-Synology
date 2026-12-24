@@ -97,7 +97,7 @@ class TileDelegate(QStyledItemDelegate):
             key = self.controller.key(hit)
             previous = self.controller.painted.get(key)
             if previous is True and image is None:
-                observations.count('bild_vor_ersatz_geleert', key.rsplit('/', 1)[-1])
+                observations.count('image_cleared_before_replacement', key.rsplit('/', 1)[-1])
             self.controller.painted[key] = image is not None
         image_rect = QRect(rect.center().x()-side//2,rect.top(),side,side)
         if image is not None:
@@ -385,7 +385,7 @@ class TileController(QObject):
         wanted = {self.key(index.data(Qt.ItemDataRole.UserRole)):index for index in indexes}
         from ..observations import count as observe
         for key in wanted:
-            if key not in self.seen_visible:observe('kachel_erstmals_sichtbar', key.rsplit('/', 1)[-1])
+            if key not in self.seen_visible:observe('tile_first_visible', key.rsplit('/', 1)[-1])
         self.seen_visible.update(wanted)
         # Visible rows first, then at most 200 proven local files. Never extend
         # network/SMB/placeholder prefetch. A bounded scan avoids walking all
@@ -430,7 +430,7 @@ class TileController(QObject):
                 if event.is_set():
                     raise UserCancelled()
                 from ..observations import count
-                count('lokale_kachel_anfrage' if local else 'kachel_anfrage', key.rsplit('/', 1)[-1])
+                count('local_tile_request' if local else 'tile_request', key.rsplit('/', 1)[-1])
                 image = load_thumbnail(service,hit,path,stage,event)
                 if event.is_set():
                     raise UserCancelled()

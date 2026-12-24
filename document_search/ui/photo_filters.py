@@ -51,6 +51,13 @@ def capture_fields():
     return tuple(key for key in PHOTO_FACETS if key not in PHOTO_GROUPS)
 
 
+def capture_labels():
+    """Captions of the capture fields in the interface language."""
+    from .result_filter_labels import filter_labels
+    labels = filter_labels()
+    return {key: labels[key] for key in capture_fields()}
+
+
 def group_fields(key):
     return capture_fields() if key == CAPTURE else (key,)
 
@@ -107,7 +114,6 @@ def ensure_photo_groups(panel):
     """Build the groups of the "Photos" section if not done yet; returns ``panel.photo_groups``."""
     if panel.photo_groups is not None:
         return panel.photo_groups
-    from ..search.result_filters import PHOTO_FACETS
     from .facet_choices import FacetChoices
     from .photo_places import PhotoPlaceChoices
 
@@ -125,9 +131,9 @@ def ensure_photo_groups(panel):
     groups = FacetChoices(expandable=True, tristate=True, group_rows=True)
     capture = FacetChoices(expandable=True, tristate=True, group_rows=True)
     section.add(groups)
-    labels = group_labels()
+    labels = {**group_labels(), **capture_labels()}
     groups.sync({}, order=(*PHOTO_GROUPS, CAPTURE), labels=labels)
-    capture.sync({}, order=capture_fields(), labels=PHOTO_FACETS)
+    capture.sync({}, order=capture_fields(), labels=labels)
     groups.bodies[CAPTURE].layout().addWidget(capture)
     facets = {}
     for owner, keys in ((groups, (*PHOTO_GROUPS, CAPTURE)), (capture, capture_fields())):
@@ -137,8 +143,8 @@ def ensure_photo_groups(panel):
             remember(row, key)
             if key == CAPTURE:
                 continue
-            label = PHOTO_FACETS.get(key, labels.get(key, key))
-            choices = PhotoPlaceChoices() if key == 'photo_places' else FacetChoices(staged=True, search_label=label)
+            choices = (PhotoPlaceChoices() if key == 'photo_places'
+                       else FacetChoices(staged=True, search_label=labels[key]))
             choices.changed.connect(panel.notify)
             owner.bodies[key].layout().addWidget(choices)
             facets[key] = row, choices

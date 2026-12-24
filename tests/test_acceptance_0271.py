@@ -240,7 +240,7 @@ class AcceptanceUiTests(unittest.TestCase):
         self.wait(lambda:self.window.preview.content_ready() and not self.window.jobs,timeout=5)
         self.assertEqual(self.window.preview.document.pageCount(),6)
         self.assertEqual(self.window.selected()[0],hit)
-        self.assertIn('geladen',[spy.at(i)[0] for i in range(spy.count())])
+        self.assertIn('loaded',[spy.at(i)[0] for i in range(spy.count())])
         self.window.preview.local_search.setText('Anchor')
         self.window.preview.local_search.textEdited.emit('Anchor')
         self.wait(lambda:self.window.preview.search_model.count()==2)
@@ -276,7 +276,7 @@ class AcceptanceUiTests(unittest.TestCase):
         self.window.table.setCurrentIndex(self.window.proxy.index(0,0))
         self.window.files.act(hit,'preview')
         self.wait(lambda:self.window.preview.content_ready() and not self.window.jobs,timeout=5)
-        self.assertEqual(self.window.preview.preview_state,'geladen')
+        self.assertEqual(self.window.preview.preview_state,'loaded')
         service.drive_api.assert_not_called()
 
     def test_headers_readable_and_manually_saved_width_respected(self):
@@ -312,7 +312,7 @@ class AcceptanceUiTests(unittest.TestCase):
         text=json.dumps(list(w.activity.records))
         for private in (hit.name,hit.share_path,'PRIVATE-SID'):self.assertNotIn(private,text)
         self.assertTrue(any(r['kind']=='selection' for r in w.activity.records))
-        self.assertTrue(all(row['summe_ms']>=0 for row in w.activity.timings.values()))
+        self.assertTrue(all(row['total_ms']>=0 for row in w.activity.timings.values()))
 
     def test_6500_hits_100_pages_responsive_and_no_unrequested_details_dialog(self):
         import json
@@ -367,7 +367,7 @@ class AcceptanceUiTests(unittest.TestCase):
             self.assertIn('Synthetischer Auszug',w.preview.snippet.toPlainText())
             w.files.act(hit,'preview')
             self.wait(lambda:w.preview.content_ready() and not w.jobs)
-        self.assertEqual(w.preview.preview_state,'geladen')
+        self.assertEqual(w.preview.preview_state,'loaded')
         self.assertIn('Synthetisches Dokument',w.preview.text.toPlainText())
         self.assertEqual(w.selected()[0],hit)
 
@@ -378,10 +378,10 @@ class AcceptanceUiTests(unittest.TestCase):
         hit=SearchHit('Defekt.jpg','/shared-with-me/Defekt.jpg','',False,source='drive',doc_id='drive:synthetic-broken',size=len(data),modified='1')
         api=self.install_download(hit,data)
         w.files.act(hit,'preview')
-        self.wait(lambda:not w.jobs and w.preview.preview_state=='fehler')
+        self.wait(lambda:not w.jobs and w.preview.preview_state=='error')
         self.assertFalse(w.preview.content_ready())
         self.assertIs(w.preview.stack.currentWidget(),w.preview.message)
         api.download.assert_called_once()
         w.preview.show_preview(Preview('text',''),'Leer.txt')
-        self.assertEqual(w.preview.preview_state,'hinweis')
+        self.assertEqual(w.preview.preview_state,'notice')
         self.assertFalse(w.preview.content_ready())

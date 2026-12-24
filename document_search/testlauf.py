@@ -14,7 +14,7 @@ from .ui.latency import run_event_loop, testlauf_work
 
 from .errors import ConfigurationError
 from .config.settings import Config, FILE_LIMIT_DEFAULTS
-from .testlauf_report import RunReport, RecordedTransport, secret_key
+from .testlauf_report import SECTION_NAMES, RunReport, RecordedTransport, preview_state, report_names, secret_key
 from .testlauf_validation import EXTRA_KEYS, validate_extended
 from .testlauf_steps import ExtendedSteps
 from .storage_status import storage_diagnosis,mapping_evidence
@@ -276,17 +276,17 @@ class Testlauf(ExtendedSteps, QObject):
                     lat, lon = hit.photo_coordinates
                     photos.append(f'{lat:.5f}, {lon:.5f}')
                 self.report.remember_private_inputs(hit.name, hit.share_path, hit.nas_path, *photos)
-        counts={key:w.proxy.filtered_counts.get(key,0) for key in ('universal','drive','papierkorb')}
+        counts={SECTION_NAMES.get(key,key):w.proxy.filtered_counts.get(key,0)
+                for key in ('universal','drive','recycle_bin')}
         statuses=[w.search_bar.sentence,w.status.text(),w.result_status.summary.text(),
                   w.result_status.extra,w.total.text(),w.drive.status,w.preview.message.text()]
         return dict(diagnose_ereignisse=self.diagnostic_events[self.diagnostic_cursor:],oberflaechenfehler=[r for r in self.diagnostic_events[self.diagnostic_cursor:] if r['event'] in ('ui_exception','failure')],abschnitte=counts,geladen=len(w.model.rows),
                     statuszeilen=statuses,anwendungsfilter=len(application_filters()),
                     **self.result_list_measurements(),
                     vorschau=w.preview.stack.currentWidget().objectName() or type(w.preview.stack.currentWidget()).__name__,
-                    vorschauzustand=getattr(w.preview,'preview_state','leer'),
-                    ui_verlauf=[dict({k:v for k,v in r.items() if k!='number'},nummer=r['number'])
-                                 for r in w.activity.records if r['number']>self.trace_cursor],
-                    ui_zeitgruppen={k:dict(aufrufe=v['calls'],summe_ms=v['total_ms']) for k,v in w.activity.timings.items()},
+                    vorschauzustand=preview_state(w.preview),
+                    ui_verlauf=[report_names(r) for r in w.activity.records if r['number']>self.trace_cursor],
+                    ui_zeitgruppen={k:report_names(v) for k,v in w.activity.timings.items()},
                     speicherstatus=[storage_diagnosis(h,p,mapping_configured=mapping_evidence(getattr(w.service,'resolver',None),h)) for h,p in w.selected_rows()])
 
     def observe_task(self,task):
@@ -693,7 +693,7 @@ class Testlauf(ExtendedSteps, QObject):
         self.wire_tasks()
         def ready():
             current,route=w.selected()
-            state=getattr(w.preview,'preview_state','leer')
+            state=preview_state(w.preview)
             self.extra['vorschau_details']=dict(auswahl=row_key(current),angefragt=expected,
                 widget=type(w.preview.stack.currentWidget()).__name__,zustand=state,erstes_seitenbild_gezeichnet=w.preview.pdf.image_painted,
                 cache_status=route.availability.value if route else 'unbekannt')

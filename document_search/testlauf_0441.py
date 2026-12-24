@@ -576,11 +576,11 @@ def result_filter_sidebar_step():
             if categories.numbers['images'].text() != '0':
                 raise AssertionError('An existing filter row must stay visible with zero results.')
             from .drive.api import to_hit
-            universal = replace(later_hit, metadata=(('Besitzer', 'example-a'),))
+            universal = replace(later_hit, metadata=(('Owner', 'example-a'),))
             drive = to_hit({'type': 'file', 'name': 'Drive.pdf', 'file_id': 'probe',
                             'display_path': '/Team/Drive.pdf', 'team_folder_id': 5,
                             'owner': {'name': 'example-a', 'display_name': 'Beispiel A'}})
-            other = replace(universal, metadata=(('Besitzer', 'example-b'),))
+            other = replace(universal, metadata=(('Owner', 'example-b'),))
             owner_rows = tuple((hit, None) for hit in (universal, drive, other, first_hit))
             panel.set_facets(counts(owner_rows, panel.current))
             if panel.owner_choices.isHidden() or panel.owner_choices.numbers['example-a'].text() != '2':

@@ -16,6 +16,12 @@ SPLASH_STEPS = {'load': 'laden', 'settings': 'einstellungen', 'take_over': 'uebe
 # Start times next to the settings.
 START_TIMES_FILE = 'startzeiten.json'
 START_TIMES_STEPS = 'schritte'
+# Folder of the thumbnail cache next to the downloaded copies; renamed on first use.
+THUMBNAIL_FOLDER = 'Miniaturen'
+# Display settings (``layout.ini``): whether the match area of the preview is open.
+MATCH_EXPANDED_KEY = 'preview/fundstelle_expanded'
+# Until 0.46.1 the key of a collapsed history group ended in the German heading.
+HISTORY_GROUPS = {'today': 'Heute', 'week': 'Diese Woche', 'older': 'Älter'}
 
 # Folders of the spelling check next to the settings and in the cache. They keep their names: the name of a built
 # suggestion search depends on the path of its list, so moving them would build all languages again.

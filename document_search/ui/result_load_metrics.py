@@ -5,11 +5,11 @@ from functools import wraps
 from time import perf_counter
 
 PARTS = (
-    'modell_einfuegen', 'modell_reset', 'proxy_einfuegen', 'proxy_reset',
-    'proxy_filter', 'proxy_sortieren', 'proxy_projektion',
-    'kopf_mindestbreiten', 'spalten_layout', 'spalten_inhaltsbreite', 'size_hint_for_column',
-    'ansicht_layout', 'ansicht_geometrie', 'size_hint_for_row',
-    'abschnitte', 'abschnitt_spannen', 'zeichnen', 'facetten', 'facetten_photos', 'facetten_orte',
+    'model_insert', 'model_reset', 'proxy_insert', 'proxy_reset',
+    'proxy_filter', 'proxy_sort', 'proxy_projection',
+    'header_minimum_widths', 'column_layout', 'column_content_width', 'size_hint_for_column',
+    'view_layout', 'view_geometry', 'size_hint_for_row',
+    'sections', 'section_spans', 'paint', 'facets', 'facets_photos', 'facets_places',
 )
 _active = ContextVar('result_load_timings', default=None)
 
@@ -26,7 +26,7 @@ def observe_load():
 
 
 def load_report(samples):
-    return {part: dict(aufrufe=count, summe_ms=round(total, 3), max_ms=round(maximum, 3))
+    return {part: dict(calls=count, total_ms=round(total, 3), max_ms=round(maximum, 3))
             for part, (count, total, maximum) in samples.items()}
 
 

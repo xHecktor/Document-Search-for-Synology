@@ -10,6 +10,7 @@ import tempfile
 import threading
 from PySide6.QtCore import QByteArray, QBuffer, QIODevice, QSize, Qt
 from PySide6.QtGui import QImage, QImageReader
+from ..config.legacy_names import THUMBNAIL_FOLDER
 from ..downloads import application_data
 from ..ocr.private_temp import protect_directory
 from ..errors import ProtocolError
@@ -54,7 +55,8 @@ def decode_image(raw):
 
 class ThumbnailCache:
     def __init__(self,root=None,*,memory_bytes=64*1024*1024,disk_bytes=200*1024*1024):
-        self.root = Path(root) if root else application_data()/'Miniaturen'
+        self.root = Path(root) if root else application_data()/'thumbnails'
+        self.old_root = None if root else application_data()/THUMBNAIL_FOLDER
         self.memory_limit,self.disk_limit = memory_bytes,disk_bytes
         self.memory = OrderedDict()
         self.bytes = 0
@@ -68,7 +70,7 @@ class ThumbnailCache:
             image = self.memory.get(key)
             if image is not None:
                 self.memory.move_to_end(key)
-                count('cache_speicher', key.rsplit('/', 1)[-1])
+                count('cache_memory', key.rsplit('/', 1)[-1])
             return image
 
     def remember(self,key,image):
@@ -87,8 +89,19 @@ class ThumbnailCache:
                 _,old = self.memory.popitem(last=False)
                 self.bytes -= old.sizeInBytes()
 
+    def take_over_old_folder(self):
+        """Rename the folder of version 0.47.0 once. If that fails, the images are loaded again."""
+        old = self.old_root
+        if old is None or self.root.exists() or self.root.is_symlink() or old.is_symlink() or not old.is_dir():
+            return
+        try:
+            old.rename(self.root)
+        except OSError:
+            pass
+
     def prepare(self):
         if not self.ready:
+            self.take_over_old_folder()
             self.root.mkdir(parents=True,exist_ok=True)
             if self.root.is_symlink():
                 raise OSError("Thumbnail folder is a link")
@@ -105,11 +118,14 @@ class ThumbnailCache:
         if not re.fullmatch('[0-9a-f]{64}', identifier):
             raise ValueError('Invalid thumbnail account')
         with self.lock:
-            folder = self.root / identifier
-            if self.root.is_symlink() or folder.is_symlink():
-                raise OSError("Thumbnail folder is a link")
-            if folder.is_dir():
-                shutil.rmtree(folder)
+            self.take_over_old_folder()
+            # The old folder still exists if it could not be renamed or if version 0.47.0 ran again.
+            for root in (self.root, *([self.old_root] if self.old_root is not None else [])):
+                folder = root / identifier
+                if root.is_symlink() or folder.is_symlink():
+                    raise OSError("Thumbnail folder is a link")
+                if folder.is_dir():
+                    shutil.rmtree(folder)
             self.removed_accounts.add(identifier)
             for key in tuple(self.memory):
                 if key.startswith(identifier + '/'):
@@ -137,7 +153,7 @@ class ThumbnailCache:
             except (OSError,ProtocolError):
                 return None
             self.remember(key,image)
-            count('cache_datentraeger', key.rsplit('/', 1)[-1])
+            count('cache_disk', key.rsplit('/', 1)[-1])
             return image
 
     def put(self,key,image):
@@ -157,7 +173,7 @@ class ThumbnailCache:
             if path.parent.is_symlink():
                 raise OSError("Thumbnail folder is a link")
             path.parent.mkdir(exist_ok=True)
-            fd,name = tempfile.mkstemp(prefix='.miniatur-',dir=path.parent)
+            fd,name = tempfile.mkstemp(prefix='.thumbnail-',dir=path.parent)
             try:
                 with os.fdopen(fd,'wb') as stream:
                     stream.write(raw)

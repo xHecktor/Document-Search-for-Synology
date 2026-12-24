@@ -337,7 +337,7 @@ class DriveController(QObject):
             w.action_id = None
         if kind in {"drive_preview", "file_preview", "file_prepare"} and w.preview_id == identifier:
             w.preview_id = None
-            w.preview.show_message(text,state="fehler")
+            w.preview.show_message(text,state="error")
             w.preview.set_online(True, reason=text)
         if expired:
             w.set_connection_status('expired')

@@ -9,7 +9,7 @@ from document_search.ui.message_dialog import MessageBox, MessageDialog
 from PySide6.QtTest import QTest
 from . import external, observations
 from .errors import ConfigurationError
-from .testlauf_report import REPORT_NAMES
+from .testlauf_report import REPORT_NAMES, SECTION_NAMES, preview_state, report_names
 from .testlauf_validation import VIEWS, ACTIONS, SORT_COLUMNS
 from .testlauf_widgets import WindowObserver, environment, menu_data, editor_data, rect_data
 
@@ -158,7 +158,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 try:
                     self.extra.setdefault('dialoge',[]).append(dict(titel=title,text=dialog.message.text(),antwort='Abbrechen',bestaetigt=False))
                     self.extra['oeffnen_abgebrochen']=True
-                    self.extra['oeffnen_rueckfrage']=dialog.open_request
+                    self.extra['oeffnen_rueckfrage']=report_names(dialog.open_request)
                     self.extra['rueckfrage_knoepfe']=[button.text() for button in dialog.buttons.values()]
                     self.extra['rueckfrage_bild']=self.surface_picture(dialog,'oeffnen-rueckfrage')
                 except Exception as error:self.dialog_error=error
@@ -355,7 +355,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
                 files=sorted(set((self.directory/'downloads').glob('*'))-existing_downloads)
             self.extra['heruntergeladen']=[dict(name=p.name,groesse=p.stat().st_size,sha256=file_digest(p)) for p in files if p.is_file()]
             self.extra['ereignisziel']=effective
-            self.extra['vorschauzustand']=getattr(w.preview,'preview_state','leer')
+            self.extra['vorschauzustand']=preview_state(w.preview)
             if (name=='herunterladen' or effective=='download') and self.extra['heruntergeladen']:
                 self.extra['ziel']=str(files[-1])
             self.effect_step=False
@@ -504,7 +504,8 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         w = self.window
         column = w.proxy.inner.sortColumn()
         return dict(
-            abschnittskoepfe=[w.proxy.entries[row] for row in w.proxy.header_positions],
+            abschnittskoepfe=[SECTION_NAMES.get(w.proxy.entries[row],w.proxy.entries[row])
+                              for row in w.proxy.header_positions],
             sortierung=dict(spalte=next((name for name, index in SORT_COLUMNS.items() if index == column), column),
                             absteigend=w.table.horizontalHeader().sortIndicatorOrder() == Qt.SortOrder.DescendingOrder),
         )
@@ -701,7 +702,9 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         def measure():
             notice=w.connection_notice;page=notice.body_stack.currentWidget()
             self.extra.update(sichtbare_seite='liste' if page is notice.result_widget else 'leerseite' if page is notice.empty_scroll else 'startseite',
-                kopfzeilen=[dict(quelle=w.proxy.entries[row],text=w.proxy.index(row,0).data(),eingeklappt=w.proxy.entries[row] in w.proxy.collapsed) for row in w.proxy.header_positions],
+                kopfzeilen=[dict(quelle=SECTION_NAMES.get(w.proxy.entries[row],w.proxy.entries[row]),
+                    text=w.proxy.index(row,0).data(),eingeklappt=w.proxy.entries[row] in w.proxy.collapsed)
+                    for row in w.proxy.header_positions],
                 trefferfilter_kopf=w.filters.pane_header.detail.text(),treffer_nach_filtern=w.proxy.visible_hits,dargestellte_treffer=len(w.proxy.source_rows))
             if w.proxy.visible_hits!=count:raise AssertionError('Collapsing changes the number after result filters.')
             if count and self.extra['sichtbare_seite']!='liste':raise AssertionError('The result section disappeared behind the empty page.')
@@ -732,7 +735,7 @@ class ExtendedSteps(WindowSizeSteps,SurfaceSteps):
         self.extra.update(ereignis_anzahlen=counts,ereignis_anzahl=total,hoechstens=step['hoechstens'])
         if total>step['hoechstens']:raise AssertionError(f'The log contains {total} events; at most {step["hoechstens"]} expected.')
         if 'erstes_bild_ms' in step:
-            times=[record.get('erstes_bild_ms',0) for record in self.diagnostic_events if record['event']=='ui_open']
+            times=[record.get('first_picture_ms',0) for record in self.diagnostic_events if record['event']=='ui_open']
             maximum=max(times,default=0)
             self.extra['erstes_bild_ms']=maximum
             if maximum>step['erstes_bild_ms']:raise AssertionError(f'First picture: {maximum} ms instead of at most {step["erstes_bild_ms"]}.')

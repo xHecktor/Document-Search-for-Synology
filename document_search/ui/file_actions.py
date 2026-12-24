@@ -93,7 +93,7 @@ class FileActions(QObject):
     def reject_preview(self,message,operation):
         self.window.drive.show_error(message)
         if operation=='preview':
-            self.window.preview.show_message(message,state='fehler')
+            self.window.preview.show_message(message,state='error')
             self.window.preview.set_online(True,reason=message)
 
     def act(self, hit, operation='open'):
@@ -146,7 +146,7 @@ class FileActions(QObject):
             w.preview_id = None
         from .activity import row_key
         if operation=='preview':
-            w.preview.set_state('laden')
+            w.preview.set_state('loading')
             w.activity.record('preview_acquire',row_key=row_key(hit),source=hit.source,state='checking_route')
         set_enabled(w.cancel_button, True)
         w.status.setText(FileActionTexts.tr("Checking file and access path …"))
@@ -283,7 +283,7 @@ class FileActions(QObject):
         service=self.service_for(hit)
         from .activity import row_key
         if operation=='preview':
-            w.preview.set_state('laden')
+            w.preview.set_state('loading')
             w.activity.record('preview_acquire',row_key=row_key(hit),source=hit.source,state='reading_content')
         generation = w.query_generation
         def run(cancelled):

@@ -1,5 +1,6 @@
 from PySide6.QtCore import QObject,Signal,Qt
 from PySide6.QtWidgets import QWidget, QLayout, QSizePolicy, QVBoxLayout, QLabel, QTableWidgetItem
+from ...config.legacy_names import MATCH_EXPANDED_KEY
 from ...formatting import datetime_text
 from ..theme import set_enabled
 from ..kit import Button, ElidedLabel, Heading, Hint, ScrollPane, Section, TextView, tokens
@@ -82,21 +83,25 @@ class PreviewDetails(QObject):
         self._metadata_loading = False
         self.snippet_source = ''
         self._shown_place = None
-        self._reset_fundstelle()
+        self._reset_match()
 
-        expanded = settings.value('preview/fundstelle_expanded', True, type=bool) if settings is not None else True
-        self.fundstelle = Section(
+        if settings is not None and settings.contains(MATCH_EXPANDED_KEY):
+            if not settings.contains('preview/match_expanded'):
+                settings.setValue('preview/match_expanded', settings.value(MATCH_EXPANDED_KEY, True, type=bool))
+            settings.remove(MATCH_EXPANDED_KEY)
+        expanded = settings.value('preview/match_expanded', True, type=bool) if settings is not None else True
+        self.match_section = Section(
             DetailsTexts.tr("Match"), body, collapsible=True, expanded=expanded, summary_always=True, flat=True,
         )
-        self.fundstelle.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
-        self.fundstelle.header.layout().setSpacing(tokens.SPACE_S)
+        self.match_section.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
+        self.match_section.header.layout().setSpacing(tokens.SPACE_S)
         if settings is not None:
-            self.fundstelle.toggled.connect(lambda value: settings.setValue('preview/fundstelle_expanded', value))
-        self.fundstelle.hide()
-        self.snippet_title = self.fundstelle.title_label
-        self.snippet_counter = self.fundstelle.summary_label
+            self.match_section.toggled.connect(lambda value: settings.setValue('preview/match_expanded', value))
+        self.match_section.hide()
+        self.snippet_title = self.match_section.title_label
+        self.snippet_counter = self.match_section.summary_label
         self.snippet_counter.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        self.snippet = self.fundstelle.add(TextView(links=False, max_lines=4))
+        self.snippet = self.match_section.add(TextView(links=False, max_lines=4))
         self.excerpt = ExcerptPresentation(self.snippet)
         self.snippet_previous = Button(DetailsTexts.tr("Back"))
         self.snippet_next = Button(DetailsTexts.tr("Next"))
@@ -104,11 +109,11 @@ class PreviewDetails(QObject):
         self.snippet_next.clicked.connect(lambda: self.move_snippet(1))
         buttons = [self.snippet_previous, self.snippet_next]
         # Notice "only in the NAS index" in the button row (warning color below the note).
-        self.snippet_footer = self.fundstelle.set_footer(buttons, warning='')
+        self.snippet_footer = self.match_section.set_footer(buttons, warning='')
         self.snippet_warning = self.snippet_footer.warning
         self.spelling_note = self.snippet_footer.note
         self.spelling_note.setTextFormat(Qt.TextFormat.PlainText)
-        badge = self.fundstelle.badge
+        badge = self.match_section.badge
         # Give the source or search term the flexible space beside the fixed counter.
         original = badge.label
         badge.label = ElidedLabel(parent=badge)
@@ -122,7 +127,7 @@ class PreviewDetails(QObject):
         detail_layout.setSizeConstraints(QLayout.SizeConstraint.SetDefaultConstraint,
                                          QLayout.SizeConstraint.SetMinimumSize)
         detail_layout.setContentsMargins(tokens.SPACE_XL, 0, tokens.SPACE_M, 0)
-        detail_layout.addWidget(self.fundstelle)
+        detail_layout.addWidget(self.match_section)
         self.metadata_heading = Heading(DetailsTexts.tr("File information"), level=2)
         detail_layout.addWidget(self.metadata_heading)
         self.metadata = MetadataForm(body, settings=settings)
@@ -133,14 +138,14 @@ class PreviewDetails(QObject):
         detail_layout.addStretch(1)
 
     def has_content(self):
-        return bool(self.metadata.rowCount()) or not self.fundstelle.isHidden()
+        return bool(self.metadata.rowCount()) or not self.match_section.isHidden()
 
     def refresh_visibility(self):
         has_content = self.has_content()
         self.metadata_pending.setVisible(self._metadata_loading)
         self.visibility_changed.emit(has_content)
 
-    def _reset_fundstelle(self):
+    def _reset_match(self):
         self.current_snippets = ()
         self.snippet_offset = 0
         self.snippet_total = 0
@@ -163,8 +168,8 @@ class PreviewDetails(QObject):
         self.metadata.setRowCount(0)
         self.terms = []
         self.terms_changed.emit(self.terms)
-        self._reset_fundstelle()
-        self._render_fundstelle()
+        self._reset_match()
+        self._render_match()
         self.refresh_visibility()
         self.toolbar_changed.emit()
 
@@ -202,15 +207,15 @@ class PreviewDetails(QObject):
             self.metadata.setItem(0, 0, QTableWidgetItem(DetailsTexts.tr("Name")))
             self.metadata.setItem(0, 1, QTableWidgetItem(hit.name))
         self.photo_files = None
-        self._reset_fundstelle()
+        self._reset_match()
         self.terms = [hit.spelling_found] if getattr(hit, 'spelling_source', '') == 'content' and hit.spelling_found else positive_terms(keyword)
         self.terms_changed.emit(self.terms)
         self.current_snippets = tuple(text for text in hit.snippets if text.strip()) if hit.readable else ()
-        self._waiting_for_match = not self.fundstelle.isHidden() and hit.readable and not hit.is_dir and bool(self.terms)
+        self._waiting_for_match = not self.match_section.isHidden() and hit.readable and not hit.is_dir and bool(self.terms)
         if self.current_snippets:
             self.show_fragment({'text': self.current_snippets[0], 'total': len(self.current_snippets)}, 0)
         else:
-            self._render_fundstelle()
+            self._render_match()
         self.refresh_visibility()
         self.title.setObjectName("previewFilename")
         self.title.setText(hit.name)
@@ -260,12 +265,12 @@ class PreviewDetails(QObject):
         for label, value in hit.metadata:
             date = (
                 modified_datetime(value)
-                if label in {"Erstellt", "Zuletzt verwendet", "Aufgenommen"}
+                if label in {"Created", "Last used", "Taken"}
                 else None
             )
             from ...preview.pdf_metadata import decode_text
-            rows.append((metadata_label(label), datetime_text(date) if date else metadata_value(label, decode_text(value))+(" px" if label in {"Breite", "Höhe"} else "")))
-        captured=next((row for row in rows if row[0]==metadata_label('Aufgenommen')),None)
+            rows.append((metadata_label(label), datetime_text(date) if date else metadata_value(label, decode_text(value))+(" px" if label in {"Width", "Height"} else "")))
+        captured=next((row for row in rows if row[0]==metadata_label('Taken')),None)
         if captured:rows.remove(captured);rows.insert(4,captured)
         self.metadata.full_paths={DetailsTexts.tr("NAS folder"):hit.share_path,DetailsTexts.tr("Windows folder"):path.path if path else ""}
         self.metadata.setRowCount(len(rows))
@@ -315,11 +320,11 @@ class PreviewDetails(QObject):
         if rows or coordinates:
             form = Form(label_width=80)
             for label, value in rows:
-                if label == 'Vermuteter Ort':
+                if label == 'Estimated location':
                     label = DetailsTexts.tr("Estimated location")
                     form.add_row(label, Chip(value, tone='warning'))
                     continue
-                if label == 'Bewertung':
+                if label == 'Rating':
                     label = DetailsTexts.tr("Rating")
                     form.add_row(label, Rating(int(value)))
                     continue
@@ -376,7 +381,7 @@ class PreviewDetails(QObject):
             self.snippet_total = max(offset + 1, fragment.get('total', 0))
             self._nas_error = ''
             self._nas_exact_unavailable = False
-            self._render_fundstelle()
+            self._render_match()
 
     def disable_exact_highlights(self):
         self._nas_exact_unavailable = True
@@ -384,25 +389,25 @@ class PreviewDetails(QObject):
 
     def set_nas_error(self, message):
         self._nas_error = message
-        self._render_fundstelle()
+        self._render_match()
 
     def set_user_query(self, query):
         self._user_query = query.strip()
         self._search_missed = False
-        self._render_fundstelle()
+        self._render_match()
 
     def show_document_match(self, index, count, context):
         if self.storage_hit is not None:
             self._document_match = index, count, context
             self._waiting_for_match = False
             self._search_missed = False
-            self._render_fundstelle()
+            self._render_match()
 
     def finish_without_document_match(self, searched):
         self._document_match = None
         self._waiting_for_match = False
         self._search_missed = searched
-        self._render_fundstelle()
+        self._render_match()
 
     def navigation(self):
         if self._document_match is not None:
@@ -411,12 +416,12 @@ class PreviewDetails(QObject):
             return False, False
         return self.snippet_offset > 0, self.snippet_offset + 1 < self.snippet_total
 
-    def _render_fundstelle(self):
+    def _render_match(self):
         source, parts, index, count, tooltip = '', (), -1, 0, ''
         hit = self.storage_hit
         if self._document_match is not None:
             index, count, context = self._document_match
-            source, parts = 'dokument', context.parts()
+            source, parts = 'document', context.parts()
         elif self._nas_text:
             from ...search.encoding import zip_codepoints
 
@@ -437,7 +442,7 @@ class PreviewDetails(QObject):
 
         self.snippet_source = source
         counter = f'{index + 1} / {count}' if source else ''
-        self.fundstelle.set_summary(counter)
+        self.match_section.set_summary(counter)
         self.snippet_counter.setMinimumWidth(self.snippet_counter.fontMetrics().horizontalAdvance(counter))
         for widget in (self.snippet, self.snippet_title, self.snippet_counter):
             if widget.toolTip() != tooltip:
@@ -453,14 +458,14 @@ class PreviewDetails(QObject):
             set_enabled(button, available, reason)
         self.update_badge()
         visible = bool(source) or self._waiting_for_match
-        if self.fundstelle.isHidden() == visible:
-            self.fundstelle.setVisible(visible)
+        if self.match_section.isHidden() == visible:
+            self.match_section.setVisible(visible)
             self.refresh_visibility()
         self.snippet_changed.emit()
 
     def update_badge(self):
         # Section.set_badge shortens the text itself; the full text is in the tooltip.
         full = DetailsTexts.tr("Search: %1").replace("%1", self._user_query) if self._user_query else DetailsTexts.tr("from the NAS index") if self.snippet_source == 'nas' else ''
-        if full != self.fundstelle.badge.toolTip():
-            self.fundstelle.set_badge(full)
-            self.fundstelle.badge.label.setToolTip(full)
+        if full != self.match_section.badge.toolTip():
+            self.match_section.set_badge(full)
+            self.match_section.badge.label.setToolTip(full)

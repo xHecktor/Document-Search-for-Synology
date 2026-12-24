@@ -210,7 +210,7 @@ def photo_details_step():
     entry = PhotoFolders().find(api, (SHARED, '/Album', 'Beispiel.jpg'))
     metadata = api.details(entry)
     fields = {name for name, _ in metadata.rows()} if metadata else set()
-    if fields != {'Tags', 'Ort', 'Kamera', 'Objektiv', 'Personen', 'Bewertung', 'Beschreibung', 'Favorit'} or metadata.coordinates != (51.0, 10.0):
+    if fields != {'Tags', 'Place', 'Camera', 'Lens', 'People', 'Rating', 'Description', 'Favorite'} or metadata.coordinates != (51.0, 10.0):
         raise AssertionError('The Photos file information is incomplete.')
     if len(backend.requests) != 5 or backend.requests[-1] != (SHARED + '.Browse.Item', 'get'):
         raise AssertionError('The Photos file information must be loaded by a metadata request.')
@@ -416,7 +416,7 @@ def photo_failure_step():
         'leer': PhotoSearchResult().status(),
     }
     if (photo_notice(PhotosUnavailable()) not in statuses['fehlt'] or photo_notice(ApiError(105)) not in statuses['verweigert']
-            or 'Keine passenden Fotos' not in statuses['leer']):
+            or 'No matching photos' not in statuses['leer']):
         raise AssertionError('The three Photos states need understandable hints.')
     return {'fehlerfaelle': len(statuses)}
 

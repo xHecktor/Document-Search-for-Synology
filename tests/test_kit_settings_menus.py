@@ -36,7 +36,7 @@ class MatchTests(GermanLocale, unittest.TestCase):
         query = 'Kosten der Nebenkostenabrechnung für das Jahr 2024'
         details._user_query = query
         details.update_badge()
-        badge = details.fundstelle.badge
+        badge = details.match_section.badge
         self.assertEqual(badge.toolTip(), f'Search: {query}')
         self.assertTrue(badge.text().endswith('…'))
         self.assertLess(len(badge.text()), len(f'Search: {query}'))
@@ -52,8 +52,8 @@ class MatchTests(GermanLocale, unittest.TestCase):
         details = self.details()
         footer = details.snippet_footer
         self.assertIs(details.snippet_warning, footer.warning)
-        self.assertIs(details.fundstelle.footer, footer)
-        loose = [widget for widget in details.fundstelle.body.findChildren(Hint)
+        self.assertIs(details.match_section.footer, footer)
+        loose = [widget for widget in details.match_section.body.findChildren(Hint)
                  if widget.tone == 'warning' and not footer.isAncestorOf(widget)]
         self.assertEqual(loose, [])
 

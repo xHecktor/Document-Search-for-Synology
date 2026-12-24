@@ -129,7 +129,7 @@ class FollowupUiTests(unittest.TestCase):
         self.assertTrue(all(n!=threading.get_ident() for n in threads))
         before=w.activity.sequence
         w.storage_refresh.refresh();self.wait(lambda:not w.jobs and w.storage_refresh.task is None)
-        self.assertFalse(any(r['kind']=='selection_restore' for r in w.activity.records if r['nummer']>before))
+        self.assertFalse(any(r['kind']=='selection_restore' for r in w.activity.records if r['number']>before))
 
 
     def test_refresh_keeps_cache_priority_and_cannot_undo_cache_cleanup(self):

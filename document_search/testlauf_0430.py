@@ -179,6 +179,7 @@ def append_results_step(runner, step):
     from .ui.search_bar import SearchBar
     from .testlauf_echter_weg import _wait
     from .testlauf_haenger import measure_action_stalls
+    from .testlauf_report import report_names, stall_rows
 
     model = ResultsModel()
     model.cache = SearchResultCache()
@@ -187,8 +188,8 @@ def append_results_step(runner, step):
     table, _ = result_table(runner.window, model, proxy, QSettings(
         str(runner.directory / 'nachladen.ini'), QSettings.Format.IniFormat), lambda _: None, measure_loading=True)
     layout = table.column_layout()
-    layout.fit = measure_load('spalten_layout')(layout.fit)
-    layout.content_width = measure_load('spalten_inhaltsbreite')(layout.content_width)
+    layout.fit = measure_load('column_layout')(layout.fit)
+    layout.content_width = measure_load('column_content_width')(layout.content_width)
     configure_result_delegates(table)
     table.setParent(runner.window, Qt.WindowType.Window)
     table.setWindowTitle('Testlauf – 3000 synthetische Treffer')
@@ -269,8 +270,8 @@ def append_results_step(runner, step):
             spans = all(table.columnSpan(row, 0) == proxy.columnCount() for row in proxy.header_positions)
             record_heartbeat()
             stalls = [row for row in events.records if row['event'] == 'ui_stall']
-            python_stalls = [row for row in stalls if row.get('art') == 'python']
-            qt_stalls = [row for row in stalls if row.get('art') == 'qt']
+            python_stalls = [row for row in stalls if row.get('kind') == 'python']
+            qt_stalls = [row for row in stalls if row.get('kind') == 'qt']
             samples = runner.result_paint_samples
             runner.result_paint_samples = None
             runner.extra.update(treffer=model.rowCount(), seiten=len(timings), nachladen_max_ms=max(timings),
@@ -280,8 +281,10 @@ def append_results_step(runner, step):
                                 suchleiste_neu_gemessen=measurements,
                                 trefferfilter_neu_aufgebaut=facet_count,
                                 trefferfilter_pdf=panel.extension_counts.get('pdf', 0),
-                                python_haenger=python_stalls, qt_haenger=qt_stalls,
-                                qt_anteile=load_report(samples_by_part), paint_je_bild=samples,
+                                python_haenger=stall_rows(python_stalls), qt_haenger=stall_rows(qt_stalls),
+                                qt_anteile=report_names({part: report_names(values)
+                                                         for part, values in load_report(samples_by_part).items()}),
+                                paint_je_bild=samples,
                                 paint_ziel_unter_30_ms=all(sample['elapsed_ms'] < 30 for sample in samples) if samples else None)
             if model.rowCount() != 3000 or proxy.visible_hits != 3000 or sum(inserted) != 3002 or max(timings) >= 200 or projections or resets or not spans:
                 raise AssertionError('The number of results, the insert signals or the time limit differ when loading'
@@ -292,7 +295,7 @@ def append_results_step(runner, step):
                 raise AssertionError(f'Python stall above {python_limit} ms while loading more.')
             if any(row['elapsed_ms'] > qt_limit for row in qt_stalls):
                 raise AssertionError(f'Qt stall above {qt_limit} ms while loading more.')
-            if any(row.get('art') not in ('python', 'qt') and row['elapsed_ms'] >= 200 for row in stalls):
+            if any(row.get('kind') not in ('python', 'qt') and row['elapsed_ms'] >= 200 for row in stalls):
                 raise AssertionError('UI stall of 200 ms or more while loading more.')
             if facet_limit is not None and (facet_count > facet_limit or panel.extension_counts.get('pdf') != 3000):
                 raise AssertionError('The result filters were built too often or are out of date after the last page.')

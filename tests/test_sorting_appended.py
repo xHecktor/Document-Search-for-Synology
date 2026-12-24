@@ -44,14 +44,14 @@ class AppendSortedTests(unittest.TestCase):
                 proxy.sort(0)
                 resets = []
                 proxy.modelReset.connect(lambda: resets.append(True))
-                expected = {key: [] for key in ('universal', 'drive', 'papierkorb')}
+                expected = {key: [] for key in ('universal', 'drive', 'recycle_bin')}
                 for page in range(30):
                     rows = []
                     for i in range(100):
                         name = f'Dokument {i * 30 + page:04}.pdf'
                         section = tuple(expected)[(i + page) % 3]
                         source = 'drive' if section == 'drive' else 'universal'
-                        folder = '#recycle' if section == 'papierkorb' else 'Normal'
+                        folder = '#recycle' if section == 'recycle_bin' else 'Normal'
                         rows.append((SearchHit(name, f'/Synthetisch/{folder}/{name}', '', False, source=source), None))
                         expected[section].append(name)
                     model.append_rows(rows)

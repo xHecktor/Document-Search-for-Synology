@@ -47,7 +47,7 @@ class AcceptanceTests(unittest.TestCase):
         original = ResultsProxy.set_sections
 
         def sections(proxy, *args, **kwargs):
-            diagnostics.event('ui_stall', art='qt', elapsed_ms=201)
+            diagnostics.event('ui_stall', kind='qt', elapsed_ms=201)
             return original(proxy, *args, **kwargs)
 
         with patch.object(ResultsProxy, 'set_sections', sections):
@@ -423,10 +423,10 @@ class FirstSearchTests(unittest.TestCase):
         step, = plan_steps('echt_haenger')
         python_limit = step['kein_haenger_python_ueber_ms']
         qt_limit = step['kein_haenger_qt_an']['update_load_controls']
-        sort = dict(event='ui_stall', art='python', elapsed_ms=python_limit + 1, frames='results_model.py:sort:150')
+        sort = dict(event='ui_stall', kind='python', elapsed_ms=python_limit + 1, frames='results_model.py:sort:150')
         unrelated = dict(sort, frames='photo_map.py:show_on_map:50')
         below_limit = dict(sort, elapsed_ms=python_limit)
-        qt = dict(sort, art='qt')
+        qt = dict(sort, kind='qt')
         qt_load = dict(qt, elapsed_ms=qt_limit + 1, end_frames='search_presentation.py:update_load_controls:175')
         importing = dict(sort, frames='<frozen importlib._bootstrap>:_find_and_load:40')
         background_import = dict(sort, frames=unrelated['frames'], thread_frames=importing['frames'])
