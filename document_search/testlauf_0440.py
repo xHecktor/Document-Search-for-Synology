@@ -44,28 +44,28 @@ def account_data_step():
             (root / name).write_text(content, encoding='utf-8')
         config = store.load()
         if config.main_account_id != config.account_id or config.active_account_id != config.main_account_id:
-            raise AssertionError('Das Bestandskonto wurde nicht zum Hauptkonto.')
+            raise AssertionError('The existing account did not become the main account.')
         for name, content in books.items():
             if (store.account_data(config) / name).read_text(encoding='utf-8') != content:
-                raise AssertionError('Die Bestandsdaten wurden nicht übernommen.')
+                raise AssertionError('The existing data was not taken over.')
         other = Account.from_config(Config(dsm_url=config.dsm_url, username='synthetic-other'),
                                     used=(config.accounts[0].color,))
         secondary = replace(config, accounts=(*config.accounts, other)).for_account(other.id)
         store.save(secondary)
         if store.load().account_id != config.main_account_id or store.account_data(secondary).exists():
-            raise AssertionError('Hauptkonto und getrennte Ablage stimmen nicht.')
+            raise AssertionError('Main account and separate storage do not match.')
         payload = {'SYNOMDFSName': 'synthetic.jpg', 'SYNOMDSharePath': '/home/synthetic.jpg'}
         a = SearchHit.from_payload(payload, account_username=config.username)
         b = SearchHit.from_payload(payload, account_username=other.username)
         real = SearchHit.from_payload(dict(payload, SYNOMDPath='/volume1/homes/main/synthetic.jpg'))
         if a.file_identity == b.file_identity or real.file_identity != '/volume1/homes/main/synthetic.jpg':
-            raise AssertionError('Der absolute NAS-Pfad identifiziert den Treffer nicht eindeutig.')
+            raise AssertionError('The absolute NAS path does not identify the result uniquely.')
         credentials = _SyntheticCredentials()
         vault = CredentialVault(credentials, config.dsm_url, config.username)
         old = legacy_namespace(config.dsm_url, config.username) + '/password'
         credentials.write(old, 'temporary-verification-value')
         if vault.migrate_legacy() != 1 or vault.password() != 'temporary-verification-value' or credentials.read(old):
-            raise AssertionError('Die Anmeldeinformation konnte nicht sicher übernommen werden.')
+            raise AssertionError('The sign-in data could not be taken over safely.')
     return {'konten': 2, 'uebernommene_dateien': len(books), 'dauer_ms': (perf_counter() - start) * 1000}
 
 
@@ -115,7 +115,7 @@ def account_sessions_step():
         except SessionExpired:
             pass
     if len(attempts) != 1 or a.vault().session().sid != 'synthetic-primary-sid':
-        raise AssertionError('Ein fehlgeschlagenes Konto wurde erneut angemeldet oder ein anderes Konto beeinflusst.')
+        raise AssertionError('A failed account was signed in again or affected another account.')
 
     lock = Lock()
     ready = Barrier(6)
@@ -136,7 +136,7 @@ def account_sessions_step():
                 fifth.set()
         try:
             if not finish.wait(3):
-                raise AssertionError('Die synthetischen Anfragen konnten nicht beendet werden.')
+                raise AssertionError('The synthetic requests could not be ended.')
             yield io.BytesIO(b'{"success":true,"data":{}}')
         finally:
             with lock:
@@ -158,7 +158,7 @@ def account_sessions_step():
                    for i, transport in enumerate(transports)]
         try:
             if not four.wait(3) or fifth.wait(.05):
-                raise AssertionError('Das gemeinsame NAS-Anfragelimit von vier wurde verletzt.')
+                raise AssertionError('The shared NAS request limit of four was violated.')
         finally:
             finish.set()
         for future in futures:
@@ -202,24 +202,24 @@ def account_bindings_step():
                        ('Domain:target=other-nas', 'foreign'))
         smb = smb_evidence(remote, credentials, aliases | names)
         if drive != 'peer' or smb != {'synthetic-nas': 'peer', '192.0.2.5': 'other-peer'} or len(tasks) != 2:
-            raise AssertionError('Die erzeugten Windows-Bindungen wurden nicht zusammengeführt.')
+            raise AssertionError('The created Windows bindings were not merged.')
         active = smb_evidence(remote, credentials, aliases | names,
                               active_users=(('192.0.2.5', 'connected-peer'),))
         if active.get('192.0.2.5') != 'connected-peer':
-            raise AssertionError('Der Benutzer der aktiven SMB-Sitzung geht vor gespeicherten Anmeldedaten.')
+            raise AssertionError('The user of the active SMB session takes precedence over saved sign-in data.')
         empty_drive, _, _ = drive_database(path.with_name('absent.sqlite'), aliases)
         from .drive.account_bindings import AccountBindingTexts
 
         missing = Bindings(empty_drive, smb_evidence(remote, (), aliases))
         if missing.description().count(AccountBindingTexts.tr("not detected")) != 2 or path.with_name('absent.sqlite').exists():
-            raise AssertionError('Fehlende Bindungen werden nicht als „nicht erkannt“ angezeigt.')
+            raise AssertionError('Missing bindings are not shown as “not detected”.')
         with closing(sqlite3.connect(path)) as database:
             database.execute('BEGIN EXCLUSIVE')
             if drive_database(path, aliases)[0]:
-                raise AssertionError('Eine gesperrte Datenbank muss die Erkennung verschieben.')
+                raise AssertionError('A locked database must postpone the detection.')
             database.rollback()
         if drive_database(path, aliases)[0] != drive:
-            raise AssertionError('Bindung nach Freigabe der Datenbank nicht erkannt.')
+            raise AssertionError('The binding was not detected after the database was released.')
     return {'drive_aufgaben': len(tasks), 'smb_ziele': len(smb), 'dauer_ms': (perf_counter() - start) * 1000}
 
 
@@ -243,21 +243,21 @@ def account_routes_step():
     service._verify_bindings = True
     hit = service.own_hit(hit)
     if not service.file_route(hit).content_available:
-        raise AssertionError('Der lokale Drive-Weg hat keinen Vorrang.')
+        raise AssertionError('The local Drive way does not take precedence.')
     present.remove(drive.candidate(hit.share_path))
     if not service.file_route(hit).smb_verified:
-        raise AssertionError('SMB wurde nach Wegfall von Drive nicht gewählt.')
+        raise AssertionError('SMB was not chosen after Drive was gone.')
     allowed.clear()
     service.remote_file = lambda *_args, **_kwargs: 'synthetic-download.pdf'
     if not service.obtain_file(hit, Event()).content_available:
-        raise AssertionError('Der HTTPS-Rückfall lieferte keine heruntergeladene Kopie.')
+        raise AssertionError('The HTTPS fallback did not return a downloaded copy.')
     service.folder_access = lambda *_args: {'writable': False}
     try:
         service.require_write_folder('/docs', Event())
     except ConfigurationError:
         pass
     else:
-        raise AssertionError('Fehlendes NAS-Schreibrecht muss die Aktion stoppen.')
+        raise AssertionError('A missing write permission on the NAS must stop the action.')
     from types import SimpleNamespace
     from .drive.account_writes import write_checker
     from .ocr.queue import OcrQueue
@@ -279,7 +279,7 @@ def account_routes_step():
         _, entries = queue.load()
         write(source, 'C:/Drive/OCR', Event(), entries[0][1]['origin'])
     if checks != ['/docs/OCR']:
-        raise AssertionError('OCR muss den tatsächlichen NAS-Zielordner mit dem gespeicherten Trefferkonto prüfen.')
+        raise AssertionError('OCR must check the actual NAS target folder with the saved account of the result.')
     return {'gepruefte_wege': 3, 'schreibrecht_abgelehnt': True, 'ocr_zielpruefungen': len(checks),
             'ocr_kontobindung_fortgesetzt': True, 'dauer_ms': (perf_counter() - start) * 1000}
 
@@ -300,9 +300,9 @@ def account_browser_step():
         primary = plan_browser(replace(config, dsm_browser=kind), url, profiles, available=available)
         other = plan_browser(replace(selected, dsm_browser=kind), url, profiles, available=available)
         if primary.arguments == other.arguments or primary.create:
-            raise AssertionError('Das Standardprofil und das Trefferprofil wurden nicht getrennt.')
+            raise AssertionError('The default profile and the profile of the result were not kept separate.')
         if kind == 'firefox' and ('-CreateProfile' not in other.create or '-no-remote' not in other.arguments):
-            raise AssertionError('Firefox benötigt Profilanlage und einen getrennten Aufruf.')
+            raise AssertionError('Firefox needs a created profile and a separate call.')
         commands[kind] = {
             'standardprofil': list(primary.arguments),
             'trefferprofil': list(other.arguments),
@@ -310,7 +310,7 @@ def account_browser_step():
         }
     missing = plan_browser(replace(selected, dsm_browser='edge'), url, profiles, available={})
     if missing.arguments or not missing.notice:
-        raise AssertionError('Ein fehlender Browser muss mit Hinweis auf den Windows-Standard zurückfallen.')
+        raise AssertionError('A missing browser must fall back to the Windows default with a hint.')
     return {'browser_aufrufe': commands, 'ersatzhinweis': bool(missing.notice),
             'dauer_ms': (perf_counter() - start) * 1000}
 
@@ -328,7 +328,7 @@ def account_switch_step(runner):
     paths = window.search_history.path, window.saved_store.path
     try:
         if not window.account_controls.switch(target.id):
-            raise AssertionError('Das zweite Konto ließ sich nicht aktivieren.')
+            raise AssertionError('The second account could not be activated.')
         switched = window.config.account_id == target.id
         isolated = all(before != after for before, after in zip(
             paths, (window.search_history.path, window.saved_store.path)
@@ -337,7 +337,7 @@ def account_switch_step(runner):
         runner.extra.update(konto_gewechselt=switched, getrennte_ablage=isolated,
                             konto_farbpunkt=marker)
         if not (switched and isolated and marker):
-            raise AssertionError('Kontowechsel muss Ablage und sichtbare Kontoanzeige umstellen.')
+            raise AssertionError('Changing the account must switch the storage and the visible account display.')
     finally:
         window.account_controls.switch(previous)
 
@@ -410,7 +410,7 @@ def account_search_step():
     filtered = sum(ResultFilters(account_id=second.id).matches(hit, None) for hit in rows)
     if (offset, list(calls.values()), len(rows), len(shared), deduplicated, filtered) != (
             None, [[0, 1, 2], [0, 1, 2]], 3, 2, 3, 3):
-        raise AssertionError('Kontensuche muss nachladen, zusammenführen und nach Sichtbarkeit filtern.')
+        raise AssertionError('The account search must load more, merge and filter by visibility.')
     return {'konten': 2, 'seiten_je_konto': 3, 'nativ_gemeldet': documents,
             'zusammengefuehrt': len(shared), 'eindeutige_dateien': deduplicated,
             'treffer_kontofilter': filtered, 'dauer_ms': round((perf_counter() - started) * 1000, 1)}
@@ -444,7 +444,7 @@ def account_live_search_step(runner, text):
     runner.extra.update(konten=len(accounts), zusammengefuehrt=shared, treffer=len(model.rows),
                         dauer_ms=round((perf_counter() - started) * 1000, 1))
     if not shared:
-        raise AssertionError('Die gemeinsame Testdatei wurde nicht aus mehreren Konten zusammengeführt.')
+        raise AssertionError('The shared test file was not merged from several accounts.')
 
 
 def account_report_step():
@@ -464,9 +464,9 @@ def account_report_step():
     result = report.clean({'aufruf': call, 'anzeige': f'{account.name} · {account.username} · {photo.nas_path}'})
     serialized = json.dumps(result)
     if any(value in serialized for value in (account.name, account.username, photo.name, account.id)):
-        raise AssertionError('Fremdkontodaten stehen im Bericht.')
+        raise AssertionError('The report contains data of another account.')
     if result['aufruf'].get('konto') != account_abbreviation(account.id) or 'suchausdruck' in call:
-        raise AssertionError('Der API-Bericht benötigt ein Kürzel und technische Messwerte.')
+        raise AssertionError('The API report needs a short code and technical measured values.')
     return {'kontokuerzel': 1, 'geschwaerzte_werte': 3, 'nas_aufrufe': 0}
 
 
@@ -496,7 +496,7 @@ def diagnostic_rollover_step():
                 for text in ('Während der Sperre 1', 'Während der Sperre 2'):
                     handler.handle(logging.makeLogRecord({'msg': text}))
             if handler.retry_rollover_at <= 0:
-                raise AssertionError('Die Dateisperre hat den Protokollwechsel nicht verhindert.')
+                raise AssertionError('The file lock did not prevent the log rotation.')
             if os.name != 'nt':
                 handler.rotate = rotate
             handler.retry_rollover_at = 0
@@ -507,7 +507,7 @@ def diagnostic_rollover_step():
         before = path.with_suffix('.log.1').read_text(encoding='utf-8').splitlines()
         after = path.read_text(encoding='utf-8').splitlines()
         if before != ['Vor der Sperre', 'Während der Sperre 1', 'Während der Sperre 2'] or after != ['Nach der Sperre']:
-            raise AssertionError('Beim gesperrten Protokollwechsel gingen Einträge verloren.')
+            raise AssertionError('Entries were lost during the blocked log rotation.')
         if stderr.getvalue():
-            raise AssertionError('Der Protokollwechsel schrieb einen Fehler in die Konsole.')
+            raise AssertionError('The log rotation wrote an error to the console.')
     return {'eintraege': 4, 'wechsel_nach_freigabe': True, 'windows_dateisperre': os.name == 'nt'}
