@@ -155,7 +155,7 @@ class Round0461Tests(unittest.TestCase):
         runner.window.show()
         self.running_until(runner.window, 30)
         with patch.object(runde, 'PREVIOUS_SEARCH_SECONDS', .3), \
-                self.assertRaisesRegex(AssertionError, 'Suche aus dem Schritt davor läuft noch'):
+                self.assertRaisesRegex(AssertionError, 'The search from the previous step is still running'):
             runde.word_menu_before_search_step(runner)
 
 
