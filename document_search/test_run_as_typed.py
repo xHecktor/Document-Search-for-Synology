@@ -691,7 +691,7 @@ def real_step(runner, step):
     entry = with_probes['entry'] or {}
     probes = [dict(kind=kind, query_id=item.get(kind, {}).get('query_id'), duration_ms=item.get(kind, {}).get('duration_ms'),
                    delivers=item.get(kind, {}).get('delivers'), error=item.get(kind, {}).get('error'))
-              for item in entry.get('probes', []) for kind in ('typed', 'correction')]
+              for item in entry.get('probes', []) for kind in ('as_typed', 'correction')]
     records = events.records[mark:]
     retries, comparison = split_1600(events.records, mark)
     waits = [record.get('elapsed_ms') for record in records if record.get('event') == 'nas_slot_wait']

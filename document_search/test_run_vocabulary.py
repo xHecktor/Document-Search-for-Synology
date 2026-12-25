@@ -352,7 +352,7 @@ def installed_vocabulary_step(runner):
                     groups.setdefault(variant.meaning, []).append(variant.related_word)
                     if not variant.excluded:
                         failures.append(f'{query}: suggestion selected in advance')
-            report[query + ' Gruppen'] = [
+            report[query + ' groups'] = [
                 {'search_word': meaning.word, 'language': meaning.language,
                  'heading': translation_caption(meaning, ', '.join(terms)) if meaning.category == 'translation' else ', '.join(terms),
                  'terms': terms}
