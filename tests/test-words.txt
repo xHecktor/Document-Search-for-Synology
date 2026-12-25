@@ -1624,6 +1624,7 @@ downloadverwaltung
 downloadziel
 downloadziele
 downloadübersicht
+dpapi
 dprofiler
 draft
 dragging
@@ -4458,6 +4459,7 @@ occurred
 oci
 ocrv
 oct
+octet
 oder
 odia
 odoc
@@ -6774,6 +6776,7 @@ virtuelle
 virtuellen
 visuelle
 vmrss
+vnd
 vocabularies
 void
 volatile
