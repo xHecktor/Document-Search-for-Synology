@@ -39,7 +39,7 @@ class Cold(unittest.TestCase):
     def test_sign(self):
         environment = dict(os.environ, QT_QPA_PLATFORM='windows' if sys.platform == 'win32' else 'offscreen')
         environment.pop('QT_QPA_FONTDIR', None)
-        environment.update(QT_LOGGING_RULES='qt.qpa.fonts*=true;qt.text.font*=true',
+        environment.update(QT_FORCE_STDERR_LOGGING='1', QT_LOGGING_RULES='qt.qpa.fonts*=true;qt.text.font*=true',
                            QT_MESSAGE_PATTERN='%{time process} %{category} %{message}')
         for named in ('', ''):
             done = subprocess.run([sys.executable, '-c', CODE, named], cwd=ROOT, env=environment, capture_output=True,
