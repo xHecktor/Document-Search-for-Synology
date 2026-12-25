@@ -96,6 +96,7 @@ def window_exports(cls):
     cls.clear_history = forward('query_bar_part', 'clear_history')
     cls.probe_ocr = forward('tools', 'probe_ocr')
     cls.prepare_pdf_audit = forward('tools', 'prepare_pdf_audit')
+    cls.prepare_pdf_audit_in_idle = forward('tools', 'prepare_pdf_audit_in_idle')
     cls.show_pdf_audit = forward('tools', 'show_pdf_audit')
     cls.open_pdf_audit = forward('tools', 'open_pdf_audit')
     cls.clear_audit_cache = forward('tools', 'clear_audit_cache')

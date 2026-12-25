@@ -209,7 +209,9 @@ class LatencyTests(unittest.TestCase):
         advance_page(dialog,'processing')
         self.assertNotIn('processing',dialog._built_pages)
         dialog.tabs.set_page('processing')
-        self.assertIn('processing',dialog._built_pages)
+        # The click shows the frame at once; the contents follow in steps (task 50).
+        self.assertNotIn('processing',dialog._built_pages)
+        self.wait_for(lambda:'processing' in dialog._built_pages)
         picker=dialog.ocr_engine
         dialog.tabs.set_page('connection');dialog.tabs.set_page('processing')
         self.assertIs(picker,dialog.ocr_engine);self.assertEqual(Config.from_settings(dialog.collect_values()),Config())

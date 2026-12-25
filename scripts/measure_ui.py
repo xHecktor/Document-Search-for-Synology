@@ -8,6 +8,8 @@ invented data in an empty temporary profile, runs each step and prints one line 
 - ``over 50 ms``: all such times above 50 ms,
 - ``where``: the code of the app that ran during them, most frequent first; ``qt`` means Qt itself.
 
+A second line follows if one run was much slower than the median; it names the code of that run.
+
 Times depend on the computer. Compare only runs on the same kind of computer, before and after a change. Windows
 is several times slower here than Linux, so measure there: on a draft pull request list ``test_measure_ui.py`` in
 ``tests/ci-modules.txt``; the numbers are in the log of the Windows job.
@@ -41,8 +43,13 @@ class Loop:
         threading.Thread(target=self.sample, daemon=True).start()
 
     def sample(self):
+        expected = time.perf_counter() + 0.005
         while not self.stopped.wait(0.005):
-            started = self.started
+            started, now = self.started, time.perf_counter()
+            late, expected = now - expected, now + 0.005
+            if started is not None and late > 0.05:
+                # Nobody could run Python in this time: a thread kept the interpreter lock.
+                self.where[f"no thread for {round(late * 1000)} ms ({self.other_threads()})"] += 1
             if started is None or time.perf_counter() - started < 0.02:
                 continue
             frame, name = sys._current_frames().get(self.main), "qt"
@@ -52,7 +59,22 @@ class Loop:
                     name = f"{path.name}:{frame.f_code.co_name}:{frame.f_lineno}"
                     break
                 frame = frame.f_back
+            # A kept frame keeps its QPainter: painting would go on after ``paintEvent`` and crash Qt.
+            del frame
             self.where[name] += 1
+
+    def other_threads(self):
+        """Where the other threads are; one of them probably held the lock."""
+        places = []
+        for identity, frame in sys._current_frames().items():
+            if identity in (self.main, threading.get_ident()):
+                continue
+            names = []
+            while frame is not None and len(names) < 3:
+                names.append(f"{Path(frame.f_code.co_filename).name}:{frame.f_code.co_name}:{frame.f_lineno}")
+                frame = frame.f_back
+            places.append(" < ".join(names))
+        return "; ".join(places) or "no other thread"
 
     def run(self, action, *, quiet_s=0.6, at_least_s=0.0, limit_s=20.0):
         """Run ``action`` and then the loop until nothing took longer than 5 ms for ``quiet_s``."""
@@ -110,7 +132,7 @@ def measure():
             layout_settings=layout)))
         window = created[0]
         # The first paint schedules the preparation of "PDF check"; here it is a step of its own.
-        prepare, window.prepare_pdf_audit = window.prepare_pdf_audit, lambda: None
+        prepare, window.prepare_pdf_audit_in_idle = window.prepare_pdf_audit_in_idle, lambda: None
         results["start"] = loop.run(window.show, at_least_s=2)
         results["pdf_prepare"] = loop.run(prepare)
         results["pdf_open"] = loop.run(window.open_pdf_audit)
@@ -140,7 +162,8 @@ def measure():
 
 
 def child(platform):
-    environment = dict(os.environ, QT_QPA_PLATFORM=platform, PYTHONIOENCODING="utf-8")
+    environment = dict(os.environ, QT_QPA_PLATFORM=platform, PYTHONIOENCODING="utf-8",
+                       PYTHONFAULTHANDLER="1")
     if platform == "windows":
         environment.pop("QT_QPA_FONTDIR", None)
     done = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--child"], cwd=ROOT, env=environment,
@@ -161,6 +184,10 @@ def report(runs):
         lines.append(f"{step:22} total {middle['total']:6} ms  longest {middle['longest']:5} ms  "
                      f"(runs {[value['longest'] for value in ordered]})  over {SLOW_MS} ms: {middle['slow']}  "
                      f"where: {where}")
+        slowest = ordered[-1]
+        if slowest["longest"] > max(100, 2 * middle["longest"]):
+            where = ", ".join(f"{name} x{count}" for name, count in slowest["where"][:6])
+            lines.append(f"{step:22} slowest run, over {SLOW_MS} ms: {slowest['slow']}  where: {where}")
     return "\n".join(lines)
 
 

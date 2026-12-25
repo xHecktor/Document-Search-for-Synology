@@ -44,6 +44,7 @@ def build(self,cache_path,settings,parent,config):
     yield
     for index,title in enumerate((AuditBuildTexts.tr("Select and check PDF files"),AuditBuildTexts.tr("Select check results"),'OCR')):
         section=StepCard(index+1,title,collapsible=True,expanded=True)
+        yield
         self.sections.append(section);pages.append(section.content)
         if index==1:
             # Existing kit grip, confined to step 2; no splitter between steps.
@@ -51,8 +52,10 @@ def build(self,cache_path,settings,parent,config):
             self.result_height_splitter.addWidget(section)
             rest=QWidget();rest.setFixedHeight(0);self.result_height_splitter.addWidget(rest)
             self.result_height_splitter.setChildrenCollapsible(False)
+            yield
             content.addWidget(self.result_height_splitter)
         else:content.addWidget(section)
+        yield
     yield
     content.addStretch()
     yield
@@ -196,14 +199,19 @@ def build(self,cache_path,settings,parent,config):
     self.mark_selected.clicked.connect(lambda:self.mark_selection(True))
     self.unmark=Button(AuditBuildTexts.tr("Remove mark"))
     self.unmark.clicked.connect(lambda:self.mark_selection(False))
+    yield
     from .pdf_audit_run_results import RunResults
-    self.run_results=RunResults(self)
+    self.run_results=RunResults(self,deferred=True)
+    yield from self.run_results.build_steps()
+    yield
     self.mark_row=self.run_results.tabs
     self.mark_scroller = ScrollPane(self.mark_row, horizontal=True)
     self.mark_scroller.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
     self.mark_scroller.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     self.mark_scroller.horizontalScrollBar().rangeChanged.connect(self.fit_mark_row)
+    yield
     self.fit_mark_row()
+    yield
     results.addWidget(self.run_results.banner)
     results.addWidget(self.mark_scroller)
     yield
@@ -565,11 +573,18 @@ def build(self,cache_path,settings,parent,config):
     yield
     self.cancel.hide()
     yield
-    self.placement.changed.connect(lambda:QTimer.singleShot(0,self,self.fit_steps))
+    self.placement.changed.connect(lambda:QTimer.singleShot(0,self,self.fit_visible_steps))
     yield
-    self.exchange.placement.changed.connect(lambda:QTimer.singleShot(0,self,self.fit_steps))
+    self.exchange.placement.changed.connect(lambda:QTimer.singleShot(0,self,self.fit_visible_steps))
     yield
-    self.exchange.method.currentIndexChanged.connect(lambda:QTimer.singleShot(0,self,self.fit_steps))
+    self.exchange.method.currentIndexChanged.connect(lambda:QTimer.singleShot(0,self,self.fit_visible_steps))
     yield
     self.show_details()
     yield
+    # Measure the texts of each part here, one part per step; opening then finds the sizes ready.
+    width=max(1,self.width()-tokens.SPACE_XL*4)
+    for part in (*self.ocr_stack.findChildren(StepCard),self.placement,self.exchange,self.internal_ocr,*self.sections):
+        part.layout().activate()
+        yield
+        if part.hasHeightForWidth():part.heightForWidth(width)
+        yield

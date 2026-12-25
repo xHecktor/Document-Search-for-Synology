@@ -402,7 +402,7 @@ class SearchFlow(QObject):
         self.restore_results_workspace()
         self.controls.proxy.collapsed.clear()
         self.controls.model.clear()
-        self.controls.filters.availability.set_stale_counts({})
+        self.controls.filters.reset_stale_counts()
         self.controls.filters.reset_facets()
         self.clear_preview()
         self.controls.total.setToolTip('')

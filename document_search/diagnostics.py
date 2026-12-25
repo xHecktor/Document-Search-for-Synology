@@ -76,6 +76,8 @@ FIELDS = {"cores", "workers", "memory_gb", "latency_ms", "home", "confirm", "nam
           "checked", "not_connected", "mappings", "share_kind",
           # share_autoconnect, route "app" or "windows".
           "route",
+          # ui_stall of kind "qt" (task 50): event type, class and kit name of its receiver, timers, focus.
+          "last_event", "receiver", "receiver_kit", "event_age_ms", "timers", "window_active",
           # qt_ui_event (object name and window title).
           "object_name",
           # Qt dispatcher signals without a receiver.

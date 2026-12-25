@@ -1,65 +1,38 @@
 """Only local metadata filters; no authentication or NAS query controls."""
-from ..i18n import date_placeholder
-from .kit import Button, Choice, TextField
-from .photo_filters import PHOTO_TERMS, add_local_photos_section
-from .result_filter_labels import SOURCE_KEYS, category_labels, extension_label, fill, filter_labels, source_labels
-from .kit import Form, PaneHeader, Section, tokens
-from .theme import LinkButton
-from .theme import set_margins, set_spacing
-from .theme import set_enabled
-
 from dataclasses import replace
-from PySide6.QtCore import QObject, Qt, Signal, QDate,QSize
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QStackedWidget
-from ..search.result_filters import ResultFilters
-from .result_facet_view import ResultFacetView
-from ..search.filters import Filters
+
+from PySide6.QtCore import QDate, QObject, Qt, QTimer, Signal
+from PySide6.QtWidgets import QLabel, QStackedWidget, QVBoxLayout, QWidget
+
+from ..i18n import date_placeholder
 from ..search.facets import CATEGORIES
-from .facet_choices import FacetChoices, ExtensionSelection, reserve_count_size
-from .scrolling import scroll_parent
-from PySide6.QtCore import QTimer
+from ..search.filters import Filters
+from ..search.result_filters import ResultFilters
 from .date_input import DateField
-from .kit import DateTimeField,DecimalField
-from .kit import NumberField, CheckBox, Hint
+from .facet_choices import ExtensionSelection, FacetChoices, reserve_count_size
+from .kit import Button, Choice, Hint, PaneHeader, Section, TextField, tokens
+from .photo_filters import PHOTO_TERMS, add_local_photos_section
+from .result_facet_view import ResultFacetView
+from .result_filter_labels import SOURCE_KEYS, category_labels, extension_label, fill, filter_labels, source_labels
+from .result_filter_sections import Collapsible, StepwiseSections, facet_equivalent
+from .theme import set_enabled, set_margins, set_spacing
 
 
 class ResultFilterTexts(QObject):
     pass
 
 
-class Collapsible(Section):
-    def __init__(self,title,parent=None,expanded=False,summary_wrap=False):
-        super().__init__(title,parent=parent,collapsible=True,expanded=expanded,summary_wrap=summary_wrap,flat=True)
-        self.form=Form(label_width=110);self.content.addWidget(self.form)
-
-
-def facet_equivalent(dimension, key):
-    if dimension == "category":
-        if key == "directories":
-            return {"kind": "directories"}
-        extensions = CATEGORIES.get(key, ("", set()))[1]
-        if not extensions:
-            return None
-        return {
-            "condition": dict(
-                field="SYNOMDExtension",
-                operator="exact",
-                value=", ".join(sorted(extensions)),
-                end="",
-            )
-        }
-    return {
-        "condition": dict(field="SYNOMDExtension", operator="exact", value=key, end="")
-    }
-
-
-class ResultFilterPanel(QWidget, ResultFacetView):
+class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
     changed = Signal(object)
     nas_requested = Signal(object)
     spelling_choice_changed = Signal(object)  # checkboxes under "Spelling"
 
-    def __init__(self, store, parent=None, *, layout_settings=None):
+    def __init__(self, store, parent=None, *, layout_settings=None, stepwise=False):
+        """``stepwise``: the caller builds the filter sections with ``build_next`` or ``schedule_build`` later.
+
+        They are hidden until the first search. Every access to one of their widgets builds the rest at once."""
         super().__init__(parent)
+        self._building = None
         self.store = store
         self.restoring = True
         self.current = ResultFilters()
@@ -103,17 +76,9 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         outer.addStretch(1)
         self.has_results = False
         self.photos_present = False
-        layout = QVBoxLayout(self.body_widget)
-        set_margins(layout, 'flat')
-        set_spacing(layout, compact=False)
-        self.account_section = Section(ResultFilterTexts.tr('Accounts'), flat=True)
-        self.account_choice = FacetChoices(search_label=ResultFilterTexts.tr('Accounts'))
-        self.account_choice.changed.connect(self.notify)
         self.accounts = {}
         self.search_accounts = ()
         self.account_counts = {}
-        self.account_section.content.addWidget(self.account_choice)
-        self.account_section.hide()
         self.subtitle = QLabel(ResultFilterTexts.tr("Applies only to results already loaded."))
         self.subtitle.setWordWrap(True)
         self.subtitle.hide()
@@ -122,6 +87,52 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         self.text.setToolTip(self.subtitle.text())
         outer.insertSpacing(0, tokens.SPACE_M)
         outer.insertWidget(1, self.text)
+        self.source_counts = dict.fromkeys(SOURCE_KEYS, 0)
+        self.owner_counts = {}
+        self.owner_names = {}
+        self.drive_label_counts = {}
+        self.drive_label_catalog = {}
+        self._typed_endings=set()
+        self.extension_timer=QTimer(self);self.extension_timer.setSingleShot(True);self.extension_timer.setInterval(400)
+        self.extension_timer.timeout.connect(self.notify)
+        self.reset_button = Button(ResultFilterTexts.tr('Reset'))
+        self.reset_button.clicked.connect(lambda: self.restore(ResultFilters()))
+        self.reset_button.hide()
+        self.pane_header = PaneHeader(ResultFilterTexts.tr('Result filters'), self, actions=[self.reset_button])
+        outer.insertWidget(0, self.pane_header)
+        # Owned separately so the main window can place active filters above the table.
+        self.active_bar = QWidget(self)
+        from .flow_layout import FlowLayout
+        self.chips = FlowLayout(self.active_bar,spacing=self.fontMetrics().horizontalAdvance(" "))
+        set_margins(self.chips, 'flat')
+        self.text.textChanged.connect(self.notify)
+        self.scope = QLabel(ResultFilterTexts.tr("No NAS search run yet."), self.body_widget)
+        self.scope.setWordWrap(True)
+        self._photos_later = self._spellings_later = None
+        self.photo_terms = {name: getattr(self.current, name) for name, _ in PHOTO_TERMS}
+        self._layout_settings = layout_settings
+        self._building = self._body_steps()
+        self.restoring = False
+        if stepwise:
+            self.set_chips_hidden()
+        else:
+            self.complete()
+
+    def set_chips_hidden(self):
+        """Without a filter there is neither a chip nor "Reset"."""
+        from .result_filter_chips import show_chip_count
+        show_chip_count(self, 0)
+
+    def _body_steps(self):
+        layout_settings = self._layout_settings
+        layout = QVBoxLayout(self.body_widget)
+        set_margins(layout, 'flat')
+        set_spacing(layout, compact=False)
+        self.account_section = Section(ResultFilterTexts.tr('Accounts'), flat=True)
+        self.account_choice = FacetChoices(search_label=ResultFilterTexts.tr('Accounts'))
+        self.account_choice.changed.connect(self.notify)
+        self.account_section.content.addWidget(self.account_choice)
+        self.account_section.hide()
         types_section = Section(ResultFilterTexts.tr("File types"), flat=True, collapsible=True)
         layout.addWidget(types_section)
         self.types_section = types_section
@@ -133,10 +144,12 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         self.categories.adopt_requested.connect(
             lambda key: self.adopt_facet("category", "categories", key)
         )
+        yield
         self.categories.sync({}, labels=category_labels(), order=list(CATEGORIES))
         from .kit.file_icons import file_icon
         for key,kind in dict(documents='word',tables='sheet',presentations='slides',images='image',audio='audio',video='video',other='file',directories='folder').items():
             self.categories.checkboxes[key].setIcon(file_icon(kind,self))
+        yield
         self.extension_groups = {}
         categories = category_labels()
         for key in CATEGORIES:
@@ -150,6 +163,7 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         self.extension_choices = ExtensionSelection(self.extension_groups)
         self.categories.changed.connect(self.category_changed)
         types_section.content.addWidget(self.categories)
+        yield
         storage_section = Section(ResultFilterTexts.tr("NAS folders"), flat=True, collapsible=True)
         layout.addWidget(storage_section)
         self.storage_section = storage_section
@@ -174,6 +188,7 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         reserve_count_size(self.recycle_count)
         self.update_recycle_tooltip()
         # Logical share keys remain unchanged; each row can later gain a folder subtree.
+        yield
         self.more_types = self.shares.more
         self.extensions = TextField()
         #: The examples are file extensions and stay as they are.
@@ -195,13 +210,14 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         self.share_prefix = TextField()
         self.share_prefix.setPlaceholderText(ResultFilterTexts.tr("Folder not in the list"))
         self.share_prefix.setToolTip(ResultFilterTexts.tr("Replaces the selection in the tree. Folders already loaded are marked in the tree once the entry is complete."))
+        yield
         from .availability_choices import AvailabilityChoices
         self.availability=AvailabilityChoices()
         #: Summary of a filter section without any restriction.
         everything=ResultFilterTexts.tr("all")
         availability_section=Section(ResultFilterTexts.tr("Availability"),flat=True,collapsible=True,expanded=False,summary=everything,summary_wrap=True);self.availability_section=availability_section;availability_section.content.addWidget(self.availability)
+        yield
         self.match_source = FacetChoices()
-        self.source_counts = dict.fromkeys(SOURCE_KEYS, 0)
         self.set_match_sources(())
         self.match_source.changed.connect(self.notify)
         source_section = Section(ResultFilterTexts.tr("Result source"), flat=True, collapsible=True, expanded=False,
@@ -209,6 +225,7 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         source_section.add(self.match_source)
         self.source_section = source_section
         layout.addWidget(source_section)
+        yield
         # One "Spelling" section with "as searched" and the groups "in filenames" and "in content";
         # collapsed with "searching …" while the search runs; otherwise no section.
         from .spelling_filters import SpellingFilters
@@ -222,18 +239,17 @@ class ResultFilterPanel(QWidget, ResultFacetView):
                 path = f'result_filters/{key}/expanded'
                 section.set_expanded(layout_settings.value(path, default, type=bool))
                 section.toggled.connect(lambda expanded, path=path: layout_settings.setValue(path, expanded))
+        yield
         layout.addWidget(self.account_section)
         add_local_photos_section(self, layout, layout_settings)
         layout.addWidget(availability_section)
         layout.addWidget(self.extra)
+        yield
         self.name_all = TextField()
         self.name_any = TextField()
         self.name_none = TextField()
         from .kit import SizeField
         self.min_bytes=SizeField();self.max_bytes=SizeField()
-        self._typed_endings=set()
-        self.extension_timer=QTimer(self);self.extension_timer.setSingleShot(True);self.extension_timer.setInterval(400)
-        self.extension_timer.timeout.connect(self.notify)
         self.created_enabled_row=CheckRow(ResultFilterTexts.tr("Creation date"));self.created_enabled=self.created_enabled_row.checkbox
         self.created_from = DateField();self.created_from.setDate(QDate.currentDate().addYears(-1))
         self.created_to = DateField();self.created_to.setDate(QDate.currentDate())
@@ -241,6 +257,7 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         self.captured_enabled_row=CheckRow(ResultFilterTexts.tr("Date taken"));self.captured_enabled=self.captured_enabled_row.checkbox
         self.captured_from=DateField();self.captured_from.setDate(QDate.currentDate().addYears(-1))
         self.captured_to=DateField();self.captured_to.setDate(QDate.currentDate())
+        yield
         self.extra.form.add_row('',self.captured_enabled_row)
         self.extra.form.add_row(ResultFilterTexts.tr('Taken from'),self.captured_from)
         self.extra.form.add_row(ResultFilterTexts.tr('Taken until'),self.captured_to)
@@ -262,39 +279,25 @@ class ResultFilterPanel(QWidget, ResultFacetView):
             ("", self.created_enabled_row), (ResultFilterTexts.tr("Created from"), self.created_from),
             (ResultFilterTexts.tr("Created until"), self.created_to)):
             self.extra.form.add_row(label, widget)
+        yield
         for widget in (self.date_from,self.date_to,self.created_from,self.created_to,self.captured_from,self.captured_to):
             empty=date_placeholder()
+            yield
             widget.setMinimumDate(QDate(100,1,1));widget.setSpecialValueText(empty);widget.setDate(widget.minimumDate());widget.lineEdit().setPlaceholderText(empty)
             widget.setCalendarPopup(True)
             widget.calendarWidget().setCurrentPage(QDate.currentDate().year(),QDate.currentDate().month())
             widget.dateChanged.connect(self.notify)
+        yield
         self.owner_choices = FacetChoices(staged=True, decorate=self.decorate_owner, search_label=ResultFilterTexts.tr('Owner'))
         self.owner_choices.changed.connect(self.notify)
         self.owner_row = self.extra.form.add_row(ResultFilterTexts.tr('Owner'), self.owner_choices)
-        self.owner_counts = {}
-        self.owner_names = {}
         self.drive_label_choices = FacetChoices(staged=True, decorate=self.decorate_drive_label,
                                                 search_label=ResultFilterTexts.tr('Labels'))
         self.drive_label_choices.changed.connect(self.notify)
         self.drive_label_row = self.extra.form.add_row(ResultFilterTexts.tr('Labels'), self.drive_label_choices)
-        self.drive_label_counts = {}
-        self.drive_label_catalog = {}
-        self.scope = QLabel(ResultFilterTexts.tr("No NAS search run yet."))
-        self.scope.setWordWrap(True)
         layout.addWidget(self.scope)
-        self.reset_button = Button(ResultFilterTexts.tr('Reset'))
-        self.reset_button.clicked.connect(lambda: self.restore(ResultFilters()))
-        self.reset_button.hide()
-        self.pane_header = PaneHeader(ResultFilterTexts.tr('Result filters'), self, actions=[self.reset_button])
-        outer.insertWidget(0, self.pane_header)
         layout.addStretch()
-        # Owned separately so the main window can place active filters above the table.
-        self.active_bar = QWidget(self)
-        from .flow_layout import FlowLayout
-        self.chips = FlowLayout(self.active_bar,spacing=self.fontMetrics().horizontalAdvance(" "))
-        set_margins(self.chips, 'flat')
         for widget in (
-            self.text,
             self.name_all,
             self.name_any,
             self.name_none,
@@ -314,7 +317,6 @@ class ResultFilterPanel(QWidget, ResultFacetView):
             self.include_recycle,
         ):
             widget.toggled.connect(self.notify)
-        self.restore(ResultFilters())
 
     def size_changed(self,widget):
         if self.restoring:return
@@ -418,10 +420,14 @@ class ResultFilterPanel(QWidget, ResultFacetView):
 
     def set_accounts(self, accounts):
         self.accounts = {account.id: account for account in accounts}
-        self.set_account_selection(self.current.account_id)
+        if self.built:
+            self.set_account_selection(self.current.account_id)
 
     def set_search_accounts(self, identifiers):
         identifiers = tuple(identifiers)
+        if not self.built:
+            self.search_accounts = identifiers
+            return
         if self.search_accounts != identifiers:
             self.search_accounts = identifiers
             self.set_account_selection(self.current.account_id)
@@ -442,11 +448,6 @@ class ResultFilterPanel(QWidget, ResultFacetView):
                 box = self.account_choice.checkboxes[key]
                 box.setIcon(account_dot(self.accounts[key].color, box))
 
-    def show_spellings(self, summary, counts):
-        """``summary`` ``None``: no section; text: collapsed with the text; empty: numbers per row
-        (``counts`` as in ``SpellingFilters.show``)."""
-        self.spelling_filters.show(summary, counts)
-
     def set_match_sources(self, selection):
         if isinstance(selection, str):
             selection = () if selection == 'all' else (selection,)
@@ -458,6 +459,8 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         date = lambda key, enabled: (
             getattr(self, key).date().toString("yyyy-MM-dd") if enabled and getattr(self,key).date()!=getattr(self,key).minimumDate() else ""
         )
+        if not self.built:
+            return self.current
         return ResultFilters(
             kind=self.kind.currentData(),
             extensions=", ".join(sorted(self.selected_endings())),
@@ -503,6 +506,10 @@ class ResultFilterPanel(QWidget, ResultFacetView):
     def notify(self, *args):
         if self.restoring:
             return
+        if not self.built:
+            # Only the text field exists before the sections; they are filled from ``current``.
+            self.current = replace(self.current, text=self.text.text())
+            self.complete()
         self.extension_timer.stop()
         self.update_group_states(self.selected_endings())
         self.current = self.values()
@@ -552,6 +559,11 @@ class ResultFilterPanel(QWidget, ResultFacetView):
                     if k in ResultFilters.__dataclass_fields__
                 }
             )
+        if not self.built and filters == self.current == ResultFilters():
+            self.changed.emit(self.current)
+            self.set_chips_hidden()
+            return
+        self.complete()
         filters=self.translate_photo_terms(filters)
         self.photo_terms={name:getattr(filters,name) for name,_ in PHOTO_TERMS}
         endings={v.strip().casefold().lstrip('.') for v in filters.extensions.split(',') if v.strip()}
@@ -664,12 +676,17 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         self.include_recycle.setToolTip(text)
 
     def reveal_body(self, visible=True):
+        if visible:
+            self.complete()
         body = self.body_widget if visible else self.empty_body
         if self.sidebar_stack.currentWidget() is not body:
             self.sidebar_stack.setCurrentWidget(body)
 
     def set_photos_present(self, available, matches=None):
         self.photos_present |= bool(available or matches)
+        if not self.built:
+            self._photos_later = available, matches
+            return
         if self.photos_section.isHidden() == self.photos_present:
             self.photos_section.setVisible(self.photos_present)
         if matches is not None:
@@ -694,6 +711,7 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         self.empty_reset_button.setVisible(not self.has_results and active)
 
     def reset_facets(self):
+        if not self.built:return  # nothing counted yet
         self.has_results = False
         self.photos_present = False
         self.photos_section.hide()
@@ -751,29 +769,6 @@ class ResultFilterPanel(QWidget, ResultFacetView):
         from .result_filter_chips import update_chips
 
         update_chips(self)
-
-    def focus_availability(self):
-        self.show_sidebar();self.reveal_body()
-        self.availability_section.set_expanded(True)
-        area=scroll_parent(self)
-        if area:area.ensureWidgetVisible(self.availability_section)
-
-    def focus_storage(self):
-        self.show_sidebar()
-        self.reveal_body()
-        area=scroll_parent(self)
-        if area:area.ensureWidgetVisible(self.shares)
-
-    def show_sidebar(self):
-        button=getattr(self.window(),'filter_button',None)
-        if button is not None:button.setChecked(True)
-
-    def focus_types(self):
-        self.show_sidebar()
-        self.reveal_body()
-        area=scroll_parent(self)
-        if area:area.ensureWidgetVisible(self.types_section)
-        self.types_section.setFocus()
 
     def remove_member(self, key, member):
         value = getattr(self.current, key)

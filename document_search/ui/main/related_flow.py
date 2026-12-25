@@ -124,7 +124,6 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
         if self.tasks.closing:
             return
         from ..deferred import submit
-        from ... import diagnostics
 
         dictionary = self.runtime.dictionary
         owner = self.controls.panel
@@ -162,20 +161,20 @@ class RelatedFlow(QObject, LoadStepFlow, SearchWords, MeantWords, TypedOffers, C
             dictionary.invalidate_vocabulary()
             self.dictionary_changed.emit()
             self.refresh_after_source_load()
-            self.start_wordlists()  # word lists of the selected languages (finished ones at once)
+            self.start_wordlists(restart=False)  # word lists of the selected languages (finished ones at once)
             self.resume_spelling()
             self.reset_warm_up()
             if repairs:
                 from ..settings_dictionaries import repair_pairs
                 repair_pairs(owner.window(), statuses, repairs)
+            if dictionary.sources_waiting:
+                self.read_sources(dictionary, executable, publish_sources)
 
         self.cancel_source_reads()
         request = self._source_request = object()
         if include_open or not dictionary.installed():
             self._source_reads.append(submit(owner, 'open_thesaurus_read', dictionary.open_thesaurus_snapshot, publish_open))
-        self._source_reads.append(submit(
-            owner, 'vocabulary_sources', lambda event: dictionary.source_snapshot(executable, event), publish_sources,
-            lambda _: diagnostics.event('vocabulary_sources_failed')))
+        self.read_sources(dictionary, executable, publish_sources, urgent=True)
 
     def refresh_after_source_load(self):
         text = self.controls.search_input.text().strip()

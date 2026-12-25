@@ -153,6 +153,9 @@ def discard_narrow_filter_state(settings):
 
 
 def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layout_settings,preview_button,preview_position,preview_position_combo,saved_store,set_preview_position,table):
+    """The containers are created first, each inside its own container, and are filled afterwards.
+
+    Moving a finished area into another container makes Qt style and measure all widgets in it again."""
     view=WorkspaceWidgets()
     view.filter_button = Button(WorkspaceViewTexts.tr("Result filters"))
     view.filter_button.setCheckable(True)
@@ -160,8 +163,16 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     view.filter_button.setText(WorkspaceViewTexts.tr("Result filters"))
     view.filter_button.setToolTip(WorkspaceViewTexts.tr("Toggle the left sidebar: narrow loaded results without a new NAS search"))
     view.filter_button.setAccessibleName(WorkspaceViewTexts.tr("Toggle result filters"))
-    view.filters = ResultFilterPanel(saved_store, parent, layout_settings=layout_settings)
-    view.filter_scroll = ScrollPane(parent=parent)
+    # hidden-adapter: Qt state adapter for the view menu and shortcuts; no second visible filter button.
+    view.filter_button.setParent(parent)
+    view.filter_button.hide()
+    discarded=discard_narrow_filter_state(layout_settings)
+    view.splitter = Splitter(key='workspace_view/workspace_widgets/view.splitter', parent=parent.centralWidget(), orientation=Qt.Orientation.Horizontal)
+    view.splitter.setChildrenCollapsible(False);view.splitter.setProperty("discardedNarrowFilter",discarded)
+    filter_pane=QWidget();filter_pane.setMinimumWidth(220);filter_pane.setMaximumWidth(470)
+    view.splitter.addWidget(filter_pane)
+    view.filter_scroll = ScrollPane(parent=filter_pane)
+    view.filters = ResultFilterPanel(saved_store, view.filter_scroll.viewport(), layout_settings=layout_settings, stepwise=True)
     view.filter_scroll.setProperty("sidebarRegion", WorkspaceViewTexts.tr("Scroll area"))
     view.filters.setProperty("sidebarRegion", WorkspaceViewTexts.tr("Result filters"))
     view.filters.related_panel.setProperty("sidebarRegion", WorkspaceViewTexts.tr("Related terms"))
@@ -173,22 +184,19 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     view.filter_button.toggled.connect(view.filter_scroll.setVisible)
     view.filter_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
     view.filter_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-    filter_pane=QWidget();filter_pane.setMinimumWidth(220);filter_pane.setMaximumWidth(470);filter_layout=QVBoxLayout(filter_pane);filter_layout.setContentsMargins(0,0,0,0);filter_layout.setSpacing(0);filter_layout.addWidget(view.filters.pane_header);filter_layout.addWidget(view.filter_scroll,1)
+    filter_layout=QVBoxLayout(filter_pane);filter_layout.setContentsMargins(0,0,0,0);filter_layout.setSpacing(0);filter_layout.addWidget(view.filters.pane_header);filter_layout.addWidget(view.filter_scroll,1)
     view.filter_button.toggled.connect(filter_pane.setVisible)
-    view.preview = PreviewPane(parent)
-    view.preview.set_layout(preview_position)
-    view.preview.setVisible(preview_button.isChecked())
+    QWidget.setTabOrder(view.filter_button,view.filters.reset_button)
     view.right_splitter = Splitter(key='layout_'+preview_position, orientation=Qt.Orientation.Horizontal if preview_position == 'right' else Qt.Orientation.Vertical)
     view.right_splitter.setChildrenCollapsible(False)
+    view.splitter.addWidget(view.right_splitter)
     view.results_container = QWidget()
+    view.right_splitter.addWidget(view.results_container)
     results_layout = QVBoxLayout(view.results_container)
     set_margins(results_layout, 'flat')
     from ..flow_layout import FlowLayout
     table_head = QHBoxLayout()
     set_margins(table_head, 'flat')
-    # hidden-adapter: Qt state adapter for the view menu and shortcuts; no second visible filter button.
-    view.filter_button.setParent(parent)
-    view.filter_button.hide()
     from ..header_labels import elide_header
     result_header=elide_header(PaneHeader(WorkspaceViewTexts.tr("Search results")));results_layout.addWidget(result_header)
     result_header.setProperty("resultHeading", True)
@@ -227,7 +235,9 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     from ..meant_notice import MeantNotice
     parent.meant_notice=MeantNotice(view.connection_notice.empty)
     results_layout.addWidget(view.connection_notice.body_stack,1)
-    view.right_splitter.addWidget(view.results_container)
+    view.preview = PreviewPane(view.right_splitter, owner=parent)
+    view.preview.set_layout(preview_position)
+    view.preview.setVisible(preview_button.isChecked())
     view.right_splitter.addWidget(view.preview)
     view.right_splitter.setStretchFactor(0,1);view.right_splitter.setStretchFactor(1,0)
     view.right_splitter.set_default_sizes([max(200,parent.width()-260-640-12),640] if preview_position == 'right' else [540,300])
@@ -237,11 +247,6 @@ def workspace_widgets(parent,config,wide_screen,detach_preview,fill_example,layo
     view.preview.details_button.toggled.connect(lambda checked:layout_settings.setValue('details_visible',checked))
     view.preview.detach_requested.connect(detach_preview)
     preview_position_combo.currentIndexChanged.connect(lambda: set_preview_position(preview_position_combo.currentData()))
-    discarded=discard_narrow_filter_state(layout_settings)
-    view.splitter = Splitter(key='workspace_view/workspace_widgets/view.splitter', orientation=Qt.Orientation.Horizontal)
-    view.splitter.setChildrenCollapsible(False);view.splitter.setProperty("discardedNarrowFilter",discarded)
-    view.splitter.addWidget(filter_pane)
-    view.splitter.addWidget(view.right_splitter)
     view.splitter.setStretchFactor(0, 0)
     view.splitter.setStretchFactor(1, 1)
     view.splitter.set_default_sizes([240, max(300, parent.width() - 246)])

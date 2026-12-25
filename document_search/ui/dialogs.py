@@ -116,6 +116,7 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         self.tabs.page_changed.connect(lambda *_:normalize_primary_buttons(self))
         from .settings_pages import bind_dirty
         bind_dirty(self,self.tabs.stack.currentWidget())
+        self.page_ready.connect(self.present_page)
         self._dirty_ready=True
         self.update_dirty()
 
@@ -135,6 +136,14 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
             record('settings_open',elapsed_ms=round((time.perf_counter()-self._settings_open_started)*1000,2))
             self._settings_open_started=None
 
+    def present_page(self,key):
+        """Contents that followed their frame in steps appear in one picture."""
+        if self.isVisible() and key in self._stepwise and self.tabs.stack.currentWidget() is self._page_hosts[key]:
+            self._stepwise.discard(key)
+            self.prepare_frame()
+            from .theme import normalize_primary_buttons
+            normalize_primary_buttons(self)
+
     def showEvent(self,event):
         from .settings_pages import request_page
         request_page(self,self.tabs.stack.currentWidget().property('pageKey'))
@@ -151,9 +160,18 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
         credential_deadline = QDeadlineTimer(300, Qt.TimerType.PreciseTimer)
         storage_deadline = QDeadlineTimer(450, Qt.TimerType.PreciseTimer)
 
-        def settle():
-            from .settings_session import settle_layout
-            settle_layout(self)
+        from .settings_session import settle_steps
+
+        def in_steps(then):
+            # The window shows nothing new until ``reveal``; input is handled between the passes.
+            steps=settle_steps(self)
+            def advance():
+                try:next(steps)
+                except StopIteration:then()
+                else:QTimer.singleShot(0,self,advance)
+            advance()
+        def settle():in_steps(settled)
+        def settled():
             if self.tabs.stack.currentWidget().property('pageKey') == 'connection':
                 from .settings_structure import reserve_login_status
                 reserve_login_status(self)
@@ -173,8 +191,9 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
                     and storage is not None and storage.windows_pending is not None):
                 QTimer.singleShot(min(10, remaining), self, reveal)
                 return
-            from .settings_session import settle_layout
-            settle_layout(self)
+            in_steps(show)
+        def show():
+            key = self.tabs.stack.currentWidget().property('pageKey')
             self._frame_pending=False
             self.__dict__.setdefault('_ready_page_sizes',{})[key]=(self.width(),self.height())
             self.setUpdatesEnabled(True)

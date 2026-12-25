@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFileDi
 from document_search.ui.message_dialog import MessageBox
 from .theme import set_margins,set_enabled,state_label,STATE_ROLE,color
 from .kit import PathLabel
-from ..ocr.exchange import ExchangeStore
+from ..ocr.exchange import ExchangeStore,open_jobs
 from ..errors import ConfigurationError,UserCancelled
 from .. import diagnostics
 from ..tool_messages import message_text as tool_message_text
@@ -106,7 +106,7 @@ class ExchangePanel(QWidget):
     def _build(self, dialog):
         self.dialog=dialog;self.store_path=Path(dialog.cache_path).parent/'external-ocr.sqlite'
         yield
-        self.rows=();self.jobs=();self.poll_worker=None;self.stopped=False;self.tasks={};self.exported_paths=set()
+        self.rows=();self.jobs=();self.jobs_request=0;self.rows_shown=0;self.reading=False;self.poll_worker=None;self.stopped=False;self.tasks={};self.exported_paths=set()
         yield
         from PySide6.QtCore import QTimer
 
@@ -127,9 +127,14 @@ class ExchangePanel(QWidget):
         yield
         self.handoff=StepCard(1,ExchangeTexts.tr("Handoff"),ExchangeTexts.tr("PDFs without OCR to the program"));self.program=StepCard(2,ExchangeTexts.tr("Other program"),ExchangeTexts.tr("recognizes the text outside the app"));self.filing=StepCard(3,ExchangeTexts.tr("Filing"),ExchangeTexts.tr("PDFs with OCR to their place"))
         yield
+        from .font_steps import LateSigns,read_font_families
+        for _ in read_font_families():
+            yield
+            if getattr(dialog,'_hurried',False):break  # the window is opened now, the arrows follow
+        signs=LateSigns(self)
         for index,card in enumerate((self.handoff,self.program,self.filing)):
             if index:
-                arrow=Hint('➔');font=arrow.font();font.setPixelSize(20);arrow.setFont(font);cards.addWidget(arrow,0,Qt.AlignmentFlag.AlignVCenter)
+                arrow=Hint('');font=arrow.font();font.setPixelSize(20);arrow.setFont(font);signs.add(arrow,'➔');cards.addWidget(arrow,0,Qt.AlignmentFlag.AlignVCenter)
             yield
             cards.addWidget(card,1,Qt.AlignmentFlag.AlignTop);card.layout().setAlignment(Qt.AlignmentFlag.AlignTop);card.content.setAlignment(Qt.AlignmentFlag.AlignTop)
         yield
@@ -259,7 +264,7 @@ class ExchangePanel(QWidget):
         if self.table.horizontalScrollBar().isVisible():height+=self.table.horizontalScrollBar().height()
         self.table.setFixedHeight(height)
         from PySide6.QtCore import QTimer
-        QTimer.singleShot(0,self.dialog,self.dialog.fit_steps)
+        QTimer.singleShot(0,self.dialog,self.dialog.fit_visible_steps)
     def toggle_task(self):
         expanded=self.task_form.isHidden();self.task_form.setVisible(expanded);self.task_link.setText(ExchangeTexts.tr("Hide details") if expanded else ExchangeTexts.tr("All details of the task"))
         self.dialog.fit_steps()
@@ -292,7 +297,7 @@ class ExchangePanel(QWidget):
             for task in new.values():self.method.addItem(task_caption(task.name,task.name==default),task.name)
             self.method.addItem(ExchangeTexts.tr("Other program"),OTHER);key=selected if selected=='other' or selected in new else default or 'other';self.method.setCurrentIndex(max(0,self.method.findData(key)));self.method.blockSignals(False);self.method_changed()
             from PySide6.QtCore import QTimer
-            QTimer.singleShot(0,self.dialog,self.dialog.fit_steps)
+            QTimer.singleShot(0,self.dialog,self.dialog.fit_visible_steps)
             self.poll_task_changes()
         else:self.refresh()
 
@@ -349,7 +354,7 @@ class ExchangePanel(QWidget):
             editor.setVisible(task is None);choose.setVisible(task is None);label.setVisible(task is not None);label.status_dot.setVisible(task is not None);label.setText(value)
         self.refresh()
         # The cards have fixed heights; other task texts can need more lines.
-        QTimer.singleShot(0,self.dialog,self.dialog.fit_steps)
+        QTimer.singleShot(0,self.dialog,self.dialog.fit_visible_steps)
     def present_task(self,task):
         from .abbyy_task_form import checked_usage
         info=getattr(getattr(self.dialog.parentWidget(),'tool_updates',None),'states',{}).get('abbyy')
@@ -367,10 +372,26 @@ class ExchangePanel(QWidget):
     def folders(self):
         task=self.tasks.get(self.method.currentData())
         return (task.incoming,task.outgoing) if task else (self.folder.text(),self.result_folder.text() or self.folder.text())
-    def reload_jobs(self):
-        store=ExchangeStore(self.store_path)
-        try:self.jobs=store.jobs()
-        finally:store.close()
+    def present_jobs(self,jobs):
+        self.jobs_request+=1;self.reading=False
+        if jobs==self.jobs:return
+        self.jobs=jobs;self.refresh()
+        if self.dialog.__dict__.get('_build_complete',True):self.dialog.show_details()
+    def reload_jobs(self,then=None):
+        """Read the open jobs on a worker, then show them and call ``then``; only the latest request counts."""
+        from .deferred import submit
+        from ..diagnostics import event
+        self.jobs_request+=1;request=self.jobs_request;self.reading=True
+        def ended():
+            if request==self.jobs_request:self.reading=False
+        def failed(_):
+            ended();event('ui_check_failed',kind='exchange_jobs',state='error')
+        def ready(jobs):
+            ended()
+            if request!=self.jobs_request:return
+            self.present_jobs(jobs)
+            if then is not None:then()
+        submit(self,'exchange_jobs',lambda cancelled:open_jobs(self.store_path),ready,failed)
     def refresh(self):
         busy=self.dialog.worker is not None or self.poll_worker is not None
         handed=bool(self.dialog.model.marked_results()) and all(str(row.path) in self.exported_paths for row in self.dialog.model.marked_results())
@@ -453,17 +474,24 @@ class ExchangePanel(QWidget):
                 if not current.ready or current.digest!=task.digest:raise AuditConfigurationError('task_changed')
                 from ..ocr.abbyy_usage import Usage
                 usage=Usage(self.store_path.parent);stamp=usage.reserve(sum(row.pages for row in rows),dialog.config.abbyy_page_reserve,event)
-            try:return store.export(rows,directory,event,structure=structure,roots=roots,allow_smb=smb,result_directory=results,patterns=self.patterns.text(),recursive=self.recursive.isChecked(),abbyy=bool(task),
+            try:job=store.export(rows,directory,event,structure=structure,roots=roots,allow_smb=smb,result_directory=results,patterns=self.patterns.text(),recursive=self.recursive.isChecked(),abbyy=bool(task),
                                     account_id=account, origins=origins, check_write=check_write)
             except BaseException:
                 if usage:usage.settle(stamp,0)
                 raise
-        def done(job):
-            self.exported_paths.update(str(row.path) for row in rows);self.auto_file.setChecked(not bool(self.destination.currentData()));self.reload_jobs();self.status.setText(ExchangeTexts.tr("%Ln PDF(s) exported. Results are recognized automatically.","",job['count']))
+            return job,store.jobs()
+        def done(value):
+            job,jobs=value
+            self.exported_paths.update(str(row.path) for row in rows);self.auto_file.setChecked(not bool(self.destination.currentData()));self.present_jobs(jobs);self.status.setText(ExchangeTexts.tr("%Ln PDF(s) exported. Results are recognized automatically.","",job['count']))
         self.start(operation,ExchangeTexts.tr("Export complete. Results are recognized automatically."),done)
     def poll(self):
         if self.stopped or not self.dialog.isVisible() or self.dialog.worker or self.poll_worker:return
-        self.reload_jobs()
+        shown=self.rows_shown
+        # Rows shown while the jobs were read are newer than this check.
+        self.reload_jobs(lambda:self.inspect_jobs() if shown==self.rows_shown else None)
+    def inspect_jobs(self):
+        # A check that started meanwhile is no obstacle; an exchange job polls again when it ends.
+        if self.stopped or not self.dialog.isVisible() or self.poll_worker or isinstance(self.dialog.worker,ExchangeThread):return
         if not self.jobs:self.show_rows(());return
         abbyy_folders = {Path(task.incoming) for task in self.tasks.values() if task.incoming}
         task=ExchangeThread(self.store_path,lambda store,event,progress:store.inspect_all(event, abbyy_folders=abbyy_folders),'',self)
@@ -483,6 +511,7 @@ class ExchangePanel(QWidget):
             from PySide6.QtCore import QTimer
             QTimer.singleShot(0,self.dialog,self.dialog.close)
     def show_rows(self,rows):
+        self.rows_shown+=1
         completed={(row.job,row.source):row for row in self.completed_rows}
         completed.update({(row.job,row.source):row for row in rows if row.status=='imported'})
         self.completed_rows=list(completed.values());self.rows=tuple(row for row in rows if row.status!='imported');all_rows=(*self.completed_rows,*self.rows);self.table.setRowCount(len(all_rows));self.table.setVisible(bool(all_rows));self.table.setMaximumHeight(self.table.horizontalHeader().height()+max(1,min(8,len(all_rows)))*max(34,self.table.fontMetrics().lineSpacing()+16)+8)
@@ -542,14 +571,15 @@ class ExchangePanel(QWidget):
             for identifier in identifiers:
                 def received(result):results.append(result);progress(len(results),len(ready),result)
                 store.import_results(identifier,event,replace_source=replace_source,recycle_original=recycle,permissions=permissions,placement=placement,on_result=received,check_write=check_write)
-            return results
-        def done(results):
+            return results,store.jobs()
+        def done(value):
+            results,jobs=value
             from dataclasses import replace
             for result in results:
                 if result.status in {'created','replaced'}:
                     row=next((row for row in ready if row.source==result.source),None)
                     if row:self.completed_rows.append(replace(row,status=IMPORTED,message=result.output,result=result.output))
-            self.show_rows(());self.reload_jobs()
+            self.show_rows(());self.present_jobs(jobs)
         self.start(operation,ExchangeTexts.tr("External OCR taken over. Exchange files were removed."),done,show_results=True)
     def open_export(self):
         from .. import external

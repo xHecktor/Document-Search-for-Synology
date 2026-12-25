@@ -114,6 +114,8 @@ class SettingsFlow:
             self.storage_account_request = None
 
     def apply_storage_account(self, dialog):
+        from ..settings_pages import ensure_page
+        ensure_page(dialog, 'storage')
         identifier = getattr(self, 'storage_account_request', None)
         accounts = dialog.__dict__.get('storage_accounts')
         if identifier and accounts is not None:
@@ -178,10 +180,13 @@ class SettingsFlow:
         if not dialog.__dict__.get('_session_bound'):
             dialog._session_bound = True
             dialog.opened.connect(lambda: QTimer.singleShot(0, dialog, lambda: self.check_storage_on_open(dialog)))
-            dialog.tabs.page_changed.connect(
-                lambda key: QTimer.singleShot(0, dialog, lambda: self.check_storage_on_open(dialog))
-                if key == 'storage' else None
-            )
+            def storage_shown(key):
+                # A page whose contents still follow in steps reports itself with ``page_ready``.
+                if (key == 'storage' and key in dialog._built_pages
+                        and dialog.tabs.stack.currentWidget() is dialog._page_hosts[key]):
+                    QTimer.singleShot(0, dialog, lambda: self.check_storage_on_open(dialog))
+            dialog.tabs.page_changed.connect(storage_shown)
+            dialog.page_ready.connect(lambda key: storage_shown(key) if dialog.isVisible() else None)
             dialog.forget_device_requested.connect(self.controls.entry_settings_forget_device)
             dialog.update_requested.connect(self.controls.check_updates)
             dialog.mapping_suggestions_requested.connect(self.controls.entry_mapping_suggestions)

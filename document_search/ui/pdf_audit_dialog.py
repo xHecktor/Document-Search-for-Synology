@@ -77,6 +77,7 @@ class PdfAuditDialog(WorkspaceDialog):
         self._build_complete=False;self._advancing=False
         self._build_scheduled = False
         self._shown_once = False
+        self._presenting = self._fit_missed = False
         self.setProperty('synchronousLayouts', True)
         self.cache_path,self.settings=cache_path,settings
         self.config=config or getattr(parent,'config',Config())
@@ -112,6 +113,7 @@ class PdfAuditDialog(WorkspaceDialog):
         finally:self._advancing=False
 
     def finish_build(self):
+        self._hurried=True
         while not self._build_complete:self.advance_build()
 
     def update_defaults(self, config):
@@ -170,27 +172,47 @@ class PdfAuditDialog(WorkspaceDialog):
         if not self._build_complete:
             self._build_steps.close()
 
+    def setVisible(self, visible):
+        # Qt resizes the parts before ``showEvent``; heights are fitted once, just before the first picture.
+        if visible and not self.isVisible():
+            self._presenting = True
+        super().setVisible(visible)
+
     def showEvent(self, event):
         self.finish_build()
         self.setUpdatesEnabled(False)
+        self._presenting = True
         super().showEvent(event)
         reopening = self._shown_once
         self._shown_once = True
         if reopening:
             self._results_presented = False
 
-        def show_frame():
+        def fit():
+            if self.isVisible():
+                self.refresh_ocr_recovery()
+                if not self.worker and (reopening or not self.model.rows):
+                    self.load_last_scan()
             self.layout().activate()
             self.fit_steps()
-            self.setUpdatesEnabled(True)
-            if not self.isVisible():
-                return
-            self.repaint()
-            self.refresh_ocr_recovery()
-            if not self.worker and (reopening or not self.model.rows):
-                self.load_last_scan()
+            self._fit_missed = False
+            # A turn of its own: Qt's layout of the new window fills this one.
+            QTimer.singleShot(0, self, present)
 
-        QTimer.singleShot(0, self, show_frame)
+        def present():
+            self._presenting = False
+            if self._fit_missed:
+                self.fit_steps()
+            self.setUpdatesEnabled(True)
+            if self.isVisible():
+                self.repaint()
+
+        QTimer.singleShot(0, self, fit)
+
+    @property
+    def settled(self):
+        """Shown, and nothing is being read in the background."""
+        return not self._presenting and self.worker is None and not self.exchange.reading
 
     def refresh_ocr_recovery(self):
         if self.isVisible() and not self.closing and not self.worker:
@@ -222,7 +244,7 @@ class PdfAuditDialog(WorkspaceDialog):
     def resizeEvent(self,event):
         super().resizeEvent(event)
         if self.__dict__.get('_build_complete'):
-            self.fit_steps()
+            self.fit_visible_steps()
 
     @Slot(int)
     def change_ocr_route(self, index):
@@ -264,6 +286,14 @@ class PdfAuditDialog(WorkspaceDialog):
             height += bar.sizeHint().height()
         self.mark_scroller.setFixedHeight(height)
         if self._build_complete:
+            self.fit_steps()
+
+    @Slot()
+    def fit_visible_steps(self):
+        """Fitting lays out every section; a hidden dialog is fitted when it is shown."""
+        if self._presenting:
+            self._fit_missed = True
+        elif self.isVisible():
             self.fit_steps()
 
     def fit_steps(self):
@@ -320,7 +350,7 @@ class PdfAuditDialog(WorkspaceDialog):
     def eventFilter(self,watched,event):
         if (event.type() == QEvent.Type.Resize and self.__dict__.get('_build_complete')
                 and watched is self.workspace_scroll.viewport()):
-            self.fit_steps()
+            self.fit_visible_steps()
         if watched is getattr(self,'result_height_handle',None):
             if event.type()==QEvent.Type.MouseButtonDblClick:
                 self._height_drag=None;self.height_scroll_timer.stop();self.result_height_wish=None;self.settings.remove('audit/result-height');self.fit_steps();return True

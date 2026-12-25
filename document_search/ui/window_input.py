@@ -4,6 +4,8 @@ from PySide6.QtGui import QWindow
 from PySide6.QtWidgets import QApplication
 from shiboken6 import isValid
 
+from .latency import note_event
+
 
 def application_filters(app=None):
     """Track public installs/removals; Qt has no filter enumeration API."""
@@ -45,6 +47,7 @@ class WindowInput(QObject):
                 handle.installEventFilter(self)
 
     def eventFilter(self, watched, event):
+        note_event(watched, event)
         if watched is self.window:
             if event.type() in (QEvent.Type.Show, QEvent.Type.WinIdChange): self.attach_windows()
             return False

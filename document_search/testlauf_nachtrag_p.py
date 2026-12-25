@@ -8,6 +8,8 @@ from .ui.main.search_words import word_links
 from dataclasses import replace
 from types import SimpleNamespace
 
+DICTIONARIES_READY_S = 120  # the first word indexes on a new computer take long
+
 
 class _Controller:
     """Storage controller with tasks in the next event loop pass (like the real one)."""
@@ -267,8 +269,8 @@ def typing_list_correction_step(runner):
                 requests.append(keyword)
             return SearchResults(SearchPage((), 0, offset, 20), (), keyword, mode)
 
-    def wait(predicate, message):
-        deadline = monotonic() + 5
+    def wait(predicate, message, seconds=5):
+        deadline = monotonic() + seconds
         while not predicate():
             if monotonic() >= deadline:
                 raise AssertionError(message())
@@ -278,7 +280,7 @@ def typing_list_correction_step(runner):
         return word_links(bar)
 
     if saved[0] is not None and saved[0].background:
-        wait(lambda: saved[0].sources_ready, lambda: 'Dictionaries are still loading.')
+        wait(lambda: saved[0].sources_ready, lambda: 'Dictionaries are still loading.', DICTIONARIES_READY_S)
     with testlauf_work():
         runtime.dictionary = fixture(runner.directory / 'synthetische-tippliste')
     try:

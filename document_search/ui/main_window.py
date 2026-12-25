@@ -46,6 +46,8 @@ class MainWindow(QMainWindow):
         initial_screen_area=None,
     ):
         super().__init__()
+        self._filters_scheduled=False
+        apply_theme(self,colors_only=True)
         self.started_language_preference = config.ui_language
         from .main.state import FilterState,QueryState,PreviewState,SearchProgress,ResultState,LegacyServices
         self._filter_state=FilterState()
@@ -360,7 +362,6 @@ class MainWindow(QMainWindow):
             from .kit import tokens
             self.search_area.layout().setContentsMargins(tokens.SPACE_S, tokens.SPACE_XL,
                                                         tokens.SPACE_S, tokens.SPACE_XL)
-        self.setTabOrder(self.filters.original_only, self.table)
         apply_theme(self)
         self.ensurePolished();self.centralWidget().layout().activate();self.layout().activate()
         self.table.setAlternatingRowColors(True)
@@ -501,9 +502,12 @@ class MainWindow(QMainWindow):
 
     def paintEvent(self,event):
         super().paintEvent(event)
+        if not self.filters.built and not self._filters_scheduled:
+            self._filters_scheduled=True
+            QTimer.singleShot(0,self.filters,self.filters.schedule_build)
         if record_first_paint(self):
             self.search_flow_part.related.schedule_sources()
-            QTimer.singleShot(11000, self, self.prepare_pdf_audit)
+            QTimer.singleShot(11000, self, self.prepare_pdf_audit_in_idle)
             from .share_autostart import schedule;schedule(self, demo=self._runtime.demo)
         updates,tools=getattr(self,'_startup_checks',(False,False))
         if updates or tools:

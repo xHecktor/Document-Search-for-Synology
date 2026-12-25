@@ -240,11 +240,24 @@ def translation_pairs(dictionary):
     return tuple(result)
 
 
+PORTION = 500
+
+
+def in_portions(words):
+    """Hand out ``words`` and give up the GIL after each portion, so that the interface thread gets its turn."""
+    from time import sleep
+
+    for count, word in enumerate(words, 1):
+        yield word
+        if count % PORTION == 0:
+            sleep(0)
+
+
 def word_languages(dictionary):
     """Words of foreign languages for the left list of the window: ``{word: {language, …}}`` (lower case).
 
     German comes from OpenThesaurus (``lookup``); in addition the headwords of the LibreOffice thesauri of chosen
-    languages and the foreign words of every enabled WikDict pair. Runs in the background."""
+    languages and the foreign words of every enabled WikDict pair. Runs in the background, in portions."""
     from .document_languages import DocumentLanguages
 
     result = {}
@@ -255,13 +268,13 @@ def word_languages(dictionary):
             continue
         try:
             words = item.entries[1]
-            for word in words:
+            for word in in_portions(words):
                 result.setdefault(str(word).casefold(), set()).add(code)
         except Exception:  # thesaurus not readable: without its words
             continue
     wikdict = getattr(dictionary, 'wikdict', None)
     for code in translation_pairs(dictionary):
-        for word in wikdict.headwords(code):
+        for word in in_portions(wikdict.headwords(code)):
             result.setdefault(word, set()).add(code)
     return result
 

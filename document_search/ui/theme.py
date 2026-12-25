@@ -260,6 +260,21 @@ def show_reason(widget):
 
 
 
+def adopt_number_fields(parent):
+    from PySide6.QtWidgets import QAbstractSpinBox,QSpinBox,QDoubleSpinBox
+    for spin in [*parent.findChildren(QSpinBox),*parent.findChildren(QDoubleSpinBox)]:
+        spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        if not hasattr(spin,'_wheel_guard'):
+            spin._wheel_guard=FocusWheel(spin);spin.installEventFilter(spin._wheel_guard)
+
+
+def adopt_later_part(part):
+    """Same rules as in ``apply_theme`` for a kit area that is built after its window."""
+    from .kit.style import protect_layouts
+    protect_layouts(part)
+    adopt_number_fields(part)
+
+
 def apply_layouts(window):
     from PySide6.QtWidgets import QLayout,QTableView,QTableWidget,QMainWindow,QStyledItemDelegate,QCalendarWidget
     content=window.centralWidget() if isinstance(window,QMainWindow) else window
@@ -267,11 +282,7 @@ def apply_layouts(window):
         mode=layout.property('spacingMode')
         if mode!='inherited':layout.setSpacing(0 if mode=='zero' else 4 if mode=='compound' else SPACE)
         if layout.parent() is content and not layout.property('marginMode'):layout.setContentsMargins(MARGIN,MARGIN,MARGIN,MARGIN)
-    from PySide6.QtWidgets import QFormLayout,QAbstractSpinBox,QSpinBox,QDoubleSpinBox
-    for spin in [*window.findChildren(QSpinBox),*window.findChildren(QDoubleSpinBox)]:
-        spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
-        if not hasattr(spin,'_wheel_guard'):
-            spin._wheel_guard=FocusWheel(spin);spin.installEventFilter(spin._wheel_guard)
+    adopt_number_fields(window)
     normalize_primary_buttons(window)
     for table in window.findChildren(QTableView):
         # Qt's calendar owns its internal date grid, not an application table.
@@ -321,9 +332,12 @@ def apply_application_style(app):
     spin-box and combo-box sub-controls: arrows are painted over the text and
     drop-down frames lose their edges. Fusion renders stylesheet-styled inputs
     consistently on Windows and Linux and still follows the system palette.
+
+    Set only once: ``setStyle`` goes through all widgets, and if Python deletes an earlier
+    window meanwhile, Qt meets a deleted widget and crashes.
     """
     from PySide6.QtWidgets import QStyleFactory
-    if "Fusion" in QStyleFactory.keys():
+    if app.style().name().casefold() != "fusion" and "Fusion" in QStyleFactory.keys():
         app.setStyle("Fusion")
 
 
@@ -339,7 +353,10 @@ def compact_number_input(spin, longest_text):
     spin.setFixedWidth(spin.fontMetrics().horizontalAdvance(longest_text) + 24)
 
 
-def apply_theme(window):
+def apply_theme(window,*,colors_only=False):
+    """A window with many widgets calls this with ``colors_only`` before it creates them.
+
+    Setting the style sheet afterwards styles all of them again; the final call finds the same colors and leaves it."""
     window.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
     palette=QPalette(window.palette())
     palette.setColor(QPalette.ColorRole.Link,color(window,'selection_line'))
@@ -352,8 +369,11 @@ def apply_theme(window):
     # Keep Qt's inherited native font. Converting a pixel font back to CSS
     # points applies a second DPI conversion on Windows (notably offscreen
     # and mixed-DPI screens) and can double every child's text metrics.
-    window.setStyleSheet(
-        f"""
+    colors=(background,card,border,text,muted,p.accent_line,p.on_accent)
+    if getattr(window,'_theme_colors',None)!=colors or not window.styleSheet():
+        window._theme_colors=colors
+        window.setStyleSheet(
+            f"""
     QMainWindow,QDialog {{ background:{background}; }}
     QMenuBar {{ background:{background}; color:{text}; padding:2px; border-bottom:1px solid {border}; }}
     QMenuBar::item {{ padding:4px 8px; background:transparent; }}
@@ -366,7 +386,8 @@ def apply_theme(window):
     QSplitter::handle {{ background:{border}; }}
     QSplitter::handle:focus {{ background:{p.accent_line}; }}
     """
-    )
+        )
+    if colors_only:return
     from PySide6.QtWidgets import QLabel
     for label in window.findChildren(QLabel):
         text=label.text()

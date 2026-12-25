@@ -1,4 +1,5 @@
 """Opening latency and a privacy-safe watchdog for the GUI event loop."""
+from collections import Counter
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
@@ -11,6 +12,43 @@ from PySide6.QtCore import QObject, QEvent, QTimer, Slot
 from .. import diagnostics
 
 _opening = ContextVar('ui_opening', default=None)
+
+
+#: Latest event an existing event filter saw: time, type, class and ``kit`` property of its receiver.
+_last_event = None
+TIMER_KINDS = 20
+TEARDOWN = frozenset((QEvent.Type.Destroy, QEvent.Type.ChildRemoved, QEvent.Type.DeferredDelete))
+
+
+def note_event(watched, event):
+    """Called by the filters the app has anyway, for each of their events; keeps no Qt object."""
+    global _last_event
+    kind = event.type()
+    if kind not in TEARDOWN:  # a half-destroyed receiver must not be asked anything
+        _last_event = time.monotonic(), kind, type(watched), watched.property('kit')
+
+
+def event_values(noted, started):
+    """What Qt was doing when a stall without Python code began; class names and numbers only."""
+    if noted is None:
+        return {}
+    at, kind, receiver, kit = noted
+    return dict(last_event=getattr(kind, 'name', '') or str(int(kind)), receiver=receiver.__name__,
+                receiver_kit=kit if isinstance(kit, str) else '', event_age_ms=round((started - at) * 1000, 2))
+
+
+def active_timers(elapsed_ms):
+    """Running timers as ``owner class:interval``; ``*`` marks a repeating one that was due during the stall."""
+    from PySide6.QtWidgets import QApplication
+
+    app, kinds = QApplication.instance(), Counter()
+    for root in (app, *(widget for widget in app.topLevelWidgets() if widget.parent() is None)):
+        for timer in root.findChildren(QTimer):
+            if timer.isActive():
+                owner, interval = timer.parent(), timer.interval()
+                due = not timer.isSingleShot() and interval - timer.remainingTime() <= elapsed_ms
+                kinds[f"{type(owner).__name__}:{interval}{'*' if due else ''}"] += 1
+    return ' '.join(name if count == 1 else f'{name}x{count}' for name, count in kinds.most_common(TIMER_KINDS))
 
 
 def frame_locations(frame, limit):
@@ -63,6 +101,7 @@ class StallWatchdog(QObject):
         self.pause_depth = 0
         self.stall = None
         self.reported_stall = None
+        self.noted = None  # latest event when the stall was noticed; later ones are not its cause
         self.other_threads = None  # (start of the stall, stacks of the other threads) from 200 ms
         # Last late round of the watchdog; only this proves that a thread held the GIL.
         self.watch_late_at = None
@@ -93,13 +132,19 @@ class StallWatchdog(QObject):
                 overdue = expected is not None and self.last <= expected and now - expected > GIL_WAIT_THRESHOLD
                 sample = self.sample_stall(self.last, delayed=late or overdue)
             captured = self.other_threads
+            noted = self.noted or _last_event
             self.stall = None
             self.other_threads = None
+            self.noted = None
             self.last = now
         if sample is not None:
             started, frames, other_threads, kind = sample
             elapsed = round((now - started) * 1000, 2)
             values = dict(kind=kind, elapsed_ms=elapsed, frames=frames, end_frames=stack_locations(self.thread_id))
+            if kind == 'qt':
+                from PySide6.QtWidgets import QApplication
+                values.update(event_values(noted, started), timers=active_timers(elapsed),
+                              window_active=QApplication.activeWindow() is not None)
             if started < self.startup_until and elapsed > 100:
                 diagnostics.event('ui_startup_stall', thread_frames=other_threads, **values)
             if elapsed > self.stall_limit_ms:
@@ -164,6 +209,7 @@ class StallWatchdog(QObject):
     def sample_stall(self, started, *, delayed=False):
         frames = sys._current_frames()
         main = frames.get(self.thread_id)
+        self.noted = _last_event
         if delayed:
             kind = 'gil'
         # A missed GUI heartbeat distinguishes a stall from ordinary idle in exec().

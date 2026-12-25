@@ -1236,6 +1236,7 @@ countingsearch
 covering
 covers
 crash
+crashed
 crashes
 createdesktopicon
 createfolder
@@ -3057,6 +3058,7 @@ ins
 insbesondere
 inserting
 insertions
+inspections
 installation
 installationen
 installations
@@ -3755,6 +3757,7 @@ maßgeblich
 maßgebliche
 mean
 means
+meanwhile
 measuring
 medien
 medium

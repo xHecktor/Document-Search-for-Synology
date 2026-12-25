@@ -80,11 +80,13 @@ def append_merged_rows(model, rows, *, merge_variants=False):
     if changed:
         # Send one update to the sorted proxy after all changed rows are in place.
         model.merging_rows = True
+        model.merged_rows = sorted(changed)
         try:
             model.dataChanged.emit(model.index(min(changed), 0),
                                    model.index(max(changed), model.columnCount() - 1))
         finally:
             model.merging_rows = False
+            model.merged_rows = ()
     added = list(incoming.values())
     if cache is not None:
         added = cache.append(added, cache.generation)

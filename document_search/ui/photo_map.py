@@ -268,7 +268,7 @@ class PhotoMap(QWidget):
             self.notice.setText(PhotoMapTexts.tr("WebView2 is not available."))
             return
         self.notice.setText(PhotoMapTexts.tr("Loading map …"))
-        self.load_timer.start(10_000)
+        self.load_timer.start(30_000)  # the first start of WebView2 reads much; 10 s were too short on slow drives
         diagnostics.event('photo_map_load', state='starting')
         try:
             self.service = PhotoMapService()

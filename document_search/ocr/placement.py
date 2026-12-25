@@ -25,7 +25,12 @@ def validate(config):
   from pathlib import PureWindowsPath
   if not config.ocr_destination_directory.strip() or not (Path(config.ocr_destination_directory).is_absolute() or PureWindowsPath(config.ocr_destination_directory).is_absolute()):raise ConfigurationError(OcrPlacementTexts.tr("Please choose an absolute destination folder."))
 
-def target_path(source,config,*,roots=(),collision=True):
+def names_in(folder):
+ """Names that are taken in the folder; reads the drive, so windows call it on a worker."""
+ return frozenset(path.name.casefold() for path in folder.iterdir()) if folder.is_dir() else frozenset()
+
+def target_path(source,config,*,roots=(),collision=True,existing=None):
+ """``existing`` holds the names already read with ``names_in``; without it the folder is read here."""
  validate(config);source=Path(source)
  if config.ocr_placement=='replace':return source
  folder=source.parent
@@ -39,7 +44,7 @@ def target_path(source,config,*,roots=(),collision=True):
  target=folder/(source.stem+config.ocr_name_suffix+'.pdf')
  if target==source:raise ConfigurationError(OcrPlacementTexts.tr("The same name in the same folder is only possible with “Replace original”."))
  if collision:
-  existing={path.name.casefold() for path in folder.iterdir()} if folder.is_dir() else set();number=2
+  existing=names_in(folder) if existing is None else existing;number=2
   while target.name.casefold() in existing:
    target=folder/(source.stem+config.ocr_name_suffix+f' ({number}).pdf');number+=1
  return target

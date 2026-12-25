@@ -19,6 +19,16 @@ def wordlist_base(dictionary):
 
 
 class SpellingSetupFlow:
+    def read_sources(self, dictionary, executable, publish, *, urgent=False):
+        """``urgent``: only what the search waits for, the languages of the documents. The others follow."""
+        from ... import diagnostics
+        from ..deferred import submit
+
+        self._source_reads.append(submit(
+            self.controls.panel, 'vocabulary_sources',
+            lambda event: dictionary.source_snapshot(executable, event, urgent=urgent), publish,
+            lambda _: diagnostics.event('vocabulary_sources_failed')))
+
     def wordlist_jobs(self):
         from ...search.document_languages import DocumentLanguages
         from ...search.spelling_correction import correction_dictionaries
@@ -29,9 +39,13 @@ class SpellingSetupFlow:
         chosen = correction_dictionaries(languages.select(dictionary.spelling), main=languages.main)
         return [(code_for(item.language), item) for item in chosen]
 
-    def start_wordlists(self):
+    def start_wordlists(self, *, restart=True):
+        """``restart=False``: a running build goes on and takes over the languages the second reading of the
+        sources found; starting again would cancel minutes of work."""
         if self.tasks.closing:
             return None
+        if not restart and self.extend_wordlists():
+            return self._wordlist_setup
         self.stop_wordlists()
         dictionary = self.runtime.dictionary
         if dictionary is None or not self.runtime.config.spelling_enabled:
@@ -54,6 +68,15 @@ class SpellingSetupFlow:
         timer.start()
         self.poll_wordlists()
         return setup
+
+    def extend_wordlists(self):
+        setup = self.wordlist_setup()
+        if (setup is None or self.runtime.dictionary is None or not self.runtime.config.spelling_enabled
+                or not setup.extend(self.wordlist_jobs())):
+            return False
+        self._wordlist_timer.start()
+        self.poll_wordlists()
+        return True
 
     def stop_wordlists(self):
         setup = getattr(self, '_wordlist_setup', None)

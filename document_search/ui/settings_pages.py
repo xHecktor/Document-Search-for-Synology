@@ -66,7 +66,7 @@ def pages():
 
 
 def initialize(dialog):
-    dialog._built_pages=set();dialog._page_hosts={};dialog._building_page=None;dialog._page_builders={};dialog._page_pending=set();dialog._page_errors={}
+    dialog._built_pages=set();dialog._page_hosts={};dialog._building_page=None;dialog._page_builders={};dialog._page_pending=set();dialog._page_errors={};dialog._stepwise=set()
     for key,label in pages():
         host=QWidget();host.setProperty('pageKey',key)
         dialog._page_hosts[key]=host;dialog.tabs.addTab(host,label)
@@ -169,9 +169,46 @@ def ensure_page(dialog,key):
     if dialog._dirty_ready:dialog.update_dirty()
 
 
+def builds_in_steps(dialog,key):
+    """A click shows the frame at once and the contents follow; a hidden dialog is built completely.
+
+    Only the dialog of the application (``defer_build``); without it a page is complete when ``set_page`` returns."""
+    return (dialog._defer_build and dialog.isVisible() and bool(key) and key not in dialog._built_pages and key not in dialog._page_errors
+            and dialog._building_page is None)
+
+
 def request_page(dialog,key):
     if not key or key in dialog._built_pages:return
-    ensure_page(dialog,key)
+    if builds_in_steps(dialog,key):build_visible(dialog,key)
+    else:ensure_page(dialog,key)
+
+
+def build_visible(dialog,key):
+    """Build the page the user looks at: no waiting for idle time, but events are handled between the steps."""
+    from PySide6.QtCore import QTimer
+    import time
+    host=ensure_host(dialog,key)
+    if '_loading' not in host.__dict__:
+        from .deferred_dialog import loading_hint
+        host._loading=loading_hint(host)
+        host._loading.move(tokens.SPACE_XL,tokens.SPACE_XL);host._loading.adjustSize();host._loading.show()
+    if key in dialog._stepwise:return
+    dialog._stepwise.add(key)
+    def tick():
+        if (key in dialog._built_pages or key in dialog._page_errors or key not in dialog._stepwise
+                or getattr(dialog.parentWidget(),'closing',False)):return
+        if not dialog.isVisible() or dialog.tabs.stack.currentWidget() is not dialog._page_hosts[key]:
+            # The user went on; the rest is built when the application is idle.
+            dialog._stepwise.discard(key);schedule_page(dialog,key,track_opening=False);return
+        started=time.monotonic();complete=advance_page(dialog,key)
+        while not complete and time.monotonic()-started<.008:complete=advance_page(dialog,key)
+        if complete:dialog.update_dirty()
+        else:QTimer.singleShot(0,dialog,tick)
+    from .main.search_preload import preload_settings,settings_modules_missing
+    tasks=getattr(dialog.parentWidget(),'_tasks',None)
+    if tasks is not None and settings_modules_missing():
+        preload_settings(tasks,lambda:QTimer.singleShot(0,dialog,tick) if isValid(dialog) else None)
+    else:QTimer.singleShot(0,dialog,tick)
 
 
 def schedule_page(dialog,key,*,track_opening=True):

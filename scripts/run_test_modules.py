@@ -64,6 +64,12 @@ def run_module(module, verbose, environment, *, capture=None):
     )
 
 
+def print_measurements(result):
+    """Measured times stay readable in the log although a passed module prints nothing else."""
+    lines = (result.stdout or "").splitlines()
+    print_output("".join(line + "\n" for line in lines if line.startswith("MEASURE ")), "")
+
+
 def retry_failed(failed, modules, verbose, environment):
     """CI only: run each failed module once more; a pass marks it as unstable, not green.
 
@@ -82,6 +88,7 @@ def retry_failed(failed, modules, verbose, environment):
         if passed:
             print(f"unstable {name}: passed on the second run", flush=True)
             print(f"::warning title=Unstable test::{name} failed ({code}) and passed on the second run", flush=True)
+            print_measurements(result)
         else:
             remaining.append((name, code))
             print(f"FAILED {name}: also on the second run", flush=True)
@@ -216,7 +223,7 @@ def report(module, result, elapsed, verbose, parallel, failed):
         count = counts[-1] if counts else "?"
         print(f"ok    {module.name}  ({elapsed:.1f} s, {count} Tests)", flush=True)
         # Numbers a module wants to show also when it passes (tests/test_measure_ui.py).
-        print_output("".join(line + "\n" for line in result.stdout.splitlines() if line.startswith("MEASURE ")), "")
+        print_measurements(result)
     if failed and failed[-1][0] == module.name and os.environ.get("GITHUB_ACTIONS") == "true":
         print(f"::error title=Test module failed::{module.name}: {failed[-1][1]}", flush=True)
 
