@@ -24,6 +24,10 @@ class BatchActionsTexts(QObject):
     pass
 
 
+# Requests of ``preview.batch`` that read the file through the network.
+NETWORK_ACCESS = {'drive-download': 'online', 'online-open': 'online', 'smb-open': 'smb'}
+
+
 class BatchActions(QObject):
     def __init__(self, window, layout, actions_layout):
         super().__init__(window)
@@ -272,36 +276,44 @@ class BatchActions(QObject):
 
     def confirm(self, plan):
         """Ask before opening through the network or clearing the cache; ``False`` ends or replaces the job."""
-        network = {'drive-download': 'online', 'online-open': 'online', 'smb-open': 'smb'}
-        in_scope = tuple(item for item in plan.items if item.request in tuple(network)
+        # A request can also be a prepared preview, which cannot be a dictionary key.
+        in_scope = tuple(item for item in plan.items if item.request in tuple(NETWORK_ACCESS)
                          and not getattr(self.service, 'preview_confirmed', lambda _: False)(item.hit))
-        groups = {}
-        if plan.operation == 'open':
-            for item in in_scope:
-                access = network[item.request]
-                total, unknown = groups.get(access, (0, 0))
-                groups[access] = total + (item.hit.size or 0), unknown + int(item.hit.size is None)
+        groups = self.sizes_by_access(in_scope) if plan.operation == 'open' else {}
         if not groups and not (plan.space is not None and plan.space.needs_confirmation):
             return True
-        from .open_confirmation import confirm_remote_open
         remote = tuple(item.hit for item in in_scope) or tuple(
             item.hit for item in plan.items if item.request in ('api-copy', 'drive-download'))
-        try:
-            choice = confirm_remote_open(
-                self.window, remote, sum(hit.size or 0 for hit in remote),
-                sum(hit.size is None for hit in remote), groups=groups or None, space=plan.space,
-                preview=not groups, file_station=set(groups) == {'online'}
-                and not any(hit.source == 'drive' for hit in remote),
-            )
-        except Exception:
-            self.cancel()
-            raise
+        choice = self.ask(remote, groups, plan.space)
         if not self.active or self.window.closing or self.generation != self.window.query_generation or self.service is not self.window.service:
             return False
         if choice != 'open':
             self.cancel()
             self.answer_without_opening(choice, remote)
         return choice == 'open'
+
+    def ask(self, hits, groups, space):
+        from .open_confirmation import confirm_remote_open
+        try:
+            return confirm_remote_open(
+                self.window, hits, sum(hit.size or 0 for hit in hits),
+                sum(hit.size is None for hit in hits), groups=groups or None, space=space,
+                preview=not groups, file_station=set(groups) == {'online'}
+                and not any(hit.source == 'drive' for hit in hits),
+            )
+        except Exception:
+            self.cancel()
+            raise
+
+    @staticmethod
+    def sizes_by_access(items):
+        """Known bytes and number of unknown sizes per way through the network."""
+        groups = {}
+        for item in items:
+            access = NETWORK_ACCESS[item.request]
+            total, unknown = groups.get(access, (0, 0))
+            groups[access] = total + (item.hit.size or 0), unknown + int(item.hit.size is None)
+        return groups
 
     def answer_without_opening(self, choice, hits):
         if choice == 'file_station':

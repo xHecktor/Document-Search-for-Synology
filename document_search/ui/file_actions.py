@@ -214,13 +214,7 @@ class FileActions(QObject):
         make_space = space is not None and space.needs_confirmation
         if (opening or make_space) and not self.ask_to_open(hit, operation, access, size, space, opening, outdated):
             return False
-        if needs_loading and size is not None and size > MAX_DOWNLOAD_BYTES:
-            self.reject_preview(FileActionTexts.tr("The file exceeds the download limit."), operation)
-            return False
-        if needs_loading and not self.confirm(hit, size):
-            self.reject_preview(FileActionTexts.tr("Preview or provisioning canceled."), operation)
-            return False
-        if outdated():
+        if needs_loading and not self.loading_allowed(hit, operation, size) or outdated():
             return False
         if operation == 'preview':
             if generation != w.query_generation or w.selected()[0] != hit:
@@ -249,6 +243,15 @@ class FileActions(QObject):
             return False
         if size is not None and size > limit:
             self.reject_preview(FileActionTexts.tr("The file exceeds the technical preview limit."), 'preview')
+            return False
+        return True
+
+    def loading_allowed(self, hit, operation, size):
+        if size is not None and size > MAX_DOWNLOAD_BYTES:
+            self.reject_preview(FileActionTexts.tr("The file exceeds the download limit."), operation)
+            return False
+        if not self.confirm(hit, size):
+            self.reject_preview(FileActionTexts.tr("Preview or provisioning canceled."), operation)
             return False
         return True
 

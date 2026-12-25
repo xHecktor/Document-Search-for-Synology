@@ -238,6 +238,14 @@ class AuditOcr:
                                     replacing=replacing, repair_recommended=repair_recommended)
         if values is None:
             return None
+        self.enter_answers(options, marked, protected, replacing, values)
+        force = (scope[0] or mismatch[0]) and engine == 'tesseract' and not textonly
+        action = values.get('unreadable_action', 'force' if force else 'auto')
+        values.clear()
+        return action
+
+    @staticmethod
+    def enter_answers(options, marked, protected, replacing, values):
         for path, result in protected.items():
             options[path].update(permissions_for(result, values))
         for result in marked:
@@ -245,10 +253,6 @@ class AuditOcr:
                 options[result.path]['flatten_forms'] = True
             if result.attachments and replacing:
                 options[result.path]['allow_attachment_replace'] = bool(values.get('allow_attachment_replace'))
-        force = (scope[0] or mismatch[0]) and engine == 'tesseract' and not textonly
-        action = values.get('unreadable_action', 'force' if force else 'auto')
-        values.clear()
-        return action
 
     def searchable(self, result):
         """The automatic mode skips these files."""
