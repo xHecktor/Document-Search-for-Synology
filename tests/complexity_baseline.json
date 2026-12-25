@@ -416,12 +416,6 @@
  "document_search/ui/abbyy_task_form.py:AbbyyTaskForm._present": {
   "max": 25
  },
- "document_search/ui/batch_actions.py:BatchActions.completed": {
-  "max": 41
- },
- "document_search/ui/batch_actions.py:BatchActions.start": {
-  "max": 29
- },
  "document_search/ui/close_coordinator.py:CloseCoordinator.wait": {
   "max": 25
  },
@@ -430,12 +424,6 @@
  },
  "document_search/ui/condition_row.py:ConditionRow.rebuild": {
   "max": 37
- },
- "document_search/ui/condition_value.py:ConditionValue.__init__": {
-  "max": 48
- },
- "document_search/ui/condition_value.py:ConditionValue.text": {
-  "max": 26
  },
  "document_search/ui/credential_panel.py:CredentialPanel.refresh_actions": {
   "max": 22

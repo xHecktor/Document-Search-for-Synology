@@ -166,10 +166,6 @@ class BatchActions(QObject):
 
     def start(self, operation, *, all_results=False):
         w = self.window
-        if operation == 'download':
-            from .result_merging import transfer_hits
-            w.transfers.request(transfer_hits(w.model, w.selected_rows()))
-            return
         if self.active or w.closing:
             return
         if w.filter_timer.isActive():
@@ -179,27 +175,8 @@ class BatchActions(QObject):
         if all_results and rows and not self.complete_search():
             from ..search.result_filters import ResultFilters
 
-            if w.proxy.filters == ResultFilters():
-                reasons = []
-                drive = getattr(w, 'drive', None)
-                if drive is not None and drive.enabled and (drive.running or drive.incomplete):
-                    reasons.append(BatchActionsTexts.tr("Drive results are incomplete."))
-                if w.expansion_waiting or w.expansion_limited:
-                    reasons.append(BatchActionsTexts.tr("Related terms are still loading."))
-                if w.loading or w.prefetch_pending or w.end_state != 'observed' or not reasons:
-                    reasons.append(BatchActionsTexts.tr("Loading more results is still pending."))
-                from .message_dialog import MessageDialog, StandardButton
-
-                generation, service = w.query_generation, w.service
-                box = MessageDialog(w, BatchActionsTexts.tr("Search results still loading"), ' '.join(reasons),
-                                    StandardButton.Yes | StandardButton.Cancel, StandardButton.Cancel,
-                                    captions={StandardButton.Yes: BatchActionsTexts.tr("Load for the %Ln visible result(s)", "", len(rows))})
-                box.exec()
-                accepted = box.chosen == StandardButton.Yes
-                box.deleteLater()
-                if (not accepted or self.active or w.closing
-                        or generation != w.query_generation or service is not w.service):
-                    return
+            if w.proxy.filters == ResultFilters() and not self.start_incomplete(len(rows)):
+                return
         if not rows:
             return
         self.active = True
@@ -210,9 +187,6 @@ class BatchActions(QObject):
             BatchActionsTexts.tr("all currently displayed results (local result filters applied)")
             if all_results else BatchActionsTexts.tr("the selected results")
         )
-        self.row_index = {}
-        for index, (hit, path) in enumerate(w.model.rows):
-            self.row_index.setdefault((hit.source, hit.share_path), []).append(index)
         self.plan = None
         self.position = self.succeeded = self.errors = 0
         self.last_error = ""
@@ -228,6 +202,29 @@ class BatchActions(QObject):
         hits = tuple(hit for hit, path in rows)
         self.run("batch_prepare", lambda event, progress: prepare(
             self.service, hits, operation, event, progress))
+
+    def start_incomplete(self, count):
+        """Ask whether to start with the results loaded so far; ``False`` also after a new search meanwhile."""
+        from .message_dialog import MessageDialog, StandardButton
+
+        w = self.window
+        reasons = []
+        drive = getattr(w, 'drive', None)
+        if drive is not None and drive.enabled and (drive.running or drive.incomplete):
+            reasons.append(BatchActionsTexts.tr("Drive results are incomplete."))
+        if w.expansion_waiting or w.expansion_limited:
+            reasons.append(BatchActionsTexts.tr("Related terms are still loading."))
+        if w.loading or w.prefetch_pending or w.end_state != 'observed' or not reasons:
+            reasons.append(BatchActionsTexts.tr("Loading more results is still pending."))
+        generation, service = w.query_generation, w.service
+        box = MessageDialog(w, BatchActionsTexts.tr("Search results still loading"), ' '.join(reasons),
+                            StandardButton.Yes | StandardButton.Cancel, StandardButton.Cancel,
+                            captions={StandardButton.Yes: BatchActionsTexts.tr("Load for the %Ln visible result(s)", "", count)})
+        box.exec()
+        accepted = box.chosen == StandardButton.Yes
+        box.deleteLater()
+        return (accepted and not self.active and not w.closing
+                and generation == w.query_generation and service is w.service)
 
     def run(self, kind, operation):
         w = self.window
@@ -255,83 +252,89 @@ class BatchActions(QObject):
             return
         self.identifier = None
         if kind == "batch_prepare":
-            self.plan = value
-            self.progress.setValue(self.progress.maximum())
-            if not value.items:
-                self.finish()
-                self.window.queue_preview()
-                return
-            self.progress.setRange(0, len(value.items))
-            #: %v is the progress so far; the progress bar fills it in.
-            self.progress.setFormat(BatchActionsTexts.tr("%v / %n file(s) processed", "", len(value.items)))
-            self.progress.setValue(0)
-            network = {'drive-download': 'online', 'online-open': 'online', 'smb-open': 'smb'}
-            in_scope = tuple(item for item in value.items if item.request in tuple(network)
-                             and not getattr(self.service, 'preview_confirmed', lambda _: False)(item.hit))
-            groups = {}
-            if value.operation == 'open':
-                for item in in_scope:
-                    access = network[item.request]
-                    total, unknown = groups.get(access, (0, 0))
-                    groups[access] = total + (item.hit.size or 0), unknown + int(item.hit.size is None)
-            full = value.space is not None and value.space.needs_confirmation
-            if groups or full:
-                from .open_confirmation import confirm_remote_open
-                remote = tuple(item.hit for item in in_scope) or tuple(
-                    item.hit for item in value.items if item.request in ('api-copy', 'drive-download'))
-                try:
-                    choice = confirm_remote_open(
-                        self.window, remote, sum(hit.size or 0 for hit in remote),
-                        sum(hit.size is None for hit in remote), groups=groups or None, space=value.space,
-                        preview=not groups, file_station=set(groups) == {'online'}
-                        and not any(hit.source == 'drive' for hit in remote),
-                    )
-                except Exception:
-                    self.cancel()
-                    raise
-                if not self.active or self.window.closing or self.generation != self.window.query_generation or self.service is not self.window.service:
-                    return
-                if choice != 'open':
-                    self.cancel()
-                    if choice == 'file_station':
-                        try:
-                            for hit in remote:
-                                self.window.drive.file_station(hit)
-                        except (SearchError, OSError) as error:
-                            self.message.setText(str(error))
-                            self.window.drive.show_error(str(error))
-                            return
-                        self.message.setText(BatchActionsTexts.tr("Selected files opened in File Station."))
-                    else:
-                        self.message.setText(BatchActionsTexts.tr("File action canceled."))
-                    self.window.status.setText(self.message.text())
-                    self.window.status.show()
-                    return
-            self.next_item()
+            self.prepared(value)
+        else:
+            self.item_completed(identifier, *value)
+
+    def prepared(self, plan):
+        self.plan = plan
+        self.progress.setValue(self.progress.maximum())
+        if not plan.items:
+            self.finish()
+            self.window.queue_preview()
             return
+        self.progress.setRange(0, len(plan.items))
+        #: %v is the progress so far; the progress bar fills it in.
+        self.progress.setFormat(BatchActionsTexts.tr("%v / %n file(s) processed", "", len(plan.items)))
+        self.progress.setValue(0)
+        if self.confirm(plan):
+            self.next_item()
+
+    def confirm(self, plan):
+        """Ask before opening through the network or clearing the cache; ``False`` ends or replaces the job."""
+        network = {'drive-download': 'online', 'online-open': 'online', 'smb-open': 'smb'}
+        in_scope = tuple(item for item in plan.items if item.request in tuple(network)
+                         and not getattr(self.service, 'preview_confirmed', lambda _: False)(item.hit))
+        groups = {}
+        if plan.operation == 'open':
+            for item in in_scope:
+                access = network[item.request]
+                total, unknown = groups.get(access, (0, 0))
+                groups[access] = total + (item.hit.size or 0), unknown + int(item.hit.size is None)
+        if not groups and not (plan.space is not None and plan.space.needs_confirmation):
+            return True
+        from .open_confirmation import confirm_remote_open
+        remote = tuple(item.hit for item in in_scope) or tuple(
+            item.hit for item in plan.items if item.request in ('api-copy', 'drive-download'))
+        try:
+            choice = confirm_remote_open(
+                self.window, remote, sum(hit.size or 0 for hit in remote),
+                sum(hit.size is None for hit in remote), groups=groups or None, space=plan.space,
+                preview=not groups, file_station=set(groups) == {'online'}
+                and not any(hit.source == 'drive' for hit in remote),
+            )
+        except Exception:
+            self.cancel()
+            raise
+        if not self.active or self.window.closing or self.generation != self.window.query_generation or self.service is not self.window.service:
+            return False
+        if choice != 'open':
+            self.cancel()
+            self.answer_without_opening(choice, remote)
+        return choice == 'open'
+
+    def answer_without_opening(self, choice, hits):
+        if choice == 'file_station':
+            try:
+                for hit in hits:
+                    self.window.drive.file_station(hit)
+            except (SearchError, OSError) as error:
+                self.message.setText(str(error))
+                self.window.drive.show_error(str(error))
+                return
+            self.message.setText(BatchActionsTexts.tr("Selected files opened in File Station."))
+        else:
+            self.message.setText(BatchActionsTexts.tr("File action canceled."))
+        self.window.status.setText(self.message.text())
+        self.window.status.show()
+
+    def item_completed(self, identifier, path, preview):
+        w = self.window
         item = self.plan.items[self.position]
-        path, preview = value
         if item.request=='file-station':
-            self.window.status.setText(BatchActionsTexts.tr("The folder has no mapped drive, so it was opened in File Station."));self.window.status.show()
+            w.status.setText(BatchActionsTexts.tr("The folder has no mapped drive, so it was opened in File Station."));w.status.show()
         self.succeeded += 1
-        if self.plan.operation == 'download':
-            from pathlib import Path
-            self.window.files.last_download = Path(preview)
-            self.window.files.show_folder.show()
-            self.window.status.setText(BatchActionsTexts.tr("%Ln file(s) saved", "", self.succeeded))
-            self.window.status.show()
-            preview = None
         self.update_path(item.hit, path)
-        hit, _ = self.window.selected()
+        hit, _ = w.selected()
         if hit and hit.share_path == item.hit.share_path:
-            if preview is not None and self.window.preview_button.isChecked():
-                self.window.clear_preview()
-                self.window.preview.show_details(hit, path, hit.variant_text or getattr(self.window, "keyword", ""))
-                self.window.preview.show_preview(preview, hit.name)
-                self.window.preview.set_online(False)
+            if preview is not None and w.preview_button.isChecked():
+                w.clear_preview()
+                w.preview.show_details(hit, path, hit.variant_text or getattr(w, "keyword", ""))
+                w.preview.show_preview(preview, hit.name)
+                w.preview.set_online(False)
             elif self.plan.operation == "open" and not hit.is_dir:
-                self.window.open_preview.remember(identifier, hit)
-                self.window.open_preview.opened(identifier)
+                w.open_preview.remember(identifier, hit)
+                w.open_preview.opened(identifier)
         self.position += 1
         self.progress.setValue(self.position)
         QTimer.singleShot(0, lambda token=self.token: self.next_item(token))
@@ -381,7 +384,6 @@ class BatchActions(QObject):
                              + ("\n" + BatchActionsTexts.tr("Last error: %1").replace("%1", self.last_error) if self.last_error else ""))
         self.plan = None
         self.service = None
-        self.row_index = {}
         self.update_controls()
 
     def cancel(self):
@@ -395,7 +397,6 @@ class BatchActions(QObject):
         self.active = False
         self.plan = None
         self.service = None
-        self.row_index = {}
         self.progress.hide()
         self.cancel_button.hide()
         self.message.setText(BatchActionsTexts.tr("Job canceled: %1 successful, %2 failed. ").replace("%2", str(self.errors)).replace("%1", str(self.succeeded))
