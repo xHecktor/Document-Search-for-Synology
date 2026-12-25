@@ -55,26 +55,10 @@ def safe_error(error):
     return result
 
 
-def benchmark(
-    service,
-    cases,
-    *,
-    mode="both",
-    max_seconds=600,
-    max_pages=200,
-    cancelled=None,
-    progress=None,
-    clock=time.monotonic,
-):
-    if mode not in {"both", "sequential", "parallel"}:
-        raise ValueError("Invalid benchmark mode")
-    if type(max_pages) is not int or not 1 <= max_pages <= 1000:
-        raise ValueError("Page limit must be 1 to 1000")
-    if type(max_seconds) not in (int, float) or not 1 <= max_seconds <= 1800:
-        raise ValueError("Time limit must be 1 to 1800 seconds")
+def _queries(cases):
+    """Validate the entire input before any request. Expected counts are not proof."""
     if not isinstance(cases, list) or not 1 <= len(cases) <= 5:
         raise ValueError("Use 1 to 5 cases")
-    # Validate the entire input before any request. Expected counts are not proof.
     queries = []
     for case in cases:
         if not isinstance(case, dict):
@@ -94,6 +78,228 @@ def benchmark(
         if not query.text.strip() and not query.criteria():
             raise ValueError("Search text or NAS conditions required")
         queries.append(query)
+    return queries
+
+
+def _new_row(number, scheduling, query):
+    return dict(
+        case=number,
+        scheduling=scheduling,
+        mode=query.mode,
+        criteria_fields=[c["field"] for c in query.criteria()],
+        search_requests=0,
+        indicate_attempts=0,
+        returned=0,
+        files=0,
+        folders=0,
+        unique_returned=0,
+        technical_totals=[],
+        partial=False,
+        observed_end=False,
+        stop_reason=None,
+        first_page_ms=None,
+        search_active_ms=0,
+        pagination_wall_ms=None,
+        indicate_ms=None,
+        total_ms=None,
+        native_counts=None,
+        errors=[],
+        verified=False,
+        running=True,
+    )
+
+
+class _Run:
+    """One search with its count, one after the other or at the same time. ``row`` is its part of the report."""
+
+    def __init__(self, service, session, query, row, *, report, cancel, gate, clock, max_pages, progress):
+        self.service, self.session, self.query, self.row = service, session, query, row
+        self.report, self.cancel, self.gate, self.clock = report, cancel, gate, clock
+        self.max_pages = max_pages
+        self.progress = progress or (lambda report: None)
+        # Independent clients/transports: never mutate shared timeouts or query state.
+        self.search_client, self.count_client = service.client(session), service.client(session)
+        self.search_client.renew_session = self.count_client.renew_session = None
+        self.identities, self.seen_pages = set(), set()
+        self.context = secrets.token_hex(12)
+        self.offset = self.serial = 0
+        self.empty_offset = None
+
+    def elapsed(self, since):
+        return round((self.clock() - since) * 1000)
+
+    def session_expired(self):
+        self.service.vault().invalidate_session(self.session)
+        self.cancel.set()
+
+    def count(self):
+        """Counts, errors, number of requests and the type of the final error."""
+        begin = self.clock()
+        errors = []
+        attempts = 0
+        try:
+            for attempt in range(2):
+                self.gate()
+                try:
+                    attempts += 1
+                    self.report["real_dsm_requests"] = True
+                    result = self.count_client.indicate(
+                        self.compiled, mode=self.query.mode, criteria=self.criteria
+                    )
+                    self.gate()
+                    return result.to_dict(), errors, attempts, None
+                except TransportError as error:
+                    errors.append(safe_error(error))
+                    if attempt or not error.retryable:
+                        raise
+                    if self.cancel.wait(0.25):
+                        raise UserCancelled()
+        except Exception as error:
+            if isinstance(error, SessionExpired):
+                self.session_expired()
+            if not errors or not isinstance(error, TransportError):
+                errors.append(safe_error(error))
+            return None, errors, attempts, type(error).__name__
+        finally:
+            self.row["indicate_ms"] = self.elapsed(begin)
+
+    def fetch(self):
+        self.gate()
+        self.serial += 1
+        begin = self.clock()
+        self.row["search_requests"] += 1
+        self.report["real_dsm_requests"] = True
+        try:
+            page = self.search_client.search(
+                self.compiled,
+                mode=self.query.mode,
+                offset=self.offset,
+                size=min(100, hit_limit(self.service) - self.row["returned"]),
+                directories_first=self.service.config.directories_first,
+                criteria=self.criteria,
+                orig_keyword=self.query.text,
+                query_id=self.context,
+                query_serial=self.serial,
+            )
+            self.gate()
+            return page
+        finally:
+            self.row["search_active_ms"] += self.elapsed(begin)
+
+    def add_page(self, page):
+        """Take over a page; returns the reason to stop, or None to continue."""
+        row = self.row
+        if page.total not in row["technical_totals"]:
+            row["technical_totals"].append(page.total)
+        row["partial"] |= page.server_has_error or bool(page.unavailable_count)
+        if not page.hits:
+            if row["partial"]:
+                return "partial_response"
+            # Same end verification in both modes; counters never cap loading.
+            if self.empty_offset == self.offset:
+                row["observed_end"] = True
+                return "observed_end"
+            self.empty_offset = self.offset
+            return None
+        self.empty_offset = None
+        batch = tuple((h.share_path, h.doc_id, h.name) for h in page.hits)
+        if batch in self.seen_pages:
+            return "repeated_page"
+        self.seen_pages.add(batch)
+        self.identities.update(batch)
+        row["returned"] += len(page.hits)
+        row["folders"] += sum(h.is_dir for h in page.hits)
+        self.offset += len(page.hits)
+        self.progress(self.report)
+        return "partial_response" if row["partial"] else None
+
+    def load_pages(self, started, after_first_page):
+        while self.row["returned"] < hit_limit(self.service):
+            if self.row["search_requests"] >= self.max_pages:
+                return "page_limit"
+            page = self.fetch()
+            if self.row["first_page_ms"] is None:
+                self.row["first_page_ms"] = self.elapsed(started)
+                after_first_page()
+            reason = self.add_page(page)
+            if reason:
+                return reason
+        return "cache_limit"
+
+    def search_failed(self, error):
+        if isinstance(error, KeyboardInterrupt):
+            self.cancel.set()
+        self.row["errors"].append({"operation": "search", **safe_error(error)})
+        if isinstance(error, SessionExpired):
+            self.session_expired()
+        if isinstance(error, (UserCancelled, KeyboardInterrupt)):
+            return "cancelled"
+        return "time_limit" if isinstance(error, TimeoutError) else "search_error"
+
+    def execute(self, started):
+        row, query = self.row, self.query
+        self.compiled, self.criteria = native_request(
+            query.text, query.keyword, query.criteria()
+        )
+        count_output = future = None
+
+        # One background count worker; pagination itself remains sequential.
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            def after_first_page():
+                nonlocal count_output, future
+                if row["scheduling"] == "parallel":
+                    future = pool.submit(self.count)
+                else:
+                    count_output = self.count()
+
+            try:
+                row["stop_reason"] = self.load_pages(started, after_first_page)
+            except (Exception, KeyboardInterrupt) as error:
+                row["stop_reason"] = self.search_failed(error)
+            finally:
+                row["pagination_wall_ms"] = self.elapsed(started)
+                if future is not None:
+                    count_output = future.result()
+        if count_output:
+            row["native_counts"], errors, row["indicate_attempts"], row["indicate_failure"] = count_output
+            row["errors"].extend({"operation": "indicate", **e} for e in errors)
+        self.finish(started)
+
+    def finish(self, started):
+        row, unique = self.row, len(self.identities)
+        row["total_ms"] = self.elapsed(started)
+        row["files"] = row["returned"] - row["folders"]
+        row["unique_returned"] = unique
+        row["native_count_matches"] = (
+            None if row["native_counts"] is None else row["native_counts"]["file"] == unique
+        )
+        row["verified"] = (
+            row["observed_end"]
+            and not row["partial"]
+            and row["returned"] == unique
+            and row["native_count_matches"] is True
+        )
+        row["running"] = False
+
+
+def benchmark(
+    service,
+    cases,
+    *,
+    mode="both",
+    max_seconds=600,
+    max_pages=200,
+    cancelled=None,
+    progress=None,
+    clock=time.monotonic,
+):
+    if mode not in {"both", "sequential", "parallel"}:
+        raise ValueError("Invalid benchmark mode")
+    if type(max_pages) is not int or not 1 <= max_pages <= 1000:
+        raise ValueError("Page limit must be 1 to 1000")
+    if type(max_seconds) not in (int, float) or not 1 <= max_seconds <= 1800:
+        raise ValueError("Time limit must be 1 to 1800 seconds")
+    queries = _queries(cases)
     cancel = cancelled if cancelled is not None else CancelSignal()
     session = service.vault().session()
     if session is None:
@@ -128,198 +334,15 @@ def benchmark(
             except (UserCancelled, TimeoutError):
                 report["stopped"] = "cancelled" if cancel.is_set() else "time_limit"
                 break
-            # Independent clients/transports: never mutate shared timeouts or query state.
-            search_client, count_client = service.client(session), service.client(
-                session
-            )
-            search_client.renew_session = count_client.renew_session = None
+            row = _new_row(number, scheduling, query)
+            run = _Run(service, session, query, row, report=report, cancel=cancel, gate=gate, clock=clock,
+                       max_pages=max_pages, progress=progress)
             run_started = clock()
-            row = dict(
-                case=number,
-                scheduling=scheduling,
-                mode=query.mode,
-                criteria_fields=[c["field"] for c in query.criteria()],
-                search_requests=0,
-                indicate_attempts=0,
-                returned=0,
-                files=0,
-                folders=0,
-                unique_returned=0,
-                technical_totals=[],
-                partial=False,
-                observed_end=False,
-                stop_reason=None,
-                first_page_ms=None,
-                search_active_ms=0,
-                pagination_wall_ms=None,
-                indicate_ms=None,
-                total_ms=None,
-                native_counts=None,
-                errors=[],
-                verified=False,
-                running=True,
-            )
             report["runs"].append(row)
-            if progress:
-                progress(report)
-            identities, seen_pages = set(), set()
-            context = secrets.token_hex(12)
-            offset = serial = 0
-            empty_offset = None
-            compiled, criteria = native_request(
-                query.text, query.keyword, query.criteria()
-            )
-
-            def count():
-                begin = clock()
-                errors = []
-                attempts = 0
-                try:
-                    for attempt in range(2):
-                        gate()
-                        try:
-                            attempts += 1
-                            report["real_dsm_requests"] = True
-                            result = count_client.indicate(
-                                compiled, mode=query.mode, criteria=criteria
-                            )
-                            gate()
-                            return result.to_dict(), errors, attempts, None
-                        except TransportError as error:
-                            errors.append(safe_error(error))
-                            if attempt or not error.retryable:
-                                raise
-                            if cancel.wait(0.25):
-                                raise UserCancelled()
-                except Exception as error:
-                    if isinstance(error, SessionExpired):
-                        service.vault().invalidate_session(session)
-                        cancel.set()
-                    if not errors or not isinstance(error, TransportError):
-                        errors.append(safe_error(error))
-                    return None, errors, attempts, type(error).__name__
-                finally:
-                    row["indicate_ms"] = round((clock() - begin) * 1000)
-
-            def fetch():
-                nonlocal serial
-                gate()
-                serial += 1
-                begin = clock()
-                row["search_requests"] += 1
-                report["real_dsm_requests"] = True
-                try:
-                    page = search_client.search(
-                        compiled,
-                        mode=query.mode,
-                        offset=offset,
-                        size=min(100, hit_limit(service) - row["returned"]),
-                        directories_first=service.config.directories_first,
-                        criteria=criteria,
-                        orig_keyword=query.text,
-                        query_id=context,
-                        query_serial=serial,
-                    )
-                    gate()
-                    return page
-                finally:
-                    row["search_active_ms"] += round((clock() - begin) * 1000)
-
-            count_output = None
-            future = None
-            # One background count worker; pagination itself remains sequential.
-            with ThreadPoolExecutor(max_workers=1) as pool:
-                try:
-                    while row["returned"] < hit_limit(service):
-                        if row["search_requests"] >= max_pages:
-                            row["stop_reason"] = "page_limit"
-                            break
-                        page = fetch()
-                        if row["first_page_ms"] is None:
-                            row["first_page_ms"] = round((clock() - run_started) * 1000)
-                            if scheduling == "parallel":
-                                future = pool.submit(count)
-                            else:
-                                count_output = count()
-                        if page.total not in row["technical_totals"]:
-                            row["technical_totals"].append(page.total)
-                        row["partial"] |= page.server_has_error or bool(
-                            page.unavailable_count
-                        )
-                        if not page.hits:
-                            if row["partial"]:
-                                row["stop_reason"] = "partial_response"
-                                break
-                            # Same end verification in both modes; counters never cap loading.
-                            if empty_offset == offset:
-                                row["observed_end"] = True
-                                row["stop_reason"] = "observed_end"
-                                break
-                            empty_offset = offset
-                            continue
-                        empty_offset = None
-                        batch = tuple(
-                            (h.share_path, h.doc_id, h.name) for h in page.hits
-                        )
-                        if batch in seen_pages:
-                            row["stop_reason"] = "repeated_page"
-                            break
-                        seen_pages.add(batch)
-                        identities.update(batch)
-                        row["returned"] += len(page.hits)
-                        row["folders"] += sum(h.is_dir for h in page.hits)
-                        offset += len(page.hits)
-                        if progress:
-                            progress(report)
-                        if row["partial"]:
-                            row["stop_reason"] = "partial_response"
-                            break
-                    else:
-                        row["stop_reason"] = "cache_limit"
-                except (Exception, KeyboardInterrupt) as error:
-                    if isinstance(error, KeyboardInterrupt):
-                        cancel.set()
-                    row["errors"].append({"operation": "search", **safe_error(error)})
-                    row["stop_reason"] = (
-                        "cancelled"
-                        if isinstance(error, (UserCancelled, KeyboardInterrupt))
-                        else (
-                            "time_limit"
-                            if isinstance(error, TimeoutError)
-                            else "search_error"
-                        )
-                    )
-                    if isinstance(error, SessionExpired):
-                        service.vault().invalidate_session(session)
-                        cancel.set()
-                finally:
-                    row["pagination_wall_ms"] = round((clock() - run_started) * 1000)
-                    if future is not None:
-                        count_output = future.result()
-            if count_output:
-                row["native_counts"], errors, row["indicate_attempts"], failure = (
-                    count_output
-                )
-                row["errors"].extend({"operation": "indicate", **e} for e in errors)
-                row["indicate_failure"] = failure
-            row["total_ms"] = round((clock() - run_started) * 1000)
-            row["files"] = row["returned"] - row["folders"]
-            row["unique_returned"] = len(identities)
-            row["native_count_matches"] = (
-                None
-                if row["native_counts"] is None
-                else row["native_counts"]["file"] == len(identities)
-            )
-            row["verified"] = (
-                row["observed_end"]
-                and not row["partial"]
-                and row["returned"] == len(identities)
-                and row["native_count_matches"] is True
-            )
-            snapshots[scheduling] = identities
-            row["running"] = False
-            if progress:
-                progress(report)
+            run.progress(report)
+            run.execute(run_started)
+            snapshots[scheduling] = run.identities
+            run.progress(report)
         if len(snapshots) == 2:
             same = snapshots["sequential"] == snapshots["parallel"]
             report["comparisons"].append(
