@@ -205,6 +205,7 @@ def window_exports(cls):
     cls.edit_settings = forward('settingsFlow', 'edit_settings')
     cls.prepare_settings = forward('settingsFlow', 'prepare_settings')
     cls.finish_settings = forward('settingsFlow', 'finish_settings')
+    cls.change_language = forward('settingsFlow', 'change_language')
     cls.open_ocr_setup = forward('tools', 'open_ocr_setup')
     cls.open_abbyy = forward('tools', 'open_abbyy')
     cls.open_logs = forward('tools', 'open_logs')

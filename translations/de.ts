@@ -6317,6 +6317,14 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>LanguageMenuTexts</name>
+    <message>
+        <source>Language / Sprache</source>
+        <extracomment>Name of a menu, always in both languages, with the language of the interface first.</extracomment>
+        <translation>Sprache / Language</translation>
+    </message>
+</context>
+<context>
     <name>LanguageRestartTexts</name>
     <message>
         <source>The app could not restart.</source>

@@ -558,7 +558,7 @@
   "max": 96
  },
  "document_search/ui/main/settings_flow.py:SettingsFlow.finish_settings": {
-  "max": 60
+  "max": 59
  },
  "document_search/ui/main/settings_flow.py:SettingsFlow.prepare_settings": {
   "max": 23
