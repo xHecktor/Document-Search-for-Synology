@@ -1,1 +1,1 @@
-- Test run: reports write the made-up words of the plans with an underscore, so that a report backed up on the NAS is no longer found by the next run. Invented results no longer load a preview. New step `language_menu` (Help → Language / Sprache).
+- Test run: reports write the made-up words of the plans with an underscore, so that a report backed up on the NAS is no longer found by the next run. Invented results no longer load a preview. New step `language_menu` (Help → Language / Sprache). Actions and their checks are tables instead of two long functions.

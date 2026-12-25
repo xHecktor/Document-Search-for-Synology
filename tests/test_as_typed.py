@@ -25,17 +25,13 @@ class PlanStepTests(unittest.TestCase):
     """Every step of test plan 0481 (except the setup and echt_*) passes with the values of the plan."""
 
     def run_step(self, step):
-        from document_search import test_run_search_words, test_run_as_typed
-        from document_search.test_run_actions import SUCHWOERTER_STEPS, WIE_GETIPPT_STEPS
+        from document_search.test_run_actions import step_function
 
         needs_hunspell(self)
         runner = window_runner(self)
         runner.window.show()
         self.addCleanup(runner.window.close)
-        action = step['action']
-        if action in WIE_GETIPPT_STEPS:
-            return getattr(test_run_as_typed, WIE_GETIPPT_STEPS[action])(runner, step)
-        return getattr(test_run_search_words, SUCHWOERTER_STEPS[action])(runner, step)
+        return step_function(step['action'])(runner, step)
 
     def offer(self, case):
         (step,) = plan_steps('as_typed_offer', case=case, without_probes=None)
@@ -216,8 +212,7 @@ class PlanStepTests(unittest.TestCase):
 
     def test_whole_plan_in_one_window(self):
         """As in the test run: all steps one after another in the same window (no state is left over)."""
-        from document_search import test_run_search_words, test_run_as_typed
-        from document_search.test_run_actions import SUCHWOERTER_STEPS, WIE_GETIPPT_STEPS
+        from document_search.test_run_actions import STEPS, step_function
 
         needs_hunspell(self)
         runner = window_runner(self)
@@ -228,12 +223,9 @@ class PlanStepTests(unittest.TestCase):
         ran = []
         for step in json.loads(PLAN.read_text(encoding='utf-8'))['steps']:
             action = step['action']
-            if action in WIE_GETIPPT_STEPS and not action.startswith('real_'):
-                getattr(test_run_as_typed, WIE_GETIPPT_STEPS[action])(runner, step)
-            elif action in SUCHWOERTER_STEPS:
-                getattr(test_run_search_words, SUCHWOERTER_STEPS[action])(runner, step)
-            else:
+            if action.startswith('real_') or STEPS[action][0] not in ('test_run_as_typed', 'test_run_search_words'):
                 continue
+            step_function(action)(runner, step)
             ran.append(action)
         self.assertEqual(len(ran), 19)
         self.assertIs(runner.window._runtime.related, store, "the window's store of terms is back")
@@ -246,12 +238,12 @@ class PlanStepTests(unittest.TestCase):
         validate_plan(json.loads(PLAN.read_text(encoding='utf-8'))['steps'])
 
     def test_every_plan_step_is_covered(self):
-        from document_search.test_run_actions import SUCHWOERTER_STEPS, WIE_GETIPPT_STEPS
+        from document_search.test_run_actions import STEPS
 
         covered = {'spellcheck_build', 'terms_unchanged', 'real_as_typed'}
         for step in json.loads(PLAN.read_text(encoding='utf-8'))['steps']:
-            self.assertTrue(step['action'] in covered or step['action'] in WIE_GETIPPT_STEPS
-                            or step['action'] in SUCHWOERTER_STEPS, step)
+            self.assertTrue(step['action'] in covered
+                            or STEPS[step['action']][0] in ('test_run_as_typed', 'test_run_search_words'), step)
 
 
 class RealStepTests(unittest.TestCase):

@@ -5184,6 +5184,7 @@ reifer
 reihe
 reihenfolge
 reihung
+reimport
 rein
 reiner
 reise
@@ -5298,6 +5299,7 @@ rohberichte
 rohbestand
 rolle
 rollen
+rollover
 ron
 rostuhl
 rot

@@ -252,396 +252,588 @@ EXTRA_KEYS = {
 }
 
 
-def validate_extended(step):
-    from .ui.filter_picker import field_names
+def _language(step, require, text):
     action = step['action']
-    def require(ok, message):
-        if not ok:
-            raise ConfigurationError(message)
-    def text(key, default=None, empty=False):
-        value = step.get(key, default)
-        require(isinstance(value,str) and (empty or bool(value.strip())) and len(value)<=4096,
-                f'{key} needs a valid text.')
-    if action in ('language_check', 'text_comparison', 'language_restart'):
-        from .test_run_44_43_a import PREFERENCES, WINDOWS
+    from .test_run_44_43_a import PREFERENCES, WINDOWS
 
-        if action == 'language_restart':
-            require(step.get('language', 'en') in PREFERENCES, 'language_restart needs auto, en or de.')
-        else:
-            require(step.get('window') in WINDOWS, f'{action} needs one of these windows: {", ".join(WINDOWS)}.')
-        return
-    if action in OPERATOR_KEYS:
-        from .test_run_44_o1 import validate as validate_operator_step
-        validate_operator_step(step, require)
-    if action in OPERATOR_HELP_KEYS:
-        from .test_run_44_o2 import validate as validate_operator_help_step
-        validate_operator_help_step(step, require)
-    if action in OPERATOR_TERM_KEYS:
-        from .test_run_44_o3 import validate as validate_operator_term_step
-        validate_operator_term_step(step, require)
-    if action in REWORK_44_KEYS:
-        from .test_run_44_v import validate as validate_rework_44_step
-        validate_rework_44_step(step, require)
-    if action == 'b_terms_real' and 'stall_max_ms' in step:
+    if action == 'language_restart':
+        require(step.get('language', 'en') in PREFERENCES, 'language_restart needs auto, en or de.')
+    else:
+        require(step.get('window') in WINDOWS, f'{action} needs one of these windows: {", ".join(WINDOWS)}.')
+
+
+def _operator(step, require, text):
+    from .test_run_44_o1 import validate as validate_operator_step
+    validate_operator_step(step, require)
+
+
+def _operator_help(step, require, text):
+    from .test_run_44_o2 import validate as validate_operator_help_step
+    validate_operator_help_step(step, require)
+
+
+def _operator_terms(step, require, text):
+    from .test_run_44_o3 import validate as validate_operator_term_step
+    validate_operator_term_step(step, require)
+
+
+def _rework_44(step, require, text):
+    from .test_run_44_v import validate as validate_rework_44_step
+    validate_rework_44_step(step, require)
+
+
+def _b_terms_real(step, require, text):
+    if 'stall_max_ms' in step:
         require(type(step['stall_max_ms']) is int and step['stall_max_ms'] >= 1,
                 'stall_max_ms needs a positive whole number (ms).')
-    if action == 'results_load_more_3000':
-        for key in ('search_bar_measured_again_max', 'result_filters_rebuilt_max',
-                    'no_python_stall_over_ms', 'no_qt_stall_over_ms'):
-            if key in step:
-                require(type(step[key]) is int and step[key] >= (1 if key.endswith('_ms') else 0),
-                        f'{key} needs a valid whole number.')
-    if action == 'paint':
-        rows, size, mode = (step.get(key) for key in ('results', 'window', 'view'))
-        require(type(rows) is int and 1 <= rows <= 30_000, 'paint: results between 1 and 30000.')
-        require(isinstance(size, list) and len(size) == 2
-                and all(type(value) is int and 1 <= value <= 4096 for value in size),
-                'paint: window needs a width and height up to 4096 pixels.')
-        require(mode in ('snippets', 'compact'), 'paint: view is snippets or compact.')
-        if 'measuring_wrapper_outside_test_run' in step:
-            require(type(step['measuring_wrapper_outside_test_run']) is bool,
-                    'paint: measuring_wrapper_outside_test_run is true or false.')
-            require(not (step.keys() & {'pictures', 'median_max_ms', 'max_ms', 'scroll'}),
-                    'paint: check drawing times and the measuring shell in separate steps.')
-        frames = step.get('pictures', 40)
-        require(type(frames) is int and 1 <= frames <= 200, 'paint: pictures between 1 and 200.')
-        require(type(step.get('scroll', False)) is bool, 'paint: scroll is true or false.')
-        for key in ('median_max_ms', 'max_ms'):
-            if key in step:
-                require(type(step[key]) in (int, float) and 0 < step[key] <= 10_000,
-                        f'paint: {key} needs a positive duration.')
-        return
-    if action == 'sort_load':
-        rows, columns, limit = (step.get(key) for key in ('rows', 'columns', 'max_ms'))
-        require(type(rows) is int and 2 <= rows <= 30_000, 'sort_load: rows between 2 and 30000.')
-        require(isinstance(columns, list) and 1 <= len(columns) <= 4
-                and all(column in ('date', 'name', 'size', 'relevance') for column in columns),
-                'sort_load: columns contains date, name, size or relevance.')
-        require(type(limit) is int and limit > 0, 'sort_load: max_ms must be positive.')
-    if action == 'tls_context':
-        requests, limit = step.get('requests'), step.get('contexts_max')
-        require(type(requests) is int and 1 <= requests <= 1000, 'tls_context: requests between 1 and 1000.')
-        require(type(limit) is int and 1 <= limit <= requests, 'tls_context: invalid context limit.')
-    if action == 'network_location':
-        case = step.get('case')
-        require(case in ('under_load', 'without_load', 'without_load_confirmation', 'interfaces_slow'),
-                'network_location: unknown case.')
-        if case == 'interfaces_slow':
-            for key, maximum in (('interfaces_duration_ms', 5000), ('no_stall_over_ms', 2000)):
-                require(type(step.get(key)) is int and 0 < step[key] <= maximum,
-                        f'network_location: invalid value for {key}.')
-            require(type(step.get('change_recognized')) is bool, 'network_location: change_recognized is true or false.')
-            require(not (step.keys() & {'measurements_ms', 'builds_per_measurement', 'requests_run', 'expected'}),
-                    'network_location: connection values apply only to TCP measurements.')
-        else:
-            measurements, connections = step.get('measurements_ms'), step.get('builds_per_measurement')
-            require(isinstance(measurements, list) and 1 <= len(measurements) <= 100
-                    and all(type(value) in (int, float) and 0 <= value <= 2000 for value in measurements),
-                    'network_location: measurements_ms needs consecutive latencies.')
-            require(type(connections) is int and 1 <= connections <= 100,
-                    'network_location: builds_per_measurement must be a positive whole number.')
-            require(step.get('requests_run') is (case == 'under_load')
-                    and step.get('expected') in ('home_network', 'external'), 'network_location: invalid connection case.')
-            require(not (step.keys() & {'interfaces_duration_ms', 'no_stall_over_ms', 'change_recognized'}),
-                    'network_location: interface values apply only to interfaces_slow.')
-    if action in ('rework_36', 'rework_37_38', 'rework_41'):
-        from .test_run_rework import CASES, FILE_CASES, FOLLOWUP_CASES
-        cases = {'rework_36': CASES, 'rework_37_38': FILE_CASES, 'rework_41': FOLLOWUP_CASES}[action]
-        require(isinstance(step.get('case'), str) and step['case'] in cases, 'Unknown follow-up case.')
-    if action == 'settings_height':
-        from .ui.settings_pages import PAGE_KEYS
-        page = step.get('page')
-        require(isinstance(page, str) and page in PAGE_KEYS, 'Unknown settings page.')
-    if action == 'real_network':
-        require(step.get('window') in ('network_shares', 'add_storage_location'),
-                'real_network needs window network_shares or add_storage_location.')
-    if action == 'real_search_words':
-        text('word')
-        require(type(step.get('similar')) is bool, 'real_search_words needs similar (true/false).')
-        require(step.get('way') in ('search_button', 'suggestion_list_enter', 'enter_before_sign_in'),
-                'real_search_words needs way search_button, suggestion_list_enter or enter_before_sign_in.')
-        # Time rule and the demand for "suggestion" can be switched off (plan 0460).
-        require(type(step.get('time_rule', True)) is bool, 'real_search_words: time_rule is true or false.')
-    if action == 'real_map':
-        text('search')
-    if action == 'stall_kind':
-        case = step.get('case')
-        require(case in ('gil', 'qt', 'python') and step.get('kind') == case,
-                'stall_kind needs the same value gil, qt or python for case and art.')
-        duration = step.get('duration_ms')
-        require(type(duration) is int and 300 <= duration <= 2000, 'stall_kind: duration_ms between 300 and 2000.')
-        for key, matching_case in (('holder_in_report', 'gil'), ('qt_event', 'qt'),
-                                   ('frames_contains', 'python')):
-            if key in step:
-                require(case == matching_case, f'stall_kind: {key} applies only to {matching_case}.')
-                if key == 'qt_event':
-                    require(type(step[key]) is bool, 'stall_kind: qt_event is true or false.')
-                else:
-                    text(key)
-    if action == 'real_stall':
-        text('type')
-        require(len(step['type']) <= 200, 'type is too long.')
-        for key in ('all_pages', 'report_stalls_by_kind'):
-            require(type(step.get(key)) is bool, f'real_stall: {key} is true or false.')
-        order = step.get('sort')
-        require(isinstance(order, list) and all(name in ('date', 'relevance') for name in order),
-                'real_stall: sort is a list with date and relevance.')
-        if 'no_python_stall_over_ms' in step:
-            limit = step['no_python_stall_over_ms']
-            require(type(limit) is int and limit > 0, 'real_stall: the stall limit must be positive.')
-        if 'no_import_stall' in step:
-            require(type(step['no_import_stall']) is bool, 'real_stall: no_import_stall is true or false.')
-        if 'search_bar_measured_again_max' in step:
-            maximum = step['search_bar_measured_again_max']
-            require(type(maximum) is int and maximum >= 0, 'real_stall: the number of measurements must be at least'
-                                                           ' 0.')
-        if 'no_qt_stall_at' in step:
-            limits = step['no_qt_stall_at']
-            require(isinstance(limits, dict) and set(limits) == {'update_load_controls'}
-                    and type(limits['update_load_controls']) is int and limits['update_load_controls'] > 0,
-                    'real_stall: the Qt stall limit for update_load_controls must be positive.')
-    if action == 'close_subprocess':
-        case = step.get('case')
-        require(case in ('map_loading', 'main_thread_blocked'), 'close_subprocess: unknown case.')
-        map_fields = {'view', 'close_after_map_start_ms', 'process_ends_max_ms'}
-        block_fields = {'block_s', 'process_ends_max_s', 'stack_contains_function'}
-        map_case = case == 'map_loading'
-        fields = map_fields if map_case else block_fields
-        require(set(step) == fields | {'action', 'case', 'close_stall_file'}
-                and step['close_stall_file'] is (not map_case),
-                'close_subprocess: values for this case are missing or not allowed.')
-        if map_case:
-            delay, limit = step['close_after_map_start_ms'], step['process_ends_max_ms']
-            require(step['view'] == 'map' and type(delay) is int and 0 <= delay <= 10_000
-                    and type(limit) is int and 0 < limit <= 15_000,
-                    'close_subprocess: map view and waiting times in milliseconds are required.')
-        else:
-            duration, limit = step['block_s'], step['process_ends_max_s']
-            text('stack_contains_function')
-            require(type(duration) is int and type(limit) is int and 0 < limit <= 30
-                    and limit < duration <= 120 and step['stack_contains_function'].isidentifier(),
-                    'close_subprocess: check blocking time, process limit and stack function.')
-    if action in ('search_words_replace', 'search_words_meant', 'search_words_menu', 'spellcheck_setup',
-                  'saved_search_text'):
-        text('type')
-        require(len(step['type']) <= 200, 'type is too long.')
-    if action in ('search_words_meant', 'search_words_menu'):
-        text('word')
-    if action == 'search_words_meant':
-        text('choose')
-        text('expected_field')
-    if action == 'search_words_replace':
-        require(all(isinstance(value, str) and value in ('backspace', 'ctrl_z') for value in step.get('back', [])),
-                'search_words_replace: back from backspace and ctrl_z.')
-        require(isinstance(step.get('unclear', []), list) and isinstance(step.get('replaced', []), list),
-                'search_words_replace: unclear and replaced are lists.')
-        require(not step.get('enter_at_once') or type(step.get('enter_waits_max_ms', 400)) is int,
-                'search_words_replace: enter_waits_max_ms is a whole number.')
-    if action == 'search_words_menu':
-        for key in ('first_open_max_ms', 'median_max_ms'):
-            require(key not in step or (type(step[key]) is int and step[key] > 0), f'search_words_menu: {key} > 0.')
-    if action == 'did_you_mean':
-        text('search')
-        require(step.get('case') in ('with_results', 'without_results', 'result_filters_priority'),
-                'did_you_mean needs fall with_results, without_results or result_filters_priority.')
-        require(type(step.get('no_notice', True)) is bool, 'did_you_mean: no_notice is true or false.')
-        require('button' not in step or (isinstance(step['button'], str) and step['button'].strip()),
-                'did_you_mean: button is a text.')
-    if action == 'did_you_mean':
-        for key in ('button_highlighted', 'picture_before_click', 'after_as_typed', 'after_remembered', 'line_wavy',
-                    'did_you_mean'):
-            require(type(step.get(key, True)) is bool, f'did_you_mean: {key} is true or false.')
-        # After "as typed" in this search or remembered permanently, only without results.
-        require(not (step.get('after_as_typed') and step.get('after_remembered')),
-                'did_you_mean: after_as_typed or after_remembered, not both.')
-        require(not (step.get('after_as_typed') or step.get('after_remembered')) or step.get('case') == 'without_results',
-                'did_you_mean: after_as_typed and after_remembered only in the case without_results.')
-        require('choose' not in step or (step.get('after_as_typed') and isinstance(step['choose'], list)
-                                         and len(step['choose']) == 2
-                                         and all(isinstance(item, str) and item.strip() for item in step['choose'])),
-                'did_you_mean: choose is [word, choice], only with after_as_typed.')
-        require('did_you_mean' not in step or step.get('after_remembered'), 'did_you_mean: did_you_mean only with'
-                                                                       ' after_remembered.')
-    if action == 'operator_undo':
-        text('text')
-        text('word')
-        require(len(step['text']) <= 200 and step['word'] in step['text'].split(),
-                'operator_undo: word is a word from text.')
-        require(isinstance(step.get('commands'), list) and step['commands']
-                and all(item in OPERATOR_COMMANDS for item in step['commands']),
-                f'operator_undo: commands from {", ".join(OPERATOR_COMMANDS)}.')
-        for key in ('ctrl_z_one_step', 'ctrl_y'):
-            require(type(step.get(key, True)) is bool, f'operator_undo: {key} is true or false.')
-    if action in ('as_typed_offer', 'as_typed_protection', 'real_as_typed'):
-        validate_typed_offer(step, require, text)
-    if action in ('repetition_1600', 'spellings_variants', 'spellings', 'real_spellings'):
-        validate_spellings(step, require, text)
-    if action in ('spellings_content_variants', 'spellings_content_acceptance', 'spellings_content',
-                  'real_spellings_content'):
-        from .test_run_content_spellings import validate_step
-        validate_step(step, require, text)
-    if action in ('splash', 'real_start'):
-        validate_start_screen(step, require)
-    if action in ('loading', 'real_loading'):
-        validate_loading(step, require)
-        return  # ``results`` is a number here, not a result reference
-    if action == 'terms_window':
-        text('word')
-        require(isinstance(step.get('other_edited', []), list)
-                and all(isinstance(value, str) and value for value in step.get('other_edited', [])),
-                'terms_window: other_edited is a list of words.')
-        require(type(step.get('stays_chosen', True)) is bool, 'terms_window: stays_chosen is true or false.')
-    if action == 'search_button_load_more' and 'count_text_during' in step:
+
+
+def _results_load_more_3000(step, require, text):
+    for key in ('search_bar_measured_again_max', 'result_filters_rebuilt_max',
+                'no_python_stall_over_ms', 'no_qt_stall_over_ms'):
+        if key in step:
+            require(type(step[key]) is int and step[key] >= (1 if key.endswith('_ms') else 0),
+                    f'{key} needs a valid whole number.')
+
+
+def _paint(step, require, text):
+    rows, size, mode = (step.get(key) for key in ('results', 'window', 'view'))
+    require(type(rows) is int and 1 <= rows <= 30_000, 'paint: results between 1 and 30000.')
+    require(isinstance(size, list) and len(size) == 2
+            and all(type(value) is int and 1 <= value <= 4096 for value in size),
+            'paint: window needs a width and height up to 4096 pixels.')
+    require(mode in ('snippets', 'compact'), 'paint: view is snippets or compact.')
+    if 'measuring_wrapper_outside_test_run' in step:
+        require(type(step['measuring_wrapper_outside_test_run']) is bool,
+                'paint: measuring_wrapper_outside_test_run is true or false.')
+        require(not (step.keys() & {'pictures', 'median_max_ms', 'max_ms', 'scroll'}),
+                'paint: check drawing times and the measuring shell in separate steps.')
+    frames = step.get('pictures', 40)
+    require(type(frames) is int and 1 <= frames <= 200, 'paint: pictures between 1 and 200.')
+    require(type(step.get('scroll', False)) is bool, 'paint: scroll is true or false.')
+    for key in ('median_max_ms', 'max_ms'):
+        if key in step:
+            require(type(step[key]) in (int, float) and 0 < step[key] <= 10_000,
+                    f'paint: {key} needs a positive duration.')
+
+
+def _sort_load(step, require, text):
+    rows, columns, limit = (step.get(key) for key in ('rows', 'columns', 'max_ms'))
+    require(type(rows) is int and 2 <= rows <= 30_000, 'sort_load: rows between 2 and 30000.')
+    require(isinstance(columns, list) and 1 <= len(columns) <= 4
+            and all(column in ('date', 'name', 'size', 'relevance') for column in columns),
+            'sort_load: columns contains date, name, size or relevance.')
+    require(type(limit) is int and limit > 0, 'sort_load: max_ms must be positive.')
+
+
+def _tls_context(step, require, text):
+    requests, limit = step.get('requests'), step.get('contexts_max')
+    require(type(requests) is int and 1 <= requests <= 1000, 'tls_context: requests between 1 and 1000.')
+    require(type(limit) is int and 1 <= limit <= requests, 'tls_context: invalid context limit.')
+
+
+def _network_location(step, require, text):
+    case = step.get('case')
+    require(case in ('under_load', 'without_load', 'without_load_confirmation', 'interfaces_slow'),
+            'network_location: unknown case.')
+    if case == 'interfaces_slow':
+        for key, maximum in (('interfaces_duration_ms', 5000), ('no_stall_over_ms', 2000)):
+            require(type(step.get(key)) is int and 0 < step[key] <= maximum,
+                    f'network_location: invalid value for {key}.')
+        require(type(step.get('change_recognized')) is bool, 'network_location: change_recognized is true or false.')
+        require(not (step.keys() & {'measurements_ms', 'builds_per_measurement', 'requests_run', 'expected'}),
+                'network_location: connection values apply only to TCP measurements.')
+    else:
+        measurements, connections = step.get('measurements_ms'), step.get('builds_per_measurement')
+        require(isinstance(measurements, list) and 1 <= len(measurements) <= 100
+                and all(type(value) in (int, float) and 0 <= value <= 2000 for value in measurements),
+                'network_location: measurements_ms needs consecutive latencies.')
+        require(type(connections) is int and 1 <= connections <= 100,
+                'network_location: builds_per_measurement must be a positive whole number.')
+        require(step.get('requests_run') is (case == 'under_load')
+                and step.get('expected') in ('home_network', 'external'), 'network_location: invalid connection case.')
+        require(not (step.keys() & {'interfaces_duration_ms', 'no_stall_over_ms', 'change_recognized'}),
+                'network_location: interface values apply only to interfaces_slow.')
+
+
+def _rework(step, require, text):
+    action = step['action']
+    from .test_run_rework import CASES, FILE_CASES, FOLLOWUP_CASES
+    cases = {'rework_36': CASES, 'rework_37_38': FILE_CASES, 'rework_41': FOLLOWUP_CASES}[action]
+    require(isinstance(step.get('case'), str) and step['case'] in cases, 'Unknown follow-up case.')
+
+
+def _settings_height(step, require, text):
+    from .ui.settings_pages import PAGE_KEYS
+    page = step.get('page')
+    require(isinstance(page, str) and page in PAGE_KEYS, 'Unknown settings page.')
+
+
+def _real_network(step, require, text):
+    require(step.get('window') in ('network_shares', 'add_storage_location'),
+            'real_network needs window network_shares or add_storage_location.')
+
+
+def _real_search_words(step, require, text):
+    text('word')
+    require(type(step.get('similar')) is bool, 'real_search_words needs similar (true/false).')
+    require(step.get('way') in ('search_button', 'suggestion_list_enter', 'enter_before_sign_in'),
+            'real_search_words needs way search_button, suggestion_list_enter or enter_before_sign_in.')
+    # Time rule and the demand for "suggestion" can be switched off (plan 0460).
+    require(type(step.get('time_rule', True)) is bool, 'real_search_words: time_rule is true or false.')
+
+
+def _real_map(step, require, text):
+    text('search')
+
+
+def _stall_kind(step, require, text):
+    case = step.get('case')
+    require(case in ('gil', 'qt', 'python') and step.get('kind') == case,
+            'stall_kind needs the same value gil, qt or python for case and art.')
+    duration = step.get('duration_ms')
+    require(type(duration) is int and 300 <= duration <= 2000, 'stall_kind: duration_ms between 300 and 2000.')
+    for key, matching_case in (('holder_in_report', 'gil'), ('qt_event', 'qt'),
+                               ('frames_contains', 'python')):
+        if key in step:
+            require(case == matching_case, f'stall_kind: {key} applies only to {matching_case}.')
+            if key == 'qt_event':
+                require(type(step[key]) is bool, 'stall_kind: qt_event is true or false.')
+            else:
+                text(key)
+
+
+def _real_stall(step, require, text):
+    text('type')
+    require(len(step['type']) <= 200, 'type is too long.')
+    for key in ('all_pages', 'report_stalls_by_kind'):
+        require(type(step.get(key)) is bool, f'real_stall: {key} is true or false.')
+    order = step.get('sort')
+    require(isinstance(order, list) and all(name in ('date', 'relevance') for name in order),
+            'real_stall: sort is a list with date and relevance.')
+    if 'no_python_stall_over_ms' in step:
+        limit = step['no_python_stall_over_ms']
+        require(type(limit) is int and limit > 0, 'real_stall: the stall limit must be positive.')
+    if 'no_import_stall' in step:
+        require(type(step['no_import_stall']) is bool, 'real_stall: no_import_stall is true or false.')
+    if 'search_bar_measured_again_max' in step:
+        maximum = step['search_bar_measured_again_max']
+        require(type(maximum) is int and maximum >= 0, 'real_stall: the number of measurements must be at least'
+                                                       ' 0.')
+    if 'no_qt_stall_at' in step:
+        limits = step['no_qt_stall_at']
+        require(isinstance(limits, dict) and set(limits) == {'update_load_controls'}
+                and type(limits['update_load_controls']) is int and limits['update_load_controls'] > 0,
+                'real_stall: the Qt stall limit for update_load_controls must be positive.')
+
+
+def _close_subprocess(step, require, text):
+    case = step.get('case')
+    require(case in ('map_loading', 'main_thread_blocked'), 'close_subprocess: unknown case.')
+    map_fields = {'view', 'close_after_map_start_ms', 'process_ends_max_ms'}
+    block_fields = {'block_s', 'process_ends_max_s', 'stack_contains_function'}
+    map_case = case == 'map_loading'
+    fields = map_fields if map_case else block_fields
+    require(set(step) == fields | {'action', 'case', 'close_stall_file'}
+            and step['close_stall_file'] is (not map_case),
+            'close_subprocess: values for this case are missing or not allowed.')
+    if map_case:
+        delay, limit = step['close_after_map_start_ms'], step['process_ends_max_ms']
+        require(step['view'] == 'map' and type(delay) is int and 0 <= delay <= 10_000
+                and type(limit) is int and 0 < limit <= 15_000,
+                'close_subprocess: map view and waiting times in milliseconds are required.')
+    else:
+        duration, limit = step['block_s'], step['process_ends_max_s']
+        text('stack_contains_function')
+        require(type(duration) is int and type(limit) is int and 0 < limit <= 30
+                and limit < duration <= 120 and step['stack_contains_function'].isidentifier(),
+                'close_subprocess: check blocking time, process limit and stack function.')
+
+
+def _typed_text(step, require, text):
+    text('type')
+    require(len(step['type']) <= 200, 'type is too long.')
+
+
+def _chosen_word(step, require, text):
+    text('word')
+
+
+def _search_words_meant(step, require, text):
+    text('choose')
+    text('expected_field')
+
+
+def _search_words_replace(step, require, text):
+    require(all(isinstance(value, str) and value in ('backspace', 'ctrl_z') for value in step.get('back', [])),
+            'search_words_replace: back from backspace and ctrl_z.')
+    require(isinstance(step.get('unclear', []), list) and isinstance(step.get('replaced', []), list),
+            'search_words_replace: unclear and replaced are lists.')
+    require(not step.get('enter_at_once') or type(step.get('enter_waits_max_ms', 400)) is int,
+            'search_words_replace: enter_waits_max_ms is a whole number.')
+
+
+def _search_words_menu(step, require, text):
+    for key in ('first_open_max_ms', 'median_max_ms'):
+        require(key not in step or (type(step[key]) is int and step[key] > 0), f'search_words_menu: {key} > 0.')
+
+
+def _did_you_mean(step, require, text):
+    text('search')
+    require(step.get('case') in ('with_results', 'without_results', 'result_filters_priority'),
+            'did_you_mean needs fall with_results, without_results or result_filters_priority.')
+    require(type(step.get('no_notice', True)) is bool, 'did_you_mean: no_notice is true or false.')
+    require('button' not in step or (isinstance(step['button'], str) and step['button'].strip()),
+            'did_you_mean: button is a text.')
+    for key in ('button_highlighted', 'picture_before_click', 'after_as_typed', 'after_remembered', 'line_wavy',
+                'did_you_mean'):
+        require(type(step.get(key, True)) is bool, f'did_you_mean: {key} is true or false.')
+    # After "as typed" in this search or remembered permanently, only without results.
+    require(not (step.get('after_as_typed') and step.get('after_remembered')),
+            'did_you_mean: after_as_typed or after_remembered, not both.')
+    require(not (step.get('after_as_typed') or step.get('after_remembered')) or step.get('case') == 'without_results',
+            'did_you_mean: after_as_typed and after_remembered only in the case without_results.')
+    require('choose' not in step or (step.get('after_as_typed') and isinstance(step['choose'], list)
+                                     and len(step['choose']) == 2
+                                     and all(isinstance(item, str) and item.strip() for item in step['choose'])),
+            'did_you_mean: choose is [word, choice], only with after_as_typed.')
+    require('did_you_mean' not in step or step.get('after_remembered'), 'did_you_mean: did_you_mean only with'
+                                                                   ' after_remembered.')
+
+
+def _operator_undo(step, require, text):
+    text('text')
+    text('word')
+    require(len(step['text']) <= 200 and step['word'] in step['text'].split(),
+            'operator_undo: word is a word from text.')
+    require(isinstance(step.get('commands'), list) and step['commands']
+            and all(item in OPERATOR_COMMANDS for item in step['commands']),
+            f'operator_undo: commands from {", ".join(OPERATOR_COMMANDS)}.')
+    for key in ('ctrl_z_one_step', 'ctrl_y'):
+        require(type(step.get(key, True)) is bool, f'operator_undo: {key} is true or false.')
+
+
+def _as_typed(step, require, text):
+    validate_typed_offer(step, require, text)
+
+
+def _filename_spellings(step, require, text):
+    validate_spellings(step, require, text)
+
+
+def _content_spellings(step, require, text):
+    from .test_run_content_spellings import validate_step
+    validate_step(step, require, text)
+
+
+def _start_screen(step, require, text):
+    validate_start_screen(step, require)
+
+
+def _loading(step, require, text):
+    validate_loading(step, require)
+
+
+def _terms_window(step, require, text):
+    text('word')
+    require(isinstance(step.get('other_edited', []), list)
+            and all(isinstance(value, str) and value for value in step.get('other_edited', [])),
+            'terms_window: other_edited is a list of words.')
+    require(type(step.get('stays_chosen', True)) is bool, 'terms_window: stays_chosen is true or false.')
+
+
+def _search_button_load_more(step, require, text):
+    if 'count_text_during' in step:
         text('count_text_during')
-    if action == 'search_filter_chips':
-        require(type(step.get('width')) is int and 600 <= step['width'] <= 4000, 'search_filter_chips: width 600 to 4000.')
-        require(type(step.get('filter', 2)) is int and 1 <= step.get('filter', 2) <= 5, 'search_filter_chips: filter 1 to 5.')
-    if action == 'spellcheck_build' and 'wait_s' in step:
+
+
+def _search_filter_chips(step, require, text):
+    require(type(step.get('width')) is int and 600 <= step['width'] <= 4000, 'search_filter_chips: width 600 to 4000.')
+    require(type(step.get('filter', 2)) is int and 1 <= step.get('filter', 2) <= 5, 'search_filter_chips: filter 1 to 5.')
+
+
+def _spellcheck_build(step, require, text):
+    if 'wait_s' in step:
         require(type(step['wait_s']) in (int, float) and 0 < step['wait_s'] <= 3600,
                 'spellcheck_build: wait_s between 1 and 3600.')
-    if action == 'spellcheck_cases':
-        require(step.get('sentence') in ('fixed', 'document_words', 'correct'),
-                'spellcheck_cases needs sentence fest, document_words or correct.')
-        for key in ('min', 'wrongly_replaced', 'wrongly_replaced_max', 'marked_max'):
-            require(key not in step or (type(step[key]) is int and step[key] >= 0),
-                    f'spellcheck_cases: {key} is a whole number from 0.')
-        require('main_language' not in step or (isinstance(step['main_language'], str) and step['main_language'].isalpha()
-                                                and 2 <= len(step['main_language']) <= 3),
-                'spellcheck_cases: main_language is a language code.')
-    if action == 'spellcheck_languages':
-        code = step.get('deselected')
-        require(isinstance(code, str) and code.isalpha() and 2 <= len(code) <= 3,
-                'spellcheck_languages needs deselected as a language code.')
-        if 'word' in step:
-            text('word')
-    if action == 'map_album' and 'album' in step:
+
+
+def _spellcheck_cases(step, require, text):
+    require(step.get('sentence') in ('fixed', 'document_words', 'correct'),
+            'spellcheck_cases needs sentence fest, document_words or correct.')
+    for key in ('min', 'wrongly_replaced', 'wrongly_replaced_max', 'marked_max'):
+        require(key not in step or (type(step[key]) is int and step[key] >= 0),
+                f'spellcheck_cases: {key} is a whole number from 0.')
+    require('main_language' not in step or (isinstance(step['main_language'], str) and step['main_language'].isalpha()
+                                            and 2 <= len(step['main_language']) <= 3),
+            'spellcheck_cases: main_language is a language code.')
+
+
+def _spellcheck_languages(step, require, text):
+    code = step.get('deselected')
+    require(isinstance(code, str) and code.isalpha() and 2 <= len(code) <= 3,
+            'spellcheck_languages needs deselected as a language code.')
+    if 'word' in step:
+        text('word')
+
+
+def _map_album(step, require, text):
+    if 'album' in step:
         text('album')
         require(len(step['album']) <= 512, 'album is too long.')
-    if action == 'accounts_search' and 'search_text' in step:
+
+
+def _accounts_search(step, require, text):
+    if 'search_text' in step:
         text('search_text')
         require(len(step['search_text']) <= 1024, 'search_text is too long.')
-    if action in ('photos_mapping', 'photos_file_information') and 'file_path' in step:
+
+
+def _photos_path(step, require, text):
+    if 'file_path' in step:
         text('file_path')
         require(step['file_path'].startswith(('/photo/', '/home/Photos/')), 'file_path needs a Photos path.')
-    if action == 'photos_search' and 'tag' in step:
+
+
+def _photos_search(step, require, text):
+    if 'tag' in step:
         text('tag')
         require(len(step['tag']) <= 512, 'tag is too long.')
-    if action == 'check':
-        if 'missing_extension' in step:
-            text('missing_extension')
-        for key in ('preview_header', 'result_filters_empty', 'start_without_search_help', 'preview_loading_visible', 'preview_loading_or_text_start'):
-            if key in step:
-                require(type(step[key]) is bool, key + ' needs true or false.')
-    if action=='result_filters':
-        for key in ('chips_empty','reset'):
-            if key in step:require(type(step[key]) is bool,key+' needs true or false.')
-        require(step.get('section') in ('file_type','nas_folder','availability','source'),'Unknown result filter section.')
-        values=step.get('values')
-        require(isinstance(values,list) and len(values)<=1000 and all(isinstance(v,str) and v.strip() and len(v)<=4096 for v in values),'values needs a list of texts.')
-        require(len(set(values))==len(values),'values must not contain duplicates.')
-        if 'enter_extension' in step:
-            require(step['section'] == 'file_type' and not values
-                    and isinstance(step['enter_extension'], str)
-                    and re.fullmatch(r'[A-Za-z0-9_-]{1,32}', step['enter_extension']),
-                    'enter_extension needs a single extension and an empty list of values.')
-        if step['section']=='source':require(all(v in ('all','name','content','both','unknown') for v in values) and ('all' not in values or len(values) == 1), 'Invalid result source.')
-        if step['section']=='availability':
-            from .storage_status import AVAILABILITY_KEYS
-            require(all(v in AVAILABILITY_KEYS and v!='all' for v in values),'Invalid availability.')
-    if action=='search_help':require(step.get('state') in ('open','close'),'The search help needs state open/close.')
-    if action=='dialog':
-        require(step.get('name') in ('network_shares','add_storage_location','storage_location_edit'),'Unknown dialog.')
-        if 'nas_folder' in step:
-            text('nas_folder');require(step['nas_folder'].startswith('/') and '..' not in step['nas_folder'].split('/'),'Invalid NAS folder.')
-    if action=='drag_divider':
-        require(step.get('divider') in ('list_preview','filter_list','preview_info'),'Unknown splitter.')
-        require(type(step.get('pixel')) is int and -2000<=step['pixel']<=2000 and step['pixel']!=0,'pixel needs a shift of up to 2000.')
-        require(type(step.get('steps')) is int and 2<=step['steps']<=100,'steps must be between 2 and 100.')
-    if action in ('drag_divider','office_sequence'):
-        value=step.get('pause_ms',100)
-        require(type(value) is int and 0<=value<=10000,'pause_ms must be between 0 and 10000.')
-    if action=='preview_layout':
-        require(step.get('value') in ('right','bottom'),'Unknown preview layout.')
-        require(step.get('tab') in (None,'document','information'),'Unknown preview tab.')
-        if 'information' in step:require(step['information'] in ('beside','tabs','auto'),'Unknown arrangement of the preview information.')
-        if 'width' in step:require(type(step['width']) is int and 320<=step['width']<=2000,'The preview width must be between 320 and 2000.')
-    if action=='office_sequence':
-        names=step.get('names')
-        require(isinstance(names,list) and 1<=len(names)<=100 and all(isinstance(v,str) and v.strip() for v in names),'names needs 1 to 100 filenames.')
-    if action=='section':
-        require(step.get('state') in ('on','off') and step.get('source') in ('universal','drive'),'A section needs source and state on/off.')
-    if action == 'sort':
-        column = step.get('column')
-        require(isinstance(column, str) and column in SORT_COLUMNS and type(step.get('descending')) is bool,
-                'sort needs a sort column and descending as a true/false value.')
-    if action=='check_log':
-        if 'from_ms' in step:
-            from math import isfinite
-            minimum = step['from_ms']
-            require(type(minimum) in (int, float) and 0 <= minimum and (type(minimum) is int or isfinite(minimum)),
-                    'from_ms needs a duration that is not negative.')
-        if 'first_picture_ms' in step:require(type(step['first_picture_ms']) in (int,float) and 0<step['first_picture_ms']<=60000,'first_picture_ms needs a positive limit up to 60000 ms.')
-        if 'reset' in step:require(type(step['reset']) is bool,'reset needs true or false.')
-        events=step.get('events')
-        require(isinstance(events,list) and 1<=len(events)<=100 and all(isinstance(v,str) and re.fullmatch(r'[a-z][a-z0-9_]{0,79}',v) for v in events),'events needs valid event names.')
-        require(len(set(events))==len(events),'Events must not be given twice.')
-        require(type(step.get('max')) is int and step['max']>=0,'max needs a whole number that is not negative.')
-    if action=='window_size':
-        if 'maximized' in step and type(step['maximized']) is not bool:raise ConfigurationError('maximized must be true or false.')
-        require(step.get('window') in {'main_window','settings','storage_location','network_shares','drive_mapping','pdf_check','ocr_languages','ocr_downloads','abbyy','licenses','ocr_language_models','pdf_share','open_confirmation','nas_check','similar_terms','transfers'},'Unknown window for the size check.')
-        if step['window']=='settings':
-            from .ui.settings_pages import PAGE_KEYS
-            require(step.get('page') in PAGE_KEYS,'Unknown settings page.')
-        elif 'page' in step:require(False,'page applies only to settings.')
-        for key in ('widths','heights'):
-            values=step.get(key)
-            require(isinstance(values,list) and 1<=len(values)<=12 and all(type(v) is int and 200<=v<=7680 for v in values),key+' needs 1 to 12 sizes between 200 and 7680.')
-            require(len(set(values))==len(values),'Sizes must not be given twice.')
-    if action=='interface':
-        for key, area in (('preview', 'pdf_check'), ('marking_header', 'pdf_check'), ('unreadable_text', 'pdf_check'), ('shortened', 'search_header'), ('await_preparation', 'settings'), ('menu_view', 'main_window')):
-            if key in step:
-                require(step.get('area') == area and type(step[key]) is bool,
-                        f'{key} applies only to {area} and needs true or false.')
-        if 'placement_form' in step:
-            settings_placement = step.get('area') == 'check_windows' and step.get('name') == 'ocr_downloads'
-            audit_placement = step.get('area') == 'pdf_check' and step.get('preview', True)
-            require(type(step['placement_form']) is bool and (settings_placement or audit_placement),
-                    'placement_form applies to ocr_downloads and pdf_check with a preview and needs true or false.')
-        if 'max_ms' in step:require(type(step['max_ms']) in (int,float) and 0<step['max_ms']<=60000,'max_ms needs a positive duration up to 60000 ms.')
-        if 'folder_clicks' in step:require(step.get('area')=='storage_location' and type(step['folder_clicks']) is int and 1<=step['folder_clicks']<=10,'folder_clicks applies only to the storage location (1 to 10).')
-        require(step.get('area') in SURFACES,'Unknown area of the interface.')
-        if step['area']=='settings':
-            from .ui.settings_pages import PAGE_KEYS
-            require(step.get('page') in PAGE_KEYS,'Unknown settings page.')
-        if 'page' in step:require(step['area']=='settings','page applies only to settings.')
-        if step['area']=='my_searches':require(step.get('tab') in ('saved','history'),'Unknown tab in My searches.')
-        if 'tab' in step:require(step['area']=='my_searches','tab applies only to My searches.')
-        if step['area']=='check_windows':require(step.get('name') in {'setup_guide','ocr_language_models','ocr_languages','ocr_downloads','abbyy','pdf_check','pdf_share','open_confirmation','licenses','nas_check','similar_terms','transfers','drive_mapping'},'Unknown window to check.')
-        if 'name' in step:require(step['area']=='check_windows','name applies only to check_windows.')
-        if step['area']=='setup_guide' or 'step' in step:
-            require(step['area']=='setup_guide' and type(step.get('step')) is int and 1<=step['step']<=5,'The setup guide needs step 1 to 5.')
-        if 'values' in step:
-            from .storage_status import AVAILABILITY_KEYS
-            require(step['area']=='availability' and isinstance(step['values'],list) and all(isinstance(value,str) and value in AVAILABILITY_KEYS and value!='all' for value in step['values']),'Invalid availability choice.')
-        if 'remove' in step:require(step['area']=='availability' and type(step['remove']) is bool,'remove applies only to the availability.')
-        if 'nas_folder' in step:
-            text('nas_folder');require(step['area'] in ('storage_location','network_shares') and (step['nas_folder'].startswith('/') or step['area']=='storage_location' and step['nas_folder']=='connected') and '..' not in step['nas_folder'].split('/'),'Invalid NAS folder.')
-        if 'access_kind' in step:
-            require(step['area']=='storage_location' and step['access_kind']=='network_share','access_kind applies only to the storage location: network_share.')
-        if 'check_write_permission' in step:
-            require(step['area'] == 'network_shares' and type(step['check_write_permission']) is bool
-                    and not step.get('cancellation'), 'The write permission can be checked in the open network shares dialog.')
-        if 'cancellation' in step:
-            require(step['area'] in ('storage_location','network_shares') and type(step['cancellation']) is bool,'cancellation applies only to the storage location and network shares.')
-    if 'source' in step:
-        require(step['source'] in ('universal','drive'), 'Unknown result source.')
-    if action == 'mark_results' and 'folder_contains' in step:
+
+
+def _check(step, require, text):
+    if 'missing_extension' in step:
+        text('missing_extension')
+    for key in ('preview_header', 'result_filters_empty', 'start_without_search_help', 'preview_loading_visible', 'preview_loading_or_text_start'):
+        if key in step:
+            require(type(step[key]) is bool, key + ' needs true or false.')
+    if 'sorted_sections' in step:
+        require(type(step['sorted_sections']) is bool, 'sorted_sections needs true or false.')
+    if 'loaded_later_pages_min' in step:
+        minimum = step['loaded_later_pages_min']
+        require(type(minimum) is int and minimum > 0, 'loaded_later_pages_min needs a positive number.')
+    if 'application_filter' in step:require(type(step['application_filter']) is int and step['application_filter']>=0,'application_filter needs a number that is not negative.')
+    for key in ('open_via_contains','size_text'):
+        if key in step: text(key,empty=True)
+    if 'nas_call_count' in step:
+        value=step['nas_call_count']
+        require(isinstance(value,dict) and set(value)=={'api','method','comparison','value'}, 'Invalid call check.')
+        require(all(isinstance(value[k],str) and value[k] for k in ('api','method')), 'API and method are missing.')
+        require(value['comparison'] in ('equal','max','min') and type(value['value']) is int and value['value']>=0,
+                'Invalid call comparison.')
+
+
+def _result_filters(step, require, text):
+    for key in ('chips_empty','reset'):
+        if key in step:require(type(step[key]) is bool,key+' needs true or false.')
+    require(step.get('section') in ('file_type','nas_folder','availability','source'),'Unknown result filter section.')
+    values=step.get('values')
+    require(isinstance(values,list) and len(values)<=1000 and all(isinstance(v,str) and v.strip() and len(v)<=4096 for v in values),'values needs a list of texts.')
+    require(len(set(values))==len(values),'values must not contain duplicates.')
+    if 'enter_extension' in step:
+        require(step['section'] == 'file_type' and not values
+                and isinstance(step['enter_extension'], str)
+                and re.fullmatch(r'[A-Za-z0-9_-]{1,32}', step['enter_extension']),
+                'enter_extension needs a single extension and an empty list of values.')
+    if step['section']=='source':require(all(v in ('all','name','content','both','unknown') for v in values) and ('all' not in values or len(values) == 1), 'Invalid result source.')
+    if step['section']=='availability':
+        from .storage_status import AVAILABILITY_KEYS
+        require(all(v in AVAILABILITY_KEYS and v!='all' for v in values),'Invalid availability.')
+
+
+def _search_help(step, require, text):
+    require(step.get('state') in ('open','close'),'The search help needs state open/close.')
+
+
+def _dialog(step, require, text):
+    require(step.get('name') in ('network_shares','add_storage_location','storage_location_edit'),'Unknown dialog.')
+    if 'nas_folder' in step:
+        text('nas_folder');require(step['nas_folder'].startswith('/') and '..' not in step['nas_folder'].split('/'),'Invalid NAS folder.')
+
+
+def _drag_divider(step, require, text):
+    require(step.get('divider') in ('list_preview','filter_list','preview_info'),'Unknown splitter.')
+    require(type(step.get('pixel')) is int and -2000<=step['pixel']<=2000 and step['pixel']!=0,'pixel needs a shift of up to 2000.')
+    require(type(step.get('steps')) is int and 2<=step['steps']<=100,'steps must be between 2 and 100.')
+
+
+def _pause(step, require, text):
+    value=step.get('pause_ms',100)
+    require(type(value) is int and 0<=value<=10000,'pause_ms must be between 0 and 10000.')
+
+
+def _preview_layout(step, require, text):
+    require(step.get('value') in ('right','bottom'),'Unknown preview layout.')
+    require(step.get('tab') in (None,'document','information'),'Unknown preview tab.')
+    if 'information' in step:require(step['information'] in ('beside','tabs','auto'),'Unknown arrangement of the preview information.')
+    if 'width' in step:require(type(step['width']) is int and 320<=step['width']<=2000,'The preview width must be between 320 and 2000.')
+
+
+def _office_sequence(step, require, text):
+    names=step.get('names')
+    require(isinstance(names,list) and 1<=len(names)<=100 and all(isinstance(v,str) and v.strip() for v in names),'names needs 1 to 100 filenames.')
+
+
+def _section(step, require, text):
+    require(step.get('state') in ('on','off') and step.get('source') in ('universal','drive'),'A section needs source and state on/off.')
+
+
+def _sort(step, require, text):
+    column = step.get('column')
+    require(isinstance(column, str) and column in SORT_COLUMNS and type(step.get('descending')) is bool,
+            'sort needs a sort column and descending as a true/false value.')
+
+
+def _check_log(step, require, text):
+    if 'from_ms' in step:
+        from math import isfinite
+        minimum = step['from_ms']
+        require(type(minimum) in (int, float) and 0 <= minimum and (type(minimum) is int or isfinite(minimum)),
+                'from_ms needs a duration that is not negative.')
+    if 'first_picture_ms' in step:require(type(step['first_picture_ms']) in (int,float) and 0<step['first_picture_ms']<=60000,'first_picture_ms needs a positive limit up to 60000 ms.')
+    if 'reset' in step:require(type(step['reset']) is bool,'reset needs true or false.')
+    events=step.get('events')
+    require(isinstance(events,list) and 1<=len(events)<=100 and all(isinstance(v,str) and re.fullmatch(r'[a-z][a-z0-9_]{0,79}',v) for v in events),'events needs valid event names.')
+    require(len(set(events))==len(events),'Events must not be given twice.')
+    require(type(step.get('max')) is int and step['max']>=0,'max needs a whole number that is not negative.')
+
+
+def _window_size(step, require, text):
+    if 'maximized' in step and type(step['maximized']) is not bool:raise ConfigurationError('maximized must be true or false.')
+    require(step.get('window') in {'main_window','settings','storage_location','network_shares','drive_mapping','pdf_check','ocr_languages','ocr_downloads','abbyy','licenses','ocr_language_models','pdf_share','open_confirmation','nas_check','similar_terms','transfers'},'Unknown window for the size check.')
+    if step['window']=='settings':
+        from .ui.settings_pages import PAGE_KEYS
+        require(step.get('page') in PAGE_KEYS,'Unknown settings page.')
+    elif 'page' in step:require(False,'page applies only to settings.')
+    for key in ('widths','heights'):
+        values=step.get(key)
+        require(isinstance(values,list) and 1<=len(values)<=12 and all(type(v) is int and 200<=v<=7680 for v in values),key+' needs 1 to 12 sizes between 200 and 7680.')
+        require(len(set(values))==len(values),'Sizes must not be given twice.')
+
+
+def _interface(step, require, text):
+    for key, area in (('preview', 'pdf_check'), ('marking_header', 'pdf_check'), ('unreadable_text', 'pdf_check'), ('shortened', 'search_header'), ('await_preparation', 'settings'), ('menu_view', 'main_window')):
+        if key in step:
+            require(step.get('area') == area and type(step[key]) is bool,
+                    f'{key} applies only to {area} and needs true or false.')
+    if 'placement_form' in step:
+        settings_placement = step.get('area') == 'check_windows' and step.get('name') == 'ocr_downloads'
+        audit_placement = step.get('area') == 'pdf_check' and step.get('preview', True)
+        require(type(step['placement_form']) is bool and (settings_placement or audit_placement),
+                'placement_form applies to ocr_downloads and pdf_check with a preview and needs true or false.')
+    if 'max_ms' in step:require(type(step['max_ms']) in (int,float) and 0<step['max_ms']<=60000,'max_ms needs a positive duration up to 60000 ms.')
+    if 'folder_clicks' in step:require(step.get('area')=='storage_location' and type(step['folder_clicks']) is int and 1<=step['folder_clicks']<=10,'folder_clicks applies only to the storage location (1 to 10).')
+
+
+def _interface_area(step, require, text):
+    require(step.get('area') in SURFACES,'Unknown area of the interface.')
+    if step['area']=='settings':
+        from .ui.settings_pages import PAGE_KEYS
+        require(step.get('page') in PAGE_KEYS,'Unknown settings page.')
+    if 'page' in step:require(step['area']=='settings','page applies only to settings.')
+    if step['area']=='my_searches':require(step.get('tab') in ('saved','history'),'Unknown tab in My searches.')
+    if 'tab' in step:require(step['area']=='my_searches','tab applies only to My searches.')
+    if step['area']=='check_windows':require(step.get('name') in {'setup_guide','ocr_language_models','ocr_languages','ocr_downloads','abbyy','pdf_check','pdf_share','open_confirmation','licenses','nas_check','similar_terms','transfers','drive_mapping'},'Unknown window to check.')
+    if 'name' in step:require(step['area']=='check_windows','name applies only to check_windows.')
+    if step['area']=='setup_guide' or 'step' in step:
+        require(step['area']=='setup_guide' and type(step.get('step')) is int and 1<=step['step']<=5,'The setup guide needs step 1 to 5.')
+    if 'values' in step:
+        from .storage_status import AVAILABILITY_KEYS
+        require(step['area']=='availability' and isinstance(step['values'],list) and all(isinstance(value,str) and value in AVAILABILITY_KEYS and value!='all' for value in step['values']),'Invalid availability choice.')
+    if 'remove' in step:require(step['area']=='availability' and type(step['remove']) is bool,'remove applies only to the availability.')
+    if 'nas_folder' in step:
+        text('nas_folder');require(step['area'] in ('storage_location','network_shares') and (step['nas_folder'].startswith('/') or step['area']=='storage_location' and step['nas_folder']=='connected') and '..' not in step['nas_folder'].split('/'),'Invalid NAS folder.')
+    if 'access_kind' in step:
+        require(step['area']=='storage_location' and step['access_kind']=='network_share','access_kind applies only to the storage location: network_share.')
+    if 'check_write_permission' in step:
+        require(step['area'] == 'network_shares' and type(step['check_write_permission']) is bool
+                and not step.get('cancellation'), 'The write permission can be checked in the open network shares dialog.')
+    if 'cancellation' in step:
+        require(step['area'] in ('storage_location','network_shares') and type(step['cancellation']) is bool,'cancellation applies only to the storage location and network shares.')
+
+
+def _mark_results(step, require, text):
+    if 'folder_contains' in step:
         text('folder_contains')
-    if action == 'mark_several' and 'results' not in step:
+
+
+def _mark_several(step, require, text):
+    if 'results' not in step:
         values = step.get('names')
         require(isinstance(values,list) and 1<=len(values)<=1000 and all(isinstance(v,str) and v.strip() for v in values),
                 'names needs 1 to 1000 filenames.')
         require(len(set(values))==len(values), 'Filenames must not be given twice.')
+
+
+def _desktop_screenshot(step, require, text):
+    require(step.get('foreground') in (None,'browser','explorer','app'),'Unknown foreground.')
+    require(type(step.get('focus',False)) is bool,'focus needs true or false.')
+
+
+def _context_menu(step, require, text):
+    if 'expected' in step:
+        require(isinstance(step['expected'],list) and all(isinstance(v,str) for v in step['expected']),
+                'expected needs an ordered list of texts (without separators).')
+
+
+def _action(step, require, text):
+    require(isinstance(step.get('name'), str) and step['name'] in ACTIONS, 'Unknown result action.')
+    require(not step.get('run') or step['name'] in ('show_in_folder','in_file_station'),'Real execution is allowed only for Explorer and File Station.')
+    if 'expected_way' in step:
+        require(step['name'] in ('open','double_click') and step['expected_way'] in ('file_station','cancel'),'expected_way applies to opening: file_station/cancel.')
+        require(not step.get('run',False),'The ways for the manual check stay recorded.')
+    require(step.get('key') in (None,'shift_key','ctrl'), 'Unknown key.')
+    require('key' not in step or step['name']=='double_click', 'key applies only to double_click.')
+
+
+def _filter_selection(step, require, text):
+    from .ui.filter_picker import field_names
+    text('search_text','',empty=True)
+    if 'choose' in step:
+        names = field_names()
+        require(step['choose'] in names or step['choose'] in names.values(), 'Unknown filter field.')
+
+
+def _view(step, require, text):
+    require(step.get('value') in VIEWS, 'Unknown view.')
+
+
+def _scroll(step, require, text):
+    require(step.get('direction') in ('down','up'), 'The scroll direction is missing.')
+    require(type(step.get('pages')) is int and 1<=step['pages']<=50, 'pages must be between 1 and 50.')
+    value=step.get('wait_ms',200)
+    require(type(value) is int and 0<=value<=10000, 'wait_ms must be between 0 and 10000.')
+
+
+def _match(step, require, text):
+    validate_match(step, require, text)
+
+
+def _pdf_search(step, require, text):
+    text('word')
+    for key in ('forward','back'):
+        value=step.get(key,0)
+        require(type(value) is int and 0<=value<=1000, f'{key} must be between 0 and 1000.')
+
+
+def _downloads(step, require, text):
+    step['action']
+    require(step.get('operation') in ('list','clear'), 'Unknown cache action.')
+    require(step['operation']!='clear' or step.get('confirmed') is True, 'Clearing the cache needs confirmed: true.')
+
+
+def _setting(step, require, text):
+    if step.get('key') in ('hide_recycle','preview_visible','expand_default','remember_related_choices','sections'):
+        require(type(step.get('value')) is bool, 'This display setting needs true or false.')
+
+
+def _source(step, require, text):
+    if 'source' in step:
+        require(step['source'] in ('universal','drive'), 'Unknown result source.')
+
+
+def _results(step, require, text):
+    action = step['action']
     if 'results' in step:
         require(not (action=='mark_several' and 'names' in step),'Give either names or results.')
         references=step['results'] if action=='mark_several' else [step['results']]
@@ -652,62 +844,120 @@ def validate_extended(step):
                     'The name of the result is missing.')
             require(reference.get('source') in (None,'universal','drive'),'Unknown result source.')
             require('folder_contains' not in reference or isinstance(reference['folder_contains'],str),'Invalid part of a folder.')
-    if action=='desktop_screenshot':
-        require(step.get('foreground') in (None,'browser','explorer','app'),'Unknown foreground.')
-        require(type(step.get('focus',False)) is bool,'focus needs true or false.')
-    if action == 'context_menu' and 'expected' in step:
-        require(isinstance(step['expected'],list) and all(isinstance(v,str) for v in step['expected']),
-                'expected needs an ordered list of texts (without separators).')
-    if action == 'action':
-        require(step.get('name') in ACTIONS, 'Unknown result action.')
-        require(not step.get('run') or step['name'] in ('show_in_folder','in_file_station'),'Real execution is allowed only for Explorer and File Station.')
-        if 'expected_way' in step:
-            require(step['name'] in ('open','double_click') and step['expected_way'] in ('file_station','cancel'),'expected_way applies to opening: file_station/cancel.')
-            require(not step.get('run',False),'The ways for the manual check stay recorded.')
-        require(step.get('key') in (None,'shift_key','ctrl'), 'Unknown key.')
-        require('key' not in step or step['name']=='double_click', 'key applies only to double_click.')
+
+
+def _flags(step, require, text):
     for key in ('run','confirmed'):
         if key in step:
             require(type(step[key]) is bool, f'{key} needs true or false.')
-    if action == 'filter_selection':
-        text('search_text','',empty=True)
-        if 'choose' in step:
-            names = field_names()
-            require(step['choose'] in names or step['choose'] in names.values(), 'Unknown filter field.')
-    if action == 'view':
-        require(step.get('value') in VIEWS, 'Unknown view.')
-    if action == 'scroll':
-        require(step.get('direction') in ('down','up'), 'The scroll direction is missing.')
-        require(type(step.get('pages')) is int and 1<=step['pages']<=50, 'pages must be between 1 and 50.')
-        value=step.get('wait_ms',200)
-        require(type(value) is int and 0<=value<=10000, 'wait_ms must be between 0 and 10000.')
-    if action in ('match', 'real_match'):
-        validate_match(step, require, text)
-    if action == 'pdf_search':
-        text('word')
-        for key in ('forward','back'):
-            value=step.get(key,0)
-            require(type(value) is int and 0<=value<=1000, f'{key} must be between 0 and 1000.')
-    if action == 'downloads':
-        require(step.get('operation') in ('list','clear'), 'Unknown cache action.')
-        require(step['operation']!='clear' or step.get('confirmed') is True, 'Clearing the cache needs confirmed: true.')
-    if action == 'setting' and step.get('key') in ('hide_recycle','preview_visible','expand_default','remember_related_choices','sections'):
-        require(type(step.get('value')) is bool, 'This display setting needs true or false.')
-    if action == 'check':
-        if 'sorted_sections' in step:
-            require(type(step['sorted_sections']) is bool, 'sorted_sections needs true or false.')
-        if 'loaded_later_pages_min' in step:
-            minimum = step['loaded_later_pages_min']
-            require(type(minimum) is int and minimum > 0, 'loaded_later_pages_min needs a positive number.')
-        if 'application_filter' in step:require(type(step['application_filter']) is int and step['application_filter']>=0,'application_filter needs a number that is not negative.')
-        for key in ('open_via_contains','size_text'):
-            if key in step: text(key,empty=True)
-        if 'nas_call_count' in step:
-            value=step['nas_call_count']
-            require(isinstance(value,dict) and set(value)=={'api','method','comparison','value'}, 'Invalid call check.')
-            require(all(isinstance(value[k],str) and value[k] for k in ('api','method')), 'API and method are missing.')
-            require(value['comparison'] in ('equal','max','min') and type(value['value']) is int and value['value']>=0,
-                    'Invalid call comparison.')
+
+
+# Checks of each action, in this order. Afterwards the common values are checked (``COMMON``).
+CHECKS = {
+    **dict.fromkeys(OPERATOR_KEYS, (_operator,)),
+    **dict.fromkeys(OPERATOR_HELP_KEYS, (_operator_help,)),
+    **dict.fromkeys(OPERATOR_TERM_KEYS, (_operator_terms,)),
+    **dict.fromkeys(REWORK_44_KEYS, (_rework_44,)),
+    'language_check': (_language,),
+    'text_comparison': (_language,),
+    'language_restart': (_language,),
+    'b_terms_real': (_b_terms_real,),
+    'results_load_more_3000': (_results_load_more_3000,),
+    'paint': (_paint,),
+    'sort_load': (_sort_load,),
+    'tls_context': (_tls_context,),
+    'network_location': (_network_location,),
+    'rework_36': (_rework,),
+    'rework_37_38': (_rework,),
+    'rework_41': (_rework,),
+    'settings_height': (_settings_height,),
+    'real_network': (_real_network,),
+    'real_search_words': (_real_search_words,),
+    'real_map': (_real_map,),
+    'stall_kind': (_stall_kind,),
+    'real_stall': (_real_stall,),
+    'close_subprocess': (_close_subprocess,),
+    'search_words_replace': (_typed_text, _search_words_replace),
+    'search_words_meant': (_typed_text, _chosen_word, _search_words_meant),
+    'search_words_menu': (_typed_text, _chosen_word, _search_words_menu),
+    'spellcheck_setup': (_typed_text,),
+    'saved_search_text': (_typed_text,),
+    'did_you_mean': (_did_you_mean,),
+    'operator_undo': (_operator_undo,),
+    'as_typed_offer': (_as_typed,),
+    'as_typed_protection': (_as_typed,),
+    'real_as_typed': (_as_typed,),
+    'repetition_1600': (_filename_spellings,),
+    'spellings_variants': (_filename_spellings,),
+    'spellings': (_filename_spellings,),
+    'real_spellings': (_filename_spellings,),
+    'spellings_content_variants': (_content_spellings,),
+    'spellings_content_acceptance': (_content_spellings,),
+    'spellings_content': (_content_spellings,),
+    'real_spellings_content': (_content_spellings,),
+    'splash': (_start_screen,),
+    'real_start': (_start_screen,),
+    'loading': (_loading,),
+    'real_loading': (_loading,),
+    'terms_window': (_terms_window,),
+    'search_button_load_more': (_search_button_load_more,),
+    'search_filter_chips': (_search_filter_chips,),
+    'spellcheck_build': (_spellcheck_build,),
+    'spellcheck_cases': (_spellcheck_cases,),
+    'spellcheck_languages': (_spellcheck_languages,),
+    'map_album': (_map_album,),
+    'accounts_search': (_accounts_search,),
+    'photos_mapping': (_photos_path,),
+    'photos_file_information': (_photos_path,),
+    'photos_search': (_photos_search,),
+    'check': (_check,),
+    'result_filters': (_result_filters,),
+    'search_help': (_search_help,),
+    'dialog': (_dialog,),
+    'drag_divider': (_drag_divider, _pause),
+    'office_sequence': (_pause, _office_sequence),
+    'preview_layout': (_preview_layout,),
+    'section': (_section,),
+    'sort': (_sort,),
+    'check_log': (_check_log,),
+    'window_size': (_window_size,),
+    'interface': (_interface, _interface_area),
+    'mark_results': (_mark_results,),
+    'mark_several': (_mark_several,),
+    'desktop_screenshot': (_desktop_screenshot,),
+    'context_menu': (_context_menu,),
+    'action': (_action,),
+    'filter_selection': (_filter_selection,),
+    'view': (_view,),
+    'scroll': (_scroll,),
+    'match': (_match,),
+    'real_match': (_match,),
+    'pdf_search': (_pdf_search,),
+    'downloads': (_downloads,),
+    'setting': (_setting,),
+}
+COMMON = (_source, _results, _flags)
+# Actions whose values of the same name mean something else.
+OWN_VALUES = {'language_check', 'language_restart', 'loading', 'paint', 'real_loading', 'text_comparison'}
+
+
+def require(ok, message):
+    if not ok:
+        raise ConfigurationError(message)
+
+
+def validate_extended(step):
+    def text(key, default=None, empty=False):
+        value = step.get(key, default)
+        require(isinstance(value, str) and (empty or bool(value.strip())) and len(value) <= 4096,
+                f'{key} needs a valid text.')
+
+    action = step['action']
+    for check in CHECKS.get(action, ()):
+        check(step, require, text)
+    if action not in OWN_VALUES:
+        for check in COMMON:
+            check(step, require, text)
 
 
 OPERATOR_COMMANDS = ('Ausschließen (NOT)', 'Alternative hinzufügen (OR)', 'Als Phrase', 'Wortanfang (*)')

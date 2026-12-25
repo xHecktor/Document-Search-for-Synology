@@ -26,8 +26,7 @@ class PlanStepTests(unittest.TestCase):
     """Every step of test plan 0480 (except the setup and echt_*) passes with the values of the plan."""
 
     def run_steps(self, action):
-        from document_search import test_run_search_words as steps
-        from document_search.test_run_actions import SUCHWOERTER_STEPS
+        from document_search.test_run_actions import step_function
 
         needs_hunspell(self)
         results = []
@@ -37,7 +36,7 @@ class PlanStepTests(unittest.TestCase):
             runner = window_runner(self)
             runner.window.show()
             self.addCleanup(runner.window.close)
-            results.append(getattr(steps, SUCHWOERTER_STEPS[action])(runner, step))
+            results.append(step_function(action)(runner, step))
         self.assertTrue(results, action)
         return results
 
