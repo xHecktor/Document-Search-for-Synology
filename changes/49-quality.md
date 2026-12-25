@@ -1,1 +1,0 @@
-- When restoring an original, trying OCR on one page or taking over an ABBYY result fails, the log now names the reason.

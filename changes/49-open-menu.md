@@ -1,1 +1,0 @@
-- The menu of a search word is no longer cut off when similar terms arrive while it is open. This happened to menus wider or higher than two thirds of the screen.

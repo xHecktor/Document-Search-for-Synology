@@ -3,6 +3,22 @@
 All notable changes are listed here, newest first. Earlier development happened in a private
 repository; its history is not published. Changes not yet collected for a release are in `changes/`.
 
+## 0.49.0
+
+- The interface language can also be chosen in the menu **Help → Language / Sprache**. The menu name shows both languages, so the entry can be found in an interface you cannot read.
+- The menu of a search word is no longer cut off when similar terms arrive while it is open. This happened to menus wider or higher than two thirds of the screen.
+- If an export to another OCR program is canceled or a file cannot be read, no incomplete PDF stays in the exchange folder.
+- Photos: a place that Photos does not know now also counts together with stars, favorites, topics or albums; the estimated place decides. Before, stars alone decided.
+- Links to the saved sign-ins also work while the settings are open.
+- Damaged progress files of the text recognition and damaged answers in the filter check no longer end the task.
+- When restoring an original, trying OCR on one page or taking over an ABBYY result fails, the log now names the reason.
+- The button "Check current PDF …" under Settings › Diagnosis is gone. It was a tool for development and has not worked since 0.45.
+- For developers: the code of logic and interface is cleaned up and easier to check (tasks 51 and 52). Windows, texts, requests, files and log entries are unchanged.
+- For developers: the controls of the kit are split by kind (`texts`, `buttons`, `menus`, `fields`, `marks`, `search_field`, `word_line`) instead of one file `widgets.py`. The interface is unchanged.
+- For developers: code that only tests still called is removed, among it the first ABBYY hand-over from 0.35.0. The hand-over to a Hot Folder under "External program" is unchanged.
+- For developers: leftovers of ABBYY as a program of the direct text recognition are removed. It could not be chosen there since the Hot Folder tasks moved to "External program"; that way, its tasks and its settings are unchanged. Old settings with ABBYY as the program still change to "Automatic".
+- Test run: reports write the made-up words of the plans with an underscore, so that a report backed up on the NAS is no longer found by the next run. Invented results no longer load a preview. New step `language_menu` (Help → Language / Sprache). Actions and their checks are tables instead of two long functions.
+
 ## 0.48.0
 
 - Closing a window right after opening it no longer logs an error of the dividers.
