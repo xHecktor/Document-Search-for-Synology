@@ -78,6 +78,6 @@ class HistoryTests(unittest.TestCase):
         self.path.write_text(json.dumps({'schema':2,'entries':[entry]}), encoding='utf-8');self.assertEqual(self.history.entries(),[])
     def test_atomic_write_failure_keeps_original_and_cleans_temporary_file(self):
         self.history.add('Vorhanden');before=self.path.read_bytes()
-        with patch('document_search.search.suggestions.os.replace',side_effect=OSError('synthetic failure')):
+        with patch('document_search.local_files.os.replace',side_effect=OSError('synthetic failure')):
             with self.assertRaises(OSError):self.history.add('Neu')
         self.assertEqual(self.path.read_bytes(),before);self.assertEqual(list(self.path.parent.glob('*.tmp')),[])

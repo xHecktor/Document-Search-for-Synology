@@ -5,6 +5,7 @@ import hashlib
 import re
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from .privacy import SECRET, parameters, schema, key_name
 from ..config.legacy_names import REDACTION_MARKS
@@ -29,6 +30,8 @@ PARAMETERS = (
     "fields",
     "highlight",
 )
+SEARCH = ("SYNO.Finder.FileIndexing.Search", "search")
+COUNTED_CATEGORIES = {"all_files", "files", "folders", "documents", "images", "notes", "audio", "video"}
 MEANINGS = {
     "keyword": "Search expression of the project call; word splitting not verified across installations.",
     "orig_keyword": "Original search text; exact effect unclear.",
@@ -60,9 +63,81 @@ def decode(value):
     return value
 
 
-def import_native(path):
-    from pathlib import Path
+def _har_values(request):
+    """Parameters of one recorded request: address, form fields, then the body."""
+    values = _last_values(urlsplit(request.get("url", "")).query)
+    post = request.get("postData", {})
+    for item in post.get("params", []):
+        values[item["name"]] = item.get("value", "")
+    text = post.get("text", "")
+    if text and post.get("mimeType", "").split(";")[0] == "application/json":
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            values.update(parsed)
+    elif text:
+        values.update(_last_values(text))
+    return values
 
+
+def _last_values(query):
+    return {key: items[-1] for key, items in parse_qs(query, keep_blank_values=True).items()}
+
+
+def _har_search(entries):
+    """The one Finder search of a HAR file."""
+    if not isinstance(entries, list) or len(entries) > 20000:
+        raise ValueError
+    requests = [_har_values(entry.get("request", {})) for entry in entries]
+    matches = [values for values in requests if (values.get("api"), values.get("method")) == SEARCH]
+    if len(matches) != 1:
+        raise ConfigurationError(
+            "The HAR must contain exactly one Finder search request. Reduce it locally to the wanted request first."
+        )
+    return matches[0]
+
+
+def _search_parameters(values):
+    """Decoded parameters without credentials; ValueError for anything but a Finder search."""
+    if not isinstance(values, dict) or len(values) > 100:
+        raise ValueError
+    if (values.get("api", SEARCH[0]), values.get("method", SEARCH[1])) != SEARCH:
+        raise ValueError
+    version = decode(values.get("version", 1))
+    if type(version) is not int or not 1 <= version <= 100:
+        raise ValueError
+    decoded = {
+        str(k): decode(v)
+        for k, v in values.items()
+        if not SECRET.search(str(k)) and k not in {"url", "headers", "cookies"}
+    }
+    if len(json.dumps(decoded, ensure_ascii=False)) > 256000:
+        raise ValueError
+    if schema(decoded).get("type") != "object":
+        raise ValueError
+    return decoded
+
+
+def _count(value):
+    return type(value) is int and 0 <= value <= 10**10
+
+
+def _public_reference(reference):
+    """Only counts, categories and versions of the reference; everything else is dropped."""
+    if not isinstance(reference, dict):
+        return {}
+    public = {key: reference[key] for key in ("files", "folders", "native_count", "api_total", "received") if _count(reference.get(key))}
+    categories = reference.get("categories")
+    if isinstance(categories, dict):
+        public["categories"] = {key: value for key, value in categories.items() if key in COUNTED_CATEGORIES and _count(value)}
+    if reference.get("category") in ("files", "all_files", "documents", "images", "notes", "folders"):
+        public["category"] = reference["category"]
+    for key in ("dsm_version", "package_version"):
+        if isinstance(reference.get(key), str) and re.fullmatch(r"[0-9.\-]{1,40}", reference[key]):
+            public[key] = reference[key]
+    return public
+
+
+def import_native(path):
     file = Path(path)
     try:
         if file.stat().st_size > 8 * 1024 * 1024:
@@ -72,108 +147,11 @@ def import_native(path):
         if not isinstance(payload, dict):
             raise ValueError
         if "log" in payload:
-            entries = payload["log"]["entries"]
-            if not isinstance(entries, list) or len(entries) > 20000:
-                raise ValueError
-            matches = []
-            for entry in entries:
-                req = entry.get("request", {})
-                values = {}
-                for key, items in parse_qs(
-                    urlsplit(req.get("url", "")).query, keep_blank_values=True
-                ).items():
-                    values[key] = items[-1]
-                post = req.get("postData", {})
-                for item in post.get("params", []):
-                    values[item["name"]] = item.get("value", "")
-                text = post.get("text", "")
-                if text:
-                    if post.get("mimeType", "").split(";")[0] == "application/json":
-                        parsed = json.loads(text)
-                        if isinstance(parsed, dict):
-                            values.update(parsed)
-                    else:
-                        values.update(
-                            {
-                                k: v[-1]
-                                for k, v in parse_qs(
-                                    text, keep_blank_values=True
-                                ).items()
-                            }
-                        )
-                if (
-                    values.get("api") == "SYNO.Finder.FileIndexing.Search"
-                    and values.get("method") == "search"
-                ):
-                    matches.append(values)
-            if len(matches) != 1:
-                raise ConfigurationError(
-                    "The HAR must contain exactly one Finder search request. Reduce it locally to the wanted request first."
-                )
-            values = matches[0]
-            reference = {}
+            values, reference = _har_search(payload["log"]["entries"]), {}
         else:
             values = payload.get("parameters", payload.get("request", payload))
             reference = payload.get("reference", {})
-        if not isinstance(values, dict) or len(values) > 100:
-            raise ValueError
-        if (
-            values.get("api", "SYNO.Finder.FileIndexing.Search")
-            != "SYNO.Finder.FileIndexing.Search"
-            or values.get("method", "search") != "search"
-        ):
-            raise ValueError
-        version = decode(values.get("version", 1))
-        if type(version) is not int or not 1 <= version <= 100:
-            raise ValueError
-        decoded = {
-            str(k): decode(v)
-            for k, v in values.items()
-            if not SECRET.search(str(k)) and k not in {"url", "headers", "cookies"}
-        }
-        if len(json.dumps(decoded, ensure_ascii=False)) > 256000:
-            raise ValueError
-        if schema(decoded).get("type") != "object":
-            raise ValueError
-        public = {}
-        if isinstance(reference, dict):
-            for key in ("files", "folders", "native_count", "api_total", "received"):
-                if type(reference.get(key)) is int and 0 <= reference[key] <= 10**10:
-                    public[key] = reference[key]
-            categories = reference.get("categories")
-            if isinstance(categories, dict):
-                public["categories"] = {
-                    key: value
-                    for key, value in categories.items()
-                    if key
-                    in {
-                        "all_files",
-                        "files",
-                        "folders",
-                        "documents",
-                        "images",
-                        "notes",
-                        "audio",
-                        "video",
-                    }
-                    and type(value) is int
-                    and 0 <= value <= 10**10
-                }
-            if reference.get("category") in (
-                "files",
-                "all_files",
-                "documents",
-                "images",
-                "notes",
-                "folders",
-            ):
-                public["category"] = reference["category"]
-            for key in ("dsm_version", "package_version"):
-                if isinstance(reference.get(key), str) and re.fullmatch(
-                    r"[0-9.\-]{1,40}", reference[key]
-                ):
-                    public[key] = reference[key]
-        return NativeRequest(decoded, public, hashlib.sha256(raw).hexdigest())
+        return NativeRequest(_search_parameters(values), _public_reference(reference), hashlib.sha256(raw).hexdigest())
     except ConfigurationError:
         raise
     except (

@@ -3,13 +3,13 @@
 import json
 import re
 import os
-import tempfile
 from dataclasses import dataclass, replace
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from PySide6.QtCore import QObject
 
 from ..errors import ConfigurationError
+from ..local_files import keep_original, replace_text
 from ..drive.paths import PathMapping
 from ..api.transport import normalize_url
 from ..photos.map_tiles import DEFAULT_TILE_CONTACT, DEFAULT_TILE_URL, contact_address, tile_template
@@ -179,6 +179,78 @@ def _cache_rules(settings):
     if 'download_cache_mb' in settings and settings.get('download_cache_unit') != 'MB':
         maximum = round(maximum * 1024**2 / MEGABYTE)
     return {'download_keep_days': 1 if days == 0 else days, 'download_cache_mb': maximum}
+
+
+def _check_choices(settings, defaults):
+    from ..storage_status import PIN_STRATEGIES
+
+    choices = {
+        'dsm_browser': {'windows', 'chrome', 'edge', 'firefox'},
+        'ocr_placement': {'replace', 'adjacent', 'subfolder', 'folder'},
+        'external_ocr_structure': {'preserve', 'flat'},
+        'ocr_engine': {'auto', 'paddleocr', 'tesseract', 'abbyy'},
+        'ocr_default_mode': {'auto', 'missing', 'mixed', 'redo'},
+        "storage_pin_strategy": PIN_STRATEGIES,
+        "preview_default": {"auto", "right", "bottom"},
+        "preview_information": {"beside", "tabs", "auto"},
+        "default_zoom": {"auto", "page", "width", "custom", "actual"},
+        "result_view": {"compact", "snippets", "tiles_medium", "tiles_large", "map"},
+    }
+    for key, allowed in choices.items():
+        if settings.get(key, getattr(defaults, key)) not in allowed:
+            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid display setting."))
+
+
+def _absolute(directory):
+    return Path(directory).is_absolute() or PureWindowsPath(directory).is_absolute()
+
+
+def _download_rules(settings):
+    """Folder, destination and double click; both defaults follow from older settings."""
+    directory = _text(settings, 'download_directory')
+    if directory and not _absolute(directory):
+        raise ConfigurationError(lambda: ConfigTexts.tr("The download folder must be an absolute path."))
+    action = settings.get('doubleclick_action', 'browser' if _boolean(settings, 'doubleclick_browser', False) else 'open')
+    if action not in {'open', 'browser', 'download', 'preview', 'local_browser'}:
+        raise ConfigurationError(lambda: ConfigTexts.tr("Invalid double-click action."))
+    destination = settings.get('download_destination', 'folder' if directory else 'windows')
+    if destination not in {'windows', 'folder', 'ask'}:
+        raise ConfigurationError(lambda: ConfigTexts.tr("Invalid download destination."))
+    if destination == 'folder' and not directory:
+        raise ConfigurationError(lambda: ConfigTexts.tr("First choose a fixed download folder."))
+    return dict(doubleclick_action=action, download_directory=directory, download_destination=destination)
+
+
+def _search_languages(settings):
+    from ..search.document_languages import is_code
+
+    def codes(key, accepted):
+        values = settings.get(key, ())
+        if not isinstance(values, (list, tuple)) or not all(map(accepted, values)):
+            return None
+        return tuple(dict.fromkeys(values))
+
+    thesauri = codes('disabled_thesauri', lambda code: isinstance(code, str)
+                     and re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]+)*', code))
+    if thesauri is None:
+        raise ConfigurationError(lambda: ConfigTexts.tr("Invalid language selection for LibreOffice thesauri."))
+    translations = codes('disabled_translations', lambda code: isinstance(code, str)
+                         and re.fullmatch('[a-z]{2,3}', code) and code != 'de')
+    if translations is None:
+        raise ConfigurationError(lambda: ConfigTexts.tr("Invalid selection of WikDict language pairs."))
+    documents = codes('document_languages', is_code)
+    if documents is None:
+        raise ConfigurationError(lambda: ConfigTexts.tr("Invalid selection of the languages of your documents."))
+    return dict(document_languages=documents, disabled_thesauri=thesauri, disabled_translations=translations)
+
+
+def _web_access(settings, service):
+    key = service + '_web_access'
+    url_key = service + '_web_url'
+    value = _text(settings, key, 'alias' if _text(settings, url_key) else 'dsm')
+    if value not in WEB_ACCESS:
+        raise ConfigurationError(lambda: ConfigTexts.tr("Invalid access route for the NAS application."))
+    return value
 
 
 class ConfigTexts(QObject):
@@ -381,11 +453,7 @@ class Config:
         return accounts, current.id if not main or active == main else main
 
     @classmethod
-    def from_settings(cls, settings):
-        settings = {} if settings is None else settings
-        if not isinstance(settings, dict):
-            raise ConfigurationError(lambda: ConfigTexts.tr("The application settings are invalid."))
-        rows = settings.get('accounts', [])
+    def _read_accounts(cls, rows):
         if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
             raise ConfigurationError(lambda: ConfigTexts.tr("The NAS accounts must be saved as a list."))
         accounts = []
@@ -393,9 +461,18 @@ class Config:
             accounts.append(Account.from_config(cls._from_flat(row), name=row.get('name', ''),
                                                 color=new_name(ACCOUNT_COLORS, row.get('color', '')),
                                                 used=(item.color for item in accounts)))
-        identifiers = {item.id for item in accounts}
-        if len(identifiers) != len(accounts):
+        if len({item.id for item in accounts}) != len(accounts):
             raise ConfigurationError(lambda: ConfigTexts.tr("A NAS account is set up more than once."))
+        return accounts
+
+    @classmethod
+    def from_settings(cls, settings):
+        settings = {} if settings is None else settings
+        if not isinstance(settings, dict):
+            raise ConfigurationError(lambda: ConfigTexts.tr("The application settings are invalid."))
+        rows = settings.get('accounts', [])
+        accounts = cls._read_accounts(rows)
+        identifiers = {item.id for item in accounts}
         main = _text(settings, 'main_account_id')
         active = _text(settings, 'active_account_id', main)
         if accounts and (main not in identifiers or active not in identifiers) or not accounts and (main or active):
@@ -427,67 +504,17 @@ class Config:
         from ..search.expansion import validate_groups,validate_disabled
 
         groups = validate_groups(settings.get("synonym_groups", ()))
-        from ..storage_status import PIN_STRATEGIES
-        choices = {
-            'dsm_browser': {'windows', 'chrome', 'edge', 'firefox'},
-            'ocr_placement': {'replace','adjacent','subfolder','folder'},
-            'external_ocr_structure': {'preserve','flat'},
-            'ocr_engine': {'auto','paddleocr','tesseract','abbyy'},
-            'ocr_default_mode': {'auto','missing','mixed','redo'},
-            "storage_pin_strategy": PIN_STRATEGIES,
-            "preview_default": {"auto", "right", "bottom"},
-            "preview_information": {"beside", "tabs", "auto"},
-            "default_zoom": {"auto", "page", "width", "custom", "actual"},
-            "result_view": {"compact", "snippets", "tiles_medium", "tiles_large", "map"},
-        }
-        for key, allowed in choices.items():
-            if settings.get(key, getattr(cls, key)) not in allowed:
-                raise ConfigurationError(lambda: ConfigTexts.tr("Invalid display setting."))
-        directory = _text(settings,'download_directory')
-        from pathlib import PureWindowsPath
-        if directory and not (Path(directory).is_absolute() or PureWindowsPath(directory).is_absolute()):
-            raise ConfigurationError(lambda: ConfigTexts.tr("The download folder must be an absolute path."))
-        action = settings.get('doubleclick_action', 'browser' if _boolean(settings, 'doubleclick_browser', False) else 'open')
-        if action not in {'open','browser','download','preview','local_browser'}:
-            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid double-click action."))
-        destination = settings.get('download_destination', 'folder' if directory else 'windows')
-        if destination not in {'windows', 'folder', 'ask'}:
-            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid download destination."))
-        if destination == 'folder' and not directory:
-            raise ConfigurationError(lambda: ConfigTexts.tr("First choose a fixed download folder."))
-        external_directory=_text(settings,'external_ocr_directory')
-        if external_directory and not (Path(external_directory).is_absolute() or PureWindowsPath(external_directory).is_absolute()):
+        _check_choices(settings, cls)
+        downloads = _download_rules(settings)
+        external_directory = _text(settings, 'external_ocr_directory')
+        if external_directory and not _absolute(external_directory):
             raise ConfigurationError(lambda: ConfigTexts.tr("The exchange folder must be an absolute path."))
-        import re
-
         languages = _text(settings, "ocr_languages", "deu+eng")
         if not re.fullmatch(r"[A-Za-z_]{2,20}(?:\+[A-Za-z_]{2,20}){0,5}", languages):
             raise ConfigurationError(
                 lambda: ConfigTexts.tr("Give OCR languages as language codes, for example deu+eng.")
             )
-        disabled_thesauri = settings.get('disabled_thesauri', ())
-        if not isinstance(disabled_thesauri, (list, tuple)) or any(
-            not isinstance(code, str) or not re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]+)*', code)
-            for code in disabled_thesauri
-        ):
-            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid language selection for LibreOffice thesauri."))
-        disabled_translations = settings.get('disabled_translations', ())
-        if not isinstance(disabled_translations, (tuple, list)) or any(
-            not isinstance(code, str) or not re.fullmatch('[a-z]{2,3}', code) or code == 'de'
-            for code in disabled_translations
-        ):
-            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid selection of WikDict language pairs."))
-        from ..search.document_languages import is_code
-        document_languages = settings.get('document_languages', ())
-        if not isinstance(document_languages, (list, tuple)) or not all(map(is_code, document_languages)):
-            raise ConfigurationError(lambda: ConfigTexts.tr("Invalid selection of the languages of your documents."))
-        def web_access(service):
-            key = service + '_web_access'
-            url_key = service + '_web_url'
-            value = _text(settings, key, 'alias' if _text(settings, url_key) else 'dsm')
-            if value not in WEB_ACCESS:
-                raise ConfigurationError(lambda: ConfigTexts.tr("Invalid access route for the NAS application."))
-            return value
+        search_languages = _search_languages(settings)
 
         return cls(
             photos_show_tags=_boolean(settings, 'photos_show_tags', True),
@@ -514,14 +541,12 @@ class Config:
             account_disabled=_boolean(settings, 'account_disabled', False),
             photos_web_url=normalize_url(_text(settings, 'photos_web_url')) if _text(settings, 'photos_web_url') else '',
             file_station_web_url=normalize_url(_text(settings, 'file_station_web_url')) if _text(settings, 'file_station_web_url') else '',
-            drive_web_access=web_access('drive'),
-            photos_web_access=web_access('photos'),
-            file_station_web_access=web_access('file_station'),
+            drive_web_access=_web_access(settings, 'drive'),
+            photos_web_access=_web_access(settings, 'photos'),
+            file_station_web_access=_web_access(settings, 'file_station'),
             browser_default_account_id=_text(settings, 'browser_default_account_id'),
             doubleclick_browser=False,  # Legacy value is migrated to doubleclick_action above.
-            doubleclick_action=action,
-            download_directory=_text(settings, 'download_directory'),
-            download_destination=destination,
+            **downloads,
             check_updates_on_start=_boolean(settings, 'check_updates_on_start', True),
             history_enabled=_boolean(settings, "history_enabled", True),
             history_limit=_number(settings,"history_limit",200,1,2000),
@@ -536,9 +561,7 @@ class Config:
             suggest_few=_boolean(settings, "suggest_few", True),
             synonym_groups=groups,
             disabled_synonym_groups=validate_disabled(settings.get("disabled_synonym_groups",())),
-            document_languages=tuple(dict.fromkeys(document_languages)),
-            disabled_thesauri=tuple(dict.fromkeys(disabled_thesauri)),
-            disabled_translations=tuple(dict.fromkeys(disabled_translations)),
+            **search_languages,
             preview_default=_text(settings, "preview_default", "auto"),
             default_zoom=_text(settings, "default_zoom", "auto"),
             result_view=_text(settings, "result_view", "snippets"),
@@ -688,6 +711,26 @@ class Config:
         return values
 
 
+def _with_usable_account(config):
+    """The main account is active after reading, or the first one switched on if the main one is off."""
+    primary = next((account for account in config.accounts if account.id == config.main_account_id), None)
+    enabled = next((account for account in config.accounts if not account.account_disabled), None)
+    target = primary if primary is not None and not primary.account_disabled else enabled or primary
+    if target is None or config.active_account_id == target.id:
+        return config
+    return config.for_account(target.id)
+
+
+def _with_network_paths(config):
+    """Older settings name shares by drive letter; Windows knows the network path behind it."""
+    if os.name != 'nt' or all(mapping.windows_root.startswith('\\\\') for mapping in config.smb_mappings):
+        return config
+    from ..drive.share_migration import migrate_mappings
+    from ..drive.windows_shares import WindowsShares
+
+    return migrate_mappings(config, WindowsShares())[0]
+
+
 class SettingsStore:
     def __init__(self, path: Path):
         self.path = Path(path)
@@ -720,29 +763,14 @@ class SettingsStore:
             raw = self.path.read_bytes()
             values = json.loads(raw.decode("utf-8-sig"))
             config = Config.from_settings(values).with_account_settings()
-            primary = next((account for account in config.accounts if account.id == config.main_account_id), None)
-            enabled = next((account for account in config.accounts if not account.account_disabled), None)
-            target = primary if primary is not None and not primary.account_disabled else enabled or primary
-            if target is not None and config.active_account_id != target.id:
-                config = config.for_account(target.id)
+            config = _with_usable_account(config)
             if int(values.get("schema_version", 1)) < 2:
-                try:
-                    with self.path.with_name(self.path.name + ".v040.bak").open(
-                        "xb"
-                    ) as output:
-                        output.write(raw)
-                except FileExistsError:
-                    pass
-            if os.name=='nt' and any(not mapping.windows_root.startswith('\\\\') for mapping in config.smb_mappings):
-                from ..drive.windows_shares import WindowsShares
-                from ..drive.share_migration import migrate_mappings
-                converted,warnings=migrate_mappings(config,WindowsShares())
-                if converted!=config:
-                    backup=self.path.with_name(self.path.name+'.v03910.bak')
-                    try:
-                        with backup.open('xb') as output:output.write(raw)
-                    except FileExistsError:pass
-                    self.save(converted);config=converted
+                keep_original(self.path.with_name(self.path.name + ".v040.bak"), raw)
+            converted = _with_network_paths(config)
+            if converted != config:
+                keep_original(self.path.with_name(self.path.name + '.v03910.bak'), raw)
+                self.save(converted)
+                config = converted
             if 'accounts' not in values and config.main_account_id:
                 self.migrate_account_data(config)
                 self.save(config)
@@ -756,15 +784,5 @@ class SettingsStore:
         config = config.with_account_settings()
         if config.main_account_id and config.active_account_id not in ('', config.main_account_id):
             config = config.for_account(config.main_account_id)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        fd, name = tempfile.mkstemp(
-            prefix="settings-", suffix=".tmp", dir=self.path.parent
-        )
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as output:
-                json.dump(config.to_settings(), output, ensure_ascii=False, indent=2)
-                output.write("\n")
-            os.replace(name, self.path)
-        finally:
-            if os.path.exists(name):
-                os.unlink(name)
+        text = json.dumps(config.to_settings(), ensure_ascii=False, indent=2) + "\n"
+        replace_text(self.path, text, prefix="settings-")

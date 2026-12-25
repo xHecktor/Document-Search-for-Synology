@@ -9,7 +9,7 @@ import time
 import uuid
 from urllib.parse import urlsplit
 from .. import __version__
-from ..api.client import _data
+from ..api.client import INDICATE_API, _data
 from ..errors import (
     ApiError,
     ConfigurationError,
@@ -18,6 +18,7 @@ from ..errors import (
     UserCancelled,
 )
 from ..search.criteria import FIELDS, encode
+from ..search.query import compile_query, literal
 from .catalog import (ALLOWED, DOCUMENTED_TESTED, EXPERIMENTALLY_CONFIRMED, METHOD_FAILED, NOT_SUPPORTED,
                       methods)
 from .privacy import API_NAME, CGI_PATH
@@ -59,7 +60,10 @@ TESTS = {
         for field in FIELDS
     },
 }
-QUICK = ("dns", "catalog", "versions", "session", "device")
+NOT_COMPARABLE = (
+    "inconclusive",
+    "Response or local test case not comparable; no effect claimed.",
+)
 FULL = tuple(key for key in TESTS if key not in {"pagination", "pagination_deep"})
 
 
@@ -275,6 +279,46 @@ class DiagnosticRunner:
             self.base, self.raw = self.search(size=20)
         return self.base, self.raw
 
+    @staticmethod
+    def _field_conditions(name, value):
+        """Conditions that include and exclude ``value``, and checks for the returned metadata."""
+        def condition(operator, wanted):
+            return {"field": name, "operator": operator, "value": wanted, "end": ""}
+
+        kind = FIELDS[name][1]
+        if kind == "date":
+            day = datetime.fromtimestamp(float(value)).date()
+            following = day + timedelta(days=1)
+            low = datetime.combine(day, datetime.min.time()).timestamp()
+            high = datetime.combine(following, datetime.min.time()).timestamp()
+            return (
+                condition("exact", str(day)),
+                condition("atleast", str(following)),
+                lambda v: low <= float(v) < high,
+                lambda v: float(v) >= high,
+            )
+        if kind in ("number", "size", "identity", "duration"):
+            number = float(value)
+            other = int(number) + 1
+            return (
+                condition("exact", str(value)),
+                condition("exact", str(other)),
+                lambda v: float(v) == number,
+                lambda v: float(v) == other,
+            )
+        value = str(value).strip()
+        if kind == "extensions":
+            absent = "sdsnomatch" + uuid.uuid4().hex[:12]
+            plain = lambda v: str(v).casefold().lstrip(".")
+            return (
+                condition("exact", value),
+                condition("exact", absent),
+                lambda v: plain(v) == plain(value),
+                lambda v: plain(v) == absent,
+            )
+        contains = lambda v: value.casefold() in str(v).casefold()
+        return condition("exact", value), condition("not", value), contains, lambda v: not contains(v)
+
     def field(self, name):
         _, base = self.baseline()
         row = next(
@@ -293,75 +337,8 @@ class DiagnosticRunner:
         value = row[name]
         if isinstance(value, list):
             value = next((v for v in value if isinstance(v, str)), None)
-        kind = FIELDS[name][1]
         try:
-            if kind == "date":
-                number = float(value)
-                day = datetime.fromtimestamp(number).date()
-                positive = {
-                    "field": name,
-                    "operator": "exact",
-                    "value": str(day),
-                    "end": "",
-                }
-                negative = {
-                    "field": name,
-                    "operator": "atleast",
-                    "value": str(day + timedelta(days=1)),
-                    "end": "",
-                }
-                low = datetime.combine(day, datetime.min.time()).timestamp()
-                high = datetime.combine(
-                    day + timedelta(days=1), datetime.min.time()
-                ).timestamp()
-                pos_match = lambda v: low <= float(v) < high
-                neg_match = lambda v: float(v) >= high
-            elif kind in ("number", "size", "identity", "duration"):
-                number = float(value)
-                positive = {
-                    "field": name,
-                    "operator": "exact",
-                    "value": str(value),
-                    "end": "",
-                }
-                negative = {
-                    "field": name,
-                    "operator": "exact",
-                    "value": str(int(number) + 1),
-                    "end": "",
-                }
-                pos_match = lambda v: float(v) == number
-                neg_match = lambda v: float(v) == int(number) + 1
-            else:
-                value = str(value).strip()
-                positive = {
-                    "field": name,
-                    "operator": "exact",
-                    "value": value,
-                    "end": "",
-                }
-                if kind == "extensions":
-                    negative = {
-                        "field": name,
-                        "operator": "exact",
-                        "value": "sdsnomatch" + uuid.uuid4().hex[:12],
-                        "end": "",
-                    }
-                    pos_match = lambda v: str(v).casefold().lstrip(
-                        "."
-                    ) == value.casefold().lstrip(".")
-                    neg_match = (
-                        lambda v: str(v).casefold().lstrip(".") == negative["value"]
-                    )
-                else:
-                    negative = {
-                        "field": name,
-                        "operator": "not",
-                        "value": value,
-                        "end": "",
-                    }
-                    pos_match = lambda v: value.casefold() in str(v).casefold()
-                    neg_match = lambda v: not pos_match(v)
+            positive, negative, pos_match, neg_match = self._field_conditions(name, value)
             encoded_positive, encoded_negative = encode(positive), encode(negative)
         except (ValueError, TypeError, OverflowError, OSError, SearchError):
             return (
@@ -388,6 +365,11 @@ class DiagnosticRunner:
                 "inconclusive",
                 "Response contains metadata units that cannot be compared.",
             )
+        return self._field_evidence(row, pos_page, pos, neg_page, neg)
+
+    @staticmethod
+    def _field_evidence(row, pos_page, pos, neg_page, neg):
+        """Judge both searches by the identity of the known hit ``row``."""
         identity = lambda hit: (hit.get("SYNOMDPath"), hit.get("SYNOMDSharePath"))
         valid_identity = lambda hit: any(isinstance(hit.get(key), str) and hit[key].startswith("/") for key in ("SYNOMDPath", "SYNOMDSharePath"))
         if not valid_identity(row) or any(not valid_identity(hit) for hit in neg):
@@ -565,335 +547,420 @@ class DiagnosticRunner:
             "Bounded depth check finished; total unchanged, completeness not claimed.",
         )
 
-    def test(self, key):
-        if key == "catalog":
-            return self.discover()
-        if key == "dns":
-            addresses = socket.getaddrinfo(
-                urlsplit(self.service.config.dsm_url).hostname, None
-            )
-            return (
-                (
-                    "passed",
-                    "Local name resolution successful; addresses are not saved.",
-                )
-                if addresses
-                else ("failed", "No local DNS response.")
-            )
-        if key == "versions":
-            # Either permission may be denied independently of the other.
-            for api, method, params in (
-                ("SYNO.DSM.Info", "getinfo", {}),
-                (
-                    "SYNO.Core.Package",
-                    "list",
-                    {"ignore_hidden": False, "additional": []},
-                ),
-            ):
-                if api not in self.catalog:
-                    continue
-                try:
-                    data = self.call(api, method, params)
-                except UserCancelled:
-                    raise
-                except SearchError:
-                    continue
-                if api == "SYNO.DSM.Info":
-                    self.report["dsm_version"] = version_text(data)
-                else:
-                    for package in data.get("packages", []):
-                        if (
-                            isinstance(package, dict)
-                            and package.get("id") == "SynoFinder"
-                        ):
-                            self.report["package_version"] = version_text(
-                                package.get("version")
-                            )
-            return (
-                "observed",
-                "Versions taken only from readable fields; unknown values stay unknown.",
-            )
-        if key == "session":
-            self.call("SYNO.FileStation.List", "list_share", {"offset": 0, "limit": 1})
-            return (
+    def _dns(self):
+        addresses = socket.getaddrinfo(
+            urlsplit(self.service.config.dsm_url).hostname, None
+        )
+        return (
+            (
                 "passed",
-                "Saved SID is accepted by the known reading FileStation call; no guaranteed expiry time.",
+                "Local name resolution successful; addresses are not saved.",
             )
-        if key == "device":
-            self.report["last_explicit_authentication"] = (
-                self.service.sessions().last_auth_result
-            )
-            return "observed", (
-                "Device trust present; validity needs a separate confirmed sign-in."
-                if self.service.vault().device()
-                else "No device trust saved."
-            )
-        if key.startswith("field:"):
-            return self.field(key[6:])
-        if key == "pagination":
-            return self.pagination()
-        if key == "pagination_deep":
-            return self.pagination_deep()
-        if key in ("shares", "directory", "folders"):
-            {
-                "shares": self.client.locations,
-                "directory": self.client.directory,
-                "folders": self.client.indexed_folders,
-            }[key]()
-            return (
-                "passed",
-                "Known reading API call successful; no further permissions derived.",
-            )
-        if key == "index_status":
+            if addresses
+            else ("failed", "No local DNS response.")
+        )
+
+    def _versions(self):
+        # Either permission may be denied independently of the other.
+        for api, method, params in (
+            ("SYNO.DSM.Info", "getinfo", {}),
+            (
+                "SYNO.Core.Package",
+                "list",
+                {"ignore_hidden": False, "additional": []},
+            ),
+        ):
+            if api not in self.catalog:
+                continue
+            try:
+                data = self.call(api, method, params)
+            except UserCancelled:
+                raise
+            except SearchError:
+                continue
+            if api == "SYNO.DSM.Info":
+                self.report["dsm_version"] = version_text(data)
+            else:
+                for package in data.get("packages", []):
+                    if (
+                        isinstance(package, dict)
+                        and package.get("id") == "SynoFinder"
+                    ):
+                        self.report["package_version"] = version_text(
+                            package.get("version")
+                        )
+        return (
+            "observed",
+            "Versions taken only from readable fields; unknown values stay unknown.",
+        )
+
+    def _session(self):
+        self.call("SYNO.FileStation.List", "list_share", {"offset": 0, "limit": 1})
+        return (
+            "passed",
+            "Saved SID is accepted by the known reading FileStation call; no guaranteed expiry time.",
+        )
+
+    def _device(self):
+        self.report["last_explicit_authentication"] = (
+            self.service.sessions().last_auth_result
+        )
+        return "observed", (
+            "Device trust present; validity needs a separate confirmed sign-in."
+            if self.service.vault().device()
+            else "No device trust saved."
+        )
+
+    def _known_read(self, action):
+        action()
+        return (
+            "passed",
+            "Known reading API call successful; no further permissions derived.",
+        )
+
+    def _indicate(self, page):
+        if INDICATE_API not in self.catalog:
             return (
                 "inconclusive",
-                "No proven reading status method in the allow list; reported API names alone are no evidence.",
+                "Indicate not available in the current API catalog.",
             )
+        counts = self.client.indicate(self.keyword)
+        self.report["native_counts"] = dict(
+            indicate=counts.to_dict(),
+            search_total=page.total,
+            loaded_sample=len(self.raw),
+        )
+        return (
+            "observed",
+            "Native categories and technical Search.total recorded separately; no completeness derived from the counter.",
+        )
+
+    def _search_for(self, expression, **options):
+        """Search once with another expression than the entered keyword."""
+        original = self.keyword
+        try:
+            self.keyword = expression
+            return self.search(**options)[0]
+        finally:
+            self.keyword = original
+
+    def _file_name(self, page):
+        witness = next((h for h in page.hits if not h.is_dir and h.name), None)
+        if witness is None:
+            return "inconclusive", "No file name as positive witness."
+        exact = literal(witness.name, phrase=True)
+        positive = self._search_for(exact, mode="name")
+        negative = self._search_for(exact + " && !" + exact, mode="name")
+        if negative.hits:
+            return (
+                "failed",
+                "Contradicting file name condition returned hits.",
+            )
+        if any(h.name.casefold() != witness.name.casefold() for h in positive.hits):
+            return (
+                "inconclusive",
+                "File names can be tokenized; exact semantics not proven.",
+            )
+        if negative.total != 0 or negative.server_has_error or negative.unavailable_count:
+            return "inconclusive", "Empty counter-check without proof of completeness."
+        found = any(h.share_path == witness.share_path for h in positive.hits)
+        return (
+            (
+                "passed",
+                "Known file name found again; contradicting counter-attempt empty.",
+            )
+            if found
+            else (
+                "inconclusive",
+                "Known file name witness missing in bounded sample.",
+            )
+        )
+
+    def _content(self):
+        found, _ = self.search(mode="content")
+        witness = next((h for h in found.hits if h.doc_id and not h.is_dir), None)
+        if witness is None:
+            return "inconclusive", "No content witness for the highlight counter-check."
+        self.client.highlight(witness, self.keyword)
+        return (
+            "observed",
+            "Content search and highlight response recorded; without independently known document content no proof of effect.",
+        )
+
+    def _files_only(self):
+        result, _ = self.search(criteria=[{"field": "SYNOMDIsDir", "value": "n"}])
+        return (
+            ("failed", "Folder returned despite the file condition.")
+            if any(h.is_dir for h in result.hits)
+            else (
+                ("passed", "Sample contains only files.")
+                if result.hits
+                else ("inconclusive", "No positive file sample.")
+            )
+        )
+
+    def _syntax(self, key):
+        original = self.keyword
+        nonce = "sdsnomatch" + uuid.uuid4().hex
+        expressions = {
+            "phrase": literal(original, phrase=True),
+            "wildcard": literal(original.split()[0]) + "*",
+            "syntax": compile_query(
+                "("
+                + literal(original, phrase=True)
+                + " OR "
+                + nonce
+                + ") AND NOT "
+                + nonce
+            ),
+            "exclusion": "(" + literal(original, phrase=True) + ") && !" + nonce,
+        }
+        self._search_for(expressions[key])
+        return (
+            "inconclusive",
+            "Syntax accepted or rejected recorded; without known positive and negative content witnesses no semantic proof.",
+        )
+
+    def _combined(self, page):
+        witness = next(
+            (
+                h
+                for h in page.hits
+                if not h.is_dir and h.size is not None and h.extension
+            ),
+            None,
+        )
+        if witness is None:
+            return (
+                "inconclusive",
+                "No file, size or extension witness for combined criteria.",
+            )
+        conditions = [
+            {"field": "SYNOMDIsDir", "value": "n"},
+            encode(
+                {
+                    "field": "SYNOMDFSSize",
+                    "operator": "exact",
+                    "value": str(witness.size),
+                    "end": "",
+                }
+            ),
+            encode(
+                {
+                    "field": "SYNOMDExtension",
+                    "operator": "exact",
+                    "value": witness.extension,
+                    "end": "",
+                }
+            ),
+        ]
+        positive, _ = self.search(criteria=conditions)
+        negative, _ = self.search(
+            criteria=conditions + [{"field": "SYNOMDIsDir", "value": "y"}]
+        )
+        if negative.hits or any(
+            h.is_dir
+            or h.size != witness.size
+            or h.extension.casefold() != witness.extension.casefold()
+            for h in positive.hits
+        ):
+            return (
+                "failed",
+                "Combined criteria or contradicting counter-attempt were not met.",
+            )
+        if negative.total != 0 or negative.server_has_error or negative.unavailable_count:
+            return "inconclusive", "Empty combined counter-check without proof of completeness."
+        if not any(h.share_path == witness.share_path for h in positive.hits):
+            return (
+                "inconclusive",
+                "Known positive witness missing in bounded combined query.",
+            )
+        return (
+            "passed",
+            "File, byte size and extension confirmed together from metadata; contradicting counter-attempt empty.",
+        )
+
+    def _sorting(self):
+        a, _ = self.search(sort_direction="asc")
+        b, _ = self.search(sort_direction="desc")
+        scores_a = [h.relevance for h in a.hits]
+        scores_b = [h.relevance for h in b.hits]
+        if (
+            len(scores_a) < 2
+            or len(scores_b) < 2
+            or None in scores_a + scores_b
+            or len(set(scores_a + scores_b)) < 2
+        ):
+            return (
+                "inconclusive",
+                "No comparable varying relevance values for proof of sorting.",
+            )
+        ok = scores_a == sorted(scores_a) and scores_b == sorted(
+            scores_b, reverse=True
+        )
+        return (
+            "passed" if ok else "failed",
+            "Sorting compared by the returned numeric relevance values.",
+        )
+
+    def _metadata(self, page):
+        self.call(
+            "SYNO.FileStation.List",
+            "getinfo",
+            {
+                "path": [page.hits[0].share_path],
+                "additional": ["size", "owner", "time", "type"],
+            },
+        )
+        return "observed", "File metadata readable; schema recorded cleaned."
+
+    def _highlight(self, page):
+        hit = next(
+            (h for h in page.hits if h.doc_id and h.nas_path and not h.is_dir), None
+        )
+        if not hit:
+            return (
+                "inconclusive",
+                "No readable document hit with physical path and doc_id.",
+            )
+        self.client.highlight(hit, self.keyword)
+        return (
+            "observed",
+            "Highlight response read; content is not saved.",
+        )
+
+    def _thumbnail(self, page):
+        hit = next(
+            (
+                h
+                for h in page.hits
+                if h.extension.casefold()
+                in ("jpg", "jpeg", "png", "webp", "tif", "tiff", "gif")
+            ),
+            None,
+        )
+        if not hit:
+            return "inconclusive", "No image hit as preview test case."
+        from ..preview.reader import image_preview
+
+        image_preview(self.client.thumbnail(hit), self.cancelled)
+        self.wire.records[-1]["binary_validated"] = True
+        return (
+            "observed",
+            "Thumbnail decoded as image; image data are not saved.",
+        )
+
+    def test(self, key):
+        if key.startswith("field:"):
+            return self.field(key[6:])
+        without_hits = {
+            "catalog": self.discover,
+            "dns": self._dns,
+            "versions": self._versions,
+            "session": self._session,
+            "device": self._device,
+            "pagination": self.pagination,
+            "pagination_deep": self.pagination_deep,
+            "shares": lambda: self._known_read(self.client.locations),
+            "directory": lambda: self._known_read(self.client.directory),
+            "folders": lambda: self._known_read(self.client.indexed_folders),
+            "index_status": lambda: (
+                "inconclusive",
+                "No proven reading status method in the allow list; reported API names alone are no evidence.",
+            ),
+        }
+        if key in without_hits:
+            return without_hits[key]()
         page, raw = self.baseline()
         if not raw:
             return (
                 "inconclusive",
                 "No suitable search hits for positive and negative comparison cases.",
             )
-        if key == "indicate":
-            from ..api.client import INDICATE_API
-
-            if INDICATE_API not in self.catalog:
-                return (
-                    "inconclusive",
-                    "Indicate not available in the current API catalog.",
-                )
-            counts = self.client.indicate(self.keyword)
-            self.report["native_counts"] = dict(
-                indicate=counts.to_dict(),
-                search_total=page.total,
-                loaded_sample=len(raw),
-            )
-            return (
-                "observed",
-                "Native categories and technical Search.total recorded separately; no completeness derived from the counter.",
-            )
-        if key == "keyword":
-            return (
+        if key in ("metadata", "highlight", "thumbnail") and not page.hits:
+            return NOT_COMPARABLE  # the NAS returned hits, but none is usable
+        with_hits = {
+            "indicate": lambda: self._indicate(page),
+            "keyword": lambda: (
                 "observed",
                 "Keyword search and response schema recorded; hit content not verified automatically.",
-            )
-        if key == "name":
-            original = self.keyword
-            witness = next((h for h in page.hits if not h.is_dir and h.name), None)
-            if witness is None:
-                return "inconclusive", "No file name as positive witness."
-            from ..search.query import literal
+            ),
+            "name": lambda: self._file_name(page),
+            "content": self._content,
+            "files": self._files_only,
+            "phrase": lambda: self._syntax(key),
+            "wildcard": lambda: self._syntax(key),
+            "syntax": lambda: self._syntax(key),
+            "exclusion": lambda: self._syntax(key),
+            "combined": lambda: self._combined(page),
+            "sort": self._sorting,
+            "metadata": lambda: self._metadata(page),
+            "highlight": lambda: self._highlight(page),
+            "thumbnail": lambda: self._thumbnail(page),
+        }
+        return with_hits[key]() if key in with_hits else ("inconclusive", "No allowed check.")
 
-            try:
-                self.keyword = literal(witness.name, phrase=True)
-                positive, _ = self.search(mode="name")
-                self.keyword = (
-                    literal(witness.name, phrase=True)
-                    + " && !"
-                    + literal(witness.name, phrase=True)
-                )
-                negative, _ = self.search(mode="name")
-            finally:
-                self.keyword = original
-            if negative.hits:
-                return (
-                    "failed",
-                    "Contradicting file name condition returned hits.",
-                )
-            if any(h.name.casefold() != witness.name.casefold() for h in positive.hits):
-                return (
-                    "inconclusive",
-                    "File names can be tokenized; exact semantics not proven.",
-                )
-            if negative.total != 0 or negative.server_has_error or negative.unavailable_count:
-                return "inconclusive", "Empty counter-check without proof of completeness."
-            found = any(h.share_path == witness.share_path for h in positive.hits)
-            return (
-                (
-                    "passed",
-                    "Known file name found again; contradicting counter-attempt empty.",
-                )
-                if found
-                else (
-                    "inconclusive",
-                    "Known file name witness missing in bounded sample.",
-                )
-            )
-        if key == "content":
-            found, _ = self.search(mode="content")
-            witness = next((h for h in found.hits if h.doc_id and not h.is_dir), None)
-            if witness is None:
-                return "inconclusive", "No content witness for the highlight counter-check."
-            self.client.highlight(witness, self.keyword)
-            return (
-                "observed",
-                "Content search and highlight response recorded; without independently known document content no proof of effect.",
-            )
-        if key == "files":
-            result, _ = self.search(criteria=[{"field": "SYNOMDIsDir", "value": "n"}])
-            return (
-                ("failed", "Folder returned despite the file condition.")
-                if any(h.is_dir for h in result.hits)
-                else (
-                    ("passed", "Sample contains only files.")
-                    if result.hits
-                    else ("inconclusive", "No positive file sample.")
-                )
-            )
-        if key in ("phrase", "wildcard", "syntax", "exclusion"):
-            from ..search.query import compile_query, literal
-
-            original = self.keyword
-            nonce = "sdsnomatch" + uuid.uuid4().hex
-            expressions = {
-                "phrase": literal(original, phrase=True),
-                "wildcard": literal(original.split()[0]) + "*",
-                "syntax": compile_query(
-                    "("
-                    + literal(original, phrase=True)
-                    + " OR "
-                    + nonce
-                    + ") AND NOT "
-                    + nonce
-                ),
-                "exclusion": "(" + literal(original, phrase=True) + ") && !" + nonce,
-            }
-            try:
-                self.keyword = expressions[key]
-                self.search()
-            finally:
-                self.keyword = original
+    def _outcome(self, key):
+        """Run one check; errors become a state, only a cancelled single check ends the run."""
+        try:
+            return self.test(key)
+        except UserCancelled:
+            self.report["cancelled"] = True
+            if key not in {"pagination", "pagination_deep"}:
+                raise
             return (
                 "inconclusive",
-                "Syntax accepted or rejected recorded; without known positive and negative content witnesses no semantic proof.",
+                "Pagination cancelled; observations so far are kept, completeness not confirmed.",
             )
-        if key == "combined":
-            witness = next(
-                (
-                    h
-                    for h in page.hits
-                    if not h.is_dir and h.size is not None and h.extension
-                ),
-                None,
-            )
-            if witness is None:
-                return (
-                    "inconclusive",
-                    "No file, size or extension witness for combined criteria.",
-                )
-            conditions = [
-                {"field": "SYNOMDIsDir", "value": "n"},
-                encode(
-                    {
-                        "field": "SYNOMDFSSize",
-                        "operator": "exact",
-                        "value": str(witness.size),
-                        "end": "",
-                    }
-                ),
-                encode(
-                    {
-                        "field": "SYNOMDExtension",
-                        "operator": "exact",
-                        "value": witness.extension,
-                        "end": "",
-                    }
-                ),
-            ]
-            positive, _ = self.search(criteria=conditions)
-            negative, _ = self.search(
-                criteria=conditions + [{"field": "SYNOMDIsDir", "value": "y"}]
-            )
-            if negative.hits or any(
-                h.is_dir
-                or h.size != witness.size
-                or h.extension.casefold() != witness.extension.casefold()
-                for h in positive.hits
-            ):
-                return (
-                    "failed",
-                    "Combined criteria or contradicting counter-attempt were not met.",
-                )
-            if negative.total != 0 or negative.server_has_error or negative.unavailable_count:
-                return "inconclusive", "Empty combined counter-check without proof of completeness."
-            if not any(h.share_path == witness.share_path for h in positive.hits):
-                return (
-                    "inconclusive",
-                    "Known positive witness missing in bounded combined query.",
-                )
+        except SessionExpired:
+            self.wire.stop_reason = "session_expired"
             return (
-                "passed",
-                "File, byte size and extension confirmed together from metadata; contradicting counter-attempt empty.",
+                "failed",
+                "DSM rejected the session; no sign-in triggered by the diagnosis.",
             )
-        if key == "sort":
-            a, _ = self.search(sort_direction="asc")
-            b, _ = self.search(sort_direction="desc")
-            scores_a = [h.relevance for h in a.hits]
-            scores_b = [h.relevance for h in b.hits]
-            if (
-                len(scores_a) < 2
-                or len(scores_b) < 2
-                or None in scores_a + scores_b
-                or len(set(scores_a + scores_b)) < 2
-            ):
-                return (
-                    "inconclusive",
-                    "No comparable varying relevance values for proof of sorting.",
-                )
-            ok = scores_a == sorted(scores_a) and scores_b == sorted(
-                scores_b, reverse=True
-            )
+        except ApiError as error:
             return (
-                "passed" if ok else "failed",
-                "Sorting compared by the returned numeric relevance values.",
+                "failed",
+                f"DSM error code {error.code}; no effect claimed.",
             )
-        hit = page.hits[0]
-        if key == "metadata":
-            self.call(
-                "SYNO.FileStation.List",
-                "getinfo",
-                {
-                    "path": [hit.share_path],
-                    "additional": ["size", "owner", "time", "type"],
-                },
-            )
-            return "observed", "File metadata readable; schema recorded cleaned."
-        if key == "highlight":
-            hit = next(
-                (h for h in page.hits if h.doc_id and h.nas_path and not h.is_dir), None
-            )
-            if not hit:
-                return (
-                    "inconclusive",
-                    "No readable document hit with physical path and doc_id.",
-                )
-            self.client.highlight(hit, self.keyword)
+        except SearchError:
             return (
-                "observed",
-                "Highlight response read; content is not saved.",
+                "inconclusive",
+                "Precondition missing, budget reached or API not available; no effect claimed.",
             )
-        if key == "thumbnail":
-            hit = next(
-                (
-                    h
-                    for h in page.hits
-                    if h.extension.casefold()
-                    in ("jpg", "jpeg", "png", "webp", "tif", "tiff", "gif")
-                ),
-                None,
-            )
-            if not hit:
-                return "inconclusive", "No image hit as preview test case."
-            from ..preview.reader import image_preview
+        except (OSError, ValueError, TypeError, KeyError, IndexError):
+            return NOT_COMPARABLE
 
-            image_preview(self.client.thumbnail(hit), self.cancelled)
-            self.wire.records[-1]["binary_validated"] = True
-            return (
-                "observed",
-                "Thumbnail decoded as image; image data are not saved.",
+    def _note_access(self, record):
+        """Carry what one request proved over to the catalog and the list of methods."""
+        accepted = (
+            record.get("dsm_success") is True
+            or record.get("binary_validated") is True
+        )
+        if record.get("dsm_success") is None and not accepted:
+            return
+        info = self.catalog.get(record["api"])
+        if info is not None:
+            info["authentication"] = (
+                "checked with SID (source: see method catalog)"
+                if record.get("authenticated_request")
+                else "checked without SID"
             )
-        return "inconclusive", "No allowed check."
+            info["permission"] = (
+                "allowed"
+                if accepted
+                else "denied" if record.get("dsm_code") == 105 else "failed"
+            )
+        for method in self.report["methods"]:
+            called = method["api"], method["method"]
+            if called == (record["api"], record["method"]):
+                method["status"] = (
+                    (DOCUMENTED_TESTED if ALLOWED[called].documented
+                     else EXPERIMENTALLY_CONFIRMED)
+                    if accepted
+                    else NOT_SUPPORTED if record.get("dsm_code") in (102, 103, 104) else METHOD_FAILED
+                )
+                method["evidence"] = "Call accepted; filter effect: see the single test"
 
     def run(self, selected):
         selected = tuple(dict.fromkeys(selected))
@@ -915,36 +982,9 @@ class DiagnosticRunner:
             start = time.monotonic()
             before = len(self.wire.records)
             try:
-                status, message = self.test(key)
+                status, message = self._outcome(key)
             except UserCancelled:
-                self.report["cancelled"] = True
-                if key not in {"pagination", "pagination_deep"}:
-                    break
-                status, message = (
-                    "inconclusive",
-                    "Pagination cancelled; observations so far are kept, completeness not confirmed.",
-                )
-            except SessionExpired:
-                self.wire.stop_reason = "session_expired"
-                status, message = (
-                    "failed",
-                    "DSM rejected the session; no sign-in triggered by the diagnosis.",
-                )
-            except ApiError as error:
-                status, message = (
-                    "failed",
-                    f"DSM error code {error.code}; no effect claimed.",
-                )
-            except SearchError:
-                status, message = (
-                    "inconclusive",
-                    "Precondition missing, budget reached or API not available; no effect claimed.",
-                )
-            except (OSError, ValueError, TypeError, KeyError, IndexError):
-                status, message = (
-                    "inconclusive",
-                    "Response or local test case not comparable; no effect claimed.",
-                )
+                break
             records = self.wire.records[before:]
             self.report["tests"].append(
                 {
@@ -965,38 +1005,7 @@ class DiagnosticRunner:
                 }
             )
             for record in records:
-                info = self.catalog.get(record["api"])
-                accepted = (
-                    record.get("dsm_success") is True
-                    or record.get("binary_validated") is True
-                )
-                if info is not None and (
-                    record.get("dsm_success") is not None or accepted
-                ):
-                    info["authentication"] = (
-                        "checked with SID (source: see method catalog)"
-                        if record.get("authenticated_request")
-                        else "checked without SID"
-                    )
-                    info["permission"] = (
-                        "allowed"
-                        if accepted
-                        else "denied" if record.get("dsm_code") == 105 else "failed"
-                    )
-                if record.get("dsm_success") is None and not accepted:
-                    continue
-                for method in self.report["methods"]:
-                    if (method["api"], method["method"]) == (
-                        record["api"],
-                        record["method"],
-                    ):
-                        method["status"] = (
-                            (DOCUMENTED_TESTED if ALLOWED[(method["api"], method["method"])].documented
-                             else EXPERIMENTALLY_CONFIRMED)
-                            if accepted
-                            else NOT_SUPPORTED if record.get("dsm_code") in (102, 103, 104) else METHOD_FAILED
-                        )
-                        method["evidence"] = "Call accepted; filter effect: see the single test"
+                self._note_access(record)
             self.progress(index + 1, len(selected), key, status)
             if self.wire.stop_reason:
                 break

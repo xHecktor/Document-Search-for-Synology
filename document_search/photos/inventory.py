@@ -180,33 +180,35 @@ class PhotoInventory:
         with closing(self.cache.connect()) as db:
             rows = db.execute('SELECT data FROM inventory WHERE space=? AND captured>=? AND captured<?',
                               (space, first, last)).fetchall()
-        samples = []
-        for (raw,) in rows:
-            row = json.loads(raw)
-            coords = from_item(row).coordinates
-            if coords is None:
-                continue
-            address = row.get('additional', {}).get('address') or {}
-            if not isinstance(address, dict):
-                address = {}
-            city = address.get('city') or address.get('town') or address.get('county') or ''
-            district = address.get('district') or ''
-            samples.append((city, district, coords))
-        cities = Counter(city for city, _, _ in samples if isinstance(city, str) and city)
-        if not cities:
+        samples = [sample for (raw,) in rows if (sample := located_sample(json.loads(raw))) is not None]
+        city = most_frequent((city for city, _, _ in samples), len(samples), share)
+        if city is None:
             return None
-        city, count = cities.most_common(1)[0]
-        if count * 100 < len(samples) * share:
-            return None
-        districts = Counter(district for name, district, _ in samples if name == city and isinstance(district, str) and district)
-        district = None
-        if districts:
-            best, count = districts.most_common(1)[0]
-            if count * 100 >= len(samples) * share:
-                district = best
+        district = most_frequent((area for name, area, _ in samples if name == city), len(samples), share)
         matches = [gps for name, area, gps in samples if name == city and (district is None or area == district)]
         coords = tuple(sum(values) / len(matches) for values in zip(*matches))
         return (f'{district}, {city}' if district else city), coords
+
+
+def located_sample(item):
+    """``(city, district, coordinates)`` of a photo with coordinates, otherwise None."""
+    coordinates = from_item(item).coordinates
+    if coordinates is None:
+        return None
+    address = item.get('additional', {}).get('address') or {}
+    if not isinstance(address, dict):
+        address = {}
+    city = address.get('city') or address.get('town') or address.get('county') or ''
+    return city, address.get('district') or '', coordinates
+
+
+def most_frequent(names, total, share):
+    """The most frequent name if it reaches ``share`` percent of all ``total`` photos, otherwise None."""
+    counted = Counter(name for name in names if isinstance(name, str) and name)
+    if not counted:
+        return None
+    name, count = counted.most_common(1)[0]
+    return name if count * 100 >= total * share else None
 
 
 def item_date(item):

@@ -114,6 +114,20 @@ SECRET = re.compile(
 )
 API_NAME = re.compile(r"SYNO\.[A-Za-z0-9_.]{1,180}\Z")
 CGI_PATH = re.compile(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.cgi\Z")
+READABLE_FIELDS = frozenset(FIELDS) | {
+    "SYNOMDIsDir",
+    "SYNOMDTextContent",
+    "SYNOMDFSName",
+    "SYNOMDSharePath",
+    "SYNOMDPath",
+}
+FIXED_TEXTS = {
+    "agent": ("sus",),
+    "sorter_field": ("relevance",),
+    "file_type": ("",),
+    "sorter_direction": ("asc", "desc"),
+    "requestFormat": ("JSON", "FORM"),
+}
 
 
 def key_name(key):
@@ -162,6 +176,15 @@ def schema(value, depth=0):
     }
 
 
+def _fixed_text(key, value):
+    """Whether a text is one of the fixed protocol values that reveal nothing."""
+    if key in {"field", "fields"}:
+        return value in READABLE_FIELDS
+    if key == "path":
+        return bool(CGI_PATH.fullmatch(value)) and ".." not in value
+    return value in FIXED_TEXTS.get(key, ())
+
+
 def clean(value, key="", depth=0):
     if depth > 10:
         return "[truncated]"
@@ -178,36 +201,7 @@ def clean(value, key="", depth=0):
         return value
     if type(value) in (int, float) and key in COUNTERS:
         return value
-    if (
-        key in {"field", "fields"}
-        and isinstance(value, str)
-        and value
-        in set(FIELDS)
-        | {
-            "SYNOMDIsDir",
-            "SYNOMDTextContent",
-            "SYNOMDFSName",
-            "SYNOMDSharePath",
-            "SYNOMDPath",
-        }
-    ):
-        return value
-    if key == "agent" and value == "sus":
-        return value
-    if key == "sorter_field" and value == "relevance":
-        return value
-    if key == "file_type" and value == "":
-        return value
-    if key == "sorter_direction" and value in ("asc", "desc"):
-        return value
-    if key == "requestFormat" and value in ("JSON", "FORM"):
-        return value
-    if (
-        key == "path"
-        and isinstance(value, str)
-        and CGI_PATH.fullmatch(value)
-        and ".." not in value
-    ):
+    if isinstance(value, str) and _fixed_text(key, value):
         return value
     return "[anonymized]"
 

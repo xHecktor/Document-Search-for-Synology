@@ -1,14 +1,13 @@
 """Small reviewed German suggestions and opt-out local search history."""
 
 import json
-import os
 from pathlib import Path
 import re
-import tempfile
 from datetime import datetime,timezone,timedelta
 from .expansion import DEFAULT_GROUPS
 from .expression_migration import backup_expression_file, legacy_display, migrate_query, remove_expression_backups
 from ..errors import ConfigurationError
+from ..local_files import keep_original, replace_text
 from PySide6.QtCore import QObject
 
 
@@ -90,6 +89,58 @@ def _migrate_history_entry(entry):
     return entry
 
 
+def _has_unfixed_filters(entry):
+    """Whether result filters saved before ``RESULT_FILTERS_FIXED_AT`` differ from the defaults."""
+    from .result_filters import ResultFilters
+
+    created = datetime.fromisoformat(entry['created_at'])
+    if created.tzinfo is None or created >= RESULT_FILTERS_FIXED_AT:
+        return False
+    try:
+        return ResultFilters.from_dict(entry['result_filters']) != ResultFilters()
+    except ConfigurationError:
+        return True
+
+
+def _has_time_zone(value):
+    return isinstance(value, str) and len(value) <= 50 and datetime.fromisoformat(value).tzinfo is not None
+
+
+def _is_count(value, low, high):
+    return type(value) is int and low <= value <= high
+
+
+def _validate_text_entry(entry, fields):
+    if fields - {'legacy_source'} != {'schema', 'legacy_text', 'created_at'} or entry['created_at'] != '':
+        raise ValueError()
+    if not isinstance(entry['legacy_text'], str) or len(entry['legacy_text']) > 1024:
+        raise ValueError()
+    if 'legacy_source' in entry:
+        source = entry['legacy_source']
+        if not isinstance(source, str) or not 0 < len(source) <= 1024 or legacy_display(source, 'simple') != entry['legacy_text']:
+            raise ValueError()
+
+
+def _validate_query_entry(entry, fields):
+    from .nas_query import NasQuery
+    from .result_filters import ResultFilters
+
+    if fields != {'schema', 'nas_query', 'result_filters', 'options', 'created_at'} or entry['schema'] != 2:
+        raise ValueError()
+    for key, kind in (('nas_query', NasQuery), ('result_filters', ResultFilters)):
+        if not isinstance(entry[key], dict) or not set(entry[key]) <= set(kind.__dataclass_fields__):
+            raise ValueError()
+    query = NasQuery.from_dict(entry['nas_query'])
+    ResultFilters.from_dict(entry['result_filters'])
+    if not (query.text.strip() or query.criteria() or query.labels or query.has_photo_filters):
+        raise ValueError()
+    options = entry['options']
+    if not isinstance(options, dict) or set(options) != {'include_drive_shared'} or type(options['include_drive_shared']) is not bool:
+        raise ValueError()
+    if not _has_time_zone(entry['created_at']):
+        raise ValueError()
+
+
 class SearchHistory:
     def __init__(self, path, enabled=True, *, limit=200, days=180):
         self.path = Path(path)
@@ -103,6 +154,7 @@ class SearchHistory:
         return self._document()[:3]
 
     def _document(self):
+        """``(schema, entries, time of the migration, whether entries were changed while reading)``."""
         if not self.path.exists():return HISTORY_SCHEMA,[],datetime.now(timezone.utc).isoformat(),False
         if self.path.stat().st_size>self.MAX_BYTES:raise ValueError()
         original = self.path.read_bytes()
@@ -112,34 +164,36 @@ class SearchHistory:
             old = [dict(schema=1, legacy_text=item, created_at='') for item in value]
             entries = [_migrate_history_entry(entry) for entry in old]
             return 1, entries, '', entries != old
-        if not isinstance(value,dict):raise ValueError()
-        schema=value.get('schema')
-        if type(schema)is not int or not 2 <= schema <= HISTORY_SCHEMA or set(value)!=({'schema','entries'} if schema==2 else {'schema','entries','migrated_at'}):raise ValueError()
-        if schema < HISTORY_SCHEMA and len(original) > 8 * 1024 * 1024:raise ValueError()
-        entries=value['entries']
-        if not isinstance(entries,list) or len(entries)>(20 if schema==2 else self.MAX_ENTRIES):raise ValueError()
-        from .result_filters import ResultFilters
-        defaults = ResultFilters()
+        schema, entries = self._checked_entries(value, len(original))
         cleaned = False
         for index, entry in enumerate(entries):
             if schema < HISTORY_SCHEMA:
                 updated = _migrate_history_entry(entry)
                 cleaned |= updated != entry
                 entries[index] = entry = updated
-            if schema < 4 and isinstance(entry, dict) and entry.get('schema') == 2:
-                created = datetime.fromisoformat(entry['created_at'])
-                if created.tzinfo is not None and created < RESULT_FILTERS_FIXED_AT:
-                    try:
-                        has_filters = ResultFilters.from_dict(entry['result_filters']) != defaults
-                    except ConfigurationError:
-                        has_filters = True
-                    if has_filters:
-                        entry['result_filters'] = {}
-                        cleaned = True
+            if schema < 4 and isinstance(entry, dict) and entry.get('schema') == 2 and _has_unfixed_filters(entry):
+                entry['result_filters'] = {}
+                cleaned = True
             self.validate(entry)
         migrated=value.get('migrated_at','')
-        if schema>=3 and (not isinstance(migrated,str) or len(migrated)>50 or datetime.fromisoformat(migrated).tzinfo is None):raise ValueError()
+        if schema>=3 and not _has_time_zone(migrated):raise ValueError()
         return schema,entries,migrated,cleaned
+
+    def _checked_entries(self, value, size):
+        """Schema and entries of a file since schema 2; the entries themselves are not checked yet."""
+        if not isinstance(value, dict):
+            raise ValueError()
+        schema = value.get('schema')
+        if type(schema) is not int or not 2 <= schema <= HISTORY_SCHEMA:
+            raise ValueError()
+        if set(value) != ({'schema', 'entries'} if schema == 2 else {'schema', 'entries', 'migrated_at'}):
+            raise ValueError()
+        if schema < HISTORY_SCHEMA and size > 8 * 1024 * 1024:
+            raise ValueError()
+        entries = value['entries']
+        if not isinstance(entries, list) or len(entries) > (20 if schema == 2 else self.MAX_ENTRIES):
+            raise ValueError()
+        return schema, entries
 
     def entries(self):
         if not self.enabled:return []
@@ -163,30 +217,16 @@ class SearchHistory:
 
     @staticmethod
     def validate(entry):
-        from .nas_query import NasQuery
-        from .result_filters import ResultFilters
+        """``ValueError`` (or an error of the query or the filters) for an entry that cannot be used."""
         if not isinstance(entry,dict) or type(entry.get('schema'))is not int:raise ValueError()
-        optional={'last_used_at','hit_count','used_count'}
-        if 'last_used_at' in entry and (not isinstance(entry['last_used_at'],str) or len(entry['last_used_at'])>50 or datetime.fromisoformat(entry['last_used_at']).tzinfo is None):raise ValueError()
-        if 'used_count' in entry and (type(entry['used_count'])is not int or not 1<=entry['used_count']<=1000000):raise ValueError()
-        if 'hit_count' in entry and (type(entry['hit_count'])is not int or not 0<=entry['hit_count']<=2**63-1):raise ValueError()
-        fields=set(entry)-optional
-        if entry.get('schema')==1:
-            if fields-{'legacy_source'}!={'schema','legacy_text','created_at'} or not isinstance(entry['legacy_text'],str) or len(entry['legacy_text'])>1024 or entry['created_at']!='':raise ValueError()
-            if 'legacy_source' in entry:
-                source = entry['legacy_source']
-                if not isinstance(source, str) or not 0 < len(source) <= 1024 or legacy_display(source, 'simple') != entry['legacy_text']:
-                    raise ValueError()
-            return
-        if fields!={'schema','nas_query','result_filters','options','created_at'} or entry['schema']!=2:raise ValueError()
-        if not isinstance(entry['nas_query'],dict) or not set(entry['nas_query'])<=set(NasQuery.__dataclass_fields__):raise ValueError()
-        if not isinstance(entry['result_filters'],dict) or not set(entry['result_filters'])<=set(ResultFilters.__dataclass_fields__):raise ValueError()
-        query=NasQuery.from_dict(entry['nas_query']);ResultFilters.from_dict(entry['result_filters'])
-        if not (query.text.strip() or query.criteria() or query.labels or query.has_photo_filters):
-            raise ValueError()
-        options=entry['options']
-        if not isinstance(options,dict) or set(options)!={'include_drive_shared'} or type(options['include_drive_shared']) is not bool:raise ValueError()
-        if not isinstance(entry['created_at'],str) or len(entry['created_at'])>50 or datetime.fromisoformat(entry['created_at']).tzinfo is None:raise ValueError()
+        if 'last_used_at' in entry and not _has_time_zone(entry['last_used_at']):raise ValueError()
+        if 'used_count' in entry and not _is_count(entry['used_count'], 1, 1000000):raise ValueError()
+        if 'hit_count' in entry and not _is_count(entry['hit_count'], 0, 2**63-1):raise ValueError()
+        fields = set(entry) - {'last_used_at', 'hit_count', 'used_count'}
+        if entry['schema'] == 1:
+            _validate_text_entry(entry, fields)
+        else:
+            _validate_query_entry(entry, fields)
 
     def load(self):
         return [entry.get('legacy_text',entry.get('nas_query',{}).get('text','')) for entry in self.entries()]
@@ -227,23 +267,8 @@ class SearchHistory:
                 raise OSError("The search history was changed during the takeover.")
             backup_expression_file(self.path, original)
         if schema<3 and original is not None:
-            backup=self.path.with_name(self.path.name+'.v0351.bak')
-            try:
-                with backup.open('xb') as output:
-                    output.write(original);output.flush();os.fsync(output.fileno())
-            except FileExistsError:pass
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        descriptor, temporary = tempfile.mkstemp(
-            dir=self.path.parent, prefix="history-", suffix=".tmp"
-        )
-        try:
-            with os.fdopen(descriptor, "w", encoding="utf-8") as output:
-                output.write(encoded)
-                output.flush();os.fsync(output.fileno())
-            os.replace(temporary, self.path)
-        finally:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
+            keep_original(self.path.with_name(self.path.name+'.v0351.bak'), original, durable=True)
+        replace_text(self.path, encoded, prefix="history-", durable=True)
 
     def set_count(self,identity,count):
         if not self.enabled:return

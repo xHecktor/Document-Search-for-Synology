@@ -48,6 +48,13 @@ def encode_search(query):
     return values
 
 
+def _in_own_drive(owner, path, team_folder):
+    if not isinstance(owner, str) or not owner or '/' in owner or '\\' in owner or owner in {'.', '..'}:
+        return False
+    return (isinstance(path, str) and path.startswith('/Drive/') and '..' not in path.split('/')
+            and not team_folder)
+
+
 def to_hit(item):
     if not isinstance(item, dict) or any(not isinstance(item.get(k), str) or not item[k] for k in ("file_id", "name", "display_path")) or item.get("type") not in {"file", "dir"}:
         raise ProtocolError(lambda: ApiTexts.tr("Drive returns an invalid result."))
@@ -58,10 +65,7 @@ def to_hit(item):
     if isinstance(owner, dict):
         owner = owner.get("display_name") or owner_key
     native_path = item.get("path", "")
-    home_drive = (isinstance(owner_key, str) and owner_key and '/' not in owner_key and '\\' not in owner_key
-                  and owner_key not in {'.', '..'} and isinstance(native_path, str)
-                  and native_path.startswith('/Drive/') and '..' not in native_path.split('/')
-                  and not item.get('team_folder_id'))
+    home_drive = _in_own_drive(owner_key, native_path, item.get('team_folder_id'))
     metadata = tuple((label, str(value)[:2048]) for label, value in (
         ("Owner", owner), ("Created", item.get("created_time", ""))) if type(value) in (str, int) and str(value))
     snippets = item.get("content_snippet", item.get("snippet", []))

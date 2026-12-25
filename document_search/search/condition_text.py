@@ -176,6 +176,41 @@ def condition_tooltip(condition):
     return "\n".join(t for t in tips if t)
 
 
+def _identity_name(field, identifier, directory):
+    entries = (directory or {}).get("users" if field == "SYNOMDOwnerUserID" else "groups", ())
+    name = next((name for name, known in entries if str(known) == identifier), None)
+    return ConditionTexts.tr("stored ID %1").replace("%1", identifier) if name is None else name
+
+
+def _range_text(field, operator, value, end):
+    name = date_name(field)
+    is_date = FIELDS[field][1] == "date"
+    if value and end:
+        if operator == "not_between":
+            text = ConditionTexts.tr("%1 not between %2 and %3").replace("%1", field_name(field))
+        else:
+            text = ConditionTexts.tr("%1 between %2 and %3").replace("%1", name)
+        text = text.replace("%3", end).replace("%2", value)
+    elif value:
+        text = (ConditionTexts.tr("%1 from %2", "date") if is_date
+                else ConditionTexts.tr("%1 at least %2")).replace("%2", value).replace("%1", name)
+    else:
+        text = (ConditionTexts.tr("%1 until %2") if is_date
+                else ConditionTexts.tr("%1 at most %2")).replace("%2", end).replace("%1", name)
+    if operator == "synology_range":
+        text = ConditionTexts.tr("%1 (points in time)").replace("%1", text)
+    return text
+
+
+def _unlisted_label(field, operator):
+    if operator.startswith("synology"):
+        return native_label(field, operator)
+    if operator == "exact" and FIELDS[field][1] == "text":
+        #: Comparison of older saved searches: the words as one phrase.
+        return ConditionTexts.tr("Phrase")
+    return OWN_LABELS[operator]() if operator in OWN_LABELS else operator
+
+
 def describe(condition, directory=None):
     if "group" in condition:
         members = " · ".join(describe(dict(m), directory) for m in condition["group"])
@@ -187,15 +222,7 @@ def describe(condition, directory=None):
     value = _value(condition, condition["value"], "display_unit")
     end = _value(condition, condition["end"], "display_unit_end")
     if kind == "identity":
-        entries = (directory or {}).get(
-            "users" if field == "SYNOMDOwnerUserID" else "groups", ()
-        )
-        value = next(
-            (n for n, identifier in entries if str(identifier) == condition["value"]),
-            None,
-        )
-        if value is None:
-            value = ConditionTexts.tr("stored ID %1").replace("%1", condition["value"])
+        value = _identity_name(field, condition["value"], directory)
     if kind == "extensions" and operator == "exact":
         values = [v.strip().lstrip(".") for v in condition["value"].replace(";", ",").split(",")]
         # Own list, never named like a Synology category.
@@ -205,35 +232,14 @@ def describe(condition, directory=None):
     key = presented_key(condition)
     if key == "last_days":
         return ConditionTexts.tr("%1 in the last %Ln day(s)", "", int(condition["relative_days"])).replace("%1", name)
-    label = next(
-        (lab for k, lab, op in presented_operators(field) if k == key), None
-    )
-    legacy = condition.get("legacy_lower") or condition.get("legacy_upper")
     if operator in ("range", "synology_range", "not_between"):
-        if value and end:
-            if operator == "not_between":
-                text = ConditionTexts.tr("%1 not between %2 and %3").replace("%1", field_name(field))
-            else:
-                text = ConditionTexts.tr("%1 between %2 and %3").replace("%1", name)
-            text = text.replace("%3", end).replace("%2", value)
-        elif value:
-            text = (ConditionTexts.tr("%1 from %2", "date") if kind == "date"
-                    else ConditionTexts.tr("%1 at least %2")).replace("%2", value).replace("%1", name)
-        else:
-            text = (ConditionTexts.tr("%1 until %2") if kind == "date"
-                    else ConditionTexts.tr("%1 at most %2")).replace("%2", end).replace("%1", name)
-        if operator == "synology_range":
-            text = ConditionTexts.tr("%1 (points in time)").replace("%1", text)
+        text = _range_text(field, operator, value, end)
+        legacy = condition.get("legacy_lower") or condition.get("legacy_upper")
         return ConditionTexts.tr("%1 (legacy)").replace("%1", text) if legacy else text
+    label = next((label for presented, label, _ in presented_operators(field) if presented == key), None)
     if label is None:
         # Only reachable under "Advanced" or from older saved searches.
-        if operator.startswith("synology"):
-            label = native_label(field, operator)
-        elif operator == "exact" and kind == "text":
-            #: Comparison of older saved searches: the words as one phrase.
-            label = ConditionTexts.tr("Phrase")
-        else:
-            label = OWN_LABELS[operator]() if operator in OWN_LABELS else operator
+        label = _unlisted_label(field, operator)
         return ConditionTexts.tr("%1: %2 %3").replace("%3", value).replace("%2", label).replace("%1", name)
     # "about (±5 %)" in menus, "about" on the chip; the tooltip explains it.
     return ConditionTexts.tr("%1 %2 %3", "field, comparison, value").replace("%3", value).replace(

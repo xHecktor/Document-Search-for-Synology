@@ -105,7 +105,39 @@ def preview_limit(path):
     return MAX_FILE
 
 
-def read_document_bytes(path, cancelled, *, online_permission=None, max_bytes=None, text_ready=None, allow_missing=False, prefix=False):
+def _read_open(source, info, cancelled, *, limit, prefix, sniff, online):
+    """Read an open file and check that it is still the one of ``info``; returns the bytes and the full size."""
+    before = os.fstat(source.fileno())
+    if not online and getattr(before, "st_file_attributes", 0) & ONLINE_ATTRIBUTES:
+        raise ConfigurationError(lambda: ReaderTexts.tr("The file is now only available online. Request the preview explicitly."))
+    if identity(before) != identity(info):
+        raise ConfigurationError(lambda: ReaderTexts.tr("The file was changed. Request the preview again."))
+    chunks, size = [], 0
+    wanted = min(MAX_TEXT, before.st_size) if prefix else before.st_size
+    report('reading', 0, wanted)
+    while True:
+        if cancelled.is_set():
+            raise UserCancelled()
+        remaining = wanted - size if prefix else limit + 1 - size
+        if remaining <= 0:
+            break
+        block = source.read(min(TEXT_PROBE_BYTES, remaining))
+        if not block:
+            break
+        chunks.append(block)
+        size += len(block)
+        report('reading', size, wanted)
+        if sniff and size == len(block) and not text_encoding(block, truncated=size < before.st_size):
+            wanted = size
+            break
+        if not prefix and size > limit:
+            raise ConfigurationError(lambda: ReaderTexts.tr("The file is too large for the preview."))
+    if identity(os.fstat(source.fileno())) != identity(before) or size != wanted:
+        raise ConfigurationError(lambda: ReaderTexts.tr("The file was changed while it was provided. Select it again."))
+    return b"".join(chunks), before.st_size
+
+
+def read_document_bytes(path, cancelled, *, online_permission=None, max_bytes=None, allow_missing=False, prefix=False):
     """Only a single-use permission can bypass the automatic placeholder guard."""
     if cancelled.is_set():
         raise UserCancelled()
@@ -120,41 +152,13 @@ def read_document_bytes(path, cancelled, *, online_permission=None, max_bytes=No
         if cancelled.is_set():
             raise UserCancelled()
         with open(path, "rb") as source:
-            before = os.fstat(source.fileno())
-            if not online_permission and getattr(before, "st_file_attributes", 0) & ONLINE_ATTRIBUTES:
-                raise ConfigurationError(lambda: ReaderTexts.tr("The file is now only available online. Request the preview explicitly."))
-            if identity(before) != identity(info):
-                raise ConfigurationError(lambda: ReaderTexts.tr("The file was changed. Request the preview again."))
-            chunks, size = [], 0
-            wanted = min(MAX_TEXT, before.st_size) if prefix else before.st_size
-            report('reading', 0, wanted)
-            sniff = prefix and Path(path).suffix.casefold() not in TEXT_TYPES
-            while True:
-                if cancelled.is_set():
-                    raise UserCancelled()
-                remaining = wanted - size if prefix else limit + 1 - size
-                if remaining <= 0:
-                    break
-                block = source.read(min(TEXT_PROBE_BYTES, remaining))
-                if not block:
-                    break
-                chunks.append(block)
-                size += len(block)
-                report('reading', size, wanted)
-                if sniff and size == len(block) and not text_encoding(block, truncated=size < before.st_size):
-                    wanted = size
-                    break
-                if not prefix and size > limit:
-                    raise ConfigurationError(lambda: ReaderTexts.tr("The file is too large for the preview."))
-            after = os.fstat(source.fileno())
-        if identity(after) != identity(before) or size != wanted:
-            raise ConfigurationError(lambda: ReaderTexts.tr("The file was changed while it was provided. Select it again."))
+            data, total = _read_open(source, info, cancelled, limit=limit, prefix=prefix, online=bool(online_permission),
+                                     sniff=prefix and Path(path).suffix.casefold() not in TEXT_TYPES)
         if online_permission:
             online_permission.request.check(path)
         if cancelled.is_set():
             raise UserCancelled()
-        data = b"".join(chunks)
-        return (data, before.st_size) if prefix else data
+        return (data, total) if prefix else data
     except FileNotFoundError:
         if allow_missing:
             raise
@@ -181,6 +185,23 @@ def office_text(data,extension):
                 parts.extend(''.join(element.itertext()) for element in root.iter() if element.tag.rsplit('}',1)[-1] in {'p','h','si'})
             return '\n\n'.join(parts)[:MAX_TEXT]
     except (OSError,ValueError,KeyError,zipfile.BadZipFile,ET.ParseError):return ''
+
+
+def _document_text(data, name):
+    """The paragraphs of a document without the program that lays it out."""
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        member = archive.getinfo(name)
+        if member.file_size > MAX_TEXT or member.flag_bits & 1:
+            raise ConfigurationError(lambda: ReaderTexts.tr("The document text is too large or encrypted."))
+        with archive.open(member) as source:
+            xml = source.read(MAX_TEXT + 1)
+    xml = xml.decode("utf-8-sig")
+    if len(xml) > MAX_TEXT or "<!DOCTYPE" in xml.upper() or "<!ENTITY" in xml.upper():
+        raise ConfigurationError(lambda: ReaderTexts.tr("The document text cannot be shown safely."))
+    paragraphs = ["".join(element.itertext()) for element in ET.fromstring(xml).iter()
+                  if element.tag.rsplit("}", 1)[-1] in {"p", "h"}]
+    return Preview("text", "\n\n".join(paragraphs)[:MAX_TEXT],
+                   ReaderTexts.tr("Text preview · Install LibreOffice in the settings for the full Office layout."))
 
 
 def read_preview(path, cancelled, *, office_executable="", online_permission=None, max_bytes=None, text_ready=None, original_size=None):
@@ -210,20 +231,7 @@ def read_preview(path, cancelled, *, office_executable="", online_permission=Non
             if extension not in {".docx", ".odt"}:
                 raise ConfigurationError(lambda: ReaderTexts.tr("For the Office layout preview, install LibreOffice under Settings → Program and updates."))
         if extension in {".docx", ".odt"}:
-            with zipfile.ZipFile(io.BytesIO(data)) as archive:
-                member = archive.getinfo("word/document.xml" if extension == ".docx" else "content.xml")
-                if member.file_size > MAX_TEXT or member.flag_bits & 1:
-                    raise ConfigurationError(lambda: ReaderTexts.tr("The document text is too large or encrypted."))
-                with archive.open(member) as source:
-                    xml = source.read(MAX_TEXT + 1)
-                xml = xml.decode("utf-8-sig")
-                if len(xml) > MAX_TEXT or "<!DOCTYPE" in xml.upper() or "<!ENTITY" in xml.upper():
-                    raise ConfigurationError(lambda: ReaderTexts.tr("The document text cannot be shown safely."))
-                document = ET.fromstring(xml)
-                paragraphs = ["".join(element.itertext()) for element in document.iter()
-                              if element.tag.rsplit("}", 1)[-1] in {"p", "h"}]
-                return Preview("text", "\n\n".join(paragraphs)[:MAX_TEXT],
-                               ReaderTexts.tr("Text preview · Install LibreOffice in the settings for the full Office layout."))
+            return _document_text(data, "word/document.xml" if extension == ".docx" else "content.xml")
     except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, KeyError, ET.ParseError, RuntimeError):
         raise ConfigurationError(lambda: ReaderTexts.tr("The file cannot be read, is encrypted or contains no supported document.")) from None
 

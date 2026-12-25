@@ -1,111 +1,15 @@
 {
- "document_search/api/client.py:DsmClient.folders": {
-  "max": 26
- },
  "document_search/api/client.py:DsmClient.search": {
-  "max": 29
- },
- "document_search/api/transport.py:_PooledHTTPSHandler.https_open": {
-  "max": 27
- },
- "document_search/api_diagnostics/browser_observation.py:BrowserObservation.response": {
-  "max": 22
- },
- "document_search/api_diagnostics/browser_observation.py:BrowserObservation.route": {
-  "max": 33
- },
- "document_search/api_diagnostics/filter_validation.py:FilterValidator.fetch_pages": {
-  "max": 36
- },
- "document_search/api_diagnostics/filter_validation.py:FilterValidator.or_group": {
-  "max": 36
- },
- "document_search/api_diagnostics/filter_validation.py:FilterValidator.photo_order": {
-  "max": 38
- },
- "document_search/api_diagnostics/filter_validation.py:FilterValidator.run": {
-  "max": 56
- },
- "document_search/api_diagnostics/filter_validation.py:FilterValidator.side": {
-  "max": 36
- },
- "document_search/api_diagnostics/filter_validation.py:native_pair": {
-  "max": 25
- },
- "document_search/api_diagnostics/filter_validation.py:pair": {
-  "max": 27
- },
- "document_search/api_diagnostics/native.py:import_native": {
-  "max": 42
- },
- "document_search/api_diagnostics/privacy.py:clean": {
-  "max": 28
- },
- "document_search/api_diagnostics/probe_catalog.py:run_catalog": {
-  "max": 30
- },
- "document_search/api_diagnostics/probe_catalog.py:validate_catalog": {
-  "max": 29
- },
- "document_search/api_diagnostics/reference_package.py:ReferencePackage.load": {
-  "max": 33
- },
- "document_search/api_diagnostics/reference_package.py:ReferenceValidator.prepare": {
-  "max": 33
- },
- "document_search/api_diagnostics/reports.py:_validate_report": {
-  "max": 109
- },
- "document_search/api_diagnostics/reports.py:public_report": {
-  "max": 83
- },
- "document_search/api_diagnostics/reports.py:side_evidence": {
-  "max": 31
- },
- "document_search/api_diagnostics/runner.py:DiagnosticRunner.field": {
-  "max": 36
- },
- "document_search/api_diagnostics/runner.py:DiagnosticRunner.run": {
-  "max": 35
- },
- "document_search/api_diagnostics/runner.py:DiagnosticRunner.test": {
-  "max": 84
- },
- "document_search/api_diagnostics/session_trial.py:evidence": {
-  "max": 25
- },
- "document_search/api_diagnostics/testpackage.py:build": {
-  "max": 25
- },
- "document_search/api_diagnostics/transport.py:ObservedTransport._call": {
-  "max": 44
- },
- "document_search/auth/credential_metadata.py:describe": {
-  "max": 30
- },
- "document_search/component_lifecycle.py:execute_removal": {
-  "max": 22
- },
- "document_search/component_lifecycle.py:owned_paddle": {
   "max": 21
  },
- "document_search/config/saved_searches.py:SavedSearches._load": {
-  "max": 49
- },
- "document_search/config/settings.py:Config._from_flat": {
-  "max": 40
- },
- "document_search/config/settings.py:Config.from_settings": {
-  "max": 23
- },
- "document_search/config/settings.py:SettingsStore.load": {
+ "document_search/component_lifecycle.py:owned_paddle": {
   "max": 21
  },
  "document_search/downloads.py:DownloadStore._manifest": {
   "max": 42
  },
  "document_search/downloads.py:DownloadStore.fetch": {
-  "max": 33
+  "max": 29
  },
  "document_search/drive/api.py:DriveApi.download": {
   "max": 21
@@ -114,97 +18,22 @@
   "max": 21
  },
  "document_search/drive/api.py:to_hit": {
-  "max": 34
- },
- "document_search/drive/browser_lookup.py:lookup": {
-  "max": 29
- },
- "document_search/drive/browser_profiles.py:installed_browsers": {
-  "max": 22
+  "max": 26
  },
  "document_search/drive/inventory.py:ShareInventory.refresh": {
-  "max": 40
- },
- "document_search/drive/metadata.py:metadata_realpath": {
-  "max": 21
+  "max": 22
  },
  "document_search/drive/native_storage.py:NativeStorage.classification": {
   "max": 41
  },
- "document_search/drive/query.py:execute": {
-  "max": 37
- },
- "document_search/drive/query.py:translate": {
-  "max": 37
- },
- "document_search/drive/share_probe.py:_probe_share": {
-  "max": 33
- },
  "document_search/external_tools.py:OfficeProvider.execute": {
   "max": 22
- },
- "document_search/installer_updates.py:_open": {
-  "max": 25
- },
- "document_search/installer_updates.py:check": {
-  "max": 24
- },
- "document_search/installer_updates.py:download": {
-  "max": 21
  },
  "document_search/language_session.py:restore": {
   "max": 23
  },
- "document_search/ocr/abbyy.py:AbbyyProvider.capabilities": {
-  "max": 30
- },
- "document_search/ocr/abbyy_batch.py:Batch.run": {
-  "max": 102
- },
- "document_search/ocr/abbyy_tasks.py:read_task": {
-  "max": 49
- },
- "document_search/ocr/abbyy_tasks.py:task_details": {
-  "max": 64
- },
- "document_search/ocr/character_mapping.py:codes_in": {
-  "max": 26
- },
- "document_search/ocr/character_mapping.py:repair": {
-  "max": 65
- },
- "document_search/ocr/discovery.py:_probe": {
-  "max": 31
- },
- "document_search/ocr/engine.py:pdf_flow": {
-  "max": 224
- },
- "document_search/ocr/engine.py:run_worker": {
-  "max": 24
- },
  "document_search/ocr/entry.py:confirmation": {
   "max": 26
- },
- "document_search/ocr/exchange.py:ExchangeStore.export": {
-  "max": 30
- },
- "document_search/ocr/exchange.py:ExchangeStore.import_results": {
-  "max": 41
- },
- "document_search/ocr/exchange.py:ExchangeStore.inspect": {
-  "max": 50
- },
- "document_search/ocr/model_inventory.py:paddle_inventory": {
-  "max": 21
- },
- "document_search/ocr/model_inventory.py:tesseract_inventory": {
-  "max": 65
- },
- "document_search/ocr/paddle_family_install.py:_execute": {
-  "max": 40
- },
- "document_search/ocr/paddle_models.py:manifest": {
-  "max": 22
  },
  "document_search/ocr/paddle_models.py:validate": {
   "max": 24
@@ -212,206 +41,59 @@
  "document_search/ocr/paddle_plugin.py:PaddleEngine.generate_ocr": {
   "max": 22
  },
- "document_search/ocr/paddle_runtime.py:PaddleProvider.execute": {
-  "max": 31
- },
- "document_search/ocr/paddle_runtime.py:PaddleProvider.probe": {
-  "max": 27
- },
- "document_search/ocr/replacement.py:replace_original": {
-  "max": 34
- },
- "document_search/ocr/tool_models.py:install_models": {
-  "max": 44
- },
- "document_search/ocr/tools.py:OcrProvider.execute": {
-  "max": 24
- },
- "document_search/ocr/tools.py:OcrProvider.probe": {
-  "max": 32
- },
- "document_search/ocr/tools.py:TesseractProvider.execute": {
-  "max": 24
- },
- "document_search/ocr/tools.py:TesseractProvider.probe": {
-  "max": 33
- },
- "document_search/ocr/tools.py:standard_receipt": {
-  "max": 31
- },
  "document_search/pdf_audit/analyzer.py:PdfResult.from_dict": {
   "max": 25
- },
- "document_search/pdf_audit/analyzer.py:analyze": {
-  "max": 62
- },
- "document_search/pdf_audit/comparison.py:compare_results": {
-  "max": 29
  },
  "document_search/pdf_audit/page_graphics.py:page_graphics": {
   "max": 27
  },
- "document_search/photos/albums.py:AlbumIndex.refresh": {
-  "max": 22
- },
- "document_search/photos/inventory.py:PhotoInventory.inferred": {
-  "max": 26
- },
- "document_search/photos/search.py:property_hits": {
-  "max": 23
- },
- "document_search/photos/search.py:search_photos": {
-  "max": 109
- },
- "document_search/preview/batch.py:execute": {
-  "max": 26
- },
- "document_search/preview/batch.py:prepare": {
-  "max": 89
- },
- "document_search/preview/reader.py:read_document_bytes": {
-  "max": 33
- },
- "document_search/preview/reader.py:read_preview": {
-  "max": 23
- },
- "document_search/preview/tabular.py:parse_table": {
-  "max": 25
- },
- "document_search/search/condition_logic.py:interval": {
+ "document_search/search/expansion.py:SearchExpansionPlanner.build_plan": {
   "max": 21
  },
- "document_search/search/condition_logic.py:redundancy": {
-  "max": 25
- },
- "document_search/search/condition_text.py:describe": {
-  "max": 35
- },
- "document_search/search/content_spellings.py:accept": {
-  "max": 25
- },
- "document_search/search/criteria.py:encode": {
-  "max": 87
- },
- "document_search/search/expansion.py:SearchExpansionPlanner.build_plan": {
-  "max": 44
- },
- "document_search/search/expansion.py:SearchExpansionPlanner.stages_and_groups": {
-  "max": 23
- },
  "document_search/search/expression.py:_scan": {
-  "max": 41
+  "max": 30
  },
  "document_search/search/expression.py:parse_expression": {
   "max": 22
  },
  "document_search/search/facets.py:counts": {
-  "max": 68
- },
- "document_search/search/filters.py:Filters.criteria": {
-  "max": 26
+  "max": 35
  },
  "document_search/search/filters.py:Filters.from_dict": {
-  "max": 24
+  "max": 23
  },
  "document_search/search/filters.py:Filters.matches": {
-  "max": 56
- },
- "document_search/search/interpretation.py:describe": {
-  "max": 25
- },
- "document_search/search/local_match.py:matches": {
-  "max": 25
- },
- "document_search/search/local_match.py:metadata": {
-  "max": 29
+  "max": 28
  },
  "document_search/search/models.py:SearchHit.from_payload": {
   "max": 33
  },
- "document_search/search/mythes.py:SpellingDictionary.parse_lexicon": {
-  "max": 41
- },
- "document_search/search/nas_query.py:NasQuery.__post_init__": {
-  "max": 51
- },
- "document_search/search/nas_query.py:NasQuery.summary_items": {
-  "max": 26
- },
- "document_search/search/related_terms.py:TermsStore.__init__": {
-  "max": 30
- },
- "document_search/search/related_terms.py:Thesaurus.read_word": {
-  "max": 44
- },
- "document_search/search/related_terms.py:_plural_forms": {
-  "max": 30
- },
- "document_search/search/related_terms.py:word_forms": {
-  "max": 28
- },
- "document_search/search/result_filters.py:ResultFilters.__post_init__": {
-  "max": 85
- },
- "document_search/search/result_filters.py:ResultFilters.matches": {
-  "max": 73
- },
  "document_search/search/service.py:DocumentService.drive_search": {
-  "max": 28
- },
- "document_search/search/service.py:DocumentService.obtain_file": {
-  "max": 28
- },
- "document_search/search/service.py:DocumentService.preview": {
-  "max": 53
- },
- "document_search/search/service.py:DocumentService.search": {
-  "max": 45
- },
- "document_search/search/spelling_correction.py:Spelling.check": {
-  "max": 41
+  "max": 21
  },
  "document_search/search/spelling_correction.py:Spelling.parts": {
   "max": 23
  },
- "document_search/search/suggestions.py:SearchHistory._document": {
-  "max": 33
- },
- "document_search/search/suggestions.py:SearchHistory.validate": {
-  "max": 38
- },
  "document_search/search/synology.py:encode_native": {
-  "max": 35
- },
- "document_search/search/term_groups.py:term_groups": {
-  "max": 47
- },
- "document_search/search/wikdict.py:WikDict.import_direction": {
   "max": 21
  },
- "document_search/search_benchmark.py:benchmark": {
-  "max": 71
+ "document_search/search/term_groups.py:term_groups": {
+  "max": 26
  },
- "document_search/self_test.py:run": {
-  "max": 70
+ "document_search/search/word_forms.py:_plural_forms": {
+  "max": 30
+ },
+ "document_search/search_benchmark.py:benchmark": {
+  "max": 25
  },
  "document_search/storage_status.py:storage_diagnosis": {
-  "max": 44
+  "max": 25
  },
  "document_search/storage_status.py:storage_status": {
   "max": 31
  },
- "document_search/text_snapshot.py:widget_texts": {
-  "max": 51
- },
- "document_search/thumbnails/source.py:load_thumbnail": {
-  "max": 24
- },
  "document_search/tool_processes.py:native_run": {
   "max": 21
- },
- "document_search/tool_proofs.py:fingerprint": {
-  "max": 25
  },
  "document_search/ui/abbyy_task_form.py:AbbyyTaskForm._present": {
   "max": 25
@@ -778,11 +460,5 @@
  },
  "document_search/ui/transfers.py:Downloads.request": {
   "max": 59
- },
- "document_search/verification.py:verify": {
-  "max": 36
- },
- "main.py:main": {
-  "max": 68
  }
 }

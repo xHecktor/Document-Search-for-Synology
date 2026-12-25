@@ -190,24 +190,29 @@ def photos_query_context(query):
     return keyword, time_range
 
 
+def _suggested_source(suggestion, space, kinds):
+    """``(method, filter, reason)`` of a request for the photos of a suggestion, or None if it is unusable."""
+    kind = suggestion.get('type')
+    if kind not in SUGGESTIONS or (kinds is not None and kind not in kinds):
+        return None
+    if kind in {'album', 'shared_with_me'} and space != PERSONAL:
+        return None
+    if suggestion.get('show') is False or suggestion.get('visibility') is False:
+        return None
+    parameter, label = SUGGESTIONS[kind]
+    value = suggestion.get('passphrase' if parameter == 'passphrase' else 'id')
+    if (not isinstance(value, str) if parameter == 'passphrase' else type(value) is not int):
+        return None
+    name = suggestion.get('name')
+    if not isinstance(name, str) or not name or value == '':
+        return None
+    return 'list', {parameter: value}, f'{label}: {name}'
+
+
 def property_hits(api, space, word, places, time_range, limit, *, kinds=None):
     suggestions = item_list(api.request(space, 'Search.Search', 'suggest', {'keyword': word}, version=7))
-    sources = []
-    for suggestion in suggestions:
-        kind = suggestion.get('type')
-        if kind not in SUGGESTIONS or (kinds is not None and kind not in kinds):
-            continue
-        if kind in {'album', 'shared_with_me'} and space != PERSONAL:
-            continue
-        if suggestion.get('show') is False or suggestion.get('visibility') is False:
-            continue
-        parameter, label = SUGGESTIONS[kind]
-        value = suggestion.get('passphrase' if parameter == 'passphrase' else 'id')
-        if (not isinstance(value, str) if parameter == 'passphrase' else type(value) is not int):
-            continue
-        name = suggestion.get('name')
-        if isinstance(name, str) and name and value != '':
-            sources.append(('list', {parameter: value}, f'{label}: {name}'))
+    sources = [source for suggestion in suggestions
+               if (source := _suggested_source(suggestion, space, kinds)) is not None]
     if ids := matching_ids(places, word):
         sources.append(('list_with_filter', {'geocoding': list(ids)}, f'Place: {word}'))
     hits, reasons, complete = {}, {}, True
@@ -245,169 +250,223 @@ def enrich_photos(api, space, rows):
 
 
 def search_photos(api, query, *, username, limit, spaces=SPACES, use_filename_date=True, inventory=None, infer=None):
-    found = []
-    failures = []
+    """``(results, complete, errors)``; an error ends only the space in which it happens."""
+    found, failures = [], []
     complete = True
     spaces = tuple(spaces)
     for space in spaces:
+        search = _SpaceSearch(api, query, space, spaces=spaces, username=username, limit=limit,
+                              use_filename_date=use_filename_date, inventory=inventory, infer=infer)
         try:
-            if space == SHARED and api.shared_permission() != 'management':
-                continue
-            cached_places = None
-            if inventory is not None:
-                try:
-                    cached_places = inventory.places(space)
-                except (OSError, sqlite3.Error):
-                    pass
-            criteria = query_filters(api, space, query.photo_terms, cached_places) if query.photo_terms else {}
-            if criteria is None:
-                if not (query.photo_place and infer is not None and inventory is not None and len(query.photo_terms) == 1):
-                    continue
-                criteria = {}
-                no_native_place = True
-            else:
-                no_native_place = False
-            keyword, time_range = photos_query_context(query)
-            if time_range.get('start_time', float('-inf')) > time_range.get('end_time', float('inf')):
-                continue
-            words = tuple(dict.fromkeys(re.findall(r'[^\W_]+', keyword.casefold())))
-            if query.syntax == 'boolean':
-                words = ()
-            candidates, reasons, matched = {}, {}, {}
-            allowed = {} if no_native_place else None
-            if query.photo_rating:
-                criteria['rating'] = list(range(query.photo_rating, 6))
-            if criteria:
-                if time_range:
-                    criteria['time'] = [time_range]
-                allowed, end = paged_items(api, space, 'Browse.Item', 'list_with_filter',
-                                           dict(criteria, additional=list(DETAIL_FIELDS)), limit, version=7)
-                candidates.update(allowed)
-                complete &= end
-            for value, kinds in ((query.photo_concept, {'concept'}),
-                                 (query.photo_album, {'album', 'shared_with_me'})):
-                if not value:
-                    continue
-                scoped, labels, end = property_hits(api, space, value, (), time_range, limit, kinds=kinds)
-                allowed = scoped if allowed is None else {key: row for key, row in allowed.items() if key in scoped}
-                candidates.update(allowed)
-                reasons.update(labels)
-                complete &= end
-            if query.photo_favorite:
-                favorites, end = paged_items(api, space, 'Browse.Item', 'list',
-                                              dict(time_range, favorite_only=True, additional=list(DETAIL_FIELDS)),
-                                              limit, version=7)
-                allowed = favorites if allowed is None else {key: row for key, row in allowed.items() if key in favorites}
-                candidates.update(allowed)
-                complete &= end
-            places = cached_places
-            if words and places is None:
-                filter_data = api.request(space, 'Search.Filter', 'list',
-                                          {'setting': {'geocoding': True}, 'additional': []}, version=4)
-                places = filter_data.get('geocoding', [])
-            for word in words:
-                hits, why, end = property_hits(api, space, word, places, time_range, limit)
-                candidates.update(hits)
-                matched[word] = hits.keys()
-                for identifier, labels in why.items():
-                    reasons.setdefault(identifier, []).extend(labels)
-                complete &= end
-            start, end = (datetime.fromtimestamp(time_range[key]).date() if key in time_range else None
-                          for key in ('start_time', 'end_time'))
-            if time_range and not words and allowed is None:
-                candidates, end_of_results = paged_items(api, space, 'Browse.Item', 'list',
-                                                         dict(time_range, additional=list(DETAIL_FIELDS)),
-                                                         limit, version=7)
-                complete &= end_of_results
-            inferred_items = {}
-            if inventory is not None and ((use_filename_date and (start or end)) or
-                                          (infer is not None and (words or query.photo_place))):
-                try:
-                    estimates_by_day = {}
-                    for item in inventory.named_dates(space, start, end):
-                        api.check_cancelled()
-                        identifier = item['id']
-                        if allowed is None and use_filename_date and (start or end):
-                            candidates.setdefault(identifier, item)
-                        if infer is None:
-                            continue
-                        named = filename_capture_date(item.get('filename') or '', '')
-                        if named not in estimates_by_day:
-                            estimates_by_day[named] = inventory.inferred(space, named, days=infer[0], share=infer[1])
-                        if not (estimated := estimates_by_day[named]):
-                            continue
-                        label = estimated[0].casefold()
-                        only_place = (query.photo_place and not any((query.photo_tag, query.photo_person, query.photo_rating,
-                                                                      query.photo_favorite, query.photo_concept, query.photo_album)))
-                        if only_place and query.photo_place.casefold() in label:
-                            allowed[identifier] = item
-                        if allowed is None or identifier in allowed:
-                            inferred_items[identifier] = estimated
-                            for word in words:
-                                if word in label:
-                                    matched[word] = {*matched[word], identifier}
-                            if only_place or any(word in label for word in words):
-                                candidates.setdefault(identifier, item)
-                except (OSError, sqlite3.Error):
-                    pass
-            if allowed is not None:
-                candidates = {identifier: item for identifier, item in candidates.items() if identifier in allowed}
-            # Album rows can refer to the other space and need a separate ID lookup there.
-            for actual_space in spaces:
-                scope = {identifier: item for identifier, item in candidates.items()
-                         if (SHARED if item.get('owner_user_id') == 0 else space) == actual_space}
-                if not scope or actual_space == SHARED and api.shared_permission() != 'management':
-                    continue
-                try:
-                    enrich_photos(api, actual_space, scope)
-                    candidates.update(scope)
-                except UserCancelled:
-                    raise
-                except SearchError as error:
-                    failures.append(error)
-                    complete = False
-            folders_by_space = {PERSONAL: {}, SHARED: {}}
-            for identifier, item in candidates.items():
-                if allowed is not None and identifier not in allowed:
-                    continue
-                actual_space = SHARED if space == PERSONAL and item.get('owner_user_id') == 0 else space
-                if actual_space not in spaces or actual_space == SHARED and api.shared_permission() == 'none':
-                    continue
-                hit = to_hit(api, actual_space, item, folders_by_space[actual_space], username, use_filename_date)
-                if hit is None or not all(identifier in matched[word] or word in hit.share_path.casefold()
-                                          for word in words):
-                    continue
-                if hit.photo_taken and (start or end):
-                    captured = date.fromisoformat(hit.photo_taken[:10])
-                    if start and captured < start or end and captured > end:
-                        continue
-                if inventory is not None and infer is not None and hit.photo_coordinates is None:
-                    estimate = inferred_items.get(identifier) if actual_space == space else None
-                    named = filename_capture_date(hit.name, '')
-                    if estimate is None and named is not None:
-                        try:
-                            estimate = inventory.inferred(actual_space, named, days=infer[0], share=infer[1])
-                        except (OSError, sqlite3.Error):
-                            pass
-                    if estimate is not None:
-                        label, coordinates = estimate
-                        hit = replace(hit, photo_places=(SearchTexts.tr("%1 (estimated)").replace("%1", label),), photo_coordinates=coordinates,
-                                      photo_place_inferred=True,
-                                      metadata=(*hit.metadata, ('Place estimated',
-                                                 SearchTexts.tr("%1 (date from filename)").replace("%1", label))))
-                if labels := reasons.get(identifier):
-                    hit = replace(hit,
-                                  photo_concepts=tuple(dict.fromkeys(label[7:] for label in labels
-                                                                     if label.startswith('Topic: '))),
-                                  photo_albums=tuple(dict.fromkeys(label[7:] for label in labels if label.startswith('Album: '))),
-                                  metadata=(*hit.metadata, ('Match reason in Photos', ', '.join(dict.fromkeys(labels)))))
+            for hit in search.hits():
                 found.append(hit)
         except UserCancelled:
             raise
         except SearchError as error:
-            failures.append(error)
-            complete = False
+            search.failures.append(error)
+        failures.extend(search.failures)
+        complete &= search.complete and not search.failures
     return tuple(found), complete, tuple(failures)
+
+
+class _SpaceSearch:
+    """Search in one Photos space.
+
+    First the candidates are collected (``candidates``: photo per ID), then enriched and turned into results.
+    ``allowed`` is None as long as no photo filter applies; otherwise only its photos can become results."""
+
+    def __init__(self, api, query, space, *, spaces, username, limit, use_filename_date, inventory, infer):
+        self.api, self.query, self.space, self.spaces = api, query, space, spaces
+        self.username, self.limit, self.use_filename_date = username, limit, use_filename_date
+        self.inventory, self.infer = inventory, infer
+        self.complete, self.failures = True, []
+        self.candidates, self.allowed = {}, None
+        self.reasons = {}  # photo -> "Tag: …", "Album: …"
+        self.matched = {}  # search word -> photos found by a property
+        self.estimates = {}  # photo -> (place, coordinates) from the photos of the same days
+        self.places = None
+        self.words, self.time_range, self.start, self.end = (), {}, None, None
+
+    def hits(self):
+        if self.space == SHARED and self.api.shared_permission() != 'management':
+            return
+        self.places = self._stored_places()
+        criteria = query_filters(self.api, self.space, self.query.photo_terms, self.places) if self.query.photo_terms else {}
+        if criteria is None:
+            if not (self.query.photo_place and self.infer is not None and self.inventory is not None
+                    and len(self.query.photo_terms) == 1):
+                return
+            # Photos does not know the place; only photos with an estimated place can match.
+            criteria, self.allowed = {}, {}
+        self._read_text()
+        if self.time_range.get('start_time', float('-inf')) > self.time_range.get('end_time', float('inf')):
+            return
+        self.start, self.end = (datetime.fromtimestamp(self.time_range[key]).date() if key in self.time_range else None
+                                for key in ('start_time', 'end_time'))
+        self._apply_photo_filters(criteria)
+        self._search_words()
+        if self.time_range and not self.words and self.allowed is None:
+            self.candidates, end = self._items('list', self.time_range)
+            self.complete &= end
+        self._add_from_inventory()
+        if self.allowed is not None:
+            self.candidates = {identifier: item for identifier, item in self.candidates.items() if identifier in self.allowed}
+        self._enrich()
+        folders = {PERSONAL: {}, SHARED: {}}
+        for identifier, item in self.candidates.items():
+            hit = self._result(identifier, item, folders)
+            if hit is not None:
+                yield hit
+
+    def _stored_places(self):
+        if self.inventory is None:
+            return None
+        try:
+            return self.inventory.places(self.space)
+        except (OSError, sqlite3.Error):
+            return None
+
+    def _read_text(self):
+        keyword, self.time_range = photos_query_context(self.query)
+        if self.query.syntax != 'boolean':
+            self.words = tuple(dict.fromkeys(re.findall(r'[^\W_]+', keyword.casefold())))
+
+    def _items(self, method, values):
+        return paged_items(self.api, self.space, 'Browse.Item', method,
+                           dict(values, additional=list(DETAIL_FIELDS)), self.limit, version=7)
+
+    def _restrict(self, rows, complete):
+        self.allowed = rows if self.allowed is None else {key: row for key, row in self.allowed.items() if key in rows}
+        self.candidates.update(self.allowed)
+        self.complete &= complete
+
+    def _apply_photo_filters(self, criteria):
+        query = self.query
+        if query.photo_rating:
+            criteria['rating'] = list(range(query.photo_rating, 6))
+        if criteria:
+            if self.time_range:
+                criteria['time'] = [self.time_range]
+            self.allowed = None
+            self._restrict(*self._items('list_with_filter', criteria))
+        for value, kinds in ((query.photo_concept, {'concept'}), (query.photo_album, {'album', 'shared_with_me'})):
+            if value:
+                rows, labels, end = property_hits(self.api, self.space, value, (), self.time_range, self.limit, kinds=kinds)
+                self._restrict(rows, end)
+                self.reasons.update(labels)
+        if query.photo_favorite:
+            self._restrict(*self._items('list', dict(self.time_range, favorite_only=True)))
+
+    def _search_words(self):
+        places = self.places
+        if self.words and places is None:
+            places = self.api.request(self.space, 'Search.Filter', 'list',
+                                      {'setting': {'geocoding': True}, 'additional': []}, version=4).get('geocoding', [])
+        for word in self.words:
+            hits, reasons, end = property_hits(self.api, self.space, word, places, self.time_range, self.limit)
+            self.candidates.update(hits)
+            self.matched[word] = set(hits)
+            for identifier, labels in reasons.items():
+                self.reasons.setdefault(identifier, []).extend(labels)
+            self.complete &= end
+
+    def _add_from_inventory(self):
+        """Photos dated by their file name, and photos whose estimated place matches a word or the place filter."""
+        by_date = self.use_filename_date and bool(self.start or self.end)
+        by_place = self.infer is not None and bool(self.words or self.query.photo_place)
+        if self.inventory is None or not (by_date or by_place):
+            return
+        estimates_by_day = {}
+        try:
+            for item in self.inventory.named_dates(self.space, self.start, self.end):
+                self.api.check_cancelled()
+                if by_date and self.allowed is None:
+                    self.candidates.setdefault(item['id'], item)
+                if self.infer is None:
+                    continue
+                day = filename_capture_date(item.get('filename') or '', '')
+                if day not in estimates_by_day:
+                    estimates_by_day[day] = self._estimate(self.space, day)
+                if estimates_by_day[day]:
+                    self._match_estimate(item, estimates_by_day[day])
+        except (OSError, sqlite3.Error):
+            pass
+
+    def _estimate(self, space, day):
+        days, share = self.infer
+        return self.inventory.inferred(space, day, days=days, share=share)
+
+    def _match_estimate(self, item, estimate):
+        query, identifier, label = self.query, item['id'], estimate[0].casefold()
+        only_place = query.photo_place and not any((query.photo_tag, query.photo_person, query.photo_rating,
+                                                    query.photo_favorite, query.photo_concept, query.photo_album))
+        if only_place and query.photo_place.casefold() in label:
+            self.allowed[identifier] = item
+        if self.allowed is not None and identifier not in self.allowed:
+            return
+        self.estimates[identifier] = estimate
+        words = [word for word in self.words if word in label]
+        for word in words:
+            self.matched[word].add(identifier)
+        if only_place or words:
+            self.candidates.setdefault(identifier, item)
+
+    def _space_of(self, item):
+        """Album rows of the personal space can refer to the shared one and need its IDs and paths."""
+        return SHARED if item.get('owner_user_id') == 0 else self.space
+
+    def _enrich(self):
+        for space in self.spaces:
+            rows = {identifier: item for identifier, item in self.candidates.items() if self._space_of(item) == space}
+            if not rows or space == SHARED and self.api.shared_permission() != 'management':
+                continue
+            try:
+                enrich_photos(self.api, space, rows)
+                self.candidates.update(rows)
+            except UserCancelled:
+                raise
+            except SearchError as error:
+                self.failures.append(error)
+
+    def _result(self, identifier, item, folders):
+        space = self._space_of(item)
+        if space not in self.spaces or space == SHARED and self.api.shared_permission() == 'none':
+            return None
+        hit = to_hit(self.api, space, item, folders[space], self.username, self.use_filename_date)
+        if hit is None or not all(identifier in self.matched[word] or word in hit.share_path.casefold()
+                                  for word in self.words):
+            return None
+        if hit.photo_taken and (self.start or self.end):
+            captured = date.fromisoformat(hit.photo_taken[:10])
+            if self.start and captured < self.start or self.end and captured > self.end:
+                return None
+        hit = self._with_estimated_place(hit, space, identifier)
+        if labels := self.reasons.get(identifier):
+            hit = replace(hit, photo_concepts=_named_in(labels, 'Topic: '), photo_albums=_named_in(labels, 'Album: '),
+                          metadata=(*hit.metadata, ('Match reason in Photos', ', '.join(dict.fromkeys(labels)))))
+        return hit
+
+    def _with_estimated_place(self, hit, space, identifier):
+        if self.inventory is None or self.infer is None or hit.photo_coordinates is not None:
+            return hit
+        estimate = self.estimates.get(identifier) if space == self.space else None
+        day = filename_capture_date(hit.name, '')
+        if estimate is None and day is not None:
+            try:
+                estimate = self._estimate(space, day)
+            except (OSError, sqlite3.Error):
+                pass
+        if estimate is None:
+            return hit
+        label, coordinates = estimate
+        return replace(hit, photo_places=(SearchTexts.tr("%1 (estimated)").replace("%1", label),),
+                       photo_coordinates=coordinates, photo_place_inferred=True,
+                       metadata=(*hit.metadata, ('Place estimated',
+                                                 SearchTexts.tr("%1 (date from filename)").replace("%1", label))))
+
+
+def _named_in(labels, prefix):
+    return tuple(dict.fromkeys(label.removeprefix(prefix) for label in labels if label.startswith(prefix)))
 
 
 def internal_failure(error):

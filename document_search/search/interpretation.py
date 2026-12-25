@@ -73,7 +73,7 @@ def interpret(text, *, syntax="simple", now=None, legacy=False):
                 date.value, first, last,
             ),
             extra=dict(first=first, last=last, start_timestamp=date.first.timestamp(),
-                       end_timestamp=date.last.timestamp(), quoted=False),
+                       end_timestamp=date.last.timestamp()),
         ))
     for token in expression.tokens:
         meaning = ''
@@ -160,14 +160,9 @@ def describe(segments, *, words=None, joined_term=None):
         words = reading_words()
     parts = []
     previous_operand = False
-    from_date = any(s.kind == DATE and s.extra.get("quoted") for s in segments)
     for segment in segments:
-        if segment.kind in (WARNING, ERROR):
+        if segment.kind in (WARNING, ERROR, DATE):
             continue
-        if segment.kind == DATE:
-            continue
-        if from_date and segment.kind == PHRASE and segment.text == '""':
-            continue  # left over from '"2024"'; the date part says it
         starts_operand = segment.kind in (TERM, PHRASE) or (
             segment.kind == GROUP and segment.text == "("
         ) or (segment.kind == OPERATOR and segment.meaning in ("not", "required"))

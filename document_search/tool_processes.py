@@ -33,12 +33,11 @@ def native_run(command,event,*,timeout=15,foreign_setup=False,env=None):
     if os.name=='nt' and foreign_setup:
         from .windows_setup import run_elevated
         return run_elevated(command,event,timeout=timeout)
-    options={}
     with tempfile.TemporaryFile() as output:
         try:
             process=console_process.popen(list(map(str,command)),stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL if foreign_setup else output,
-                stderr=subprocess.STDOUT,env=env,**options, purpose='tool_probe', gui=foreign_setup and str(command[0])!=sys.executable)
+                stderr=subprocess.STDOUT,env=env, purpose='tool_probe', gui=foreign_setup and str(command[0])!=sys.executable)
         except OSError as error:
             from .windows_setup import start_failure
             raise start_failure(error) from None

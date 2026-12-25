@@ -1,5 +1,6 @@
 """Immutable NAS requests, independent of metadata-only result filters."""
 
+import re
 from dataclasses import asdict, dataclass
 
 from PySide6.QtCore import QObject
@@ -69,21 +70,35 @@ class NasQuery:
 
     def __post_init__(self):
         # Freeze nested conditions too: editing a draft must not mutate an active request.
-        frozen = tuple(freeze(item) for item in self.extra_criteria)
-        object.__setattr__(self, "extra_criteria", frozen)
-        object.__setattr__(self, "exact_terms", tuple(self.exact_terms))
-        object.__setattr__(self, "labels", tuple(self.labels))
+        self._set(extra_criteria=tuple(freeze(item) for item in self.extra_criteria),
+                  exact_terms=tuple(self.exact_terms), labels=tuple(self.labels))
+        self._check_scope()
+        self._check_values()
+        self._drop_edited_legacy_text()
+        if self.exact_terms:
+            self._quote_exact_terms()
+        self._normalize_word_terms()
+        self.adapter().criteria()
+        # Simple drafts are shown while incomplete. The request boundary compiles them.
+        if self.syntax == 'boolean':
+            self.keyword(self.legacy_text if self.legacy_text is not None else self.text)
+
+    def _set(self, **values):
+        for name, value in values.items():
+            object.__setattr__(self, name, value)
+
+    def _check_scope(self):
         if self.label_match not in {"any", "all"}:
             raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid label combination."))
         if self.where not in {"everywhere", "ordinary", "shared", "folder", "mydrive"} or len(self.labels) > 100 or any(not isinstance(v, str) or not v or len(v) > 512 for v in self.labels):
             raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid search area or label filter."))
+
+    def _check_values(self):
         if (
             not isinstance(self.text, str)
             or len(self.text) > 1024
             or self.mode not in {"all", "name", "content"}
-            or type(self.expand) is not bool
-            or type(self.photos) is not bool
-            or type(self.photo_favorite) is not bool
+            or any(type(value) is not bool for value in (self.expand, self.photos, self.photo_favorite))
             or type(self.photo_rating) is not int or not 0 <= self.photo_rating <= 5
             or any(not isinstance(value, str) or len(value) > 512
                    for value in (self.photo_tag, self.photo_place, self.photo_person, self.photo_concept, self.photo_album))
@@ -93,26 +108,40 @@ class NasQuery:
             not isinstance(v, str) or len(v) > 100 for v in self.exact_terms
         ):
             raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid fixed search terms."))
+
+    def _drop_edited_legacy_text(self):
+        """The original text of an old search applies only while its visible form is unchanged."""
         legacy = self.legacy_text
-        if legacy is not None:
+        if legacy is None:
+            return
+        from .expression_migration import legacy_display
+
+        if not isinstance(legacy, str) or not legacy or len(legacy) > 1024:
+            raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid original search text."))
+        display = legacy_display(legacy, self.syntax)
+        if self.text not in (display, display.strip()):
+            self._set(legacy_text=None)
+
+    def _quote_exact_terms(self):
+        """Migration: quotes carry exact words in every entry point."""
+        exact = {word.casefold() for word in self.exact_terms}
+
+        def quoted(match):
+            word = match[0]
+            return '"' + word + '"' if not word.startswith('"') and word.casefold() in exact else word
+
+        original = self.legacy_text if self.legacy_text is not None else self.text
+        text = re.sub(r'"(?:\\.|[^"\\])*"|\S+', quoted, original)
+        if len(text) > 1024:
+            raise ConfigurationError(lambda: NasQueryTexts.tr("The quoted search text is too long."))
+        if self.legacy_text is not None:
             from .expression_migration import legacy_display
 
-            if not isinstance(legacy, str) or not legacy or len(legacy) > 1024:
-                raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid original search text."))
-            display = legacy_display(legacy, self.syntax)
-            if self.text not in (display, display.strip()):
-                legacy = None
-                object.__setattr__(self, 'legacy_text', None)
-        if self.exact_terms:
-            # Migration: quotes carry exact words in every entry point.
-            import re
-            exact={word.casefold() for word in self.exact_terms}
-            text=re.sub(r'"(?:\\.|[^"\\])*"|\S+',lambda match:'"'+match[0]+'"' if not match[0].startswith('"') and match[0].casefold() in exact else match[0],legacy if legacy is not None else self.text)
-            if len(text)>1024:raise ConfigurationError(lambda: NasQueryTexts.tr("The quoted search text is too long."))
-            if legacy is not None:
-                object.__setattr__(self, 'legacy_text', text)
-                text = legacy_display(text, self.syntax)
-            object.__setattr__(self,'text',text);object.__setattr__(self,'exact_terms',())
+            self._set(legacy_text=text)
+            text = legacy_display(text, self.syntax)
+        self._set(text=text, exact_terms=())
+
+    def _normalize_word_terms(self):
         normalized = []
         for item in self.word_terms:
             if isinstance(item, dict):
@@ -125,11 +154,7 @@ class NasQuery:
             normalized.append((word, tuple(dict.fromkeys(value.strip() for value in values))))
         if len(normalized) > 50:
             raise ConfigurationError(lambda: NasQueryTexts.tr("Invalid search words."))
-        object.__setattr__(self, "word_terms", tuple(normalized))
-        self.adapter().criteria()
-        # Simple drafts are shown while incomplete. The request boundary compiles them.
-        if self.syntax == 'boolean':
-            self.keyword(self.legacy_text if self.legacy_text is not None else self.text)
+        self._set(word_terms=tuple(normalized))
 
     @property
     def search_text(self):
@@ -137,7 +162,6 @@ class NasQuery:
         text = self.legacy_text if self.legacy_text is not None else self.text
         if not self.word_terms:
             return text
-        import re
         choices = {word.casefold(): terms for word, terms in self.word_terms}
 
         def term(value):
@@ -174,27 +198,7 @@ class NasQuery:
 
         items = []
         if self.photos:
-            labels = {
-                #: Photo filter in a summary: %1 is a tag.
-                'photo_tag': lambda: NasQueryTexts.tr('Tag %1'),
-                #: Photo filter in a summary: %1 is a place.
-                'photo_place': lambda: NasQueryTexts.tr('Place %1'),
-                #: Photo filter in a summary: %1 is a person.
-                'photo_person': lambda: NasQueryTexts.tr('Person %1'),
-            }
-            details = [labels[key]().replace('%1', value) for key, value in self.photo_terms]
-            if self.photo_concept:
-                details.append(NasQueryTexts.tr('Topic %1').replace('%1', self.photo_concept))
-            if self.photo_album:
-                details.append(NasQueryTexts.tr('Album %1').replace('%1', self.photo_album))
-            if self.photo_rating:
-                details.append(NasQueryTexts.tr('Rating from %1').replace('%1', str(self.photo_rating)))
-            if self.photo_favorite:
-                details.append(NasQueryTexts.tr('Favorites only'))
-            terms = ', '.join(details)
-            #: Summary of the photo filters: %1 lists them.
-            text = NasQueryTexts.tr('Synology Photos · %1').replace('%1', terms) if terms else 'Synology Photos'
-            items.append(SummaryItem('photos', text))
+            items.append(SummaryItem('photos', self._photo_summary()))
         if self.labels:
             catalog = (directory or {}).get("labels", {})
             from .labels import label_names
@@ -274,6 +278,28 @@ class NasQuery:
                 )
             )
         return items
+
+    def _photo_summary(self):
+        labels = {
+            #: Photo filter in a summary: %1 is a tag.
+            'photo_tag': lambda: NasQueryTexts.tr('Tag %1'),
+            #: Photo filter in a summary: %1 is a place.
+            'photo_place': lambda: NasQueryTexts.tr('Place %1'),
+            #: Photo filter in a summary: %1 is a person.
+            'photo_person': lambda: NasQueryTexts.tr('Person %1'),
+        }
+        details = [labels[key]().replace('%1', value) for key, value in self.photo_terms]
+        if self.photo_concept:
+            details.append(NasQueryTexts.tr('Topic %1').replace('%1', self.photo_concept))
+        if self.photo_album:
+            details.append(NasQueryTexts.tr('Album %1').replace('%1', self.photo_album))
+        if self.photo_rating:
+            details.append(NasQueryTexts.tr('Rating from %1').replace('%1', str(self.photo_rating)))
+        if self.photo_favorite:
+            details.append(NasQueryTexts.tr('Favorites only'))
+        terms = ', '.join(details)
+        #: Summary of the photo filters: %1 lists them.
+        return NasQueryTexts.tr('Synology Photos · %1').replace('%1', terms) if terms else 'Synology Photos'
 
     def summary(self, directory=None):
         parts = [item.text for item in self.summary_items(directory)]

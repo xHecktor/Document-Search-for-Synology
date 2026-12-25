@@ -79,58 +79,65 @@ def encode_native(field, operator, value, end):
         return dict(field=field, value=f"[{low} TO {high}]")
     if end or not value:
         raise ConfigurationError(lambda: SynologyTexts.tr("This Synology comparison needs exactly one value."))
+    if field == "SYNOMDExtension":
+        return _encode_file_type(value)
     if selector == "textfield":
         expression = escape(value)
     elif selector == "combobox":
         if not value.isascii() or not value.isdigit():
             raise ConfigurationError(lambda: SynologyTexts.tr("Choose a numeric DSM user or group ID."))
         expression = value
-    elif field == "SYNOMDExtension":
-        if value in ("dir", "file"):
-            return dict(field="SYNOMDIsDir", value="Y" if value == "dir" else "N")
-        if value in CATEGORIES:
-            expression = " OR ".join(CATEGORIES[value])
-        elif value.startswith("type:") and value[5:]:
-            expression = escape(value[5:])
-        else:
-            raise ConfigurationError(lambda: SynologyTexts.tr("Choose a Synology category or type:extension."))
-    elif selector == "combofield":
-        if field == "SYNOMDISOSpeed":
-            number = numeric(value)
-            expression = f"[{number} TO {number}]"
-        else:
-            if field == "SYNOMDStarRating" and value not in CHOICES[field]:
-                raise ConfigurationError(lambda: SynologyTexts.tr("Choose a Synology rating between 1 and 5."))
-            expression = "(" + escape(value) + ")"
-    elif selector == "twincombo":
-        if value not in CHOICES[field]:
-            if field == "SYNOMDExposureTimeString" and operator == "synology":
-                # Also accept a validated observed duration such as 1/17 sec.
-                # Historical choices retain exactly their original wire form.
-                from .negation import exposure
-                value = '"' + exposure(value) + '"'
-            else:
-                raise ConfigurationError(lambda: SynologyTexts.tr("Choose a known Synology aperture or exposure value."))
-        low = "*" if operator == "synology_less" else value
-        high = "*" if operator == "synology_greater" else value
-        expression = f"[{low} TO {high}]"
-    else:
+    elif selector == "numberfield" or field == "SYNOMDISOSpeed":
         number = numeric(value)
-        if selector == "numberfield":
-            expression = f"[{number} TO {number}]"
-        elif operator == "synology":
-            # JS computes t/20 first, then floor/ceil. Its fallback of 1 applies
-            # ONLY at zero; it is not max(1, t/20).
-            t = float(number)
-            delta = t / 20 if t > 0 else 1
-            expression = (
-                f"[{math.floor(t-delta if t > delta else 0)} TO {math.ceil(t+delta)}]"
-            )
-        elif operator == "synology_greater":
-            expression = f"[{number} TO *]"
-        else:
-            expression = f"[0 TO {number}]"
+        expression = f"[{number} TO {number}]"
+    elif selector == "combofield":
+        if field == "SYNOMDStarRating" and value not in CHOICES[field]:
+            raise ConfigurationError(lambda: SynologyTexts.tr("Choose a Synology rating between 1 and 5."))
+        expression = "(" + escape(value) + ")"
+    elif selector == "twincombo":
+        expression = _photo_interval(field, operator, value)
+    else:
+        expression = _number_interval(operator, numeric(value))
     return dict(field=field, value=expression)
+
+
+def _encode_file_type(value):
+    if value in ("dir", "file"):
+        return dict(field="SYNOMDIsDir", value="Y" if value == "dir" else "N")
+    if value in CATEGORIES:
+        expression = " OR ".join(CATEGORIES[value])
+    elif value.startswith("type:") and value[5:]:
+        expression = escape(value[5:])
+    else:
+        raise ConfigurationError(lambda: SynologyTexts.tr("Choose a Synology category or type:extension."))
+    return dict(field="SYNOMDExtension", value=expression)
+
+
+def _photo_interval(field, operator, value):
+    """Aperture and exposure time: the value itself, or everything up to or from it."""
+    if value not in CHOICES[field]:
+        if field != "SYNOMDExposureTimeString" or operator != "synology":
+            raise ConfigurationError(lambda: SynologyTexts.tr("Choose a known Synology aperture or exposure value."))
+        # Also accept a validated observed duration such as 1/17 sec.
+        # Historical choices retain exactly their original wire form.
+        from .negation import exposure
+        value = '"' + exposure(value) + '"'
+    low = "*" if operator == "synology_less" else value
+    high = "*" if operator == "synology_greater" else value
+    return f"[{low} TO {high}]"
+
+
+def _number_interval(operator, number):
+    """Size and duration; "equal" means ±5 %, rounded outwards."""
+    if operator == "synology_greater":
+        return f"[{number} TO *]"
+    if operator == "synology_less":
+        return f"[0 TO {number}]"
+    # JS computes t/20 first, then floor/ceil. Its fallback of 1 applies
+    # ONLY at zero; it is not max(1, t/20).
+    t = float(number)
+    delta = t / 20 if t > 0 else 1
+    return f"[{math.floor(t-delta if t > delta else 0)} TO {math.ceil(t+delta)}]"
 
 
 def input_kind(field, operator, legacy_kind):

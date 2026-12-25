@@ -157,13 +157,6 @@ def download_list(base, code, cancelled, *, opener=None):
     return target
 
 
-def remove_lists(base):
-    import shutil
-    folder = lists_folder(base)
-    if folder.is_dir():
-        shutil.rmtree(folder, ignore_errors=True)
-
-
 def engine_path(cache, code, dictionary, affix, source):
     """Name of the suggestion search: changes with the dictionary, the list or the build rules."""
     parts = [BUILDER_VERSION, code, SOURCES.get(code, ('', ''))[1]]

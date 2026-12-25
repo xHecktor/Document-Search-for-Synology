@@ -306,27 +306,51 @@ def set_mtime(path, text):
     os.utime(path, (stamp, stamp))
 
 
-def build(root, *, set_existing_mtimes=True, create=False):
-    """Extend the package in ``root``; with ``create`` start one in an empty folder."""
-    root = Path(root)
+def _open_matrix(root, create):
+    """Path and rows of the matrix; with ``create`` an empty folder gets a new one."""
     matrix_path = root / "TESTMATRIX.json"
     if not matrix_path.is_file():
-        if create and (not root.exists() or not any(root.iterdir())):
-            root.mkdir(parents=True, exist_ok=True)
-            matrix_path.write_text("[]\n", encoding="utf-8")
-        elif create:
-            raise SystemExit(
-                f"{root} is not empty and holds no TESTMATRIX.json. Choose an empty folder "
-                "or the main folder of an existing test package."
-            )
-        else:
+        if not create:
             raise SystemExit(
                 f"There is no TESTMATRIX.json in {root}. Choose the main folder of the test package "
                 "(the folder that holds TESTMATRIX.json and 01_dokumente)."
             )
+        if root.exists() and any(root.iterdir()):
+            raise SystemExit(
+                f"{root} is not empty and holds no TESTMATRIX.json. Choose an empty folder "
+                "or the main folder of an existing test package."
+            )
+        root.mkdir(parents=True, exist_ok=True)
+        matrix_path.write_text("[]\n", encoding="utf-8")
     rows = json.loads(matrix_path.read_text(encoding="utf-8"))
     if not isinstance(rows, list):
         raise SystemExit("TESTMATRIX.json is not a list.")
+    return matrix_path, rows
+
+
+def _write_file(root, row):
+    """Write the file of a new row and return the row with its size and checksum."""
+    content = row.pop("content")
+    target = root / row["datei"]
+    target.write_bytes(content)
+    set_mtime(target, row["dateisystem_mtime"])
+    return row | {"bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
+
+
+def _restore_mtimes(root, rows):
+    restored = 0
+    for row in rows:
+        target = root / row["datei"]
+        if row.get("dateisystem_mtime") and target.is_file():
+            set_mtime(target, row["dateisystem_mtime"])
+            restored += 1
+    return restored
+
+
+def build(root, *, set_existing_mtimes=True, create=False):
+    """Extend the package in ``root``; with ``create`` start one in an empty folder."""
+    root = Path(root)
+    matrix_path, rows = _open_matrix(root, create)
     original = [
         row for row in rows
         if isinstance(row, dict) and not str(row.get("datei", "")).startswith(FOLDER + "/")
@@ -341,21 +365,8 @@ def build(root, *, set_existing_mtimes=True, create=False):
     names = {row["datei"] for row in new}
     rows = [row for row in rows if row.get("datei") not in names]
     (root / FOLDER).mkdir(parents=True, exist_ok=True)
-    for row in new:
-        content = row.pop("content")
-        target = root / row["datei"]
-        target.write_bytes(content)
-        set_mtime(target, row["dateisystem_mtime"])
-        row["bytes"] = len(content)
-        row["sha256"] = hashlib.sha256(content).hexdigest()
-        rows.append(row)
-    restored = 0
-    if set_existing_mtimes:
-        for row in rows:
-            target = root / row["datei"]
-            if row.get("dateisystem_mtime") and target.is_file():
-                set_mtime(target, row["dateisystem_mtime"])
-                restored += 1
+    rows.extend(_write_file(root, row) for row in new)
+    restored = _restore_mtimes(root, rows) if set_existing_mtimes else 0
     backup = matrix_path.with_name("TESTMATRIX.vor-1.2.0.json")
     if original and matrix_path.exists() and not backup.exists():
         backup.write_bytes(matrix_path.read_bytes())

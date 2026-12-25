@@ -1,11 +1,10 @@
 """Named searches in local AppData; only user-selected query and filter values."""
 
 import json
-import os
-import tempfile
 from pathlib import Path
 
 from ..errors import ConfigurationError
+from ..local_files import keep_original, replace_text
 from ..search.expression_migration import EXPRESSION_VERSION, backup_expression_file, migrate_query
 from ..search.filters import Filters
 from PySide6.QtCore import QObject
@@ -14,6 +13,89 @@ from PySide6.QtCore import QObject
 class SavedSearchesTexts(QObject):
     pass
 
+
+
+def _entries(content):
+    """The searches of the file and whether their expressions already have the present form."""
+    values = json.loads(content.decode('utf-8'))
+    versioned = isinstance(values, dict) and type(values.get('expression_version')) is int
+    if versioned:
+        if set(values) != {'expression_version', 'searches'} or values['expression_version'] != EXPRESSION_VERSION:
+            raise ValueError
+        values = values['searches']
+    elif len(content) > 512000:
+        raise ValueError
+    if not isinstance(values, dict) or len(values) > 100:
+        raise ValueError
+    return values, versioned
+
+
+def _has_condition(query):
+    return bool(query.text.strip() or query.criteria() or query.labels or query.has_photo_filters)
+
+
+def _check_metadata(metadata):
+    if not isinstance(metadata, dict):
+        raise ValueError
+    keys = set(metadata)
+    if keys - {'last_used_at', 'hit_count', 'used_count'} or not {'last_used_at', 'hit_count'} <= keys:
+        raise ValueError
+    used, hits = metadata['last_used_at'], metadata['hit_count']
+    if not isinstance(used, str) or len(used) > 50 or hits is not None and (type(hits) is not int or hits < 0):
+        raise ValueError
+
+
+def _check_entry(entry, *, convert):
+    """Check a search and convert its expression if asked to; True if that changed the entry."""
+    from ..search.nas_query import NasQuery
+    from ..search.result_filters import ResultFilters
+
+    required = {'schema', 'nas_query', 'result_filters'}
+    if set(entry) - required - {'options', 'metadata'} or not required <= set(entry):
+        raise ValueError
+    if 'metadata' in entry:
+        _check_metadata(entry['metadata'])
+    if 'options' in entry:
+        options = entry['options']
+        if (not isinstance(options, dict) or set(options) != {'include_drive_shared'}
+                or type(options['include_drive_shared']) is not bool):
+            raise ValueError
+    changed = False
+    if convert:
+        before = entry['nas_query']
+        entry['nas_query'] = migrate_query(before)
+        changed = entry['nas_query'] != before
+    query = NasQuery.from_dict(entry["nas_query"])
+    ResultFilters.from_dict(entry["result_filters"])
+    if not _has_condition(query):
+        raise ValueError
+    return changed
+
+
+def _check_older_entry(entry, *, convert):
+    """The same for an entry of the form with one keyword, a mode and one set of filters."""
+    if set(entry) - {'legacy_text'} != {"keyword", "mode", "filters"}:
+        raise ValueError
+    if not isinstance(entry["keyword"], str) or len(entry["keyword"]) > 1024:
+        raise ValueError
+    if entry["mode"] not in {"all", "name", "content"}:
+        raise ValueError
+    filters = Filters.from_dict(entry["filters"])
+    if not entry["keyword"].strip() and not filters.criteria():
+        raise ValueError
+    changed = False
+    if convert:
+        migrated = migrate_query(dict(text=entry['keyword'], syntax=filters.syntax))
+        if 'legacy_text' in migrated:
+            entry.update(keyword=migrated['text'], legacy_text=migrated['legacy_text'])
+            changed = True
+    if 'legacy_text' in entry:
+        from ..search.nas_query import NasQuery
+
+        NasQuery(text=entry['keyword'], syntax=filters.syntax, legacy_text=entry['legacy_text'])
+    else:
+        filters.keyword(entry["keyword"])
+    return changed
 
 
 class SavedSearches:
@@ -32,64 +114,13 @@ class SavedSearches:
             if self.path.stat().st_size > self.MAX_BYTES:
                 raise ValueError
             original = self.path.read_bytes()
-            values = json.loads(original.decode('utf-8'))
-            versioned = isinstance(values, dict) and type(values.get('expression_version')) is int
-            if versioned:
-                if set(values) != {'expression_version', 'searches'} or values['expression_version'] != EXPRESSION_VERSION:
-                    raise ValueError
-                values = values['searches']
-            elif len(original) > 512000:
-                raise ValueError
-            if not isinstance(values, dict) or len(values) > 100:
-                raise ValueError
+            values, versioned = _entries(original)
             changed = False
             for name, entry in values.items():
-                if (
-                    not isinstance(name, str)
-                    or not 1 <= len(name) <= 100
-                    or not isinstance(entry, dict)
-                ):
+                if not isinstance(name, str) or not 1 <= len(name) <= 100 or not isinstance(entry, dict):
                     raise ValueError
-                if entry.get("schema") == 2:
-                    from ..search.nas_query import NasQuery
-                    from ..search.result_filters import ResultFilters
-
-                    if set(entry)-{'schema','nas_query','result_filters','options','metadata'} or not {'schema','nas_query','result_filters'}<=set(entry):raise ValueError
-                    if 'metadata' in entry:
-                        meta=entry['metadata']
-                        if not isinstance(meta,dict) or set(meta)-{'last_used_at','hit_count','used_count'} or not {'last_used_at','hit_count'}<=set(meta) or not isinstance(meta['last_used_at'],str) or len(meta['last_used_at'])>50 or meta['hit_count'] is not None and (type(meta['hit_count'])is not int or meta['hit_count']<0):raise ValueError
-                    if 'options' in entry and (not isinstance(entry['options'],dict) or set(entry['options'])!={'include_drive_shared'} or type(entry['options']['include_drive_shared'])is not bool):raise ValueError
-                    if not versioned:
-                        old_query = entry['nas_query']
-                        entry['nas_query'] = migrate_query(old_query)
-                        changed |= entry['nas_query'] != old_query
-                    query = NasQuery.from_dict(entry["nas_query"])
-                    ResultFilters.from_dict(entry["result_filters"])
-                    if not (query.text.strip() or query.criteria() or query.labels or query.has_photo_filters):
-                        raise ValueError
-                    continue
-                if (
-                    set(entry) - {'legacy_text'} != {"keyword", "mode", "filters"}
-                    or not isinstance(entry["keyword"], str)
-                    or len(entry["keyword"]) > 1024
-                ):
-                    raise ValueError
-                if entry["mode"] not in {"all", "name", "content"}:
-                    raise ValueError
-                filters = Filters.from_dict(entry["filters"])
-                if not entry["keyword"].strip() and not filters.criteria():
-                    raise ValueError
-                if not versioned:
-                    migrated = migrate_query(dict(text=entry['keyword'], syntax=filters.syntax))
-                    if 'legacy_text' in migrated:
-                        entry.update(keyword=migrated['text'], legacy_text=migrated['legacy_text'])
-                        changed = True
-                if 'legacy_text' in entry:
-                    from ..search.nas_query import NasQuery
-
-                    NasQuery(text=entry['keyword'], syntax=filters.syntax, legacy_text=entry['legacy_text'])
-                else:
-                    filters.keyword(entry["keyword"])
+                check = _check_entry if entry.get("schema") == 2 else _check_older_entry
+                changed |= check(entry, convert=not versioned)
             if changed:
                 if self.path.read_bytes() != original:
                     raise OSError("The saved searches were changed during the takeover.")
@@ -112,17 +143,7 @@ class SavedSearches:
             raise ConfigurationError(
                 lambda: SavedSearchesTexts.tr("The saved searches exceed the size limit.")
             )
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        fd, temporary = tempfile.mkstemp(
-            dir=self.path.parent, prefix="searches-", suffix=".tmp"
-        )
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as output:
-                output.write(encoded)
-            os.replace(temporary, self.path)
-        finally:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
+        replace_text(self.path, encoded, prefix="searches-")
 
     def save(self, name, keyword, mode, filters, *, replace=False):
         name, keyword = name.strip(), keyword.strip()
@@ -186,24 +207,14 @@ class SavedSearches:
             }
             changed = True
         if changed and original is not None:
-            backup071 = self.path.with_name(self.path.name + ".v071.bak")
-            try:
-                with backup071.open("xb") as output:
-                    output.write(original)
-            except FileExistsError:
-                pass
-            backup = self.path.with_name(self.path.name + ".v040.bak")
-            try:
-                with backup.open("xb") as output:
-                    output.write(original)
-            except FileExistsError:
-                pass
+            for version in ("v071", "v040"):
+                keep_original(self.path.with_name(f"{self.path.name}.{version}.bak"), original)
             self.write(migrated)
         return migrated
 
     def save_query(self, name, query, filters, *, replace=False,include_drive_shared=None):
         name = name.strip()
-        if not 1 <= len(name) <= 100 or not (query.text.strip() or query.criteria() or query.labels or query.has_photo_filters):
+        if not 1 <= len(name) <= 100 or not _has_condition(query):
             raise ConfigurationError(
                 lambda: SavedSearchesTexts.tr("Enter a search name and a search text or search filter.")
             )

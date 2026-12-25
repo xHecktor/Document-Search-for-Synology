@@ -29,41 +29,33 @@ def interval(condition, today=None):
     field, operator = condition.get("field"), condition.get("operator")
     if field not in FIELDS or FIELDS[field][1] not in INTERVAL_KINDS or operator not in OPERATORS:
         return None
-    kind = FIELDS[field][1]
     if condition.get("relative_days"):
         try:
             low, high = relative_range(int(condition["relative_days"]), today)
         except (TypeError, ValueError):
             return None
         return low, high
-
-    def bound(text):
-        text = str(text or "").strip()
-        if not text:
-            return None
-        if kind == "date":
-            try:
-                return date.fromisoformat(text[:10]).isoformat()
-            except ValueError:
-                raise ValueError from None
-        try:
-            return Decimal(text)
-        except InvalidOperation:
-            raise ValueError from None
-
+    kind = FIELDS[field][1]
     try:
-        value, end = bound(condition.get("value")), bound(condition.get("end"))
+        value, end = _bound(condition.get("value"), kind), _bound(condition.get("end"), kind)
     except ValueError:
         return None
-    if operator == "exact":
-        return (value, value) if value is not None else None
-    if operator == "atleast":
-        return (value, None) if value is not None else None
-    if operator == "atmost":
-        return (None, value) if value is not None else None
-    if value is None and end is None:
+    spans = {"exact": (value, value), "atleast": (value, None), "atmost": (None, value), "range": (value, end)}
+    span = spans[operator]
+    return None if span == (None, None) else span
+
+
+def _bound(text, kind):
+    """A limit as a comparable value, ``None`` if empty; ``ValueError`` if it cannot be read."""
+    text = str(text or "").strip()
+    if not text:
         return None
-    return value, end
+    if kind == "date":
+        return date.fromisoformat(text[:10]).isoformat()
+    try:
+        return Decimal(text)
+    except InvalidOperation:
+        raise ValueError from None
 
 
 def _short(condition, directory=None):
@@ -95,7 +87,6 @@ def _covers(outer, inner):
 def redundancy(conditions, today=None, directory=None):
     """Sentences for contradictions and groups without effect, in the interface language."""
     today = today or date.today()
-    hints = []
     top = {}  # field -> (intersection, [conditions])
     for condition in conditions:
         span = interval(condition, today)
@@ -107,39 +98,45 @@ def redundancy(conditions, today=None, directory=None):
             top[field] = (_intersect(joined, span), members + [condition])
         else:
             top[field] = (span, [condition])
-    for field, (span, members) in top.items():
-        if _empty(span):
-            low = max(
-                (m for m in members if interval(m, today)[0] is not None),
-                key=lambda m: interval(m, today)[0],
-            )
-            high = min(
-                (m for m in members if interval(m, today)[1] is not None),
-                key=lambda m: interval(m, today)[1],
-            )
-            hints.append(
-                #: %1 is a field, %2 and %3 are its two conditions.
-                ConditionLogicTexts.tr("%1: %2 and %3 exclude each other. The search returns no results.")
-                .replace("%1", field_name(field))
-                .replace("%2", _short(low, directory))
-                .replace("%3", _short(high, directory))
-            )
+    hints = [_contradiction(field, members, today, directory)
+             for field, (span, members) in top.items() if _empty(span)]
     for condition in conditions:
         if "group" not in condition or condition.get("negated"):
             continue
-        members = [dict(m) for m in condition["group"]]
-        fields = {m.get("field") for m in members}
-        if len(fields) != 1:
-            continue
-        field = fields.pop()
-        spans = [interval(m, today) for m in members]
-        if field not in top or any(s is None for s in spans) or _empty(top[field][0]):
-            continue
-        outer, plain = top[field]
-        if all(_covers(s, outer) for s in spans):
+        plain = _makes_group_useless(condition["group"], top, today)
+        if plain:
             reason = (" " + ConditionLogicTexts.tr("and") + " ").join(_short(m, directory) for m in plain)
             hints.append(
                 #: %1 lists the conditions that already fulfil the OR group.
                 ConditionLogicTexts.tr("The OR group changes nothing: %1 already fulfills it.").replace("%1", reason)
             )
     return hints
+
+
+def _contradiction(field, members, today, directory):
+    spans = [(interval(member, today), member) for member in members]
+    low = max((pair for pair in spans if pair[0][0] is not None), key=lambda pair: pair[0][0])[1]
+    high = min((pair for pair in spans if pair[0][1] is not None), key=lambda pair: pair[0][1])[1]
+    return (
+        #: %1 is a field, %2 and %3 are its two conditions.
+        ConditionLogicTexts.tr("%1: %2 and %3 exclude each other. The search returns no results.")
+        .replace("%1", field_name(field))
+        .replace("%2", _short(low, directory))
+        .replace("%3", _short(high, directory))
+    )
+
+
+def _makes_group_useless(group, top, today):
+    """The plain conditions that already fulfil every member of an OR group of one field, or ``()``."""
+    members = [dict(member) for member in group]
+    fields = {member.get("field") for member in members}
+    if len(fields) != 1:
+        return ()
+    field = fields.pop()
+    spans = [interval(member, today) for member in members]
+    if field not in top or any(span is None for span in spans):
+        return ()
+    outer, plain = top[field]
+    if _empty(outer) or not all(_covers(span, outer) for span in spans):
+        return ()
+    return plain

@@ -189,15 +189,6 @@
         <translation>Keine Aufgabe gewählt</translation>
     </message>
     <message>
-        <source>are not processed</source>
-        <extracomment>Kept as one sentence after the setting name “Subfolders”.</extracomment>
-        <translation>werden nicht mitverarbeitet</translation>
-    </message>
-    <message>
-        <source>are processed; the app export is flat</source>
-        <translation>werden mitverarbeitet; App-Export ist flach</translation>
-    </message>
-    <message>
         <source>Task</source>
         <translation>Aufgabe</translation>
     </message>
@@ -218,10 +209,6 @@
         <translation>Zeitplan</translation>
     </message>
     <message>
-        <source>Every minute</source>
-        <translation>Jede Minute</translation>
-    </message>
-    <message>
         <source>Subfolders</source>
         <translation>Unterordner</translation>
     </message>
@@ -230,20 +217,8 @@
         <translation>Aufteilung</translation>
     </message>
     <message>
-        <source>One document per file</source>
-        <translation>Ein Dokument je Datei</translation>
-    </message>
-    <message>
-        <source>Searchable PDF, image over text</source>
-        <translation>Durchsuchbares PDF, Bild über Text</translation>
-    </message>
-    <message>
         <source>Output name</source>
         <translation>Ausgabename</translation>
-    </message>
-    <message>
-        <source>same as source file</source>
-        <translation>wie Quelldatei</translation>
     </message>
     <message>
         <source>Post-processing</source>
@@ -313,30 +288,6 @@
     <message>
         <source>Not detected</source>
         <translation>Nicht erkannt</translation>
-    </message>
-    <message>
-        <source>Waiting</source>
-        <translation>Wartend</translation>
-    </message>
-    <message>
-        <source>Handed over for processing</source>
-        <translation>Zur Verarbeitung übergeben</translation>
-    </message>
-    <message>
-        <source>In progress</source>
-        <translation>In Bearbeitung</translation>
-    </message>
-    <message>
-        <source>Completed</source>
-        <translation>Abgeschlossen</translation>
-    </message>
-    <message>
-        <source>Failed</source>
-        <translation>Fehlgeschlagen</translation>
-    </message>
-    <message>
-        <source>Cancellation requested</source>
-        <translation>Abbruch angefordert</translation>
     </message>
 </context>
 <context>
@@ -4411,10 +4362,6 @@ Bekannte Dateigröße: %3
         <translation>Ausgeschlossene ODER-Gruppen mit dem Kriterienlisten-Compiler auflösen.</translation>
     </message>
     <message>
-        <source>Invalid condition in the OR group.</source>
-        <translation>Ungültige Bedingung in der ODER-Gruppe.</translation>
-    </message>
-    <message>
         <source>After “not between” is expanded, at most eight alternatives per OR group are possible.</source>
         <translation>Nach dem Auflösen von „nicht zwischen“ sind höchstens acht Alternativen je ODER-Gruppe möglich.</translation>
     </message>
@@ -4437,10 +4384,6 @@ Bekannte Dateigröße: %3
     <message>
         <source>Invalid “in the last N days” value.</source>
         <translation>Ungültige Angabe „in den letzten N Tagen“.</translation>
-    </message>
-    <message>
-        <source>Historical limits belong only to the stored legacy comparison.</source>
-        <translation>Historische Grenzen gehören nur zum gespeicherten Altvergleich.</translation>
     </message>
     <message>
         <source>Enter at least one value for the search filters.</source>
@@ -8729,10 +8672,6 @@ Das Öffnungspasswort passt für diese Datei nicht.</translation>
     <message>
         <source>OCR failed. Check the file, destination permissions and installation. Existing backups are kept.</source>
         <translation>OCR fehlgeschlagen. Datei, Zielrechte und Installation prüfen. Vorhandene Sicherungen bleiben erhalten.</translation>
-    </message>
-    <message>
-        <source>Skipped: text not readable, Tesseract with text layer not available</source>
-        <translation>Übersprungen: Text nicht lesbar, Tesseract mit Textebene nicht verfügbar</translation>
     </message>
 </context>
 <context>
@@ -23028,10 +22967,6 @@ Installiert am %3</translation>
     <message>
         <source>Not clearly assigned; no additional installation</source>
         <translation>Nicht eindeutig zugeordnet; keine zusätzliche Installation</translation>
-    </message>
-    <message>
-        <source>Git / source code, per user</source>
-        <translation>Git / Quellcode, je Benutzer</translation>
     </message>
     <message>
         <source>This installation applies to all users. The update needs administrator rights and may trigger a Windows UAC prompt. </source>

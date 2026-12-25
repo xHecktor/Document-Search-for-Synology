@@ -1,13 +1,11 @@
 """Bounded local metadata snapshots, excluding names, paths and document IDs."""
 from collections import Counter
 from datetime import datetime,timezone
-import json
-import os
 from pathlib import Path
-import tempfile
 
 from . import __version__
 from .config.legacy_names import STORAGE_SNAPSHOT_FILE
+from .local_files import replace_json
 from .storage_status import STATUSES,storage_diagnosis
 
 REASONS=frozenset('''native_metadata_missing attributes_changed pin_flags_conflict
@@ -46,18 +44,10 @@ def storage_snapshot(rows):
 
 
 def write_storage_snapshot(directory,snapshot):
-    temporary=None
     try:
-        directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+        directory=Path(directory)
         value=dict(snapshot,recorded_at=datetime.now(timezone.utc).isoformat())
-        with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=directory,prefix='storage-status-',suffix='.tmp',delete=False) as stream:
-            temporary=Path(stream.name)
-            json.dump(value,stream,ensure_ascii=False,indent=2)
-        os.replace(temporary,directory/'storage-status.json')
+        replace_json(directory/'storage-status.json',value,prefix='storage-status-',indent=2)
         (directory/STORAGE_SNAPSHOT_FILE).unlink(missing_ok=True)  # superseded snapshot of an earlier version
         return True
     except (OSError,ValueError,TypeError):return False
-    finally:
-        if temporary is not None:
-            try:temporary.unlink(missing_ok=True)
-            except OSError:pass
