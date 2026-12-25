@@ -509,14 +509,11 @@
  "document_search/ui/main/auxiliary_windows.py:AuxiliaryWindows.open_setup_assistant": {
   "max": 23
  },
- "document_search/ui/main/connection.py:ConnectionController.poll_session": {
-  "max": 30
- },
  "document_search/ui/main/preview_control.py:PreviewController.completed": {
   "max": 23
  },
  "document_search/ui/main/query_bar.py:QueryBarController.refresh_suggestions": {
-  "max": 37
+  "max": 24
  },
  "document_search/ui/main/query_bar.py:QueryBarController.update_slow_query_notice": {
   "max": 30
@@ -530,17 +527,8 @@
  "document_search/ui/main/search_actions.py:SearchActions.fail_action": {
   "max": 28
  },
- "document_search/ui/main/search_content_spellings.py:ContentSpellings.content_spellings_done": {
-  "max": 29
- },
- "document_search/ui/main/search_content_spellings.py:run_word": {
-  "max": 37
- },
  "document_search/ui/main/search_flow.py:SearchFlow.execute_query": {
   "max": 22
- },
- "document_search/ui/main/search_meant.py:MeantWords.apply_meant_menu": {
-  "max": 25
  },
  "document_search/ui/main/settings_flow.py:SettingsFlow.prepare_settings": {
   "max": 23
@@ -735,10 +723,10 @@
   "max": 44
  },
  "document_search/ui/suggestion_popup.py:SuggestionCompleter.eventFilter": {
-  "max": 26
+  "max": 22
  },
  "document_search/ui/suggestion_popup.py:SuggestionCompleter.update": {
-  "max": 22
+  "max": 21
  },
  "document_search/ui/terms_dialog.py:DictionaryModel.filter_rows": {
   "max": 21

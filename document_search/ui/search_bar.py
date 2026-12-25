@@ -141,10 +141,6 @@ class SearchInput(SearchField):
 
     def keyPressEvent(self,event):
         completer = self.completer()
-        if (event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
-                and hasattr(completer, 'activate_spelling') and completer.activate_spelling()):
-            event.accept()
-            return
         if matches('history',event):
             self.history_requested.emit();event.accept();return
         # Arrow down opens the list of earlier searches.

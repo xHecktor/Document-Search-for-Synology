@@ -1,15 +1,14 @@
-"""Common popup for spelling, history and saved searches."""
+"""Common popup for earlier and saved searches."""
 
 from .theme import set_enabled
 
-from PySide6.QtCore import Qt,Signal,QEvent,QCoreApplication,QObject,QModelIndex,QSize,QRectF
-from PySide6.QtGui import QKeyEvent, QStandardItem, QStandardItemModel, QTextDocument
+from PySide6.QtCore import Qt,Signal,QEvent,QCoreApplication,QObject,QSize
+from PySide6.QtGui import QKeyEvent, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QCompleter,QMenu,QStyledItemDelegate,QStyle,QStyleOptionViewItem
 from PySide6.QtGui import QPalette
 from .theme import color,SPACE
 from .kit import icons, tokens
 from .history_presentation import history_time
-from difflib import SequenceMatcher
 import json
 import html
 
@@ -45,27 +44,12 @@ class SuggestionCompleter(QCompleter):
         all_entries=menu.addAction(SuggestionPopupTexts.tr("Show all …"));all_entries.triggered.connect(self.all_requested.emit)
         menu.exec(self.popup().viewport().mapToGlobal(position));menu.deleteLater()
 
-    def activate_spelling(self):
-        popup = self.popup()
-        if self.history_mode or not popup.isVisible():
-            return False
-        index = popup.currentIndex()
-        payload = index.data(int(Qt.ItemDataRole.UserRole) + 1)
-        if not isinstance(payload, dict) or 'spelling' not in payload:
-            return False
-        popup.hide()
-        self.activated[QModelIndex].emit(index)
-        return True
-
     def eventFilter(self,watched,event):
         # With the list open, keys go to the popup on Windows and to the search field
         # on Linux/offscreen; treat both ways the same.
         if event.type() != QEvent.Type.KeyPress:
             return super().eventFilter(watched, event)
         popup = self.popup()
-        if (watched in (self.widget(), popup) and event.type() == QEvent.Type.KeyPress
-                and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.activate_spelling()):
-            return True
         if (watched in (self.widget(), popup) and self.history_mode and popup.isVisible()
                 and event.type() == QEvent.Type.KeyPress):
             key = event.key()
@@ -127,7 +111,6 @@ class SuggestionCompleter(QCompleter):
             if grouped:
                 if source != last_group:
                     title = {
-                        "spelling": SuggestionPopupTexts.tr("Did you mean"),
                         "history": SuggestionPopupTexts.tr("Recently searched"),
                         "saved": SuggestionPopupTexts.tr("My searches"),
                     }[source]
@@ -139,10 +122,9 @@ class SuggestionCompleter(QCompleter):
                     self.items.appendRow(header)
                     last_group = source
                 item = QStandardItem(caption if source != 'history' or history is None else text or SuggestionPopupTexts.tr("Search with filters only"))
-                icon = {'spelling': 'edit', 'history': 'history', 'saved': 'star'}[source]
+                icon = {'history': 'history', 'saved': 'star'}[source]
                 item.setIcon(icons.icon(icon, self.widget()))
                 stamp = history_time(history) if history is not None else (
-                    SuggestionPopupTexts.tr("Enter: search for this") if source == 'spelling' else
                     SuggestionPopupTexts.tr("saved") if source == 'saved' else '')
                 item.setData(stamp, int(Qt.ItemDataRole.UserRole) + 2)
                 if payload.get('empty'):
@@ -183,33 +165,8 @@ class HistoryDelegate(QStyledItemDelegate):
         painter.setPen(option.palette.color(QPalette.ColorRole.HighlightedText if selected else QPalette.ColorRole.Text))
         left = SPACE + (tokens.ICON_SIZE + SPACE if not styled.icon.isNull() else 0)
         area = option.rect.adjusted(left, 0, -width, 0)
-        payload = index.data(int(Qt.ItemDataRole.UserRole) + 1) or {}
-        edits = payload.get('edits') or ((payload['edit'],) if 'edit' in payload else ())
-        if edits and option.fontMetrics.horizontalAdvance(text) <= area.width():
-            original, _ = payload['spelling']
-            palette = tokens.palette(widget)
-            fragments = []
-            position = 0
-            for start, end, replacement in sorted(edits):
-                fragments.append(html.escape(original[position:start]))
-                for tag, _, _, left, right in SequenceMatcher(None, original[start:end], replacement).get_opcodes():
-                    chunk = html.escape(replacement[left:right])
-                    if tag != 'equal':
-                        chunk = f'<span style="background-color:{palette.mark};color:{palette.mark_text}">{chunk}</span>'
-                    fragments.append(chunk)
-                position = end
-            fragments.append(html.escape(original[position:]))
-            document = QTextDocument()
-            document.setDocumentMargin(0)
-            document.setDefaultFont(option.font)
-            document.setHtml(f'<span style="color:{painter.pen().color().name()}">{"".join(fragments)}</span>')
-            painter.save()
-            painter.translate(area.left(), area.top() + (area.height() - document.size().height()) / 2)
-            document.drawContents(painter, QRectF(0, 0, area.width(), area.height()))
-            painter.restore()
-        else:
-            painter.drawText(area, Qt.AlignmentFlag.AlignVCenter,
-                             option.fontMetrics.elidedText(text, Qt.TextElideMode.ElideRight, area.width()))
+        painter.drawText(area, Qt.AlignmentFlag.AlignVCenter,
+                         option.fontMetrics.elidedText(text, Qt.TextElideMode.ElideRight, area.width()))
         painter.setPen(color(widget,'muted'))
         painter.drawText(option.rect.adjusted(0,0,-SPACE,0),Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignVCenter,stamp)
         painter.restore()

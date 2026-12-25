@@ -141,15 +141,6 @@ class QueryBarController(QObject):
             self.controls.completer.history_mode = False
             self.manage_saved_searches('history')
             return
-        if isinstance(entry, dict) and 'spelling' in entry:
-            text, replacement = entry['spelling']
-            def apply():
-                if self.controls.search_input.text() == text:
-                    self.controls.search_input.setText(replacement)
-                    self.keep_spelling_origin(entry, replacement)
-                    self.start_search()
-            QTimer.singleShot(0, self, apply)
-            return
         if isinstance(entry, dict) and 'saved' in entry:
             name, saved = entry['saved']
             QTimer.singleShot(0, self, lambda: self.load_saved_search(saved, name=name))
@@ -172,22 +163,6 @@ class QueryBarController(QObject):
                     field.setText(loaded)
                     del blocker
             QTimer.singleShot(0, keep_loaded)
-
-    def keep_spelling_origin(self, entry, replacement):
-        """After a correction from the suggestion list, the typed word and its suggestions stay
-        attached to the corrected word (its menu in the "Searching for" line)."""
-        from .search_words import set_state, state_for
-
-        bar = self.controls.search_bar
-        if not hasattr(bar, 'word_info'):
-            return
-        edits = entry.get('edits') or ((entry['edit'],) if entry.get('edit') else ())
-        origins = entry.get('origins') or ()
-        terms, info = state_for(bar, replacement.strip())
-        for (start, end, candidate), (typed, candidates) in zip(edits, origins):
-            if candidate.casefold() != typed.casefold():
-                info[candidate.casefold()] = (typed, tuple(candidates))
-        set_state(bar, replacement.strip(), terms, info)
 
     def load_history_entry(self, entry, *, execute=False):
         if not self.controls.search_history.enabled:
@@ -269,7 +244,6 @@ class QueryBarController(QObject):
         self.controls.completer.items.clear()
 
     def set_spelling_suggestions(self, text, corrections):
-        self.spelling_suggestions = (text, corrections)
         # The result of the spelling check (up to 1.9 s after typing) does not open a list; only an open
         # one is refreshed.
         if self.controls.completer.popup().isVisible():
@@ -282,11 +256,7 @@ class QueryBarController(QObject):
         history_only = history_only or (self.controls.completer.history_mode and was_open)
         self.controls.completer.history_mode = history_only
         # No "Did you mean" here; corrections are in the menu of the word.
-        corrections = ()
-        spelling_matches = False
-        needles = [text.casefold()]
-        if spelling_matches:
-            needles.extend(candidates[0].casefold() for _, _, candidates in corrections)
+        needle = text.casefold()
         from ..history_presentation import unique_entries
         for entry in unique_entries(self.controls.search_history.entries()):
             word = entry.get('legacy_text', entry.get('nas_query', {}).get('text', ''))
@@ -304,7 +274,7 @@ class QueryBarController(QObject):
                             else QueryBarTexts.tr("\nAdditional Drive source: Off"))
                 from ...search.suggestions import history_filter_description
                 tooltip += QueryBarTexts.tr("\nResult filters: %1").replace("%1", history_filter_description(entry["result_filters"]))
-            if any(needle in caption.casefold() for needle in needles):
+            if needle in caption.casefold():
                 proposals.append((word, 'history', {'history': entry}, caption, tooltip))
         if history_only:
             self.controls.completer.update(proposals[:10])
@@ -322,7 +292,7 @@ class QueryBarController(QObject):
             for name, entry in self.controls.saved_store.documents().items():
                 word = entry.get('nas_query', {}).get('text', entry.get('keyword', ''))
                 key = word.strip().casefold()
-                if key not in seen and any(needle in (name + ' ' + word).casefold() for needle in needles):
+                if key not in seen and needle in (name + ' ' + word).casefold():
                     saved.append((word, "saved", {'saved': (name, entry)}, name))
                     seen.add(key)
         except (SearchError, OSError):
@@ -336,33 +306,11 @@ class QueryBarController(QObject):
         if not history and self.runtime.config.history_enabled:
             history.append(('', 'history', {'empty': True}, QueryBarTexts.tr("No matching searches in history")))
         proposals = history + saved
-        if spelling_matches:
-            leading = len(text) - len(text.lstrip())
-            replacements = []
-            if len(corrections) > 1:
-                # First row with all corrections together, then one per word.
-                combined = text
-                for start, end, candidates in reversed(corrections):
-                    combined = combined[:start + leading] + candidates[0] + combined[end + leading:]
-                edits = tuple((start + leading, end + leading, candidates[0]) for start, end, candidates in corrections)
-                origins = tuple((text[start + leading:end + leading], tuple(candidates)) for start, end, candidates in corrections)
-                replacements.append((combined, 'spelling', {'spelling': (text, combined), 'edits': edits,
-                                                                    'origins': origins}))
-            for start, end, candidates in corrections:
-                start, end = start + leading, end + leading
-                for candidate in candidates:
-                    replacement = text[:start] + candidate + text[end:]
-                    replacements.append((replacement, 'spelling',
-                                         {'spelling': (text, replacement), 'edit': (start, end, candidate),
-                                          'origins': ((text[start:end], tuple(candidates)),)}))
-            proposals = replacements[:4 if len(corrections) > 1 else 3] + proposals
         self.controls.completer.update(proposals[:20], grouped=True)
         has_choices = any(not proposal[2].get('empty') for proposal in proposals)
         # Unless the history was requested, only refresh an open list, never open one.
         if text and has_choices and was_open:
             self.controls.completer.complete()
-            if spelling_matches:
-                self.controls.completer.popup().setCurrentIndex(self.controls.completer.completionModel().index(1, 0))
         else:
             self.controls.completer.popup().hide()
 

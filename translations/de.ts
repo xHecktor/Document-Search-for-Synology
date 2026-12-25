@@ -15911,10 +15911,6 @@ Lokale Ergebnisfilter
         <translation>Pfeiltasten · Enter · Esc</translation>
     </message>
     <message>
-        <source>Did you mean</source>
-        <translation>Meinten Sie</translation>
-    </message>
-    <message>
         <source>Recently searched</source>
         <translation>Zuletzt gesucht</translation>
     </message>
@@ -15925,10 +15921,6 @@ Lokale Ergebnisfilter
     <message>
         <source>Search with filters only</source>
         <translation>Suche nur mit Filtern</translation>
-    </message>
-    <message>
-        <source>Enter: search for this</source>
-        <translation>Enter: danach suchen</translation>
     </message>
     <message>
         <source>saved</source>
