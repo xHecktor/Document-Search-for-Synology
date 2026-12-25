@@ -3,7 +3,7 @@
 The text in the search field is the only source of truth for search words.
 Menus and the help only edit that text; nothing here sends requests.
 """
-from .kit import Button, Hint, Link, MenuButton, SearchField, TextField, WordLine
+from .kit import Button, Hint, Link, SearchField, TextField, WordLine
 from .shortcut_catalog import matches
 from .theme import set_enabled, set_margins, set_spacing
 from .. import observations
@@ -12,100 +12,15 @@ import html
 import re
 
 from PySide6.QtCore import QEvent, QObject, Qt, Signal, QTimer
-from PySide6.QtGui import QAction, QActionGroup
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QMenu, QSizePolicy, QStyle
+from PySide6.QtGui import QAction
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QSizePolicy, QStyle
 from .theme import SEARCH_HEIGHT
+from .mode_selector import ModeSelector
 from .search_bar_marks import SubmittedMarks
 
 
 class SearchBarTexts(QObject):
     pass
-
-
-def search_modes():
-    both = SearchBarTexts.tr("Filename + document content")
-    return (
-        (both, both, "all"),
-        (SearchBarTexts.tr("Filename only"), SearchBarTexts.tr("Filename"), "name"),
-        (SearchBarTexts.tr("Document content only"), SearchBarTexts.tr("Content"), "content"),
-    )
-
-
-class ModeSelector(MenuButton):
-    """Search mode as a menu button with a combo-box-like API.
-
-    The mode menu edits only the search scope. Related terms have their own switch.
-    """
-
-    currentIndexChanged = Signal(int)
-
-    def __init__(self, parent=None):
-        super().__init__(parent=parent)
-        self.setMinimumHeight(SEARCH_HEIGHT)
-        self.menu_ = QMenu(self)
-        self.group = QActionGroup(self)
-        self.group.setExclusive(True)
-        self.compact=False
-        self.labels = []
-        self.actions_ = []
-        for long, short, value in search_modes():
-            action = self.menu_.addAction(long)
-            action.setCheckable(True)
-            action.setData(value)
-            self.group.addAction(action)
-            action.triggered.connect(
-                lambda checked=False, a=action: self.setCurrentIndex(
-                    self.actions_.index(a)
-                )
-            )
-            self.actions_.append(action)
-            self.labels.append(short)
-        self.setMenu(self.menu_)
-        self.index = -1
-        self.setCurrentIndex(0)
-        # The text carries the arrow; the style's indicator would overlap it.
-        self.setAccessibleName(SearchBarTexts.tr("Search mode and options"))
-        self.setToolTip(self.actions_[self.index].text())
-
-    def count(self):
-        return len(self.actions_)
-
-    def minimumSizeHint(self):
-        # The chosen mode is part of the query and must stay fully readable.
-        return self.sizeHint()
-
-    def currentIndex(self):
-        return self.index
-
-    def currentData(self):
-        return self.actions_[self.index].data()
-
-    def findData(self, value):
-        return next(
-            (i for i, action in enumerate(self.actions_) if action.data() == value), -1
-        )
-
-    def setItemText(self, index, text):
-        self.labels[index] = text
-        self.refresh()
-
-    def setCurrentIndex(self, index):
-        if not 0 <= index < len(self.actions_):
-            return
-        self.actions_[index].setChecked(True)
-        if index == self.index:
-            return
-        self.index = index
-        self.refresh()
-        self.currentIndexChanged.emit(index)
-
-    def refresh(self):
-        suffix = ""
-        compact_labels = (SearchBarTexts.tr("Name + content"), SearchBarTexts.tr("Filename"), SearchBarTexts.tr("Content"))
-        caption = compact_labels[self.index] if self.compact else self.labels[self.index]
-        self.setText(caption+suffix)
-        self.setToolTip(self.actions_[self.index].text() + suffix)
-        self.setAccessibleDescription(self.toolTip())
 
 
 class SearchInput(SearchField):
@@ -246,10 +161,8 @@ class SearchInput(SearchField):
         menu.insertSeparator(first)
 
 
-class QLabelText:
-    @staticmethod
-    def plain(markup):
-        return html.unescape(re.sub(r"<[^>]+>", "", markup))
+def plain_text(markup):
+    return html.unescape(re.sub(r"<[^>]+>", "", markup))
 
 
 class SearchBar(SubmittedMarks, QWidget):
@@ -640,7 +553,7 @@ class SearchBar(SubmittedMarks, QWidget):
             sentence += " " + html.escape(source_note)
         prefix = (SearchBarTexts.tr("After “Update search”: %1.")
                   if getattr(self, "draft_query", False) else SearchBarTexts.tr("Searching for: %1."))
-        self.sentence = QLabelText.plain(prefix.replace("%1", sentence))
+        self.sentence = plain_text(prefix.replace("%1", sentence))
         self.update_word_scope(text, filters, query, source_note, shared_omitted)
         self.render_words()
 
@@ -742,7 +655,7 @@ class SearchBar(SubmittedMarks, QWidget):
                 spellings_off = SearchBarTexts.tr("without spellings")
         kind = query.kind if query is not None else "all"
         rest = [SearchBarTexts.tr("only %1").replace('%1', self.kind_words(kind))] if kind != 'all' else []
-        rest.extend(QLabelText.plain(part) for part in filters)
+        rest.extend(plain_text(part) for part in filters)
         source = (source_note or '').strip()
         if source.startswith('(') and source.endswith(')'):
             source = source[1:-1]

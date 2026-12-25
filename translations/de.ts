@@ -6762,6 +6762,37 @@ Bekannte Dateigröße: %3
     </message>
 </context>
 <context>
+    <name>ModeSelectorTexts</name>
+    <message>
+        <source>Filename + document content</source>
+        <translation>Dateiname + Dokumentinhalt</translation>
+    </message>
+    <message>
+        <source>Filename only</source>
+        <translation>Nur Dateiname</translation>
+    </message>
+    <message>
+        <source>Filename</source>
+        <translation>Dateiname</translation>
+    </message>
+    <message>
+        <source>Document content only</source>
+        <translation>Nur Dokumentinhalt</translation>
+    </message>
+    <message>
+        <source>Content</source>
+        <translation>Inhalt</translation>
+    </message>
+    <message>
+        <source>Search mode and options</source>
+        <translation>Suchmodus und Optionen</translation>
+    </message>
+    <message>
+        <source>Name + content</source>
+        <translation>Name + Inhalt</translation>
+    </message>
+</context>
+<context>
     <name>ModelInventoryTexts</name>
     <message>
         <source>Repair</source>
@@ -13368,34 +13399,6 @@ DSM-Zähler bezieht sich auf die ursprüngliche Suche. Durchgeführte Suchvarian
         <source>term</source>
         <comment>placeholder for an alternative word</comment>
         <translation>Begriff</translation>
-    </message>
-    <message>
-        <source>Filename + document content</source>
-        <translation>Dateiname + Dokumentinhalt</translation>
-    </message>
-    <message>
-        <source>Filename only</source>
-        <translation>Nur Dateiname</translation>
-    </message>
-    <message>
-        <source>Filename</source>
-        <translation>Dateiname</translation>
-    </message>
-    <message>
-        <source>Document content only</source>
-        <translation>Nur Dokumentinhalt</translation>
-    </message>
-    <message>
-        <source>Content</source>
-        <translation>Inhalt</translation>
-    </message>
-    <message>
-        <source>Search mode and options</source>
-        <translation>Suchmodus und Optionen</translation>
-    </message>
-    <message>
-        <source>Name + content</source>
-        <translation>Name + Inhalt</translation>
     </message>
     <message>
         <source>Enter search terms, e.g. vacation (Beispielland OR Musterland)</source>
