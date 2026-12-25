@@ -4307,6 +4307,7 @@ noffizieller
 nologo
 non
 noninteractive
+nonline
 nope
 noprofile
 nor
@@ -4838,6 +4839,7 @@ protokollwechsel
 prototype
 provide
 provided
+provides
 prozent
 prozess
 prozessbaums
@@ -6268,6 +6270,7 @@ trennstrich
 trennt
 trennung
 trennzeichen
+tries
 trifft
 triggers
 trotz
