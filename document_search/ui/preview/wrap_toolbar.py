@@ -144,9 +144,27 @@ class WrapToolbar(QWidget):
   if hasattr(self,'drag_image'):self.drag_image.hide()
   self.drag_original=None;self.drag_name=None;self.press_point=None
 
+ def move_group(self,name,step):
+  index=self.drag_order.index(name);target=max(0,min(len(self.drag_order)-1,index+step))
+  order=list(self.drag_order);order.insert(target,order.pop(index));self.order_changed.emit(order);self.drag_groups[name].setFocus()
+
+ def drag_to(self,point):
+  from PySide6.QtWidgets import QApplication
+  if not self.drag_original:
+   if (point-self.press_point).manhattanLength()<QApplication.startDragDistance():return
+   self.drag_original=list(self.drag_order)
+   group=self.drag_groups[self.drag_name]
+   self.drag_image.setPixmap(group.grab());self.drag_image.resize(group.size())
+   group.set_lifted(True)
+  self.drag_image.move(self.mapToGlobal(point)+QPoint(12,12));self.drag_image.show()
+  target=self.target_at(point)
+  if target!=self.drag_name:
+   order=[value for value in self.drag_order if value!=self.drag_name]
+   order.insert(order.index(target) if target in order else len(order),self.drag_name)
+   if order!=self.drag_order:self.preview_order(order)
+
  def eventFilter(self,watched,event):
   from PySide6.QtCore import QEvent
-  from PySide6.QtWidgets import QApplication
   if (event.type() in (QEvent.Type.Destroy,QEvent.Type.ChildRemoved)
     or not getattr(self,'customizing',False)):return super().eventFilter(watched,event)
   name=next((key for key,group in self.drag_groups.items() if watched is group or group.isAncestorOf(watched)),None)
@@ -154,24 +172,11 @@ class WrapToolbar(QWidget):
   if event.type()==QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Tab,Qt.Key.Key_Backtab):
    self.focusNextPrevChild(event.key()!=Qt.Key.Key_Backtab and not event.modifiers() & Qt.KeyboardModifier.ShiftModifier);return True
   if event.type()==QEvent.Type.KeyPress and event.modifiers() & Qt.KeyboardModifier.AltModifier and event.key() in (Qt.Key.Key_Left,Qt.Key.Key_Right):
-   index=self.drag_order.index(name);target=max(0,min(len(self.drag_order)-1,index+(-1 if event.key()==Qt.Key.Key_Left else 1)))
-   order=list(self.drag_order);order.insert(target,order.pop(index));self.order_changed.emit(order);self.drag_groups[name].setFocus();return True
+   self.move_group(name,-1 if event.key()==Qt.Key.Key_Left else 1);return True
   if event.type()==QEvent.Type.MouseButtonPress and event.button()==Qt.MouseButton.LeftButton:
    self.drag_name=name;self.press_point=watched.mapTo(self,event.position().toPoint());return True
   if event.type()==QEvent.Type.MouseMove and self.drag_name:
-   point=watched.mapTo(self,event.position().toPoint())
-   if not self.drag_original:
-    if (point-self.press_point).manhattanLength()<QApplication.startDragDistance():return True
-    self.drag_original=list(self.drag_order)
-    group=self.drag_groups[self.drag_name]
-    self.drag_image.setPixmap(group.grab());self.drag_image.resize(group.size())
-    group.set_lifted(True)
-   self.drag_image.move(self.mapToGlobal(point)+QPoint(12,12));self.drag_image.show()
-   target=self.target_at(point)
-   if target!=self.drag_name:
-    order=[value for value in self.drag_order if value!=self.drag_name]
-    order.insert(order.index(target) if target in order else len(order),self.drag_name)
-    if order!=self.drag_order:self.preview_order(order)
+   self.drag_to(watched.mapTo(self,event.position().toPoint()))
    return True
   if event.type()==QEvent.Type.MouseButtonRelease and self.drag_name:
    self.finish_drag();return True
