@@ -97,6 +97,20 @@ def details_status_text(path,hit):
     return status.text
 
 
+def _route_reason(semantic,*,pin_conflict,mapping_configured):
+    """Reason of the status without metadata of Windows."""
+    if pin_conflict:return 'pin_flags_conflict'
+    if semantic=='nas_only':
+        return 'nas_only_mapped_path_unavailable' if mapping_configured else 'nas_only_no_local_route'
+    return {'local_fallback':'local_fallback_no_pin_claim','unknown':'no_access_evidence'}.get(semantic,'classified')
+
+
+def _sync_evidence(native_kind,mode,flags):
+    if mode=='on_demand':return 'native_cf_syncroot'
+    if native_kind!='local':return 'undetermined'
+    return 'native_regular_directory' if flags is not None and flags & 0x10 else 'native_regular_file'
+
+
 def storage_diagnosis(hit,path,*,mapping_configured=False):
     """Technical explanation only. Safe for logs and exported diagnostics."""
     from .drive.metadata import FILE_ATTRIBUTE_PINNED,FILE_ATTRIBUTE_UNPINNED
@@ -107,11 +121,7 @@ def storage_diagnosis(hit,path,*,mapping_configured=False):
     semantic=status.kind or status.icon if status else 'unknown'
     pin=bool(flags is not None and flags & FILE_ATTRIBUTE_PINNED)
     unpin=bool(flags is not None and flags & FILE_ATTRIBUTE_UNPINNED)
-    reason=(native_reason if native else 'pin_flags_conflict' if pin and unpin else
-        'nas_only_mapped_path_unavailable' if semantic=='nas_only' and mapping_configured else
-        'nas_only_no_local_route' if semantic=='nas_only' else
-        'local_fallback_no_pin_claim' if semantic=='local_fallback' else
-        'classified' if status else 'no_access_evidence')
+    reason=native_reason if native else _route_reason(semantic,pin_conflict=pin and unpin,mapping_configured=mapping_configured)
     # A regular local file can also live inside an on-demand syncroot. Its
     # file metadata does not prove the synchronization mode of the folder.
     mode='on_demand' if native_kind in {'online','cloud_local','pinned'} else 'unknown'
@@ -121,18 +131,18 @@ def storage_diagnosis(hit,path,*,mapping_configured=False):
         local_content=bool(path and path.content_available),local_route_verified=bool(path and path.content_available and path.availability!=Availability.CACHED),
         online_placeholder=bool(path and path.availability==Availability.ONLINE),
         sync_mode=mode,evidence_method='windows_native' if native else 'route_metadata',
-        sync_evidence='native_cf_syncroot' if mode=='on_demand' else ('native_regular_directory' if flags is not None and flags & 0x10 else 'native_regular_file') if native_kind=='local' else 'undetermined',
-        cloud_syncroot_verified=native.syncroot_ok if native else None,api_readable=api_readable(hit),smb_verified=bool(path and path.smb_verified),
+        sync_evidence=_sync_evidence(native_kind,mode,flags),
+        cloud_syncroot_verified=getattr(native,'syncroot_ok',None),api_readable=api_readable(hit),smb_verified=bool(path and path.smb_verified),
         app_cache_valid=bool(path and path.availability==Availability.CACHED),
         pinned_flag=pin,unpinned_flag=unpin,pin_flags=dict(pinned=pin,unpinned=unpin),pin_strategy=getattr(path,'pin_strategy','unverified'),
         pin_proven=proven,status_id=status.icon if status else None,asset_id=status.icon if status else None,
         status_text=status.text if status else UNKNOWN.text,semantic_state=semantic,reason=reason,
-        reparse_tag=native.reparse_tag if native else None,cloud_state=native.cloud_state if native else None,
-        cloud_on_disk_bytes=native.on_disk_bytes if native else None,logical_size=native.logical_size if native else None,
-        cloud_pin_state=native.pin_state if native else None,
-        placeholder_mode=native.placeholder_mode if native else None,
-        placeholder_mode_previous=native.placeholder_mode_previous if native else None,
-        placeholder_mode_restored=native.placeholder_mode_restored if native else None,
+        reparse_tag=getattr(native,'reparse_tag',None),cloud_state=getattr(native,'cloud_state',None),
+        cloud_on_disk_bytes=getattr(native,'on_disk_bytes',None),logical_size=getattr(native,'logical_size',None),
+        cloud_pin_state=getattr(native,'pin_state',None),
+        placeholder_mode=getattr(native,'placeholder_mode',None),
+        placeholder_mode_previous=getattr(native,'placeholder_mode_previous',None),
+        placeholder_mode_restored=getattr(native,'placeholder_mode_restored',None),
         native_is_directory=bool(flags & 0x10) if flags is not None else None)
 
 

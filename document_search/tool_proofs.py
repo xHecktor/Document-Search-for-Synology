@@ -18,6 +18,29 @@ def file_stamp(path):
     return str(path.resolve()),stat.st_size,stat.st_mtime_ns
 
 
+def _program_files(info,config,*,receipt):
+    """Files whose change makes a proof invalid; None without a usable program or with too many files."""
+    if not info.path:return None
+    files=[Path(info.path)]
+    if info.identifier in {'tesseract','ocrmypdf'}:
+        model=config.ocr_tessdata or check_value(info,'model_folder')
+        if not model or not Path(model).is_dir():return None
+        root=Path(model)
+        files.extend(root.glob('*.traineddata'))
+        files.extend((root/'script').glob('*.traineddata'))
+        tess=config.tesseract_executable or dict(info.checks).get('Tesseract','')
+        if info.identifier=='ocrmypdf' and tess:files.append(Path(tess))
+    runtime=config.paddle_runtime or check_value(info,'runtime_folder')
+    if info.identifier=='paddleocr' and runtime:
+        root=Path(runtime)
+        names=('installed.json','owned-files.json') if receipt else ('owned-files.json',)
+        files.extend(root/name for name in names if (root/name).is_file())
+        for path in (root/'models').rglob('*'):
+            if path.is_file():files.append(path)
+            if len(files)>4096:return None
+    return files
+
+
 def fingerprint(info, config, *, receipt=True):
     """Metadata only. Never read document contents or hydrate a placeholder.
 
@@ -25,27 +48,8 @@ def fingerprint(info, config, *, receipt=True):
     itself; only so can a check see whether anything else changed meanwhile.
     """
     try:
-        if not info.path:return None
-        files=[Path(info.path)]
-        roots=[]
-        if info.identifier in {'tesseract','ocrmypdf'}:
-            model=config.ocr_tessdata or check_value(info,'model_folder')
-            if not model or not Path(model).is_dir():return None
-            if model and Path(model).is_dir():
-                root=Path(model)
-                files.extend(root.glob('*.traineddata'))
-                files.extend((root/'script').glob('*.traineddata'))
-            tess=config.tesseract_executable or dict(info.checks).get('Tesseract','')
-            if info.identifier=='ocrmypdf' and tess:files.append(Path(tess))
-        runtime=config.paddle_runtime or check_value(info,'runtime_folder')
-        if info.identifier=='paddleocr' and runtime:
-            root=Path(runtime)
-            files.extend(root/name for name in (('installed.json',) if receipt else ())+('owned-files.json',) if (root/name).is_file())
-            roots.append(root/'models')
-        for root in roots:
-            for path in root.rglob('*'):
-                if path.is_file():files.append(path)
-                if len(files)>4096:return None
+        files=_program_files(info,config,receipt=receipt)
+        if files is None:return None
         language_tool=info.identifier in {'tesseract','ocrmypdf','paddleocr'}
         signature={'app':__version__,'program':info.identifier,'version':info.version,
                    'languages':tuple(info.languages) if language_tool else (),
