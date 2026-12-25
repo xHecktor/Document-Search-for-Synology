@@ -207,7 +207,12 @@ def refresh_diagnosis(dialog,owner,checked):
     from .settings_dictionaries import search_status, state_text
     loaded = bool(dictionary and dictionary.installed())
     values['dictionary'].set_state('ready' if loaded else 'neutral', state_text('ready' if loaded else 'not_loaded'), search_status(dictionary) if dictionary else '')
-    tools = getattr(getattr(owner, 'tool_updates', None), 'states', {})
+    show_program_states(values,getattr(getattr(owner, 'tool_updates', None), 'states', {}))
+    show_errors(dialog,[friendly_error(entry) for entry in diagnostics.recent_errors()])
+
+
+def show_program_states(values,tools):
+    from .settings_dictionaries import state_text
     from ..external_tools import NAMES
     from .theme import update_available
     failed = [NAMES.get(key, key.title()) for key, info in tools.items() if info.installed is False or has_status(info, 'error')]
@@ -215,7 +220,6 @@ def refresh_diagnosis(dialog,owner,checked):
     values['programs'].set_state('error' if failed else 'ready', DiagnosisShareTexts.tr("%n error(s)", '', len(failed)) if failed else state_text('ready'), ', '.join(failed))
     #: %1 counts the available updates.
     values['updates'].set_state('warning' if updates else 'neutral', DiagnosisShareTexts.tr("%1 available").replace('%1', str(len(updates))) if updates else DiagnosisShareTexts.tr("No confirmed update"))
-    show_errors(dialog,[friendly_error(entry) for entry in diagnostics.recent_errors()])
 
 
 def show_errors(dialog,rows):

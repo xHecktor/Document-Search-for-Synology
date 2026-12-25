@@ -560,15 +560,6 @@
  "document_search/ui/settings_dictionaries.py:search_options": {
   "max": 35
  },
- "document_search/ui/settings_pages.py:advance_page": {
-  "max": 22
- },
- "document_search/ui/settings_pages.py:collect_values": {
-  "max": 36
- },
- "document_search/ui/settings_pages.py:schedule_page": {
-  "max": 21
- },
  "document_search/ui/settings_processing.py:build": {
   "max": 23
  },
