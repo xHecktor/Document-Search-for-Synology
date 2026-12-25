@@ -303,16 +303,13 @@
   "max": 22
  },
  "document_search/search/facets.py:counts": {
-  "max": 68
- },
- "document_search/search/filters.py:Filters.criteria": {
-  "max": 26
+  "max": 35
  },
  "document_search/search/filters.py:Filters.from_dict": {
-  "max": 24
+  "max": 23
  },
  "document_search/search/filters.py:Filters.matches": {
-  "max": 56
+  "max": 28
  },
  "document_search/search/interpretation.py:describe": {
   "max": 25
@@ -346,12 +343,6 @@
  },
  "document_search/search/related_terms.py:word_forms": {
   "max": 28
- },
- "document_search/search/result_filters.py:ResultFilters.__post_init__": {
-  "max": 85
- },
- "document_search/search/result_filters.py:ResultFilters.matches": {
-  "max": 73
  },
  "document_search/search/service.py:DocumentService.drive_search": {
   "max": 28
