@@ -207,14 +207,6 @@ class SearchHit:
             account_username=account_username,
         )
 
-    def to_payload(self) -> dict:
-        return {
-            "SYNOMDPath": self.nas_path,
-            "SYNOMDSharePath": self.share_path,
-            "SYNOMDFSName": self.name,
-            "SYNOMDIsDir": "y" if self.is_dir else "n",
-        }
-
 
 @dataclass(frozen=True)
 class SearchPage:

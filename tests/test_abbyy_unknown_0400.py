@@ -3,16 +3,12 @@ from unittest.mock import patch
 from document_search.ocr.abbyy_value_evidence import Evidence
 from document_search.ocr.abbyy_values import display
 from tests.test_abbyy_hotfolder_0350 import AbbyyTests,task_xml
-class UnknownBatchTests(unittest.TestCase):
+class UnknownValueTests(unittest.TestCase):
     setUp=AbbyyTests.setUp
-    jobs=AbbyyTests.jobs
-    batch=AbbyyTests.batch
-    double=AbbyyTests.double
-    def test_searchable_result_confirms_exact_unknown_format_only(self):
+    def test_evidence_confirms_the_exact_unknown_format_only(self):
         self.path.write_text(task_xml(self.incoming,self.outgoing,exportFormat='future-pdf'),encoding='utf-8')
         task=self.selector(self.config,self.event)[0];self.assertEqual(task.state_key,'unknown')
-        worker=self.double();result=self.batch(worker).run(self.jobs());self.assertTrue(all(error is None for error in result.values()))
-        evidence=Evidence(self.usage.root)
+        self.usage.root.mkdir();evidence=Evidence(self.usage.root);evidence.confirm(dict(task.fields))
         self.assertTrue(evidence.confirms('exportFormat','future-pdf'));self.assertFalse(evidence.confirms('exportFormat','other-future-pdf'))
         with patch('document_search.ocr.abbyy_value_evidence.confirmed',side_effect=evidence.confirms):
             task=self.selector(self.config,self.event)[0];self.assertEqual(task.state_key,'ready')

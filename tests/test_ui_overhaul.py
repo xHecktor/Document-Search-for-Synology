@@ -8,7 +8,6 @@ from tests.waiting import wait_for_stable
 from document_search.search.nas_query import NasQuery
 from document_search.search.result_filters import ResultFilters
 from document_search.search.criteria import encode
-from document_search.drive.paths import Availability, ResolvedPath, access_routes
 from document_search.ui.criteria_dialog import CriteriaDialog
 from document_search.ui.saved_search_dialog import SavedSearchDialog
 
@@ -186,14 +185,6 @@ class WorkspaceTests(unittest.TestCase):
 
 
 class AccessEvidenceTests(unittest.TestCase):
-    def test_candidates_do_not_claim_smb_reachability_and_can_coexist(self):
-        remote = ResolvedPath(r'\\nas\docs\a.pdf',False,smb_candidates=(r'\\nas\docs\a.pdf',))
-        self.assertEqual(access_routes(remote), frozenset())
-        self.assertEqual(access_routes(replace(remote,smb_verified=True)), {'smb'})
-        local = ResolvedPath(r'C:\Drive\a.pdf',True,smb_candidates=remote.smb_candidates,smb_verified=True)
-        self.assertEqual(access_routes(local), {'local','smb'})
-        self.assertEqual(access_routes(replace(local,availability=Availability.ONLINE)), {'online','smb'})
-        self.assertEqual(access_routes(None), frozenset())
 
     def test_older_local_only_flag_has_only_one_canonical_availability(self):
         from document_search.errors import ConfigurationError

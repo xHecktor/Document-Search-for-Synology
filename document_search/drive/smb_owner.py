@@ -74,11 +74,6 @@ def owner_match(windows, by_account):
     return None, best, account
 
 
-def match_owner(windows, by_account):
-    """Account whose home list has the clearly highest overlap, or ``None``."""
-    return owner_match(windows, by_account)[0]
-
-
 def resolve_owners(servers, services, cancelled=None, *, list_windows=windows_home_names, list_nas=nas_home_names):
     """``{server: account_id | None}`` for the signed-in names of one NAS.
 

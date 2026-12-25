@@ -598,8 +598,3 @@ def copy_to_downloads(source, directory, name, cancelled):
         return target
     finally:
         Path(temporary).unlink(missing_ok=True)
-
-
-def clean_legacy_downloads():
-    """Unmarked legacy directories cannot establish ownership. Never delete them."""
-    return None

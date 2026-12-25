@@ -4,7 +4,7 @@ from pathlib import Path
 import os
 import re
 from ..external_tools import ToolInfo,stamp
-from ..tool_states import action,check_label,check_value,source,status
+from ..tool_states import action,check_label,source,status
 from ..tool_registry import installed_programs
 from ..errors import UserCancelled,ConfigurationError
 
@@ -100,42 +100,3 @@ class AbbyyProvider:
             **(dict(status=task.state,state=task.state_key) if task else status('error')),
             **action('open_abbyy' if caps.fine_reader else ''),checked_at=stamp(),validated=ready,functional=False,
             message=message,checks=checks,task_digest=task.digest if task else '')
-
-
-JOB_STATES=('waiting','submitted','processing','completed','failed','cancel_requested')
-
-
-def compression_facts(checks):
-    """MRC flag and JPEG quality from the probe's checks, or (None, None) where unknown."""
-    from types import SimpleNamespace
-    from .abbyy_tasks import TaskFile
-    text=check_value(SimpleNamespace(checks=checks),'abbyy_compression')
-    # Proofs saved by earlier releases hold the German text.
-    match=re.fullmatch(r'MRC (an|aus), JPEG (100|[1-9]?\d)',text)
-    if match:return match[1]=='an',int(match[2])
-    for mrc in (True,False):
-        for quality in range(101):
-            if TaskFile(Path(),'',mrc=mrc,jpeg=quality).compression==text:return mrc,quality
-    return None,None
-
-
-def used_pages(checks):
-    from types import SimpleNamespace
-    text=check_value(SimpleNamespace(checks=checks),'abbyy_usage')
-    first=text.split()[0] if text.split() else ''
-    return int(first) if first.isdigit() else 0
-
-
-@dataclass(frozen=True)
-class PreparedAbbyyJob:
-    """Future central-manager payload, with no submit/launch/copy implementation.
-
-    An external acknowledgment is required to resolve cancel_requested after
-    submission. Local cancellation must never claim the ABBYY job has stopped.
-    """
-    state: str='waiting'
-    externally_submitted: bool=False
-
-    def cancel(self):
-        from dataclasses import replace
-        return replace(self,state='cancel_requested')

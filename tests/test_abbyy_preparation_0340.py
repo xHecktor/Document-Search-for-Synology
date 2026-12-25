@@ -3,12 +3,12 @@ from pathlib import Path
 import tempfile
 import threading
 import unittest
-from unittest.mock import Mock,patch
+from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 from pypdf import PdfWriter,PdfReader
 from pypdf.generic import DictionaryObject,NameObject,DecodedStreamObject
 from document_search.config.settings import Config
-from document_search.ocr.abbyy import AbbyyProvider,PreparedAbbyyJob,JOB_STATES
+from document_search.ocr.abbyy import AbbyyProvider
 from document_search.errors import ConfigurationError
 from scripts import abbyy_hotfolder_check as probe
 
@@ -42,11 +42,6 @@ class AbbyyPreparationTests(unittest.TestCase):
             info=self.provider(records=records).probe(self.event)
         launch.assert_not_called();self.assertEqual(info.path,str(fine));self.assertEqual(info.version,'16.0')
         self.assertFalse(info.functional);self.assertFalse(info.validated)
-    def test_prepared_jobs_cannot_enter_transfer_manager_and_cancel_is_only_requested(self):
-        manager=Mock();job=PreparedAbbyyJob(state='submitted',externally_submitted=True)
-        self.assertEqual(job.cancel().state,'cancel_requested');self.assertTrue(job.cancel().externally_submitted)
-        self.assertFalse(hasattr(job,'enqueue'))
-        manager.add.assert_not_called();self.assertEqual(len(JOB_STATES),6)
     def test_synthetic_preparation_never_launches_or_overwrites_and_has_no_text_layer(self):
         root=self.root/'private-probe'
         with patch('document_search.external.open_program') as launch:

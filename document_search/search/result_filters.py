@@ -319,20 +319,6 @@ class ResultFilters:
     def _matches_capture_date(self, hit):
         return in_period(dict(hit.metadata).get("Taken", ""), self.captured_from, self.captured_to)
 
-    def without(self, dimension):
-        groups = {
-            "categories": ("categories", "extensions", "kind"),
-            "extensions": ("categories", "extensions", "kind"),
-            "shares": ("shares", "share", "share_prefix", "folders", "excluded_folders"),
-        }
-        return replace(
-            self,
-            **{
-                key: getattr(ResultFilters(), key)
-                for key in groups.get(dimension, (dimension,))
-            },
-        )
-
     def to_dict(self, *, save=False):
         values = asdict(self)
         values.pop("min_kb");values.pop("max_kb")

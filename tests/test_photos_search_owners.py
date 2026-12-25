@@ -129,16 +129,16 @@ class DiagnosticFieldTests(unittest.TestCase):
 
 class SmbOwnerTests(unittest.TestCase):
     def test_owner_with_system_folders_and_one_missing_folder(self):
-        from document_search.drive.smb_owner import match_owner, owner_match
+        from document_search.drive.smb_owner import owner_match
 
         nas = frozenset({'dokumente', 'fotos', 'musik', 'rechnungen', 'vorlagen'})
         windows = frozenset({'#recycle', '@eadir', 'dokumente', 'fotos', 'musik', 'rechnungen'})
-        self.assertEqual(match_owner(windows, {'a': nas, 'b': frozenset({'projekte'})}), 'a')
+        self.assertEqual(owner_match(windows, {'a': nas, 'b': frozenset({'projekte'})})[0], 'a')
         owner, score, _ = owner_match(windows, {'a': nas})
         self.assertEqual((owner, round(score, 2)), ('a', 0.8))
-        self.assertIsNone(match_owner(frozenset({'dokumente', 'fotos'}), {'a': nas}))  # 0,4
+        self.assertIsNone(owner_match(frozenset({'dokumente', 'fotos'}), {'a': nas})[0])  # 0,4
         close = frozenset({'archiv', 'dokumente', 'fotos', 'musik', 'rechnungen', 'filme'})
-        self.assertIsNone(match_owner(windows, {'a': nas, 'c': close}))  # 0.8 against 0.67
+        self.assertIsNone(owner_match(windows, {'a': nas, 'c': close})[0])  # 0.8 against 0.67
 
     def test_test_run_step(self):
         from document_search.test_run_addendum_n import smb_deviations_step

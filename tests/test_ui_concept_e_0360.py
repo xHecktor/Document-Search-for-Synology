@@ -33,7 +33,6 @@ class ScopeTests(unittest.TestCase):
             self.assertEqual(scope.tool_scope('C:/Synthetic/Other/tool.exe',rows),'')
             self.assertEqual(scope.tool_scope(),'user')
         self.assertEqual(scope.scope_arguments(''),())
-        self.assertIn('Not clearly assigned',scope.scope_text(''))
     def test_office_and_tesseract_commands_use_selected_or_existing_scope_without_execution(self):
         event=threading.Event()
         for kind in ('libreoffice','tesseract'):

@@ -146,9 +146,6 @@ class PathResolver:
         """Check again: at the next search and after a successful "Connect"."""
         with self._root_lock:self._root_state.clear()
 
-    def unreachable_roots(self):
-        with self._root_lock:return sorted(key for key,ok in self._root_state.items() if not ok)
-
     def root_reachable(self,path):
         """Is the root of ``path`` (drive ``Z:`` or ``\\\\nas.example\\Freigabe``) reachable?
 
@@ -338,24 +335,3 @@ class PathResolver:
                 lambda: PathsTexts.tr("Windows could not open the file or folder. Check Synology Drive, the connection, permissions and the file mapping.")
             ) from None
         return resolved
-
-
-def access_routes(path):
-    """Only proven access routes; an unassigned or unprobed path stays unknown.
-
-    Candidate SMB paths are kept independently of the preferred local path.
-    Existence is deliberately not checked during search. Browser-only requires
-    evidence both for browser access and for the absence of Windows candidates.
-    """
-    routes = set()
-    if path is None:
-        return frozenset()
-    if path.content_available:
-        routes.add("local")
-    if path.is_local and path.availability == Availability.ONLINE:
-        routes.add("online")
-    if path.smb_verified:
-        routes.add("smb")
-    if path.browser_verified and not path.is_local and not path.smb_candidates and not path.path:
-        routes.add("browser")
-    return frozenset(routes)

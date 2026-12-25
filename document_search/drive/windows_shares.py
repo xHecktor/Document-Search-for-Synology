@@ -404,14 +404,3 @@ def connect_as_account(backend,remote,local,*,owner=0,username='',password=None,
         return candidate,lambda:WindowsShareTexts.tr("Connected through “%1” because “%2” is already signed in as %3.").replace('%1',name).replace('%2',server).replace('%3',signed_in_as())
     #: %1 server name, %2 account or “another user”.
     raise ConfigurationError(lambda:WindowsShareTexts.tr("Windows allows only one sign-in per server name; “%1” is already connected as %2.").replace('%1',server).replace('%2',signed_in_as()))
-
-
-def change_connection(backend,connection,local,*,server,owner=0):
-    if server_of(connection.remote)!=server.casefold():raise ConfigurationError(lambda:WindowsShareTexts.tr("This connection belongs to another NAS."))
-    backend.disconnect(connection)
-    try:backend.connect(connection.remote,local,owner=owner)
-    except Exception:
-        # Restore the original route if replacing it failed; report original failure.
-        try:backend.connect(connection.remote,connection.local,owner=owner)
-        except ConfigurationError:pass
-        raise

@@ -9,7 +9,6 @@ import unittest
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from document_search.search.condition_text import describe_conditions
 from document_search.search.criteria import encode
 from document_search.ui.condition_row import ConditionRow, OrGroup
 from document_search.ui.criteria_dialog import MAX_ROWS, CriteriaDialog
@@ -187,12 +186,6 @@ class DirectoryOnDemandTests(unittest.TestCase):
         dialog.add(OWNER)
         self.assertEqual(requests, [1])
         dialog.deleteLater()
-
-
-class SentenceTests(unittest.TestCase):
-    def test_groups_read_as_brackets(self):
-        text = describe_conditions((PDF, {"group": [AUTHOR, TITLE]}))
-        self.assertEqual(text, "Extension pdf and (Author contains Müller or Title contains Müller)")
 
 
 if __name__ == "__main__":

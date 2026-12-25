@@ -399,12 +399,6 @@ class Thesaurus:
     def synonym_senses(self, word, *, data=None):
         return (data if data is not None else self.word_data(word)).synonyms
 
-    def local_terms(self, word, *, data=None):
-        data = data if data is not None else self.word_data(word)
-        if data.open_thesaurus:
-            return {}
-        return {term: data.language for sense in data.synonyms for term in sense if valid_word(term)}
-
     def inflections(self, word, *, filename=False, data=None):
         rule = WORD_FORM_RULES.get(base_code(self.language(word, data=data)) or self.languages.unmarked)
         return rule(word, filename=filename, dictionary=self) if rule else ()
