@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -28,6 +29,7 @@ from PySide6.QtWidgets import QApplication
 
 from document_search import diagnostics, i18n
 from document_search.test_run_wait import wait_ms
+from document_search.ui.main import search_preload
 from tests.snapshot_desktop_probe import REGION, RunnerStandIn, bind_runner_slots, in_running_loop, used_application
 from tests.snapshot_profile import full_profile, recorded_layout_values
 
@@ -142,11 +144,17 @@ class SnapshotIsolationCase(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
         cls.folder = TemporaryDirectory()
         cls.used = used_application(Path(cls.folder.name))
-        # Prepared after 11 s, the PDF check would read its jobs and log while a snapshot watches the profile.
+        # The preparations some seconds after the start would log while a snapshot watches the profile.
         cls.used.tools.prepare_pdf_audit_in_idle = lambda: None
+        preload = search_preload.preload_modules
+        cls.preparations = patch.object(
+            search_preload, "preload_modules",
+            lambda tasks, kind, modules, ready=None, **options: ready and preload(tasks, kind, modules, ready, **options))
+        cls.preparations.start()
 
     @classmethod
     def tearDownClass(cls):
+        cls.preparations.stop()
         cls.used.close()
         wait_ms(200)
         cls.used.deleteLater()
