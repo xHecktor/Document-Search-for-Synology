@@ -47,7 +47,7 @@ class WideFontTests(unittest.TestCase):
         try:
             self.directory = tempfile.TemporaryDirectory()
             with patch(
-                "document_search.ui.main_window.QApplication.primaryScreen",
+                "document_search.ui.main.start_layout.QApplication.primaryScreen",
                 return_value=screen,
             ):
                 self.window = MainWindow(
