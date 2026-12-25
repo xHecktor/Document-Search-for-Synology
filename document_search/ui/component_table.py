@@ -106,35 +106,7 @@ class ComponentTable(QWidget):
     def build_steps(self):
         return self._build_steps
 
-    def _build(self, window, parent, application, identifiers, action_handler, management):
-        self.window=window;self.action_handler=action_handler
-        self.file_sizes = {}
-        yield
-        from ..updates import ROOT
-        try:
-            ref=(ROOT/'.git'/'HEAD').read_text(encoding='utf-8').strip();self.development_branch=ref.startswith('ref: refs/heads/') and ref!='ref: refs/heads/main'
-        except OSError:self.development_branch=False
-        yield
-        self.interactive_actions=True
-        yield
-        self.management=management
-        yield
-        self.program_keys=(['synology'] if application else [])+list(NAMES if identifiers is None else identifiers)
-        self.keys=self.row_keys()
-        yield
-        layout=QVBoxLayout(self);set_margins(layout, 'flat')
-        yield
-        splitter_key='component_table/ComponentTable/__init__/splitter'
-        self.splitter=Splitter(splitter_key, orientation=Qt.Orientation.Vertical);self.splitter.setChildrenCollapsible(False)
-        yield
-        self.splitter.setProperty('ownState',True)
-        yield
-        self._state_key="components/splitter/"+",".join(self.program_keys + (["dictionary"] if management else []))
-        yield
-        self.splitter.key='splitters/'+self._state_key
-        yield
-        self.splitter.settings=getattr(window,'layout_settings',None)
-        yield
+    def restore_splitter(self):
         if self.splitter.settings is not None:
             from .splitter_migration import migrate_splitter
             migrate_splitter(self.splitter.settings,self._state_key,self.splitter)
@@ -143,37 +115,8 @@ class ComponentTable(QWidget):
                 try:valid=len(saved)==2 and all(int(value)>0 for value in saved) and sum(map(int,saved))<=1000000
                 except (TypeError,ValueError):valid=False
                 if not valid:self.splitter.settings.remove(self.splitter.key)
-        yield
-        layout.addWidget(self.splitter,1)
-        yield
-        self.table=TableWidget(len(self.keys),4 if management else 5,fill=0,key='programs');self.table.setProperty('fillColumn',0)
-        yield
-        self.table.setProperty('managedColumns',True)
-        yield
-        self.table.setHorizontalHeaderLabels([ComponentTableTexts.tr("Program"),ComponentTableTexts.tr("Installed"),ComponentTableTexts.tr("Available"),ComponentTableTexts.tr("Status")]+([] if management else [ComponentTableTexts.tr("Action")]))
-        yield
-        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        yield
-        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        yield
-        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        yield
-        self.table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        yield
-        self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        yield
-        self.table.setMinimumHeight(self.fontMetrics().lineSpacing()*5)
-        yield
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
-        yield
-        self.splitter.addWidget(self.table)
-        yield
-        self.detail_pane=QWidget();details_layout=QVBoxLayout(self.detail_pane)
-        yield
-        set_margins(details_layout, 'flat')
-        yield
-        self.content_layout=details_layout
-        yield
+
+    def _build_details(self,management,details_layout):
         if management:
             self.information=Section('');self.content_layout=self.information.content
             set_margins(self.content_layout,'flat')
@@ -205,10 +148,8 @@ class ComponentTable(QWidget):
             self.wordlist_note=Hint(wordlist_note())
             self.content_layout.addWidget(self.wordlist_table);self.content_layout.addWidget(self.wordlist_note)
             self.wordlist_table.hide();self.wordlist_note.hide()
-        yield
-        from .abbyy_task_panel import AbbyyTaskPanel
-        self.abbyy_tasks=AbbyyTaskPanel(window,self.detail_pane);self.abbyy_tasks.hide();self.content_layout.addWidget(self.abbyy_tasks)
-        yield
+
+    def _build_actions(self,window,management,details_layout):
         self.log_error=Button(ComponentTableTexts.tr("Open log"));self.log_error.clicked.connect(window.open_logs);self.log_error.hide()
         yield
         self.manual=Button(ComponentTableTexts.tr("Open official setup"));self.manual.clicked.connect(self.open_manual)
@@ -248,6 +189,74 @@ class ComponentTable(QWidget):
         yield
         if self.action_reason is not None:details_layout.addWidget(self.action_reason)
         details_layout.addWidget(self.action_area)
+
+    def _build(self, window, parent, application, identifiers, action_handler, management):
+        self.window=window;self.action_handler=action_handler
+        self.file_sizes = {}
+        yield
+        from ..updates import ROOT
+        try:
+            ref=(ROOT/'.git'/'HEAD').read_text(encoding='utf-8').strip();self.development_branch=ref.startswith('ref: refs/heads/') and ref!='ref: refs/heads/main'
+        except OSError:self.development_branch=False
+        yield
+        self.interactive_actions=True
+        yield
+        self.management=management
+        yield
+        self.program_keys=(['synology'] if application else [])+list(NAMES if identifiers is None else identifiers)
+        self.keys=self.row_keys()
+        yield
+        layout=QVBoxLayout(self);set_margins(layout, 'flat')
+        yield
+        splitter_key='component_table/ComponentTable/__init__/splitter'
+        self.splitter=Splitter(splitter_key, orientation=Qt.Orientation.Vertical);self.splitter.setChildrenCollapsible(False)
+        yield
+        self.splitter.setProperty('ownState',True)
+        yield
+        self._state_key="components/splitter/"+",".join(self.program_keys + (["dictionary"] if management else []))
+        yield
+        self.splitter.key='splitters/'+self._state_key
+        yield
+        self.splitter.settings=getattr(window,'layout_settings',None)
+        yield
+        self.restore_splitter()
+        yield
+        layout.addWidget(self.splitter,1)
+        yield
+        self.table=TableWidget(len(self.keys),4 if management else 5,fill=0,key='programs');self.table.setProperty('fillColumn',0)
+        yield
+        self.table.setProperty('managedColumns',True)
+        yield
+        self.table.setHorizontalHeaderLabels([ComponentTableTexts.tr("Program"),ComponentTableTexts.tr("Installed"),ComponentTableTexts.tr("Available"),ComponentTableTexts.tr("Status")]+([] if management else [ComponentTableTexts.tr("Action")]))
+        yield
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        yield
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        yield
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        yield
+        self.table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        yield
+        self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        yield
+        self.table.setMinimumHeight(self.fontMetrics().lineSpacing()*5)
+        yield
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        yield
+        self.splitter.addWidget(self.table)
+        yield
+        self.detail_pane=QWidget();details_layout=QVBoxLayout(self.detail_pane)
+        yield
+        set_margins(details_layout, 'flat')
+        yield
+        self.content_layout=details_layout
+        yield
+        yield from self._build_details(management,details_layout)
+        yield
+        from .abbyy_task_panel import AbbyyTaskPanel
+        self.abbyy_tasks=AbbyyTaskPanel(window,self.detail_pane);self.abbyy_tasks.hide();self.content_layout.addWidget(self.abbyy_tasks)
+        yield
+        yield from self._build_actions(window,management,details_layout)
         yield
         self.splitter.addWidget(self.detail_pane)
         yield
