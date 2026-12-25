@@ -239,9 +239,6 @@
  "document_search/search_benchmark.py:benchmark": {
   "max": 25
  },
- "document_search/self_test.py:run": {
-  "max": 70
- },
  "document_search/storage_status.py:storage_diagnosis": {
   "max": 25
  },
