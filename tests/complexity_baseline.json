@@ -506,9 +506,6 @@
  "document_search/ui/latency.py:StallWatchdog.watch": {
   "max": 27
  },
- "document_search/ui/main/search_flow.py:SearchFlow.execute_query": {
-  "max": 21
- },
  "document_search/ui/mapping_dialog.py:MappingDialog.completed": {
   "max": 24
  },

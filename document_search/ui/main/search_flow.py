@@ -328,6 +328,18 @@ class SearchFlow(QObject):
         self.update_load_controls()
         self.update_results_heading()
 
+    def apply_waiting_filters(self):
+        """Filters of a history entry take effect with its search; a map selection belongs to the old results."""
+        if optional(self.query_state, 'history_filters_pending', False):
+            self.controls.proxy.set_filters(self.filter_state.pending_filters)
+            self.controls.search_state.set_filters(self.filter_state.pending_filters)
+            self.query_state.history_filters_pending = False
+        if self.controls.filters.current.map_group:
+            filters = replace(self.controls.filters.current, map_group=())
+            self.controls.filters.restore(filters)
+            self.controls.proxy.set_filters(filters)
+            self.controls.search_state.set_filters(filters)
+
     def execute_query(self, query, *, record_history=True):
         """Run an already prepared search using the normal result pipeline."""
         self.controls.status.hide()
@@ -339,15 +351,7 @@ class SearchFlow(QObject):
         connection = account_id(config.dsm_url, config.username) if config.dsm_url and config.username else ""
         self.last_search_scope = (config.account_id, connection, self.runtime.search_all_accounts, shared)
         self.controls.search_state.prepare(query)
-        if optional(self.query_state, 'history_filters_pending', False):
-            self.controls.proxy.set_filters(self.filter_state.pending_filters)
-            self.controls.search_state.set_filters(self.filter_state.pending_filters)
-            self.query_state.history_filters_pending = False
-        if self.controls.filters.current.map_group:
-            filters = replace(self.controls.filters.current, map_group=())
-            self.controls.filters.restore(filters)
-            self.controls.proxy.set_filters(filters)
-            self.controls.search_state.set_filters(filters)
+        self.apply_waiting_filters()
         active = self.controls.search_state.execute()
         self.search_progress.search_aborted = False
         self.search_progress.saved_count_recorded=False
