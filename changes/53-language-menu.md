@@ -1,0 +1,1 @@
+- The interface language can also be chosen in the menu **Help → Language / Sprache**. The menu name shows both languages, so the entry can be found in an interface you cannot read.
