@@ -3,7 +3,7 @@ import math
 import time
 
 from PySide6.QtCore import QPointF, QRect, QRectF, QSize, Qt, QTimer
-from PySide6.QtGui import QImage, QPainter, QPainterPath
+from PySide6.QtGui import QImage, QPainter, QPainterPath, QPen
 from PySide6.QtPdf import QPdfDocumentRenderOptions
 
 from .pdf_text_layer import text_layer
@@ -84,34 +84,58 @@ class PageImages:
                 keys.append((not rectangle.intersects(visible), distance, key, physical, rectangle))
         return sorted(keys, key=lambda item: item[:2])
 
+    @staticmethod
+    def draw(painter, target, image, *, smooth):
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform,smooth)
+        painter.drawImage(target,image)
+        painter.restore()
+
     def paint_page_image(self, painter, page, target, visible, dpr):
+        """Paints the best image there is and requests the sharp one; returns whether something was painted."""
         from PySide6.QtWidgets import QApplication
         drag=getattr(QApplication.instance(),'_splitter_frame',None)
-        overview=self.cache.get(self.overview_key(page))
-        images=[image for key,image in self.cache.items() if key[:2]==(self.generation,page) and key[4] in (-1,-2,-3)]
-        smooth=max(images,key=lambda image:image.width()*image.height()) if images else overview
-        if drag and drag['window'] is self.window() and not self._drag_raster_ready and smooth is not None:
+        if drag and drag['window'] is self.window() and not self._drag_raster_ready:
             # Live geometry, one cached page image per paint; no transient tile
             # grids or renderer jobs for sizes the pointer immediately leaves.
-            painter.save();painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform,True)
-            painter.drawImage(target,smooth);painter.restore();return True
+            largest=self.largest_image(page)
+            if largest is not None:
+                self.draw(painter,target,largest,smooth=True);return True
         full_key=(self.generation,page,round(target.width()*dpr),round(target.height()*dpr),-2,-2)
         if self.whole_page_render and full_key in self.cache:
             painter.drawImage(target.topLeft(),self.cache[full_key]);return True
-        preview_key = self.overview_key(page)
-        # A fallback may fill missing tiles, but never shine through a target.
         target_tiles=self.tile_keys(page,target,visible,dpr)
+        drawn=self.paint_fallback(painter,page,target,visible,dpr,target_tiles)
+        if self.whole_page_render:
+            self.request_image((*full_key[:4],0,0),QRect(0,0,full_key[2],full_key[3]));return drawn
+        for _, _, key, clip, rectangle in target_tiles:
+            image = self.cache.get(key)
+            if image is not None:
+                self.draw(painter,rectangle.topLeft(),image,smooth=False)
+                self.cache.move_to_end(key)
+                drawn = drawn or rectangle.intersects(visible)
+            elif not self.zoom_timer.isActive():
+                self.request_image(key, clip)
+        return drawn
+
+    def largest_image(self, page):
+        images=[image for key,image in self.cache.items() if key[:2]==(self.generation,page) and key[4] in (-1,-2,-3)]
+        return max(images,key=lambda image:image.width()*image.height(),default=None)
+
+    def paint_fallback(self, painter, page, target, visible, dpr, target_tiles):
+        """Overview and tiles of another zoom where the sharp tiles are still missing."""
+        # A fallback may fill missing tiles, but never shine through a target.
         holes=QPainterPath();holes.addRect(target)
         for _,_,key,clip,rectangle in target_tiles:
             if key in self.cache:
                 covered=QPainterPath();covered.addRect(rectangle);holes=holes.subtracted(covered)
         painter.save();painter.setClipPath(holes,Qt.ClipOperation.IntersectClip)
+        preview_key = self.overview_key(page)
         preview = self.cache.get(preview_key)
-        drawn = False
-        if preview is not None:
-            painter.save();painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform,True);painter.drawImage(target, preview);painter.restore()
+        drawn = preview is not None
+        if drawn:
+            self.draw(painter,target,preview,smooth=True)
             self.cache.move_to_end(preview_key)
-            drawn = True
         # Retain sharp content during zoom as well as the whole-page fallback.
         old = [(key, image) for key, image in self.cache.items()
                if key[:2] == (self.generation, page) and key[4] >= 0 and key[2:4] != (round(target.width()*dpr),round(target.height()*dpr))]
@@ -122,22 +146,9 @@ class PageImages:
                     rectangle = QRectF(target.left()+key[4]*self.TILE*target.width()/key[2],
                                        target.top()+key[5]*self.TILE*target.height()/key[3],
                                        image.width()*target.width()/key[2], image.height()*target.height()/key[3])
-                    painter.save();painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform,True);painter.drawImage(rectangle, image);painter.restore()
+                    self.draw(painter,rectangle,image,smooth=True)
                     drawn = drawn or rectangle.intersects(visible)
         painter.restore()
-        if self.whole_page_render:
-            key=(self.generation,page,round(target.width()*dpr),round(target.height()*dpr),-2,-2);image=self.cache.get(key)
-            if image is not None:
-                painter.save();painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform,False);painter.drawImage(target.topLeft(),image);painter.restore();return True
-            self.request_image((*key[:4],0,0),QRect(0,0,key[2],key[3]));return drawn
-        for _, _, key, clip, rectangle in target_tiles:
-            image = self.cache.get(key)
-            if image is not None:
-                painter.save();painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform,False);painter.drawImage(rectangle.topLeft(),image);painter.restore()
-                self.cache.move_to_end(key)
-                drawn = drawn or rectangle.intersects(visible)
-            elif not self.zoom_timer.isActive():
-                self.request_image(key, clip)
         return drawn
 
     def paintEvent(self, event):
@@ -153,64 +164,12 @@ class PageImages:
         allowed=self.displayed_pages()
         self._visible_pages = {page for page, rect in enumerate(self.pages) if page in allowed
                                if rect.translated(-offset).intersects(visible)}
-        # Whole-page previews have priority over tiles, including one grid row
-        # beyond the viewport. Thus an already imaged page never becomes white.
-        near = visible.adjusted(0, -self.TILE/dpr, 0, self.TILE/dpr)
+        self.request_overviews(allowed, offset, visible, dpr)
+        from .render_diagnostics import aligned
         for page, rect in enumerate(self.pages):
-            if page in allowed and self.display_mode!=1 and rect.translated(-offset).intersects(near):
-                key = self.overview_key(page)
-                self.request_image(key, QRect(0, 0, key[2], key[3]))
-        for page, rect in enumerate(self.pages):
-            from .render_diagnostics import aligned
             target = aligned(rect.translated(-offset),dpr)
-            if page not in allowed or not target.intersects(visible):
-                continue
-            painter.fillRect(target, Qt.GlobalColor.white)
-            if self.display_mode!=1:self.last_frame_pages[page] = self.paint_page_image(painter, page, target, visible, dpr)
-            painter.save()
-            painter.translate(target.topLeft())
-            painter.scale(self.scale, self.scale)
-            if self.display_mode==1:paint_position_text(self,painter,page)
-            if self._show_text_layer and self.document is not None:
-                if page not in self._text_layers:
-                    if len(self._text_layers)>=128:self._text_layers.clear()
-                    self._text_layers[page]=text_layer(self.document,page)
-                painter.setBrush(theme_color(self,'match'));painter.setPen(Qt.PenStyle.NoPen)
-                for polygon in self._text_layers[page]:painter.drawPolygon(polygon)
-                from .pdf_text_layer import paint_form_values
-                paint_form_values(painter,self.document,page)
-            if self.search_model:
-                page_links = (
-                    self.search_model.links_on_page(page)
-                    if hasattr(self.search_model, "links_on_page")
-                    else [
-                        (i, self.search_model.resultAtIndex(i))
-                        for i in range(self.search_model.count())
-                    ]
-                )
-                for i, link in page_links:
-                    if link.page() == page:
-                        color = (
-                            theme_color(self,"active_match")
-                            if i == self._current_match
-                            else theme_color(self,"match")
-                        )
-                        for rectangle in link.rectangles():
-                            rectangle = rectangle.normalized()
-                            painter.fillRect(rectangle, color)
-                            if i==self._current_match:
-                                from PySide6.QtGui import QPen
-                                pen=QPen(theme_color(self,'selection_line'),2)
-                                pen.setCosmetic(True)
-                                painter.setPen(pen)
-                                painter.drawRect(rectangle)
-            painter.setBrush(theme_color(self,"selection_area"))
-            painter.setPen(Qt.PenStyle.NoPen)
-            for selected_page, selection in self.selections:
-                if selected_page == page:
-                    for polygon in selection.bounds():
-                        painter.drawPolygon(polygon)
-            painter.restore()
+            if page in allowed and target.intersects(visible):
+                self.paint_page(painter, page, target, visible, dpr)
         if self._diagnostic_probe and self.render_diagnostics:
             from .render_diagnostics import paint_overlay
             paint_overlay(self,painter)
@@ -219,6 +178,64 @@ class PageImages:
         if drawn and not self.image_painted and not self._paint_publish_pending:
             self._paint_publish_pending=True;generation=self.generation
             QTimer.singleShot(0,self,lambda:self.publish_first_paint(generation))
+
+    def request_overviews(self, allowed, offset, visible, dpr):
+        # Whole-page previews have priority over tiles, including one grid row
+        # beyond the viewport. Thus an already imaged page never becomes white.
+        if self.display_mode==1:return
+        near = visible.adjusted(0, -self.TILE/dpr, 0, self.TILE/dpr)
+        for page, rect in enumerate(self.pages):
+            if page in allowed and rect.translated(-offset).intersects(near):
+                key = self.overview_key(page)
+                self.request_image(key, QRect(0, 0, key[2], key[3]))
+
+    def paint_page(self, painter, page, target, visible, dpr):
+        """Page image, then text positions, matches and the selection in page coordinates."""
+        painter.fillRect(target, Qt.GlobalColor.white)
+        if self.display_mode!=1:self.last_frame_pages[page] = self.paint_page_image(painter, page, target, visible, dpr)
+        painter.save()
+        painter.translate(target.topLeft())
+        painter.scale(self.scale, self.scale)
+        if self.display_mode==1:paint_position_text(self,painter,page)
+        if self._show_text_layer and self.document is not None:
+            self.paint_text_layer(painter, page)
+        if self.search_model:
+            self.paint_matches(painter, page)
+        painter.setBrush(theme_color(self,"selection_area"))
+        painter.setPen(Qt.PenStyle.NoPen)
+        for selected_page, selection in self.selections:
+            if selected_page == page:
+                for polygon in selection.bounds():
+                    painter.drawPolygon(polygon)
+        painter.restore()
+
+    def paint_text_layer(self, painter, page):
+        if page not in self._text_layers:
+            if len(self._text_layers)>=128:self._text_layers.clear()
+            self._text_layers[page]=text_layer(self.document,page)
+        painter.setBrush(theme_color(self,'match'));painter.setPen(Qt.PenStyle.NoPen)
+        for polygon in self._text_layers[page]:painter.drawPolygon(polygon)
+        from .pdf_text_layer import paint_form_values
+        paint_form_values(painter,self.document,page)
+
+    def paint_matches(self, painter, page):
+        if hasattr(self.search_model, "links_on_page"):
+            links = self.search_model.links_on_page(page)
+        else:
+            links = [(i, self.search_model.resultAtIndex(i)) for i in range(self.search_model.count())]
+        for i, link in links:
+            if link.page() != page:
+                continue
+            current = i == self._current_match
+            color = theme_color(self,"active_match" if current else "match")
+            for rectangle in link.rectangles():
+                rectangle = rectangle.normalized()
+                painter.fillRect(rectangle, color)
+                if current:
+                    pen=QPen(theme_color(self,'selection_line'),2)
+                    pen.setCosmetic(True)
+                    painter.setPen(pen)
+                    painter.drawRect(rectangle)
 
     def publish_first_paint(self,generation):
         if generation==self.generation and self._paint_publish_pending:

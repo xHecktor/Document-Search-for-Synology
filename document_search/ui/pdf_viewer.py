@@ -289,53 +289,68 @@ class PdfViewer(PageImages, QAbstractScrollArea):
             self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn if len(self.page_sizes)>1 else Qt.ScrollBarPolicy.ScrollBarAsNeeded)
             groups=self.page_groups();current=self.current_group()
             if not groups:self.pages=[];return
-            ratio=self.logicalDpiX()/72.0
             # Continuous layouts fit their widest spread, including the cover's empty slot.
             visible_groups=groups if self.continuous else [current]
-            def group_width(group):
-                return sum(self.page_sizes[i].width() for i in group)*ratio
-            fit_group=max(visible_groups,key=group_width)
             cover_visible=self.two_page_mode and self.cover_page and (0,) in visible_groups
             if fit and fitting and current:
-                w=group_width(fit_group)
-                h=max(self.page_sizes[i].height() for group in visible_groups for i in group)*ratio
-                columns=2 if self.two_page_mode else len(fit_group)
-                if self.two_page_mode and len(fit_group)==1:w*=2
-                if cover_visible:w=max(w,self.page_sizes[0].width()*ratio*2)
-                width=max(1,self.viewport().width()-24-12*(columns-1))/w
-                height=max(1,self.viewport().height()-24)/h
-                value=max(.05,min(5.,width if self._mode==self.ZoomMode.FitToWidth else min(width,height)))
-                if abs(value-self._zoom)>1e-8:self._zoom=value;self.zoomFactorChanged.emit(value)
-            spread_width=max(sum(self.page_sizes[i].width()*self.scale for i in group)+12*(len(group)-1) for group in visible_groups)
+                self.fit_zoom(visible_groups,cover_visible)
+            spread_width=max(self.row_width(group) for group in visible_groups)
             if cover_visible:spread_width=max(spread_width,self.page_sizes[0].width()*self.scale*2+12)
             width=max(self.viewport().width(),spread_width+24)
-            self.pages=[QRectF() for _ in self.page_sizes];y=0.
-            for group in groups:
-                row_width=sum(self.page_sizes[i].width()*self.scale for i in group)+12*(len(group)-1)
-                row_height=max(self.page_sizes[i].height()*self.scale for i in group)
-                extent=row_height+24 if self.continuous else max(self.viewport().height(),row_height+24)
-                x=(width-row_width)/2
-                if self.two_page_mode and self.cover_page and group==(0,):x=width/2+6
-                for i in group:
-                    size=self.page_sizes[i]
-                    top=y+(extent-size.height()*self.scale)/2
-                    self.pages[i]=QRectF(x,top,size.width()*self.scale,size.height()*self.scale);x+=size.width()*self.scale+12
-                if self.continuous:y+=extent
-            height=y if self.continuous else max(self.viewport().height(),max((self.pages[i].bottom()+12 for i in current),default=0))
+            bottom=self.place_pages(groups,width)
+            height=bottom if self.continuous else max(self.viewport().height(),max((self.pages[i].bottom()+12 for i in current),default=0))
             self.horizontalScrollBar().setRange(0,0 if fitting else max(0,math.ceil(width)-self.viewport().width()))
-            bar=self.verticalScrollBar()
-            bar.setProperty("unit", "pixel" if self.continuous else "page")
-            if self.continuous:
-                bar.setRange(0,max(0,math.ceil(height)-self.viewport().height()));bar.setPageStep(self.viewport().height())
-            else:
-                bar.setRange(0,len(groups)-1);bar.setSingleStep(1);bar.setPageStep(1)
-                bar.setValue(next((i for i,g in enumerate(groups) if self._nav.page in g),0))
-            self.horizontalScrollBar().setPageStep(self.viewport().width())
-            from .scrolling import update_scroll_steps
-            update_scroll_steps(self)
-            if not self.continuous:self.verticalScrollBar().setSingleStep(1)
+            self.update_scroll_bars(groups,height)
             self.viewport().update()
         finally:self._laying_out=False
+
+    def row_width(self, group):
+        return sum(self.page_sizes[i].width()*self.scale for i in group)+12*(len(group)-1)
+
+    def fit_zoom(self, visible_groups, cover_visible):
+        """Choose the zoom at which the widest spread fits the window."""
+        ratio=self.logicalDpiX()/72.0
+        def group_width(group):
+            return sum(self.page_sizes[i].width() for i in group)*ratio
+        fit_group=max(visible_groups,key=group_width)
+        w=group_width(fit_group)
+        h=max(self.page_sizes[i].height() for group in visible_groups for i in group)*ratio
+        columns=2 if self.two_page_mode else len(fit_group)
+        if self.two_page_mode and len(fit_group)==1:w*=2
+        if cover_visible:w=max(w,self.page_sizes[0].width()*ratio*2)
+        width=max(1,self.viewport().width()-24-12*(columns-1))/w
+        height=max(1,self.viewport().height()-24)/h
+        value=max(.05,min(5.,width if self._mode==self.ZoomMode.FitToWidth else min(width,height)))
+        if abs(value-self._zoom)>1e-8:self._zoom=value;self.zoomFactorChanged.emit(value)
+
+    def place_pages(self, groups, width):
+        """Set the rectangle of every page; returns the end of the last row (0 without continuous scrolling)."""
+        self.pages=[QRectF() for _ in self.page_sizes];y=0.
+        for group in groups:
+            row_height=max(self.page_sizes[i].height()*self.scale for i in group)
+            extent=row_height+24 if self.continuous else max(self.viewport().height(),row_height+24)
+            x=(width-self.row_width(group))/2
+            if self.two_page_mode and self.cover_page and group==(0,):x=width/2+6
+            for i in group:
+                size=self.page_sizes[i]
+                top=y+(extent-size.height()*self.scale)/2
+                self.pages[i]=QRectF(x,top,size.width()*self.scale,size.height()*self.scale);x+=size.width()*self.scale+12
+            if self.continuous:y+=extent
+        return y
+
+    def update_scroll_bars(self, groups, height):
+        """The vertical bar counts pixels in continuous mode, otherwise rows of pages."""
+        bar=self.verticalScrollBar()
+        bar.setProperty("unit", "pixel" if self.continuous else "page")
+        if self.continuous:
+            bar.setRange(0,max(0,math.ceil(height)-self.viewport().height()));bar.setPageStep(self.viewport().height())
+        else:
+            bar.setRange(0,len(groups)-1);bar.setSingleStep(1);bar.setPageStep(1)
+            bar.setValue(next((i for i,g in enumerate(groups) if self._nav.page in g),0))
+        self.horizontalScrollBar().setPageStep(self.viewport().width())
+        from .scrolling import update_scroll_steps
+        update_scroll_steps(self)
+        if not self.continuous:bar.setSingleStep(1)
 
     def changeEvent(self,event):
         super().changeEvent(event)
