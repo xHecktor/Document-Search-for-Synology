@@ -290,16 +290,8 @@ class TileController(QObject):
         self.mode = mode
         tiled = mode.startswith('tiles_')
         if mode == 'map':
-            if not hasattr(self, 'photo_map'):
-                from .photo_map import PhotoMap
-                self.photo_map = PhotoMap(self.window)
-                self.stack.addWidget(self.photo_map)
-            if self.photo_map.detached is not None:
-                self.photo_map.detached.close()
+            if not self.show_map():
                 return
-            self.photo_map.mount_table()
-            self.stack.setCurrentWidget(self.photo_map)
-            self.photo_map.start()
         else:
             if hasattr(self, 'photo_map'):
                 self.photo_map.release_table()
@@ -387,6 +379,20 @@ class TileController(QObject):
             if key in self.jobs or key in self.failures or self.cache.memory_get(key) is not None:
                 continue
             self.start_thumbnail(key,index,local)
+
+    def show_map(self):
+        """``False``: the map was in its own window; closing that window shows it here."""
+        if not hasattr(self, 'photo_map'):
+            from .photo_map import PhotoMap
+            self.photo_map = PhotoMap(self.window)
+            self.stack.addWidget(self.photo_map)
+        if self.photo_map.detached is not None:
+            self.photo_map.detached.close()
+            return False
+        self.photo_map.mount_table()
+        self.stack.setCurrentWidget(self.photo_map)
+        self.photo_map.start()
+        return True
 
     def follow_search(self):
         """A new search cancels the images of the old one."""
