@@ -25,7 +25,7 @@ AUDIT_MODULES = tuple('document_search.' + name for name in (
     'ui.pdf_audit_preview', 'ui.pdf_audit_pages', 'ocr.engines', 'ui.ocr_languages', 'ocr.options',
     'ui.pdf_audit_filters', 'ui.ocr_placement', 'ui.replacement_policy', 'ui.pdf_audit_exchange', 'ocr.abbyy_tasks',
     'ui.abbyy_task_form', 'ui.pdf_audit_ocr', 'ui.ocr_recovery', 'ui.pdf_audit_scan', 'ui.pdf_audit_results',
-    'ui.splitter_metrics',
+    'ui.splitter_metrics', 'ui.font_steps',
 ))
 SETTINGS_MODULES = tuple('document_search.' + name for name in (
     'ui.dialogs', 'ui.settings_pages', 'ui.settings_session', 'drive.browser_profiles', 'config.nas_devices',

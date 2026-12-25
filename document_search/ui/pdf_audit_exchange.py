@@ -127,6 +127,8 @@ class ExchangePanel(QWidget):
         yield
         self.handoff=StepCard(1,ExchangeTexts.tr("Handoff"),ExchangeTexts.tr("PDFs without OCR to the program"));self.program=StepCard(2,ExchangeTexts.tr("Other program"),ExchangeTexts.tr("recognizes the text outside the app"));self.filing=StepCard(3,ExchangeTexts.tr("Filing"),ExchangeTexts.tr("PDFs with OCR to their place"))
         yield
+        from .font_steps import read_font_families
+        yield from read_font_families()
         for index,card in enumerate((self.handoff,self.program,self.filing)):
             if index:
                 arrow=Hint('➔');font=arrow.font();font.setPixelSize(20);arrow.setFont(font);cards.addWidget(arrow,0,Qt.AlignmentFlag.AlignVCenter)

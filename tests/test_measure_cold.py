@@ -17,12 +17,19 @@ apply_application_style(app)
 start = time.perf_counter()
 Hint("Folder").sizeHint()
 print("plain text", round((time.perf_counter() - start) * 1000), "ms")
+families = sys.argv[1] == 'steps'
+if families:
+    from document_search.ui.font_steps import read_font_families
+    times, last = [], time.perf_counter()
+    for _ in read_font_families():
+        times.append(round((time.perf_counter() - last) * 1000)); last = time.perf_counter()
+    print("families", len(times), "sum", sum(times), "ms, longest", sorted(times)[-12:])
 print('MARK', file=sys.stderr, flush=True)
 start = time.perf_counter()
 sign = Hint(chr(0x2794))
 font = sign.font()
 font.setPixelSize(20)
-if named:
+if False:
     font.setFamilies([font.family(), named])
 sign.setFont(font)
 size = sign.sizeHint()
@@ -39,18 +46,12 @@ class Cold(unittest.TestCase):
     def test_sign(self):
         environment = dict(os.environ, QT_QPA_PLATFORM='windows' if sys.platform == 'win32' else 'offscreen')
         environment.pop('QT_QPA_FONTDIR', None)
-        environment.update(QT_FORCE_STDERR_LOGGING='1', QT_LOGGING_RULES='qt.qpa.fonts*=true;qt.text.font*=true',
-                           QT_MESSAGE_PATTERN='%{time process} %{category} %{message}')
-        for named in ('', ''):
+        for named in ('steps', '', 'steps'):
             done = subprocess.run([sys.executable, '-c', CODE, named], cwd=ROOT, env=environment, capture_output=True,
                                   text=True, encoding='utf-8', errors='replace', timeout=300)
             print(flush=True)
             for line in done.stdout.splitlines():
                 print('MEASURE', line, flush=True)
-            lines = done.stderr.splitlines()
-            marks = [number for number, line in enumerate(lines) if line.startswith('MARK')] or [0]
-            for line in lines[marks[0]:marks[0] + 150]:
-                print('MEASURE', line[:230], flush=True)
             self.assertEqual(done.returncode, 0, done.stderr[-1500:])
 
 

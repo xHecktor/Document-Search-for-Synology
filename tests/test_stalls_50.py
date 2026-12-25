@@ -183,6 +183,20 @@ class AuditPreparationTests(StallTests):
         self.assertEqual([name for name, _ in order], list(search_preload.AUDIT_MODULES))
         self.assertNotIn(threading.get_ident(), {thread for _, thread in order})
 
+    def test_font_families_are_read_one_per_step(self):
+        from document_search.ui import font_steps
+        read = []
+        with patch.object(font_steps, '_read', set()), patch.object(font_steps, 'QFontDatabase') as database:
+            database.families.return_value = ['Synthetic A', 'Synthetic B']
+            database.styles.side_effect = read.append
+            steps = font_steps.read_font_families('win32')
+            next(steps)
+            self.assertEqual(read, ['Synthetic A'])
+            self.assertEqual(len(list(steps)), 1)
+            self.assertEqual(list(font_steps.read_font_families('win32')), [])
+            self.assertEqual(list(font_steps.read_font_families('linux')), [])
+        self.assertEqual(read, ['Synthetic A', 'Synthetic B'])
+
     def test_every_preloaded_module_exists(self):
         from importlib import import_module
         from document_search.ui.main.search_preload import AUDIT_MODULES, SETTINGS_MODULES
