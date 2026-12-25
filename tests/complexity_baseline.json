@@ -413,17 +413,11 @@
  "document_search/tool_proofs.py:fingerprint": {
   "max": 25
  },
- "document_search/ui/component_table.py:ComponentTable._build": {
-  "max": 30
- },
  "document_search/ui/condition_row.py:ConditionRow.rebuild": {
   "max": 24
  },
  "document_search/ui/file_actions.py:FileActions.perform": {
   "max": 26
- },
- "document_search/ui/folder_choices.py:FolderChoices.update_states": {
-  "max": 22
  },
  "document_search/ui/kit/file_icons.py:_draw": {
   "max": 27
@@ -442,9 +436,6 @@
  },
  "document_search/ui/kit/word_line.py:WordLine._place": {
   "max": 54
- },
- "document_search/ui/nas_folder_tree.py:NasFolderTree.present_connections": {
-  "max": 21
  },
  "document_search/ui/network_shares_dialog.py:NetworkSharesDialog.connect_share": {
   "max": 25
@@ -466,24 +457,6 @@
  },
  "document_search/ui/results_model.py:ResultsModel.row_data": {
   "max": 25
- },
- "document_search/ui/settings_processing.py:build": {
-  "max": 23
- },
- "document_search/ui/share_autostart.py:connected": {
-  "max": 22
- },
- "document_search/ui/startup_updates.py:StartupUpdates.present": {
-  "max": 21
- },
- "document_search/ui/storage_mappings.py:StorageMappings._apply_inventory": {
-  "max": 23
- },
- "document_search/ui/suggestion_popup.py:SuggestionCompleter.eventFilter": {
-  "max": 22
- },
- "document_search/ui/suggestion_popup.py:SuggestionCompleter.update": {
-  "max": 21
  },
  "document_search/ui/tiles.py:TileController.refresh": {
   "max": 22
