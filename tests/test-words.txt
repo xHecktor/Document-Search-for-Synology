@@ -3199,6 +3199,7 @@ installationsstatus
 installationstest
 installdelete
 installers
+installertest
 installierbares
 installiere
 installieren
@@ -5496,6 +5497,7 @@ sfx
 shadertools
 shaper
 sharealike
+sharedstrings
 sharedwithme
 sharp
 shiboken
@@ -5961,6 +5963,7 @@ synchrones
 synchronisationsmodus
 synchronisationsnachweis
 synchronisierung
+synchronization
 synchronous
 synchronously
 syncroot

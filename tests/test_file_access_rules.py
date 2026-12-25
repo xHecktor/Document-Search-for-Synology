@@ -157,12 +157,12 @@ class ReadPreviewTests(FolderTests):
         for name, member in (('example.docx', 'word/document.xml'), ('example.odt', 'content.xml')):
             text = '<a xmlns:w="x"><w:p><b>First</b> line</w:p><w:h>Second</w:h><w:x>other</w:x></a>'
             preview = self.office(name, member, text)
-            self.assertEqual((preview.kind, preview.content), ('text', 'First line\n\nSecond'))
+            self.assertEqual((preview.kind, preview.content), ('text', '\n\n'.join(('First line', 'Second'))))
             self.assertEqual(preview.notice,
                              'Text preview · Install LibreOffice in the settings for the full Office layout.')
             early = []
             self.office(name, member, text, text_ready=early.append)
-            self.assertEqual([(item.content, item.awaiting_pages) for item in early], [('First line\n\nSecond', True)])
+            self.assertEqual([(item.content, item.awaiting_pages) for item in early], [('\n\n'.join(('First line', 'Second')), True)])
 
     def test_documents_that_are_not_shown(self):
         unsafe = 'The document text cannot be shown safely.'
@@ -208,17 +208,21 @@ class ReadPreviewTests(FolderTests):
         self.assertEqual(text_prefix_preview(b'1;2\n3;4\n', 8, 'example.tsv').content.rows, (('1;2',), ('3;4',)))
 
 
+def lines(*rows):
+    return ''.join(row + '\n' for row in rows).encode()
+
+
 class TableTests(unittest.TestCase):
     def test_headings_and_columns(self):
         for content, headers, rows, generated in (
             (b'', (), (), ()),
-            (b'name;count\nfirst;1\nsecond;2,5\n', ('name', 'count'), 2, ()),
-            (b'name\n1\n', ('name',), 1, ()),
+            (lines('name;count', 'first;1', 'second;2,5'), ('name', 'count'), 2, ()),
+            (lines('name', '1'), ('name',), 1, ()),
             (b'1;2\n3;4\n', ('Column 1', 'Column 2'), 2, (0, 1)),
-            (b'name;count\n' + b'first;1\n' * 30 + b'last;2;more\n', ('name', 'count', 'Column 3'), 31, (2,)),
-            (b'name;count\n\nfirst;1\n\nsecond;2\n', ('name', 'count'), 2, ()),
+            (lines('name;count', *['first;1'] * 30, 'last;2;more'), ('name', 'count', 'Column 3'), 31, (2,)),
+            (lines('name;count', '', 'first;1', '', 'second;2'), ('name', 'count'), 2, ()),
             # An empty first line hides the headings.
-            (b'\nname;count\nfirst;1\nsecond;2\n', ('Column 1', 'Column 2'), 3, (0, 1)),
+            (lines('', 'name;count', 'first;1', 'second;2'), ('Column 1', 'Column 2'), 3, (0, 1)),
             (b'\xe4;1\n\xf6;2\n', ('Column 1', 'Column 2'), 2, (0, 1)),
         ):
             with self.subTest(content):
