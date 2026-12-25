@@ -437,9 +437,6 @@
  "document_search/ui/file_actions.py:FileActions.perform": {
   "max": 26
  },
- "document_search/ui/filter_picker.py:FilterPicker.narrow": {
-  "max": 26
- },
  "document_search/ui/folder_choices.py:FolderChoices.update_states": {
   "max": 22
  },
@@ -482,20 +479,11 @@
  "document_search/ui/pdf_audit_build.py:build": {
   "max": 26
  },
- "document_search/ui/pdf_audit_model.py:AuditModel.data": {
-  "max": 27
- },
- "document_search/ui/pdf_audit_model.py:AuditProxy.filterAcceptsRow": {
-  "max": 26
- },
  "document_search/ui/preview/details.py:PreviewDetails.populate_metadata": {
   "max": 24
  },
  "document_search/ui/preview/toolbar.py:PreviewToolbar._build": {
   "max": 32
- },
- "document_search/ui/preview/wrap_toolbar.py:WrapToolbar.eventFilter": {
-  "max": 27
  },
  "document_search/ui/processing_tasks.py:ProcessingTasks.refresh": {
   "max": 24
@@ -512,12 +500,6 @@
  "document_search/ui/result_filter_panel.py:ResultFilterPanel.sync_list": {
   "max": 24
  },
- "document_search/ui/result_merging.py:append_merged_rows": {
-  "max": 22
- },
- "document_search/ui/result_merging.py:merge_rows": {
-  "max": 26
- },
  "document_search/ui/results_model.py:ResultsModel.row_data": {
   "max": 25
  },
@@ -529,9 +511,6 @@
  },
  "document_search/ui/settings_programs.py:ProgramSettings.refresh": {
   "max": 24
- },
- "document_search/ui/settings_session.py:reload_values": {
-  "max": 27
  },
  "document_search/ui/share_autostart.py:connected": {
   "max": 22
@@ -546,9 +525,6 @@
   "max": 22
  },
  "document_search/ui/suggestion_popup.py:SuggestionCompleter.update": {
-  "max": 21
- },
- "document_search/ui/terms_dialog.py:DictionaryModel.filter_rows": {
   "max": 21
  },
  "document_search/ui/terms_dialog.py:TermsDialog.select": {
