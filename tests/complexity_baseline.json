@@ -278,23 +278,11 @@
  "document_search/preview/tabular.py:parse_table": {
   "max": 25
  },
- "document_search/search/condition_logic.py:interval": {
-  "max": 21
- },
- "document_search/search/condition_logic.py:redundancy": {
-  "max": 25
- },
- "document_search/search/condition_text.py:describe": {
-  "max": 35
- },
- "document_search/search/content_spellings.py:accept": {
-  "max": 25
- },
  "document_search/search/expansion.py:SearchExpansionPlanner.build_plan": {
   "max": 21
  },
  "document_search/search/expression.py:_scan": {
-  "max": 41
+  "max": 30
  },
  "document_search/search/expression.py:parse_expression": {
   "max": 22
@@ -308,20 +296,8 @@
  "document_search/search/filters.py:Filters.matches": {
   "max": 28
  },
- "document_search/search/interpretation.py:describe": {
-  "max": 25
- },
- "document_search/search/local_match.py:matches": {
-  "max": 25
- },
- "document_search/search/local_match.py:metadata": {
-  "max": 29
- },
  "document_search/search/models.py:SearchHit.from_payload": {
   "max": 33
- },
- "document_search/search/mythes.py:SpellingDictionary.parse_lexicon": {
-  "max": 41
  },
  "document_search/search/related_terms.py:_plural_forms": {
   "max": 30
@@ -329,26 +305,14 @@
  "document_search/search/service.py:DocumentService.drive_search": {
   "max": 21
  },
- "document_search/search/spelling_correction.py:Spelling.check": {
-  "max": 41
- },
  "document_search/search/spelling_correction.py:Spelling.parts": {
   "max": 23
  },
- "document_search/search/suggestions.py:SearchHistory._document": {
-  "max": 33
- },
- "document_search/search/suggestions.py:SearchHistory.validate": {
-  "max": 38
- },
  "document_search/search/synology.py:encode_native": {
-  "max": 35
+  "max": 21
  },
  "document_search/search/term_groups.py:term_groups": {
   "max": 26
- },
- "document_search/search/wikdict.py:WikDict.import_direction": {
-  "max": 21
  },
  "document_search/search_benchmark.py:benchmark": {
   "max": 71
