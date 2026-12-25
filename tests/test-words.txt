@@ -4939,6 +4939,7 @@ qtchartsqml
 qtdatavisualization
 qtgraphs
 qtquicktimelineplugin
+qtsvg
 qtvkbplugin
 qtwebengine
 qtwebenginecore
