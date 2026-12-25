@@ -7,6 +7,52 @@ from .privacy import clean, schema, parameters
 from ..errors import ConfigurationError, UserCancelled, TransportError
 
 
+def _transient(record):
+    return record.get("dsm_code") == 1600 or record.get("transport_error") == "transient"
+
+
+def _success(value):
+    return value.get("success") if type(value.get("success")) is bool else None
+
+
+def _error_code(value):
+    error = value.get("error")
+    return error["code"] if isinstance(error, dict) and type(error.get("code")) is int else None
+
+
+def _note_binary(record, value):
+    """Record the size, or the cleaned content if the NAS answered with JSON instead."""
+    record["response"] = {"binary_bytes": len(value)}
+    record["schema"] = {"type": "binary"}
+    if not value.lstrip().startswith(b"{"):
+        return
+    try:
+        payload = json.loads(value.decode("utf-8"))
+    except (ValueError, UnicodeError):
+        return
+    record["response"] = clean(payload)
+    record["schema"] = schema(payload)
+    record["dsm_success"] = _success(payload)
+    record["dsm_code"] = _error_code(payload)
+
+
+def _note_answer(record, value):
+    record["dsm_success"] = _success(value)
+    record["dsm_code"] = _error_code(value)
+    data = value.get("data", {})
+    if isinstance(data, dict):
+        record["hits"] = (
+            len(data["hits"])
+            if isinstance(data.get("hits"), list)
+            else None
+        )
+        record["dsm_total"] = (
+            data.get("total") if type(data.get("total")) is int else None
+        )
+    record["response"] = clean(value)
+    record["schema"] = schema(value)
+
+
 class ObservedTransport:
     def __init__(
         self,
@@ -27,40 +73,48 @@ class ObservedTransport:
         self.stop_reason = None
         self.transient_failures = 0
 
-    def _call(self, values, binary=False):
-        guard = getattr(self, "before_request", None)
-        if guard:
-            guard()
+    def _check_allowed(self, values):
         if (values.get("api"), values.get("method")) not in ALLOWED:
             raise ConfigurationError(
                 "Diagnosis refuses a method that is not allowed."
             )
-        if self.catalog is not None:
-            info = self.catalog.get(values["api"])
-            if (
-                not info
-                or not info.get("path")
-                or not str(values.get("version", "")).isdigit()
-                or not info["minVersion"]
-                <= int(values["version"])
-                <= info["maxVersion"]
-            ):
-                raise ConfigurationError(
-                    "API, path or version not available in the current catalog."
-                )
+        if self.catalog is None:
+            return
+        info = self.catalog.get(values["api"])
+        if (
+            not info
+            or not info.get("path")
+            or not str(values.get("version", "")).isdigit()
+            or not info["minVersion"]
+            <= int(values["version"])
+            <= info["maxVersion"]
+        ):
+            raise ConfigurationError(
+                "API, path or version not available in the current catalog."
+            )
+
+    def _check_budget(self):
         if self.cancelled.is_set():
             self.stop_reason = "cancelled"
             raise UserCancelled()
-        if not self.stop_reason and len(self.records) >= 2 and all(r.get("dsm_code") == 1600 or r.get("transport_error") == "transient" for r in self.records[-2:]):
-            self.stop_reason = "paused_repeated_transient_errors"
-        if not self.stop_reason and len(self.records) >= self.maximum:
-            self.stop_reason = "request_budget"
-        if not self.stop_reason and time.monotonic() >= self.deadline:
-            self.stop_reason = "time_budget"
+        if not self.stop_reason:
+            if len(self.records) >= 2 and all(map(_transient, self.records[-2:])):
+                self.stop_reason = "paused_repeated_transient_errors"
+            elif len(self.records) >= self.maximum:
+                self.stop_reason = "request_budget"
+            elif time.monotonic() >= self.deadline:
+                self.stop_reason = "time_budget"
         if self.stop_reason:
             raise ConfigurationError(
                 "Diagnosis budget reached; remaining checks not run."
             )
+
+    def _call(self, values, binary=False):
+        guard = getattr(self, "before_request", None)
+        if guard:
+            guard()
+        self._check_allowed(values)
+        self._check_budget()
         start = time.monotonic()
         record = {
             "api": values["api"],
@@ -83,47 +137,10 @@ class ObservedTransport:
                 self.inner.post_binary(values) if binary else self.inner.post(values)
             )
             if binary:
-                record["response"] = {"binary_bytes": len(value)}
-                record["schema"] = {"type": "binary"}
-                if value.lstrip().startswith(b"{"):
-                    try:
-                        payload = json.loads(value.decode("utf-8"))
-                    except (ValueError, UnicodeError):
-                        payload = None
-                    if isinstance(payload, dict):
-                        record["response"] = clean(payload)
-                        record["schema"] = schema(payload)
-                        record["dsm_success"] = (
-                            payload.get("success")
-                            if type(payload.get("success")) is bool
-                            else None
-                        )
-                        error = payload.get("error")
-                        if isinstance(error, dict) and type(error.get("code")) is int:
-                            record["dsm_code"] = error["code"]
+                _note_binary(record, value)
             else:
                 self.last_response = value
-                record["dsm_success"] = (
-                    value.get("success") if type(value.get("success")) is bool else None
-                )
-                error = value.get("error")
-                record["dsm_code"] = (
-                    error.get("code")
-                    if isinstance(error, dict) and type(error.get("code")) is int
-                    else None
-                )
-                data = value.get("data", {})
-                if isinstance(data, dict):
-                    record["hits"] = (
-                        len(data["hits"])
-                        if isinstance(data.get("hits"), list)
-                        else None
-                    )
-                    record["dsm_total"] = (
-                        data.get("total") if type(data.get("total")) is int else None
-                    )
-                record["response"] = clean(value)
-                record["schema"] = schema(value)
+                _note_answer(record, value)
                 if self.capture:
                     self.capture.save(
                         {"request": values, "response": value}, self.secrets
@@ -142,8 +159,7 @@ class ObservedTransport:
             record["duration_ms"] = round((time.monotonic() - start) * 1000)
             self.records.append(record)
             if values["api"] != "SYNO.API.Info":
-                transient = record.get("dsm_code") == 1600 or record.get("transport_error") == "transient"
-                self.transient_failures = self.transient_failures + 1 if transient else 0
+                self.transient_failures = self.transient_failures + 1 if _transient(record) else 0
                 if self.transient_failures >= 2:
                     self.stop_reason = "paused_repeated_transient_errors"
 
