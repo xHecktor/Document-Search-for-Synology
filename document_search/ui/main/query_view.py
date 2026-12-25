@@ -4,7 +4,7 @@ from ..shortcut_catalog import key as shortcut_key
 """Search widget construction with explicit configuration and callback inputs."""
 from dataclasses import dataclass
 from typing import Any,Callable
-from PySide6.QtCore import Qt, QObject
+from PySide6.QtCore import QObject
 from PySide6.QtGui import QShortcut,QKeySequence,QAction
 from PySide6.QtWidgets import QMenu
 from ..nas_filters import NasFilterState

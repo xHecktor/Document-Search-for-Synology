@@ -1,5 +1,4 @@
 import copy
-from dataclasses import replace
 import json
 from pathlib import Path
 import tempfile
@@ -13,11 +12,11 @@ from document_search.api_diagnostics.privacy import clean, schema
 from document_search.api_diagnostics.runner import DiagnosticRunner, TESTS
 from document_search.api_diagnostics.store import DiagnosticStore, compare, export
 from document_search.api_diagnostics.transport import ObservedTransport
-from document_search.api_diagnostics.session_trial import evidence, trial
+from document_search.api_diagnostics.session_trial import evidence
 from document_search.config.settings import Config
 from document_search.search.criteria import FIELDS
 from document_search.search.service import DocumentService
-from document_search.errors import ConfigurationError, SessionExpired, UserCancelled
+from document_search.errors import ConfigurationError
 from tests.fakes import MemoryStore
 from tests.test_client import hit
 
@@ -60,7 +59,6 @@ class Backend:
     def post(self, values):
         self.requests.append(dict(values))
         api = values["api"]
-        method = values["method"]
         if api == "SYNO.API.Info":
             return {
                 "success": True,

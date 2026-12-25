@@ -1,7 +1,7 @@
 import unittest
 from PySide6.QtWidgets import QApplication,QLabel
 from PySide6.QtCore import QSize
-from document_search.storage_status import STATUSES,UNKNOWN,availability_filters,AVAILABILITY_ICONS,details_status_text,storage_status
+from document_search.storage_status import UNKNOWN,details_status_text,storage_status
 from document_search.drive.paths import ResolvedPath,Availability
 from document_search.search.models import SearchHit
 from document_search.search.result_filters import ResultFilters

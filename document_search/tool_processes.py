@@ -107,7 +107,7 @@ def run_job(job_file,result_file):
         code,text=native_run(job['command'],threading.Event(),timeout=job['timeout'],foreign_setup=job['foreign_setup'],env=env)
         value={'code':code,'text':text}
     except ConfigurationError as error:
-        value = {"error": worker_error_text(language, lambda: str(error)), "error_code": getattr(error, "code", -1)}
+        value = {"error": worker_error_text(language, lambda error=error: str(error)), "error_code": getattr(error, "code", -1)}
     except Exception:
         # An unexpected error can include private paths or process details.
         value = {"error": worker_error_text(

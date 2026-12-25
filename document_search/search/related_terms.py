@@ -453,7 +453,6 @@ class Thesaurus:
     def load_sources(self, executable, cancelled, *, urgent=False):
         """``urgent``: build missing word indexes only for the languages of the documents; those of the others
         are left out until a second call. ``sources_waiting`` tells whether one is needed."""
-        import sqlite3
 
         from .mythes import discover, discover_spelling
         from .vocabulary_index import missing_index, prepare_indexes

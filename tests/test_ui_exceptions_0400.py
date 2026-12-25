@@ -1,9 +1,8 @@
 import tempfile,unittest,json
-from pathlib import Path
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication,QStyleOptionViewItem
 from PySide6.QtGui import QImage,QPainter,QStandardItemModel,QStandardItem
-from PySide6.QtCore import Qt,QEvent
+from PySide6.QtCore import QEvent
 from document_search import diagnostics
 from document_search.ui.kit import Table
 from document_search.ui.result_delegate import SafeResultDelegate

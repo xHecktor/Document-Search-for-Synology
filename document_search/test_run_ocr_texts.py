@@ -356,7 +356,6 @@ def _decision_states(capture, recorder, directory, own=None):
 
 def _model_states(capture, recorder, directory, own=None):
     from .config.settings import Config
-    from .errors import ConfigurationError
     from .ui.ocr_models_dialog import OcrModelsDialog
     from .ocr.model_inventory import packages
 

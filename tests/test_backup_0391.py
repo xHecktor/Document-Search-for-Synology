@@ -40,7 +40,7 @@ class BackupTests(unittest.TestCase):
   from PySide6.QtTest import QTest
   from PySide6.QtWidgets import QApplication,QLabel
   from document_search.ui.replacement_policy import show_backup_description
-  app=QApplication.instance() or QApplication([])
+  _app =QApplication.instance() or QApplication([])
   label=QLabel()
   ui_thread=threading.get_ident()
   thread_ids=[]

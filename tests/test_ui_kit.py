@@ -747,9 +747,9 @@ class AdditionTests(unittest.TestCase):
 
     def test_form_insert_take_move(self):
         first, second = kit.Form(), kit.Form()
-        a = first.add_row('A', kit.TextField())
+        first.add_row('A', kit.TextField())
         c = first.add_row('C', kit.TextField(), help_text='Hilfe')
-        b = first.insert_row(1, 'B', kit.TextField())
+        first.insert_row(1, 'B', kit.TextField())
         self.assertEqual([r.label.text() for r in first.rows], ['A', 'B', 'C'])
         self.assertIsNone(first.rows[0].divider)
         self.assertIsNotNone(first.rows[1].divider)

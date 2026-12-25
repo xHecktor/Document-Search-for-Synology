@@ -5,7 +5,7 @@ from document_search import console_process
 import json
 import os
 from pathlib import Path,PureWindowsPath
-import subprocess
+import subprocess  # noqa: F401 (used by other modules)
 import sys
 
 

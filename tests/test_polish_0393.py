@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QApplication,QFormLayout
 from shiboken6 import delete
 from document_search.config.settings import Config
 from document_search.ui.dialogs import SettingsDialog
-from document_search.ui.kit import Form,Section
+from document_search.ui.kit import Form
 from document_search.ui.settings_diagnosis import friendly_error
 from document_search.external_tools import ToolInfo
 from document_search.ui.theme import component_state

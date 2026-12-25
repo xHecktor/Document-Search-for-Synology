@@ -1,10 +1,10 @@
 import unittest
 from unittest.mock import patch
 from dataclasses import replace
-from PySide6.QtWidgets import QApplication,QPushButton,QLabel
+from PySide6.QtWidgets import QApplication,QPushButton
 from PySide6.QtCore import Qt
 from document_search.ui.dialogs import SettingsDialog
-from document_search.ui.theme import apply_theme,StatusDot
+from document_search.ui.theme import apply_theme
 from tests.main_parts_fixture import composition
 from scripts.capture_0390_cases import synthetic_task
 

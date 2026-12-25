@@ -1,10 +1,5 @@
 """Read documented Windows sync-root registrations and mapped drives; no private DBs."""
 from dataclasses import dataclass
-import json
-import os
-from pathlib import Path
-import subprocess
-from ..errors import ConfigurationError
 
 
 @dataclass(frozen=True)

@@ -18,8 +18,8 @@ from decimal import Decimal, InvalidOperation
 
 from .theme import color as theme_color
 
-from PySide6.QtCore import QObject, Qt, Signal, QEvent, QSize
-from PySide6.QtWidgets import QAbstractSpinBox, QDateTimeEdit, QHBoxLayout, QLabel, QMenu, QSizePolicy, QStyle, QVBoxLayout, QWidget
+from PySide6.QtCore import QObject, Qt, Signal, QEvent
+from PySide6.QtWidgets import QAbstractSpinBox, QDateTimeEdit, QHBoxLayout, QLabel, QMenu, QSizePolicy, QVBoxLayout, QWidget
 
 from .kit import IconButton
 from ..search import operator_status
@@ -157,9 +157,7 @@ class ConditionRow(Frame):
         self.in_group = False
         self.value = None
         self.end = None
-        mid = self.palette().mid().color().name()
 
-        margin = max(2, self.style().pixelMetric(QStyle.PixelMetric.PM_LayoutLeftMargin) // 2)
         # One line when there is room; otherwise the value moves to a second
         # line under property and comparison (no horizontal scrolling).
         outer = ConditionLayout(self)
@@ -414,7 +412,6 @@ class ConditionRow(Frame):
         current = LAST_DAYS if previous.get("relative_days") else previous["operator"]
         self.operator.blockSignals(True)
         self.operator.clear()
-        dark = self.palette().window().color().lightness() < 128
         stored = self.original if self.original.get("field") == key else {}
         for label, value, status in operator_choices(
             key, current, keep=(stored.get("operator"),) if stored else (), technical=self.technical
@@ -634,7 +631,6 @@ class OrGroup(Frame):
         layout.addWidget(self.exclude)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self.show_menu)
-        indent = self.style().pixelMetric(QStyle.PixelMetric.PM_LayoutLeftMargin)
         self.members = QVBoxLayout()
         set_margins(self.members, 'indent')
         layout.addLayout(self.members)

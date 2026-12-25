@@ -1,7 +1,7 @@
 """Geometry checks shared by capture runs and synthetic regression tests."""
 from document_search.ui.layout_items import application_layouts
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QPushButton,QFormLayout,QWidget,QLayout,QLabel,QAbstractButton,QLineEdit,QAbstractSpinBox,QComboBox
+from PySide6.QtWidgets import QPushButton,QFormLayout,QWidget,QLabel,QAbstractButton,QLineEdit,QAbstractSpinBox,QComboBox
 
 
 def layout_errors(window,*,audit=None):

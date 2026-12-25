@@ -65,7 +65,7 @@ def measure(viewer, step, count=80):
 
 
 def main():
-    app = QApplication.instance() or QApplication([])
+    _app = QApplication.instance() or QApplication([])
     from document_search.ui.pdf_viewer import PdfViewer
 
     data = sample_pdf()

@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from PySide6.QtCore import Qt, QEvent, QItemSelectionModel, QTimer
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication
 from document_search.ui.message_dialog import MessageBox as QMessageBox
 
 from document_search.config.settings import Config, SettingsStore

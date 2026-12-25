@@ -2,7 +2,7 @@
 import time
 import unittest
 from dataclasses import replace
-from PySide6.QtCore import Qt,QPoint,QSettings
+from PySide6.QtCore import Qt,QPoint
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication,QAbstractButton
 from document_search.search.models import SearchHit
@@ -64,7 +64,6 @@ class Main0397Tests(unittest.TestCase):
         flow.refresh_related_panel();self.assertEqual(w.filters.related_panel._query,'schreibtisch')
         self.assertIsInstance(w.saved_button,MenuButton)
     def test_real_search_keeps_type_and_chip(self):
-        from tests.test_ui import UiTests
         w=composition(self);panel=w.filters
         panel.set_facets(counts(self.rows(),ResultFilters()))
         panel.categories.checkboxes['images'].click()
@@ -132,7 +131,6 @@ class Main0397Tests(unittest.TestCase):
         self.assertIn('/…/A/shared/',paths);self.assertIn('/…/B/shared/',paths)
 
     def test_sidebar_children_fit_minimum_pane_including_long_word(self):
-        from PySide6.QtWidgets import QWidget
         w=composition(self);w.expand_check.setChecked(True)
         w.search_input.setText('Donaudampfschifffahrtsgesellschaft');w.search_flow_part.related.preview_related();w.filters.present_empty(True)
         w.splitter.moveSplitter(220,1);self.app.processEvents()

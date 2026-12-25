@@ -1,5 +1,4 @@
 """Assistant transitions use real services with synthetic DSM transport."""
-from dataclasses import replace
 import unittest
 from unittest.mock import patch
 from PySide6.QtCore import Qt

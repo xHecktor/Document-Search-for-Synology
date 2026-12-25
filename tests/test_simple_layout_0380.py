@@ -1,8 +1,8 @@
 import tempfile
 from pathlib import Path
 import unittest
-from PySide6.QtCore import QSettings,Qt
-from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout,QLabel,QTableWidget,QTableWidgetItem,QHeaderView,QSizePolicy,QSpinBox,QPushButton
+from PySide6.QtCore import QSettings
+from PySide6.QtWidgets import QApplication,QWidget,QVBoxLayout,QLabel,QTableWidget,QHeaderView,QSizePolicy,QSpinBox,QPushButton
 from document_search.ui.theme import Section,apply_theme,interactive_table,ButtonRow
 
 class LayoutTests(unittest.TestCase):

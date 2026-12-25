@@ -97,7 +97,6 @@ class OfficeService:
         with self.lock:
             if self.stopping or cancelled.is_set():raise UserCancelled()
             if self.timer:self.timer.cancel();self.timer=None
-            binding=(str(executable),str(root))
             try:
                 self.start(executable,root,cancelled)
                 code=run_controlled([str(python),str(Path(__file__).with_name('office_uno.py')),self.pipe,str(document),str(output),extension],cancelled,timeout=60,cwd=document.parent)

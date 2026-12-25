@@ -6,14 +6,11 @@ from pathlib import Path
 import threading
 import unittest
 from unittest.mock import patch
-from PySide6.QtCore import QTimer
 from document_search import diagnostics
 from document_search.errors import UserCancelled,ConfigurationError
 from document_search.search.facets import counts
 from document_search.search.result_filters import ResultFilters
-from document_search.search.models import SearchPage,SearchHit
-from document_search.search.service import SearchResults
-from document_search.ui.workers import Task
+from document_search.search.models import SearchHit
 from tests import test_test_run_extension as acceptance
 from tests.test_test_run_extension import step
 from tests import test_optional_ocr as ocr_fixture

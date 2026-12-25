@@ -2,7 +2,6 @@
 
 import io
 import json
-import sys
 from pathlib import Path
 import tempfile
 import threading
@@ -48,7 +47,7 @@ def portable_pdf():
 
 
 def run(app, report, *, credential_target=None, credential_mode=None):
-    from PySide6.QtCore import Qt, QBuffer, QByteArray, QIODevice, QPointF
+    from PySide6.QtCore import Qt, QBuffer, QIODevice, QPointF
     from PySide6.QtGui import QImage, QColor
     from PySide6.QtPdf import QPdfDocument
     from pypdf import PdfReader, PdfWriter

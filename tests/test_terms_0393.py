@@ -19,7 +19,6 @@ class TermsTests(unittest.TestCase):
    restored=TermsStore(store.path);planned=SearchExpansionPlanner(store=restored,dictionary=dictionary).plan(NasQuery(text='Urlaub',expand=True));self.assertEqual(planned[1].related_word,'Pause')
    store.add('Urlaub','Sonderurlaub');store.add('Urlaub','Ruhezeit');self.assertEqual(store.entry('Urlaub')['added'][0],'Ruhezeit')
  def test_binding_size_keeps_all_columns_and_actions_visible(self):
-  from PySide6.QtCore import Qt
   with tempfile.TemporaryDirectory() as folder:
    store=TermsStore(Path(folder)/'terms.json');store.add('Urlaub','Reise');store.add('ZOR','Zor 2001');store.add('ZOR','Sonderedition');dictionary=Thesaurus(Path(folder)/'dict.txt');dictionary.lookup={'urlaub':['Ferien','Auszeit']}
    dialog=TermsDialog(store,dictionary);self.addCleanup(dialog.close);dialog.resize(1180,720);dialog.show();dialog.select('zor');dialog.select('urlaub')

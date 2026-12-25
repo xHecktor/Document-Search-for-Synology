@@ -12,7 +12,6 @@ from unittest.mock import Mock,patch
 
 from document_search.config.settings import Config
 from document_search.errors import ConfigurationError,UserCancelled
-from document_search.external_tools import ToolInfo,ToolCatalog
 from document_search.ocr.discovery import OcrToolchain
 from document_search.ocr.tools import TesseractProvider,OcrProvider,TESS_ID,UV_ID,ghostscript
 from document_search.ocr import tool_models

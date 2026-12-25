@@ -78,7 +78,6 @@ def _accounts():
 
 def network_shares_accounts_step():
     """"Sign in as" changes the tree, access check, password and address of the account."""
-    from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QWidget
 
     from .drive.windows_shares import Connection
@@ -251,7 +250,6 @@ def typing_list_correction_step(runner):
     from .search.service import SearchResults
     from .test_run_round_0460g import StagedSearch, _stage_search, _unstage_search
     from .test_run_vocabulary import fixture
-    from .ui.kit import ChoiceLink
     from .ui.latency import test_run_work
 
     window = runner.window
@@ -306,7 +304,7 @@ def typing_list_correction_step(runner):
         link = next(link for link in links() if link.property('wordMenu'))
         link.menu_requested.emit()
         menu = link.menu
-        from .ui.main.search_words import menu_captions, menu_section_ids, menu_sections
+        from .ui.main.search_words import menu_section_ids, menu_sections
         texts = menu_sections(menu)
         checks = {action.data(): action.isChecked() for action in menu.actions() if action.isCheckable()}
         if window.search_input.text() != 'Rechnung' or requests[-1] != '(Rechnung OR Rechung)':

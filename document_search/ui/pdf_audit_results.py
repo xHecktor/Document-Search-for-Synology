@@ -96,7 +96,6 @@ class AuditResults:
         return menu
 
     def context_menu(self, point):
-        from PySide6.QtCore import QItemSelectionModel
         index = self.controls.table.indexAt(point)
         if index.isValid():
             if not self.controls.table.selectionModel().isRowSelected(index.row(), QModelIndex()):

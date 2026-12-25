@@ -136,7 +136,7 @@ def search_with_enter(session):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
-    field, flow, related, staged = session['field'], session['flow'], session['related'], session['staged']
+    field, related, staged = session['field'], session['related'], session['staged']
     before = related.typed_probe_runs()
     pages = len(staged.pages)
     QTest.keyClick(field, Qt.Key.Key_Return)

@@ -923,7 +923,7 @@ class UiTests(unittest.TestCase):
 
     def test_unified_nas_editor_commits_draft_only_then_transmits_both_conditions(self):
         from document_search.ui.nas_query_dialog import NasQueryDialog
-        from PySide6.QtCore import QTimer, QDate
+        from PySide6.QtCore import QTimer
         from PySide6.QtWidgets import QDialogButtonBox
 
         self.transport.responses = [page([hit("A.pdf", "/home/Drive/A.pdf")])]
@@ -1247,7 +1247,6 @@ class UiTests(unittest.TestCase):
     def test_sorting_keeps_original_before_expansion_and_does_not_compare_cross_query_relevance(
         self,
     ):
-        from dataclasses import replace
         from document_search.search.models import SearchHit, SearchPage
         from document_search.search.service import SearchResults
 
@@ -1316,7 +1315,6 @@ class ApiDiagnosticsUiTests(unittest.TestCase):
         self.assertFalse(dialog.remember.isChecked())
         dialog.remember.setChecked(True)
         self.assertFalse(dialog.trust.isChecked())
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
 
         with patch.object(

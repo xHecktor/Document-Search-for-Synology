@@ -33,7 +33,7 @@ class LoginDialog(QDialog):
     def __init__(self, config, parent=None, *, has_device=False):
         super().__init__(parent)
         self.setWindowTitle(DialogTexts.tr("Sign in to DSM"))
-        from .kit import Section as KitSection, Form as KitForm, Hint, ButtonRow as KitButtonRow
+        from .kit import Section as KitSection, Form as KitForm, ButtonRow as KitButtonRow
         layout=QVBoxLayout(self);layout.setContentsMargins(16,16,16,16);layout.setSpacing(12)
         layout.setProperty('marginMode','kit');layout.setProperty('spacingMode','inherited')
         section=KitSection(DialogTexts.tr("Sign-in"));layout.addWidget(section);form=KitForm();section.add(form)
@@ -442,13 +442,11 @@ class SettingsDialog(StorageMappings, WorkspaceDialog):
     @staticmethod
     def open_url(url):
         from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
 
         external.open_url(QUrl(url))
 
     def show_licenses(self):
         from .license_information import show_license_information
-        from ..search.related_terms import Thesaurus
         owner=self.parentWidget();dictionary=getattr(getattr(owner,'_runtime',None),'dictionary',None)
         show_license_information(self,dictionary)
 

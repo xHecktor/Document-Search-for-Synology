@@ -16,7 +16,6 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import QApplication, QMenu, QTableView, QWidget
 
 from document_search import i18n
-from document_search.ui import kit
 from document_search.ui.kit import decision, file_icons, layout, table, tokens, views, widgets
 
 

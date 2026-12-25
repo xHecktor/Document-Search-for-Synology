@@ -174,7 +174,7 @@ class MeasurementTests(unittest.TestCase):
         from document_search.test_run_widgets import control_data
         app=QApplication.instance() or QApplication([])
         root=QWidget();root.resize(320,100)
-        segments=SegmentedGroup([('A','a'),('B','b')],root)
+        SegmentedGroup([('A','a'),('B','b')],root)
         opening=SplitButton('file','Öffnen',parent=root);opening.move(0,40)
         root.show();app.processEvents()
         values=control_data(root)

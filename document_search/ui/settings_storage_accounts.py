@@ -2,7 +2,7 @@
 from ipaddress import ip_address
 from urllib.parse import urlsplit
 
-from PySide6.QtCore import QEvent, QObject, QSignalBlocker, Qt
+from PySide6.QtCore import QEvent, QObject, QSignalBlocker
 from PySide6.QtWidgets import QAbstractItemView, QSizePolicy, QTableWidgetItem
 from shiboken6 import isValid
 
@@ -234,7 +234,7 @@ class StorageAccounts:
     def present_access(self, account):
         """Table of the Windows block: Drive Client and one row per server name."""
         from ..drive.account_bindings import Bindings
-        from ..drive.windows_shares import known_servers, server_of
+        from ..drive.windows_shares import server_of
 
         address = account.dsm_url if account else self.config.dsm_url
         accounts = self.nas_accounts(address)

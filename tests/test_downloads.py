@@ -1,4 +1,3 @@
-import io
 import json
 import stat
 import tempfile
@@ -6,13 +5,12 @@ import threading
 import unittest
 from pathlib import Path
 from unittest.mock import Mock,patch
-from dataclasses import replace
 from document_search.api.file_station import FileStation,NotFound
 from document_search.api.client import DsmClient,Session
 from document_search.downloads import CacheFull, DownloadStore, MARKER, last_used, safe_name, copy_to_downloads
 from document_search.config.settings import Config
-from document_search.drive.paths import PathResolver,Availability
-from document_search.errors import ConfigurationError,TransportError,UserCancelled,SessionExpired
+from document_search.drive.paths import PathResolver
+from document_search.errors import ConfigurationError,TransportError,UserCancelled
 from document_search.search.models import SearchHit
 from document_search.search.service import DocumentService
 from tests.fakes import MemoryStore

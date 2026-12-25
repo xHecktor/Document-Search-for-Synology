@@ -14,7 +14,7 @@ from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QAbstractSpinBox, QApplication, QHBoxLayout, QLabel, QLayout, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 from document_search.ui.message_dialog import MessageBox
 from .kit import Section, Hint
-from .dialog_kit import StandardButtons,dialog_layout,section as content_section
+from .dialog_kit import StandardButtons,dialog_layout
 from ..search.criteria import FIELDS, MAX_GROUP, compile_criteria, field_name
 from ..search import operator_status
 from ..errors import SearchError
@@ -231,7 +231,6 @@ class CriteriaDialog(QDialog):
 
     def build_views(self, outer):
         """One window, two complete presentations of the same validated rows."""
-        from PySide6.QtGui import QFontDatabase
         graphical=Section(self.title.text());graphical.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Expanding)
         graphical_layout=graphical.content
         items = [outer.takeAt(0) for _ in range(outer.count())]

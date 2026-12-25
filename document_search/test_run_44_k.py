@@ -139,7 +139,7 @@ def mapping_hint_step(runner):
         PathResolver([], exists=lambda _path: False).validated('/photo/Synthetisch/k44_bild.jpg')
     except ConfigurationError as error:
         # The plan compares the German text, whatever the interface language is.
-        text = in_german(lambda: str(error), PathsTexts)
+        text = in_german(lambda error=error: str(error), PathsTexts)
     else:
         raise AssertionError('Without a mapping the path check must report a hint.')
     if 'Freigabe „photo“' not in text or 'Speicherorte' not in text or 'Synology-Drive' in text:

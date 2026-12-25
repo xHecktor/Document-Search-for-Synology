@@ -11,7 +11,6 @@ from ..errors import ApiError, ProtocolError, SearchError, UserCancelled
 from ..search.models import SearchHit
 from .api import DETAIL_FIELDS, MEDIA_EXTENSIONS, PAGE_SIZE, PERSONAL, SHARED, SPACES, item_list, photo_notice
 from .metadata import address_facets, filename_capture_date, from_item, PLACE_SEPARATOR
-from .query import applicable_to  # Re-export for code checking Photos search eligibility.
 from PySide6.QtCore import QObject
 
 

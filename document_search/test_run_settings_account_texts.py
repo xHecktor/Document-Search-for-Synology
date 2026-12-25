@@ -379,8 +379,8 @@ def settings_account_texts(*, inspect=None, own=None):
 
 
 def _capture(states, folder, inspect, own):
-    from .ui import (account_line, add_account, credential_panel, message_dialog, settings_accounts, settings_nas,
-                     settings_storage_accounts, storage_controller, storage_mappings)
+    from .ui import (add_account, message_dialog, settings_accounts, settings_nas,
+                     settings_storage_accounts, storage_controller, storage_mappings)  # noqa: F401 (loaded before the names are replaced)
     from .ui import deferred
 
     recorder = _Recorder(own)
@@ -860,7 +860,6 @@ def _storage_states(context):
     from .drive.inventory import InventorySnapshot
     from .drive.share_probe import ShareProbe
     from .drive.windows_shares import Connection
-    from .ui import storage_controller
 
     capture, jobs, recorder = context.capture, context.jobs, context.recorder
     config = _accounts_config(disabled=False)

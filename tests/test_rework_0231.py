@@ -12,7 +12,7 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt, QPoint, QRect, QObject, QEvent
 from PySide6.QtGui import QFont
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QWidget, QMenu
+from PySide6.QtWidgets import QApplication, QDialogButtonBox, QWidget
 from document_search.config.settings import Config, SettingsStore
 from document_search.drive.browser import file_station_url
 from document_search.drive.explorer import reveal_files
@@ -23,7 +23,6 @@ from document_search.search.nas_query import NasQuery
 from document_search.search.result_filters import ResultFilters
 from document_search.ui.main_window import MainWindow
 from document_search.ui.nas_query_dialog import NasQueryDialog
-from document_search.ui.filter_picker import FilterPicker, GROUPS
 from document_search.ui.label_selection import LabelSelection
 from document_search.ui.icons import result_icon_spec
 from tests import test_ui as fixture

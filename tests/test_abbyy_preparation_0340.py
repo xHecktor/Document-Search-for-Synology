@@ -1,5 +1,4 @@
 """No license, no automatic submit and no real external actions in these tests."""
-from dataclasses import replace
 from pathlib import Path
 import tempfile
 import threading

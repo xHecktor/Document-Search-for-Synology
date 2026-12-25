@@ -4,7 +4,7 @@ from time import monotonic
 
 from PySide6.QtCore import QObject, QSignalBlocker, Signal
 from PySide6.QtWidgets import QDialog, QFileDialog
-from ..drive.inventory import ShareInventory, path_available
+from ..drive.inventory import ShareInventory
 from ..drive.share_probe import probe_share
 from ..errors import SearchError
 from .workers import Task

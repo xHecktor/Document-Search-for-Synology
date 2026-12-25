@@ -1,6 +1,6 @@
 """Allowlisted, ordered optional setup selection; no implicit dependencies."""
 import argparse
-from .external_tools import NAMES,version
+from .external_tools import version
 
 ORDER=('libreoffice','tesseract','ocrmypdf','paddleocr')
 

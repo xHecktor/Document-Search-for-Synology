@@ -1,7 +1,6 @@
 """Modeless download queue; only immutable snapshots cross the worker boundary."""
 from .kit import Button, ProgressBar
 
-from .theme import set_enabled
 from dataclasses import replace
 from pathlib import Path
 from enum import Enum
@@ -9,7 +8,7 @@ import shutil
 import time
 import threading
 
-from PySide6.QtCore import QObject, QThreadPool, QTimer, Qt
+from PySide6.QtCore import QObject, QThreadPool, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QAbstractItemView, QTableWidgetItem
 from document_search.ui.message_dialog import MessageBox

@@ -9,7 +9,7 @@ import time
 import uuid
 from urllib.parse import urlsplit
 from .. import __version__
-from ..api.client import DsmClient, _data, SEARCH_API
+from ..api.client import _data
 from ..errors import (
     ApiError,
     ConfigurationError,
@@ -725,7 +725,7 @@ class DiagnosticRunner:
             witness = next((h for h in found.hits if h.doc_id and not h.is_dir), None)
             if witness is None:
                 return "inconclusive", "No content witness for the highlight counter-check."
-            fragments = self.client.highlight(witness, self.keyword)
+            self.client.highlight(witness, self.keyword)
             return (
                 "observed",
                 "Content search and highlight response recorded; without independently known document content no proof of effect.",
@@ -868,7 +868,7 @@ class DiagnosticRunner:
                     "inconclusive",
                     "No readable document hit with physical path and doc_id.",
                 )
-            fragments = self.client.highlight(hit, self.keyword)
+            self.client.highlight(hit, self.keyword)
             return (
                 "observed",
                 "Highlight response read; content is not saved.",

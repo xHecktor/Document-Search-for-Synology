@@ -1,7 +1,7 @@
 """Remembered terms stay inline and resetting requires confirmation."""
 import unittest
 from unittest.mock import patch
-from PySide6.QtWidgets import QApplication,QPushButton,QMessageBox
+from PySide6.QtWidgets import QApplication
 from document_search.ui.message_dialog import MessageBox as QMessageBox
 from document_search.ui.related_terms_panel import RelatedTermsPanel
 from document_search.search.expansion import SearchVariant

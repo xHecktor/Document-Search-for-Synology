@@ -1,5 +1,4 @@
 """Versioned local history, complete snapshots, safe migration and no network."""
-from dataclasses import replace
 import json
 from pathlib import Path
 import tempfile

@@ -5,8 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QSettings, Qt
 from PySide6.QtGui import QPainter, QPdfWriter, QRegion
-from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtWidgets import QWidget
 from shiboken6 import isValid
 
 from .test_run_report import SECTION_NAMES
@@ -34,7 +33,6 @@ class PdfFrames(QObject):
         return False
 
     def opening_paint(self, widget, event):
-        from .ui.pdf_audit_dialog import PdfAuditDialog
         if not hasattr(self, 'missing'):
             if widget is not self.dialog:
                 return
@@ -391,7 +389,6 @@ class FollowupSurfaceSteps:
 
     def audit_comparison_examples(self, dialog):
         from dataclasses import replace
-        from .ocr.discovery import find_tool
         from .test_run_pdf_fixtures import mismatched_pdf, partial_image_text_pdf, unreadable_pdf
         from .ui.kit import SplitButton
 

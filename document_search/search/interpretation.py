@@ -10,7 +10,7 @@ from typing import Callable
 from PySide6.QtCore import QObject
 
 from ..formatting import date_text
-from .expression import parse_expression, word_operator
+from .expression import parse_expression, word_operator  # noqa: F401 (used by other modules)
 from .native_time import search_rewrite
 from ..errors import ConfigurationError, deferred
 from .query_warnings import slow_query_kinds, LEADING_QUESTION, FUZZY

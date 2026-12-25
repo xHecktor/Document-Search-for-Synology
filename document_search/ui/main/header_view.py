@@ -3,7 +3,7 @@ from ..kit import MenuButton
 from ..kit import Button, Choice
 from dataclasses import dataclass
 from typing import Any,Callable
-from PySide6.QtCore import Qt,QPoint, QObject
+from PySide6.QtCore import QPoint, QObject
 from PySide6.QtWidgets import QSizePolicy, QMenu
 from ..theme import set_enabled
 

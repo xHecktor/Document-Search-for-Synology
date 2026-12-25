@@ -72,7 +72,7 @@ class SectionAndMenuTests(unittest.TestCase):
         self.assertFalse(w.proxy.collapsed)
 
     def test_plan_actions_measure_headers_and_record_automatic_reopening(self):
-        self.seed();w=self.window
+        self.seed()
         code,report=self.run_steps([dict(action='section',source='universal',state='off'),dict(action='section',source='universal',state='on'),dict(action='section',source='universal',state='off'),dict(action='mark_results',name='Synthetic A.txt'),dict(action='check_log',events=['ui_exception'],max=0)])
         self.assertEqual(code,0,report)
         closed,opened=report['steps'][0]['values'],report['steps'][1]['values']

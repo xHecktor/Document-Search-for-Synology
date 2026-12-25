@@ -1,5 +1,4 @@
 """Stalls just above 200 ms count as ``gil`` only with evidence."""
-import threading
 import time
 import unittest
 

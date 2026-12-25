@@ -7,15 +7,13 @@ import unittest
 from unittest.mock import patch
 from dataclasses import replace
 from PySide6.QtCore import Qt, QRect, QRectF, QSize
-from PySide6.QtGui import QImage, QColor, QPainter, QIcon, QPixmap
-from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionViewItem
+from PySide6.QtGui import QImage, QColor, QPainter, QIcon
+from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
 
 from document_search.ui import storage_icons
 from document_search.ui.icons import thumbnail_badge, result_icon_spec
 from document_search.storage_status import STATUSES
-from document_search.drive.paths import Availability, ResolvedPath
 from tests import test_ui as fixture
 from tests.storage_icon_fixture import storage_rows
 

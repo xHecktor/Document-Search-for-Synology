@@ -33,7 +33,6 @@ def token_palette(widget):
 def colors(widget):
     """Compatibility role names read exclusively from the kit palette."""
     palette = token_palette(widget)
-    dark = palette is tokens.DARK
     result = {role: getattr(palette, role) for role in palette.roles()}
     result.update(pdf_background=palette.pdf_canvas,match=palette.find_match,active_match=palette.find_active,
                   selection_area=palette.find_selection,destructive=palette.danger,
@@ -276,7 +275,7 @@ def adopt_later_part(part):
 
 
 def apply_layouts(window):
-    from PySide6.QtWidgets import QLayout,QTableView,QTableWidget,QMainWindow,QStyledItemDelegate,QCalendarWidget
+    from PySide6.QtWidgets import QTableView,QTableWidget,QMainWindow,QStyledItemDelegate,QCalendarWidget
     content=window.centralWidget() if isinstance(window,QMainWindow) else window
     for layout in application_layouts(window):
         mode=layout.property('spacingMode')
@@ -305,7 +304,6 @@ def selection_bar(painter,option,index):
 
 def fit_component_columns(table):
     """Measure styled headings and states; the program name fills free space."""
-    from PySide6.QtWidgets import QHeaderView
     if hasattr(table,'_kit_columns'):table._kit_columns.schedule();return
     header=table.horizontalHeader()
     header.ensurePolished()
@@ -400,10 +398,8 @@ def apply_theme(window,*,colors_only=False):
 
 
 # Layout vocabulary. These classes own spacing, geometry and state styling.
-from PySide6.QtCore import QObject,QEvent,QTimer,QSettings,Signal
-from PySide6.QtWidgets import (QWidget,QFrame,QLabel,QPushButton,QToolButton,
-    QVBoxLayout,QHBoxLayout,QFormLayout,QSizePolicy,QButtonGroup)
-from .splitter import KeyboardSplitter
+from PySide6.QtCore import QObject,QEvent,QTimer,QSettings
+from PySide6.QtWidgets import (QWidget,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,QSizePolicy)
 
 
 def set_property(widget,name,value):
@@ -473,7 +469,6 @@ class StepCardHeader(QWidget):
         self.subtitle=Hint(subtitle);labels.addWidget(self.subtitle);row.addLayout(labels,1)
 
 
-from .kit import Link as LinkButton
 
 class Reason(Hint):
     """The first disabled control's reason, once per explicit action row."""
@@ -565,7 +560,7 @@ class Splitter(KitSplitter):
 
 def adopt_button_rows(window):
     """Bring legacy action rows under the same measured widths/reason policy."""
-    from PySide6.QtWidgets import QLayout,QDialogButtonBox,QBoxLayout
+    from PySide6.QtWidgets import QDialogButtonBox,QBoxLayout
     from .flow_layout import FlowLayout
     for layout in application_layouts(window):
         if getattr(layout,'_button_reason',None) is not None:continue

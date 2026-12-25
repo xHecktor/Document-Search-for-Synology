@@ -65,7 +65,7 @@ class Close0402(unittest.TestCase):
         from PySide6.QtWidgets import QApplication, QWidget
         from document_search.ui import close_coordinator
 
-        app = QApplication.instance() or QApplication([])
+        _app = QApplication.instance() or QApplication([])
         with tempfile.TemporaryDirectory() as folder, \
                 patch.object(close_coordinator, 'os', SimpleNamespace(name='nt')), \
                 patch.object(close_coordinator, 'WindowsExitTimer') as arm, \
@@ -95,7 +95,6 @@ class Close0402(unittest.TestCase):
         # watchdog stay.
         for mode,expected in (('pools',{'office_service'}),('total',{'total'})):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as folder:
-                started=time.monotonic()
                 result=subprocess.run([sys.executable,'-X','faulthandler','-c',SCRIPT,folder,mode],env={**os.environ,'QT_QPA_PLATFORM':'offscreen','QT_STYLE_OVERRIDE':'Fusion'},capture_output=True,text=True,encoding='utf-8',timeout=16)
                 self.assertEqual(result.returncode,0,result.stderr)
                 self.assertLess(time.monotonic()-float(Path(folder,'close_started.txt').read_text(encoding='utf-8')),8.7)
@@ -176,10 +175,10 @@ class Close0402(unittest.TestCase):
         from PySide6.QtWidgets import QApplication,QWidget
         from shiboken6 import delete
         from document_search.ui.close_coordinator import CloseCoordinator
-        app=QApplication.instance() or QApplication([])
+        _app =QApplication.instance() or QApplication([])
         window=QWidget()
         with patch('document_search.ui.close_coordinator.threading.Timer') as timer:
-            coordinator=CloseCoordinator(window,(),exit_process=Mock())
+            _coordinator=CloseCoordinator(window,(),exit_process=Mock())
             timer.return_value.start.assert_called_once()
             delete(window)
             timer.return_value.cancel.assert_called_once()

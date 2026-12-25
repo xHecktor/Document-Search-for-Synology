@@ -7,7 +7,7 @@ from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QMenu
 
 from document_search.ui.message_dialog import MessageBox, StandardButton
-from PySide6.QtCore import QObject, QPoint
+from PySide6.QtCore import QObject
 
 
 
@@ -101,7 +101,6 @@ def build_menus(w):
     search.addSeparator()
     within = search.addMenu(AboutTexts.tr("Search in"))
     w.search_in_actions = {}
-    from PySide6.QtGui import QActionGroup
     group = QActionGroup(within)
     for mode, label in (('all', AboutTexts.tr("Name or content")), ('name', AboutTexts.tr("name only")), ('content', AboutTexts.tr("content only"))):
         item = within.addAction(label)

@@ -1,10 +1,7 @@
-import threading,time,unittest
+import threading,unittest
 from dataclasses import replace
-from types import SimpleNamespace
 from unittest.mock import patch
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication,QDialog
-from document_search.search.models import SearchHit
 
 class SessionWorkspaceTests(unittest.TestCase):
  @classmethod

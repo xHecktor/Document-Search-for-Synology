@@ -1,11 +1,9 @@
 import tempfile,unittest
 from pathlib import Path
-from PySide6.QtCore import QSettings,QPoint
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 from document_search.ui.pdf_audit_dialog import PdfAuditDialog
 from document_search.ui.theme import apply_theme
-from document_search.preview.reader import Preview
-from tests.test_preview_position_0390 import positioned_pdf
 
 class AuditTests(unittest.TestCase):
  @classmethod

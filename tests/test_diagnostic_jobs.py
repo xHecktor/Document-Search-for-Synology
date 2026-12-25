@@ -4,7 +4,7 @@ import threading
 import unittest
 from unittest.mock import patch
 from PySide6.QtCore import QThread
-from PySide6.QtTest import QTest, QSignalSpy
+from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import QApplication
 from document_search.ui.diagnostic_jobs import DiagnosticJobs, JobState
 from tests.waiting import wait_for
@@ -42,7 +42,6 @@ class DiagnosticJobTests(unittest.TestCase):
         self.assertFalse(self.jobs.start(run))
         self.wait(lambda: entered.is_set() and threads)
         self.assertIs(threads[0],self.app.thread())
-        tick = []
         self.jobs.cancel()
         self.assertTrue(self.jobs.job.cancelled.is_set())
         self.assertEqual(self.jobs.state,JobState.CANCELLING)

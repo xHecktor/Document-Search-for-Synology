@@ -2,9 +2,6 @@
 from datetime import datetime
 import json
 import unittest
-from unittest.mock import patch
-from PySide6.QtCore import Qt
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from document_search.errors import ConfigurationError
 from document_search.search.native_time import native_request, native_rewrite, search_rewrite

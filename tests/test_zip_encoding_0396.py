@@ -52,7 +52,7 @@ class ZipCodepointTests(unittest.TestCase):
         self.assertTrue(zip_codepoints('Synthetic.ZIP','',('\u0094',)))
     def test_tooltip_follows_affected_fragment_and_name_without_recoding(self):
         from document_search.ui.document_preview import DocumentPreview
-        app=QApplication.instance() or QApplication([]);pane=DocumentPreview();self.addCleanup(pane.close)
+        _app =QApplication.instance() or QApplication([]);pane=DocumentPreview();self.addCleanup(pane.close)
         with patch('document_search.diagnostics.event'):hit=SearchHit.from_payload(self.payload('Synthetic\u0094.zip',('Readable synthetic entry','Synthetic\u0094')))
         pane.show_details(hit,None,'synthetic');self.assertEqual(pane.metadata.labels['Name'].toolTip(),'Unreadable characters from the NAS index');self.assertEqual(pane.snippet.toolTip(),'')
         pane.info.show_fragment(dict(text=hit.snippets[1],total=2),1);self.assertEqual(pane.snippet.toolTip(),'');self.assertEqual(pane.info.current_snippets,hit.snippets)

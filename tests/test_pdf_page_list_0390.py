@@ -1,6 +1,6 @@
 """The page table shares file marks and ABBYY exports stay flat."""
 from pathlib import Path
-import tempfile,time,threading,unittest
+import tempfile,threading,unittest
 from PySide6.QtCore import Qt,QSettings,QPoint
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest

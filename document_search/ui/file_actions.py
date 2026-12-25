@@ -6,10 +6,8 @@ from .theme import set_enabled
 from document_search import external
 from dataclasses import replace
 from pathlib import Path
-import threading
-from PySide6.QtCore import QObject, Qt, QThreadPool, Signal
+from PySide6.QtCore import QObject, QThreadPool, Signal
 
-from document_search.ui.message_dialog import MessageBox
 from ..errors import ConfigurationError, SearchError
 from ..drive.paths import Availability, ResolvedPath
 from ..preview.policy import MAX_DOWNLOAD_BYTES, needs_cache, open_limit, smb_size, storage_route
@@ -330,7 +328,6 @@ class FileActions(QObject):
                 destination = destination_folder(w.config)
                 return route,copy_to_downloads(route.path,destination,hit.name,cancelled)
             if operation == 'folder':
-                from ..drive.explorer import reveal_files
                 external.reveal((route.path,), service.reveal_files)
             elif operation == 'local_browser':
                 if route.availability == Availability.ONLINE:
@@ -472,5 +469,4 @@ class FileActions(QObject):
 
     def reveal_download(self):
         if self.last_download:
-            from ..drive.explorer import reveal_files
             external.reveal((str(self.last_download),), self.window.service.reveal_files)

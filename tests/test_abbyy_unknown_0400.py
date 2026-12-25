@@ -1,8 +1,7 @@
-import tempfile,unittest,threading
-from pathlib import Path
+import unittest
 from unittest.mock import patch
 from document_search.ocr.abbyy_value_evidence import Evidence
-from document_search.ocr.abbyy_values import assess,display
+from document_search.ocr.abbyy_values import display
 from tests.test_abbyy_hotfolder_0350 import AbbyyTests,task_xml
 class UnknownBatchTests(unittest.TestCase):
     setUp=AbbyyTests.setUp

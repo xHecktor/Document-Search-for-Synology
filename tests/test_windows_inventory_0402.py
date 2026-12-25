@@ -1,10 +1,8 @@
-import json,threading,unittest,tempfile
-from pathlib import Path
+import threading,unittest
 from unittest.mock import call,patch,Mock
-from PySide6.QtWidgets import QApplication,QWidget
-from types import SimpleNamespace
+from PySide6.QtWidgets import QApplication
 from document_search.drive.windows_shares import WindowsShares,Connection,WindowsShareError,occupied_text
-from document_search.config.settings import Config,SettingsStore
+from document_search.config.settings import Config
 from document_search.ui.dialogs import SettingsDialog
 from document_search.ui.network_shares_dialog import NetworkSharesDialog
 from tests import test_network_dialog_0400 as fixtures

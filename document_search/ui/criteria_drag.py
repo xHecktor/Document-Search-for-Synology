@@ -6,7 +6,6 @@ platforms. Positions are proposed during motion; only a valid release commits.
 from .kit import IconButton, InsertionLine
 
 from PySide6.QtCore import QObject, QEvent, QPoint, QRect, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QApplication, QRubberBand
 from shiboken6 import isValid
 

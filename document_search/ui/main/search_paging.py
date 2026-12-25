@@ -9,7 +9,6 @@ from ..workers import Task
 from ... import diagnostics
 from ...search import search_load
 from ...photos.query import applicable_to
-from .state import optional
 from .search_context import SearchContext
 
 

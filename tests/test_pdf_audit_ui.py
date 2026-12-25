@@ -96,7 +96,6 @@ class PdfAuditUiTests(unittest.TestCase):
     def test_ocr_runs_in_existing_dialog_background_and_records_validated_copy(self):
         from unittest.mock import patch
         import threading
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
         from tests.ocr_fixtures import pdf
         from tests.test_ocr import READY

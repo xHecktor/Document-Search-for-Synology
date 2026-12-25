@@ -1,10 +1,8 @@
 """Package scope, tab switching and protection of shared runtime foundations."""
-from dataclasses import replace
 import unittest
 from unittest.mock import patch
-from PySide6.QtWidgets import QMessageBox
 from document_search.ui.message_dialog import MessageBox as QMessageBox
-from document_search.ocr.model_inventory import ModelLanguage,packages
+from document_search.ocr.model_inventory import ModelLanguage
 from document_search.ocr.paddle_families import FAMILIES,DETECTOR
 from tests import test_ui as fixture
 

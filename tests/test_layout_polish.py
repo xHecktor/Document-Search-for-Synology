@@ -7,11 +7,10 @@ from unittest.mock import patch
 
 from PySide6.QtCore import Qt, QPoint, QRect, QSettings
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialogButtonBox
+from PySide6.QtWidgets import QApplication
 
 from document_search.ui.criteria_dialog import CriteriaDialog
 from document_search.ui.main_window import MainWindow
-from document_search.ui.pdf_audit_dialog import PdfAuditDialog
 from document_search.ui.theme import apply_application_style, apply_theme
 from document_search.search.criteria import encode, FIELDS, field_name
 from document_search.search.criteria_structure import MAX_ROWS

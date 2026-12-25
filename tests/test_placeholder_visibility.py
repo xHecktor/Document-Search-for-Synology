@@ -57,7 +57,6 @@ class PlaceholderVisibilityTests(unittest.TestCase):
         return next(row for row in self.rows() if row['phase']=='always_pinned')
 
     def test_all_existing_samples_cross_the_disguised_native_binding(self):
-        hit=SearchHit('Beispiel.pdf','/Synthetisch/Beispiel.pdf','',False)
         for row in self.rows():
             with self.subTest(phase=row['phase']):
                 fake=DisguisedWindows(row)

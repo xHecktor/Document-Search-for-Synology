@@ -7,7 +7,7 @@ from document_search.search.nas_query import NasQuery
 from document_search.search.result_filters import ResultFilters
 from document_search.search.suggestions import SearchHistory,history_filter_description
 from document_search.ui.searches_page import filter_chips,SearchesPage
-from document_search.ui.history_presentation import history_identity,unique_entries
+from document_search.ui.history_presentation import history_identity
 
 class SearchTests(unittest.TestCase):
  @classmethod
@@ -36,7 +36,6 @@ class SearchTests(unittest.TestCase):
    for _ in range(8):self.app.processEvents()
    self.assertEqual(recent.table.columnWidth(0),44)
  def test_saved_missing_usage_cells_are_filled_from_matching_history(self):
-  from PySide6.QtCore import Qt
   from document_search.ui.kit import ChipDelegate
   with tempfile.TemporaryDirectory() as folder:
    saved=SavedSearches(Path(folder)/'saved.json');query=NasQuery(text='synthetic');filters=ResultFilters();saved.save_query('Synthetic',query,filters);saved.record_use('Synthetic')

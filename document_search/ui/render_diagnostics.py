@@ -2,7 +2,7 @@
 import json,time
 from pathlib import Path
 from PySide6.QtCore import QPointF,QRectF,Qt
-from PySide6.QtGui import QPainter,QPen
+from PySide6.QtGui import QPen
 from .kit import tokens
 
 def aligned(rect,dpr):

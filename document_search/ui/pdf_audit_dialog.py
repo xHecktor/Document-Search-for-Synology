@@ -1,47 +1,35 @@
 """Independent PDF quality workspace with background jobs and a metadata-only cache."""
 from .pdf_audit_exports import audit_exports
-from .kit import Button, CheckBox, Choice, ListWidget, ProgressBar, TextField
-from .kit import Form
-from .theme import Splitter, ButtonRow, Segmented, Reason, LinkButton
-from .kit import Form as KitForm, Table, StepCard, ButtonRow as KitButtonRow, tokens
+from .kit import Button, CheckBox, Choice, ListWidget, ProgressBar  # noqa: F401 (used by other modules)
+from .theme import Splitter, ButtonRow, Segmented, Reason  # noqa: F401 (used by other modules)
+from .kit import Form as KitForm, Table, StepCard, ButtonRow as KitButtonRow, tokens  # noqa: F401 (used by other modules)
 
-from .theme import set_margins
+from .theme import set_margins  # noqa: F401 (used by other modules)
 
 from .theme import set_enabled
 
 from datetime import datetime
-import os
 from pathlib import Path
-import threading
 from PySide6.QtCore import (Slot,
     Qt,
     QCoreApplication,
     QEvent,
-    QThread,
-    Signal,
-    QAbstractTableModel,
-    QModelIndex,
-    QSortFilterProxyModel,
     QTimer,
-    QItemSelectionModel,
     QObject,
 )
-from PySide6.QtWidgets import QDialog, QMenuBar, QMenu, QDialogButtonBox, QWidget, QSizePolicy, QVBoxLayout, QHBoxLayout, QLabel, QFileDialog, QTableView, QApplication, QAbstractItemView, QStackedWidget
+from PySide6.QtWidgets import QMenuBar, QWidget, QSizePolicy, QVBoxLayout, QHBoxLayout, QLabel, QFileDialog, QTableView, QAbstractItemView, QStackedWidget  # noqa: F401 (used by other modules)
 from document_search.ui.message_dialog import MessageBox
 from ..formatting import datetime_text
-from ..pdf_audit.engine import PdfAudit, export_csv
-from ..pdf_audit.cache import AuditCache
-from ..errors import UserCancelled, ConfigurationError
-from .. import diagnostics
+from ..pdf_audit.cache import AuditCache  # noqa: F401 (used by other modules)
 from .workspace_window import WorkspaceDialog
-from .pdf_audit_marks import (AuditMarks,MARK_COLUMN,FILE_COLUMN,FOLDER_COLUMN,STATUS_COLUMN,
-    OCR_PAGES_COLUMN,PROTECTION_COLUMN,TOTAL_PAGES_COLUMN,NO_TEXT_COLUMN,SPARSE_COLUMN,
+from .pdf_audit_marks import (MARK_COLUMN,FILE_COLUMN,  # noqa: F401 (used by other modules)
+    OCR_PAGES_COLUMN,PROTECTION_COLUMN,  # noqa: F401 (used by other modules)
     SCAN_COLUMN,SOURCE_COLUMN,NOTE_COLUMN,OCR_RESULT_COLUMN,OCR_OUTPUT_COLUMN)
 from ..config.settings import Config
 from dataclasses import replace
 
-from .pdf_audit_workers import AuditThread, FileAuditThread, OcrThread, RestoreThread
-from .pdf_audit_model import AuditModel, AuditProxy, protection_label, status_labels
+from .pdf_audit_workers import AuditThread, OcrThread  # noqa: F401 (used by other modules)
+from .pdf_audit_model import AuditModel, AuditProxy, protection_label  # noqa: F401 (used by other modules)
 
 
 class AuditDialogTexts(QObject):
@@ -338,7 +326,6 @@ class PdfAuditDialog(WorkspaceDialog):
 
     def scroll_height_drag(self):
         if self._height_drag is None:return
-        point=self.result_height_handle.mapFromGlobal(self._height_drag['point'])
         area=self.workspace_scroll;local=area.viewport().mapFromGlobal(self._height_drag['point'])
         edge=local.y()-area.viewport().height()+28
         if edge>0:

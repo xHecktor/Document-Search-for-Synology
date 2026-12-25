@@ -2,7 +2,7 @@
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Qt
+from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QTableWidgetItem
 
 from ..config.legacy_names import LEGACY_CERTIFICATE, LEGACY_SEARCHABLE

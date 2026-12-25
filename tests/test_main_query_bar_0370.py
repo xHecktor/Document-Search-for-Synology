@@ -1,5 +1,4 @@
 import unittest
-from document_search.search.nas_query import NasQuery
 from tests.main_parts_fixture import part,composition
 from document_search.ui.main.query_bar import QueryBarController,QueryBarControls
 

@@ -1,10 +1,7 @@
 """Embedded selection stores only a name, no implicit process or NAS call."""
-from pathlib import Path
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from document_search.external_tools import ToolInfo
-from document_search.ocr.abbyy_tasks import TaskFile
 from document_search.ui.dialogs import SettingsDialog
 from tests import test_ui as fixture
 

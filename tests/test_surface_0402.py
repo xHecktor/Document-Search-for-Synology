@@ -1,13 +1,10 @@
 import unittest,time,threading
 from unittest.mock import Mock,patch
-from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
 from document_search.test_run import validate_plan
 from document_search.errors import ConfigurationError,TransportError
 from document_search.search.models import SearchHit
 from document_search.preview.reader import Preview
-from document_search.ui.document_preview import DocumentPreview
-from document_search.test_run_surface import metadata_geometry
 from tests import test_test_run as fixture
 from tests.test_pdf_viewer import pages_pdf
 

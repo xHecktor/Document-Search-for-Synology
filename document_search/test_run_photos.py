@@ -298,7 +298,7 @@ def photo_pair_step():
     from .ui.result_merging import projected_photo_rows, transfer_hits
     from .ui.results_model import ResultsModel, ResultsProxy
 
-    app = QApplication.instance() or QApplication([])
+    _app = QApplication.instance() or QApplication([])
     jpg = SearchHit('Probe.jpg', '/photo/Probe.jpg', '/photo/Probe.jpg', False, 'jpg',
                     source='photos', from_photos=True, photo_taken='2026-11-28', photo_tags=('Probe',))
     dng = replace(jpg, name='Probe.dng', extension='dng', share_path='/photo/Probe.dng',

@@ -4,11 +4,10 @@ from pathlib import Path
 import threading
 import time
 import unittest
-from unittest.mock import Mock,patch
+from unittest.mock import patch
 from PySide6.QtCore import QSettings,QTimer
-from PySide6.QtWidgets import QApplication,QMessageBox
+from PySide6.QtWidgets import QApplication
 from document_search.ui.message_dialog import MessageBox as QMessageBox
-from document_search.config.settings import Config
 from document_search.external_tools import ToolCatalog,ToolInfo
 from document_search.errors import UserCancelled
 from document_search.ui.dialogs import SettingsDialog

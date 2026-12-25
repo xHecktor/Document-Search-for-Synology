@@ -320,7 +320,6 @@ class BinaryDriveHardeningTests(unittest.TestCase):
     def error(self): return TransportError('HTTP 400',kind='http',status=400)
 
     def test_successful_or_ambiguous_control_preserves_original_error_no_renewal(self):
-        from document_search.errors import UserCancelled
         for result in (dict(success=True,data=dict(items=[])),dict(success=True,data={}),
                        dict(success=False,error=dict(code=405)),TransportError('Netzwerk',kind='network')):
             with self.subTest(result=type(result).__name__):

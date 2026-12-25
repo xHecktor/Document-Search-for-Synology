@@ -3,10 +3,8 @@ from dataclasses import replace
 from pathlib import Path
 import unittest
 from unittest.mock import patch,Mock
-from PySide6.QtCore import Qt,QPoint,QItemSelectionModel
-from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QApplication,QPushButton,QTableView,QListWidget,QDialog
-from PySide6.QtTest import QTest
+from PySide6.QtCore import Qt,QItemSelectionModel
+from PySide6.QtWidgets import QApplication,QPushButton,QTableView,QListWidget
 from document_search.ui.dialogs import SettingsDialog
 from document_search.ui.component_table import component_status
 from document_search.ocr.model_inventory import ModelLanguage
@@ -104,7 +102,6 @@ class ComponentModelUiTests(unittest.TestCase):
             models2.reject()
         dialog.close()
     def test_install_multiselection_and_external_remove_protection(self):
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
         w=self.window;dialog=self.settings();before=w.config.ocr_languages
         with patch.object(w.tool_updates,'inventory_models',side_effect=self.inventory),patch.object(w.tool_updates,'install_languages') as install,patch.object(w.tool_updates,'remove_language') as remove,patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes):
@@ -116,7 +113,6 @@ class ComponentModelUiTests(unittest.TestCase):
             self.assertEqual(w.config.ocr_languages,before);models.reject()
         dialog.close()
     def test_paddle_removal_is_shared_and_does_not_claim_only_one_language(self):
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
         w=self.window;dialog=self.settings()
         shared=tuple(ModelLanguage(code,name,True,True,True,True,shared=True,family='latin') for code,name in (('deu','Deutsch'),('eng','Englisch')))
@@ -161,7 +157,6 @@ class ComponentModelUiTests(unittest.TestCase):
         dialog.close()
     def test_paddle_model_setup_skips_default_language_selection(self):
         from document_search.external_tools import ToolCatalog,ToolInfo,ToolPlan
-        from PySide6.QtWidgets import QMessageBox
         from document_search.ui.message_dialog import MessageBox as QMessageBox
         w=self.window;w.config=replace(w.config,ocr_languages='fra');executed=Mock()
         class Provider:

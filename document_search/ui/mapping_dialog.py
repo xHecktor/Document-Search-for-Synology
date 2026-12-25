@@ -1,7 +1,7 @@
 """Guided, explicit mapping. NAS and Windows names are never combined."""
 from .deferred_dialog import DeferredContents
 from .kit import Button, CheckBox, Choice, TextField
-from .kit import Form, Section, Banner, StepCard, ScrollPane
+from .kit import Form, Banner, ScrollPane
 from .dialog_kit import dialog_layout,StandardButtons
 
 from .theme import set_enabled
@@ -49,11 +49,7 @@ class MappingDialog(DeferredContents,QDialog):
         self._network_rows=getattr(settings,"windows_connections",());self._start=(prefix,root,kind);self._chosen_kind=None;self._manual_roots={};self.existing_row=None
         self.setWindowTitle(MappingDialogTexts.tr("Edit storage location") if root else MappingDialogTexts.tr("Add storage location"))
         self.resize(1000,460)
-        from .kit import Splitter,StatusLine,PathLabel
-        from .nas_folder_tree import NasFolderTree
         from .window_state import track_window
-        from PySide6.QtWidgets import QWidget,QHBoxLayout
-        from PySide6.QtCore import Qt,QTimer
         track_window(self)
         self.connection_identifier=None
         self.connections_checked=0  # finished queries of the Windows connections (test plan 0460)
@@ -67,7 +63,6 @@ class MappingDialog(DeferredContents,QDialog):
     _content_fields=frozenset(['account_tag', 'derived_note', 'browse_button', 'buttons', 'check_timer', 'connect_button', 'connection_identifier', 'connection_row', 'connection_state', 'derived_path', 'drive_row', 'kind', 'manual', 'network_row', 'note', 'notice', 'prefix', 'root', 'tree', 'windows_loading', 'windows_progress'])
 
     def _build_contents(self,settings,prefix="",root="",kind="local"):
-        window=settings.parent()
         from .kit import Splitter,StatusLine,PathLabel
         from .nas_folder_tree import NasFolderTree
         from PySide6.QtWidgets import QWidget,QHBoxLayout
@@ -179,7 +174,6 @@ class MappingDialog(DeferredContents,QDialog):
         self.buttons.rejected.connect(self.reject)
         yield
         layout.addWidget(self.buttons)
-        from PySide6.QtCore import QTimer
         self.check_timer = QTimer(self)
         yield
         self.check_timer.setSingleShot(True)
@@ -214,7 +208,7 @@ class MappingDialog(DeferredContents,QDialog):
 
     def account_server(self):
         """Name of the NAS for this account (Windows block of the Storage locations page): its own, else a free one."""
-        from .account_line import current_account, storage_accounts
+        from .account_line import storage_accounts
         from .settings_storage_accounts import nas_name
         from ..drive.windows_shares import server_of
         from ..config.settings import Config

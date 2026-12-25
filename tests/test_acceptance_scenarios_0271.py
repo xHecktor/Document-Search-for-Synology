@@ -1,6 +1,5 @@
 """Reproducible acceptance steps, with real Qt and intercepted external effects."""
-from dataclasses import replace
-from unittest.mock import Mock,patch
+from unittest.mock import patch
 import unittest
 from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt
@@ -99,7 +98,6 @@ class AcceptanceScenarios(unittest.TestCase):
         self.assertEqual(window_kind('Qt683QWindowIcon',own_process=True),'app')
 
     def test_context_menu_exact_order_for_each_source_folder_and_multi(self):
-        from document_search.test_run_widgets import menu_data
         w=self.window
         cases=[('universal','/Beispiele/Beispiel.pdf',False),('drive','/mydrive/Beispiel.pdf',False),
                ('drive','/shared-with-me/Beispiel.pdf',False),('universal','/Beispiele/Ordner',True)]

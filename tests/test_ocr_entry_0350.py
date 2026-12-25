@@ -3,7 +3,7 @@ from dataclasses import replace
 from pathlib import Path
 import threading
 import unittest
-from unittest.mock import Mock,patch
+from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
 from document_search.config.settings import Config
 from document_search.i18n import using_region

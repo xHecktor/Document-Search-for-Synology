@@ -1,7 +1,7 @@
 """Directly selectable metadata in a responsive kit Form, with full paths."""
 import re
 
-from PySide6.QtCore import QObject, Qt,QSettings,QTimer,QEvent
+from PySide6.QtCore import QObject, Qt,QTimer,QEvent
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QMenu,QApplication
 from .layout_store import legacy_layout
 from .kit import Form,Section,PathLabel,Heading

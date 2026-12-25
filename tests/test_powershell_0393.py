@@ -1,8 +1,8 @@
 """No Windows install: separate real process streams and injected trust results."""
-import base64,hashlib,json,subprocess,sys,tempfile,threading,unittest
+import base64,hashlib,json,sys,tempfile,threading,unittest
 from pathlib import Path
 from unittest.mock import patch
-from document_search.powershell import command,run_powershell,json_result,redact_error
+from document_search.powershell import command,run_powershell,json_result
 from document_search.ghostscript_release import verify_signature
 from document_search.errors import ConfigurationError,UserCancelled
 

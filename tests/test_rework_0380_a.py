@@ -81,7 +81,6 @@ class ConnectionNoticeTests(unittest.TestCase):
      self.assertEqual(pixels.most_common(1)[0][0],'#17212e' if dark else '#f3f5f8')
   w.set_connection_status('connected');self.app.processEvents()
   self.assertFalse(w.connection_notice.isVisible());self.assertTrue(w.tiles.stack.isVisible());self.assertEqual(w.model.rowCount(),1)
-  from unittest.mock import patch
   from tests.test_client import page,hit
   fixture_transport=w.service.client_factory(w.service.vault().session()).transport
   fixture_transport.responses=[page([hit('Neu.pdf')])]
@@ -169,7 +168,6 @@ class DictionaryWordingTests(unittest.TestCase):
   self.enterContext(using_region("de_DE"))
   from tests.main_parts_fixture import composition
   from document_search.ui.dialogs import SettingsDialog
-  from unittest.mock import patch
   w=composition(self);dialog=SettingsDialog(w.config,w);self.addCleanup(dialog.close);dialog.show()
   table=dialog.extra_components;row=table.keys.index('dictionary')
   self.assertEqual(dialog.dictionary_status.word.text(),'Not loaded')
@@ -335,7 +333,6 @@ class DeferredThreadReviewTests(unittest.TestCase):
  def setUpClass(cls):cls.app=QApplication.instance() or QApplication([])
  def test_repeated_finished_threads_keep_wrappers_until_deferred_deletion(self):
   from PySide6.QtCore import QThread,QObject,Slot,QEvent
-  from PySide6.QtTest import QTest
   from shiboken6 import isValid
   from document_search.ui.workers import retire_thread,_retiring_threads
   class EmptyThread(QThread):

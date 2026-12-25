@@ -1,21 +1,17 @@
 from .main.window_exports import window_exports
-from .main.exports import forward
 from .main.search_preload import schedule_initial_window_tasks
 
 from .theme import apply_theme, set_margins, set_spacing
-from .kit import PaneHeader, StatusDot
 
 from .activity import timed_ui
 from .latency import record_first_paint
 from PySide6.QtCore import Qt, QThreadPool, QTimer, QSettings, QModelIndex, QObject
 from PySide6.QtGui import QShortcut
-from PySide6.QtWidgets import QApplication, QDialog, QLabel, QMainWindow, QVBoxLayout, QWidget, QStyle, QSizePolicy
+from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QVBoxLayout, QWidget, QStyle, QSizePolicy
 
-from ..errors import SearchError
 from ..search.service import DocumentService
 from .. import updates
-from .. import __version__, diagnostics
-from .dialogs import SettingsDialog
+from .. import __version__
 from .results_model import ResultsModel, SORT_ROLE, ResultsProxy
 from ..search.result_filters import ResultFilters
 from ..search.coordinator import SearchCoordinator

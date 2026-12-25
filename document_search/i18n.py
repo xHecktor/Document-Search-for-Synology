@@ -13,7 +13,7 @@ import PySide6
 from PySide6.QtCore import QLibraryInfo, QLocale, QObject, QTranslator
 
 from . import console_process, diagnostics, i18n_language
-from .i18n_language import LANGUAGES, resolve_language
+from .i18n_language import LANGUAGES, resolve_language  # noqa: F401 (used by other modules)
 
 
 TRANSLATIONS = i18n_language.TRANSLATIONS

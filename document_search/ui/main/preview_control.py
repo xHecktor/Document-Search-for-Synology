@@ -1,8 +1,7 @@
 """Preview selection, asynchronous requests and docking controls."""
-from ...formatting import file_size, exact_size
+from ...formatting import file_size
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QVBoxLayout, QWidget
-from document_search.ui.message_dialog import MessageBox
 from ...errors import SearchError
 from ..workers import Task
 from dataclasses import dataclass

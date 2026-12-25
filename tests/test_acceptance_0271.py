@@ -2,12 +2,11 @@
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
-import tempfile
 import threading
 import time
 import unittest
 from unittest.mock import Mock, patch
-from PySide6.QtCore import Qt, QBuffer, QIODevice, QItemSelectionModel
+from PySide6.QtCore import Qt, QBuffer, QIODevice
 from PySide6.QtGui import QImage, QColor
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QSignalSpy
@@ -84,7 +83,7 @@ class AcceptanceCoreTests(unittest.TestCase):
         self.assertNotIn('SYNTHETIC-SID',str(first.entries))
 
     def test_storage_evidence_conflicts_missing_mapping_and_full_green_proof(self):
-        from document_search.storage_status import storage_diagnosis,storage_status,mapping_evidence
+        from document_search.storage_status import storage_diagnosis,mapping_evidence
         from document_search.drive.paths import PathResolver,PathMapping
         from document_search.drive.metadata import FILE_ATTRIBUTE_PINNED,FILE_ATTRIBUTE_UNPINNED,ONLINE_ATTRIBUTES
         hit=SearchHit('Beispiel mit Leerzeichen.pdf','/shared-with-me/Beispiel mit Leerzeichen.pdf','',False,source='drive')
@@ -123,7 +122,6 @@ class AcceptanceUiTests(unittest.TestCase):
         w.model.append_rows([(finder,None),(hit,None)])
         w.proxy.set_sections(True)
         w.table.setCurrentIndex(w.proxy.mapFromSource(w.model.index(1,0)))
-        spy=QSignalSpy(w.table.selectionModel().selectionChanged)
         w.model.append_rows([(replace(finder,name='Zweite.pdf',share_path='/Beispiele/Zweite.pdf'),None)])
         self.assertEqual(w.selected()[0],hit)
         self.assertTrue(w.table.selectionModel().hasSelection())
@@ -192,7 +190,7 @@ class AcceptanceUiTests(unittest.TestCase):
 
     def test_headers_and_tooltip_hover_at_four_font_scales(self):
         self.enterContext(using_region("de_DE"))
-        from PySide6.QtCore import QEvent,QPoint
+        from PySide6.QtCore import QEvent
         from PySide6.QtGui import QHelpEvent,QFont
         from PySide6.QtWidgets import QToolTip
         from PySide6.QtTest import QTest

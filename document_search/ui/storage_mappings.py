@@ -1,7 +1,7 @@
 """Shared storage table and actions for settings and the setup assistant."""
 from PySide6.QtCore import QObject, QSignalBlocker, QTimer, Qt, Signal
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QHeaderView, QTableWidget, QTableWidgetItem, QDialog, QFileDialog
-from .kit import TableWidget, Button, STATE_ROLE, ProgressBar, TextField
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QHeaderView, QTableWidget, QTableWidgetItem, QDialog
+from .kit import TableWidget, Button, STATE_ROLE, TextField
 from .theme import set_enabled
 from .message_dialog import MessageBox
 from ..errors import SearchError

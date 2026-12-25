@@ -2,7 +2,6 @@
 import json
 import time
 import unittest
-from unittest.mock import patch
 from PySide6.QtCore import QTimer
 from document_search.errors import ConfigurationError
 from tests import test_native_counts_ui as fixture

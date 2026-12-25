@@ -3,7 +3,6 @@ from contextlib import contextmanager
 import os
 from pathlib import Path
 import stat
-import threading
 import time
 from .errors import ConfigurationError, UserCancelled
 from PySide6.QtCore import QObject

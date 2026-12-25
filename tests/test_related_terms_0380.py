@@ -7,10 +7,10 @@ import io
 import zipfile
 from PySide6.QtWidgets import QApplication
 from document_search.config.settings import Config
-from document_search.search.related_terms import TermsStore,Thesaurus,word_forms,MAX_DOWNLOAD
+from document_search.search.related_terms import TermsStore,Thesaurus,word_forms
 from document_search.search.expansion import SearchExpansionPlanner
 from document_search.search.nas_query import NasQuery
-from document_search.search.models import SearchHit,SearchPage
+from document_search.search.models import SearchHit
 from document_search.errors import ConfigurationError
 
 class RelatedLogicTests(unittest.TestCase):

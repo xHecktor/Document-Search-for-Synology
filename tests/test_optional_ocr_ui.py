@@ -6,10 +6,10 @@ import time
 import unittest
 from unittest.mock import patch
 from PySide6.QtCore import QTimer,Qt
-from PySide6.QtWidgets import QApplication,QMessageBox
+from PySide6.QtWidgets import QApplication
 from document_search.ui.message_dialog import MessageBox as QMessageBox
 from document_search.external_tools import ToolCatalog,ToolInfo,ToolPlan
-from document_search.errors import UserCancelled,ConfigurationError
+from document_search.errors import UserCancelled
 from document_search.search.models import SearchPage
 from document_search.search.service import SearchResults
 from tests import test_ui as fixture

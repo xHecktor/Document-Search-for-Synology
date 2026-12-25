@@ -1,20 +1,18 @@
 """Synthetic text/scan fixtures; never real personal documents."""
 
-import zlib
 from pypdf import PdfWriter
 from pypdf.generic import (
     DictionaryObject,
     NameObject,
     NumberObject,
     ArrayObject,
-    FloatObject,
     DecodedStreamObject,
     ByteStringObject,
 )
 
 
 def pdf(path, *, text=False, scan=False, blank=False, signed=False, encrypted=False):
-    from PySide6.QtGui import QImage, QPainter, QFont, QColor
+    from PySide6.QtGui import QImage
 
     writer = PdfWriter()
     if text:

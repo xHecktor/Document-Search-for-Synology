@@ -1,12 +1,11 @@
 import threading
-import time
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import Mock,patch
 from dataclasses import replace
-from PySide6.QtWidgets import QApplication,QMenu
+from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import Qt,QPoint,QPointF,QItemSelectionModel
-from PySide6.QtGui import QWheelEvent,QFont,QImage
+from PySide6.QtGui import QWheelEvent,QFont
 from PySide6.QtTest import QTest
 from document_search.ui.results_model import SECTION_ROLE,LABEL_COLORS_ROLE
 from document_search.search.result_filters import ResultFilters

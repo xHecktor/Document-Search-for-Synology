@@ -2,7 +2,7 @@
 import tempfile,time,unittest
 from pathlib import Path
 from unittest.mock import patch
-from PySide6.QtCore import QRect,QRectF,QPointF,QSize,QBuffer,QByteArray,QIODevice,Qt
+from PySide6.QtCore import QRect,QRectF,QSize,QBuffer,QByteArray,QIODevice,Qt
 from PySide6.QtGui import QImage,QPainter
 from PySide6.QtPdf import QPdfDocument,QPdfDocumentRenderOptions
 from PySide6.QtWidgets import QApplication

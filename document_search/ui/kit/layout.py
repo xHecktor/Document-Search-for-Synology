@@ -1,6 +1,6 @@
 """Structuring components: sections, form rows, headers, splitters, hints."""
 
-from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QScrollArea, QSizePolicy, QSplitter,
                                QSplitterHandle, QVBoxLayout, QWidget)
