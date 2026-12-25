@@ -199,42 +199,20 @@ class Spelling:
             result.update(reason='suggestion' if proposals else 'no_suggestion', way='preliminary',
                           candidates=tuple((term, self.main) for term in proposals))
             return result
-        found = []
         started = perf_counter()
-        for code, engine in self.engines.items():
-            if cancelled.is_set():
-                result['reason'] = 'canceled'
-                return result
-            begin = perf_counter()
-            for hit in engine.lookup(word, 2):
-                if hit.term != word:
-                    found.append((hit.distance, -hit.count, code != self.main, hit.term, code))
-            language = next((item.language for item in self.dictionaries if self.code(item) == code), code)
-            timings[language] = timings.get(language, 0) + (perf_counter() - begin) * 1000
-        found.sort()
+        found = self._listed_suggestions(word, cancelled, timings)
+        if found is None:
+            result['reason'] = 'canceled'
+            return result
         stages['frequency_lists'] = (perf_counter() - started) * 1000
         if not found or found[0][0] > 1:
-            if len(word) >= PARTS_FROM:
-                started = perf_counter()
-                pieces = self.parts(word, cancelled, {})
-                stages['parts'] = (perf_counter() - started) * 1000
-            else:
-                pieces = []
-            fallback = []
-            if not pieces and not cancelled.is_set():
-                started = perf_counter()
-                fallback = self.hunspell_proposals(word)
-                stages['hunspell_suggestions'] = (perf_counter() - started) * 1000
+            pieces, fallback = self._suggestions_without_list(word, cancelled, stages)
             if cancelled.is_set():
                 result['reason'] = 'canceled'
                 return result
             if pieces or fallback:
-                second = list(dict.fromkeys(row[3] for row in found if row[0] == 2))
-                ordered = (pieces + fallback + second if len(word) >= HUNSPELL_FIRST_FROM
-                           else pieces + second + fallback)
-                languages = {row[3]: row[4] for row in found}
-                result.update(reason='suggestion', way='parts' if pieces else 'hunspell', candidates=tuple(
-                    (term, languages.get(term, self.first)) for term in list(dict.fromkeys(ordered))[:MAX_CANDIDATES]))
+                result.update(reason='suggestion', way='parts' if pieces else 'hunspell',
+                              candidates=self._ordered(word, pieces, fallback, found))
                 return result
         if not found:
             result['reason'] = 'no_suggestion'
@@ -243,17 +221,56 @@ class Spelling:
         best = found[0][0]
         chosen = {}
         for distance, _, _, term, code in found:
-            if distance == best and term not in chosen:
-                chosen[term] = code
-        near = [row for row in found if row[0] == 1]
-        main_near = [row for row in near if not row[2]]
-        unique = False
-        if best == 1 and main_near and main_near[0] == near[0] and len({row[3] for row in near}) == 1:
-            unique = not any(engine.listed(word) for engine in self.engines.values())
+            if distance == best:
+                chosen.setdefault(term, code)
+        unique = self._is_unique(word, found)
         stages['ranking'] = (perf_counter() - started) * 1000
         result.update(reason='suggestion', way='symspell', unique=unique,
                       candidates=tuple(list(chosen.items())[:MAX_CANDIDATES]))
         return result
+
+    def _listed_suggestions(self, word, cancelled, timings):
+        """Step 2: sorted ``(distance, -frequency, not the main language, term, language)``; ``None`` if canceled."""
+        found = []
+        for code, engine in self.engines.items():
+            if cancelled.is_set():
+                return None
+            begin = perf_counter()
+            for hit in engine.lookup(word, 2):
+                if hit.term != word:
+                    found.append((hit.distance, -hit.count, code != self.main, hit.term, code))
+            language = next((item.language for item in self.dictionaries if self.code(item) == code), code)
+            timings[language] = timings.get(language, 0) + (perf_counter() - begin) * 1000
+        found.sort()
+        return found
+
+    def _suggestions_without_list(self, word, cancelled, stages):
+        """Step 3: ``(parts, suggestions of Hunspell)``; Hunspell only if the parts give nothing."""
+        pieces, fallback = [], []
+        if len(word) >= PARTS_FROM:
+            started = perf_counter()
+            pieces = self.parts(word, cancelled, {})
+            stages['parts'] = (perf_counter() - started) * 1000
+        if not pieces and not cancelled.is_set():
+            started = perf_counter()
+            fallback = self.hunspell_proposals(word)
+            stages['hunspell_suggestions'] = (perf_counter() - started) * 1000
+        return pieces, fallback
+
+    def _ordered(self, word, pieces, fallback, found):
+        """Suggestions of step 3 together with those with two errors from step 2, with their language."""
+        second = [row[3] for row in found if row[0] == 2]
+        ordered = pieces + fallback + second if len(word) >= HUNSPELL_FIRST_FROM else pieces + second + fallback
+        languages = {row[3]: row[4] for row in found}
+        return tuple((term, languages.get(term, self.first))
+                     for term in list(dict.fromkeys(ordered))[:MAX_CANDIDATES])
+
+    def _is_unique(self, word, found):
+        """Rule C: exactly one suggestion with one error, from the main language; the word is in no list."""
+        near = [row for row in found if row[0] == 1]
+        if found[0][0] != 1 or near[0][2] or len({row[3] for row in near}) != 1:
+            return False
+        return not any(engine.listed(word) for engine in self.engines.values())
 
 
 def word_check(word, spelling, cancelled, *, own_words=(), main=None):
