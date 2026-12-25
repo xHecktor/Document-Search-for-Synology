@@ -38,7 +38,7 @@ RIGHT = ['stromrechnungsnachzahlung', 'nebenkostenabrechnung', 'kfz-versicherung
          'handwerkerrechnung', 'lohnsteuerbescheinigung', 'garagenmietvertrag', 'hausratversicherung',
          'zahnarztrechnung', 'gaszählerstand', 'rechnungen', 'reifen', 'urlaub', 'quittung', 'garantie',
          'invoice', 'receipt', 'warranty']
-SETS = {'fest': FIXED, 'dokumentwoerter': DOCUMENT_COMPOUNDS, 'richtig': [(word, word) for word in RIGHT]}
+SETS = {'fixed': FIXED, 'document_words': DOCUMENT_COMPOUNDS, 'correct': [(word, word) for word in RIGHT]}
 WAIT_PER_WORD_S = 10  # waiting limit per word in the step (no deadline of the check)
 STALL_MS = 100  # no ui_stall over 100 ms while typing
 # The word check runs in the background. The plan measures stalls of the interface separately through ui_stall.

@@ -483,7 +483,7 @@ def photo_permissions_step():
         backend = SyntheticPhotos(permission)
         client = DsmClient(backend, session=Session('synthetic-photos', time() + 600, False))
         api = PhotosApi(client, Event(), PhotosCatalog())
-        hits, complete, errors = search_photos(api, NasQuery(photos=True, photo_tag='synthetic'),
+        hits, complete, errors = search_photos(api, NasQuery(photos=True, photo_tag='synthetisch'),
                                              username='synthetic', limit=50)
         disallowed = [request for request in backend.requests if request[0].startswith(SHARED + '.')]
         if not complete or errors or not hits or (bool(disallowed) != (permission == 'management')):
