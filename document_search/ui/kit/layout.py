@@ -1275,7 +1275,7 @@ class Splitter(QSplitter):
             if self._pending:
                 self.splitterMoved.connect(self._drop_pending)
                 self._apply_pending()
-                QTimer.singleShot(0, self._apply_pending)
+                QTimer.singleShot(0, self, self._apply_pending)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

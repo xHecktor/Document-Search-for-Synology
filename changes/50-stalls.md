@@ -1,8 +1,0 @@
-- The "PDF check" window is prepared without noticeable pauses: open jobs, folder names and modules are read in the background, and the sections are laid out in small steps. On Windows the installed fonts are read bit by bit; right after a start of the computer this stopped the interface for several seconds (task 50).
-- A settings page that is opened for the first time shows its frame at once; the contents follow in small steps. Large dictionaries no longer slow down the interface while their languages are read (task 50).
-- The main window appears faster. The hidden sections of the result filters are built after the first picture (task 50).
-- Sorted result lists take further pages much faster (task 50).
-- The log names what the interface was doing when Qt itself paused it: event type, kind of control and running timers, without texts or paths (task 50).
-- The window for a storage location keeps its height while its contents load (task 50).
-- With many dictionaries installed, the search first gets the word indexes for the languages of your documents; the others follow (task 50).
-- The map view gets more time for its first start on slow drives before the app reports that it could not be loaded (task 50).
