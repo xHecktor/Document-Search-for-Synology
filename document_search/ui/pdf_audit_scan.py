@@ -1,5 +1,4 @@
 """PDF check: choose folders, scan, load the last result and export."""
-"""Independent PDF quality workspace with background jobs and a metadata-only cache."""
 
 
 from .theme import set_enabled

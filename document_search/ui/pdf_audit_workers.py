@@ -180,11 +180,10 @@ class OcrThread(QThread):
 
     password_required = Signal(str)
 
-    def __init__(self, config, paths, allow_smb, parent=None, *, options=None, mode="missing", replace_source=False,skipped_before=0,abbyy_task_digest='',recycle_original=True, queue=None, roots=(), queue_lock=None, unreadable_action='auto', dictionary_path=None, check_write=None, account_id=""):
+    def __init__(self, config, paths, allow_smb, parent=None, *, options=None, mode="missing", replace_source=False,skipped_before=0,recycle_original=True, queue=None, roots=(), queue_lock=None, unreadable_action='auto', dictionary_path=None, check_write=None, account_id=""):
         super().__init__(parent)
         self.recycle_original=recycle_original
         self.skipped_before=skipped_before
-        self.abbyy_task_digest=abbyy_task_digest
         self.config, self.paths, self.allow_smb = config, paths, allow_smb
         self.options = options or {}
         self.queue = queue
@@ -213,118 +212,14 @@ class OcrThread(QThread):
         self._password_ready.set()
 
     def run(self):
-        from ..ocr.discovery import probe
-        from ..ocr.engine import OcrResult, SKIPPED
-        from ..ocr.engines import ENGINES
-        running_engine=''
+        self.count=self.created=self.errors=0;self.skipped=self.skipped_before
+        self.running_engine=''
         try:
-            total=len(self.paths);count=created=errors=0;skipped=self.skipped_before
-            def collected(result, origin=None):
-                nonlocal count,created,errors,skipped
-                from dataclasses import replace
-
-                origin = origin or self.options.get(result.source, {}).get('origin') or {}
-                result = replace(result, account_id=origin.get('account_id') or self.account_id)
-                if self.queue is not None and result.status != 'cancelled':
-                    self.queue.finish(result.source, result)
-                count+=1
-                if result.status in {'created','replaced'}:created+=1
-                elif result.status in {'skipped','cancelled'}:skipped+=1
-                else:
-                    errors+=1
-                    if running_engine:self.component_failed.emit('ocrmypdf' if running_engine=='tesseract' else running_engine,result.message)
-                self.progress.emit(count,total,result)
-            paths=[]
-            for path in self.paths:
-                if self.cancelled.is_set():raise UserCancelled()
-                if self.queue is not None:
-                    output = self.queue.published_output(path)
-                    if output:
-                        collected(OcrResult(path, output, 'replaced' if self.replace_source else 'created',
-                                            reason='published'))
-                        continue
-                skip_reason = self.options.get(path, {}).get('skip_reason')
-                if skip_reason:
-                    # The message stays empty: pdf_audit_run_results.ocr_message shows the reason.
-                    collected(OcrResult(path, status=SKIPPED, reason=skip_reason))
-                    continue
-                if self.mode=='auto':
-                    from ..pdf_audit.engine import isolated_analysis,PLACEHOLDER,network_path
-                    try:
-                        source=Path(path);meta=source.stat(follow_symlinks=False)
-                        safe=(not source.is_symlink() and not getattr(meta,'st_file_attributes',0)&PLACEHOLDER and
-                              meta.st_size<=min(self.config.ocr_max_mb,128)*1024**2 and (self.allow_smb or not network_path(source)))
-                        info=isolated_analysis(source,self.cancelled) if safe else None
-                        options = self.options.get(path, {})
-                        if (info is not None and info.status=='text'
-                                and not (info.scant_scan or options.get('flatten_forms') or options.get('mismatch_pages'))):
-                            collected(OcrResult(path,status=SKIPPED,pages=info.pages,mode='auto',reason='searchable'));continue
-                    except OSError:pass
-                paths.append(path)
-            if self.paths and not paths:
-                self.ended.emit(AuditMessage('ocr_done', (created, skipped, errors)));return
-            tools=probe(self.config,self.cancelled)
-            running_engine=tools.engine
-            if not tools.ready:
-                self.component_failed.emit(running_engine,tools.message)
-                running_engine = ''
-                for path in paths:
-                    collected(OcrResult(path, message=tools.message))
-                self.ended.emit(tools.message);return
-            self.stage.emit(tools.message)
-            if not self.paths:
-                self.ended.emit(AuditMessage('ocr_languages', (tools.message, ', '.join(tools.languages))));return
-            self.progress.emit(count,total,None)
-            for path in paths:
-                if self.cancelled.is_set():raise UserCancelled()
-                position = count + 1
-                self.stage.emit(AuditMessage('ocr_file', (position, total, '')))
-                def progress(text):
-                    self.stage.emit(AuditMessage('ocr_file', (position, total, text)))
-
-                options = self.options.pop(path, {})
-                origin = options.pop('origin', None) or {'account_id': self.account_id}
-                if self.check_write is not None:
-                    def authorize(folder):
-                        self.check_write(path, folder, self.cancelled, origin)
-
-                    options.update(authorize_write=authorize, write_origin=origin)
-                if options.pop('ask_password', False):
-                    options['request_password'] = self.request_password
-                options['unreadable_action'] = self.unreadable_action
-                if self.unreadable_action == 'repair' and self.dictionary_path:
-                    options['dictionary_path'] = self.dictionary_path
-                if self.queue is not None:
-                    options.update(roots=self.roots, before_publish=lambda target, digest: self.queue.expect_output(path, target, digest))
-                def recognize(chain):
-                    return ENGINES[chain.engine].process(
-                        path, Path(path).parent, self.config, chain, self.cancelled,
-                        progress=progress, allow_smb=self.allow_smb, mode=self.mode,
-                        replace_source=self.replace_source, recycle_original=self.recycle_original, **options)
-
-                result = recognize(tools)
-                if tools.engine == 'paddleocr' and result.engine_failed and self.config.ocr_fallback:
-                    from dataclasses import replace
-                    from ..ocr.discovery import probe_tesseract
-
-                    failure = result.message
-                    self.component_failed.emit('paddleocr', result.message)
-                    progress(AuditMessage('paddle_failed_checking', (failure,)))
-                    fallback = probe_tesseract(self.config, self.cancelled)
-                    if fallback.ready:
-                        diagnostics.event('ocr_engine_fallback', requested='paddleocr', selected='tesseract')
-                        progress(AuditMessage('paddle_fallback'))
-                        result = recognize(fallback)
-                        # pdf_audit_run_results.ocr_message composes the displayed text.
-                        result = replace(result, fallback=(failure, 'tesseract'))
-                    else:
-                        result = replace(result, message=fallback.message, fallback=(failure, ''))
-                collected(result, origin)
-            self.ended.emit(AuditMessage('ocr_done_cancelling' if self.cancelled.is_set() else 'ocr_done', (created, skipped, errors)))
+            self.process()
         except UserCancelled:
             self.ended.emit(AuditMessage('ocr_cancelled'))
         except ConfigurationError as error:
-            if running_engine:self.component_failed.emit('ocrmypdf' if running_engine=='tesseract' else running_engine,error)
+            self.report_failure(error)
             self.ended.emit(worker_error(error))
         except Exception as error:
             diagnostics.failure('ocr',error);self.ended.emit(AuditMessage('ocr_failed'))
@@ -333,6 +228,128 @@ class OcrThread(QThread):
             self.options.clear()
             if self.queue_lock is not None:
                 self.queue_lock.unlock()
+
+    def process(self):
+        from ..ocr.discovery import probe
+        from ..ocr.engine import OcrResult
+        paths=[]
+        for path in self.paths:
+            if self.cancelled.is_set():raise UserCancelled()
+            result=self.result_without_ocr(path)
+            if result is None:paths.append(path)
+            else:self.collect(result)
+        if self.paths and not paths:
+            self.ended.emit(self.summary('ocr_done'));return
+        tools=probe(self.config,self.cancelled)
+        if not tools.ready:
+            self.component_failed.emit(tools.engine,tools.message)
+            for path in paths:
+                self.collect(OcrResult(path, message=tools.message))
+            self.ended.emit(tools.message);return
+        self.running_engine=tools.engine
+        self.stage.emit(tools.message)
+        if not self.paths:
+            self.ended.emit(AuditMessage('ocr_languages', (tools.message, ', '.join(tools.languages))));return
+        self.progress.emit(self.count,len(self.paths),None)
+        for path in paths:
+            if self.cancelled.is_set():raise UserCancelled()
+            self.process_file(path,tools)
+        self.ended.emit(self.summary('ocr_done_cancelling' if self.cancelled.is_set() else 'ocr_done'))
+
+    def result_without_ocr(self, path):
+        """Result of a file that is already done or needs no OCR, otherwise ``None``."""
+        from ..ocr.engine import OcrResult, SKIPPED
+        if self.queue is not None:
+            output = self.queue.published_output(path)
+            if output:
+                return OcrResult(path, output, 'replaced' if self.replace_source else 'created', reason='published')
+        options = self.options.get(path, {})
+        if options.get('skip_reason'):
+            # The message stays empty: pdf_audit_run_results.ocr_message shows the reason.
+            return OcrResult(path, status=SKIPPED, reason=options['skip_reason'])
+        if self.mode=='auto':
+            info=self.analyzed(path)
+            if (info is not None and info.status=='text'
+                    and not (info.scant_scan or options.get('flatten_forms') or options.get('mismatch_pages'))):
+                return OcrResult(path,status=SKIPPED,pages=info.pages,mode='auto',reason='searchable')
+        return None
+
+    def analyzed(self, path):
+        """Fresh check of a file that is present, small enough and allowed; ``None`` for all others."""
+        from ..pdf_audit.engine import isolated_analysis,PLACEHOLDER,network_path
+        try:
+            source=Path(path);meta=source.stat(follow_symlinks=False)
+            safe=(not source.is_symlink() and not getattr(meta,'st_file_attributes',0)&PLACEHOLDER and
+                  meta.st_size<=min(self.config.ocr_max_mb,128)*1024**2 and (self.allow_smb or not network_path(source)))
+            return isolated_analysis(source,self.cancelled) if safe else None
+        except OSError:return None
+
+    def collect(self, result, origin=None):
+        origin = origin or self.options.get(result.source, {}).get('origin') or {}
+        result = replace(result, account_id=origin.get('account_id') or self.account_id)
+        if self.queue is not None and result.status != 'cancelled':
+            self.queue.finish(result.source, result)
+        self.count+=1
+        if result.status in {'created','replaced'}:self.created+=1
+        elif result.status in {'skipped','cancelled'}:self.skipped+=1
+        else:
+            self.errors+=1
+            self.report_failure(result.message)
+        self.progress.emit(self.count,len(self.paths),result)
+
+    def report_failure(self, message):
+        if self.running_engine:
+            self.component_failed.emit('ocrmypdf' if self.running_engine=='tesseract' else self.running_engine,message)
+
+    def summary(self, key):
+        return AuditMessage(key, (self.created, self.skipped, self.errors))
+
+    def process_file(self, path, tools):
+        from ..ocr.engines import ENGINES
+        position = self.count + 1
+        def progress(text):
+            self.stage.emit(AuditMessage('ocr_file', (position, len(self.paths), text)))
+
+        progress('')
+        options = self.options.pop(path, {})
+        origin = options.pop('origin', None) or {'account_id': self.account_id}
+        if self.check_write is not None:
+            def authorize(folder):
+                self.check_write(path, folder, self.cancelled, origin)
+
+            options.update(authorize_write=authorize, write_origin=origin)
+        if options.pop('ask_password', False):
+            options['request_password'] = self.request_password
+        options['unreadable_action'] = self.unreadable_action
+        if self.unreadable_action == 'repair' and self.dictionary_path:
+            options['dictionary_path'] = self.dictionary_path
+        if self.queue is not None:
+            options.update(roots=self.roots, before_publish=lambda target, digest: self.queue.expect_output(path, target, digest))
+        def recognize(chain):
+            return ENGINES[chain.engine].process(
+                path, Path(path).parent, self.config, chain, self.cancelled,
+                progress=progress, allow_smb=self.allow_smb, mode=self.mode,
+                replace_source=self.replace_source, recycle_original=self.recycle_original, **options)
+
+        result = recognize(tools)
+        if tools.engine == 'paddleocr' and result.engine_failed and self.config.ocr_fallback:
+            result = self.recognize_again(result, recognize, progress)
+        self.collect(result, origin)
+
+    def recognize_again(self, failed, recognize, progress):
+        """Tesseract as the configured way out after PaddleOCR has failed.
+
+        pdf_audit_run_results.ocr_message composes the displayed text from ``fallback``.
+        """
+        from ..ocr.discovery import probe_tesseract
+        self.component_failed.emit('paddleocr', failed.message)
+        progress(AuditMessage('paddle_failed_checking', (failed.message,)))
+        tools = probe_tesseract(self.config, self.cancelled)
+        if not tools.ready:
+            return replace(failed, message=tools.message, fallback=(failed.message, ''))
+        diagnostics.event('ocr_engine_fallback', requested='paddleocr', selected='tesseract')
+        progress(AuditMessage('paddle_fallback'))
+        return replace(recognize(tools), fallback=(failed.message, 'tesseract'))
 
 
 

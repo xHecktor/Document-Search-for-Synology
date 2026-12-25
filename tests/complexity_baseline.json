@@ -542,15 +542,6 @@
  "document_search/ui/pdf_audit_model.py:AuditProxy.filterAcceptsRow": {
   "max": 26
  },
- "document_search/ui/pdf_audit_ocr.py:AuditOcr.begin_ocr": {
-  "max": 34
- },
- "document_search/ui/pdf_audit_ocr.py:AuditOcr.confirm_start": {
-  "max": 52
- },
- "document_search/ui/pdf_audit_workers.py:OcrThread.run": {
-  "max": 52
- },
  "document_search/ui/pdf_viewer.py:PdfViewer.paintEvent": {
   "max": 35
  },

@@ -1,5 +1,4 @@
 """Result table of the PDF check: marks, menus and opening files."""
-"""Independent PDF quality workspace with background jobs and a metadata-only cache."""
 
 
 from .theme import set_enabled

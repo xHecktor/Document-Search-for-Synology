@@ -1,5 +1,4 @@
 """OCR of the marked files of the PDF check: check, confirm, run and show results."""
-"""Independent PDF quality workspace with background jobs and a metadata-only cache."""
 
 
 from .theme import set_enabled
@@ -95,77 +94,92 @@ class AuditOcr:
                                    AuditOcrTexts.tr("Open the optional OCR setup in the main window."))
 
     def begin_ocr(self, *args, probe_only=False):
+        controls, model = self.controls, self.controls.model
         if self.audit_state.worker or self.preparing:
             return
-        if not probe_only and self.controls.placement.error.text():
-            self.controls.status.setText(self.controls.placement.error.text())
+        if not probe_only and controls.placement.error.text():
+            controls.status.setText(controls.placement.error.text())
             return
-        marked = () if probe_only else self.controls.model.marked_results()
-        paths = tuple((result.path for result in marked))
-        if not paths and (not probe_only):
-            self.controls.status.setText(AuditOcrTexts.tr("Explicitly select PDF files in the check results."))
+        marked = () if probe_only else model.marked_results()
+        if not marked and not probe_only:
+            controls.status.setText(AuditOcrTexts.tr("Explicitly select PDF files in the check results."))
             return
-        if (not probe_only and not any(self.controls.model.pages_for(result) for result in marked)
+        if (not probe_only and not any(model.pages_for(result) for result in marked)
                 and not any(result.protection in {'password', 'certificate'} for result in marked)):
-            self.controls.show_details()
+            controls.show_details()
             return
         try:
-            config = Config.from_settings(dict(self.controls.current_config().to_settings(), ocr_engine=self.controls.ocr_engine.currentData() or self.controls.current_config().ocr_engine, ocr_languages=self.controls.ocr_language.text().strip(), ocr_rotate_pages=self.controls.ocr_rotate.isChecked(), ocr_deskew=self.controls.ocr_deskew.isChecked(), ocr_pdfa=self.controls.ocr_pdfa.isChecked(), **self.controls.placement.values()))
+            config = self.chosen_config()
         except ConfigurationError:
-            self.controls.status.setText(AuditOcrTexts.tr("Choose at least one language."))
+            controls.status.setText(AuditOcrTexts.tr("Choose at least one language."))
             return
-        unreadable = [len(set(self.controls.model.pages_for(result)) & set(result.unreadable))
-                      for result in marked]
-        mismatches = [len(set(self.controls.model.pages_for(result)) & set(result.mismatch)) for result in marked]
-        scope = (sum(bool(count) for count in unreadable), sum(unreadable))
-        mismatch = (sum(bool(count) for count in mismatches), sum(mismatches))
+        scope = self.affected(marked, 'unreadable')
+        mismatch = self.affected(marked, 'mismatch')
         if scope[0] or mismatch[0]:
-            from .deferred import submit
-            from ..ocr.discovery import probe
+            self.check_programs(config, marked, scope, mismatch)
+        else:
+            self.confirm_start(config, marked, probe_only, scope, mismatch)
 
-            self.preparing = True
-            checking = AuditOcrTexts.tr("Checking OCR programs …")
-            set_enabled(self.controls.ocr_button, False, checking)
-            self.controls.status.setText(checking)
-            owner = self.controls.dialog_parent
+    def chosen_config(self):
+        controls = self.controls
+        current = controls.current_config()
+        return Config.from_settings(dict(
+            current.to_settings(), ocr_engine=controls.ocr_engine.currentData() or current.ocr_engine,
+            ocr_languages=controls.ocr_language.text().strip(), ocr_rotate_pages=controls.ocr_rotate.isChecked(),
+            ocr_deskew=controls.ocr_deskew.isChecked(), ocr_pdfa=controls.ocr_pdfa.isChecked(),
+            **controls.placement.values()))
 
-            def prepared(proof):
-                tools, repair_recommended = proof
-                self.preparing = False
-                if owner.isVisible() and not self.audit_state.worker:
-                    self.confirm_start(config, marked, probe_only, scope, mismatch, tools, repair_recommended)
-                self.controls.show_details()
+    def affected(self, marked, finding):
+        """Number of files and of marked pages with this finding."""
+        counts = [len(set(self.controls.model.pages_for(result)) & set(getattr(result, finding))) for result in marked]
+        return sum(bool(count) for count in counts), sum(counts)
 
-            candidates = [
-                (result.path, sorted(set(self.controls.model.pages_for(result))
-                                     & (set(result.unreadable) | set(result.mismatch))))
-                for result in marked if not protected_file(result)
-            ]
+    def check_programs(self, config, marked, scope, mismatch):
+        """Which way of repairing the text to offer depends on the installed programs; check them on a worker."""
+        from .deferred import submit
+        from ..ocr.discovery import probe
 
-            def unreadable_tools(cancelled):
-                from dataclasses import replace
-                from ..ocr.discovery import probe_tesseract
-                from ..ocr.character_mapping import recommended_for
-                from ..errors import UserCancelled
+        self.preparing = True
+        checking = AuditOcrTexts.tr("Checking OCR programs …")
+        set_enabled(self.controls.ocr_button, False, checking)
+        self.controls.status.setText(checking)
+        owner = self.controls.dialog_parent
 
-                tools = probe_tesseract(replace(config, ocr_engine='tesseract'), cancelled)
-                if not tools.ready:
-                    return probe(config, cancelled), False
-                candidate = next(((path, pages) for path, pages in candidates if pages), None)
-                if tools.textonly_pdf and candidate and not config.ocr_pdfa:
-                    try:
-                        path, pages = candidate
-                        return tools, recommended_for(path, pages, config, tools, cancelled)
-                    except UserCancelled:
-                        raise
-                    except Exception as error:
-                        from .. import diagnostics
-                        diagnostics.failure('ocr_font_mapping_probe', error)
-                return tools, False
+        def prepared(proof):
+            tools, repair_recommended = proof
+            self.preparing = False
+            if owner.isVisible() and not self.audit_state.worker:
+                self.confirm_start(config, marked, False, scope, mismatch, tools, repair_recommended)
+            self.controls.show_details()
 
-            submit(owner, 'ocr_decision_probe', unreadable_tools, prepared, lambda _: prepared((None, False)))
-            return
-        self.confirm_start(config, marked, probe_only, scope, mismatch)
+        candidates = [
+            (result.path, sorted(set(self.controls.model.pages_for(result))
+                                 & (set(result.unreadable) | set(result.mismatch))))
+            for result in marked if not protected_file(result)
+        ]
+
+        def unreadable_tools(cancelled):
+            from dataclasses import replace
+            from ..ocr.discovery import probe_tesseract
+            from ..ocr.character_mapping import recommended_for
+            from ..errors import UserCancelled
+
+            tools = probe_tesseract(replace(config, ocr_engine='tesseract'), cancelled)
+            if not tools.ready:
+                return probe(config, cancelled), False
+            candidate = next(((path, pages) for path, pages in candidates if pages), None)
+            if tools.textonly_pdf and candidate and not config.ocr_pdfa:
+                try:
+                    path, pages = candidate
+                    return tools, recommended_for(path, pages, config, tools, cancelled)
+                except UserCancelled:
+                    raise
+                except Exception as error:
+                    from .. import diagnostics
+                    diagnostics.failure('ocr_font_mapping_probe', error)
+            return tools, False
+
+        submit(owner, 'ocr_decision_probe', unreadable_tools, prepared, lambda _: prepared((None, False)))
 
     def read_decision(self, protected, **kwargs):
         dialog = ocr_decision(self.controls.dialog_parent, protected=protected, **kwargs)
@@ -177,88 +191,107 @@ class AuditOcr:
             dialog.deleteLater()
 
     def confirm_start(self, config, marked, probe_only, scope, mismatch, tools=None, repair_recommended=False):
-        from ..ocr.engines import CHOICES
-
+        """``scope`` and ``mismatch`` are the results of ``affected``; ``tools`` is the program check, if one was needed."""
+        controls, model = self.controls, self.controls.model
         paths = tuple(result.path for result in marked)
-        options = {}
+        options = {path: {'origin': self.audit_state.source_accounts.get(path)} for path in paths}
         protected = {}
         chosen_action = 'auto'
         if not probe_only:
             for result in marked:
-                if (self.controls.ocr_mode.currentData() == 'auto' and result.status == 'text'
-                        and not (result.form_pages or result.scant_scan)):
-                    continue
-                if protected_file(result):
-                    protected[result.path] = result
-            from ..ocr.entry import confirmation
-            for result in marked:
-                pages = self.controls.model.marks.get(result.path)
-                if pages is not None and config.ocr_engine != 'abbyy':
-                    options.setdefault(result.path, {})['pages'] = pages
+                pages = model.marks.get(result.path)
+                if pages is not None:
+                    options[result.path]['pages'] = pages
                 if result.mismatch and result.identity:
-                    options.setdefault(result.path, {}).update(mismatch_pages=result.mismatch, compared_identity=result.identity)
-            lossy = False
-            compression_unknown = False
-            used = 0
-            if config.ocr_engine == 'abbyy':
-                from ..ocr.abbyy import compression_facts, used_pages
-                state = self.controls.tool_updates.states['abbyy']
-                mrc, quality = compression_facts(state.checks)
-                compression_unknown = mrc is None or quality is None
-                lossy = mrc is True or quality is not None and quality < 75
-                used = used_pages(state.checks)
-            replacing = self.controls.ocr_destination.currentData()
-            form_files = sum(bool(set(self.controls.model.pages_for(result)) & set(result.form_pages)) for result in marked)
-            attachment_files = sum(result.attachments for result in marked)
-            if protected or scope[0] or mismatch[0] or replacing or form_files:
-                engine = tools.engine if tools is not None else config.ocr_engine
-                textonly = bool(tools and tools.textonly_pdf)
-                text = confirmation(marked, config, engine=self.controls.ocr_engine.currentText() if self.controls.ocr_engine.currentData() else dict(((value, label) for label, value in CHOICES)).get(config.ocr_engine, config.ocr_engine), language=self.controls.ocr_language.button.text(), mode=self.controls.ocr_mode.currentData(), mode_label=self.controls.ocr_mode.currentText(), replace_source=replacing, recycle_original=True, skipped=self.audit_state.source_skipped, smb=bool(set(paths) & self.audit_state.source_smb), lossy=lossy, compression_unknown=compression_unknown, used_pages=used) if replacing else ''
-                values = self.read_decision(tuple(protected.values()), unreadable=scope, mismatch=mismatch, engine=engine,
-                                            textonly_pdf=textonly, confirmation=text, form_files=form_files,
-                                            attachment_files=attachment_files, replacing=replacing,
-                                            repair_recommended=repair_recommended)
-                if values is None:
-                    return
-                chosen_action = values.get('unreadable_action', 'force' if (scope[0] or mismatch[0]) and engine == 'tesseract' and not textonly else 'auto')
-                for path, result in protected.items():
-                    options.setdefault(path, {}).update(permissions_for(result, values))
-                for result in marked:
-                    if result.form_pages and values.get('flatten_forms') and not replacing:
-                        options.setdefault(result.path, {})['flatten_forms'] = True
-                    if result.attachments and replacing:
-                        options.setdefault(result.path, {})['allow_attachment_replace'] = bool(values.get('allow_attachment_replace'))
-                values.clear()
-        owner = self.controls.dialog_parent
-        engine_fields = {'tesseract_executable', 'ocr_executable', 'ghostscript_executable', 'paddle_runtime'}
-        job = dict(config={key: value for key, value in config.to_settings().items()
-                           if key.startswith('ocr_') or key in engine_fields},
-                   allow_smb=self.controls.smb.isChecked(), mode=self.controls.ocr_mode.currentData(),
-                   replace_source=self.controls.ocr_destination.currentData(), skipped=self.audit_state.source_skipped,
-                   unreadable_action=chosen_action, account_id=self.controls.current_config().account_id,
-                   roots=[owner.roots.item(i).text() for i in range(owner.roots.count())])
-        for path in paths:
-            options.setdefault(path, {})['origin'] = self.audit_state.source_accounts.get(path)
+                    options[result.path].update(mismatch_pages=result.mismatch, compared_identity=result.identity)
+            protected = {result.path: result for result in marked if protected_file(result) and not self.searchable(result)}
+            chosen_action = self.ask(config, marked, options, protected, scope, mismatch, tools, repair_recommended)
+            if chosen_action is None:
+                return
+        job = self.job(config, chosen_action)
         lock = None
         if not probe_only:
             lock = self.queue.try_lock()
             if lock is None:
-                self.controls.status.setText(AuditOcrTexts.tr("Another OCR job is active."))
+                controls.status.setText(AuditOcrTexts.tr("Another OCR job is active."))
                 return
             try:
-                self.queue.save(job, ((path, dict(pages=options.get(path, {}).get('pages'),
-                                                 protected=protected[path].to_dict() if path in protected else None,
-                                                 origin=options[path].get('origin'),
-                                                 skip_reason=options.get(path, {}).get('skip_reason'),
-                                                 mismatch_pages=options.get(path, {}).get('mismatch_pages'),
-                                                 compared_identity=options.get(path, {}).get('compared_identity'),
-                                                 flatten_forms=options.get(path, {}).get('flatten_forms', False),
-                                                 allow_attachment_replace=options.get(path, {}).get('allow_attachment_replace', False))) for path in paths))
+                self.queue.save(job, ((path, self.stored_options(options[path], protected.get(path))) for path in paths))
             except (ConfigurationError, OSError, sqlite3.Error) as error:
                 lock.unlock()
-                self.controls.status.setText(AuditOcrTexts.tr("The OCR queue could not be saved. %1").replace('%1', str(error)))
+                controls.status.setText(AuditOcrTexts.tr("The OCR queue could not be saved. %1").replace('%1', str(error)))
                 return
         self.start_worker(config, paths, job, options, lock)
+
+    def ask(self, config, marked, options, protected, scope, mismatch, tools, repair_recommended):
+        """Ask only if needed and enter the answers in ``options``; returns the way for unreadable text, ``None`` after a refusal."""
+        replacing = self.controls.ocr_destination.currentData()
+        form_files = sum(bool(set(self.controls.model.pages_for(result)) & set(result.form_pages)) for result in marked)
+        if not (protected or scope[0] or mismatch[0] or replacing or form_files):
+            return 'auto'
+        engine = tools.engine if tools is not None else config.ocr_engine
+        textonly = bool(tools and tools.textonly_pdf)
+        values = self.read_decision(tuple(protected.values()), unreadable=scope, mismatch=mismatch, engine=engine,
+                                    textonly_pdf=textonly, form_files=form_files,
+                                    confirmation=self.replacement_text(config, marked) if replacing else '',
+                                    attachment_files=sum(result.attachments for result in marked),
+                                    replacing=replacing, repair_recommended=repair_recommended)
+        if values is None:
+            return None
+        for path, result in protected.items():
+            options[path].update(permissions_for(result, values))
+        for result in marked:
+            if result.form_pages and values.get('flatten_forms') and not replacing:
+                options[result.path]['flatten_forms'] = True
+            if result.attachments and replacing:
+                options[result.path]['allow_attachment_replace'] = bool(values.get('allow_attachment_replace'))
+        force = (scope[0] or mismatch[0]) and engine == 'tesseract' and not textonly
+        action = values.get('unreadable_action', 'force' if force else 'auto')
+        values.clear()
+        return action
+
+    def searchable(self, result):
+        """The automatic mode skips these files."""
+        return (self.controls.ocr_mode.currentData() == 'auto' and result.status == 'text'
+                and not (result.form_pages or result.scant_scan))
+
+    def replacement_text(self, config, marked):
+        """What the question before replacing the originals says about the job."""
+        from ..ocr.engines import CHOICES
+        from ..ocr.entry import confirmation
+
+        controls = self.controls
+        if controls.ocr_engine.currentData():
+            engine = controls.ocr_engine.currentText()
+        else:
+            engine = {value: label for label, value in CHOICES}.get(config.ocr_engine, config.ocr_engine)
+        return confirmation(marked, config, engine=engine, language=controls.ocr_language.button.text(),
+                            mode=controls.ocr_mode.currentData(), mode_label=controls.ocr_mode.currentText(),
+                            replace_source=controls.ocr_destination.currentData(), recycle_original=True,
+                            skipped=self.audit_state.source_skipped,
+                            smb=bool({result.path for result in marked} & self.audit_state.source_smb))
+
+
+    def job(self, config, unreadable_action):
+        """The common part of the stored queue; ``resume`` reads it."""
+        controls = self.controls
+        roots = controls.dialog_parent.roots
+        engine_fields = {'tesseract_executable', 'ocr_executable', 'ghostscript_executable', 'paddle_runtime'}
+        return dict(config={key: value for key, value in config.to_settings().items()
+                            if key.startswith('ocr_') or key in engine_fields},
+                    allow_smb=controls.smb.isChecked(), mode=controls.ocr_mode.currentData(),
+                    replace_source=controls.ocr_destination.currentData(), skipped=self.audit_state.source_skipped,
+                    unreadable_action=unreadable_action, account_id=controls.current_config().account_id,
+                    roots=[roots.item(i).text() for i in range(roots.count())])
+
+    @staticmethod
+    def stored_options(options, protected):
+        """The part for one file; passwords and permissions are never stored."""
+        return dict(pages=options.get('pages'), protected=protected.to_dict() if protected else None,
+                    origin=options.get('origin'), skip_reason=options.get('skip_reason'),
+                    mismatch_pages=options.get('mismatch_pages'), compared_identity=options.get('compared_identity'),
+                    flatten_forms=options.get('flatten_forms', False),
+                    allow_attachment_replace=options.get('allow_attachment_replace', False))
 
     def resume(self):
         from ..pdf_audit.analyzer import PdfResult
