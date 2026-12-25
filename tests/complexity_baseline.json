@@ -551,9 +551,6 @@
  "document_search/ui/main/search_paging.py:SearchPaging.completed": {
   "max": 44
  },
- "document_search/ui/main/search_presentation.py:SearchPresentation.count_presentation": {
-  "max": 86
- },
  "document_search/ui/main/search_presentation.py:SearchPresentation.update_load_controls": {
   "max": 96
  },

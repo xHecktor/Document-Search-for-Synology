@@ -1,7 +1,6 @@
-from dataclasses import replace
-"""Search generations, paging, counts and task lifecycle orchestration."""
+"""Counts, loading state, notices and buttons of the running search."""
 from ..result_merging import projected_photo_rows
-from ..result_filter_labels import fill
+from ..result_filter_labels import fill, filter_labels
 from ..theme import set_enabled
 from PySide6.QtCore import QObject
 from ...errors import SearchError
@@ -9,7 +8,7 @@ from ...formatting import number
 from ... import diagnostics
 from dataclasses import dataclass
 from ...search.result_filters import ResultFilters
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 from .search_context import SearchContext
 from .state import optional, defined
 from .workspace_view import aborted_text
@@ -23,6 +22,26 @@ def of_results(count):
     """All results after "of": German needs the dative ("von 5 Treffern")."""
     #: Used in "Result filters apply to 3 of 5 results." and "3 of 5 results are sorted."
     return SearchPresentationTexts.tr("%Ln result(s)", "after of", count)
+
+
+def drive_scope(query):
+    if query.labels:
+        return SearchPresentationTexts.tr("Synology Drive (all areas)")
+    if query.where == 'mydrive':
+        return SearchPresentationTexts.tr("Synology Drive (My Files)")
+    return SearchPresentationTexts.tr("Shared with me")
+
+
+def source_count(hits, source, *, directory):
+    return sum(hit.source == source and bool(hit.is_dir) == directory for hit in hits)
+
+
+class NativeCount(NamedTuple):
+    """File count of the NAS as shown: ``files`` is ``None`` while unknown."""
+    files: int | None
+    state: str
+    lower_bound: int | None
+    minimum: bool = False
 
 
 RELEVANCE_COLUMN = 5  # "Relevance" column (``sort_menu.py``)
@@ -98,86 +117,135 @@ class SearchPresentation:
         return bool(self.controls.search_state.active is not None and self.search_progress.last_results is not None and (self.search_progress.end_state == 'observed') and (not self.search_progress.search_aborted) and (not self.search_progress.server_warning) and (self.search_progress.stalled_offset is None) and (not self.search_progress.loading) and (not self.search_progress.prefetch_pending) and (self.tasks.action_id is None) and (self.search_progress.variant_index == 0) and (len(self.search_progress.search_variants) == 1) and (not self.search_progress.memory_full))
 
     def count_presentation(self):
+        """All numbers and states of the search for the footer and the details."""
         from ...search.count_presentation import CountPresentation
-        query = self.controls.search_state.active.query if self.controls.search_state.active else self.controls.nas_filters.base
+        progress = self.search_progress
+        active = self.controls.search_state.active
+        query = active.query if active else self.controls.nas_filters.base
         drive = optional(self.services, 'drive', None)
         only_drive = bool(query.labels or query.where in {'shared', 'mydrive'})
-        non_universal = only_drive or query.photos and not query.text
-        photos_status = self.search_progress.photos_status
-        photos_running = self.search_progress.photos_id is not None
-        scope = SearchPresentationTexts.tr("Synology Drive (all areas)") if query.labels else SearchPresentationTexts.tr("Synology Drive (My Files)") if query.where == 'mydrive' else SearchPresentationTexts.tr("Shared with me")
-        logical_rows = tuple(projected_photo_rows(self.controls.model))
-        files = sum((hit.source == 'universal' and (not hit.is_dir) for hit, _ in logical_rows))
-        folders = sum((hit.source == 'universal' and hit.is_dir for hit, _ in logical_rows))
-        drive_files = sum((hit.source == 'drive' and (not hit.is_dir) for hit, _ in logical_rows))
-        drive_folders = sum((hit.source == 'drive' and hit.is_dir for hit, _ in logical_rows))
-        counts = self.search_progress.native_counts
-        native_files = None if counts is None or non_universal else counts.file
-        if native_files is not None and getattr(self.runtime, 'account_search', None) is not None:
-            duplicates = sum(max(0, len(hit.universal_accounts) - 1)
-                             for hit, _ in self.controls.model.rows if not hit.is_dir)
-            native_files = max(0, native_files - duplicates)
-        if native_files is not None:
-            model = self.controls.model
-            native_files = max(0, native_files - sum(
-                model.rows[raw][0].source == 'universal' and model.rows[primary][0].source == 'universal'
-                for raw, primary in model.photo_primary.items()
-            ))
-        minimum = False
-        count_state = self.search_progress.count_state
-        lower_bound = None
-        if count_state == 'pending' and self.search_progress.count_id is None:
-            lower_bound = sum(hit.source == 'universal' and not hit.is_dir and hit.variant_index == 0
-                              for hit, _ in logical_rows)
-        if native_files is not None and hasattr(self.related, 'spelling_extra_files'):
-            # Normal Indicate plus the new files from the filename and content spellings; "at least" if a
-            # variant search delivered 100 results. While these searches are running, the number is not final
-            # yet ("counting …").
-            if self.related.spellings_pending():
-                native_files, count_state = None, 'pending'
-            else:
-                native_files += self.related.spelling_extra_files()
-                minimum = self.related.spelling_minimum()
-        account_failures = getattr(self.search_progress.last_results, 'account_failures', ())
-        count_error = self.search_progress.count_error
+        universal = not (only_drive or query.photos and not query.text)
+        hits = [hit for hit, _ in projected_photo_rows(self.controls.model)]
+        native = self.native_count(hits, universal)
+        account_failures = getattr(progress.last_results, 'account_failures', ())
+        count_error = progress.count_error
         if account_failures:
             count_error = SearchPresentationTexts.tr("Search incomplete for %1").replace("%1", ", ".join(account_failures))
-        presentation = CountPresentation(files, folders, drive_files, drive_folders, self.controls.proxy.visible_hits, native_files, count_state, count_error, bool(drive and drive.enabled and (drive.available is not False)), scope, drive.status if drive else '', not non_universal, max(1, len(self.search_progress.search_variants), self.search_progress.variant_index + 1), self.search_progress.loading or self.search_progress.prefetch_pending or count_state == 'pending' or bool(drive and drive.running) or photos_running, self.search_progress.search_aborted or self.search_progress.memory_full or self.search_progress.nas_end is not None or self.search_progress.stalled_offset is not None or self.search_progress.server_warning or bool(account_failures) or (self.search_progress.paused and self.search_progress.end_state != 'observed') or bool(drive and drive.incomplete) or self.search_progress.photos_outcome in {'incomplete', 'failed'})
-        presentation = replace(presentation, searched=self.controls.search_state.active is not None,
-                               native_minimum=minimum, native_lower_bound=lower_bound,
-                               count_canceled=self.search_progress.count_canceled)
-        if photos_status:
-            presentation = replace(presentation, photos_status=photos_status,
-                                   photos_files=sum(hit.source == 'photos' for hit, _ in logical_rows),
-                                   photos_matches=sum(hit.from_photos for hit, _ in logical_rows))
-        universal_open = True
-        if self.search_progress.universal_error:
-            universal_state = SearchPresentationTexts.tr("failed")
-        elif self.search_progress.loading or self.search_progress.prefetch_pending:
-            universal_state = SearchPresentationTexts.tr("in progress")
-        elif self.search_progress.search_aborted and self.search_progress.end_state != 'observed':
-            universal_state = SearchPresentationTexts.tr("canceled")
-        elif (self.search_progress.stalled_offset is not None or self.search_progress.server_warning or self.search_progress.expansion_limited or account_failures
-              or self.search_progress.memory_full or self.search_progress.nas_end is not None or self.search_progress.step_done):
-            universal_state = SearchPresentationTexts.tr("limited")
-        elif self.search_progress.end_state == 'observed':
-            universal_open = False
-            universal_state = SearchPresentationTexts.tr("complete")
-        elif self.search_progress.paused:
-            universal_state = SearchPresentationTexts.tr("limited")
-        else:
-            universal_state = SearchPresentationTexts.tr("not yet confirmed")
-        from ..result_filter_labels import filter_labels
+        loading = self.counts_loading(drive, native.state)
+        incomplete = self.counts_incomplete(drive, account_failures)
+        universal_state, universal_open = self.universal_state(account_failures)
+        photos_status = progress.photos_status
+        return CountPresentation(
+            files=source_count(hits, 'universal', directory=False),
+            folders=source_count(hits, 'universal', directory=True),
+            drive_files=source_count(hits, 'drive', directory=False),
+            drive_folders=source_count(hits, 'drive', directory=True),
+            visible=self.controls.proxy.visible_hits,
+            native_file=native.files,
+            native_minimum=native.minimum,
+            native_lower_bound=native.lower_bound,
+            count_state=native.state,
+            count_error=count_error,
+            count_canceled=progress.count_canceled,
+            drive_enabled=bool(drive and drive.enabled),
+            drive_scope=drive_scope(query),
+            drive_status=drive.status if drive else '',
+            drive_complete=bool(drive and drive.complete and not drive.running),
+            drive_state=drive.outcome_caption() if drive else '',
+            universal_applicable=universal,
+            universal_state=universal_state,
+            universal_open=universal_open,
+            variants=max(1, len(progress.search_variants), progress.variant_index + 1),
+            loading=loading,
+            incomplete=incomplete,
+            completed=not loading and not incomplete and self.end_reached(only_drive),
+            searched=active is not None,
+            local_filters=tuple(self.active_filter_names()),
+            related_hidden=self.related_hidden(),
+            photos_status=photos_status,
+            photos_files=sum(hit.source == 'photos' for hit in hits) if photos_status else 0,
+            photos_matches=sum(hit.from_photos for hit in hits) if photos_status else 0,
+        )
+
+    def native_count(self, hits, universal):
+        """Files counted by the NAS; files that the list shows as one result count once."""
+        progress = self.search_progress
+        state = progress.count_state
+        lower_bound = None
+        if state == 'pending' and progress.count_id is None:
+            lower_bound = sum(hit.source == 'universal' and not hit.is_dir and hit.variant_index == 0 for hit in hits)
+        if progress.native_counts is None or not universal:
+            return NativeCount(None, state, lower_bound)
+        files = progress.native_counts.file
+        model = self.controls.model
+        if getattr(self.runtime, 'account_search', None) is not None:
+            files = max(0, files - sum(max(0, len(hit.universal_accounts) - 1) for hit, _ in model.rows if not hit.is_dir))
+        files = max(0, files - sum(
+            model.rows[raw][0].source == 'universal' and model.rows[primary][0].source == 'universal'
+            for raw, primary in model.photo_primary.items()))
+        # Normal Indicate plus the new files from the filename and content spellings; "at least" if a
+        # variant search delivered 100 results. While these searches are running, the number is not final
+        # yet ("counting …").
+        if self.related.spellings_pending():
+            return NativeCount(None, 'pending', lower_bound)
+        return NativeCount(files + self.related.spelling_extra_files(), state, lower_bound,
+                           self.related.spelling_minimum())
+
+    def counts_loading(self, drive, count_state):
+        progress = self.search_progress
+        return (progress.loading or progress.prefetch_pending or count_state == 'pending'
+                or bool(drive and drive.running) or progress.photos_id is not None)
+
+    def end_reached(self, only_drive):
+        progress = self.search_progress
+        return ((only_drive or progress.end_state == 'observed')
+                and not progress.expansion_waiting and not progress.expansion_limited)
+
+    def counts_incomplete(self, drive, account_failures):
+        progress = self.search_progress
+        return (progress.search_aborted or progress.memory_full or progress.nas_end is not None
+                or progress.stalled_offset is not None or progress.server_warning or bool(account_failures)
+                or (progress.paused and progress.end_state != 'observed')
+                or bool(drive and drive.incomplete) or progress.photos_outcome in {'incomplete', 'failed'})
+
+    def universal_state(self, account_failures):
+        """(Loading status of Universal Search, whether more results are possible)."""
+        progress = self.search_progress
+        if progress.universal_error:
+            return SearchPresentationTexts.tr("failed"), True
+        if progress.loading or progress.prefetch_pending:
+            return SearchPresentationTexts.tr("in progress"), True
+        if progress.search_aborted and progress.end_state != 'observed':
+            return SearchPresentationTexts.tr("canceled"), True
+        if (progress.stalled_offset is not None or progress.server_warning or progress.expansion_limited
+                or account_failures or progress.memory_full or progress.nas_end is not None or progress.step_done):
+            return SearchPresentationTexts.tr("limited"), True
+        if progress.end_state == 'observed':
+            return SearchPresentationTexts.tr("complete"), False
+        if progress.paused:
+            return SearchPresentationTexts.tr("limited"), True
+        return SearchPresentationTexts.tr("not yet confirmed"), True
+
+    def active_filter_names(self):
         filters = self.controls.proxy.filters
         defaults = ResultFilters().to_dict()
         labels = filter_labels()
         fallback = SearchPresentationTexts.tr("Recycle bin")
-        names = [labels.get(key, fallback) for key, value in filters.to_dict(save=False).items() if key != 'exclude_recycle' and value != defaults.get(key, '')]
+        names = [labels.get(key, fallback) for key, value in filters.to_dict(save=False).items()
+                 if key != 'exclude_recycle' and value != defaults.get(key, '')]
         if filters.exclude_recycle:
             names.append(SearchPresentationTexts.tr("Hide recycle bin"))
         if self.controls.proxy.nas_predicate is not None:
             names.append(SearchPresentationTexts.tr("changed search filters on loaded results"))
-        return replace(presentation, completed=bool((only_drive or self.search_progress.end_state == 'observed') and (not presentation.loading) and (not presentation.incomplete) and (not self.search_progress.expansion_waiting) and (not self.search_progress.expansion_limited)), drive_enabled=bool(drive and drive.enabled), drive_complete=bool(drive and drive.complete and (not drive.running)), universal_state=universal_state, universal_open=universal_open, drive_state=drive.outcome_caption() if drive else '', local_filters=tuple(names), related_hidden=(sum(hit.source=='universal' and set(hit.variant_matches or (hit.variant_index,))<=self.controls.proxy.inner.excluded_variants for hit,_ in self.controls.model.rows) if self.controls.proxy.inner.excluded_variants else 0))
+        return names
+
+    def related_hidden(self):
+        """Results that only hidden related terms found."""
+        excluded = self.controls.proxy.inner.excluded_variants
+        if not excluded:
+            return 0
+        return sum(hit.source == 'universal' and set(hit.variant_matches or (hit.variant_index,)) <= excluded
+                   for hit, _ in self.controls.model.rows)
 
     def update_results_heading(self):
         self.controls.results_heading.setText(SearchPresentationTexts.tr("Search results"))
