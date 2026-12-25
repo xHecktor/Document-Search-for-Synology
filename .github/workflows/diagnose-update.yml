@@ -1,0 +1,29 @@
+name: Diagnosis, update from the released version on Windows
+on:
+  push:
+    branches: ['diagnose/**']
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        packages: [as-is, unchanged]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the released version, update it with its own bootstrap, look at the windows
+        shell: pwsh
+        run: ./tests/update_probe.ps1 -Packages ${{ matrix.packages }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-${{ matrix.packages }}
+          path: ${{ runner.temp }}/shots
