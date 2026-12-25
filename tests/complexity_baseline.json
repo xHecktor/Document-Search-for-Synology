@@ -89,9 +89,6 @@
  "document_search/component_lifecycle.py:owned_paddle": {
   "max": 21
  },
- "document_search/config/saved_searches.py:SavedSearches._load": {
-  "max": 49
- },
  "document_search/downloads.py:DownloadStore._manifest": {
   "max": 42
  },
