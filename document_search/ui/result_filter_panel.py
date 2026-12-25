@@ -22,6 +22,10 @@ class ResultFilterTexts(QObject):
     pass
 
 
+def category_of(ending):
+    return next((key for key, (_, endings) in CATEGORIES.items() if ending in endings), "other")
+
+
 class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
     changed = Signal(object)
     nas_requested = Signal(object)
@@ -633,15 +637,8 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
     def sync_extensions(self, counts, selected, *, update_entry=False):
         selected = tuple(key.strip().lstrip(".").casefold() for key in selected)
         for category, group in self.extension_groups.items():
-            accepts = (
-                lambda key: next(
-                    (c for c, (_, exts) in CATEGORIES.items() if key in exts),
-                    "other",
-                )
-                == category
-            )
-            subset = {key: value for key, value in counts.items() if accepts(key)}
-            chosen = tuple(key for key in selected if accepts(key))
+            subset = {key: value for key, value in counts.items() if category_of(key) == category}
+            chosen = tuple(key for key in selected if category_of(key) == category)
             labels = {key: extension_label(key) for key in set(subset) | set(chosen)}
             group.sync(subset, chosen, labels)
             if any(not subset.get(key) for key in chosen):
@@ -662,13 +659,9 @@ class ResultFilterPanel(QWidget, StepwiseSections, ResultFacetView):
         if dimension=="category":
             endings={v.strip() for v in self.current.extensions.split(",") if v.strip()}
             selected=tuple(set(selected)|{key for key in CATEGORIES if self.group_members(key) & endings})
-        labels = category_labels() if dimension == "category" else None
-        widget.sync(
-            counts,
-            selected,
-            labels,
-            list(CATEGORIES) if dimension == "category" else None,
-        )
+            widget.sync(counts, selected, category_labels(), list(CATEGORIES))
+        else:
+            widget.sync(counts, selected)
 
     def show_more(self, *args):
         self.shares.refresh_visibility()

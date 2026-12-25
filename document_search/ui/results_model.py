@@ -19,9 +19,7 @@ from .result_cell_formatting import ResultCellFormatting
 
 PATH_ROLE = int(Qt.ItemDataRole.UserRole) + 2
 
-
 from .results_filter_proxy import FilteredResultsProxy, ResultSortKeys, SORT_ROLE
-
 
 SECTION_ROLE = PATH_ROLE + 1
 SPELLING_SECTION = 'spellings_in_names'
@@ -44,10 +42,11 @@ PROXY_ROLES = RESULT_ROLES | {Qt.ItemDataRole.FontRole, SECTION_ROLE, GROUP_ROLE
 
 
 class ResultsProxy(QAbstractProxyModel):
+    """Presentation rows map directly to real hits; headers never enter the cache."""
     photoProjectionChanging = Signal()
     photoProjectionChanged = Signal()
     presentationChanged = Signal()
-    """Presentation rows map directly to real hits; headers never enter the cache."""
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.inner = FilteredResultsProxy(self)
@@ -557,8 +556,7 @@ class ResultsProxy(QAbstractProxyModel):
             font = QFont()
             font.setBold(True)
             return font
-        if role == Qt.ItemDataRole.ToolTipRole:
-            return None
+        return None
 
 
 class ResultsModel(ResultCellFormatting, QAbstractTableModel):
@@ -599,13 +597,11 @@ class ResultsModel(ResultCellFormatting, QAbstractTableModel):
         self.sort_keys = ResultSortKeys(self)
         self._rows_by_name = {}
         self.dataChanged.connect(self.invalidate_cells)
-        self.modelAboutToBeReset.connect(self.clear_cell_values)
+        for signal in (self.modelAboutToBeReset, self.rowsAboutToBeMoved, self.columnsAboutToBeInserted,
+                       self.columnsAboutToBeRemoved, self.columnsAboutToBeMoved):
+            signal.connect(self.clear_cell_values)
         self.rowsAboutToBeInserted.connect(self.invalidate_shifted_rows)
         self.rowsAboutToBeRemoved.connect(self.invalidate_shifted_rows)
-        self.rowsAboutToBeMoved.connect(self.clear_cell_values)
-        self.columnsAboutToBeInserted.connect(self.clear_cell_values)
-        self.columnsAboutToBeRemoved.connect(self.clear_cell_values)
-        self.columnsAboutToBeMoved.connect(self.clear_cell_values)
         self._common_folders = {}
         self._names_with_multiple_folders = set()
 
